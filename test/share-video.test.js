@@ -55,6 +55,14 @@ describe('Share video', () => {
     assert.deepEqual(told, [['queued', 0], ['making', 0.3], ['making', 0.8]]);
   });
 
+  it('asks for one that is only waiting its turn, once, so that it goes before those nobody has asked for', async () => {
+    const answers = [{ state: 'ready', videoState: 'queued' }, { videoState: 'queued' }, { state: 'ready', videoState: 'queued' }, { state: 'ready', video: '/r/abc/video.mp4' }];
+    const asked = [];
+    const get = async (url, options = {}) => { asked.push(options.method ?? 'GET'); return Response.json(answers.shift()); };
+    assert.equal(await madeVideo('abc', { get, wait: async () => {} }), '/r/abc/video.mp4');
+    assert.deepEqual(asked, ['GET', 'POST', 'GET', 'GET']);
+  });
+
   it('asks once more for a video that failed, and says so if it fails again', async () => {
     const answers = [{ state: 'ready', videoState: 'failed' }, { videoState: 'queued' }, { state: 'ready', videoState: 'failed' }];
     const asked = [];

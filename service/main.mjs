@@ -49,7 +49,7 @@ import { resend } from 'message-in-a-bottle/mail';
 import { Hearing } from './hear.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, KEPT_PER_HOUR, RateLimit } from './limits.mjs';
 import { reelMakers } from './makers.mjs';
-import { NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videoWith } from './reels.mjs';
+import { NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
 import { createService } from './server.mjs';
 import { measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
@@ -88,7 +88,7 @@ const usual = speechify ? 'imogen' : 'peter';
 // What makes a reel: the critic, the picture bank, the matcher and the picker, the drawer (off unless asked for) and the writer, as the settings say (makers.mjs), made
 // there for the command that makes the reels kept ready too (scripts/ready.mjs), so both make reels alike
 const { pictures, critic, bank, matcher, picker, drawer, writer, searchesPerDay } = await reelMakers(process.env, { store, log });
-const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, bank, matcher, picker, drawer, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
+const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, bank, matcher, picker, drawer, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance

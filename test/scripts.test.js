@@ -442,6 +442,22 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
       (err) => err instanceof SpeechifyError && /nothing in 0.02 seconds/.test(err.message), 'a line it takes too long over is given up on');
   });
 
+  it('waits and asks again when Speechify says too much was asked of it at once, rather than change the voice', async () => {
+    const waited = [], done = [], line = () => [{ text: 'Hello there.', wav: join(dir, 'again.wav') }];
+    let turned = 2;
+    const full = (after) => new Response(JSON.stringify({ error: { code: 'rate_limited' } }), { status: 429, headers: after ? { 'retry-after': after } : {} });
+    const speech = speechify(), options = { key: 'k3y', sleep: async (ms) => { waited.push(ms); } };
+    await speakSpeechify(line(), ENGINES.speechify, (wav) => done.push(wav), { ...options, fetch: async (...asked) => (turned-- > 0 ? full('2') : speech(...asked)) });
+    assert.deepEqual([waited, done.length], [[2000, 2000], 1]);
+    // but not for ever, nor for a long time, nor where it does not say when to ask again
+    const refused = (err) => err instanceof SpeechifyError && err.message === 'Speechify said 429 (rate_limited)';
+    for (const [after, waits] of [['1', 5], ['3600', 0], [null, 0]]) {
+      waited.length = 0;
+      await assert.rejects(speakSpeechify(line(), ENGINES.speechify, () => {}, { ...options, fetch: async () => full(after) }), refused);
+      assert.equal(waited.length, waits);
+    }
+  });
+
   it('records a reel in Imogen\'s voice, keeping how many letters it billed in the log', async () => {
     const reel = reelIn('imogen'), said = [], key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
     process.env.PIXELREEL_SPEECHIFY_KEY = 'k3y';

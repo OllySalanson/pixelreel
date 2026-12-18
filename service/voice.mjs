@@ -36,6 +36,7 @@ export class WarmVoice {
     this.child = null;
     this.loading = null;   // resolves true once the voice is loaded, false if it could not be
     this.job = null;       // the lines being spoken: { id, on(message), fail(err) }
+    this.turn = Promise.resolve();   // once the reel being read is done: one is read at a time (speak())
   }
 
   /** Starts loading the voice, if it is not loaded or loading. Resolves true once it is ready, false if it cannot be. */
@@ -77,11 +78,19 @@ export class WarmVoice {
   /**
    * Speaks `lines` ([{ text, wav }]), calling onDone(wav, seconds) as each is written: what
    * scripts/voices.mjs asks of a speaker. Lines the loaded voice does not get to are spoken
-   * the usual way.
+   * the usual way. One reel after another, whoever asks: the loaded voice reads one at a time, and
+   * Peter takes over reels that Speechify could not read while he may be at one of his own.
    */
   async speak(lines, settings, threads, onDone) {
     // what is kept loaded is Pocket TTS: any other engine is spoken the usual way
     if (settings.engine !== 'pocket') { await this.once(lines, settings, threads, onDone); return; }
+    const turn = this.turn.then(() => this.read(lines, settings, threads, onDone));
+    this.turn = turn.catch(() => {});
+    await turn;
+  }
+
+  /** Reads one reel's lines, whose turn it is (speak()). */
+  async read(lines, settings, threads, onDone) {
     const left = new Map(lines.map((line) => [line.wav, line]));
     if (await this.start()) {
       try {

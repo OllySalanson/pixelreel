@@ -15,6 +15,8 @@ export function checkKey(key) {
   return key;
 }
 
+let parts = 0;
+
 /** A store in a folder on this machine. */
 export class DiskStore {
   constructor(root) {
@@ -33,7 +35,7 @@ export class DiskStore {
 
   /** Saves `data` (bytes or text) under `key`, all at once: a reader never sees half a file. */
   async put(key, data) {
-    const file = this.path(key), part = `${file}.${process.pid}.${Date.now()}.part`;
+    const file = this.path(key), part = `${file}.${process.pid}.${++parts}.part`;   // its own, however many are saved at once
     await mkdir(dirname(file), { recursive: true });
     await writeFile(part, data);
     await rename(part, file);

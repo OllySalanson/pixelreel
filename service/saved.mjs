@@ -346,7 +346,7 @@ export class Saved {
     if (before) return before;
     const name = new RegExp(`\\b${languageName(own)}\\b`);
     if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return null;
-    if (this.now() < this.away || this.reels.queue.length >= this.reels.maxQueue || !(await this.allowed('read', this.readPerDay))) return asIs();
+    if (this.now() < this.away || this.reels.full(narrator) || !(await this.allowed('read', this.readPerDay))) return asIs();
     let given;
     try {
       given = await this.reels.adopt(at, entry, { ...options, reader: narrator });
@@ -361,7 +361,7 @@ export class Saved {
   /** Keeps reel `id`, kept `entry` read afresh by `narrator` (hand()), for the next person who has that voice, once it is recorded. After returning, as later() does. */
   keepReading(entry, narrator, id) {
     this.afterwards(async () => {
-      const status = await this.finished(id);
+      const status = await this.finished(id, { filmed: false });
       if (status?.state !== 'ready') return;
       if ((status.narrator ?? 'peter') !== narrator) {   // Speechify could not read it, so Peter did
         this.away = this.now() + AWAY;
@@ -373,6 +373,7 @@ export class Saved {
       if (!of) return;
       await this.store.put(`${to}/${READING}`, JSON.stringify(of));   // last, so that only a whole reading is ever handed out
       this.log(`saved: a kept reel is kept in ${languageName(narrator)}'s voice too (${of.scenes} scenes, ${of.seconds} seconds)`);
+      await this.addVideo(id, entry, to);
     }, 'a reading of a kept reel could not be kept');
   }
 
@@ -396,7 +397,7 @@ export class Saved {
         const spot = spotIn(entry), place = spot.place === EVERYWHERE ? null : spot.place, made = await this.again(question, { place, narrator, allow: () => this.allowed('better', this.betterPerDay) });
         if (!made) return;   // none can be made today, or just now: the next to ask may have it made
         id = made.id;
-        const status = await this.finished(id);
+        const status = await this.finished(id, { filmed: false });
         if (!status || status.paused) return;   // it was nothing to do with this reel
         const better = status.state === 'ready' ? await this.reels.reel(id) : null, still = better ? this.weak(better, source) : [];
         const goes = better ? spotOf({ said: made.reach, question, reel: better, place }) : null;
@@ -404,8 +405,10 @@ export class Saved {
         const why = !better ? 'it could not be made' : !made.fit ? 'it is not one to share' : !asFar ? 'it is not for as many places' : still.join(', ');
         const now = await this.entryAt(entry.key);
         if (now?.at !== entry.at) return;   // gone, or another took its place, meanwhile
-        if (!why && await this.keep(question, id, spot)) {
+        const kept = why ? null : await this.keep(question, id, spot);
+        if (kept) {
           this.log(`saved: a typed question's reel made by the reel maker as it was has a better one in its place (${mark?.why ?? lacks.join(', ')}; now ${status.scenes} scenes, ${status.seconds} seconds)`);
+          await this.addVideo(id, kept);   // before the reel itself goes
           return;
         }
         await this.store.put(`${SAVED}/${entry.key}/entry.json`, JSON.stringify({ ...now, tried: this.print }));
@@ -572,8 +575,17 @@ export class Saved {
     }
   }
 
-  /** True if another reel may be made to be kept today, which counts it: at most `perDay` in a day (`most` of the `what` there are counted). */
-  async allowed(what = 'made', most = this.perDay) {
+  /**
+   * True if another reel may be made to be kept today, which counts it: at most `perDay` in a day (`most` of the `what` there
+   * are counted). One is counted after another, so that two asked for in the same moment are never counted as one.
+   */
+  allowed(what = 'made', most = this.perDay) {
+    const counted = (this.counting ?? Promise.resolve()).then(() => this.countOne(what, most));
+    this.counting = counted.catch(() => {});
+    return counted;
+  }
+
+  async countOne(what, most) {
     const key = `${SAVED}/made/${new Date(this.now()).toISOString().slice(0, 10)}.json`;
     let count = {};
     try { count = JSON.parse(await this.store.get(key) ?? '{}') ?? {}; } catch { /* counted afresh */ }
@@ -596,11 +608,14 @@ export class Saved {
     if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
     this.afterwards(async () => {
       if (await this.found(question, place)) return;
-      const status = await this.finished(id);
+      const status = await this.finished(id, { filmed: false });
       // asked again once it is recorded: somebody else's may have been kept meanwhile
       if (status?.state !== 'ready' || await this.found(question, place) || !(await this.allowed('typed', this.typedPerDay))) return;
       const spot = spotOf({ said: reach, question, reel: await this.reels.reel(id), place });
-      if (await this.keep(question, id, spot)) this.log(`saved: a typed question's reel is kept for the next to ask it, ${spot.place === EVERYWHERE ? 'anywhere' : spot.whole ? 'in the whole UK' : 'in the same place'} (${status.scenes} scenes, ${status.seconds} seconds)`);
+      const kept = await this.keep(question, id, spot);
+      if (!kept) return;
+      this.log(`saved: a typed question's reel is kept for the next to ask it, ${spot.place === EVERYWHERE ? 'anywhere' : spot.whole ? 'in the whole UK' : 'in the same place'} (${status.scenes} scenes, ${status.seconds} seconds)`);
+      await this.addVideo(id, kept);
     }, "a typed question's reel could not be kept");
   }
 
@@ -623,12 +638,22 @@ export class Saved {
     }
   }
 
-  /** Reel `id` once it is recorded and its video is made, or has failed, or has gone: its status, or null. */
-  async finished(id) {
+  /**
+   * Puts the video of reel `id` with the copy kept of it for `entry` (in `at`, the copy itself unless said), once it is made:
+   * the copy is handed out from the moment it can be played, as in a rush a video nobody is waiting for is made long after.
+   */
+  async addVideo(id, entry, at = `${SAVED}/${entry.key}/${entry.at}`) {
+    if (!(await this.reels.filmed(id)) || (await this.store.size(`${at}/video.mp4`)) !== null) return;
+    const bytes = await this.store.get(`reels/${id}/video.mp4`);
+    if (bytes && (await this.entryAt(entry.key))?.at === entry.at) await this.store.put(`${at}/video.mp4`, bytes);   // not if another took its place meanwhile
+  }
+
+  /** Reel `id` once it is recorded and, if `filmed`, its video is made, or has failed, or has gone: its status, or null. */
+  async finished(id, { filmed = true } = {}) {
     for (const until = this.now() + this.patience; ;) {
       const status = await this.reels.status(id);
       if (!status || status.state === 'failed') return status;
-      if (status.state === 'ready' && !['queued', 'making'].includes(status.video)) return status;
+      if (status.state === 'ready' && !(filmed && ['queued', 'making'].includes(status.video))) return status;
       if (this.now() >= until) return { ...status, state: 'late' };
       await this.wait(this.every);
     }
