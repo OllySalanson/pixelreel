@@ -1564,7 +1564,9 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   itself. A file is never kept: the notes kept beside the reel end with "(with a document
   they gave)" or "(with a picture they gave)", so the reels after it are told there was
   one. No page is read when a file is given, even for a note that is a link, so that
-  nothing a document says can send Claude off to fetch one.
+  nothing a document says can send Claude off to fetch one. The page sends a file by `sendWatched`
+  (`site/js/notes.js`), so the box says how much has gone ("Sending your PDF: 40%"), as a scanned letter takes minutes
+  on a phone's signal, and the file's X stops it (18 Dec 2026).
 - **Back to the one before.** `play.json` gives `follows` (`id`, `title`, `watch`) while the
   earlier reel is there, and the page shows "< Before this: <title>" over the player.
 - **What it costs.** Measured on 25 November 2026 with `claude-sonnet-5-5`: the next reel
@@ -2055,7 +2057,11 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    (a school's or an office's filter, a blocker, or Cloudflare down), a token is given up on after ten seconds
    (`CHECK_WAIT_MS`) and the reel asked for with an empty check all the same, so a reel kept for its words still plays;
    a new one is refused, as it must be to keep the money safe (18 Dec 2026), saying the network blocks a check Pixel Reel
-   needs (`ROBOT_SAYS.blocked`) and offering the reels that are ready, as a full day does.
+   needs (`ROBOT_SAYS.blocked`) and offering the reels that are ready, as a full day does. The token is fetched ahead, as
+   somebody types in the box, comes near Make it, or arrives with words already in it (typed before a slow phone's scripts
+   ran, or kept from last time: then once the page has loaded, as Cloudflare's script would hold its load back). With no
+   signal at all (`navigator.onLine` false), or the service out of reach, every press of the box and the account panel says
+   so (`unreached` in `site/js/mine.js`), never "try again in a minute" (phones hunt, 18 Dec 2026).
 2. **Who is asking:** a free account, or nobody in particular. Accounts have no passwords: Continue with Google
    (`service/google.mjs`, the server's own sign-in with PKCE, asking Google for the email address only), or an emailed
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
@@ -2067,7 +2073,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    account has signed out (`Sessions`): Sign out counts one more, so it ends every copy of the account's cookie, one
    taken from the browser too, and signs the account out on every device. Close account deletes the address at once
    and keeps only the period's count under the account's id, a hash of the address, so closing and signing in again
-   makes no new room, and no cookie from before it was closed works again.
+   makes no new room, and no cookie from before it was closed works again. Either is done only once the service says so:
+   pressed with no signal, the panel stays open on the account and says it is still signed in, or still open
+   (`notDoneSays` in `site/js/door.js`), as a borrowed phone handed back must not stay signed in unseen (18 Dec 2026).
 3. **Their allowance,** each a setting of so many new reels a day or a month (`3/day`, `40/month`):
    `PIXELREEL_REELS_WITHOUT_ACCOUNT` for somebody without an account, `PIXELREEL_REELS_PLAN_FREE` for a free account, and
    `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is

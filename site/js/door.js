@@ -4,6 +4,8 @@
 // A reel kept ready needs none. And the free account panel (#account): Continue with Google, or a link sent by email
 // with a number to type, signing out and closing the account. Labels and buttons only. The words here are the service's too.
 
+import { unreached } from './mine.js';
+
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
  * Cloudflare at all, as a school's or an office's filter, or a blocker, stops it (outside hunt, 18 Dec 2026): "try again
@@ -44,6 +46,16 @@ export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.',
 
 /** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
+
+/**
+ * What the account panel says when Sign out or Close account was not done: `how` is 'offline' (no signal), 'unreached'
+ * (Pixel Reel could not be reached) or 'failed' (it went wrong there). The panel stays open on the account, still signed
+ * in: it closed as if signed out, and the next person on a borrowed phone had the account (phones hunt F2, 18 Dec 2026).
+ */
+export function notDoneSays(how, { closing = false } = {}) {
+  const why = { offline: 'You are not online.', unreached: 'Pixel Reel could not be reached.' }[how] ?? 'That did not work.';
+  return `${why} ${closing ? 'Your account is still open.' : 'You are still signed in.'}`;
+}
 
 /** What the box says when the front door itself could not answer (its database, say). */
 export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
@@ -197,15 +209,16 @@ async function post(path, body = {}) {
 /** What the panel says for the page it was come back to from Google with (#signed=...). */
 export const SIGNED_SAYS = { no: 'Google did not sign you in. Try again.', many: 'Too many new accounts from here today.' };
 
-let door = null;
+let door = null, doorOf = null;
 
 /**
  * Wakes the front door on this page, if it is on: the account panel and anything that opens it ([data-open="account"]),
  * a sign-in link opened from its email (#signin=), and the way back from Google (#signed=). Gives back
- * { check(container, action), signUp() }, the same each time it is asked; null where the door is off.
+ * { check(container, action), signUp() }, the same each time it is asked on the same page; null where the door is off.
  */
 export function startDoor() {
-  if (door !== null) return door || null;
+  if (doorOf === document) return door || null;
+  doorOf = document;
   const sitekey = doorKey();
   const dialog = document.getElementById('account');
   if (!sitekey || !dialog) { door = false; return null; }
@@ -214,6 +227,9 @@ export function startDoor() {
   const emailForm = $('account-email'), address = $('account-address'), numberForm = $('account-number'), digits = $('account-digits');
   const linkButton = $('account-link'), google = $('account-google');
   const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
+  // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
+  // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
+  const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
   let sentTo = null, code = null;
 
   const show = (state) => {
@@ -272,7 +288,7 @@ export function startDoor() {
       digits.value = '';
       digits.focus();
     } catch (err) {
-      says.textContent = err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check;
+      says.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
     } finally {
       button.disabled = false;
     }
@@ -282,16 +298,23 @@ export function startDoor() {
     e.preventDefault();
     const done = await post('/account/in', { email: sentTo, number: digits.value }).catch(() => null);
     if (done?.ok) signedIn(done.answer.email);
-    else says.textContent = done?.answer.error || ROBOT_SAYS.unreached;
+    else says.textContent = done ? done.answer.error || ROBOT_SAYS.unreached : lostSays();
   });
   linkButton.addEventListener('click', async () => {
     const done = await post('/account/in', { code }).catch(() => null);
+    // not reached, the link is kept, for a press once the signal is back
+    if (!done) { says.textContent = lostSays(); return; }
     code = null;
-    if (done?.ok) signedIn(done.answer.email);
-    else { says.textContent = done?.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    if (done.ok) signedIn(done.answer.email);
+    else { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   const out = async (path) => {
-    await post(path).catch(() => null);
+    const done = await post(path).catch(() => null);
+    if (!done?.ok) {
+      const how = done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached';
+      says.textContent = notDoneSays(how, { closing: path === '/account/close' });
+      return;
+    }
     show('email');
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
     dialog.close();

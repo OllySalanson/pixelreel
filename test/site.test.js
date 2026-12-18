@@ -4255,7 +4255,8 @@ describe('your country', () => {
   it('goes with every reel the site asks for, and with the page that offers one ready when none can be made', () => {
     for (const file of ['notes.js', 'watch.js']) {
       const code = readFileSync(root(`site/js/${file}`), 'utf8');
-      const asks = code.match(/fetch\('\/try', \{ method: 'POST'[^\n]*/g) ?? [];
+      // a file with the notes goes by sendWatched, which says how much has gone, its words by fetch (notes.js)
+      const asks = code.match(/(fetch\('\/try', |send\()\{ method: 'POST'[^\n]*/g) ?? [];
       assert.ok(asks.length, file);
       // and the front door's robot check, where it is on (door.js)
       for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}/, file);
