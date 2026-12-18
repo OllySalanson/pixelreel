@@ -322,9 +322,10 @@ export class Saved {
    * where the reel given is made from, for its status and the day book (madeOf in daybook.mjs). `narrator` is who is to
    * read it, by first name (Reels.reader), the usual one if not said: one kept in another voice is read afresh (hand()),
    * so its status may say it is still to be recorded; unless they were not `chosen`, only who reads where nobody is, and it
-   * cannot be read afresh this moment. Never throws.
+   * cannot be read afresh this moment. With `judge: false` nobody is asked what means the same: only a question found
+   * to before is known, for a visitor not yet let in to be given what costs nothing. Never throws.
    */
-  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {} } = {}) {
+  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true } = {}) {
     try {
       const own = await this.found(question, place);
       if (own) {
@@ -332,7 +333,7 @@ export class Saved {
         if (given) this.improve(own.entry, own.copy.reel, narrator, question);
         return given;
       }
-      const meant = await this.alike(question, place);
+      const meant = await this.alike(question, place, { judge });
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && isFor(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
@@ -514,13 +515,15 @@ export class Saved {
    * rule, as one is that may be kept: the few kept questions most like it (likely() in
    * alike.mjs) are set beside it by Claude (the judge), and it is matched to one only if Claude
    * says it asks the same thing. Only those that may be given in the asker's `place`, to the question as they put it, are looked at (isFor).
+   * With `judge: false` Claude is not asked: only a question matched before is found.
    */
-  async alike(question, place = null) {
+  async alike(question, place = null, { judge = true } = {}) {
     if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
     const index = await this.listed(), mine = `${place ?? ''}\n${tidy(question)}`;
     const enough = (one) => one && isFor(one.entry, place, question);
     const known = index.get(this.meant.get(mine));
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
+    if (!judge) return null;
     const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== tidy(question)));
     if (!few.length) return null;
     const judged = await this.judge(question, few.map((one) => one.question));

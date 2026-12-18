@@ -520,7 +520,9 @@ the Bottle at `https://ollysalanson.com/bottle`, on NameHero (25 Nov 2026: previ
 use Bottle at ollysalanson.com/bottle, not hosted on Pixel Reel). It runs the same package
 (`~/bottle-app`, started by the host's Node from `app.cjs`, its settings in `settings.env`
 beside it) and keeps its notes in `~/bottle-data/bottles`, outside the web folder. There is no
-shell there, only SFTP (`~/.ssh/namehero_deploy`), so a new version is put there by uploading
+shell there, only SFTP (the key `~/.ssh/namehero_deploy`, and its login written `login@server:port` in
+`~/.config/ollysalanson-bottle/sftp` or `NAMEHERO_SFTP`, kept on the machine and never in this public
+repository: `sftpAddress` in `scripts/bottles-safe.mjs`), so a new version is put there by uploading
 the unpacked package into `bottle-app/node_modules/message-in-a-bottle` (keeping the old one
 aside) and then `bottle-app/tmp/restart.txt`. Pixel Reel keeps only its own site's notes, and
 passes on anything that still comes to it for the client sites (`bottles site move`, below).

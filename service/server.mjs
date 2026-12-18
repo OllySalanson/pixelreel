@@ -10,7 +10,7 @@ import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
-import { Pause } from './limits.mjs';
+import { connectionOf, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { HOLD } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
@@ -351,14 +351,22 @@ async function handleTry(req, res, context) {
   // for reels Claude writes: five free ones locked a curious visitor out of every reel for an hour (bug hunt, 12 Dec 2026).
   // Each is a copy in the store, so they have their own much higher hour (limits.kept, KEPT_PER_HOUR). Kept in another
   // voice than theirs, it is read afresh once, for the cost of the reading, and kept in that voice too (Saved.hand).
+  // Here it is only one kept for its own words, or for words already found to mean the same: asking Claude Haiku whether
+  // a kept question means the same costs money, so that waits until the visitor is let in to have one written (below).
   let matched = 0;
-  if (oneQuestion(source) && context.saved) {
+  const keepable = oneQuestion(source) && context.saved;
+  const giveKept = async (judge) => {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
+    if (tooMany) return { tooMany };
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, onCheck: (cents) => { matched += cents; } });
+    if (!kept) limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
+    return { kept };
+  };
+  const sendKept = (kept) => sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key });
+  if (keepable) {
+    const { tooMany, kept } = await giveKept(false);
     if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
-    // none kept for its words, one may be for a question that means the same: what checking cost is counted with the reel made instead
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, onCheck: (cents) => { matched += cents; } });
-    if (kept) { sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key }); return; }
-    limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
+    if (kept) { sendKept(kept); return; }
   }
   // the Claude API turned the service itself away a moment ago (no credit left): said at once, asking Claude nothing, with
   // the reels that are ready offered instead (notes.js), never a reel's page that can only fail (Pause, limits.mjs)
@@ -382,6 +390,18 @@ async function handleTry(req, res, context) {
     const day = !limits.tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
     sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
+  }
+  // Let in, past the robot check and with their hour allowing it: none kept for its words, one may be for a question that
+  // means the same, which Claude Haiku is asked (alike.mjs). Given one, nothing is written, so nothing they were let in for is
+  // counted; none, what checking cost is counted with the reel made instead.
+  if (keepable) {
+    const { kept } = await giveKept(true);
+    if (kept) {
+      limits?.tries.undo(counted);
+      context.door?.release(admitted);
+      sendKept(kept);
+      return;
+    }
   }
   let begun;
   try {
@@ -759,7 +779,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
     // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as the box does
     ...(hearing ? { hear: '/hear' } : {}),
-    ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => callerOf(req, context.trustProxy), log
+    ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));

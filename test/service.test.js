@@ -1445,6 +1445,22 @@ describe('the service limits', () => {
     assert.match(limit.check('a'), /^That is 1 in the last hour from here\./);
   });
 
+  it('counts an address as its connection: IPv4 as it is, IPv6 by its /64, and anything else as it is', () => {
+    const limit = new RateLimit({ perHour: 1, perDay: 100, now: () => 0 });
+    assert.equal(limit.hit('2a02:c7c:1234:5600::1'), null);
+    for (const same of ['2a02:c7c:1234:5600::2', '2A02:0C7C:1234:5600:FFFF::9', '2a02:c7c:1234:5600:1:2:3:4']) {
+      assert.match(limit.hit(same) ?? '', /^That is 1 in the last hour from here\./, same);
+    }
+    assert.equal(limit.hit('2a02:c7c:1234:5601::1'), null, 'the next /64 is another home');
+    assert.equal(limit.hit('203.0.113.9'), null);
+    assert.match(limit.hit('::ffff:203.0.113.9') ?? '', /^That is 1/, 'an IPv4 address however it is written');
+    assert.equal(limit.hit('203.0.113.10'), null, 'each IPv4 address is its own');
+    assert.equal(limit.hit('account Abc'), null);
+    assert.equal(limit.hit('account abc'), null, 'an account is counted as it is named');
+    limit.undo('2a02:c7c:1234:5600::77');
+    assert.equal(limit.hit('2a02:c7c:1234:5600::1'), null, 'and taken back by any address of the connection');
+  });
+
   it('knows which addresses are in a range', () => {
     for (const address of ['160.79.104.0', '160.79.111.255', '153.61.208.1', '153.61.223.255', '::ffff:160.79.105.9', ' 160.79.106.1 ']) {
       assert.equal(inRanges(address, CLAUDE_ADDRESSES), true, address);

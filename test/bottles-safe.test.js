@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { BACKUPS, BUCKET, main, missing, namehero, noteIds, stampOf } from '../scripts/bottles-safe.mjs';
+import { BACKUPS, BUCKET, main, missing, namehero, noteIds, sftpAddress, SFTP_SETTING, stampOf } from '../scripts/bottles-safe.mjs';
 
 const A = '20261125-101500-0a1b2c3d', B = '20261126-090000-1a2b3c4d', C = '20261127-080000-2a3b4c5d';
 
@@ -41,6 +41,15 @@ function tool(...stands) {
 }
 
 describe('keeping the notes safe', () => {
+  it('reads NameHero\'s SFTP login from this machine, never from the repository', () => {
+    const none = () => null;
+    assert.deepEqual(sftpAddress({ env: { NAMEHERO_SFTP: 'me@machine.example:2222' }, read: none }), { host: 'me@machine.example', port: '2222' });
+    assert.deepEqual(sftpAddress({ env: {}, read: (path) => (path === SFTP_SETTING ? ' me@machine.example\n' : null) }), { host: 'me@machine.example', port: '22' });
+    assert.throws(() => sftpAddress({ env: {}, read: none }), /not set: put it in .*sftp \(or NAMEHERO_SFTP\), as login@server:port/);
+    assert.throws(() => sftpAddress({ env: { NAMEHERO_SFTP: 'machine.example' }, read: none }), /must be written login@server:port/);
+    assert.throws(() => sftpAddress({ env: { NAMEHERO_SFTP: 'me@machine.example -oProxyCommand=x' }, read: none }), /must be written/);
+  });
+
   it('reads the notes out of a bucket listing, and names a backup by when it was made', () => {
     const listing = `${BUCKET}/bottles/${A}/note.json\n${BUCKET}/bottles/${A}/shot.jpg\n${BUCKET}/bottles/given/abc.json\n${BUCKET}/bottles/sites/x/site.json\n${BUCKET}/bottles/${B}/note.json\nbottles/${C}/note.json\n`;
     assert.deepEqual(noteIds(listing), [A, B, C]);

@@ -709,6 +709,32 @@ describe('a new reel through the front door', () => {
     assert.ok(logged.some((line) => line.startsWith('money: STOP:')));
   });
 
+  it('asks nobody whether a typed question means a kept one\'s until the robot check has passed', async () => {
+    const judged = [];
+    const judge = async (question, before) => { judged.push(question); return { same: before.indexOf('how do bees make honey'), cents: 0.02 }; };
+    // a door of its own, as the reels made above have used up this one's free pot
+    const own = new MemoryDb(), purse = new Money({ stop: 200, pot: 100, db: own, now: () => now });
+    const entry = new Door({ settings, db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google, now: () => now });
+    const keeping = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => ({ ...tea, general: true }), trustProxy: true, door: entry, money: purse, kept: { typed: true, judge } });
+    await new Promise((ok) => keeping.listen(0, '127.0.0.1', ok));
+    try {
+      const there = `http://127.0.0.1:${keeping.address().port}`;
+      const asking = (headers, notes) => fetch(`${there}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-forwarded-for': '192.0.2.120', ...headers }, body: JSON.stringify({ notes }) });
+      assert.equal((await asking({ 'x-reel-check': token() }, ['How do bees make honey?'])).status, 200);
+      await keeping.written();
+      await keeping.kept();
+      for (const headers of [{}, { 'x-reel-check': 'forged' }]) {
+        assert.equal((await asking(headers, ['how is honey made by bees'])).status, 403);
+      }
+      assert.equal((await asking({}, ['How do bees make honey?'])).status, 200, 'the reel kept for its very words costs nothing, so it needs no check');
+      assert.deepEqual(judged, [], 'Claude is asked nothing for a visitor who has not passed it');
+      const given = await asking({ 'x-reel-check': token(), 'x-forwarded-for': '192.0.2.121' }, ['how is honey made by bees']);
+      assert.equal(given.status, 200);
+      assert.deepEqual(judged, ['how is honey made by bees']);
+      assert.equal(cookieOf(given, MADE_COOKIE), null, 'given a kept reel, nothing is counted on their device');
+    } finally { keeping.close(); keeping.closeAllConnections(); }
+  });
+
   it('says on every page that it is on, and lets Cloudflare\'s check in', async () => {
     const home = await fetch(`${local}/`);
     assert.match(home.headers.get('content-security-policy'), /frame-src https:\/\/challenges\.cloudflare\.com/);
