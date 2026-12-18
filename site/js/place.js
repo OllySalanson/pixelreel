@@ -16,8 +16,8 @@ export const ANYWHERE = 'anywhere';
 /** Where a choice is kept on this device. */
 export const PLACE = 'pixelreel-place';
 
-/** Other words a visitor may look for a country by, besides its name and its code. */
-const ALSO = { GB: 'uk britain great britain', US: 'usa america united states', NL: 'holland', AE: 'uae emirates', CZ: 'czech republic', CI: 'ivory coast', MM: 'burma', SZ: 'swaziland', TR: 'turkey turkiye', KR: 'korea', KP: 'korea', CD: 'congo', CG: 'congo', VA: 'vatican' };
+/** Other names a visitor may look for a country by, besides its name and its code. */
+const ALSO = { GB: ['uk', 'britain', 'great britain'], US: ['usa', 'america', 'united states'], NL: ['holland'], AE: ['uae', 'emirates'], CZ: ['czech republic'], CI: ['ivory coast'], MM: ['burma'], SZ: ['swaziland'], TR: ['turkey', 'turkiye'], KR: ['korea'], KP: ['korea'], CD: ['congo'], CG: ['congo'], VA: ['vatican'] };
 
 let byZone = null;
 /** The country of each time zone, by every name a browser may give it (zones.js). */
@@ -105,7 +105,7 @@ const tidyWords = (words) => plain(words).replaceAll('&', ' and ').replace(/[^a-
  * theirs, and found nothing (odd-data hunt F5, 18 Dec 2026).
  */
 function waysOf({ place, name }) {
-  const words = `${name} ${place.replace('-', ' ')} ${ALSO[place] ?? ''}`;
+  const words = `${name} ${place.replace('-', ' ')} ${(ALSO[place] ?? []).join(' ')}`;
   const ways = [words.replace(/[’‘'`]/g, ' '), words.replace(/[’‘'`]/g, '')].map(tidyWords);
   for (const way of [...ways]) if (/(^| )st( |$)/.test(way)) ways.push(way.replace(/(^| )st(?= |$)/g, '$1saint'));
   return ways;
@@ -117,6 +117,26 @@ export function placeMatches(one, typed) {
   const looked = tidyWords(typed);
   if (!looked) return false;   // marks alone, which no name is
   return waysOf(one).some((way) => way.split(' ').some((word, i, all) => all.slice(i).join(' ').startsWith(looked)));
+}
+
+/**
+ * How well a place answers what was typed (`typed`), to put the best first: 3 where it is the place's code, its whole name or
+ * another name for it ("UK", "USA", "UAE", "Niger"), 2 where its name starts with it, 1 where it only has a word starting with
+ * it (placeMatches), and 0 where it does not match at all. Found in the order of their names alone, typing "UK" put Ukraine above
+ * the United Kingdom it is short for, where a quick press on the top line chose Ukraine (people hunt F2, 18 Dec 2026).
+ */
+export function placeRank(one, typed) {
+  if (!placeMatches(one, typed)) return 0;
+  const looked = tidyWords(typed);
+  if (!looked) return 1;
+  if ([one.place.replace('-', ' '), one.name, ...(ALSO[one.place] ?? [])].some((way) => tidyWords(way) === looked)) return 3;
+  return waysOf({ place: one.place, name: one.name }).some((way) => way.startsWith(looked)) ? 2 : 1;
+}
+
+/** The places of `list` (placeList) that match what was typed, the best first (placeRank), and those as good in the list's own order. */
+export function placesFound(list, typed) {
+  return list.map((one, at) => ({ one, at, rank: placeRank(one, typed) })).filter(({ rank }) => rank > 0)
+    .sort((a, b) => b.rank - a.rank || a.at - b.at).map(({ one }) => one);
 }
 
 /**
@@ -180,14 +200,14 @@ export function startPlace() {
   const mark = () => {
     for (const button of list.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.pick === shown));
   };
+  // what matches is shown, the best first (placesFound), and the rest hidden where they stand; with nothing typed, every place in
+  // the order of their names, Anywhere at the top
   const filter = () => {
-    let any = false;
-    for (const one of rows) {
-      const hit = one.place === ANYWHERE ? !find.value.trim() || placeMatches({ place: ANYWHERE, name: 'Anywhere' }, find.value) : placeMatches(one, find.value);
-      one.li.hidden = !hit;
-      any ||= hit;
-    }
-    none.hidden = any;
+    const found = placesFound(rows, find.value), hits = new Set(found);
+    for (const one of rows) one.li.hidden = !hits.has(one);
+    const order = [...found, ...rows.filter((one) => !hits.has(one))].map((one) => one.li);
+    if (order.some((li, at) => list.children[at] !== li)) list.append(...order);
+    none.hidden = found.length > 0;
   };
   const pick = (place) => {
     shown = place;

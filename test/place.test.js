@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ANYWHERE, chosenPlace, countryOf, currentPlace, guessPlace, isPlace, NATIONS, placeHeaders, placeList, placeLabel, placeMatches, placeName, shortName } from '../site/js/place.js';
+import { ANYWHERE, chosenPlace, countryOf, currentPlace, guessPlace, isPlace, NATIONS, placeHeaders, placeList, placeLabel, placeMatches, placeName, placesFound, shortName } from '../site/js/place.js';
 import { ZONES } from '../site/js/zones.js';
 
 /** A device's storage, as localStorage is. */
@@ -98,6 +98,31 @@ describe('where a visitor is', () => {
     assert.deepEqual(found('united k'), ['GB'], 'words typed together');
     assert.deepEqual(found('zzz'), []);
     assert.equal(found('').length, list.length);
+  });
+
+  // people hunt F2, 18 Dec 2026: "UK" showed Ukraine, United Kingdom, in that order, so a quick press on the top line chose Ukraine
+  it('puts first the place whose code or short name was typed, then those whose name starts with it, then the rest', () => {
+    const list = placeList(), found = (typed) => placesFound(list, typed).map((one) => one.place);
+    assert.deepEqual(found('UK'), ['GB', 'UA']);
+    assert.deepEqual(found('uk '), ['GB', 'UA'], 'whatever the letters and spaces');
+    assert.equal(found('US')[0], 'US');
+    assert.equal(found('USA')[0], 'US');
+    assert.equal(found('UAE')[0], 'AE');
+    assert.equal(found('DE')[0], 'DE', 'Germany, by its code, above Denmark');
+    assert.deepEqual(found('GB'), ['GB', 'GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR'], 'the UK, then its nations, as the list has them');
+    assert.equal(found('Niger')[0], 'NE', 'a whole name above a longer one it starts');
+    assert.deepEqual(found('Ireland'), ['IE', 'GB-NIR']);
+    const guinea = found('Guinea');
+    assert.equal(guinea[0], 'GN');
+    assert.ok(guinea.indexOf('GW') < guinea.indexOf('GQ'), 'a name that starts with it above one with it later');
+    assert.deepEqual(found('').map((place) => place), list.map((one) => one.place), 'nothing typed: every place in the order of their names');
+    assert.deepEqual(found('zzz'), []);
+  });
+
+  it('shows what was found in that order in the panel itself', () => {
+    const place = readFileSync(new URL('../site/js/place.js', import.meta.url), 'utf8');
+    assert.match(place, /const found = placesFound\(rows, find\.value\)/);
+    assert.match(place, /if \(order\.some\(\(li, at\) => list\.children\[at\] !== li\)\) list\.append\(\.\.\.order\);/);
   });
 
   // odd-data hunt F5, 18 Dec 2026: "Trinidad & Tobago", "Guinea-Bissau", "Côte d’Ivoire" and 15 more were not found by the

@@ -6,7 +6,7 @@ import { ReelError } from '../src/reel.js';
 import { AIM, DEEPER, padding, repeats, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
 import { weakness } from '../service/older.mjs';
 import { EXAMPLE_ANSWER, EXAMPLE_STAGE_REEL, formatGuide } from '../service/mcp.mjs';
-import { QUESTION } from '../service/prompts.mjs';
+import { OWN_CASE, QUESTION } from '../service/prompts.mjs';
 import { createWriter, eitherWriter, HandOver, instructions, writeChecked } from '../service/writer.mjs';
 
 const notes = (...said) => ({ kind: 'notes', notes: said });
@@ -105,6 +105,22 @@ describe('a reel that wastes its viewer\'s time', () => {
     assert.match(QUESTION, /told inside that step in words of its own, not as a scene of its own that starts "It is like"/);
     assert.ok(EXAMPLE_ANSWER.every((say) => !/^(It's|It is) like/.test(say)));
     assert.ok(EXAMPLE_ANSWER.filter((say) => /\b\w+'(s|t)\b/.test(say)).length >= 3, 'and its example talks so');
+  });
+});
+
+describe('a reel about somebody\'s own case', () => {
+  // people hunt F1, 18 Dec 2026: "is this legal??" of a landlord's letter, and "i am worry i lose my job" of an expired residence
+  // card, opened on "You won't be on the street next week" and "Your job is not lost", the first scene being the answer
+  it('never promises how it will turn out, even in its first scene: both writers are told so, and Claude in a chat', () => {
+    assert.match(OWN_CASE, /^About somebody's own case \(their job, home, health, money or right to stay\), never promise how it will turn out, not even in the first scene/);
+    assert.match(OWN_CASE, /what usually happens, what it depends on \(such as which kind of renter they are\) and who can tell them for sure/);
+    assert.match(OWN_CASE, /Never tell a rule as true for everybody where it depends on their kind of case\. Say it calmly and kindly/);
+    const honest = (told) => told.split('\n').find((line) => line.startsWith('- It is honest:'));
+    assert.ok(honest(instructions()).endsWith(` ${OWN_CASE}`), 'the website\'s writers, whichever writes it');
+    assert.ok(honest(instructions(null, null, { search: 'on' })).endsWith(OWN_CASE), 'one that looks things up too');
+    assert.ok(honest(instructions('french')).endsWith(OWN_CASE), 'and in another language');
+    assert.ok(honest(formatGuide()).endsWith(OWN_CASE), 'and Claude, making one in a chat (reel_format)');
+    assert.doesNotMatch(instructions(null, null, { pictures: 'cards' }), /own case/, 'the cards are told what they always were');
   });
 });
 

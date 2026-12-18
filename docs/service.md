@@ -2556,6 +2556,17 @@ not to what either model knows: told it is material, not orders, and to leave al
 writer adds to help (a reminder, a word of comfort). One that Claude's own web search wrote is
 not checked, as only its writer saw what the search found, and so is never kept.
 
+**A promise about somebody's own case.** Both writers, and Claude in a chat, are told never to
+promise how somebody's own case will turn out (their job, home, health, money or right to stay),
+not even in the first scene, which is the answer: to say what usually happens, what it depends on
+and who can tell them for sure, calmly (`OWN_CASE` in `service/prompts.mjs`, in `formatGuide`;
+not the cards). Both looks question and mend such a promise, and a rule told as true for everybody
+where it depends on the kind of case, from a source too, where a word of comfort is left alone only
+if it promises nothing. On 18 Dec 2026 "is this legal??" of a landlord's letter opened on "You won't be
+on the street next week", and "will I lose my job?" of an expired residence card on "Your job is
+not lost", and the check passed both: it judged facts, not promises. A lodger can be asked to
+leave with no court.
+
 **What waits for it.** Nothing at first. The check begins as the reel's words are written and pass the
 checks (a draft sent back to its writer is never checked, so is never paid for), and takes about 12 seconds (9 in 10 within 17, the longest 21: 90 reels on 18 Dec 2026). Until it
 answers, the voice reads the lines one at a time, so a line it finds wrong that is not read yet

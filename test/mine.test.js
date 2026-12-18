@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { fakeContext } from './fake-canvas.js';
+import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -195,6 +196,179 @@ describe('Your reels', () => {
     const page = /export function startMine\(\) \{([\s\S]*?)\n\}/.exec(mine)[1];
     assert.match(page, /const tidy = \(\) => dropGone\(storage, playOf, Date\.now\(\), Infinity\)\.then\(\(dropped\) => \{ if \(dropped\) draw\(\); \}\);\n {2}draw\(\);\n {2}tidy\(\);/);
     assert.match(page, /if \(e\.persisted\) \{ plays\.clear\(\); tell\(null, ''\); draw\(\); tidy\(\); \}/);
+  });
+});
+
+/**
+ * A stand-in for the few parts of a page startMine and startMineHere touch: elements made, put together, found by simple selectors
+ * (a tag, a class, an attribute, one inside another) and pressed. `stored` is its localStorage, `elsewhere(key)` what the browser
+ * tells it when another tab changes `key` there, and `put()` puts the real globals back. The service answers what `answer(path)`
+ * gives, or, without it, never, so no picture is drawn.
+ */
+function minePage(ids, { answer = null } = {}) {
+  const text = (words) => ({ nodeType: 3, textContent: words, parent: null });
+  const simple = (node, part) => {
+    const [, tag, cls, attr, value] = /^([a-z]+)?(?:\.([\w-]+))?(?:\[(\w+)="([^"]*)"\])?$/.exec(part) ?? [];
+    return node.nodeType === 1 && (!tag || node.tag === tag) && (!cls || node.classList.contains(cls)) && (!attr || node.getAttribute(attr) === value);
+  };
+  const matches = (node, selector) => selector.split(',').some((one) => {
+    const parts = one.trim().replace(/\s*>\s*/g, ' ').split(/\s+/);
+    if (!simple(node, parts.at(-1))) return false;
+    let at = node.parent, left = parts.slice(0, -1);
+    while (left.length && at) { if (simple(at, left.at(-1))) left = left.slice(0, -1); at = at.parent; }
+    return !left.length;
+  });
+  const element = (tag) => {
+    const node = {
+      ...(tag === 'canvas' ? { width: 0, height: 0, getContext: () => Object.assign(fakeContext(), { setTransform() {} }) } : {}),
+      nodeType: 1, tag, className: '', hidden: false, dataset: {}, attributes: new Map(), childNodes: [], parent: null, heard: new Map(),
+      get children() { return this.childNodes.filter((one) => one.nodeType === 1); },
+      get firstChild() { return this.childNodes[0] ?? null; },
+      get textContent() { return this.childNodes.map((one) => one.textContent).join(''); },
+      set textContent(words) { this.childNodes = words ? [text(words)] : []; },
+      get classList() { return { contains: (cls) => node.className.split(/\s+/).includes(cls) }; },
+      append(...nodes) { for (const one of nodes) { const child = typeof one === 'string' ? text(one) : one; child.parent?.childNodes.splice(child.parent.childNodes.indexOf(child), 1); child.parent = this; this.childNodes.push(child); } },
+      replaceChildren(...nodes) { for (const one of this.childNodes) one.parent = null; this.childNodes = []; this.append(...nodes); },
+      replaceWith(other) { const at = this.parent.childNodes.indexOf(this); other.parent?.childNodes.splice(other.parent.childNodes.indexOf(other), 1); this.parent.childNodes[at] = other; other.parent = this.parent; this.parent = null; },
+      setAttribute(name, value) { this.attributes.set(name, String(value)); },
+      getAttribute(name) { return this.attributes.get(name) ?? (typeof this[name] === 'string' ? this[name] : null); },
+      addEventListener(type, handler) { this.heard.set(type, handler); },
+      click() { this.heard.get('click')?.({ button: 0, preventDefault() {} }); },
+      focus() { globalThis.document.activeElement = this; },
+      setSelectionRange() {},
+      matches(selector) { return matches(this, selector); },
+      closest(selector) { for (let at = this; at; at = at.parent) if (at.nodeType === 1 && matches(at, selector)) return at; return null; },
+      contains(other) { for (let at = other; at; at = at.parent) if (at === this) return true; return false; },
+      querySelectorAll(selector) { return this.childNodes.filter((one) => one.nodeType === 1).flatMap((one) => [...(matches(one, selector) ? [one] : []), ...one.querySelectorAll(selector)]); },
+      querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
+    };
+    return node;
+  };
+  const elements = new Map(ids.map((id) => [id, Object.assign(element(id.endsWith('list') ? 'ul' : 'div'), { id })]));
+  elements.get('mine')?.append(elements.get('mine-list'));
+  const stored = new Map(), handlers = new Map(), body = element('body');
+  const kept = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'fetch', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  set('document', { documentElement: { dataset: {} }, getElementById: (id) => elements.get(id) ?? null, createElement: element, body, activeElement: body });
+  set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
+  set('addEventListener', (type, handler) => { handlers.set(type, [...(handlers.get(type) ?? []), handler]); });
+  set('fetch', answer ? async (path) => answer(path) : () => new Promise(() => {}));
+  set('navigator', { onLine: true });
+  const put = () => {
+    for (const [name, was] of Object.entries(kept)) {
+      if (was) Object.defineProperty(globalThis, name, was);
+      else delete globalThis[name];
+    }
+  };
+  const elsewhere = (key) => { for (const handler of handlers.get('storage') ?? []) handler({ key }); };
+  // the names of the reels shown, as their posters say them
+  const shown = (list) => list.querySelectorAll('.poster-title').map((title) => title.textContent);
+  const press = (within, words) => within.querySelectorAll('button').find((one) => one.firstChild?.textContent === words).click();
+  return { elements, stored: globalThis.localStorage, elsewhere, shown, press, put };
+}
+
+describe('Your reels, open in two tabs', () => {
+  // people hunt F3, 18 Dec 2026: Your reels, opened before a reel was made in the next tab, said "No reels yet." beside it until reloaded
+  it('shows a reel made in another tab as soon as it is made, and one renamed or taken off there too', () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none']);
+    try {
+      const list = page.elements.get('mine-list'), block = page.elements.get('mine'), none = page.elements.get('mine-none');
+      startMine();
+      assert.deepEqual([block.hidden, none.hidden, page.shown(list)], [true, false, []], 'No reels yet.');
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      page.elsewhere('pixelreel-place');
+      assert.deepEqual(page.shown(list), [], 'something else changed there: nothing to draw');
+      page.elsewhere(MINE);
+      assert.deepEqual([block.hidden, none.hidden, page.shown(list)], [false, true, ['The water cycle']]);
+      updateMine(page.stored, id(1), { name: 'Rain' });
+      rememberMine(page.stored, { id: id(2), title: 'Volcanoes', key: 'k2' });
+      page.elsewhere(MINE);
+      assert.deepEqual(page.shown(list), ['Volcanoes', 'Rain']);
+      forgetMine(page.stored, id(2));
+      page.elsewhere(null);   // or the site's storage emptied
+      assert.deepEqual(page.shown(list), ['Rain']);
+    } finally {
+      page.put();
+    }
+  });
+
+  it('keeps a name being changed here, and shows what another tab did once it is saved or let be', () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none']);
+    try {
+      const list = page.elements.get('mine-list');
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      startMine();
+      page.press(list, 'Rename');
+      assert.ok(list.querySelector('.mine-rename'));
+      rememberMine(page.stored, { id: id(2), title: 'Volcanoes', key: 'k2' });
+      page.elsewhere(MINE);
+      assert.ok(list.querySelector('.mine-rename'), 'the box is still open');
+      assert.deepEqual(page.shown(list), ['The water cycle']);
+      page.press(list, 'Cancel');
+      assert.deepEqual(page.shown(list), ['Volcanoes', 'The water cycle']);
+      assert.equal(globalThis.document.activeElement.firstChild.textContent, 'Rename', 'and the keyboard is back on its Rename');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('keeps the keyboard on the same button when another tab changes the list', () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none']);
+    try {
+      const list = page.elements.get('mine-list');
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      startMine();
+      list.querySelectorAll('button').find((one) => one.firstChild.textContent === 'Delete').focus();
+      rememberMine(page.stored, { id: id(2), title: 'Volcanoes', key: 'k2' });
+      page.elsewhere(MINE);
+      const focused = globalThis.document.activeElement;
+      assert.equal(focused.firstChild.textContent, 'Delete');
+      assert.equal(focused.closest('li').querySelector('.poster-title').textContent, 'The water cycle');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('asks the service again of a reel that was still being made, as the list is drawn again, and never again of one that is ready', async () => {
+    // the reel made in the next tab was shown WRITING, and still was once it was ready, as what the service said was kept for the visit
+    const asked = [], states = { [id(1)]: ['writing', 'recording', 'ready'], [id(2)]: ['ready'] };
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], {
+      answer: (path) => {
+        const reel = path.split('/')[2], said = states[reel];
+        asked.push(reel);
+        return { ok: true, status: 200, json: async () => ({ state: said.length > 1 ? said.shift() : said[0] }) };
+      }
+    });
+    const settle = () => new Promise((done) => setTimeout(done, 10));
+    const times = (reel) => asked.filter((one) => one === reel).length;
+    try {
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      rememberMine(page.stored, { id: id(2), title: 'Volcanoes', key: 'k2' });
+      startMine();
+      await settle();
+      assert.deepEqual([times(id(1)), times(id(2))], [1, 1], 'once each as the page opens, for its picture and for whether it has gone');
+      for (const now of [[2, 1], [3, 1], [3, 1]]) {
+        page.elsewhere(MINE);   // its page, in the next tab, moved it to the top as it became ready
+        await settle();
+        assert.deepEqual([times(id(1)), times(id(2))], now);
+      }
+    } finally {
+      page.put();
+    }
+  });
+
+  it('shows the home page\'s newest, from the first one made in another tab', () => {
+    const page = minePage(['mine-here-list']);
+    try {
+      const list = page.elements.get('mine-here-list');
+      startMineHere();
+      assert.deepEqual([globalThis.document.documentElement.dataset.mine, page.shown(list)], [undefined, []]);
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      page.elsewhere(MINE);
+      assert.deepEqual([globalThis.document.documentElement.dataset.mine, page.shown(list)], ['yes', ['The water cycle']]);
+    } finally {
+      page.put();
+    }
   });
 });
 

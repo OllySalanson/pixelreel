@@ -221,11 +221,23 @@ export async function deleteMine(storage, reel, { ask = fetch } = {}) {
   return status === 200 ? 'deleted' : 'gone';
 }
 
-/** What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn. */
+/**
+ * What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn, once it is
+ * settled: of one still being made, or not reached, the answer is let go, so the list drawn again asks afresh. A reel made in
+ * another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
+ * which draws it again: its poster said WRITING until the page was reloaded.
+ */
 function askPlay(plays, id) {
-  if (!plays.has(id)) plays.set(id, fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null));
+  if (!plays.has(id)) {
+    const asked = fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
+    plays.set(id, asked);
+    asked.then((play) => { if ((!play || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
+  }
   return plays.get(id);
 }
+
+/** The states of a reel still being made. */
+const MAKING = ['writing', 'queued', 'recording'];
 
 /** Puts the picture of reel `id` in its poster (reelPoster), from what the service says of it (askPlay). */
 function drawPicture(poster, id, plays) {
@@ -243,7 +255,7 @@ function drawPicture(poster, id, plays) {
       px.stars(3);
       px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
       const sign = !play ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
-        : play.state === 'ready' ? CANNOT_PLAY.sign : ['writing', 'queued', 'recording'].includes(play.state) ? waitingFor(play).sign : null;
+        : play.state === 'ready' ? CANNOT_PLAY.sign : MAKING.includes(play.state) ? waitingFor(play).sign : null;
       if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed', 'ready'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
       return;
     }
@@ -293,7 +305,8 @@ export function startMineHere() {
   const storage = mineStorage(), plays = new Map();
   const draw = () => {
     const reels = readMine(storage).slice(0, HOME_MOST);
-    if (!reels.length) delete document.documentElement.dataset.mine;
+    if (reels.length) document.documentElement.dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
+    else delete document.documentElement.dataset.mine;
     list.replaceChildren(...reels.map((reel) => {
       const item = document.createElement('li'), poster = minePoster(reel);
       item.className = 'mine-reel';
@@ -312,7 +325,15 @@ export function startMineHere() {
   freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
   // coming back with Back finds the reel just made, and asks afresh how each one is
   addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); draw(); tidy(); } });
+  // a reel made, renamed or taken off in another tab is here too (elsewhere)
+  addEventListener('storage', (e) => { if (elsewhere(e)) draw(); });
 }
+
+/**
+ * True where storage event `e` says another tab has changed the list (MINE), or emptied the site's storage. Your reels, open in
+ * one tab, said "No reels yet." beside the reel just made in the next, until it was reloaded (people hunt F3, 18 Dec 2026).
+ */
+const elsewhere = (e) => e.key === MINE || e.key === null;
 
 /**
  * Shows the list on the page of your reels (/yours), in the block <div id="mine">, with
@@ -482,4 +503,15 @@ export function startMine() {
   freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is
   addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); tell(null, ''); draw(); tidy(); } });
+  // a reel made, renamed or taken off in another tab is in the list as soon as it is (elsewhere), but not while a name is being
+  // changed or a delete asked about here: closing either draws the list as it is by then. The keyboard stays where it was
+  addEventListener('storage', (e) => {
+    if (!elsewhere(e) || list.querySelector('.mine-rename, .mine-sure')) return;
+    const was = list.contains(document.activeElement) ? document.activeElement : null, href = was?.closest('li')?.querySelector('a')?.getAttribute('href');
+    draw();
+    const item = href ? list.querySelector(`a[href="${href}"]`)?.closest('li') : null;
+    if (!item) return;
+    const again = was.matches('a') ? item.querySelector('a') : [...item.querySelectorAll('.mine-keys button')].find((key) => seen(key) === seen(was));
+    again?.focus({ preventScroll: true });
+  });
 }
