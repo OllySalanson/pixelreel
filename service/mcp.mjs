@@ -17,6 +17,7 @@ import { clockTime } from '../src/timing.js';
 import { bankPlaces } from './bank.mjs';
 import { AIM, USUAL } from './depth.mjs';
 import { LIMITS } from './limits.mjs';
+import { HOLD } from './money.mjs';
 import { promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
 import { BusyError, byAccent, languageName } from './reels.mjs';
 import { TOPICS } from './daybook.mjs';
@@ -520,7 +521,7 @@ function describe(status, baseUrl) {
  * An MCP server for `reels` (a Reels), giving links on `baseUrl` (such as https://pixelreel.example).
  * `limits` ({ reels, videos }, each a RateLimit) count what `client` (the caller's address) asks for.
  */
-export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, version = '0.1.0', log = (line) => console.error(line) }) {
+export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, money = null, version = '0.1.0', log = (line) => console.error(line) }) {
   const art = `${baseUrl}/site/art`;
   const server = new Server(
     {
@@ -591,6 +592,9 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
       case 'make_reel': {
         const refused = limits?.reels.check(client);
         if (refused) return failure(`No more reels for now. ${refused}`);
+        // its voice and pictures are paid for, so it is held against the day's safety stop where there is one (money.mjs)
+        const held = money ? await money.hold(HOLD.connector) : null;
+        if (held?.refused) return failure(held.refused === 'stop' ? 'Pixel Reel has made as many reels as it can today. Try again tomorrow.' : 'Pixel Reel cannot make a reel just now. Try again in a while.');
         try {
           // every reel made here is in the one format, so one that does not say is not sent back for it
           // not part of the reel: which earlier reel this one is a change to, the language it is in, and who reads it
@@ -603,8 +607,10 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
             { improves: word(improves) && reelId(improves), language: typeof language === 'string' ? languageNamed(language) : null, narrator: word(narrator)?.trim().toLowerCase(), wishes, topic: word(topic), owned: true });
           limits?.reels.count(client);   // only a reel that is made counts: one sent back to be fixed does not
+          if (held) money.bind(held.ticket, made.id);
           return describe(made, baseUrl);
         } catch (err) {
+          if (held) money.end(held.ticket);
           if (err instanceof ReelError) return failure(`This reel has problems. Fix them all, then call make_reel again:\n- ${err.problems.join('\n- ')}`);
           if (err instanceof BusyError) return failure(err.message);
           throw err;

@@ -1,0 +1,690 @@
+// The front door (service/door.mjs): the robot check, accounts, allowances and the day's money, behind PIXELREEL_DOOR=1,
+// and that with it off nothing on the website changes.
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, THROWAWAY } from '../service/accounts.mjs';
+import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
+import { allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
+import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
+import { RateLimit } from '../service/limits.mjs';
+import { HOLD, Money, penceOf, SPEECHIFY_CENTS } from '../service/money.mjs';
+import { Reels } from '../service/reels.mjs';
+import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
+import { createService } from '../service/server.mjs';
+import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
+
+const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+const SECRET = 'a door secret of more than thirty-two letters';
+const DAY = Date.parse('2026-12-18T12:00:00Z');
+
+const tea = {
+  format: 'pixelreel/1',
+  title: 'Tea',
+  scenes: [{ title: 'Kettle', caption: 'Boil it.', say: 'Boil the kettle.', picture: { type: 'big', text: 'BOIL' } }]
+};
+
+/** Stands in for npm run voices, as Speechify would: `characters` read. */
+async function fakeRecord(dir) {
+  const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+  mkdirSync(join(dir, 'audio'), { recursive: true });
+  const clips = reel.scenes.map((s, i) => ({ text: s.say ?? s.caption, file: `clip${i}.mp3`, seconds: 6 }));
+  clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+  writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+  return { characters: 1000 };
+}
+
+/** Cloudflare's siteverify, as its test keys behave: a token "good:<action>:<n>" passes, once; "down" cannot be reached; the rest fail. */
+function fakeCloudflare(hostname = 'reels.example') {
+  const asked = [], seen = new Set();
+  const fetch = async (url, { body }) => {
+    const form = new URLSearchParams(body), token = form.get('response');
+    asked.push(Object.fromEntries(form));
+    if (token === 'down') throw new Error('connect ECONNREFUSED');
+    if (!token.startsWith('good:')) return Response.json({ success: false, 'error-codes': ['invalid-input-response'] });
+    if (seen.has(token)) return Response.json({ success: false, 'error-codes': ['timeout-or-duplicate'] });
+    seen.add(token);
+    return Response.json({ success: true, hostname, action: token.split(':')[1] });
+  };
+  return { fetch, asked };
+}
+
+describe('the front door\'s settings', () => {
+  const on = { PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory' };
+
+  it('are off unless switched on, and then keep today\'s limits until each allowance is set', () => {
+    assert.equal(doorSettings({}), null);
+    assert.equal(doorSettings({ ...on, PIXELREEL_DOOR: '0' }), null);
+    const set = doorSettings(on);
+    assert.deepEqual({ without: set.without, plans: set.plans, pot: set.pot, stop: set.stop, google: set.google }, { without: null, plans: { free: null }, pot: null, stop: null, google: null });
+    assert.equal(set.perConnection, 5);
+  });
+
+  it('say what is missing or wrong, so the service can stay off and say why', () => {
+    for (const name of ['PIXELREEL_TURNSTILE_SITEKEY', 'PIXELREEL_TURNSTILE_SECRET', 'PIXELREEL_DOOR_SECRET']) assert.throws(() => doorSettings({ ...on, [name]: '' }), new RegExp(name));
+    assert.throws(() => doorSettings({ ...on, PIXELREEL_DOOR_SECRET: 'short' }), /at least 32/);
+    assert.throws(() => doorSettings({ ...on, PIXELREEL_DOOR_DB: '' }), /PIXELREEL_FIRESTORE_PROJECT/);
+    assert.throws(() => doorSettings({ ...on, PIXELREEL_GOOGLE_CLIENT_ID: 'id' }), /PIXELREEL_GOOGLE_SECRET/);
+    assert.throws(() => doorSettings({ ...on, PIXELREEL_REELS_WITHOUT_ACCOUNT: 'three' }), /3\/day or 40\/month/);
+    assert.throws(() => doorSettings({ ...on, PIXELREEL_STOP: 'ten pounds' }), /PIXELREEL_STOP/);
+  });
+
+  it('take every allowance as a number in a day or a month, and a plan of any name, for paid plans to come', () => {
+    const set = doorSettings({ ...on, PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '40/month', PIXELREEL_REELS_PLAN_FAMILY: '300 / month', PIXELREEL_REELS_PER_CONNECTION: '8', PIXELREEL_FREE_POT: '2', PIXELREEL_STOP: '£12.50' });
+    assert.deepEqual(set.without, { most: 1, period: 'day' });
+    assert.deepEqual(set.plans, { free: { most: 40, period: 'month' }, family: { most: 300, period: 'month' } });
+    assert.equal(set.perConnection, 8);
+    assert.deepEqual([set.pot, set.stop], [200, 1250], 'in pence');
+    assert.equal(allowanceOf('', 'X'), null);
+    assert.equal(poundsOf(undefined, 'X'), null);
+  });
+});
+
+describe('an internet connection, as it is counted', () => {
+  it('is an IPv4 address, or an IPv6 address\'s first half, as a home is given a whole /64', () => {
+    assert.equal(connectionOf('203.0.113.9'), '203.0.113.9');
+    assert.equal(connectionOf('::ffff:203.0.113.9'), '203.0.113.9');
+    assert.equal(connectionOf('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2::/64');
+    assert.equal(connectionOf('2001:db8:1:2::9'), connectionOf('2001:0db8:0001:0002:ffff::1'), 'however it is written');
+    assert.notEqual(connectionOf('2001:db8:1:3::9'), connectionOf('2001:db8:1:2::9'));
+  });
+
+  it('lists a device\'s reels for the day or month it is in, and only real ids', () => {
+    assert.deepEqual(madeOn('2026-12-18.aaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbb', '2026-12-18'), ['aaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbb']);
+    assert.deepEqual(madeOn('2026-12-17.aaaaaaaaaaaaaaaaaaaaaa', '2026-12-18'), [], 'yesterday\'s count for nothing today');
+    assert.deepEqual(madeOn('2026-12-18.<script>', '2026-12-18'), []);
+  });
+});
+
+describe('an email address for an account', () => {
+  it('is one address however it is written, so one inbox is one account', () => {
+    assert.equal(emailOf(' Jo.Bloggs+reels@GoogleMail.com ').key, 'jobloggs@gmail.com');
+    assert.equal(emailOf('jo+x@example.org').key, 'jo@example.org');
+    assert.equal(emailOf('Jo@Example.org').to, 'jo@example.org', 'sent to in small letters, as every inbox takes it');
+    assert.equal(accountIdOf(emailOf('j.o@gmail.com').key), accountIdOf(emailOf('jo+1@gmail.com').key));
+  });
+
+  it('is never a throwaway one, nor one of its own names', () => {
+    assert.ok(THROWAWAY.size > 1000);
+    for (const address of ['jo@mailinator.com', 'jo@guerrillamail.com', 'jo@any.mailinator.com']) assert.throws(() => emailOf(address), AccountError, address);
+    for (const everyday of ['gmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'hotmail.co.uk']) assert.ok(!THROWAWAY.has(everyday), everyday);
+    for (const bad of ['', 'jo', 'jo@', '@x.com', 'jo@localhost', 'a b@x.com', `${'x'.repeat(250)}@x.com`]) assert.throws(() => emailOf(bad), AccountError, bad);
+  });
+
+  it('must have somewhere to receive email, unless that cannot be told', async () => {
+    const nowhere = async () => { throw Object.assign(new Error('no'), { code: 'ENOTFOUND' }); };
+    assert.equal(await mailable('nowhere.example', { resolve: nowhere }), false);
+    assert.equal(await mailable('null.example', { resolve: async () => [{ exchange: '', priority: 0 }] }), false, 'a null MX says it takes none');
+    assert.equal(await mailable('x.example', { resolve: async () => [{ exchange: 'mx.x.example', priority: 10 }] }), true);
+    assert.equal(await mailable('slow.example', { resolve: async () => { throw Object.assign(new Error('timeout'), { code: 'ETIMEOUT' }); } }), true, 'a slow DNS is not held against anybody');
+  });
+});
+
+describe('accounts', () => {
+  it('are one small record, with a plan, made the first time somebody signs in', async () => {
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY });
+    const first = await accounts.signIn(emailOf('jo@example.org'), 'email');
+    assert.equal(first.new, true);
+    assert.deepEqual(db.docs.get(`accounts/${first.id}`).data, { email: 'jo@example.org', plan: 'free', via: 'email', joined: '2026-12-18', seen: '2026-12-18', made: { period: '', count: 0 } });
+    const again = await accounts.signIn(emailOf('jo@example.org'), 'google');
+    assert.equal(again.id, first.id);
+    assert.equal(again.new, undefined);
+    assert.equal((await accounts.find(first.id)).plan, 'free');
+    assert.equal(await accounts.find('nobody'), null);
+  });
+
+  it('count new reels against an allowance in a day or a month, and give back what was never made', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => now });
+    const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
+    const day = { most: 2, period: 'day' };
+    assert.equal(await accounts.take(id, day), true);
+    assert.equal(await accounts.take(id, day), true);
+    assert.equal(await accounts.take(id, day), false);
+    await accounts.giveBack(id, day);
+    assert.equal(await accounts.take(id, day), true);
+    now += 86_400_000;
+    assert.equal(await accounts.take(id, day), true, 'a new day');
+    assert.equal(accounts.made(await accounts.find(id), day), 1);
+    assert.equal(await accounts.take('x'.repeat(32), day), null, 'no such account');
+  });
+
+  it('take two reels counted at once as two', async () => {
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY });
+    const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
+    const said = await Promise.all(Array.from({ length: 6 }, () => accounts.take(id, { most: 4, period: 'month' })));
+    assert.equal(said.filter(Boolean).length, 4);
+  });
+
+  it('close at once, keeping only the count, so closing makes no new room', async () => {
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY });
+    const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
+    await accounts.take(id, { most: 2, period: 'day' });
+    await accounts.close(id);
+    assert.deepEqual(db.docs.get(`accounts/${id}`).data, { closed: true, made: { period: '2026-12-18', count: 1 } }, 'no address');
+    assert.equal(await accounts.find(id), null);
+    const back = await accounts.signIn(emailOf('jo@example.org'), 'email');
+    assert.equal(back.new, true);
+    assert.equal(accounts.made(back, { period: 'day' }), 1);
+  });
+});
+
+describe('sign-in links', () => {
+  it('keep no address in the database: it is sealed in the link, or typed again with the number', async () => {
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => DAY });
+    const email = emailOf('Jo@example.org');
+    const { code, number } = await signIns.ask(email);
+    assert.match(number, /^\d{6}$/);
+    assert.doesNotMatch(JSON.stringify([...db.docs.values()]), /example\.org|Jo@/i);
+    assert.equal(await signIns.byLink(code), 'jo@example.org');
+    assert.equal(await signIns.byLink(code), null, 'once');
+  });
+
+  it('work only as sent, for half an hour, and the number five tries at most', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const { code } = await signIns.ask(email);
+    const [id, secret, sealed] = code.split('.');
+    assert.equal(await signIns.byLink(`${id}.${secret}.${sealed.slice(0, -2)}xx`), null, 'a sealed address changed');
+    assert.equal(await signIns.byLink(`${id}.${'A'.repeat(32)}.${sealed}`), null);
+    assert.equal(await new SignIns({ db, secret: `${SECRET}!`, now: () => now }).byLink(code), null, 'sealed by another service');
+    now += 31 * 60_000;
+    assert.equal(await signIns.byLink(code), null, 'too late');
+    now += 60_000;
+    const { number } = await signIns.ask(email);
+    for (let i = 0; i < 5; i++) assert.equal(await signIns.byNumber(email, number === '000000' ? '111111' : '000000'), null);
+    assert.equal(await signIns.byNumber(email, number), null, 'five wrong, and the right one is no good either');
+  });
+
+  it('are sent to one address only so often', async () => {
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    await signIns.ask(email);
+    await assert.rejects(signIns.ask(email), AccountError, 'not twice in 30 seconds');
+    for (let i = 0; i < 2; i++) { now += 60_000; await signIns.ask(email); }
+    now += 60_000;
+    await assert.rejects(signIns.ask(email), AccountError, 'three an hour');
+  });
+});
+
+describe('a signed-in browser', () => {
+  it('holds a cookie only the service can make, for half a year', () => {
+    let now = DAY;
+    const sessions = new Sessions({ secret: SECRET, now: () => now });
+    const cookie = sessions.cookie('a'.repeat(32));
+    assert.match(cookie, /^pixelreel_account=v1\.a{32}\.\d+\.[\w-]+; Path=\/; Max-Age=15552000; HttpOnly; SameSite=Lax; Secure$/);
+    const value = decodeURIComponent(cookie.split(';')[0].split('=')[1]);
+    const req = (v) => ({ headers: { cookie: `x=1; pixelreel_account=${encodeURIComponent(v)}` } });
+    assert.equal(sessions.of(req(value)), 'a'.repeat(32));
+    assert.equal(sessions.of(req(value.replace('v1.a', 'v1.b'))), null, 'changed');
+    assert.equal(new Sessions({ secret: `${SECRET}!` }).of(req(value)), null, 'another service\'s');
+    now += 181 * 86_400_000;
+    assert.equal(sessions.of(req(value)), null, 'run out');
+  });
+});
+
+describe('Resend\'s free hundred emails a day', () => {
+  it('keep sign-in links first: everything else may use 60 of them', async () => {
+    const budget = new MailBudget({ db: new MemoryDb(), perDay: 100, others: 60, now: () => DAY });
+    let others = 0, signIns = 0;
+    for (let i = 0; i < 80; i++) if (await budget.take('other')) others++;
+    for (let i = 0; i < 80; i++) if (await budget.take('sign-in')) signIns++;
+    assert.deepEqual([others, signIns], [60, 40]);
+    const sent = [];
+    await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today/);
+    assert.equal(sent.length, 0);
+  });
+
+  it('say the sign-in number in the subject, and the link, in plain words', () => {
+    const mail = signInMail({ to: 'jo@example.org', number: '123456', link: 'https://reels.example/#signin=abc' });
+    assert.equal(mail.subject, 'Pixel Reel sign-in: 123456');
+    assert.match(mail.text, /123456/);
+    assert.match(mail.text, /https:\/\/reels\.example\/#signin=abc/);
+  });
+});
+
+describe('the robot check', () => {
+  it('passes a token once, for this site and this action, and says why it did not otherwise', async () => {
+    const cloudflare = fakeCloudflare();
+    const check = createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch });
+    assert.deepEqual(await check(undefined), { ok: false, why: 'none' });
+    assert.deepEqual(await check('x'.repeat(2049)), { ok: false, why: 'none' }, 'too long to be one');
+    assert.deepEqual(await check('forged'), { ok: false, why: 'invalid-input-response' });
+    assert.deepEqual(await check('good:make:1', { address: '203.0.113.9' }), { ok: true });
+    assert.equal(cloudflare.asked.at(-1).remoteip, '203.0.113.9');
+    assert.deepEqual(await check('good:make:1'), { ok: false, why: 'again' }, 'never twice, even within Cloudflare\'s few seconds');
+    assert.deepEqual(await check('good:email:2', { action: 'make' }), { ok: false, why: 'other-action' });
+    assert.deepEqual(await check('down'), { ok: false, why: 'unreached' });
+    const elsewhere = createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: fakeCloudflare('evil.example').fetch });
+    assert.deepEqual(await elsewhere('good:make:3'), { ok: false, why: 'elsewhere' });
+  });
+
+  it('takes Cloudflare\'s test keys, which answer for example.com', async () => {
+    for (const secret of [TURNSTILE_TEST.secretPasses, TURNSTILE_TEST.secretFails, TURNSTILE_TEST.secretSpent]) assert.ok(isTestSecret(secret), secret);
+    assert.ok(!isTestSecret('0x4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'));
+    const check = createRobotCheck({ secret: TURNSTILE_TEST.secretPasses, hostname: 'localhost', fetch: async () => Response.json({ success: true, hostname: 'example.com' }) });
+    assert.deepEqual(await check(TURNSTILE_TEST.token), { ok: true });
+    assert.deepEqual(await check(TURNSTILE_TEST.token), { ok: true }, 'the test keys\' one dummy token, every time');
+    const live = createRobotCheck({ secret: 'live-secret', hostname: 'localhost', fetch: fakeCloudflare('example.com').fetch });
+    assert.deepEqual(await live('good:make:5'), { ok: false, why: 'elsewhere' }, 'but a live key must answer for this site');
+  });
+});
+
+describe('the day\'s money', () => {
+  it('holds what a reel may cost, so reels made at once cannot pass the stop between them', async () => {
+    const money = new Money({ stop: 20, now: () => DAY });
+    const a = await money.hold(HOLD.website), b = await money.hold(HOLD.website);
+    assert.ok(a.ticket && b.ticket);
+    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' }, '8 + 8 + 8 is past 20');
+    money.bind(a.ticket, 'reel-a');
+    await money.spend(2 / penceOf(1), { reel: 'reel-a' });   // 2p
+    money.end('reel-a');
+    assert.ok((await money.hold(HOLD.website)).ticket, 'once one ends, only what it spent counts');
+  });
+
+  it('keeps reels for people without an account to the free pot, and asks them to sign in past it', async () => {
+    const money = new Money({ pot: 10, now: () => DAY });
+    const free = await money.hold(HOLD.website, { free: true });
+    assert.ok(free.ticket);
+    assert.deepEqual(await money.hold(HOLD.website, { free: true }), { refused: 'pot' });
+    assert.ok((await money.hold(HOLD.website)).ticket, 'an account\'s reel is not the pot\'s');
+  });
+
+  it('counts every call that is paid for, alarms once at three quarters, and says when the stop is reached', async () => {
+    const told = [], logged = [], db = new MemoryDb();
+    const money = new Money({ stop: 100, db, now: () => DAY, log: (line) => logged.push(line), tell: async (subject) => { told.push(subject); } });
+    await money.spend(70 / penceOf(1));
+    assert.equal(told.length, 0);
+    await money.spend(6 / penceOf(1));
+    await money.spend(1 / penceOf(1));
+    assert.deepEqual(told, ['Pixel Reel: three quarters of the day\'s money is spent']);
+    assert.ok(logged.some((line) => line.startsWith('money: ALARM:')));
+    await money.spend(20 / penceOf(1));
+    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' });
+    await money.hold(HOLD.website);
+    assert.equal(told.length, 2, 'the stop told once');
+    assert.equal(db.docs.get('days/2026-12-18').data.spent, 9700, 'in hundredths of a penny');
+    assert.ok(Math.abs((await money.sums()).spent - 97) < 0.01);
+  });
+
+  it('while the day\'s sums cannot be read, lets a quarter of the stop and the pot through, and counts what was spent once they can be', async () => {
+    const db = new MemoryDb(), logged = [];
+    await db.add('days/2026-12-18', { spent: 5000 });   // 50p, spent before the service started again
+    db.fail = new Error('unreachable');
+    let now = DAY;
+    const money = new Money({ stop: 100, pot: 40, db, now: () => now, log: (line) => logged.push(line) });
+    const tickets = [];
+    for (let i = 0; i < 3; i++) tickets.push((await money.hold(HOLD.website)).ticket);
+    assert.ok(tickets.every(Boolean), 'not every reel stopped');
+    assert.deepEqual(await money.hold(HOLD.website), { refused: 'stop' }, 'a quarter of the £1 stop: three 8p holds, not four');
+    for (const ticket of tickets) money.end(ticket);
+    assert.ok((await money.hold(HOLD.website, { free: true })).ticket);
+    assert.deepEqual(await money.hold(HOLD.website, { free: true }), { refused: 'pot' }, 'a quarter of the 40p pot: one');
+    await money.spend(10 / penceOf(1));
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal(logged.filter((line) => line.startsWith('money: the day\'s sums could not be read')).length, 1, 'said once, not at every reel');
+    assert.ok(!logged.some((line) => line.startsWith('money: STOP:')), 'a quarter reached is not the day\'s stop');
+    db.fail = null;
+    assert.equal((await money.sums()).unsure, true, 'not read again at once');
+    now += 31_000;
+    const sums = await money.sums();
+    assert.equal(sums.unsure, false);
+    assert.ok(Math.abs(sums.spent - 60) < 0.01, 'the 50p before, and the 10p spent while they could not be read');
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal(db.docs.get('days/2026-12-18').data.spent, 6000, 'and the 10p added in the database too');
+  });
+
+  it('prices Speechify\'s reading by the letter, as billed', () => {
+    assert.equal(Math.round(penceOf(1000 * SPEECHIFY_CENTS) * 1000) / 1000, 1.125);   // a long reel's thousand letters: about a penny
+  });
+});
+
+describe('Firestore, by its web address', () => {
+  const calls = [];
+  const answers = [];
+  const fetch = async (url, init) => { calls.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null, auth: init.headers.authorization }); return answers.shift(); };
+  const db = new FirestoreDb({ project: 'pixelreel-515501', token: async () => 'tok', fetch });
+  const root = 'https://firestore.googleapis.com/v1/projects/pixelreel-515501/databases/(default)/documents';
+
+  it('makes a record only if there is none, and changes one only as it was read', async () => {
+    answers.push(new Response('{}', { status: 200 }), new Response('{"error":{"status":"ALREADY_EXISTS"}}', { status: 409 }));
+    assert.equal(await db.create('accounts/abc', { plan: 'free', made: { count: 1 } }), true);
+    assert.equal(await db.create('accounts/abc', { plan: 'free' }), false);
+    assert.equal(calls[0].url, `${root}/accounts?documentId=abc`);
+    assert.deepEqual(fromFields(calls[0].body.fields), { plan: 'free', made: { count: 1 } });
+    assert.equal(calls[0].auth, 'Bearer tok');
+    answers.push(new Response('{"error":{"status":"FAILED_PRECONDITION"}}', { status: 400 }));
+    assert.equal(await db.put('accounts/abc', { plan: 'free' }, { version: '2026-12-18T12:00:00.000001Z' }), false);
+    assert.equal(calls.at(-1).url, `${root}/accounts/abc?currentDocument.updateTime=2026-12-18T12%3A00%3A00.000001Z`);
+    assert.equal(calls.at(-1).method, 'PATCH');
+  });
+
+  it('adds to sums in one write that makes the record if it is not there', async () => {
+    answers.push(new Response('{}', { status: 200 }));
+    await db.add('days/2026-12-18', { spent: 75, free: 75 });
+    const { url, body } = calls.at(-1);
+    assert.equal(url, 'https://firestore.googleapis.com/v1/projects/pixelreel-515501/databases/(default)/documents:commit');
+    assert.deepEqual(body.writes[0].updateMask, { fieldPaths: [] });
+    assert.deepEqual(body.writes[0].updateTransforms, [{ fieldPath: 'spent', increment: { integerValue: '75' } }, { fieldPath: 'free', increment: { integerValue: '75' } }]);
+  });
+
+  it('reads back what it wrote, and refuses any other kind of record name', async () => {
+    const fields = toFields({ email: 'jo@example.org', made: { period: '2026-12', count: 3 }, sent: [1, 2], gone: null, closed: true });
+    answers.push(Response.json({ fields, updateTime: 't1' }), new Response('', { status: 404 }));
+    assert.deepEqual(await db.get('accounts/abc'), { data: { email: 'jo@example.org', made: { period: '2026-12', count: 3 }, sent: [1, 2], gone: null, closed: true }, version: 't1' });
+    assert.equal(await db.get('accounts/none'), null);
+    await assert.rejects(db.get('../admin/x'), /is not a doc the database takes/);
+  });
+});
+
+describe('Continue with Google', () => {
+  it('goes there and back with the trip in a signed cookie, and takes only a checked address for this client and this trip', async () => {
+    const sessions = new Sessions({ secret: SECRET, now: () => DAY });
+    let idToken = null;
+    const fetch = async () => Response.json({ id_token: idToken });
+    const google = createGoogle({ clientId: 'client', clientSecret: 'secret', baseUrl: 'https://reels.example', sessions, fetch, now: () => DAY });
+    const { location, cookie } = google.start('/r/abc');
+    const sent = new URL(location);
+    assert.equal(sent.searchParams.get('redirect_uri'), 'https://reels.example/account/google/back');
+    assert.equal(sent.searchParams.get('code_challenge_method'), 'S256');
+    assert.equal(sent.searchParams.get('scope'), 'openid email');
+    const req = { headers: { cookie: cookie.split(';')[0] } };
+    const back = (state = sent.searchParams.get('state')) => new URLSearchParams({ state, code: 'c' });
+    const token = (said) => `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: DAY / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'jo@gmail.com', email_verified: true, ...said })).toString('base64url')}.y`;
+    idToken = token({});
+    assert.deepEqual(await google.finish(req, back()), { email: 'jo@gmail.com', back: '/r/abc' });
+    await assert.rejects(google.finish(req, back('another')), AccountError, 'another trip');
+    await assert.rejects(google.finish({ headers: {} }, back()), AccountError, 'no cookie');
+    for (const wrong of [{ aud: 'other' }, { nonce: 'other' }, { iss: 'https://evil.example' }, { exp: DAY / 1000 - 1 }, { email_verified: false }]) {
+      idToken = token(wrong);
+      await assert.rejects(google.finish(req, back()), AccountError, JSON.stringify(wrong));
+    }
+    assert.equal(backOf('https://evil.example/'), '/#make', 'and only ever back to this site');
+    assert.equal(backOf('//evil.example/'), '/#make');
+    assert.match(cookie, new RegExp(`^${GOOGLE_COOKIE}=`));
+  });
+});
+
+describe('the website with the front door off', () => {
+  it('is as it was, to the letter: no robot check, no account, no word of either', () => {
+    for (const [path, name] of Object.entries(SITE_PAGES)) {
+      const page = sitePage(name, 'https://reels.example', { values: { here: 'on' } });
+      assert.doesNotMatch(page, /data-door|id="account"|Free account|mynotes-check|challenges\.cloudflare|\{\{door/, path);
+    }
+    assert.equal(sitePolicy(null), SITE_POLICY);
+    assert.equal(sitePolicy(null, null), SITE_POLICY);
+    const privacy = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
+    assert.match(privacy, /there are no accounts, so no names or email addresses\./);
+    assert.match(privacy, /your internet address is counted for up to a day\. It is never\s+written down\./);
+    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account/);
+  });
+
+  it('keeps its privacy page\'s words exactly where they were', () => {
+    const md = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8');
+    const off = privacyDoor(null);
+    const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies)\}\}/g, (all, key) => off[key]);
+    assert.ok(filled.includes(`- **Nothing that says who you are:** there are no accounts, so no names or email addresses.
+- **A count, to stop misuse:** your internet address is counted for up to a day. It is never
+  written down.
+- **A short note about each reel,**`));
+    assert.ok(filled.includes('{{writers}}{{voice}}- **[Google Cloud]'));
+    assert.ok(filled.includes('  it, and does not keep the recording.\n\n## The Pixel Reel button'));
+  });
+});
+
+describe('the website with the front door on', () => {
+  const door = { sitekey: TURNSTILE_TEST.passes, google: true, signUp: true };
+
+  it('lets Cloudflare\'s check in, and nothing else more', () => {
+    const policy = sitePolicy(null, door);
+    assert.match(policy, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
+    assert.match(policy, /frame-src https:\/\/challenges\.cloudflare\.com;/);
+    assert.equal(policy.replace(' https://challenges.cloudflare.com', '').replace('frame-src https://challenges.cloudflare.com; ', ''), SITE_POLICY);
+    assert.match(sitePolicy('G-ABC123', door), /script-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/\*\.googletagmanager\.com;/);
+  });
+
+  it('has the account panel, labels and buttons only, a way to it in the menu, and a place for the check under the box', () => {
+    const home = sitePage('home', 'https://reels.example', { door, values: { here: 'on' } });
+    assert.match(home, /<html lang="en-GB" data-door="1x00000000000000000000AA">/);
+    assert.match(home, /<button type="button" data-open="account" aria-haspopup="dialog">[\s\S]*?<span>Free account<\/span><\/button>/);
+    const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
+    for (const words of ['Free account', 'Close', 'Continue with Google', 'Email', 'Send me a link', 'Number from the email', 'Sign in', 'Another email', 'Sign out', 'Close account']) assert.ok(panel.includes(`>${words}<`), words);
+    assert.doesNotMatch(panel, /<p(?! class="account-(who|says)")/, 'no sentences: labels and buttons only');
+    assert.match(home, /<div class="mynotes-check" id="mynotes-check" hidden><\/div>/);
+    assert.match(home, /<span>No sign-up to start<\/span>/);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, google: false }, values: { here: 'on' } }), /Continue with Google/);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { door, values: { here: 'off' } }), /data-door|id="account"/, 'never where no reel is made here');
+  });
+
+  it('says on the privacy page what is new, in plain words', () => {
+    const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
+    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
+    assert.doesNotMatch(privacy, /there are no accounts/);
+  });
+});
+
+describe('a new reel through the front door', () => {
+  const BASE = 'https://reels.example', BUTTON = 'abcdefghijklmnopabcdefghijklmnop';
+  const now = DAY;
+  const db = new MemoryDb();
+  const logged = [], mails = [];
+  const money = new Money({ stop: 200, pot: 100, db, now: () => now, log: (line) => logged.push(line) });
+  let answers = [];
+  // the writer as Claude would be: a reel, at a cost
+  const writer = async (source, more = {}) => {
+    more.onCost?.(1);
+    const next = answers.shift() ?? tea;
+    if (next instanceof Error) throw next;
+    return next;
+  };
+  const reels = new Reels({ store: new DiskStore(join(tmp, 'store')), record: fakeRecord, video: async () => {}, spend: (cents, about) => money.spend(cents, about), ended: (id) => money.end(id), now: () => now });
+  const cloudflare = fakeCloudflare();
+  const settings = doorSettings({
+    PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory',
+    PIXELREEL_REELS_WITHOUT_ACCOUNT: '2/day', PIXELREEL_REELS_PLAN_FREE: '3/day', PIXELREEL_REELS_PER_CONNECTION: '3'
+  });
+  let googleToken = null;
+  const sessions = new Sessions({ secret: SECRET, secure: true, now: () => now });
+  const google = createGoogle({ clientId: 'client', clientSecret: 'secret', baseUrl: BASE, sessions, fetch: async () => Response.json({ id_token: googleToken }), now: () => now });
+  const door = new Door({
+    settings, db, money, reels, baseUrl: BASE, mail: async (message) => { mails.push(message); return { id: 'm' }; }, budget: new MailBudget({ db, now: () => now }),
+    robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google,
+    resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => now, log: (line) => logged.push(line)
+  });
+  const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer, trustProxy: true, extensions: [BUTTON], door, money, log: (line) => logged.push(line) });
+  let local;
+  before(() => new Promise((ok) => server.listen(0, '127.0.0.1', () => { local = `http://127.0.0.1:${server.address().port}`; ok(); })));
+  after(() => { server.close(); server.closeAllConnections(); });
+
+  let tokens = 0;
+  const token = (action = 'make') => `good:${action}:${++tokens}`;
+  const ask = (headers = {}, body = { about: 'tea' }) => fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-forwarded-for': '203.0.113.1', ...headers }, body: JSON.stringify(body) });
+  const post = (path, body, headers = {}) => fetch(`${local}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': '203.0.113.1', ...headers }, body: JSON.stringify(body) });
+  const cookieOf = (res, name) => res.headers.getSetCookie().find((line) => line.startsWith(`${name}=`))?.split(';')[0] ?? null;
+  const written = async () => { await server.written(); await reels.idle(); };
+
+  it('is not begun without a robot check that passes, and nothing is spent', async () => {
+    for (const headers of [{}, { 'x-reel-check': 'forged' }, { 'x-reel-check': 'x'.repeat(3000) }]) {
+      const res = await ask(headers);
+      assert.equal(res.status, 403);
+      assert.deepEqual(await res.json(), { error: ROBOT_SAYS.check, check: true });
+    }
+    const down = await ask({ 'x-reel-check': 'down' });
+    assert.deepEqual(await down.json(), { error: ROBOT_SAYS.unreached, check: true });
+    assert.equal((await money.sums()).spent, 0);
+    assert.ok(!logged.some((line) => line.startsWith('try:')), 'and nothing was asked of the writer');
+  });
+
+  it('lets a person in, counts it on their device, and never takes the same token twice', async () => {
+    const check = token();
+    const res = await ask({ 'x-reel-check': check });
+    assert.equal(res.status, 200);
+    const { id } = await res.json();
+    const made = cookieOf(res, MADE_COOKIE);
+    assert.equal(made, `${MADE_COOKIE}=2026-12-18.${id}`);
+    assert.match(res.headers.getSetCookie()[0], /HttpOnly; SameSite=Lax; Secure$/);
+    assert.equal((await ask({ 'x-reel-check': check, cookie: made })).status, 403, 'a token used is used');
+    await written();
+    assert.ok((await money.sums()).spent > 0, 'what it cost is counted');
+  });
+
+  it('asks somebody without an account to sign in once their device has made its allowance', async () => {
+    const first = await ask({ 'x-reel-check': token(), 'x-forwarded-for': '198.51.100.7' });
+    const device = cookieOf(first, MADE_COOKIE);
+    const second = await ask({ 'x-reel-check': token(), 'x-forwarded-for': '198.51.100.7', cookie: device });
+    assert.equal(second.status, 200);
+    const third = await ask({ 'x-reel-check': token(), 'x-forwarded-for': '198.51.100.7', cookie: cookieOf(second, MADE_COOKIE) });
+    assert.equal(third.status, 401);
+    assert.deepEqual(await third.json(), { error: SIGN_UP_SAYS.more, signup: true });
+    await written();
+  });
+
+  it('and their connection, a few, however many devices or cleared cookies', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.50' };
+    const said = [];
+    for (let i = 0; i < 5; i++) said.push((await ask({ ...at, 'x-reel-check': token() })).status);
+    assert.deepEqual(said, [200, 200, 200, 401, 401], 'three a connection, then sign in');
+    await written();
+  });
+
+  it('gives back a reel that failed through no doing of theirs', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.77' };
+    const bad = { format: 'pixelreel/1', title: 'Broken', scenes: [] };
+    answers = [bad, bad, bad, bad];
+    const failed = await ask({ ...at, 'x-reel-check': token() });
+    assert.equal(failed.status, 200);
+    await written();
+    answers = [];
+    const { id } = await failed.json();
+    assert.equal((await reels.status(id)).givenBack, true);
+    const device = cookieOf(failed, MADE_COOKIE);
+    for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
+    await written();
+  });
+
+  it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.90' };
+    assert.equal((await post('/account/email', { email: 'jo@example.org' }, at)).status, 403, 'a robot check first');
+    const throwaway = await post('/account/email', { email: 'jo@mailinator.com', check: token('email') }, at);
+    assert.equal(throwaway.status, 422);
+    assert.deepEqual(await throwaway.json(), { error: EMAIL_SAYS.throwaway });
+    assert.equal(mails.length, 0);
+    const other = await fetch(`${local}/account/email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: '{}' });
+    assert.equal(other.status, 403, 'only from the website');
+    const sent = await post('/account/email', { email: 'Jo@Example.org', check: token('email') }, at);
+    assert.deepEqual(await sent.json(), { sent: true, to: 'jo@example.org' });
+    const [mail] = mails;
+    const number = /\b(\d{6})\b/.exec(mail.subject)[1];
+    const code = /#signin=([\w.-]+)/.exec(mail.text)[1];
+    assert.equal((await post('/account/in', { email: 'jo@example.org', number: '000000' === number ? '111111' : '000000' }, at)).status, 422);
+    const signed = await post('/account/in', { email: 'jo@example.org', number }, at);
+    assert.equal(signed.status, 200);
+    assert.ok(cookieOf(signed, 'pixelreel_account'));
+    assert.equal((await post('/account/in', { code }, at)).status, 422, 'the link went with its number');
+  });
+
+  it('counts a signed-in visitor\'s reels against their plan, not their device or connection', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.50' };   // the connection that has had its three
+    mails.length = 0;
+    await post('/account/email', { email: 'sam@example.org', check: token('email') }, at);
+    const code = /#signin=([\w.-]+)/.exec(mails[0].text)[1];
+    const signed = await post('/account/in', { code }, at);
+    const account = cookieOf(signed, 'pixelreel_account');
+    const me = await (await fetch(`${local}/account`, { headers: { cookie: account } })).json();
+    assert.deepEqual(me, { signedIn: true, email: 'sam@example.org', plan: 'free', left: 3, period: 'day' });
+    const said = [];
+    for (let i = 0; i < 4; i++) said.push((await ask({ ...at, cookie: account, 'x-reel-check': token() })).status);
+    assert.deepEqual(said, [200, 200, 200, 429]);
+    const full = await ask({ ...at, cookie: account, 'x-reel-check': token() });
+    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true });
+    assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).left, 0);
+    await written();
+  });
+
+  it('signs in with Google and back to the page it was on', async () => {
+    const start = await fetch(`${local}/account/google?back=%2Fr%2Fabc`, { redirect: 'manual' });
+    assert.equal(start.status, 302);
+    const sent = new URL(start.headers.get('location'));
+    assert.equal(sent.origin, 'https://accounts.google.com');
+    googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'lee@gmail.com', email_verified: true })).toString('base64url')}.y`;
+    const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, GOOGLE_COOKIE) } });
+    assert.equal(back.status, 303);
+    assert.equal(back.headers.get('location'), '/r/abc');
+    assert.ok(cookieOf(back, 'pixelreel_account'));
+    const failed = await fetch(`${local}/account/google/back?state=x&code=c`, { redirect: 'manual' });
+    assert.equal(failed.headers.get('location'), '/#signed=no');
+  });
+
+  it('signs out, and closes an account, from the website only', async () => {
+    mails.length = 0;
+    const at = { 'x-forwarded-for': '192.0.2.91' };
+    await post('/account/email', { email: 'max@example.org', check: token('email') }, at);
+    const signed = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at);
+    const account = cookieOf(signed, 'pixelreel_account');
+    const out = await post('/account/out', {}, { ...at, cookie: account });
+    assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);
+    const closed = await post('/account/close', {}, { ...at, cookie: account });
+    assert.equal(closed.status, 200);
+    assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).signedIn, false);
+    assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes('max@example.org')), 'the address is gone');
+  });
+
+  it('counts a visitor whose account cannot be read as one without, and turns nobody away for it', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.222' };
+    mails.length = 0;
+    await post('/account/email', { email: 'kim@example.org', check: token('email') }, at);
+    const account = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
+    db.fail = new Error('unreachable');
+    try {
+      const res = await ask({ ...at, cookie: account, 'x-reel-check': token() });
+      assert.equal(res.status, 200);
+      assert.ok(cookieOf(res, 'pixelreel_made'), 'counted on the device, as a visitor without an account is');
+      assert.ok(logged.some((line) => line.startsWith('door: an account could not be read, so its visitor is counted as one without')));
+      await written();
+    } finally {
+      db.fail = null;
+    }
+  });
+
+  it('counts the browser button\'s reels by connection, as it cannot hold a cookie or run the check', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.120', origin: `chrome-extension://${BUTTON}` };
+    const said = [];
+    for (let i = 0; i < 4; i++) said.push((await ask(at)).status);
+    assert.deepEqual(said, [200, 200, 200, 401]);
+    await written();
+  });
+
+  it('turns new reels away at the day\'s safety stop, and asks for an account past the free pot', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.200' };
+    const sums = await money.sums();
+    assert.ok(sums.spent < 100);
+    // the free pot spent, as other people's reels without an account would
+    const filler = await money.hold(1, { free: true });
+    money.bind(filler.ticket, 'others');
+    await money.spend((100 - sums.free) / penceOf(1), { reel: 'others' });
+    money.end('others');
+    const free = await ask({ ...at, 'x-reel-check': token() });
+    assert.equal(free.status, 401);
+    assert.deepEqual(await free.json(), { error: SIGN_UP_SAYS.one, signup: true });
+    await money.spend(200 / penceOf(1));
+    const stopped = await ask({ ...at, 'x-reel-check': token() });
+    assert.equal(stopped.status, 503);
+    assert.equal((await stopped.json()).full, true);
+    assert.ok(logged.some((line) => line.startsWith('money: STOP:')));
+  });
+
+  it('says on every page that it is on, and lets Cloudflare\'s check in', async () => {
+    const home = await fetch(`${local}/`);
+    assert.match(home.headers.get('content-security-policy'), /frame-src https:\/\/challenges\.cloudflare\.com/);
+    assert.match(await home.text(), /data-door="1x00000000000000000000AA"/);
+  });
+
+});

@@ -15,7 +15,9 @@ import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
 import { namesIt, pictureFaults, trimmed } from './bank.mjs';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
+import { centsOf } from './costs.mjs';
 import { replyJson } from './try.mjs';
+import { DayCap } from './limits.mjs';
 
 /**
  * How every reel's missing pictures are drawn: one way, chosen by nobody (16 Dec 2026: with
@@ -120,8 +122,8 @@ async function png(picture, scale = 6) {
  * stands, which it is asked to keep to. Once `given()` is true (its reel has stopped waiting
  * for it) it is not drawn again: the best drawing so far is handed over.
  */
-export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, now = () => Date.now(), log = () => {} } = {}) {
-  const used = { day: '', count: 0 }, system = drawerSystem();
+export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+  const cap = new DayCap({ perDay, counter, now }), system = drawerSystem();   // counted in `counter` (a Tally's, tally.mjs)
   const text = (response) => response.content.filter((block) => block.type === 'text').map((block) => block.text).join('');
 
   /** One go at the drawing: the picture, or { no } when Claude will not, or { faults } when it would not do. */
@@ -135,6 +137,7 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
       messages
     });
     // what the model was told is the same every time, so the API keeps it to hand, and reading it back costs a fortieth
+    spend(centsOf(response.usage, model));   // for the front door's money (money.mjs)
     log(`drawer: ${name}, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}`);
     if (response.stop_reason === 'refusal') return { no: 'Claude would not draw it' };
     const said = text(response);
@@ -152,15 +155,14 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
       model: looker, max_tokens: 200, output_config: { effort: 'low' },
       messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: (await png(picture)).toString('base64') } }, { type: 'text', text: what ? ASK_FAIR.replace('{what}', what) : ASK_BLIND }] }]
     });
+    spend(centsOf(response.usage, looker));
     log(`drawer: a look at ${name}, ${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model})`);
     return text(response).trim().replace(/[.\n]+$/, '').replace(/\s+/g, ' ').slice(0, 80);
   }
 
   async function draw(name, { room = null, given = () => false } = {}) {
-    const how = DRAW, day = new Date(now()).toISOString().slice(0, 10);
-    if (used.day !== day) Object.assign(used, { day, count: 0 });
-    if (used.count >= perDay) { log(`drawer: ${name} not drawn: ${perDay} pictures today already`); return null; }
-    used.count++;
+    const how = DRAW;
+    if (!cap.take()) { log(`drawer: ${name} not drawn: ${perDay} pictures today already`); return null; }
     try {
       // what the bank's lists say the thing is, when it is on them: "pylon" is "an electricity pylon carrying power lines"
       const entry = listed(name), called = name.replace(/-/g, ' '), bare = (says) => String(says ?? '').replace(/^(an?|the) /i, '');

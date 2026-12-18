@@ -1,0 +1,264 @@
+// The front door on the page (service/door.mjs), where the service has it on: its page says so on <html> (data-door,
+// the robot check's site key). Asking for a new reel carries a token from Cloudflare's robot check (Turnstile), which
+// most people never see: it is fetched as soon as somebody starts on the box, and shown only if Cloudflare wants a press.
+// A reel kept ready needs none. And the free account panel (#account): Continue with Google, or a link sent by email
+// with a number to type, signing out and closing the account. Labels and buttons only. The words here are the service's too.
+
+/** What the box says when the robot check did not pass, or could not be made. */
+export const ROBOT_SAYS = { check: 'That did not work. Try again.', unreached: 'That did not work. Try again in a minute.' };
+
+/** What the box says as it opens the account panel: more reels need an account, or the day's free ones are gone. */
+export const SIGN_UP_SAYS = { more: 'Sign in to make more.', one: 'Sign in to make one.' };
+
+/** What the box says when an account has made all its new reels. */
+export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.' };
+
+/** What the box says when the front door itself could not answer (its database, say). */
+export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
+
+/** Where Cloudflare's robot check comes from (the page's policy lets it in only where the door is on: sitePolicy, service/site.mjs). */
+export const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+/** How long a token is kept for a press to come: Cloudflare's last five minutes, less a minute to spare. */
+export const TOKEN_KEEP_MS = 240_000;
+
+/** The front door on this page: its robot check's site key, or null where it is off. */
+export const doorKey = (doc = globalThis.document) => doc?.documentElement?.dataset?.door || null;
+
+let loading = null;
+/** Cloudflare's script, loaded once, the first time a check is wanted. */
+function turnstile() {
+  loading ??= new Promise((done, failed) => {
+    if (globalThis.turnstile) { done(globalThis.turnstile); return; }
+    const script = Object.assign(document.createElement('script'), { src: TURNSTILE_SCRIPT, async: true });
+    script.addEventListener('load', () => (globalThis.turnstile ? done(globalThis.turnstile) : failed(new Error('no turnstile'))));
+    script.addEventListener('error', () => { loading = null; failed(new Error('unreached')); });
+    document.head.append(script);
+  });
+  return loading;
+}
+
+/**
+ * A robot check in `container` (hidden until Cloudflare wants a press), for `action` ('make' or 'email'). warm() fetches
+ * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once.
+ */
+export class RobotCheck {
+  constructor(container, sitekey, action, { now = () => Date.now() } = {}) {
+    Object.assign(this, { container, sitekey, action, now });
+    this.widget = null;
+    this.kept = null;       // { token, at }
+    this.waiting = null;    // { done, failed } while a token is on its way
+    this.asked = null;      // that promise
+  }
+
+  async #render() {
+    const api = await turnstile();
+    if (this.widget !== null) return api;
+    this.widget = api.render(this.container, {
+      // a token is fetched afresh when one is wanted and the kept one is old (TOKEN_KEEP_MS), so Cloudflare need not renew it by itself
+      sitekey: this.sitekey, action: this.action, appearance: 'interaction-only', execution: 'execute', size: 'flexible', 'refresh-expired': 'never',
+      theme: document.documentElement.dataset.paper === 'night' ? 'dark' : 'light',
+      callback: (token) => { this.container.hidden = true; this.kept = { token, at: this.now() }; this.waiting?.done(token); this.waiting = null; },
+      'error-callback': () => { this.container.hidden = true; this.waiting?.failed(new Error('check')); this.waiting = null; return true; },
+      'expired-callback': () => { this.kept = null; },
+      // a press asked for and never made: given up on, so the box is not left saying One moment
+      'timeout-callback': () => { this.container.hidden = true; this.waiting?.failed(new Error('check')); this.waiting = null; },
+      'before-interactive-callback': () => { this.container.hidden = false; },
+      'after-interactive-callback': () => { this.container.hidden = true; }
+    });
+    return api;
+  }
+
+  /** Starts on a token, if none is kept or on its way: for when somebody starts on the box, so one is ready by the press. */
+  warm() {
+    if (this.asked || (this.kept && this.now() - this.kept.at < TOKEN_KEEP_MS)) return;
+    this.#ask().catch(() => {});
+  }
+
+  #ask() {
+    this.kept = null;
+    this.asked = new Promise((done, failed) => { this.waiting = { done, failed }; });
+    this.#render().then((api) => { api.reset(this.widget); api.execute(this.container); }, (err) => { this.waiting?.failed(err); this.waiting = null; });
+    const asked = this.asked;
+    asked.finally(() => { if (this.asked === asked) this.asked = null; }).catch(() => {});
+    return asked;
+  }
+
+  /** A token to send: the one kept, while it is good and unless `fresh`, else a new one. Throws if none can be had. */
+  async token({ fresh = false } = {}) {
+    const kept = this.kept;
+    if (!fresh && kept && this.now() - kept.at < TOKEN_KEEP_MS) { this.kept = null; return kept.token; }
+    const token = await (!fresh && this.asked ? this.asked : this.#ask());
+    this.kept = null;
+    return token;
+  }
+}
+
+/**
+ * Asks for a new reel through the front door: `send(headers)` makes the request with those headers too. With a `check`,
+ * it carries a token, unless `kept` (a thing to try, kept ready, which needs none); turned away for the check, it asks
+ * once more with a fresh one. Resolves to { res, answer }. Throws an Error with ROBOT_SAYS when no token can be had.
+ */
+export async function throughDoor(send, { check = null, kept = false } = {}) {
+  const ask = async (headers) => {
+    const res = await send(headers);
+    return { res, answer: await res.json().catch(() => ({})) };
+  };
+  const token = async (fresh) => {
+    try { return { 'x-reel-check': await check.token({ fresh }) }; } catch (err) {
+      throw new Error(err.message === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, { cause: err });
+    }
+  };
+  if (!check) return ask({});
+  const first = await ask(kept ? {} : await token(false));
+  if (!(first.res.status === 403 && first.answer.check)) return first;
+  return ask(await token(true));
+}
+
+/** What GET /account says: { signedIn, email, left, period, google }, or null where it could not be asked. */
+export async function accountNow(ask = globalThis.fetch) {
+  try {
+    const res = await ask('/account', { cache: 'no-store' });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** POSTs `body` to one of the door's addresses: { ok, status, answer }. */
+async function post(path, body = {}) {
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  return { ok: res.ok, status: res.status, answer: await res.json().catch(() => ({})) };
+}
+
+/** What the panel says for the page it was come back to from Google with (#signed=...). */
+export const SIGNED_SAYS = { no: 'Google did not sign you in. Try again.', many: 'Too many new accounts from here today.' };
+
+let door = null;
+
+/**
+ * Wakes the front door on this page, if it is on: the account panel and anything that opens it ([data-open="account"]),
+ * a sign-in link opened from its email (#signin=), and the way back from Google (#signed=). Gives back
+ * { check(container, action), signUp() }, the same each time it is asked; null where the door is off.
+ */
+export function startDoor() {
+  if (door !== null) return door || null;
+  const sitekey = doorKey();
+  const dialog = document.getElementById('account');
+  if (!sitekey || !dialog) { door = false; return null; }
+  const $ = (id) => document.getElementById(id);
+  const says = $('account-says'), ways = $('account-ways'), inside = $('account-in'), who = $('account-who');
+  const emailForm = $('account-email'), address = $('account-address'), numberForm = $('account-number'), digits = $('account-digits');
+  const linkButton = $('account-link'), google = $('account-google');
+  const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
+  let sentTo = null, code = null;
+
+  const show = (state) => {
+    // signed in, or which way in: an email to send, a number to type, or a link to use
+    inside.hidden = state !== 'in';
+    ways.hidden = state === 'in';
+    emailForm.hidden = state === 'number' || state === 'link';
+    numberForm.hidden = state !== 'number';
+    linkButton.hidden = state !== 'link';
+    if (google) google.hidden = state === 'link';
+  };
+  const signedIn = (email) => {
+    who.textContent = email;
+    says.textContent = '';
+    show('in');
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
+  };
+  const open = ({ state = 'email', said = '' } = {}) => {
+    says.textContent = said;
+    // back from Google to this page, at the box on the home page
+    if (google) google.href = `/account/google?back=${encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''))}`;
+    show(state);
+    if (!dialog.open) dialog.showModal();
+    if (state === 'email') { emailCheck.warm(); address.focus(); }
+    if (state === 'number') digits.focus();
+  };
+
+  for (const opener of document.querySelectorAll('[data-open="account"]')) {
+    opener.addEventListener('click', (e) => {
+      e.preventDefault();
+      accountNow().then((now) => { if (now?.signedIn) { who.textContent = now.email; open({ state: 'in' }); } else open(); });
+    });
+  }
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  $('account-close').addEventListener('click', () => dialog.close());
+
+  emailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const button = emailForm.querySelector('button[type="submit"]');
+    button.disabled = true;
+    says.textContent = '';
+    try {
+      let token = await emailCheck.token();
+      let sent = await post('/account/email', { email: address.value, check: token });
+      if (sent.status === 403 && sent.answer.check) {
+        token = await emailCheck.token({ fresh: true });
+        sent = await post('/account/email', { email: address.value, check: token });
+      }
+      if (!sent.ok) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
+      sentTo = address.value;
+      says.textContent = `Sent to ${sent.answer.to}`;
+      show('number');
+      digits.value = '';
+      digits.focus();
+    } catch {
+      says.textContent = ROBOT_SAYS.check;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  $('account-other').addEventListener('click', () => { says.textContent = ''; show('email'); address.select(); });
+  numberForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const done = await post('/account/in', { email: sentTo, number: digits.value }).catch(() => null);
+    if (done?.ok) signedIn(done.answer.email);
+    else says.textContent = done?.answer.error || ROBOT_SAYS.unreached;
+  });
+  linkButton.addEventListener('click', async () => {
+    const done = await post('/account/in', { code }).catch(() => null);
+    code = null;
+    if (done?.ok) signedIn(done.answer.email);
+    else { says.textContent = done?.answer.error || ROBOT_SAYS.unreached; show('email'); }
+  });
+  const out = async (path) => {
+    await post(path).catch(() => null);
+    show('email');
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
+    dialog.close();
+  };
+  $('account-out').addEventListener('click', () => out('/account/out'));
+  // closing an account asks twice: the first press only turns the button into its yes
+  const closeIt = $('account-close-it');
+  closeIt.addEventListener('click', () => {
+    if (closeIt.dataset.sure) out('/account/close');
+    else { closeIt.dataset.sure = 'yes'; closeIt.textContent = 'Yes, close it'; }
+  });
+  dialog.addEventListener('close', () => { delete closeIt.dataset.sure; closeIt.textContent = 'Close account'; });
+
+  // opened from the email's link (#signin=<code>), or back from Google: the code is taken out of the address at once, and used only by a press, so a mail scanner that opens the link uses nothing
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has('signin') || hash.has('signed')) {
+    code = hash.get('signin');
+    const failed = hash.get('signed');
+    history.replaceState(null, '', location.pathname + location.search + (location.pathname === '/' ? '#make' : ''));
+    if (code) open({ state: 'link' });
+    else if (failed) open({ said: SIGNED_SAYS[failed] ?? SIGNED_SAYS.no });
+  }
+
+  const checks = new Map();
+  door = {
+    /** The robot check for asking for reels, shown in `container` if Cloudflare wants a press: one for each container. */
+    check(container) {
+      if (!container) return null;
+      if (!checks.has(container)) checks.set(container, new RobotCheck(container, sitekey, 'make'));
+      return checks.get(container);
+    },
+    /** Opens the account panel, after the box has said why (SIGN_UP_SAYS). */
+    signUp() { open(); }
+  };
+  return door;
+}

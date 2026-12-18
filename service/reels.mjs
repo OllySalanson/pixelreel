@@ -19,6 +19,7 @@ import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
 import { wantedList } from './wanted.mjs';
 import { limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
+import { SPEECHIFY_CENTS } from './money.mjs';
 import { paceReel } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
 import { narrationMs, timeline } from '../src/timing.js';
@@ -354,8 +355,10 @@ export class Reels {
    * @param {{ here?: number, away?: number, video?: number }} [options.atOnce]   how many jobs of each kind are done at once, where not AT_ONCE's
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, bank = null, drawer = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, atOnce = {}, log = () => {} }) {
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, bank, drawer, matcher, picker, wait, videoAfterVoice, atOnce: { ...AT_ONCE, ...atOnce }, log });
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, bank = null, drawer = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, atOnce = {}, spend = () => {}, ended = () => {}, log = () => {} }) {
+    // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
+    // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, bank, drawer, matcher, picker, wait, videoAfterVoice, atOnce: { ...AT_ONCE, ...atOnce }, spend, ended, log });
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
     this.active = new Set();  // and those under way: start()
@@ -893,13 +896,14 @@ export class Reels {
 
   /**
    * Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page; `paused` if no reel
-   * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones.
+   * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones;
+   * `givenBack` if it is not counted as one of its maker's reels, as it failed through no doing of theirs (door.mjs).
    */
-  async fail(id, error, { paused = false } = {}) {
+  async fail(id, error, { paused = false, givenBack = false } = {}) {
     this.notes.delete(id);
     this.drafts.delete(id);
     this.checks.delete(id);
-    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(paused ? { paused: true } : {}) });
+    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
   }
 
   /**
@@ -1087,6 +1091,7 @@ export class Reels {
   async remove(id) {
     if (!isId(id) || this.removed.has(id) || !(await this.store.get(`reels/${id}/status.json`))) return false;
     this.removed.add(id);
+    this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
     this.queue = this.queue.filter((job) => job.id !== id);
     await this.store.remove(`reels/${id}`);
@@ -1155,6 +1160,7 @@ export class Reels {
       if (!bytes) return null;
       const status = { ...JSON.parse(bytes), ...changes };
       await this.save(status);
+      if (changes.state === 'ready' || changes.state === 'failed') this.ended(id);
       return status;
     });
     const after = turn.catch(() => {}).then(() => { if (this.turns.get(id) === after) this.turns.delete(id); });
@@ -1437,6 +1443,7 @@ export class Reels {
               if (!kept) throw new Error(`the copy kept at ${status.spare} has gone`);
               return GIVEN;
             }
+            if (recorded?.characters > 0) this.spend(recorded.characters * SPEECHIFY_CENTS, { reel: id });   // what Speechify billed
             if (recorded?.peter) {   // Speechify could not read it: Peter did, and will the next until it can
               this.noAway = this.now() + AWAY_MS;
               await this.update(id, { narrator: undefined });

@@ -12,6 +12,7 @@ import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { cents4, centsOf } from './costs.mjs';
 import { replyJson } from './try.mjs';
+import { DayCap } from './limits.mjs';
 
 /** The most of a source a check is given, in characters: what does not fit is said to have been left out. */
 export const SOURCE_MOST = 40_000;
@@ -226,14 +227,11 @@ export function sourceParts(given) {
  * could not be checked: the reel goes on as it was, and is kept for nobody else. It never throws. `perDay` bounds how many
  * checks there are a day.
  */
-export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, now = () => Date.now(), log = () => {} } = {}) {
-  const used = { day: '', count: 0 };
+export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+  const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function check(raw, { id = '', asked = '', given = null, writer = null, language = null, taught = null } = {}) {
-    const day = new Date(now()).toISOString().slice(0, 10);
-    if (used.day !== day) Object.assign(used, { day, count: 0 });
     if (given?.unread) { log(`facts: ${id} not checked: only its writer could read what its search found`); return null; }
-    if (used.count >= perDay) { log(`facts: ${id} not checked: ${perDay} checks today already`); return null; }
-    used.count++;
+    if (!cap.take()) { log(`facts: ${id} not checked: ${perDay} checks today already`); return null; }
     const began = now();
     let cents = 0, took = null;
     try {
@@ -271,6 +269,8 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);
       return null;
+    } finally {
+      if (cents > 0) spend(cents, { reel: id || null });   // what it cost, for the front door's money (money.mjs)
     }
   }
   // what decides what it makes of a reel (saved.mjs): a kept reel is one of a question, so what it says of sources is not in it

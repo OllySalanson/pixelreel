@@ -9,6 +9,7 @@ import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
+import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
 import { placeHeaders } from './place.js';
 import { startWebsite } from './website.js';
@@ -314,8 +315,9 @@ export function startWatching() {
       going = true;
       count('make_step', { step: 'instead_pressed' });
       try {
-        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify({ notes: [question] }) });
-        const answer = await res.json().catch(() => ({}));
+        // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
+        const door = startDoor();
+        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ notes: [question] }) }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true });
         if (!res.ok || !answer.watch) throw new Error(answer.error || 'none');
         rememberMine(mine, answer);
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
@@ -438,15 +440,19 @@ export function startWatching() {
   // The same reel written again, simpler or shorter, where the service can write one itself:
   // it is a new reel with a page of its own, and this one stays as it is.
   const remakes = holder.querySelectorAll('button[data-remake]'), remakeSays = document.getElementById('watch-again-says');
+  // each is a new reel, so it carries a robot check where the front door is on (door.js): the box's, shown under it
+  const door = startDoor(), check = remakes.length ? door?.check(document.getElementById('mynotes-check')) ?? null : null;
+  // signed in after they asked for it: what was said is done with, for the next press
+  addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn && Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = ''; });
   for (const button of remakes) {
+    for (const near of ['pointerenter', 'focus']) button.addEventListener(near, () => check?.warm());
     button.addEventListener('click', async () => {
       for (const each of remakes) each.disabled = true;
       remakeSays.textContent = 'One moment.';
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
-        const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify({ again: id, how: button.dataset.remake }) });
-        const answer = await res.json().catch(() => ({}));
-        if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true });
+        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ again: id, how: button.dataset.remake }) }), { check });
+        if (!res.ok || !answer.watch) throw Object.assign(new Error(answer.error || 'That did not work. Try again in a minute.'), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
@@ -455,6 +461,7 @@ export function startWatching() {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
         else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+        if (err.signUp) door?.signUp();
         for (const each of remakes) each.disabled = false;
       }
     });

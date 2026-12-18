@@ -1,0 +1,393 @@
+// The front door: what stands between a visitor and a new reel the website pays for, behind one switch
+// (PIXELREEL_DOOR=1), off unless set. Saved reels, the things to try, reel pages and videos never meet it. In order:
+//   1. The robot check (robot.mjs): the page sends a token from Cloudflare's Turnstile, which the service checks before
+//      anything is spent. The browser button cannot run one, so its reels are counted as those of somebody without an account.
+//   2. Who is asking: a free account (accounts.mjs, signed in with Google or an emailed link), or nobody in particular.
+//   3. Their allowance, each a setting of how many new reels in a day or a month: a plan's for an account (PLAN_FREE
+//      for a free one), and for nobody in particular, counted on the device (a cookie listing the reels it made) and,
+//      for that day only, on the internet connection (a few, as a home, a school or a phone network share one). Unset,
+//      as live is, there is none, and the hour's and the day's limits that were there before still hold (limits.mjs).
+//      Past it, somebody without an account is asked to make a free one, never turned away.
+//   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
+//      asked to make an account), and the day's safety stop in pounds that nothing passes.
+// docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
+import { createGoogle } from './google.mjs';
+import { HOLD } from './money.mjs';
+import { createRobotCheck } from './robot.mjs';
+import { counterOf, DAY, dayStart } from './tally.mjs';
+import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
+import { FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+
+/** The cookie that lists the new reels a device made without an account, in the allowance's day or month. */
+export const MADE_COOKIE = 'pixelreel_made';
+
+/** How many new reels one internet connection may have without an account in a day, all its devices together, unless set. */
+export const PER_CONNECTION = 5;
+
+/** How many sign-in emails, and how many new accounts, one internet connection may ask for in a day. */
+export const EMAILS_PER_CONNECTION = 20, ACCOUNTS_PER_CONNECTION = 20;
+
+/**
+ * An allowance as set: "3/day" or "40/month", how many new reels in what period; null where it is unset (no limit).
+ * Throws an Error for anything else, saying which setting is wrong.
+ */
+export function allowanceOf(value, name) {
+  const said = String(value ?? '').trim();
+  if (!said) return null;
+  const found = /^(\d{1,6})\s*\/\s*(day|month)$/.exec(said);
+  if (!found) throw new Error(`${name} must be a number of reels and a period, such as 3/day or 40/month, not "${said}"`);
+  return { most: Number(found[1]), period: found[2] };
+}
+
+/** Pounds as set ("5", "2.50") as pence; null where it is unset. Throws for anything else. */
+export function poundsOf(value, name) {
+  const said = String(value ?? '').trim().replace(/^£/, '');
+  if (!said) return null;
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(said)) throw new Error(`${name} must be pounds, such as 5 or 2.50, not "${value}"`);
+  return Math.round(Number(said) * 100);
+}
+
+/**
+ * The front door's settings, from `env`: null where it is off. Throws an Error that says what is missing or wrong, for
+ * the service to say in its log, where it is switched on but cannot work: then it stays off, as live is now.
+ */
+export function doorSettings(env) {
+  if (env.PIXELREEL_DOOR !== '1') return null;
+  const need = (name) => {
+    if (!env[name]) throw new Error(`${name} is not set`);
+    return env[name];
+  };
+  const plans = {};
+  for (const [name, value] of Object.entries(env)) {
+    const plan = /^PIXELREEL_REELS_PLAN_([A-Z0-9_]{1,30})$/.exec(name)?.[1];
+    if (plan) plans[plan.toLowerCase()] = allowanceOf(value, name);
+  }
+  plans.free ??= null;
+  const connection = String(env.PIXELREEL_REELS_PER_CONNECTION ?? '').trim();
+  if (connection && !/^\d{1,4}$/.test(connection)) throw new Error(`PIXELREEL_REELS_PER_CONNECTION must be a whole number, not "${connection}"`);
+  const secret = need('PIXELREEL_DOOR_SECRET');
+  if (secret.length < 32) throw new Error('PIXELREEL_DOOR_SECRET must be at least 32 letters long');
+  const db = env.PIXELREEL_DOOR_DB === 'memory' ? { memory: true } : { project: need('PIXELREEL_FIRESTORE_PROJECT') };
+  return {
+    sitekey: need('PIXELREEL_TURNSTILE_SITEKEY'), robotSecret: need('PIXELREEL_TURNSTILE_SECRET'), secret, db,
+    google: env.PIXELREEL_GOOGLE_CLIENT_ID || env.PIXELREEL_GOOGLE_SECRET ? { clientId: need('PIXELREEL_GOOGLE_CLIENT_ID'), clientSecret: need('PIXELREEL_GOOGLE_SECRET') } : null,
+    mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
+    without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
+    plans,
+    perConnection: connection ? Number(connection) : PER_CONNECTION,
+    pot: poundsOf(env.PIXELREEL_FREE_POT, 'PIXELREEL_FREE_POT'),
+    stop: poundsOf(env.PIXELREEL_STOP, 'PIXELREEL_STOP')
+  };
+}
+
+/** An internet connection as it is counted: an IPv4 address, or an IPv6 one's first half (its /64, which a home or a phone is given whole). */
+export function connectionOf(address) {
+  const text = String(address ?? '').trim().toLowerCase();
+  const v4 = /^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/.exec(text);
+  if (v4) return v4[1];
+  if (!text.includes(':')) return text || 'unknown';
+  const [head, tail = ''] = text.split('::');
+  const left = head ? head.split(':') : [], right = tail ? tail.split(':') : [];
+  const whole = text.includes('::') ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right] : left;
+  return `${whole.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
+/**
+ * Counts of something for each internet connection, for the UTC day only, in `counter` (a Tally's, tally.mjs, which
+ * outlasts a restart and keeps a connection only as a number it shares with thousands of others; else in memory).
+ */
+class ByConnection {
+  constructor(counter, now) {
+    Object.assign(this, { counter, now });
+    this.recent = new Map();   // each connection's counts today, latest last, so that one can be taken back
+  }
+
+  count(address) { return this.counter.since(dayStart(this.now()) - 1, connectionOf(address)); }
+
+  add(address, by = 1) {
+    const key = connectionOf(address);
+    if (by > 0) {
+      const at = this.now(), today = (this.recent.get(key) ?? []).filter((one) => one.at >= dayStart(at));
+      today.push(this.counter.add(key, at));
+      this.recent.set(key, today);
+      if (this.recent.size > 10000) for (const [k, all] of this.recent) if (!all.some((one) => one.at >= dayStart(at))) this.recent.delete(k);
+      return;
+    }
+    this.counter.remove(this.recent.get(key)?.pop());
+  }
+}
+
+const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...headers }).end(JSON.stringify(value));
+
+/** The reels listed in a device's cookie, for the period `now`: the ids, or none if they are for another day or month. */
+export function madeOn(value, now) {
+  const [period, ...ids] = String(value ?? '').split('.');
+  return period === now ? ids.filter((id) => /^[A-Za-z0-9_-]{22}$/.test(id)) : [];
+}
+
+/**
+ * The front door, from doorSettings' `settings`: `db` (db.mjs) keeps the accounts and the day's sums, `money` (money.mjs)
+ * counts what is spent, `reels` says how each reel a device made went, `mail(message)` sends a sign-in email (resend(),
+ * or a stand-in), `budget` (MailBudget) keeps sign-in emails first. `robot` and `google` may be given, for tests; else
+ * they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
+ * forget them. `secure` sends cookies only over https.
+ */
+export class Door {
+  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
+    const secure = baseUrl.startsWith('https:');
+    Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
+    this.origin = new URL(baseUrl).origin;
+    this.sessions = new Sessions({ secret: settings.secret, secure, now });
+    this.accounts = new Accounts({ db, now });
+    this.signIns = new SignIns({ db, secret: settings.secret, now });
+    this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
+    this.google = google !== undefined ? google : settings.google ? createGoogle({ ...settings.google, baseUrl, sessions: this.sessions, fetch, secure, now }) : null;
+    this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
+    this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
+    this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
+  }
+
+  /**
+   * What the pages are told (sitePage, service/site.mjs): the robot check's site key, whether Google is offered, and
+   * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
+   * box's promise under it says.
+   */
+  get page() {
+    return { sitekey: this.settings.sitekey, google: Boolean(this.google), signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null) };
+  }
+
+  /** The allowance of `account`'s plan: a plan not set is held to a free account's. */
+  allowanceOf(account) {
+    return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
+  }
+
+  /** The account a request is signed in to, or null. */
+  async who(req) {
+    const id = this.sessions.of(req);
+    return id ? this.accounts.find(id) : null;
+  }
+
+  /** How a device's own reels made without an account stand: { ids, counted }, `counted` leaving out those failed through no doing of theirs. */
+  async #device(req, period) {
+    const ids = madeOn(cookiesOf(req)[MADE_COOKIE], periodOf(this.now(), period));
+    let counted = 0;
+    for (const id of ids) {
+      const status = await this.reels.status(id).catch(() => null);
+      if (!(status?.state === 'failed' && status.givenBack)) counted++;   // one deleted still counts, or deleting would make room
+    }
+    return { ids, counted, period };
+  }
+
+  /**
+   * Whether a new reel may be begun for request `req` from `caller` (its address), and counts it if so: { admitted }, to
+   * give begun() once it is begun or release() if it is not; or { refused: { status, body } } to answer with. `button`:
+   * asked by the browser button, which cannot run the robot check nor hold a cookie. `hold` is the most it may cost, in pence.
+   */
+  async admit(req, { caller, button = false, hold = HOLD.website }) {
+    const refuse = (status, body) => ({ refused: { status, body } });
+    if (!button) {
+      const checked = await this.robot(req.headers['x-reel-check'], { address: caller, action: 'make' });
+      if (!checked.ok) return refuse(403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true });
+    }
+    const admitted = { account: null, taken: null, device: null, connection: null, ticket: null, caller, counted: caller };
+    try {
+      // an account that cannot be read just now (the database out of reach) is counted as a visitor without one: fail
+      // safe, as their device, their connection and the free pot then bound it, but nobody turned away for it
+      let account = null;
+      if (!button) account = await this.who(req).catch((err) => { this.log(`door: an account could not be read, so its visitor is counted as one without: ${err.message}`); return null; });
+      const allowance = account ? this.allowanceOf(account) : null;
+      if (account && allowance) {
+        const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
+        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true });
+        if (taken) admitted.taken = allowance; else account = null;
+      }
+      if (account) {
+        admitted.account = account.id;
+        admitted.counted = `account ${account.id}`;   // the hour's limit counts the account, not its connection (limits.mjs)
+      } else if (this.settings.without) {
+        const { most, period } = this.settings.without;
+        if (!button) {
+          admitted.device = await this.#device(req, period);
+          if (admitted.device.counted >= most) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
+        }
+        if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
+        this.connections.add(caller);
+        admitted.connection = caller;
+      }
+      if (this.money) {
+        const held = await this.money.hold(hold, { free: !account });
+        if (held.refused) {
+          this.release(admitted);
+          if (held.refused === 'pot') return refuse(401, { error: SIGN_UP_SAYS.one, signup: true });
+          if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true });
+          return refuse(503, { error: PAUSED_SAYS, full: true, paused: true });
+        }
+        admitted.ticket = held.ticket;
+      }
+      return { admitted };
+    } catch (err) {
+      this.log(`door: a reel could not be let in: ${err.message}`);
+      this.release(admitted);
+      return refuse(503, { error: DOOR_LOST_SAYS, full: true, paused: true });
+    }
+  }
+
+  /** The reel `admitted` was let in for is begun, as `id`: the headers to answer with (the device's cookie, with it listed). */
+  begun(admitted, id) {
+    if (admitted.ticket) this.money.bind(admitted.ticket, id);
+    if (!admitted.device) return {};
+    const { ids, period } = admitted.device;
+    const list = [periodOf(this.now(), period), ...ids.slice(-40), id].join('.');
+    return { 'set-cookie': cookieLine(MADE_COOKIE, list, { days: period === 'month' ? 32 : 2, secure: this.secure }) };
+  }
+
+  /** Lets go of everything `admitted` counted: its reel was never begun. */
+  release(admitted) {
+    if (!admitted) return;
+    this.giveBack(admitted);
+    if (admitted.ticket) this.money.end(admitted.ticket);
+  }
+
+  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). */
+  giveBack(admitted) {
+    if (!admitted) return;
+    if (admitted.taken) this.accounts.giveBack(admitted.account, admitted.taken).catch((err) => this.log(`door: a reel could not be given back to its account: ${err.message}`));
+    if (admitted.connection) this.connections.add(admitted.connection, -1);
+    admitted.taken = null;
+    admitted.connection = null;
+  }
+
+  /** A POST from the website's own page, as /try takes one: true if it is. */
+  #own(req) {
+    return req.headers.origin === this.origin && (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin');
+  }
+
+  async #body(req) {
+    let size = 0;
+    const chunks = [];
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > 4096) return null;
+      chunks.push(chunk);
+    }
+    try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return null; }
+  }
+
+  /** Signs in the owner of `email` (emailOf) on this response: the account, and the cookie to set. Null if too many accounts were made from `caller` today. */
+  async #signIn(email, via, caller) {
+    const fresh = !(await this.accounts.find(accountIdOf(email.key)));
+    if (fresh && this.joinedBy.count(caller) >= ACCOUNTS_PER_CONNECTION) return null;
+    const account = await this.accounts.signIn(email, via);
+    if (account.new) {
+      this.joinedBy.add(caller);
+      this.log(`door: a new free account, by ${via}`);
+    }
+    return { account, cookie: this.sessions.cookie(account.id) };
+  }
+
+  /**
+   * The front door's own addresses: GET /account (who is signed in, and what they have left), POST /account/email (send a
+   * sign-in link), POST /account/in (use one, or its number), POST /account/out, and GET /account/google and its way back.
+   * True if `path` was one of them.
+   */
+  async handle(req, res, path, { caller }) {
+    if (!/^\/account(\/|$)/.test(path)) return false;
+    try {
+      await this.#route(req, res, path, caller);
+    } catch (err) {
+      this.log(`door: ${req.method} ${path}: ${err.message}`);
+      if (!res.headersSent) json(res, 503, { error: DOOR_LOST_SAYS });
+    }
+    return true;
+  }
+
+  async #route(req, res, path, caller) {
+    if (path === '/account' && req.method === 'GET') {
+      const account = await this.who(req), allowance = account && this.allowanceOf(account);
+      json(res, 200, account
+        ? { signedIn: true, email: account.email, plan: account.plan, ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period } : {}) }
+        : { signedIn: false, google: Boolean(this.google) });
+      return;
+    }
+    if (path === '/account/google' && req.method === 'GET' && this.google) {
+      const { location, cookie } = this.google.start(new URL(req.url, this.baseUrl).searchParams.get('back'));
+      res.writeHead(302, { location, 'set-cookie': cookie, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      return;
+    }
+    if (path === '/account/google/back' && req.method === 'GET' && this.google) {
+      let to = '/#signed=no', cookies = [this.google.done()];
+      try {
+        const { email, back } = await this.google.finish(req, new URL(req.url, this.baseUrl).searchParams);
+        const signed = await this.#signIn(emailOf(email), 'google', caller);
+        if (signed) { to = back; cookies = [...cookies, signed.cookie]; } else to = '/#signed=many';
+      } catch (err) {
+        if (!(err instanceof AccountError)) throw err;
+      }
+      res.writeHead(303, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      return;
+    }
+    if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
+    if (!this.#own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+    if (path === '/account/out' || path === '/account/close') {
+      req.resume();
+      const id = path === '/account/close' ? this.sessions.of(req) : null;
+      if (id) {
+        await this.accounts.close(id);
+        this.log('door: a free account closed');
+      }
+      json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
+      return;
+    }
+    const body = await this.#body(req);
+    if (!body || typeof body !== 'object') { json(res, 400, { error: EMAIL_SAYS.bad }); return; }
+    if (path === '/account/email') await this.#email(res, body, caller);
+    else await this.#in(res, body, caller);
+  }
+
+  /** Sends a sign-in email, once the robot check is passed and the address is one an account may have. */
+  async #email(res, body, caller) {
+    const checked = await this.robot(body.check, { address: caller, action: 'email' });
+    if (!checked.ok) { json(res, 403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true }); return; }
+    let email;
+    try {
+      email = emailOf(body.email);
+      if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
+      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(EMAIL_SAYS.many);
+      const { code, number } = await this.signIns.ask(email);
+      if (!(await this.budget.take('sign-in'))) {
+        await this.signIns.unask(email);
+        throw new AccountError(EMAIL_SAYS.full);
+      }
+      this.emailsBy.add(caller);
+      try {
+        await this.mail(signInMail({ to: email.to, number, link: `${this.baseUrl}/#signin=${code}` }));
+      } catch (err) {
+        this.log(`door: a sign-in email could not be sent: ${err.message}`);
+        await this.signIns.unask(email);
+        json(res, 503, { error: DOOR_LOST_SAYS });
+        return;
+      }
+    } catch (err) {
+      if (!(err instanceof AccountError)) throw err;
+      json(res, 422, { error: err.message });
+      return;
+    }
+    json(res, 200, { sent: true, to: email.to });
+  }
+
+  /** Signs in with a link's code, or the number from its email. */
+  async #in(res, body, caller) {
+    let address = null;
+    try {
+      if (typeof body.code === 'string') address = await this.signIns.byLink(body.code);
+      else address = await this.signIns.byNumber(emailOf(body.email), body.number);
+    } catch (err) {
+      if (!(err instanceof AccountError)) throw err;
+    }
+    if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : EMAIL_SAYS.number }); return; }
+    const signed = await this.#signIn(emailOf(address), 'email', caller);
+    if (!signed) { json(res, 429, { error: EMAIL_SAYS.many }); return; }
+    json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookie });
+  }
+}

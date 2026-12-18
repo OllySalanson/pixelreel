@@ -1,12 +1,13 @@
 // Wakes the website up: the players, the theatre, the scenery and pictures, Easier reading, the country reels are made for, the menu,
 // the box that writes what to say to Claude (or makes the reel), the list of reels made here,
-// the page a shared reel is watched on, the picture bank, what makes it an app on a phone, and counting visits where the service says to. Without it the pages still read and link.
+// the page a shared reel is watched on, the picture bank, what makes it an app on a phone, the front door where the service has one, and counting visits where the service says to. Without it the pages still read and link.
 import { startAloud } from './aloud.js';
 import { startApp } from './app.js';
 import { startBank } from './bank.js';
 import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
+import { startDoor } from './door.js';
 import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMenu } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
@@ -32,7 +33,7 @@ startComfort();
 startPlace();
 startMenu();
 holdPart();
-for (const panel of ['comfort', 'place', 'menu']) lineUnderHead(document.getElementById(panel));
+for (const panel of ['comfort', 'place', 'menu', 'account']) lineUnderHead(document.getElementById(panel));
 startApp();
 startRuler();
 startAloud();
@@ -42,6 +43,7 @@ startPosterMeta();
 startTheatre();
 startHearing();
 startVoice();   // before the box, so that its first words say who was chosen
+startDoor();   // before the box too: where the front door is on, the box asks it for a robot check (door.js)
 startShared(startMaking());   // The box on the home page, then what a phone shared to it
 startMine();
 startMineHere();

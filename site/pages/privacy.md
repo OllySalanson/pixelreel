@@ -14,9 +14,8 @@ Pixel Reel keeps as little about you as it can.
 
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for,
   and the words you asked with, or the start of them.
-- **Nothing that says who you are:** there are no accounts, so no names or email addresses.
-- **A count, to stop misuse:** your internet address is counted for up to a day. It is never
-  written down.
+- {{nobody}}
+- {{counted}}
 - **A short note about each reel,** to improve Pixel Reel and its pictures: the first few words
   of its title, its topic, what it showed, its country, and how it was made. Never what the reel
   says. The note stays after the reel is gone.
@@ -47,7 +46,7 @@ who you are.
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** runs Claude, the AI that writes and
   checks reels. If you ask about something in the news, a few words may go to the search company
   it uses.
-{{writers}}{{voice}}- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** runs the computers
+{{writers}}{{voice}}{{doorwho}}- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** runs the computers
   Pixel Reel is on, in Europe, and stores the reels.
 
 If you use Pixel Reel in Claude, it gets only the reel Claude sends. It never sees the rest of
@@ -64,7 +63,7 @@ your chat, your files, or what Claude remembers about you.
 - When you press Speak, your browser may send your voice to the company that makes it (Google,
   Microsoft or Apple) to turn it into writing. If your browser cannot do that, Pixel Reel does
   it, and does not keep the recording.
-
+{{cookies}}
 ## The Pixel Reel button for your browser
 
 The button sees only the address of the page you press it on, and only when you press it. It

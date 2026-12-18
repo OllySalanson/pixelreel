@@ -27,6 +27,7 @@ import { THINGS } from '../src/library.js';
 import { centsOf } from './alike.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
 import { replyJson } from './try.mjs';
+import { DayCap } from './limits.mjs';
 
 /** The most pictures picked for one thing. */
 export const PICKS = 5;
@@ -77,14 +78,11 @@ export function askOf(asked) {
  * none left today, or it failed or took too long. `pictures()` is every picture there is
  * (picturesThere). Never throws.
  */
-export function createPicker({ client = new Anthropic({ timeout: 10000, maxRetries: 0 }), model = 'claude-haiku-5-5', pictures, perDay = 1000, now = () => Date.now(), log = () => {} }) {
-  const used = { day: '', count: 0 };
+export function createPicker({ client = new Anthropic({ timeout: 10000, maxRetries: 0 }), model = 'claude-haiku-5-5', pictures, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
+  const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function pick(asked) {
     if (!asked.length) return null;
-    const day = new Date(now()).toISOString().slice(0, 10);
-    if (used.day !== day) Object.assign(used, { day, count: 0 });
-    if (used.count >= perDay) { log(`picker: no pick made: ${perDay} today already`); return null; }
-    used.count += 1;
+    if (!cap.take()) { log(`picker: no pick made: ${perDay} today already`); return null; }
     const there = pictures(), byName = new Map(there.map((picture) => [picture.name, picture]));
     try {
       const response = await client.messages.create({
@@ -92,6 +90,7 @@ export function createPicker({ client = new Anthropic({ timeout: 10000, maxRetri
         system: keptToHand(`${PICK}${there.map((picture) => picture.name).join('\n')}`, AN_HOUR), messages: [{ role: 'user', content: askOf(asked) }]
       });
       const cents = centsOf(response.usage, model);
+      spend(cents);   // for the front door's money (money.mjs)
       const told = `${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}, ${cents} cents`;
       if (response.stop_reason !== 'end_turn') { log(`picker: no answer (${response.stop_reason}), ${told}`); return { picks: new Map(), cents }; }
       let said = [];
