@@ -723,7 +723,9 @@ describe('a new reel through the front door', () => {
       assert.equal((await asking({ 'x-reel-check': token() }, ['How do bees make honey?'])).status, 200);
       await keeping.written();
       await keeping.kept();
-      for (const headers of [{}, { 'x-reel-check': 'forged' }]) {
+      // a page opened before the door was on sends no check at all, and is asked to reload; a check that fails is turned away
+      assert.equal((await asking({}, ['how is honey made by bees'])).status, 409);
+      for (const headers of [{ 'x-reel-check': '' }, { 'x-reel-check': 'forged' }]) {
         assert.equal((await asking(headers, ['how is honey made by bees'])).status, 403);
       }
       assert.equal((await asking({}, ['How do bees make honey?'])).status, 200, 'the reel kept for its very words costs nothing, so it needs no check');
