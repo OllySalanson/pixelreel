@@ -11,7 +11,7 @@ import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
-import { NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { BusyError, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
@@ -1371,6 +1371,19 @@ describe('a kept reel in another voice', () => {
     assert.deepEqual([signed.narrator, read], ['hugh', ['imogen', 'hugh']]);
     money.spend(1, { free: true });
     assert.ok((await money.sums()).free > 0, 'and what is spent for nobody\'s reel in particular is the pot\'s when it is said to be');
+  });
+
+  it('lets go of what its reading held of the day\'s money when the reading cannot be begun', async () => {
+    const money = new Money({ stop: 100 });
+    const { reels, ask, read } = await keeping('voices-busy', { money });
+    const adopt = reels.adopt.bind(reels);
+    reels.adopt = async (from, of, options = {}) => {
+      if (options.reader && !options.alongside) throw new BusyError();   // too many reels being recorded to read it now
+      return adopt(from, of, options);
+    };
+    const given = await ask('hugh');
+    assert.deepEqual([given.state, given.narrator, read], ['ready', 'imogen', ['imogen']], 'given in the voice it was kept in');
+    assert.equal((await money.sums()).waiting, 0, 'and nothing is held for a reading that never began');
   });
 
   it('goes when the reel is made again', async () => {
