@@ -994,10 +994,27 @@ describe('sign-in emails while Resend has trouble', () => {
     const at = Date.now();
     const res = await post('/account/email', { email: 'ada@example.org' }, '203.0.113.10');
     assert.ok(Date.now() - at < LIMIT_MS + 1000, `answered in ${Date.now() - at} ms`);
-    assert.deepEqual(await said(res), [503, { error: DOOR_LOST_SAYS }]);
-    assert.ok(logged.some((line) => line === `door: a sign-in email could not be sent: Resend did not answer in ${LIMIT_MS / 1000} s`));
+    assert.equal(res.status, 200, 'it may have gone all the same');
+    assert.ok(logged.some((line) => line === `door: a sign-in email may not have been sent: Resend did not answer in ${LIMIT_MS / 1000} s`));
   });
 
+  it('keeps the number and link of an email that may have gone, and sends Resend each email once', async () => {
+    // outside hunt F5, 18 Dec 2026: Resend took the email and the line dropped, so the number in it had "run out"
+    const keys = [];
+    answer = async ({ body, headers }) => { keys.push(headers['idempotency-key']); take(body); throw new TypeError('fetch failed'); };
+    const res = await post('/account/email', { email: 'bo@example.org' }, '203.0.113.11');
+    assert.deepEqual(await said(res), [200, { sent: true, to: 'bo@example.org', unsure: true }], 'said with MAYBE_SENT_SAYS on the page');
+    const number = /sign-in: (\d{6})/.exec(delivered.at(-1).subject)[1];
+    const signed = await post('/account/in', { email: 'bo@example.org', number }, '203.0.113.11');
+    assert.equal(signed.status, 200, 'the number from the email that came signs in');
+    assert.match(keys[0], /^[\w-]{43}$/);
+    const again = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async (url, init) => { keys.push(init.headers['idempotency-key']); return Response.json({ id: 'x' }); } });
+    const mail = signInMail({ to: 'cy@example.org', number: '123456', link: `${BASE}/#signin=abc` });
+    await again(mail);
+    await again(mail);
+    assert.equal(keys[1], keys[2], 'the same email, sent twice, is one to Resend');
+    assert.notEqual(keys[0], keys[1]);
+  });
 });
 
 describe('a new reel through the front door', () => {

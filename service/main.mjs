@@ -205,7 +205,7 @@ if (doorSet && writer) {
     ? signInSender({ key: resendKey, from: doorSet.mailFrom, log })
     : /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
       ? async (message) => { log(`door: the sign-in email to ${message.to} (no email is set up here):\n${message.text}`); return { id: 'log' }; }
-      : async () => { throw new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'); };
+      : async () => { throw Object.assign(new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'), { unsent: true }); };
   door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, log });
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
   log(`the front door is on: a robot check on every new reel, ${door.google ? 'Google and ' : ''}email sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);

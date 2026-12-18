@@ -38,6 +38,9 @@ export function leftSays(now) {
 /** What the box says when an account has made all its new reels. */
 export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.' };
 
+/** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
+export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
+
 /** What the box says when the front door itself could not answer (its database, say). */
 export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
 
@@ -230,7 +233,7 @@ export function startDoor() {
       }
       if (!sent.ok) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
       sentTo = address.value;
-      says.textContent = `Sent to ${sent.answer.to}`;
+      says.textContent = sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();

@@ -373,6 +373,13 @@ export class Door {
       try {
         await this.mail(signInMail({ to: email.to, number, link: `${this.baseUrl}/#signin=${code}` }));
       } catch (err) {
+        if (!err?.unsent) {
+          // No answer, or a line that dropped, does not mean it was not sent: its number and link stay good, and it counts,
+          // as it may yet arrive. Taken back, the email that came said its number had run out (outside hunt, 18 Dec 2026).
+          this.log(`door: a sign-in email may not have been sent: ${err?.message}`);
+          json(res, 200, { sent: true, to: email.to, unsure: true });
+          return;
+        }
         this.log(`door: a sign-in email could not be sent: ${err.message}`);
         await this.signIns.unask(email);
         json(res, 503, { error: DOOR_LOST_SAYS });
