@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ANYWHERE, chosenPlace, countryOf, currentPlace, guessPlace, isPlace, NATIONS, placeHeaders, placeList, placeMatches, placeName, shortName } from '../site/js/place.js';
+import { ANYWHERE, chosenPlace, countryOf, currentPlace, guessPlace, isPlace, NATIONS, placeHeaders, placeList, placeLabel, placeMatches, placeName, shortName } from '../site/js/place.js';
 import { ZONES } from '../site/js/zones.js';
 
 /** A device's storage, as localStorage is. */
@@ -54,6 +54,19 @@ describe('where a visitor is', () => {
     assert.equal(placeName('CI'), 'Côte d’Ivoire');
     assert.deepEqual(['GB', 'US', 'FR', 'GB-ENG', 'GB-NIR', 'NL'].map(shortName), ['UK', 'US', 'France', 'England', 'N. Ireland', 'Netherlands']);
     for (const country of Object.keys(ZONES)) assert.ok(shortName(country).length <= 12, `${country}: ${shortName(country)}`);
+  });
+
+  // access hunt F7, 18 Dec 2026: the bar showed UK and was named "Your country: United Kingdom. Change it", so "Click UK" did nothing
+  it('names the buttons that open the list starting with the words they show, the whole name after', () => {
+    assert.equal(placeLabel('GB'), 'UK: your country, United Kingdom. Change it');
+    assert.equal(placeLabel('FR'), 'France: your country. Change it', 'a name said once');
+    assert.equal(placeLabel(ANYWHERE), 'Anywhere: your country. Change it');
+    assert.equal(placeLabel('GB-NIR', { inMenu: true }), 'Your country: N. Ireland, Northern Ireland. Change it', 'the menu shows Your country over it');
+    for (const place of [ANYWHERE, ...placeList().map((one) => one.place)]) {
+      const short = place === ANYWHERE ? 'Anywhere' : shortName(place);
+      assert.ok(placeLabel(place).startsWith(`${short}:`), place);
+      assert.ok(placeLabel(place, { inMenu: true }).startsWith(`Your country: ${short}`), place);
+    }
   });
 
   it('is what was chosen on this device, else the guess, else Anywhere, and goes with every reel asked for', () => {

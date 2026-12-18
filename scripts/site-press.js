@@ -95,7 +95,8 @@
     found[0]?.querySelector('button').click();
     await wait(60);
     check('choosing Wales did not close the list', !place.open);
-    check('choosing Wales did not show it on the key', [...document.querySelectorAll('[data-open="place"]')].every((key) => /Your country: Wales\./.test(key.getAttribute('aria-label'))));
+    // named starting with what it shows: Wales across the top, Your country over Wales in the menu (placeLabel)
+    check('choosing Wales did not show it on the key', [...document.querySelectorAll('[data-open="place"]')].every((key) => /^(Wales: your country|Your country: Wales)\./.test(key.getAttribute('aria-label'))));
     check('choosing Wales did not keep it on this device', localStorage.getItem('pixelreel-place') === 'GB-WLS');
   }
   // (the key shows Wales until the page is opened again)
