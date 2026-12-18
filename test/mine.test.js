@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { calledMine, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { calledMine, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, MINE, MOST, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -246,5 +246,19 @@ describe('finding a reel among many', () => {
 
   it('is offered from seven reels, which is more than a computer shows at once', () => {
     assert.equal(FIND_FROM, 7);
+  });
+});
+
+describe('a reel renamed in Your reels', () => {
+  // odd-data hunt, 18 Dec 2026: a name of spaces alone, saved, said "Renamed." though the name stayed as it was
+  it('takes a new name, tidied, and nothing from a box of spaces or the name it has now', () => {
+    const reel = { id: id(1), title: 'How tides work', name: '' };
+    assert.equal(newName(reel, '  For   Mum  '), 'For Mum');
+    assert.equal(newName(reel, 'x'.repeat(100)), 'x'.repeat(80), 'no longer than a name is kept');
+    for (const typed of ['', '   ', '\t\n', 'How tides work', ' How  tides work ']) assert.equal(newName(reel, typed), null, JSON.stringify(typed));
+    assert.equal(newName({ ...reel, name: 'For Mum' }, 'For Mum'), null);
+    assert.equal(newName({ ...reel, name: 'For Mum' }, 'How tides work'), 'How tides work', 'its own title, given back by name');
+    const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
+    assert.match(mine, /const name = newName\(reel, box\.value\);\n {10}if \(!name\) \{ done\(''\); return; \}[^\n]*\n {10}updateMine\(storage, reel\.id, \{ name \}\);\n {10}done\('Renamed\.'\);/, 'said only of a name that changed');
   });
 });

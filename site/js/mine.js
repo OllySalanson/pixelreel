@@ -172,6 +172,16 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
 /** What a reel is called in the list: the name its maker gave it, or else its own title. */
 export const calledMine = (reel) => reel.name || reel.title;
 
+/**
+ * The name `typed` for `reel` in its Rename box, tidied as it is kept, or null where nothing would change: a box of
+ * spaces alone, or the name it has now. Saved, a name of spaces said "Renamed." though the name stayed as it was
+ * (odd-data hunt, 18 Dec 2026).
+ */
+export function newName(reel, typed) {
+  const name = words(typed, 80);
+  return name && name !== calledMine(reel) ? name : null;
+}
+
 /** The browser's own storage, or a stand-in that keeps nothing, where a browser will not let a page keep things. */
 export function deviceStorage() {
   try {
@@ -408,7 +418,9 @@ export function startMine() {
         };
         form.addEventListener('submit', (e) => {
           e.preventDefault();
-          updateMine(storage, reel.id, { name: box.value });
+          const name = newName(reel, box.value);
+          if (!name) { done(''); return; }   // nothing to change: let be, as Cancel does
+          updateMine(storage, reel.id, { name });
           done('Renamed.');
         });
         cancel.addEventListener('click', () => done(''));
