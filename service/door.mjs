@@ -379,14 +379,15 @@ export class Door {
 
   /** Signs in with a link's code, or the number from its email. */
   async #in(res, body, caller) {
-    let address = null;
+    let address = null, said = null;
     try {
       if (typeof body.code === 'string') address = await this.signIns.byLink(body.code);
       else address = await this.signIns.byNumber(emailOf(body.email), body.number);
     } catch (err) {
       if (!(err instanceof AccountError)) throw err;
+      said = err.message;   // a number run out, or its tries used up, says so (SignIns.byNumber)
     }
-    if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : EMAIL_SAYS.number }); return; }
+    if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : said ?? EMAIL_SAYS.number }); return; }
     const signed = await this.#signIn(emailOf(address), 'email', caller);
     if (!signed) { json(res, 429, { error: EMAIL_SAYS.many }); return; }
     json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookie });

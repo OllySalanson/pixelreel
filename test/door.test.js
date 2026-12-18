@@ -214,7 +214,23 @@ describe('sign-in links', () => {
     now += 60_000;
     const { number } = await signIns.ask(email);
     for (let i = 0; i < 5; i++) assert.equal(await signIns.byNumber(email, number === '000000' ? '111111' : '000000'), null);
-    assert.equal(await signIns.byNumber(email, number), null, 'five wrong, and the right one is no good either');
+    await assert.rejects(signIns.byNumber(email, number), { message: EMAIL_SAYS.tries }, 'five wrong, and the right one is no good either, which it says');
+  });
+
+  it('say a number has run out, not that it is wrong, when it is typed after half an hour', async () => {
+    // the right number typed 31 minutes on was told "That number is not right." (time hunt, 18 Dec 2026)
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const { number } = await signIns.ask(email);
+    now += 31 * 60_000;
+    await assert.rejects(signIns.byNumber(email, number), { message: EMAIL_SAYS.numberGone });
+    now += 60_000;
+    const again = await signIns.ask(email);
+    assert.equal(await signIns.byNumber(email, again.number === '000000' ? '111111' : '000000'), null, 'a wrong one is still wrong');
+    assert.equal(await signIns.byNumber(email, again.number), 'jo@example.org');
+    await assert.rejects(signIns.byNumber(email, again.number), { message: EMAIL_SAYS.numberGone }, 'and once used, it has run out');
+    assert.equal(await signIns.byNumber(emailOf('nobody@example.org'), '123456'), null, 'never sent: not right');
   });
 
   it('are sent to one address only so often', async () => {
@@ -767,10 +783,13 @@ describe('a new reel through the front door', () => {
     const [mail] = mails;
     const number = /\b(\d{6})\b/.exec(mail.subject)[1];
     const code = /#signin=([\w.-]+)/.exec(mail.text)[1];
-    assert.equal((await post('/account/in', { email: 'jo@example.org', number: '000000' === number ? '111111' : '000000' }, at)).status, 422);
+    const wrong = await post('/account/in', { email: 'jo@example.org', number: '000000' === number ? '111111' : '000000' }, at);
+    assert.deepEqual([wrong.status, await wrong.json()], [422, { error: EMAIL_SAYS.number }]);
     const signed = await post('/account/in', { email: 'jo@example.org', number }, at);
     assert.equal(signed.status, 200);
     assert.ok(cookieOf(signed, 'pixelreel_account'));
+    const used = await post('/account/in', { email: 'jo@example.org', number }, at);
+    assert.deepEqual([used.status, await used.json()], [422, { error: EMAIL_SAYS.numberGone }], 'a number used or run out says so, not that it is wrong');
     assert.equal((await post('/account/in', { code }, at)).status, 422, 'the link went with its number');
   });
 

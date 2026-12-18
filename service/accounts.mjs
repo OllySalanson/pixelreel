@@ -41,7 +41,9 @@ export const EMAIL_SAYS = {
   many: 'Too many emails to that address today.',
   full: 'No more sign-in emails today. Continue with Google.',
   number: 'That number is not right.',
-  gone: 'That link has run out. Send another.'
+  gone: 'That link has run out. Send another.',
+  numberGone: 'That number has run out. Send another.',
+  tries: 'Too many tries. Send another.'
 };
 
 const EMAIL = /^[^\s@"(),:;<>[\]\\]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
@@ -243,11 +245,17 @@ export class SignIns {
     return (await this.#use(id, found)) ? email : null;
   }
 
-  /** The same for the `number` in the email sent to `email` (emailOf), with NUMBER_TRIES tries in all: null if it is wrong. */
+  /**
+   * The same for the `number` in the email sent to `email` (emailOf), with NUMBER_TRIES tries in all: null if it is wrong.
+   * Throws an AccountError that says so where it has run out (or was used) or its tries are used up: told it was wrong,
+   * somebody who typed the right one 40 minutes on checked it and typed it again (time hunt, 18 Dec 2026).
+   */
   async byNumber(email, number) {
     const id = accountIdOf(email.key), doc = `signins/${id}`;
     const found = await this.db.get(doc);
-    if (!found?.data.number || found.data.until < this.now() || found.data.tries >= NUMBER_TRIES) return null;
+    if (!found) return null;
+    if (!found.data.number || found.data.until < this.now()) throw new AccountError(EMAIL_SAYS.numberGone);
+    if (found.data.tries >= NUMBER_TRIES) throw new AccountError(EMAIL_SAYS.tries);
     if (!/^\d{6}$/.test(String(number ?? '').replace(/\s/g, '')) || !sameHash(found.data.number, hashOf(`${id}:${String(number).replace(/\s/g, '')}`))) {
       await this.db.put(doc, { ...found.data, tries: found.data.tries + 1 }, { version: found.version });
       return null;
