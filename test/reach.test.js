@@ -48,7 +48,8 @@ describe('how far an answer holds, by rule', () => {
   it('goes no further than the writer and the rules both say', () => {
     const world = 'How do volcanoes erupt?', passport = 'How do you get a passport?', school = 'When do children start school?', plain = says('So it is.');
     const spot = (said, question, place, reel = plain) => { const { place: to, whole } = spotOf({ said, question, reel, place }); return whole ? `${to} whole` : to; };
-    for (const place of ['GB', 'GB-ENG', 'US', null]) assert.equal(spot('world', world, place), EVERYWHERE);
+    for (const place of ['GB', 'GB-ENG', 'AU', null]) assert.equal(spot('world', world, place), EVERYWHERE);
+    assert.equal(spot('world', world, 'US'), 'US', 'an American visitor\'s reel is in American English: kept for the US alone');
     for (const said of ['place', 'World', undefined, null, true]) assert.equal(spot(said, world, 'US'), 'US', 'the writer does not say so');
     assert.equal(spot('world', passport, 'US'), 'US', 'the rules do not');
     assert.equal(spot('world', world, 'US', says('In America it is so.')), 'US', 'nor of what it says');
@@ -69,7 +70,8 @@ describe('how far an answer holds, by rule', () => {
 
   it('gives a reel only where it holds, and in other words only to a question the rules let have it', () => {
     const world = { place: EVERYWHERE, whole: false }, uk = { place: 'GB', whole: true };
-    for (const place of ['US', 'GB-NIR', null]) assert.ok(reaches(world, place, 'How do volcanoes erupt?'));
+    for (const place of ['AU', 'GB-NIR', null]) assert.ok(reaches(world, place, 'How do volcanoes erupt?'));
+    assert.ok(!reaches(world, 'US', 'How do volcanoes erupt?'), 'never to an American, in British spelling');
     assert.ok(!reaches(world, 'US', 'How much is a volcano tour?'));
     assert.deepEqual(['GB', 'GB-SCT', 'GB-ENG', 'US', null].map((place) => reaches(uk, place, 'How do you get a passport?')), [true, true, true, false, false]);
     assert.ok(!reaches({ place: 'GB', whole: false }, 'GB-SCT', 'How do you get a passport?'), 'one made for the UK that did not say it is for all of it');
@@ -130,10 +132,19 @@ describe('a saved reel, by place and voice', () => {
   it('shared: one reel is given to everyone, and kept once', async () => {
     const { ask, entries, said } = shelf('shared');
     assert.equal((await ask(world, 'GB-ENG')).how, 'written');
-    for (const place of ['GB', 'GB-SCT', 'US', 'FR', null, 'GB-ENG']) assert.deepEqual(await ask(world, place), { how: 'kept', title: 'Reel 1', narrator: 'imogen' }, String(place));
+    for (const place of ['GB', 'GB-SCT', 'AU', 'FR', null, 'GB-ENG']) assert.deepEqual(await ask(world, place), { how: 'kept', title: 'Reel 1', narrator: 'imogen' }, String(place));
     const all = await entries();
     assert.deepEqual(all.map(({ key, place }) => [key, place]), [[keyOf(world, EVERYWHERE), EVERYWHERE]]);
     assert.ok(said.includes('saved: a typed question\'s reel is kept for the next to ask it, anywhere (1 scenes, 7 seconds)'), said.join('\n'));
+  });
+
+  it('shared, in American English: an American is never given the one for everyone, and theirs is kept for the US alone', async () => {
+    const { ask, entries } = shelf('american');
+    assert.equal((await ask(world, 'GB-ENG')).how, 'written');
+    assert.equal((await ask(world, 'US')).how, 'written', 'the one for everyone is in British spelling');
+    assert.deepEqual(await ask(world, 'US'), { how: 'kept', title: 'Reel 2', narrator: 'imogen' });
+    for (const place of ['GB', 'AU', null]) assert.equal((await ask(world, place)).title, 'Reel 1', String(place));
+    assert.deepEqual((await entries()).map(({ place }) => place).sort(), ['US', EVERYWHERE]);
   });
 
   it('shared in the whole UK: is given in its four nations and to nobody abroad', async () => {
@@ -159,7 +170,7 @@ describe('a saved reel, by place and voice', () => {
   it('shared in another voice: the reading made for one country is given in the next', async () => {
     const { ask, entries, read } = shelf('shared-voice');
     await ask(world, 'GB-ENG');
-    assert.equal((await ask(world, 'US', { narrator: 'wren' })).narrator, 'wren');
+    assert.equal((await ask(world, 'AU', { narrator: 'wren' })).narrator, 'wren');
     assert.equal((await ask(world, 'FR', { narrator: 'wren' })).narrator, 'wren');
     assert.deepEqual([read, (await entries()).length], [['imogen', 'wren'], 1]);
   });
@@ -167,7 +178,7 @@ describe('a saved reel, by place and voice', () => {
   it('asked at once from two countries is kept once', async () => {
     const { reels, saved, write, entries } = shelf('at-once');
     const [one, two] = [await write('One', 'imogen'), await write('Two', 'imogen')];
-    saved.later(world, one, { general: true, reach: 'world', place: 'US' });
+    saved.later(world, one, { general: true, reach: 'world', place: 'AU' });
     saved.later(world, two, { general: true, reach: 'world', place: 'FR' });
     await reels.idle();
     await saved.settled();
@@ -178,8 +189,8 @@ describe('a saved reel, by place and voice', () => {
     const asked = [], judge = async (question) => { asked.push(question); return { same: 0, cents: 0 }; };
     const { ask } = shelf('meaning', { judge });
     await ask(world, 'GB-ENG');
-    assert.equal((await ask('What makes volcanoes erupt?', 'US')).title, 'Reel 1');
-    assert.equal((await ask('Are volcanoes erupting legal?', 'US', { reach: 'place' })).how, 'written');
+    assert.equal((await ask('What makes volcanoes erupt?', 'AU')).title, 'Reel 1');
+    assert.equal((await ask('Are volcanoes erupting legal?', 'AU', { reach: 'place' })).how, 'written');
     assert.deepEqual(asked, ['What makes volcanoes erupt?'], 'Claude is not even asked');
   });
 
@@ -200,7 +211,7 @@ describe('a saved reel, by place and voice', () => {
       const one = shelf(`better-${reach}-${line.length}`, { weak: (reel) => (reel.title === 'Better' ? [] : ['thin']), again: async (_question, { place }) => { places.push(place); return { id: await one.write('Better', 'imogen', line), fit: true, reach }; } });
       await one.ask(world, 'GB-ENG');
       one.saved.print = 'next';
-      await one.ask(world, 'US');
+      await one.ask(world, 'AU');
       assert.deepEqual([places, (await one.entries()).map((entry) => [entry.title, entry.place])], [[null], [[title, EVERYWHERE]]], `${reach}: ${line}`);
     }
   });
@@ -214,7 +225,7 @@ describe('a saved reel, by place and voice', () => {
     for (let start = 0; start < 2; start += 1) {
       const now = new Saved({ reels: one.reels, print: 'p', typed: true, marks, log: (line) => one.said.push(line) });
       assert.equal(await now.sweep(), 0, 'none is taken away');
-      assert.equal((await now.give(world, { place: 'US', narrator: 'wren' })).narrator, 'wren');
+      assert.equal((await now.give(world, { place: 'AU', narrator: 'wren' })).narrator, 'wren');
       assert.ok(await now.give(passport, { place: 'GB-SCT', narrator: 'imogen' }));
       assert.equal(await now.give(passport, { place: 'US', narrator: 'imogen' }), null);
     }

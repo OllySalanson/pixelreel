@@ -39,7 +39,8 @@ export const written = (text, { keySource = 'none', weekly = 0.3, model = 'claud
 ].map((line) => JSON.stringify(line)).join('\n');
 
 /**
- * Stands in for claude -p: answers the writer with a reel about the question, the critic with
+ * Stands in for claude -p: answers the writer with a reel about the question that opens on its answer (never the question
+ * said back, which padding in service/depth.mjs sends back to be written again), the critic with
  * nothing wrong, and the check with ok, by what each is told. Notes every call.
  */
 export function fakeClaude({ keySource = 'none', weekly = () => 0.3 } = {}) {
@@ -55,7 +56,7 @@ export function fakeClaude({ keySource = 'none', weekly = () => 0.3 } = {}) {
       text = JSON.stringify({
         format: 'pixelreel/1', title: question.replace(/\?$/, ''), topic: 'science', general: true,
         scenes: [
-          { title: 'One', caption: 'First.', say: `${question} First of all.${' So it goes on, and that is why.'.repeat(7)}`, picture: { type: 'big', text: 'ONE' } },
+          { title: 'One', caption: 'First.', say: `The answer to "${question}" comes first.${' So it goes on, and that is why.'.repeat(7)}`, picture: { type: 'big', text: 'ONE' } },
           { title: 'Two', caption: 'Then.', say: `And then the rest.${' So it goes on, and that is why.'.repeat(7)}`, picture: { type: 'big', text: 'TWO' } }
         ]
       });

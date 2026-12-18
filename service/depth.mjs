@@ -60,10 +60,41 @@ export function thinness(reel, source) {
   return [
     `It is too thin: ${words} spoken words in ${reel.scenes.length} ${reel.scenes.length === 1 ? 'scene' : 'scenes'}. It needs ${AIM.words.join(' to ')} words over ${AIM.scenes.join(' to ')} scenes, gained by explaining more, never by padding.`,
     ...((all.match(JOINED) ?? []).length < 3 ? ['It lists facts and does not join them: say what makes each step happen, and what that makes happen next ("because", "so").'] : []),
-    ...(LIKENED.test(all) ? [] : ['It has no comparison: set the hardest step beside one everyday thing the viewer has seen or felt.']),
+    ...(LIKENED.test(all) ? [] : ['It has no comparison: make the hardest step easy to see with one everyday thing the viewer has seen or felt, told inside that step.']),
     ...(filler.length ? [`It has filler (${filler.map((words) => `"${words}"`).join(', ')}): put something worth knowing in its place.`] : []),
     'It should end on what follows from the answer (something surprising it explains, where else they have met it, or what they can now do), not on the answer said again.'
   ];
+}
+
+/** A line that says what the reel will do, or who asked what, in place of the answer: "Here's the figure for this tax year", "You want to know what a stamp costs". */
+const PROMISE = /^(?:here(?:'s| is| are)|this reel|in this reel|let(?:'s| us)|we(?:'ll| will)|you(?:'ll| will) (?:find out|learn|see|hear))\b|\b(?:you want to know|you(?:'ve| have)? asked|you(?:'re| are) asking|you might wonder|ever wondered)\b/i;
+
+/** The sentences of a line. */
+const sentences = (say) => say.replace(/[’‘]/g, "'").split(/(?<=[.!?])\s+/).map((one) => one.trim()).filter(Boolean);
+
+/** The numbers in a line worth hearing once only: two figures or more, or with a point, as they are said ("384,400" is 384400). */
+const numbersIn = (say) => (say.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, '')).filter((n) => n.length > 1);
+
+/**
+ * What a reel its writer gave (raw) says that wastes the viewer's time, as the guide says it must not (QUESTION in prompts.mjs),
+ * for its writer to put right once (writeChecked in writer.mjs): [] where nothing does. Every reel in English opens on what
+ * it has to say, never on word of what it will do ("Here's the figure, and why", three of five reels Claude wrote on
+ * 18 Dec 2026). A question's opens on its answer, not on the question said back, and says that answer's number once: the
+ * Moon's 384,400 kilometres came again in scenes 6 and 7, the chicken's 75 Celsius in scene 6.
+ */
+export function padding(reel, source) {
+  if (source.language || !Array.isArray(reel?.scenes) || !reel.scenes.length) return [];
+  const says = saysOf(reel), first = sentences(says[0]), question = wantsDepth(source), found = [];
+  const promise = first.find((one) => PROMISE.test(one)) ?? (question && first[0]?.endsWith('?') ? first[0] : null);
+  if (promise) found.push(`Scene 1 does not say it: "${promise}" ${promise.endsWith('?') ? 'asks the question back' : 'says what the reel will do'}. Make scene 1 ${question ? 'the answer itself' : 'what matters most'}, from its first word, and never say what the reel is going to do.`);
+  if (question) {
+    const answer = new Set(numbersIn(first[0] ?? ''));
+    says.forEach((say, i) => {
+      const again = i >= 2 ? numbersIn(say).filter((n) => answer.has(n)) : [];
+      if (again.length) found.push(`Scene ${i + 1} says the answer again (${[...new Set(again)].map((n) => `"${n}"`).join(', ')}), already said in scene 1: say something new there instead, such as what follows from it.`);
+    });
+  }
+  return found;
 }
 
 /** What a writer is told before what its reel lacks (thinness()): to keep what is good, and not to pad an answer that really is short. */

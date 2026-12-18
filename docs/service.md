@@ -176,7 +176,7 @@ Read what it wrote, how many tries it took, and what it said to the person after
 A reel that answers a question runs 6 to 8 scenes, 110 to 150 spoken words, 45 to 60 seconds
 (`AIM` in `service/depth.mjs`), unless whoever asked wants another length, which always wins, or there is truly no
 more to say. It gives the answer, then why, step by step, each step making the next happen, one
-everyday comparison, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
+everyday comparison inside the step it explains, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
 the words of one such reel (`EXAMPLE_ANSWER` in `service/mcp.mjs`). A letter or a page runs no longer.
 
 Until 18 December 2026 the guide asked for 5 to 7 scenes and 12 to 25 words in each, and said
@@ -202,6 +202,25 @@ two reels in seventeen said their first line word for word as their second, whic
 so the reel seemed stuck. Such a reel goes back to its writer once, as any reel with problems does, before its facts are checked,
 its pictures found or a line of it read; the log says `try: <id> written again: scene 2: say is word for word what scene 1 says`.
 A saved one with such a scene is marked faulty in `MARKS` (none of the live store's had one that day).
+
+**An opening that says nothing goes back once too** (`padding` in `service/depth.mjs`, 18 Dec 2026). Three of five reels
+Claude wrote opened on word of what they would do: "How much is the state pension? Here's the figure for this tax
+year, and why not everyone gets it.", "You want to know what a first class stamp costs. Here's the answer...", and a
+rent letter's "Here's what it says, and what you can do." The guide's own finished reel opened so ("Your gas bill has
+come. Here's what it says..."), and now opens on what the bill says. Where the first scene of any English reel the
+website writes says what the reel will do ("Here's...", "You want to know", "Let's"), or a question's first sentence is
+a question, its writer is told so and asked once to put it right, whether or not it was looked up: it only needs
+rewording, not pages. Where it is thin too it is put right as it goes deeper, in the same turn. The one mended is taken
+only if it wastes less. The log says `try: <id> sent back for time it wastes`.
+
+**Nor does a question's answer come round again**, and the comparison is not a scene of its own (18 Dec 2026). Of 25
+reels Muse Ember wrote, 15 had a scene starting "It is like..." or "Think of...", nearly always scene 5 or 6, and the
+Moon's "384,400 kilometres, or 238,855 miles" came in scenes 1, 6 and 7. The guide asked for a comparison with
+"(It is like...)", and its example's sixth line began "It's like a crowd leaving a theatre". Now the comparison is
+told inside the step it explains, in words of its own, the example does so, and a question's reel that says a number
+from its first sentence again after its second scene is sent back with the rest of what wastes time (`padding`).
+Ember also hardly used contractions (14 in 25 reels, against 46 "it is" and "does not"), though the guide asks for
+words said aloud: the website's writer is now told to write as people talk, in contractions, in English.
 
 ### Ready-made things to ask for
 
@@ -751,6 +770,16 @@ register office where the birth was registered, with not a word of where the vis
 again ([Things to try, kept ready](#things-to-try-kept-ready)): in it they would be out of date
 every day. Before (12 December 2026, a photo of a parking notice and "how many days have I got
 left?"), Claude could only say "Count from today to see what you've got left."
+
+**American English for a visitor in the US** (18 Dec 2026). Every English reel is told British spelling and
+words, unless its request asks for American English, which the request of a visitor whose place is the US does
+(`spellingOf` in `service/writer.mjs`), whoever reads it, and as it is put right too: "Write this reel in American
+English, whoever reads it: American spelling ("color", "center", "favorite") and the words Americans use...". Before,
+an American who chose an American voice read "centre", "veg", "queuing for a bus" and "athletics track" in reels that
+gave pounds and Fahrenheit (6 of 9 reels, 18 Dec 2026). It is in the request, beside where they are, for the same
+reason. Such a reel is never kept for everyone, nor is one kept for everyone given to them (`american` in
+`service/reach.mjs`, [Which saved reel somebody is given](#which-saved-reel-somebody-is-given)). Everywhere else
+stays British, Canada and Australia too; the things to try are British wherever they are pressed.
 
 **Your reels.** `/yours` lists the reels a visitor has made here, and the home page their
 four newest under the box, so that they can find them again, call them what they like, and
@@ -1820,10 +1849,12 @@ catch a reel on the seasons that said "summer here, winter down under", and no l
 GPS for doctors. The writer called the inside of a plug the same everywhere once, and the rules
 stopped it, as they did when Claude said so too.
 
-**American spelling**, if it is ever wanted, is a third thing beside place and voice. A shared
-reel is in British spelling, as every English reel is, and nothing here says who is given it by
-spelling: the words on screen would be kept as another copy inside the same folder, as a voice is,
-not under another key.
+**American spelling** (18 Dec 2026): a reel for a visitor in the US is in American English
+([Told what day it is](#make-it-right-here)), and one kept for everyone is in British. So the US has
+its own: a reel its writer and the rules say holds everywhere, written for an American, is kept for the US alone,
+and an American is never given one kept for everyone, but has one written and kept for the US
+(`american`, `spotOf` and `reaches` in `service/reach.mjs`). That costs one reel more for each such question asked
+in the US, about a cent. The things to try stay one for everybody.
 
 ### When the reel maker changes
 

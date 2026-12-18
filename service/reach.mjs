@@ -17,6 +17,13 @@ import { countryOf, NATIONS, placeName } from '../site/js/place.js';
 /** The place of a reel that is for everyone (an entry's `place` in saved.mjs). Not "anywhere", which is a visitor who is nowhere known. */
 export const EVERYWHERE = 'everywhere';
 
+/**
+ * True if a visitor in `place` reads American English: in the United States (18 Dec 2026). Their reels are written in American
+ * spelling and words (spellingOf in writer.mjs), so one is never kept for everyone, and one kept for everyone, which is in
+ * British spelling, is never given them: a world reel is kept for the US on its own.
+ */
+export const american = (place) => typeof place === 'string' && countryOf(place) === 'US';
+
 /** What a writer may say of it. */
 export const REACHES = ['world', 'country', 'place'];
 
@@ -117,14 +124,14 @@ export function saysLocal(reel, question, place = null) {
  * agree to. `place` is EVERYWHERE, the country or the place asked in, and `whole` is true of one for every nation of the UK.
  */
 export function spotOf({ said, question, reel, place = null }) {
-  if (said === 'world' && sameEverywhere(question) && !saysLocal(reel, question, place)) return { place: EVERYWHERE, whole: false };
+  if (said === 'world' && !american(place) && sameEverywhere(question) && !saysLocal(reel, question, place)) return { place: EVERYWHERE, whole: false };
   if (place && countryOf(place) === 'GB' && ['world', 'country'].includes(said) && sameInCountry(question) && !NATION.test(wordsIn(reel).join('\n'))) return { place: 'GB', whole: true };
   return { place, whole: false };
 }
 
 /** True if what is saved for `spot` ({ place, whole }) may be given to somebody in `place` who asked `question`. */
 export function reaches(spot, place, question) {
-  if (spot.place === EVERYWHERE) return sameEverywhere(question);
+  if (spot.place === EVERYWHERE) return !american(place) && sameEverywhere(question);
   if (spot.place === place) return true;
   return spot.place === 'GB' && spot.whole === true && Object.hasOwn(NATIONS, place ?? '') && sameInCountry(question);
 }
