@@ -1263,8 +1263,11 @@ describe('a kept reel in another voice', () => {
     const { store, reels, saved, read, how, at } = await keeping('voices-at-once-gone');
     let free = () => {};
     how.held = new Promise((ok) => { free = ok; });
-    const [first, second] = await Promise.all([1, 2].map(() => saved.give(question, { narrator: 'hugh' })));
-    await reels.remove(first.id);
+    const both = await Promise.all([1, 2].map(() => saved.give(question, { narrator: 'hugh' })));
+    // the one being read goes: which of the two it is depends on which got there first, so it is asked (hand())
+    const reading = await saved.reading.get(`${at}.hugh`).id, second = both.find((one) => one.id !== reading);
+    assert.ok(second && reading, 'one reads, and the other joins it');
+    await reels.remove(reading);
     free();
     await reels.idle();
     await saved.settled();
