@@ -71,6 +71,10 @@ Set `PIXELREEL_S3_BUCKET` and the service keeps reels in an S3-style bucket
 | `PIXELREEL_S3_REGION` | `auto` (the default) suits both. |
 | `PIXELREEL_S3_KEY_ID`, `PIXELREEL_S3_SECRET` | An HMAC key for a Cloud Storage service account, or an R2 API token's key pair. |
 
+A call the bucket fails (a 5xx or 429) or never answers is tried again, four times in all. Each call waits
+10 seconds for the bucket to answer, and 10 more for what it sends, with a second for each megabyte past that
+(`STORE_WAIT_MS`): since 18 December 2026, before which a stuck connection held a reel's page 5 minutes a try.
+
 Give the bucket no rule that deletes objects by age. A reel is kept until whoever made it
 deletes it ([service.md](service.md#what-it-keeps-and-for-how-long)); Message in a Bottle keeps
 its sites, the people on their lists and their keys under `bottles/`; the pictures the service

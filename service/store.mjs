@@ -133,15 +133,25 @@ const xmlValues = (xml, pattern) => [...xml.matchAll(pattern)].map((m) => unesca
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
+ * How long one call to an S3-style bucket may take before it is given up and tried again, in ms: STORE_WAIT_MS for the bucket
+ * to answer, and STORE_WAIT_MS more for what it sends, with as long again as a megabyte a second takes for anything bigger
+ * (a video). Google Cloud Storage answers in well under a second; stuck, only Node's own limit of 300 s ended a call, tried four
+ * times, so a reel's page waited 5 minutes and more for each (outside services hunt F7, 18 Dec 2026).
+ */
+export const STORE_WAIT_MS = 10_000;
+const STORE_BYTES_PER_MS = 1_000;
+const NO_BODY = [101, 204, 205, 304];
+
+/**
  * A store in an S3-style bucket, for hosts whose own disk does not last (Cloud Run): Google
  * Cloud Storage through its XML API (endpoint https://storage.googleapis.com, an HMAC key) or
  * Cloudflare R2 (endpoint https://<account>.r2.cloudflarestorage.com). Each put is one object,
  * so a reader never sees half a file. Requests that fail on the store's side are tried again.
  */
 export class S3Store {
-  constructor({ endpoint, bucket, region = 'auto', accessKey, secretKey, fetch = globalThis.fetch, retries = 3, retryMs = 250 }) {
+  constructor({ endpoint, bucket, region = 'auto', accessKey, secretKey, fetch = globalThis.fetch, retries = 3, retryMs = 250, waitMs = STORE_WAIT_MS }) {
     if (!endpoint || !bucket || !accessKey || !secretKey) throw new Error('an S3 store needs an endpoint, a bucket, a key id and a secret');
-    Object.assign(this, { endpoint: endpoint.replace(/\/$/, ''), bucket, region, accessKey, secretKey, fetch, retries, retryMs });
+    Object.assign(this, { endpoint: endpoint.replace(/\/$/, ''), bucket, region, accessKey, secretKey, fetch, retries, retryMs, waitMs });
   }
 
   /** The store PIXELREEL_S3_ENDPOINT, _BUCKET, _REGION (default auto), _KEY_ID and _SECRET name. */
@@ -162,15 +172,40 @@ export class S3Store {
     for (let attempt = 0; ; attempt++) {
       let res;
       try {
-        const headers = signRequest({ method, url: url.href, body: body ?? '', region: this.region, accessKey: this.accessKey, secretKey: this.secretKey });
-        res = await this.fetch(url.href, { method, headers, body });
+        res = await this.once(method, url, key, body);
       } catch (err) {
         if (attempt >= this.retries) throw err;
       }
       if (res && !(res.status >= 500 || res.status === 429)) return res;
       if (attempt >= this.retries) return res;
-      await res?.arrayBuffer().catch(() => {});
       await wait(this.retryMs * 2 ** attempt);
+    }
+  }
+
+  /** One call, and the whole of what it sends back, read here within its time (STORE_WAIT_MS): a stuck one throws. */
+  async once(method, url, key, body) {
+    const stop = new AbortController(), what = `${method} ${key || 'listing'}`;
+    let timer;
+    const within = (ms) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => stop.abort(new Error(`the store did not answer ${what} in ${Math.round(ms / 1000)} s`)), ms);
+    };
+    // a stuck call ends here, even with a fetch that does not end when told to
+    const stopped = new Promise((_ok, fail) => { stop.signal.addEventListener('abort', () => fail(stop.signal.reason), { once: true }); });
+    stopped.catch(() => {});
+    const answer = (async () => {
+      within(this.waitMs + (body?.length ?? 0) / STORE_BYTES_PER_MS);
+      const headers = signRequest({ method, url: url.href, body: body ?? '', region: this.region, accessKey: this.accessKey, secretKey: this.secretKey });
+      const res = await this.fetch(url.href, { method, headers, body, signal: stop.signal });
+      if (method === 'HEAD' || NO_BODY.includes(res.status)) return new Response(null, { status: res.status, headers: res.headers });
+      within(this.waitMs + (Number(res.headers.get('content-length')) || 0) / STORE_BYTES_PER_MS);
+      return new Response(await res.arrayBuffer(), { status: res.status, headers: res.headers });
+    })();
+    answer.catch(() => {});
+    try {
+      return await Promise.race([answer, stopped]);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
