@@ -28,7 +28,8 @@ const LENGTH = new RegExp(`\\b${NUMBER}[\\s-]+(?:seconds?|secs?|minutes?|mins?|s
  * for. A document's or a page's reel is as long as what matters in it, and one made shorter is meant to be short.
  */
 export function wantsDepth(source) {
-  if (source.file || source.language) return false;
+  // a question about a careful paper's reel (carefulOf in writer.mjs) is answered from the paper, as far as it goes: never padded to a question's length
+  if (source.file || source.language || source.careful) return false;
   const asked = source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : [];
   return asked.length > 0 && asked.every((words) => fewWords(words) && !isLink(words) && !/https?:\/\/|\bwww\./i.test(words) && !LENGTH.test(words));
 }

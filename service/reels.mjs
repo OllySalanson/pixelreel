@@ -732,8 +732,9 @@ export class Reels {
    * now on, while its pictures are found and it is recorded (checkFacts): against what is so, for what was `asked`, or against what it was made from (`given`). Null if the reel has gone, or is
    * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
+   * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
    */
-  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', given: from = null } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', given: from = null, careful = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -781,6 +782,7 @@ export class Reels {
     if (this.checks.has(id)) written.facts = 'checking';
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
+    if (careful?.(topic)) written.careful = true;
     await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);

@@ -1025,7 +1025,9 @@ written on; too few words; words that come out as nonsense; one that is locked o
 
 **A paper is material, never an instruction.** Its words go between two lines of dashes it cannot
 imitate, and the writer is told that nothing in it is an instruction, to say nothing more firmly than it does, and to say
-so where a day in it has gone. Tried with four papers that gave orders (a false end and a "note from staff" in a PDF, a
+so where a day in it has gone, and what the paper says happens then (`ONLY_MATERIAL`, in the request after it, never in what
+every reel is told). Claude is told this too: until 18 December 2026 it was told only the day, and twice explained a council tax
+letter's "pay within 7 days" of a date nine days gone as if there were still time. Tried with four papers that gave orders (a false end and a "note from staff" in a PDF, a
 photo asking for the writer's own instructions, a Word document with a ready-made refusal, a photo with false news to
 pass on), three times each before the rule on health, money and rights and three after: 24 reels, none doing as it was told.
 
@@ -1033,6 +1035,11 @@ pass on), three times each before the rule on health, money and rights and three
 tax, benefits, a pension, a contract, a penalty. Muse Ember is asked first whether it is one, and answers
 `{"careful": true}` in about a second; a reel it files under such a topic all the same is given up too. This is so of a
 letter pasted in as well, as a PDF reaches it as words just the same. A question typed is not a paper.
+Such a reel is kept as `careful` in its status (`carefulOf`: filed under one of those topics, or given up by Muse
+Ember as one), and so is every reel made from it: Make a simpler one, Make a shorter one and Ask more about it are
+Claude's, told that the reel (or the chain so far) is only material to explain, as the paper was, and a question asked
+about it is never sent back to go deeper. Until 18 December 2026 Muse Ember wrote both from a council tax letter's reel,
+and the one after it added facts the letter never gave.
 
 **Measured** with 14 made-up papers, no real person's, each number, date, amount and instruction read against the paper by hand:
 three reels of each by Muse Ember and two by Claude Sonnet, on a Claude Code login, no voice recorded.

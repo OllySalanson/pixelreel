@@ -43,6 +43,7 @@ describe('a reel too thin for its question', () => {
     for (const asked of ['Why is the sky blue?', 'What actually is inflation?', 'Explain black holes']) assert.ok(wantsDepth(notes(asked)), asked);
     assert.ok(wantsDepth({ kind: 'words', about: 'black holes' }));
     assert.ok(wantsDepth({ kind: 'next', notes: ['What about in space?'] }));
+    assert.ok(!wantsDepth({ kind: 'next', notes: ['What happens if I cannot pay it?'], careful: true }), 'a question about a careful paper\'s reel is answered from the paper, never padded (18 Dec 2026)');
     for (const asked of ['Why is the sky blue? Under 20 seconds', 'bees, in three scenes', 'a quick reel about bees', 'keep it short: bees', 'bees in half a minute', 'Two-sentence answer: bees']) assert.ok(!wantsDepth(notes(asked)), asked);
     assert.ok(!wantsDepth(notes('https://example.com/bees')));
     assert.ok(!wantsDepth(notes('what does www.example.com say')));
