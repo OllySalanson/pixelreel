@@ -222,7 +222,7 @@
 {"name":"meeting-house","says":"a plain hall with a wide door and a pointed roof","words":[]}
 {"name":"metal-tower","says":"a tall tower made of criss-cross metal bars","words":["steel tower","lattice tower"]}
 {"name":"old-house","says":"a worn old house with a crooked roof and chimney","words":[]}
-{"name":"pigeon-loft","says":"a wooden shed with little openings and pigeons on it","words":["pigeon house","pigeon coop"]}
+{"name":"pigeon-loft","says":"a wooden shed with little openings and pigeons on it","words":["pigeon house","pigeon coop","dovecote"]}
 {"name":"planetarium","says":"a domed building with stars and planets","words":[]}
 {"name":"porch","says":"a little roofed entrance in front of a door","words":[]}
 {"name":"radio-mast","says":"a tall metal tower sending out radio waves","words":["radio tower","transmitting aerial","tv mast","tv tower","television mast","television tower"]}
@@ -250,3 +250,5 @@
 {"name":"wind-pump","says":"a metal tower with a many-bladed wheel that pumps water","words":[]}
 {"name":"wooden-house","says":"a house built of brown wooden planks","words":["timber house","wood house"]}
 {"name":"zoo-gate","says":"a big entrance arch with animal shapes on top","words":["zoo entrance"]}
+{"name":"ice-house","says":"a low round brick store for keeping ice","words":["ice store"]}
+{"name":"riad","says":"a Moroccan house round a courtyard with a fountain","words":[]}

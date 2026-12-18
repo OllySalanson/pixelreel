@@ -125,7 +125,7 @@
 {"name":"fairy-lights","says":"a string of fairy lights","words":["string lights","christmas lights","string of lights"]}
 {"name":"night-light","says":"a night light","words":[]}
 {"name":"strip-light","says":"a strip light","words":["fluorescent tube","tube light","fluorescent light","light tube"]}
-{"name":"lit-match","says":"a match","words":["match head","match tip"]}
+{"name":"lit-match","says":"a match","words":["match head","match tip","burning match"]}
 {"name":"high-chair","says":"a high chair","words":["baby chair","feeding chair"]}
 {"name":"baby-bottle","says":"a baby's bottle","words":["feeding bottle","babys bottle"]}
 {"name":"dummy","says":"a baby's dummy","words":["pacifier","soother"]}
@@ -318,3 +318,10 @@
 {"name":"wind-chime","says":"a wind chime with dangling tubes that tinkle","words":["windchimes","chime","chimes","tubular bells"]}
 {"name":"wire-fence","says":"a fence made of criss-cross wire","words":["chain link fence"]}
 {"name":"wire-wool","says":"a tangled grey pad of thin metal threads for scrubbing","words":["steel wool"]}
+{"name":"coffee-stain","says":"a brown ring left by a coffee cup","words":["coffee ring"]}
+{"name":"flush-handle","says":"a toilet's flush lever","words":["toilet handle"]}
+{"name":"jar-lid","says":"a metal screw lid from a jar","words":["screw lid"]}
+{"name":"lock-pins","says":"a lock cut open to show its pins and springs","words":["pins in a lock"]}
+{"name":"tobacco-pipe","says":"a curved wooden pipe for smoking","words":["smoking pipe"]}
+{"name":"shoji-screen","says":"a sliding screen of paper squares in a wooden frame","words":["paper screen"]}
+{"name":"crescent-lantern","says":"a hanging lantern shaped for Ramadan with a crescent","words":["ramadan lantern","fanous"]}

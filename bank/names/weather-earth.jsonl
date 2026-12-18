@@ -186,3 +186,11 @@
 {"name":"stone-block","says":"a square grey block of stone","words":["block of stone","stone cube","stone brick"]}
 {"name":"topaz","says":"a shiny golden orange cut gemstone","words":["topaz gem","topaz stone","topaz jewel"]}
 {"name":"water-spray","says":"a fan of blue water drops shooting into the air","words":["spray of water","spraying water"]}
+{"name":"snowball","says":"a round ball of packed snow","words":["ball of snow"]}
+{"name":"blue-light-ray","says":"a bright blue ray coming from the Sun","words":["ray of blue light"]}
+{"name":"red-light-ray","says":"a bright red ray coming from the Sun","words":["ray of red light"]}
+{"name":"snowy-mountain","says":"a tall mountain with a white top","words":["snowy peak"]}
+{"name":"mushroom-cloud","says":"a huge mushroom-shaped cloud after an explosion","words":["nuclear cloud"]}
+{"name":"diamond-ore","says":"a lump of grey rock with blue gems in it","words":[]}
+{"name":"monsoon","says":"heavy rain slanting over palm trees","words":["monsoon rain"]}
+{"name":"jade","says":"a smooth carved green stone","words":["jade stone"]}

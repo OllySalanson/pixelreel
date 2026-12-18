@@ -52,6 +52,65 @@ export function bankName(text) {
 /** True for a name the player draws by itself: the cast, the people, the library's things and the icons. */
 export const builtIn = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name);
 
+/**
+ * Other names people write for things the player draws itself (builtIn): a television is its
+ * tv, a mobile phone its phone, an envelope its letter. A reel that names one is handed the
+ * player's own (fill), and no list of the bank's may hold one (bankFaults in scripts/bank.mjs),
+ * as nothing would be found by it there. Each is safe: it means that thing in an explainer.
+ */
+export const BUILT_IN_WORDS = Object.freeze({
+  speech: ['comment bubble', 'text bubble', 'speech bubble', 'message bubble', 'chat bubble'],
+  mast: ['signal mast', 'phone mast'],
+  bell: ['notification bell'],
+  cog: ['settings menu', 'settings symbol', 'settings button', 'settings cog'],
+  phone: ['mobile', 'mobile phone', 'smartphone'],
+  bin: ['rubbish bin', 'litter bin', 'desktop trash bin'],
+  search: ['search box', 'magnifying glass'],
+  pin: ['map marker', 'map pin', 'location pin'],
+  tv: ['television'],
+  question: ['question mark'],
+  warning: ['warning sign'],
+  letter: ['envelope'],
+  'games-controller': ['game controller'],
+  chart: ['bar chart'],
+  bolt: ['lightning bolt'],
+  card: ['bank card', 'credit card'],
+  drums: ['drum kit'],
+  basket: ['shopping basket'],
+  shirt: ['t shirt'],
+  socket: ['plug socket', 'wall socket'],
+  wifi: ['wifi symbol'],
+  van: ['delivery van'],
+  backpack: ['school bag', 'rucksack'],
+  gift: ['gift box', 'present'],
+  door: ['front door'],
+  speaker: ['loudspeaker']
+});
+
+/** Each other name's keys (filedUnder), and the player's thing it names. */
+const builtInWords = new Map(Object.entries(BUILT_IN_WORDS).flatMap(([name, words]) => words.flatMap((word) => filedUnder(word).map((key) => [key, name]))));
+
+/** The player's own thing one key of a name is (keysOf): by its own name ("kettle") or another (BUILT_IN_WORDS: "television" is tv), or null. */
+const builtInAt = (key) => { const name = key.replace(/ /g, '-'); return builtIn(name) ? name : builtInWords.get(key) ?? null; };
+
+/**
+ * The thing the player draws itself that a name as someone wrote it is, by its own name or
+ * another ("Kettles" is kettle, "televisions" tv), or null: the name of it. A name `bank`'s
+ * pictures have as written comes first, before the player's by another form of it: "the heart"
+ * is the bank's human heart, not the player's love heart, and "cards" playing cards, not a bank card.
+ */
+export function builtInFor(text, bank = null) {
+  for (const key of keysOf(text)) {
+    const built = builtInAt(key);
+    if (built) return built;
+    if (bank?.filedAs?.(key)) return null;
+  }
+  return null;
+}
+
+/** The player's own thing a name or word on the bank's lists is another name for (BUILT_IN_WORDS), as written, or null. */
+export const builtInWord = (text) => filedUnder(text).map((key) => builtInWords.get(key)).find(Boolean) ?? null;
+
 /** A word as one of a thing, and as several: "tomatoes" may be tomato, "leaves" leaf, "bee" bees. The word as given comes first. */
 function forms(word) {
   const out = [word];
@@ -342,6 +401,7 @@ export function bankPlaces(dir = BANK_DIR) {
  *   find(wanted)   the picture for a name as someone wrote it ("Honey jar", "tea bags", "teabag"),
  *                  as { name, says, rows, colours? }, or null. Never a near thing: a bee or nothing.
  *                  It is for names the player does not draw itself (builtIn): ask the player first.
+ *   filedAs(key)   whether a picture of a thing is filed under one of keysOf's keys, as written
  *   findPlace(wanted)  the same for a place ("Science lab" is the laboratory), or null
  *   named(wanted)  what the lists call a thing as someone wrote it, whether or not it has a
  *                  picture yet: { name, says, words }, or null. "Transmission towers" is the
@@ -418,7 +478,9 @@ export function createBank(pictures, names, { twoMeanings } = {}) {
       return true;
     },
     find: (wanted) => lookUp(wanted, 'thing'),
-    findPlace: (wanted) => lookUp(wanted, 'place')
+    findPlace: (wanted) => lookUp(wanted, 'place'),
+    /** Whether a picture of a thing is filed under `key` (one of keysOf's): its name or one of its words, as written (fill). */
+    filedAs: (key) => keys.thing.has(key)
   };
 }
 
@@ -568,8 +630,8 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
     stood = null;
     if (typeof value !== 'string' || isThingName(value, drawings)) return value;
     const keys = keysOf(value);
-    // "Kettles" is the player's kettle
-    const built = keys.map((key) => key.replace(/ /g, '-')).find(builtIn);
+    // "Kettles" is the player's kettle, and "televisions" its tv
+    const built = builtInFor(value, bank);
     if (built) return built;
     let picture = bank.find(value);
     // a thing with no picture goes by what the lists call it ("power pylon" is the pylon), and is one thing however it is written each time: "Tea bags", then "tea bag"

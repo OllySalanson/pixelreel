@@ -102,3 +102,6 @@
 {"name":"power-line","says":"wires strung between tall poles","words":["power cable","electricity line","overhead line"]}
 {"name":"steam-pipe","says":"a metal pipe with puffs of white steam","words":[]}
 {"name":"uranium-pellet","says":"a small dark metal cylinder with a green glow","words":["fuel pellet"]}
+{"name":"control-rod","says":"a long metal rod going down into a reactor","words":[]}
+{"name":"insulator","says":"a stack of ribbed brown discs that holds a power line","words":["power line insulator"]}
+{"name":"solar-lantern","says":"a small lamp with a solar panel on top","words":["solar lamp"]}

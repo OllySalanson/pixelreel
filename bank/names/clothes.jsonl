@@ -383,3 +383,6 @@
 {"name":"wizard-robe","says":"a long blue robe covered in gold stars and moons","words":["wizard robes","wizards robe","wizards robes"]}
 {"name":"wrestling-boot","says":"a tall laced boot with a flat soft sole","words":["wrestling shoe"]}
 {"name":"wrestling-costume","says":"a tight stretchy one-piece suit for wrestling","words":["wrestling outfit","wrestling singlet"]}
+{"name":"ao-dai","says":"a long slim Vietnamese dress split at the side, over trousers","words":[]}
+{"name":"boubou","says":"a wide flowing West African robe","words":["agbada"]}
+{"name":"dirndl","says":"a laced dress with a white blouse and apron","words":[]}

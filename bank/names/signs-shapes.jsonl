@@ -8,7 +8,7 @@
 {"name":"percent-sign","says":"a percent sign","words":["percent","percentage sign"]}
 {"name":"pie-chart","says":"a pie chart","words":["pie graph","chart pie"]}
 {"name":"rising-line","says":"a graph line going up","words":["line going up","line graph","upward trend","rising graph","chart increasing","chart increasing with yen","price chart","curve graph"]}
-{"name":"falling-line","says":"a graph line going down","words":["line going down","downward trend","falling graph","chart decreasing"]}
+{"name":"falling-line","says":"a graph line going down","words":["line going down","downward trend","falling graph","chart decreasing","falling chart"]}
 {"name":"recycling-sign","says":"the recycling sign of three arrows","words":["recycle sign","recycling symbol","recycling arrows","recycle"]}
 {"name":"no-entry-sign","says":"a no entry sign","words":["no entry","prohibited","blocked sign"]}
 {"name":"target","says":"a target with a bullseye","words":["bullseye","archery target","target arrows","target poster","target shot","target mark"]}
@@ -24,7 +24,7 @@
 {"name":"globe-grid","says":"a globe of grid lines, the sign for the internet","words":["internet sign","internet globe","web globe","wireframe globe"]}
 {"name":"snowflake","says":"a snowflake","words":["snow crystal"]}
 {"name":"spiral","says":"a spiral","words":["swirl"]}
-{"name":"wave-line","says":"a wavy line","words":["wavy line","squiggle"]}
+{"name":"wave-line","says":"a wavy line","words":["wavy line","squiggle","zigzag line"]}
 {"name":"cube","says":"a cube","words":[]}
 {"name":"pyramid-shape","says":"a pyramid shape","words":["square based pyramid"]}
 {"name":"circle","says":"a circle","words":[]}
@@ -149,7 +149,7 @@
 {"name":"gantt-chart","says":"a chart of bars stepping along a timeline","words":["chart gantt"]}
 {"name":"gemini-sign","says":"a star sign like two upright posts joined top and bottom","words":["gemini","zodiac gemini","gemini symbol"]}
 {"name":"green-traffic-light","says":"a traffic light with the green bottom lamp lit","words":["traffic lights green"]}
-{"name":"square-grid","says":"some straight lines crossing to make rows of squares","words":["gridlines"]}
+{"name":"square-grid","says":"some straight lines crossing to make rows of squares","words":["gridlines","array grid","grid square","grid chart"]}
 {"name":"halal-sign","says":"a green round badge with the word halal in Arabic","words":["halal symbol","halal logo","halal mark"]}
 {"name":"half-mast-flag","says":"a flag flying halfway down its pole","words":["half staff flag","flag at half mast"]}
 {"name":"hammer-and-sickle","says":"a hammer crossed with a curved sickle","words":["hammer sickle"]}
@@ -239,3 +239,5 @@
 {"name":"wifi-sign","says":"a sign board showing curved bars to say there is wifi","words":["free wifi sign","wifi zone sign"]}
 {"name":"wooden-sign","says":"a sign made of wooden planks on a post","words":["wood sign"]}
 {"name":"yin-yang","says":"a circle of swirling black and white halves, each with a dot","words":["yin and yang","taijitu"]}
+{"name":"dream-cloud","says":"a thought cloud with stars and a moon in it","words":["dream bubble"]}
+{"name":"waving-hand","says":"a pale outline of a raised hand with wave lines","words":["hand waving"]}

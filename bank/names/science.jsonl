@@ -23,7 +23,7 @@
 {"name":"magnetic-field","says":"a bar magnet with its field lines","words":["field lines","magnetic field lines"]}
 {"name":"electromagnet","says":"an electromagnet, a nail wound with wire","words":[]}
 {"name":"test-tube-rack","says":"a rack of test tubes","words":["test tubes in a rack"]}
-{"name":"round-flask","says":"a round-bottomed flask","words":["round bottom flask","boiling flask"]}
+{"name":"round-flask","says":"a round-bottomed flask","words":["round bottom flask","boiling flask","glass flask"]}
 {"name":"measuring-cylinder","says":"a measuring cylinder","words":["graduated cylinder"]}
 {"name":"pipette","says":"a glass dropper","words":["dropper","eye dropper","water dropper"]}
 {"name":"lab-tripod","says":"a lab tripod and gauze","words":["tripod and gauze","bunsen tripod"]}
@@ -245,3 +245,7 @@
 {"name":"wire-loop","says":"a thin wire with a small ring at the end on a handle","words":["loop of wire"]}
 {"name":"yeast-cell","says":"some oval cells with little buds growing off","words":["yeast cells"]}
 {"name":"zinc","says":"some dull silvery grey pieces of zinc metal","words":["zinc metal"]}
+{"name":"lead-weight","says":"a heavy grey metal weight with a ring on top","words":["metal weight"]}
+{"name":"turbocharger","says":"a snail-shaped metal fan housing from a car engine","words":["turbo"]}
+{"name":"x-ray-tube","says":"a glass tube with metal ends that makes x-rays","words":[]}
+{"name":"electron-gun","says":"a metal tube in a glass neck firing a thin beam","words":[]}

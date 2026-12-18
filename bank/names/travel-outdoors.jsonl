@@ -133,3 +133,48 @@
 {"name":"tarmac","says":"a patch of smooth black road surface","words":["asphalt","blacktop"]}
 {"name":"travel-card","says":"a card you tap to ride buses and trains","words":["subway pass","travel pass","transit card"]}
 {"name":"turnstile","says":"a gate with turning arms that lets one person through","words":[]}
+{"name":"map-of-africa","says":"the shape of Africa on a map","words":["africa map"]}
+{"name":"map-of-asia","says":"the shape of Asia on a map","words":["asia map"]}
+{"name":"map-of-europe","says":"the shape of Europe on a map","words":["europe map"]}
+{"name":"map-of-south-america","says":"the shape of South America on a map","words":["south america map"]}
+{"name":"map-of-north-america","says":"the shape of North America on a map","words":["north america map"]}
+{"name":"map-of-the-middle-east","says":"the shape of the Middle East on a map","words":["middle east map"]}
+{"name":"map-of-ireland","says":"the shape of Ireland on a map","words":["ireland map"]}
+{"name":"map-of-the-usa","says":"the shape of the United States on a map","words":["usa map","map of america"]}
+{"name":"map-of-canada","says":"the shape of Canada on a map","words":["canada map"]}
+{"name":"map-of-mexico","says":"the shape of Mexico on a map","words":["mexico map"]}
+{"name":"map-of-brazil","says":"the shape of Brazil on a map","words":["brazil map"]}
+{"name":"map-of-argentina","says":"the shape of Argentina on a map","words":["argentina map"]}
+{"name":"map-of-chile","says":"the shape of Chile on a map","words":["chile map"]}
+{"name":"map-of-france","says":"the shape of France on a map","words":["france map"]}
+{"name":"map-of-spain","says":"the shape of Spain on a map","words":["spain map"]}
+{"name":"map-of-portugal","says":"the shape of Portugal on a map","words":["portugal map"]}
+{"name":"map-of-italy","says":"the shape of Italy on a map","words":["italy map"]}
+{"name":"map-of-germany","says":"the shape of Germany on a map","words":["germany map"]}
+{"name":"map-of-greece","says":"the shape of Greece on a map","words":["greece map"]}
+{"name":"map-of-norway","says":"the shape of Norway on a map","words":["norway map"]}
+{"name":"map-of-sweden","says":"the shape of Sweden on a map","words":["sweden map"]}
+{"name":"map-of-turkey","says":"the shape of Turkey on a map","words":["turkey map"]}
+{"name":"map-of-ukraine","says":"the shape of Ukraine on a map","words":["ukraine map"]}
+{"name":"map-of-russia","says":"the shape of Russia on a map","words":["russia map"]}
+{"name":"map-of-egypt","says":"the shape of Egypt on a map","words":["egypt map"]}
+{"name":"map-of-nigeria","says":"the shape of Nigeria on a map","words":["nigeria map"]}
+{"name":"map-of-kenya","says":"the shape of Kenya on a map","words":["kenya map"]}
+{"name":"map-of-south-africa","says":"the shape of South Africa on a map","words":["south africa map"]}
+{"name":"map-of-israel","says":"the shape of Israel on a map","words":["israel map"]}
+{"name":"map-of-saudi-arabia","says":"the shape of Saudi Arabia on a map","words":["saudi arabia map"]}
+{"name":"map-of-iran","says":"the shape of Iran on a map","words":["iran map"]}
+{"name":"map-of-india","says":"the shape of India on a map","words":["india map"]}
+{"name":"map-of-pakistan","says":"the shape of Pakistan on a map","words":["pakistan map"]}
+{"name":"map-of-china","says":"the shape of China on a map","words":["china map"]}
+{"name":"map-of-japan","says":"the shape of Japan on a map","words":["japan map"]}
+{"name":"map-of-south-korea","says":"the shape of South Korea on a map","words":["south korea map"]}
+{"name":"map-of-vietnam","says":"the shape of Vietnam on a map","words":["vietnam map"]}
+{"name":"map-of-indonesia","says":"the shape of Indonesia on a map","words":["indonesia map"]}
+{"name":"map-of-philippines","says":"the shape of Philippines on a map","words":["philippines map"]}
+{"name":"map-of-australia","says":"the shape of Australia on a map","words":["australia map"]}
+{"name":"map-of-new-zealand","says":"the shape of New Zealand on a map","words":["new zealand map"]}
+{"name":"map-of-cuba","says":"the shape of Cuba on a map","words":["cuba map"]}
+{"name":"map-of-iceland","says":"the shape of Iceland on a map","words":["iceland map"]}
+{"name":"map-of-poland","says":"the shape of Poland on a map","words":["poland map"]}
+{"name":"map-of-greenland","says":"the shape of Greenland on a map","words":["greenland map"]}
