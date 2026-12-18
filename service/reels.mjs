@@ -1582,7 +1582,10 @@ export class Reels {
         /** Reads the lines of the folder's reel that have no recording in it yet: `heard` is told of each as onLine is. */
         const read = async (heard) => {
           try {
-            const reader = (await this.status(id))?.narrator ?? null;   // Peter, once Speechify could not read a line of it
+            // deleted since its job began: nothing is read for nobody (read as a reel with no reader, Peter once read the whole of it)
+            const now = await this.status(id);
+            if (!now) return;
+            const reader = now.narrator ?? null;   // Peter, once Speechify could not read a line of it
             const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), heard, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
             const recorded = wait && (await Promise.race([recording, wait])) === late ? { unread: true, late: true } : await recording;

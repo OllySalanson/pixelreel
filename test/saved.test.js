@@ -1265,6 +1265,7 @@ describe('a kept reel in another voice', () => {
       for (const clip of clips) writeFileSync(join(dir, 'audio', clip.file), `${reader.voice} ${clip.text}`);
       if (how.held && voice) {   // its first line read, and the rest held back until the test lets it go
         onLine(1, clips.length, clips[0]);
+        how.reached?.();
         await how.held;
       }
       writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...reader, clips }));
@@ -1348,8 +1349,11 @@ describe('a kept reel in another voice', () => {
     const { store, reels, saved, read, how, at } = await keeping('voices-at-once-gone');
     let free = () => {};
     how.held = new Promise((ok) => { free = ok; });
+    const reached = new Promise((ok) => { how.reached = ok; });
     const both = await Promise.all([1, 2].map(() => saved.give(question, { narrator: 'hugh' })));
-    // the one being read goes: which of the two it is depends on which got there first, so it is asked (hand())
+    // the one being read goes while it is read, once its first line is: which of the two it is depends on which got there
+    // first, so it is asked (hand()). Gone before its job began, it is never read at all (Reels.work)
+    await reached;
     const reading = await saved.reading.get(`${at}.hugh`).id, second = both.find((one) => one.id !== reading);
     assert.ok(second && reading, 'one reads, and the other joins it');
     await reels.remove(reading);

@@ -715,8 +715,9 @@ describe('the reels service', () => {
   it('deletes a reel for good even when the delete lands as its job is writing to it, and never brings it back failed', async () => {
     // the job reads the reel's status to say it is recording, and the delete comes in just then, before it writes it back:
     // on a busy machine this happened by itself (main's CI, 13 Dec 2026), leaving a reel nobody could delete, failed
-    const store = freshStore(), get = store.get.bind(store), said = [];
-    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: (l) => said.push(l) });
+    const store = freshStore(), get = store.get.bind(store), said = [], read = [];
+    const record = async (dir, log, onLine, { voice } = {}) => { read.push(voice?.voice ?? 'peter'); await fakeRecord(dir); };
+    const reels = new Reels({ store, record, video: fakeVideo, log: (l) => said.push(l) });
     const checkOut = reels.checkOut.bind(reels);
     let job = null;
     reels.checkOut = async (id) => { const dir = await checkOut(id); job = id; return dir; };
@@ -731,6 +732,7 @@ describe('the reels service', () => {
     assert.deepEqual(await store.list(`reels/${id}`), [], 'nothing of it is written back');
     assert.equal(await reels.remove(id), false);
     assert.deepEqual(said.filter((l) => l.includes('failed')), [], 'and nothing says it failed');
+    assert.deepEqual(read, [], 'nor is it read for nobody: gone, it once looked like a reel nobody had chosen a voice for, so Peter read the whole of it');
 
     // nor anything that lands while the delete is under way: a ready reel's picture for a link, say
     const ready = await reels.create(tea);
