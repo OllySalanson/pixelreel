@@ -922,7 +922,7 @@ describe('the website with the front door on', () => {
    * `answer(path)` (which may throw, as a fetch with no signal does) and the browser `online` or not. Each event the page
    * fires is in `fired`; `put()` puts the real globals back.
    */
-  function accountPage(answer, { online = true, cloudflare = true, seen = null } = {}) {
+  function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '' } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
     const handlers = new Map();
@@ -943,7 +943,7 @@ describe('the website with the front door on', () => {
       addEventListener(type, handler) { handlers.set(`${where}-key ${type}`, handler); }
     }));
     const stored = new Map(seen ? [[ACCOUNT_SEEN, seen]] : []);
-    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'sessionStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     set('document', {
       documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body,
@@ -952,7 +952,7 @@ describe('the website with the front door on', () => {
       createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
       head: { append: (script) => setTimeout(() => script.heard.error(), 1) }
     });
-    set('location', { hash: '', pathname: '/', search: '' });
+    set('location', { hash, pathname: '/', search: '' });
     set('history', { replaceState() {} });
     // a check loaded answers at once with a token
     let settings = null;
@@ -960,8 +960,11 @@ describe('the website with the front door on', () => {
     set('dispatchEvent', (event) => { fired.push(event.detail); return true; });
     set('addEventListener', (type, handler) => { handlers.set(`window ${type}`, handler); });
     set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
+    // this tab's own, which a reload keeps: give the same `session` to the page reloaded
+    set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key) });
     set('navigator', { onLine: online });
-    set('fetch', async (path) => { asked.push(path); return answer(path); });
+    const bodies = [];
+    set('fetch', async (path, init) => { asked.push(path); bodies.push([path, init?.body ? JSON.parse(init.body) : null]); return answer(path); });
     const put = () => {
       for (const [name, was] of Object.entries(kept)) {
         if (was) Object.defineProperty(globalThis, name, was);
@@ -972,7 +975,7 @@ describe('the website with the front door on', () => {
     const shownIn = () => keys.map((key) => key.attributes.has('data-in'));
     // something another tab did: `key` changed in localStorage, as the browser tells every other tab
     const elsewhere = async (key) => { handlers.get('window storage')?.({ key }); await new Promise((done) => setTimeout(done, 10)); };
-    return { elements, asked, fired, press, put, body, shownIn, stored, elsewhere, says: elements.get('account-says') };
+    return { elements, asked, bodies, fired, press, put, body, shownIn, stored, session, elsewhere, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -1211,6 +1214,110 @@ describe('the website with the front door on', () => {
       assert.deepEqual(page.fired, [{ signedIn: true }, { signedIn: false }]);
     } finally {
       page.put();
+    }
+  });
+
+  // tabs hunt F3, 18 Dec 2026: a phone reloaded the tab left for the mail app, and the number had nowhere to be typed;
+  // asking again said "Sent already. Wait a minute." and showed no number box either
+  const tick = () => new Promise((done) => { setTimeout(done, 10); });
+  const emailAnswer = (sent) => (path) => (path === '/account/email' ? sent() : path === '/account/in' ? signedInAnswer(path) : Response.json({ signedIn: false }));
+  it('opens on the number again after a reload, for the address it was sent to, and the number signs in', async () => {
+    const session = new Map();
+    const first = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      startDoor().signUp(SIGN_UP_SAYS.more);
+      first.elements.get('account-address').value = 'Jo@example.org';
+      await first.press('account-email', 'submit');
+      assert.equal(first.elements.get('account-number').hidden, false, 'the number is asked for');
+    } finally {
+      first.put();
+    }
+    const reloaded = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      startDoor();
+      await tick();
+      assert.equal(reloaded.elements.get('account').open, true, 'the panel is open again');
+      assert.equal(reloaded.elements.get('account-number').hidden, false, 'on the number');
+      assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
+      reloaded.elements.get('account-digits').value = '123456';
+      await reloaded.press('account-number', 'submit');
+      assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
+      assert.equal(reloaded.elements.get('account-in').hidden, false, 'signed in');
+      assert.equal(session.size, 0, 'and nothing is kept once signed in');
+    } finally {
+      reloaded.put();
+    }
+  });
+
+  it('stays closed after a reload once closed, and opens on the number when asked for', async () => {
+    const session = new Map();
+    const first = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      startDoor().signUp();
+      await first.press('account-email', 'submit');
+      first.elements.get('account').close();
+    } finally {
+      first.put();
+    }
+    const reloaded = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      const front = startDoor();
+      await tick();
+      assert.equal(reloaded.elements.get('account').open, false, 'closed, as it was left');
+      front.signUp(SIGN_UP_SAYS.more);
+      assert.equal(reloaded.elements.get('account-number').hidden, false, 'opened, on the number');
+      assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
+      await reloaded.press('account-other');
+      assert.equal(reloaded.elements.get('account-email').hidden, false, 'Another email goes back to the address');
+      assert.equal(session.size, 0, 'and forgets the one sent to');
+    } finally {
+      reloaded.put();
+    }
+    const old = new Map([['pixelreel-sign-in', JSON.stringify({ to: 'jo@example.org', at: Date.now() - 31 * 60_000, open: true })]]);
+    const late = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session: old });
+    try {
+      startDoor();
+      await tick();
+      assert.equal(late.elements.get('account').open, false, 'past its email\'s half hour, it is not kept');
+    } finally {
+      late.put();
+    }
+  });
+
+  it('asks for the number of an email sent a moment ago, saying so', async () => {
+    const page = accountPage(emailAnswer(() => Response.json({ error: EMAIL_SAYS.often, sent: true, to: 'jo@example.org' }, { status: 422 })));
+    try {
+      startDoor().signUp();
+      page.elements.get('account-address').value = 'jo@example.org';
+      await page.press('account-email', 'submit');
+      assert.equal(page.says.textContent, EMAIL_SAYS.often);
+      assert.equal(page.elements.get('account-number').hidden, false, 'with the number box');
+      await page.press('account-number', 'submit');
+      assert.equal(page.bodies.find(([path]) => path === '/account/in')[1].email, 'jo@example.org');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('opens on the email\'s link again after a reload, as its code left the address at once', async () => {
+    const session = new Map();
+    const first = accountPage(signedInAnswer, { session, hash: '#signin=the.code.here' });
+    try {
+      startDoor();
+      assert.equal(first.elements.get('account-link').hidden, false);
+    } finally {
+      first.put();
+    }
+    const reloaded = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path)), { session });
+    try {
+      startDoor();
+      await tick();
+      assert.equal(reloaded.elements.get('account').open, true);
+      assert.equal(reloaded.elements.get('account-link').hidden, false, 'on Sign in');
+      await reloaded.press('account-link');
+      assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { code: 'the.code.here' });
+    } finally {
+      reloaded.put();
     }
   });
 
@@ -1551,6 +1658,10 @@ describe('a new reel through the front door', () => {
     assert.equal(other.status, 403, 'only from the website');
     const sent = await post('/account/email', { email: 'Jo@Example.org', check: token('email') }, at);
     assert.deepEqual(await sent.json(), { sent: true, to: 'jo@example.org' });
+    // asked again a moment on, from a tab reloaded meanwhile: it says so, and that one was sent, so its number is asked for (tabs hunt F3, 18 Dec 2026)
+    const soon = await post('/account/email', { email: 'jo@example.org', check: token('email') }, at);
+    assert.deepEqual([soon.status, await soon.json()], [422, { error: EMAIL_SAYS.often, sent: true, to: 'jo@example.org' }]);
+    assert.equal(mails.length, 1, 'and no second email');
     const [mail] = mails;
     const number = /\b(\d{6})\b/.exec(mail.subject)[1];
     const code = /#signin=([\w.-]+)/.exec(mail.text)[1];

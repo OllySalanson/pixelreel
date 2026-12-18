@@ -2069,7 +2069,10 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in).
    A link or number used up says so for the rest of its 30 minutes ("That email was used to sign in already."), never that it
    ran out; where the browser is signed in to that account all the same, as when its link was used in another tab, the
-   page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). Throwaway addresses
+   page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
+   a sign-in under way for its half hour (`SIGN_IN_KEPT` in `site/js/door.js`, sessionStorage), so a phone that reloads the
+   tab left for its mail app opens the panel on the number, or the link's Sign in, again, and "Sent already" asks for the
+   number too. Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
    domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
    at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the

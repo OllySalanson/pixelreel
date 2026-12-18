@@ -392,7 +392,9 @@ export class Door {
       }
     } catch (err) {
       if (!(err instanceof AccountError)) throw err;
-      json(res, 422, { error: err.message });
+      // sent a moment ago: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
+      // while the visitor read the email had nowhere to type it, and asking again only said to wait)
+      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}) });
       return;
     }
     json(res, 200, { sent: true, to: email.to });
