@@ -55,6 +55,18 @@ export const NOTHING_SAYS = 'Say what you want explained.';
  */
 export const saysSomething = (words) => /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(String(words ?? ''));
 
+/** What is said of a picture too big to be sent, or to be opened to be read (service/picture.mjs). */
+export const BIG_PICTURE_SAYS = 'That picture is too big. Try a smaller one, or a screenshot.';
+
+/** What is said of a picture too long to read even cut into pieces, or by Claude (service/picture.mjs, writer.mjs): a scroll capture of many pages. */
+export const LONG_PICTURE_SAYS = 'That picture is too long to read. Give the part that matters, in two or three screenshots, or as a PDF.';
+
+/** What is said of a file with nothing in it: a download that failed, or one still in the cloud and not yet on the device. */
+export const EMPTY_FILE_SAYS = 'That file is empty. Download it again, then give it here.';
+
+/** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
+export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
+
 const SAYS = {
   nothing: NOTHING_SAYS,
   long: 'That is too much for one reel. Give it less: a few pages at most.',
@@ -67,16 +79,10 @@ const SAYS = {
   pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
-  bigPicture: 'That picture is too big. Try a smaller one, or a screenshot.',
+  bigPicture: BIG_PICTURE_SAYS,
   heic: 'That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG.',
   page: 'Pixel Reel found no words in that page. Copy its words and paste them here.'
 };
-
-/** What is said of a file with nothing in it: a download that failed, or one still in the cloud and not yet on the device. */
-export const EMPTY_FILE_SAYS = 'That file is empty. Download it again, then give it here.';
-
-/** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
-export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
 
 /** Something the person can be told, in plain words: what they gave cannot be made into a reel. */
 export class GivenError extends Error {}

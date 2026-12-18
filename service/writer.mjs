@@ -8,7 +8,7 @@
 // writer writes about (eitherWriter) is read by the service, which trusts nothing of it (service/pages.mjs).
 import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
-import { fewWords, isLink, LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { fewWords, isLink, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { cents4, centsOf } from './costs.mjs';
@@ -295,10 +295,13 @@ export const PAGE_FAILED = {
  * document as its words, which were read from it by the service (service/docx.mjs).
  */
 const shown = (file) => {
-  if (file.kind === 'pdf') return { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file.data } };
-  if (file.kind === 'words') return { type: 'text', text: `The document the visitor gave is everything between the next two lines of dashes.\n${between(file.text)}\n\n` };
-  if (file.kind === 'docx') return { type: 'document', source: { type: 'text', media_type: 'text/plain', data: file.text } };
-  return { type: 'image', source: { type: 'base64', media_type: file.type, data: file.data } };
+  if (file.kind === 'pdf') return [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: file.data } }];
+  if (file.kind === 'words') return [{ type: 'text', text: `The document the visitor gave is everything between the next two lines of dashes.\n${between(file.text)}\n\n` }];
+  if (file.kind === 'docx') return [{ type: 'document', source: { type: 'text', media_type: 'text/plain', data: file.text } }];
+  const image = (data) => ({ type: 'image', source: { type: 'base64', media_type: file.type, data } });
+  if (!file.pieces) return [image(file.data)];
+  // a long picture, cut to be read (picture.mjs): its pieces, in order, and what they are
+  return [...file.pieces.map(image), { type: 'text', text: `Those ${file.pieces.length} pictures are one long picture the visitor gave, cut into pieces to be read, in order from its ${file.down ? 'top to its bottom' : 'left to its right'}. Each piece repeats a little of the one before it: read them as one picture, and count nothing twice.` }];
 };
 
 /**
@@ -376,7 +379,7 @@ async function inWords(source, { readPdf, signal }) {
 const MAY_BE = 'it may be a photo of a letter or a bill, a screenshot, or a diagram';
 
 /** Words for Claude, with the file that was clipped to the notes (if one was) put before them. */
-const withFile = (source, text) => (source.file ? [shown(source.file), { type: 'text', text }] : text);
+const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text }] : text);
 
 /** What to say to Claude for what the visitor gave (see sourceOf in service/try.mjs): the first message's content. */
 function ask(source, read = [], pages = []) {
@@ -384,8 +387,8 @@ function ask(source, read = [], pages = []) {
     case 'words': return `Make a pixel reel about this:\n${isLink(source.about) ? whole(source.about.trim()) : source.about}${repoNotes(read)}${pages.length ? pageNotes(pages, pagesIn(source).length) : pagesNote(source)}`;
     case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}`;
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}`;
-    case 'pdf': return [shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
-    case 'picture': return [shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.` }];
+    case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
+    case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.` }];
     case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
     case 'next': return withFile(source, nextAsk(source));
     case 'notes': return withFile(source, firstAsk(source, read, pages));
@@ -550,6 +553,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         log(`try: the Claude API answered ${err.status}: ${err.message}`);
         // a file nobody can open is said so, and never "try again", which can never work (odd-data hunt F3, 18 Dec 2026)
         if (err.status === 400 && /PDF specified is password protected/i.test(err.message)) throw new TryError(LOCKED_PDF_SAYS, { free: true, final: true });
+        // a picture too long for Claude to take, which one cut to be read never is (picture.mjs): said so, and how to give it
+        if (err.status === 400 && /image_dimensions_too_large|image dimensions exceed/i.test(err.message)) throw new TryError(LONG_PICTURE_SAYS, { free: true, final: true });
         throw new TryError('Claude could not write that just now. Try again in a minute.', { free: true });
       }
       throw err;
