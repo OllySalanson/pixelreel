@@ -1963,7 +1963,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
 1. **A robot check** on Make it (and on every other press that makes a new reel: Make a simpler one, Watch this one
    instead): Cloudflare's Turnstile, unseen unless Cloudflare wants a press (`site/js/door.js`, `RobotCheck`), sent as
    `x-reel-check` and checked with Cloudflare's siteverify before anything is spent (`service/robot.mjs`). A token is taken
-   once; a bad or missing one is a 403 that costs nothing, and the page fetches a fresh token and tries once more. Never
+   once; a bad or empty one (a thing to try sends an empty one) is a 403 that costs nothing, and the page fetches a fresh
+   token and tries once more. A request with no `x-reel-check` at all is from a page opened while the door was off (a tab
+   left open as it is switched on), which has no check to send: a 409 asks it to reload (`RELOAD_SAYS`). Never
    Bot Fight Mode: it would stop Claude's connector and the browser button too.
 2. **Who is asking:** a free account, or nobody in particular. Accounts have no passwords: Continue with Google
    (`service/google.mjs`, the server's own sign-in with PKCE, asking Google for the email address only), or an emailed
