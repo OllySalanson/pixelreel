@@ -2001,8 +2001,10 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    a few in a school or an office before they are asked to sign in). Past either, somebody without an account is asked
    to sign in, never turned away. A signed-in visitor's hour is counted for their account, not their connection.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
-   out of (past it they are asked to sign in), and `PIXELREEL_STOP`, pounds a day that nothing passes (past it the box
-   says the day's reels are made; kept reels still play), with the owner emailed at three quarters and at the stop.
+   out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
+   means the same: past it, a kept reel is given in the voice it has), and past it they are asked to sign in; and
+   `PIXELREEL_STOP`, pounds a day that nothing passes (past it the box says the day's reels are made; kept reels still
+   play), with the owner emailed at three quarters and at the stop.
    Each new reel holds the most it could cost while it is made, so reels made at once cannot pass the stop between
    them (`HOLD`): a website reel asked in words 12p, one made from anything given to read, or a careful paper, 30p
    (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what

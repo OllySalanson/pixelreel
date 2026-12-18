@@ -110,7 +110,7 @@ export function askOf(question, before) {
  */
 export function createJudge({ client = new Anthropic({ timeout: 8000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
-  async function judge(question, before) {
+  async function judge(question, before, { free = false } = {}) {
     if (!before.length) return null;
     if (!cap.take()) { log(`alike: no check made: ${perDay} today already`); return null; }
     try {
@@ -119,7 +119,7 @@ export function createJudge({ client = new Anthropic({ timeout: 8000, maxRetries
         system: JUDGE, messages: [{ role: 'user', content: askOf(question, before) }]
       });
       const cents = centsOf(response.usage, model);
-      spend(cents);   // for the front door's money (money.mjs)
+      spend(cents, { free });   // for the front door's money (money.mjs): the free pot's, for somebody without an account
       const told = `${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model}), ${cents} cents`;
       if (response.stop_reason !== 'end_turn') { log(`alike: no answer (${response.stop_reason}), ${told}`); return { same: -1, cents }; }
       const said = response.content.filter((block) => block.type === 'text').map((block) => block.text).join('');

@@ -355,10 +355,13 @@ async function handleTry(req, res, context) {
   // a kept question means the same costs money, so that waits until the visitor is let in to have one written (below).
   let matched = 0;
   const keepable = oneQuestion(source) && context.saved;
+  // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
+  // somebody without an account, as the browser button's are (door.mjs). Only a signed cookie is looked up.
+  const free = keepable && context.door ? Boolean(button) || !(await context.door.who(req).catch(() => null)) : false;
   const giveKept = async (judge) => {
     const tooMany = limits?.kept?.hit(caller, { daily: false });
     if (tooMany) return { tooMany };
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, onCheck: (cents) => { matched += cents; } });
     if (!kept) limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
     return { kept };
   };

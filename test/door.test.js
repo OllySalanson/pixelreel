@@ -889,8 +889,8 @@ describe('a new reel through the front door', () => {
   });
 
   it('asks nobody whether a typed question means a kept one\'s until the robot check has passed', async () => {
-    const judged = [];
-    const judge = async (question, before) => { judged.push(question); return { same: before.indexOf('how do bees make honey'), cents: 0.02 }; };
+    const judged = [], hows = [];
+    const judge = async (question, before, how) => { judged.push(question); hows.push(how); return { same: before.indexOf('how do bees make honey'), cents: 0.02 }; };
     // a door of its own, as the reels made above have used up this one's free pot
     const own = new MemoryDb(), purse = new Money({ stop: 200, pot: 100, db: own, now: () => now });
     const entry = new Door({ settings, db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google, now: () => now });
@@ -911,6 +911,7 @@ describe('a new reel through the front door', () => {
       assert.deepEqual(judged, [], 'Claude is asked nothing for a visitor who has not passed it');
       const given = await asking({ 'x-reel-check': token(), 'x-forwarded-for': '192.0.2.121' }, ['how is honey made by bees']);
       assert.equal(given.status, 200);
+      assert.deepEqual(hows, [{ free: true }], 'what checking cost is the free pot\'s, as the asker has no account');
       assert.deepEqual(judged, ['how is honey made by bees']);
       assert.equal(cookieOf(given, MADE_COOKIE), null, 'given a kept reel, nothing is counted on their device');
     } finally { keeping.close(); keeping.closeAllConnections(); }

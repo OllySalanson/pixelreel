@@ -10,6 +10,7 @@ import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
+import { Money } from '../service/money.mjs';
 import { NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
@@ -1146,6 +1147,17 @@ describe('a kept reel in another voice', () => {
     assert.deepEqual([now.state, now.narrator, read], ['ready', 'imogen', ['imogen', 'hugh']], 'nothing more is paid for');
     assert.match(String(await store.get(`reels/${second.id}/audio/clip0.mp3`)), /^imogen_32 /);
     assert.deepEqual(await store.list(`${at}.hugh`), []);
+  });
+
+  it('is read afresh for somebody without an account out of the free pot, which a signed-in visitor\'s is not', async () => {
+    const money = new Money({ pot: 0.5 });   // less than any reading holds
+    const { ask, read } = await keeping('voices-pot', { money });
+    const free = await ask('hugh', { free: true });
+    assert.deepEqual([free.state, free.narrator], ['ready', 'imogen'], 'past the pot, the voice it was kept in');
+    const signed = await ask('hugh');
+    assert.deepEqual([signed.narrator, read], ['hugh', ['imogen', 'hugh']]);
+    money.spend(1, { free: true });
+    assert.ok((await money.sums()).free > 0, 'and what is spent for nobody\'s reel in particular is the pot\'s when it is said to be');
   });
 
   it('goes when the reel is made again', async () => {

@@ -229,12 +229,15 @@ export class Money {
     if (hold.shared && rest) this.#add(hold.day, { held: -rest, ...(hold.free ? { heldFree: -rest } : {}) });
   }
 
-  /** Counts `cents` (US cents) spent, for reel `reel` if it is known: against its hold, and the free pot if it is a free one. */
-  async spend(cents, { reel = null } = {}) {
+  /**
+   * Counts `cents` (US cents) spent, for reel `reel` if it is known: against its hold, and the free pot if it is a free
+   * one; for no reel, the free pot's if it was spent for somebody without an account (`free`).
+   */
+  async spend(cents, { reel = null, free = false } = {}) {
     if (!(cents > 0)) return;
     const today = this.#today(), u = units(penceOf(cents));
-    const hold = this.holds.get(this.reels.get(reel));
-    const sums = hold?.free ? { spent: u, free: u } : { spent: u };
+    const hold = this.holds.get(this.reels.get(reel)), freed = hold ? hold.free : free;
+    const sums = freed ? { spent: u, free: u } : { spent: u };
     if (hold) {
       // what was held for it is spent now, so it is no longer held
       const from = Math.min(u, Math.max(0, hold.units - hold.spent));
@@ -245,7 +248,7 @@ export class Money {
     }
     if (await this.#add(today.day, sums)) {
       today.since.spent += u;
-      if (hold?.free) today.since.free += u;
+      if (freed) today.since.free += u;
     }
     const known = (today.seen?.spent ?? 0) + today.since.spent + today.unwritten.spent;
     if (this.stop !== null && !today.unsure && !today.told.has('alarmed') && known >= units(this.stop * this.alarm)) await this.#flag(today, 'alarmed');
