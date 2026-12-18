@@ -5,7 +5,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
-import { DayCap, RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { DayCap, dayFullSays, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { DAY, dayStart, HOUR, Tally, UNSURE_SHARE } from '../service/tally.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
@@ -67,7 +67,7 @@ describe('counts that outlast the service', () => {
     assert.equal(again.made(), 2, 'the day\'s two reels, not nought');
     assert.match(again.check('203.0.113.7'), /^That is 2 in the last hour from here\. Try again in 50 minutes\./, 'and the visitor\'s hour');
     assert.equal(again.hit('198.51.100.4'), null);
-    assert.equal(again.hit('198.51.100.5'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.', 'the day\'s three, across the restart');
+    assert.equal(again.hit('198.51.100.5'), dayFullSays(now.at), 'the day\'s three, across the restart');
     assert.equal(new SearchAllowance({ perDay: 5, counter: second.tally.counter('searches', DAY), now: () => now.at }).left(), 3);
     const looks = new DayCap({ perDay: 2, counter: second.tally.counter('critic', DAY), now: () => now.at });
     assert.ok(looks.take());
@@ -96,6 +96,53 @@ describe('counts that outlast the service', () => {
     assert.equal(again.connections.count('2001:db8:1:2:abcd::1'), 1, 'a whole IPv6 /64 is one connection');
     assert.equal(again.connections.count('198.51.100.4'), 0);
     await second.tally.stop();
+  });
+
+  it('gives back the very count a reel took, so one begun before midnight and failed after it leaves the new day\'s alone', async () => {
+    // a reel let in at 23:59:58 and given back after one let in at 00:00:30 took the new day's count (time hunt, 18 Dec 2026)
+    const now = { at: Date.parse('2026-12-18T23:59:58Z') };
+    const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: '1x00000000000000000000AA', PIXELREEL_TURNSTILE_SECRET: 'secret', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_DOOR_DB: 'memory', PIXELREEL_REELS_WITHOUT_ACCOUNT: '2/day' });
+    const door = new Door({ settings, db: new MemoryDb(), reels: null, baseUrl: 'https://reels.example', mail: async () => {}, robot: async () => ({ ok: true }), google: null, now: () => now.at });
+    const ask = () => door.admit({ headers: { 'x-reel-check': 'token' } }, { caller: '203.0.113.7', button: true });
+    const a = await ask();
+    assert.ok(a.admitted);
+    now.at = Date.parse('2026-12-19T00:00:30Z');
+    const b = await ask();
+    assert.ok(b.admitted);
+    assert.equal(door.connections.count('203.0.113.7'), 1, 'the new day has reel B');
+    door.giveBack(a.admitted);
+    assert.equal(door.connections.count('203.0.113.7'), 1, 'and still has it once reel A, from the day before, is given back');
+    door.giveBack(b.admitted);
+    assert.equal(door.connections.count('203.0.113.7'), 0);
+  });
+
+  it('lets two copies at once make no more than the day\'s reels between them, counted in the database they share', async () => {
+    // two copies sharing one store each let in the whole day's 10 within a minute, 20 in all (crowd hunt, 18 Dec 2026)
+    const { store } = await disk(), now = { at: T }, db = new MemoryDb();
+    const one = await start(store, now, { copy: 'one' }), two = await start(store, now, { copy: 'two' });
+    const copies = [one, two].map(({ tally }) => new RateLimit({ perHour: 100, perDay: 10, tally, name: 'tries', db, now: () => now.at }));
+    const ask = async (limit, caller) => {
+      if (limit.hit(caller)) return false;
+      if (await limit.claim(caller)) return true;
+      limit.undo(caller);
+      return false;
+    };
+    const letIn = await Promise.all(Array.from({ length: 20 }, (_, i) => ask(copies[i % 2], `203.0.113.${i}`)));
+    assert.equal(letIn.filter(Boolean).length, 10, 'the day\'s ten, not twenty');
+    assert.equal((await db.get(`days/${new Date(T).toISOString().slice(0, 10)}`)).data.tries, 10);
+    // one taken back (it cost nothing) is free again, for either copy
+    const first = letIn.indexOf(true);
+    copies[first % 2].undo(`203.0.113.${first}`);
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal(await ask(copies[(first + 1) % 2], '198.51.100.1'), true);
+    assert.equal(await ask(copies[0], '198.51.100.2'), false);
+    // and the next day starts afresh
+    now.at += DAY;
+    assert.equal(await ask(copies[1], '198.51.100.3'), true);
+    // with no database (the front door off), the copy's own count decides, as before
+    assert.equal(await new RateLimit({ perHour: 1, perDay: 1, now: () => now.at }).claim('x'), true);
+    await one.tally.stop();
+    await two.tally.stop();
   });
 
   it('a restart keeps the day\'s money, which is in the database', async () => {
@@ -171,7 +218,7 @@ describe('counts that outlast the service', () => {
     assert.equal(tries.allowance(), Math.ceil(20 * UNSURE_SHARE));
     assert.equal(searches.left(), 25);
     for (let i = 0; i < 5; i++) assert.equal(tries.hit(`w${i}`), null, 'not every reel stopped');
-    assert.equal(tries.hit('w5'), 'Pixel Reel has made as many reels as it can today. Try again tomorrow.', 'but no more than a quarter');
+    assert.equal(tries.hit('w5'), dayFullSays(now.at), 'but no more than a quarter');
     store.fail = null;
     await new Promise((ok) => setTimeout(ok, 40));   // read again
     assert.equal(tally.sure, true);

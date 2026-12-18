@@ -16,7 +16,7 @@ import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
 import { bankPlaces } from './bank.mjs';
 import { AIM, USUAL } from './depth.mjs';
-import { LIMITS } from './limits.mjs';
+import { dayFullSays, LIMITS } from './limits.mjs';
 import { voiceHold } from './money.mjs';
 import { promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
 import { BusyError, byAccent, languageName } from './reels.mjs';
@@ -594,7 +594,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (refused) return failure(`No more reels for now. ${refused}`);
         // its voice and pictures are paid for, so what reading its words costs is held against the day's safety stop where there is one (money.mjs)
         const held = money ? await money.hold(voiceHold(unwrapped(args).scenes)) : null;
-        if (held?.refused) return failure(held.refused === 'stop' ? 'Pixel Reel has made as many reels as it can today. Try again tomorrow.' : 'Pixel Reel is busy. Try again in a minute.');
+        if (held?.refused) return failure(held.refused === 'stop' ? dayFullSays(money.now()) : 'Pixel Reel is busy. Try again in a minute.');
         try {
           // every reel made here is in the one format, so one that does not say is not sent back for it
           // not part of the reel: which earlier reel this one is a change to, the language it is in, and who reads it

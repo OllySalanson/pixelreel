@@ -137,7 +137,8 @@ try {
 const limits = {
   reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'reels' }),
   videos: new RateLimit({ perHour: setting('PIXELREEL_VIDEOS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'videos' }),
-  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', 30), campaign, tally, name: 'tries' }),
+  // the day's tries are counted in the front door's database too, where it is on: the day's record every copy shares (claim)
+  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', 30), campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor

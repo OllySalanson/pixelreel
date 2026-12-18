@@ -132,6 +132,38 @@ export const linksSay = (words) => linkSays(words) ?? (String(words ?? '').match
  */
 export const FULL_SAYS = 'That is all the new reels for today.';
 
+const DAY_MS = 86_400_000;
+
+/**
+ * When the day that `at` is in ends, and the day's allowances start again: the next midnight in UTC. Every day the service
+ * counts (everyone's reels, the web searches, an account's, a connection's, the money's) is a calendar day in UTC
+ * (dayStart, service/tally.mjs), never the last 24 hours, which kept a day filled in the evening shut until the same
+ * hour the next (time hunt, 18 Dec 2026). This and dayStart are the one switch to count the visitor's own day instead.
+ */
+export const dayEnds = (at) => Math.floor(at / DAY_MS) * DAY_MS + DAY_MS;
+
+/**
+ * When new reels come back, in words, for a line that says the day's are all made: `back` (dayEnds) as a time on the
+ * visitor's own clock (`zone`, their browser's unless given), "midnight", "4 pm" or "11 am tomorrow", so that "for today"
+ * never seems to mean a day that is not theirs. Empty for no `back`.
+ */
+export function backSays(back, { now = Date.now(), zone = undefined } = {}) {
+  if (!Number.isFinite(back)) return '';
+  const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(back).map((part) => [part.type, part.value]));
+  const hour = Number(parts.hour), minute = Number(parts.minute);
+  const midnight = hour === 0 && minute === 0;
+  const time = midnight ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+  // midnight is the start of tomorrow, and needs no word for it; any other time on the visitor's next day does
+  return `More from ${time}${!midnight && day(back) !== day(now) ? ' tomorrow' : ''}.`;
+}
+
+/** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */
+export const refusalSays = (answer, fallback, { now = Date.now(), zone = undefined } = {}) => {
+  const error = answer?.error || fallback;
+  return Number.isFinite(answer?.back) ? `${error} ${backSays(answer.back, { now, zone })}` : error;
+};
+
 /**
  * What the box says when the day's money (or the free pot) has room left, but reels being made just now hold it: once
  * they end, what they did not spend is free again (service/money.mjs). It never says the day's reels are all made, as

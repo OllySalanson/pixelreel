@@ -17,8 +17,11 @@ export const SIGN_IN_MS = 30 * 60_000, NUMBER_TRIES = 5;
 /** How many sign-in emails one address may be sent: in an hour, and in a day; and how soon after the last. */
 export const EMAILS_AN_HOUR = 3, EMAILS_A_DAY = 6, EMAIL_GAP_MS = 30_000;
 
-/** How long a browser stays signed in. */
-export const SIGNED_IN_DAYS = 180;
+/**
+ * How long a browser stays signed in since it was last on the site: each visit to a page renews it (Sessions.renewed),
+ * at most once in RENEW_MS, so somebody who comes back every week is never signed out (18 Dec 2026).
+ */
+export const SIGNED_IN_DAYS = 180, RENEW_MS = 86_400_000;
 
 /** The cookie a signed-in browser holds. */
 export const ACCOUNT_COOKIE = 'pixelreel_account';
@@ -41,7 +44,9 @@ export const EMAIL_SAYS = {
   many: 'Too many emails to that address today.',
   full: 'No more sign-in emails today. Continue with Google.',
   number: 'That number is not right.',
-  gone: 'That link has run out. Send another.'
+  gone: 'That link has run out. Send another.',
+  numberGone: 'That number has run out. Send another.',
+  tries: 'Too many tries. Send another.'
 };
 
 const EMAIL = /^[^\s@"(),:;<>[\]\\]{1,64}@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
@@ -243,11 +248,17 @@ export class SignIns {
     return (await this.#use(id, found)) ? email : null;
   }
 
-  /** The same for the `number` in the email sent to `email` (emailOf), with NUMBER_TRIES tries in all: null if it is wrong. */
+  /**
+   * The same for the `number` in the email sent to `email` (emailOf), with NUMBER_TRIES tries in all: null if it is wrong.
+   * Throws an AccountError that says so where it has run out (or was used) or its tries are used up: told it was wrong,
+   * somebody who typed the right one 40 minutes on checked it and typed it again (time hunt, 18 Dec 2026).
+   */
   async byNumber(email, number) {
     const id = accountIdOf(email.key), doc = `signins/${id}`;
     const found = await this.db.get(doc);
-    if (!found?.data.number || found.data.until < this.now() || found.data.tries >= NUMBER_TRIES) return null;
+    if (!found) return null;
+    if (!found.data.number || found.data.until < this.now()) throw new AccountError(EMAIL_SAYS.numberGone);
+    if (found.data.tries >= NUMBER_TRIES) throw new AccountError(EMAIL_SAYS.tries);
     if (!/^\d{6}$/.test(String(number ?? '').replace(/\s/g, '')) || !sameHash(found.data.number, hashOf(`${id}:${String(number).replace(/\s/g, '')}`))) {
       await this.db.put(doc, { ...found.data, tries: found.data.tries + 1 }, { version: found.version });
       return null;
@@ -287,6 +298,19 @@ export class Sessions {
   cookie(id, outs = 0) {
     const until = this.now() + SIGNED_IN_DAYS * 86_400_000;
     return cookieLine(ACCOUNT_COOKIE, signed(this.secret, `v2.${id}.${outs}.${until}`), { days: SIGNED_IN_DAYS, secure: this.secure });
+  }
+
+  /**
+   * The Set-Cookie that renews a request's signed-in cookie for SIGNED_IN_DAYS from now, if it is good and was made or
+   * renewed more than RENEW_MS ago; else null. Read from the cookie alone, nothing asked of the database: one from before
+   * its account signed out is renewed as it is, still ended (Door.who).
+   */
+  renewed(req) {
+    const words = unsigned(this.secret, cookiesOf(req)[ACCOUNT_COOKIE]);
+    const [v, id, outs, until, ...more] = words?.split('.') ?? [];
+    if (v !== 'v2' || more.length || !/^[A-Za-z0-9_-]{32}$/.test(id ?? '') || !/^\d{1,9}$/.test(outs ?? '')) return null;
+    const left = Number(until) - this.now();
+    return left > 0 && left < SIGNED_IN_DAYS * 86_400_000 - RENEW_MS ? this.cookie(id, Number(outs)) : null;
   }
 
   /** The Set-Cookie that signs it out. */

@@ -9,8 +9,8 @@ import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
-import { FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
-import { connectionOf, Pause } from './limits.mjs';
+import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { HOLD, websiteHold } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
@@ -163,7 +163,7 @@ async function handleReel(req, res, id, rest, context) {
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
     });
-    sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null) });
+    sendSqueezed(req, res, 200, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'content-security-policy': sitePolicy(context.counting, context.door?.page ?? null), ...(context.door?.renewal(req) ?? {}), 'cache-control': 'no-store' });
     return;
   }
   if (rest === 'play.json') {
@@ -393,13 +393,19 @@ async function handleTry(req, res, context) {
     admitted = asked.admitted;
   }
   const counted = admitted?.counted ?? caller;
-  const refused = limits?.tries.hit(counted);
+  // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute
+  let refused = limits?.tries.hit(counted);
+  if (!refused && limits && !(await limits.tries.claim(counted))) {
+    limits.tries.undo(counted);
+    refused = dayFullSays(limits.tries.now());
+  }
   if (refused) {
     context.door?.release(admitted);
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
     // words, the visitor's used-up hour (`hour`) as the limit says it
     const day = !limits.tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
-    sendJson(res, 429, day ? { error: FULL_SAYS, full: true } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
+    // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
+    sendJson(res, 429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
   }
   // Let in, past the robot check and with their hour allowing it: none kept for its words, one may be for a question that
@@ -562,6 +568,7 @@ const KEEPER = 'the saved reels';
 async function makeBetter(context, question, { place, narrator, allow }) {
   const { reels, limits, pause, money } = context;
   if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.hit(KEEPER)) return null;
+  if (limits && !(await limits.tries.claim(KEEPER))) { limits.tries.undo(KEEPER); return null; }
   // held against the day's safety stop, where the front door is on (money.mjs): past it, none is made today
   const held = money ? await money.hold(HOLD.question) : null;
   if (held?.refused) { limits?.tries.undo(KEEPER); return null; }
@@ -689,7 +696,8 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
     if (!fresh) pages.set(name, page);
   }
   const keep = status !== 200 ? 'no-store' : 'no-cache';
-  const headers = { ...SAFE, ...extra, 'content-type': 'text/html; charset=utf-8', 'cache-control': keep, 'content-security-policy': sitePolicy(counting, door?.page ?? null), etag: page.tag };
+  // a signed-in visitor's cookie is renewed by the visit (Door.renewal), kept by nobody but their browser
+  const headers = { ...SAFE, ...extra, 'content-type': 'text/html; charset=utf-8', 'cache-control': keep, 'content-security-policy': sitePolicy(counting, door?.page ?? null), etag: page.tag, ...(door?.renewal(req) ?? {}) };
   if (status === 200 && req.headers['if-none-match'] === page.tag) { res.writeHead(304, headers).end(); return; }
   sendSqueezed(req, res, status, page, headers);
 }

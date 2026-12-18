@@ -21,7 +21,7 @@ import { createService } from '../service/server.mjs';
 import { privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { ACCOUNT_FULL_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, throughDoor } from '../site/js/door.js';
-import { BUSY_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -214,7 +214,23 @@ describe('sign-in links', () => {
     now += 60_000;
     const { number } = await signIns.ask(email);
     for (let i = 0; i < 5; i++) assert.equal(await signIns.byNumber(email, number === '000000' ? '111111' : '000000'), null);
-    assert.equal(await signIns.byNumber(email, number), null, 'five wrong, and the right one is no good either');
+    await assert.rejects(signIns.byNumber(email, number), { message: EMAIL_SAYS.tries }, 'five wrong, and the right one is no good either, which it says');
+  });
+
+  it('say a number has run out, not that it is wrong, when it is typed after half an hour', async () => {
+    // the right number typed 31 minutes on was told "That number is not right." (time hunt, 18 Dec 2026)
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const { number } = await signIns.ask(email);
+    now += 31 * 60_000;
+    await assert.rejects(signIns.byNumber(email, number), { message: EMAIL_SAYS.numberGone });
+    now += 60_000;
+    const again = await signIns.ask(email);
+    assert.equal(await signIns.byNumber(email, again.number === '000000' ? '111111' : '000000'), null, 'a wrong one is still wrong');
+    assert.equal(await signIns.byNumber(email, again.number), 'jo@example.org');
+    await assert.rejects(signIns.byNumber(email, again.number), { message: EMAIL_SAYS.numberGone }, 'and once used, it has run out');
+    assert.equal(await signIns.byNumber(emailOf('nobody@example.org'), '123456'), null, 'never sent: not right');
   });
 
   it('are sent to one address only so often', async () => {
@@ -243,6 +259,28 @@ describe('a signed-in browser', () => {
     assert.equal(new Sessions({ secret: `${SECRET}!` }).of(req(value)), null, 'another service\'s');
     now += 181 * 86_400_000;
     assert.equal(sessions.of(req(value)), null, 'run out');
+  });
+
+  it('is renewed by a visit, at most once a day, so somebody who keeps coming back stays signed in', () => {
+    // signed out exactly 180 days after signing in, however often they came (time hunt, 18 Dec 2026)
+    let now = DAY;
+    const sessions = new Sessions({ secret: SECRET, now: () => now });
+    const valueOf = (line) => decodeURIComponent(line.split(';')[0].split('=')[1]);
+    const req = (v) => ({ headers: { cookie: `pixelreel_account=${encodeURIComponent(v)}` } });
+    let value = valueOf(sessions.cookie('a'.repeat(32), 2));
+    assert.equal(sessions.renewed(req(value)), null, 'not again the same day');
+    for (let week = 0; week < 40; week++) {
+      now += 7 * 86_400_000;
+      const renewed = sessions.renewed(req(value));
+      assert.ok(renewed, `week ${week + 1}`);
+      assert.match(renewed, /; Max-Age=15552000;/);
+      value = valueOf(renewed);
+    }
+    assert.deepEqual(sessions.of(req(value)), { id: 'a'.repeat(32), outs: 2 }, 'still signed in after 280 days of visits, with its sign-outs kept');
+    now += 181 * 86_400_000;
+    assert.equal(sessions.renewed(req(value)), null, 'one run out is not renewed');
+    assert.equal(sessions.renewed(req(value.replace('v2.a', 'v2.b'))), null, 'nor one changed');
+    assert.equal(sessions.renewed({ headers: {} }), null, 'nor nobody');
   });
 });
 
@@ -477,6 +515,25 @@ describe('a web search in the day\'s money', () => {
       await server.written();
       assert.deepEqual(spent.filter(Boolean).sort(), [0.2, SEARCH_CENTS].sort(), 'Claude\'s own search, at a cent');
       await reels.idle();
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+
+  it('turns a reel away when another copy has made the day\'s, as the day\'s record they share says', async () => {
+    const db = new MemoryDb(), at = Date.parse('2026-12-18T21:00:00Z');
+    const tries = new RateLimit({ perHour: 1000, perDay: 2, db, now: () => at, name: 'tries' });
+    await db.create('days/2026-12-18', { tries: 2 });   // the other copy's two, which this copy's own counts have not heard of
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'shared-day-store')), record: fakeRecord, video: async () => {}, now: () => at });
+    const server = createService({ reels, baseUrl: 'https://reels.example', limits: { tries }, writer: async () => tea, trustProxy: true, log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    try {
+      const refused = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ notes: ['Why is the sea salty?'] }) });
+      assert.equal(refused.status, 429);
+      assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: Date.parse('2026-12-19T00:00:00Z') });
+      assert.equal(tries.made(), 0, 'and this copy\'s own count is taken back');
+      assert.equal((await db.get('days/2026-12-18')).data.tries, 2);
     } finally {
       server.close();
       server.closeAllConnections();
@@ -748,11 +805,28 @@ describe('a new reel through the front door', () => {
     const [mail] = mails;
     const number = /\b(\d{6})\b/.exec(mail.subject)[1];
     const code = /#signin=([\w.-]+)/.exec(mail.text)[1];
-    assert.equal((await post('/account/in', { email: 'jo@example.org', number: '000000' === number ? '111111' : '000000' }, at)).status, 422);
+    const wrong = await post('/account/in', { email: 'jo@example.org', number: '000000' === number ? '111111' : '000000' }, at);
+    assert.deepEqual([wrong.status, await wrong.json()], [422, { error: EMAIL_SAYS.number }]);
     const signed = await post('/account/in', { email: 'jo@example.org', number }, at);
     assert.equal(signed.status, 200);
     assert.ok(cookieOf(signed, 'pixelreel_account'));
+    const used = await post('/account/in', { email: 'jo@example.org', number }, at);
+    assert.deepEqual([used.status, await used.json()], [422, { error: EMAIL_SAYS.numberGone }], 'a number used or run out says so, not that it is wrong');
     assert.equal((await post('/account/in', { code }, at)).status, 422, 'the link went with its number');
+    // the email's link tapped again, in the browser it signed in: it says so, not that the link has run out (time hunt, 18 Dec 2026)
+    const again = await post('/account/in', { code }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
+    assert.deepEqual([again.status, await again.json()], [200, { signedIn: true, email: 'jo@example.org' }]);
+    assert.equal(again.headers.get('set-cookie'), null, 'and signs nobody in afresh');
+    // a visit to a page a day on renews the cookie, a visit the same day does not
+    assert.equal((await fetch(`${local}/`, { headers: { cookie: cookieOf(signed, 'pixelreel_account') } })).headers.get('set-cookie'), null, 'the same day');
+    const older = new Sessions({ secret: SECRET, now: () => DAY - 3 * 86_400_000 }).cookie('a'.repeat(32), 0).split(';')[0];
+    for (const page of ['/', '/how']) {
+      const visit = await fetch(`${local}${page}`, { headers: { cookie: older } });
+      assert.match(visit.headers.get('set-cookie') ?? '', /^pixelreel_account=v2\.a{32}\.0\.\d+\.[\w-]+; Path=\/; Max-Age=15552000; HttpOnly; SameSite=Lax; Secure$/, `renewed by a visit to ${page}`);
+      assert.equal(visit.headers.get('cache-control'), 'private, no-cache');
+    }
+    const others = await post('/account/in', { code: `${code[0] === 'A' ? 'B' : 'A'}${code.slice(1)}` }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
+    assert.deepEqual([others.status, await others.json()], [422, { error: EMAIL_SAYS.gone }], 'another account\'s link is not taken for this one');
   });
 
   it('counts a signed-in visitor\'s reels against their plan, not their device or connection', async () => {
@@ -768,7 +842,7 @@ describe('a new reel through the front door', () => {
     for (let i = 0; i < 4; i++) said.push((await ask({ ...at, cookie: account, 'x-reel-check': token() })).status);
     assert.deepEqual(said, [200, 200, 200, 429]);
     const full = await ask({ ...at, cookie: account, 'x-reel-check': token() });
-    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true });
+    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true, back: dayEnds(Date.now()) }, 'with when they come back, as a full day says');
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).left, 0);
     await written();
   });

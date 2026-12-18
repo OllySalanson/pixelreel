@@ -1207,9 +1207,14 @@ cards where pictures were missing.
 day's number may be raised: `PIXELREEL_CAMPAIGN_DAYS` says which days and
 `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` how many on each ([deploy.md](deploy.md#campaign-days) has the command).
 Nothing changes until both are set. Days are UTC days, as the day book's (one hour off UK
-time in summer). The day is counted as it always was, over the last 24 hours, but what was
-made on a campaign day never counts against a day that is not one, nor the other way about:
-the morning after an advert has its usual 30, not what is left of the campaign's. Set
+time in summer). Every day's count is the calendar day in UTC, never the last 24 hours
+(18 Dec 2026: a day filled at 23:58 stayed shut until 23:58 the next), and what was made on a
+campaign day never counts against a day that is not one, nor the other way about: the morning
+after an advert has its usual 30, not what is left of the campaign's. A full day's answer
+carries `back`, the next midnight UTC (`dayEnds` in `site/js/given.js`), which the box says on the
+visitor's own clock ("That is all the new reels for today. More from 4 pm.", `backSays`), and
+Claude's connector is told in hours ("Try again in 3 hours, after midnight UTC."). `dayEnds`
+and `dayStart` (`service/tally.mjs`) are the one switch to count the visitor's own day instead. Set
 wrongly, the service says so in its log at start ("no campaign days: ...") and every day
 keeps the usual number; set rightly, its start line says the campaign's number and days.
 The critic, the look and the picker have their own day's limits (`PIXELREEL_CRITIC_PER_DAY`,
@@ -1335,7 +1340,7 @@ added on 12 December 2026, after a question about today's football scores.
   page says a few words may go to that company.
 - **How many.** At most two searches a reel (`SEARCHES_PER_REEL`), and 100 a day for everyone
   together (`PIXELREEL_SEARCHES_PER_DAY`, another writer's counted in; `SearchAllowance` in `service/limits.mjs`, over the
-  last 24 hours as the reels' own day is, and forgotten at a restart, as that is). A reel holds
+  calendar day in UTC as the reels' own day is, and kept across a restart, as that is). A reel holds
   the searches it may make while it is written, so reels written at once cannot use more than
   are left, and gives back those it did not make; one that searched and then came to nothing
   still counts them, as each was paid for. Past the day's, reels are still made, without
@@ -1991,7 +1996,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; the link only shows a Sign in button, so a mail scanner opening it signs nobody in). Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
-   domain takes no email. A signed-in visitor holds a signed cookie for 180 days, which carries how many times the
+   domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
+   at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the
    account has signed out (`Sessions`): Sign out counts one more, so it ends every copy of the account's cookie, one
    taken from the browser too, and signs the account out on every device. Close account deletes the address at once
    and keeps only the period's count under the account's id, a hash of the address, so closing and signing in again
@@ -2117,6 +2123,10 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
   stops. No two copies write the same file, so none can undo another's counts. A starting copy reads them all before
   it answers anybody (at most five seconds): one still running is counted beside its own and read again every minute;
   one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two.
+- Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
+  door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
+  holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims one at a time,
+  written only if nobody wrote since it was read), and given back there by `undo`. Without it, the copy's own count decides.
 - A visitor's address is never written. What is written is a number of 20 bits it falls in with about 4,000 other IPv4
   addresses, keyed with `counts/key` so that nobody can aim an address at somebody else's number: what is written
   cannot say whose it was, and the privacy page's "never written down" holds. Anything older than a day is dropped.

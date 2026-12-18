@@ -1100,10 +1100,10 @@ describe('the day\'s web searches', () => {
     now += 3600000;
     allowance.spent(0, 2);
     assert.equal(allowance.left(), 0);
-    now += 86400000 - 3600000 + 1;
-    assert.equal(allowance.left(), 3, 'those made over a day ago no longer count');
-    now += 3600000;
-    assert.equal(allowance.left(), 5);
+    now = 86400000 - 1;
+    assert.equal(allowance.left(), 0, 'all the day, to its last moment');
+    now += 1;
+    assert.equal(allowance.left(), 5, 'and none of them the next, the calendar day in UTC');
   });
 });
 

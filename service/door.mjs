@@ -18,7 +18,7 @@ import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS } from '../site/js/door.js';
-import { BUSY_SAYS, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
 
@@ -99,22 +99,18 @@ export function doorSettings(env) {
 class ByConnection {
   constructor(counter, now) {
     Object.assign(this, { counter, now });
-    this.recent = new Map();   // each connection's counts today, latest last, so that one can be taken back
   }
 
   count(address) { return this.counter.since(dayStart(this.now()) - 1, connectionOf(address)); }
 
-  add(address, by = 1) {
-    const key = connectionOf(address);
-    if (by > 0) {
-      const at = this.now(), today = (this.recent.get(key) ?? []).filter((one) => one.at >= dayStart(at));
-      today.push(this.counter.add(key, at));
-      this.recent.set(key, today);
-      if (this.recent.size > 10000) for (const [k, all] of this.recent) if (!all.some((one) => one.at >= dayStart(at))) this.recent.delete(k);
-      return;
-    }
-    this.counter.remove(this.recent.get(key)?.pop());
-  }
+  /** Counts one for `address`: what to give remove() to take that one back. */
+  add(address) { return this.counter.add(connectionOf(address), this.now()); }
+
+  /**
+   * Takes back the one add() counted, and only it: taking back the connection's newest instead gave a reel begun before
+   * midnight, failed after it, the new day's count (time hunt, 18 Dec 2026).
+   */
+  remove(counted) { this.counter.remove(counted); }
 }
 
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...headers }).end(JSON.stringify(value));
@@ -168,6 +164,12 @@ export class Door {
     return account && (account.outs ?? 0) === session.outs ? account : null;
   }
 
+  /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
+  renewal(req) {
+    const cookie = this.sessions.renewed(req);
+    return cookie ? { 'set-cookie': cookie, 'cache-control': 'private, no-cache' } : {};
+  }
+
   /** How a device's own reels made without an account stand: { ids, counted }, `counted` leaving out those failed through no doing of theirs. */
   async #device(req, period) {
     const ids = madeOn(cookiesOf(req)[MADE_COOKIE], periodOf(this.now(), period));
@@ -203,7 +205,7 @@ export class Door {
       const allowance = account ? this.allowanceOf(account) : null;
       if (account && allowance) {
         const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
-        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true });
+        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, ...(allowance.period === 'day' ? { back: dayEnds(this.now()) } : {}) });
         if (taken) admitted.taken = allowance; else account = null;
       }
       if (account) {
@@ -216,15 +218,14 @@ export class Door {
           if (admitted.device.counted >= most) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
         }
         if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
-        this.connections.add(caller);
-        admitted.connection = caller;
+        admitted.connection = this.connections.add(caller);
       }
       if (this.money) {
         const held = await this.money.hold(hold, { free: !account });
         if (held.refused) {
           this.release(admitted);
           if (held.refused === 'pot') return refuse(401, { error: SIGN_UP_SAYS.one, signup: true });
-          if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true });
+          if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true, back: dayEnds(this.now()) });
           if (held.refused === 'busy') return refuse(503, { error: BUSY_SAYS });
           return refuse(503, { error: PAUSED_SAYS, full: true, paused: true });
         }
@@ -258,7 +259,7 @@ export class Door {
   giveBack(admitted) {
     if (!admitted) return;
     if (admitted.taken) this.accounts.giveBack(admitted.account, admitted.taken).catch((err) => this.log(`door: a reel could not be given back to its account: ${err.message}`));
-    if (admitted.connection) this.connections.add(admitted.connection, -1);
+    if (admitted.connection) this.connections.remove(admitted.connection);
     admitted.taken = null;
     admitted.connection = null;
   }
@@ -348,7 +349,7 @@ export class Door {
     const body = await this.#body(req);
     if (!body || typeof body !== 'object') { json(res, 400, { error: EMAIL_SAYS.bad }); return; }
     if (path === '/account/email') await this.#email(res, body, caller);
-    else await this.#in(res, body, caller);
+    else await this.#in(req, res, body, caller);
   }
 
   /** Sends a sign-in email, once the robot check is passed and the address is one an account may have. */
@@ -382,16 +383,24 @@ export class Door {
     json(res, 200, { sent: true, to: email.to });
   }
 
-  /** Signs in with a link's code, or the number from its email. */
-  async #in(res, body, caller) {
-    let address = null;
+  /**
+   * Signs in with a link's code, or the number from its email. A link used already, pressed in a browser signed in to its
+   * own account (the email's link tapped again), says it is signed in, as it is, not that the link has run out.
+   */
+  async #in(req, res, body, caller) {
+    let address = null, said = null;
     try {
       if (typeof body.code === 'string') address = await this.signIns.byLink(body.code);
       else address = await this.signIns.byNumber(emailOf(body.email), body.number);
     } catch (err) {
       if (!(err instanceof AccountError)) throw err;
+      said = err.message;   // a number run out, or its tries used up, says so (SignIns.byNumber)
     }
-    if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : EMAIL_SAYS.number }); return; }
+    if (!address && typeof body.code === 'string') {
+      const already = await this.who(req);
+      if (already && already.id === body.code.split('.')[0]) { json(res, 200, { signedIn: true, email: already.email }); return; }
+    }
+    if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : said ?? EMAIL_SAYS.number }); return; }
     const signed = await this.#signIn(emailOf(address), 'email', caller);
     if (!signed) { json(res, 429, { error: EMAIL_SAYS.many }); return; }
     json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookie });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ABOUT_MAX, base64Of, canTake, DOCX_TYPE, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, nameOf, PDF_MAX, PICTURE_MAX, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, base64Of, canTake, dayEnds, DOCX_TYPE, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, nameOf, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -289,5 +289,26 @@ describe('what the page sends for it', () => {
     }
     assert.deepEqual(await sent({ file: new File(['a,b\n1,2'], 'sums.csv', { type: 'application/vnd.ms-excel' }) }), { type: 'application/json', body: { text: 'a,b\n1,2' } }, 'a CSV is writing, whatever Windows calls it');
     await assert.rejects(requestFor({ file: new File(['x'.repeat(TEXT_MAX * 4 + 1)], 'book.txt', { type: 'text/plain' }) }), (err) => err instanceof GivenError && /too much for one reel/.test(err.message));
+  });
+});
+
+describe('when new reels come back, said on the visitor\'s own clock', () => {
+  it('ends the day at midnight UTC, and says that midnight as the visitor\'s own time', () => {
+    const at = Date.parse('2026-12-18T23:58:30Z'), back = dayEnds(at);
+    assert.equal(back, Date.parse('2026-12-19T00:00:00Z'));
+    assert.equal(dayEnds(back), Date.parse('2026-12-20T00:00:00Z'), 'midnight itself is the start of the next day');
+    assert.equal(backSays(back, { now: at, zone: 'Europe/London' }), 'More from midnight.');
+    assert.equal(backSays(back, { now: Date.parse('2026-12-18T18:00:00Z'), zone: 'America/Los_Angeles' }), 'More from 4 pm.', 'the same day in Los Angeles');
+    assert.equal(backSays(back, { now: Date.parse('2026-12-18T09:00:00Z'), zone: 'Australia/Sydney' }), 'More from 11 am tomorrow.', 'Sydney\'s next morning');
+    assert.equal(backSays(back, { now: Date.parse('2026-12-18T14:00:00Z'), zone: 'Asia/Kolkata' }), 'More from 5:30 am tomorrow.');
+    assert.equal(backSays(Date.parse('2027-06-19T00:00:00Z'), { now: Date.parse('2027-06-18T20:00:00Z'), zone: 'Europe/London' }), 'More from 1 am tomorrow.', 'British Summer Time');
+    assert.equal(backSays(undefined), '');
+  });
+
+  it('adds it to a refusal that says when, and leaves any other as it is', () => {
+    const now = Date.parse('2026-12-18T18:00:00Z'), back = dayEnds(now);
+    assert.equal(refusalSays({ error: FULL_SAYS, full: true, back }, 'Sorry.', { now, zone: 'America/Los_Angeles' }), 'That is all the new reels for today. More from 4 pm.');
+    assert.equal(refusalSays({ error: 'No more reels just now.', full: true, hour: true }, 'Sorry.'), 'No more reels just now.');
+    assert.equal(refusalSays({}, 'Sorry.'), 'Sorry.');
   });
 });
