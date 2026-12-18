@@ -8607,3 +8607,20 @@ it works at 390, all 27 settings all well, and `scripts/site-press.js` on the ho
 
 Looked at on the flow stand at 320, 360 and 390 wide; `scripts/site-press.js` now picks a HEIC
 photo and checks its words are in sight.
+- **The voices panel opens on voices, wherever it is opened.** Its twenty-three accent buttons are
+  one row that scrolls sideways, its cut end saying there are more, and the voices of the pressed
+  one are straight under it with their Hear buttons. Wrapped, they took twelve rows on a 320 phone,
+  three screens in the biggest letters, and most of a 657 high laptop's panel, before the first
+  voice. The pressed accent is brought into the row as the panel opens: Filipino, the last, for
+  somebody in the Philippines. How it works keeps its buttons wrapped, as a page is there to scroll.
+- **Tried the other way first:** the buttons smaller, three to a row, still put the first voice at
+  the foot of a 320 phone and cut words in two in big letters; the voices above the accents showed
+  no accent at all on a phone's first screen.
+
+Looked at on the flow stand: `scripts/site-fit.js` at 320, 360, 390 and 1280 wide on the home page
+and at 390 on How it works, all 27 settings all well, and it now checks the voices panel opens with
+a whole voice in sight; `scripts/site-press.js` at 320, 390 and 1280, all well.
+
+| On a 320 phone: a HEIC photo turned away, and the voices panel as it opens. |
+| --- |
+| ![Two phone pictures. Left, the box with the page gone down to show its words under it: That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG. Right, the panel called Voice: a row of accent buttons, British gold with a tick, American, and the start of Scottish cut by the edge, and under it Imogen, gold with a tick, Hugh and Benjamin, each with a Hear button.](log/v414-phone-320.jpg) |
