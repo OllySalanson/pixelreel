@@ -813,6 +813,96 @@ describe('a question somebody typed', () => {
   });
 });
 
+describe('a question somebody typed, asked again while it is written', () => {
+  // thirty people typing one question from a post in the same half minute had thirty reels written, read and paid for, and
+  // used the whole day's thirty (launch crowd, 18 Dec 2026)
+  const crowd = (name, options = {}) => {
+    const made = service(name, { kept: { typed: true }, general: () => true, ...options });
+    let free = () => {};
+    made.hold.until = new Promise((ok) => { free = ok; });
+    return { ...made, free };
+  };
+  const settled = async (server, reels) => { await server.written(); await reels.idle(); await server.kept(); await reels.idle(); };
+
+  it('is written once, and each who asked has a reel of their own of it, counted as none of the day\'s', async () => {
+    const tries = new RateLimit({ perHour: 1000, perDay: 2 });
+    const said = [];
+    const { store, reels, asked, server, free } = crowd('crowd', { limits: { tries }, log: (line) => said.push(line) });
+    const local = await listening(server);
+    const first = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    await new Promise((ok) => { setTimeout(ok, 50); });
+    const more = await Promise.all([1, 2, 3].map(() => tryWith(local, { notes: ['why is the SKY blue'] }).then((res) => res.json())));
+    assert.ok(more.every((one) => one.id && one.key), 'each let in, with a key of their own');
+    assert.equal(new Set([first.id, ...more.map((one) => one.id)]).size, 4);
+    assert.equal((await reels.status(more[0].id)).state, 'writing', 'waiting as the first does');
+    assert.equal(reels.writing.size, 1, 'and only the first counts as being written (full())');
+    assert.equal((await tryWith(local, { notes: ['Why is the sea salty?'] })).status, 200, 'the day still has its second');
+    free();
+    await settled(server, reels);
+    assert.equal(asked.length, 2, 'the sky written once');
+    for (const one of [first, ...more]) {
+      const play = await (await fetch(`${local}/r/${one.id}/play.json`)).json();
+      assert.deepEqual([play.state, play.title, play.clips.length], ['ready', 'Why is the sky blue', 2], one.id);
+    }
+    assert.deepEqual((await reels.status(more[0].id)).topic, 'science', 'with what its status says of it');
+    const day = new Date().toISOString().slice(0, 10), line = JSON.parse(await store.get(`daybook/${day}/${more[0].id}.json`));
+    assert.deepEqual([line.how, line.kept], ['a kept copy', { match: 'same words' }], 'in the day book as a copy');
+    assert.equal(said.filter((one) => /a typed question's reel is kept/.test(one)).length, 2, 'the sky kept once, and the sea');
+    const next = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    assert.equal((await reels.status(next.id)).state, 'ready', 'the next is given the kept one at once');
+    assert.equal(asked.length, 2);
+  });
+
+  it('is written afresh for one asked from another place, or in another voice', async () => {
+    const { reels, asked, server, free } = crowd('crowd-apart');
+    const local = await listening(server);
+    await Promise.all([
+      tryWith(local, { notes: ['Why is the sky blue?'] }),
+      tryWith(local, { notes: ['Why is the sky blue?'] }, { 'x-reel-place': 'FR' }),
+      tryWith(local, { notes: ['Why is the sky blue?'], narrator: 'peter' }, {})
+    ]);
+    free();
+    await settled(server, reels);
+    assert.equal(asked.length, 2, 'France has its own; Peter is who reads here anyway, so he joins');
+  });
+
+  it('asks whoever joined it to make it again where the first was deleted while it was written, as it let them in for nothing', async () => {
+    const { reels, asked, server, free } = crowd('crowd-gone');
+    const local = await listening(server);
+    const first = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    const second = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    assert.equal((await fetch(`${local}/r/${first.id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': first.key } })).status, 200);
+    const third = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    free();
+    await settled(server, reels);
+    assert.deepEqual(await reels.status(second.id).then((s) => [s.state, s.error]), ['failed', 'That reel could not be made. Make it again.']);
+    assert.equal((await reels.status(third.id)).state, 'ready', 'one asked after it went is written in its place');
+    assert.equal(asked.length, 2);
+  });
+
+  it('fails as the first did where no reel can be made just now', async () => {
+    let away = false;
+    const { reels, asked, server, free } = crowd('crowd-paused', { general: () => { if (away) throw new TryError(PAUSED_SAYS, { free: true, paused: true }); return true; } });
+    const local = await listening(server);
+    const first = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    const second = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    away = true;
+    free();
+    await settled(server, reels);
+    for (const one of [first, second]) assert.deepEqual(await reels.status(one.id).then((s) => [s.state, s.paused]), ['failed', true], one.id);
+    assert.equal(asked.length, 1);
+  });
+
+  it('is never joined by a question that is somebody\'s own, or that hangs on the day', async () => {
+    const { reels, asked, server, free } = crowd('crowd-own');
+    const local = await listening(server);
+    await Promise.all(['Why does my boiler lose pressure?', 'Why does my boiler lose pressure?', 'How many days is it until Christmas?', 'How many days is it until Christmas?'].map((question) => tryWith(local, { notes: [question] })));
+    free();
+    await settled(server, reels);
+    assert.equal(asked.length, 4);
+  });
+});
+
 describe('a question that means the same as one kept', () => {
   const DAY = 86_400_000;
   const PAIRS = JSON.parse(readFileSync(root('test/fixtures/alike-pairs.json'), 'utf8'));

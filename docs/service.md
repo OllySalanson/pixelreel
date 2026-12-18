@@ -1784,6 +1784,19 @@ made, so the next to type it does not wait (`Saved.later`):
   [When the reel maker changes](#when-the-reel-maker-changes). (Until 18 Dec 2026 the first
   start after any change to it deleted them all; until 13 Dec 2026 they also went 30 days after
   they were made, as reels did.)
+- **Asked again while it is written, it is written once** (18 Dec 2026). From the moment one
+  that would be kept (by the rules above) is let in to be written, until it is kept or not, or
+  fails (`Saved.lead`, `unlead`), anybody else who types it in the same place, to be read by the
+  same voice, is given a reel of their own beside it (`Reels.begin` with `beside`): its page shows
+  how far that one has got, it takes that one's scenes once they are written (`Reels.took`), and
+  plays its reading as it comes (`Saved.besides`, `alongside`). Like a kept one, it costs nothing,
+  so it counts towards neither their hour nor the day's, keeps nobody out (`full()`), and has a
+  line in the day book as a copy (`a kept copy`, `same words`). Where that one is never written,
+  it fails as that one did, or asks them to make it again where its maker deleted it: it was let
+  in without the robot check, so it is never written itself. Thirty people typing a question from
+  a post in the same half minute had thirty reels written, read and paid for, and used up the
+  day's thirty. This copy of the service alone knows what it is writing; two copies run only
+  during a deploy.
 - **A brake.** At most 200 are kept in a day (`typedPerDay`, counted in
   `saved/made/<day>.json`).
 - **What they cost to keep: next to nothing, so there is no cap.** A saved reel is about 2.5 MB

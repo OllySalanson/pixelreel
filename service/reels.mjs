@@ -129,6 +129,12 @@ export class BusyError extends Error {
   }
 }
 
+/**
+ * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
+ * reads them, and what its page says of them. Not its facts, which are that one's to check: that is where its reading comes from.
+ */
+const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
+
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
 export const newId = () => randomBytes(16).toString('base64url');
 
@@ -376,6 +382,9 @@ export class Reels {
     // the visitors' reels begun here and still being written, with who is to read each: each will want a voice, so they count
     // towards full() as those already waiting for one do (launch crowd, 18 Dec 2026: 80 let in at once, 77 waiting)
     this.writing = new Map();
+    // the reels begun beside another being written for the same question (begin() with `beside`): each is given that one's
+    // scenes and reading (took()), and its page shows how far that one has got meanwhile (progress(), sketches())
+    this.beside = new Map();
     // the reels deleted since it started: a job, the writer or a link's picture still at work on one never puts any of it
     // back (put()). One copy of the service runs (docs/deploy.md), so this sees every delete; ids are never used twice.
     this.removed = new Set();
@@ -591,12 +600,15 @@ export class Reels {
    * (owns()). With `quiet` it is the service's own, made with nobody waiting for it (a reel
    * to keep ready, saved.mjs): every visitor's reel is recorded before it. Throws a BusyError
    * if too many reels are waiting for whoever is to read it: `narrator`, in `language`, as write() is told them.
+   * With `beside`, the id of a reel being written for the same question this moment, it is not written: it is given that
+   * one's scenes once they are (took()), and its reading as it comes, so it costs nothing and keeps nobody out.
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null } = {}) {
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null } = {}) {
     const reader = this.reader(narrator, language);
-    if (this.full(reader)) throw new BusyError();
+    if (!beside && this.full(reader)) throw new BusyError();
     const status = this.blank(title, 'writing');
     if (quiet) status.quiet = true;
+    else if (beside) this.beside.set(status.id, beside);
     else this.writing.set(status.id, reader);   // counted from now, before anything is waited for, so that a press a moment after this one counts it
     // where it is made from (madeOf in daybook.mjs): which way it was asked for, and the place it answers for
     if (made) status.made = madeOf(made);
@@ -610,6 +622,24 @@ export class Reels {
     if (notes) await this.put(status.id, NOTES, JSON.stringify(notes.map(cutNote)));
     await this.save(status);
     return owned ? { ...status, key: await this.keyFor(status.id) } : status;
+  }
+
+  /**
+   * Gives reel `id`, begun beside reel `leader` (begin() with `beside`), leader's scenes now that they are written, and what its
+   * status says of them: it is then waiting for its voice, which it is to be given by leader's reading (follow(), asKept()),
+   * so it is lined up for none. Its line in the day book has it made from a copy of another's, as a kept reel's is. Its status,
+   * or null where either reel has gone, or leader was never written, or `id` is no longer waiting for its scenes.
+   */
+  async took(id, leader) {
+    const theirs = await this.status(leader), raw = theirs && ['queued', 'recording', 'ready'].includes(theirs.state) ? await this.store.get(`reels/${leader}/reel.json`) : null;
+    const mine = raw ? await this.status(id) : null;
+    if (mine?.state !== 'writing') return null;
+    await this.put(id, 'reel.json', raw);
+    const changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), state: 'queued' };
+    const noted = this.noted({ ...mine, ...changes }, JSON.parse(raw), { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
+    const status = await this.update(id, changes);
+    if (status) await this.book(id, noted);
+    return status;
   }
 
   /**
@@ -927,6 +957,7 @@ export class Reels {
    */
   async fail(id, error, { paused = false, givenBack = false } = {}) {
     this.writing.delete(id);
+    this.beside.delete(id);
     this.notes.delete(id);
     this.drafts.delete(id);
     this.checks.delete(id);
@@ -977,7 +1008,7 @@ export class Reels {
    * drawer leave them. Null when none are known.
    */
   async sketches(id, state) {
-    if (state === 'writing') return this.drafts.get(id) ?? null;
+    if (state === 'writing') return this.drafts.get(this.beside.get(id) ?? id) ?? null;
     if (state !== 'queued' && state !== 'recording') return null;
     try {
       return sketchOf(await this.reel(id));
@@ -994,6 +1025,7 @@ export class Reels {
    * (`recorded`, of `lines`).
    */
   progress(id) {
+    id = this.beside.get(id) ?? id;   // one begun beside another is as far on as that one
     const note = this.notes.get(id);
     if (note) return { written: note.scenes, ...(note.title ? { title: note.title } : {}) };
     const job = this.queue.find((each) => each.id === id && each.kind === 'voice');
@@ -1123,6 +1155,7 @@ export class Reels {
     if (!isId(id) || this.removed.has(id) || !(await this.store.get(`reels/${id}/status.json`))) return false;
     this.removed.add(id);
     this.writing.delete(id);
+    this.beside.delete(id);
     this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
     this.queue = this.queue.filter((job) => job.id !== id);

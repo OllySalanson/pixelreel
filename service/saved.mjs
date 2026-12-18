@@ -201,6 +201,7 @@ export class Saved {
     this.away = 0;         // until when kept reels are handed out as they are, as Speechify could not read one (AWAY)
     this.improving = new Set();   // the kept reels a better one is being made for, by key (improve())
     this.reading = new Map();     // the kept reels being read afresh in another voice, by where that reading is to be kept: { id, chosen } (hand())
+    this.asked = new Map();       // the typed questions whose reel is being written now, by key and reader: { id, of } (lead())
     this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning: what is read of them so far (indexed())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
   }
@@ -445,7 +446,7 @@ export class Saved {
   /**
    * Gives reel `id` the reading of reel `leader` as it is recorded (Reels.follow), and once it is done, leader's reel as it is
    * then; or the copy kept at `at`, in the voice it was kept in, where leader has failed or gone, or is not done in `patience`
-   * (and where that has gone too, `id` is read for itself). After returning, as later() does.
+   * (and where that has gone too, or `at` is null, `id` is read for itself). After returning, as later() does.
    */
   alongside(id, leader, at) {
     this.afterwards(async () => {
@@ -456,12 +457,12 @@ export class Saved {
         const state = await this.reels.follow(id, leader, had);
         if (state === 'ready' && (await this.reels.asKept(id, `reels/${leader}`))) return;
         if (state !== 'queued' && state !== 'recording' || this.now() >= until) {
-          if (!(await this.reels.asKept(id, at))) this.reels.enqueue(this.reels.voiceJob(mine));   // that gone too: read for itself
+          if (!at || !(await this.reels.asKept(id, at))) this.reels.enqueue(this.reels.voiceJob(mine));   // that gone too, or none kept: read for itself
           return;
         }
         await this.wait(this.every);
       }
-    }, 'a reel being read alongside another could not be given its reading');
+    }, 'a reel being read alongside another could not be given its reading', () => this.reels.beside.delete(id));
   }
 
   /**
@@ -539,9 +540,9 @@ export class Saved {
     }, 'a better reel could not be made for a typed question');
   }
 
-  /** Does `work` after whoever asked has been answered (settled() waits for it); if it goes wrong, the log says so, after `what`. Never throws. */
-  afterwards(work, what) {
-    const job = work().catch((err) => { this.log(`saved: ${what}: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); });
+  /** Does `work` after whoever asked has been answered (settled() waits for it), and `then` either way; if it goes wrong, the log says so, after `what`. Never throws. */
+  afterwards(work, what, then = () => {}) {
+    const job = work().catch((err) => { this.log(`saved: ${what}: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); then(); });
     this.keeping.add(job);
   }
 
@@ -728,8 +729,64 @@ export class Saved {
    * said (`reach`) and the rules in reach.mjs agree (spotOf). Their reel stays their own: what is kept is
    * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
+  /** True if a reel written for typed `question` may be given to others who ask it while it is written (lead()): one that would be kept (later()). */
+  joinable(question) { return this.typed && impersonal(question) && timeless(question); }
+
+  /**
+   * Somebody is about to have a reel written for typed `question` (joinable()), asked in `place` and read by `narrator`: until
+   * it is written and kept, or not (later()), or fails (unlead()), anybody else who asks it there, in that voice, is given a reel
+   * of their own beside it (leading(), besides()). Thirty people typing one question from a post in the same half minute had
+   * thirty reels written, read and paid for, and used the day's thirty (launch crowd, 18 Dec 2026). Gives `begun(id)`, to be
+   * called with the reel's id once it is begun, or with null if it is not. Known at once, before anything is waited for, so
+   * that a press a moment after this one is given it.
+   */
+  lead(question, place, narrator) {
+    const under = `${keyOf(question, place)}.${narrator}`;
+    let begun = null;
+    const lead = { id: new Promise((ok) => { begun = ok; }), of: null };
+    this.asked.set(under, lead);
+    return (id) => {
+      lead.of = id;
+      if (!id && this.asked.get(under) === lead) this.asked.delete(under);
+      begun(id);
+    };
+  }
+
+  /** The reel being written for typed `question` asked in `place` and read by `narrator`, if one is (lead()): { id }, `id` resolving to its id once it is begun, or null if it is not. */
+  leading(question, place, narrator) {
+    return this.asked.get(`${keyOf(question, place)}.${narrator}`) ?? null;
+  }
+
+  /** Reel `id`, begun for a typed question (lead()), is written and kept, or not, or failed: nobody more is given one beside it. */
+  unlead(id) {
+    for (const [under, lead] of this.asked) if (lead.of === id) this.asked.delete(under);
+  }
+
+  /**
+   * Waits while reel `leader` is written, and gives reel `id`, begun beside it (Reels.begin with `beside`), its scenes once
+   * they are (Reels.took), and its reading as it comes (alongside()). Says how that went: 'written'; 'gone', `id` was
+   * deleted or given up meanwhile; or { failed, paused } where leader was never written, with what its page said (null where
+   * it went without a word, deleted by whoever asked for it) and whether no reel can be made just now.
+   */
+  async besides(id, leader) {
+    for (;;) {
+      const mine = await this.reels.status(id);
+      if (mine?.state !== 'writing') return 'gone';
+      const theirs = await this.reels.status(leader);
+      if (theirs?.state === 'failed' || !theirs) return { failed: theirs?.error ?? null, paused: theirs?.paused === true };
+      if (theirs.state !== 'writing') break;
+      await this.wait(this.every);
+    }
+    if (!(await this.reels.took(id, leader))) return (await this.reels.status(id))?.state === 'writing' ? { failed: null, paused: false } : 'gone';
+    this.alongside(id, leader, null);
+    return 'written';
+  }
+
   later(question, id, { general = false, reach = null, place = null } = {}) {
-    if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
+    if (!this.typed || !general || !impersonal(question) || !timeless(question)) {
+      this.unlead(id);
+      return;
+    }
     this.afterwards(async () => {
       if (await this.found(question, place)) return;
       const status = await this.finished(id, { filmed: false });
@@ -742,8 +799,9 @@ export class Saved {
       const kept = await this.keep(question, id, spot);
       if (!kept) return;
       this.log(`saved: a typed question's reel is kept for the next to ask it, ${spot.place === EVERYWHERE ? 'anywhere' : spot.whole ? 'in the whole UK' : 'in the same place'} (${status.scenes} scenes, ${status.seconds} seconds)`);
+      this.unlead(id);   // given from where it is kept from now on (give())
       await this.addVideo(id, kept);
-    }, "a typed question's reel could not be kept");
+    }, "a typed question's reel could not be kept", () => this.unlead(id));
   }
 
   /** Resolves once every reel and reading there is to keep (later(), keepReading()) is kept, or not. */
