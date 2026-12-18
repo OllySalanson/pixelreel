@@ -168,7 +168,7 @@ describe('accounts', () => {
     const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
     await accounts.take(id, { most: 2, period: 'day' });
     await accounts.close(id);
-    assert.deepEqual(db.docs.get(`accounts/${id}`).data, { closed: true, made: { period: '2026-12-18', count: 1 } }, 'no address');
+    assert.deepEqual(db.docs.get(`accounts/${id}`).data, { closed: true, made: { period: '2026-12-18', count: 1 }, outs: 1 }, 'no address');
     assert.equal(await accounts.find(id), null);
     const back = await accounts.signIn(emailOf('jo@example.org'), 'email');
     assert.equal(back.new, true);
@@ -220,12 +220,13 @@ describe('a signed-in browser', () => {
   it('holds a cookie only the service can make, for half a year', () => {
     let now = DAY;
     const sessions = new Sessions({ secret: SECRET, now: () => now });
-    const cookie = sessions.cookie('a'.repeat(32));
-    assert.match(cookie, /^pixelreel_account=v1\.a{32}\.\d+\.[\w-]+; Path=\/; Max-Age=15552000; HttpOnly; SameSite=Lax; Secure$/);
+    const cookie = sessions.cookie('a'.repeat(32), 2);
+    assert.match(cookie, /^pixelreel_account=v2\.a{32}\.2\.\d+\.[\w-]+; Path=\/; Max-Age=15552000; HttpOnly; SameSite=Lax; Secure$/);
     const value = decodeURIComponent(cookie.split(';')[0].split('=')[1]);
     const req = (v) => ({ headers: { cookie: `x=1; pixelreel_account=${encodeURIComponent(v)}` } });
-    assert.equal(sessions.of(req(value)), 'a'.repeat(32));
-    assert.equal(sessions.of(req(value.replace('v1.a', 'v1.b'))), null, 'changed');
+    assert.deepEqual(sessions.of(req(value)), { id: 'a'.repeat(32), outs: 2 });
+    assert.equal(sessions.of(req(value.replace('v2.a', 'v2.b'))), null, 'changed');
+    assert.equal(sessions.of(req(value.replace(`${'a'.repeat(32)}.2.`, `${'a'.repeat(32)}.3.`))), null, 'its sign-outs changed');
     assert.equal(new Sessions({ secret: `${SECRET}!` }).of(req(value)), null, 'another service\'s');
     now += 181 * 86_400_000;
     assert.equal(sessions.of(req(value)), null, 'run out');
@@ -665,16 +666,41 @@ describe('a new reel through the front door', () => {
     await written();
   });
 
+  it('ends every copy of a signed-in cookie when its account signs out, and when it is closed and opened again', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.93' };
+    const signIn = async () => {   // with Google, as an address is sent only one sign-in email every half a minute
+      const start = await fetch(`${local}/account/google`, { redirect: 'manual' });
+      const sent = new URL(start.headers.get('location'));
+      googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'robin@gmail.com', email_verified: true })).toString('base64url')}.y`;
+      const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { ...at, cookie: cookieOf(start, GOOGLE_COOKIE) } });
+      return cookieOf(back, 'pixelreel_account');
+    };
+    const me = async (cookie) => (await (await fetch(`${local}/account`, { headers: { cookie } })).json()).signedIn;
+    const kept = await signIn();   // a copy of the cookie, as one taken from the browser would be
+    assert.equal(await me(kept), true);
+    assert.equal((await post('/account/out', {}, { ...at, cookie: kept })).status, 200);
+    assert.equal(await me(kept), false, 'signed out, the copy signs nobody in');
+    const again = await signIn();
+    assert.equal(await me(again), true, 'signing in again works');
+    assert.equal(await me(kept), false, 'and does not bring the old one back');
+    assert.equal((await post('/account/out', {}, { ...at, cookie: kept })).status, 200);
+    assert.equal(await me(again), true, 'an old cookie cannot sign the account out again');
+    await post('/account/close', {}, { ...at, cookie: again });
+    const reopened = await signIn();
+    assert.equal(await me(reopened), true);
+    assert.equal(await me(again), false, 'a cookie from before it was closed stays ended once it is opened again');
+  });
+
   it('signs out, and closes an account, from the website only', async () => {
     mails.length = 0;
     const at = { 'x-forwarded-for': '192.0.2.91' };
     await post('/account/email', { email: 'max@example.org', check: token('email') }, at);
     const signed = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at);
     const account = cookieOf(signed, 'pixelreel_account');
-    const out = await post('/account/out', {}, { ...at, cookie: account });
-    assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);
     const closed = await post('/account/close', {}, { ...at, cookie: account });
     assert.equal(closed.status, 200);
+    const out = await post('/account/out', {}, { ...at, cookie: account });
+    assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).signedIn, false);
     assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes('max@example.org')), 'the address is gone');
   });

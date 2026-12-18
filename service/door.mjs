@@ -153,10 +153,11 @@ export class Door {
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
 
-  /** The account a request is signed in to, or null. */
+  /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. */
   async who(req) {
-    const id = this.sessions.of(req);
-    return id ? this.accounts.find(id) : null;
+    const session = this.sessions.of(req);
+    const account = session ? await this.accounts.find(session.id) : null;
+    return account && (account.outs ?? 0) === session.outs ? account : null;
   }
 
   /** How a device's own reels made without an account stand: { ids, counted }, `counted` leaving out those failed through no doing of theirs. */
@@ -278,7 +279,7 @@ export class Door {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
     }
-    return { account, cookie: this.sessions.cookie(account.id) };
+    return { account, cookie: this.sessions.cookie(account.id, account.outs ?? 0) };
   }
 
   /**
@@ -326,11 +327,12 @@ export class Door {
     if (!this.#own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     if (path === '/account/out' || path === '/account/close') {
       req.resume();
-      const id = path === '/account/close' ? this.sessions.of(req) : null;
-      if (id) {
-        await this.accounts.close(id);
+      // signing out ends every cookie of the account, a copy taken from this browser too; one already ended changes nothing
+      const account = await this.who(req);
+      if (account && path === '/account/close') {
+        await this.accounts.close(account.id);
         this.log('door: a free account closed');
-      }
+      } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
       return;
     }
