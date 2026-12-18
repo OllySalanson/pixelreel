@@ -190,7 +190,8 @@ description, which only people's own Claude reads, does give the total.
 typed question, in English, with no length asked for, in fewer than 100 words (`THIN_WORDS`), the same writer is told
 exactly what the reel lacks (its length, steps that are not joined, no comparison, filler) and asked for a deeper one. Nobody's first
 scene waits for it: what was written stays on the reel's page meanwhile, and the whole reel comes about 4 seconds later. The deeper one is
-taken only if it says more, so a thin reel is never lost, nor handed to Claude, for being thin. The
+taken only if it says more, so a thin reel is never lost, nor handed to Claude, for being thin. One that was
+looked up, or that says today's searches are used up, is left as it is: asked again, its writer would have no pages to add from. The
 log says `try: <id> sent back to go deeper`. A saved reel is held to the same check ([When the reel maker changes](#when-the-reel-maker-changes)).
 Cards (`PIXELREEL_PICTURES=cards`) keep the old lengths and have no such check.
 

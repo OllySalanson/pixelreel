@@ -795,7 +795,8 @@ function whyOf(err) {
  * which starts again. `by` says who wrote it and what writing it cost: { model, cents, from }, `from` the writer that gave
  * it up and why, if one did. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
  * A reel its writer finds thin as first written (`thin`, thinness in depth.mjs) it is asked for once again, deeper, and that one is taken
- * only if it says more, so that being thin never loses a reel nor hands it over. What was shown of it stays on its page
+ * only if it says more, so that being thin never loses a reel nor hands it over. Never one that was looked up (or that says it could not be):
+ * asked again, its writer has not the pages to add from, and would have to guess. What was shown of it stays on its page
  * meanwhile. `onThin(lacks)` is told.
  * `onAgain(problems)` is told of a reel sent back to be put right, and `onHandOver({ model, why, to })` of one handed to
  * another writer, which starts again: what was shown of it so far is gone. Resolves with what `check` gave; throws what
@@ -808,7 +809,8 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
   for (const [i, write] of writers.entries()) {
     const last = i === writers.length - 1, model = write.made?.model ?? null;
     const by = () => ({ model, cents: cents4(cents), ...(from ? { from } : {}) });
-    const asked = { onProgress, onSearch, onCost };
+    let looked = false;   // whether this reel was looked up, or could not be
+    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost };
     const handOver = (err) => {
       if (last || !(err instanceof Error) || err.final) throw err;   // `final`: no other writer could do better (TryError)
       from = { model, why: whyOf(err) };
@@ -821,7 +823,7 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
       handOver(err);
       continue;
     }
-    const lacks = write.thin?.(reel, source) ?? [];
+    const lacks = looked ? [] : write.thin?.(reel, source) ?? [];
     if (lacks.length) {
       onThin(lacks);
       const shown = reel.scenes.length, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already

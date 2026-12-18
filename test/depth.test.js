@@ -110,6 +110,15 @@ describe('a thin reel, sent back', () => {
     assert.deepEqual([reel, by.model, over, claude.asked.length], [THIN, 'ember', [], 0]);
   });
 
+  it('is left as it is where it was looked up, or could not be: its writer would have to guess', async () => {
+    for (const [so, times] of [[{ searches: 1, spent: false }, 1], [{ searches: 0, spent: true }, 1], [{ searches: 0, spent: false }, 2]]) {
+      let asked = 0;
+      const write = Object.assign(async (source, { onSearch }) => { asked += 1; onSearch(so); return asked === 1 ? THIN : DEEP; }, { made: { model: 'claude' }, thin: thinness });
+      await written(write);
+      assert.equal(asked, times, JSON.stringify(so));
+    }
+  });
+
   it('may still be put right once after, or handed over, as any reel may', async () => {
     const mended = writerOf('ember', THIN, DEEP, DEEP), { again, by } = await written(mended, ['scene 2: no']);
     assert.deepEqual([again, by.model, mended.asked.length, mended.asked[2].deeper], [[['scene 2: no']], 'ember', 3, undefined]);
