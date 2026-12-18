@@ -958,6 +958,13 @@ own pages say only that "an AI" writes a reel, which is true whoever writes it.
   [looked up for it](#a-question-about-now-looked-up-for-another-writer), and Claude's where that cannot be
   done. What the reel's page showed of Muse Ember's scenes
   is forgotten (`Reels.unnote`), so the wait starts again with Claude's.
+- **Claude itself** is waited for 30 seconds for its first whole scene (`CLAUDE_FIRST_SCENE_MS`, through any page
+  it reads and search it makes; healthy, it writes a whole reel in 6 to 10 seconds, its first scene about 7 seconds
+  after it was asked with a web search or a page to read) and 20 for each after it
+  (`CLAUDE_SCENE_GAP_MS`), then the reel fails, saying "Claude could not be reached. Try again in a minute.", and
+  the visitor's reel is given back; it is not asked again. Since 18 December 2026: before, a stuck Claude kept the
+  visitor watching "Writing it" for over four minutes (its API's own limit of two minutes, tried twice). This holds
+  where Claude writes every reel too.
 - **A topic Claude should write**, named in `PIXELREEL_CLAUDE_TOPICS` (one of the
   day book's `TOPICS`, such as `health`): a reel Muse Ember files under it is handed to Claude,
   which costs its first reply (about a tenth of a cent) and a few seconds more. None is named

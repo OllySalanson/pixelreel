@@ -11,7 +11,8 @@ import { centsOf } from '../service/costs.mjs';
 import { entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
 import { otherWriter, reelMakers } from '../service/makers.mjs';
 import { createLookup, EXCERPT_MOST, foundNotes, LookupError, pagesFound, READ_LETTERS, SEARCH_LETTERS, searchRequest, tidySearches } from '../service/lookup.mjs';
-import { SearchAllowance } from '../service/limits.mjs';
+import { RateLimit, SearchAllowance } from '../service/limits.mjs';
+import { TryError } from '../service/try.mjs';
 import { HOSTS, OPENROUTER_URL, OpenRouterError, openRouterClient, PRIVATE, requestOf, writerModel } from '../service/openrouter.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
@@ -20,7 +21,7 @@ import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { PdfError } from '../service/pdf.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
-import { AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
+import { AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -393,16 +394,20 @@ describe('two writers as one', () => {
   });
 
   it('lets the other carry on once its first whole scene has come', async () => {
-    // the whole reel streams in, slowly, after its first scene: no wait cuts it off
-    const body = streamed(JSON.stringify({ ...tea, scenes: [tea.scenes[0], { ...tea.scenes[0], title: 'Pour' }] }), { pieces: 4 });
+    // the whole reel streams in, slowly, after its first scene: no wait cuts it off. Its first scene comes in about 0.3 s, and the
+    // whole of it in about 1.1 s, past the wait for a first scene (a stand-in that went on after it was stopped once hid that it was not)
+    const titles = ['Kettle', 'Pour', 'Steep', 'Milk', 'Stir', 'Drink'];
+    const body = streamed(JSON.stringify({ ...tea, scenes: titles.map((title) => ({ ...tea.scenes[0], title })) }), { pieces: 4 });
     const slowly = () => new Response(new ReadableStream({
       async start(controller) {
         for (let at = 0; at < body.length; at += 40) { controller.enqueue(new TextEncoder().encode(body.slice(at, at + 40))); await new Promise((ok) => setTimeout(ok, 3)); }
         controller.close();
       }
     }));
-    const { by } = await written(twoOf(fakeFetch({ body: slowly }), fakeClaude(), { firstWithin: 150, gapWithin: 150 }).writer, notes('tea'));
+    const started = Date.now();
+    const { by } = await written(twoOf(fakeFetch({ body: slowly }), fakeClaude(), { firstWithin: 600, gapWithin: 600 }).writer, notes('tea'));
     assert.equal(by.model, EMBER);
+    assert.ok(Date.now() - started > 600, 'longer than the wait for a first scene');
   });
 
   it('hands it to Claude when its next whole scene has not come in time, its host gone quiet part of the way through', async () => {
@@ -873,6 +878,100 @@ describe('over HTTP', () => {
       assert.ok(logged.every((line) => !line.includes(KEY) && !line.includes('And coffee')), 'never the key, nor what the visitor asked');
       const privacy = await (await globalThis.fetch(`http://127.0.0.1:${server.address().port}/privacy`)).text();
       assert.match(privacy, /OpenRouter<\/a><\/strong> passes your words, a page you link to, a photo or a file to another AI/, 'and the privacy page says so');
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+});
+
+describe('when Claude is stuck', () => {
+  // outside services hunt F2, 18 Dec 2026: Muse Ember gave a reel up, and Claude never answered; the Claude API's own limit of two
+  // minutes, tried twice, kept the visitor watching "Writing it" for over four minutes before the reel failed
+  /** A stand-in Claude client that streams `before`, then never finishes its reply, even when told to stop. */
+  const stuck = (before = '') => {
+    const client = { asked: 0 };
+    client.beta = { messages: { stream: () => {
+      client.asked++;
+      const heard = [];
+      const stream = {
+        on(event, hear) { if (event === 'text') heard.push(hear); return stream; },
+        async finalMessage() {
+          for (let at = 0; at < before.length; at += 7) for (const hear of heard) hear(before.slice(at, at + 7), before.slice(0, at + 7));
+          return new Promise(() => {});
+        }
+      };
+      return stream;
+    } } };
+    return client;
+  };
+  const twoScenes = { ...tea, scenes: [tea.scenes[0], { ...tea.scenes[0], title: 'Cup' }] };
+  const halfOf = JSON.stringify(twoScenes).replace(/,\{"title":"Cup".*$/, ',{"title":"Cu');   // one whole scene, then part of the next
+
+  it('waits long enough for a healthy Claude, which writes a whole reel in 6 to 10 s, and far less than the 4 minutes it waited', () => {
+    assert.ok(CLAUDE_FIRST_SCENE_MS >= 25_000 && CLAUDE_FIRST_SCENE_MS <= 30_000);
+    assert.ok(CLAUDE_SCENE_GAP_MS >= 15_000 && CLAUDE_SCENE_GAP_MS <= 20_000);
+  });
+
+  it('gives the reel up when no first scene comes in time, asked once, and gives the visitor their reel back', async () => {
+    const client = stuck(), logged = [], started = Date.now();
+    const writer = sonnet(client, { firstWithin: 100, log: (line) => logged.push(line) });
+    const err = await writer(notes('Why do owls have such big eyes?')).catch((e) => e);
+    assert.ok(Date.now() - started < 1000, 'told within the limit');
+    assert.ok(err instanceof TryError);
+    assert.equal(err.message, 'Claude could not be reached. Try again in a minute.');
+    assert.equal(err.free, true, 'nothing was written to pay for');
+    assert.equal(client.asked, 1, 'not asked again');
+    assert.deepEqual(logged, ['try: claude-sonnet-5-5 sent no first scene in 0.1 s, so the reel is given up']);
+  });
+
+  it('and when the next scene stops coming part of the way through', async () => {
+    const client = stuck(halfOf), logged = [], seen = [];
+    const writer = sonnet(client, { firstWithin: 2000, gapWithin: 100, log: (line) => logged.push(line) });
+    const err = await writer(notes('How do I make tea?'), { onProgress: (so) => seen.push(so.done.length) }).catch((e) => e);
+    assert.equal(err.message, 'Claude could not be reached. Try again in a minute.');
+    assert.equal(err.ours, true, 'given back, though what it wrote may have been paid for');
+    assert.equal(err.free, false);
+    assert.equal(seen.at(-1), 1, 'its first scene was shown');
+    assert.deepEqual(logged, ['try: claude-sonnet-5-5 sent no new scene in 0.1 s, so the reel is given up']);
+  });
+
+  it('is still stopped by whoever asked it, as Muse Ember is', async () => {
+    const stop = new AbortController(), asked = sonnet(stuck(), { firstWithin: 5000 })(notes('tea'), { signal: stop.signal });
+    stop.abort(new HandOver('no first scene in 12 s'));
+    assert.equal((await asked.catch((err) => err)).message, 'no first scene in 12 s');
+  });
+
+  it('fails the reel within the limits when Muse Ember and Claude both never answer, and the visitor may ask again', async () => {
+    const hanging = (signal) => new Promise((_ok, fail) => signal.addEventListener('abort', () => fail(new DOMException('aborted', 'AbortError'))));
+    const record = async (dir) => {
+      const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+      mkdirSync(join(dir, 'audio'), { recursive: true });
+      const clips = reel.scenes.map((s, i) => ({ text: s.say, file: `clip${i}.mp3`, seconds: 6 }));
+      clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+    };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'stuck')), record, video: async () => {} }), logged = [], log = (line) => logged.push(line);
+    const writer = eitherWriter({ other: ember(fakeFetch({ body: hanging }, { body: hanging })), claude: sonnet(stuck(), { firstWithin: 150, log }), firstWithin: 100, log });
+    const limits = { tries: new RateLimit({ perHour: 1, perDay: 100 }) };
+    const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, log });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const local = `http://127.0.0.1:${server.address().port}`;
+    const ask = (question) => globalThis.fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ notes: [question] }) });
+    try {
+      const started = Date.now(), first = await ask('why do owls have such big eyes');
+      const { id } = await first.json();
+      await server.written();
+      assert.ok(Date.now() - started < 2000, 'told within the two limits');
+      const play = await (await globalThis.fetch(`${local}/r/${id}/play.json`)).json();
+      assert.equal(play.state, 'failed');
+      assert.match(play.error, /Claude could not be reached\. Try again in a minute\./);
+      assert.match(logged.join('\n'), /handed from meta\/muse-ember-1\.1 to claude-sonnet-5-5: no first scene in 0\.1 s/);
+      assert.match(logged.join('\n'), /try: claude-sonnet-5-5 sent no first scene in 0\.15 s, so the reel is given up/);
+      const again = await ask('why do owls have such big eyes');
+      assert.equal(again.status, 200, 'their go this hour was given back');
+      await server.written();
+      await reels.idle();
     } finally {
       server.close();
       server.closeAllConnections();
