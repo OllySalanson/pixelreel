@@ -231,6 +231,9 @@ export function startDoor() {
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
   let sentTo = null, code = null;
+  // the button that asked for the panel (the box's Make it), for the keyboard to be put back on once it closes: pressed, it
+  // was busy and off, so the page itself had the keyboard when the panel opened, and closing it left it at the top of the page
+  let back = null;
 
   const show = (state) => {
     // signed in, or which way in: an email to send, a number to type, or a link to use
@@ -247,11 +250,14 @@ export function startDoor() {
     who.textContent = email;
     says.textContent = '';
     show('in');
+    // the number's field, which had the keyboard, is gone: it goes to the panel's Close, never to the page (access hunt F2, 18 Dec 2026)
+    $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
     accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
   };
-  const open = ({ state = 'email', said = state === 'email' ? offer : '' } = {}) => {
+  const open = ({ state = 'email', said = state === 'email' ? offer : '', from = null } = {}) => {
     says.textContent = said;
+    back = from;
     // back from Google to this page, at the box on the home page
     if (google) google.href = `/account/google?back=${encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''))}`;
     show(state);
@@ -326,7 +332,14 @@ export function startDoor() {
     if (closeIt.dataset.sure) out('/account/close');
     else { closeIt.dataset.sure = 'yes'; closeIt.textContent = 'Yes, close it'; }
   });
-  dialog.addEventListener('close', () => { delete closeIt.dataset.sure; closeIt.textContent = 'Close account'; });
+  dialog.addEventListener('close', () => {
+    delete closeIt.dataset.sure;
+    closeIt.textContent = 'Close account';
+    // the browser puts the keyboard back where it was before the panel opened, unless that was nowhere: then on what asked for it
+    const lost = !document.activeElement || document.activeElement === document.body;
+    if (back?.isConnected && lost) back.focus();
+    back = null;
+  });
 
   // opened from the email's link (#signin=<code>), or back from Google: the code is taken out of the address at once, and used only by a press, so a mail scanner that opens the link uses nothing
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -346,8 +359,8 @@ export function startDoor() {
       if (!checks.has(container)) checks.set(container, new RobotCheck(container, sitekey, 'make'));
       return checks.get(container);
     },
-    /** Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives. */
-    signUp(why = '') { open({ said: panelSays(why, offer) }); }
+    /** Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives; closed, the keyboard goes back to `from`, the button pressed. */
+    signUp(why = '', { from = null } = {}) { open({ said: panelSays(why, offer), from }); }
   };
   return door;
 }

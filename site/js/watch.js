@@ -462,8 +462,10 @@ export function startWatching() {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
         else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
-        if (err.signUp) door?.signUp(err.message);
+        if (err.signUp) door?.signUp(err.message, { from: button });
         for (const each of remakes) each.disabled = false;
+        // off while it asked, it had let go of the keyboard: back on it, unless the account panel has it (access hunt F2, 18 Dec 2026)
+        if (!err.signUp && (!document.activeElement || document.activeElement === document.body)) button.focus({ preventScroll: true });
       }
     });
   }

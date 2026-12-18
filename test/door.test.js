@@ -910,17 +910,18 @@ describe('the website with the front door on', () => {
     const element = (id) => ({
       id, hidden: false, textContent: '', value: '', open: false, dataset: {},
       addEventListener(type, handler) { handlers.set(`${id} ${type}`, handler); },
-      focus() {}, select() {}, showModal() { this.open = true; }, close() { this.open = false; },
+      focus() { globalThis.document.activeElement = this; }, select() {}, showModal() { this.open = true; },
+      close() { this.open = false; handlers.get(`${id} close`)?.(); },
       querySelector: () => element(`${id} button`)
     });
     const ids = [...html.matchAll(/ id="(account[a-z-]*)"/g)].map(([, id]) => id);
     const elements = new Map(ids.map((id) => [id, element(id)]));
     elements.get('account').dataset.offer = /data-offer="([^"]*)"/.exec(dialogTag)[1];
-    const asked = [], fired = [];
+    const asked = [], fired = [], body = { id: 'body' };
     const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     set('document', {
-      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [],
+      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, querySelectorAll: () => [], body, activeElement: body,
       // Cloudflare's script, where it is not loaded yet (`cloudflare` false), is refused, as with no signal
       createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
       head: { append: (script) => setTimeout(() => script.heard.error(), 1) }
@@ -940,7 +941,7 @@ describe('the website with the front door on', () => {
       }
     };
     const press = async (id, type = 'click') => { await handlers.get(`${id} ${type}`)({ preventDefault() {} }); await new Promise((done) => setTimeout(done, 10)); };
-    return { elements, asked, fired, press, put, says: elements.get('account-says') };
+    return { elements, asked, fired, press, put, body, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -959,6 +960,29 @@ describe('the website with the front door on', () => {
       assert.deepEqual(page.asked, ['/account/in', '/account']);
       assert.equal(page.elements.get('account-who').textContent, 'jo@example.org');
       assert.equal(page.says.textContent, '4 new reels left this month.');
+    } finally {
+      page.put();
+    }
+  });
+
+  // access hunt F2, 18 Dec 2026: signed in, the keyboard was on the page itself (the number's field, which had it, was gone),
+  // and closing the panel left it at the top of the page, nine presses of Tab from the box's Make it that had asked for it
+  it('keeps the keyboard in the panel once signed in, and gives it back to the button that asked for the panel', async () => {
+    const page = accountPage(signedInAnswer);
+    try {
+      const front = startDoor();
+      const make = { id: 'mynotes-make', isConnected: true, focus() { globalThis.document.activeElement = this; } };
+      front.signUp(SIGN_UP_SAYS.more, { from: make });
+      await page.press('account-number', 'submit');
+      assert.equal(globalThis.document.activeElement, page.elements.get('account-close'), 'on Close, in the panel');
+      globalThis.document.activeElement = page.body;   // where the browser puts it back: the page, as Make it was off when the panel opened
+      page.elements.get('account').close();
+      assert.equal(globalThis.document.activeElement, make, 'back on Make it');
+      const bar = { id: 'top-account', isConnected: true, focus() { globalThis.document.activeElement = this; } };
+      front.signUp(SIGN_UP_SAYS.more, { from: make });
+      globalThis.document.activeElement = bar;   // the browser had somewhere to put it back: it stays there
+      page.elements.get('account').close();
+      assert.equal(globalThis.document.activeElement, bar);
     } finally {
       page.put();
     }

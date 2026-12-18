@@ -932,8 +932,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
-      if (err.signUp) door?.signUp(err.message);
+      if (err.signUp) door?.signUp(err.message, { from: make });
       settle();
+      // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
+      // press, where the panel did not open to take it (access hunt F2, 18 Dec 2026)
+      if (!err.signUp && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
     } finally {
       if (sending === stop) sending = null;
     }

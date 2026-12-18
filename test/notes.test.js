@@ -839,7 +839,8 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
       classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], querySelector: () => null,
-      replaceChildren() {}, append() {}, remove() {}, focus() {}, select() {}, scrollIntoView() {}, showModal() {}, close() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
+      replaceChildren() {}, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
     for (const id of ['mynotes-paper', 'mynotes-cross']) parts[id] = { ...part(id), content: { firstElementChild: { cloneNode: () => part('drawn') } } };
@@ -850,7 +851,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     set('localStorage', storage());
     set('document', {
       getElementById: (id) => parts[id] ?? (id.startsWith('account') ? (parts[id] = part(id)) : null), querySelectorAll: () => [], createElement: (tag) => part(tag),
-      documentElement: { dataset: { door: '1x00000000000000000000AA' } }, addEventListener() {}, readyState: loaded ? 'complete' : 'interactive',
+      documentElement: { dataset: { door: '1x00000000000000000000AA' } }, addEventListener() {}, readyState: loaded ? 'complete' : 'interactive', body: parts.mynotes, activeElement: null,
       head: { append: () => setTimeout(() => { for (const fn of heard['script:error'] ?? []) fn(); }, 1) }   // Cloudflare's script, refused
     });
     set('getComputedStyle', () => ({ visibility: 'visible' }));
@@ -974,6 +975,22 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       await new Promise((done) => { setTimeout(done, 20); });
       assert.equal(page.parts['mynotes-says'].textContent, 'You are not online. Check your internet, then try again.');
       assert.equal(page.parts['mynotes-box'].value, 'How do bees make honey?', 'and the words stay for a press once it is back');
+    } finally {
+      page.put();
+    }
+  });
+
+  // access hunt F2, 18 Dec 2026: Make it is off while it asks, so the page itself had the keyboard after a refusal, and a
+  // screen reader could be taken back to the top of the page
+  it('puts the keyboard back on Make it after it is turned away, where it had let go of it', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = doorHome({ words: 'How do bees make honey?', online: false });
+    try {
+      startNotes('make', { first: true }).ready();
+      globalThis.document.activeElement = globalThis.document.body;   // where a pressed button that goes off leaves it
+      await page.press();
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(globalThis.document.activeElement, page.parts['mynotes-make']);
     } finally {
       page.put();
     }
