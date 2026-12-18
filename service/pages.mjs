@@ -315,10 +315,13 @@ export async function readPage(address, options = {}) {
 const EDGE = '----------';
 
 /**
- * A page (from readPage) as the writer is given it, between two lines of dashes. No line of the page's own can pass for
- * the end of it: dashes in a row are cut to three, so that nothing it says can look as if it came from outside it.
+ * Words somebody else wrote, as a writer is given them, between two lines of dashes. No line of their own can pass for
+ * the end of them: dashes in a row are cut to three, so that nothing they say can look as if it came from outside them.
  */
+export const between = (words) => `${EDGE}\n${words.replace(/-{4,}/g, '---')}\n${EDGE}`;
+
+/** A page (from readPage) as the writer is given it. */
 export function pageText(page) {
   const said = [page.title && `Title: ${page.title}`, page.text, page.more && '(The page goes on. This is its first part.)'].filter(Boolean).join('\n');
-  return `${EDGE}\n${said.replace(/-{4,}/g, '---')}\n${EDGE}`;
+  return between(said);
 }

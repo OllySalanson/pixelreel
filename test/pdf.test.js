@@ -1,0 +1,86 @@
+// A PDF's words, read on the service (service/pdf.mjs): laid out as they stand, or not read at all where some would be missed.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { createCanvas, PDFDocument } from '@napi-rs/canvas';
+import { pageLines, PdfError, readPdf } from '../service/pdf.mjs';
+
+const LETTER = ['Tea club: what is changing in the new year', 'Meetings are on the first Tuesday of the month at 4pm.', 'Please bring your own mug, and tell Pat if you take sugar.', 'Subs are three pounds, and cake is free.'];
+
+/** A PDF with a page for each of `pages`, each drawn by a function given its canvas. */
+function pdfOf(...pages) {
+  const doc = new PDFDocument();
+  for (const draw of pages) {
+    const g = doc.beginPage(595, 842);
+    g.fillStyle = '#111';
+    g.font = '14px sans-serif';
+    draw(g);
+    doc.endPage();
+  }
+  return Buffer.from(doc.close());
+}
+const letter = (g) => LETTER.forEach((line, i) => g.fillText(line, 40, 60 + i * 24));
+const picture = (wide, high) => (g) => {
+  const c = createCanvas(80, 80), p = c.getContext('2d');
+  for (let i = 0; i < 80; i += 8) { p.fillStyle = i % 16 ? '#d63a3a' : '#ffcc4d'; p.fillRect(i, 0, 8, 80); }
+  g.drawImage(c, 40, 300, wide, high);
+};
+const why = (bytes, says, opts) => assert.rejects(readPdf(bytes, opts), (err) => err instanceof PdfError && says.test(err.why));
+
+/** One piece of text as the thread gives it. */
+const piece = (text, x, y, more = {}) => ({ text, x, y, wide: text.length * 6, high: 12, level: true, ...more });
+
+describe('a PDF read on the service', () => {
+  it('gives its words, a line for each line of the page', async () => {
+    const text = await readPdf(pdfOf(letter));
+    for (const line of LETTER) assert.ok(text.split('\n').includes(line), line);
+  });
+
+  it('says which page is which where there are more than one', async () => {
+    const text = await readPdf(pdfOf(letter, letter));
+    assert.match(text, /^\(Page 1 of 2\)\nTea club/);
+    assert.match(text, /\n\n\(Page 2 of 2\)\nTea club/);
+  });
+
+  it('reads a letter with a small logo on it', async () => {
+    assert.match(await readPdf(pdfOf((g) => { letter(g); picture(90, 60)(g); })), /Subs are three pounds/);
+  });
+
+  it('is not read where a page of it is a scan or a picture, as words would be missed', async () => {
+    await why(pdfOf(letter, picture(500, 480)), /a page of it is a picture/);
+    await why(pdfOf((g) => { letter(g); picture(400, 300)(g); }), /a page of it is a picture/);
+  });
+
+  it('is not read where it has hardly a word, is broken, or is not a PDF at all', async () => {
+    await why(pdfOf((g) => g.fillText('Hello', 40, 60)), /too few words/);
+    await why(Buffer.from('%PDF-1.7\nnothing of one'), /broken/);
+    await why(pdfOf(letter).subarray(0, 900), /broken/);
+  });
+
+  it('stops when it has taken too long, or is told to', async () => {
+    await why(pdfOf(letter), /not read in 0\.001 s/, { timeout: 1 });
+    const stop = new AbortController(), reading = readPdf(pdfOf(letter), { signal: stop.signal });
+    stop.abort(new Error('no longer wanted'));
+    await assert.rejects(reading, /no longer wanted/);
+  });
+
+  it('says nothing of what it read when it gives one up', async () => {
+    await assert.rejects(readPdf(pdfOf((g) => g.fillText('Dear Sam', 40, 60))), (err) => !/Sam/.test(err.message));
+  });
+});
+
+describe('how a page is laid out', () => {
+  it('keeps an amount on the line of what it is for, whatever order the PDF has them in', () => {
+    const items = [piece('Gas', 40, 100), piece('Power', 40, 120), piece('£12.00', 400, 100), piece('£30.50', 400, 120.5)];
+    assert.match(pageLines({ items, width: 595 }), /^Gas {5,}£12\.00\nPower {5,}£30\.50$/);
+  });
+
+  it('keeps words written in pieces together, and a small raised "th" with its number', () => {
+    const items = [piece('the 4', 40, 100), piece('th', 70, 97, { wide: 8, high: 8 }), piece('of May', 81, 100)];
+    assert.equal(pageLines({ items, width: 595 }), 'the 4th of May');
+  });
+
+  it('puts words up the side of a page last, and a blank line where there is a gap', () => {
+    const items = [piece('Side', 10, 300, { level: false }), piece('One', 40, 100), piece('Two', 40, 160)];
+    assert.equal(pageLines({ items, width: 595 }), 'One\n\nTwo\n\nSide');
+  });
+});

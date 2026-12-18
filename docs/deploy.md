@@ -339,6 +339,8 @@ make`, from a checkout of the deployed commit). To go back to Claude alone, one 
 `--update-env-vars PIXELREEL_WRITER=claude` (the key can stay); the privacy page goes back too.
 Links alone go back to Claude with `--update-env-vars PIXELREEL_LINKS=claude` (docs/service.md, "A link, read
 by the service"); unset, they are Muse Ember's, with nothing more to set and no thing to try to make again.
+Photos and documents alone go back to Claude with `--update-env-vars PIXELREEL_FILES=claude` (docs/service.md,
+"Photos, documents and pasted letters"), in the same way.
 
 ### Campaign days
 

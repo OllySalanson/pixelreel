@@ -332,7 +332,7 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
  * a letter with their account on it wants to know (round P10 on a phone, Lee). Its two sentences
  * are each kept whole.
  */
-export const FILE_SAYS = ['It goes to Claude to write your reel.', 'Pixel Reel does not keep it.'];
+export const FILE_SAYS = ['An AI reads it to write your reel.', 'Pixel Reel does not keep it.'];
 
 /** What the page says when a second photo or document takes the place of the first: a reel is made from one. */
 export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took the place of the first.';

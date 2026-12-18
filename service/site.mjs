@@ -825,8 +825,8 @@ const bankValues = (body) => (body.includes('{{bankdrawn}}') ? { bankdrawn: read
 export function writersSaid(other = null) {
   if (!other) return '';
   const said = PLAINLY[other] ?? { runs: 'the computers of other companies', keeps: null };
-  return `- **[OpenRouter](https://openrouter.ai/privacy)** passes your words, or a page you
-  link to, to another AI for some reels, on ${said.runs}. They are never used to train an AI, and they are not kept${said.keeps ? `, except that ${said.keeps}` : ''}.
+  return `- **[OpenRouter](https://openrouter.ai/privacy)** passes your words, a page you
+  link to, a photo or a file to another AI for some reels, on ${said.runs}. They are never used to train an AI, and they are not kept${said.keeps ? `, except that ${said.keeps}` : ''}.
 `;
 }
 

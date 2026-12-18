@@ -33,7 +33,7 @@ export function writerModel(setting) {
  * The hosts a model may run on, by OpenRouter's name for them, where any of them keeps nothing.
  * Muse Ember 1.1 runs at Meta and at Google (Vertex); only Google's is zero data retention, under
  * Google's "safety retention", which keeps nothing unless its safety checks flag it, and never
- * trains on it (OpenRouter's endpoint list, read 17 Dec 2026). A model not here may go to any
+ * trains on it (OpenRouter's endpoint list, read 17 Dec 2026). It takes pictures there, and no PDF (tried 18 Dec 2026). A model not here may go to any
  * host OpenRouter says keeps nothing.
  */
 export const HOSTS = { 'meta/muse-ember-1.1': ['google-vertex'] };
@@ -73,7 +73,7 @@ function contentOf(content) {
     if (block.type === 'text') return { type: 'text', text: block.text };
     if (block.type === 'image' && block.source?.type === 'base64') return { type: 'image_url', image_url: { url: `data:${block.source.media_type};base64,${block.source.data}` } };
     if (block.type === 'document' && block.source?.type === 'text') return { type: 'text', text: block.source.data };
-    // a PDF is never sent here: OpenRouter reads one with services of its own, which may keep it (eitherWriter)
+    // a PDF is never sent: the host takes none, and OpenRouter would read one with services of its own, which may keep it (tried 18 Dec 2026). Its words are read here (pdf.mjs)
     throw new OpenRouterError(`a ${block.type} cannot be sent to OpenRouter`);
   });
 }

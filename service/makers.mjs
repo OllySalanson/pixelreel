@@ -136,5 +136,10 @@ export async function otherWriter(env, { createWriter, pictures, log, fetch }) {
   if (links) log(`links are read here for ${model} (pages.mjs), and by Claude where that cannot be done (PIXELREEL_LINKS=claude gives them all to Claude)`);
   else log('Claude reads and writes every link (PIXELREEL_LINKS=claude)');
   const { readPage } = links ? await import('./pages.mjs') : {};
-  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)), readPage });
+  // PIXELREEL_FILES=claude gives every file back to Claude; otherwise the other writer has photos as they are, and the words of a document, a PDF's read here (pdf.mjs)
+  const files = env.PIXELREEL_FILES !== 'claude';
+  if (files) log(`photos and documents go to ${model}, a PDF as its words, read here (pdf.mjs), and to Claude where that cannot be done (PIXELREEL_FILES=claude gives them all to Claude)`);
+  else log('Claude reads and writes every photo and document (PIXELREEL_FILES=claude)');
+  const { readPdf } = files ? await import('./pdf.mjs') : {};
+  return createWriter({ client, model, effort: env.PIXELREEL_WRITER_EFFORT || undefined, pictures, log, handsOver: true, leaves: leaves.filter((topic) => TOPICS.includes(topic)), readPage, readPdf });
 }
