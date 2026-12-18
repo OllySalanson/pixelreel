@@ -7,7 +7,7 @@ import { AIM, DEEPER, padding, repeats, spokenWords, THIN_WORDS, thinness, wants
 import { weakness } from '../service/older.mjs';
 import { EXAMPLE_ANSWER, EXAMPLE_STAGE_REEL, formatGuide } from '../service/mcp.mjs';
 import { QUESTION } from '../service/prompts.mjs';
-import { createWriter, eitherWriter, HandOver, writeChecked } from '../service/writer.mjs';
+import { createWriter, eitherWriter, HandOver, instructions, writeChecked } from '../service/writer.mjs';
 
 const notes = (...said) => ({ kind: 'notes', notes: said });
 const reelOf = (...says) => ({ title: 'The Moon', scenes: says.map((say, i) => ({ title: `Part ${i + 1}`, caption: 'So it is.', say, picture: { type: 'big', text: 'MOON' } })) });
@@ -66,6 +66,13 @@ describe('a reel that wastes its viewer\'s time', () => {
   const PENSION = reelOf('How much is the state pension? Here\'s the figure for this tax year, and why not everyone gets it.', ...EXAMPLE_ANSWER.slice(1));
   const STAMP = reelOf('You want to know what a first class stamp costs. Here\'s the answer, and what it buys you.', ...EXAMPLE_ANSWER.slice(1));
   const LETTER = reelOf('This is a letter from your letting agent about your rent. Here\'s what it says, and what you can do.', ...EXAMPLE_ANSWER.slice(1));
+  const MOON = reelOf('The Moon is about 384,400 kilometres away, or 238,855 miles. That sounds vast, but it is our nearest neighbour.',
+    'It does not stay put, though. Its path is a stretched oval, so it swings nearer, then farther, each month.',
+    'At its closest it is about 356,500 kilometres away. At its farthest it is about 406,700 kilometres.',
+    'Astronauts left mirrors there in 1969. Lasers bounce off them, and timing that trip gives the distance.',
+    'Light from the Moon takes only about one and a third seconds to reach us.',
+    'It is like driving round Earth ten times to get there once. That is about 384,400 kilometres, or 238,855 miles.',
+    'So when you look up tonight, remember: 384,400 kilometres separate you from it.');
 
   it('is one that opens on the question said back, or on word of what it will do', () => {
     assert.match(padding(PENSION, notes('How much is the state pension?'))[0], /^Scene 1 does not say it: "Here's the figure for this tax year, and why not everyone gets it\." says what the reel will do\. Make scene 1 the answer itself/);
@@ -75,11 +82,29 @@ describe('a reel that wastes its viewer\'s time', () => {
     assert.deepEqual(padding(reelOf('Finding it hard to pay? Ring them.'), { kind: 'text', text: 'a letter' }), [], 'a question in a paper\'s opening is no question said back');
   });
 
+  it('is one that says its answer\'s number again after its second scene', () => {
+    assert.deepEqual(padding(MOON, notes('How far away is the Moon?')).map((one) => one.split(' (')[0]), ['Scene 6 says the answer again', 'Scene 7 says the answer again']);
+    assert.match(padding(MOON, notes('How far away is the Moon?'))[0], /\("384400", "238855"\), already said in scene 1/);
+    assert.deepEqual(padding(reelOf('Chicken is safe at 75 Celsius.', 'Check it at 75 Celsius.', 'Heat moves in slowly.'), notes('What temperature should chicken be cooked to?')), [], 'the scene after the answer may build on it');
+    assert.deepEqual(padding(MOON, { kind: 'text', text: 'a page' }), [], 'a paper\'s numbers may be said as often as it needs');
+  });
+
   it('is never the guide\'s own examples, nor a reel in another language', () => {
     assert.deepEqual(padding(DEEP, question), []);
     assert.deepEqual(padding(EXAMPLE_STAGE_REEL, { kind: 'text', text: 'my gas bill' }), []);
     assert.deepEqual(padding(PENSION, { ...notes('How much is the state pension?'), language: 'french' }), []);
+    assert.doesNotMatch(formatGuide(), /It's like|It is like\.\.\./, 'nor shows one shape of comparison to copy');
     assert.match(QUESTION, /the first scene is the answer, from its first word, never the question said back/);
+  });
+
+  it('sounds like somebody talking: the website\'s writer is told to use contractions, in English, and no comparison is a scene of its own', () => {
+    const contractions = /- Write as people talk, in contractions wherever a speaker would use one: "it's", "doesn't"/;
+    assert.match(instructions(), contractions);
+    assert.doesNotMatch(instructions('french'), contractions, 'nor in another language');
+    assert.doesNotMatch(instructions(null, null, { pictures: 'cards' }), contractions, 'the cards are told what they always were');
+    assert.match(QUESTION, /told inside that step in words of its own, not as a scene of its own that starts "It is like"/);
+    assert.ok(EXAMPLE_ANSWER.every((say) => !/^(It's|It is) like/.test(say)));
+    assert.ok(EXAMPLE_ANSWER.filter((say) => /\b\w+'(s|t)\b/.test(say)).length >= 3, 'and its example talks so');
   });
 });
 

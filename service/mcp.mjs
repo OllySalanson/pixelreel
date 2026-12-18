@@ -376,13 +376,13 @@ function STAGE_GUIDE() {
 
 /** What a question's reel says, a scene a line, for the guide: the answer, the cause step by step, a comparison and what follows from it (QUESTION in prompts.mjs), at AIM's length. */
 export const EXAMPLE_ANSWER = [
-  'Take a metal spoon and a wooden one from the same drawer. The metal feels colder, but it isn\'t.',
+  'Metal feels colder than wood because it pulls heat from your hand faster. Both are just as cold.',
   'Your skin can\'t tell how cold a thing is. It only feels how fast your own heat is leaving.',
   'Your hand is warmer than the kitchen. So when you touch something, heat flows out of you and into it.',
-  'In metal, that heat races off down the spoon. So your fingers cool quickly, and your brain says cold.',
-  'Wood passes heat along slowly. The bit you touch warms up and stays warm, so your fingers hardly cool.',
-  'It\'s like a crowd leaving a theatre. Metal throws every door open. Wood has one narrow door, and a queue.',
-  'That\'s why a saucepan is metal, but its handle is often wood. One hurries the heat along, the other keeps it from you.'
+  'Metal sends that heat racing off down the spoon, the way a crowd pours out of a hall with every door open. So your fingers cool quickly.',
+  'Wood lets heat out through one narrow door. The bit you touch warms up and stays warm, so your fingers hardly cool.',
+  'That\'s why a saucepan is metal, but its handle is often wood. One hurries the heat along, the other keeps it from you.',
+  'And it\'s why a tiled floor feels icy underfoot, while the rug beside it feels fine.'
 ];
 
 /** A finished reel for the guide, with the stage: one cast and one place, each move on Peter's words. */
@@ -439,7 +439,7 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
       `- It explains one thing properly, in under a minute: usually ${USUAL.scenes} scenes, each ${USUAL.say}. No need to count words: tell it as you would aloud. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. A letter, a bill or a page takes no more than that, however long it is, and five scenes where little in it matters. Only where there is truly no more to say is a reel shorter: never pad it.`,
       '- It is one explanation, not a list of facts: one idea a scene, in the order a person needs them, each following from the one before ("so", "because", "but"). Every line tells them something. Leave out lines that only praise the thing ("It is clever"), say what is coming ("Let us see why") or say again what was said.'
     ] : ['- It is short: 5 to 7 scenes, about 40 seconds in all. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. One idea a scene, in the order a person needs them. Leave out whatever does not change what they understand or do.']),
-    '- It sounds like Peter, the narrator: warm, plain, British, a little dry. Short everyday words, written to be said aloud ("It isn\'t." "That\'s it."). No jargon unless the scene explains it.' + (staged ? ' Whole sentences with every small word left in, as one person tells another over a cup of tea: never clipped notes, and nothing a friend would not say. Each must make sense heard once, by somebody who cannot go back.' : ''),
+    '- It sounds like Peter, the narrator: warm, plain, British, a little dry. Short everyday words, written to be said aloud ("It isn\'t." "That\'s it."). No jargon unless the scene explains it.' + (staged ? ' Whole sentences with every small word left in ("the", "a", "and"), as one person tells another over a cup of tea: never clipped notes, and nothing a friend would not say. Each must make sense heard once, by somebody who cannot go back.' : ''),
     '- It opens on a title picture, and ends on what to do next, or the one thing to remember.',
     '- It is honest: every claim is true to what the person gave you. For money, health or the law, say to check with whoever sent the original.',
     '- It keeps private things private. Anyone with the link can watch, so when you explain someone\'s letter, bill or chat, leave out names, addresses and account or reference numbers unless they ask for them.',

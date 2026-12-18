@@ -176,7 +176,7 @@ Read what it wrote, how many tries it took, and what it said to the person after
 A reel that answers a question runs 6 to 8 scenes, 110 to 150 spoken words, 45 to 60 seconds
 (`AIM` in `service/depth.mjs`), unless whoever asked wants another length, which always wins, or there is truly no
 more to say. It gives the answer, then why, step by step, each step making the next happen, one
-everyday comparison, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
+everyday comparison inside the step it explains, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
 the words of one such reel (`EXAMPLE_ANSWER` in `service/mcp.mjs`). A letter or a page runs no longer.
 
 Until 18 December 2026 the guide asked for 5 to 7 scenes and 12 to 25 words in each, and said
@@ -212,6 +212,15 @@ website writes says what the reel will do ("Here's...", "You want to know", "Let
 a question, its writer is told so and asked once to put it right, whether or not it was looked up: it only needs
 rewording, not pages. Where it is thin too it is put right as it goes deeper, in the same turn. The one mended is taken
 only if it wastes less. The log says `try: <id> sent back for time it wastes`.
+
+**Nor does a question's answer come round again**, and the comparison is not a scene of its own (18 Dec 2026). Of 25
+reels Muse Ember wrote, 15 had a scene starting "It is like..." or "Think of...", nearly always scene 5 or 6, and the
+Moon's "384,400 kilometres, or 238,855 miles" came in scenes 1, 6 and 7. The guide asked for a comparison with
+"(It is like...)", and its example's sixth line began "It's like a crowd leaving a theatre". Now the comparison is
+told inside the step it explains, in words of its own, the example does so, and a question's reel that says a number
+from its first sentence again after its second scene is sent back with the rest of what wastes time (`padding`).
+Ember also hardly used contractions (14 in 25 reels, against 46 "it is" and "does not"), though the guide asks for
+words said aloud: the website's writer is now told to write as people talk, in contractions, in English.
 
 ### Ready-made things to ask for
 
