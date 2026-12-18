@@ -6212,6 +6212,7 @@ const WORDS = {
     intro: 'Sound will start. Use Next and Back any time.',
     quiet: 'The sound is off. Turn it on to have it read aloud. Use Next and Back any time.',
     still: 'This line is still being recorded. It plays in a moment.',
+    offline: 'Waiting for the internet.',
     device: "Read in this device's own voice. For our storyteller's warm recorded voice, add Pixel Reel to Claude: {link}"
   },
   french: {
@@ -6221,6 +6222,7 @@ const WORDS = {
     intro: 'Le son va démarrer. Utilisez Suivant et Retour à tout moment.',
     quiet: "Le son est coupé. Activez-le pour l'entendre à voix haute. Utilisez Suivant et Retour à tout moment.",
     still: "Cette phrase est encore en cours d'enregistrement. Elle arrive dans un instant.",
+    offline: "En attente d'internet.",
     device: 'Lu avec la voix de cet appareil. Pour la voix enregistrée de notre conteur, ajoutez Pixel Reel à Claude : {link}'
   },
   german: {
@@ -6230,6 +6232,7 @@ const WORDS = {
     intro: 'Der Ton startet gleich. Weiter und Zurück gehen jederzeit.',
     quiet: 'Der Ton ist aus. Schalten Sie ihn ein, dann wird vorgelesen. Weiter und Zurück gehen jederzeit.',
     still: 'Dieser Satz wird noch aufgenommen. Er kommt gleich.',
+    offline: 'Warte auf das Internet.',
     device: 'Mit der Stimme dieses Geräts vorgelesen. Für die aufgenommene Stimme unseres Erzählers fügen Sie Pixel Reel zu Claude hinzu: {link}'
   },
   spanish: {
@@ -6239,6 +6242,7 @@ const WORDS = {
     intro: 'El sonido va a empezar. Usa Siguiente y Atrás cuando quieras.',
     quiet: 'El sonido está apagado. Actívalo para oírlo en voz alta. Usa Siguiente y Atrás cuando quieras.',
     still: 'Esta frase todavía se está grabando. Llega en un momento.',
+    offline: 'Esperando a internet.',
     device: 'Leído con la voz de este dispositivo. Para la voz grabada de nuestro narrador, añade Pixel Reel a Claude: {link}'
   },
   italian: {
@@ -6248,6 +6252,7 @@ const WORDS = {
     intro: "L'audio sta per partire. Usa Avanti e Indietro quando vuoi.",
     quiet: "L'audio è spento. Attivalo per sentirlo ad alta voce. Usa Avanti e Indietro quando vuoi.",
     still: 'Questa frase è ancora in registrazione. Arriva tra un attimo.',
+    offline: 'In attesa di internet.',
     device: 'Letto con la voce di questo dispositivo. Per la voce registrata del nostro narratore, aggiungi Pixel Reel a Claude: {link}'
   },
   portuguese: {
@@ -6257,6 +6262,7 @@ const WORDS = {
     intro: 'O som vai começar. Use Seguinte e Voltar quando quiser.',
     quiet: 'O som está desligado. Ative-o para ouvir em voz alta. Use Seguinte e Voltar quando quiser.',
     still: 'Esta frase ainda não foi gravada. Chega num instante.',
+    offline: 'À espera da internet.',
     device: 'Lido com a voz deste aparelho. Para a voz gravada do nosso narrador, adicione o Pixel Reel ao Claude: {link}'
   },
   dutch: {
@@ -6266,6 +6272,7 @@ const WORDS = {
     intro: 'Het geluid gaat beginnen. Gebruik Volgende en Terug wanneer je wilt.',
     quiet: 'Het geluid staat uit. Zet het aan om het te laten voorlezen. Gebruik Volgende en Terug wanneer je wilt.',
     still: 'Deze zin wordt nog opgenomen. Hij komt zo.',
+    offline: 'Wachten op internet.',
     device: 'Voorgelezen met de stem van dit apparaat. Voor de opgenomen stem van onze verteller voegt u Pixel Reel toe aan Claude: {link}'
   }
 };
@@ -6983,6 +6990,16 @@ const { estimateSpeechMs, narrationMs, speechWatchdogMs } = __m['timing.js'];
 const WAIT_MS = 250;
 
 /**
+ * How often a narrator whose recording the internet took away asks for it again while the device says it is online,
+ * in ms, and how many times at most for one scene: after that only the internet coming back, or a press, asks again.
+ */
+const AGAIN_MS = 3000;
+const AGAIN_TIMES = 40;
+
+/** MediaError.MEDIA_ERR_NETWORK: a recording that stopped coming, not one that is not there. */
+const NETWORK_ERROR = 2;
+
+/**
  * @param {object} o
  * @param {Array<{ say: string }>} o.scenes
  * @param {(scene: object) => ({ url: string, seconds: number } | null)} o.clipFor
@@ -6998,10 +7015,22 @@ const WAIT_MS = 250;
  * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
  *   connection a scene's recording took seconds to come, and its pictures ran on without it
+ * @param {(ms: number) => void} [o.onHalt]   called when the device stops a recording's sound by itself (a call, a
+ *   notification, headphones out, the phone locked), with how far into it it is: the player pauses there. Its pictures
+ *   ran on to the scene's end and stayed there, still saying Pause (bug hunt on phones, 18 Dec 2026)
+ * @param {() => boolean} [o.online]          whether the device has the internet: navigator.onLine
+ * @param {(fn: () => void) => () => void} [o.whenOnline]  calls `fn` each time the internet comes back ('online'), and
+ *   returns how to stop
  * @returns {import('./player.js').Narrator & { lastSource: string }}
  */
-function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {} }) {
+function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {}, online, whenOnline }) {
   timer ??= { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
+  online ??= () => globalThis.navigator?.onLine !== false;
+  whenOnline ??= (fn) => {
+    if (!globalThis.addEventListener) return () => {};
+    globalThis.addEventListener('online', fn);
+    return () => globalThis.removeEventListener('online', fn);
+  };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
 
@@ -7073,28 +7102,61 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     if (!clip || !audio) return unrecorded(scene, from, done);
 
     narrator.lastSource = 'clip';
-    let stopped = false, fallback = null;
+    let stopped = false, fallback = null, cut = null, at = from, tries = 0;
+    const heard = () => !stopped && !fallback && !cut;   // what the audio element says is about this scene's recording, playing
     const fail = () => {
-      if (stopped || fallback) return;
+      if (!heard()) return;
       loaded = null;
+      // The internet went (a tunnel, a lift): the pictures wait for it, and the line carries on in the same voice. The
+      // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
+      // for a recording that is not there.
+      if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
       fallback = unrecorded(scene, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
     };
-    audio.onended = () => { if (!stopped && !fallback) done(); };
+    /** Waits for the internet, then asks for the recording again, from where it stopped. */
+    const lost = () => {
+      at = Math.max(at, Math.round((audio.currentTime || 0) * 1000));
+      narrator.lastSource = 'offline';
+      let wait = null;
+      const again = (back) => {
+        if (stopped || !cut) return;
+        if (!back && !online()) { arm(); return; }
+        cut.stop();
+        cut = null;
+        narrator.lastSource = 'clip';
+        begin(at);
+      };
+      const arm = () => { if (tries++ < AGAIN_TIMES) wait = timer.set(() => again(false), AGAIN_MS); };
+      const unhook = whenOnline(() => again(true));
+      cut = { stop() { unhook(); timer.clear(wait); } };
+      arm();
+      onWait();
+    };
+    audio.onended = () => { if (heard()) done(); };
     audio.onerror = fail;
-    audio.onwaiting = () => { if (!stopped && !fallback) onWait(); };
-    audio.onplaying = () => { if (!stopped && !fallback) onSound(Math.round(audio.currentTime * 1000)); };
-    if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
-    audio.currentTime = from / 1000;
-    const playing = audio.play();
-    if (playing?.catch) playing.catch((err) => { if (err?.name !== 'AbortError') fail(); });
+    audio.onwaiting = () => { if (heard()) onWait(); };
+    audio.onplaying = () => { if (heard()) onSound(Math.round(audio.currentTime * 1000)); };
+    // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
+    // from before it was asked to play again (an event is heard only after what set it off has finished)
+    audio.onpause = () => { if (heard() && !audio.ended && audio.paused) onHalt(Math.round(audio.currentTime * 1000)); };
+    let asked = 0;
+    const begin = (ms) => {
+      const ask = ++asked;   // a refusal heard late, of an ask from before the internet went, is not this one's
+      if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
+      audio.currentTime = ms / 1000;
+      const playing = audio.play();
+      if (playing?.catch) playing.catch((err) => { if (err?.name !== 'AbortError' && ask === asked) fail(); });
+    };
+    begin(from);
     return {
       from,
       stop() {
         stopped = true;
-        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = null;
+        audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.onpause = null;
         audio.pause();
         if (fallback) fallback();
+        if (cut) cut.stop();
       }
     };
   }
@@ -7202,9 +7264,13 @@ class Player {
     else this._narrate(from);
   }
 
-  pause() {
+  /**
+   * Pauses where the scene is, or `at` ms into it: where the narrator's sound stopped when the device stopped it by itself
+   * (a call, headphones out), as the scene's clock ran on without it.
+   */
+  pause(at) {
     if (!this.playing) return;
-    const held = this.elapsedMs;
+    const held = Number.isFinite(at) ? Math.max(0, at) : this.elapsedMs;
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
@@ -7500,7 +7566,8 @@ async function start() {
     expecting: (scene) => coming && !clipNow(scene),
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
-    onSound: (ms) => player.resync(ms)   // a recording slow to come: the pictures wait for the words
+    onSound: (ms) => player.resync(ms),   // a recording slow to come: the pictures wait for the words
+    onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
   let total = player.timeline.total;
@@ -7609,8 +7676,10 @@ async function start() {
   function paintCaption() {
     const s = scenes[player.index];
     const title = intro ? words.press : `${player.index + 1}. ${s.title}`;
-    // a scene skipped to before its recording has come: say why it is quiet, until the voice begins
-    const text = intro ? introWords() : player.playing && narrator.lastSource === 'waiting' ? words.still : s.caption;
+    // a scene skipped to before its recording has come, or waiting for the internet to come back: say why it is quiet,
+    // until the voice begins
+    const quiet = player.playing && { waiting: words.still, offline: words.offline }[narrator.lastSource];
+    const text = intro ? introWords() : quiet || s.caption;
     if (text !== typedText) { typedText = text; typed = 0; }
     let n = text.length;
     if (!intro && s.captions === 'typewriter' && !calm.matches && player.playing) {

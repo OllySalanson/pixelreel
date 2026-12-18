@@ -5666,6 +5666,7 @@ const WORDS = {
     intro: 'Sound will start. Use Next and Back any time.',
     quiet: 'The sound is off. Turn it on to have it read aloud. Use Next and Back any time.',
     still: 'This line is still being recorded. It plays in a moment.',
+    offline: 'Waiting for the internet.',
     device: "Read in this device's own voice. For our storyteller's warm recorded voice, add Pixel Reel to Claude: {link}"
   },
   french: {
@@ -5675,6 +5676,7 @@ const WORDS = {
     intro: 'Le son va démarrer. Utilisez Suivant et Retour à tout moment.',
     quiet: "Le son est coupé. Activez-le pour l'entendre à voix haute. Utilisez Suivant et Retour à tout moment.",
     still: "Cette phrase est encore en cours d'enregistrement. Elle arrive dans un instant.",
+    offline: "En attente d'internet.",
     device: 'Lu avec la voix de cet appareil. Pour la voix enregistrée de notre conteur, ajoutez Pixel Reel à Claude : {link}'
   },
   german: {
@@ -5684,6 +5686,7 @@ const WORDS = {
     intro: 'Der Ton startet gleich. Weiter und Zurück gehen jederzeit.',
     quiet: 'Der Ton ist aus. Schalten Sie ihn ein, dann wird vorgelesen. Weiter und Zurück gehen jederzeit.',
     still: 'Dieser Satz wird noch aufgenommen. Er kommt gleich.',
+    offline: 'Warte auf das Internet.',
     device: 'Mit der Stimme dieses Geräts vorgelesen. Für die aufgenommene Stimme unseres Erzählers fügen Sie Pixel Reel zu Claude hinzu: {link}'
   },
   spanish: {
@@ -5693,6 +5696,7 @@ const WORDS = {
     intro: 'El sonido va a empezar. Usa Siguiente y Atrás cuando quieras.',
     quiet: 'El sonido está apagado. Actívalo para oírlo en voz alta. Usa Siguiente y Atrás cuando quieras.',
     still: 'Esta frase todavía se está grabando. Llega en un momento.',
+    offline: 'Esperando a internet.',
     device: 'Leído con la voz de este dispositivo. Para la voz grabada de nuestro narrador, añade Pixel Reel a Claude: {link}'
   },
   italian: {
@@ -5702,6 +5706,7 @@ const WORDS = {
     intro: "L'audio sta per partire. Usa Avanti e Indietro quando vuoi.",
     quiet: "L'audio è spento. Attivalo per sentirlo ad alta voce. Usa Avanti e Indietro quando vuoi.",
     still: 'Questa frase è ancora in registrazione. Arriva tra un attimo.',
+    offline: 'In attesa di internet.',
     device: 'Letto con la voce di questo dispositivo. Per la voce registrata del nostro narratore, aggiungi Pixel Reel a Claude: {link}'
   },
   portuguese: {
@@ -5711,6 +5716,7 @@ const WORDS = {
     intro: 'O som vai começar. Use Seguinte e Voltar quando quiser.',
     quiet: 'O som está desligado. Ative-o para ouvir em voz alta. Use Seguinte e Voltar quando quiser.',
     still: 'Esta frase ainda não foi gravada. Chega num instante.',
+    offline: 'À espera da internet.',
     device: 'Lido com a voz deste aparelho. Para a voz gravada do nosso narrador, adicione o Pixel Reel ao Claude: {link}'
   },
   dutch: {
@@ -5720,6 +5726,7 @@ const WORDS = {
     intro: 'Het geluid gaat beginnen. Gebruik Volgende en Terug wanneer je wilt.',
     quiet: 'Het geluid staat uit. Zet het aan om het te laten voorlezen. Gebruik Volgende en Terug wanneer je wilt.',
     still: 'Deze zin wordt nog opgenomen. Hij komt zo.',
+    offline: 'Wachten op internet.',
     device: 'Voorgelezen met de stem van dit apparaat. Voor de opgenomen stem van onze verteller voegt u Pixel Reel toe aan Claude: {link}'
   }
 };

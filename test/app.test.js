@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, keptSays, keptWords, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, keptSays, keptWords, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -358,6 +358,35 @@ describe('a reel kept on the device', () => {
     assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${ID}`, `/r/${ID}/audio/one.mp3`, `/r/${ID}/audio/two.mp3`, `/r/${ID}/play.json`]);
     assert.ok(await isKept(ID, hands));
     assert.ok(!(await isKept(OTHER, hands)));
+  });
+
+  it('is kept, and said to be, only once this device can open it with no internet', async () => {
+    // a first visit on a slow phone: Saved showed 9 seconds before the service worker was ready, and a reel opened in
+    // them came up as the browser's own page for no internet (bug hunt on phones, 18 Dec 2026)
+    const { caches, hands } = withReel();
+    let ready;
+    const worker = { ready: new Promise((resolve) => { ready = resolve; }) };
+    let saved = false;
+    const keeping = keepReel(ID, { ...hands, opens: opensOffline(worker) }).then(() => { saved = true; });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.deepEqual([saved, caches.paths(KEPT)], [false, []], 'nothing said, nor kept, while it would not open');
+    ready({ active: {} });
+    await keeping;
+    assert.ok(saved && (await isKept(ID, hands)));
+  });
+
+  it('is not kept if nothing on this device will open it with no internet within a minute', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const never = opensOffline({ ready: new Promise(() => {}) });
+    t.mock.timers.tick(OPENS_MS);
+    assert.equal(await never, false);
+    assert.equal(OPENS_MS, 60_000);
+    assert.equal(await opensOffline(null), false, 'a browser with no service worker cannot open it with no internet at all');
+    assert.equal(await opensOffline({ ready: Promise.resolve({ active: {} }) }), true);
+    t.mock.timers.reset();
+    const { caches, hands } = withReel();
+    await assert.rejects(keepReel(ID, { ...hands, opens: Promise.resolve(false) }));
+    assert.deepEqual(caches.paths(KEPT), []);
   });
 
   it('is not kept at all if it is not ready, or if any of it cannot be fetched', async () => {

@@ -17,13 +17,36 @@ export const KEPT = 'pixelreel-reels-1';
 const pathOf = (address) => new URL(address, 'http://reel').pathname;
 
 /**
+ * How long a reel's page waits, at most, for what opens a kept reel with no internet (sw.js) to be ready, in ms: on a slow
+ * phone's first visit it was ready 22 seconds after the page began.
+ */
+export const OPENS_MS = 60_000;
+
+/**
+ * Resolves to true once what opens a kept reel with no internet (the service worker, sw.js) is ready on this device, or
+ * to false if it is not within `ms` (or there is none): until then a reel kept here opened on the browser's own page
+ * for no internet. `worker` is navigator.serviceWorker.
+ */
+export function opensOffline(worker = globalThis.navigator?.serviceWorker, ms = OPENS_MS) {
+  if (!worker?.ready) return Promise.resolve(false);
+  let late;
+  return Promise.race([
+    worker.ready.then(() => true, () => false),
+    new Promise((resolve) => { late = setTimeout(() => resolve(false), ms); })
+  ]).finally(() => clearTimeout(late));
+}
+
+/**
  * Keeps reel `id` on this device: asks the service for all of it, then puts its page, its
  * recordings and its play.json in the store. Nothing is kept unless all of it can be had:
- * half a reel is no use on a train. A reel kept before is kept afresh, as it is now, and
+ * half a reel is no use on a train. Nor unless `opens` (opensOffline) says it can be opened
+ * with no internet: a page on its first visit said Saved some seconds before that was true,
+ * and in them the reel opened on the browser's own page for no internet (bug hunt on phones,
+ * 18 Dec 2026). A reel kept before is kept afresh, as it is now, and
  * what the older copy alone had is let go. Resolves to { id, title }; throws if
  * the reel is not ready yet, or cannot all be fetched, leaving any older copy as it was.
  */
-export async function keepReel(id, { store = caches, get = fetch } = {}) {
+export async function keepReel(id, { store = caches, get = fetch, opens = true } = {}) {
   const asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
   const play = await asked.clone().json();
   if (asked.status !== 200 || play.state !== 'ready') throw new Error('this reel is not ready to be kept');
@@ -33,6 +56,7 @@ export async function keepReel(id, { store = caches, get = fetch } = {}) {
     if (res.status !== 200) throw new Error(`${file} could not be fetched`);
     return [file, res];
   }));
+  if (!(await opens)) throw new Error('nothing on this device can open it with no internet yet');
   await forgetReel(id, { store });
   const cache = await store.open(KEPT);
   for (const [file, res] of got) await cache.put(file, res);
@@ -105,7 +129,7 @@ function startKeeping(holder) {
   takeIt.textContent = 'Take it off';   // beside the line that says where: Saved in Your reels on this computer
   const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {
-    await keepReel(id);
+    await keepReel(id, { opens: opensOffline() });   // Saved only once it opens with no internet
     kept = true;
     sayInRow(says, keptSays(here));
   };

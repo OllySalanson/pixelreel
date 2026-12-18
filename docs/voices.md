@@ -7,6 +7,12 @@ A reel speaks in one of three ways, best first:
    straight away. It sounds like a satnav having a moment, so record before you share.
 3. **Silence**, timed as if someone were speaking, with Sound off or no voice at all.
 
+A clip the internet takes away part way (a train in a tunnel) is not the browser's voice's to
+read: the pictures wait with "Waiting for the internet." under them, and the clip carries on
+from where it stopped once the internet comes back (`src/narrator.js`). The browser's voice is
+only for a scene with no recording. And when the phone stops a clip itself (a call, headphones
+out, the screen locked), the reel pauses at that word and Play carries on from it.
+
 Clips are matched to scenes by their exact words, not their position, so you can reorder
 scenes freely. Change a scene's words and it falls back to the browser's voice until you
 record again, so the voice never says something the caption does not.
