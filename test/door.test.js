@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -204,7 +204,7 @@ describe('sign-in links', () => {
     assert.match(number, /^\d{6}$/);
     assert.doesNotMatch(JSON.stringify([...db.docs.values()]), /example\.org|Jo@/i);
     assert.equal(await signIns.byLink(code), 'jo@example.org');
-    assert.equal(await signIns.byLink(code), null, 'once');
+    await assert.rejects(signIns.byLink(code), { message: EMAIL_SAYS.used }, 'once, and used again it says so');
   });
 
   it('work only as sent, for half an hour, and the number five tries at most', async () => {
@@ -236,7 +236,9 @@ describe('sign-in links', () => {
     const again = await signIns.ask(email);
     assert.equal(await signIns.byNumber(email, again.number === '000000' ? '111111' : '000000'), null, 'a wrong one is still wrong');
     assert.equal(await signIns.byNumber(email, again.number), 'jo@example.org');
-    await assert.rejects(signIns.byNumber(email, again.number), { message: EMAIL_SAYS.numberGone }, 'and once used, it has run out');
+    await assert.rejects(signIns.byNumber(email, again.number), { message: EMAIL_SAYS.used }, 'and once used, it says it was used');
+    now += 31 * 60_000;
+    await assert.rejects(signIns.byNumber(email, again.number), { message: EMAIL_SAYS.numberGone }, 'until it would have run out');
     assert.equal(await signIns.byNumber(emailOf('nobody@example.org'), '123456'), null, 'never sent: not right');
   });
 
@@ -250,16 +252,16 @@ describe('sign-in links', () => {
     const second = await signIns.ask(email);
     now += 3 * 60_000;
     assert.equal(await signIns.byNumber(email, first.number), 'jo@example.org', 'the first email\'s number');
-    await assert.rejects(signIns.byNumber(email, second.number), { message: EMAIL_SAYS.numberGone }, 'once one is used, all are');
-    assert.equal(await signIns.byLink(second.code), null);
+    await assert.rejects(signIns.byNumber(email, second.number), { message: EMAIL_SAYS.used }, 'once one is used, all are');
+    await assert.rejects(signIns.byLink(second.code), { message: EMAIL_SAYS.used });
 
     now += 61 * 60_000;
     const third = await signIns.ask(email);
     now += 60_000;
     const fourth = await signIns.ask(email);
     assert.equal(await signIns.byLink(third.code), 'jo@example.org', 'the earlier email\'s link');
-    assert.equal(await signIns.byLink(fourth.code), null);
-    await assert.rejects(signIns.byNumber(email, fourth.number), { message: EMAIL_SAYS.numberGone });
+    await assert.rejects(signIns.byLink(fourth.code), { message: EMAIL_SAYS.used });
+    await assert.rejects(signIns.byNumber(email, fourth.number), { message: EMAIL_SAYS.used });
 
     now += 64 * 60_000;
     const fifth = await signIns.ask(email);
@@ -269,6 +271,23 @@ describe('sign-in links', () => {
     assert.equal(await signIns.byLink(fifth.code), null, 'past its half hour, an earlier one has run out');
     assert.equal(await signIns.byNumber(email, fifth.number), null, 'and its number is no good');
     assert.equal(await signIns.byNumber(email, sixth.number), 'jo@example.org', 'while the newer one works');
+  });
+
+  // tabs hunt F2, 18 Dec 2026: the email's link used in a phone's mail app, its number typed back in the browser said
+  // "That number has run out", a number the visitor had just read
+  it('say a link or number was used, not that it ran out, once its email has signed somebody in', async () => {
+    let now = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
+    const email = emailOf('jo@example.org');
+    const first = await signIns.ask(email);
+    assert.equal(await signIns.byLink(first.code), 'jo@example.org');
+    await assert.rejects(signIns.byNumber(email, first.number), { message: EMAIL_SAYS.used });
+    now += 60_000;
+    const second = await signIns.ask(email);
+    await assert.rejects(signIns.byNumber(email, first.number), { message: EMAIL_SAYS.used }, 'with a newer email sent too');
+    await assert.rejects(signIns.byLink(first.code), { message: EMAIL_SAYS.used });
+    for (let i = 0; i < 4; i++) await assert.rejects(signIns.byNumber(email, first.number), { message: EMAIL_SAYS.used });
+    assert.equal(await signIns.byNumber(email, second.number), 'jo@example.org', 'and those were never counted as wrong tries');
   });
 
   it('take back an email that could not be sent, leaving the earlier ones working', async () => {
@@ -903,7 +922,7 @@ describe('the website with the front door on', () => {
    * `answer(path)` (which may throw, as a fetch with no signal does) and the browser `online` or not. Each event the page
    * fires is in `fired`; `put()` puts the real globals back.
    */
-  function accountPage(answer, { online = true, cloudflare = true, seen = null } = {}) {
+  function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '' } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
     const handlers = new Map();
@@ -924,7 +943,7 @@ describe('the website with the front door on', () => {
       addEventListener(type, handler) { handlers.set(`${where}-key ${type}`, handler); }
     }));
     const stored = new Map(seen ? [[ACCOUNT_SEEN, seen]] : []);
-    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+    const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'sessionStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     set('document', {
       documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body,
@@ -933,16 +952,19 @@ describe('the website with the front door on', () => {
       createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
       head: { append: (script) => setTimeout(() => script.heard.error(), 1) }
     });
-    set('location', { hash: '', pathname: '/', search: '' });
+    set('location', { hash, pathname: '/', search: '' });
     set('history', { replaceState() {} });
     // a check loaded answers at once with a token
     let settings = null;
     set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings.callback('token'); } } : undefined);
     set('dispatchEvent', (event) => { fired.push(event.detail); return true; });
-    set('addEventListener', () => {});
+    set('addEventListener', (type, handler) => { handlers.set(`window ${type}`, handler); });
     set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
+    // this tab's own, which a reload keeps: give the same `session` to the page reloaded
+    set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key) });
     set('navigator', { onLine: online });
-    set('fetch', async (path) => { asked.push(path); return answer(path); });
+    const bodies = [];
+    set('fetch', async (path, init) => { asked.push(path); bodies.push([path, init?.body ? JSON.parse(init.body) : null]); return answer(path); });
     const put = () => {
       for (const [name, was] of Object.entries(kept)) {
         if (was) Object.defineProperty(globalThis, name, was);
@@ -951,7 +973,9 @@ describe('the website with the front door on', () => {
     };
     const press = async (id, type = 'click') => { await handlers.get(`${id} ${type}`)({ preventDefault() {} }); await new Promise((done) => setTimeout(done, 10)); };
     const shownIn = () => keys.map((key) => key.attributes.has('data-in'));
-    return { elements, asked, fired, press, put, body, shownIn, stored, says: elements.get('account-says') };
+    // something another tab did: `key` changed in localStorage, as the browser tells every other tab
+    const elsewhere = async (key) => { handlers.get('window storage')?.({ key }); await new Promise((done) => setTimeout(done, 10)); };
+    return { elements, asked, bodies, fired, press, put, body, shownIn, stored, session, elsewhere, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -1087,6 +1111,28 @@ describe('the website with the front door on', () => {
     });
   }
 
+  // tabs hunt F4, 18 Dec 2026: Close account in a panel opened before a sign-out in another tab said it had closed the
+  // account, and nothing was closed: the address was kept
+  it('says Close account needs a sign-in where the browser was signed out elsewhere, and shows the ways in', async () => {
+    const page = accountPage((path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path)));
+    try {
+      startDoor();
+      await page.press('account-number', 'submit');
+      page.elements.get('account').open = true;
+      page.fired.length = 0;
+      await page.press('account-close-it');
+      await page.press('account-close-it');
+      assert.equal(page.elements.get('account').open, true, 'the panel stays open');
+      assert.equal(page.says.textContent, 'You are not signed in. Sign in to close your account.');
+      assert.equal(page.elements.get('account-in').hidden, true);
+      assert.equal(page.elements.get('account-email').hidden, false, 'with the ways to sign in');
+      assert.equal(globalThis.document.activeElement, page.elements.get('account-address'), 'the keyboard on the email box');
+      assert.deepEqual([page.shownIn(), page.fired], [[false, false], [{ signedIn: false }]]);
+    } finally {
+      page.put();
+    }
+  });
+
   // phones hunt F5, 18 Dec 2026: Send me a link pressed with no signal said "That did not work. Try again.", and the
   // number "Try again in a minute", where the rest of the site says the visitor is not online
   const offline = () => { throw new TypeError('Failed to fetch'); };
@@ -1132,6 +1178,194 @@ describe('the website with the front door on', () => {
       page.put();
     }
   });
+
+  // tabs hunt F2, 18 Dec 2026: the link used in another tab, the number typed in this one was told "That number has run
+  // out. Send another." while this browser was signed in all along; the link the same
+  for (const [what, id, type] of [['number', 'account-number', 'submit'], ['link', 'account-link', 'click']]) {
+    it(`shows a ${what} refused as used signed in where this browser is signed in all the same`, async () => {
+      let signedInHere = false;
+      const page = accountPage((path) => {
+        if (path === '/account/in') return Response.json({ error: EMAIL_SAYS.used }, { status: 422 });
+        return signedInHere ? signedInAnswer(path) : Response.json({ signedIn: false });
+      });
+      try {
+        startDoor();
+        await new Promise((done) => { setTimeout(done, 10); });
+        signedInHere = true;   // by the email's link, in another tab
+        await page.press(id, type);
+        assert.equal(page.elements.get('account-in').hidden, false, 'signed in');
+        assert.equal(page.elements.get('account-who').textContent, 'jo@example.org');
+        assert.equal(page.says.textContent, '4 new reels left this month.');
+        assert.deepEqual(page.fired, [{ signedIn: true }], 'and the box is told');
+      } finally {
+        page.put();
+      }
+    });
+  }
+
+  it('says a refused number as the service says it where this browser is not signed in', async () => {
+    const page = accountPage((path) => (path === '/account/in' ? Response.json({ error: EMAIL_SAYS.used }, { status: 422 }) : Response.json({ signedIn: false })));
+    try {
+      startDoor().signUp();
+      await page.press('account-number', 'submit');
+      assert.equal(page.says.textContent, EMAIL_SAYS.used);
+      assert.equal(page.elements.get('account-in').hidden, true);
+    } finally {
+      page.put();
+    }
+  });
+
+  it('follows a sign-in or sign-out in another tab in the open panel, and tells the box', async () => {
+    let signedInHere = false;
+    const page = accountPage((path) => (signedInHere ? signedInAnswer(path) : Response.json({ signedIn: false })));
+    try {
+      const front = startDoor();
+      front.signUp(SIGN_UP_SAYS.more);
+      page.fired.length = 0;
+      signedInHere = true;
+      page.stored.set(ACCOUNT_SEEN, 'in');
+      await page.elsewhere(ACCOUNT_SEEN);
+      assert.equal(page.elements.get('account-in').hidden, false, 'signed in, in the panel');
+      assert.equal(page.says.textContent, '4 new reels left this month.');
+      assert.deepEqual(page.fired, [{ signedIn: true }]);
+      signedInHere = false;
+      page.stored.set(ACCOUNT_SEEN, 'out');
+      await page.elsewhere(ACCOUNT_SEEN);
+      assert.equal(page.elements.get('account-in').hidden, true, 'and signed out');
+      assert.equal(page.says.textContent, OUT_SAYS.out);
+      assert.deepEqual(page.fired, [{ signedIn: true }, { signedIn: false }]);
+    } finally {
+      page.put();
+    }
+  });
+
+  // tabs hunt F3, 18 Dec 2026: a phone reloaded the tab left for the mail app, and the number had nowhere to be typed;
+  // asking again said "Sent already. Wait a minute." and showed no number box either
+  const tick = () => new Promise((done) => { setTimeout(done, 10); });
+  const emailAnswer = (sent) => (path) => (path === '/account/email' ? sent() : path === '/account/in' ? signedInAnswer(path) : Response.json({ signedIn: false }));
+  it('opens on the number again after a reload, for the address it was sent to, and the number signs in', async () => {
+    const session = new Map();
+    const first = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      startDoor().signUp(SIGN_UP_SAYS.more);
+      first.elements.get('account-address').value = 'Jo@example.org';
+      await first.press('account-email', 'submit');
+      assert.equal(first.elements.get('account-number').hidden, false, 'the number is asked for');
+    } finally {
+      first.put();
+    }
+    const reloaded = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      startDoor();
+      await tick();
+      assert.equal(reloaded.elements.get('account').open, true, 'the panel is open again');
+      assert.equal(reloaded.elements.get('account-number').hidden, false, 'on the number');
+      assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
+      reloaded.elements.get('account-digits').value = '123456';
+      await reloaded.press('account-number', 'submit');
+      assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
+      assert.equal(reloaded.elements.get('account-in').hidden, false, 'signed in');
+      assert.equal(session.size, 0, 'and nothing is kept once signed in');
+    } finally {
+      reloaded.put();
+    }
+  });
+
+  it('stays closed after a reload once closed, and opens on the number when asked for', async () => {
+    const session = new Map();
+    const first = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      startDoor().signUp();
+      await first.press('account-email', 'submit');
+      first.elements.get('account').close();
+    } finally {
+      first.put();
+    }
+    const reloaded = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session });
+    try {
+      const front = startDoor();
+      await tick();
+      assert.equal(reloaded.elements.get('account').open, false, 'closed, as it was left');
+      front.signUp(SIGN_UP_SAYS.more);
+      assert.equal(reloaded.elements.get('account-number').hidden, false, 'opened, on the number');
+      assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
+      await reloaded.press('account-other');
+      assert.equal(reloaded.elements.get('account-email').hidden, false, 'Another email goes back to the address');
+      assert.equal(session.size, 0, 'and forgets the one sent to');
+    } finally {
+      reloaded.put();
+    }
+    const old = new Map([['pixelreel-sign-in', JSON.stringify({ to: 'jo@example.org', at: Date.now() - 31 * 60_000, open: true })]]);
+    const late = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org' })), { session: old });
+    try {
+      startDoor();
+      await tick();
+      assert.equal(late.elements.get('account').open, false, 'past its email\'s half hour, it is not kept');
+    } finally {
+      late.put();
+    }
+  });
+
+  it('asks for the number of an email sent a moment ago, saying so', async () => {
+    const page = accountPage(emailAnswer(() => Response.json({ error: EMAIL_SAYS.often, sent: true, to: 'jo@example.org' }, { status: 422 })));
+    try {
+      startDoor().signUp();
+      page.elements.get('account-address').value = 'jo@example.org';
+      await page.press('account-email', 'submit');
+      assert.equal(page.says.textContent, EMAIL_SAYS.often);
+      assert.equal(page.elements.get('account-number').hidden, false, 'with the number box');
+      await page.press('account-number', 'submit');
+      assert.equal(page.bodies.find(([path]) => path === '/account/in')[1].email, 'jo@example.org');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('opens on the email\'s link again after a reload, as its code left the address at once', async () => {
+    const session = new Map();
+    const first = accountPage(signedInAnswer, { session, hash: '#signin=the.code.here' });
+    try {
+      startDoor();
+      assert.equal(first.elements.get('account-link').hidden, false);
+    } finally {
+      first.put();
+    }
+    const reloaded = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path)), { session });
+    try {
+      startDoor();
+      await tick();
+      assert.equal(reloaded.elements.get('account').open, true);
+      assert.equal(reloaded.elements.get('account-link').hidden, false, 'on Sign in');
+      await reloaded.press('account-link');
+      assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { code: 'the.code.here' });
+    } finally {
+      reloaded.put();
+    }
+  });
+
+  // tabs hunt F1, 18 Dec 2026: on a slow line Sign in, pressed again as nothing seemed to happen, sent the link again, and
+  // its answer ("That link has run out. Send another.") was put over the panel the first press had already signed in
+  for (const [what, id, type] of [['the email\'s link', 'account-link', 'click'], ['the number', 'account-number', 'submit']]) {
+    it(`asks once for ${what} pressed twice on a slow line, and ends signed in`, async () => {
+      let signIns = 0;
+      const page = accountPage(async (path) => {
+        if (path !== '/account/in') return signedInAnswer(path);
+        signIns++;
+        await new Promise((done) => { setTimeout(done, 30); });
+        return signIns === 1 ? signedInAnswer(path) : Response.json({ error: EMAIL_SAYS.gone }, { status: 422 });
+      });
+      try {
+        startDoor();
+        await Promise.all([page.press(id, type), page.press(id, type)]);
+        await new Promise((done) => { setTimeout(done, 50); });
+        assert.equal(signIns, 1, 'one request');
+        assert.equal(page.elements.get('account-in').hidden, false, 'signed in');
+        assert.equal(page.says.textContent, '4 new reels left this month.');
+      } finally {
+        page.put();
+      }
+    });
+  }
 });
 
 describe('a page asking through the front door', () => {
@@ -1446,6 +1680,10 @@ describe('a new reel through the front door', () => {
     assert.equal(other.status, 403, 'only from the website');
     const sent = await post('/account/email', { email: 'Jo@Example.org', check: token('email') }, at);
     assert.deepEqual(await sent.json(), { sent: true, to: 'jo@example.org' });
+    // asked again a moment on, from a tab reloaded meanwhile: it says so, and that one was sent, so its number is asked for (tabs hunt F3, 18 Dec 2026)
+    const soon = await post('/account/email', { email: 'jo@example.org', check: token('email') }, at);
+    assert.deepEqual([soon.status, await soon.json()], [422, { error: EMAIL_SAYS.often, sent: true, to: 'jo@example.org' }]);
+    assert.equal(mails.length, 1, 'and no second email');
     const [mail] = mails;
     const number = /\b(\d{6})\b/.exec(mail.subject)[1];
     const code = /#signin=([\w.-]+)/.exec(mail.text)[1];
@@ -1455,12 +1693,23 @@ describe('a new reel through the front door', () => {
     assert.equal(signed.status, 200);
     assert.ok(cookieOf(signed, 'pixelreel_account'));
     const used = await post('/account/in', { email: 'jo@example.org', number }, at);
-    assert.deepEqual([used.status, await used.json()], [422, { error: EMAIL_SAYS.numberGone }], 'a number used or run out says so, not that it is wrong');
+    assert.deepEqual([used.status, await used.json()], [422, { error: EMAIL_SAYS.used }], 'a number used says so, not that it is wrong');
     assert.equal((await post('/account/in', { code }, at)).status, 422, 'the link went with its number');
     // the email's link tapped again, in the browser it signed in: it says so, not that the link has run out (time hunt, 18 Dec 2026)
     const again = await post('/account/in', { code }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
     assert.deepEqual([again.status, await again.json()], [200, { signedIn: true, email: 'jo@example.org' }]);
     assert.equal(again.headers.get('set-cookie'), null, 'and signs nobody in afresh');
+    // tabs hunt F2, 18 Dec 2026: the link used in another browser (a phone's mail app), the number typed in this one
+    const kim = await post('/account/email', { email: 'kit@example.org', check: token('email') }, at);
+    assert.equal(kim.status, 200);
+    const kimMail = mails.at(-1), kimNumber = /\b(\d{6})\b/.exec(kimMail.subject)[1];
+    const elsewhere = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(kimMail.text)[1] }, at);
+    assert.equal(elsewhere.status, 200);
+    const here = await post('/account/in', { email: 'kit@example.org', number: kimNumber }, at);
+    assert.deepEqual([here.status, await here.json()], [422, { error: EMAIL_SAYS.used }], 'it says it was used, not that it ran out');
+    const sameBrowser = await post('/account/in', { email: 'kit@example.org', number: kimNumber }, { ...at, cookie: cookieOf(elsewhere, 'pixelreel_account') });
+    assert.deepEqual([sameBrowser.status, await sameBrowser.json()], [200, { signedIn: true, email: 'kit@example.org' }], 'and in a tab of the browser it signed in, that it is signed in');
+    assert.equal(sameBrowser.headers.get('set-cookie'), null);
     // a visit to a page a day on renews the cookie, a visit the same day does not
     assert.equal((await fetch(`${local}/`, { headers: { cookie: cookieOf(signed, 'pixelreel_account') } })).headers.get('set-cookie'), null, 'the same day');
     const older = new Sessions({ secret: SECRET, now: () => DAY - 3 * 86_400_000 }).cookie('a'.repeat(32), 0).split(';')[0];
@@ -1607,6 +1856,11 @@ describe('a new reel through the front door', () => {
     const account = cookieOf(signed, 'pixelreel_account');
     const closed = await post('/account/close', {}, { ...at, cookie: account });
     assert.equal(closed.status, 200);
+    // tabs hunt F4, 18 Dec 2026: pressed in a tab signed out elsewhere, it answered as if it had closed the account, and kept it
+    for (const cookie of [account, undefined]) {
+      const again = await post('/account/close', {}, { ...at, ...(cookie ? { cookie } : {}) });
+      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }], 'with no account signed in, it is refused');
+    }
     const out = await post('/account/out', {}, { ...at, cookie: account });
     assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).signedIn, false);

@@ -66,6 +66,22 @@ export const ACCOUNT_SEEN = 'pixelreel-account';
  */
 export const OUT_SAYS = { out: 'Signed out.', close: 'Account closed. Your email address is deleted.' };
 
+/**
+ * Where this tab keeps a sign-in under way (sessionStorage): { to, code, at, open }, the address an email went to, the
+ * code of a link opened from one, when, and whether the panel was open. A phone reloads a tab left for its mail app, and a
+ * reload lost both: the number had nowhere to be typed, and asking again only said "Sent already" (tabs hunt F3, 18 Dec 2026).
+ */
+export const SIGN_IN_KEPT = 'pixelreel-sign-in';
+
+/** How long a sign-in under way is kept: as long as its email works (SIGN_IN_MS in service/accounts.mjs). */
+export const SIGN_IN_KEEP_MS = 30 * 60_000;
+
+/**
+ * What Close account is answered with where the browser is not signed in (signed out in another tab, or on another device):
+ * it closed nothing, and said "Account closed" all the same (tabs hunt F4, 18 Dec 2026).
+ */
+export const CLOSE_NOT_IN_SAYS = 'You are not signed in. Sign in to close your account.';
+
 /** What the box says when the front door itself could not answer (its database, say). */
 export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
 
@@ -240,6 +256,23 @@ export function startDoor() {
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
   let sentTo = null, code = null;
+  // a sign-in under way in this tab (SIGN_IN_KEPT), as it stands: null where there is none, or it is older than its email's half hour
+  const waiting = () => {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(SIGN_IN_KEPT) || 'null');
+      if (kept && Date.now() - kept.at < SIGN_IN_KEEP_MS && (kept.to || kept.code)) return kept;
+      sessionStorage.removeItem(SIGN_IN_KEPT);
+    } catch { /* a browser that keeps nothing: a reload starts again */ }
+    return null;
+  };
+  // `change` made to it (null: forgotten, as once signed in), as of now unless it says when; with no address or code left, forgotten
+  const keep = (change) => {
+    const kept = change && { at: Date.now(), ...waiting(), ...change };
+    try {
+      if (kept?.to || kept?.code) sessionStorage.setItem(SIGN_IN_KEPT, JSON.stringify(kept));
+      else sessionStorage.removeItem(SIGN_IN_KEPT);
+    } catch { /* kept on this page all the same */ }
+  };
   // the button that asked for the panel (the box's Make it), for the keyboard to be put back on once it closes: pressed, it
   // was busy and off, so the page itself had the keyboard when the panel opened, and closing it left it at the top of the page
   let back = null;
@@ -252,17 +285,20 @@ export function startDoor() {
     try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
+  // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
     const last = seen();
     for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', last === 'in');
-    if (last !== 'out') accountNow().then((now) => { if (now) mark(now.signedIn); });
+    if (last === 'out') return Promise.resolve({ signedIn: false });
+    return accountNow().then((now) => { if (now) mark(now.signedIn); return now; });
   };
   look();
-  addEventListener('storage', (e) => { if (e.key === ACCOUNT_SEEN || e.key === null) look(); });   // signed in or out in another tab
   google?.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
+  let step = null;
   const show = (state) => {
     // signed in, or which way in: an email to send, a number to type, or a link to use
+    step = state;
     inside.hidden = state !== 'in';
     ways.hidden = state === 'in';
     emailForm.hidden = state === 'number' || state === 'link';
@@ -272,16 +308,35 @@ export function startDoor() {
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
-  const signedIn = (email) => {
+  const signedIn = (email, known = null) => {
     who.textContent = email;
-    says.textContent = '';
+    says.textContent = known ? leftSays(known) : '';
     show('in');
     mark(true);
     // the number's field, which had the keyboard, is gone: it goes to the panel's Close, never to the page (access hunt F2, 18 Dec 2026)
     $('account-close').focus();
+    keep(null);
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
-    accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
+    if (!known) accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
   };
+  // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
+  // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is.
+  const inAlready = async () => {
+    const now = await accountNow();
+    if (!now?.signedIn) return false;
+    if (step !== 'in') signedIn(now.email, now);
+    return true;
+  };
+  // signed in or out in another tab: the keys say so, and an open panel too, and the box's "Sign in to make more" goes
+  addEventListener('storage', (e) => {
+    if (e.key !== ACCOUNT_SEEN && e.key !== null) return;
+    look().then((now) => {
+      if (!now || now.signedIn === (step === 'in')) return;
+      if (now.signedIn && dialog.open) { signedIn(now.email, now); return; }
+      if (dialog.open) { show('email'); says.textContent = OUT_SAYS.out; }
+      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
+    });
+  });
   const open = ({ state = 'email', said = state === 'email' ? offer : '', from = null } = {}) => {
     says.textContent = said;
     back = from;
@@ -293,12 +348,23 @@ export function startDoor() {
     if (state === 'number') digits.focus();
   };
 
+  // opens the panel on the step of a sign-in under way in this tab, the link's or the number's: true if there is one
+  const resume = (from = null) => {
+    const kept = waiting();
+    if (kept?.code) code = kept.code;
+    else if (kept?.to) { sentTo = kept.to; address.value = kept.to; }
+    else return false;
+    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : `Sent to ${kept.to}`, from });
+    keep({ open: true });
+    return true;
+  };
+
   for (const opener of document.querySelectorAll('[data-open="account"]')) {
     opener.addEventListener('click', (e) => {
       e.preventDefault();
       accountNow().then((now) => {
         if (now) mark(now.signedIn);
-        if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else open();
+        if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else if (!resume()) open();
       });
     });
   }
@@ -317,9 +383,11 @@ export function startDoor() {
         token = await emailCheck.token({ fresh: true });
         sent = await post('/account/email', { email: address.value, check: token });
       }
-      if (!sent.ok) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
-      sentTo = address.value;
-      says.textContent = sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
+      // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
+      if (!sent.ok && !sent.answer.sent) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
+      sentTo = sent.answer.to || address.value;
+      keep(sent.ok ? { to: sentTo, at: Date.now(), open: true } : { to: sentTo, open: true });
+      says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();
@@ -329,23 +397,52 @@ export function startDoor() {
       button.disabled = false;
     }
   });
-  $('account-other').addEventListener('click', () => { says.textContent = ''; show('email'); address.select(); });
+  $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show('email'); address.select(); });
+  // one sign-in asked at a time, its button off meanwhile: on a slow line a second press of Sign in sent the link again, and
+  // its "That link has run out" was put over the panel the first had signed in (tabs hunt F1, 18 Dec 2026)
+  const numberButton = numberForm.querySelector('button[type="submit"]');
+  let asking = false;
+  const signIn = async (button, body) => {
+    if (asking) return undefined;
+    asking = true;
+    button.disabled = true;
+    try {
+      return await post('/account/in', body).catch(() => null);
+    } finally {
+      asking = false;
+      button.disabled = false;
+    }
+  };
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const done = await post('/account/in', { email: sentTo, number: digits.value }).catch(() => null);
+    const done = await signIn(numberButton, { email: sentTo, number: digits.value });
+    if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn(done.answer.email);
-    else says.textContent = done ? done.answer.error || ROBOT_SAYS.unreached : lostSays();
+    else if (!done) says.textContent = lostSays();
+    else if (!(await inAlready())) says.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
   linkButton.addEventListener('click', async () => {
-    const done = await post('/account/in', { code }).catch(() => null);
+    const done = await signIn(linkButton, { code });
+    if (done === undefined || step === 'in') return;
     // not reached, the link is kept, for a press once the signal is back
     if (!done) { says.textContent = lostSays(); return; }
     code = null;
+    keep({ code: undefined });
     if (done.ok) signedIn(done.answer.email);
-    else { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   const out = async (path) => {
     const done = await post(path).catch(() => null);
+    if (done?.status === 401 && done.answer.signedIn === false) {
+      // nobody signed in here, as they signed out elsewhere: said, with the ways to sign in, and the account is left as it is
+      show('email');
+      mark(false);
+      says.textContent = done.answer.error || CLOSE_NOT_IN_SAYS;
+      emailCheck.warm();
+      address.focus();
+      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
+      return;
+    }
     if (!done?.ok) {
       const how = done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached';
       says.textContent = notDoneSays(how, { closing: path === '/account/close' });
@@ -366,6 +463,7 @@ export function startDoor() {
     else { closeIt.dataset.sure = 'yes'; closeIt.textContent = 'Yes, close it'; }
   });
   dialog.addEventListener('close', () => {
+    if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step
     delete closeIt.dataset.sure;
     closeIt.textContent = 'Close account';
     // the browser puts the keyboard back where it was before the panel opened, unless that was nowhere: then on what asked for it
@@ -380,8 +478,14 @@ export function startDoor() {
     code = hash.get('signin');
     const failed = hash.get('signed');
     history.replaceState(null, '', location.pathname + location.search + (location.pathname === '/' ? '#make' : ''));
-    if (code) open({ state: 'link' });
+    if (code) { keep({ code, at: Date.now(), open: true }); open({ state: 'link' }); }
     else if (failed) open({ said: SIGNED_SAYS[failed] ?? SIGNED_SAYS.no });
+  } else if (waiting()?.open) {
+    // reloaded with the panel open on a sign-in under way: it opens again on that step, unless signed in meanwhile
+    accountNow().then((now) => {
+      if (now?.signedIn) keep(null);
+      else if (!dialog.open) resume();
+    });
   }
 
   const checks = new Map();
@@ -392,8 +496,11 @@ export function startDoor() {
       if (!checks.has(container)) checks.set(container, new RobotCheck(container, sitekey, 'make'));
       return checks.get(container);
     },
-    /** Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives; closed, the keyboard goes back to `from`, the button pressed. */
-    signUp(why = '', { from = null } = {}) { open({ said: panelSays(why, offer), from }); }
+    /**
+     * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
+     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed.
+     */
+    signUp(why = '', { from = null } = {}) { if (!resume(from)) open({ said: panelSays(why, offer), from }); }
   };
   return door;
 }

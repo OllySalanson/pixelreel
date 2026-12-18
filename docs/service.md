@@ -2066,7 +2066,13 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    (`service/google.mjs`, the server's own sign-in with PKCE, asking Google for the email address only), or an emailed
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; every email of the last 30 minutes works until one is used, which spends them all, so a slow email
-   asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in). Throwaway addresses
+   asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in).
+   A link or number used up says so for the rest of its 30 minutes ("That email was used to sign in already."), never that it
+   ran out; where the browser is signed in to that account all the same, as when its link was used in another tab, the
+   page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
+   a sign-in under way for its half hour (`SIGN_IN_KEPT` in `site/js/door.js`, sessionStorage), so a phone that reloads the
+   tab left for its mail app opens the panel on the number, or the link's Sign in, again, and "Sent already" asks for the
+   number too. Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
    domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
    at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the
@@ -2076,6 +2082,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    makes no new room, and no cookie from before it was closed works again. Either is done only once the service says so:
    pressed with no signal, the panel stays open on the account and says it is still signed in, or still open
    (`notDoneSays` in `site/js/door.js`), as a borrowed phone handed back must not stay signed in unseen (18 Dec 2026).
+   Close account with nobody signed in (signed out in another tab) is refused (401, `CLOSE_NOT_IN_SAYS`), never answered
+   as if it had closed it, and the panel shows the ways to sign in under it (tabs hunt, 18 Dec 2026).
 3. **Their allowance,** each a setting of so many new reels a day or a month (`3/day`, `40/month`):
    `PIXELREEL_REELS_WITHOUT_ACCOUNT` for somebody without an account, `PIXELREEL_REELS_PLAN_FREE` for a free account, and
    `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is
