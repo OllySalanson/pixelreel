@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sitePage } from '../service/site.mjs';
 import { describe, it, mock } from 'node:test';
-import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
+import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
 import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn } from '../site/js/notes.js';
@@ -779,11 +779,11 @@ describe('a link in the line that cannot be read (a video, a site that turns the
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\)\) says\.textContent = '';/);
-    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused \}\) \|\| \(paused && !\(trying && picked\(\)\)\)\)\);/);
+    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\) \|\| \(says\.textContent === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
+    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ says\.textContent = refused; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
-    assert.match(js, /if \(cannotRead\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');
+    assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');
   });
 });
 
@@ -1026,6 +1026,27 @@ describe('putting right a word the microphone heard wrong', () => {
     await new Promise((done) => setImmediate(done));   // Make it waits for a photo or PDF still being looked at first
     assert.equal(parts['mynotes-box'].value, misheard);
     assert.equal(heard.on, false, 'Enter is not taken as putting a word right: it asks for the reel, after the last words');
+  }));
+
+  it('says a line of only marks ("???") has nothing to explain, at once, and sends nothing', () => withPage(async ({ parts, fire }) => {
+    // time hunt F4, 18 Dec 2026: sent, "???" cost two paid writers' calls and one of the visitor's reels, to be told there was nothing to explain
+    const sent = [], had = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
+    globalThis.fetch = async (...asked) => { sent.push(asked); throw new Error('nothing should be sent'); };
+    try {
+      parts['mynotes-box'].value = '???!!...';
+      fire('mynotes-box', 'input');
+      assert.equal(parts['mynotes-make'].getAttribute('aria-disabled'), 'true', 'Make it is not gold for it');
+      fire('mynotes-add', 'submit');
+      await new Promise((done) => setImmediate(done));
+      assert.equal(parts['mynotes-says'].textContent, NOTHING_SAYS);
+      assert.deepEqual(sent, []);
+      parts['mynotes-box'].value = '🌋🔥❓';
+      fire('mynotes-box', 'input');
+      assert.equal(parts['mynotes-says'].textContent, '', 'an emoji is something to explain: a volcano');
+      assert.equal(parts['mynotes-make'].getAttribute('aria-disabled'), 'false');
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'fetch', had);
+    }
   }));
 
   it('goes on listening when only Tab or Shift is pressed in the box', () => withPage(({ fire, speech }) => {

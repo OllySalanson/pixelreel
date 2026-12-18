@@ -6,7 +6,7 @@ import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
-import { PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -154,6 +154,18 @@ describe('what a visitor asks for', () => {
     assert.throws(() => tidyFirstNotes(['and this one: https://example.com/report.pdf']), (err) => err instanceof TryError && /link to a PDF/.test(err.message), 'a PDF link has no limit on its size');
     assert.deepEqual(tidyFirstNotes(['Monday:\nthe bbc said https://www.bbc.co.uk/news/1 was wrong']), ['Monday:\nthe bbc said https://www.bbc.co.uk/news/1 was wrong'], 'a link in a piece of writing is never read');
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyFirstNotes(bad), /Say what you want explained/);
+    // only marks say nothing, and are turned away for free, as an empty box is (time hunt F4, 18 Dec 2026); an emoji says something
+    for (const marks of [['???!!...'], ['???', '...'], [' - ; ! ']]) {
+      assert.throws(() => tidyFirstNotes(marks), (err) => err instanceof TryError && err.message === NOTHING_SAYS && !err.ours, marks.join(' '));
+      assert.throws(() => tidyNotes(marks), (err) => err instanceof TryError && err.message === NOTHING_SAYS, marks.join(' '));
+    }
+    assert.throws(() => tidyAbout('?!'), /Say what you want explained/);
+    assert.throws(() => tidyText('?!\n...'), /Say what you want explained/);
+    assert.deepEqual(tidyFirstNotes(['🌋🔥❓']), ['🌋🔥❓']);
+    assert.deepEqual(tidyFirstNotes(['لماذا السماء زرقاء؟']), ['لماذا السماء زرقاء؟']);
+    assert.deepEqual(tidyFirstNotes(['42?']), ['42?']);
+    assert.deepEqual(tidyFirstNotes(['why is the sky blue', '???']), ['why is the sky blue'], 'a note of only marks beside another is left out');
+    assert.deepEqual(tidyFirstNotes(['???'], { orNone: true }), [], 'and beside a file, the file is enough');
   });
 
   it('takes a PDF or a picture clipped to the notes, by what it is, and then needs no notes', () => {
@@ -179,6 +191,7 @@ describe('what a visitor asks for', () => {
     assert.ok(MAX_JSON_BODY > PDF_MAX * 4 / 3 + TEXT_MAX, 'a request may carry the biggest file, written as base64, and the most words');
     // the notes with it are held to the same rules
     assert.throws(() => sourceOf('application/json', json({ notes: 'why', file: clip(PDF) })), /Say what you want explained/);
+    assert.throws(() => sourceOf('application/json', json({ notes: ['???!!...'] })), (err) => err instanceof TryError && err.message === NOTHING_SAYS, 'only marks, before any writer is asked');
     assert.throws(() => sourceOf('application/json', json({ next: id, notes: ['x'.repeat(NOTE_MAX + 1)], file: clip(PDF) })), /letters at most/);
   });
 

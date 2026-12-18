@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, CHAIN_MAX, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, CHAIN_MAX, fewWords, fileKind, linkSays, linksSay, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, wordsOfDocx } from './docx.mjs';
 
@@ -59,11 +59,11 @@ const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at mo
 
 /** What the visitor asked for, tidied to one line, or a TryError saying why it will not do. */
 export function tidyAbout(about) {
-  if (typeof about !== 'string') throw new TryError('Say what you want explained.');
+  if (typeof about !== 'string') throw new TryError(NOTHING_SAYS);
   if (farTooLong(about.length, ABOUT_MAX)) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
   // control characters would let a request break out of the line it is quoted on
   const words = plain(about).replace(/\s+/g, ' ').trim();
-  if (!words) throw new TryError('Say what you want explained.');
+  if (!saysSomething(words)) throw new TryError(NOTHING_SAYS);
   if (words.length > ABOUT_MAX) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
   // every web address in a few words is read: a video, a site that turns Claude away or a PDF is said now, and costs nothing
   const refused = linksSay(words);
@@ -73,11 +73,11 @@ export function tidyAbout(about) {
 
 /** Writing the visitor pasted or dropped in, tidied but with its lines kept, or a TryError saying why it will not do. */
 export function tidyText(text) {
-  if (typeof text !== 'string') throw new TryError('Say what you want explained.');
+  if (typeof text !== 'string') throw new TryError(NOTHING_SAYS);
   if (farTooLong(text.length, TEXT_MAX)) throw new TryError(TOO_MUCH);
   // a long run of spaces with no line end after it once took the square of its length here (60,000 took 2.4 s): endsTrimmed
   const words = endsTrimmed(plain(text.replace(/\r\n?/g, '\n'), '\n\t')).replace(/\n{3,}/g, '\n\n').trim();
-  if (!words) throw new TryError('Say what you want explained.');
+  if (!saysSomething(words)) throw new TryError(NOTHING_SAYS);
   if (words.length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return words;
 }
@@ -99,13 +99,14 @@ function refuseLinks(notes, { inWords = false } = {}) {
  */
 export function tidyNotes(notes, { orNone = false } = {}) {
   if (orNone && notes === undefined) return [];
-  if (!Array.isArray(notes)) throw new TryError('Say what you want explained.');
+  if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (notes.some((note) => typeof note === 'string' && farTooLong(note.length, NOTE_MAX))) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   const tidied = notes.map((note) => (typeof note === 'string' ? plain(note).replace(/\s+/g, ' ').trim() : ''));
   if (tidied.some((note) => note.length > NOTE_MAX)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
-  const kept = tidied.filter(Boolean);
-  if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
+  // a note of only marks ("???") says nothing, and is left out: with nothing else, it is turned away for free (saysSomething)
+  const kept = tidied.filter(saysSomething);
+  if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
   refuseLinks(kept);   // as for a link given by itself: said now, it costs nothing
   return kept;
 }
@@ -119,11 +120,11 @@ export function tidyNotes(notes, { orNone = false } = {}) {
  */
 export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (orNone && notes === undefined) return [];
-  if (!Array.isArray(notes)) throw new TryError('Say what you want explained.');
+  if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
-  const kept = notes.filter((note) => typeof note === 'string' && note.trim()).map((note) => tidyText(note));
-  if (!kept.length && !orNone) throw new TryError('Say what you want explained.');
+  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).map((note) => tidyText(note));
+  if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
   refuseLinks(kept, { inWords: true });
   if (kept.join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return kept;

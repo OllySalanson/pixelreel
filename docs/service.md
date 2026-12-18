@@ -1385,6 +1385,12 @@ few words (any address in them, as each is read), in a note that is such a link 
 else, and, for a first reel, in a note of a few words, whose links are read too ([Several
 links](#several-links)) (`tidyAbout`, `tidyNotes`, `tidyFirstNotes` in `service/try.mjs`).
 
+**Nothing to explain is turned away before it costs anything**, by the page and by the service
+alike (`saysSomething` in `site/js/given.js`): words with no letter, number or emoji in them, only
+marks such as "???", are "Say what you want explained.", as an empty box is, and a note of only marks
+beside others is left out. Sent, "???" cost two writers' calls and one of the visitor's reels, each
+saying there was nothing to explain (18 Dec 2026). An emoji is something: "🌋🔥❓" makes a volcano reel.
+
 The service logs what each reel was made from and every kind of token it took (`try: words,
 48617 tokens in, 1227 out, 1 page fetched (claude-sonnet-5-5)`), so the real figure can be
 worked out from the logs: look for lines that start `try:`.
