@@ -22,7 +22,7 @@ import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -1111,6 +1111,28 @@ describe('the website with the front door on', () => {
     });
   }
 
+  // tabs hunt F4, 18 Dec 2026: Close account in a panel opened before a sign-out in another tab said it had closed the
+  // account, and nothing was closed: the address was kept
+  it('says Close account needs a sign-in where the browser was signed out elsewhere, and shows the ways in', async () => {
+    const page = accountPage((path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path)));
+    try {
+      startDoor();
+      await page.press('account-number', 'submit');
+      page.elements.get('account').open = true;
+      page.fired.length = 0;
+      await page.press('account-close-it');
+      await page.press('account-close-it');
+      assert.equal(page.elements.get('account').open, true, 'the panel stays open');
+      assert.equal(page.says.textContent, 'You are not signed in. Sign in to close your account.');
+      assert.equal(page.elements.get('account-in').hidden, true);
+      assert.equal(page.elements.get('account-email').hidden, false, 'with the ways to sign in');
+      assert.equal(globalThis.document.activeElement, page.elements.get('account-address'), 'the keyboard on the email box');
+      assert.deepEqual([page.shownIn(), page.fired], [[false, false], [{ signedIn: false }]]);
+    } finally {
+      page.put();
+    }
+  });
+
   // phones hunt F5, 18 Dec 2026: Send me a link pressed with no signal said "That did not work. Try again.", and the
   // number "Try again in a minute", where the rest of the site says the visitor is not online
   const offline = () => { throw new TypeError('Failed to fetch'); };
@@ -1834,6 +1856,11 @@ describe('a new reel through the front door', () => {
     const account = cookieOf(signed, 'pixelreel_account');
     const closed = await post('/account/close', {}, { ...at, cookie: account });
     assert.equal(closed.status, 200);
+    // tabs hunt F4, 18 Dec 2026: pressed in a tab signed out elsewhere, it answered as if it had closed the account, and kept it
+    for (const cookie of [account, undefined]) {
+      const again = await post('/account/close', {}, { ...at, ...(cookie ? { cookie } : {}) });
+      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }], 'with no account signed in, it is refused');
+    }
     const out = await post('/account/out', {}, { ...at, cookie: account });
     assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).signedIn, false);

@@ -17,7 +17,7 @@ import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
-import { ACCOUNT_FULL_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -342,6 +342,11 @@ export class Door {
       req.resume();
       // signing out ends every cookie of the account, a copy taken from this browser too; one already ended changes nothing
       const account = await this.who(req);
+      if (!account && path === '/account/close') {
+        // nothing closed, so never answered as if it were: the visitor signs in to close it (tabs hunt F4, 18 Dec 2026)
+        json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }, { 'set-cookie': this.sessions.out() });
+        return;
+      }
       if (account && path === '/account/close') {
         await this.accounts.close(account.id);
         this.log('door: a free account closed');

@@ -76,6 +76,12 @@ export const SIGN_IN_KEPT = 'pixelreel-sign-in';
 /** How long a sign-in under way is kept: as long as its email works (SIGN_IN_MS in service/accounts.mjs). */
 export const SIGN_IN_KEEP_MS = 30 * 60_000;
 
+/**
+ * What Close account is answered with where the browser is not signed in (signed out in another tab, or on another device):
+ * it closed nothing, and said "Account closed" all the same (tabs hunt F4, 18 Dec 2026).
+ */
+export const CLOSE_NOT_IN_SAYS = 'You are not signed in. Sign in to close your account.';
+
 /** What the box says when the front door itself could not answer (its database, say). */
 export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
 
@@ -427,6 +433,16 @@ export function startDoor() {
   });
   const out = async (path) => {
     const done = await post(path).catch(() => null);
+    if (done?.status === 401 && done.answer.signedIn === false) {
+      // nobody signed in here, as they signed out elsewhere: said, with the ways to sign in, and the account is left as it is
+      show('email');
+      mark(false);
+      says.textContent = done.answer.error || CLOSE_NOT_IN_SAYS;
+      emailCheck.warm();
+      address.focus();
+      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
+      return;
+    }
     if (!done?.ok) {
       const how = done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached';
       says.textContent = notDoneSays(how, { closing: path === '/account/close' });

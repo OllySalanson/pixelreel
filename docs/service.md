@@ -2082,6 +2082,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    makes no new room, and no cookie from before it was closed works again. Either is done only once the service says so:
    pressed with no signal, the panel stays open on the account and says it is still signed in, or still open
    (`notDoneSays` in `site/js/door.js`), as a borrowed phone handed back must not stay signed in unseen (18 Dec 2026).
+   Close account with nobody signed in (signed out in another tab) is refused (401, `CLOSE_NOT_IN_SAYS`), never answered
+   as if it had closed it, and the panel shows the ways to sign in under it (tabs hunt, 18 Dec 2026).
 3. **Their allowance,** each a setting of so many new reels a day or a month (`3/day`, `40/month`):
    `PIXELREEL_REELS_WITHOUT_ACCOUNT` for somebody without an account, `PIXELREEL_REELS_PLAN_FREE` for a free account, and
    `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is
