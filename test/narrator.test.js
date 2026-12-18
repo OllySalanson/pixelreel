@@ -13,7 +13,7 @@ function fakeAudio({ fails = false } = {}) {
     loads: 0, currentTime: 0, paused: true, ended: false, onended: null, onerror: null,
     get src() { return src; },
     set src(v) { src = v; this.loads++; },
-    play() { this.paused = false; return fails ? Promise.reject(Object.assign(new Error('nope'), { name: 'NotSupportedError' })) : Promise.resolve(); },
+    play() { this.plays = (this.plays ?? 0) + 1; this.paused = false; return fails ? Promise.reject(Object.assign(new Error('nope'), { name: 'NotSupportedError' })) : Promise.resolve(); },
     pause() { this.paused = true; }
   };
 }
@@ -265,5 +265,68 @@ describe('createNarrator', () => {
     n.speak(0, { muted: false, from: 1000 }, () => {});
     audio.onpause();   // heard late, from the pause before it was asked to play again (a seek): it is playing
     assert.deepEqual(halts, []);
+  });
+
+  it('waits for the internet when it takes a recording away, and carries on in the same voice, never the browser\'s', () => {
+    // a train goes into a tunnel: the next scene's recording cannot be had
+    const audio = fakeAudio(), speech = fakeSpeech(), heard = [], hooks = new Set();
+    let on = true;
+    const n = createNarrator({
+      scenes, clipFor, audio, speech, Utterance, online: () => on,
+      whenOnline: (fn) => { hooks.add(fn); return () => hooks.delete(fn); },
+      onWait: () => heard.push('wait'), onSound: (ms) => heard.push(ms)
+    });
+    let done = 0;
+    n.speak(0, { muted: false, from: 1000 }, () => done++);
+    on = false;
+    audio.error = { code: 4 };   // as Chrome says it with no internet: no such recording
+    audio.onerror();
+    assert.deepEqual([speech.spoken.length, n.lastSource, heard], [0, 'offline', ['wait']], 'the pictures wait, and nobody else reads the line');
+    mock.timers.tick(60_000);
+    assert.deepEqual([speech.spoken.length, audio.plays], [0, 1], 'nothing is asked for while the device says there is no internet');
+
+    on = true;
+    audio.error = null;
+    for (const back of [...hooks]) back();
+    assert.deepEqual([audio.src, audio.loads, audio.plays, audio.currentTime], ['audio/a.mp3', 2, 2, 1], 'the same recording, asked for afresh, from where it was');
+    assert.equal(n.lastSource, 'clip');
+    audio.currentTime = 1.2;
+    audio.onplaying();
+    assert.deepEqual(heard, ['wait', 1200], 'and the pictures go on with it');
+    assert.equal(hooks.size, 0);
+    audio.onended();
+    assert.equal(done, 1);
+  });
+
+  it('asks again now and then for a recording that stopped coming while the device says it is online, a few times at most', () => {
+    const audio = fakeAudio(), speech = fakeSpeech(), hooks = new Set();
+    const n = createNarrator({ scenes, clipFor, audio, speech, Utterance, online: () => true, whenOnline: (fn) => { hooks.add(fn); return () => hooks.delete(fn); } });
+    const said = n.speak(0, { muted: false }, () => {});
+    const lose = () => { audio.error = { code: 2 }; audio.onerror(); };   // MEDIA_ERR_NETWORK
+    lose();
+    assert.equal(n.lastSource, 'offline');
+    mock.timers.tick(3000);
+    assert.deepEqual([audio.plays, n.lastSource], [2, 'clip']);
+    for (let i = 0; i < 100; i++) { lose(); mock.timers.tick(3000); }
+    assert.equal(audio.plays, 41, 'forty times, two minutes, then only when the internet comes back');
+    assert.equal(speech.spoken.length, 0);
+    lose();
+    for (const back of [...hooks]) back();
+    assert.equal(audio.plays, 42);
+    lose();
+    said.stop();
+    assert.equal(hooks.size, 0, 'stopped, it waits for nothing');
+    for (const back of [...hooks]) back();
+    mock.timers.tick(10_000);
+    assert.equal(audio.plays, 42);
+  });
+
+  it('still reads a recording that is truly missing in the browser\'s voice', () => {
+    const audio = fakeAudio(), speech = fakeSpeech();
+    const n = createNarrator({ scenes, clipFor, audio, speech, Utterance, online: () => true, whenOnline: () => () => {} });
+    n.speak(0, { muted: false }, () => {});
+    audio.error = { code: 4 };
+    audio.onerror();
+    assert.deepEqual([n.lastSource, speech.spoken.length], ['browser-voice', 1]);
   });
 });

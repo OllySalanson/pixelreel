@@ -299,6 +299,13 @@ export function keepSound(storage, muted) {
 export const STILL = `This line is still being recorded. ${together('It plays')} in a moment.`;
 
 /**
+ * What the player says under the picture while a scene waits for the internet to come back, to carry on in the same voice
+ * (narrator.js): the browser's own voice read the scene instead, a robot voice in the middle of the reel, or on a phone
+ * with none, nothing over moving pictures (bug hunt on phones, 18 Dec 2026).
+ */
+export const UNREACHED = 'Waiting for the internet.';
+
+/**
  * Never shown: words about as long as the longest a scene is given (writers are told 12 words at
  * most; the longest of the reels here is 68 letters). A reel's page keeps them out of sight under
  * the picture while the reel is made, and after, so the room for its scenes' words is there before

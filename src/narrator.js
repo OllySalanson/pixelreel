@@ -7,6 +7,16 @@ import { estimateSpeechMs, narrationMs, speechWatchdogMs } from './timing.js';
 const WAIT_MS = 250;
 
 /**
+ * How often a narrator whose recording the internet took away asks for it again while the device says it is online,
+ * in ms, and how many times at most for one scene: after that only the internet coming back, or a press, asks again.
+ */
+const AGAIN_MS = 3000;
+const AGAIN_TIMES = 40;
+
+/** MediaError.MEDIA_ERR_NETWORK: a recording that stopped coming, not one that is not there. */
+const NETWORK_ERROR = 2;
+
+/**
  * @param {object} o
  * @param {Array<{ say: string }>} o.scenes
  * @param {(scene: object) => ({ url: string, seconds: number } | null)} o.clipFor
@@ -25,10 +35,19 @@ const WAIT_MS = 250;
  * @param {(ms: number) => void} [o.onHalt]   called when the device stops a recording's sound by itself (a call, a
  *   notification, headphones out, the phone locked), with how far into it it is: the player pauses there. Its pictures
  *   ran on to the scene's end and stayed there, still saying Pause (bug hunt on phones, 18 Dec 2026)
+ * @param {() => boolean} [o.online]          whether the device has the internet: navigator.onLine
+ * @param {(fn: () => void) => () => void} [o.whenOnline]  calls `fn` each time the internet comes back ('online'), and
+ *   returns how to stop
  * @returns {import('./player.js').Narrator & { lastSource: string }}
  */
-export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {} }) {
+export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {}, online, whenOnline }) {
   timer ??= { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
+  online ??= () => globalThis.navigator?.onLine !== false;
+  whenOnline ??= (fn) => {
+    if (!globalThis.addEventListener) return () => {};
+    globalThis.addEventListener('online', fn);
+    return () => globalThis.removeEventListener('online', fn);
+  };
   const narrator = { lastSource: 'none', speak };
   let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
 
@@ -100,24 +119,53 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     if (!clip || !audio) return unrecorded(scene, from, done);
 
     narrator.lastSource = 'clip';
-    let stopped = false, fallback = null;
+    let stopped = false, fallback = null, cut = null, at = from, tries = 0;
+    const heard = () => !stopped && !fallback && !cut;   // what the audio element says is about this scene's recording, playing
     const fail = () => {
-      if (stopped || fallback) return;
+      if (!heard()) return;
       loaded = null;
+      // The internet went (a tunnel, a lift): the pictures wait for it, and the line carries on in the same voice. The
+      // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
+      // for a recording that is not there.
+      if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
       fallback = unrecorded(scene, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
     };
-    audio.onended = () => { if (!stopped && !fallback) done(); };
+    /** Waits for the internet, then asks for the recording again, from where it stopped. */
+    const lost = () => {
+      at = Math.max(at, Math.round((audio.currentTime || 0) * 1000));
+      narrator.lastSource = 'offline';
+      let wait = null;
+      const again = (back) => {
+        if (stopped || !cut) return;
+        if (!back && !online()) { arm(); return; }
+        cut.stop();
+        cut = null;
+        narrator.lastSource = 'clip';
+        begin(at);
+      };
+      const arm = () => { if (tries++ < AGAIN_TIMES) wait = timer.set(() => again(false), AGAIN_MS); };
+      const unhook = whenOnline(() => again(true));
+      cut = { stop() { unhook(); timer.clear(wait); } };
+      arm();
+      onWait();
+    };
+    audio.onended = () => { if (heard()) done(); };
     audio.onerror = fail;
-    audio.onwaiting = () => { if (!stopped && !fallback) onWait(); };
-    audio.onplaying = () => { if (!stopped && !fallback) onSound(Math.round(audio.currentTime * 1000)); };
+    audio.onwaiting = () => { if (heard()) onWait(); };
+    audio.onplaying = () => { if (heard()) onSound(Math.round(audio.currentTime * 1000)); };
     // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
     // from before it was asked to play again (an event is heard only after what set it off has finished)
-    audio.onpause = () => { if (!stopped && !fallback && !audio.ended && audio.paused) onHalt(Math.round(audio.currentTime * 1000)); };
-    if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
-    audio.currentTime = from / 1000;
-    const playing = audio.play();
-    if (playing?.catch) playing.catch((err) => { if (err?.name !== 'AbortError') fail(); });
+    audio.onpause = () => { if (heard() && !audio.ended && audio.paused) onHalt(Math.round(audio.currentTime * 1000)); };
+    let asked = 0;
+    const begin = (ms) => {
+      const ask = ++asked;   // a refusal heard late, of an ask from before the internet went, is not this one's
+      if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
+      audio.currentTime = ms / 1000;
+      const playing = audio.play();
+      if (playing?.catch) playing.catch((err) => { if (err?.name !== 'AbortError' && ask === asked) fail(); });
+    };
+    begin(from);
     return {
       from,
       stop() {
@@ -125,6 +173,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
         audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.onpause = null;
         audio.pause();
         if (fallback) fallback();
+        if (cut) cut.stop();
       }
     };
   }

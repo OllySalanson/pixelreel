@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL } from './reels.js';
+import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, UNREACHED } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { titleFoot } from '../../src/pictures.js';
@@ -23,6 +23,9 @@ const talkers = new Set();                    // everything on the page that can
 
 /** Where the browser keeps a choice, or nothing where it keeps none (a private window may refuse). */
 const kept = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+
+/** Whether a playing scene waits for the internet to come back, to carry on in the same voice (narrator.js). */
+const waitsForInternet = (state, narrator) => Boolean(state.playing && narrator?.lastSource === 'offline');
 
 let onPhone = null;   // the player whose reel the phone shows on its lock screen: the one that played last
 let awake = null, awakeFor = null;   // what keeps the phone's screen on (awake.js), and the player it is kept on for: the one playing
@@ -684,8 +687,11 @@ export class ReelPlayer {
   showWords(state = this.player.state) {
     this.still = Boolean(state.playing && this.narrator.lastSource === 'waiting');
     if (this.still && !this.live.textContent.includes(STILL)) this.live.textContent = `${this.live.textContent} ${STILL}`.trim();   // told to a screen reader too, after the scene's name
+    this.unreached = waitsForInternet(state, this.narrator);
+    if (this.unreached && !this.live.textContent.includes(UNREACHED)) this.live.textContent = `${this.live.textContent} ${UNREACHED}`.trim();
+    const waits = this.unreached ? this.lines.indexOf(this.unreachedLine) : this.still && this.show.coming ? this.lines.length - 1 : null;
     const ended = state.ended ? (this.endLine ? this.lines.indexOf(this.endLine) : -1) : null;
-    const on = this.intro ? 0 : ended ?? (this.still && this.show.coming ? this.lines.length - 1 : state.index + 1);
+    const on = this.intro ? 0 : ended ?? waits ?? state.index + 1;
     this.lines.forEach((p, i) => p.classList.toggle('on', i === on));
   }
 
@@ -851,9 +857,10 @@ export class ReelPlayer {
       const own = [reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption))];
       // and what the reel's end says, where the page knows it (show.end: endOf in reels.js), after the last scene's words
       const ending = this.show.end ? [''] : [];
-      this.setWords([...own, ...ending, ...this.held, ...kept], 0, all);
+      this.setWords([...own, ...ending, ...this.held, UNREACHED, ...kept], 0, all);
       this.endLine = ending.length ? this.lines[own.length] : null;
       this.endLine?.setAttribute('data-end', '');
+      this.unreachedLine = this.lines[own.length + ending.length + this.held.length];
       for (const p of this.lines.slice(own.length + ending.length, own.length + ending.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
       this.holdCaption();
     }
@@ -1133,6 +1140,7 @@ export class ReelPlayer {
     this.follow();
     // a scene has begun waiting for its line, or it has come: the narrator says which only by what it does
     if (this.show.coming && Boolean(this.player.playing && this.narrator.lastSource === 'waiting') !== this.still) this.showWords();
+    else if (waitsForInternet(this.player, this.narrator) !== Boolean(this.unreached)) this.showWords();   // the internet has gone, or come back
     const { line, reel } = this.show, at = this.intro ? 0 : this.player.positionMs;
     this.fill.style.width = `${(100 * at) / line.total}%`;
     // before Play and at the end the reel's own name shows, and its length beside it: "0:47 / 0:47" there took the

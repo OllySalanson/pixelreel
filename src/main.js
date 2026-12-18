@@ -222,8 +222,10 @@ async function start() {
   function paintCaption() {
     const s = scenes[player.index];
     const title = intro ? words.press : `${player.index + 1}. ${s.title}`;
-    // a scene skipped to before its recording has come: say why it is quiet, until the voice begins
-    const text = intro ? introWords() : player.playing && narrator.lastSource === 'waiting' ? words.still : s.caption;
+    // a scene skipped to before its recording has come, or waiting for the internet to come back: say why it is quiet,
+    // until the voice begins
+    const quiet = player.playing && { waiting: words.still, offline: words.offline }[narrator.lastSource];
+    const text = intro ? introWords() : quiet || s.caption;
     if (text !== typedText) { typedText = text; typed = 0; }
     let n = text.length;
     if (!intro && s.captions === 'typewriter' && !calm.matches && player.playing) {
