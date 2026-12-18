@@ -27,6 +27,7 @@ class Shelf {
     this.files = new Map();
     this.fail = null;
     this.hang = false;
+    this.keep = false;   // true: files cannot be deleted
   }
 
   async #ready() {
@@ -37,7 +38,7 @@ class Shelf {
   async list(prefix) { await this.#ready(); return [...this.files.keys()].filter((key) => key.startsWith(`${prefix}/`)); }
   async get(key) { await this.#ready(); return this.files.get(key) ?? null; }
   async put(key, data) { await this.#ready(); this.files.set(key, Buffer.from(data)); }
-  async remove(key) { await this.#ready(); this.files.delete(key); }
+  async remove(key) { await this.#ready(); if (this.keep) throw new Error('cannot delete'); this.files.delete(key); }
 }
 
 /** A copy of the service as it starts: its tally, read. */
@@ -138,15 +139,47 @@ describe('counts that outlast the service', () => {
     assert.equal(door.connections.count('203.0.113.7'), 0);
   });
 
+  it('gives back a reel\'s own count, so one begun before midnight and failed after it leaves the new day\'s alone', async () => {
+    // two others fill two of the day's three; this visitor begins reel A at 23:59:50 and reel B at 00:00:10, and A fails
+    // before it reaches Claude: giving A back made room on the new day, and gave the shared day record back for the wrong day
+    const now = { at: Date.parse('2026-12-18T23:59:50Z') }, db = new MemoryDb();
+    const tries = new RateLimit({ perHour: 10, perDay: 3, now: () => now.at, name: 'tries', db });
+    const me = '192.0.2.7';
+    for (const other of ['192.0.2.1', '192.0.2.2']) assert.equal(await tries.claim(tries.count(other)), true);
+    const a = tries.count(me);
+    assert.equal(await tries.claim(a), true);
+    now.at = Date.parse('2026-12-19T00:00:10Z');
+    const b = tries.count(me);
+    assert.equal(await tries.claim(b), true);
+    assert.equal(tries.made(), 1, 'the new day has reel B');
+    tries.undo(a);
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal(tries.made(), 1, 'and still has it once reel A, from the day before, is given back');
+    assert.deepEqual([(await db.get('days/2026-12-18')).data.tries, (await db.get('days/2026-12-19')).data.tries], [2, 1], 'the day before is given A back, not the new day');
+    assert.equal(tries.check(me, { daily: false }), null);
+    tries.undo(a);
+    tries.undo(a, { daily: false });
+    await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual([tries.made(), (await db.get('days/2026-12-18')).data.tries], [1, 2], 'what is given back once is not given back again');
+    tries.undo(b, { daily: false });
+    assert.equal(tries.made(), 1, 'taken back from the hour only, the day keeps it');
+    tries.undo(b);
+    await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual([tries.made(), (await db.get('days/2026-12-19')).data.tries], [0, 0]);
+  });
+
   it('lets two copies at once make no more than the day\'s reels between them, counted in the database they share', async () => {
     // two copies sharing one store each let in the whole day's 10 within a minute, 20 in all (crowd hunt, 18 Dec 2026)
     const { store } = await disk(), now = { at: T }, db = new MemoryDb();
     const one = await start(store, now, { copy: 'one' }), two = await start(store, now, { copy: 'two' });
     const copies = [one, two].map(({ tally }) => new RateLimit({ perHour: 100, perDay: 10, tally, name: 'tries', db, now: () => now.at }));
+    const counts = new Map();
     const ask = async (limit, caller) => {
-      if (limit.hit(caller)) return false;
-      if (await limit.claim(caller)) return true;
-      limit.undo(caller);
+      if (limit.check(caller)) return false;
+      const counted = limit.count(caller);
+      counts.set(caller, counted);
+      if (await limit.claim(counted)) return true;
+      limit.undo(counted);
       return false;
     };
     const letIn = await Promise.all(Array.from({ length: 20 }, (_, i) => ask(copies[i % 2], `203.0.113.${i}`)));
@@ -154,7 +187,7 @@ describe('counts that outlast the service', () => {
     assert.equal((await db.get(`days/${new Date(T).toISOString().slice(0, 10)}`)).data.tries, 10);
     // one taken back (it cost nothing) is free again, for either copy
     const first = letIn.indexOf(true);
-    copies[first % 2].undo(`203.0.113.${first}`);
+    copies[first % 2].undo(counts.get(`203.0.113.${first}`));
     await new Promise((ok) => setImmediate(ok));
     assert.equal(await ask(copies[(first + 1) % 2], '198.51.100.1'), true);
     assert.equal(await ask(copies[0], '198.51.100.2'), false);
@@ -162,7 +195,8 @@ describe('counts that outlast the service', () => {
     now.at += DAY;
     assert.equal(await ask(copies[1], '198.51.100.3'), true);
     // with no database (the front door off), the copy's own count decides, as before
-    assert.equal(await new RateLimit({ perHour: 1, perDay: 1, now: () => now.at }).claim('x'), true);
+    const alone = new RateLimit({ perHour: 1, perDay: 1, now: () => now.at });
+    assert.equal(await alone.claim(alone.count('x')), true);
     await one.tally.stop();
     await two.tally.stop();
   });
@@ -223,6 +257,48 @@ describe('counts that outlast the service', () => {
     assert.equal(new RateLimit({ perHour: 50, perDay: 30, tally: third.tally, name: 'tries', now: () => now.at }).made(), 1, 'counted once, not twice');
     next.tally.close();
     third.tally.close();
+  });
+
+  it('takes a quiet copy in once, even while its file cannot be deleted and is read again', async () => {
+    const store = new Shelf(), now = { at: T };
+    const old = await start(store, now, { copy: 'old' });
+    new RateLimit({ perHour: 50, perDay: 30, tally: old.tally, name: 'tries', now: () => now.at }).hit('one');
+    await old.tally.stop();
+    now.at += 20 * 60_000;
+    store.keep = true;
+    const next = await start(store, now, { copy: 'next', lookMs: 5 });
+    const tries = new RateLimit({ perHour: 50, perDay: 30, tally: next.tally, name: 'tries', now: () => now.at });
+    assert.equal(tries.made(), 1);
+    assert.ok(store.files.has('counts/old.json'), 'its file is still there');
+    await new Promise((ok) => setTimeout(ok, 40));   // looked at again, more than once
+    assert.equal(tries.made(), 1, 'and it is not taken in again');
+    next.tally.close();
+  });
+
+  it('writes a copy\'s file now and then while it counts nothing, so another never takes a running copy for a quiet one', async () => {
+    const store = new Shelf(), now = { at: T };
+    const a = await start(store, now, { copy: 'copy-a', lookMs: 5 });
+    const limitA = new RateLimit({ perHour: 50, perDay: 30, tally: a.tally, name: 'tries', now: () => now.at });
+    limitA.hit('one');
+    await a.tally.flush();
+    now.at += 11 * 60_000;   // nothing counted for 11 minutes
+    await new Promise((ok) => setTimeout(ok, 40));
+    a.tally.close();
+    now.at += 5 * 60_000;    // 16 minutes since a last counted, 5 since it last looked
+    const b = await start(store, now, { copy: 'copy-b' });
+    assert.ok(store.files.has('counts/copy-a.json'), 'a is still running: its file is not taken in and deleted');
+    assert.deepEqual([...b.tally.others.keys()], ['counts/copy-a.json']);
+    assert.equal(new RateLimit({ perHour: 50, perDay: 30, tally: b.tally, name: 'tries', now: () => now.at }).made(), 1);
+    b.tally.close();
+  });
+
+  it('lets a quarter of each day\'s cap through while the store cannot be read', async () => {
+    const store = new Shelf(), now = { at: T };
+    store.fail = new Error('the bucket cannot be reached');
+    const { tally } = await start(store, now, { copy: 'unsure', retryMs: 60_000 });
+    const cap = new DayCap({ perDay: 8, counter: tally.counter('critic', DAY), now: () => now.at });
+    assert.deepEqual([cap.take(), cap.take(), cap.take()], [true, true, false], 'two of eight, not the whole day');
+    tally.close();
   });
 
   it('lets a quarter of each day\'s allowance through while the store cannot be read, and reads it again', async () => {

@@ -11,7 +11,7 @@ import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
-import { NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { BusyError, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
@@ -1373,6 +1373,19 @@ describe('a kept reel in another voice', () => {
     assert.ok((await money.sums()).free > 0, 'and what is spent for nobody\'s reel in particular is the pot\'s when it is said to be');
   });
 
+  it('lets go of what its reading held of the day\'s money when the reading cannot be begun', async () => {
+    const money = new Money({ stop: 100 });
+    const { reels, ask, read } = await keeping('voices-busy', { money });
+    const adopt = reels.adopt.bind(reels);
+    reels.adopt = async (from, of, options = {}) => {
+      if (options.reader && !options.alongside) throw new BusyError();   // too many reels being recorded to read it now
+      return adopt(from, of, options);
+    };
+    const given = await ask('hugh');
+    assert.deepEqual([given.state, given.narrator, read], ['ready', 'imogen', ['imogen']], 'given in the voice it was kept in');
+    assert.equal((await money.sums()).waiting, 0, 'and nothing is held for a reading that never began');
+  });
+
   it('goes when the reel is made again', async () => {
     const { store, reels, saved, entry, ask, at } = await keeping('voices-again');
     const hugh = await ask('hugh');
@@ -1588,11 +1601,11 @@ describe('a saved reel, once the reel maker has changed', () => {
   it('has a better one made only inside the day\'s limits, and never at a visitor\'s cost', async () => {
     const tries = new RateLimit({ perHour: 100, perDay: 2 });
     const full = await changed('older-full', { limits: { tries } });   // the first asker's was one of the two
-    tries.count('somebody');
+    const somebody = tries.count('somebody');
     assert.equal((await full.ask()).title, 'Sky in 2', 'given though the day is full');
     await full.server.kept();
     assert.deepEqual([full.asked.length, (await full.entry()).tried], [0, undefined], 'none is made, and it may be another day');
-    tries.undo('somebody');
+    tries.undo(somebody);
     await full.ask();
     await full.server.kept();
     assert.deepEqual([full.asked.length, tries.full(), (await full.entry()).scenes], [1, true, 6], 'it is one of the day\'s');

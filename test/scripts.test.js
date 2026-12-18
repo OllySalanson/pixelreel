@@ -589,6 +589,36 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual([m.engine, m.voice, m.clips.length], ['pocket', 'peter_yearsley', 2]);
     assert.equal(readdirSync(join(reel, 'audio')).filter((f) => f.endsWith('.mp3')).length, 2, 'Imogen\'s one line is cleared away');
   });
+
+  it('has Peter read a reel Speechify answers with no audio, and a kept reel read afresh given as it was', async () => {
+    const key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
+    const peter = [];
+    const speaker = (todo, settings, threads, onDone) => {
+      if (settings.engine === 'speechify') return speak(todo, settings, threads, onDone);
+      for (const { text, wav } of todo) { writeFileSync(wav, toneWav(text.length * 0.05)); peter.push(text); onDone(wav); }
+    };
+    process.env.PIXELREEL_SPEECHIFY_KEY = 'k3y';
+    try {
+      for (const [n, empty] of [{}, { audio_data: '' }, { audio_data: null, billable_characters_count: 12 }].entries()) {
+        globalThis.fetch = async () => Response.json(empty);
+        await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, `empty-${n}.wav`) }], ENGINES.speechify, () => {}, { key: 'k3y', fetch: globalThis.fetch }),
+          (err) => err instanceof SpeechifyError && err.message === 'Speechify sent no audio', JSON.stringify(empty));
+        peter.length = 0;
+        const said = [];
+        const recorded = await recordWith(speaker)(reelIn(`empty-${n}`), (line) => said.push(line), () => {}, { voice: { engine: 'speechify', voice: 'imogen_32' } });
+        assert.deepEqual(recorded, { peter: true }, JSON.stringify(empty));
+        assert.ok(said.includes('Speechify could not read it (Speechify sent no audio), so Peter reads it'), said.join('\n'));
+        assert.deepEqual(peter, ['Hello there.', 'Twenty characters!!!'], 'never a silent line');
+        // a kept reel read afresh has its kept recording to give, so the machine's voice is not spent on it
+        peter.length = 0;
+        const spare = await recordWith(speaker)(reelIn(`empty-spare-${n}`), () => {}, () => {}, { voice: { engine: 'speechify', voice: 'imogen_32' }, spare: true });
+        assert.deepEqual([spare, peter], [{ unread: true }, []]);
+      }
+    } finally {
+      globalThis.fetch = fetch;
+      if (key === undefined) delete process.env.PIXELREEL_SPEECHIFY_KEY; else process.env.PIXELREEL_SPEECHIFY_KEY = key;
+    }
+  });
 });
 
 describe('npm run voices with Pocket TTS and Kokoro', { skip: (!ffmpeg && 'needs ffmpeg') || (process.platform === 'win32' && 'needs a script it can run directly') }, () => {

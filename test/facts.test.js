@@ -62,6 +62,21 @@ describe('the fact check', () => {
     assert.doesNotMatch(words(last), /Salt comes from rocks"\./, 'and only of the lines questioned');
   });
 
+  it('counts what it cost against the day\'s money, for its reel, a reply nobody could read too', async () => {
+    const spent = [];
+    const spend = (cents, about) => { spent.push({ cents, ...about }); };
+    const client = fakeClient([reply({ lines: [] }), reply({ lines: [] }), reply('no idea')]);
+    const check = createFactCheck({ client, spend });
+    const found = await check(salty(), { id: 'r1' });
+    assert.equal(spent.length, 1);
+    assert.ok(spent[0].cents > 0 && Math.abs(spent[0].cents - found.cents) < 0.001, 'what both calls cost, as it says');
+    assert.equal(spent[0].reel, 'r1', 'against the reel it checked, which holds it');
+    assert.equal(await check(salty(), { id: 'r2' }), null);
+    assert.equal(spent.length, 2, 'a reply that could not be read was still paid for');
+    assert.ok(spent[1].cents > 0);
+    assert.equal(spent[1].reel, 'r2');
+  });
+
   it('never has the writer of a reel have the last word on it', async () => {
     const client = fakeClient([reply({ lines: [] }), reply({ lines: [] })]);
     await createFactCheck({ client })(salty(), { writer: 'claude-sonnet-5-5' });

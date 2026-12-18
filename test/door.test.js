@@ -2,6 +2,7 @@
 // and that with it off nothing on the website changes.
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -9,7 +10,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, THROWAWAY } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
-import { allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
+import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { EachDay, RateLimit } from '../service/limits.mjs';
 import { SEARCH_CENTS } from '../service/daybook.mjs';
@@ -108,6 +109,11 @@ describe('an internet connection, as it is counted', () => {
     assert.equal(connectionOf('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2::/64');
     assert.equal(connectionOf('2001:db8:1:2::9'), connectionOf('2001:0db8:0001:0002:ffff::1'), 'however it is written');
     assert.notEqual(connectionOf('2001:db8:1:3::9'), connectionOf('2001:db8:1:2::9'));
+    // the common short form, with the zeros of its /64 left out: one connection, however the rest is written
+    assert.equal(connectionOf('2001:db8::1'), '2001:db8:0:0::/64');
+    assert.equal(connectionOf('2001:db8::1'), connectionOf('2001:db8::2'));
+    assert.equal(connectionOf('2001:db8::1'), connectionOf('2001:db8:0:0:1::'));
+    assert.notEqual(connectionOf('2001:db8::1'), connectionOf('2001:db8:0:1::1'));
   });
 
   it('lists a device\'s reels for the day or month it is in, and only real ids', () => {
@@ -486,6 +492,40 @@ describe('the day\'s money', () => {
     assert.equal(db.docs.get('days/2026-12-18').data.spent, 6000, 'and the 10p added in the database too');
   });
 
+  it('takes what a reel spends off what it held, so its money is never counted twice while it is made', async () => {
+    const db = new MemoryDb(), money = new Money({ stop: 20, db, now: () => DAY });
+    const held = await money.hold(10);
+    money.bind(held.ticket, 'reel-a');
+    await money.spend(6 / penceOf(1), { reel: 'reel-a' });
+    const sums = await money.sums();
+    assert.ok(Math.abs(sums.spent - 6) < 0.01);
+    assert.ok(Math.abs(sums.waiting - 4) < 0.01, '6p of its 10p spent: only 4p is still held');
+    assert.ok((await money.hold(10)).ticket, 'so the rest of the stop, 10p, is let in, not turned away as busy');
+  });
+
+  it('counts what could not be written to the database with the next hold, and never drops it', async () => {
+    const db = new MemoryDb(), logged = [], money = new Money({ stop: 100, db, now: () => DAY, log: (line) => logged.push(line) });
+    await money.spend(4 / penceOf(1));
+    const add = db.add;
+    db.add = async () => { db.add = add; throw new Error('unreachable for one write'); };
+    await money.spend(6 / penceOf(1));
+    assert.ok(logged.some((line) => line.startsWith('money: what was spent could not be counted in the database')));
+    assert.equal(db.docs.get('days/2026-12-18').data.spent, 400, 'only the 4p reached it');
+    assert.ok((await money.hold(REEL)).ticket);
+    assert.equal(db.docs.get('days/2026-12-18').data.spent, 1000, 'the 6p that could not be written is written with the hold');
+    assert.ok(Math.abs((await money.sums()).spent - 10) < 0.01, 'and counted once, not dropped and not twice');
+  });
+
+  it('lets go of a hold an hour on, when its reel never said it ended', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), money = new Money({ stop: 20, db, now: () => now });
+    assert.ok((await money.hold(13)).ticket);   // a reel that crashed without ending
+    assert.deepEqual(await money.hold(REEL), { refused: 'busy' });
+    now += 61 * 60_000;
+    assert.ok((await money.hold(REEL)).ticket, 'an hour on, its 13p is free again');
+    assert.ok(Math.abs((await money.sums()).waiting - REEL) < 0.01, 'and only the new hold is waiting');
+  });
+
   it('prices Speechify\'s reading by the letter, as billed', () => {
     assert.equal(Math.round(penceOf(1000 * SPEECHIFY_CENTS) * 1000) / 1000, 1.125);   // a long reel's thousand letters: about a penny
   });
@@ -578,6 +618,37 @@ describe('a web search in the day\'s money', () => {
       assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: Date.parse('2026-12-19T00:00:00Z'), ready: [] });
       assert.equal(tries.made(), 0, 'and this copy\'s own count is taken back');
       assert.equal((await db.get('days/2026-12-18')).data.tries, 2);
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
+  });
+});
+
+describe('a reel given back across midnight', () => {
+  it('gives back the day it was begun on, never the new day a later reel of the same visitor was begun on', async () => {
+    let now = Date.parse('2026-12-18T23:59:50Z'), letGo = () => {};
+    const tries = new RateLimit({ perHour: 10, perDay: 3, now: () => now, name: 'tries' });
+    const gate = new Promise((ok) => { letGo = ok; });
+    // reel A's writer gives up before any paid writer is asked (a free failure), once reel B is begun after midnight
+    const writer = async (source) => {
+      if (JSON.stringify(source).includes('bees')) { await gate; throw new TryError('That page could not be read.', { free: true }); }
+      return tea;
+    };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'midnight-store')), record: fakeRecord, video: async () => {} });
+    const server = createService({ reels, baseUrl: 'https://reels.example', limits: { tries }, writer, trustProxy: true, log: () => {} });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    const ask = (from, notes) => fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': from }, body: JSON.stringify({ notes }) });
+    try {
+      for (const [i, other] of ['192.0.2.1', '192.0.2.2'].entries()) assert.equal((await ask(other, [`Why is the sea salty, ${i}?`])).status, 200);
+      assert.equal((await ask('192.0.2.7', ['How do bees make honey?'])).status, 200, 'reel A, the day\'s third');
+      now = Date.parse('2026-12-19T00:00:10Z');
+      assert.equal((await ask('192.0.2.7', ['Why is the sky blue?'])).status, 200, 'reel B, the new day\'s first');
+      assert.equal(tries.made(), 1);
+      letGo();
+      await server.written();
+      assert.equal(tries.made(), 1, 'A was the day before\'s: giving it back leaves B counted today');
+      await reels.idle();
     } finally {
       server.close();
       server.closeAllConnections();
@@ -830,6 +901,48 @@ describe('the website with the front door on', () => {
   });
 });
 
+describe('what the front door gives back', () => {
+  const settings = doorSettings({
+    PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory',
+    PIXELREEL_REELS_WITHOUT_ACCOUNT: '2/day', PIXELREEL_REELS_PLAN_FREE: '3/day', PIXELREEL_REELS_PER_CONNECTION: '3'
+  });
+  const doorOf = (money) => {
+    const db = new MemoryDb();
+    return new Door({ settings, db, money, reels: { status: async () => null }, baseUrl: 'https://reels.example', mail: async () => ({ id: 'm' }), robot: async () => ({ ok: true }), google: null, now: () => DAY });
+  };
+  const settled = () => new Promise((ok) => setImmediate(ok));
+
+  it('takes back the connection\'s count when the day\'s money turns a reel away, so the visitor loses no go for it', async () => {
+    const door = doorOf(new Money({ stop: 5, now: () => DAY }));   // too little for a question's 12p
+    const asked = await door.admit({ headers: {} }, { caller: '192.0.2.10', button: true });
+    assert.equal(asked.refused.status, 503);
+    assert.equal(door.connections.count('192.0.2.10'), 0, 'nothing was begun, so nothing is counted');
+  });
+
+  it('lets go of what a reel held of the day\'s money when it is never begun', async () => {
+    const money = new Money({ stop: 200, now: () => DAY }), door = doorOf(money);
+    const { admitted } = await door.admit({ headers: {} }, { caller: '192.0.2.11', button: true });
+    assert.ok(admitted.ticket);
+    assert.equal((await money.sums()).waiting, HOLD.question);
+    door.release(admitted);
+    assert.equal((await money.sums()).waiting, 0, 'not held for an hour more');
+    assert.equal(door.connections.count('192.0.2.11'), 0);
+  });
+
+  it('gives a signed-in visitor\'s reel that failed through no doing of theirs back to their account', async () => {
+    const door = doorOf(null);
+    const account = await door.accounts.signIn(emailOf('ash@example.org'), 'email');
+    const req = { headers: { 'x-reel-check': 'good', cookie: door.sessions.cookie(account.id, 0).split(';')[0] } };
+    const { admitted } = await door.admit(req, { caller: '192.0.2.12' });
+    assert.equal(admitted.account, account.id);
+    const made = async () => door.accounts.made(await door.accounts.find(account.id), settings.plans.free);
+    assert.equal(await made(), 1);
+    door.giveBack(admitted);
+    await settled();
+    assert.equal(await made(), 0, 'its go is back');
+  });
+});
+
 describe('a page asking through the front door', () => {
   const check = { token: async ({ fresh }) => (fresh ? 'fresh' : 'kept') };
   const sent = [];
@@ -951,8 +1064,15 @@ describe('a new reel through the front door', () => {
     answers = [];
     const { id } = await failed.json();
     assert.equal((await reels.status(id)).givenBack, true);
-    const device = cookieOf(failed, MADE_COOKIE);
-    for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
+    // the device's cookie lists every reel it made, the failed one among them, and only the failed one is not counted
+    let device = cookieOf(failed, MADE_COOKIE);
+    for (let i = 0; i < 2; i++) {
+      const next = await ask({ ...at, 'x-reel-check': token(), cookie: device });
+      assert.equal(next.status, 200, 'it does not count');
+      device = cookieOf(next, MADE_COOKIE);
+    }
+    assert.equal(device.split('.').length, 4, 'the day and three reels');
+    assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that were made do');
     await written();
   });
 
@@ -1011,6 +1131,42 @@ describe('a new reel through the front door', () => {
     }
     const others = await post('/account/in', { code: `${code[0] === 'A' ? 'B' : 'A'}${code.slice(1)}` }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
     assert.deepEqual([others.status, await others.json()], [422, { error: EMAIL_SAYS.gone }], 'another account\'s link is not taken for this one');
+  });
+
+  it('takes account POSTs only from its own page, and only small ones', async () => {
+    // an Origin of another site, without the sec-fetch-site a browser adds: as an older browser, or anything but one, would send it
+    const raw = (headers, body) => new Promise((ok, fail) => {
+      const req = request(`${local}/account/email`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '192.0.2.94', ...headers } }, (res) => {
+        let text = '';
+        res.on('data', (chunk) => { text += chunk; });
+        res.on('end', () => ok({ status: res.statusCode, body: JSON.parse(text) }));
+      });
+      req.on('error', fail);
+      req.end(body);
+    });
+    mails.length = 0;
+    const foreign = await raw({ origin: 'https://evil.example' }, JSON.stringify({ email: 'lou@example.org', check: token('email') }));
+    assert.deepEqual(foreign, { status: 403, body: { error: 'Ask from the Pixel Reel website.' } });
+    const none = await raw({}, JSON.stringify({ email: 'lou@example.org', check: token('email') }));
+    assert.equal(none.status, 403, 'nor with no Origin at all');
+    const big = await raw({ origin: BASE }, JSON.stringify({ email: 'lou@example.org', check: token('email'), more: 'x'.repeat(5000) }));
+    assert.deepEqual(big, { status: 400, body: { error: EMAIL_SAYS.bad } }, 'a body over 4 KB is not read');
+    assert.equal(mails.length, 0, 'and no email was sent');
+  });
+
+  it('makes only so many new accounts a day from one connection, and still signs in those it has', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.95' };
+    const signIn = async (email) => {
+      const start = await fetch(`${local}/account/google`, { redirect: 'manual' });
+      const sent = new URL(start.headers.get('location'));
+      googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email, email_verified: true })).toString('base64url')}.y`;
+      const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { ...at, cookie: cookieOf(start, GOOGLE_COOKIE) } });
+      return { to: back.headers.get('location'), cookie: cookieOf(back, 'pixelreel_account') };
+    };
+    assert.ok((await signIn('first@gmail.com')).cookie);
+    for (let i = 1; i < ACCOUNTS_PER_CONNECTION; i++) door.joinedBy.add(at['x-forwarded-for']);   // as if it made the rest of the day's
+    assert.deepEqual(await signIn('one-more@gmail.com'), { to: '/#signed=many', cookie: null }, `${ACCOUNTS_PER_CONNECTION} new accounts a day, and no more`);
+    assert.ok((await signIn('first@gmail.com')).cookie, 'an account it already made still signs in');
   });
 
   it('counts a signed-in visitor\'s reels against their plan, not their device or connection', async () => {
@@ -1151,7 +1307,7 @@ describe('a new reel through the front door', () => {
     await money.spend(200 / penceOf(1));
     const stopped = await ask({ ...at, 'x-reel-check': token() });
     assert.equal(stopped.status, 503);
-    assert.equal((await stopped.json()).full, true);
+    assert.deepEqual(await stopped.json(), { error: FULL_SAYS, full: true, back: dayEnds(now), ready: [] }, 'that the day\'s reels are all made, and when it can make more: not that it is paused');
     assert.ok(logged.some((line) => line.startsWith('money: STOP:')));
   });
 

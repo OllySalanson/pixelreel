@@ -370,10 +370,11 @@ async function handleTry(req, res, context) {
   // somebody without an account, as the browser button's are (door.mjs). Only a signed cookie is looked up.
   const free = keepable && context.door ? Boolean(button) || !(await context.door.who(req).catch(() => null)) : false;
   const giveKept = async (judge) => {
-    const tooMany = limits?.kept?.hit(caller, { daily: false });
+    const tooMany = limits?.kept?.check(caller, { daily: false });
     if (tooMany) return { tooMany };
+    const took = limits?.kept?.count(caller, { daily: false });
     const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, onCheck: (cents) => { matched += cents; } });
-    if (!kept) limits?.kept?.undo(caller, { daily: false });   // none is kept: it is written, and counted, as anything else is
+    if (!kept) limits?.kept?.undo(took, { daily: false });   // none is kept: it is written, and counted, as anything else is
     return { kept };
   };
   const sendKept = (kept) => sendJson(res, 200, { id: kept.id, watch: `/r/${kept.id}`, title: kept.title, key: kept.key });
@@ -445,10 +446,12 @@ async function handleTry(req, res, context) {
     admitted = asked.admitted;
   }
   const counted = admitted?.counted ?? caller;
-  // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute
-  let refused = limits?.tries.hit(counted);
-  if (!refused && limits && !(await limits.tries.claim(counted))) {
-    limits.tries.undo(counted);
+  // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute.
+  // `tried` is this reel's own count, which is what is given back if it is (RateLimit.undo), never the visitor's newest
+  let refused = limits?.tries.check(counted);
+  const tried = limits && !refused ? limits.tries.count(counted) : null;
+  if (tried && !(await limits.tries.claim(tried))) {
+    limits.tries.undo(tried);
     refused = dayFullSays(limits.tries.now());
   }
   if (refused) {
@@ -467,7 +470,7 @@ async function handleTry(req, res, context) {
     const { kept } = await giveKept(true);
     if (kept) {
       led?.(null);
-      limits?.tries.undo(counted);
+      limits?.tries.undo(tried);
       context.door?.release(admitted);
       sendKept(kept);
       return;
@@ -481,7 +484,7 @@ async function handleTry(req, res, context) {
     });
   } catch (err) {
     led?.(null);
-    limits?.tries.undo(counted);   // nothing has reached Claude yet
+    limits?.tries.undo(tried);   // nothing has reached Claude yet
     context.door?.release(admitted);
     if (!(err instanceof TryError || err instanceof BusyError)) throw err;
     if (err.paused) { pauseFor(context); sendJson(res, 503, await withReady({ error: err.message, full: true, paused: true })); return; }
@@ -496,10 +499,10 @@ async function handleTry(req, res, context) {
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   led?.(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key }, admitted ? context.door.begun(admitted, begun.id) : {});
-  const job = writeReel(context, begun.id, source, counted, matched, admitted).finally(() => context.writing.delete(job));
+  const job = writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job));
   // what is done if the service stops before it is written (server.finish): its visitor is told, and has their go back
   context.writing.set(job, async () => {
-    limits?.tries.undo(counted, { daily: false });
+    limits?.tries.undo(tried, { daily: false });
     if (admitted) context.door.giveBack(admitted);
     await reels.fail(begun.id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
   });
@@ -625,16 +628,17 @@ const KEEPER = 'the saved reels';
  */
 async function makeBetter(context, question, { place, narrator, allow }) {
   const { reels, limits, pause, money } = context;
-  if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.hit(KEEPER)) return null;
-  if (limits && !(await limits.tries.claim(KEEPER))) { limits.tries.undo(KEEPER); return null; }
+  if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.check(KEEPER)) return null;
+  const tried = limits?.tries.count(KEEPER) ?? null;
+  if (tried && !(await limits.tries.claim(tried))) { limits.tries.undo(tried); return null; }
   // held against the day's safety stop, where the front door is on (money.mjs): past it, none is made today
   const held = money ? await money.hold(HOLD.question) : null;
-  if (held?.refused) { limits?.tries.undo(KEEPER); return null; }
+  if (held?.refused) { limits?.tries.undo(tried); return null; }
   let begun;
   try {
     begun = await reels.begin(WRITING_TITLE, { notes: [question], quiet: true, made: { way: 'saved', place }, narrator });
   } catch (err) {
-    limits?.tries.undo(KEEPER);
+    limits?.tries.undo(tried);
     if (held) money.end(held.ticket);
     if (!(err instanceof BusyError)) throw err;
     return null;
@@ -642,7 +646,7 @@ async function makeBetter(context, question, { place, narrator, allow }) {
   if (held) money.bind(held.ticket, begun.id);
   let fit = false, reach = null;
   const saved = { later: (_question, _id, said) => { fit = said.general; reach = said.reach; } };   // whether it may be shared is all that is wanted: Saved.improve keeps it
-  await writeReel({ ...context, saved }, begun.id, { kind: 'notes', notes: [question], language: null, narrator, where: { place, zone: null } }, KEEPER);
+  await writeReel({ ...context, saved }, begun.id, { kind: 'notes', notes: [question], language: null, narrator, where: { place, zone: null } }, tried);
   return { id: begun.id, fit, reach };
 }
 
@@ -678,10 +682,12 @@ export function problemsInShort(problems, most = 6) {
 /**
  * Has the writer write the scenes of reel `id` from what the visitor gave, and starts
  * recording them, any pictures nobody has drawn while it is (Reels.pictured); or gives up on
- * the reel, saying why in words for whoever is waiting on its page. `matched` is what checking
- * for a reel kept for a question that meant the same cost, in cents, for the day book. Never throws.
+ * the reel, saying why in words for whoever is waiting on its page. `tried` is what the day's
+ * limit counted for it (RateLimit.count), given back where it fails through no doing of its
+ * visitor's. `matched` is what checking for a reel kept for a question that meant the same
+ * cost, in cents, for the day book. Never throws.
  */
-async function writeReel({ reels, writer, limits, log, pause, saved = null, door = null, money = null }, id, source, caller, matched = 0, admitted = null) {
+async function writeReel({ reels, writer, limits, log, pause, saved = null, door = null, money = null }, id, source, tried, matched = 0, admitted = null) {
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
@@ -711,12 +717,12 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)
   } catch (err) {
     saved?.unlead?.(id);
-    if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
+    if (err instanceof TryError && err.free) limits?.tries.undo(tried);   // what never reached Claude is not one of the visitor's goes
     // Claude wrote it wrongly twice, or could not answer a question about now as today's web searches were used up (time hunt F3,
     // 18 Dec 2026): that was not the visitor's doing, so their hour is given back. The day keeps it, as the calls were paid for,
     // so the day's limit still caps what this can cost (bug hunt F3, 12 Dec 2026).
     const ours = err instanceof ReelError || (err instanceof TryError && err.ours);
-    if (ours) limits?.tries.undo(caller, { daily: false });
+    if (ours) limits?.tries.undo(tried, { daily: false });
     if (err instanceof ReelError) log(`try: ${id} written wrongly twice: ${problemsInShort(err.problems)}`);
     if (err instanceof TryError && err.ours) log(`try: ${id} could not be written with today's web searches used up, so it is given back`);
     // and either way, it is not one of their allowance's reels (door.mjs): what it cost stays counted in the day's money

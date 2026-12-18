@@ -1431,9 +1431,10 @@ describe('the service limits', () => {
     limit.hit('b');
     limit.hit('c');
     assert.equal(limit.full(), true);
-    assert.equal(limit.hit('a', { daily: false }), null, 'what costs nothing is not turned away by a full day');
+    assert.equal(limit.check('a', { daily: false }), null, 'what costs nothing is not turned away by a full day');
+    const counted = limit.count('a', { daily: false });
     assert.match(limit.hit('a', { daily: false }), /^That is 2 in the last hour from here\./, 'but the hour is the hour');
-    limit.undo('a', { daily: false });
+    limit.undo(counted, { daily: false });
     assert.equal(limit.made(), 2, 'and taking it back leaves the day as it was');
     assert.equal(limit.hit('a', { daily: false }), null);
   });
@@ -1523,7 +1524,8 @@ describe('the service limits', () => {
 
   it('counts an address as its connection: IPv4 as it is, IPv6 by its /64, and anything else as it is', () => {
     const limit = new RateLimit({ perHour: 1, perDay: 100, now: () => 0 });
-    assert.equal(limit.hit('2a02:c7c:1234:5600::1'), null);
+    assert.equal(limit.check('2a02:c7c:1234:5600::1'), null);
+    const counted = limit.count('2a02:c7c:1234:5600::1');
     for (const same of ['2a02:c7c:1234:5600::2', '2A02:0C7C:1234:5600:FFFF::9', '2a02:c7c:1234:5600:1:2:3:4']) {
       assert.match(limit.hit(same) ?? '', /^That is 1 in the last hour from here\./, same);
     }
@@ -1533,8 +1535,8 @@ describe('the service limits', () => {
     assert.equal(limit.hit('203.0.113.10'), null, 'each IPv4 address is its own');
     assert.equal(limit.hit('account Abc'), null);
     assert.equal(limit.hit('account abc'), null, 'an account is counted as it is named');
-    limit.undo('2a02:c7c:1234:5600::77');
-    assert.equal(limit.hit('2a02:c7c:1234:5600::1'), null, 'and taken back by any address of the connection');
+    limit.undo(counted);
+    assert.equal(limit.hit('2a02:c7c:1234:5600::77'), null, 'and once it is taken back, any address of the connection may have it');
   });
 
   it('knows which addresses are in a range', () => {
