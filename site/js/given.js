@@ -56,7 +56,8 @@ const SAYS = {
   pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
-  bigPicture: 'That picture is too big. Try a smaller one, or a screenshot.'
+  bigPicture: 'That picture is too big. Try a smaller one, or a screenshot.',
+  heic: 'That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG.'
 };
 
 /** Something the person can be told, in plain words: what they gave cannot be made into a reel. */
@@ -192,13 +193,23 @@ export function fileKind(bytes) {
 }
 
 /**
+ * True for a HEIC or HEIF photo (what an iPhone, and some Android phones, save), going by what the
+ * browser says it is, its name, or its first bytes (`head`: "ftyp" and a HEIF brand). Safari turns
+ * one into a JPEG when it is chosen; other browsers cannot open one to make it smaller, and Claude
+ * cannot read one, so it is told how to give it as a picture that can be read.
+ */
+const isHeic = (file, head) => /^image\/hei[cf]/.test(file.type ?? '') || /\.hei[cf]$/i.test(file.name ?? '')
+  || (starts(head.subarray(4), 0x66, 0x74, 0x79, 0x70) && /^(heic|heix|heim|heis|hevc|hevx|hevm|hevs)$/.test(String.fromCharCode(...head.subarray(8, 12))));
+
+/**
  * What to say of a file that is not a PDF, a Word document (.docx), a picture or plain
- * writing, going by what the browser says it is, or its name: a recording, a video, a Word file
+ * writing, going by what the browser says it is, or its name: a HEIC photo, a recording, a video, a Word file
  * that cannot be opened (an old .doc, or one locked with a password) and a spreadsheet each
  * have their own way in, and anything else can be saved as a PDF.
  */
-function otherSays(file) {
+function otherSays(file, head) {
   const type = file.type ?? '', name = file.name ?? '';
+  if (isHeic(file, head)) return SAYS.heic;
   if (/^audio\//.test(type) || /\.(mp3|m4a|wav|aac|ogg|oga|opus|flac|wma|amr|aiff?|caf)$/i.test(name)) return SAYS.sound;
   if (/^video\//.test(type) || /\.(mp4|mov|m4v|avi|mkv|webm|wmv|3gp|mpe?g)$/i.test(name)) return SAYS.video;
   if (/wordprocessingml|msword|opendocument\.text/.test(type) || /\.(docx?|docm|odt)$/i.test(name)) return SAYS.word;
@@ -333,11 +344,11 @@ export async function fileGiven(file, { shrink = null } = {}) {
     // a phone's photo is several megabytes: a smaller copy uploads faster and reads just as well
     const sent = shrink && (!kind || file.size > SHRINK_OVER) ? (await shrink(file).catch(() => null)) ?? file : file;
     const now = sent === file ? kind : 'image/jpeg';
-    if (!now) throw new GivenError(SAYS.other);   // a kind of picture this browser cannot open, and Claude cannot either
+    if (!now) throw new GivenError(otherSays(file, head));   // a kind of picture this browser cannot open, and Claude cannot either
     if (sent.size > PICTURE_MAX) throw new GivenError(SAYS.bigPicture);
     return { type: now, file: sent };
   }
-  if (!isWriting(file)) throw new GivenError(otherSays(file));
+  if (!isWriting(file)) throw new GivenError(otherSays(file, head));
   if (file.size > TEXT_MAX * 4) throw new GivenError(SAYS.long);
   return { words: await file.text() };
 }

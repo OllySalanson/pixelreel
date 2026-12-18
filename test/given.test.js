@@ -241,7 +241,17 @@ describe('what the page sends for it', () => {
     const heic = file('IMG_0001.heic', 'image/heic', Buffer.from('\u0000\u0000\u0000\u0018ftypheic'));
     const shrunk = new Blob([JPEG]);
     assert.deepEqual(await sent({ file: heic }, { shrink: async () => shrunk }), { type: 'image/jpeg', body: shrunk });
-    await assert.rejects(requestFor({ file: heic }, { shrink: async () => { throw new Error('cannot open'); } }), (err) => err instanceof GivenError && /a PDF, a Word document, a photo, or plain writing/.test(err.message));
+    // a browser that cannot open it (Chrome, Edge, Firefox) says what to do with a photo, never "Save that as a PDF"
+    const HEIC_SAYS = 'That kind of photo (HEIC) cannot be read here. Take a screenshot of it, or save it as a JPEG.';
+    const told = async (given) => (await requestFor({ file: given }, { shrink: async () => { throw new Error('cannot open'); } }).catch((err) => err));
+    for (const given of [heic, file('IMG_2041.HEIC', 'image/heic', Buffer.from('\u0000\u0000\u0000\u0018ftypmif1')), file('photo.heif', 'image/heif', Buffer.from('x')),
+      file('IMG_2041.HEIC', '', Buffer.from('x')), file('photo', '', Buffer.from('\u0000\u0000\u0000\u0018ftypheix'))]) {
+      const err = await told(given);
+      assert.ok(err instanceof GivenError, given.name);
+      assert.equal(err.message, HEIC_SAYS, `${given.name} (${given.type || 'no type'})`);
+    }
+    // any other picture the browser cannot open is told what can be read, as before
+    assert.match((await told(file('odd.jxl', 'image/jxl', Buffer.from('x')))).message, /a PDF, a Word document, a photo, or plain writing/);
   });
 
   it('sends a Word document as it is, for the service to read, and says so of one too big', async () => {
