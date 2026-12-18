@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { DocxError, isZip, UNPACKED_MAX, wordsOfDocx, wordsOfXml } from '../service/docx.mjs';
+import { DocxError, isZip, LIST_MAX, READ_MS, UNPACKED_MAX, wordsOfDocx, wordsOfXml } from '../service/docx.mjs';
 import { doc, docx, para, RELS, TYPES, zipOf } from './word.js';
 
 // A letter saved by Word: python-docx's template (made in Word, with its styles, theme and
@@ -93,6 +93,37 @@ describe('a Word document', () => {
     // reading stops once there are more letters than wanted
     const stopped = wordsOfXml(doc(para('Ten words.').repeat(1000)), { most: 100 });
     assert.ok(stopped.length > 100 && stopped.length < 200, `${stopped.length} letters`);
+  });
+
+  it('is read in time that grows only with its size, so no small file holds the service', () => {
+    // every other visitor waits while one is read: a file of a kilobyte or so whose parts unpack to tags that never
+    // close once took the square of their size (16 s at 300 KB), whichever of the three parts held them
+    const unclosed = '<w:x '.repeat(40_000);   // 200 KB
+    const timed = (files) => {
+      const file = zipOf({ '[Content_Types].xml': TYPES(), '_rels/.rels': RELS, 'word/document.xml': doc(para('Hello')), ...files });
+      assert.ok(file.length < 5_000, `a small file (${file.length} bytes)`);
+      const start = performance.now();
+      try { wordsOfDocx(file); } catch (err) { if (!(err instanceof DocxError)) throw err; }
+      return performance.now() - start;
+    };
+    for (const part of ['word/document.xml', '_rels/.rels', '[Content_Types].xml']) {
+      const took = timed({ [part]: unclosed });
+      assert.ok(took < 200, `${part} of tags never closed read in ${took.toFixed(0)} ms`);
+    }
+    // a comment, a declaration or a CDATA section never ended, and a "<" in a tag, cost no more, and the words around them are read
+    for (const bit of ['<!--', '<?', '<![CDATA[', '<w:p <w:t>']) {
+      const took = timed({ 'word/document.xml': doc(`${para('Before')}${bit.repeat(40_000)}`) });
+      assert.ok(took < 200, `${JSON.stringify(bit)} read in ${took.toFixed(0)} ms`);
+    }
+    assert.equal(wordsOfXml(doc(`${para('Before')}<!-- never ended${para('After')}`)), 'Before\nAfter');
+    assert.equal(wordsOfXml(doc(`${para('Before')}<w:x <w:y>${para('After')}`)), 'Before\nAfter');
+    // a package's lists are a few kilobytes: more than LIST_MAX is not read at all
+    assert.throws(() => wordsOfDocx(docx(para('Hello'), { '_rels/.rels': ' '.repeat(LIST_MAX + 1) })), (err) => err instanceof DocxError && err.why === 'big');
+    // and a document that is all tags, as much as may be unpacked, is turned away once it has taken READ_MS
+    const start = performance.now();
+    assert.throws(() => wordsOfDocx(docx('<w:p>'.repeat(UNPACKED_MAX / 5 - 100))), (err) => err instanceof DocxError && err.why === 'big');
+    const took = performance.now() - start;
+    assert.ok(took < READ_MS * 3, `turned away in ${took.toFixed(0)} ms`);
   });
 
   it('has nothing to say for a document of pictures alone', () => {
