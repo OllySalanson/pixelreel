@@ -640,9 +640,11 @@ export class Reels {
    * It waits its turn to be recorded as any reel does. Throws a BusyError if too many reels are waiting for that reader.
    * With `spare`, the asker never chose that reader, so is not kept waiting for them: where they cannot read it, or have
    * read nothing in SPARE_WAIT, the copy is given as it is kept (asKept()).
+   * With `alongside`, the same scenes are being read by that reader for another reel already: this one is not lined up to be
+   * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false } = {}) {
-    if (reader && this.full(reader)) throw new BusyError();
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false } = {}) {
+    if (reader && !alongside && this.full(reader)) throw new BusyError();
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
     const names = there.filter((name) => name !== READING && !(reader && (name.startsWith('audio/') || name === 'video.mp4')));
@@ -677,7 +679,7 @@ export class Reels {
     await this.save(status);
     const key = owned ? await this.keyFor(id) : null;
     await this.book(id, noted);
-    if (reader) this.enqueue(this.voiceJob(status));
+    if (reader && !alongside) this.enqueue(this.voiceJob(status));
     else if (status.video === 'queued') this.enqueue({ id, kind: 'video' });
     return key ? { ...status, key } : status;
   }
@@ -1227,6 +1229,29 @@ export class Reels {
     if (!filmed && this.videoAfterVoice) this.enqueue({ id, kind: 'video' });   // lined up before it reads ready, as at the end of a voice job
     await ready;
     return true;
+  }
+
+  /**
+   * Gives reel `id`, made to be read alongside reel `leader` (adopt() with `alongside`), as much of leader's reading as is
+   * recorded, so that it may be played as early as leader may (early()). `had` are the recordings it has already, and is
+   * added to. Leader's state: once it is no longer being recorded, nothing is given.
+   */
+  async follow(id, leader, had) {
+    const status = await this.status(leader);
+    if (status?.state !== 'recording') return status?.state ?? null;
+    const manifest = await this.manifest(leader);
+    if (!manifest?.clips?.length) return status.state;
+    for (const clip of manifest.clips) {
+      if (had.has(clip.file)) continue;
+      const bytes = await this.store.get(`reels/${leader}/audio/${clip.file}`);
+      if (!bytes) return status.state;   // being taken away: the next look will say
+      await this.put(id, `audio/${clip.file}`, bytes);
+      had.add(clip.file);
+    }
+    await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: manifest.clips }));
+    const { recorded, lines, since, spoken, spokenAt } = status;
+    await this.update(id, { state: 'recording', recorded, lines, since, spoken, spokenAt });
+    return status.state;
   }
 
   /**

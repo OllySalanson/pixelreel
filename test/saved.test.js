@@ -1052,6 +1052,10 @@ describe('a kept reel in another voice', () => {
       const reader = !voice || fell ? { engine: 'pocket', voice: 'peter_yearsley' } : voice;
       read.push(readerOf(reader));
       for (const clip of clips) writeFileSync(join(dir, 'audio', clip.file), `${reader.voice} ${clip.text}`);
+      if (how.held && voice) {   // its first line read, and the rest held back until the test lets it go
+        onLine(1, clips.length, clips[0]);
+        await how.held;
+      }
       writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...reader, clips }));
       return fell ? { peter: true } : {};
     };
@@ -1096,6 +1100,52 @@ describe('a kept reel in another voice', () => {
     assert.equal(readerOf(JSON.parse(await store.get(`${at}/audio/manifest.json`))), 'imogen', 'the one kept is as it was');
     assert.equal((await ask('imogen')).state, 'ready');
     assert.equal(entry.scenes, 2);
+  });
+
+  it('is read once however many ask for it in that voice while it is read, each given that reading as it comes', async () => {
+    const { store, reels, saved, read, said, how } = await keeping('voices-at-once');
+    let free = () => {};
+    how.held = new Promise((ok) => { free = ok; });
+    const given = await Promise.all([1, 2, 3].map(() => saved.give(question, { narrator: 'hugh' })));
+    assert.equal(new Set(given.map((one) => one.id)).size, 3, 'a reel of their own each');
+    assert.ok(given.every((one) => one.key && one.state === 'queued' && one.narrator === 'hugh'));
+    const recording = async (id) => {
+      for (let tries = 0; (await reels.status(id))?.state !== 'recording'; tries++) {
+        assert.ok(tries < 500, `${id} is never recording`);
+        await new Promise((ok) => { setTimeout(ok, 2); });
+      }
+    };
+    await Promise.all(given.map((one) => recording(one.id)));
+    for (const one of given) assert.equal((await reels.early(one.id))?.clips.length, 1, 'each may play the first line as soon as it is read');
+    const late = await saved.give(question, { narrator: 'hugh', chosen: false });
+    assert.equal(late.narrator, 'hugh', 'one a moment later, who chose nobody, joins it too');
+    free();
+    await reels.idle();
+    await saved.settled();
+    assert.deepEqual(read, ['imogen', 'hugh'], 'read once');
+    for (const one of [...given, late]) {
+      const now = await reels.status(one.id);
+      assert.deepEqual([now.state, now.narrator, now.reread], ['ready', 'hugh', undefined]);
+      assert.match(String(await store.get(`reels/${one.id}/audio/clip1.mp3`)), /^hugh_32 /);
+    }
+    assert.equal(said.filter((line) => /kept in Hugh's voice/.test(line)).length, 1, 'and kept once');
+    assert.equal((await saved.give(question, { narrator: 'hugh' })).state, 'ready', 'and given at once after');
+    assert.equal(read.length, 2);
+  });
+
+  it('is given in the voice it was kept in to everyone who joined a reading that went', async () => {
+    const { store, reels, saved, read, how, at } = await keeping('voices-at-once-gone');
+    let free = () => {};
+    how.held = new Promise((ok) => { free = ok; });
+    const [first, second] = await Promise.all([1, 2].map(() => saved.give(question, { narrator: 'hugh' })));
+    await reels.remove(first.id);
+    free();
+    await reels.idle();
+    await saved.settled();
+    const now = await reels.status(second.id);
+    assert.deepEqual([now.state, now.narrator, read], ['ready', 'imogen', ['imogen', 'hugh']], 'nothing more is paid for');
+    assert.match(String(await store.get(`reels/${second.id}/audio/clip0.mp3`)), /^imogen_32 /);
+    assert.deepEqual(await store.list(`${at}.hugh`), []);
   });
 
   it('goes when the reel is made again', async () => {
