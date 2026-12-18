@@ -768,6 +768,70 @@ describe('the reels service', () => {
     assert.equal((await later.status(writing.id)).state, 'failed', 'after another restart it is one that was cut short');
   });
 
+  it('picks up a reel a deploy left waiting by reading only the reels not finished, however many are kept (scale hunt F1)', async () => {
+    const store = freshStore();
+    const first = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    await first.resume();   // a start once the marks are kept: every unfinished reel has one from now on
+    for (let i = 0; i < 50; i++) {
+      await Promise.all(Array.from({ length: 100 }, () => {
+        const id = newId();
+        return store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: 'Done', scenes: 1, state: 'ready', seconds: 9, created: '2026-12-01T00:00:00.000Z', video: 'ready' }));
+      }));
+    }
+    const left = new Reels({ store, record: () => new Promise(() => {}), video: fakeVideo });
+    const { id } = await left.create(tea);   // its recording never finishes: a deploy stopped the copy
+    while ((await left.status(id)).state !== 'recording') await new Promise((ok) => setImmediate(ok));
+    const read = [], get = store.get.bind(store), folders = store.folders.bind(store);
+    store.get = async (key) => { read.push(key); return get(key); };
+    store.folders = async (prefix) => { read.push(`folders ${prefix}`); return folders(prefix); };
+    const after = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    assert.deepEqual(await after.resume(), { queued: 1, failed: 0 });
+    assert.ok(read.length <= 3, `it read ${read.length} files to find it: ${read.slice(0, 5).join(', ')}`);
+    await after.idle();
+    assert.equal((await after.status(id)).state, 'ready');
+    assert.deepEqual(await store.list('making'), ['making/since.json'], 'once it is ready, its mark goes');
+  });
+
+  it('looks at every reel at the first start with the marks, as a copy before them left none, and marks what it picks up', async () => {
+    const store = freshStore();
+    const id = newId(), video = newId();
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: 'Left', scenes: 1, state: 'queued', seconds: 0, created: '2026-12-18T00:00:00.000Z', video: 'none' }));
+    await store.put(`reels/${id}/reel.json`, JSON.stringify(tea));
+    await store.put(`reels/${video}/status.json`, JSON.stringify({ id: video, title: 'Filmed', scenes: 1, state: 'ready', seconds: 9, created: '2026-12-18T00:00:00.000Z', video: 'queued' }));
+    await store.put(`reels/${video}/reel.json`, JSON.stringify(tea));
+    const first = new Reels({ store, record: () => new Promise(() => {}), video: () => new Promise(() => {}) });
+    assert.deepEqual(await first.resume(), { queued: 2, failed: 0 }, 'neither has a mark, and both are found');
+    assert.deepEqual((await store.list('making')).sort(), [`making/${id}`, `making/${video}`, 'making/since.json'].sort(), 'each picked up is marked, so a stop before it is done leaves it for the next');
+    const second = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    const folders = store.folders;
+    store.folders = async () => assert.fail('the next start reads the marks alone');
+    assert.deepEqual(await second.resume(), { queued: 2, failed: 0 });
+    store.folders = folders;
+    await second.idle();
+    assert.equal((await second.status(id)).state, 'ready');
+    assert.equal((await second.status(video)).video, 'ready');
+    assert.deepEqual(await store.list('making'), ['making/since.json'], 'and once both are done, nothing is marked');
+  });
+
+  it('marks a reel while it is not finished, and clears a mark whose reel is done or deleted', async () => {
+    const store = freshStore();
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    await reels.resume();
+    const writing = await reels.begin('Being written');
+    assert.deepEqual((await store.list('making')).sort(), [`making/${writing.id}`, 'making/since.json'].sort(), 'marked before its status says it is being written');
+    await reels.remove(writing.id);
+    const kept = await reels.create(tea);
+    await reels.idle();
+    assert.equal((await reels.status(kept.id)).video, 'ready');
+    assert.deepEqual(await store.list('making'), ['making/since.json'], 'deleted, or done with its video, it has no mark');
+    // a mark left over, by a copy stopped between a reel's last status and taking its mark away, is cleared at the next start
+    await store.put(`making/${kept.id}`, '1');
+    const gone = newId();
+    await store.put(`making/${gone}`, '1');
+    assert.deepEqual(await new Reels({ store, record: fakeRecord, video: fakeVideo }).resume(), { queued: 0, failed: 0 });
+    assert.deepEqual(await store.list('making'), ['making/since.json']);
+  });
+
   it('never asks Hugging Face for anything at run time: the image has every model built in', () => {
     const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
     const offline = docker.search(/^ENV HF_HUB_OFFLINE=1 /m);

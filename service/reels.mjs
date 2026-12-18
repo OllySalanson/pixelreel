@@ -129,6 +129,18 @@ export const RESTARTED_SAYS = 'Pixel Reel was restarted while it was being writt
  */
 export const HANDOVER_MS = 30_000;
 
+/**
+ * Where each reel that is not finished has a mark in the store, `making/<id>`: put before its status says it is being written,
+ * waiting for its voice or for its video, and taken away once it says it is done. resume() reads these, not every reel there
+ * is: at each start it read the status of every reel ever kept, one at a time, 43 ms each, so a reel a deploy left waiting
+ * for its voice waited 21 minutes at 30,000 reels (scale hunt F1, 18 Dec 2026).
+ */
+export const MAKING = 'making';
+/** Written once every unfinished reel has its mark: until then a start looks at every reel, as builds before the marks left none (resume()). */
+const MAKING_SINCE = `${MAKING}/since.json`;
+/** True if reel `status` is not finished: a start must pick it up (resume()). One the service makes for itself is, until it is deleted. */
+export const unfinished = (status) => Boolean(status) && (status.quiet === true || ['writing', 'queued', 'recording'].includes(status.state) || ['queued', 'making'].includes(status.video));
+
 /** Too many jobs are waiting: the reel is not made, and the person should try again soon. */
 export class BusyError extends Error {
   constructor() {
@@ -402,6 +414,7 @@ export class Reels {
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.checks = new Map();  // and what the fact check says of each whose words are written: checkFacts()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
+    this.marked = new Map();  // the reels whose mark in MAKING is put, or being put, by this copy: as it is put (mark())
     this.waking = null;       // ends the wait before what a copy before left is picked up: wake()
     // the visitors' reels begun here and still being written, with who is to read each: each will want a voice, so they count
     // towards full() as those already waiting for one do (launch crowd, 18 Dec 2026: 80 let in at once, 77 waiting)
@@ -1216,6 +1229,8 @@ export class Reels {
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
     this.queue = this.queue.filter((job) => job.id !== id);
     await this.store.remove(`reels/${id}`);
+    this.marked.delete(id);
+    await this.store.remove(`${MAKING}/${id}`);
     return true;
   }
 
@@ -1244,23 +1259,50 @@ export class Reels {
    * copy that was making them has gone (wake): before, this would fail a reel it is still writing,
    * and record twice one it is recording. A reel begun here, or picked up before, is this copy's
    * own, and left alone. Returns how many jobs it queued again and how many reels it failed, for the log.
+   *
+   * Only the reels marked as not finished are looked at (MAKING), however many reels are kept; a mark whose reel is done, or
+   * has gone, is taken away. The first start after the marks began looks at every reel, as the copy before left none, marks
+   * each it picks up, and then says that every unfinished reel has its mark (MAKING_SINCE).
    */
   async resume() {
     let queued = 0, failed = 0;
-    for (const id of await this.store.folders('reels')) {
+    const every = !(await this.store.get(MAKING_SINCE));
+    const ids = every ? await this.store.folders('reels') : (await this.store.list(MAKING)).map((key) => key.slice(MAKING.length + 1)).filter(isId);
+    for (const id of ids) {
       if (this.made.has(id)) continue;
+      if (!every && !this.marked.has(id)) this.marked.set(id, Promise.resolve());   // its mark is there: taken away once it is done
       const status = await this.status(id);
-      if (!status) continue;
+      // done, or gone: nothing to pick up, and its mark, if it has one, is left over from a copy stopped between the two
+      if (!unfinished(status)) { if (!every) await this.unmark(id); continue; }
       // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again
       if (status.quiet) { await this.remove(id); continue; }
       if (status.state === 'writing') { await this.fail(id, RESTARTED_SAYS); failed++; continue; }
+      await this.mark(id);   // marked, if the copy before did not, so that a stop before it is done leaves it for the next
       if (status.state === 'queued' || status.state === 'recording') this.enqueue(this.voiceJob(status));
-      else if (status.video === 'queued' || status.video === 'making') this.enqueue({ id, kind: 'video', ...(status.videoAsked ? { asked: true } : {}) });
-      else continue;
+      else this.enqueue({ id, kind: 'video', ...(status.videoAsked ? { asked: true } : {}) });
       this.made.add(id);   // this copy's now: looked at again, it is left alone, as it is being made here
       queued++;
     }
+    if (every) await this.store.put(MAKING_SINCE, JSON.stringify({ since: new Date(this.now()).toISOString() }));
     return { queued, failed };
+  }
+
+  /** Puts reel `id`'s mark in MAKING, unless this copy has (or is putting it): resolves once it is there. */
+  mark(id) {
+    if (!this.marked.has(id)) {
+      const put = this.store.put(`${MAKING}/${id}`, '1').catch((err) => {
+        if (this.marked.get(id) === put) this.marked.delete(id);   // tried again at the next change
+        throw err;
+      });
+      this.marked.set(id, put);
+    }
+    return this.marked.get(id);
+  }
+
+  /** Takes reel `id`'s mark in MAKING away. */
+  async unmark(id) {
+    this.marked.delete(id);
+    await this.store.remove(`${MAKING}/${id}`);
   }
 
   /** Starts no more jobs: resolves once those in hand are done. resume() picks up the rest on the next start. */
@@ -1277,8 +1319,16 @@ export class Reels {
     while (this.active.size) await Promise.all([...this.active].map((job) => job.over));
   }
 
+  /**
+   * Keeps reel `status` as it is, with its mark in MAKING in step: put before a status that is not finished is written, and
+   * taken away only once one that is has been, so a stop between the two never leaves an unfinished reel that resume()
+   * cannot find, only a mark that it clears.
+   */
   async save(status) {
+    const making = unfinished(status);
+    if (making && !this.removed.has(status.id)) await this.mark(status.id);
     await this.put(status.id, 'status.json', JSON.stringify(status, null, 2));
+    if (!making && this.marked.has(status.id)) await this.unmark(status.id);
   }
 
   /**
