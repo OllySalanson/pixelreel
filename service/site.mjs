@@ -731,7 +731,7 @@ const NO_SIGN_UP_YET = 'No sign-up to start';
  * The reels the website plays that say there are no accounts, or nothing to sign up for, and the copy of each that is
  * played instead while the front door is on: where it is on at all (`accounts`), or where somebody may be asked to sign
  * in (`signUp`, Door.page), as doorWords says the pages' own words. Each copy is its reel with only those words changed,
- * in the same voice; the privacy reel's leaves out its scene of who you are until that scene's new words are recorded.
+ * in the same voice; the privacy reel's tells who you are in the privacy page's own words (privacyDoor).
  */
 const DOOR_REELS = { 'site-privacy': ['site-privacy-door', 'accounts'], 'site-how-here': ['site-how-here-door', 'signUp'], 'site-how-more': ['site-how-more-door', 'signUp'] };
 

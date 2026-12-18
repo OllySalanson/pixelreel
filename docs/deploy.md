@@ -358,9 +358,8 @@ each step changing nothing a visitor sees until the last:
 6. **The privacy page's reel**: the pages and reels that said there are no accounts, or nothing to sign up for, say
    otherwise while the door is on, as the door chooses (`doorWords` and `doorReel` in `service/site.mjs`: How it works,
    Add to your phone, the press kit, and `reels/site-privacy-door`, `site-how-here-door`, `site-how-more-door`, played
-   instead of their reels). The privacy reel's copy leaves out its scene of who you are, and says nothing untrue
-   without it, until that scene is put back as its third with the privacy page's own words (`privacyDoor`) and
-   recorded (`npm run voices site-privacy-door`).
+   instead of their reels). The privacy reel's copy tells who you are in the privacy page's own words (`privacyDoor`).
+   Nothing is left to do here.
 7. **Switch it on**, with the amounts decided:
 
    ```sh
