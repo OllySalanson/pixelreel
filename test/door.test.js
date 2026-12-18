@@ -1026,7 +1026,7 @@ describe('a new reel through the front door', () => {
     for (let i = 0; i < 4; i++) said.push((await ask({ ...at, cookie: account, 'x-reel-check': token() })).status);
     assert.deepEqual(said, [200, 200, 200, 429]);
     const full = await ask({ ...at, cookie: account, 'x-reel-check': token() });
-    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true, back: dayEnds(Date.now()), ready: [] }, 'with when they come back, as a full day says');
+    assert.deepEqual(await full.json(), { error: ACCOUNT_FULL_SAYS.day, full: true, account: true, back: dayEnds(now), ready: [] }, 'with when they come back, as a full day says');
     assert.equal((await (await fetch(`${local}/account`, { headers: { cookie: account } })).json()).left, 0);
     await written();
   });
