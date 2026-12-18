@@ -2121,7 +2121,9 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   themselves. The service logs once how many addresses arrive (never the addresses), and
   says if that is not what the setting expects.
 - With 20 reels waiting for Peter, or 60 for Speechify, it asks people to try again in a few
-  minutes, and offers the reels that are ready, which still play at once, as a full day does
+  minutes; a reel still being written counts as waiting, as it will be in a moment (80 pressed in
+  the same second were all let in, the last waiting nearly 8 minutes: launch crowd, 18 Dec 2026).
+  It offers the reels that are ready, which still play at once, as a full day does
   (`503 { error, full: true, busy: true }`). Videos, and the reels the service makes for itself, keep nobody out
   ([A rush of visitors](#a-rush-of-visitors)).
 - Every one of these counts, and every day's cap on what costs money (the searches, the critic, the fact check, the

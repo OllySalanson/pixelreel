@@ -1255,6 +1255,24 @@ describe('a reel that is still being written', () => {
     const full = new Reels({ store, record: fakeRecord, video: async () => {}, maxQueue: 0 });
     await assert.rejects(full.begin('Your reel'), /busy recording/);
   });
+
+  it('counts the reels still being written towards how many are waiting, so a crowd pressing at once is not all let in', async () => {
+    // 80 pressed in the same second were all let in, 77 waiting for a voice where 60 was the most (launch crowd, 18 Dec 2026)
+    const held = new Reels({ store, record: () => new Promise(() => {}), video: async () => {}, maxQueue: 2 });
+    await held.begin('A reel kept ready', { quiet: true });   // the service's own keeps nobody out
+    const first = await held.begin('Your reel'), second = await held.begin('Your reel');
+    await assert.rejects(held.begin('Your reel'), /busy recording/, 'two being written: the next is told at once');
+    await held.fail(first.id, 'Claude could not write that reel.');
+    await held.write(second.id, tea);   // written, and read at once: the one being read waits for nothing
+    const third = await held.begin('Your reel'), fourth = await held.begin('Your reel');
+    await assert.rejects(held.begin('Your reel'), /busy recording/);
+    await held.write(third.id, tea);
+    await assert.rejects(held.begin('Your reel'), /busy recording/, 'one written and waiting for its voice, one being written');
+    await held.remove(fourth.id);
+    await held.begin('Your reel');
+    await assert.rejects(held.begin('Your reel'), /busy recording/);
+    assert.equal(held.writing.size, 1);
+  });
 });
 
 describe('where a visitor is', () => {
