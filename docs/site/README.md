@@ -8597,3 +8597,13 @@ it works at 390, all 27 settings all well, and `scripts/site-press.js` on the ho
 | On a 390 phone: the panel as it opens, and after pressing Japanese. |
 | --- |
 | ![Two phone pictures of the panel called Voice. Left, twenty-three accent buttons in eight rows, British gold with a tick, and under them Imogen, gold with a tick, Hugh and Benjamin, each with a Hear button. Right, Japanese gold, and under the buttons only Tsumugi, a woman, and Saku, a man.](log/v413-accents-phone.jpg) |
+
+### Version 414
+
+- **A file the paperclip turns away is said where the visitor is looking.** The words (an iPhone's
+  HEIC photo, an old Word file, one too big) are under the box, and on a 320 or 360 phone that was
+  under the foot of the screen, so picking the file looked as if nothing happened. Now the page goes
+  down just far enough to show them, as it does for a file that is taken.
+
+Looked at on the flow stand at 320, 360 and 390 wide; `scripts/site-press.js` now picks a HEIC
+photo and checks its words are in sight.

@@ -931,6 +931,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       held = await fileGiven(file, { shrink: shrinkPicture });
     } catch (err) {
       says.textContent = err instanceof GivenError ? err.message : 'That could not be read. Try another.';
+      // what it says is under the box, which on a small phone is under the foot of the screen: a photo from an iPhone
+      // (HEIC) or an old Word file turned away there looked as if the paperclip did nothing, as a good one's chip is
+      // brought into sight and this was not (looks round of 18 Dec 2026, 320 to 390 wide)
+      says.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
       return;
     }
     if (held.file) {

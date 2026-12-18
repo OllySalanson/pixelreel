@@ -156,6 +156,24 @@
     }
   }
 
+  // a file the paperclip turns away (an iPhone's HEIC photo) is said where the visitor is looking: under the box, it was
+  // under the foot of a small phone's screen, and the paperclip looked as if it did nothing (looks round of 18 Dec 2026)
+  const files = document.getElementById('mynotes-files'), says = document.getElementById('mynotes-says');
+  if (files && says && document.getElementById('mynotes-file')?.offsetWidth > 0) {
+    did.push('a file turned away');
+    scrollTo({ top: 0, behavior: 'instant' });
+    const given = new DataTransfer();
+    given.items.add(new File([new Uint8Array(64)], 'IMG_4021.HEIC', { type: 'image/heic' }));
+    files.files = given.files;
+    files.dispatchEvent(new Event('change'));
+    for (let i = 0; i < 20 && !says.textContent; i++) await wait(100);
+    await wait(900);   // a smooth scroll to it
+    const box = says.getBoundingClientRect();
+    check('a HEIC photo, turned away, was not said so', Boolean(says.textContent));
+    check(`a file turned away was said ${Math.round(box.bottom - innerHeight)}px under the foot of the screen`, box.bottom <= innerHeight + 1);
+    says.textContent = '';
+  }
+
   // put everything back
   if (voice) Object.assign(voice, real);
   for (const key of Object.keys(root.dataset)) if (!(key in before)) delete root.dataset[key];
