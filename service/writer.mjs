@@ -13,7 +13,7 @@ import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { cents4, centsOf } from './costs.mjs';
 import { TOPICS, topicOf } from './daybook.mjs';
-import { DEEPER, spokenWords, thinness } from './depth.mjs';
+import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
@@ -514,7 +514,7 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * a paper about somebody's health, money or rights it gives up to Claude as a HandOver, asked first whether it is one (CAREFUL);
  * and a reel it files under one of `leaves` (TOPICS, such as "health") it gives up to Claude the same way.
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, thin = pictures === 'cards' ? null : thinness } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -737,6 +737,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   };
   /** What a reel it wrote lacks in depth, which it is then asked for again (writeChecked): thinness in depth.mjs. */
   if (thin) write.thin = thin;
+  /** What a reel it wrote says that wastes the viewer's time, which it is then asked to put right (writeChecked): padding in depth.mjs. */
+  if (padded) write.padded = padded;
   /** Whether a page a request names is read here for it. */
   write.reads = Boolean(readPage);
   /** Whether it may write from a file. */
@@ -848,6 +850,7 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapW
   };
   timed.made = other.made;
   timed.thin = other.thin;
+  timed.padded = other.padded;
   const byClaude = async (source, opts) => {
     if (now() < awayUntil) throw away();
     try {
@@ -858,6 +861,7 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapW
   };
   byClaude.made = claude.made;
   byClaude.thin = claude.thin;
+  byClaude.padded = claude.padded;
   const write = (source, opts) => byClaude(source, opts);
   // a PDF is measured by Claude first, for nothing: turned away, that PDF fails alone
   write.fits = claude.fits && (async (source) => {
@@ -890,13 +894,15 @@ function whyOf(err) {
  * A reel its writer finds thin as first written (`thin`, thinness in depth.mjs) it is asked for once again, deeper, and that one is taken
  * only if it says more, so that being thin never loses a reel nor hands it over. Never one that was looked up (or that says it could not be):
  * asked again, its writer has not the pages to add from, and would have to guess. What was shown of it stays on its page
- * meanwhile. `onThin(lacks)` is told.
+ * meanwhile. `onThin(lacks)` is told. A reel that wastes the viewer's time as first written (`padded`, padding in depth.mjs: an
+ * opening that says what the reel will do) is sent back once to have that put right, as it goes deeper where it is thin
+ * too, and the one mended is taken only if it wastes less. `onPadded(problems)` is told.
  * `onCost(cents)` is told what each reply cost as it comes, whatever becomes of the reel (the front door's money, money.mjs).
  * `onAgain(problems)` is told of a reel sent back to be put right, and `onHandOver({ model, why, to })` of one handed to
  * another writer, which starts again: what was shown of it so far is gone. Resolves with what `check` gave; throws what
  * the last writer to try threw.
  */
-export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onAgain = () => {}, onHandOver = () => {}, onCost: told = () => {} }) {
+export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onPadded = () => {}, onAgain = () => {}, onHandOver = () => {}, onCost: told = () => {} }) {
   const writers = writer.writers?.(source) ?? [writer];
   let cents = 0, from = null;
   const onCost = (spent) => { cents += spent; told(spent); };
@@ -918,12 +924,17 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
       handOver(err);
       continue;
     }
-    const lacks = looked ? [] : write.thin?.(reel, source) ?? [];
+    const lacks = looked ? [] : write.thin?.(reel, source) ?? [], padded = write.padded?.(reel, source) ?? [];
+    const shown = reel.scenes?.length ?? 0, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already
     if (lacks.length) {
       onThin(lacks);
-      const shown = reel.scenes.length, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already
-      const more = await write(source, { ...asked, onProgress: onMore, before: reel, problems: lacks, deeper: true }).then(named, () => null);   // whatever goes wrong, there is a reel
+      // what it says that wastes time is put right as it goes deeper, in the same turn
+      const more = await write(source, { ...asked, onProgress: onMore, before: reel, problems: [...lacks, ...padded], deeper: true }).then(named, () => null);   // whatever goes wrong, there is a reel
       if (more && spokenWords(more) > spokenWords(reel)) reel = more;
+    } else if (padded.length) {
+      onPadded(padded);
+      const more = await write(source, { ...asked, onProgress: onMore, before: reel, problems: padded }).then(named, () => null);   // whatever goes wrong, there is a reel
+      if (more?.scenes?.length && write.padded(more, source).length < padded.length) reel = more;
     }
     try {
       return await check(reel, by(), given);

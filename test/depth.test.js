@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ReelError } from '../src/reel.js';
-import { AIM, DEEPER, repeats, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
+import { AIM, DEEPER, padding, repeats, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
 import { weakness } from '../service/older.mjs';
-import { EXAMPLE_ANSWER, formatGuide } from '../service/mcp.mjs';
+import { EXAMPLE_ANSWER, EXAMPLE_STAGE_REEL, formatGuide } from '../service/mcp.mjs';
+import { QUESTION } from '../service/prompts.mjs';
 import { createWriter, eitherWriter, HandOver, writeChecked } from '../service/writer.mjs';
 
 const notes = (...said) => ({ kind: 'notes', notes: said });
@@ -57,6 +58,28 @@ describe('a reel too thin for its question', () => {
     assert.deepEqual(weakness(THIN, question), [`70 words said, fewer than ${THIN_WORDS}`]);
     assert.deepEqual(weakness(DEEP, question), []);
     assert.deepEqual(weakness(THIN, notes('chameleons, in three scenes')), []);
+  });
+});
+
+describe('a reel that wastes its viewer\'s time', () => {
+  // what Claude wrote on 18 Dec 2026, its first scene saying nothing; and Muse Ember's Moon, its answer said twice more
+  const PENSION = reelOf('How much is the state pension? Here\'s the figure for this tax year, and why not everyone gets it.', ...EXAMPLE_ANSWER.slice(1));
+  const STAMP = reelOf('You want to know what a first class stamp costs. Here\'s the answer, and what it buys you.', ...EXAMPLE_ANSWER.slice(1));
+  const LETTER = reelOf('This is a letter from your letting agent about your rent. Here\'s what it says, and what you can do.', ...EXAMPLE_ANSWER.slice(1));
+
+  it('is one that opens on the question said back, or on word of what it will do', () => {
+    assert.match(padding(PENSION, notes('How much is the state pension?'))[0], /^Scene 1 does not say it: "Here's the figure for this tax year, and why not everyone gets it\." says what the reel will do\. Make scene 1 the answer itself/);
+    assert.match(padding(STAMP, notes('How much does a first class stamp cost?'))[0], /"You want to know what a first class stamp costs\." says what the reel will do/);
+    assert.match(padding(reelOf('Why is the sky blue?', 'Air scatters blue light most.'), notes('Why is the sky blue?'))[0], /"Why is the sky blue\?" asks the question back/);
+    assert.match(padding(LETTER, { kind: 'text', text: 'a letter', file: { kind: 'pdf' } })[0], /"Here's what it says, and what you can do\." says what the reel will do\. Make scene 1 what matters most/, 'any reel, not only a question\'s');
+    assert.deepEqual(padding(reelOf('Finding it hard to pay? Ring them.'), { kind: 'text', text: 'a letter' }), [], 'a question in a paper\'s opening is no question said back');
+  });
+
+  it('is never the guide\'s own examples, nor a reel in another language', () => {
+    assert.deepEqual(padding(DEEP, question), []);
+    assert.deepEqual(padding(EXAMPLE_STAGE_REEL, { kind: 'text', text: 'my gas bill' }), []);
+    assert.deepEqual(padding(PENSION, { ...notes('How much is the state pension?'), language: 'french' }), []);
+    assert.match(QUESTION, /the first scene is the answer, from its first word, never the question said back/);
   });
 });
 
@@ -140,6 +163,27 @@ describe('a thin reel, sent back', () => {
     assert.deepEqual(JSON.parse(before.content), THIN);
     assert.ok(back.content.startsWith(DEEPER) && back.content.includes('70 spoken words in 5 scenes'));
     assert.equal(createWriter({ client, pictures: 'cards' }).thin, undefined, 'the cards are as they were');
+  });
+
+  it('wastes no time: sent back once, with what is wrong, even where it was looked up, and kept only where it wastes less', async () => {
+    const pension = notes('How much is the state pension?');
+    const opens = reelOf('How much is the state pension? Here\'s the figure, and why.', ...EXAMPLE_ANSWER.slice(1)), answered = DEEP;
+    const told = [];
+    const write = Object.assign(async (source, how) => { told.push(how); how.onSearch({ searches: 1, spent: false }); return told.length === 1 ? opens : answered; }, { made: { model: 'claude' }, thin: thinness, padded: padding });
+    const padded = [];
+    const { reel } = await writeChecked(write, pension, { check: async (one) => ({ reel: one }), onPadded: (problems) => padded.push(problems) });
+    assert.deepEqual([reel, told.length, told[1].before, told[1].deeper, padded.length], [DEEP, 2, opens, undefined, 1]);
+    assert.match(told[1].problems[0], /^Scene 1 does not say it/);
+    const worse = Object.assign(async () => opens, { made: { model: 'claude' }, thin: thinness, padded: padding });
+    assert.deepEqual((await writeChecked(worse, pension, { check: async (one) => ({ reel: one }) })).reel, opens, 'no better mended: as it was');
+    const thin = reelOf('How much is the state pension? Here\'s why.', 'It is £241.');
+    const both = Object.assign(async (source, how) => { both.asked.push(how); return both.asked.length === 1 ? thin : DEEP; }, { asked: [], made: { model: 'ember' }, thin: thinness, padded: padding });
+    await writeChecked(both, pension, { check: async (one) => ({ reel: one }) });
+    assert.deepEqual([both.asked.length, both.asked[1].deeper], [2, true], 'one turn, where it is thin too');
+    assert.ok(both.asked[1].problems.some((one) => one.startsWith('Scene 1 does not say it')));
+    const claude = createWriter({ client: {} });
+    assert.equal(claude.padded, padding);
+    assert.equal(createWriter({ client: {}, pictures: 'cards' }).padded, undefined, 'the cards are as they were');
   });
 
   it('keeps the name a reel has where its writer gave none: what its first scene is called', async () => {

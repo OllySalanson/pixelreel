@@ -203,6 +203,16 @@ so the reel seemed stuck. Such a reel goes back to its writer once, as any reel 
 its pictures found or a line of it read; the log says `try: <id> written again: scene 2: say is word for word what scene 1 says`.
 A saved one with such a scene is marked faulty in `MARKS` (none of the live store's had one that day).
 
+**An opening that says nothing goes back once too** (`padding` in `service/depth.mjs`, 18 Dec 2026). Three of five reels
+Claude wrote opened on word of what they would do: "How much is the state pension? Here's the figure for this tax
+year, and why not everyone gets it.", "You want to know what a first class stamp costs. Here's the answer...", and a
+rent letter's "Here's what it says, and what you can do." The guide's own finished reel opened so ("Your gas bill has
+come. Here's what it says..."), and now opens on what the bill says. Where the first scene of any English reel the
+website writes says what the reel will do ("Here's...", "You want to know", "Let's"), or a question's first sentence is
+a question, its writer is told so and asked once to put it right, whether or not it was looked up: it only needs
+rewording, not pages. Where it is thin too it is put right as it goes deeper, in the same turn. The one mended is taken
+only if it wastes less. The log says `try: <id> sent back for time it wastes`.
+
 ### Ready-made things to ask for
 
 The connector also offers four prompts (`service/prompts.mjs`), which Claude lists in its own

@@ -391,9 +391,9 @@ export const EXAMPLE_STAGE_REEL = {
   title: 'Your gas bill',
   transition: 'wipe',
   scenes: [
-    { title: 'Your gas bill', caption: 'What it says, and what to do.',
-      say: 'Your gas bill has come. Here\'s what it says, and what to do about it.',
-      picture: { type: 'title', text: 'GAS BILL', sub: 'What to do' } },
+    { title: 'Your gas bill', caption: 'You owe £81, and they want a reading.',
+      say: 'Your gas bill says you owe eighty one pounds, and it asks you for a meter reading.',
+      picture: { type: 'title', text: 'GAS BILL', sub: 'You owe £81' } },
     { title: 'It arrives', caption: 'The bill covers three months.',
       say: 'Every three months, the gas company sends you a bill for the gas you used.',
       picture: { type: 'stage', place: 'street', things: [
@@ -401,10 +401,10 @@ export const EXAMPLE_STAGE_REEL = {
         { id: 'gas', is: 'bank', spot: 'right', label: 'Gas company' }, { id: 'reelie', is: 'reelie', spot: 'far-right' }],
       moves: [{ do: 'flow', from: 'gas', to: 'home', cue: 'gas you used' }, { do: 'send', what: 'bill', from: 'gas', to: 'home', cue: 'sends you a bill' }] } },
     { title: 'You owe', caption: 'You paid less than you used.',
-      say: 'You paid a hundred and eighty pounds, but used more, so you owe eighty one pounds.',
+      say: 'You paid a hundred and eighty pounds over the three months, but used more gas than that covered.',
       picture: { type: 'stage', place: 'street', things: [
         { id: 'home', is: 'house', spot: 'left', label: 'Your home' }, { id: 'gas', is: 'bank', spot: 'right', label: 'Gas company' }],
-      moves: [{ do: 'send', what: 'banknote', from: 'home', to: 'gas', again: true, cue: 'You paid' }, { do: 'count', on: 'home', to: 81, before: '£', cue: 'you owe' }] } },
+      moves: [{ do: 'send', what: 'banknote', from: 'home', to: 'gas', again: true, cue: 'You paid' }, { do: 'count', on: 'home', to: 81, before: '£', cue: 'used more gas' }] } },
     { title: 'The lines', caption: 'What makes up the bill.',
       say: 'The gas came to two hundred and twenty, the standing charge to twenty nine, and VAT to twelve.',
       picture: { type: 'table', columns: ['What', 'Cost'], rows: [['Gas', '£219.91'], ['Standing charge', '£28.80'], ['VAT', '£12.44']] } },

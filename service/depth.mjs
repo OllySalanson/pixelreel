@@ -66,6 +66,26 @@ export function thinness(reel, source) {
   ];
 }
 
+/** A line that says what the reel will do, or who asked what, in place of the answer: "Here's the figure for this tax year", "You want to know what a stamp costs". */
+const PROMISE = /^(?:here(?:'s| is| are)|this reel|in this reel|let(?:'s| us)|we(?:'ll| will)|you(?:'ll| will) (?:find out|learn|see|hear))\b|\b(?:you want to know|you(?:'ve| have)? asked|you(?:'re| are) asking|you might wonder|ever wondered)\b/i;
+
+/** The sentences of a line. */
+const sentences = (say) => say.replace(/[’‘]/g, "'").split(/(?<=[.!?])\s+/).map((one) => one.trim()).filter(Boolean);
+
+/**
+ * What a reel its writer gave (raw) says that wastes the viewer's time, as the guide says it must not (QUESTION in prompts.mjs),
+ * for its writer to put right once (writeChecked in writer.mjs): [] where nothing does. Every reel in English opens on what
+ * it has to say, never on word of what it will do ("Here's the figure, and why", three of five reels Claude wrote on
+ * 18 Dec 2026). A question's opens on its answer, not on the question said back.
+ */
+export function padding(reel, source) {
+  if (source.language || !Array.isArray(reel?.scenes) || !reel.scenes.length) return [];
+  const says = saysOf(reel), first = sentences(says[0]), question = wantsDepth(source), found = [];
+  const promise = first.find((one) => PROMISE.test(one)) ?? (question && first[0]?.endsWith('?') ? first[0] : null);
+  if (promise) found.push(`Scene 1 does not say it: "${promise}" ${promise.endsWith('?') ? 'asks the question back' : 'says what the reel will do'}. Make scene 1 ${question ? 'the answer itself' : 'what matters most'}, from its first word, and never say what the reel is going to do.`);
+  return found;
+}
+
 /** What a writer is told before what its reel lacks (thinness()): to keep what is good, and not to pad an answer that really is short. */
 export const DEEPER = 'That reel does not go deep enough. Write it again, deeper, and reply with the whole reel as JSON. Keep its title and whatever is good in it, and add only what you are sure is true. If there is truly nothing more worth saying, reply with the same reel as it was. What it lacks:';
 
