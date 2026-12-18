@@ -41,9 +41,11 @@ describe('the free step', () => {
     assert.equal(few[0].question, 'How do bees make honey?', 'the closest first');
   });
 
-  it('never checks a question the rules would not keep: somebody\'s own, or one that hangs on the day', () => {
-    for (const [, typed] of PAIRS.never) assert.equal(impersonal(typed) && timeless(typed), false, typed);
-    for (const [kept, typed] of [...PAIRS.same, ...PAIRS.different]) assert.ok(impersonal(typed) && timeless(typed) && impersonal(kept) && timeless(kept), `${kept} | ${typed}`);
+  it('never checks a question that hangs on the day, but does one that is somebody\'s own, which only keeping turns away', () => {
+    for (const [, typed] of PAIRS.never) assert.equal(timeless(typed), false, typed);
+    for (const [kept, typed] of [...PAIRS.same, ...PAIRS.different]) assert.ok(timeless(typed) && impersonal(kept) && timeless(kept), `${kept} | ${typed}`);
+    // the pairs hold questions with "I", "me" or "my" both ways: a kept reel given to the parent, and the vet's question made afresh
+    for (const list of [PAIRS.same, PAIRS.different]) assert.ok(list.some(([, typed]) => !impersonal(typed)), 'some of them somebody\'s own');
   });
 });
 

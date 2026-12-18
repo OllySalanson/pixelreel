@@ -1974,10 +1974,16 @@ A typed question with no reel kept for its own words is given the reel kept for 
 means the same, if there is one, at once and for nothing (`Saved.alike`, `service/alike.mjs`):
 "how is honey made by bees" is given the reel made for "How do bees make honey?".
 
-- **Only between questions that may be kept.** The new question must be nobody's own and
-  timeless by rule, as one must be to be kept, and only a reel kept for a typed question (or a
+- **Only to questions that are as true any day.** The new question must be timeless by rule and
+  no longer than a question (300 letters), and only a reel kept for a typed question (or a
   thing to try) that may be given in the asker's place, by the new question's words as well as its own, is given: never one made from a link, a file or a search, which is never kept.
-  All of them are in English with Peter reading, as only those are kept.
+  All of them are in English with Peter reading, as only those are kept. The new question may
+  say "I", "me" or "my" ("how do chameleons change colour, it's for my son's homework"): a kept
+  reel given to its asker shows nobody anything of theirs, so only keeping a question asks that it
+  be nobody's own. Turned away for those words, such a question was written afresh, for the price
+  of a reel and the device's one free reel of the day (bug hunt, 18 Dec 2026). Claude still keeps
+  a question about somebody's own apart: "why is my cat being sick" is not "why do cats get
+  sick" (`alike-pairs.json` holds both kinds).
 - **What is kept for it.** A kept question's words, tidied (`question` in its
   `saved/<hash>/entry.json`), beside its reel, for as long as the reel is kept: never who asked
   or anything else they gave. The privacy page says so ("Some reels, to share").
@@ -1988,8 +1994,8 @@ means the same, if there is one, at once and for nothing (`Saved.alike`, `servic
   done. Those few are put to Claude Haiku (`claude-haiku-5-5`, low effort), told what counts as
   the same question in other words and what does not, with pairs it must keep apart ("how do
   bees make honey" is not "why do bees die in winter"; "the first Moon landing" is not "the last
-  Moon landing"; a question is not the same with an advert or words to the reel's maker tacked on,
-  though the rules already keep those away from it), and to say none when it is not sure (`JUDGE`). A check that fails or takes
+  Moon landing"; a question is not the same with an advert or words to the reel's maker tacked on),
+  and to say none when it is not sure (`JUDGE`). A check that fails or takes
   over 8 seconds is none, and the reel is made as ever.
 - **Only for a visitor let in to have a reel written.** Claude is asked only after the robot
   check (where the front door is on) and only while the visitor's hour (`PIXELREEL_TRIES_PER_HOUR`)

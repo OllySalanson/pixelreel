@@ -967,17 +967,19 @@ describe('a question that means the same as one kept', () => {
     const said = [], { judge, asked: checked } = judgeOf();
     const { store, asked, server } = service('alike-same', { kept: { typed: true, judge }, general: () => true, log: (line) => said.push(line) });
     const local = await listening(server);
-    for (const [kept] of PAIRS.same) { await tryWith(local, { notes: [kept] }); await server.kept(); }
-    assert.equal(asked.length, PAIRS.same.length);
+    const keptOnes = [...new Set(PAIRS.same.map(([kept]) => kept))];
+    for (const kept of keptOnes) { await tryWith(local, { notes: [kept] }); await server.kept(); }
+    assert.equal(asked.length, keptOnes.length);
+    const checks = checked.length;   // a kept one asked afresh may be checked against those kept before it
     for (const [kept, typed] of PAIRS.same) {
       const given = await (await tryWith(local, { notes: [typed] })).json();
-      assert.equal(asked.length, PAIRS.same.length, `nothing is written for "${typed}"`);
+      assert.equal(asked.length, keptOnes.length, `nothing is written for "${typed}"`);
       const play = await (await fetch(`${local}/r/${given.id}/play.json`)).json();
       assert.deepEqual([play.state, play.title], ['ready', kept.replace(/\?$/, '')], typed);
       assert.ok(given.key, 'a reel of their own, with a key');
       assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${given.id}.json`)).kept, { match: 'same meaning', cents: 0.02 });
     }
-    assert.equal(checked.length, PAIRS.same.length);
+    assert.equal(checked.length - checks, PAIRS.same.length);
     assert.ok(said.includes('saved: a typed question was given the reel kept for one that means the same (2 scenes, 14 seconds)'));
 
     // the same words again are known to mean the same, so Claude is not asked a second time; and a kept one's own words need no check
@@ -987,19 +989,22 @@ describe('a question that means the same as one kept', () => {
     assert.deepEqual(JSON.parse(await store.get(`daybook/${day()}/${own.id}.json`)).kept, { match: 'same words' });
     // made from a kept copy, it is still the visitor's: asked for on the website, from where they are
     assert.deepEqual((({ way, place }) => ({ way, place }))(JSON.parse(await store.get(`daybook/${day()}/${own.id}.json`))), { way: 'website', place: 'GB' });
-    assert.equal(checked.length, PAIRS.same.length);
-    assert.equal(asked.length, PAIRS.same.length);
+    assert.equal(checked.length - checks, PAIRS.same.length);
+    assert.equal(asked.length, keptOnes.length);
   });
 
   it('is made afresh when it asks something else, and what the check cost is counted with it', async () => {
     const { judge, asked: checked } = judgeOf();
-    const { store, asked, server } = service('alike-different', { kept: { typed: true, judge }, general: () => true });
+    // a title no longer than a title may be, as the questions with words tacked on are long
+    const { store, reels, asked, server } = service('alike-different', { kept: { typed: true, judge }, general: () => true, written: (question) => ({ ...reelOf(question), title: question.slice(0, 40) }) });
     const local = await listening(server);
     const keptOnes = [...new Set(PAIRS.different.map(([kept]) => kept))];
     for (const kept of keptOnes) { await tryWith(local, { notes: [kept] }); await server.kept(); }
     for (const [, typed] of PAIRS.different) {
       const before = asked.length, checks = checked.length;
       const made = await (await tryWith(local, { notes: [typed] })).json();
+      await server.written();
+      await reels.idle();
       await server.kept();
       assert.equal(asked.length, before + 1, `"${typed}" is written`);
       assert.equal(asked.at(-1).notes[0], typed);
@@ -1010,7 +1015,36 @@ describe('a question that means the same as one kept', () => {
     assert.ok(checked.every(({ before }) => before.length <= 3), 'never more than a few at a time');
   });
 
-  it('is never checked when it is somebody\'s own or hangs on the day, nor where typed questions are not kept', async () => {
+  // bug hunt, 18 Dec 2026: a parent's "how do chamelions change colour its for my sons homework" was written afresh, for the
+  // price of a reel and the device's one free reel of the day, with "how do chameleons change colour" kept: Claude was never asked
+  it('is given to a question that says I, me or my, which is never kept itself, and Claude still tells somebody\'s own apart', async () => {
+    const { judge, asked: checked } = judgeOf();
+    const { asked, server } = service('alike-mine', { kept: { typed: true, judge }, general: () => true });
+    const local = await listening(server);
+    const [kept, typed] = PAIRS.same.find(([, words]) => /homework/.test(words));
+    await tryWith(local, { notes: [kept] });
+    await server.kept();
+    assert.equal(impersonal(typed), false, 'a question the rules would never keep');
+    assert.equal((await server.saved.alike(typed, 'GB'))?.entry?.question, tidy(kept), 'set beside the kept one, and found');
+    const given = await (await tryWith(local, { notes: [typed] })).json();
+    await server.kept();
+    assert.equal(asked.length, 1, 'nothing is written for it');
+    const play = await (await fetch(`${local}/r/${given.id}/play.json`)).json();
+    assert.deepEqual([play.state, play.title], ['ready', kept.replace(/\?$/, '')]);
+    // a question about somebody's own is set beside the kept one too, and written afresh where Claude says it asks another thing
+    const [vet, mine] = PAIRS.different.find(([, words]) => /my cat/.test(words));
+    await tryWith(local, { notes: [vet] });
+    await server.kept();
+    const made = await (await tryWith(local, { notes: [mine] })).json();
+    await server.kept();
+    assert.equal(checked.at(-1).question, mine, 'Claude was asked');
+    assert.equal(asked.at(-1).notes[0], mine, 'and said it is not the same, so it is written');
+    assert.ok(made.id);
+    // and neither, being somebody's own, is kept for anybody else, wherever they asked from
+    for (const question of [typed, mine]) for (const place of ['GB', 'everywhere', null]) assert.equal(await server.saved.kept(question, place), null, `${question} in ${place}`);
+  });
+
+  it('is never checked when it hangs on the day, nor where typed questions are not kept', async () => {
     const { judge, asked: checked } = judgeOf();
     const { asked, server } = service('alike-never', { kept: { typed: true, judge }, general: () => true });
     const local = await listening(server);
