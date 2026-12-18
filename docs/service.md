@@ -1667,7 +1667,7 @@ allows that).
 
 ## Things to try, kept ready
 
-The home page offers 128 things to try under the box (`TRY_ONE` and `TRY_MORE` in
+The home page offers 117 things to try under the box (`TRY_ONE` and `TRY_MORE` in
 `service/site.mjs`, which says what makes a good one), four at a time, or two on a phone.
 Pressing one used to cost what anything typed costs: Claude wrote it and Peter recorded it,
 half a minute's wait and a few cents, the same reel for every visitor. Now
@@ -1731,6 +1731,12 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   the reel maker as it is now ...`, the first ten with the day each was made and its print) and goes on
   handing those out as they are, so there is never a gap. One not kept at all is written as
   anything typed is, and is not kept as a thing to try.
+- **Looked over once made, and taken off the list when weak.** Each made reel's words, scenes
+  and pictures are looked over, and a sample played. One whose words are wrong or misleading,
+  or whose pictures miss or work against its answer, is taken off `TRY_ONE`/`TRY_MORE` rather
+  than offered (18 Dec 2026: eleven of 128, the list now 117). Its kept reel stays in the store
+  but is given to nobody (`Saved.givable`), so the same words typed are written afresh, as
+  anything typed is.
 - **Never over and over.** Each run of `npm run ready -- make` makes each thing to try at most
   once, and stops once a call takes the login's week past 90%, or the share `--weekly` names. A day's makings are counted in
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
@@ -1776,8 +1782,8 @@ npm run ready -- make --weekly 0.99   # goes on to 99% of the login's week, not 
 - **What it takes.** The first real run (15 Dec 2026, "Why is the sea salty?") took two and a
   half minutes and 10 Claude calls (the check, the writer, the drawer and its looker three
   times each, and the critic twice), and the week's use stayed at 21%; nothing was paid for. Eight more on 17 Dec 2026 took about 95 seconds
-  and three or four calls each, and did not move the week's use by a whole per cent: so all 128
-  are about three and a half hours and 450 calls. Stopped part way, another run makes only the
+  and three or four calls each, and did not move the week's use by a whole per cent. All 128 then on
+  the list (18 Dec 2026) took about three hours and 475 calls and moved the week's use from 23% to 29%. Stopped part way, another run makes only the
   rest, and what is not made yet is written at a press as anything typed is. At its end it lists
   the pictures its reels asked for that nobody has drawn ([bank.md](bank.md), "The pictures
   wanted"), which the store's own list does not count.
@@ -1786,7 +1792,7 @@ npm run ready -- make --weekly 0.99   # goes on to 99% of the login's week, not 
   address (`http://localhost:8787` unless told).
 
 `/version` says how many are ready, and the print they are made for:
-`"kept": { "ready": 128, "of": 128, "print": "..." }`. A thing a kept reel
+`"kept": { "ready": 117, "of": 117, "print": "..." }`. A thing a kept reel
 could find no picture for and nobody could draw is named in the log when it is kept ("with a
 plain card for ..."), which is the cue to draw it for the bank.
 

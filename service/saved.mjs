@@ -381,13 +381,20 @@ export class Saved {
   kept(question, place = UK) { return this.entryAt(keyOf(question, place)); }
 
   /**
+   * True if kept `entry` may be given to a visitor in `place` who `asked` (isFor), and, where it was kept as a thing to try,
+   * only while that thing is still on the list: one taken off it (a weak or wrong reel, 18 Dec 2026) stays in the store but is
+   * given to nobody, so the same words typed are written afresh.
+   */
+  givable(entry, place, asked) { return (entry.example !== true || this.examples.includes(entry.question)) && isFor(entry, place, asked); }
+
+  /**
    * What is kept for a question's own words that may be given to somebody in `place`: { entry, copy } (sound()), or null. The
    * nearest first: one kept for that place, then a thing to try or one for the whole UK, then one for everyone.
    */
   async found(question, place) {
     const entries = await Promise.all([...new Set([place, UK, EVERYWHERE])].map((at) => this.kept(question, at)));
     for (const entry of entries) {
-      const copy = entry && isFor(entry, place, question) ? await this.sound(entry) : null;
+      const copy = entry && this.givable(entry, place, question) ? await this.sound(entry) : null;
       if (copy) return { entry, copy };
     }
     return null;
@@ -460,7 +467,7 @@ export class Saved {
       }
       const meant = await this.alike(question, place, { judge, free });
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
-      const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && isFor(now, place, question) ? await this.sound(now) : null;
+      const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && this.givable(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
       const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
       if (given) {
@@ -714,7 +721,7 @@ export class Saved {
   async alike(question, place = null, { judge = true, free = false } = {}) {
     if (!this.typed || !this.judge || tidy(question).length > ASKED_MOST || !timeless(question)) return null;
     const index = await this.listed(), mine = `${place ?? ''}\n${tidy(question)}`;
-    const enough = (one) => one && isFor(one.entry, place, question);
+    const enough = (one) => one && this.givable(one.entry, place, question);
     const known = index.get(this.meant.get(mine));
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
     if (!judge) return null;

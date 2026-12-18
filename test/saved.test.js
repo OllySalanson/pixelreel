@@ -910,11 +910,18 @@ describe('a question somebody typed', () => {
     // another reel maker takes none of them away when it starts, and gives them all out as they are
     await server.saved.keep(TRY_ONE[0], (await ask()).id, { example: true });
     const before = (await store.list('saved')).sort();
-    const changed = new Saved({ reels: server.saved.reels, print: 'another', typed: true, now: () => clock.now });
+    const changed = new Saved({ reels: server.saved.reels, examples: TRY_ONE, print: 'another', typed: true, now: () => clock.now });
     assert.equal(await changed.sweep(), 0);
     assert.deepEqual((await store.list('saved')).sort(), before.filter((key) => !key.startsWith('saved/made/') || key.includes(new Date(clock.now).toISOString().slice(0, 10))));
     assert.equal((await changed.give('Why is the sky blue?', { place: 'GB' })).state, 'ready');
     assert.ok(await changed.give(TRY_ONE[0]));
+
+    // one taken off the list (a weak or wrong reel) stays in the store, but is given to nobody, so its words typed are written afresh
+    const kept = (await store.list('saved')).sort();
+    const dropped = new Saved({ reels: server.saved.reels, examples: TRY_ONE.slice(1), print: 'another', typed: true, now: () => clock.now });
+    assert.equal(await dropped.give(TRY_ONE[0]), null, 'not given once it is off the list');
+    assert.equal(await dropped.give(TRY_ONE[0], { place: 'GB' }), null, 'nor to somebody in the UK, where a typed question is kept under the same key');
+    assert.deepEqual((await store.list('saved')).sort(), kept, 'and nothing kept is taken away');
   });
 
   it('is given whatever drawing an old page asks for, as every reel is drawn the one way', async () => {
