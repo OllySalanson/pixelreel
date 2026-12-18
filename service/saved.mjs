@@ -37,8 +37,9 @@
 // A change to the reel maker never throws a typed question's reel away (18 Dec 2026): it goes on being given, at once and
 // for nothing. One made by the reel maker as it was that is weak by what is asked of a reel now is given as it is too, and
 // a better one is made behind it, once, to take its place if it is better (improve()). Only a faulty one is taken away: one
-// a change named (older.mjs), or whose question may no longer be shared by the rules here. One that no longer plays is
-// never given, and the next one written for its question takes its place (sound()).
+// a change named (older.mjs), or whose question may no longer be shared by the rules here. One with a slip in where things
+// stand is mended as it is handed out, and kept so; one that no longer plays even then is never given, and the next one
+// written for its question takes its place (sound()).
 //
 // A kept reel is in one narrator's voice. Whoever is to have another (they chose one, or the kept
 // one is Peter's where Imogen is usual) is given the same scenes and pictures read afresh by that
@@ -51,6 +52,7 @@ import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
+import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
 import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
@@ -250,19 +252,27 @@ export class Saved {
 
   /**
    * What is kept of `entry`'s reel, { reel, manifest }, if it may be handed out; null if not, and the question is written
-   * afresh, as if none were kept. A faulty one (faultOf()) is taken away. One that no longer plays (wontPlay in older.mjs) is
+   * afresh, as if none were kept. A faulty one (faultOf()) is taken away. A slip in where things stand is mended where it can be,
+   * and the mended reel kept in its place. One that no longer plays even so (wontPlay in older.mjs) is
    * left where it is, for the one written afresh to take its place (later()): so a player that turned good ones away by
    * mistake would lose none but those asked for while it did.
    */
   async sound(entry) {
     const at = `${SAVED}/${entry.key}/${entry.at}`;
-    const [reel, manifest, files] = await Promise.all([this.json(`${at}/reel.json`), this.json(`${at}/audio/manifest.json`), this.store.list(at)]);
-    const fault = this.faultOf(entry, reel);
+    const [kept, manifest, files] = await Promise.all([this.json(`${at}/reel.json`), this.json(`${at}/audio/manifest.json`), this.store.list(at)]);
+    const fault = this.faultOf(entry, kept);
     if (fault) {
       await this.gone(entry.key, fault, entry);
       return null;
     }
+    // a slip in where things stand, kept before the service mended them, or before the player held a stage to a rule it holds
+    // now, is mended as a reel written now is (laidOut in layout.mjs), and kept so: every copy handed out from it plays
+    const { raw: reel, steps } = laidOut(kept);
     const broken = wontPlay(reel, manifest, files.map((key) => key.slice(at.length + 1)));
+    if (!broken && steps.length) {
+      await this.store.put(`${at}/reel.json`, JSON.stringify(reel));
+      this.log(`saved: the reel kept under ${entry.key} had where things stand mended: ${layoutInShort(steps)}`);
+    }
     if (!broken) return { reel, manifest };
     this.log(`saved: the reel kept under ${entry.key} is not given, as it no longer plays: ${broken}`);
     return null;

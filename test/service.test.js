@@ -256,6 +256,36 @@ describe('the reels service', () => {
     assert.equal('expires' in status, false);
   });
 
+  it('plays a reel kept from before the service mended where things stand: its page, its picture and its video', async () => {
+    // "How bees make honey" as it was written on 11 Dec 2026, by a service from before a walk could not end where something
+    // stands (#177): the player since turned it away, so its page showed nothing and its picture and video could not be made
+    const bees = JSON.parse(readFileSync(new URL('./fixtures/bees-11-dec.json', import.meta.url), 'utf8'));
+    assert.throws(() => reelFromData(bees), /"bee" walks to middle, where "hive" stands/);
+    const videos = [], store = freshStore();
+    const video = async (dir, out) => { videos.push(JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'))); await fakeVideo(dir, out); };
+    const reels = new Reels({ store, record: fakeRecord, video, picture: async (raw) => { reelFromData(raw); return Buffer.from('a png'); } });
+    const id = newId(), clips = bees.scenes.map((scene, i) => ({ text: scene.say, file: `clip${i}.mp3`, seconds: 6 }));
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: bees.title, scenes: bees.scenes.length, state: 'ready', seconds: 46, created: '2026-12-11T00:42:25.579Z', video: 'none' }));
+    await store.put(`reels/${id}/reel.json`, JSON.stringify(bees));
+    await store.put(`reels/${id}/audio/manifest.json`, JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+    for (const clip of clips) await store.put(`reels/${id}/audio/${clip.file}`, 'ID3');
+    const { createService } = await import('../service/server.mjs');
+    const server = createService({ reels, baseUrl: 'https://reels.example' });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    after(() => { server.close(); server.closeAllConnections(); });
+    const local = `http://127.0.0.1:${server.address().port}`;
+    const play = await (await fetch(`${local}/r/${id}/play.json`)).json();
+    const scene = reelFromData(play.reel).scenes[2];
+    assert.deepEqual(play.reel.scenes[2].picture.moves[0], { ...bees.scenes[2].picture.moves[0], to: 'left' }, 'the bee flies to the hive\'s side, not onto it');
+    assert.equal(scene.say, bees.scenes[2].say, 'every word as it was, so each line finds its recording');
+    assert.equal((await fetch(`${local}/r/${id}/card.png`, { redirect: 'manual' })).status, 200, 'its own picture, not the plain card');
+    await reels.requestVideo(id);
+    await reels.idle();
+    assert.equal((await reels.status(id)).video, 'ready');
+    assert.doesNotThrow(() => reelFromData(videos[0]), 'and its video is drawn from the mended reel');
+    assert.deepEqual(JSON.parse(await store.get(`reels/${id}/reel.json`)), bees, 'nothing is written: it is mended as it is read');
+  });
+
   it('says how far the recording has got, line by line, and that a reel behind another is waiting', async () => {
     // the stand-in recorder stops before each line until it is let go, so nothing here depends on how fast the machine is
     const held = [];
