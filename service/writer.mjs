@@ -20,7 +20,9 @@ import { countryOf, NATIONS, placeName } from '../site/js/place.js';
 import { OpenRouterError } from './openrouter.mjs';
 import { between, NOT_PUBLIC, PageError, pageText } from './pages.mjs';
 import { PdfError } from './pdf.mjs';
+import { REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
+import { shareable } from './saved.mjs';
 import { AGAIN, bracedIn, called, replyJson, TryError, writtenSoFar } from './try.mjs';
 
 /**
@@ -420,7 +422,7 @@ export function searchedFrom({ place = null, zone = null } = {}) {
 }
 
 /**
- * What to say to Claude (ask() or askAgain()), with a `rule` about a file after it (inWords), and when and where the visitor is after it (`where`, whenAndWhere): a
+ * What to say to Claude (ask() or askAgain()), with a `rule` after it (about a file: inWords; or REACH_ASK), and when and where the visitor is after it (`where`, whenAndWhere): a
  * deadline in a letter, "how long until", or what a law or a price is here, all need them.
  * Content with a file in it has them at the end of its words, after the file.
  */
@@ -548,10 +550,13 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     const given = readPage ? await Promise.all(named.map(async (asked) => ({ ...await openedHere(asked, { signal }), asked }))) : [];
     const pages = readPage ? 0 : named.length;
     const { source: shownAs, rule } = handsOver && !before ? await inWords(source, { readPdf, signal }) : { source, rule: null };
+    // how far its answer holds is asked only where its reel may be kept for others (saved.mjs), and again as it is put right. A reel of what was looked up is never kept
+    const reach = pictures !== 'cards' && shareable(source) ? REACH_ASK : null;
     let fetches = 0;   // the pages fetched so far, by the API's count
     // Claude cannot know what day it is, nor where the visitor is, so every request says (dated): it is in the request, not what
     // Claude is told by the website, which keeps the reels kept ready (saved.mjs) from being made again every day
-    const messages = [{ role: 'user', content: dated(before ? askAgain(source) : ask(shownAs, read, given), now(), source.where, looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule) }];
+    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule, looked ? null : reach].filter(Boolean).join('\n\n');
+    const messages = [{ role: 'user', content: dated(before ? askAgain(source) : ask(shownAs, read, given), now(), source.where, more || null) }];
     if (before && problems) {
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });
       messages.push({ role: 'user', content: `That reel has problems. Fix every one, and reply with the whole corrected reel as JSON:\n- ${problems.join('\n- ')}` });

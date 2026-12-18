@@ -18,7 +18,7 @@ import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { fromOf, writeChecked } from './writer.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
@@ -466,9 +466,6 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
 
-/** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
-const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language;
-
 /** Pauses Make it right here (Pause, limits.mjs), saying so in the log once a pause, not for every reel turned away in it. */
 function pauseFor({ pause, log }) {
   if (pause.hold()) log(`try: no new reels for ${Math.round(pause.ms / 60000)} minutes: the Claude API turned the service itself away; the box says so and offers the reels that are ready`);
@@ -498,8 +495,8 @@ const KEEPER = 'the saved reels';
 /**
  * Has the writer make a reel of `question` to take the place of a saved one that is weak (Saved.improve): as makeKept()
  * does, but asked from `place`, read by `narrator`, and one of the day's reels, as it is paid for like a visitor's
- * (`allow` is asked last, and counts it). { id, fit }, `fit` if its writer says it may be shared, as a visitor's must be
- * (Saved.later). Null if none can be made now: the day's are all made, too much is waiting, or no reel can be made at all.
+ * (`allow` is asked last, and counts it). { id, fit, reach }, `fit` if its writer says it may be shared, as a visitor's must be
+ * (Saved.later), and `reach` how far, as it says. Null if none can be made now: the day's are all made, too much is waiting, or no reel can be made at all.
  */
 async function makeBetter(context, question, { place, narrator, allow }) {
   const { reels, limits, pause } = context;
@@ -512,10 +509,10 @@ async function makeBetter(context, question, { place, narrator, allow }) {
     if (!(err instanceof BusyError)) throw err;
     return null;
   }
-  let fit = false;
-  const saved = { later: (_question, _id, { general }) => { fit = general; } };   // whether it may be shared is all that is wanted: Saved.improve keeps it
+  let fit = false, reach = null;
+  const saved = { later: (_question, _id, said) => { fit = said.general; reach = said.reach; } };   // whether it may be shared is all that is wanted: Saved.improve keeps it
   await writeReel({ ...context, saved }, begun.id, { kind: 'notes', notes: [question], language: null, narrator, where: { place, zone: null } }, KEEPER);
-  return { id: begun.id, fit };
+  return { id: begun.id, fit, reach };
 }
 
 /** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic, matcher and picker each say decides their work. */
@@ -576,7 +573,7 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null }, id
       }
     });
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
-    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, place: source.where?.place ?? null });
+    if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
   } catch (err) {
     if (err instanceof TryError && err.free) limits?.tries.undo(caller);   // what never reached Claude is not one of the visitor's goes
     if (err instanceof ReelError) {

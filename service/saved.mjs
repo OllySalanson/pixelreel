@@ -29,9 +29,10 @@
 // under a hash of the question, and the question's words, tidied, for another to be matched to:
 // never who asked it. Only where the service is asked to (`typed`). A typed question's reel answers for where its visitor was (whenAndWhere in
 // writer.mjs: who keeps birth certificates in Scotland is not who does in the United States), so
-// it is kept for that place, and given only to a visitor in the same place, or to one in no place
-// for a reel made for none; those kept before places were known were all made for the UK, and are
-// the UK's. The things to try are general, and given to everyone.
+// it is kept for that place, and given only there, unless its answer is the same elsewhere: the same the world over, and
+// one reel is for everyone, or the same in the whole UK, and it is for its four nations too. Both its writer and the rules
+// in reach.mjs must say so. One made for a visitor in no place is for others in none; those kept before places were
+// known were all made for the UK, and are the UK's. The things to try are general, and given to everyone.
 //
 // A change to the reel maker never throws a typed question's reel away (18 Dec 2026): it goes on being given, at once and
 // for nothing. One made by the reel maker as it was that is weak by what is asked of a reel now is given as it is too, and
@@ -47,7 +48,9 @@ import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
 import { markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
+import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { BusyError, languageName, READING, readerOf } from './reels.mjs';
+import { oneQuestion } from './try.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -55,8 +58,9 @@ const hex = (text) => createHash('sha256').update(text).digest('hex');
 export const tidy = (question) => String(question ?? '').normalize('NFKC').toLowerCase().replace(/\s+/gu, ' ').trim().replace(/[\s?!.]+$/u, '');
 
 /**
- * Where a question's kept reel is, under saved/: a hash, so the store never has the question for a name. A typed one's is
- * for the place it was answered for (a country, or one of the UK's nations, as place.js has them; null for none): the
+ * Where a question's kept reel is, under saved/: a hash, so the store never has the question for a name. One key, of two things:
+ * the question, and the place its answer is for (a country, or one of the UK's nations, as place.js has them; EVERYWHERE for
+ * the whole world; null for nowhere known). The voice is no part of it: each other voice's reading is in the same folder, beside the reel (hand()). The
  * UK's is where every reel was kept before places were known, all of which were made for the UK, and where the things to
  * try are kept, which are for everyone.
  */
@@ -91,6 +95,9 @@ export function timeless(question) {
   return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend)(?![\p{L}\p{N}])/u.test(tidy(question));
 }
 
+/** True if a reel of what a visitor gave (`source`, sourceOf in try.mjs) may be kept for others, as far as the question says: one question in English that is nobody's own and is as true any day. */
+export const shareable = (source) => oneQuestion(source) && impersonal(source.notes[0]) && timeless(source.notes[0]);
+
 const SAVED = 'saved';
 /** The most readings of kept reels in other voices made in one day: each is paid for by the letter where Speechify reads (about a US cent, some 650 letters), out of a month's allowance that new reels need too. */
 const READ_PER_DAY = 60;
@@ -108,8 +115,11 @@ const UK = 'GB';
 /** Who a kept reel may be given to: a thing to try to everyone (undefined), a typed question's to its place (placeOf). */
 const placeOf = (entry) => (entry.example ? undefined : Object.hasOwn(entry, 'place') ? entry.place : UK);
 
-/** True if kept `entry` may be given to a visitor in `place`. */
-const isFor = (entry, place) => entry.example === true || placeOf(entry) === place;
+/** How far a typed question's kept `entry` goes, as reach.mjs has it: { place, whole }. */
+const spotIn = (entry) => ({ place: placeOf(entry), whole: entry.whole === true });
+
+/** True if kept `entry` may be given to a visitor in `place` who `asked` its question, in its own words or others: by the rules as they are now for both. */
+const isFor = (entry, place, asked = entry.question) => entry.example === true || [entry.question ?? asked, asked].every((question) => reaches(spotIn(entry), place, question));
 
 /** How many of the kept reels' entries are read from the store at once, where all of them are looked through. */
 const AT_ONCE = 16;
@@ -174,9 +184,11 @@ export class Saved {
       const went = await readEach(keys, async (key) => {
         const entry = await this.entryAt(key);
         if (!entry) return false;   // one being kept this moment, or cut short: never handed out, and its place is taken when the question is next kept
-        const why = this.faultOf(entry, needsReel(this.marks, 'faulty', entry) ? await this.json(`${SAVED}/${key}/${entry.at}/reel.json`) : null);
+        const reel = needsReel(this.marks, 'faulty', entry) || needsReel(this.marks, 'share', entry) ? await this.json(`${SAVED}/${key}/${entry.at}/reel.json`) : null;
+        const why = this.faultOf(entry, reel);
         if (why) return this.gone(key, why, entry);
-        if (entry.question && !this.index.has(key)) this.index.set(key, this.listing(entry));   // one kept while these were read is listed already
+        const shared = markFor(this.marks, 'share', entry, reel), kept = shared ? await this.widen(entry, shared) : entry;
+        if (kept.question && !this.index.has(kept.key)) this.index.set(kept.key, this.listing(kept));   // one kept while these were read is listed already
         return false;
       });
       return went.filter(Boolean).length;
@@ -237,12 +249,39 @@ export class Saved {
   /** What is kept for a question, or null: { key, at, print, made, title, scenes, seconds, cards } (keep()). A typed one's for `place`. */
   kept(question, place = UK) { return this.entryAt(keyOf(question, place)); }
 
-  /** What is kept for a question asked in `place` that may be given there: one kept for that place, or a thing to try. */
-  async keptFor(question, place) {
-    const own = await this.kept(question, place);
-    if (own || place === UK) return own;
-    const shared = await this.kept(question);
-    return shared?.example ? shared : null;
+  /**
+   * What is kept for a question's own words that may be given to somebody in `place`: { entry, copy } (sound()), or null. The
+   * nearest first: one kept for that place, then a thing to try or one for the whole UK, then one for everyone.
+   */
+  async found(question, place) {
+    const entries = await Promise.all([...new Set([place, UK, EVERYWHERE])].map((at) => this.kept(question, at)));
+    for (const entry of entries) {
+      const copy = entry && isFor(entry, place, question) ? await this.sound(entry) : null;
+      if (copy) return { entry, copy };
+    }
+    return null;
+  }
+
+  /**
+   * Has kept `entry` go further than it was kept for, as a change says it may (a 'share' mark, MARKS in older.mjs): to everyone, or
+   * to the whole UK. It moves to where one kept so would be (keyOf), its recordings in other voices with it, its entry last,
+   * so one cut short is moved again at the next start. Where one is there already, it only goes. What is kept there now.
+   */
+  async widen(entry, mark) {
+    const spot = mark.to === 'uk' ? { place: UK, whole: true } : { place: EVERYWHERE, whole: false }, was = spotIn(entry);
+    if (entry.example || !entry.question || (was.place === spot.place && was.whole === spot.whole)) return entry;
+    const key = keyOf(entry.question, spot.place), now = { ...entry, key, place: spot.place, whole: spot.whole };
+    const from = `${SAVED}/${entry.key}`, to = `${SAVED}/${key}`, there = key === entry.key ? null : await this.entryAt(key);
+    if (!there) {
+      if (key !== entry.key) {
+        const files = (await this.store.list(from)).filter((file) => file !== `${from}/entry.json`);
+        await readEach(files, async (file) => this.store.put(`${to}${file.slice(from.length)}`, await this.store.get(file)));
+      }
+      await this.store.put(`${to}/entry.json`, JSON.stringify(now));
+    }
+    if (key !== entry.key) await this.store.remove(from);
+    this.log(`saved: the reel kept under ${entry.key} is for ${spot.whole ? 'the whole UK' : 'everyone'} now, under ${key}: ${mark.why}`);
+    return there ?? now;
   }
 
   /** What is kept under `key` in saved/, or null. */
@@ -258,22 +297,22 @@ export class Saved {
    * one from before has a better one made behind it (improve()). With none kept
    * for its own words, one kept for a question that means the same is given (alike()), and
    * `onCheck(cents)` is told what a check of meaning cost when one was made and found none, for
-   * the reel made instead to count it. Only one kept for the asker's `place` (a typed question's) is given (keyOf). `made` is
+   * the reel made instead to count it. A typed question's is given only where its answer holds in the asker's `place` (isFor). `made` is
    * where the reel given is made from, for its status and the day book (madeOf in daybook.mjs). `narrator` is who is to
    * read it, by first name (Reels.reader), the usual one if not said: one kept in another voice is read afresh (hand()),
    * so its status may say it is still to be recorded. Never throws.
    */
   async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, onCheck = () => {} } = {}) {
     try {
-      const own = await this.keptFor(question, place), copy = own && await this.sound(own);
-      if (copy) {
-        const given = await this.hand(own, copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } });
-        if (given) this.improve(own, copy.reel, narrator, question);
+      const own = await this.found(question, place);
+      if (own) {
+        const given = await this.hand(own.entry, own.copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } });
+        if (given) this.improve(own.entry, own.copy.reel, narrator, question);
         return given;
       }
       const meant = await this.alike(question, place);
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
-      const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && await this.sound(now);
+      const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && isFor(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
       const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }) : null;
       if (given) {
@@ -338,7 +377,7 @@ export class Saved {
    * Has a better reel made behind kept `entry` as it is handed out, where the reel maker has changed since it was made and its
    * `reel` is weak by what is asked of one now (`weak`), or a change marked it 'better' (older.mjs). Made as a visitor's
    * is, in the voice asked for, as one of the day's, and after every visitor's own; it takes the old one's place only if it
-   * is fit to be shared and lacks nothing itself. Once: whatever comes of it, the same reel maker is not asked again, which
+   * is fit to be shared, as far as the old one is, and lacks nothing itself. Once: whatever comes of it, the same reel maker is not asked again, which
    * `tried` in its entry says. Only a typed question's: the things to try are made by npm run ready alone. After returning, as later() does.
    */
   improve(entry, reel, narrator, asked) {
@@ -350,16 +389,19 @@ export class Saved {
     this.afterwards(async () => {
       let id = null;
       try {
-        const place = placeOf(entry), made = await this.again(question, { place, narrator, allow: () => this.allowed('better', this.betterPerDay) });
+        // one for everyone is asked for from nowhere in particular
+        const spot = spotIn(entry), place = spot.place === EVERYWHERE ? null : spot.place, made = await this.again(question, { place, narrator, allow: () => this.allowed('better', this.betterPerDay) });
         if (!made) return;   // none can be made today, or just now: the next to ask may have it made
         id = made.id;
         const status = await this.finished(id);
         if (!status || status.paused) return;   // it was nothing to do with this reel
-        const still = status.state === 'ready' ? this.weak(await this.reels.reel(id), source) : [];
-        const why = status.state !== 'ready' ? 'it could not be made' : !made.fit ? 'it is not one to share' : still.join(', ');
+        const better = status.state === 'ready' ? await this.reels.reel(id) : null, still = better ? this.weak(better, source) : [];
+        const goes = better ? spotOf({ said: made.reach, question, reel: better, place }) : null;
+        const asFar = goes?.place === EVERYWHERE || (spot.place !== EVERYWHERE && (goes?.whole || !spot.whole));
+        const why = !better ? 'it could not be made' : !made.fit ? 'it is not one to share' : !asFar ? 'it is not for as many places' : still.join(', ');
         const now = await this.entryAt(entry.key);
         if (now?.at !== entry.at) return;   // gone, or another took its place, meanwhile
-        if (!why && await this.keep(question, id, { place })) {
+        if (!why && await this.keep(question, id, spot)) {
           this.log(`saved: a typed question's reel made by the reel maker as it was has a better one in its place (${mark?.why ?? lacks.join(', ')}; now ${status.scenes} scenes, ${status.seconds} seconds)`);
           return;
         }
@@ -394,7 +436,7 @@ export class Saved {
    * Claude is not asked: no reel could be made just then, and it is a nearest topic, not the same question. Null with
    * none sharing a key word: a reel about why cats knead blankets, offered to a parent asking about a school letter, was
    * marked a poor next step (flow round 1216d, Rosa), so the page only says the words are kept. A question somebody typed
-   * only where its reel was made for the asker's `place`, as give() would give no other. Never throws.
+   * only where its reel may be given in the asker's `place`, as give() would give no other. Never throws.
    */
   async nearest(asked = '', { place = null } = {}) {
     try {
@@ -433,12 +475,12 @@ export class Saved {
    * kept and there is a judge, and only for a question that is nobody's own and timeless by
    * rule, as one is that may be kept: the few kept questions most like it (likely() in
    * alike.mjs) are set beside it by Claude (the judge), and it is matched to one only if Claude
-   * says it asks the same thing. Only those that may be given in the asker's `place` are looked at.
+   * says it asks the same thing. Only those that may be given in the asker's `place`, to the question as they put it, are looked at (isFor).
    */
   async alike(question, place = null) {
     if (!this.typed || !this.judge || !impersonal(question) || !timeless(question)) return null;
     const index = await this.listed(), mine = `${place ?? ''}\n${tidy(question)}`;
-    const enough = (one) => one && isFor(one.entry, place);
+    const enough = (one) => one && isFor(one.entry, place, question);
     const known = index.get(this.meant.get(mine));
     if (enough(known)) return { entry: known.entry, cents: 0 };   // found before, so not asked again
     const few = likely(wordsOf(question), [...index.values()].filter((one) => enough(one) && one.question !== tidy(question)));
@@ -458,16 +500,17 @@ export class Saved {
    * The copy it takes the place of stays until the next one is kept, as somebody may be being
    * given it this moment; any older than that go. Its `cards` are the things in it that
    * nobody had a picture of and nobody could draw, which stand as plain cards. Null if the
-   * reel is not ready. A typed question's is kept for the `place` it was made for (keyOf).
+   * reel is not ready. A typed question's is kept for `place` (keyOf), and where that is
+   * the UK, `whole` if it is for each of its nations too (spotOf in reach.mjs).
    */
-  async keep(question, id, { example = false, place = null } = {}) {
+  async keep(question, id, { example = false, place = null, whole = false } = {}) {
     const key = example ? keyOf(question) : keyOf(question, place), at = String(this.now()), before = await this.entryAt(key);
     const of = await this.reels.lend(id, `${SAVED}/${key}/${at}`);
     if (!of) return null;
     const cards = plainCards(await this.reels.reel(id));
     // a thing to try is the site's own words; a typed question's are kept, tidied, for another that means the same to be
     // matched to it (alike()): it is nobody's own, by rule and by Claude, or it would not be kept at all
-    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place }), ...of, ...(cards.length ? { cards } : {}) };
+    const entry = { key, at, print: this.print, made: new Date(this.now()).toISOString(), ...(example ? { example: true, question } : { question: tidy(question), place, whole }), ...of, ...(cards.length ? { cards } : {}) };
     await this.store.put(`${SAVED}/${key}/entry.json`, JSON.stringify(entry));
     for (const old of await this.store.folders(`${SAVED}/${key}`)) {
       if (old !== at && old !== before?.at) await this.store.remove(`${SAVED}/${key}/${old}`);
@@ -542,17 +585,19 @@ export class Saved {
    * if the question is nobody's own (impersonal) and does not hang on what day it is
    * (timeless), and Claude said the same of the reel it wrote (`general`); and only where
    * typed questions are kept, none is kept for it already that may be handed out (sound()), and not too
-   * many have been today. It is kept for the `place` it was made for (keyOf). Their reel stays their own: what is kept is
+   * many have been today. It is kept for as far as its answer holds: the `place` it was made for, the whole UK or everyone, as Claude
+   * said (`reach`) and the rules in reach.mjs agree (spotOf). Their reel stays their own: what is kept is
    * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
-  later(question, id, { general = false, place = null } = {}) {
+  later(question, id, { general = false, reach = null, place = null } = {}) {
     if (!this.typed || !general || !impersonal(question) || !timeless(question)) return;
     this.afterwards(async () => {
-      const before = await this.keptFor(question, place);
-      if (before && await this.sound(before)) return;
+      if (await this.found(question, place)) return;
       const status = await this.finished(id);
-      if (status?.state !== 'ready' || !(await this.allowed('typed', this.typedPerDay))) return;
-      if (await this.keep(question, id, { place })) this.log(`saved: a typed question's reel is kept for the next to ask it (${status.scenes} scenes, ${status.seconds} seconds)`);
+      // asked again once it is recorded: somebody else's may have been kept meanwhile
+      if (status?.state !== 'ready' || await this.found(question, place) || !(await this.allowed('typed', this.typedPerDay))) return;
+      const spot = spotOf({ said: reach, question, reel: await this.reels.reel(id), place });
+      if (await this.keep(question, id, spot)) this.log(`saved: a typed question's reel is kept for the next to ask it, ${spot.place === EVERYWHERE ? 'anywhere' : spot.whole ? 'in the whole UK' : 'in the same place'} (${status.scenes} scenes, ${status.seconds} seconds)`);
     }, "a typed question's reel could not be kept");
   }
 

@@ -50,7 +50,7 @@ const fakeVideo = async (dir, out) => writeFile(out, 'an mp4');
 const fakePicture = async () => Buffer.from('a png');
 
 /** A service of its own, in a folder of its own, with a writer that notes what it was asked. */
-function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, searched = () => null, pause = new Pause() } = {}) {
+function service(name, { made = { told: 'as it is told now' }, kept = {}, limits = null, trustProxy = 0, log = () => {}, general = () => undefined, reach = null, searched = () => null, pause = new Pause() } = {}) {
   const store = new DiskStore(join(tmp, name));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture });
   const asked = [];
@@ -61,7 +61,7 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
     const search = searched(source.notes[0]);   // what the writer says of searching the web for it, if it could have
     if (search) onSearch(search);
     const says = general(source.notes[0]);
-    return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }) };
+    return { ...reelOf(source.notes[0]), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
   };
   writer.made = made;
   const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept } });
@@ -648,7 +648,7 @@ describe('a question somebody typed', () => {
     assert.equal((await reels.status(first.id)).state, 'writing', 'the first to ask waits as ever');
     await server.kept();
     assert.equal(asked.length, 1);
-    assert.deepEqual(said.filter((line) => line.startsWith('saved:')), ["saved: a typed question's reel is kept for the next to ask it (2 scenes, 14 seconds)"]);
+    assert.deepEqual(said.filter((line) => line.startsWith('saved:')), ["saved: a typed question's reel is kept for the next to ask it, in the same place (2 scenes, 14 seconds)"]);
 
     const next = await (await tryWith(local, { notes: ['  why is the SKY blue '] })).json();
     assert.equal(asked.length, 1, 'nothing is written for the second');
@@ -660,7 +660,7 @@ describe('a question somebody typed', () => {
     // what is kept: the reel under a hash, with the question's words tidied for one that means the same to be matched to it
     // (alike.mjs), and never the notes as typed or who asked
     const entry = JSON.parse(await store.get(`saved/${keyOf('why is the sky blue')}/entry.json`));
-    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'made', 'question', 'place', 'title', 'scenes', 'seconds', 'topic']);
+    assert.deepEqual(Object.keys(entry), ['key', 'at', 'print', 'made', 'question', 'place', 'whole', 'title', 'scenes', 'seconds', 'topic']);
     assert.equal(entry.place, 'GB', 'and the place it was answered for: only a visitor there is given it');
     assert.equal(entry.question, 'why is the sky blue');
     for (const key of await store.list('saved')) assert.doesNotMatch(key, /notes|owner|status/);
@@ -892,7 +892,7 @@ describe('a question that means the same as one kept', () => {
     let open;
     const slow = new Promise((ok) => { open = ok; });
     started.entryAt = async (key) => { if (waits.length < 2) await slow; return read(key); };
-    started.keptFor = async () => null;   // none is kept for its own words
+    started.found = async () => null;   // none is kept for its own words
     assert.equal(await started.give(typed, { place: 'GB' }), null, 'written afresh, as none has been read yet');
     open();
     await started.indexed();
@@ -941,6 +941,20 @@ describe('a question somebody typed, from somewhere', () => {
     assert.deepEqual(places.sort(), ['GB-ENG', 'GB-SCT', 'US', null].sort());
     assert.ok(await store.get(`saved/${keyOf(question, 'GB-SCT')}/entry.json`));
     assert.equal(await store.get(`saved/${keyOf(question)}/entry.json`), null, 'none was asked for from the UK as a whole');
+  });
+
+  it('is written once for the world where the writer says its answer is the same everywhere', async () => {
+    const { reels, asked, server } = service('places-world', { kept: { typed: true }, general: () => true, reach: 'world' });
+    const local = await listening(server);
+    for (const place of ['GB-ENG', 'GB', 'US', 'anywhere']) {
+      const given = await (await tryWith(local, { notes: ['How do volcanoes erupt?'] }, { 'x-reel-place': place })).json();
+      await server.kept();
+      const status = await reels.status(given.id);
+      assert.equal(status.state, 'ready', place);
+      if (place === 'GB-ENG') assert.equal(status.reach, 'world', 'kept in its status, and no part of the reel');
+      assert.equal((await reels.reel(given.id)).reach, undefined);
+    }
+    assert.equal(asked.length, 1);
   });
 
   it('kept before places were known was made for the UK, and is the UK\'s; a thing to try is everyone\'s', async () => {
@@ -1280,7 +1294,8 @@ describe('a saved reel, once the reel maker has changed', () => {
 describe('the marks a change leaves on the saved reels', () => {
   it('each say what is to be done, to which, and why', () => {
     for (const one of MARKS) {
-      assert.ok(['better', 'faulty'].includes(one.mark), JSON.stringify(one));
+      assert.ok(['better', 'faulty', 'share'].includes(one.mark), JSON.stringify(one));
+      assert.ok(one.mark !== 'share' || (one.keys && [undefined, 'uk'].includes(one.to)), 'only reels somebody has read are shared, each by its key');
       assert.ok(Date.parse(one.before) > Date.parse('2026-12-01'), 'a time, or every reel made since would be marked as well');
       assert.ok(one.why, 'a few words for the log');
       assert.ok(one.keys === undefined || (Array.isArray(one.keys) && one.keys.every((key) => /^[0-9a-f]{32}$/.test(key))));
