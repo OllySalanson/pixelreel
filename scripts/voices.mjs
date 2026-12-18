@@ -148,18 +148,40 @@ export function findPython() {
   return existsSync(venv) ? venv : 'python3';
 }
 
+const foundFfmpeg = new Map();   // by where it was looked for: the service looks for every reel, and starting ffmpeg to see holds it up
+
 export function findFfmpeg() {
+  const where = `${process.env.FFMPEG}|${process.env.PATH}`;
+  if (!foundFfmpeg.has(where)) foundFfmpeg.set(where, lookForFfmpeg());
+  return foundFfmpeg.get(where);
+}
+
+function lookForFfmpeg() {
   const candidates = [process.env.FFMPEG, 'ffmpeg', join(homedir(), '.local', 'bin', 'ffmpeg')].filter(Boolean);
   const found = candidates.find((c) => spawnSync(c, ['-version'], { stdio: 'ignore' }).status === 0);
   if (!found) throw new Error('ffmpeg is needed to make the MP3s. Install it (for example: sudo apt install ffmpeg, or brew install ffmpeg), or set FFMPEG to its path.');
   return found;
 }
 
+/**
+ * Runs ffmpeg with `args`, and gives how many bytes it wrote to its output. Never in the way of whatever else is going on: the
+ * service records several reels at once, and answers everybody's pages meanwhile. Throws, after `failed`, what it said if it could not.
+ */
+function runFfmpeg(ffmpeg, args, failed) {
+  return new Promise((ok, fail) => {
+    const child = spawn(ffmpeg, ['-loglevel', 'error', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    let bytes = 0, said = '';
+    child.stdout.on('data', (data) => { bytes += data.length; });
+    child.stderr.on('data', (data) => { said += data; });
+    child.on('error', (err) => fail(new Error(`${failed}: ${err.message}`)));
+    child.on('close', (code) => (code === 0 ? ok(bytes) : fail(new Error(`${failed}: ${said.trim()}`))));
+  });
+}
+
 /** How long an audio file lasts, in seconds, worked out by decoding it with ffmpeg. */
-export function audioSeconds(ffmpeg, file) {
-  const r = spawnSync(ffmpeg, ['-loglevel', 'error', '-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], { maxBuffer: 1 << 30 });
-  if (r.status !== 0) throw new Error(`ffmpeg could not read ${file}: ${String(r.stderr).trim()}`);
-  return Math.round((r.stdout.length / 32000) * 100) / 100;   // 16000 two-byte samples a second
+export async function audioSeconds(ffmpeg, file) {
+  const bytes = await runFfmpeg(ffmpeg, ['-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], `ffmpeg could not read ${file}`);
+  return Math.round((bytes / 32000) * 100) / 100;   // 16000 two-byte samples a second
 }
 
 /**
@@ -195,17 +217,20 @@ const SPEECHIFY_LANGUAGE = { mihika: 'en-IN' };
 
 /** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
 const SPEECHIFY_PATIENCE = 30_000;
+/** How many times one line is asked for again when Speechify says too much was asked at once (429), and the longest it is waited for each time, in ms, where it says. */
+const SPEECHIFY_AGAIN = 5, SPEECHIFY_WAIT = 10_000;
 
 /**
  * Has Speechify read `lines` ([{ text, wav }]) one after another, writing each as a WAV file where
  * it says, and calling onDone(wav, seconds, { characters }) as each is written: `characters` is what
- * Speechify counted to bill for it. The key is PIXELREEL_SPEECHIFY_KEY. Throws a SpeechifyError if a
- * line cannot be read, having told onDone of the lines before it.
+ * Speechify counted to bill for it. The key is PIXELREEL_SPEECHIFY_KEY. Told that too much was asked of it at
+ * once (its limits are for a whole account, and several reels are read side by side), it waits as long as it is told and
+ * asks again, as a rush is no reason for somebody else's voice. Throws a SpeechifyError if a line cannot be read, having
+ * told onDone of the lines before it.
  */
-export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE } = {}) {
+export async function speakSpeechify(lines, { voice, model }, onDone, { key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch: get = globalThis.fetch, patience = SPEECHIFY_PATIENCE, sleep = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
   if (!key) throw new SpeechifyError('there is no key for Speechify (PIXELREEL_SPEECHIFY_KEY)');
-  for (const { text, wav } of lines) {
-    let answer;
+  const ask = async (text) => {
     // a timer of its own, not AbortSignal.timeout: that one's never keeps Node waiting, so with nothing
     // else to wait on (a socket never opened) Node 22 would end before the line was given up on
     const giveUp = new AbortController();
@@ -220,17 +245,29 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       if (!res.ok) {
         // its error says why (an allowance used up, a voice it does not have) in a word or two: never the key
         const said = await res.json().then((body) => body?.error?.code ?? body?.error?.message ?? body?.message, () => null);
-        throw new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`);
+        const after = Number(res.headers?.get?.('retry-after'));   // in seconds; only with one is it the moment, not the month's allowance, that is full
+        throw Object.assign(new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`), res.status === 429 && after > 0 ? { again: after * 1000 } : {});
       }
-      answer = await res.json();
+      return await res.json();
     } catch (err) {
       throw err instanceof SpeechifyError ? err : new SpeechifyError(`Speechify did not answer (${err.name === 'TimeoutError' ? `nothing in ${patience / 1000} seconds` : err.message})`);
     } finally {
       clearTimeout(timer);
     }
+  };
+  for (const { text, wav } of lines) {
+    let answer;
+    for (let again = 0; answer === undefined; again++) {
+      try {
+        answer = await ask(text);
+      } catch (err) {
+        if (!(err.again <= SPEECHIFY_WAIT) || again >= SPEECHIFY_AGAIN) throw err;
+        await sleep(err.again);
+      }
+    }
     if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');
     writeFileSync(wav, Buffer.from(answer.audio_data, 'base64'));
-    onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length });
+    await onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length });
   }
 }
 
@@ -305,20 +342,28 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     const byWav = new Map(todo.map((c, i) => [join(tmp, `${i}.wav`), c]));
     const lines = [...byWav].map(([wav, c]) => ({ text: c.text, wav }));
     let done = 0;
-    const encode = (wav, seconds, { characters = 0 } = {}) => {
+    const encodeOne = async (wav, seconds, { characters = 0 } = {}) => {
       billed += characters;
       const clip = byWav.get(wav);
-      const enc = spawnSync(ffmpeg, ['-loglevel', 'error', '-y', '-i', wav, '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], { stdio: 'inherit' });
-      if (enc.status !== 0) throw new Error(`ffmpeg could not encode ${clip.file}`);
-      clip.seconds = seconds ?? audioSeconds(ffmpeg, wav);
+      await runFfmpeg(ffmpeg, ['-y', '-i', wav, '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], `ffmpeg could not encode ${clip.file}`);
+      clip.seconds = seconds ?? await audioSeconds(ffmpeg, wav);
       log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"`);
       onClip(clip, { done: ++done, of: todo.length, characters });
+    };
+    // one line after another, in the order they were spoken, while the next is spoken; a speaker may wait for its line or go on
+    let encoded = Promise.resolve();
+    const encode = (...line) => {
+      encoded = encoded.then(() => encodeOne(...line));
+      encoded.catch(() => {});   // thrown below, once the speaker is done
+      return encoded;
     };
     log(`Recording ${todo.length} of ${clips.length} ${clips.length === 1 ? 'clip' : 'clips'} with ${command ? 'your speech command' : `${ENGINES[settings.engine].name}, voice ${settings.voice}${settings.engine === 'pocket' && settings.lang ? `, in ${settings.lang}` : ''}`}...`);
     try {
       if (command) speakWithCommand(lines, command, (wav) => encode(wav));
       else await speaker(lines, settings, Number(values.threads) || DEFAULTS.threads, encode);
+      await encoded;
     } catch (err) {
+      await encoded.catch(() => {});   // a line spoken before the speaker failed is kept
       // keep what was recorded, and the old recordings of lines it did not reach, so the reel
       // still plays and a rerun carries on from here; until the new narrator has recorded
       // something, the manifest goes on naming the old one

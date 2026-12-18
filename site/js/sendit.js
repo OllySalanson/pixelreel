@@ -7,7 +7,7 @@ import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
-import { madeVideo, sharesFiles, videoName, videoWords } from './video.js';
+import { askForVideo, madeVideo, sharesFiles, videoName, videoWords } from './video.js';
 
 const AGAIN_MS = 15000;   // how long before asking again for a video that was not made yet
 const TRIES = 40;         // and how many times to ask, at most: ten minutes of the page in view
@@ -57,7 +57,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
-  let ready = holder.dataset.state === 'ready', file = null, busy = false;
+  let ready = holder.dataset.state === 'ready', file = null, busy = false, waits = false;   // waits: its video is in line to be made, with nobody known to want it
 
   // The video, had before Send it is pressed: a phone opens its way of sending things only straight after a press, too
   // soon to fetch a file then. Only on a phone that can send one, and once its visitor is watching: has pressed something
@@ -78,6 +78,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
           const res = await fetch(new URL(play.video, location.href).pathname);
           if (res.ok) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
         }
+        waits = play.videoState === 'queued';
       } catch {
         // no internet for now: asked again, and the link goes until then
       } finally {
@@ -112,6 +113,8 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   for (const button of buttons) {
     button.addEventListener('click', async () => {
       if (share) {
+        // the link goes this time: its video is made sooner, for whoever opens that link, and for the next press
+        if (waits && !file) { waits = false; askForVideo(id).catch(() => {}); }
         const how = await shareReel(title(), url(), { share, file });
         if (how === 'video') counted('video');
         else countSent(how, location.pathname);

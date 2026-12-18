@@ -1,8 +1,8 @@
 // A made reel (/r/<id>) as an MP4 with its sound, for Send it (sendit.js): handed to a phone's own way of sending things,
 // so it plays inside WhatsApp, Telegram or anything else where a link would only show a picture, or on a computer, which
 // has no such way, downloaded from its panel (Download video). The service makes every reel's MP4 once its voice is
-// recorded (service/reels.mjs), so it is usually there already; a reel made before that asks for one (POST /r/<id>/video),
-// and the panel says how far it has got. Nothing here touches the page, so Node can test it.
+// recorded and it has nothing more pressing to do (service/reels.mjs), so it is usually there already; one that is not is
+// asked for (POST /r/<id>/video), which puts it before those nobody wants yet, and the panel says how far it has got. Nothing here touches the page, so Node can test it.
 
 const AGAIN_MS = 2000;   // how often to ask how far the video has got
 
@@ -33,6 +33,9 @@ export function videoWords(state, part = 0) {
   return '';
 }
 
+/** Asks the service for reel `id`'s MP4, before those that nobody has asked for. */
+export const askForVideo = (id, { get = fetch } = {}) => get(`/r/${id}/video`, { method: 'POST' });
+
 /**
  * The address of reel `id`'s MP4, once it is made: asks for it if it has not been, and waits, telling `onState` how far it
  * has got. Throws a TypeError if the service cannot be reached, or an Error with words to say if it cannot be made.
@@ -44,9 +47,9 @@ export async function madeVideo(id, { get = fetch, onState = () => {}, wait = (m
     if (play.video) return new URL(play.video, location.href).pathname;   // from this address, wherever the service says it lives
     if (play.state !== 'ready') throw new Error(play.state === 'gone' ? 'This reel has gone.' : 'The reel is not made yet.');
     let state = play.videoState;
-    if (state === 'none' || (state === 'failed' && !asked)) {
+    if (!asked && ['none', 'queued', 'failed'].includes(state)) {
       asked = true;
-      const res = await get(`/r/${id}/video`, { method: 'POST' });
+      const res = await askForVideo(id, { get });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(answer.error || videoWords('failed'));
       if (answer.video) return new URL(answer.video, location.href).pathname;

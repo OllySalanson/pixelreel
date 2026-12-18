@@ -48,6 +48,14 @@ describe('the stand-in voice', () => {
 });
 
 describe('the voice kept ready', () => {
+  it('reads one reel after another, however many ask at once', async () => {
+    const { warm, usual, said } = voice();
+    const first = lines('Boil the kettle.', 'Pour it.'), second = lines('Read the meter.', 'Write it down.'), done = [];
+    await Promise.all([first, second].map((each) => warm.speak(each, PETER, 2, (wav) => done.push(wav))));
+    assert.deepEqual(done, [...first, ...second].map((line) => line.wav));
+    assert.deepEqual([usual, said.length], [[], 1], 'all of it by the loaded voice, with nothing gone wrong');
+  });
+
   it('loads once, when asked to start, and speaks reel after reel', async () => {
     const { warm, said, usual, starts } = voice();
     assert.equal(await warm.start(), true);

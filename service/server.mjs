@@ -364,7 +364,7 @@ async function handleTry(req, res, context) {
   try {
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      owned: true, from, made, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      owned: true, from, made, language: source.language, narrator: source.narrator, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     limits?.tries.undo(caller);   // nothing has reached Claude yet
@@ -446,8 +446,9 @@ async function handleForget(req, res, id, { reels, baseUrl, log }) {
 
 /**
  * POST /r/<id>/video: the reel's page asks for its MP4, to share as a file (site/js/video.js). Every reel's is made once
- * its voice is, so this is for a reel made before that, or one whose video could not be made: asked for again, it is made
- * once, and counted against the caller as a video asked for through Claude is. Only the website's own page may ask.
+ * its voice is and nobody waits for anything else: asked for, it goes before every one that nobody has (requestVideo). For a
+ * reel made before that, or one whose video could not be made, it is made once, and counted against the caller as a video
+ * asked for through Claude is. Only the website's own page may ask.
  * Answers { videoState }, or { video } if it is made.
  */
 async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy }) {
@@ -503,7 +504,7 @@ async function makeBetter(context, question, { place, narrator, allow }) {
   if (pause.held() || limits?.tries.check(KEEPER) || !(await allow()) || limits?.tries.hit(KEEPER)) return null;
   let begun;
   try {
-    begun = await reels.begin(WRITING_TITLE, { notes: [question], quiet: true, made: { way: 'saved', place } });
+    begun = await reels.begin(WRITING_TITLE, { notes: [question], quiet: true, made: { way: 'saved', place }, narrator });
   } catch (err) {
     limits?.tries.undo(KEEPER);
     if (!(err instanceof BusyError)) throw err;

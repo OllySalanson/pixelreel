@@ -32,8 +32,8 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 
 | | |
 | --- | --- |
-| Processor | 2 vCPUs. Pocket TTS records about 2.5 times faster than real time on 4; one job runs at a time. |
-| Memory | 2 GB. The voice model and PyTorch take about 1 GB, which the service keeps loaded so reels start at once; a video job about 300 MB more; the box's Whisper model about 300 MB from when a page in Brave or Firefox opens the box or someone speaks (it is stopped after 15 minutes unused). |
+| Processor | 2 vCPUs. Pocket TTS records about 2.5 times faster than real time on 4. What runs side by side on them is in [service.md](service.md#a-rush-of-visitors). |
+| Memory | 2 GB. The voice model and PyTorch take about 1 GB, which the service keeps loaded so reels start at once; a video about 300 MB more (two at once with 4 vCPUs); the box's Whisper model about 300 MB from when a page in Brave or Firefox opens the box or someone speaks (it is stopped after 15 minutes unused). |
 | Disk for `/data` | About 1 MB a reel (recordings), plus about 1.7 MB a minute for any video. 10 GB is thousands of reels. |
 | Image | 2.3 GB as stored: PyTorch, the English voice model, and six more languages' models at 219 MB each. |
 | HTTPS | Claude only connects to `https://` addresses. |
@@ -49,9 +49,10 @@ Choosing a host is a decision to make once, with the costs in front of you. Whic
 - **A platform without disks** (Cloud Run): it scales to nothing when idle, but its disk does
   not last, so reels go in a bucket instead (below). This is where Pixel Reel runs.
 
-The service keeps its queue in memory, so run one copy of it. One copy records one reel at a
-time; for more at once, run more copies behind a shared object store and a shared queue (a
-change for later, when there is the traffic for it).
+The service keeps its queue in memory, so run one copy of it. One copy with 2 vCPUs takes 200
+new reels in an hour ([service.md](service.md#a-rush-of-visitors)); one with 4 vCPUs draws twice
+the videos. For more than that, run more copies behind a shared object store and a shared queue
+(a change for later, when there is the traffic for it).
 
 ## Keeping reels in a bucket
 
@@ -550,6 +551,12 @@ vCPU-seconds and 450,000 GiB-seconds a month) covers about a hundred visits; eac
 that is about 4 US cents. The bucket, the image repository (about 25p) and the rest come to
 well under a pound. A copy kept awake all month by steady traffic would cost about $110,
 so watch the budget alert if it ever becomes popular: `--max-instances 1` caps it there.
+
+**A bigger copy** is needed only if more than about 70 in 100 of 200 visitors an hour ask for
+their video ([service.md](service.md#a-rush-of-visitors)): 4 vCPUs with the same 4 GiB
+(`npm run deploy -- --cpu 4`), which draws two at once. Awake all month it would cost about
+$210, against about $115 for this one, or about $7 a day against $4 for a launch day alone
+(Belgium's instance-based prices: $0.000018 a vCPU-second, $0.000002 a GiB-second).
 
 The home page's things to try are kept ready
 ([service.md](service.md#things-to-try-kept-ready)), made with `npm run ready -- make` on

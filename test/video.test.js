@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.mjs';
 import { findFfmpeg } from '../scripts/voices.mjs';
+import { VIDEO_SIZE, videoWith } from '../service/reels.mjs';
 import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { LANGUAGES } from '../src/reel.js';
 
@@ -67,6 +68,16 @@ describe('npm run video', { skip }, () => {
     assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', 320, 270, '4/1']);
     assert.equal(audio?.codec_name, 'aac', 'the recording is in it');
     assert.ok(Math.abs(Number(info.format.duration) - seconds) < 0.5, `about ${seconds}s long, not ${info.format.duration}`);
+  });
+
+  it('is drawn the same by the service, in a program of its own', async () => {
+    const out = join(dir, 'service.mp4'), told = [];
+    await videoWith()(reel, out, (part) => told.push(part));
+    const info = probe(out), video = info.streams.find((s) => s.codec_type === 'video');
+    assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', VIDEO_SIZE.width, VIDEO_SIZE.height, '20/1']);
+    assert.ok(Math.abs(Number(info.format.duration) - lasts - NAME_MS / 1000) < 0.5);
+    assert.ok(told.length > 2 && told[0] === 0 && told.every((part, i) => !i || part > told[i - 1]), `it says how far it has got: ${told}`);
+    await assert.rejects(videoWith()(join(dir, 'nowhere'), out), /There is no reel|no reel/i, 'and why it could not be');
   });
 
   it('says what made it after the reel, never over it, and not at all when told not to', async () => {

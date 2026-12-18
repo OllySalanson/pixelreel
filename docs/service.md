@@ -76,8 +76,8 @@ npm run service
 | `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | With `PIXELREEL_DRAW=1`, the model that draws, as hard as `DRAW` in `service/drawer.mjs` says. |
 | `PIXELREEL_READY` | off (`1` in the image) | `1` has the service keep the reel of a typed question that is nobody's own for the next to ask it, and say at each start which of the home page's things to try are out of date. Those are made on a Claude Code login with `npm run ready -- make`, never by the service; a kept one is handed out whether this is set or not. Only with Make it right here. See [Things to try, kept ready](#things-to-try-kept-ready). |
 
-It records one reel at a time, and carries on with any waiting after a restart. Stopping it
-(Ctrl+C) finishes the job in hand first. To put it online, see [deploy.md](deploy.md).
+It records a few reels side by side ([A rush of visitors](#a-rush-of-visitors)), and carries on
+with any waiting after a restart. Stopping it (Ctrl+C) finishes the jobs in hand first. To put it online, see [deploy.md](deploy.md).
 
 **Peter is kept ready.** Starting Python and loading the voice model takes longer than
 speaking several lines, so the service does it once, as soon as it starts
@@ -351,6 +351,8 @@ Peter's.
   pauses), an error, or no answer in 30 seconds for a line, and Peter reads the whole reel
   again, every line, so no reel is silent or in two voices (`recordWith`). The log says
   "Speechify could not read it (...), so Peter reads it", and the reel no longer names Imogen.
+- **Told that too much was asked at once** (429, with how long to wait), it waits that long and
+  asks again, five times at most and never over ten seconds, rather than change the voice.
 - **English only.** A reel in another language is Peter's, in that language.
 - **What it costs.** Speechify bills by the letter; the line that ends `of speech.` says how
   many it billed for that reel ("Speechify billed 539 characters.", for the 45-second volcano
@@ -453,10 +455,12 @@ watch. Send it, at a made reel's end and under it (`site/js/sendit.js`), sends t
 on a phone: its MP4, with its sound, which plays inside WhatsApp, Telegram or anything else,
 and its link in the words with it.
 
-- **Every reel's MP4 is made as soon as its voice is** (`videoAfterVoice` in
-  `service/reels.mjs`, on by default): about a processor-minute for a minute of reel, and
-  about 1 MB for 40 seconds, kept with the reel and deleted with it. A reel waiting to be
-  recorded goes before every video waiting, as someone is waiting to watch it. While it is
+- **Every reel's MP4 is made once its voice is** and nothing more pressing waits
+  (`videoAfterVoice` in `service/reels.mjs`, on by default): about half a processor-minute for
+  a minute of reel, and about 1 MB for 40 seconds, kept with the reel and deleted with it. No
+  reel waits for a video. One somebody asks for (Download video, `get_reel_video`, or Send it
+  pressed on a phone that has only the link to send) goes before all that nobody has
+  (`requestVideo`; [A rush of visitors](#a-rush-of-visitors)). While it is
   drawn, its status says how much is done (`videoPart`, a tenth at a time), and `play.json`
   gives `videoState` (`none`, `queued`, `making` with `videoPart`, or `failed`) until it is
   made, then `video`, its address.
@@ -717,7 +721,7 @@ read, too many reels in the last hour.
 For a page that is waiting, `/r/<id>/play.json` gives the reel's `state` (`writing`, then
 `queued`, `recording` and `ready`, or `failed` with an `error`) and how far it has got:
 `written` (scenes so far, with the reel's `title` once Claude has written it) while it is
-being written, `ahead` (jobs before it) while it is queued, and `recorded` of `lines` while
+being written, `ahead` (reels that have their voice before it) while it is queued, and `recorded` of `lines` while
 Peter records, with `readyIn`, in how many seconds it can be played, where the service can say:
 before the first line, how long the last few reels' first lines took less the wait so far
 (`Reels.firstLineIn`, kept in memory only), and after it, by the recorder's pace
@@ -1864,9 +1868,59 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   taken to be the address the outermost proxy saw, never one the caller wrote in the header
   themselves. The service logs once how many addresses arrive (never the addresses), and
   says if that is not what the setting expects.
-- With 20 jobs waiting, it asks people to try again in a few minutes.
+- With 20 reels waiting for Peter, or 60 for Speechify, it asks people to try again in a few
+  minutes. Videos, and the reels the service makes for itself, keep nobody out
+  ([A rush of visitors](#a-rush-of-visitors)).
 
 The local tools (`npm run voices`, `page`, `video`) have no such limits.
+
+## A rush of visitors
+
+Until 18 Dec 2026 the service did one thing at a time, and videos waiting to be drawn counted
+towards its limit of 20 waiting jobs: after 23 visitors in a rush the next was turned away.
+Now (`AT_ONCE`, `enqueue`, `mayStart` and `full` in `service/reels.mjs`):
+
+- **Side by side:** three reels read by Speechify (its voices are on its own machines, and
+  three at once is what its smallest plan allows), one read on this machine by Peter, and one
+  video. A reel's voice is free for the next as soon as its last line is read, while the critic
+  finishes looking. A machine with four processors draws two videos at once (`videosAtOnce`).
+- **In this order:** visitors' reels, videos somebody asked for, the service's own reels,
+  videos nobody has asked for. The last wait for as long as Peter is reading.
+- **A video gives way.** It is drawn in a program of its own at a low priority
+  (`service/video-worker.mjs`), so pages are answered and a voice is read as if it were not
+  there. While Speechify cannot read, reels line up for Peter, as he reads them all then.
+- **Only reels waiting for the same reader** can turn a visitor away: 20 for each it reads at
+  once. A typed question's saved copy is handed out as soon as its reel plays, and its video
+  is added once made.
+
+`node scripts/rush.mjs` plays a rush on this machine at no cost, with stand-ins that only wait.
+200 new reels in an hour, all read by Speechify unless it says otherwise, writing 15 seconds
+each, and a video 24 seconds to draw (45 before):
+
+| | Turned away | Could be played (95 in 100) | Whole (95 in 100) | Videos within 5 minutes of asking |
+| --- | --- | --- | --- | --- |
+| Before, 30 in 100 ask for the video | 126 | 65 s | 78 s | none: 18 minutes for most |
+| Now, 30 in 100 ask | 0 | 21 s | 34 s | all: 54 s for 95 in 100 |
+| Now, 70 in 100 ask | 0 | 21 s | 34 s | all: 181 s for 95 in 100 |
+| Now, every one asks | 0 | 26 s | 35 s | 24 in 100 |
+| Every one asks, four processors | 0 | 19 s | 32 s | all |
+| 60 reels in ten minutes, 30 in 100 ask | 0 | 22 s | 36 s | all |
+| 100 reels in one minute, half ask | 1 | 284 s | 297 s | 33 in 100 |
+| All read by Peter (Speechify not there) | 54 | 579 s | 602 s | all |
+
+One reel alone can be played after 19 seconds and is whole after 31. A reel kept ready played
+at once every time, within a quarter of a second. Measured for real on two processors of a
+development machine, a 39-second reel's video took 25 seconds to draw before and 11 now (40
+processor-seconds, now 20), never holding the service up for more than 9 ms; and a busy loop
+standing in for Peter took 21 seconds alone, 35 beside a video that shared evenly, and 20 beside
+one that gives way. The 24 seconds are those halved times put to Cloud Run, where a video took
+about as long to draw as it lasts: time one there after a deploy.
+
+What the numbers rest on and do not change: the day's and each visitor's limits
+([Limits](#limits), [When the day is full](#when-the-day-is-full-and-campaign-days)), which end
+a rush first unless the day's is raised; the critic's 100 looks a day; and what the writer's
+and Speechify's accounts allow. What a bigger machine costs is in
+[deploy.md](deploy.md#what-it-costs).
 
 ## What it keeps, and for how long
 
@@ -1962,7 +2016,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/mcp.mjs` | The connector's tools, and the player shown in the chat. |
 | `service/prompts.mjs` | The ready-made things to ask for, and what to put in a reel of each kind. |
 | `service/app-bridge.js` | The in-chat player's side of the MCP Apps protocol. |
-| `service/reels.mjs` | Making, recording, videos, expiry and deleting: one job at a time. |
+| `service/reels.mjs` | Making, recording, videos and deleting, and what is done side by side. |
+| `service/video-worker.mjs` | Draws one video, in a program of its own that gives way to everything else. |
 | `service/pacing.mjs` | Times a recorded reel's pictures to its voice. |
 | `service/ahead.mjs` | Says when a reel still being recorded can start playing without catching the recorder up. |
 | `service/voice.mjs` | Keeps the voice model loaded between reels, so a reel starts being spoken at once. |
@@ -2064,8 +2119,8 @@ pictures that show the wrong thing or are hard to read", changed 160, put anothe
 in 6 (a card for a stage, say), and agreed with itself on 164, at 0.40 US cents and 17 seconds a
 look.
 Once Peter is done, a reel waits at most 20 seconds more for its answer (`CRITIC_WAIT`
-in `service/reels.mjs`) and then goes on as it was written, the late answer dropped: the job line
-records one reel at a time, so a slow Claude would otherwise hold every reel behind it. It is off
+in `service/reels.mjs`) and then goes on as it was written, the late answer dropped, so a slow
+Claude never keeps a visitor waiting long. The next reel is read meanwhile. It is off
 with `PIXELREEL_PICTURES=cards`.
 
 The day book, the daily summary for the owner and the weekly sheet of new drawings are in

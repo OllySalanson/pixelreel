@@ -1173,8 +1173,9 @@ describe('a reel\'s pictures from the picture bank', () => {
     const second = await reels.create(bees([{ id: 'b', is: 'bee', spot: 'right' }]));
     for (const by = Date.now() + 2000; !release && Date.now() < by;) await new Promise((ok) => setTimeout(ok, 5));
     assert.ok(release, 'the reel waits a while for the critic, not for ever');
-    assert.deepEqual(waits, [CRITIC_WAIT * 1000]);
-    assert.equal((await reels.status(second.id)).state, 'queued', 'the voice of the first is done, and the critic has its time');
+    assert.equal(waits[0], CRITIC_WAIT * 1000);
+    for (const by = Date.now() + 2000; (await reels.status(second.id)).state !== 'ready' && Date.now() < by;) await new Promise((ok) => setTimeout(ok, 5));
+    assert.deepEqual([(await reels.status(first.id)).state, (await reels.status(second.id)).state], ['recording', 'ready'], 'the voice of the first is done, so the second is read while the critic has its time');
     release();
     await reels.idle();
     assert.deepEqual([(await reels.status(first.id)).state, (await reels.status(second.id)).state], ['ready', 'ready'], 'both made, the critic\'s look dropped');

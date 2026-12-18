@@ -200,7 +200,8 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
       '-hide_banner', '-loglevel', 'error', '-y',
       '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${layout.width}x${layout.height}`, '-r', String(fps), '-i', '-',
       ...(voice ? ['-i', voice, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '128k', '-ac', '2'] : []),
-      '-c:v', 'libx264', '-preset', 'slow', '-tune', 'animation', '-crf', '20', '-pix_fmt', 'yuv420p',
+      // veryfast: half the work of slow and a slightly smaller file, for a difference nobody can see in flat pixel art
+      '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'animation', '-crf', '20', '-pix_fmt', 'yuv420p',
       '-profile:v', 'high', '-movflags', '+faststart', '-shortest', out
     ], { stdio: ['pipe', 'ignore', 'pipe'] });
     let said = '';
@@ -211,15 +212,15 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
     });
     const write = (buf) => new Promise((ok, fail) => encoder.stdin.write(buf, (err) => (err ? fail(err) : ok())));
 
-    const send = () => write(Buffer.from(g.getImageData(0, 0, layout.width, layout.height).data.buffer));
+    let end = null;   // the end stands still, so it is drawn once
 
     for (let n = 0; n < frames; n++) {
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
       if (n % (fps * 2) === 0) progress(n / frames);
       const at = (n * 1000) / fps;
       if (named && at >= line.total) {
-        drawName(g, px, layout, scale, reel.language ?? language);
-        await send();
+        if (!end) { drawName(g, px, layout, scale, reel.language ?? language); end = canvas.data(); }
+        await write(end);
         continue;
       }
       const { index, offset } = locate(line, at);
@@ -236,7 +237,7 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
       const scene = reel.scenes[index];
       const shown = scene.captions === 'typewriter' ? typedLength(scene.caption, offset, durations[index]) : scene.caption.length;
       drawCaption(g, layout, reel.scenes, index, shown);
-      await send();
+      await write(canvas.data());   // every pixel is painted over, so these are getImageData's, for less work
     }
     encoder.stdin.end();
     await finished;
