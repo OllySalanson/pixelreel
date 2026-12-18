@@ -909,8 +909,11 @@ own pages say only that "an AI" writes a reel, which is true whoever writes it.
   only tried in English).
 - **Claude takes over** any reel Muse Ember gives up, and starts it again: an error of any kind,
   a reply that cannot be read even once sent back, a reel still wrong once sent back to be put
-  right, a reply saying it cannot write it, and no first whole scene within 12 seconds
-  (`FIRST_SCENE_MS`; its request is stopped). A question about now is
+  right, a reply saying it cannot write it, no first whole scene within 12 seconds
+  (`FIRST_SCENE_MS`), and, since 18 December 2026, no next whole scene within 15 seconds of the one
+  before (`SCENE_GAP_MS`: a host that stops sending part of the way through, the connection held open,
+  had the visitor watch two scenes for 90 seconds, the request's own limit); either way its request is
+  stopped. A question about now is
   [looked up for it](#a-question-about-now-looked-up-for-another-writer), and Claude's where that cannot be
   done. What the reel's page showed of Muse Ember's scenes
   is forgotten (`Reels.unnote`), so the wait starts again with Claude's.

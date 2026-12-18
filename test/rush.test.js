@@ -53,6 +53,24 @@ describe('a rush of visitors', () => {
     assert.equal(drawing.length, 13, 'and every video is made in the end');
   });
 
+  it('has a reel\'s video lined up before anyone can read that the reel is ready', async () => {
+    // asked for the moment it reads ready, a video not lined up yet was not found, and was made last instead of next (requestVideo)
+    const store = new DiskStore(mkdtempSync(join(tmp, 'store-'))), put = store.put.bind(store), found = [];
+    const made = rush({ store }), { reels } = made;
+    store.put = async (key, data) => {
+      const status = key.endsWith('/status.json') ? JSON.parse(data) : null;
+      if (status?.state === 'ready' && status.video === 'queued') found.push([...reels.queue, ...reels.active].some((job) => job.id === status.id && job.kind === 'video'));
+      return put(key, data);
+    };
+    const names = ['A', 'B', 'C'];
+    for (const name of names) await reels.create(reelOf(name));
+    made.read(...names);
+    await soon(() => found.length === names.length);
+    assert.deepEqual(found, [true, true, true]);
+    made.draw(...names);
+    await reels.idle();
+  });
+
   it('reads three at once where Speechify reads, one at a time on this machine, and draws one video', () => {
     assert.deepEqual(AT_ONCE, { here: 1, away: 3, video: 1 });
     assert.deepEqual([1, 2, 3, 4, 8].map(videosAtOnce), [1, 1, 1, 2, 2], 'and a second video only on a machine twice the size');

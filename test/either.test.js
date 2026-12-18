@@ -20,7 +20,7 @@ import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { PdfError } from '../service/pdf.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
-import { AWAY_MS, AWAY_SAYS, CAREFUL, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, writeChecked } from '../service/writer.mjs';
+import { AWAY_MS, AWAY_SAYS, CAREFUL, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -386,8 +386,33 @@ describe('two writers as one', () => {
         controller.close();
       }
     }));
-    const { by } = await written(twoOf(fakeFetch({ body: slowly }), fakeClaude(), { firstWithin: 150 }).writer, notes('tea'));
+    const { by } = await written(twoOf(fakeFetch({ body: slowly }), fakeClaude(), { firstWithin: 150, gapWithin: 150 }).writer, notes('tea'));
     assert.equal(by.model, EMBER);
+  });
+
+  it('hands it to Claude when its next whole scene has not come in time, its host gone quiet part of the way through', async () => {
+    // two whole scenes, then nothing, the connection held open: only the request's own 90 s (here 5 s) would end it
+    const three = { ...tea, scenes: ['Kettle', 'Pour', 'Drink'].map((title) => ({ ...tea.scenes[0], title })) }, text = JSON.stringify(three);
+    const second = JSON.stringify(three.scenes[1]), sent = text.slice(0, text.indexOf(second) + second.length + 1);
+    let stopped = null;
+    const quiet = (signal) => new Response(new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ id: 'gen-1', provider: 'Google', choices: [{ delta: { content: sent } }] })}\n\n`));
+        signal.addEventListener('abort', () => { stopped = signal.reason; controller.error(signal.reason); });
+      }
+    }));
+    const fetch = fakeFetch({ body: quiet }), shown = [], over = [];
+    const other = createWriter({ client: openRouterClient({ key: KEY, fetch, timeout: 5000 }), model: EMBER, now: DAY, handsOver: true, thin: null });
+    const writer = eitherWriter({ other, claude: sonnet(fakeClaude(JSON.stringify(tea))), firstWithin: 150, gapWithin: 300 });
+    const started = Date.now();
+    const { by } = await writeChecked(writer, notes('tea'), { check: async (reel, by) => ({ reel, by }), onProgress: (so) => shown.push(so.done.length), onHandOver: (from) => over.push(from) });
+    assert.ok(Date.now() - started < 2000, `handed on in ${Date.now() - started} ms`);
+    assert.ok(shown.includes(2), 'its two scenes were shown first');
+    assert.deepEqual(over, [{ model: EMBER, why: 'no new scene in 0.3 s', to: 'claude-sonnet-5-5' }]);
+    assert.deepEqual(by.from, { model: EMBER, why: 'no new scene in 0.3 s' });
+    assert.equal(by.model, 'claude-sonnet-5-5');
+    assert.ok(stopped instanceof HandOver, 'its request is stopped, not left running');
+    assert.equal(SCENE_GAP_MS, 15_000);
   });
 
   const photo = { kind: 'picture', type: 'image/jpeg', data: '/9j/4AAQ' }, pdf = { kind: 'pdf', data: Buffer.from('%PDF-1.7 tea').toString('base64') };
