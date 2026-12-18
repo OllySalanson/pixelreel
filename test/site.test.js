@@ -36,7 +36,7 @@ import { keptSays } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
 import { isPlace } from '../site/js/place.js';
-import { keepNarrator, narratorName, readNarrator, VOICE } from '../site/js/voice.js';
+import { accentAfter, keepNarrator, narratorName, readNarrator, scrolledToShow, VOICE } from '../site/js/voice.js';
 import { parseReelJson } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { PALETTE } from '../src/palette.js';
@@ -5751,5 +5751,27 @@ describe('what a screen reader says on the site', () => {
     assert.match(voice, /const name = narratorName\(readerHere\(\)\), words = `\$\{name\} will read the reels you make\.`;\n {4}if \(says && says\.textContent !== words\) says\.textContent = words;/);
     assert.match(narratorsHtml(['peter', 'anna']), /<p class="said" id="voices-said" role="status">Peter will read the reels you make\.<\/p>/, 'the page comes with Peter\'s');
     assert.match(narratorsHtml(['imogen', 'benjamin'], 'imogen'), /<p class="said" id="voices-said" role="status">Imogen will read the reels you make\.<\/p>/, 'or the usual narrator\'s');
+  });
+
+  // access hunt F6, 18 Dec 2026: 23 accents were 23 stops for Tab before the first voice, and a focused one could be half off
+  // the panel's edge ("Port" for Portuguese), as the browser scrolls the row only for one wholly out of sight
+  it('has its accents one stop for Tab, moved along by the arrows, the one with the keyboard wholly in sight', () => {
+    assert.equal(accentAfter('ArrowRight', 0, 23), 1);
+    assert.equal(accentAfter('ArrowDown', 21, 23), 22);
+    assert.equal(accentAfter('ArrowRight', 22, 23), 0, 'round from the last to the first');
+    assert.equal(accentAfter('ArrowLeft', 0, 23), 22, 'and back');
+    assert.equal(accentAfter('ArrowUp', 5, 23), 4);
+    assert.deepEqual([accentAfter('Home', 9, 23), accentAfter('End', 9, 23)], [0, 22]);
+    assert.equal(accentAfter('Tab', 3, 23), null, 'Tab leaves the row');
+    assert.equal(accentAfter('Enter', 3, 23), null);
+    const row = { left: 100, width: 400, scrollLeft: 50 };
+    assert.equal(scrolledToShow(row, { left: 200, width: 100 }), 50, 'wholly in sight already: left where it is');
+    assert.equal(scrolledToShow(row, { left: 450, width: 113 }), 50 + 450 + 113 + 8 - 500, 'cut at the right: scrolled until its ring shows');
+    assert.equal(scrolledToShow(row, { left: 60, width: 75 }), 50 - (100 - 60 + 8), 'cut at the left');
+    assert.equal(scrolledToShow(row, { left: 300, width: 600 }), 50 + 300 - 8 - 100, 'wider than the row: its start');
+    const voice = readFileSync(root('site/js/voice.js'), 'utf8');
+    assert.match(voice, /one\.tabIndex = one === accent \? 0 : -1;/, 'the pressed one the only stop');
+    assert.match(voice, /row\.addEventListener\('keydown', [\s\S]*?accentAfter\(e\.key, at, accents\.length\)[\s\S]*?open\(accents\[to\]\);\n {6}accents\[to\]\.focus\(\);/, 'an arrow presses the next, as it chooses the next voice');
+    assert.match(voice, /row\.addEventListener\('focusin', [\s\S]*?row\.scrollLeft = scrolledToShow\(/);
   });
 });
