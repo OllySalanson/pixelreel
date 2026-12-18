@@ -602,7 +602,7 @@ describe('the live service and the things to try', () => {
     assert.equal(now.asked.length, 0, 'the writer was never asked');
     assert.equal(await now.server.saved.prebuild(), 0, 'nor can anything else on it make them');
     assert.equal(now.asked.length, 0);
-    assert.deepEqual(await now.store.list('saved'), kept, 'nothing kept was changed or taken away');
+    assert.deepEqual((await now.store.list('saved')).filter((key) => key !== 'saved/index.json'), kept, 'nothing kept was changed or taken away: only the file of the kept questions is written');
     // the log says which, and what each was made under, for npm run ready to make again
     const line = said.find((one) => one.startsWith('saved: 8 of the 8 things to try are not made by the reel maker as it is now'));
     assert.ok(line, said.join('\n'));
@@ -1160,24 +1160,89 @@ describe('a question that means the same as one kept', () => {
     assert.equal(changed.index.size, 2);
   });
 
-  it('does not wait long for thousands of kept questions to be read after a start', async () => {
+  /** A store of `many` kept questions besides `kept`, whose key sorts last, as a year of them would be: { store, reels }. */
+  async function keptMany(name, kept, many = 2000) {
+    const store = new DiskStore(join(tmp, name)), reels = new Reels({ store, record: fakeRecord, video: fakeVideo });
+    const entry = (key, question) => JSON.stringify({ key, at: '1766000000000', print: 'p', made: '2026-12-17T00:00:00.000Z', question, place: 'GB', whole: false, title: 'T', scenes: 3, seconds: 20 });
+    for (let i = 0; i < many; i += 100) {
+      await Promise.all(Array.from({ length: Math.min(100, many - i) }, (_, j) => {
+        const key = `a${String(i + j).padStart(31, '0')}`;
+        return store.put(`saved/${key}/entry.json`, entry(key, `why do lab things number ${i + j} happen`));
+      }));
+    }
+    await store.put(`saved/${'f'.repeat(32)}/entry.json`, entry('f'.repeat(32), tidy(kept)));
+    return { store, reels };
+  }
+
+  /** Holds every read of a kept reel's entry in `store` until the promise it gives is opened. */
+  function heldEntries(store) {
+    let open;
+    const held = new Promise((ok) => { open = ok; }), get = store.get.bind(store);
+    store.get = async (key) => {
+      if (/^saved\/[^/]+\/entry\.json$/.test(key)) await held;
+      return get(key);
+    };
+    return open;
+  }
+
+  // scale hunt, 18 Dec 2026: straight after a start the index held 64 of 5,001 kept questions, read one entry at a time, and
+  // a question that meant the same as one kept was written afresh for 27 seconds; about 4 minutes at a year's 36,000
+  it('is matched by meaning to every kept question from the first after a start, however many are kept (scale hunt F2)', async () => {
+    const { judge, asked } = judgeOf();
+    const [kept, typed] = PAIRS.same[1];
+    const { store, reels } = await keptMany('alike-many', kept);
+    await new Saved({ reels, typed: true, judge }).indexed();   // a start before this one, which wrote the file of them
+    const open = heldEntries(store);   // and the entries themselves read as slowly as you like
+    const started = new Saved({ reels, typed: true, judge, wait: async () => {} });
+    assert.equal((await started.alike(typed, 'GB'))?.entry?.question, tidy(kept), 'found at once, though it sorts last');
+    assert.equal(asked.length, 1);
+    assert.ok(asked[0].before.includes(tidy(kept)));
+    open();
+    await started.indexed();
+    assert.equal(started.index.size, 2001);
+  });
+
+  it('waits for every kept question to be read where there is no file of them yet, so it never matches against a few', async () => {
     const { judge } = judgeOf();
-    const { server } = service('alike-slow', { kept: { typed: true, judge }, general: () => true });
+    const [kept, typed] = PAIRS.same[1];
+    const { store, reels } = await keptMany('alike-first', kept, 300);
+    const open = heldEntries(store);
+    const started = new Saved({ reels, typed: true, judge, wait: async () => {} });
+    let done = false;
+    const meant = started.alike(typed, 'GB').then((found) => { done = true; return found; });
+    await new Promise((ok) => setTimeout(ok, 50));
+    assert.equal(done, false, 'not answered from none of them');
+    open();
+    assert.equal((await meant)?.entry?.question, tidy(kept));
+    assert.equal(Object.keys(JSON.parse(await store.get('saved/index.json')).entries).length, 301, 'and the file of them is written for the next start');
+  });
+
+  it('keeps the file of kept questions up to date as reels are kept and go, never writing one of only a few', async () => {
+    const { judge } = judgeOf();
+    const { store, server } = service('alike-file', { kept: { typed: true, judge }, general: () => true });
     const local = await listening(server);
     const [kept, typed] = PAIRS.same[1];
     await tryWith(local, { notes: [kept] });
     await server.kept();
-    const waits = [];
-    const started = new Saved({ reels: server.saved.reels, print: 'p', typed: true, judge, wait: async (ms) => { waits.push(ms); } });
-    const read = started.entryAt.bind(started);
-    let open;
-    const slow = new Promise((ok) => { open = ok; });
-    started.entryAt = async (key) => { if (waits.length < 2) await slow; return read(key); };
-    started.found = async () => null;   // none is kept for its own words
-    assert.equal(await started.give(typed, { place: 'GB' }), null, 'written afresh, as none has been read yet');
+    await server.saved.settled();
+    const key = keyOf(kept, 'GB'), file = async () => JSON.parse(await store.get('saved/index.json')).entries;
+    assert.deepEqual(Object.keys(await file()), [key], 'kept, it is in the file');
+    assert.equal((await file())[key].question, tidy(kept));
+    // a new start reads it, and is matched at once
+    const again = new Saved({ reels: server.saved.reels, typed: true, judge });
+    const open = heldEntries(store);
+    assert.equal((await again.alike(typed, 'GB'))?.entry?.question, tidy(kept));
     open();
-    await started.indexed();
-    assert.ok(await started.give(typed, { place: 'GB' }), 'and matched once they are');
+    // and once it is taken away, it is out of the file too
+    assert.equal(await again.gone(key, 'a test', JSON.parse(await store.get(`saved/${key}/entry.json`))), true);
+    await again.settled();
+    assert.deepEqual(await file(), {});
+    // where there is no file, nothing kept or taken away writes one: a file of only those would be trusted at the next start
+    await store.remove('saved/index.json');
+    const other = new Saved({ reels: server.saved.reels, typed: true, judge });
+    other.list({ key, at: '1', question: tidy(kept), scenes: 2, seconds: 9 });
+    await other.settled();
+    assert.equal(await store.get('saved/index.json'), null);
   });
 
   it('is only matched to one kept for the same place', async () => {

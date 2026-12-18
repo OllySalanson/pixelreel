@@ -1844,10 +1844,14 @@ made, so the next to type it does not wait (`Saved.later`):
   about 25 GB: about 50 US cents a month at Google's 2 cents a GB. If every one had been
   replaced once and read in two more voices, that is about 100 GB, or two dollars. It takes
   50 days at the least to get there. Every start reads what is known of each (its `entry.json`):
-  for 10,000, under half a cent, and some 20 seconds at a guess, while the service
-  answers; a question typed meanwhile waits at most 1.5 seconds for it (`LISTING_WAIT`), then
-  is matched by meaning to those read so far. Its own words are looked up directly, however
-  many are saved.
+  for 10,000, under half a cent, and some 40 seconds, while the service answers. A question is
+  matched by meaning to every kept one from the first after a start, as each start reads one
+  file of them all first, `saved/index.json` (the key, question, place and reach of each: `INDEX`
+  in `service/saved.mjs`), kept up to date as reels are kept and go, and written afresh from the
+  entries once they are read. Matched against those read so far, 64 of 5,001 straight after a
+  start, a question that meant the same as a kept one was written again (scale hunt, 18 Dec
+  2026). Where there is no such file yet, a question waits for the entries to be read. Its own
+  words are looked up directly, however many are saved.
 
 It is off from a checkout and in `scripts/flow-stand.mjs`, where the same words typed twice
 should be waited for twice (`PIXELREEL_FLOW_ALIKE` turns it on there: see below).
