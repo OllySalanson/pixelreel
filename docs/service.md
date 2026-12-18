@@ -1642,6 +1642,11 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   voice. At most 60 are read in a day (`READ_PER_DAY`), as Speechify's letters are a month's allowance that new reels need too. Past that, with too much waiting, or for
   ten minutes after Speechify could not read one, the kept reel is handed out as it is, at once.
   One whose words name whoever read it is written afresh. Readings go when the reel is made again.
+  While it is being read in a voice, everyone else who asks for it in that voice (a second press, five
+  people sent to it at once) is given a reel of their own that plays that same reading as it comes
+  (`Saved.alongside`, `Reels.follow`), and nothing more is paid for or counted; where that reading
+  fails or is deleted, they have the kept reel as it is. Somebody who chose the voice never joins a
+  reading begun for somebody who did not, which may give way to the kept voice.
 - **Somebody who chose no voice is never kept waiting for one** (18 Dec 2026). They are read to
   by a voice from nearer home ([Speechify's voices](#speechifys-voices)), which they did not ask
   for, so a kept reel is read afresh for them only where that can begin this moment

@@ -188,6 +188,7 @@ export class Saved {
     this.keeping = new Set();
     this.away = 0;         // until when kept reels are handed out as they are, as Speechify could not read one (AWAY)
     this.improving = new Set();   // the kept reels a better one is being made for, by key (improve())
+    this.reading = new Map();     // the kept reels being read afresh in another voice, by where that reading is to be kept: { id, chosen } (hand())
     this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning: what is read of them so far (indexed())
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
   }
@@ -360,6 +361,9 @@ export class Saved {
    * Where the narrator was not `chosen`, it is as it is in each of those cases too, its words naming its reader among them, and
    * once the share of the day's readings for such askers is made (UNASKED), or a reading could not begin this moment
    * (Reels.freeNow); and one begun that says nothing in time is given as it was kept after all (`spare` in Reels.adopt).
+   *
+   * While it is being read afresh in a voice, everyone else who asks for it in that voice is given that same reading as it
+   * comes (alongside()), not one more paid for: a second press, or five people sent to it at once, once each cost a reading.
    */
   async hand(entry, copy, narrator, options, chosen = true) {
     const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.reels.adopt(at, entry, options);
@@ -370,44 +374,104 @@ export class Saved {
     if (before) return before;
     const name = new RegExp(`\\b${languageName(own)}\\b`);
     if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
-    if (this.now() < this.away || (chosen ? this.reels.full(narrator) : !this.reels.freeNow(narrator))) return asIs();
-    if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return asIs();
+    // one that chose the voice does not join a reading for somebody who did not, which may give way to the voice it was kept in
+    const under = `${at}.${narrator}`, reading = this.reading.get(under);
+    if (reading && (reading.chosen || !chosen)) {
+      const leader = await reading.id;
+      if (!leader) return this.hand(entry, copy, narrator, options, chosen);   // it could not be begun after all: asked afresh
+      const joined = await this.reels.adopt(at, entry, { ...options, reader: narrator, alongside: true });
+      if (joined) this.alongside(joined.id, leader, at);
+      return joined;
+    }
+    // known as being read before anything is waited for, so that a press a moment after this one joins it
+    let begun = null;
+    const lead = { id: new Promise((ok) => { begun = ok; }), chosen };
+    this.reading.set(under, lead);
+    let given = null;
+    try {
+      given = await this.readAfresh(at, entry, narrator, options, chosen);
+      if (given) this.keepReading(entry, narrator, given.id, lead);
+      return given ?? (await asIs());
+    } finally {
+      if (!given && this.reading.get(under) === lead) this.reading.delete(under);
+      begun(given?.id ?? null);
+    }
+  }
+
+  /** hand()'s reading afresh of kept `entry`, kept at `at`, by `narrator`: the reel being read, or null where it cannot be read now. */
+  async readAfresh(at, entry, narrator, options, chosen) {
+    if (this.now() < this.away || (chosen ? this.reels.full(narrator) : !this.reels.freeNow(narrator))) return null;
+    if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return null;
     // its reading is paid for, so it is held against the day's safety stop where there is one (money.mjs)
     const held = this.money ? await this.money.hold(HOLD.read) : null;
-    if (held?.refused) return asIs();
+    if (held?.refused) return null;
     let given;
     try {
       given = await this.reels.adopt(at, entry, { ...options, reader: narrator, spare: !chosen });
     } catch (err) {
       if (held) this.money.end(held.ticket);
       if (!(err instanceof BusyError)) throw err;
-      return asIs();
+      return null;
     }
     if (held) {
       if (given) this.money.bind(held.ticket, given.id);
       else this.money.end(held.ticket);
     }
-    if (given) this.keepReading(entry, narrator, given.id);
     return given;
   }
 
-  /** Keeps reel `id`, kept `entry` read afresh by `narrator` (hand()), for the next person who has that voice, once it is recorded. After returning, as later() does. */
-  keepReading(entry, narrator, id) {
+  /**
+   * Gives reel `id` the reading of reel `leader` as it is recorded (Reels.follow), and once it is done, leader's reel as it is
+   * then; or the copy kept at `at`, in the voice it was kept in, where leader has failed or gone, or is not done in `patience`
+   * (and where that has gone too, `id` is read for itself). After returning, as later() does.
+   */
+  alongside(id, leader, at) {
     this.afterwards(async () => {
-      const status = await this.finished(id, { filmed: false });
-      if (status?.state !== 'ready') return;
-      if ((status.narrator ?? 'peter') !== narrator) {   // Speechify could not read it, so Peter did
-        this.away = this.now() + AWAY;
-        return;
+      const had = new Set();
+      for (const until = this.now() + this.patience; ;) {
+        const mine = await this.reels.status(id);
+        if (!mine || !['queued', 'recording'].includes(mine.state)) return;   // deleted, or given what it is to have
+        const state = await this.reels.follow(id, leader, had);
+        if (state === 'ready' && (await this.reels.asKept(id, `reels/${leader}`))) return;
+        if (state !== 'queued' && state !== 'recording' || this.now() >= until) {
+          if (!(await this.reels.asKept(id, at))) this.reels.enqueue(this.reels.voiceJob(mine));   // that gone too: read for itself
+          return;
+        }
+        await this.wait(this.every);
       }
-      const to = `${SAVED}/${entry.key}/${entry.at}.${narrator}`;
-      if ((await this.entryAt(entry.key))?.at !== entry.at || (await this.json(`${to}/${READING}`))) return;   // made again meanwhile, or read for somebody else
-      const of = await this.reels.lend(id, to);
-      if (!of) return;
-      await this.store.put(`${to}/${READING}`, JSON.stringify(of));   // last, so that only a whole reading is ever handed out
-      this.log(`saved: a kept reel is kept in ${languageName(narrator)}'s voice too (${of.scenes} scenes, ${of.seconds} seconds)`);
-      await this.addVideo(id, entry, to);
+    }, 'a reel being read alongside another could not be given its reading');
+  }
+
+  /**
+   * Keeps reel `id`, kept `entry` read afresh by `narrator` (hand()), for the next person who has that voice, once it is recorded.
+   * Until then, anybody else who asks for it so is given this reading too (alongside()), as `lead` in `reading` says. After
+   * returning, as later() does.
+   */
+  keepReading(entry, narrator, id, lead) {
+    const under = `${SAVED}/${entry.key}/${entry.at}.${narrator}`;
+    this.afterwards(async () => {
+      try {
+        await this.keepRead(entry, narrator, id, under);
+      } finally {
+        if (this.reading.get(under) === lead) this.reading.delete(under);
+      }
     }, 'a reading of a kept reel could not be kept');
+  }
+
+  /** keepReading()'s work: reel `id` kept under `to` once it is recorded. */
+  async keepRead(entry, narrator, id, to) {
+    const status = await this.finished(id, { filmed: false });
+    if (status?.state !== 'ready') return;
+    if ((status.narrator ?? 'peter') !== narrator) {   // Speechify could not read it, so Peter did
+      this.away = this.now() + AWAY;
+      return;
+    }
+    if ((await this.entryAt(entry.key))?.at !== entry.at || (await this.json(`${to}/${READING}`))) return;   // made again meanwhile, or read for somebody else
+    const of = await this.reels.lend(id, to);
+    if (!of) return;
+    await this.store.put(`${to}/${READING}`, JSON.stringify(of));   // last, so that only a whole reading is ever handed out
+    this.log(`saved: a kept reel is kept in ${languageName(narrator)}'s voice too (${of.scenes} scenes, ${of.seconds} seconds)`);
+    await this.addVideo(id, entry, to);
   }
 
   /**
