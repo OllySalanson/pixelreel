@@ -166,12 +166,15 @@ function decoded(bytes, type) {
  * DNS and the request (askAt), or stand-ins for them; `signal` stops it early.
  */
 export async function fetchPage(address, { lookup = lookUp, ask = askAt, timeout = PAGE_MS, signal = null, agent = undefined } = {}) {
-  const limit = AbortSignal.timeout(timeout), stop = signal ? AbortSignal.any([limit, signal]) : limit;
-  // a lookup cannot be stopped, so the time limit is raced with it all, not only handed to the request
-  let halt;
+  // the time limit is a timer of its own, held until the page is read or given up: one of AbortSignal.timeout's does not keep
+  // Node running, so where nothing else did, a wait on a name that never came ended the process instead of saying "too slow"
+  const stopping = new AbortController(), stop = stopping.signal;
+  const late = setTimeout(() => stopping.abort(new PageError('too slow')), timeout);
+  const told = () => stopping.abort(signal.reason);
+  if (signal?.aborted) told(); else signal?.addEventListener('abort', told, { once: true });
+  // a lookup cannot be stopped, so the limit is raced with it all, not only handed to the request
   const stopped = new Promise((_resolve, reject) => {
-    halt = () => reject(limit.aborted ? new PageError('too slow') : stop.reason);
-    if (stop.aborted) halt(); else stop.addEventListener('abort', halt, { once: true });
+    if (stop.aborted) reject(stop.reason); else stop.addEventListener('abort', () => reject(stop.reason), { once: true });
   });
   stopped.catch(() => {});
   const follow = async () => {
@@ -199,11 +202,12 @@ export async function fetchPage(address, { lookup = lookUp, ask = askAt, timeout
   try {
     return await Promise.race([follow(), stopped]);
   } catch (err) {
-    if (err instanceof PageError || (signal?.aborted && !limit.aborted)) throw err;
-    if (limit.aborted) throw new PageError('too slow');
+    if (stop.aborted) throw stop.reason;   // whatever the request made of being stopped
+    if (err instanceof PageError) throw err;
     throw new PageError(`could not be opened (${/^[A-Z_0-9]{3,50}$/.test(err?.code ?? '') ? err.code : 'no answer'})`);
   } finally {
-    stop.removeEventListener('abort', halt);
+    clearTimeout(late);
+    signal?.removeEventListener('abort', told);
   }
 }
 
