@@ -252,13 +252,14 @@ export function startDoor() {
     try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
+  // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
     const last = seen();
     for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', last === 'in');
-    if (last !== 'out') accountNow().then((now) => { if (now) mark(now.signedIn); });
+    if (last === 'out') return Promise.resolve({ signedIn: false });
+    return accountNow().then((now) => { if (now) mark(now.signedIn); return now; });
   };
   look();
-  addEventListener('storage', (e) => { if (e.key === ACCOUNT_SEEN || e.key === null) look(); });   // signed in or out in another tab
   google?.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
   let step = null;
@@ -274,16 +275,34 @@ export function startDoor() {
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
-  const signedIn = (email) => {
+  const signedIn = (email, known = null) => {
     who.textContent = email;
-    says.textContent = '';
+    says.textContent = known ? leftSays(known) : '';
     show('in');
     mark(true);
     // the number's field, which had the keyboard, is gone: it goes to the panel's Close, never to the page (access hunt F2, 18 Dec 2026)
     $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
-    accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
+    if (!known) accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
   };
+  // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
+  // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is.
+  const inAlready = async () => {
+    const now = await accountNow();
+    if (!now?.signedIn) return false;
+    if (step !== 'in') signedIn(now.email, now);
+    return true;
+  };
+  // signed in or out in another tab: the keys say so, and an open panel too, and the box's "Sign in to make more" goes
+  addEventListener('storage', (e) => {
+    if (e.key !== ACCOUNT_SEEN && e.key !== null) return;
+    look().then((now) => {
+      if (!now || now.signedIn === (step === 'in')) return;
+      if (now.signedIn && dialog.open) { signedIn(now.email, now); return; }
+      if (dialog.open) { show('email'); says.textContent = OUT_SAYS.out; }
+      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
+    });
+  });
   const open = ({ state = 'email', said = state === 'email' ? offer : '', from = null } = {}) => {
     says.textContent = said;
     back = from;
@@ -352,7 +371,8 @@ export function startDoor() {
     const done = await signIn(numberButton, { email: sentTo, number: digits.value });
     if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn(done.answer.email);
-    else says.textContent = done ? done.answer.error || ROBOT_SAYS.unreached : lostSays();
+    else if (!done) says.textContent = lostSays();
+    else if (!(await inAlready())) says.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
   linkButton.addEventListener('click', async () => {
     const done = await signIn(linkButton, { code });
@@ -361,7 +381,7 @@ export function startDoor() {
     if (!done) { says.textContent = lostSays(); return; }
     code = null;
     if (done.ok) signedIn(done.answer.email);
-    else { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   const out = async (path) => {
     const done = await post(path).catch(() => null);

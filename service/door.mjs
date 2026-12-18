@@ -399,23 +399,31 @@ export class Door {
   }
 
   /**
-   * Signs in with a link's code, or the number from its email. A link used already, pressed in a browser signed in to its
-   * own account (the email's link tapped again), says it is signed in, as it is, not that the link has run out.
+   * Signs in with a link's code, or the number from its email. A link or number used already, in a browser signed in to
+   * its own account (the email's link tapped again, or its number typed in another tab), says it is signed in, as it is;
+   * elsewhere, that it was used, not that it has run out (tabs hunt F2, 18 Dec 2026).
    */
   async #in(req, res, body, caller) {
-    let address = null, said = null;
+    const byLink = typeof body.code === 'string';
+    let address = null, said = null, id = null;
     try {
-      if (typeof body.code === 'string') address = await this.signIns.byLink(body.code);
-      else address = await this.signIns.byNumber(emailOf(body.email), body.number);
+      if (byLink) {
+        id = body.code.split('.')[0];
+        address = await this.signIns.byLink(body.code);
+      } else {
+        const email = emailOf(body.email);
+        id = accountIdOf(email.key);
+        address = await this.signIns.byNumber(email, body.number);
+      }
     } catch (err) {
       if (!(err instanceof AccountError)) throw err;
-      said = err.message;   // a number run out, or its tries used up, says so (SignIns.byNumber)
+      said = err.message;   // used, run out, its tries used up, or no address at all, says so (SignIns.byLink, byNumber)
     }
-    if (!address && typeof body.code === 'string') {
+    if (!address && id) {
       const already = await this.who(req);
-      if (already && already.id === body.code.split('.')[0]) { json(res, 200, { signedIn: true, email: already.email }); return; }
+      if (already && already.id === id) { json(res, 200, { signedIn: true, email: already.email }); return; }
     }
-    if (!address) { json(res, 422, { error: typeof body.code === 'string' ? EMAIL_SAYS.gone : said ?? EMAIL_SAYS.number }); return; }
+    if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number) }); return; }
     const signed = await this.#signIn(emailOf(address), 'email', caller);
     if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
     json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookie });

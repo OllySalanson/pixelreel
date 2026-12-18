@@ -48,6 +48,7 @@ export const EMAIL_SAYS = {
   number: 'That number is not right.',
   gone: 'That link has run out. Send another.',
   numberGone: 'That number has run out. Send another.',
+  used: 'That email was used to sign in already. Send another to sign in here.',
   tries: 'Too many tries. Send another.'
 };
 
@@ -230,7 +231,7 @@ export class SignIns {
     if (sent.filter((time) => time > at - 3_600_000).length >= EMAILS_AN_HOUR || sent.length >= EMAILS_A_DAY) throw new AccountError(EMAIL_SAYS.many);
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS }];
-    const data = { live, tries: 0, sent: [...sent, at] };
+    const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at] };
     if (!(await this.db.put(doc, data, found ? { version: found.version } : {}))) throw new AccountError(EMAIL_SAYS.often);
     return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
   }
@@ -238,51 +239,65 @@ export class SignIns {
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
   async unask(email) {
     const doc = `signins/${accountIdOf(email.key)}`, found = await this.db.get(doc);
-    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: found.data.tries ?? 0, live: this.#live(found).slice(0, -1) }, { version: found.version });
+    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: found.data.tries ?? 0, live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent') }, { version: found.version });
   }
 
-  /** The links of a sign-in record (`found`, as db.get gave it) that have not run out: [{ link, number, until }], oldest first. */
-  #live(found) {
+  /**
+   * The links of a sign-in record (`found`, as db.get gave it) that have not run out: [{ link, number, until }], oldest
+   * first; with `which` 'spent', those used up by a sign-in that would not have run out yet, so a link or number of
+   * theirs says it was used, not that it ran out (tabs hunt F2, 18 Dec 2026).
+   */
+  #live(found, which = 'live') {
     const at = this.now(), data = found?.data ?? {};
     // a record from before several were kept held one, as link, number and until
-    const kept = Array.isArray(data.live) ? data.live : data.link ? [{ link: data.link, number: data.number, until: data.until }] : [];
+    const kept = Array.isArray(data[which]) ? data[which] : which === 'live' && data.link ? [{ link: data.link, number: data.number, until: data.until }] : [];
     return kept.filter((one) => one && one.until >= at && one.link && one.number);
   }
 
-  /** The address a link's `code` was sent to, using the link up: or null if it is not one, or has run out. */
-  async byLink(code) {
+  /**
+   * The address a link's `code` was sent to, using the link up: or null if it is not one, or has run out. Throws an
+   * AccountError that says so where it, or another of its address's links, was used to sign in already.
+   */
+  async byLink(code, again = true) {
     const [id, secret, sealed, ...more] = String(code ?? '').split('.');
     if (more.length || !/^[A-Za-z0-9_-]{32}$/.test(id ?? '') || !/^[A-Za-z0-9_-]{32}$/.test(secret ?? '')) return null;
     const email = unseal(this.secret, sealed);
     if (!email) return null;
     const found = await this.db.get(`signins/${id}`), hashed = hashOf(secret);
-    if (!this.#live(found).some((one) => sameHash(one.link, hashed))) return null;
-    return (await this.#use(id, found)) ? email : null;
+    if (!this.#live(found).some((one) => sameHash(one.link, hashed))) {
+      if (this.#live(found, 'spent').some((one) => sameHash(one.link, hashed))) throw new AccountError(EMAIL_SAYS.used);
+      return null;
+    }
+    if (await this.#use(id, found)) return email;
+    return again ? this.byLink(code, false) : null;   // the record changed as it was read (another press, say): read it again, once
   }
 
   /**
    * The same for the `number` in the email sent to `email` (emailOf), with NUMBER_TRIES tries in all: null if it is wrong.
-   * Throws an AccountError that says so where it has run out (or was used) or its tries are used up: told it was wrong,
+   * Throws an AccountError that says so where it has run out, was used, or its tries are used up: told it was wrong,
    * somebody who typed the right one 40 minutes on checked it and typed it again (time hunt, 18 Dec 2026).
    */
-  async byNumber(email, number) {
+  async byNumber(email, number, again = true) {
     const id = accountIdOf(email.key), doc = `signins/${id}`;
     const found = await this.db.get(doc);
     if (!found) return null;
-    const live = this.#live(found);
+    const live = this.#live(found), typed = String(number ?? '').replace(/\s/g, ''), hashed = hashOf(`${id}:${typed}`);
+    const of = (links) => links.some((one) => sameHash(one.number, hashed));
+    if (!of(live) && of(this.#live(found, 'spent'))) throw new AccountError(EMAIL_SAYS.used);
     if (!live.length) throw new AccountError(EMAIL_SAYS.numberGone);
     if (found.data.tries >= NUMBER_TRIES) throw new AccountError(EMAIL_SAYS.tries);
-    const typed = String(number ?? '').replace(/\s/g, ''), hashed = hashOf(`${id}:${typed}`);
     if (!/^\d{6}$/.test(typed) || !live.some((one) => sameHash(one.number, hashed))) {
       await this.db.put(doc, { ...found.data, tries: found.data.tries + 1 }, { version: found.version });
       return null;
     }
-    return (await this.#use(id, found)) ? email.to : null;
+    if (await this.#use(id, found)) return email.to;
+    return again ? this.byNumber(email, number, false) : null;
   }
 
-  /** Uses up every link of account `id` (codes and numbers): true if this did, false if another got there first. */
+  /** Uses up every link of account `id` (codes and numbers), keeping them as spent: true if this did, false if another got there first. */
   #use(id, found) {
-    return this.db.put(`signins/${id}`, { sent: found.data.sent ?? [], tries: found.data.tries ?? 0, live: [] }, { version: found.version });
+    const spent = [...this.#live(found, 'spent'), ...this.#live(found)];
+    return this.db.put(`signins/${id}`, { sent: found.data.sent ?? [], tries: found.data.tries ?? 0, live: [], spent }, { version: found.version });
   }
 }
 
