@@ -178,6 +178,26 @@ describe('the home page\'s newest reels', () => {
   });
 });
 
+describe('Your reels', () => {
+  it('takes off every reel the service says has gone, the oldest too, not only the home page\'s newest', async () => {
+    // a reel deleted on another device stayed on Your reels as "Made by you", for good: only the home page asked, and only of its newest four
+    const storage = fakeStorage(), asked = [];
+    for (const n of [1, 2, 3, 4, 5, 6]) rememberMine(storage, { id: id(n), title: `Reel ${n}`, key: `k${n}` }, NOW + n);
+    const ask = async (each) => { asked.push(each); return { state: each === id(1) ? 'gone' : 'ready' }; };
+    assert.equal(await dropGone(storage, ask, NOW + 10), false, 'the home page asks of its newest four alone');
+    assert.equal(await dropGone(storage, ask, NOW + 10, Infinity), true);
+    assert.deepEqual(readMine(storage, NOW + 10).map((reel) => reel.id), [id(6), id(5), id(4), id(3), id(2)], 'the list drawn has five');
+    assert.ok(asked.includes(id(1)));
+  });
+
+  it('asks about them as the page opens, and again coming back to it', () => {
+    const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
+    const page = /export function startMine\(\) \{([\s\S]*?)\n\}/.exec(mine)[1];
+    assert.match(page, /const tidy = \(\) => dropGone\(storage, playOf, Date\.now\(\), Infinity\)\.then\(\(dropped\) => \{ if \(dropped\) draw\(\); \}\);\n {2}draw\(\);\n {2}tidy\(\);/);
+    assert.match(page, /if \(e\.persisted\) \{ plays\.clear\(\); tell\(null, ''\); draw\(\); tidy\(\); \}/);
+  });
+});
+
 describe('when the service cannot be reached', () => {
   it('says to check the internet, not to wait a minute, even where the browser thinks it is online (a train\'s wifi with no internet behind it)', () => {
     assert.equal(unreached(false), 'You are not online. Check your internet, then try again.');

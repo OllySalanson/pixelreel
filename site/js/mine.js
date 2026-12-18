@@ -6,7 +6,7 @@
 // The top half touches no page, so Node can test it.
 import { forgetReel, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
-import { haveReel, showOf, waitingFor } from './reels.js';
+import { CANNOT_PLAY, haveReel, showOf, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { createKit, H, W } from '../../src/kit.js';
 
@@ -224,8 +224,8 @@ function drawPicture(poster, id, plays) {
     try {
       haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }));
     } catch {
-      // still being made, gone, or out of reach with no copy kept here: Reelie stands where its
-      // picture will be, with the sign its page has (watch.js), or none where nothing is known
+      // still being made, gone, made but not one the player can read, or out of reach with no copy kept here: Reelie stands
+      // where its picture will be, with the sign its page has (watch.js), or none where nothing is known
       const g = canvas.getContext('2d'), px = createKit(g);
       g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
       g.imageSmoothingEnabled = false;
@@ -233,8 +233,8 @@ function drawPicture(poster, id, plays) {
       px.stars(3);
       px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
       const sign = !play ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
-        : ['writing', 'queued', 'recording'].includes(play.state) ? waitingFor(play).sign : null;
-      if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
+        : play.state === 'ready' ? CANNOT_PLAY.sign : ['writing', 'queued', 'recording'].includes(play.state) ? waitingFor(play).sign : null;
+      if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed', 'ready'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
       return;
     }
     canvas.dataset.reel = id;
@@ -249,16 +249,17 @@ const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'M
 export const HOME_MOST = 4;
 
 /**
- * Takes off the list kept on this device every reel among the home page's newest (HOME_MOST) that the service says has
- * gone, as its own page does (watch.js), so a gone reel never holds one of those places: each one taken off brings an
- * older one up, which is asked about in its turn. `ask` gives what the service says of a reel by its id (askPlay).
- * Resolves to whether any was taken off, when the page hears MINE_LEARNT (the bug hunt on phones, F4: two "THIS REEL HAS
- * GONE" posters led the list).
+ * Takes off the list kept on this device every reel among the `most` newest (the home page's HOME_MOST; Your reels has
+ * them all) that the service says has gone, as its own page does (watch.js), so a gone reel never holds one of those
+ * places: each one taken off brings an older one up, which is asked about in its turn. `ask` gives what the service says
+ * of a reel by its id (askPlay). Resolves to whether any was taken off, when the page hears MINE_LEARNT (the bug hunt on
+ * phones, F4: two "THIS REEL HAS GONE" posters led the list). Your reels kept a reel deleted on another device as "Made by
+ * you", for good, as only the home page asked, and only of its newest four (18 Dec 2026).
  */
-export async function dropGone(storage, ask, now = Date.now()) {
+export async function dropGone(storage, ask, now = Date.now(), most = HOME_MOST) {
   let dropped = false;
   for (;;) {
-    const reels = readMine(storage, now).slice(0, HOME_MOST);
+    const reels = readMine(storage, now).slice(0, most);
     const plays = await Promise.all(reels.map((reel) => ask(reel.id)));
     const gone = reels.filter((_, at) => plays[at]?.state === 'gone');
     if (!gone.length) {
@@ -460,10 +461,13 @@ export function startMine() {
     list.replaceChildren(...items);
     narrow();
   }
+  // reels the service says have gone come off the list, every one: what it says of each is asked for its picture anyway
+  const tidy = () => dropGone(storage, playOf, Date.now(), Infinity).then((dropped) => { if (dropped) draw(); });
   draw();
+  tidy();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
   const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
   freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is
-  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); tell(null, ''); draw(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); tell(null, ''); draw(); tidy(); } });
 }
