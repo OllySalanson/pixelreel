@@ -15,12 +15,9 @@
 {"name":"chamber-pot","tries":[{"seen":"a teacup","drawing":"7e58d5cb"}]}
 {"name":"cheese-string","tries":[{"seen":"a bunch of dry spaghetti","drawing":"44cd2826"}]}
 {"name":"cheesecloth","tries":[{"seen":"a cream airship blimp over a blue tray","drawing":"ba5c028a"}]}
-{"name":"chickpeas","tries":[{"seen":"a spoon of sugar or salt","drawing":"39089fe5"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"coaster","tries":[{"seen":"a glass of juice with a straw","drawing":"4ded3942"}]}
-{"name":"cocoa-pod","tries":[{"seen":"not sure: maybe an orange squash or papaya","drawing":"87746a9f"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"contact-lens","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"cooked-snails","tries":[{"seen":"a plate of meatballs","drawing":"f551be54"}]}
-{"name":"coriander","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"courier-bag","tries":[{"seen":"a gas cylinder on a wheeled trolley","drawing":"9ed1b12a"}]}
 {"name":"cowbell","tries":[{"seen":"a bell","drawing":"f562088a"},{"seen":"a bell","drawing":"490ca366"}]}
 {"name":"dentists-lamp","tries":[{"seen":"a desk lamp","drawing":"a0db96de"}]}
@@ -37,7 +34,6 @@
 {"name":"gum-shield","tries":[{"seen":"a blue and white horseshoe magnet or arch","drawing":"6266e4f3"},{"seen":"a boxing glove next to a blue neck pillow","drawing":"4e52dc41"}]}
 {"name":"hand-dryer","tries":[{"seen":"a shower","drawing":"749a4151"}]}
 {"name":"heart-valve","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
-{"name":"hot-water-tank","tries":[{"seen":"a red battery","drawing":"354d95e0"},{"seen":"not sure: maybe a yellow battery or tank","drawing":"005b190e"}]}
 {"name":"ink-roller","tries":[{"seen":"a blue paint roller","drawing":"2e02c143"}]}
 {"name":"insole","tries":[{"seen":"a trainer shoe with a fly swatter","drawing":"a6fa4de3"}]}
 {"name":"judo-mat","tries":[{"seen":"a red and green brick wall, not sure","drawing":"1d1b6a6d"}]}
