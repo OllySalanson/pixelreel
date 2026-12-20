@@ -386,3 +386,5 @@
 {"name":"ao-dai","says":"a long slim Vietnamese dress split at the side, over trousers","words":[]}
 {"name":"boubou","says":"a wide flowing West African robe","words":["agbada"]}
 {"name":"dirndl","says":"a laced dress with a white blouse and apron","words":[]}
+{"name":"fabric-tape","says":"a roll of plain woven cloth tape","words":["cloth tape","woven tape"]}
+{"name":"zip-slider","says":"the metal slider and pull tab of a zip, on its teeth","words":["zip pull","zipper pull","zip puller","zipper slider"]}
