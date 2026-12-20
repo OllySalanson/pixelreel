@@ -160,3 +160,5 @@
 {"name":"betting-slip","says":"a small paper betting slip with ruled lines and boxes, no words","words":["bet slip","betting ticket","bookies slip"]}
 {"name":"coin-press","says":"heavy minting press stamping a blank metal disc into a coin","words":["minting press","mint press","coin stamping machine"]}
 {"name":"aid-supplies-box","says":"an open cardboard box packed with food tins, water bottles and medicine","words":["box of supplies","supplies box","aid box","aid supplies","relief supplies"]}
+{"name":"fruit-cart","says":"a street cart piled with fruit to sell","words":["fruit barrow","fruit seller cart","fruit stall cart","street fruit cart"]}
+{"name":"alms-box","says":"a church box where people put money for the poor","words":["poor box","collection box","church box"]}

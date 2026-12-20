@@ -258,3 +258,7 @@
 {"name":"room-ceiling","says":"corner of a white plaster room ceiling seen from below, with coving","words":["ceiling"]}
 {"name":"metal-wall","says":"a flat wall of grey riveted steel panels","words":["steel wall"]}
 {"name":"cofferdam","says":"ring of steel sheet walls standing in a river, pumped dry inside","words":[]}
+{"name":"gun-shop","says":"a shop that sells guns","words":["gun seller","gun store","weapons shop","arms shop"]}
+{"name":"dental-surgery","says":"a building where dentists look after teeth","words":["dental clinic","dental office","dental practice","dentist","dentists"]}
+{"name":"pandal","says":"a big decorated tent built for Durga Puja","words":["puja pandal","durga puja pandal","marquee","shamiana"]}
+{"name":"church-bell","says":"a big bronze bell rung in a church tower","words":["church bells","tower bell","big bell","bronze bell"]}
