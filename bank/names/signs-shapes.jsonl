@@ -269,3 +269,19 @@
 {"name":"yellow-square","says":"a plain flat yellow square tile","words":["yellow tile"]}
 {"name":"shuffle-symbol","says":"two crossing arrows both pointing right, the shuffle symbol","words":["shuffle icon","shuffle button","shuffle arrows","shuffle"]}
 {"name":"non-binary-flag","says":"flag with four stripes: yellow, white, purple, black","words":["enby flag","non binary pride flag"]}
+{"name":"helping-hand","says":"an open hand reaching out palm up, offered to help","words":["outstretched hand","offered hand"]}
+{"name":"blue-dot","says":"a plain round blue dot","words":[]}
+{"name":"red-dot","says":"a plain round red dot","words":[]}
+{"name":"letter-v","says":"one big capital letter V glyph","words":["capital v"]}
+{"name":"chinese-character","says":"one big black Chinese character glyph, like the brush-written sign for middle","words":["chinese characters","hanzi","chinese writing","chinese symbol","chinese script"]}
+{"name":"curve-on-graph","says":"a smooth U-shaped curve drawn on plain x and y axes","words":["curve","graph curve","maths curve","curved graph"]}
+{"name":"letter-w","says":"one big capital letter W glyph","words":["capital w"]}
+{"name":"letter-u","says":"one big capital letter U glyph","words":["capital u"]}
+{"name":"letter-x","says":"one big capital letter X glyph","words":["capital x"]}
+{"name":"dot","says":"one small solid round black dot","words":["black dot","plotted point","data point"]}
+{"name":"number-zero","says":"the digit 0 as one big bold glyph","words":["zero","number 0","digit zero","digit 0","nought"]}
+{"name":"number-one","says":"the digit 1 as one big bold glyph","words":["one","number 1","digit one","digit 1","numeral one"]}
+{"name":"group-icon","says":"simple icon of three plain head-and-shoulders silhouettes","words":["crowd symbol","crowd icon","users icon"]}
+{"name":"stripes","says":"a square of bold black and white vertical stripes","words":["stripe","stripe pattern","striped pattern","stripy pattern"]}
+{"name":"airflow-arrow","says":"light blue wavy arrow showing air flowing one way","words":["air arrow","wind arrow","air flow","wind direction arrow"]}
+{"name":"maths-equation","says":"a short maths equation in chalk white symbols, like x plus 2 equals 5","words":["equation","math equation","algebra equation"]}

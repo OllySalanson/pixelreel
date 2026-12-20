@@ -233,3 +233,8 @@
 {"name":"wall-stud","says":"an upright length of timber, the post inside a stud wall frame","words":["wooden stud","timber stud"]}
 {"name":"ranging-pole","says":"tall pole painted in red and white bands with a pointed foot","words":["ranging rod","survey pole"]}
 {"name":"foundation-pile","says":"tall concrete or steel post driven down into a riverbed to hold a bridge","words":["pile","bridge pile","piling","piles"]}
+{"name":"metal-frame","says":"a square frame of grey metal girders bolted together","words":[]}
+{"name":"pipe-clamp","says":"metal clip bracket holding a short pipe to a wall","words":["pipe clip","pipe bracket"]}
+{"name":"house-wrap","says":"a roll of white breathable building wrap partly unrolled","words":["building wrap","breather membrane","building membrane"]}
+{"name":"concrete-bucket","says":"a big cone-shaped steel crane bucket full of grey concrete","words":["crane bucket","concrete hopper"]}
+{"name":"plastic-mesh","says":"a flat sheet of black plastic mesh with square holes","words":["geogrid","plastic netting","ground grid"]}

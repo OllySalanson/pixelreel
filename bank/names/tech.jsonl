@@ -212,3 +212,12 @@
 {"name":"playlist","says":"a screen list of song rows, each with a small music note and blank lines","words":["song list","music playlist"]}
 {"name":"tab-key","says":"wide computer keyboard key marked with an arrow pointing to a bar","words":["tab button"]}
 {"name":"taskbar","says":"long thin bar along a screen bottom with start button and app icons","words":[]}
+{"name":"online-advert","says":"a small web banner advert box with a picture and a little close cross","words":["advert","web advert","banner ad","online ad","advertisement"]}
+{"name":"rescue-listening-device","says":"search and rescue sensor probe on a cable with a headset, for hearing survivors","words":["listening device","rescue sensor","acoustic sensor","geophone"]}
+{"name":"refund-button","says":"on-screen button showing a curved back arrow around a coin","words":["refund","money back"]}
+{"name":"cable-repeater","says":"sausage-shaped metal signal booster joined into an undersea cable","words":["signal amplifier","undersea repeater","optical amplifier"]}
+{"name":"light-gun","says":"plastic pistol-shaped games console light gun with a cable","words":["game gun","arcade gun"]}
+{"name":"menu-icon","says":"app menu button of three stacked horizontal lines on a rounded square","words":["menu button","hamburger menu","three line menu"]}
+{"name":"command-key","says":"a square keyboard key with the looped four-loop command symbol on it","words":["cmd key","command symbol","mac command key"]}
+{"name":"video-file","says":"a file icon with a folded corner and a play triangle on it","words":["movie file","recording file"]}
+{"name":"text-box","says":"an on-screen text entry box, white with a thin border and a blinking cursor","words":["name box","text field","input box","text input","name field"]}
