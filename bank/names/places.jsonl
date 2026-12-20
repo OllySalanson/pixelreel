@@ -1,47 +1,47 @@
 {"name":"laboratory","says":"a science laboratory: benches of flasks and test tubes, and shelves of bottles","words":["lab","science lab","science laboratory","chemistry lab","research lab","science room"]}
 {"name":"sports-stadium","says":"inside a sports stadium: a green pitch, stands full of people and floodlights","words":["inside a stadium","football pitch","football field","soccer pitch","rugby pitch","sports pitch","playing field","stadium"]}
-{"name":"workshop","says":"a workshop: a workbench, tools hung on the wall and a vice","words":["garage workshop","workbench","shed workshop","repair shop","art studio","craft workshop"]}
+{"name":"workshop","says":"a workshop: a workbench, tools hung on the wall and a vice","words":["garage workshop","workbench","shed workshop","repair shop","art studio","craft workshop","woodwork shop","carpentry workshop"]}
 {"name":"factory-floor","says":"inside a factory: a conveyor belt, big machines and pipes","words":["inside a factory","factory hall","production line","assembly line","warehouse floor","plant floor","factory","in a factory"]}
 {"name":"farmyard","says":"a farm: a red barn, a fence and fields","words":["on a farm","farm field","farmland","barnyard","farm fields","countryside farm","farm","at the farm"]}
 {"name":"film-studio","says":"a film studio: big lights on stands, a camera and a backdrop","words":["film set","movie set","tv studio","television studio","photo studio","on set"]}
-{"name":"concert-stage","says":"on stage: red curtains, spotlights and a dark hall","words":["on stage","theatre show","concert","music stage","school play","gig","show stage"]}
+{"name":"concert-stage","says":"on stage: red curtains, spotlights and a dark hall","words":["on stage","theatre show","concert","music stage","school play","gig","show stage","theatre"]}
 {"name":"outer-space","says":"outer space: a black sky full of stars, and a planet","words":["space","in space","deep space","the stars","night sky in space","among the stars"]}
-{"name":"inside-the-body","says":"inside the body: a red blood vessel with blood cells floating by","words":["bloodstream","inside a blood vessel","in the blood","inside the human body","inside body","in the body"]}
-{"name":"forest-path","says":"in a forest: tall tree trunks, a leafy roof and a path","words":["in the forest","in the woods","deep forest","forest floor","woodland path","in a wood"]}
-{"name":"riverside","says":"by a river: water flowing past, reeds and trees","words":["riverbank","by the river","lakeside","lake shore","by a lake","pond side"]}
+{"name":"inside-the-body","says":"inside the body: a red blood vessel with blood cells floating by","words":["bloodstream","inside a blood vessel","in the blood","inside the human body","inside body","in the body","human body"]}
+{"name":"forest-path","says":"in a forest: tall tree trunks, a leafy roof and a path","words":["in the forest","in the woods","deep forest","forest floor","woodland path","in a wood","forest","woodland"]}
+{"name":"riverside","says":"by a river: water flowing past, reeds and trees","words":["riverbank","by the river","lakeside","lake shore","by a lake","pond side","river","canal towpath"]}
 {"name":"bathroom","says":"a bathroom: tiled walls, a mirror and a towel rail","words":["toilet room","washroom","in the bathroom","shower room","loo"]}
-{"name":"chapel","says":"inside a church: tall coloured windows, arches and wooden pews","words":["inside a church","church inside","church hall","cathedral inside","place of worship","nave","in church"]}
+{"name":"chapel","says":"inside a church: tall coloured windows, arches and wooden pews","words":["inside a church","church inside","church hall","cathedral inside","place of worship","nave","in church","church"]}
 {"name":"gymnasium","says":"a sports hall: a wooden court with lines, a hoop and high windows","words":["gym","sports hall","basketball court","indoor court","school gym","netball court","badminton court"]}
-{"name":"throne-room","says":"a palace throne room: a throne, a red carpet, banners and pillars","words":["inside a palace","palace hall","royal hall","great hall","ballroom","castle hall","royal court"]}
+{"name":"throne-room","says":"a palace throne room: a throne, a red carpet, banners and pillars","words":["inside a palace","palace hall","royal hall","great hall","ballroom","castle hall","royal court","palace"]}
 {"name":"recording-studio","says":"a recording studio: a mixing desk, a microphone and padded walls","words":["music studio","sound studio","radio studio","home studio","studio booth"]}
-{"name":"server-room","says":"a server room: rows of tall racks of computers with blinking lights","words":["computer room","server hall","in the cloud","machine room"]}
-{"name":"mountain-valley","says":"high in the mountains: snowy peaks, rocks and pine trees","words":["in the mountains","mountain path","mountain side","alps","high mountains","snowy mountains"]}
-{"name":"airfield","says":"at the airport: a runway, a control tower and a plane waiting","words":["at the airport","airport runway","airport apron","aircraft hangar","hangar","flight line"]}
+{"name":"server-room","says":"a server room: rows of tall racks of computers with blinking lights","words":["computer room","server hall","in the cloud","machine room","data centre","data center"]}
+{"name":"mountain-valley","says":"high in the mountains: snowy peaks, rocks and pine trees","words":["in the mountains","mountain path","mountain side","alps","high mountains","snowy mountains","mountain","mountains"]}
+{"name":"airfield","says":"at the airport: a runway, a control tower and a plane waiting","words":["at the airport","airport runway","airport apron","aircraft hangar","hangar","flight line","air base","small airfield"]}
 {"name":"courtroom","says":"a courtroom: the judge's high bench, wooden panels and a witness box","words":["in court","court case","trial","law courtroom","crown courtroom","tribunal"]}
-{"name":"ice-arena","says":"an ice rink with boards and a goal","words":["skating rink","ice hockey rink"]}
-{"name":"race-circuit","says":"a race track with a kerb, a grandstand and flags","words":["racing circuit","motor racing track"]}
-{"name":"desert-dunes","says":"a desert of sand dunes under a hot sky","words":["desert","sahara"]}
-{"name":"snowfield","says":"a wide field of snow and ice with icebergs","words":["arctic","antarctica","polar ice"]}
-{"name":"under-the-sea","says":"under the sea, with coral, weed and light from above","words":["underwater","seabed","ocean floor"]}
-{"name":"moon-surface","says":"the surface of the Moon with craters and the Earth in the sky","words":["moon","surface of the moon"]}
-{"name":"parliament-chamber","says":"a parliament chamber with rows of green benches","words":["house of commons"]}
-{"name":"underground-cave","says":"a cave with rock pillars and a pool","words":["cave","underground"]}
-{"name":"museum-hall","says":"a museum hall with a skeleton and glass cases","words":["museum","gallery"]}
-{"name":"library-room","says":"a library with tall shelves of books","words":["library"]}
+{"name":"ice-arena","says":"an ice rink with boards and a goal","words":["skating rink","ice hockey rink","ice rink","skating arena"]}
+{"name":"race-circuit","says":"a race track with a kerb, a grandstand and flags","words":["racing circuit","motor racing track","race track","kart track","grand prix circuit"]}
+{"name":"desert-dunes","says":"a desert of sand dunes under a hot sky","words":["desert","sahara","sand dunes"]}
+{"name":"snowfield","says":"a wide field of snow and ice with icebergs","words":["arctic","antarctica","polar ice","arctic ice","antarctic ice","ice floe","polar sea"]}
+{"name":"under-the-sea","says":"under the sea, with coral, weed and light from above","words":["underwater","seabed","ocean floor","coral reef","deep sea","under the ocean"]}
+{"name":"moon-surface","says":"the surface of the Moon with craters and the Earth in the sky","words":["moon","surface of the moon","lunar surface","on the moon"]}
+{"name":"parliament-chamber","says":"a parliament chamber with rows of green benches","words":["house of commons","council chamber","senate chamber","debating chamber","parliament"]}
+{"name":"underground-cave","says":"a cave with rock pillars and a pool","words":["cave","underground","cavern","caves"]}
+{"name":"museum-hall","says":"a museum hall with a skeleton and glass cases","words":["museum","gallery","natural history museum","science museum"]}
+{"name":"library-room","says":"a library with tall shelves of books","words":["library","school library","reading room"]}
 {"name":"prison-cell","says":"a prison cell with bars and a bunk","words":["prison","jail"]}
-{"name":"city-square","says":"a city square with a fountain and old buildings","words":["town square","plaza"]}
-{"name":"ancient-city","says":"an ancient city with columns and white steps","words":["ancient rome","ancient greece","forum"]}
-{"name":"army-camp","says":"an army camp with tents and sandbags","words":["war zone","battlefield camp"]}
-{"name":"voting-hall","says":"a hall with voting booths and a ballot box","words":[]}
-{"name":"observatory-dome","says":"inside a dome with a big telescope and stars through the gap","words":["observatory"]}
-{"name":"filling-station","says":"a petrol station with pumps under a roof","words":["gas station","charging station"]}
-{"name":"flight-deck","says":"a plane's cockpit with dials and two windows","words":[]}
-{"name":"plane-cabin","says":"inside a plane with rows of seats and round windows","words":["aeroplane cabin","aircraft cabin"]}
-{"name":"film-premiere","says":"a red carpet between ropes with flashing cameras","words":[]}
-{"name":"market-bazaar","says":"a market with cloth roofs, spices and lanterns","words":["bazaar","souk","street market"]}
-{"name":"savanna-plain","says":"a dry grass plain with flat-topped trees","words":["savanna","safari"]}
+{"name":"city-square","says":"a city square with a fountain and old buildings","words":["town square","plaza","piazza","market square"]}
+{"name":"ancient-city","says":"an ancient city with columns and white steps","words":["ancient rome","ancient greece","forum","roman forum","ancient athens"]}
+{"name":"army-camp","says":"an army camp with tents and sandbags","words":["war zone","battlefield camp","military base","army base","barracks"]}
+{"name":"voting-hall","says":"a hall with voting booths and a ballot box","words":["polling station","polling booth","voting booth"]}
+{"name":"observatory-dome","says":"inside a dome with a big telescope and stars through the gap","words":["observatory","telescope dome"]}
+{"name":"filling-station","says":"a petrol station with pumps under a roof","words":["gas station","charging station","petrol station","fuel station"]}
+{"name":"flight-deck","says":"a plane's cockpit with dials and two windows","words":["cockpit","plane cockpit","aircraft cockpit"]}
+{"name":"plane-cabin","says":"inside a plane with rows of seats and round windows","words":["aeroplane cabin","aircraft cabin","airplane cabin","on a plane"]}
+{"name":"film-premiere","says":"a red carpet between ropes with flashing cameras","words":["red carpet","movie premiere","premiere"]}
+{"name":"market-bazaar","says":"a market with cloth roofs, spices and lanterns","words":["bazaar","souk","street market","marketplace","spice market"]}
+{"name":"savanna-plain","says":"a dry grass plain with flat-topped trees","words":["savanna","safari","savannah","african plain"]}
 {"name":"jungle","says":"a thick green jungle with vines and big leaves","words":["rainforest","tropical forest"]}
-{"name":"rice-terraces-valley","says":"green rice terraces stepping down a valley","words":["rice fields"]}
-{"name":"temple-courtyard","says":"a temple courtyard with a pagoda and stone lamps","words":["temple","shrine"]}
-{"name":"tropical-beach","says":"a beach with palm trees and a blue bay","words":["beach","island"]}
+{"name":"rice-terraces-valley","says":"green rice terraces stepping down a valley","words":["rice fields","paddy field","rice paddy"]}
+{"name":"temple-courtyard","says":"a temple courtyard with a pagoda and stone lamps","words":["temple","shrine","pagoda","buddhist temple"]}
+{"name":"tropical-beach","says":"a beach with palm trees and a blue bay","words":["beach","island","island beach","desert island"]}
 {"name":"cricket-ground","says":"a cricket ground: a pale pitch with stumps at each end, a pavilion and a stand","words":["cricket pitch","cricket field","cricket oval","cricket stadium","at the cricket","cricket match","test match"]}
