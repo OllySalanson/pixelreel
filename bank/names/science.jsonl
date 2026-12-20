@@ -250,3 +250,15 @@
 {"name":"x-ray-tube","says":"a glass tube with metal ends that makes x-rays","words":[]}
 {"name":"electron-gun","says":"a metal tube in a glass neck firing a thin beam","words":[]}
 {"name":"brass-disc","says":"a flat round disc of shiny brass","words":["disc of brass"]}
+{"name":"copper-disc","says":"flat round shiny copper disc","words":["copper disk","copper base"]}
+{"name":"slip-ring","says":"copper rings on a turning shaft with carbon brushes and wires touching them","words":["slip rings","rotary electrical joint"]}
+{"name":"paper-fibres","says":"magnified tangle of long thin pale wood pulp fibres that make up paper","words":["paper fibre","paper fiber","paper fibers","wood pulp fibres"]}
+{"name":"graphite-dust","says":"a small pile of dark grey shiny graphite powder with a few loose specks floating","words":["pencil dust","graphite powder","pencil lead dust"]}
+{"name":"ph-meter","says":"a digital meter with a screen and a probe dipped in a beaker of liquid","words":["ph probe","ph tester"]}
+{"name":"shock-generator","says":"a grey control box with a long row of switches, a dial and a red light","words":["shock machine","milgram machine"]}
+{"name":"linkage-mechanism","says":"strips of card joined by split pins so they pivot and move together","words":["linkage","linkages","card linkage"]}
+{"name":"galvanometer","says":"a meter with a needle resting at zero in the middle and two terminals","words":[]}
+{"name":"clinometer","says":"a handheld half-circle angle scale with a swinging pointer and sight","words":["inclinometer","slope meter"]}
+{"name":"sodium-metal","says":"a soft silvery lump of metal, freshly cut to show a shiny face","words":["sodium","lump of sodium"]}
+{"name":"phosphate-group","says":"a ball and stick molecule: one phosphorus atom joined to four oxygen atoms","words":["phosphate","phosphate ion","phosphate molecule"]}
+{"name":"marble-chips","says":"a small heap of white lumpy marble chips, as used in chemistry lessons","words":["marble chip","calcium carbonate chips"]}

@@ -194,3 +194,6 @@
 {"name":"diamond-ore","says":"a lump of grey rock with blue gems in it","words":[]}
 {"name":"monsoon","says":"heavy rain slanting over palm trees","words":["monsoon rain"]}
 {"name":"jade","says":"a smooth carved green stone","words":["jade stone"]}
+{"name":"earth-crust","says":"a cutaway Earth with its thin rocky outer crust picked out in brown","words":["crust","earths crust"]}
+{"name":"earth-outer-core","says":"a cutaway Earth with its liquid outer core picked out in glowing orange","words":["outer core","earths outer core"]}
+{"name":"earth-inner-core","says":"a cutaway Earth with its solid inner core picked out in bright yellow","words":["inner core","earths inner core"]}

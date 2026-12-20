@@ -196,3 +196,5 @@
 {"name":"search-bar","says":"a long white box with a small magnifying glass","words":["search field"]}
 {"name":"rugged-phone","says":"a thick phone in a tough rubber case","words":["tough phone"]}
 {"name":"mobile-money","says":"a simple phone with a coin above it","words":["phone money"]}
+{"name":"high-speed-camera","says":"boxy industrial high-speed camera with a big lens on a tripod","words":[]}
+{"name":"network-switch","says":"a flat box with a row of network cable ports and small green lights","words":["ethernet switch","lan switch"]}
