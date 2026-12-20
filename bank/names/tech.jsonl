@@ -198,3 +198,13 @@
 {"name":"mobile-money","says":"a simple phone with a coin above it","words":["phone money"]}
 {"name":"high-speed-camera","says":"boxy industrial high-speed camera with a big lens on a tripod","words":[]}
 {"name":"network-switch","says":"a flat box with a row of network cable ports and small green lights","words":["ethernet switch","lan switch"]}
+{"name":"block-button","says":"rounded red app button with a white circle-and-slash block symbol","words":["block contact","block caller","block number"]}
+{"name":"file-icon","says":"flat screen icon of a page with its top right corner folded down","words":["document icon","computer file","pdf file"]}
+{"name":"friend-list","says":"app panel listing small profile pictures with green online dots","words":["friends list","contact list","contacts list"]}
+{"name":"print-bed","says":"flat square build plate of a 3d printer, seen at an angle","words":["build plate","printer bed","3d printer bed"]}
+{"name":"share-icon","says":"share symbol: curved arrow sweeping up and right out of an open box","words":["share arrow","share button","share symbol"]}
+{"name":"crossed-out-eye","says":"eye icon with a diagonal line struck through it","words":["hidden eye","eye slash","hide icon","eye off icon"]}
+{"name":"game-menu-screen","says":"screen showing a video game menu: list of options, one highlighted","words":["menu screen","game menu","main menu","options screen"]}
+{"name":"verification-code","says":"row of six boxes each holding one digit, like a one-time code","words":["number code","one time code","security code","otp"]}
+{"name":"minus-key","says":"single keyboard key showing a minus sign","words":["hyphen key","dash key"]}
+{"name":"controller-light-bar","says":"game controller with a glowing blue light strip along its front edge","words":["light bar","controller light"]}

@@ -150,3 +150,9 @@
 {"name":"yen-note","says":"a yen banknote from Japan","words":["yen banknote","yen bill"]}
 {"name":"yuan-note","says":"a red banknote from China","words":["yuan"]}
 {"name":"rupee-note","says":"a banknote from India","words":[]}
+{"name":"credit-report","says":"paper report sheet with a credit score dial and lines of figures","words":["credit file","credit history","credit check"]}
+{"name":"lottery-drum","says":"rotating wire cage drum on a stand with a crank handle, holding paper slips","words":["ballot drum","raffle drum","tombola","jury drum"]}
+{"name":"drum-dryer","says":"big heated steel roller in a factory with a thin sheet of mash peeling off","words":["roller drum","drum drier","drying drum"]}
+{"name":"money-order","says":"paper slip like a cheque with an amount box and an official stamp","words":["postal order"]}
+{"name":"court-order","says":"official legal document with a round court seal and red ribbon","words":["restraining order","injunction","legal order"]}
+{"name":"scratch-off-panel","says":"card with a silver scratch-off strip half scratched away to show a code","words":["scratch panel","scratch off strip","scratch strip"]}

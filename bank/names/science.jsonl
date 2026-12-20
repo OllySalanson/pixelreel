@@ -262,3 +262,9 @@
 {"name":"sodium-metal","says":"a soft silvery lump of metal, freshly cut to show a shiny face","words":["sodium","lump of sodium"]}
 {"name":"phosphate-group","says":"a ball and stick molecule: one phosphorus atom joined to four oxygen atoms","words":["phosphate","phosphate ion","phosphate molecule"]}
 {"name":"marble-chips","says":"a small heap of white lumpy marble chips, as used in chemistry lessons","words":["marble chip","calcium carbonate chips"]}
+{"name":"zinc-granules","says":"small heap of grey lumpy zinc metal pieces","words":["zinc granule","granulated zinc"]}
+{"name":"cryostat","says":"tall white super-cold cylinder hanging from a frame, cooling a quantum chip","words":["freezer tank","dilution refrigerator","quantum fridge"]}
+{"name":"amino-acid-molecule","says":"ball-and-stick model of one small amino acid molecule","words":["amino acid","amino acids"]}
+{"name":"amino-acid-chain","says":"string of coloured beads in a chain, each bead an amino acid","words":["protein chain","polypeptide","peptide chain"]}
+{"name":"bomb-calorimeter","says":"steel lab vessel sat in an insulated water bucket with stirrer and thermometer","words":["calorimeter"]}
+{"name":"electrical-relay","says":"small electromagnetic relay: wire coil, iron arm and switch contacts","words":["relay switch","electromagnetic relay","electric relay"]}

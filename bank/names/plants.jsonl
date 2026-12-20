@@ -214,3 +214,5 @@
 {"name":"sorghum","says":"a tall plant with a thick red-brown seed head","words":[]}
 {"name":"onion-plant","says":"an onion growing in the soil with green leaves","words":["onions growing"]}
 {"name":"onion-roots","says":"an onion bulb with fine white roots growing down from its base","words":["onion root","onion root tip"]}
+{"name":"caper-bush","says":"low spreading bush with round leaves, green buds and white flowers","words":["caper plant"]}
+{"name":"cannabis-plant","says":"cannabis plant with jagged leaves of five to seven pointed leaflets","words":["marijuana plant","hemp plant"]}

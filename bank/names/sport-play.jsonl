@@ -281,3 +281,5 @@
 {"name":"ouija-board","says":"a wooden letter board with a pointer","words":["spirit board"]}
 {"name":"sumo-ring","says":"a raised clay ring marked with a straw circle","words":["sumo"]}
 {"name":"polo-mallet","says":"a long stick with a wooden hammer head and a white ball","words":["polo"]}
+{"name":"shuffled-chess-pieces","says":"row of chess pieces in a mixed random order along a board edge","words":["fischer random chess","chess960"]}
+{"name":"vibration-plate","says":"fitness vibration platform: flat standing base with an upright handlebar column","words":["vibration platform","vibration machine"]}

@@ -150,3 +150,10 @@
 {"name":"wasp-sting","says":"a red swollen bump where a wasp has stung","words":[]}
 {"name":"x-ray-machine","says":"a machine on an arm that takes pictures of bones","words":["x ray scanner"]}
 {"name":"voting-machine","says":"a booth screen with a ballot slot","words":[]}
+{"name":"pet-scanner","says":"ring-shaped medical PET scanner with a patient bed sliding into it","words":["pet scan","pet scan machine","positron scanner"]}
+{"name":"urinary-catheter","says":"thin flexible tube with a small balloon tip leading to a urine bag","words":["catheter","catheter bag","catheter tube"]}
+{"name":"epsom-salts","says":"open tub of coarse white bath salt crystals","words":["epsom salt","bath salts","bath salt"]}
+{"name":"contraceptive-pill-pack","says":"flat foil pack of 28 small pills in rows with day arrows","words":["contraceptive pill","birth control pill","birth control pills","contraceptive pills","pill pack"]}
+{"name":"toe-spacer","says":"soft clear gel separator with pegs that sit between the toes","words":["toe spacers","toe separator","toe separators"]}
+{"name":"test-result-lines","says":"close-up of a test strip window showing two red lines","words":["test line","test lines","positive test line","result line"]}
+{"name":"cpap-mask","says":"cpap breathing mask over the nose with head straps and a hose","words":["sleep apnoea mask","sleep apnea mask","cpap nasal mask"]}
