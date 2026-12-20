@@ -151,8 +151,8 @@ ringed planet in its sky, which reels took for Earth: the planet it shows is Ear
 On 20 Dec 2026 twenty-six more joined them the same way, from an ice rink and a race track
 to a rice valley and a tropical beach, and a fresh Claude knew every one without its name;
 five it named in words of its own (a petrol station, a polling station), passed by eye.
-On 20 Dec 2026 sixty-five more joined them, from a hospital ward and a cinema to a ski slope
-and a circus big top, each named by a fresh Claude that never saw its name.
+On 20 Dec 2026 seventy-eight more joined them, from a hospital ward and a cinema to a
+churchyard and an alien planet, each named by a fresh Claude that never saw its name.
 
 ## When the bank has no picture
 
