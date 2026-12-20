@@ -111,3 +111,6 @@
 {"name":"dry-cask","says":"tall grey concrete cylinder storing spent nuclear fuel","words":["concrete cask","dry cask storage","nuclear waste cask","fuel cask"]}
 {"name":"fuel-bundle","says":"a bundle of long metal rods that fuel a nuclear reactor","words":["fuel assembly","fuel rod bundle"]}
 {"name":"reactor-lid","says":"the heavy round lid on top of a nuclear reactor","words":["reactor head","reactor vessel head","reactor cap","reactor top"]}
+{"name":"cooling-coil","says":"zigzag coil of copper pipe with frost on it","words":["evaporator coil","refrigeration coil"]}
+{"name":"fridge-compressor","says":"black rounded fridge compressor unit with copper pipes","words":["compressor pump","refrigerant compressor","heat pump compressor"]}
+{"name":"pressure-regulator","says":"brass valve with a knob and small dial, fitted on top of a gas cylinder","words":["gas regulator","regulator valve"]}

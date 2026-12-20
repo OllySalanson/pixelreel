@@ -239,3 +239,5 @@
 {"name":"concrete-bucket","says":"a big cone-shaped steel crane bucket full of grey concrete","words":["crane bucket","concrete hopper"]}
 {"name":"plastic-mesh","says":"a flat sheet of black plastic mesh with square holes","words":["geogrid","plastic netting","ground grid"]}
 {"name":"timber-prop","says":"a wooden post wedged in to hold up a broken building","words":["timber props","wooden prop","wooden support","shoring","cribbing","prop post"]}
+{"name":"stud-finder","says":"handheld wall stud detector with a small screen and light","words":["stud detector","wall scanner"]}
+{"name":"metal-tube","says":"plain shiny silver metal tube, open at both ends","words":["steel tube","aluminium tube","resonator tube"]}

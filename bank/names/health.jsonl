@@ -159,3 +159,10 @@
 {"name":"cpap-mask","says":"cpap breathing mask over the nose with head straps and a hose","words":["sleep apnoea mask","sleep apnea mask","cpap nasal mask"]}
 {"name":"blood-testing-machine","says":"a boxy benchtop lab machine with a small slot holding a tube of blood","words":["blood test machine","blood analyser","blood analyzer"]}
 {"name":"x-ray-detector","says":"flat grey panel plate that catches x-rays to make the picture","words":["detector plate","x ray plate","flat panel detector"]}
+{"name":"lithotripter","says":"hospital lithotripsy machine: bed with a round shock wave head under it","words":["shock wave machine","lithotripsy machine","kidney stone machine"]}
+{"name":"foam-wedge","says":"triangular wedge of blue foam for propping a patient","words":["positioning wedge","wedge cushion"]}
+{"name":"compression-glove","says":"tight beige fingerless compression glove","words":["compression gloves","support glove"]}
+{"name":"serum-bottle","says":"small amber glass skincare serum bottle with a dropper top","words":["face serum","skin serum","serum"]}
+{"name":"pen-needle","says":"small capped needle tip that screws onto an injection pen","words":["pen needles","injection pen needle"]}
+{"name":"nicotine-pouch","says":"small white rectangular nicotine pouch","words":["nicotine pouches","snus pouch"]}
+{"name":"dexa-scanner","says":"bone density scanner: flat bed with a scanner arm over it","words":["scanner arm","bone density scanner","dexa scan machine"]}

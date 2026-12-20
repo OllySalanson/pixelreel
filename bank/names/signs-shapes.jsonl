@@ -285,3 +285,7 @@
 {"name":"stripes","says":"a square of bold black and white vertical stripes","words":["stripe","stripe pattern","striped pattern","stripy pattern"]}
 {"name":"airflow-arrow","says":"light blue wavy arrow showing air flowing one way","words":["air arrow","wind arrow","air flow","wind direction arrow"]}
 {"name":"maths-equation","says":"a short maths equation in chalk white symbols, like x plus 2 equals 5","words":["equation","math equation","algebra equation"]}
+{"name":"neon-grid","says":"glowing pink lines of a grid going off into the distance on black","words":["retro grid","synthwave grid"]}
+{"name":"dotted-line","says":"straight line made of short dashes, like a cut here line","words":["dashed line","broken line"]}
+{"name":"number-ten","says":"the number 10 as big bold digits","words":["number 10","ten","10"]}
+{"name":"mystery-box","says":"a closed cardboard box with a big question mark on its side","words":["unknown box","missing number box"]}
