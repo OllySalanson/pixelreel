@@ -142,7 +142,6 @@
 {"name":"hand-dryer","tries":[{"seen":"a shower","drawing":"749a4151"}]}
 {"name":"hand-fork","tries":[{"seen":"a garden fork","drawing":"daa66308"},{"seen":"a garden fork","drawing":"79f25e78"}]}
 {"name":"handkerchief","tries":[{"seen":"not sure, a grey slanted block with a white crown shape, loo","drawing":"be417cd9"}]}
-{"name":"hanging-basket","tries":[{"seen":"a basket of sweets","drawing":"28f3614c"},{"seen":"a basket of flowers","drawing":"eeb7e16f"}]}
 {"name":"hazelnut","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a chestnut","drawing":"ef17fa0f"}]}
 {"name":"head-torch","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"headband","tries":[{"seen":"a red scarf","drawing":"df3e502f"}]}
@@ -313,7 +312,6 @@
 {"name":"tax-form","tries":[{"seen":"a bill or invoice with a dollar sign","drawing":"cf4b0da5"},{"seen":"a bank counter with a pound sign, calculator and envelope","drawing":"d2f9f938"}]}
 {"name":"tea-bowl","tries":[{"seen":"a bowl of hot soup","drawing":"ffe31f9c"},{"seen":"a cup of tea","drawing":"a699f167"}]}
 {"name":"teaspoon","tries":[{"seen":"a ladle","drawing":"bb409265"},{"seen":"a ladle or spoon","drawing":"554ba0b4"}]}
-{"name":"teething-ring","tries":[{"seen":"a colourful swimming ring","drawing":"8e43ba97"},{"seen":"a ring of coloured balls","drawing":"1b9bd62d"}]}
 {"name":"textbook","tries":[{"seen":"a blue book","drawing":"f80ab0c0"},{"seen":"a blue book","drawing":"e5506c3a"}]}
 {"name":"thyme","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"tin-opener","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
