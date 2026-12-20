@@ -288,3 +288,7 @@
 {"name":"pit-board","says":"a racing team's board on a pole with blank slots for numbers","words":["pit signal board"]}
 {"name":"pitchers-mound","says":"a low round dirt mound with a white rubber slab on top, as in baseball","words":["pitching mound","baseball mound"]}
 {"name":"championship-ring","says":"a big chunky gold ring crowded with gems, a sports title prize","words":["championship rings","title ring","champions ring"]}
+{"name":"mma-cage","says":"an eight-sided wire mesh fighting ring with padded posts","words":["fighting cage","octagon cage","cage fighting ring"]}
+{"name":"turnbuckle","says":"padded corner post of a wrestling ring with three ropes tied to it","words":["wrestling turnbuckle","ring corner post"]}
+{"name":"yard-line","says":"stretch of green american football turf with white yard lines across it","words":["yard lines"]}
+{"name":"planchette","says":"a heart-shaped wooden ouija pointer with a round glass window","words":["ouija pointer"]}

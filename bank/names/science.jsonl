@@ -272,3 +272,10 @@
 {"name":"cam-follower","says":"upright rod with flat foot resting on an egg-shaped cam","words":["follower","cam and follower"]}
 {"name":"single-slit","says":"dark barrier with one narrow vertical slit, light passing through","words":["slit","narrow slit"]}
 {"name":"neutrino","says":"tiny faint glowing particle with a long thin motion trail","words":["ghost particle"]}
+{"name":"particle","says":"one small shaded round ball, a single particle as in particle diagrams","words":["single particle"]}
+{"name":"vacuum-chamber","says":"a sealed steel chamber with a round window and a pipe to a pump","words":[]}
+{"name":"ion-pair","says":"a ball marked with a plus sign beside a ball marked with a minus sign","words":["ion","ions","charged particles"]}
+{"name":"white-powder","says":"small heap of fine white chemical powder","words":["chemical powder","heap of powder"]}
+{"name":"nickel-metal","says":"shiny silvery-grey lump of nickel metal","words":["lump of nickel"]}
+{"name":"mixing-tank","says":"large steel factory tank with a motor and stirring paddle on top","words":["mixing vessel","industrial mixer","agitator tank"]}
+{"name":"quicklime","says":"a small heap of white lumps of quicklime","words":["calcium oxide","burnt lime"]}

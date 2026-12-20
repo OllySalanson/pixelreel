@@ -265,3 +265,10 @@
 {"name":"supercharger","says":"an engine supercharger: a ribbed air pump on top driven by a belt","words":["engine supercharger","blower supercharger"]}
 {"name":"wheel-gun","says":"a pit-stop air gun for undoing racing car wheel nuts, with a hose","words":["pit gun","pit stop gun","wheel nut gun"]}
 {"name":"propeller-fighter","says":"a WW2 single-seat propeller fighter plane, plain grey-green","words":["fighter plane","ww2 fighter","world war two fighter","warbird"]}
+{"name":"wheel-hub","says":"the metal centre of a lorry wheel with a ring of lug nuts","words":["hub","lorry wheel hub"]}
+{"name":"tiltrotor-aircraft","says":"a plane with big propellers on its wingtips tilted upward","words":["tiltrotor","tilt rotor plane"]}
+{"name":"tyre-mould","says":"a heavy steel tyre mould split open with a new tyre inside","words":["tire mold","tyre mold"]}
+{"name":"plane-nose","says":"the long pointed nose of a jet plane, front part only","words":["long nose","aircraft nose","nose cone"]}
+{"name":"missile-launcher-lorry","says":"green army lorry carrying a raised missile launcher on its back","words":["missile lorry","missile launcher","missile truck","rocket launcher truck","air defence launcher"]}
+{"name":"air-taxi","says":"small electric passenger aircraft with a cabin and several rotors on top","words":["electric air taxi","evtol","passenger drone"]}
+{"name":"jet-fan-blade","says":"single long curved metal jet engine fan blade","words":["fan blade","jet engine blade"]}
