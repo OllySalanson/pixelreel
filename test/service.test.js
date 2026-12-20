@@ -2622,19 +2622,24 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(await version.json(), { commit: null });
   });
 
-  it('serves the picture bank to its page in two goes: every name first, then a group\'s pictures as the page comes to it', async () => {
-    const index = await fetch(`${local}/bank/index.json`);
+  it('serves the picture bank to its page in three goes: every name first, the words that find them, and a group\'s pictures as the page comes to it', async () => {
+    const index = await fetch(`${local}/bank/names.json`);
     assert.equal(index.status, 200);
     assert.match(index.headers.get('content-type'), /^application\/json/);
     assert.equal(index.headers.get('x-robots-tag'), 'noindex, nofollow');
     const { drawn, groups } = await index.json();
     assert.ok(drawn > 0 && groups.length > 0);
-    assert.equal(JSON.stringify(groups).includes('"rows"'), false, 'no picture in the index');
-    const { group, things: [[name]] } = groups[0];
+    assert.equal(JSON.stringify(groups).includes('"rows"'), false, 'no picture in the names');
+    const { group, names: [name] } = groups[0];
+    const words = await fetch(`${local}/bank/words.json`);
+    assert.equal(words.status, 200);
+    assert.equal(typeof (await words.json()).words[name], 'string', 'the words that find each picture, by its name');
     const pictures = await fetch(`${local}/bank/${group}.json`);
     assert.equal(pictures.status, 200);
     const tag = pictures.headers.get('etag');
-    assert.ok(Array.isArray((await pictures.json()).pictures[name].rows), 'and each group\'s pictures by name');
+    const picture = (await pictures.json()).pictures[name];
+    assert.ok(Array.isArray(picture.rows), 'and each group\'s pictures by name');
+    assert.equal(typeof picture.says, 'string', 'with what each is, for the picture large');
     assert.equal((await fetch(`${local}/bank/${group}.json`, { headers: { 'if-none-match': tag } })).status, 304, 'once, for a browser that has them');
     assert.equal((await fetch(`${local}/bank/no-such-group.json`)).status, 404);
     assert.equal((await fetch(`${local}/bank/../package.json`)).status, 404);

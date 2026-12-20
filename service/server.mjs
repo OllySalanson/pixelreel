@@ -18,7 +18,7 @@ import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
-import { GROUP_NAME, readShelf, shelfGroup, shelfIndex } from './shelf.mjs';
+import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { readableSource } from './picture.mjs';
@@ -835,19 +835,19 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }) {
 }
 
 /**
- * The picture bank's page (/bank) asks for the bank in two goes (service/shelf.mjs): /bank/index.json, every picture's
- * name for the search, and /bank/<group>.json, a group's pictures, as the page comes to that group. Read from the bank's
- * files once and kept, compressed, as the bank changes only with the service (unless `fresh`, for working on it).
+ * The picture bank's page (/bank) asks for the bank in three goes (service/shelf.mjs): /bank/names.json, every group and
+ * picture's name, at once, /bank/words.json, the words that find each picture, once a visitor goes to search, and
+ * /bank/<group>.json, a group's pictures, as the page comes to that group. Read from the bank's files once and kept,
+ * compressed, as the bank changes only with the service (unless `fresh`, for working on it).
  */
 function sendShelf(req, res, name, context) {
   const { fresh } = context;
   if (fresh || !context.shelf) context.shelf = { bank: readShelf(), answers: new Map() };
   const { bank, answers } = context.shelf;
   if (!answers.has(name)) {
-    const value = name === 'index' ? shelfIndex(bank) : shelfGroup(bank, name);
-    const answer = value && squeezed(JSON.stringify(value));
-    if (answer) answer.tag = tagOf(answer.bytes);
-    answers.set(name, answer);
+    // only what there is is kept, so asking for a group nobody has keeps nothing for it
+    const value = shelfFile(bank, name);
+    if (value) { const answer = squeezed(JSON.stringify(value)); answer.tag = tagOf(answer.bytes); answers.set(name, answer); }
   }
   const answer = answers.get(name);
   if (!answer) { res.writeHead(404, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ error: 'the bank has no such group' })); return; }

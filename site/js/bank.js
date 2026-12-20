@@ -1,9 +1,10 @@
 // The picture bank's page (/bank, site/pages/bank.html): every picture a reel can use, group by
-// group, found by any word that finds it. The service sends it in two goes (service/shelf.mjs):
-// the index, every picture's name, at once, and a group's pictures only as the page comes near
-// that group, each drawn on a canvas of its own size, so the page is quick however big the bank
-// grows. A press on a picture shows it large. Nothing here runs until startBank() is called on
-// that page.
+// group, found by any word that finds it. The service sends it in three goes (service/shelf.mjs):
+// every group and picture's name at once, the words that find each picture besides its name once
+// the search box is used, and a group's pictures only as the page comes near that group, each
+// drawn on a canvas of its own size, so the page is quick however big the bank grows. A press on
+// a picture shows it large, with what it is and its other words, which come with its group's
+// pictures. Nothing here runs until startBank() is called on that page.
 import { PALETTE } from '../../src/palette.js';
 
 /** A picture's name as words, with a capital: honey-jar is "Honey jar". */
@@ -81,9 +82,10 @@ export function startBank() {
   const album = document.getElementById('bank-album');
   if (!album) return;
   const $ = (id) => document.getElementById(id);
-  const things = new Map();   // name: { group, says, words, hay, tile }
+  const things = new Map();   // name: { group, title, place, hay, tile, item }
   const loads = new Map();    // group: its pictures, as a promise
   const number = (n) => n.toLocaleString('en-GB');
+  let finding = null, sought = false;   // the words that find each picture, as a promise, and whether they have come (or could not)
 
   /** A group's pictures, asked for once. */
   const picturesOf = (group) => {
@@ -118,22 +120,27 @@ export function startBank() {
   }, { rootMargin: '100% 0px' }) : null;
 
   const look = $('bank-look');
+  /** What a picture is and its other words, under it when it is large. */
+  const sayOf = ({ says = '', words = [] } = {}) => {
+    $('bank-look-says').textContent = says ? `${says[0].toUpperCase()}${says.slice(1)}.` : '';
+    $('bank-look-words').textContent = words.length ? `Also found by: ${words.join(', ')}.` : '';
+    $('bank-look-words').hidden = !words.length;
+  };
   const openLook = async (name) => {
     const thing = things.get(name);
     if (!thing) return;
-    const words = nameWords(name);
-    $('bank-look-name').textContent = words;
-    $('bank-look-says').textContent = thing.says ? `${thing.says[0].toUpperCase()}${thing.says.slice(1)}.` : '';
-    $('bank-look-words').textContent = thing.words.length ? `Also found by: ${thing.words.join(', ')}.` : '';
-    $('bank-look-words').hidden = !thing.words.length;
+    $('bank-look-name').textContent = nameWords(name);
+    sayOf();
     const pic = $('bank-look-pic');
     pic.classList.toggle('is-place', thing.place);
     pic.replaceChildren();
     look.showModal();
     try {
       const picture = (await picturesOf(thing.group))[name];
-      if (picture) pic.replaceChildren(lookOf(canvasOf(picture, 'bank-look-px'), name, thing.title));
-    } catch { /* its name and words are there, and the picture comes when the page can reach the service again */ }
+      if (!picture || !look.open || look.dataset.name !== name) return;   // closed, or another picture opened, while it came
+      pic.replaceChildren(lookOf(canvasOf(picture, 'bank-look-px'), name, thing.title));
+      sayOf(picture);
+    } catch { /* its name is there, and the picture and its words come when the page can reach the service again */ }
   };
   look?.addEventListener('click', (event) => {
     if (event.target === look || event.target.closest('[data-close]')) look.close();
@@ -142,22 +149,22 @@ export function startBank() {
 
   const build = (index) => {
     const nav = $('bank-groups'), sections = [];
-    for (const { group, title, place = false, things: listed } of index.groups) {
+    for (const { group, title, place = false, names } of index.groups) {
       const section = el('section', `bank-group${place ? ' is-places' : ''}`);
       section.id = `group-${group}`;
       section.dataset.group = group;
       const head = el('h2', 'bank-group-head');
-      head.append(el('span', '', title), el('span', 'bank-group-n', number(listed.length)));
+      head.append(el('span', '', title), el('span', 'bank-group-n', number(names.length)));
       const tiles = el('ul', 'bank-tiles');
-      for (const entry of listed) {
-        const [name, says, words] = entry, said = nameWords(name);
+      for (const name of names) {
+        const said = nameWords(name);
         const item = el('li'), tile = el('button', 'bank-tile');
         tile.type = 'button';
         tile.dataset.name = name;
         tile.append(el('span', 'bank-pic'), el('span', `bank-name${long(said) ? ' is-long' : ''}`, said));
         item.append(tile);
         tiles.append(item);
-        things.set(name, { group, title, says, words, place, hay: hayOf(entry), tile, item });
+        things.set(name, { group, title, place, hay: hayOf([name, '', []]), tile, item });   // found by its name until its other words come (wordsOf)
       }
       section.append(head, tiles);
       sections.push(section);
@@ -191,7 +198,27 @@ export function startBank() {
     album.style.setProperty('--name-room', `${Math.ceil(widest)}px`);
   };
 
-  /** Shows only the pictures the search finds, and says how many, or that there are none. */
+  /**
+   * The words that find each picture besides its name, asked for once, as the search box is first used, and the search
+   * done again with them. Asked for again the next time it is used if they could not be fetched.
+   */
+  const wordsOf = () => {
+    finding ??= fetch('/bank/words.json').then((answer) => {
+      if (!answer.ok) throw new Error(`${answer.status}`);
+      return answer.json();
+    }).then(({ words }) => {
+      for (const [name, said] of Object.entries(words)) {
+        const thing = things.get(name);
+        if (thing) thing.hay = hayOf([name, said, []]);
+      }
+    }).catch(() => { finding = null; }).finally(() => {
+      sought = true;
+      if ($('bank-q').value.trim()) filter();
+    });
+    return finding;
+  };
+
+  /** Shows only the pictures the search finds, and says how many, or that there are none, once it has every word to look in. */
   const filter = () => {
     const query = $('bank-q').value.trim(), forms = searchForms(query);
     let total = 0;
@@ -206,10 +233,11 @@ export function startBank() {
       section.querySelector('.bank-group-n').textContent = number(inGroup);   // how many of the group are showing: all of it, or those found
       total += inGroup;
     }
+    const looking = forms.length > 0 && !total && !sought;   // none by its name, and the other words are still coming
     $('bank-groups').hidden = forms.length > 0;
-    $('bank-found').textContent = forms.length && total ? (total === 1 ? '1 picture found' : `${number(total)} pictures found`) : '';
+    $('bank-found').textContent = forms.length && total ? (total === 1 ? '1 picture found' : `${number(total)} pictures found`) : looking ? 'Looking' : '';
     album.hidden = !total;
-    $('bank-none').hidden = total > 0;
+    $('bank-none').hidden = total > 0 || looking;
     if (forms.length && !total) $('bank-none-says').textContent = `Nobody has drawn "${query}" yet.`;
   };
 
@@ -220,20 +248,29 @@ export function startBank() {
     openLook(tile.dataset.name);
   });
   $('bank-find').addEventListener('submit', (event) => { event.preventDefault(); $('bank-q').blur(); });
-  let typing = 0;
-  $('bank-q').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(filter, 120); });
+  const box = $('bank-q');
+  let typing = 0, built = false;   // built: the names are here, and the search can begin
+  box.addEventListener('focus', () => { if (built) wordsOf(); });
+  box.addEventListener('input', () => {
+    if (!built) return;
+    wordsOf();
+    clearTimeout(typing);
+    typing = setTimeout(filter, 120);
+  });
 
-  fetch('/bank/index.json').then((answer) => {
+  fetch('/bank/names.json').then((answer) => {
     if (!answer.ok) throw new Error(`${answer.status}`);
     return answer.json();
   }).then((index) => {
     build(index);
+    built = true;
     fitNames();
     // and again whenever the letters, their size or their spacing change (Easier reading sets them on the page, comfort.js)
     let fitting = 0;
     new MutationObserver(() => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fitNames); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
-    if ($('bank-q').value) filter();   // words the browser kept in the box from before
+    if (box.value || document.activeElement === box) wordsOf();
+    if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came
   }).catch(() => {
     $('bank-loading').textContent = 'The pictures could not be fetched. Try again in a while.';
   });
