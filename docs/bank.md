@@ -148,6 +148,9 @@ with people and things standing in it and their labels, to see that what stands 
 stands out. The first twenty were drawn on 16 Dec 2026 in a Claude Code session, each as a small program that sets its pixels, and all twenty were known
 without their names. On 18 Dec 2026 a cricket ground joined them, and outer space lost the
 ringed planet in its sky, which reels took for Earth: the planet it shows is Earth, below.
+On 20 Dec 2026 twenty-six more joined them the same way, from an ice rink and a race track
+to a rice valley and a tropical beach, and a fresh Claude knew every one without its name;
+five it named in words of its own (a petrol station, a polling station), passed by eye.
 
 ## When the bank has no picture
 
