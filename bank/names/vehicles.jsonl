@@ -272,3 +272,4 @@
 {"name":"missile-launcher-lorry","says":"green army lorry carrying a raised missile launcher on its back","words":["missile lorry","missile launcher","missile truck","rocket launcher truck","air defence launcher"]}
 {"name":"air-taxi","says":"small electric passenger aircraft with a cabin and several rotors on top","words":["electric air taxi","evtol","passenger drone"]}
 {"name":"jet-fan-blade","says":"single long curved metal jet engine fan blade","words":["fan blade","jet engine blade"]}
+{"name":"gangplank","says":"a plank bridge from a ship to land or another ship","words":["gangway","boarding plank","boarding bridge","corvus"]}

@@ -257,8 +257,8 @@
 {"name":"nebra-sky-disc","says":"a round green bronze disc with a gold sun, crescent moon and star dots","words":["sky disc","nebra disc"]}
 {"name":"typewriter-typebar","says":"a thin curved metal typewriter arm with a raised letter slug at its tip","words":["type bar","typewriter arm"]}
 {"name":"typewriter-ribbon","says":"two small spools joined by a black inked typewriter ribbon","words":["ink ribbon","inked ribbon"]}
-{"name":"rifle","says":"a plain long rifle lying sideways, wooden stock and dark metal barrel","words":["army rifle","long gun"]}
-{"name":"missile","says":"a plain grey military missile on its side, pointed nose and small tail fins","words":["ballistic missile","cruise missile","guided missile"]}
+{"name":"rifle","says":"a plain long rifle lying sideways, wooden stock and dark metal barrel","words":["army rifle","long gun","rifle gun","hunting rifle","assault rifle"]}
+{"name":"missile","says":"a plain grey military missile on its side, pointed nose and small tail fins","words":["ballistic missile","cruise missile","guided missile","rocket missile","warhead"]}
 {"name":"handgun","says":"a plain black handgun lying sideways, pointing left","words":["pistol","gun","firearm"]}
 {"name":"bullet","says":"one brass bullet cartridge with a copper tip, standing upright","words":["bullets","gun bullet"]}
 {"name":"gun-trigger","says":"close view of a gun's trigger inside its curved trigger guard","words":["trigger"]}

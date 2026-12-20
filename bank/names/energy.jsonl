@@ -109,3 +109,5 @@
 {"name":"earth-pin","says":"a three-pin plug seen from the pins, its top earth pin picked out in yellow","words":["ground pin","earth prong","ground prong"]}
 {"name":"fractionating-column","says":"a tall tower with side pipes at many heights and a heater at the bottom","words":["distillation column","fractionating tower","fractional distillation"]}
 {"name":"dry-cask","says":"tall grey concrete cylinder storing spent nuclear fuel","words":["concrete cask","dry cask storage","nuclear waste cask","fuel cask"]}
+{"name":"fuel-bundle","says":"a bundle of long metal rods that fuel a nuclear reactor","words":["fuel assembly","fuel rod bundle"]}
+{"name":"reactor-lid","says":"the heavy round lid on top of a nuclear reactor","words":["reactor head","reactor vessel head","reactor cap","reactor top"]}
