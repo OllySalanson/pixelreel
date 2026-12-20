@@ -223,3 +223,9 @@
 {"name":"wrecking-ball","says":"a heavy iron ball swinging on a chain","words":[]}
 {"name":"spray-gun","says":"a paint spray gun","words":["paint sprayer"]}
 {"name":"tube","says":"a long hollow tube, open at both ends","words":["hollow tube"]}
+{"name":"tunnel-lining-ring","says":"ring of curved concrete segments that lines a tunnel","words":["concrete ring","tunnel lining","segment ring"]}
+{"name":"key-blank","says":"a plain metal key with a smooth uncut blade, no teeth yet","words":["uncut key","blank key"]}
+{"name":"key-cutting-machine","says":"a small bench key cutting machine with two keys clamped beside a cutting wheel","words":["cutting machine","key cutter","key duplicator"]}
+{"name":"surveyors-chain","says":"an old surveyor's chain of long metal links with brass handles at each end","words":["measuring chain","gunters chain","surveying chain"]}
+{"name":"dovetail-joint","says":"two wooden boards joined at a corner by interlocking fan-shaped dovetails","words":["dovetail","dovetail joints"]}
+{"name":"bench-hook","says":"a flat wooden board with a block on top at one end and below at the other","words":["sawing board"]}

@@ -256,3 +256,7 @@
 {"name":"jeepney","says":"a long shiny painted bus from the Philippines","words":[]}
 {"name":"motorcycle-taxi","says":"a motorbike with a long seat and a spare helmet","words":["boda boda","bike taxi"]}
 {"name":"minibus-taxi","says":"a packed white minibus with bags on the roof","words":["matatu","tro tro"]}
+{"name":"car-body-panel","says":"a single curved pressed steel car door panel on its own, grey metal","words":["steel panel","car panel","body panel"]}
+{"name":"crumple-zone","says":"side view of a car whose front end is folded up like a concertina","words":["crumple zones"]}
+{"name":"cvt-belt","says":"a loop of steel segments round two cone-shaped pulleys, as in a CVT gearbox","words":["steel belt","push belt","cvt pulley belt"]}
+{"name":"fuel-injector","says":"a metal engine fuel injector nozzle spraying a fine mist of fuel from its tip","words":["injector","fuel injectors","engine injector"]}

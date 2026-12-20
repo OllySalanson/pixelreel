@@ -241,3 +241,19 @@
 {"name":"yin-yang","says":"a circle of swirling black and white halves, each with a dot","words":["yin and yang","taijitu"]}
 {"name":"dream-cloud","says":"a thought cloud with stars and a moon in it","words":["dream bubble"]}
 {"name":"waving-hand","says":"a pale outline of a raised hand with wave lines","words":["hand waving"]}
+{"name":"letter-a","says":"the letter A as one big bold glyph","words":[]}
+{"name":"letter-l","says":"the letter L as one big bold glyph","words":[]}
+{"name":"sleep-cycle-graph","says":"a stepped line graph going up and down, showing sleep stages through a night","words":["sleep graph","hypnogram","sleep stages graph","sleep chart"]}
+{"name":"number-eleven","says":"the number 11 as one big bold glyph","words":["eleven","number 11"]}
+{"name":"number-twelve","says":"the number 12 as one big bold glyph","words":["twelve","number 12"]}
+{"name":"tesseract","says":"a line drawing of a hypercube: a small cube inside a big cube, corners joined","words":["hypercube","4d cube","four dimensional cube"]}
+{"name":"letter-e","says":"the letter E as one big bold glyph","words":[]}
+{"name":"letter-f","says":"the letter F as one big bold glyph","words":[]}
+{"name":"circle-radius","says":"a circle with a dot at its centre and a line from the centre to the edge","words":["radius","radius of a circle"]}
+{"name":"energy-level-diagram","says":"stepped horizontal energy levels joined by up and down arrows","words":["energy diagram","energy profile","energy cycle diagram"]}
+{"name":"red-circle","says":"a plain bold filled red circle","words":[]}
+{"name":"box-plot","says":"a box and whisker chart: a box with a middle line and lines out to each side","words":["box and whisker plot","box and whisker diagram","box plots"]}
+{"name":"sliding-scale","says":"a horizontal line with marks at each end and a marker part way along","words":["line scale","continuum"]}
+{"name":"integral-sign","says":"the maths integral sign, a tall thin S shaped glyph","words":["integral symbol","integration sign","integral"]}
+{"name":"area-under-curve","says":"a curve on two axes with the area under the curve shaded in","words":["shaded area","area under a curve","area under graph"]}
+{"name":"circle-arc","says":"a single curved line that is part of a circle, drawn like a pencil arc","words":["arc","arc of a circle","curved arc"]}
