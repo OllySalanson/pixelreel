@@ -325,3 +325,6 @@
 {"name":"tobacco-pipe","says":"a curved wooden pipe for smoking","words":["smoking pipe"]}
 {"name":"shoji-screen","says":"a sliding screen of paper squares in a wooden frame","words":["paper screen"]}
 {"name":"crescent-lantern","says":"a hanging lantern shaped for Ramadan with a crescent","words":["ramadan lantern","fanous"]}
+{"name":"black-bin","says":"a black wheelie bin for general rubbish","words":["black wheelie bin","general waste bin"]}
+{"name":"blue-bin","says":"a blue wheelie bin for recycling","words":["blue wheelie bin"]}
+{"name":"green-bin","says":"a green wheelie bin for garden waste","words":["green wheelie bin","garden waste bin"]}
