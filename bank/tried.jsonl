@@ -16,7 +16,6 @@
 {"name":"cheese-string","tries":[{"seen":"a bunch of dry spaghetti","drawing":"44cd2826"}]}
 {"name":"cheesecloth","tries":[{"seen":"a cream airship blimp over a blue tray","drawing":"ba5c028a"}]}
 {"name":"chickpeas","tries":[{"seen":"a spoon of sugar or salt","drawing":"39089fe5"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
-{"name":"chipmunk","tries":[{"seen":"a squirrel","drawing":"412383de"},{"seen":"a cat","drawing":"bdd7fab2"}]}
 {"name":"coaster","tries":[{"seen":"a glass of juice with a straw","drawing":"4ded3942"}]}
 {"name":"cocoa-pod","tries":[{"seen":"not sure: maybe an orange squash or papaya","drawing":"87746a9f"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"contact-lens","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
@@ -40,7 +39,6 @@
 {"name":"headband","tries":[{"seen":"a red scarf","drawing":"df3e502f"}]}
 {"name":"heart-valve","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"hot-water-tank","tries":[{"seen":"a red battery","drawing":"354d95e0"},{"seen":"not sure: maybe a yellow battery or tank","drawing":"005b190e"}]}
-{"name":"incisor","tries":[{"seen":"a tooth","drawing":"04ab9482"}]}
 {"name":"ink-roller","tries":[{"seen":"a blue paint roller","drawing":"2e02c143"}]}
 {"name":"insole","tries":[{"seen":"a trainer shoe with a fly swatter","drawing":"a6fa4de3"}]}
 {"name":"judo-mat","tries":[{"seen":"a red and green brick wall, not sure","drawing":"1d1b6a6d"}]}
@@ -60,7 +58,6 @@
 {"name":"paint-tray","tries":[{"seen":"a pile of books","drawing":"0f1a40d8"}]}
 {"name":"parsley","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"patio","tries":[{"seen":"a stone wall with grass on top","drawing":"81f5df24"},{"seen":"a stone wall","drawing":"d588870e"}]}
-{"name":"pilot-whale","tries":[{"seen":"a whale and fish in dark silhouette","drawing":"27b2e946"}]}
 {"name":"plaster-cast","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a bandage or plaster","drawing":"e5e0c303"}]}
 {"name":"playpen","tries":[{"seen":"a baby's crib with a teddy bear","drawing":"dffbcf5b"}]}
 {"name":"pom-pom","tries":[{"seen":"a feather duster","drawing":"b40e331b"},{"seen":"a paper fan","drawing":"eb37c677"}]}
