@@ -261,3 +261,11 @@
 {"name":"neutral-face","says":"round yellow face with dot eyes and a flat straight mouth","words":["blank face","expressionless face","straight face","poker face"]}
 {"name":"number-three","says":"the digit 3 as one big bold glyph","words":["number 3","digit three","digit 3","three"]}
 {"name":"number-thirteen","says":"the number 13 as two big bold digits","words":["number 13","thirteen"]}
+{"name":"red-flag","says":"plain red flag on a pole, waving","words":["plain red flag"]}
+{"name":"tangent-line","says":"a straight line just touching a curve at one single point","words":["tangent"]}
+{"name":"gold-star","says":"shiny gold five-pointed star sticker","words":["golden star","star sticker"]}
+{"name":"tournament-bracket","says":"a knockout chart: pairs of boxes joined by lines, narrowing to one box","words":["tournament chart","knockout chart","playoff bracket"]}
+{"name":"green-square","says":"a plain flat green square tile","words":["green tile"]}
+{"name":"yellow-square","says":"a plain flat yellow square tile","words":["yellow tile"]}
+{"name":"shuffle-symbol","says":"two crossing arrows both pointing right, the shuffle symbol","words":["shuffle icon","shuffle button","shuffle arrows","shuffle"]}
+{"name":"non-binary-flag","says":"flag with four stripes: yellow, white, purple, black","words":["enby flag","non binary pride flag"]}

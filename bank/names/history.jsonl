@@ -249,3 +249,11 @@
 {"name":"pigeon-message-tube","says":"small metal capsule strapped to a pigeon's leg, holding a rolled note","words":["message tube","message capsule","pigeon capsule"]}
 {"name":"shotgun","says":"double-barrelled shotgun with wooden stock, lying flat","words":["double barrel shotgun","double barrelled shotgun"]}
 {"name":"nuclear-missile","says":"tall upright missile with pointed warhead and a radiation symbol on its side","words":["nuclear weapon","nuclear warhead","atomic missile","icbm"]}
+{"name":"gun-safety-catch","says":"side of a pistol with its small safety lever picked out in red","words":["safety catch","gun safety","safety lever"]}
+{"name":"revolver","says":"old six-shot revolver pistol with round cylinder, side view","words":["six shooter","revolver pistol"]}
+{"name":"powder-horn","says":"animal horn flask with stopper and strap for gunpowder","words":["gunpowder horn"]}
+{"name":"torpedo","says":"a long grey cigar-shaped underwater weapon with fins and a propeller at the back","words":["naval torpedo"]}
+{"name":"bomb-test-tower","says":"a tall steel framework tower with a small hut on top, standing on desert sand","words":["desert tower","test tower","bomb tower","trinity tower"]}
+{"name":"nebra-sky-disc","says":"a round green bronze disc with a gold sun, crescent moon and star dots","words":["sky disc","nebra disc"]}
+{"name":"typewriter-typebar","says":"a thin curved metal typewriter arm with a raised letter slug at its tip","words":["type bar","typewriter arm"]}
+{"name":"typewriter-ribbon","says":"two small spools joined by a black inked typewriter ribbon","words":["ink ribbon","inked ribbon"]}

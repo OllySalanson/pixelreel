@@ -262,3 +262,6 @@
 {"name":"fuel-injector","says":"a metal engine fuel injector nozzle spraying a fine mist of fuel from its tip","words":["injector","fuel injectors","engine injector"]}
 {"name":"rocket-landing-barge","says":"flat ocean barge with a round landing pad and a rocket standing on it","words":["drone ship","landing barge","rocket landing ship","autonomous drone ship"]}
 {"name":"piston-ring","says":"thin split metal ring that fits round an engine piston","words":["piston rings"]}
+{"name":"supercharger","says":"an engine supercharger: a ribbed air pump on top driven by a belt","words":["engine supercharger","blower supercharger"]}
+{"name":"wheel-gun","says":"a pit-stop air gun for undoing racing car wheel nuts, with a hose","words":["pit gun","pit stop gun","wheel nut gun"]}
+{"name":"propeller-fighter","says":"a WW2 single-seat propeller fighter plane, plain grey-green","words":["fighter plane","ww2 fighter","world war two fighter","warbird"]}

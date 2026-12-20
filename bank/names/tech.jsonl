@@ -208,3 +208,7 @@
 {"name":"verification-code","says":"row of six boxes each holding one digit, like a one-time code","words":["number code","one time code","security code","otp"]}
 {"name":"minus-key","says":"single keyboard key showing a minus sign","words":["hyphen key","dash key"]}
 {"name":"controller-light-bar","says":"game controller with a glowing blue light strip along its front edge","words":["light bar","controller light"]}
+{"name":"join-button","says":"a rounded green on-screen button with a white plus sign","words":["join group button"]}
+{"name":"playlist","says":"a screen list of song rows, each with a small music note and blank lines","words":["song list","music playlist"]}
+{"name":"tab-key","says":"wide computer keyboard key marked with an arrow pointing to a bar","words":["tab button"]}
+{"name":"taskbar","says":"long thin bar along a screen bottom with start button and app icons","words":[]}
