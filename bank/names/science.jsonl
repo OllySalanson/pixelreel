@@ -268,3 +268,7 @@
 {"name":"amino-acid-chain","says":"string of coloured beads in a chain, each bead an amino acid","words":["protein chain","polypeptide","peptide chain"]}
 {"name":"bomb-calorimeter","says":"steel lab vessel sat in an insulated water bucket with stirrer and thermometer","words":["calorimeter"]}
 {"name":"electrical-relay","says":"small electromagnetic relay: wire coil, iron arm and switch contacts","words":["relay switch","electromagnetic relay","electric relay"]}
+{"name":"mechanical-cam","says":"egg-shaped cam disc fixed on a turning axle","words":["cam","cam mechanism","cam wheel","egg shaped cam"]}
+{"name":"cam-follower","says":"upright rod with flat foot resting on an egg-shaped cam","words":["follower","cam and follower"]}
+{"name":"single-slit","says":"dark barrier with one narrow vertical slit, light passing through","words":["slit","narrow slit"]}
+{"name":"neutrino","says":"tiny faint glowing particle with a long thin motion trail","words":["ghost particle"]}

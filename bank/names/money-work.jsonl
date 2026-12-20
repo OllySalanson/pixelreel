@@ -156,3 +156,5 @@
 {"name":"money-order","says":"paper slip like a cheque with an amount box and an official stamp","words":["postal order"]}
 {"name":"court-order","says":"official legal document with a round court seal and red ribbon","words":["restraining order","injunction","legal order"]}
 {"name":"scratch-off-panel","says":"card with a silver scratch-off strip half scratched away to show a code","words":["scratch panel","scratch off strip","scratch strip"]}
+{"name":"balance-sheet","says":"paper sheet with two columns of figures and underlined totals","words":["accounts sheet","financial statement"]}
+{"name":"betting-slip","says":"a small paper betting slip with ruled lines and boxes, no words","words":["bet slip","betting ticket","bookies slip"]}

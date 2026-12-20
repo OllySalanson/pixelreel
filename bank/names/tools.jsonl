@@ -230,3 +230,6 @@
 {"name":"dovetail-joint","says":"two wooden boards joined at a corner by interlocking fan-shaped dovetails","words":["dovetail","dovetail joints"]}
 {"name":"bench-hook","says":"a flat wooden board with a block on top at one end and below at the other","words":["sawing board"]}
 {"name":"robertson-screw","says":"screw whose head has a square socket hole","words":["square drive screw","square head screw"]}
+{"name":"wall-stud","says":"an upright length of timber, the post inside a stud wall frame","words":["wooden stud","timber stud"]}
+{"name":"ranging-pole","says":"tall pole painted in red and white bands with a pointed foot","words":["ranging rod","survey pole"]}
+{"name":"foundation-pile","says":"tall concrete or steel post driven down into a riverbed to hold a bridge","words":["pile","bridge pile","piling","piles"]}

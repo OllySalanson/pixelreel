@@ -179,3 +179,7 @@
 {"name":"map-of-poland","says":"the shape of Poland on a map","words":["poland map"]}
 {"name":"map-of-greenland","says":"the shape of Greenland on a map","words":["greenland map"]}
 {"name":"road-expansion-joint","says":"two grey concrete road slabs with a narrow dark filled gap between them","words":["road joint","expansion joint","concrete joint","road seam","concrete road joint"]}
+{"name":"crash-barrel","says":"yellow plastic roadside barrel filled with sand to soften crashes","words":["sand barrel","impact barrel","crash cushion"]}
+{"name":"map-border-line","says":"a piece of map split in two by a dashed red border line","words":["border line","boundary line","frontier line","map border"]}
+{"name":"cloth-bundle","says":"a bundle of belongings tied up in a knotted cloth","words":["bundle","bundle of belongings","bindle"]}
+{"name":"oyster-cage","says":"a rectangular mesh farming cage full of oysters, with floats on top","words":["oyster bag","oyster farming cage"]}
