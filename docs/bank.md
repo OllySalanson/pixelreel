@@ -579,10 +579,14 @@ holds to have every group), found by any word that finds it, and shown large wit
 shows nothing a visitor need not see: no names still to draw, none given up on, nobody who
 drew a picture and nothing a reader took it for. `npm run bank -- browse` is for that (above).
 
-The bank is large, so the page is sent it in two goes: `/bank/index.json`, every name and its
-words, for the search, and `/bank/<group>.json`, a group's pictures, only as the page comes
-near that group (`site/js/bank.js`). The service reads them from the bank's files once, as
-it starts serving them: a picture taken into the bank shows there once it is deployed.
+The bank is large, so the page is sent it in three goes (`site/js/bank.js`): `/bank/names.json`,
+every group and every picture's name, at once; `/bank/words.json`, the words that find each
+picture besides its name, once a visitor goes to search; and `/bank/<group>.json`, a group's
+pictures, with what each is and its other words for the picture large, only as the page comes
+near that group. The first holds names only, about 13 letters a picture, and a test holds it
+under 200,000: with the words too it passed 400,000 at 5,360 pictures (20 Dec 2026). No group
+may be called `names` or `words`. The service reads them from the bank's files once, as it
+starts serving them: a picture taken into the bank shows there once it is deployed.
 
 A way to send in pixel art comes later, with accounts (16 Dec 2026), so the page asks
 for no email.

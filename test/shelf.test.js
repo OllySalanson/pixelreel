@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { readPictures } from '../service/bank.mjs';
-import { GROUP_NAME, GROUP_TITLES, groupTitle, readShelf, shelfGroup, shelfIndex } from '../service/shelf.mjs';
+import { GROUP_NAME, GROUP_TITLES, groupTitle, readShelf, SHELF_FILES, shelfFile, shelfGroup, shelfNames, shelfWords } from '../service/shelf.mjs';
 import { sitePage } from '../service/site.mjs';
 import { found, hayOf, nameWords, pictureLabel, picturePixels, searchForms } from '../site/js/bank.js';
 
@@ -22,28 +22,50 @@ describe('the picture bank as the website shows it', () => {
       assert.deepEqual(names, [...names].sort(), group.group);
       assert.deepEqual(Object.keys(group.pictures).sort(), names, `${group.group}: a picture for every name`);
     }
+    const names = shelf.groups.flatMap((group) => group.things.map(([name]) => name));
+    assert.equal(new Set(names).size, names.length, 'no name in two groups, as the page finds a picture and its words by its name alone');
     assert.equal(shelf.groups.find((group) => group.group === 'places')?.place, true, 'places are as big as a whole scene');
   });
 
-  it('has a title for every group of the bank, none called "index", which is the address of the names', () => {
+  it('has a title for every group of the bank, none called "names" or "words", the addresses of the names and the words', () => {
     for (const file of readdirSync(root('bank/names'))) {
       const group = file.replace(/\.jsonl$/, '');
       assert.ok(GROUP_TITLES[group], `bank/names/${file} needs a title in GROUP_TITLES (service/shelf.mjs)`);
       assert.match(group, GROUP_NAME);
-      assert.notEqual(group, 'index');
+      assert.equal(Object.hasOwn(SHELF_FILES, group), false, `no group may be called ${group}`);
     }
     assert.equal(groupTitle('food-made'), 'Food and drink');
     assert.equal(groupTitle('new-things'), 'New things', 'a group yet to be titled is called by its name');
   });
 
-  it('sends the names first, with nothing a visitor need not see, and a group\'s pictures when asked', () => {
-    const index = shelfIndex(shelf), sent = JSON.stringify(index);
-    assert.equal(index.drawn, shelf.drawn);
-    for (const word of ['"rows"', '"by"', '"seen"', '"day"', 'Claude']) assert.equal(sent.includes(word), false, `no ${word} in the index`);
-    const [first] = shelf.groups, [[name]] = first.things;
-    assert.deepEqual(Object.keys(shelfGroup(shelf, first.group).pictures[name]).filter((key) => key !== 'colours'), ['rows']);
-    assert.equal(shelfGroup(shelf, 'no-such-group'), null);
-    assert.ok(sent.length < 400_000, `the index is small enough to send at once (${sent.length} characters)`);
+  it('sends the names first, the words that find them when asked, and a group\'s pictures when asked, with nothing a visitor need not see', () => {
+    const names = shelfNames(shelf), sent = JSON.stringify(names);
+    assert.equal(names.drawn, shelf.drawn);
+    assert.deepEqual(names.groups.map(({ group, title, names: listed }) => [group, title, listed]), shelf.groups.map(({ group, title, things }) => [group, title, things.map(([name]) => name)]), 'every group, and every name in it');
+    assert.equal(names.groups.find((group) => group.group === 'places')?.place, true);
+    // only names: a picture's words cost the first file five times its name, and with them it outgrew what a phone should
+    // wait for (416,504 letters at 5,360 pictures, 20 Dec 2026); a name costs it a dozen or so, room for 10,000 and more
+    assert.ok(sent.length < 20 * shelf.drawn, `the names cost little more than a dozen letters a picture (${(sent.length / shelf.drawn).toFixed(1)})`);
+    assert.ok(sent.length < 200_000, `the names are small enough to send at once (${sent.length} characters)`);
+
+    const { words } = shelfWords(shelf);
+    for (const group of shelf.groups) for (const [name, says, also] of group.things) assert.equal(hayOf([name, words[name], []]), hayOf([name, says, also]), `${name} is found by every word that finds it`);
+    assert.equal(Object.keys(words).length, shelf.drawn, 'and the words of every picture, by its name');
+
+    const [first] = shelf.groups, [[name, says]] = first.things;
+    const { pictures } = shelfGroup(shelf, first.group);
+    assert.equal(pictures[name].says, says, 'what it is, for the picture large');
+    for (const picture of Object.values(pictures)) assert.deepEqual(Object.keys(picture).filter((key) => !['colours', 'says', 'words'].includes(key)), ['rows']);
+    for (const file of [sent, JSON.stringify(words), JSON.stringify(pictures)]) {
+      for (const word of ['"by"', '"seen"', '"day"', 'Claude']) assert.equal(file.includes(word), false, `no ${word} sent`);
+    }
+    assert.equal(JSON.stringify(words).includes('"rows"'), false, 'no picture in the words');
+    assert.equal(sent.includes('"rows"'), false, 'no picture in the names');
+    assert.deepEqual(shelfFile(shelf, 'names'), names);
+    assert.deepEqual(shelfFile(shelf, 'words'), { words });
+    assert.deepEqual(shelfFile(shelf, first.group), { group: first.group, pictures });
+    assert.equal(shelfFile(shelf, 'no-such-group'), null);
+    assert.equal(shelfFile(shelf, 'index'), null, 'the names have a new address, as a browser keeps /bank/index.json, in its old shape, for five minutes');
   });
 });
 
