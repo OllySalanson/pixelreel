@@ -226,3 +226,10 @@
 {"name":"network-node","says":"one round dot with lines linking out to other smaller dots","words":["node","neural node"]}
 {"name":"data-packet","says":"a small glowing parcel-shaped block marked with 1 and 0 digits, moving on a wire","words":["packet of data","network packet","internet packet","data packets"]}
 {"name":"blurred-patch","says":"a square of blurry, pixelated smudge hiding part of a picture","words":["blur patch","pixelated patch","censor blur","blurred area"]}
+{"name":"dating-profile-card","says":"phone app card with a big photo square and short lines below it","words":["profile card","dating profile","dating app profile","user profile card"]}
+{"name":"control-key","says":"single keyboard key cap marked with a caret ^ symbol","words":["ctrl key","ctrl"]}
+{"name":"digital-wallet","says":"phone screen showing a wallet icon with coins coming out","words":["crypto wallet","e wallet","mobile wallet","online wallet"]}
+{"name":"app-toolbar","says":"long strip of small square software icon buttons along a window top","words":["toolbar","menu bar","software toolbar"]}
+{"name":"print-screen-key","says":"single keyboard key cap with a small screen and camera icon","words":["print screen","prtsc","screenshot key"]}
+{"name":"hard-disk-platter","says":"shiny mirror-silver hard drive disk on a centre spindle","words":["disk platter","hard drive platter"]}
+{"name":"disk-read-write-arm","says":"the thin swinging metal arm with a tiny head that reads a hard disk platter","words":["read write arm","actuator arm","hard disk arm","disk head arm","read write head"]}

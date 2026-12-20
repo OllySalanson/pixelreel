@@ -166,3 +166,9 @@
 {"name":"pen-needle","says":"small capped needle tip that screws onto an injection pen","words":["pen needles","injection pen needle"]}
 {"name":"nicotine-pouch","says":"small white rectangular nicotine pouch","words":["nicotine pouches","snus pouch"]}
 {"name":"dexa-scanner","says":"bone density scanner: flat bed with a scanner arm over it","words":["scanner arm","bone density scanner","dexa scan machine"]}
+{"name":"blood-typing-card","says":"a white blood typing card with four round spots of blood, some clumped","words":["test card","blood type card","blood group card"]}
+{"name":"bag-valve-mask","says":"squeezable oval resuscitation bag joined to a clear face mask","words":["ambu bag","resuscitation bag","manual resuscitator","bvm"]}
+{"name":"contraceptive-implant","says":"small flexible matchstick-size rod as placed under the skin of an arm","words":["birth control implant","arm implant"]}
+{"name":"lash-lift-pad","says":"small curved pink silicone shield that sits on the eyelid for a lash lift","words":["silicone pad","lash shield","lash lift shield"]}
+{"name":"cpap-machine","says":"small bedside box with a hose running to a nose mask","words":["cpap","sleep apnea machine","cpap device"]}
+{"name":"dental-veneer","says":"thin white tooth-shaped porcelain shell fitting over a front tooth","words":["veneer","veneers","porcelain veneer"]}

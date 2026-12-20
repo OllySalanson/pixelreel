@@ -262,3 +262,12 @@
 {"name":"handgun","says":"a plain black handgun lying sideways, pointing left","words":["pistol","gun","firearm"]}
 {"name":"bullet","says":"one brass bullet cartridge with a copper tip, standing upright","words":["bullets","gun bullet"]}
 {"name":"gun-trigger","says":"close view of a gun's trigger inside its curved trigger guard","words":["trigger"]}
+{"name":"maiden-statue","says":"stone statue of a robed maiden holding a sheaf of wheat","words":["statue of a maiden","virgo maiden"]}
+{"name":"bomb-fuze","says":"the small timer device screwed into the nose of a bomb","words":["bomb fuse","fuze","bomb timer fuse"]}
+{"name":"pot-of-tar","says":"an old clay pot filled with sticky black tar","words":["tar pot","bitumen pot","pot of bitumen"]}
+{"name":"rifle-cartridge","says":"one long brass rifle round with a pointed bullet tip","words":["rifle round","rifle ammunition","bullet cartridge"]}
+{"name":"rifle-barrel","says":"a long plain steel gun barrel tube shown on its own","words":["gun barrel"]}
+{"name":"rifle-bolt","says":"the steel sliding bolt from a rifle, with its small side handle","words":["gun bolt","bolt action"]}
+{"name":"empty-bullet-casing","says":"an empty brass cartridge case with no bullet in it","words":["bullet casing","shell casing","spent cartridge","cartridge case","brass casing"]}
+{"name":"ammunition-magazine","says":"a curved metal box magazine that holds rifle rounds","words":["ammo magazine","gun magazine","rifle magazine","ammo clip"]}
+{"name":"iron-bloom","says":"a rough spongy glowing lump of raw iron from an old furnace","words":["bloom of iron","bloomery iron","raw iron lump"]}

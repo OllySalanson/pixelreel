@@ -296,3 +296,6 @@
 {"name":"pit-garage","says":"the garage where a racing car is fixed during a race","words":["pit box","pit lane garage","f1 garage","pits"]}
 {"name":"playbook","says":"open ring binder showing a page of x and o football play diagrams","words":["football playbook"]}
 {"name":"kung-fu-dummy","says":"wooden kung fu training post with three arms and a leg sticking out","words":["wooden dummy","wing chun dummy","mook jong"]}
+{"name":"home-plate","says":"baseball home plate: a flat white five-sided rubber slab on the dirt","words":["baseball home plate"]}
+{"name":"court-line","says":"a patch of sports court floor with a white painted boundary line across it","words":["court boundary line","sideline","line on court"]}
+{"name":"hockey-penalty-box","says":"small ice hockey sin bin booth with glass walls and a bench inside","words":["penalty box","sin bin","penalty bench"]}

@@ -289,3 +289,7 @@
 {"name":"dotted-line","says":"straight line made of short dashes, like a cut here line","words":["dashed line","broken line"]}
 {"name":"number-ten","says":"the number 10 as big bold digits","words":["number 10","ten","10"]}
 {"name":"mystery-box","says":"a closed cardboard box with a big question mark on its side","words":["unknown box","missing number box"]}
+{"name":"plus-minus-sign","says":"the plus-minus glyph: a plus sign sitting above a minus sign","words":["plus or minus","plus minus","plus minus symbol"]}
+{"name":"number-28","says":"the digits 28 as one big glyph","words":["twenty eight","28"]}
+{"name":"diagonal-line","says":"straight line slanting from bottom left corner to top right corner","words":["diagonal","slanted line","sloping line"]}
+{"name":"letter-c","says":"the capital letter C as one big glyph","words":["capital c"]}

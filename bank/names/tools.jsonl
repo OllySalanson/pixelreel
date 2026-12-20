@@ -241,3 +241,6 @@
 {"name":"timber-prop","says":"a wooden post wedged in to hold up a broken building","words":["timber props","wooden prop","wooden support","shoring","cribbing","prop post"]}
 {"name":"stud-finder","says":"handheld wall stud detector with a small screen and light","words":["stud detector","wall scanner"]}
 {"name":"metal-tube","says":"plain shiny silver metal tube, open at both ends","words":["steel tube","aluminium tube","resonator tube"]}
+{"name":"geotextile-fabric","says":"roll of grey woven drainage membrane, partly unrolled","words":["fabric liner","geotextile","landscape fabric","drainage fabric","weed membrane"]}
+{"name":"reinforced-concrete","says":"a grey concrete block cut open showing steel rods inside","words":["rebar concrete","concrete with rebar","ferroconcrete"]}
+{"name":"spring-washer","says":"a metal ring split and slightly twisted, a spring washer","words":["split washer","lock washer","split lock washer"]}

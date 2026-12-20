@@ -183,3 +183,5 @@
 {"name":"map-border-line","says":"a piece of map split in two by a dashed red border line","words":["border line","boundary line","frontier line","map border"]}
 {"name":"cloth-bundle","says":"a bundle of belongings tied up in a knotted cloth","words":["bundle","bundle of belongings","bindle"]}
 {"name":"oyster-cage","says":"a rectangular mesh farming cage full of oysters, with floats on top","words":["oyster bag","oyster farming cage"]}
+{"name":"cracked-road","says":"a piece of grey tarmac road with a long jagged crack","words":["road crack","crack in road","cracked tarmac"]}
+{"name":"road-trench","says":"a road dug open in a trench with a pipe showing at the bottom","words":["roadworks trench","dug up road","utility trench"]}
