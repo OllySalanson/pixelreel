@@ -492,7 +492,9 @@ pass are taken, each looked at by eye first:
 - **Maps** of countries and continents, land in green and outlined, from Natural Earth's
   shapes (public domain) by way of the world-atlas package's 1:50 million shapes, leaving
   out small islands and far-off territories. Their `by` is "Natural Earth, by code". Borders
-  are drawn as they are on the ground, which some countries dispute.
+  are drawn as they are on the ground, which some countries dispute. Most of those hard to
+  know by their shape alone (Chile, Norway, Asia, 20 Dec 2026) are framed, as the map of
+  Britain is drawn: the sea blue, the country green, the land round it pale.
 
 The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
 pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'
