@@ -114,3 +114,6 @@
 {"name":"cooling-coil","says":"zigzag coil of copper pipe with frost on it","words":["evaporator coil","refrigeration coil"]}
 {"name":"fridge-compressor","says":"black rounded fridge compressor unit with copper pipes","words":["compressor pump","refrigerant compressor","heat pump compressor"]}
 {"name":"pressure-regulator","says":"brass valve with a knob and small dial, fitted on top of a gas cylinder","words":["gas regulator","regulator valve"]}
+{"name":"reactor-containment-dome","says":"a thick round concrete dome building that houses a nuclear reactor","words":["containment dome","containment building","reactor dome","reactor containment"]}
+{"name":"offset-pipe","says":"an upright pipe with two bends jogging sideways then down again","words":["pipe offset","offset bend","jogged pipe"]}
+{"name":"aircraft-waste-tank","says":"a sealed metal tank with pipes that holds toilet waste on a plane","words":["waste tank","holding tank","toilet waste tank","sewage holding tank"]}

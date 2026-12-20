@@ -297,3 +297,6 @@
 {"name":"zinc-ion","says":"a small grey sphere with a 2+ charge mark beside it: a zinc ion","words":["zinc ions"]}
 {"name":"copper-strip","says":"a thin flat strip of shiny orange brown copper metal, used as an electrode","words":["copper electrode","strip of copper"]}
 {"name":"u-tube","says":"a glass tube bent into a U shape, open at both ends, part filled with liquid","words":["u shaped tube","u shaped glass tube"]}
+{"name":"nutrient-broth","says":"a glass flask of pinkish nutrient liquid used for growing cells","words":["nutrient liquid","growth medium","culture medium","cell growth liquid"]}
+{"name":"quark-particle","says":"tiny glowing coloured ball, a subatomic particle","words":["quark","quarks"]}
+{"name":"ratchet-and-pawl","says":"a toothed wheel with a small hinged catch that locks it turning one way","words":["ratchet pawl","pawl","ratchet wheel","locking pawl"]}

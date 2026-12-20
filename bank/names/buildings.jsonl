@@ -263,3 +263,8 @@
 {"name":"pandal","says":"a big decorated tent built for Durga Puja","words":["puja pandal","durga puja pandal","marquee","shamiana"]}
 {"name":"church-bell","says":"a big bronze bell rung in a church tower","words":["church bells","tower bell","big bell","bronze bell"]}
 {"name":"state-capitol","says":"domed US state capitol building with columns and steps","words":["state capitol building","statehouse"]}
+{"name":"steel-building-frame","says":"the bare steel skeleton of a tall building, girders in a grid","words":["steel frame","steel skeleton","steel framework"]}
+{"name":"cross-bracing","says":"a square steel frame with two diagonal beams crossing in an X","words":["cross brace","x bracing","diagonal bracing"]}
+{"name":"seismic-base-isolator","says":"a squat cylinder of rubber and steel layers set under a building column","words":["rubber bearing","base isolator","seismic isolator","rubber isolator","earthquake bearing"]}
+{"name":"roof-snow-guard","says":"a sloping roof edge with small metal brackets holding back snow","words":["snow guard","snow guards","snow stop"]}
+{"name":"caisson-shaft","says":"cutaway of a concrete tube sunk down through mud to rock below","words":["caisson","foundation caisson","bridge caisson"]}

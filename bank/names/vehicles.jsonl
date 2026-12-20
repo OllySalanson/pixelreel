@@ -275,3 +275,6 @@
 {"name":"gangplank","says":"a plank bridge from a ship to land or another ship","words":["gangway","boarding plank","boarding bridge","corvus"]}
 {"name":"ballast-tank","says":"cutaway submarine ballast tank, half filled with sea water and half air","words":["ballast tanks","submarine tank"]}
 {"name":"catalytic-converter","says":"a car's metal catalytic converter on an exhaust pipe, cut open to show honeycomb","words":["car catalyst","catalytic convertor"]}
+{"name":"shock-absorber","says":"a metal piston cylinder wrapped in a coil spring, as on a car","words":["shock absorbers","suspension damper","car shock absorber"]}
+{"name":"cockpit-instrument-panel","says":"a plane's panel of round dials and small screens","words":["cockpit instruments","flight instruments","cockpit dials","aircraft instruments","plane instrument panel"]}
+{"name":"helicopter-tail-rotor","says":"a helicopter's tail boom end with its small side spinning rotor","words":["tail rotor","anti torque rotor"]}

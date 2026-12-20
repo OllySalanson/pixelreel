@@ -216,3 +216,5 @@
 {"name":"wound","says":"open red cut on a patch of skin, bleeding a little","words":["open wound","gash","flesh wound"]}
 {"name":"testicle","says":"diagram of an oval testicle with its coiled sperm tube on top","words":["testicles","testis","testes"]}
 {"name":"rubbing-hands","says":"two hands rubbing their palms together, with little motion and heat lines","words":["hands rubbing","rubbing hands together","warming hands"]}
+{"name":"haemoglobin","says":"a haemoglobin protein: four folded red chains, each holding an iron centre","words":["hemoglobin","haemoglobin molecule"]}
+{"name":"eustachian-tube","says":"cutaway of ear and throat showing the thin tube linking middle ear to throat","words":["ear tube","auditory tube"]}
