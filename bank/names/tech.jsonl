@@ -221,3 +221,8 @@
 {"name":"command-key","says":"a square keyboard key with the looped four-loop command symbol on it","words":["cmd key","command symbol","mac command key"]}
 {"name":"video-file","says":"a file icon with a folded corner and a play triangle on it","words":["movie file","recording file"]}
 {"name":"text-box","says":"an on-screen text entry box, white with a thin border and a blinking cursor","words":["name box","text field","input box","text input","name field"]}
+{"name":"printer-drum","says":"green cylinder imaging drum from a laser printer, cogs at the ends","words":["imaging drum","drum unit","laser printer drum"]}
+{"name":"command-minus-keys","says":"two keyboard keys side by side: one with the ⌘ symbol, one with a minus sign","words":["command minus","zoom out keys"]}
+{"name":"network-node","says":"one round dot with lines linking out to other smaller dots","words":["node","neural node"]}
+{"name":"data-packet","says":"a small glowing parcel-shaped block marked with 1 and 0 digits, moving on a wire","words":["packet of data","network packet","internet packet","data packets"]}
+{"name":"blurred-patch","says":"a square of blurry, pixelated smudge hiding part of a picture","words":["blur patch","pixelated patch","censor blur","blurred area"]}

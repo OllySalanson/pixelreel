@@ -273,3 +273,5 @@
 {"name":"air-taxi","says":"small electric passenger aircraft with a cabin and several rotors on top","words":["electric air taxi","evtol","passenger drone"]}
 {"name":"jet-fan-blade","says":"single long curved metal jet engine fan blade","words":["fan blade","jet engine blade"]}
 {"name":"gangplank","says":"a plank bridge from a ship to land or another ship","words":["gangway","boarding plank","boarding bridge","corvus"]}
+{"name":"ballast-tank","says":"cutaway submarine ballast tank, half filled with sea water and half air","words":["ballast tanks","submarine tank"]}
+{"name":"catalytic-converter","says":"a car's metal catalytic converter on an exhaust pipe, cut open to show honeycomb","words":["car catalyst","catalytic convertor"]}

@@ -279,3 +279,21 @@
 {"name":"nickel-metal","says":"shiny silvery-grey lump of nickel metal","words":["lump of nickel"]}
 {"name":"mixing-tank","says":"large steel factory tank with a motor and stirring paddle on top","words":["mixing vessel","industrial mixer","agitator tank"]}
 {"name":"quicklime","says":"a small heap of white lumps of quicklime","words":["calcium oxide","burnt lime"]}
+{"name":"black-powder-pile","says":"small heap of fine black powder","words":["black powder","toner powder","toner","pile of black powder"]}
+{"name":"purine-molecule","says":"purine molecule: fused six and five atom rings, ball and stick","words":["purine","purines"]}
+{"name":"hydrogen-ion","says":"small red ball marked with a plus sign, a hydrogen ion","words":["hydrogen ions","h plus ion"]}
+{"name":"budding-yeast-cell","says":"oval yeast cell with a small daughter bud growing off it","words":["yeast bud","budding yeast","yeast budding"]}
+{"name":"dust-speck","says":"one tiny grey grain of dust floating in the air","words":["speck of dust","dust particle","dust grain"]}
+{"name":"platinum-mesh","says":"small square of fine silvery platinum wire mesh, used as a catalyst","words":["platinum catalyst","catalyst mesh"]}
+{"name":"antimatter-trap","says":"metal cylinder ringed with magnet coils, holding a glowing particle inside","words":["penning trap","particle trap"]}
+{"name":"particle-detector","says":"huge round barrel-shaped detector of layered rings, like at CERN","words":["physics detector"]}
+{"name":"flash-of-light","says":"bright white and yellow starburst flash of light","words":["energy flash","bright flash","light flash"]}
+{"name":"flywheel","says":"heavy round metal wheel spinning on an axle","words":["heavy flywheel"]}
+{"name":"colour-filter","says":"a square of see-through red coloured plastic film in a thin frame","words":["color filter","coloured filter","lighting gel","colour gel","light filter"]}
+{"name":"buckyball","says":"a C60 carbon molecule: a ball of linked hexagons and pentagons like a football","words":["football molecule","buckminsterfullerene","fullerene","c60 molecule"]}
+{"name":"sugar-solution","says":"a glass beaker of clear liquid with sugar grains dissolving in it","words":["sugar water","sugary water","glucose solution"]}
+{"name":"rough-floor","says":"a slab of rough, bumpy, gritty grey floor surface seen from the side","words":["rough surface","rough ground","bumpy surface"]}
+{"name":"zinc-strip","says":"a thin flat strip of dull bluish grey zinc metal, used as an electrode","words":["zinc electrode","strip of zinc"]}
+{"name":"zinc-ion","says":"a small grey sphere with a 2+ charge mark beside it: a zinc ion","words":["zinc ions"]}
+{"name":"copper-strip","says":"a thin flat strip of shiny orange brown copper metal, used as an electrode","words":["copper electrode","strip of copper"]}
+{"name":"u-tube","says":"a glass tube bent into a U shape, open at both ends, part filled with liquid","words":["u shaped tube","u shaped glass tube"]}
