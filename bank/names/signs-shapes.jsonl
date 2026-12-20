@@ -257,3 +257,7 @@
 {"name":"integral-sign","says":"the maths integral sign, a tall thin S shaped glyph","words":["integral symbol","integration sign","integral"]}
 {"name":"area-under-curve","says":"a curve on two axes with the area under the curve shaded in","words":["shaded area","area under a curve","area under graph"]}
 {"name":"circle-arc","says":"a single curved line that is part of a circle, drawn like a pencil arc","words":["arc","arc of a circle","curved arc"]}
+{"name":"letter-k","says":"one big capital letter K glyph","words":["capital k","k shape"]}
+{"name":"neutral-face","says":"round yellow face with dot eyes and a flat straight mouth","words":["blank face","expressionless face","straight face","poker face"]}
+{"name":"number-three","says":"the digit 3 as one big bold glyph","words":["number 3","digit three","digit 3","three"]}
+{"name":"number-thirteen","says":"the number 13 as two big bold digits","words":["number 13","thirteen"]}

@@ -254,3 +254,4 @@
 {"name":"riad","says":"a Moroccan house round a courtyard with a fountain","words":[]}
 {"name":"tunnel-tube-section","says":"huge concrete tube section of an underwater tunnel, open at both ends","words":["tunnel tube","immersed tunnel","tunnel section","immersed tube"]}
 {"name":"rotating-floor","says":"a round floor at the top of a tower, with curved arrows showing it turning","words":["revolving floor","revolving restaurant floor","turning floor"]}
+{"name":"lift-floor-dial","says":"half-moon dial with a pointer showing which floor a lift is on","words":["floor dial","floor indicator","lift floor indicator","elevator floor indicator"]}

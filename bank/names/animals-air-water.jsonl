@@ -261,3 +261,8 @@
 {"name":"penguin-foot","says":"a penguin's webbed foot on ice","words":["penguin feet"]}
 {"name":"flying-goose","says":"a goose in flight with its wings spread","words":["goose flying"]}
 {"name":"flock-of-geese","says":"a V of geese flying, seen from below","words":["geese in a v","flying geese"]}
+{"name":"royal-jelly","says":"blob of milky white jelly in a wax honeycomb cell","words":["bee jelly"]}
+{"name":"queen-cell","says":"long peanut-shaped wax cell hanging from the edge of honeycomb","words":["queen cup","queen bee cell"]}
+{"name":"fig-wasp","says":"tiny shiny black wasp with clear wings and a long thin tail spike","words":["fig wasps"]}
+{"name":"jellyfish-nerve-net","says":"see-through jellyfish bell with a web of glowing nerve lines","words":["nerve net","jellyfish nerves","jellyfish nervous system"]}
+{"name":"worm-eggs","says":"tiny oval parasite worm eggs as seen under a microscope","words":["worm egg","roundworm eggs","parasite eggs"]}

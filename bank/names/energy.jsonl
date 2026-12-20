@@ -108,3 +108,4 @@
 {"name":"plug-in-power-meter","says":"a small plug-in box with a digital screen showing the watts a device uses","words":["power meter","watt meter","plug in energy monitor"]}
 {"name":"earth-pin","says":"a three-pin plug seen from the pins, its top earth pin picked out in yellow","words":["ground pin","earth prong","ground prong"]}
 {"name":"fractionating-column","says":"a tall tower with side pipes at many heights and a heater at the bottom","words":["distillation column","fractionating tower","fractional distillation"]}
+{"name":"dry-cask","says":"tall grey concrete cylinder storing spent nuclear fuel","words":["concrete cask","dry cask storage","nuclear waste cask","fuel cask"]}

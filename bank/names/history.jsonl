@@ -246,3 +246,6 @@
 {"name":"ziggurat","says":"a huge stepped temple of brown bricks with stairs up it","words":[]}
 {"name":"sea-mine","says":"a round black bomb with spikes that floats in the sea","words":["naval mine"]}
 {"name":"sponge-on-a-stick","says":"an ancient Roman toilet sponge tied on the end of a wooden stick","words":["sponge on stick","tersorium","roman toilet sponge"]}
+{"name":"pigeon-message-tube","says":"small metal capsule strapped to a pigeon's leg, holding a rolled note","words":["message tube","message capsule","pigeon capsule"]}
+{"name":"shotgun","says":"double-barrelled shotgun with wooden stock, lying flat","words":["double barrel shotgun","double barrelled shotgun"]}
+{"name":"nuclear-missile","says":"tall upright missile with pointed warhead and a radiation symbol on its side","words":["nuclear weapon","nuclear warhead","atomic missile","icbm"]}
