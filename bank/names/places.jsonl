@@ -45,3 +45,16 @@
 {"name":"temple-courtyard","says":"a temple courtyard with a pagoda and stone lamps","words":["temple","shrine","pagoda","buddhist temple"]}
 {"name":"tropical-beach","says":"a beach with palm trees and a blue bay","words":["beach","island","island beach","desert island"]}
 {"name":"cricket-ground","says":"a cricket ground: a pale pitch with stumps at each end, a pavilion and a stand","words":["cricket pitch","cricket field","cricket oval","cricket stadium","at the cricket","cricket match","test match"]}
+{"name":"back-garden","says":"a back garden: a wooden fence, a shed, flower beds and a lawn","words":["garden","back yard","home garden","in the garden","flower garden","vegetable garden","lawn","front garden"]}
+{"name":"cinema-hall","says":"inside a cinema: a wide screen showing a film, and rows of red seats","words":["cinema","movie theater","movie theatre","picture house","at the cinema","at the movies","cinema screen","film screening"]}
+{"name":"hospital-ward","says":"a hospital ward: beds in a row, curtains between them and heart monitors","words":["ward","hospital","in hospital","hospital room","hospital bed","intensive care","patient ward","sick bay"]}
+{"name":"above-the-clouds","says":"high in the sky above the clouds, with the sun and a plane far off","words":["sky","in the sky","up in the sky","open sky","high sky","in the clouds","among the clouds","blue sky"]}
+{"name":"playground","says":"a playground: swings, a slide and a climbing frame","words":["play park","school playground","play area","adventure playground","kids playground","childrens playground"]}
+{"name":"bank-hall","says":"inside a bank: a counter with glass windows and a round vault door","words":["bank","inside a bank","bank branch","bank vault","vault","at the bank","banking hall","central bank"]}
+{"name":"music-room","says":"a music room: a piano, guitars on the wall, drums and a tune on the board","words":["music class","music classroom","music lesson","band room","music school","rehearsal room"]}
+{"name":"high-rise-city","says":"a big city of tall towers, seen from a paved square","words":["city","big city","downtown","city centre","city center","skyscrapers","city skyline","financial district"]}
+{"name":"airport-terminal","says":"an airport terminal: a big window onto a plane, a flight board and seats","words":["airport","terminal","departure lounge","departures","departure gate","airport gate","check in"]}
+{"name":"open-ocean","says":"the open sea: waves to every edge, and a ship far off","words":["ocean","open sea","at sea","high seas","middle of the ocean","pacific ocean","atlantic ocean","out at sea"]}
+{"name":"village-green","says":"a village: thatched cottages, a church spire and a green","words":["village","country village","english village","small village","village street","hamlet","medieval village"]}
+{"name":"harbour-quay","says":"a harbour: boats on the water, a lighthouse, a crane and a stone quay","words":["harbour","harbor","port","docks","dockyard","quayside","fishing harbour","marina"]}
+{"name":"building-site","says":"a building site: a tower crane, scaffolding and mud","words":["construction site","building work","construction","work site","new build","building project"]}
