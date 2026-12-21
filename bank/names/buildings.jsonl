@@ -285,3 +285,5 @@
 {"name":"palace-gate","says":"the grand gate into a palace","words":["palace gates","royal gate","palace entrance"]}
 {"name":"gopuram","says":"a tall carved tower over a Hindu temple gate","words":["temple tower","gopura","temple gateway tower","south indian temple tower"]}
 {"name":"dargah","says":"a shrine built over a Sufi saint's tomb","words":["sufi shrine","dargah sharif","saint tomb","mazar"]}
+{"name":"collapsed-building","says":"a building fallen in: broken walls standing over a heap of rubble","words":["fallen building","collapsed house","destroyed building","building collapse","bombed building"]}
+{"name":"hollow-brick","says":"a brick with holes right through it","words":["perforated brick","cored brick","holey brick"]}
