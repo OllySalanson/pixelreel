@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (123 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (128 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -94,7 +94,12 @@ was read as a sailor or a gondolier, and is known in blue with a black helmet. H
 Viking with a round shield and an axe (one reader saw a medieval knight), a Maasai shuka with a
 beaded collar (known by one reader; the other read Scottish tartan), a Sami gákti (read as Andean or
 Mexican dress), a baseball player (in pinstripes read as a referee, in plain whites as a cricketer)
-and a flight attendant (read as a police or military officer).
+and a flight attendant (read as a police or military officer). A gondolier in a navy striped top was
+read by one reader as a mime, and is known with a red ribbon on the boater and a red neckerchief.
+Held back as well: a sports coach in a tracksuit with a whistle and a clipboard (read as a sailor, a
+referee or a firefighter), a marching band drummer (read as a toy soldier, a royal guard or a police
+officer) and an Orthodox priest in a kamilavka (read as a priest, a Victorian undertaker or a
+graduate).
 
 ## What happens
 
