@@ -255,7 +255,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `tiger-costume`, `scarecrow`, `dj`, `gamer`, `flamenco`, `crossing-patrol`, `black-tie`,
   `decorator`, `christmas-jumper`, `nutcracker`, `penguin-costume`, `panda-costume`,
   `ladybird-costume`, `fencer`, `musketeer`, `morris-dancer`, `pudding-costume`, `present-costume`,
-  `candy-cane-costume` or `punk` (`WEARS` in `src/library.js`: each is put together from the
+  `candy-cane-costume`, `punk`, `dalmatian-costume`, `fox-costume`, `cow-costume`, `sheep-costume`,
+  `frog-costume` or `pig-costume` (`WEARS` in `src/library.js`: each is put together from the
   person's own rows, so it fits every person, and `npm run library -- outfits --look` shows them all
   to two readers who are not told their names, as the bank's pictures are).
   The people are `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man` and
