@@ -168,9 +168,9 @@ five it named in words of its own (a petrol station, a polling station), passed 
 On 20 and 21 Dec 2026 one hundred and twenty-eight more joined them, from a hospital ward
 and a cinema to an open road, a vet's and a snowy street, each named by a fresh Claude that
 never saw its name.
-Later on 21 Dec 2026 seventy more joined them, from a dojo, a zoo and a brewery to a casino,
-a golf course and the Great Wall, each named by two fresh Claudes, Sonnet and Opus, without
-seeing its name.
+Later on 21 Dec 2026 eighty-two more joined them, from a dojo, a zoo and a brewery to an
+Egyptian tomb, a wizard's study and a polar research station, each named by two fresh
+Claudes, Sonnet and Opus, without seeing its name.
 
 ## When the bank has no picture
 
