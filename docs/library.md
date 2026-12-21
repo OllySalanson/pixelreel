@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (223 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (229 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -154,7 +154,15 @@ with a pale horn on the brow (read as a badger), a horse costume with a white bl
 hamster costume with white cheeks (read as a puppy), as are a whale costume with a spout on top
 (read as a blue dragon), a toucan costume with a big beak reaching past its hood (read as a ninja),
 a turtle costume with a yellow belly and the shell's rim at its sides (read as a dinosaur) and a
-robin costume with a red breast (read as a bear).
+robin costume with a red breast (read as a bear). Held back too are a cheese costume with round
+holes (read as a giraffe), a snail costume with its shell above the head (read by one reader as a
+sloth), a jellyfish costume with streamers and an Easter egg costume painted in bands (both read as
+pyjamas), a crayon costume (read as a red ninja), a rocket costume with a nose cone and fins (read
+as an astronaut) and a traffic light costume (read by one reader as a reggae fan). Of other roles, a
+matador in a suit of lights with a red cape (read as a toy soldier), a flight attendant with a
+pillbox hat and a suitcase (read as a pilot or a conductor), an ice skater in a short sparkling
+dress (read as pyjamas) and a medieval lady in a tall pointed hennin (read as a witch) are held back
+as well.
 
 ## What happens
 
