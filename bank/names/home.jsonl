@@ -321,7 +321,7 @@
 {"name":"coffee-stain","says":"a brown ring left by a coffee cup","words":["coffee ring"]}
 {"name":"flush-handle","says":"a toilet's flush lever","words":["toilet handle","flush lever","toilet lever","cistern handle"]}
 {"name":"jar-lid","says":"a metal screw lid from a jar","words":["screw lid","jar cap"]}
-{"name":"lock-pins","says":"a lock cut open to show its pins and springs","words":["pins in a lock"]}
+{"name":"lock-pins","says":"a lock cut open to show its pins and springs","words":["pins in a lock","key pin","key pins","pin tumbler","lock pin"]}
 {"name":"tobacco-pipe","says":"a curved wooden pipe for smoking","words":["smoking pipe","briar pipe"]}
 {"name":"shoji-screen","says":"a sliding screen of paper squares in a wooden frame","words":["paper screen","shoji","shoji door"]}
 {"name":"crescent-lantern","says":"a hanging lantern shaped for Ramadan with a crescent","words":["ramadan lantern","fanous","fanoos","ramadan lamp"]}
