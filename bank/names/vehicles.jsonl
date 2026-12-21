@@ -172,7 +172,7 @@
 {"name":"bomber-plane","says":"a large military plane dropping bombs","words":["bomber","bomber aircraft","military bomber","bomber airplane","bomber aeroplane"]}
 {"name":"brake-pad","says":"a curved block that rubs to stop a wheel","words":[]}
 {"name":"brake-pedal","says":"a foot pedal that makes a car stop","words":["foot brake","car brake pedal","foot brake pedal"]}
-{"name":"bus-seat","says":"a padded seat with a handle on top, as on a bus","words":["bus passenger seat"]}
+{"name":"bus-seat","says":"a padded seat with a handle on top, as on a bus","words":["bus passenger seat","padded seat back"]}
 {"name":"camera-car","says":"a car with a big camera on its roof","words":["filming car","camera vehicle","filming vehicle","camera mounted car"]}
 {"name":"car-bonnet","says":"the lifted lid over a car's engine","words":["car hood","engine bonnet","engine hood","car engine hood"]}
 {"name":"car-boot","says":"the open space at the back of a car for bags","words":["car trunk","car boot space","car luggage compartment","car cargo space"]}

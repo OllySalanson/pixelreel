@@ -32,7 +32,7 @@
 {"name":"triangle","says":"a triangle","words":[]}
 {"name":"rectangle","says":"a rectangle","words":["oblong","rectangle shape","rectangular shape","geometric rectangle"]}
 {"name":"two-way-arrow","says":"an arrow pointing both ways","words":["double arrow","double headed arrow","both ways arrow","bidirectional arrow","two headed arrow","double ended arrow","arrow pointing both ways"]}
-{"name":"circular-arrows","says":"a pair of arrows chasing round in a circle","words":["cycle arrows","loop arrows","refresh sign","refresh arrows","reload arrows","arrows in a circle","rotating arrows"]}
+{"name":"circular-arrows","says":"a pair of arrows chasing round in a circle","words":["cycle arrows","loop arrows","refresh sign","refresh arrows","reload arrows","arrows in a circle","rotating arrows","restart symbol"]}
 {"name":"curved-arrow","says":"an arrow curving round to go back","words":["u turn arrow","return arrow","turn arrow","right arrow curving down","right arrow curving left","right arrow curving up","curving arrow","turn back arrow"]}
 {"name":"split-arrow","says":"an arrow splitting two ways","words":["forked arrow","branching arrow","splitting arrow","branch arrow","arrow splitting in two"]}
 {"name":"divide-sign","says":"a divide sign","words":["divide","division sign","division symbol","divided by sign","divide symbol"]}
@@ -317,3 +317,5 @@
 {"name":"letter-t","says":"the letter T as one big bold glyph","words":["capital t","uppercase t"]}
 {"name":"letter-y","says":"the letter Y as one big bold glyph","words":["capital y","uppercase y"]}
 {"name":"letter-z","says":"the letter Z as one big bold glyph","words":["capital z","uppercase z"]}
+{"name":"numbers","says":"the numbers 1, 2 and 3 side by side, each a chunky digit in its own colour","words":["numerals","number symbols"]}
+{"name":"shapes","says":"a circle, a square and a triangle side by side, each a different colour","words":["basic shapes","2d shapes","geometric shapes","flat shapes"]}

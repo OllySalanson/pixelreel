@@ -103,7 +103,7 @@
 {"name":"antelope","says":"an antelope","words":[]}
 {"name":"moose","says":"a moose","words":["elk"]}
 {"name":"bison","says":"a bison","words":["american buffalo","american bison"]}
-{"name":"water-buffalo","says":"a water buffalo","words":["buffalo","buffalo head","asian water buffalo"]}
+{"name":"water-buffalo","says":"a water buffalo","words":["buffalo","buffalo head","asian water buffalo","carabao"]}
 {"name":"yak","says":"a yak","words":["tibetan yak","himalayan yak"]}
 {"name":"ox","says":"an ox","words":["oxen","bullock","draft ox","working ox","ox head"]}
 {"name":"highland-cow","says":"a shaggy highland cow","words":["highland cattle","hairy cow","scottish highland cow"]}

@@ -45,7 +45,7 @@
 {"name":"telegraph-pole","says":"a wooden telegraph pole with wires","words":["telephone pole","utility pole","phone pole","telegraph post","telephone post","wooden telegraph pole","wooden utility pole"]}
 {"name":"signal-bars","says":"a set of phone signal bars, short to tall","words":["phone signal","mobile signal","reception bars","signal strength","antenna bars","cell signal","phone signal bars","signal strength bars"]}
 {"name":"browser-window","says":"a web page open in a browser window","words":["web page","website","web browser","browser","browser tab","app window","website page","web browser window"]}
-{"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","application","mobile app","phone app icon","application icon","mobile app icon"]}
+{"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","application","mobile app","phone app icon","application icon","mobile app icon","computer app icon"]}
 {"name":"email","says":"an email: an envelope on a screen","words":["electronic mail","email message","inbox message","email envelope","email icon"]}
 {"name":"phishing-email","says":"a fishing hook through an envelope: a scam email","words":["phishing","scam email","email scam","phishing scam","fake email","email phishing","phishing attack","phishing attempt"]}
 {"name":"address-bar","says":"a web address bar with a small padlock","words":["url bar","web address","browser bar","website address","url","browser address bar","web address bar","url address bar"]}
@@ -61,7 +61,7 @@
 {"name":"loading-bar","says":"a loading bar part filled","words":["progress bar","download bar","loading progress","upload bar","loading progress bar","download progress bar"]}
 {"name":"loading-spinner","says":"a loading spinner: a ring of fading dots","words":["loading wheel","buffering circle","loading circle","buffering wheel","loading symbol","buffering icon","buffering spinner","spinning loading icon"]}
 {"name":"pixels","says":"a few big square pixels in a grid","words":["pixel grid","pixel","screen pixels","picture dots","grid of pixels","square pixels","pixel squares"]}
-{"name":"web-link","says":"a web link: two chain links joined","words":["hyperlink","link","chain link icon","url link","link icon","hyperlink icon","website link"]}
+{"name":"web-link","says":"a web link: two chain links joined","words":["hyperlink","link","chain link icon","url link","link icon","hyperlink icon","website link","link symbol"]}
 {"name":"pop-up","says":"a pop-up window over a web page, with a close button","words":["pop up window","popup ad","pop up advert","pop up box","pop up message","pop up advertisement"]}
 {"name":"social-media-post","says":"a social media post: a picture with a heart under it","words":["social post","photo post","online post","social media","social network post"]}
 {"name":"profile-picture","says":"a profile picture: a head and shoulders in a circle","words":["avatar","profile photo","user icon","account icon","profile pic","profile image","display picture","user avatar"]}
@@ -121,7 +121,7 @@
 {"name":"radar-dish","says":"a turning radar dish","words":["radar antenna","radar scanner","radar aerial","rotating radar dish","radar antenna dish","spinning radar dish"]}
 {"name":"quantum-computer","says":"a quantum computer: a golden chandelier of tubes","words":["quantum processor","quantum machine","quantum computing machine"]}
 {"name":"touchscreen-kiosk","says":"a self-service touch screen on a stand","words":["self service screen","information kiosk","ordering screen","self service kiosk","ordering kiosk","interactive kiosk"]}
-{"name":"keyboard-key","says":"a single key from a computer keyboard","words":["key cap","computer key","enter key","letter key","keyboard button","computer keyboard key","keyboard keycap"]}
+{"name":"keyboard-key","says":"a single key from a computer keyboard","words":["key cap","computer key","enter key","letter key","keyboard button","computer keyboard key","keyboard keycap","alt key"]}
 {"name":"heat-sink","says":"a heat sink with metal fins","words":["cooling fins","cpu cooler","cpu heat sink","computer heat sink","metal heat sink","cooling heat sink"]}
 {"name":"hdmi-cable","says":"a screen cable with a flat plug","words":["hdmi lead","tv cable","monitor cable","display cable","screen cable","hdmi cord","hdmi wire"]}
 {"name":"stylus","says":"a stylus pen for a touch screen","words":["tablet pen","digital pen","touchscreen pen","touch pen"]}
@@ -191,7 +191,7 @@
 {"name":"voice-recorder","says":"a small hand held gadget that records talking","words":["dictaphone","audio recorder","sound recorder","dictation machine","digital voice recorder","dictation device"]}
 {"name":"volume-knob","says":"a round knob you turn to make sound louder","words":["volume dial","volume control","volume control knob"]}
 {"name":"zip-file","says":"a file icon with a zip down the middle","words":["zipped file","compressed file","zip folder","zip archive","compressed folder","zipped folder","zip file icon"]}
-{"name":"play-button","says":"a round button with a triangle pointing right","words":["play symbol","play icon","play button icon","video play button"]}
+{"name":"play-button","says":"a round button with a triangle pointing right","words":["play symbol","play icon","play button icon","video play button","video button"]}
 {"name":"record-button","says":"a round red record button","words":["rec button","recording button"]}
 {"name":"search-bar","says":"a long white box with a small magnifying glass","words":["search field","search text box"]}
 {"name":"rugged-phone","says":"a thick phone in a tough rubber case","words":["tough phone","rugged smartphone","rugged mobile","rugged mobile phone","rugged cell phone","tough mobile phone"]}
