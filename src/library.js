@@ -302,7 +302,9 @@ const HATS = {
   comb: ['.k.k.k.', 'kAkAkAk', 'kAAAAAk'],
   'mouse-ears': ['.kkk.....kkk.', 'kCAAk...kAACk', 'kCAAk...kAACk', '.kkk.....kkk.'],
   'owl-eyes': ['.kkk.kkk.', 'kyyykyyyk', 'kykykykyk', '.kkkokkk.'],
-  'giraffe-horns': ['.N...N.', '.N...N.']
+  'giraffe-horns': ['.N...N.', '.N...N.'],
+  'donkey-ears': ['.k.....k.', 'kAk...kAk', 'kCk...kCk', 'kZk...kZk', 'kZk...kZk', 'kCk...kCk'],
+  'alien-antennae': ['g.......g', 'k.......k', '.k.....k.', '..k...k..']
 };
 
 /**
@@ -501,13 +503,19 @@ export const WEARS = {
   'butterfly-costume': { C: '#1a1a1a', T: '#1a1a1a', U: '#1a1a1a', A: '#f08a1a', add: ['trousers', 'sleeves', 'butterfly-wings'], hat: 'bee-antennae', says: 'someone dressed as a butterfly, with big orange wings', who: ['butterfly', 'butterflies', 'butterfly costume', 'monarch butterfly'] },
   'owl-costume': { C: '#8a5a30', T: '#8a5a30', U: '#f2a01a', Z: '#e0c8a0', add: ['trousers', 'sleeves', 'owl-hood'], hat: 'owl-eyes', says: 'someone in an owl costume', who: ['owl', 'owls', 'owl costume'] },
   'giraffe-costume': { C: '#f2c14e', T: '#f2c14e', U: '#5a3418', A: '#9a5a20', add: ['trousers', 'sleeves', 'giraffe-patches'], hat: 'giraffe-horns', says: 'someone in a giraffe costume', who: ['giraffe', 'giraffes', 'giraffe costume'] },
-  cheerleader: { C: '#d62a2a', U: '#f4f4ee', A: '#f4f4ee', Z: '#f2c414', add: ['bare-arms', 'cheer-skirt', 'cheer-v', 'pom-poms'], says: 'a cheerleader, with pom-poms', who: ['cheerleader', 'cheerleaders', 'cheerleading', 'cheer squad'] }
+  cheerleader: { C: '#d62a2a', U: '#f4f4ee', A: '#f4f4ee', Z: '#f2c414', add: ['bare-arms', 'cheer-skirt', 'cheer-v', 'pom-poms'], says: 'a cheerleader, with pom-poms', who: ['cheerleader', 'cheerleaders', 'cheerleading', 'cheer squad'] },
+  'donkey-costume': { C: '#8a8a90', T: '#8a8a90', U: '#3a3a3a', A: '#3a3a3a', Z: '#e0e0e0', add: ['trousers', 'sleeves', 'donkey-hood'], hat: 'donkey-ears', says: 'someone in a donkey costume, as in a nativity play', who: ['donkey', 'donkeys', 'donkey costume'] },
+  'zebra-costume': { C: '#f4f4ee', T: '#f4f4ee', U: '#1a1a1a', A: '#1a1a1a', add: ['trousers', 'sleeves', 'zebra-stripes'], hat: 'pig-ears', says: 'someone in a zebra costume', who: ['zebra', 'zebras', 'zebra costume'] },
+  'ghost-costume': { C: '#f4f4ee', add: ['sleeves', 'gown', 'ghost-sheet'], says: 'someone dressed as a ghost, in a white sheet', who: ['ghost', 'ghosts', 'ghost costume', 'spook'] },
+  'spider-costume': { C: '#2a2230', T: '#2a2230', U: '#1a1a1a', A: '#d62a2a', Z: '#8a7a9a', add: ['trousers', 'sleeves', 'spider-legs'], says: 'someone in a spider costume', who: ['spider', 'spiders', 'spider costume', 'tarantula'] },
+  'alien-costume': { C: '#5ac85a', T: '#b8c0c8', U: '#8a929a', add: ['trousers', 'sleeves', 'alien-hood'], hat: 'alien-antennae', says: 'someone in an alien costume, green with antennae', who: ['alien', 'aliens', 'alien costume', 'martian', 'extraterrestrial', 'space alien'] },
+  'monkey-costume': { C: '#7a4a24', T: '#7a4a24', U: '#4a2a14', Z: '#e0b890', add: ['trousers', 'sleeves', 'monkey-hood'], says: 'someone in a monkey costume', who: ['monkey', 'monkeys', 'monkey costume', 'chimpanzee', 'chimp'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
 const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'cheer-skirt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'shoe-buckles', 'tails', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
   'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'cheer-v', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'rope-belt', 'cowl-down', 'badge-sash', 'silks', 'rucksack', 'top-hoops', 'dragon-robe', 'red-kerchief', 'butcher-apron', 'robot-panel', 'pumpkin-face', 'snowman-buttons', 'icing', 'baubles', 'straw', 'snowflakes', 'frills', 'tiger-stripes', 'ladybird-spots', 'dalmatian-spots', 'cow-patches', 'fleecy', 'tabard-cross', 'pudding-icing', 'gift-ribbon', 'candy-stripes', 'paint-drips', 'dress-shirt', 'buttonhole', 'bones', 'bandages', 'mer-tail', 'star-badge', 'lamb', 'trench-belt', 'long-coat', 'up-collar', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'fox-hood', 'frog-hood', 'pig-hood', 'chicken-hood', 'owl-hood', 'mouse-hood', 'giraffe-patches', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'pom-poms', 'roller', 'foil', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings', 'butterfly-wings'];
+  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'fox-hood', 'frog-hood', 'donkey-hood', 'pig-hood', 'chicken-hood', 'owl-hood', 'mouse-hood', 'giraffe-patches', 'zebra-stripes', 'ghost-sheet', 'spider-legs', 'alien-hood', 'monkey-hood', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'pom-poms', 'roller', 'foil', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings', 'butterfly-wings'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -2009,6 +2017,61 @@ const PART = {
       const out = side === 'right' ? -1 : 1;
       for (const [di, dj] of [[-1, 0], [0, 0], [1, 0], [2, 0], [0, out], [1, out], [-1, out], [0, 2 * out], [1, 2 * out], [0, -out], [1, -out]]) put(b, i + di, j + dj, 'Z', '.CS');
     }
+  },
+  // a donkey costume's hood round the face, a dark mane down the crown, a pale muzzle over the brow, and a pale belly
+  'donkey-hood'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const m = Math.round(b.mid), { top, eyeRow } = b;
+    for (const i of range(top - 1, eyeRow - 3)) put(b, i, m, 'A', 'C');
+    for (const j of [m - 1, m, m + 1]) { put(b, eyeRow - 2, j, 'Z', 'C'); put(b, eyeRow - 3, j, 'Z', 'C'); }
+    put(b, eyeRow - 2, m - 1, 'k', 'Z'); put(b, eyeRow - 2, m + 1, 'k', 'Z');
+    b.torso.forEach((i, k) => { if (k >= 2) for (const j of range(m - 1, m + 2)) put(b, i, j, 'Z', 'C'); });
+  },
+  // a zebra costume's black stripes in chevrons down a white body, and a black mane down the crown of its hood
+  'zebra-stripes'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const { rows, top, eyeRow } = b, m = Math.round(b.mid);
+    for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if ('CT'.includes(rows[i][j]) && (i + Math.abs(j - m)) % 3 === 0) rows[i][j] = 'k';
+    for (const i of range(top - 1, eyeRow - 1)) put(b, i, m, 'k', 'C');
+  },
+  // a ghost's white sheet over the head and all: the eyes looking out of two holes, a round dark mouth, its hem in points
+  'ghost-sheet'(b) {
+    enclose(b, { shell: 'C', window: 'eyes' });
+    const { rows, eyeRow, mouthRow, faceL, faceR } = b, m = Math.round(b.mid), outline = b.faceLetters === 'F';
+    // each hole shows an eye and the skin on its outer side; the sheet covers the rest
+    const eyes = range(faceL, faceR + 1).filter((j) => rows[eyeRow][j] === 'k'), holes = outline ? [] : [eyes[0] - 1, ...eyes, eyes.at(-1) + 1];
+    for (const j of range(faceL, faceR + 1)) if (!holes.includes(j)) rows[eyeRow][j] = 'C';
+    if (outline) { put(b, eyeRow, m - 2, 'k'); put(b, eyeRow, m + 2, 'k'); }
+    for (const [i, j] of [[mouthRow, m - 1], [mouthRow, m], [mouthRow + 1, m - 1], [mouthRow + 1, m]]) put(b, i, j, 'k', 'C');
+    const hem = rows.map((r, i) => (r.includes('C') ? i : -1)).filter((i) => i >= 0).at(-1);
+    if (hem !== undefined) for (const j of range(0, b.width)) if (rows[hem][j] === 'C' && j % 2 === 1) rows[hem][j] = '.';
+  },
+  // a spider costume's hood, red eyes along its brow, and four legs out each side, bent down at the knee
+  'spider-legs'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const { rows, top, faceL, faceR } = b;
+    for (const j of range(faceL, faceR + 1)) if ((j - faceL) % 2 === 0) put(b, top, j, 'A', 'C');
+    for (const [k, i] of b.torso.slice(0, 4).entries()) {
+      const [l, r] = span(rows[i + 1] ?? rows[i], 'CS') ?? [];
+      if (l === undefined) continue;
+      for (const [di, dj] of [[0, 1], [0, 2], [1, 3], [2, 3]]) { put(b, i - 1 + k + di, l - dj, 'Z', '.'); put(b, i - 1 + k + di, r + dj, 'Z', '.'); }
+    }
+  },
+  // an alien costume's green hood, its big dark eyes on top of the head
+  'alien-hood'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const { top, faceL, faceR } = b;
+    for (const j of [faceL, faceL + 1, faceR - 1, faceR]) { put(b, top, j, 'k', 'C'); put(b, top + 1, j, 'k', 'C'); }
+  },
+  // a monkey costume's brown hood, a pale rim round the face, round ears out at the sides, a pale belly and a curling tail
+  'monkey-hood'(b) {
+    enclose(b, { shell: 'C', rim: 'Z', window: 'face' });
+    const { eyeRow, faceL, faceR } = b, m = Math.round(b.mid);
+    for (const i of [eyeRow - 1, eyeRow, eyeRow + 1]) { put(b, i, faceL - 3, 'C', '.'); put(b, i, faceR + 3, 'C', '.'); }
+    put(b, eyeRow, faceL - 3, 'Z'); put(b, eyeRow, faceR + 3, 'Z');
+    b.torso.forEach((i, k) => { if (k >= 2) for (const j of range(m - 1, m + 2)) put(b, i, j, 'Z', 'C'); });
+    const [i, j] = handOf(b, 'left') ?? [];
+    if (i !== undefined) for (const [di, dj] of [[1, 1], [2, 1], [3, 2], [2, 3], [1, 3], [0, 3]]) put(b, i + di, j + dj, 'C', '.');
   },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {

@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (187 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (193 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -132,15 +132,16 @@ cue (read as a butler or a chimney sweep), a welder with a torch and a leather a
 blacksmith), a traffic warden (read as a burglar or a chef), a milkman with a crate of bottles (read
 as a baker with a cake), a food delivery rider with a big box on the back (read as in an orange
 hood) and a florist with a bunch of flowers (read as a gardener). So are an elephant costume with
-big ears and a trunk (read as a mouse) and a bat costume with purple-grey wings (read as a spider).
-Roles that only a prop or a colour tells apart are held back too: a Viking in a helmet with a nose
-guard, with a round shield and an axe (read as a medieval knight), a plague doctor in a beaked mask
-and a wide hat (read as a Victorian gentleman), a suffragette in white with a purple, white and
-green sash (read as a pageant queen or a bride), a lifeguard in red and yellow with a rescue float
-(read as a holidaymaker or an athlete), an old-time deep-sea diver in a brass helmet (read as a
-beekeeper or a knight), a skateboarder holding a board (read as an archer), a reporter with a
-microphone (read as someone holding a drink) and a scientist in safety goggles with a flask (read as
-a masked burglar).
+big ears and a trunk (read as a mouse), a bat costume with purple-grey wings (read as a spider), a
+crocodile costume with teeth along its brow (read as a dinosaur) and a koala costume with round
+fluffy ears (read by one reader as a mouse). Roles that only a prop or a colour tells apart are held
+back too: a Viking in a helmet with a nose guard, with a round shield and an axe (read as a medieval
+knight), a plague doctor in a beaked mask and a wide hat (read as a Victorian gentleman), a
+suffragette in white with a purple, white and green sash (read as a pageant queen or a bride), a
+lifeguard in red and yellow with a rescue float (read as a holidaymaker or an athlete), an old-time
+deep-sea diver in a brass helmet (read as a beekeeper or a knight), a skateboarder holding a board
+(read as an archer), a reporter with a microphone (read as someone holding a drink) and a scientist
+in safety goggles with a flask (read as a masked burglar).
 
 ## What happens
 
