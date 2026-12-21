@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (278 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (279 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -218,7 +218,10 @@ the staff or without it), a town crier with a handbell and a long scroll (in a b
 pirate captain), a Maasai in a red shuka with a bead collar and a staff (read as a shepherd, a monk
 or a nativity play's Mary), a florist with a wrapped bouquet and a bucket of flowers (read as a
 wedding guest or a gardener), a dirndl (in green and red, a Christmas elf; with a black bodice, a
-school uniform) and a milkman with a crate of bottles (read as a waiter with beer steins).
+school uniform) and a milkman with a crate of bottles (read as a waiter with beer steins). Mrs
+Claus is known in a red dress to the ankles with a white apron, her grey hair in a bun with a sprig
+of holly, and little gold-rimmed glasses (in a long gown trimmed with white fur, a queen or the
+Queen of Hearts).
 
 ## What happens
 
