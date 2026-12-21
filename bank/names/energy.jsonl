@@ -118,3 +118,4 @@
 {"name":"offset-pipe","says":"an upright pipe with two bends jogging sideways then down again","words":["pipe offset","offset bend","jogged pipe"]}
 {"name":"aircraft-waste-tank","says":"a sealed metal tank with pipes that holds toilet waste on a plane","words":["waste tank","holding tank","toilet waste tank","sewage holding tank","plane toilet tank","aircraft sewage tank"]}
 {"name":"electricity-pole","says":"a tall pole that carries power wires along a street","words":["electric pole","power pole","electric post"]}
+{"name":"flat-battery","says":"a battery with its charge all gone","words":["dead battery","empty battery","drained battery"]}

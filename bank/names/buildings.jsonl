@@ -215,7 +215,7 @@
 {"name":"granary","says":"a store building full of grain, raised off the ground","words":["grain storehouse"]}
 {"name":"graveyard","says":"some gravestones in the grass","words":["cemetery"]}
 {"name":"haunted-house","says":"a dark crooked house with glowing windows and bats","words":["spooky house","creepy house","scary house"]}
-{"name":"house-frame","says":"the bare wooden beams of a house being built","words":["timber frame"]}
+{"name":"house-frame","says":"the bare wooden beams of a house being built","words":["timber frame","wall frame","timber wall frame","stud wall","wooden wall frame"]}
 {"name":"hut","says":"a small simple house with a straw roof","words":[]}
 {"name":"japanese-castle","says":"a tall white castle with layers of curved roofs","words":[]}
 {"name":"lift-button","says":"a metal panel with round up and down buttons","words":["elevator button"]}
