@@ -4695,8 +4695,14 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     px.sky('#2a2a5a', '#e0785a'); px.stars(t);
     // the main stage far off, its lights swinging
     px.rect(INK, 118, 52, 84, 46); px.rect('#2b2b33', 120, 54, 80, 42); px.rect('#13203a', 126, 62, 68, 34);
+    // its deck and the scaffold under it, down to the field, so it stands on the ground and does not hang in the sky
+    px.rect(INK, 112, 96, 96, 6); px.rect('#2b2b33', 114, 97, 92, 4);
+    for (const x of [124, 188]) {
+      px.rect(INK, x, 102, 8, GROUND - 118); px.rect('#4a4a58', x + 1, 102, 6, GROUND - 118);
+      for (let y = 102; y < GROUND - 22; y += 8) { px.line(INK, x + 1, y, x + 6, y + 7); px.line(INK, x + 6, y, x + 1, y + 7); }
+    }
     for (let i = 0; i < 3; i++) { const sx = 136 + i * 24, sw = Math.round(Math.sin(t * 1.6 + i) * 10); px.line(['#ffcc4d', '#55d6be', '#ff7eb6'][i], sx, 62, sx + sw, 94); }
-    for (const [x, c] of [[20, '#d63a3a'], [60, '#1f4e9c'], [250, '#ffcc4d'], [290, '#3fa34d']]) {
+    for (const [x, c] of [[20, '#d63a3a'], [60, '#8e5bd6'], [250, '#ffcc4d'], [290, '#3fa34d']]) {
       px.rect(INK, x - 14, GROUND - 30, 28, 1);
       for (let k = 0; k < 14; k++) px.rect(c, x - k, GROUND - 30 + k, 2 * k + 1, 1);
     }
@@ -4707,11 +4713,16 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     px.sky('#7a9ab8', '#c8d8e6');
     px.rect(INK, 0, 26, W, 3); px.rect('#24476b', 0, 22, W, 4);
     for (let x = 20; x < W; x += 70) px.rect('#24476b', x, 26, 4, GROUND - 26);
+    px.rect(INK, 159, 29, 2, 6);   // the rod the clock hangs from
     px.circle(INK, 160, 46, 11); px.circle(LIGHT, 160, 46, 10); px.rect(INK, 159, 39, 2, 8); px.rect(INK, 159, 45, 6, 2); px.rect(INK, 159, 34, 2, 2);
-    px.rect('#c8c2b0', 0, GROUND - 12, W, 12); px.rect('#f2e12b', 0, GROUND - 2, W, 2);
-    px.rect('#8a8478', 0, GROUND, W, H - GROUND);
-    for (let x = 0; x < W; x += 12) px.rect('#5a5448', x, GROUND + 12, 6, 3);
-    px.rect('#6a6458', 0, GROUND + 10, W, 1); px.rect('#6a6458', 0, GROUND + 17, W, 1);
+    // the track at the back, then the platform's edge and its yellow line, and the platform people stand on, well back from it
+    px.rect('#6a6458', 0, GROUND - 22, W, 12);
+    for (let x = 0; x < W; x += 12) px.rect('#5a5448', x, GROUND - 17, 6, 3);
+    px.rect('#8a8478', 0, GROUND - 19, W, 1); px.rect('#8a8478', 0, GROUND - 13, W, 1);
+    px.rect(INK, 0, GROUND - 10, W, 1); px.rect('#e8e2d0', 0, GROUND - 9, W, 2); px.rect('#f2e12b', 0, GROUND - 7, W, 2);
+    px.rect('#c8c2b0', 0, GROUND - 5, W, H - GROUND + 5);
+    for (let x = 0; x < W; x += 24) px.rect('#b4ae9c', x, GROUND + 2, 1, H - GROUND - 2);
+    px.rect('#b4ae9c', 0, GROUND + 16, W, 1);
   } else if (kind === 'plain') {
     px.rect(NAVY, 0, 0, W, H);
     for (let y = 4; y < H; y += 8) for (let x = 4; x < W; x += 8) px.rect('#1a2b47', x, y, 1, 1);
@@ -4984,7 +4995,7 @@ function flames(t, px, th, k, x, y) {
  * where ink stands out at least twice as well, as test/stage.test.js measures.
  */
 const PALE_BEHIND = {
-  ground: new Set(['surgery', 'shop', 'kitchen', 'park', 'street', 'sea']),
+  ground: new Set(['surgery', 'shop', 'kitchen', 'park', 'station', 'street', 'sea']),
   air: new Set(['office', 'surgery', 'shop', 'school', 'kitchen', 'cafe', 'park', 'station', 'outside', 'street', 'sea'])
 };
 
