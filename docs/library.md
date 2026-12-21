@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (243 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (248 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -169,7 +169,13 @@ a pea pod costume (read as a dinosaur) and a lemon costume (read as a pineapple)
 held back above, drawn again with a smaller camera hanging at the chest, is named a tourist by both
 readers on two pairs of three, and is kept as the tourist. A Mrs Claus in a red dress with white fur
 and a white apron (read as the Queen of Hearts) and a hippie in a tie-dyed top with a headband and a
-peace sign (read as dressed in the 1980s) are held back too.
+peace sign (read as dressed in the 1980s) are held back too. So are a Pope in a white cassock and
+skullcap (read as a nun, a child at First Communion, an altar server or a bishop), a taco costume
+(read as a carnival or a jungle costume), a sushi costume (read as a mummy), a Korean hanbok (read
+as a ball gown) and Welsh traditional dress (read as a Pilgrim or a witch). So are a Sikh turban
+(read as an afro or a head wrap), a baseball player (read as doing karate or as a cricketer), a
+runner with a race number (read as a sports fan), a Greek Evzone (named by both on one pair,
+otherwise a cheerleader or a majorette) and a Pearly King (read as a prisoner).
 
 ## What happens
 
