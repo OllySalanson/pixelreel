@@ -85,6 +85,20 @@ reel's frames and swaps a thing of the wrong kind for its scene (docs/service.md
 critic"). Add to the list by hand, with the rename in the lists, `tried.jsonl` and the
 pictures in the same change, and `npm run bank -- check` clean.
 
+The second lot (21 Dec 2026: 5 names renamed, 54 words dropped) came from 829 real reels,
+each picture judged by Claude Sonnet against what Peter says over it and every fault
+confirmed by Claude Opus, and from a pass of Claude Opus over every name and word that finds
+a picture. A reel on drywall framed its timber walls in a picture frame ("wooden frame"), a
+nativity scene laid the baby in a cot ("crib"), a supermarket till held an office scanner, a
+Hanukkah reel's temple in Jerusalem was a Greek one, and "mum" was a chrysanthemum, "stove" a
+mud stove and "kit" a baby rabbit. `hole`, `cricket`, `china`, `scales` and `red-ribbon` are
+now `dug-hole`, `cricket-insect`, `china-cups`, `balance-scales` and `aids-ribbon`. Words
+whose real reels all meant the picture stay: "fan" (twelve reels, each the machine), "flask"
+(a dozen chemistry reels) and "buffalo" (Durga Puja's water buffalo). A word is barred as
+written: "marble" finds nothing, though "marbles" still finds the toy, as `find` stops at a
+barred word before it tries the word's other forms. A picture's own name that was changed
+still marks a kind of thing, so a ball in a reel on cricket is still the cricket ball (below).
+
 ## How a reel gets its pictures
 
 Whoever writes a reel (Claude in a chat through `make_reel`, or the website's writer) names

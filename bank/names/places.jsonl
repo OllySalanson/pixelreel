@@ -42,7 +42,7 @@
 {"name":"savanna-plain","says":"a dry grass plain with flat-topped trees","words":["savanna","safari","savannah","african plain","african grassland","serengeti"]}
 {"name":"jungle","says":"a thick green jungle with vines and big leaves","words":["rainforest","tropical forest"]}
 {"name":"rice-terraces-valley","says":"green rice terraces stepping down a valley","words":["rice fields","paddy field","rice paddy","rice terrace","rice terraces"]}
-{"name":"temple-courtyard","says":"a temple courtyard with a pagoda and stone lamps","words":["temple","shrine","pagoda","buddhist temple"]}
+{"name":"temple-courtyard","says":"a temple courtyard with a pagoda and stone lamps","words":["shrine","pagoda","buddhist temple"]}
 {"name":"tropical-beach","says":"a beach with palm trees and a blue bay","words":["beach","island","island beach","desert island","tropical island","caribbean island"]}
 {"name":"cricket-ground","says":"a cricket ground: a pale pitch with stumps at each end, a pavilion and a stand","words":["cricket pitch","cricket field","cricket oval","cricket stadium","at the cricket","cricket match","test match"]}
 {"name":"back-garden","says":"a back garden: a wooden fence, a shed, flower beds and a lawn","words":["garden","back yard","home garden","in the garden","flower garden","vegetable garden","lawn","front garden"]}

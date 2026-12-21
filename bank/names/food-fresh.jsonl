@@ -13,7 +13,7 @@
 {"name":"pea-pod","says":"a pea pod, open, with its peas","words":["peas in a pod","legume","pod of peas","open pea pod"]}
 {"name":"lettuce","says":"a lettuce","words":["head of lettuce","lettuce head"]}
 {"name":"cucumber","says":"a cucumber","words":["cuke","cucumber vegetable"]}
-{"name":"bell-pepper","says":"a pepper, the vegetable","words":["pepper","sweet pepper","capsicum","red pepper","pimiento","pepper vegetable","capsicum pepper"]}
+{"name":"bell-pepper","says":"a pepper, the vegetable","words":["sweet pepper","capsicum","red pepper","pimiento","pepper vegetable","capsicum pepper"]}
 {"name":"garlic","says":"a bulb of garlic","words":["garlic bulb","head of garlic","bulb of garlic","garlic head"]}
 {"name":"chilli","says":"a chilli pepper","words":["chili","chilli pepper","chili pepper","hot pepper","cayenne","cayenne pepper","jalapeno","chile pepper"]}
 {"name":"egg-box","says":"a box of eggs","words":["egg carton","box of eggs","half dozen eggs","carton of eggs","eggs in a box"]}
@@ -36,7 +36,7 @@
 {"name":"wheat","says":"an ear of wheat","words":["ear of wheat","wheat ear","wheat stalk","head of wheat","wheat head"]}
 {"name":"rice","says":"a heap of rice grains","words":["rice grains","uncooked rice","pile of rice","heap of rice","rice pile","raw rice","rice heap"]}
 {"name":"oats","says":"a scoop of oats","words":["porridge oats","rolled oats","oat flakes","scoop of oats"]}
-{"name":"nuts","says":"a handful of mixed nuts","words":["mixed nuts","hexagonal nut","lock nut"]}
+{"name":"nuts","says":"a handful of mixed nuts","words":["mixed nuts"]}
 {"name":"peanut","says":"a peanut in its shell","words":["monkey nut","groundnut","unshelled peanut","peanut in shell","peanut pod"]}
 {"name":"lime","says":"a lime","words":[]}
 {"name":"cherries","says":"a pair of cherries","words":["cherry","cherry symbol","pair of cherries","cherry pair","cherry fruit","sweet cherry"]}
@@ -83,7 +83,7 @@
 {"name":"cocoa-beans","says":"a few cocoa beans","words":["cacao beans","cocoa bean","handful of cocoa beans","pile of cocoa beans"]}
 {"name":"tea-leaves","says":"a pile of tea leaves","words":["loose tea","tea leaf","teapot leaves","pile of tea leaves","loose leaf tea","loose tea leaves","dried tea leaves"]}
 {"name":"basil","says":"a sprig of basil","words":["sprig of basil","basil sprig","basil leaves","fresh basil","basil herb","sweet basil"]}
-{"name":"mint","says":"a sprig of mint","words":["mint candy"]}
+{"name":"mint","says":"a sprig of mint","words":[]}
 {"name":"parsley","says":"a sprig of parsley","words":[]}
 {"name":"rosemary","says":"a sprig of rosemary","words":["sprig of rosemary","rosemary sprig","fresh rosemary","rosemary herb","rosemary leaves"]}
 {"name":"thyme","says":"a sprig of thyme","words":["sprig of thyme","thyme sprig","fresh thyme","thyme herb","thyme leaves"]}

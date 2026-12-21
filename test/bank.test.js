@@ -109,6 +109,19 @@ describe('the picture bank\'s lookup', () => {
     assert.equal(raw.scenes[0].picture.things[0].label, 'Blue light');
   });
 
+  it('finds nothing in this repository\'s bank for the words found with two meanings on 21 Dec 2026, so the look finds the one a reel means', () => {
+    // real reels framed a drywall's timbers in a picture frame, laid a nativity's baby in a cot, put a document scanner at a
+    // supermarket till and a Greek temple in Jerusalem
+    const bank = createBank();
+    for (const wanted of ['wooden frame', 'crib', 'scanner', 'temple', 'hole', 'marble', 'the marble', 'mum', 'kit', 'stove', 'cabinet', 'cricket', 'china', 'scales', 'red ribbon']) assert.equal(bank.find(wanted), null, wanted);
+    // each picture is still found by what it is, the marbles by their own name though "marble" is the stone too
+    for (const [wanted, name] of [['marbles', 'marbles'], ['picture frame', 'picture-frame'], ['cot', 'cot'], ['document scanner', 'document-scanner'], ['greek temple', 'greek-temple'], ['dug hole', 'dug-hole'], ['cricket insect', 'cricket-insect'], ['china cups', 'china-cups'], ['balance scales', 'balance-scales'], ['aids ribbon', 'aids-ribbon']]) assert.equal(bank.find(wanted)?.name, name, wanted);
+    const wall = { format: 'pixelreel/1', title: 'Why drywall?', scenes: [{ title: 'Frame', caption: 'Boards go on a timber frame.', picture: { type: 'stage', place: 'plain', things: [{ id: 'f', is: 'wooden frame', spot: 'middle', label: 'Timber frame' }, { id: 'v', is: 'bottle', spot: 'left', label: 'Flask' }], moves: [] } }] };
+    const { raw, missing } = fill(wall, bank);
+    assert.deepEqual(raw.scenes[0].picture.things.map((thing) => thing.is), ['wooden-frame', 'bottle'], 'a timber frame is no picture frame, and a vacuum flask no conical flask');
+    assert.deepEqual(missing, ['wooden-frame']);
+  });
+
   it('turns what someone wrote into a name, or says it is not one', () => {
     assert.equal(bankName('Honey jar'), 'honey-jar');
     assert.equal(bankName(' Café  table '), 'cafe-table');

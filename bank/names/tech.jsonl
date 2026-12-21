@@ -87,7 +87,7 @@
 {"name":"action-camera","says":"a tiny tough action camera","words":["sports camera","helmet camera","adventure camera","action cam","helmet cam","sports cam"]}
 {"name":"dashcam","says":"a dashcam stuck to a windscreen","words":["dashboard camera","car camera","dash camera"]}
 {"name":"projector","says":"a projector throwing a beam of light","words":["digital projector","video projector","data projector"]}
-{"name":"document-scanner","says":"a flatbed scanner with its lid up","words":["scanner","flatbed scanner","paper scanner"]}
+{"name":"document-scanner","says":"a flatbed scanner with its lid up","words":["flatbed scanner","paper scanner"]}
 {"name":"ink-cartridge","says":"a printer ink cartridge","words":["printer cartridge","printer ink","toner cartridge","ink capsule"]}
 {"name":"laptop-charger","says":"a laptop charger with its power brick","words":["power brick","power adapter","laptop power supply","ac adapter","ac adaptor","laptop adapter","laptop adaptor"]}
 {"name":"external-drive","says":"an external hard drive with its cable","words":["backup drive","portable hard drive","external hard drive","usb hard drive","external hard disk","external hdd","portable hard disk"]}

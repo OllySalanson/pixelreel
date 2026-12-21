@@ -75,11 +75,11 @@
 {"name":"paint-tube","says":"a tube of paint with a squeeze coming out","words":["tube of paint","oil paint","acrylic paint","paint tubes"]}
 {"name":"paintbox","says":"a tin of watercolour paints","words":["watercolour set","watercolor set","tin of paints","watercolours","watercolor paints","watercolour paints"]}
 {"name":"paint-splat","says":"a splat of bright paint","words":["paint splash","paint blob","splodge of paint","paint splatter","paint splodge","paint spatter"]}
-{"name":"jar-of-brushes","says":"a jar of paintbrushes standing in water","words":["brush pot","water pot","pot of brushes","paint water","jar of paintbrushes","paintbrush jar","paintbrush pot"]}
+{"name":"jar-of-brushes","says":"a jar of paintbrushes standing in water","words":["brush pot","pot of brushes","paint water","jar of paintbrushes","paintbrush jar","paintbrush pot"]}
 {"name":"sketchbook","says":"a sketchbook with a pencil drawing on its page","words":["sketch pad","drawing pad","art pad","drawing book"]}
 {"name":"drawing","says":"a child's crayon drawing of a house and the sun","words":["childs drawing","kids drawing","crayon drawing","picture by a child","sketch","pencil sketch","rough drawing","crayon picture"]}
 {"name":"colour-wheel","says":"a colour wheel","words":["color wheel","colour circle","wheel of colours","color circle"]}
-{"name":"charcoal-stick","says":"a stick of drawing charcoal","words":["artists charcoal","drawing charcoal","charcoal","charcoal pencil","willow charcoal","vine charcoal"]}
+{"name":"charcoal-stick","says":"a stick of drawing charcoal","words":["artists charcoal","drawing charcoal","charcoal pencil","willow charcoal","vine charcoal"]}
 {"name":"modelling-clay","says":"a few lumps of coloured modelling clay","words":["play clay","clay","modelling dough","lump of clay","play dough","play doh","modeling clay","modeling dough"]}
 {"name":"potters-wheel","says":"a potter's wheel with a pot being shaped","words":["pottery wheel","throwing wheel","potter wheel"]}
 {"name":"kiln","says":"a pottery kiln with its door open","words":["pottery kiln","pottery oven","firing oven"]}
@@ -156,7 +156,7 @@
 {"name":"prayer-book","says":"a small closed book with a ribbon marker and praying hands","words":["book of prayers"]}
 {"name":"questionnaire","says":"a sheet of questions with boxes to tick","words":["survey form","survey sheet","tick box form"]}
 {"name":"quran","says":"a green holy book with gold patterns on the cover","words":["koran"]}
-{"name":"ribbon","says":"a curly length of red ribbon","words":["purple ribbon"]}
+{"name":"ribbon","says":"a curly length of red ribbon","words":[]}
 {"name":"school-photo","says":"a framed photo of a smiling child in school uniform","words":["school picture","school portrait"]}
 {"name":"sequin","says":"some tiny shiny discs with a hole in the middle","words":["spangle"]}
 {"name":"slide-rule","says":"a long ruler with number scales and a sliding middle strip","words":["slipstick","sliding rule"]}
@@ -173,7 +173,7 @@
 {"name":"card-slot","says":"piece of card with one long thin slot cut through it","words":["slot","cut slot","slot in card"]}
 {"name":"lever-picture-card","says":"picture card with a card strip lever that moves one part","words":["moving picture card","moving card","lever card"]}
 {"name":"wind-sculpture","says":"tall sculpture like a billowing sail of bright patterned fabric","words":["sail sculpture"]}
-{"name":"paper-cutting","says":"a red paper picture cut out for Chinese New Year","words":["paper cuttings","paper cut","chinese paper cutting","jianzhi","window flower"]}
+{"name":"paper-cutting","says":"a red paper picture cut out for Chinese New Year","words":["paper cuttings","chinese paper cutting","jianzhi","window flower"]}
 {"name":"pookalam","says":"a round pattern of flower petals made for Onam","words":["onam pookalam","athapookalam","flower rangoli","flower carpet","petal pattern"]}
 {"name":"animal-glue-block","says":"amber slab of animal hide glue","words":["glue block","block of glue","hide glue","animal glue"]}
 {"name":"hare-painting","says":"a framed watercolour of a brown hare crouching, like Durer's Young Hare","words":["young hare","durer hare","painting of a hare"]}

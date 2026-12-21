@@ -135,7 +135,7 @@
 {"name":"bubble-wand","says":"a bubble wand blowing bubbles","words":["bubble blower","soap bubbles"]}
 {"name":"water-pistol","says":"a water pistol","words":["water gun","squirt gun"]}
 {"name":"paper-plane","says":"a paper aeroplane","words":["paper aeroplane","paper airplane","paper dart"]}
-{"name":"marbles","says":"a few glass marbles","words":["marble"]}
+{"name":"marbles","says":"a few glass marbles","words":[]}
 {"name":"kaleidoscope","says":"a kaleidoscope","words":[]}
 {"name":"fidget-spinner","says":"a fidget spinner","words":["fidget toy","fidget","fiddle toy","hand spinner","finger spinner"]}
 {"name":"juggling-balls","says":"a set of three juggling balls","words":[]}

@@ -76,7 +76,7 @@
 {"name":"mesa","says":"a flat-topped desert hill","words":["butte","plateau","flat topped hill"]}
 {"name":"stalactites","says":"a row of stalactites in a cave","words":["stalactite","stalagmite","stalagmites","stalagtite"]}
 {"name":"sinkhole","says":"a sinkhole","words":[]}
-{"name":"hole","says":"a hole in the ground","words":["dug hole","dig hole","small hole"]}
+{"name":"dug-hole","says":"a hole in the ground","words":["dig hole"]}
 {"name":"soil","says":"a heap of soil","words":["dirt","mound of soil","pile of earth","humus"]}
 {"name":"soil-layers","says":"a slice of ground showing its layers of soil","words":["soil profile","topsoil","layers of soil","soil horizons","soil cross section"]}
 {"name":"rock-layers","says":"a stack of rock layers","words":["strata","rock strata","layers of rock","layered rock"]}

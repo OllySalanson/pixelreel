@@ -149,7 +149,7 @@
 {"name":"poison-dart-frog","says":"a poison dart frog","words":["poison frog","dart frog","poison arrow frog"]}
 {"name":"bullfrog","says":"a bullfrog with its throat puffed out","words":["american bullfrog"]}
 {"name":"snakeskin","says":"a snake's shed skin","words":["shed snake skin"]}
-{"name":"animal-horn","says":"an animal's horn","words":["horn","cow horn"]}
+{"name":"animal-horn","says":"an animal's horn","words":["cow horn"]}
 {"name":"claw","says":"an animal's claw","words":["animal claw","shining claw"]}
 {"name":"hoof-print","says":"a hoof print","words":["hoof mark"]}
 {"name":"warren","says":"a rabbit warren of tunnels","words":["rabbit warren"]}
@@ -283,6 +283,6 @@
 {"name":"deer-eye","says":"close-up of a deer's big glossy dark brown eye with lashes","words":["eye of a deer","deers eye"]}
 {"name":"springbok","says":"a small brown and white antelope of South Africa","words":["springbuck","springbok antelope"]}
 {"name":"mane","says":"the long thick hair round a lion's head","words":["lions mane","lion mane","mane hair"]}
-{"name":"baby-rabbit","says":"a tiny young rabbit","words":["kit","baby bunny","young rabbit"]}
+{"name":"baby-rabbit","says":"a tiny young rabbit","words":["baby bunny","young rabbit"]}
 {"name":"egg-case","says":"a little brown purse of eggs a cockroach lays","words":["ootheca","cockroach egg case","egg capsule","egg purse"]}
 {"name":"white-horse","says":"a horse with a white coat","words":["grey horse","white steed"]}

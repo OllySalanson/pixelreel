@@ -9,7 +9,7 @@ import { pageHtml } from '../scripts/page.mjs';
 import { PICTURE_NOTES, REEL_FORMAT, reelSchema } from '../src/format.js';
 import { ICON_GROUPS } from '../src/icons.js';
 import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
-import { PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
+import { ONLY, PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
 import { CAST, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
@@ -365,7 +365,7 @@ function STAGE_GUIDE() {
     `- place: where it happens, one of: ${placesTold().map(([name, says]) => `${name} (${says})`).join('; ')}.`,
     `- things: 1 to ${STAGE_MAX.things}, each { "id": a short name of its own, "is": what it is, "spot": ${Object.keys(SPOTS).join(', ')} }, one thing to a spot on the ground, and one more in the air above it with "up": true (a cloud, a letter on its way, a plane). Optional: "label" (${STAGE_MAX.label} words at most), "size": "big" (needs the spots either side clear, and not at either end), "flip": true to face the other way.`,
     `- People are ${Object.keys(PEOPLE).join(', ')} (person is an outline: anyone at all). A person takes "skin" (${Object.keys(SKINS).join(', ')}), "hair" (${Object.keys(HAIRS).join(', ')}) and "wears", which says what they do: ${Object.entries(WEARS).filter(([, w]) => w).map(([name, w]) => `${name} (${w.says})`).join(', ')}. Show people as who they are: a woman as woman, a man as man, an older person as older-woman or older-man. Set skin and hair only from what you were told; left out, each gets a look of their own, the same in every scene for the same label. When you do not know who someone is, use person, never a man by default.`,
-    `- The library, by what things are about: ${Object.entries(THING_GROUPS).map(([group, names]) => `${group}: ${names.join(', ')}`).join('. ')}. Any icon (below) can stand on a stage too. And reelie.`,
+    `- The library, by what things are about: ${Object.entries(THING_GROUPS).map(([group, names]) => `${group}: ${names.map((name) => (ONLY[name] ? `${name} (${ONLY[name]})` : name)).join(', ')}`).join('. ')}. Any icon (below) can stand on a stage too. And reelie. A thing with a note is only that: name any other kind plainly ("computer keyboard", "letter A", "ship's mast", "printing press", "tectonic plate", "greetings card", "river bank").`,
     '- Anything else, by its plain name: "is": "bee", "is": "tea bag", "is": "volcano". One thing a name, not a scene ("bee", not "bees round a hive").',
     `- moves: 1 to ${STAGE_MAX.moves}, in the order they happen, each { "do", "cue", ... }:`,
     ...Object.entries(MOVES).map(([name, m]) => `  - ${name} (${m.needs.join(', ')}): ${m.says}.`),

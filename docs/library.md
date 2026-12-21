@@ -8,6 +8,16 @@ The library is what the player can draw with nothing handed to it. Everything el
 might need (a bee, a tea bag, a wind turbine) is in the picture bank, which a reel carries its
 pictures from: [bank.md](bank.md).
 
+Whoever writes a reel is shown the library's things by name, and a thing the player draws only
+one kind of has a note saying which (`ONLY` in `service/mcp.mjs`): "keyboard (a piano's)",
+"letter (in its envelope)", "mast (a phone mast)". A name the player draws is never looked up
+in the bank or looked at, so only the writer can choose another kind, by naming it plainly
+("computer keyboard", "letter A", "ship's mast"). On 21 Dec 2026, shown bare names, the writer
+put a piano's keys under "Nearby keys" in a reel on autocorrect and a phone mast in one on
+sails; with the notes, on the same twelve questions, it named the computer keyboard, the
+ship's mast, the letter A, the tectonic plate and the river bank. Give any new thing whose
+name means two things a note.
+
 ## What people wear
 
 A person's `wears` (94 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a

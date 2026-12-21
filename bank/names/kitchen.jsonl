@@ -68,7 +68,7 @@
 {"name":"corkscrew","says":"a corkscrew","words":["bottle screw","wine opener","wine bottle opener","wine corkscrew"]}
 {"name":"potato-masher","says":"a potato masher","words":["masher","potato mashing tool","vegetable masher"]}
 {"name":"garlic-press","says":"a garlic press","words":["garlic crusher","garlic crushing tool"]}
-{"name":"pestle-and-mortar","says":"a pestle and mortar","words":["mortar and pestle","mortar","mortar pestle","pestle mortar","mortar with pestle","mortar and pestle set","pestle and mortar set"]}
+{"name":"pestle-and-mortar","says":"a pestle and mortar","words":["mortar and pestle","mortar pestle","pestle mortar","mortar with pestle","mortar and pestle set","pestle and mortar set"]}
 {"name":"funnel","says":"a funnel","words":[]}
 {"name":"tongs","says":"a pair of kitchen tongs","words":["kitchen tongs","cooking tongs","food tongs","pair of kitchen tongs","serving tongs"]}
 {"name":"lemon-squeezer","says":"a lemon squeezer","words":["juicer","citrus juicer","lemon juicer","juice reamer","manual juicer","citrus squeezer","lemon reamer","citrus press"]}
@@ -107,7 +107,7 @@
 {"name":"skewer","says":"a metal skewer","words":["kebab stick","kebab skewer","metal skewer","barbecue skewer","bbq skewer","meat skewer","cooking skewer"]}
 {"name":"muffin-tray","says":"a muffin tray","words":["muffin tin","bun tin","cupcake tray","muffin pan","cupcake tin","cupcake pan","muffin baking tray","cupcake baking tray"]}
 {"name":"loaf-tin","says":"a loaf tin","words":["bread tin","loaf pan","bread pan","bread loaf tin","loaf baking tin","bread baking tin","bread loaf pan"]}
-{"name":"gravy-boat","says":"a gravy boat","words":["sauce boat","gravy jug","gravy holder","sauce","gravy pitcher"]}
+{"name":"gravy-boat","says":"a gravy boat","words":["sauce boat","gravy jug","gravy holder","gravy pitcher"]}
 {"name":"butter-dish","says":"a butter dish","words":[]}
 {"name":"toast-rack","says":"a toast rack","words":["toast holder","toast stand"]}
 {"name":"serving-dish","says":"a serving dish","words":["platter","serving plate","serving platter"]}
@@ -122,7 +122,7 @@
 {"name":"cake-stand","says":"a raised plate on a stem for showing off a cake","words":["cake pedestal","cake display stand","pedestal cake stand"]}
 {"name":"champagne-glass","says":"a tall thin glass of bubbly champagne","words":["champagne flute","flute glass","glass of champagne","champagne flute glass","flute of champagne"]}
 {"name":"cheesecloth","says":"a square of thin loose white cloth for straining","words":["muslin cloth"]}
-{"name":"china","says":"some delicate china cups and plates with patterns","words":["chinaware"]}
+{"name":"china-cups","says":"some delicate china cups and plates with patterns","words":["chinaware"]}
 {"name":"cocktail-shaker","says":"a shiny metal shaker for mixing drinks","words":["drinks shaker","bar shaker"]}
 {"name":"coffee-grinder","says":"a little box with a turning handle that grinds coffee beans","words":["coffee mill","manual coffee grinder","hand coffee grinder"]}
 {"name":"cookbook","says":"a book with a chef's hat and spoon on the cover","words":["cookery book","recipe book","book of recipes","cooking book"]}
@@ -181,13 +181,13 @@
 {"name":"pan-handle","says":"long metal handle of a frying pan on its own","words":["frying pan handle","saucepan handle","skillet handle"]}
 {"name":"waste-disposal-unit","says":"metal grinder cylinder fixed under a kitchen sink plughole","words":["waste disposal","garbage disposal","food waste disposer"]}
 {"name":"grinding-plate","says":"round spinning metal disc with two swivel lugs, as inside a waste disposal","words":["grinder plate","impeller plate","disposal grinding plate","garbage disposal impeller","waste disposal impeller","garbage disposal plate"]}
-{"name":"barbecue-smoker","says":"barrel-shaped meat smoker grill on legs with a chimney puffing smoke","words":["smoker","bbq smoker","meat smoker","food smoker","smoker grill","barrel smoker","barbecue smoker grill"]}
+{"name":"barbecue-smoker","says":"barrel-shaped meat smoker grill on legs with a chimney puffing smoke","words":["bbq smoker","meat smoker","food smoker","smoker grill","barrel smoker","barbecue smoker grill"]}
 {"name":"sake-cup","says":"small shallow ceramic sake cup","words":["sakazuki","ochoko","japanese sake cup"]}
 {"name":"hob-glass-top","says":"flat black glass hob surface with faint ring markings, seen at an angle","words":["glass top","hob top","ceramic hob top","glass hob top"]}
 {"name":"twist-tie","says":"a little wire tie that closes a bread bag","words":["bag tie","wire tie","twisty tie","bread bag tie"]}
 {"name":"rice-cake-machine","says":"rice cake puffing press machine with a round hot mould","words":["food press machine","rice cake press","puffing machine"]}
 {"name":"pongal-pot","says":"a clay pot of rice boiling over at Pongal","words":["pongal panai","clay cooking pot","pongal clay pot","pot of pongal","boiling pongal pot","pongal rice pot"]}
-{"name":"mud-stove","says":"a clay stove with a wood fire under the pot","words":["stove","clay stove","chulha","firewood stove","mud oven","earthen stove","mud chulha","earthen chulha"]}
+{"name":"mud-stove","says":"a clay stove with a wood fire under the pot","words":["clay stove","chulha","firewood stove","mud oven","earthen stove","mud chulha","earthen chulha"]}
 {"name":"tea-glass","says":"a small curvy glass for drinking tea","words":["turkish tea glass","persian tea glass","istikan","chai glass"]}
 {"name":"hob","says":"the flat cooking top with rings for pans","words":["gas hob","cooker top","stove top","burner"]}
 {"name":"bowl-of-milk","says":"a bowl of milk for a cat","words":["milk bowl","saucer of milk","cat milk bowl"]}

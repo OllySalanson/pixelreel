@@ -473,6 +473,8 @@ export function createBank(pictures, names, { twoMeanings } = {}) {
   const lookUp = (wanted, kind) => {
     const byKey = keys[kind];
     for (const key of keysOf(wanted)) {
+      // a word with two meanings finds nothing, even where another form of it is a picture's name: "marble" is not the marbles
+      if (barred.has(key)) return null;
       const picture = byKey.get(key);
       if (picture) return handed(picture);
     }
@@ -625,8 +627,11 @@ function kinds(raw, bank, own) {
   const about = reelWords(raw, { first: true }), said = reelWords(raw);
   /** The picture a name as written is, the player's own or the bank's, or null. */
   const pictureOf = (text) => (typeof text === 'string' ? builtInFor(text, bank) ?? bank.find(text)?.name ?? null : null);
-  /** Whether a word is a thing of its own, by a picture or the lists: "cricket" is, "hot" is not. */
-  const aThing = (text) => Boolean(pictureOf(text) ?? bank.named?.(text));
+  /**
+   * Whether a word is a thing of its own, by a picture or the lists: "cricket" is, "hot" is not. A picture's own name
+   * that was changed for its two meanings still is ("cricket", now cricket-insect, with ball is cricket-ball).
+   */
+  const aThing = (text) => Boolean(pictureOf(text) ?? bank.named?.(text) ?? bank.twoMeanings?.(text)?.was);
   /** Whether picture `name` is a kind of picture `general`: its name or one of its words holds every word of the general one's. */
   const kindIs = (name, general) => [name.replace(/-/g, ' '), ...(known.get(name) ?? [])].some((called) => timesIn(wordsIn(called), wordsIn(general.replace(/-/g, ' '))) > 0);
   const byTopic = new Map();

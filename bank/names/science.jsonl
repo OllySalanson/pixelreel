@@ -2,7 +2,7 @@
 {"name":"test-tube","says":"a test tube","words":["test tubes","acid tube","corked tube","test tube held"]}
 {"name":"magnet","says":"a horseshoe magnet","words":["horseshoe magnet"]}
 {"name":"beaker","says":"a glass beaker","words":["water beaker","beaker of liquid"]}
-{"name":"conical-flask","says":"a conical flask","words":["flask","erlenmeyer flask","lab flask","erlenmeyer","fizzing flask","thermos bottle","water flask","chemical flask"]}
+{"name":"conical-flask","says":"a conical flask","words":["flask","erlenmeyer flask","lab flask","erlenmeyer","fizzing flask","chemical flask"]}
 {"name":"atom","says":"an atom","words":["atom core","atom model","atom symbol","gas atom","chlorine atom"]}
 {"name":"molecule","says":"a molecule","words":["molecules"]}
 {"name":"circuit","says":"a battery, wires and a bulb joined in a circuit","words":["electric circuit","simple circuit","battery and bulb"]}
@@ -12,7 +12,7 @@
 {"name":"petri-dish","says":"a petri dish","words":["culture dish","agar plate"]}
 {"name":"telescope","says":"a telescope on its tripod","words":["astronomical telescope"]}
 {"name":"compass","says":"a compass","words":["magnetic compass"]}
-{"name":"scales","says":"a pair of balance scales","words":["balance","balance scales","pair of scales","scale unbalanced"]}
+{"name":"balance-scales","says":"a pair of balance scales","words":["balance","pair of scales","scale unbalanced"]}
 {"name":"pulley","says":"a pulley with its rope","words":["block and tackle","pulley hook"]}
 {"name":"lever","says":"a lever on its pivot","words":[]}
 {"name":"coiled-spring","says":"a coiled spring","words":["coil spring","bouncing spring"]}
@@ -65,7 +65,7 @@
 {"name":"wheel-and-axle","says":"a wheel on its axle","words":["axle"]}
 {"name":"gyroscope","says":"a gyroscope","words":["gyro"]}
 {"name":"periscope","says":"a periscope","words":[]}
-{"name":"lemon-battery","says":"a lemon wired up as a battery","words":["fruit battery","potato battery"]}
+{"name":"lemon-battery","says":"a lemon wired up as a battery","words":["fruit battery"]}
 {"name":"model-volcano","says":"a model volcano fizzing over","words":["baking soda volcano","vinegar volcano","volcano experiment","bicarbonate of soda volcano","bicarb volcano","science fair volcano","homemade volcano"]}
 {"name":"rusty-nail","says":"a rusty nail","words":["rust","rusted nail"]}
 {"name":"matchstick","says":"a lit match","words":[]}
@@ -87,7 +87,7 @@
 {"name":"bell-jar","says":"a glass bell jar","words":["vacuum jar"]}
 {"name":"spirit-burner","says":"a spirit burner","words":["alcohol lamp","spirit lamp","alcohol burner","meths burner"]}
 {"name":"hot-plate","says":"a lab hot plate","words":["heating plate"]}
-{"name":"gas-cylinder","says":"a gas cylinder","words":["gas bottle","gas canister","gas tank","nitrogen cylinder"]}
+{"name":"gas-cylinder","says":"a gas cylinder","words":["gas bottle","gas canister","nitrogen cylinder"]}
 {"name":"centrifuge","says":"a lab centrifuge","words":[]}
 {"name":"micropipette","says":"a lab pipette with a plunger","words":["pipettor","pipette gun","automatic pipette","adjustable pipette"]}
 {"name":"fume-cupboard","says":"a fume cupboard","words":["fume hood","fume cabinet"]}

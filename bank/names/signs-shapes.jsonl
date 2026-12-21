@@ -17,7 +17,7 @@
 {"name":"thumbs-down","says":"a thumbs down","words":["thumb down"]}
 {"name":"handshake","says":"a handshake","words":["shaking hands"]}
 {"name":"peace-dove","says":"a dove with an olive branch","words":["dove of peace","dove with olive branch"]}
-{"name":"rosette","says":"a prize rosette","words":["award ribbon","medal ribbon","prize ribbon"]}
+{"name":"rosette","says":"a prize rosette","words":["award ribbon","prize ribbon"]}
 {"name":"footprint","says":"a bare footprint","words":["footprints","boot prints","footsteps"]}
 {"name":"fingerprint","says":"a fingerprint","words":["thumbprint"]}
 {"name":"jigsaw","says":"a jigsaw of four pieces fitted together","words":["jigsaw puzzle","puzzle"]}
@@ -122,7 +122,7 @@
 {"name":"church-symbol","says":"a map mark of a cross on a small black shape","words":["church map symbol","church map sign"]}
 {"name":"cinema-sign","says":"a lit-up sign with bulbs and a film reel","words":["movie theater sign","movie theatre sign","cinema marquee","movie marquee","movie theater marquee","movie theatre marquee"]}
 {"name":"claw-marks","says":"some long ragged scratches side by side","words":["claw slashes","claw scratches"]}
-{"name":"clubs-symbol","says":"a black shape like three round leaves on a stalk","words":["card clubs","club suit","clubs","club symbol"]}
+{"name":"clubs-symbol","says":"a black shape like three round leaves on a stalk","words":["card clubs","club suit","club symbol"]}
 {"name":"comma","says":"a small dot with a curly tail that sits low on a line","words":[]}
 {"name":"solid-cone","says":"a solid shape with a round base and a pointed top","words":["3d cone","geometric cone","circular cone"]}
 {"name":"copyright-symbol","says":"a letter C inside a circle","words":["copyright","copyright sign"]}
@@ -204,7 +204,7 @@
 {"name":"radar-chart","says":"a web-shaped chart with a coloured shape inside","words":["chart radar","spider chart","web chart","radar graph","spider graph","radar plot"]}
 {"name":"rating-sign","says":"a sign with a row of stars, some filled in gold","words":["rating stars","review stars"]}
 {"name":"red-traffic-light","says":"a traffic light with the red top lamp lit","words":["traffic lights red","stop light red","red traffic signal"]}
-{"name":"red-ribbon","says":"a looped red ribbon worn to show support","words":["aids ribbon"]}
+{"name":"aids-ribbon","says":"a looped red ribbon worn to show support","words":[]}
 {"name":"registered-sign","says":"a letter R inside a circle","words":["registered","registered symbol","registered trademark"]}
 {"name":"road-sign","says":"a sign on a post beside a road with an arrow","words":["traffic sign","highway sign"]}
 {"name":"roadworks-sign","says":"a red triangle sign with a person digging","words":["construction","construction sign","men at work sign"]}

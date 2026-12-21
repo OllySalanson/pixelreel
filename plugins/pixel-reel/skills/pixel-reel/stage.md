@@ -37,25 +37,25 @@ People: `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man`, `pers
 
 The library, by what things are about:
 
-- **Post and paperwork:** `letter`, `document`, `bill`, `parcel`, `postbox`, `form`, `passport`
-- **Money:** `banknote`, `wallet`, `card`, `piggy-bank`, `cashpoint`, `receipt`
-- **Energy and the home:** `gas-meter`, `electric-meter`, `boiler`, `radiator`, `socket`
+- **Post and paperwork:** `letter` (in its envelope), `document`, `bill` (to pay), `parcel`, `postbox`, `form`, `passport`
+- **Money:** `banknote`, `wallet`, `card` (a bank card), `piggy-bank`, `cashpoint`, `receipt`
+- **Energy and the home:** `gas-meter`, `electric-meter`, `boiler`, `radiator`, `socket` (for a plug)
 - **At home:** `house`, `flats`, `door`, `sofa`, `kettle`, `tv`, `desk`
-- **Computers and phones:** `laptop`, `phone`, `computer`, `router`, `server`, `printer`, `padlock`, `mast`
-- **Health:** `pills`, `ambulance`, `hospital`, `bed`
-- **Out and about:** `bank`, `shop`, `school`, `town-hall`, `van`, `car`, `bus`
+- **Computers and phones:** `laptop`, `phone`, `computer`, `router`, `server` (a computer), `printer` (an office printer), `padlock`, `mast` (a phone mast)
+- **Health:** `pills`, `ambulance`, `hospital`, `bed` (to sleep in)
+- **Out and about:** `bank` (for money), `shop`, `school`, `town-hall`, `van`, `car`, `bus`
 - **Time:** `clock`, `calendar`
-- **Music and festivals:** `guitar`, `drums`, `keyboard`, `microphone`, `speaker`, `headphones`, `tent`, `festival-stage`, `wristband`, `bunting`, `ticket`
-- **Food and drink:** `plate`, `mug`, `pizza`, `burger`, `cake`, `ice-cream`
+- **Music and festivals:** `guitar`, `drums`, `keyboard` (a piano's), `microphone`, `speaker` (a loudspeaker), `headphones`, `tent`, `festival-stage`, `wristband`, `bunting`, `ticket`
+- **Food and drink:** `plate` (of food), `mug`, `pizza`, `burger`, `cake`, `ice-cream`
 - **In the kitchen:** `fridge`, `cooker`, `washing-machine`
 - **Work and tools:** `briefcase`, `toolbox`, `spanner`, `ladder`
 - **Travel:** `suitcase`, `bike`, `train`, `taxi`, `plane`
-- **Sport and play:** `football`, `games-controller`, `goal`
+- **Sport and play:** `football`, `games-controller`, `goal` (a football goal)
 - **Nature and the garden:** `tree`, `flowers`, `plant-pot`, `umbrella`
 - **School:** `backpack`, `books`
 - **Celebrations:** `balloons`
 
-If nothing there is the thing, draw your own: `rows` (and `colours`) instead of `is`, as a sprite's, at most 24 across and 24 down, outlined in `k`.
+A thing with a note is only that: a computer keyboard, the letter A or a ship's mast is not in the library. If nothing there is the thing, draw your own: `rows` (and `colours`) instead of `is`, as a sprite's, at most 24 across and 24 down, outlined in `k`.
 
 A drawing of your own that more than one scene needs, or that a move sends, is drawn once: put it in the reel's `"drawings"`, beside `"scenes"`, as `{ "bee": { "rows": [...], "colours": { ... } } }` (a name in small letters, numbers and dashes; at most 30 across and 26 down), then name it in `is` or `what`.
 

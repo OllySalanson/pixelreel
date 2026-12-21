@@ -46,7 +46,7 @@
 {"name":"cherry-blossom-tree","says":"a cherry tree in blossom","words":["cherry tree","blossom tree","flowering cherry","sakura tree"]}
 {"name":"bare-tree","says":"a bare winter tree","words":["winter tree","leafless tree","dead tree","dead wood"]}
 {"name":"autumn-tree","says":"a tree in autumn colours","words":["fall tree","autumnal tree","tree in autumn","tree in fall"]}
-{"name":"forest","says":"a clump of forest trees","words":["wood","woodland","woods"]}
+{"name":"forest","says":"a clump of forest trees","words":["woodland","woods"]}
 {"name":"rainforest","says":"a thick patch of rainforest","words":["jungle","tropical forest"]}
 {"name":"fallen-tree","says":"a fallen tree","words":["felled tree","blown down tree","uprooted tree","toppled tree"]}
 {"name":"oak-leaf","says":"an oak leaf","words":[]}
@@ -100,7 +100,7 @@
 {"name":"cocoa-tree","says":"a cocoa tree with its pods","words":["cacao tree","cocoa plant","cacao plant"]}
 {"name":"banana-plant","says":"a banana plant","words":["banana tree"]}
 {"name":"rubber-tree","says":"a rubber tree being tapped","words":[]}
-{"name":"crop-field","says":"a field of young crops in rows","words":["ploughed field","farm field","arable field"]}
+{"name":"crop-field","says":"a field of young crops in rows","words":["farm field","arable field"]}
 {"name":"haystack","says":"a haystack","words":["hayrick"]}
 {"name":"baobab","says":"a baobab tree","words":["baobab tree"]}
 {"name":"acacia-tree","says":"a flat-topped acacia tree","words":["acacia","savanna tree","thorn tree","umbrella thorn"]}
@@ -224,7 +224,7 @@
 {"name":"tobacco-leaf","says":"large broad oval green tobacco plant leaf","words":["tobacco leaves","tobacco"]}
 {"name":"cannabis-leaf","says":"green leaf with seven long pointed jagged-edged fingers","words":["cannabis","marijuana leaf","marijuana","hemp leaf","pot leaf"]}
 {"name":"butterfly-pea-flower","says":"a bright deep blue butterfly pea flower with a yellow centre","words":["butterfly pea","blue pea flower","blue butterfly pea","asian pigeonwings"]}
-{"name":"brazil-nut-pod","says":"a hard round pod full of brazil nuts","words":["nut pod","brazil nut fruit","pod"]}
+{"name":"brazil-nut-pod","says":"a hard round pod full of brazil nuts","words":["nut pod","brazil nut fruit"]}
 {"name":"turmeric-plant","says":"a leafy plant whose yellow root is a spice","words":["turmeric","turmeric root","haldi plant","manjal"]}
 {"name":"poinsettia","says":"a plant with big red leaves at Christmas","words":["poinsettia plant","christmas star plant","christmas flower","flor de nochebuena","euphorbia pulcherrima"]}
 {"name":"brazil-nut-tree","says":"a very tall rainforest tree that grows brazil nuts","words":["castanheira","brazil nut plant","bertholletia excelsa"]}
@@ -233,6 +233,6 @@
 {"name":"fir-branch","says":"a green needly branch of a fir tree","words":["fir twig","evergreen branch","pine branch","christmas tree branch","fir bough"]}
 {"name":"rice-seedling","says":"a young rice plant grown before planting out","words":["rice seedlings","rice shoots","paddy seedling","rice nursery","young rice plant"]}
 {"name":"jute-plant","says":"a tall plant whose stems make sacking string","words":["jute","jute fibre","jute stalks","hessian plant"]}
-{"name":"chrysanthemum","says":"a round flower with lots of thin petals","words":["chrysanthemums","mum","mums","kiku"]}
+{"name":"chrysanthemum","says":"a round flower with lots of thin petals","words":["chrysanthemums","kiku"]}
 {"name":"trigger-hair","says":"a tiny hair inside a Venus flytrap that snaps it shut","words":["trigger hairs","flytrap hair","sensitive hair"]}
 {"name":"phloem","says":"tubes in a plant that carry sugary food","words":["phloem tubes","sieve tubes","phloem vessel"]}
