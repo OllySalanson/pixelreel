@@ -239,7 +239,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `pyjamas`, `american-football`, `goalkeeper`, `away-kit`, `cowboy`, `sailor`, `magician`, `mayor`,
   `wetsuit`, `sari`, `thobe`, `hijab`, `kimono`, `santa-suit`,
   `monk-robe`, `angel`, `lucia`, `pharaoh`, `kilt`, `piper`, `roman-soldier`, `samurai`,
-  `cricketer`, `boxer` or `napoleonic` (`WEARS` in `src/library.js`: each is put together from the person's own rows, so it
+  `cricketer`, `boxer`, `napoleonic`, `bishop`, `judo-gi`, `redcoat`, `farmer` or
+  `ww1-soldier` (`WEARS` in `src/library.js`: each is put together from the person's own rows, so it
   fits every person, and `npm run library -- outfits --look` shows them all to two readers who are
   not told their names, as the bank's pictures are).
   The people are `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man` and
