@@ -1,185 +1,185 @@
 {"name":"ruler","says":"a ruler marked along one edge","words":["measuring ruler","straight edge","school ruler","measuring stick","straight ruler","plastic ruler"]}
-{"name":"eraser","says":"a pencil rubber","words":["pencil rubber","pencil eraser","rubber eraser"]}
-{"name":"pencil-case","says":"a zipped pencil case","words":["pencil pouch","pencil bag","pencil tin","pencil box"]}
+{"name":"eraser","says":"a pencil rubber","words":["pencil rubber","pencil eraser","rubber eraser","school eraser"]}
+{"name":"pencil-case","says":"a zipped pencil case","words":["pencil pouch","pencil bag","pencil tin","pencil box","school pencil case"]}
 {"name":"notebook","says":"a spiral-bound notebook","words":["exercise book","jotter","notepad","writing book","notebook with decorative cover","order pad","spiral notepad"]}
 {"name":"pen","says":"a ballpoint pen","words":["ballpoint pen","ball pen","ballpoint","click pen","red pen","black pen"]}
-{"name":"blackboard","says":"a blackboard with a ledge for chalk","words":["chalkboard"]}
+{"name":"blackboard","says":"a blackboard with a ledge for chalk","words":["chalkboard","school blackboard","classroom blackboard","school chalkboard","classroom chalkboard"]}
 {"name":"globe","says":"a globe of the world on a stand","words":["world globe","desk globe","globe of the earth","spinning globe","globe showing americas","globe showing asia australia","globe showing europe africa","globe with meridians"]}
-{"name":"abacus","says":"an abacus with rows of coloured beads","words":["counting frame","bead frame","counting beads","abaci"]}
-{"name":"calculator","says":"a pocket calculator","words":["pocket calculator","school calculator"]}
-{"name":"scissors","says":"a pair of scissors","words":["pair of scissors","safety scissors","paper scissors"]}
-{"name":"glue","says":"a bottle of white glue","words":["pva glue","glue bottle","craft glue","school glue","glue tube"]}
-{"name":"glue-stick","says":"a glue stick with its cap off","words":["stick of glue","paper glue stick"]}
-{"name":"sticky-tape","says":"a roll of sticky tape on a dispenser","words":["tape","clear tape","adhesive tape","tape dispenser"]}
-{"name":"crayons","says":"a few wax crayons","words":["wax crayons","crayon","colouring crayons","box of crayons","coloring material","colouring material"]}
-{"name":"coloured-pencils","says":"a row of coloured pencils","words":["colouring pencils","pencil crayons","colored pencils","colour pencils","coloring pencils","color pencils"]}
-{"name":"felt-tip-pens","says":"a pack of felt-tip pens","words":["felt tips","felt pens","colouring pens","felt tip pen","felt tip","felt tipped pens"]}
-{"name":"paintbrush","says":"an artist's paintbrush with paint on its tip","words":["artists brush","art brush"]}
+{"name":"abacus","says":"an abacus with rows of coloured beads","words":["counting frame","bead frame","counting beads","abaci","bead abacus","abacus frame","counting abacus"]}
+{"name":"calculator","says":"a pocket calculator","words":["pocket calculator","school calculator","electronic calculator","handheld calculator","basic calculator"]}
+{"name":"scissors","says":"a pair of scissors","words":["pair of scissors","safety scissors","paper scissors","school scissors"]}
+{"name":"glue","says":"a bottle of white glue","words":["pva glue","glue bottle","craft glue","school glue","glue tube","bottle of glue","white glue"]}
+{"name":"glue-stick","says":"a glue stick with its cap off","words":["stick of glue","paper glue stick","school glue stick","glue stick tube","craft glue stick"]}
+{"name":"sticky-tape","says":"a roll of sticky tape on a dispenser","words":["tape","clear tape","adhesive tape","tape dispenser","sticky tape dispenser","roll of sticky tape","sticky tape roll","clear tape dispenser"]}
+{"name":"crayons","says":"a few wax crayons","words":["wax crayons","crayon","colouring crayons","box of crayons","coloring material","colouring material","coloured crayons","colored crayons"]}
+{"name":"coloured-pencils","says":"a row of coloured pencils","words":["colouring pencils","pencil crayons","colored pencils","colour pencils","coloring pencils","color pencils","coloured pencil set","set of coloured pencils"]}
+{"name":"felt-tip-pens","says":"a pack of felt-tip pens","words":["felt tips","felt pens","colouring pens","felt tip pen","felt tip","felt tipped pens","pack of felt tips","felt tip set"]}
+{"name":"paintbrush","says":"an artist's paintbrush with paint on its tip","words":["artists brush","art brush","artists paintbrush"]}
 {"name":"palette","says":"a painter's palette with blobs of paint","words":["paint palette","artists palette","painters palette","colour palette","artist palette","ink palette"]}
-{"name":"easel","says":"a wooden easel","words":["painters easel","artists easel","painting stand","painting easel"]}
+{"name":"easel","says":"a wooden easel","words":["painters easel","artists easel","painting stand","painting easel","art easel","easel stand","wooden easel"]}
 {"name":"canvas","says":"a blank canvas stretched on a frame","words":["blank canvas","painters canvas","stretched canvas","art canvas"]}
-{"name":"painting","says":"a painting in a gold frame","words":["framed painting","artwork","work of art","oil painting","picture print"]}
-{"name":"sculpture","says":"an abstract sculpture on a base","words":["carving","modern sculpture","abstract sculpture","art sculpture","sculpture with hole"]}
-{"name":"camera-tripod","says":"a camera on a three-legged tripod","words":["tripod","camera stand","camera on a tripod"]}
-{"name":"photo","says":"a printed photograph with a white border","words":["photograph","snapshot","snap","photo print"]}
+{"name":"painting","says":"a painting in a gold frame","words":["framed painting","artwork","work of art","oil painting","picture print","painting in frame"]}
+{"name":"sculpture","says":"an abstract sculpture on a base","words":["carving","modern sculpture","abstract sculpture","art sculpture","sculpture with hole","modern art sculpture"]}
+{"name":"camera-tripod","says":"a camera on a three-legged tripod","words":["tripod","camera stand","camera on a tripod","camera on tripod","tripod camera","photography tripod"]}
+{"name":"photo","says":"a printed photograph with a white border","words":["photograph","snapshot","snap","photo print","printed photo","printed photograph","photographic print"]}
 {"name":"quill","says":"a quill pen made from a feather","words":["quill pen","feather pen","feather quill","quill ink"]}
-{"name":"newspaper","says":"a folded newspaper","words":["daily paper","the news","broadsheet","rolled up newspaper","news page"]}
+{"name":"newspaper","says":"a folded newspaper","words":["daily paper","the news","broadsheet","rolled up newspaper","news page","folded newspaper","daily newspaper","morning paper"]}
 {"name":"magazine","says":"a glossy magazine","words":["glossy magazine","mag","periodical"]}
-{"name":"diploma","says":"a rolled diploma tied with a ribbon","words":["degree scroll","rolled certificate","graduation scroll","degree certificate"]}
-{"name":"certificate","says":"a certificate with a gold seal","words":["award certificate","school certificate","certificate of achievement"]}
-{"name":"satchel","says":"a leather school satchel with two buckles","words":["school satchel","leather school bag","messenger bag","book satchel"]}
+{"name":"diploma","says":"a rolled diploma tied with a ribbon","words":["degree scroll","rolled certificate","graduation scroll","degree certificate","diploma scroll","rolled diploma","graduation diploma"]}
+{"name":"certificate","says":"a certificate with a gold seal","words":["award certificate","school certificate","certificate of achievement","achievement certificate","certificate of merit","certificate of award"]}
+{"name":"satchel","says":"a leather school satchel with two buckles","words":["school satchel","leather school bag","messenger bag","book satchel","leather satchel","satchel bag"]}
 {"name":"pencil-sharpener","says":"a pencil sharpener with a curl of shaving","words":["sharpener","pencil parer"]}
 {"name":"highlighter","says":"a fluorescent highlighter pen","words":["highlighter pen","highlight marker","highlighting pen"]}
 {"name":"marker-pen","says":"a chunky marker pen with its cap off","words":["marker","whiteboard marker","permanent marker","board pen","felt marker"]}
 {"name":"fountain-pen","says":"a fountain pen with a metal nib","words":["nib pen","cartridge pen","ink pen","fountain pens"]}
 {"name":"chalk","says":"a few sticks of chalk","words":["stick of chalk","blackboard chalk","chalks","chalk sticks"]}
-{"name":"sheet-of-paper","says":"a blank sheet of paper","words":["paper","blank paper","piece of paper","blank page","paper sheet","a4 sheet"]}
-{"name":"lined-paper","says":"a sheet of lined writing paper","words":["ruled paper","writing paper","lined page","notepaper","notebook paper","loose leaf paper","lined sheet"]}
-{"name":"screwed-up-paper","says":"a ball of screwed-up paper","words":["crumpled paper","paper ball","scrunched up paper","crumpled page","scrunched paper","balled up paper"]}
-{"name":"squared-paper","says":"a sheet of squared maths paper","words":["graph paper","grid paper","maths paper","squared maths paper","graphing paper"]}
-{"name":"textbook","says":"a closed school textbook","words":["school book","course book","study book"]}
-{"name":"dictionary","says":"a thick dictionary with thumb tabs","words":["word book","big dictionary","english dictionary"]}
-{"name":"picture-book","says":"a children's picture book with a bright cover","words":["storybook","childrens book","bedtime story book"]}
-{"name":"exam-paper","says":"an exam paper with questions and answer lines","words":["test paper","exam","test sheet","question paper","examination paper"]}
-{"name":"school-report","says":"a school report","words":["report card","report","grades","end of term report","test report","report sheet"]}
-{"name":"school-timetable","says":"a school timetable: a grid of lessons for the week","words":["class timetable","lesson timetable","class schedule","weekly timetable"]}
-{"name":"flashcards","says":"a few revision flashcards","words":["revision cards","cue cards","index cards","flashcard","study cards"]}
-{"name":"revision-notes","says":"a page of notes with highlighted lines and a sticky tab","words":["study notes","class notes","lecture notes","memo","highlighted notes"]}
-{"name":"school-desk","says":"a school desk with its chair","words":["pupils desk","classroom desk","desk and chair","student desk"]}
-{"name":"lunchbox","says":"a lunchbox with a sandwich and an apple inside","words":["packed lunch","sandwich box","packed lunch box"]}
-{"name":"locker","says":"a tall metal locker","words":["school locker","staff locker","gym locker","lockers","storage locker"]}
+{"name":"sheet-of-paper","says":"a blank sheet of paper","words":["paper","blank paper","piece of paper","blank page","paper sheet","a4 sheet","plain paper","blank paper sheet"]}
+{"name":"lined-paper","says":"a sheet of lined writing paper","words":["ruled paper","writing paper","lined page","notepaper","notebook paper","loose leaf paper","lined sheet","sheet of lined paper"]}
+{"name":"screwed-up-paper","says":"a ball of screwed-up paper","words":["crumpled paper","paper ball","scrunched up paper","crumpled page","scrunched paper","balled up paper","crumpled up paper","crumpled paper ball"]}
+{"name":"squared-paper","says":"a sheet of squared maths paper","words":["graph paper","grid paper","maths paper","squared maths paper","graphing paper","graph paper sheet","sheet of graph paper","grid paper sheet"]}
+{"name":"textbook","says":"a closed school textbook","words":["school book","course book","study book","school textbook","student textbook","course textbook"]}
+{"name":"dictionary","says":"a thick dictionary with thumb tabs","words":["word book","big dictionary","english dictionary","dictionary book"]}
+{"name":"picture-book","says":"a children's picture book with a bright cover","words":["storybook","childrens book","bedtime story book","childrens picture book","kids picture book","picture storybook"]}
+{"name":"exam-paper","says":"an exam paper with questions and answer lines","words":["test paper","exam","test sheet","question paper","examination paper","exam sheet","exam question paper"]}
+{"name":"school-report","says":"a school report","words":["report card","report","grades","end of term report","test report","report sheet","school report card","student report card"]}
+{"name":"school-timetable","says":"a school timetable: a grid of lessons for the week","words":["class timetable","lesson timetable","class schedule","weekly timetable","lesson schedule","student timetable","weekly class schedule"]}
+{"name":"flashcards","says":"a few revision flashcards","words":["revision cards","cue cards","index cards","flashcard","study cards","revision flashcards","study flashcards"]}
+{"name":"revision-notes","says":"a page of notes with highlighted lines and a sticky tab","words":["study notes","class notes","lecture notes","memo","highlighted notes","page of notes","notes page"]}
+{"name":"school-desk","says":"a school desk with its chair","words":["pupils desk","classroom desk","desk and chair","student desk","school desk and chair","classroom desk and chair","student desk and chair"]}
+{"name":"lunchbox","says":"a lunchbox with a sandwich and an apple inside","words":["packed lunch","sandwich box","packed lunch box","school lunchbox","kids lunchbox"]}
+{"name":"locker","says":"a tall metal locker","words":["school locker","staff locker","gym locker","lockers","storage locker","metal locker"]}
 {"name":"register","says":"a class register of ticks and crosses","words":["class register","attendance register","attendance list","roll call","register book","attendance sheet"]}
-{"name":"sticker-chart","says":"a reward chart filling up with star stickers","words":["reward chart","sticker reward chart","behaviour chart","behavior chart"]}
-{"name":"mortarboard","says":"a graduation cap with a tassel","words":["graduation cap","graduation hat","academic cap","graduate cap","square academic cap","grad cap"]}
-{"name":"graduation-gown","says":"a graduation gown","words":["academic gown","graduation robe","academic robe","grad gown"]}
-{"name":"protractor","says":"a protractor for measuring angles","words":["angle measurer","half circle protractor"]}
-{"name":"drawing-compass","says":"a pair of compasses for drawing circles","words":["pair of compasses","geometry compass","circle compass","maths compass","math compass"]}
-{"name":"set-square","says":"a set square","words":["triangle ruler","drawing triangle","triangular ruler"]}
+{"name":"sticker-chart","says":"a reward chart filling up with star stickers","words":["reward chart","sticker reward chart","behaviour chart","behavior chart","star sticker chart","reward star chart"]}
+{"name":"mortarboard","says":"a graduation cap with a tassel","words":["graduation cap","graduation hat","academic cap","graduate cap","square academic cap","grad cap","graduation mortarboard","academic hat"]}
+{"name":"graduation-gown","says":"a graduation gown","words":["academic gown","graduation robe","academic robe","grad gown","commencement gown","graduate gown"]}
+{"name":"protractor","says":"a protractor for measuring angles","words":["angle measurer","half circle protractor","maths protractor","math protractor","geometry protractor","angle protractor","semicircle protractor"]}
+{"name":"drawing-compass","says":"a pair of compasses for drawing circles","words":["pair of compasses","geometry compass","circle compass","maths compass","math compass","drafting compass"]}
+{"name":"set-square","says":"a set square","words":["triangle ruler","drawing triangle","triangular ruler","maths set square"]}
 {"name":"board-rubber","says":"a felt board rubber for wiping a blackboard","words":["board eraser","blackboard eraser","chalk duster","whiteboard eraser","board wiper","chalkboard eraser","blackboard duster","board duster"]}
-{"name":"interactive-whiteboard","says":"a classroom touch screen board on a wall","words":["digital whiteboard","touch screen board","classroom screen","electronic whiteboard","interactive board"]}
+{"name":"interactive-whiteboard","says":"a classroom touch screen board on a wall","words":["digital whiteboard","touch screen board","classroom screen","electronic whiteboard","interactive board","touch screen whiteboard"]}
 {"name":"counting-blocks","says":"a few counting cubes joined in a row","words":["counting cubes","maths cubes","linking cubes","base ten blocks","connecting cubes","math cubes","interlocking cubes"]}
-{"name":"tally-marks","says":"a set of tally marks in fives","words":["tally","tally chart","five bar gate","counting marks"]}
-{"name":"fraction-wall","says":"a fraction wall: bars cut into halves, thirds and quarters","words":["fraction bars","fraction strips","fraction chart","fractions"]}
-{"name":"number-line","says":"a number line with even marks and a hop drawn along it","words":["number track","counting line","number ladder"]}
-{"name":"angle","says":"an angle between two lines, marked with a curve","words":["angle mark","acute angle","right angle","corner angle"]}
+{"name":"tally-marks","says":"a set of tally marks in fives","words":["tally","tally chart","five bar gate","counting marks","tally lines"]}
+{"name":"fraction-wall","says":"a fraction wall: bars cut into halves, thirds and quarters","words":["fraction bars","fraction strips","fraction chart","fractions","equivalent fraction wall"]}
+{"name":"number-line","says":"a number line with even marks and a hop drawn along it","words":["number track","counting line","number ladder","maths number line","math number line"]}
+{"name":"angle","says":"an angle between two lines, marked with a curve","words":["angle mark","acute angle","right angle","corner angle","geometry angle","angle between two lines","marked angle"]}
 {"name":"atlas","says":"an atlas open at a map","words":["world atlas","book of maps","map book"]}
-{"name":"mind-map","says":"a mind map: one idea with branches spreading out","words":["spider diagram","idea map","concept map","brainstorm","spidergram","spider map","idea web"]}
-{"name":"speech-marks","says":"a pair of speech marks","words":["quotation marks","inverted commas","quote marks","talking marks"]}
+{"name":"mind-map","says":"a mind map: one idea with branches spreading out","words":["spider diagram","idea map","concept map","brainstorm","spidergram","spider map","idea web","brainstorm diagram"]}
+{"name":"speech-marks","says":"a pair of speech marks","words":["quotation marks","inverted commas","quote marks","talking marks","double quotation marks","double inverted commas"]}
 {"name":"comic","says":"a comic with panels and speech bubbles","words":["comic book","comic strip","graphic novel","cartoon strip"]}
-{"name":"poster","says":"a poster pinned to a wall","words":["wall poster","pinned poster","printed poster","advert poster"]}
+{"name":"poster","says":"a poster pinned to a wall","words":["wall poster","pinned poster","printed poster","advert poster","poster on wall","pinned up poster"]}
 {"name":"greetings-card","says":"a folded greetings card standing open","words":["birthday card","greeting card","christmas card","thank you card"]}
-{"name":"bookmark","says":"a bookmark with a tassel","words":["page marker","book bookmark","bookmark tabs","page markers","bookmarker"]}
-{"name":"ink-bottle","says":"a bottle of ink","words":["ink pot","inkwell","bottle of ink","ink"]}
-{"name":"paper-roll","says":"a huge roll of paper from a paper mill","words":["roll of paper","paper reel","newsprint roll"]}
-{"name":"poster-paint","says":"a pot of poster paint with a brush in it","words":["poster paint pot","paint jar","school paint","ready mixed paint"]}
-{"name":"paint-tube","says":"a tube of paint with a squeeze coming out","words":["tube of paint","oil paint","acrylic paint","paint tubes"]}
-{"name":"paintbox","says":"a tin of watercolour paints","words":["watercolour set","watercolor set","tin of paints","watercolours","watercolor paints","watercolour paints"]}
-{"name":"paint-splat","says":"a splat of bright paint","words":["paint splash","paint blob","splodge of paint","paint splatter","paint splodge","paint spatter"]}
-{"name":"jar-of-brushes","says":"a jar of paintbrushes standing in water","words":["brush pot","pot of brushes","paint water","jar of paintbrushes","paintbrush jar","paintbrush pot"]}
-{"name":"sketchbook","says":"a sketchbook with a pencil drawing on its page","words":["sketch pad","drawing pad","art pad","drawing book"]}
+{"name":"bookmark","says":"a bookmark with a tassel","words":["page marker","book bookmark","bookmark tabs","page markers","bookmarker","tassel bookmark"]}
+{"name":"ink-bottle","says":"a bottle of ink","words":["ink pot","inkwell","bottle of ink","ink","writing ink","fountain pen ink"]}
+{"name":"paper-roll","says":"a huge roll of paper from a paper mill","words":["roll of paper","paper reel","newsprint roll","reel of paper","newsprint reel","giant paper roll","paper mill roll"]}
+{"name":"poster-paint","says":"a pot of poster paint with a brush in it","words":["poster paint pot","paint jar","school paint","ready mixed paint","pot of poster paint","poster paint jar"]}
+{"name":"paint-tube","says":"a tube of paint with a squeeze coming out","words":["tube of paint","oil paint","acrylic paint","paint tubes","oil paint tube","acrylic paint tube","tube of oil paint","artist paint tube"]}
+{"name":"paintbox","says":"a tin of watercolour paints","words":["watercolour set","watercolor set","tin of paints","watercolours","watercolor paints","watercolour paints","watercolour box","watercolour tin"]}
+{"name":"paint-splat","says":"a splat of bright paint","words":["paint splash","paint blob","splodge of paint","paint splatter","paint splodge","paint spatter","splat of paint","splash of paint"]}
+{"name":"jar-of-brushes","says":"a jar of paintbrushes standing in water","words":["brush pot","pot of brushes","paint water","jar of paintbrushes","paintbrush jar","paintbrush pot","brush jar","paint water jar"]}
+{"name":"sketchbook","says":"a sketchbook with a pencil drawing on its page","words":["sketch pad","drawing pad","art pad","drawing book","artist sketchbook","sketching pad","art sketchbook"]}
 {"name":"drawing","says":"a child's crayon drawing of a house and the sun","words":["childs drawing","kids drawing","crayon drawing","picture by a child","sketch","pencil sketch","rough drawing","crayon picture"]}
-{"name":"colour-wheel","says":"a colour wheel","words":["color wheel","colour circle","wheel of colours","color circle"]}
-{"name":"charcoal-stick","says":"a stick of drawing charcoal","words":["artists charcoal","drawing charcoal","charcoal pencil","willow charcoal","vine charcoal"]}
+{"name":"colour-wheel","says":"a colour wheel","words":["color wheel","colour circle","wheel of colours","color circle","colour theory wheel","color theory wheel","colour wheel chart","color wheel chart"]}
+{"name":"charcoal-stick","says":"a stick of drawing charcoal","words":["artists charcoal","drawing charcoal","charcoal pencil","willow charcoal","vine charcoal","stick of charcoal","sketching charcoal","art charcoal"]}
 {"name":"modelling-clay","says":"a few lumps of coloured modelling clay","words":["play clay","clay","modelling dough","lump of clay","play dough","play doh","modeling clay","modeling dough"]}
-{"name":"potters-wheel","says":"a potter's wheel with a pot being shaped","words":["pottery wheel","throwing wheel","potter wheel"]}
-{"name":"kiln","says":"a pottery kiln with its door open","words":["pottery kiln","pottery oven","firing oven"]}
-{"name":"bust","says":"a stone bust: a carved head and shoulders","words":["marble bust","sculpted head","head and shoulders statue","philosopher bust","stone bust"]}
+{"name":"potters-wheel","says":"a potter's wheel with a pot being shaped","words":["pottery wheel","throwing wheel","potter wheel","pottery throwing wheel"]}
+{"name":"kiln","says":"a pottery kiln with its door open","words":["pottery kiln","pottery oven","firing oven","ceramic kiln","clay kiln","pottery firing kiln"]}
+{"name":"bust","says":"a stone bust: a carved head and shoulders","words":["marble bust","sculpted head","head and shoulders statue","philosopher bust","stone bust","bust sculpture","bust statue","carved bust"]}
 {"name":"artist-mannequin","says":"a jointed wooden figure for drawing poses","words":["wooden mannequin","drawing mannequin","lay figure","artists dummy","wooden figure"]}
-{"name":"paper-boat","says":"a folded paper boat","words":["origami boat","folded paper boat","newspaper boat"]}
-{"name":"handprint","says":"a painted handprint","words":["painted hand","paint handprint","palm print"]}
-{"name":"glitter","says":"a pot of glitter with some spilt","words":["glitter pot","glitter shaker","sparkles","craft glitter"]}
-{"name":"patterned-tile","says":"a tile with a star pattern","words":["geometric tile","decorated tile","star tile","islamic pattern tile","islamic tile"]}
-{"name":"rangoli","says":"a rangoli: a bright pattern made on the ground","words":["rangoli pattern","kolam","diwali pattern","floor pattern"]}
-{"name":"henna-hand","says":"a hand decorated with henna patterns","words":["mehndi","henna pattern","henna","henna design","henna tattoo"]}
-{"name":"calligraphy-brush","says":"an ink brush for calligraphy","words":["ink brush","chinese brush","brush pen","writing brush"]}
-{"name":"tangram","says":"a tangram puzzle of seven flat shapes","words":["tangram puzzle","shape puzzle","seven piece puzzle"]}
-{"name":"art-portfolio","says":"a big flat art portfolio case","words":["portfolio","portfolio case","art folder","art case"]}
-{"name":"camera-film","says":"a roll of camera film in its canister","words":["roll of film","film roll","film canister","photographic film","35mm film"]}
-{"name":"instant-camera","says":"an instant camera with a photo sliding out","words":["instant photo camera","instant print camera","self developing camera","polaroid camera"]}
-{"name":"camera-lens","says":"a camera lens","words":["zoom lens","photographic lens","telephoto lens"]}
-{"name":"flick-book","says":"a flick book with a drawing on each page","words":["flip book","flicker book","animation book"]}
-{"name":"metre-stick","says":"a metre stick","words":["metre rule","meter stick","yardstick","long ruler","meter rule","metre ruler","meter ruler"]}
-{"name":"pe-bag","says":"a drawstring PE bag","words":["pe kit bag","gym sack","drawstring bag","pump bag","drawstring sack","pe sack"]}
-{"name":"stencil","says":"a plastic stencil of shapes to draw round","words":["drawing stencil","shape stencil","template","shape template"]}
-{"name":"pastels","says":"a few chalk pastels","words":["chalk pastels","oil pastels","pastel sticks","soft pastels"]}
-{"name":"printing-block","says":"a carved printing block with an ink roller","words":["lino print","linocut","block print","woodblock","print block","lino block","linoleum block"]}
+{"name":"paper-boat","says":"a folded paper boat","words":["origami boat","folded paper boat","newspaper boat","origami paper boat"]}
+{"name":"handprint","says":"a painted handprint","words":["painted hand","paint handprint","palm print","painted handprint","handprint art","handprint painting"]}
+{"name":"glitter","says":"a pot of glitter with some spilt","words":["glitter pot","glitter shaker","sparkles","craft glitter","pot of glitter","glitter tub"]}
+{"name":"patterned-tile","says":"a tile with a star pattern","words":["geometric tile","decorated tile","star tile","islamic pattern tile","islamic tile","star pattern tile","geometric pattern tile","islamic geometric tile"]}
+{"name":"rangoli","says":"a rangoli: a bright pattern made on the ground","words":["rangoli pattern","kolam","diwali pattern","floor pattern","rangoli design","rangoli art","kolam design"]}
+{"name":"henna-hand","says":"a hand decorated with henna patterns","words":["mehndi","henna pattern","henna","henna design","henna tattoo","mehndi hand","henna decorated hand","mehndi design"]}
+{"name":"calligraphy-brush","says":"an ink brush for calligraphy","words":["ink brush","chinese brush","brush pen","writing brush","chinese calligraphy brush","chinese ink brush","japanese calligraphy brush"]}
+{"name":"tangram","says":"a tangram puzzle of seven flat shapes","words":["tangram puzzle","shape puzzle","seven piece puzzle","tangram pieces","tangram shapes","tangram set"]}
+{"name":"art-portfolio","says":"a big flat art portfolio case","words":["portfolio","portfolio case","art folder","art case","art portfolio case","drawing portfolio"]}
+{"name":"camera-film","says":"a roll of camera film in its canister","words":["roll of film","film roll","film canister","photographic film","35mm film","35mm film roll","roll of camera film","photo film"]}
+{"name":"instant-camera","says":"an instant camera with a photo sliding out","words":["instant photo camera","instant print camera","self developing camera","polaroid camera","instant film camera"]}
+{"name":"camera-lens","says":"a camera lens","words":["zoom lens","photographic lens","telephoto lens","dslr lens","slr lens","photography lens","camera zoom lens"]}
+{"name":"flick-book","says":"a flick book with a drawing on each page","words":["flip book","flicker book","animation book","animated flip book"]}
+{"name":"metre-stick","says":"a metre stick","words":["metre rule","meter stick","yardstick","long ruler","meter rule","metre ruler","meter ruler","one metre ruler"]}
+{"name":"pe-bag","says":"a drawstring PE bag","words":["pe kit bag","gym sack","drawstring bag","pump bag","drawstring sack","pe sack","drawstring gym bag","pe drawstring bag"]}
+{"name":"stencil","says":"a plastic stencil of shapes to draw round","words":["drawing stencil","shape stencil","template","shape template","stencil template","plastic stencil"]}
+{"name":"pastels","says":"a few chalk pastels","words":["chalk pastels","oil pastels","pastel sticks","soft pastels","pastel chalks","art pastels"]}
+{"name":"printing-block","says":"a carved printing block with an ink roller","words":["lino print","linocut","block print","woodblock","print block","lino block","linoleum block","lino printing block"]}
 {"name":"collage","says":"a collage of torn paper shapes","words":["paper collage","cut and stick picture","torn paper picture","collage portrait"]}
-{"name":"junk-model","says":"a robot model made of boxes and tubes","words":["box model","junk modelling","cardboard model","cardboard robot"]}
-{"name":"graffiti","says":"a wall with bright graffiti","words":["street art","graffiti wall","spray painted wall","graffiti art","graffitied wall"]}
-{"name":"address-book","says":"a small book with letter tabs down the side for names and numbers","words":["contacts book"]}
-{"name":"bible","says":"a thick black book with a gold cross on the front","words":["holy bible"]}
-{"name":"booklet","says":"a thin little book of a few stapled pages","words":["leaflet booklet"]}
-{"name":"brown-paper","says":"a sheet of plain brown paper with a curled corner","words":["kraft paper","parcel paper"]}
-{"name":"carbon-paper","says":"a dark inky sheet that makes a copy of your writing","words":["carbon copy paper"]}
-{"name":"card-strip","says":"a long thin strip of stiff card","words":["strip of card","cardboard strip"]}
-{"name":"cardboard","says":"a brown sheet of cardboard with wavy layers at the edge","words":["corrugated cardboard","corrugated card","corrugated board"]}
+{"name":"junk-model","says":"a robot model made of boxes and tubes","words":["box model","junk modelling","cardboard model","cardboard robot","cardboard box robot","junk model robot"]}
+{"name":"graffiti","says":"a wall with bright graffiti","words":["street art","graffiti wall","spray painted wall","graffiti art","graffitied wall","graffiti mural"]}
+{"name":"address-book","says":"a small book with letter tabs down the side for names and numbers","words":["contacts book","telephone address book"]}
+{"name":"bible","says":"a thick black book with a gold cross on the front","words":["holy bible","bible book","christian bible"]}
+{"name":"booklet","says":"a thin little book of a few stapled pages","words":["leaflet booklet","stapled booklet"]}
+{"name":"brown-paper","says":"a sheet of plain brown paper with a curled corner","words":["kraft paper","parcel paper","brown paper sheet","sheet of brown paper","brown wrapping paper","kraft paper sheet"]}
+{"name":"carbon-paper","says":"a dark inky sheet that makes a copy of your writing","words":["carbon copy paper","carbon paper sheet","sheet of carbon paper"]}
+{"name":"card-strip","says":"a long thin strip of stiff card","words":["strip of card","cardboard strip","strip of cardboard","cardstock strip","strip of cardstock"]}
+{"name":"cardboard","says":"a brown sheet of cardboard with wavy layers at the edge","words":["corrugated cardboard","corrugated card","corrugated board","cardboard sheet","sheet of cardboard","corrugated cardboard sheet"]}
 {"name":"clip","says":"a shiny metal clip for holding papers together","words":[]}
-{"name":"coloured-paper","says":"a fan of paper sheets in bright colours","words":["colored paper","colour paper","construction paper"]}
-{"name":"coloured-powder","says":"some little heaps of bright powder","words":["colored powder","colour powder","powder paint","holi powder","powdered paint","pigment powder"]}
-{"name":"crochet-hook","says":"a thin stick with a small hook for looping wool","words":["crochet needle"]}
-{"name":"cube-net","says":"some joined squares in a cross shape that fold into a cube","words":["cube unfolded","unfolded cube","net of a cube"]}
-{"name":"drawing-board","says":"a tilted flat board with paper clipped on for drawing","words":["drafting board","draughting board"]}
-{"name":"encyclopaedia","says":"a thick book full of facts with a globe on the cover","words":["encyclopedia"]}
-{"name":"essay","says":"a page of neat writing in paragraphs with a title","words":[]}
-{"name":"face-paint","says":"a palette of bright face paints with a small brush","words":["stage makeup","face paints","greasepaint"]}
-{"name":"factor-tree","says":"a number splitting into branches of smaller numbers","words":["prime factor tree","factorisation tree","factorization tree"]}
-{"name":"felt","says":"some soft flat squares of fuzzy coloured fabric","words":["felt fabric","felt sheet","craft felt"]}
-{"name":"folded-paper","says":"a sheet of white paper folded over with a sharp crease","words":["paper folded"]}
-{"name":"function-machine","says":"a box that takes a number in and puts a new one out","words":["number machine","input output machine","input output box"]}
-{"name":"gold-foil","says":"a thin crinkly sheet of shiny gold","words":["gold leaf"]}
+{"name":"coloured-paper","says":"a fan of paper sheets in bright colours","words":["colored paper","colour paper","construction paper","coloured paper sheet","colored paper sheet","sheets of coloured paper","sheets of colored paper"]}
+{"name":"coloured-powder","says":"some little heaps of bright powder","words":["colored powder","colour powder","powder paint","holi powder","powdered paint","pigment powder","holi colours","holi colors"]}
+{"name":"crochet-hook","says":"a thin stick with a small hook for looping wool","words":["crochet needle","crocheting hook"]}
+{"name":"cube-net","says":"some joined squares in a cross shape that fold into a cube","words":["cube unfolded","unfolded cube","net of a cube","net of cube","net for a cube","folding cube net"]}
+{"name":"drawing-board","says":"a tilted flat board with paper clipped on for drawing","words":["drafting board","draughting board","technical drawing board"]}
+{"name":"encyclopaedia","says":"a thick book full of facts with a globe on the cover","words":["encyclopedia","encyclopedia book","encyclopaedia book","encyclopedia volume","encyclopaedia volume"]}
+{"name":"essay","says":"a page of neat writing in paragraphs with a title","words":["written essay","essay page"]}
+{"name":"face-paint","says":"a palette of bright face paints with a small brush","words":["stage makeup","face paints","greasepaint","face paint palette","face paint kit","face paint set","face painting kit"]}
+{"name":"factor-tree","says":"a number splitting into branches of smaller numbers","words":["prime factor tree","factorisation tree","factorization tree","factor tree diagram","prime factorisation tree","prime factorization tree"]}
+{"name":"felt","says":"some soft flat squares of fuzzy coloured fabric","words":["felt fabric","felt sheet","craft felt","felt square","felt material","felt cloth","felt piece"]}
+{"name":"folded-paper","says":"a sheet of white paper folded over with a sharp crease","words":["paper folded","folded paper sheet","folded sheet of paper","folded piece of paper"]}
+{"name":"function-machine","says":"a box that takes a number in and puts a new one out","words":["number machine","input output machine","input output box","number function machine","function machine diagram"]}
+{"name":"gold-foil","says":"a thin crinkly sheet of shiny gold","words":["gold leaf","gold foil sheet","sheet of gold foil","gold leaf sheet"]}
 {"name":"graph","says":"a line going up and down across two axes on squared paper","words":["line chart"]}
-{"name":"history-book","says":"an old book with a castle on the cover","words":[]}
-{"name":"hundred-square","says":"a square grid of numbers from one to a hundred","words":["100 square","hundred grid","hundreds chart","hundred chart","100 chart","100 grid","100s chart"]}
-{"name":"ink-pad","says":"an open flat tin with an inky pad for rubber stamps","words":["inking pad","stamp pad","stamping pad"]}
+{"name":"history-book","says":"an old book with a castle on the cover","words":["book about history","book of history"]}
+{"name":"hundred-square","says":"a square grid of numbers from one to a hundred","words":["100 square","hundred grid","hundreds chart","hundred chart","100 chart","100 grid","100s chart","100 number square"]}
+{"name":"ink-pad","says":"an open flat tin with an inky pad for rubber stamps","words":["inking pad","stamp pad","stamping pad","stamp ink pad","rubber stamp pad","ink stamp pad","rubber stamp ink pad"]}
 {"name":"ink-roller","says":"a small roller with a handle, covered in ink for printing","words":["brayer","printing roller"]}
-{"name":"label","says":"a blank sticky label with a coloured border","words":[]}
-{"name":"library-card","says":"a small card with a book picture and a barcode","words":["library ticket","library pass"]}
-{"name":"list","says":"a sheet of paper with lines of things one under another","words":[]}
-{"name":"name-card","says":"a folded card standing up with a name on it","words":["place card","name tent","tent card"]}
-{"name":"note-card","says":"a small lined card for writing notes","words":["index card","record card"]}
+{"name":"label","says":"a blank sticky label with a coloured border","words":["sticky label","blank label","adhesive label","label sticker","blank sticky label","self adhesive label"]}
+{"name":"library-card","says":"a small card with a book picture and a barcode","words":["library ticket","library pass","library membership card","library id card"]}
+{"name":"list","says":"a sheet of paper with lines of things one under another","words":["written list","list on paper","paper list","list of items","list of things"]}
+{"name":"name-card","says":"a folded card standing up with a name on it","words":["place card","name tent","tent card","place name card","table name card","name place card","folded name card"]}
+{"name":"note-card","says":"a small lined card for writing notes","words":["index card","record card","lined index card","index note card","lined note card"]}
 {"name":"number-block","says":"a toy cube with a number on it","words":["number cube"]}
-{"name":"number-card","says":"a card with a big number on it","words":["digit card","numeral card"]}
-{"name":"number-grid","says":"a small square grid with numbers in the boxes","words":["grid of numbers"]}
-{"name":"origami-frog","says":"a green frog made of folded paper","words":["paper frog"]}
+{"name":"number-card","says":"a card with a big number on it","words":["digit card","numeral card","number flashcard"]}
+{"name":"number-grid","says":"a small square grid with numbers in the boxes","words":["grid of numbers","numbered grid","grid with numbers"]}
+{"name":"origami-frog","says":"a green frog made of folded paper","words":["paper frog","folded paper frog","frog origami","paper origami frog"]}
 {"name":"page","says":"a sheet of paper with lines of writing and a curled corner","words":["page facing up","page with curl"]}
-{"name":"paint-drop","says":"a shiny blob of coloured paint falling","words":["drop of paint","paint droplet","paint drip"]}
-{"name":"painting-apron","says":"an apron covered in bright splashes of paint","words":["paint splattered smock","art apron","paint apron","painting smock","art smock","paint smock"]}
-{"name":"paper-cone","says":"a sheet of paper rolled into a pointed cone","words":["cone of paper"]}
-{"name":"paper-scrap","says":"some small torn bits of paper","words":["paper scraps","scraps of paper","torn paper","bits of paper","paper bits"]}
+{"name":"paint-drop","says":"a shiny blob of coloured paint falling","words":["drop of paint","paint droplet","paint drip","droplet of paint","falling paint drop"]}
+{"name":"painting-apron","says":"an apron covered in bright splashes of paint","words":["paint splattered smock","art apron","paint apron","painting smock","art smock","paint smock","paint splattered apron"]}
+{"name":"paper-cone","says":"a sheet of paper rolled into a pointed cone","words":["cone of paper","rolled paper cone","cone made of paper"]}
+{"name":"paper-scrap","says":"some small torn bits of paper","words":["paper scraps","scraps of paper","torn paper","bits of paper","paper bits","torn paper scraps","torn paper bits"]}
 {"name":"paper-tape","says":"a roll of tape made of paper","words":["paper sticky tape","gummed paper tape"]}
-{"name":"paper-trimmer","says":"a flat board with a long blade arm for cutting paper straight","words":["paper cutter","paper guillotine"]}
-{"name":"pen-nib","says":"a pointed black pen nib with a slit down the middle","words":["black nib","nib","fountain pen nib","dip pen nib"]}
-{"name":"poem","says":"a page of short lines in verses with a quill","words":["poetry"]}
-{"name":"pop-up-book","says":"an open book with a paper castle standing up out of it","words":[]}
-{"name":"portrait","says":"a framed painting of a person's head and shoulders","words":["painted portrait","portrait painting"]}
-{"name":"pottery","says":"a handmade clay pot and bowl with painted stripes","words":["pottery piece","ceramics","earthenware"]}
+{"name":"paper-trimmer","says":"a flat board with a long blade arm for cutting paper straight","words":["paper cutter","paper guillotine","guillotine paper cutter","paper cutting guillotine"]}
+{"name":"pen-nib","says":"a pointed black pen nib with a slit down the middle","words":["black nib","nib","fountain pen nib","dip pen nib","ink pen nib"]}
+{"name":"poem","says":"a page of short lines in verses with a quill","words":["poetry","page of poetry","poetry page","poem page","poem on paper"]}
+{"name":"pop-up-book","says":"an open book with a paper castle standing up out of it","words":["pop up castle book","3d pop up book"]}
+{"name":"portrait","says":"a framed painting of a person's head and shoulders","words":["painted portrait","portrait painting","framed portrait","framed portrait painting","head and shoulders portrait"]}
+{"name":"pottery","says":"a handmade clay pot and bowl with painted stripes","words":["pottery piece","ceramics","earthenware","clay pottery","handmade pottery","ceramic pottery"]}
 {"name":"prayer-book","says":"a small closed book with a ribbon marker and praying hands","words":["book of prayers"]}
-{"name":"questionnaire","says":"a sheet of questions with boxes to tick","words":["survey form","survey sheet","tick box form"]}
-{"name":"quran","says":"a green holy book with gold patterns on the cover","words":["koran"]}
-{"name":"ribbon","says":"a curly length of red ribbon","words":[]}
+{"name":"questionnaire","says":"a sheet of questions with boxes to tick","words":["survey form","survey sheet","tick box form","questionnaire form","questionnaire sheet","survey questionnaire"]}
+{"name":"quran","says":"a green holy book with gold patterns on the cover","words":["koran","holy quran","quran book","holy koran","koran book","islamic holy book","al quran"]}
+{"name":"ribbon","says":"a curly length of red ribbon","words":["curly ribbon","curling ribbon","length of ribbon"]}
 {"name":"school-photo","says":"a framed photo of a smiling child in school uniform","words":["school picture","school portrait"]}
-{"name":"sequin","says":"some tiny shiny discs with a hole in the middle","words":["spangle"]}
-{"name":"slide-rule","says":"a long ruler with number scales and a sliding middle strip","words":["slipstick","sliding rule"]}
+{"name":"sequin","says":"some tiny shiny discs with a hole in the middle","words":["spangle","sequin disc","shiny sequin","sparkly sequin","craft sequin"]}
+{"name":"slide-rule","says":"a long ruler with number scales and a sliding middle strip","words":["slipstick","sliding rule","slide rule calculator","logarithmic slide rule"]}
 {"name":"sorting-tray","says":"a tray split into sections holding little things of each kind","words":["sorter tray","compartment tray","divided tray","sectioned tray"]}
 {"name":"split-pin","says":"a brass pin with a round head and two legs that open out","words":["paper fastener","brad","brass fastener"]}
-{"name":"sticker","says":"a bright star sticker with one corner peeling up","words":[]}
-{"name":"tissue-paper","says":"some thin crinkly sheets of coloured paper","words":["gift tissue"]}
-{"name":"tracing-paper","says":"a see-through sheet laid over a drawing to copy it","words":["trace paper"]}
-{"name":"ballpoint-tip","says":"close-up of a ballpoint pen tip with its tiny metal ball","words":["ball tip","ballpoint pen tip"]}
-{"name":"felt-cut-out","says":"a flower shape cut out of thick coloured felt","words":["felt shape","felt shapes","felt flower"]}
-{"name":"rhyme-scheme","says":"lined paper with short lines each ending in a coloured letter A or B, as ABAB","words":["rhyme chart","rhyme pattern","abab"]}
-{"name":"abc-letters","says":"big bright capital letters A, B and C side by side","words":["alphabet","abc","letters of the alphabet"]}
-{"name":"viewfinder-card","says":"piece of card with a small rectangular window cut in the middle","words":["viewfinder","viewing frame","art viewfinder"]}
+{"name":"sticker","says":"a bright star sticker with one corner peeling up","words":["peeling sticker","star shaped sticker"]}
+{"name":"tissue-paper","says":"some thin crinkly sheets of coloured paper","words":["gift tissue","tissue paper sheet","sheet of tissue paper","wrapping tissue","coloured tissue paper","colored tissue paper"]}
+{"name":"tracing-paper","says":"a see-through sheet laid over a drawing to copy it","words":["trace paper","tracing paper sheet","sheet of tracing paper"]}
+{"name":"ballpoint-tip","says":"close-up of a ballpoint pen tip with its tiny metal ball","words":["ball tip","ballpoint pen tip","ballpoint pen point","pen ball tip","ballpoint point"]}
+{"name":"felt-cut-out","says":"a flower shape cut out of thick coloured felt","words":["felt shape","felt shapes","felt flower","felt flower cutout","felt flower shape","cut felt flower"]}
+{"name":"rhyme-scheme","says":"lined paper with short lines each ending in a coloured letter A or B, as ABAB","words":["rhyme chart","rhyme pattern","abab","abab rhyme scheme","rhyme scheme chart"]}
+{"name":"abc-letters","says":"big bright capital letters A, B and C side by side","words":["alphabet","abc","letters of the alphabet","letters abc","abc alphabet"]}
+{"name":"viewfinder-card","says":"piece of card with a small rectangular window cut in the middle","words":["viewfinder","viewing frame","art viewfinder","card viewfinder","cardboard viewfinder","paper viewfinder"]}
 {"name":"card-slot","says":"piece of card with one long thin slot cut through it","words":["slot","cut slot","slot in card"]}
 {"name":"lever-picture-card","says":"picture card with a card strip lever that moves one part","words":["moving picture card","moving card","lever card"]}
 {"name":"wind-sculpture","says":"tall sculpture like a billowing sail of bright patterned fabric","words":["sail sculpture"]}
 {"name":"paper-cutting","says":"a red paper picture cut out for Chinese New Year","words":["paper cuttings","chinese paper cutting","jianzhi","window flower"]}
-{"name":"pookalam","says":"a round pattern of flower petals made for Onam","words":["onam pookalam","athapookalam","flower rangoli","flower carpet","petal pattern"]}
-{"name":"animal-glue-block","says":"amber slab of animal hide glue","words":["glue block","block of glue","hide glue","animal glue"]}
+{"name":"pookalam","says":"a round pattern of flower petals made for Onam","words":["onam pookalam","athapookalam","flower rangoli","flower carpet","petal pattern","pookkalam","onam flower carpet","onam rangoli"]}
+{"name":"animal-glue-block","says":"amber slab of animal hide glue","words":["glue block","block of glue","hide glue","animal glue","hide glue block","block of hide glue"]}
 {"name":"hare-painting","says":"a framed watercolour of a brown hare crouching, like Durer's Young Hare","words":["young hare","durer hare","painting of a hare"]}
-{"name":"rhinoceros-woodcut","says":"a black and white woodcut print on paper of an armour-plated rhinoceros (Durer)","words":["rhinoceros woodcut print","rhino woodcut","durer rhinoceros","rhinoceros print"]}
-{"name":"papel-picado","says":"bright cut paper flags strung on a line","words":["paper banner","cut paper bunting","paper flags","punched paper","mexican paper flags","mexican bunting"]}
-{"name":"manga","says":"a Japanese comic book","words":["manga book","manga comic","japanese comic"]}
+{"name":"rhinoceros-woodcut","says":"a black and white woodcut print on paper of an armour-plated rhinoceros (Durer)","words":["rhinoceros woodcut print","rhino woodcut","durer rhinoceros","rhinoceros print","durer rhino","rhino woodcut print","durers rhinoceros","rhinoceros woodblock print"]}
+{"name":"papel-picado","says":"bright cut paper flags strung on a line","words":["paper banner","cut paper bunting","paper flags","punched paper","mexican paper flags","mexican bunting","papel picado banner","papel picado flags"]}
+{"name":"manga","says":"a Japanese comic book","words":["manga book","manga comic","japanese comic","manga comic book","manga volume","japanese comic book","japanese manga"]}
 {"name":"t-square","says":"a long T-shaped ruler for technical drawing","words":["tee square","drafting square","drawing t square"]}
 {"name":"mural","says":"a big painting on a wall","words":["wall painting","wall art","street mural","painted wall"]}
 {"name":"dot-painting","says":"an Aboriginal painting made of many dots","words":["aboriginal dot painting","dot art","aboriginal art"]}
