@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (266 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (272 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -194,7 +194,13 @@ Rapunzel with her long golden braid (read as a princess), Odin with his eye patc
 King Arthur in his crown beside the sword in the stone (read as a king), Jack Frost in icy blue with
 snowflakes (read as someone in pyjamas), Cinderella in a pale blue gown with a glass slipper (read
 as a bride or Ophelia) and Frankenstein's monster with a flat top and bolts in the neck (read as
-someone dressed in black).
+someone dressed in black). So are Captain Hook in his red coat with a hook for a hand (read as a
+pirate or a musketeer), Little Bo Peep in her bonnet with a crook (read as a shepherdess), the Pied
+Piper in his coat of two colours with a pipe and a rat (read as a jester), Humpty Dumpty as an egg
+on a brick wall (read as someone in a parka by an igloo), Thor with his hammer and winged helmet
+(read as a Viking), Hercules in a lion's skin with a club (read as a caveman), Artemis with her bow
+and a crescent moon (read as an archer), and costumes of a tomato (read as a strawberry) and a die
+(read as a polar bear or a Dalmatian).
 
 ## What happens
 
