@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (118 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (123 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -87,7 +87,14 @@ purple, white and green (read as a witch beside one, and in a straw hat as dress
 conductor with only a baton was read as a magician, and is known with a musical note in the air
 beside the head. Held back as well: a reporter (in a trench coat and a fedora with a press card,
 read as a detective; in shirtsleeves and a waistcoat, known by only one reader) and a photographer
-(a camera at the chest read as a bow tie, and held up to the eye as a diver's mask or a welder's).
+(a camera at the chest read as a bow tie, and held up to the eye as a diver's mask or a welder's). A
+fairy's bright wings low beside the arms were read as a cheerleader's pom-poms, and are known pale,
+rising beside the head; an ice hockey player in a red and white striped jersey and a white helmet
+was read as a sailor or a gondolier, and is known in blue with a black helmet. Held back too: a
+Viking with a round shield and an axe (one reader saw a medieval knight), a Maasai shuka with a
+beaded collar (known by one reader; the other read Scottish tartan), a Sami gákti (read as Andean or
+Mexican dress), a baseball player (in pinstripes read as a referee, in plain whites as a cricketer)
+and a flight attendant (read as a police or military officer).
 
 ## What happens
 
