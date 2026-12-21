@@ -43,7 +43,7 @@
 {"name":"exam-paper","says":"an exam paper with questions and answer lines","words":["test paper","exam","test sheet","question paper","examination paper","exam sheet","exam question paper"]}
 {"name":"school-report","says":"a school report","words":["report card","report","grades","end of term report","test report","report sheet","school report card","student report card"]}
 {"name":"school-timetable","says":"a school timetable: a grid of lessons for the week","words":["class timetable","lesson timetable","class schedule","weekly timetable","lesson schedule","student timetable","weekly class schedule"]}
-{"name":"flashcards","says":"a few revision flashcards","words":["revision cards","cue cards","index cards","flashcard","study cards","revision flashcards","study flashcards"]}
+{"name":"flashcards","says":"a few revision flashcards","words":["revision cards","cue cards","index cards","flashcard","study cards","revision flashcards","study flashcards","word card"]}
 {"name":"revision-notes","says":"a page of notes with highlighted lines and a sticky tab","words":["study notes","class notes","lecture notes","memo","highlighted notes","page of notes","notes page"]}
 {"name":"school-desk","says":"a school desk with its chair","words":["pupils desk","classroom desk","desk and chair","student desk","school desk and chair","classroom desk and chair","student desk and chair"]}
 {"name":"lunchbox","says":"a lunchbox with a sandwich and an apple inside","words":["packed lunch","sandwich box","packed lunch box","school lunchbox","kids lunchbox"]}

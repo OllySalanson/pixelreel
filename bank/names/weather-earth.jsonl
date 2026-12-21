@@ -117,7 +117,7 @@
 {"name":"gold-nugget","says":"a nugget of gold","words":["nugget","gold","nugget of gold","raw gold nugget"]}
 {"name":"geode","says":"a geode split open to show its crystals","words":["crystal geode","geode rock","open geode","split geode"]}
 {"name":"amber-fossil","says":"a lump of amber with an insect inside","words":["amber mosquito","mosquito in amber","insect in amber","bug in amber","fossil in amber","insect trapped in amber","amber with insect"]}
-{"name":"ore","says":"a lump of rock with metal in it","words":["metal ore","iron ore"]}
+{"name":"ore","says":"a lump of rock with metal in it","words":["metal ore","iron ore","nickel ore"]}
 {"name":"granite","says":"a speckled lump of granite","words":["granite rock","granite stone","piece of granite","lump of granite","granite chunk","granite sample"]}
 {"name":"sandstone","says":"a lump of sandstone in layers","words":["sandstone rock","piece of sandstone","lump of sandstone","sandstone sample"]}
 {"name":"marble-block","says":"a block of white marble with veins","words":["block of marble","marble stone","marble rock","veined marble","chunk of marble","piece of marble"]}

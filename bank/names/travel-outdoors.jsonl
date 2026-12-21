@@ -136,11 +136,11 @@
 {"name":"map-of-africa","says":"the shape of Africa on a map","words":["africa map","africa outline","outline of africa","africa continent map"]}
 {"name":"map-of-asia","says":"the shape of Asia on a map","words":["asia map","asia outline","outline of asia","asia continent map"]}
 {"name":"map-of-europe","says":"the shape of Europe on a map","words":["europe map","europe outline","outline of europe","europe continent map"]}
-{"name":"map-of-south-america","says":"the shape of South America on a map","words":["south america map","south america outline","outline of south america","south america continent map"]}
+{"name":"map-of-south-america","says":"the shape of South America on a map","words":["south america map","south america outline","outline of south america","south america continent map","south america"]}
 {"name":"map-of-north-america","says":"the shape of North America on a map","words":["north america map","north america outline","outline of north america","north america continent map"]}
 {"name":"map-of-the-middle-east","says":"the shape of the Middle East on a map","words":["middle east map","map of middle east","middle east outline","middle east region map"]}
 {"name":"map-of-ireland","says":"the shape of Ireland on a map","words":["ireland map","ireland outline","outline of ireland","island of ireland map"]}
-{"name":"map-of-the-usa","says":"the shape of the United States on a map","words":["usa map","map of america","map of the united states","united states map","us map","map of usa","map of the us"]}
+{"name":"map-of-the-usa","says":"the shape of the United States on a map","words":["usa map","map of america","map of the united states","united states map","us map","map of usa","map of the us","america map"]}
 {"name":"map-of-canada","says":"the shape of Canada on a map","words":["canada map","canada outline","outline of canada"]}
 {"name":"map-of-mexico","says":"the shape of Mexico on a map","words":["mexico map","mexico outline","outline of mexico"]}
 {"name":"map-of-brazil","says":"the shape of Brazil on a map","words":["brazil map","brazil outline","outline of brazil"]}
@@ -164,7 +164,7 @@
 {"name":"map-of-israel","says":"the shape of Israel on a map","words":["israel map"]}
 {"name":"map-of-saudi-arabia","says":"the shape of Saudi Arabia on a map","words":["saudi arabia map","saudi arabia outline","outline of saudi arabia","shape of saudi arabia","saudi arabia shape","saudi arabia silhouette","saudi map"]}
 {"name":"map-of-iran","says":"the shape of Iran on a map","words":["iran map","iran outline","outline of iran","shape of iran","iran shape","iran silhouette","iran country map"]}
-{"name":"map-of-india","says":"the shape of India on a map","words":["india map","india outline","outline of india","shape of india","india shape","india silhouette","india country map"]}
+{"name":"map-of-india","says":"the shape of India on a map","words":["india map","india outline","outline of india","shape of india","india shape","india silhouette","india country map","indian map"]}
 {"name":"map-of-pakistan","says":"the shape of Pakistan on a map","words":["pakistan map","pakistan outline","outline of pakistan","shape of pakistan","pakistan shape","pakistan silhouette","pakistan country map"]}
 {"name":"map-of-china","says":"the shape of China on a map","words":["china map","china outline","outline of china","shape of china","china country map","china country outline"]}
 {"name":"map-of-japan","says":"the shape of Japan on a map","words":["japan map","japan outline","outline of japan","shape of japan","japan shape","japan silhouette","japan country map"]}
@@ -174,7 +174,7 @@
 {"name":"map-of-philippines","says":"the shape of Philippines on a map","words":["philippines map","philippines outline","outline of the philippines","shape of the philippines","philippines shape","philippines silhouette","philippines country map"]}
 {"name":"map-of-australia","says":"the shape of Australia on a map","words":["australia map","australia outline","outline of australia","shape of australia","australia shape","australia silhouette","australia country map"]}
 {"name":"map-of-new-zealand","says":"the shape of New Zealand on a map","words":["new zealand map","aotearoa map","map of aotearoa","new zealand outline","outline of new zealand","shape of new zealand","new zealand shape","new zealand silhouette"]}
-{"name":"map-of-cuba","says":"the shape of Cuba on a map","words":["cuba map","cuba outline","outline of cuba","shape of cuba","cuba shape","cuba silhouette","cuba country map"]}
+{"name":"map-of-cuba","says":"the shape of Cuba on a map","words":["cuba map","cuba outline","outline of cuba","shape of cuba","cuba shape","cuba silhouette","cuba country map","cuba island"]}
 {"name":"map-of-iceland","says":"the shape of Iceland on a map","words":["iceland map","iceland outline","outline of iceland","shape of iceland","iceland shape","iceland silhouette","iceland country map"]}
 {"name":"map-of-poland","says":"the shape of Poland on a map","words":["poland map","poland outline","outline of poland","shape of poland","poland shape","poland silhouette","poland country map"]}
 {"name":"map-of-greenland","says":"the shape of Greenland on a map","words":["greenland map","greenland outline","outline of greenland","shape of greenland","greenland shape","greenland silhouette","greenland island map"]}

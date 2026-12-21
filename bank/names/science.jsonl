@@ -2,7 +2,7 @@
 {"name":"test-tube","says":"a test tube","words":["test tubes","acid tube","corked tube","test tube held","glass test tube","lab test tube","chemistry test tube"]}
 {"name":"magnet","says":"a horseshoe magnet","words":["horseshoe magnet","u shaped magnet","horseshoe shaped magnet"]}
 {"name":"beaker","says":"a glass beaker","words":["water beaker","beaker of liquid"]}
-{"name":"conical-flask","says":"a conical flask","words":["flask","erlenmeyer flask","lab flask","erlenmeyer","fizzing flask","chemical flask"]}
+{"name":"conical-flask","says":"a conical flask","words":["flask","erlenmeyer flask","lab flask","erlenmeyer","fizzing flask","chemical flask","science flask","laboratory flask"]}
 {"name":"atom","says":"an atom","words":["atom core","atom model","atom symbol","gas atom","chlorine atom","atom diagram"]}
 {"name":"molecule","says":"a molecule","words":["molecules","molecule model","molecular model"]}
 {"name":"circuit","says":"a battery, wires and a bulb joined in a circuit","words":["electric circuit","simple circuit","battery and bulb"]}
@@ -110,7 +110,7 @@
 {"name":"oscilloscope","says":"an oscilloscope showing a wave","words":["scope","wave screen","oscilloscope screen","oscilloscope display","cathode ray oscilloscope"]}
 {"name":"tin-can-telephone","says":"a telephone made of two tin cans and string","words":["string telephone","tin can phone","cup and string phone","string phone","tin cans and string","cans and string","can telephone"]}
 {"name":"radar-screen","says":"a radar screen with its sweeping line","words":["radar","radar display","radar sweep","radar scope","radar monitor"]}
-{"name":"double-slit","says":"a screen with two slits and the bands of light behind","words":["double slit experiment","two slit experiment","youngs slits","youngs experiment","youngs double slit experiment","double slit interference","double slit diffraction"]}
+{"name":"double-slit","says":"a screen with two slits and the bands of light behind","words":["double slit experiment","two slit experiment","youngs slits","youngs experiment","youngs double slit experiment","double slit interference","double slit diffraction","double slit barrier"]}
 {"name":"archimedes-screw","says":"a screw in a tube that lifts water","words":["screw pump","water screw","archimedean screw","archimedes screw pump","archimedes water screw","archimedean screw pump"]}
 {"name":"bottle-rocket","says":"a rocket made from a plastic bottle","words":["water rocket","pop bottle rocket"]}
 {"name":"ball-bearing","says":"a ball bearing ring","words":["bearing","bearings","ball bearing ring"]}
