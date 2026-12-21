@@ -1,109 +1,109 @@
-{"name":"crescent-moon","says":"a crescent moon","words":["sliver of moon","crescent","new moon face","waning crescent moon","waxing crescent moon","crescent moon icon"]}
+{"name":"crescent-moon","says":"a crescent moon","words":["sliver of moon","crescent","new moon face","waning crescent moon","waxing crescent moon","crescent moon icon","moon crescent"]}
 {"name":"earth","says":"the Earth seen from space","words":["planet earth","the earth","blue planet","earth africa europe","earth america","earth asia oceania","our planet"]}
 {"name":"mars","says":"the planet Mars","words":["red planet","planet mars"]}
 {"name":"jupiter","says":"the planet Jupiter","words":[]}
-{"name":"saturn","says":"the planet Saturn with its rings","words":["ringed planet"]}
+{"name":"saturn","says":"the planet Saturn with its rings","words":["ringed planet","planet saturn","saturn planet","saturn with rings"]}
 {"name":"venus","says":"the planet Venus","words":["evening star","morning star"]}
-{"name":"planet-mercury","says":"the planet Mercury","words":[]}
-{"name":"uranus","says":"the planet Uranus","words":[]}
+{"name":"planet-mercury","says":"the planet Mercury","words":["mercury planet"]}
+{"name":"uranus","says":"the planet Uranus","words":["planet uranus","uranus planet"]}
 {"name":"neptune","says":"the planet Neptune","words":[]}
 {"name":"pluto","says":"the dwarf planet Pluto","words":["dwarf planet"]}
 {"name":"planet","says":"a planet","words":[]}
-{"name":"solar-system","says":"the Sun with its planets going round it","words":["the solar system","planets round the sun"]}
+{"name":"solar-system","says":"the Sun with its planets going round it","words":["the solar system","planets round the sun","sun and planets","solar system diagram","planets orbiting the sun","planets around the sun"]}
 {"name":"full-moon","says":"a full moon","words":["round moon","full moon face"]}
 {"name":"half-moon","says":"a half moon","words":["quarter moon","first quarter moon","last quarter moon","half lit moon","first quarter moon face","last quarter moon face"]}
-{"name":"gibbous-moon","says":"a moon that is nearly full","words":["gibbous","nearly full moon","waning gibbous moon","waxing gibbous moon"]}
-{"name":"moon-phases","says":"the phases of the Moon in a row","words":["phases of the moon","lunar phases","lunar cycle"]}
-{"name":"comet","says":"a comet with its tail","words":["comet spark"]}
-{"name":"asteroid","says":"an asteroid","words":["space rock","meteoroid"]}
+{"name":"gibbous-moon","says":"a moon that is nearly full","words":["gibbous","nearly full moon","waning gibbous moon","waxing gibbous moon","almost full moon"]}
+{"name":"moon-phases","says":"the phases of the Moon in a row","words":["phases of the moon","lunar phases","lunar cycle","moon phase chart","moon phase diagram","lunar phase chart"]}
+{"name":"comet","says":"a comet with its tail","words":["comet spark","comet with tail"]}
+{"name":"asteroid","says":"an asteroid","words":["space rock","meteoroid","asteroid rock"]}
 {"name":"galaxy","says":"a spiral galaxy","words":["spiral galaxy","galaxy disc"]}
-{"name":"black-hole","says":"a black hole","words":[]}
+{"name":"black-hole","says":"a black hole","words":["black hole in space"]}
 {"name":"satellite","says":"a satellite","words":["artificial satellite","communications satellite","beam satellite","defense satellite","spoutnik"]}
-{"name":"space-station","says":"a space station","words":["orbiting station","space lab"]}
-{"name":"astronaut-helmet","says":"an astronaut's helmet","words":["space helmet","astronauts helmet","fishbowl helmet"]}
-{"name":"astronaut","says":"an astronaut in a spacesuit","words":["cosmonaut","spaceman","spacewoman"]}
-{"name":"spacesuit","says":"an empty spacesuit","words":[]}
-{"name":"lunar-lander","says":"a lunar lander","words":["moon lander","lunar module","landing craft"]}
-{"name":"space-shuttle","says":"a space shuttle","words":["shuttle","spaceplane"]}
-{"name":"rover","says":"a rover for exploring a planet","words":["mars rover","planetary rover","mars curiosity","mars pathfinder"]}
-{"name":"ufo","says":"a flying saucer","words":["flying saucer","alien spaceship","alien spacecraft","unidentified flying object"]}
+{"name":"space-station","says":"a space station","words":["orbiting station","space lab","orbital space station","orbiting space station","orbital station"]}
+{"name":"astronaut-helmet","says":"an astronaut's helmet","words":["space helmet","astronauts helmet","fishbowl helmet","spacesuit helmet","astronaut space helmet"]}
+{"name":"astronaut","says":"an astronaut in a spacesuit","words":["cosmonaut","spaceman","spacewoman","astronaut in spacesuit"]}
+{"name":"spacesuit","says":"an empty spacesuit","words":["astronaut suit","astronaut spacesuit","empty spacesuit"]}
+{"name":"lunar-lander","says":"a lunar lander","words":["moon lander","lunar module","landing craft","lunar landing module","moon landing craft"]}
+{"name":"space-shuttle","says":"a space shuttle","words":["shuttle","spaceplane","space shuttle orbiter","shuttle orbiter"]}
+{"name":"rover","says":"a rover for exploring a planet","words":["mars rover","planetary rover","mars curiosity","mars pathfinder","space rover","planet rover","exploration rover"]}
+{"name":"ufo","says":"a flying saucer","words":["flying saucer","alien spaceship","alien spacecraft","unidentified flying object","alien ship","alien saucer","ufo spaceship"]}
 {"name":"shooting-star","says":"a shooting star","words":["meteor","falling star","burning meteor","fragmented meteor"]}
-{"name":"meteor-shower","says":"a shower of shooting stars","words":["shooting stars"]}
-{"name":"meteorite","says":"a rock that has fallen from space","words":["fallen meteor"]}
-{"name":"asteroid-belt","says":"a band of asteroids","words":["belt of asteroids"]}
-{"name":"impact-crater","says":"a crater made by a rock from space","words":["moon crater","meteor crater"]}
-{"name":"orbit","says":"a planet on its path round a star","words":["orbit path","orbit ring","moon orbit","lunar orbit"]}
-{"name":"earth-orbiting-sun","says":"the Earth going round the Sun","words":["earth going round the sun","earths orbit","earth around the sun","earth revolving around the sun"]}
-{"name":"earth-and-moon","says":"the Moon going round the Earth","words":["moon going round the earth","moons orbit","moon orbiting the earth","orbit of the moon","moon around the earth"]}
-{"name":"earth-axis","says":"the Earth tilted on its axis","words":["tilted earth","earths tilt","earths axis","axial tilt","tilt of the earth","axis of the earth","earth on its axis"]}
-{"name":"day-and-night","says":"the Earth half in sunlight and half in shadow","words":["half lit earth","night side of the earth","night and day"]}
-{"name":"earthrise","says":"the Earth rising over the Moon's horizon","words":["earth from the moon","earth rising over the moon","earth seen from the moon"]}
-{"name":"solar-eclipse","says":"the Moon covering the Sun","words":["eclipse of the sun","total eclipse","eclipse","sun eclipse","moon blocking the sun","moon covering the sun"]}
-{"name":"lunar-eclipse","says":"the Moon turned red in the Earth's shadow","words":["eclipse of the moon","blood moon","moon eclipse","earths shadow on the moon"]}
-{"name":"solar-flare","says":"a flare leaping from the Sun","words":["sun flare","solar storm","flare from the sun"]}
+{"name":"meteor-shower","says":"a shower of shooting stars","words":["shooting stars","shower of meteors","shower of shooting stars"]}
+{"name":"meteorite","says":"a rock that has fallen from space","words":["fallen meteor","meteorite rock","fallen meteorite"]}
+{"name":"asteroid-belt","says":"a band of asteroids","words":["belt of asteroids","band of asteroids","main asteroid belt"]}
+{"name":"impact-crater","says":"a crater made by a rock from space","words":["moon crater","meteor crater","asteroid crater","meteorite crater","meteorite impact crater","asteroid impact crater"]}
+{"name":"orbit","says":"a planet on its path round a star","words":["orbit path","orbit ring","moon orbit","lunar orbit","orbital path","planet orbit","planetary orbit","orbit diagram"]}
+{"name":"earth-orbiting-sun","says":"the Earth going round the Sun","words":["earth going round the sun","earths orbit","earth around the sun","earth revolving around the sun","earth orbiting the sun","earth circling the sun","earths orbit around the sun"]}
+{"name":"earth-and-moon","says":"the Moon going round the Earth","words":["moon going round the earth","moons orbit","moon orbiting the earth","orbit of the moon","moon around the earth","moon circling the earth","moon going around the earth"]}
+{"name":"earth-axis","says":"the Earth tilted on its axis","words":["tilted earth","earths tilt","earths axis","axial tilt","tilt of the earth","axis of the earth","earth on its axis","earths axial tilt"]}
+{"name":"day-and-night","says":"the Earth half in sunlight and half in shadow","words":["half lit earth","night side of the earth","night and day","earth day and night","earth half in shadow"]}
+{"name":"earthrise","says":"the Earth rising over the Moon's horizon","words":["earth from the moon","earth rising over the moon","earth seen from the moon","earth rising above the moon","earth over the lunar horizon"]}
+{"name":"solar-eclipse","says":"the Moon covering the Sun","words":["eclipse of the sun","total eclipse","eclipse","sun eclipse","moon blocking the sun","moon covering the sun","total solar eclipse","eclipsed sun"]}
+{"name":"lunar-eclipse","says":"the Moon turned red in the Earth's shadow","words":["eclipse of the moon","blood moon","moon eclipse","earths shadow on the moon","total lunar eclipse","eclipsed moon","moon in earths shadow"]}
+{"name":"solar-flare","says":"a flare leaping from the Sun","words":["sun flare","solar storm","flare from the sun","flare on the sun"]}
 {"name":"sunspot","says":"a dark spot on the Sun","words":["spot on the sun","dark spot on the sun"]}
-{"name":"sun-layers","says":"the Sun cut open to show its layers","words":["inside of the sun","sun cross section","suns core","layers of the sun","structure of the sun","inside the sun"]}
-{"name":"sunrise","says":"the Sun coming up over the horizon","words":["dawn","rising sun","sun up","sunrise over mountains","daybreak","break of day"]}
-{"name":"sunset","says":"the Sun going down in a red sky","words":["setting sun","dusk","sundown","sun going down"]}
-{"name":"sun-path","says":"the Sun's arc across the sky in a day","words":["suns path","path of the sun","arc of the sun","suns arc","sun moving across the sky","suns movement across the sky"]}
-{"name":"northern-lights","says":"the northern lights","words":["aurora","aurora borealis","southern lights","polar lights"]}
-{"name":"night-sky","says":"a night sky full of stars","words":["starry sky","stars at night","starry night","night with stars","starlit sky","sky at night"]}
-{"name":"milky-way","says":"the Milky Way across the night sky","words":["band of stars"]}
-{"name":"constellation","says":"a constellation, stars joined by lines","words":["star pattern","stars joined by lines"]}
-{"name":"plough-constellation","says":"the Plough, seven stars shaped like a pan","words":["the plough","big dipper","saucepan stars","ursa major","great bear"]}
-{"name":"orion-constellation","says":"the constellation Orion, the hunter","words":["orion","the hunter"]}
-{"name":"southern-cross","says":"the Southern Cross, four stars in a cross","words":["crux"]}
-{"name":"north-star","says":"the North Star","words":["pole star","polaris","northern star"]}
+{"name":"sun-layers","says":"the Sun cut open to show its layers","words":["inside of the sun","sun cross section","suns core","layers of the sun","structure of the sun","inside the sun","sun cutaway","cutaway of the sun"]}
+{"name":"sunrise","says":"the Sun coming up over the horizon","words":["dawn","rising sun","sun up","sunrise over mountains","daybreak","break of day","sun rising","sun coming up"]}
+{"name":"sunset","says":"the Sun going down in a red sky","words":["setting sun","dusk","sundown","sun going down","sun setting","sunset sky"]}
+{"name":"sun-path","says":"the Sun's arc across the sky in a day","words":["suns path","path of the sun","arc of the sun","suns arc","sun moving across the sky","suns movement across the sky","suns daily path","suns path across the sky"]}
+{"name":"northern-lights","says":"the northern lights","words":["aurora","aurora borealis","southern lights","polar lights","aurora lights"]}
+{"name":"night-sky","says":"a night sky full of stars","words":["starry sky","stars at night","starry night","night with stars","starlit sky","sky at night","star filled sky","sky full of stars"]}
+{"name":"milky-way","says":"the Milky Way across the night sky","words":["band of stars","milky way in the night sky","milky way band"]}
+{"name":"constellation","says":"a constellation, stars joined by lines","words":["star pattern","stars joined by lines","star constellation","constellation of stars","stars connected by lines"]}
+{"name":"plough-constellation","says":"the Plough, seven stars shaped like a pan","words":["the plough","big dipper","saucepan stars","ursa major","great bear","big dipper constellation","ursa major constellation"]}
+{"name":"orion-constellation","says":"the constellation Orion, the hunter","words":["orion","the hunter","orion the hunter","constellation of orion"]}
+{"name":"southern-cross","says":"the Southern Cross, four stars in a cross","words":["crux","southern cross constellation","crux constellation","southern cross stars"]}
+{"name":"north-star","says":"the North Star","words":["pole star","polaris","northern star","polaris star","north pole star"]}
 {"name":"zodiac-wheel","says":"a wheel of the twelve star signs","words":["zodiac","star signs","signs of the zodiac","asterisk","star sign"]}
-{"name":"star-cluster","says":"a cluster of stars","words":["cluster of stars"]}
-{"name":"binary-stars","says":"a pair of stars circling each other","words":["double star","binary star","twin stars","stars orbiting each other","two stars circling each other"]}
+{"name":"star-cluster","says":"a cluster of stars","words":["cluster of stars","stellar cluster"]}
+{"name":"binary-stars","says":"a pair of stars circling each other","words":["double star","binary star","twin stars","stars orbiting each other","two stars circling each other","binary star system","two stars orbiting each other"]}
 {"name":"red-giant","says":"a red giant star","words":["giant star","red giant star"]}
 {"name":"white-dwarf","says":"a white dwarf star","words":["dwarf star","white dwarf star"]}
 {"name":"neutron-star","says":"a neutron star","words":[]}
-{"name":"pulsar","says":"a pulsar, a spinning star with two beams","words":[]}
-{"name":"supernova","says":"an exploding star","words":["exploding star","star explosion","supernova explosion","stellar explosion"]}
+{"name":"pulsar","says":"a pulsar, a spinning star with two beams","words":["pulsar star","spinning neutron star","rotating neutron star"]}
+{"name":"supernova","says":"an exploding star","words":["exploding star","star explosion","supernova explosion","stellar explosion","star exploding","supernova blast"]}
 {"name":"nebula","says":"a glowing cloud of gas and dust in space","words":["gas cloud","star nursery","dust cloud","nebulae","stellar nursery","space cloud","cloud of gas and dust","cloud in space"]}
-{"name":"planet-forming-disc","says":"a disc of dust round a young star","words":["dust disc","protoplanetary disc","planet forming disk","protoplanetary disk","dust disk","circumstellar disc","circumstellar disk"]}
+{"name":"planet-forming-disc","says":"a disc of dust round a young star","words":["dust disc","protoplanetary disc","planet forming disk","protoplanetary disk","dust disk","circumstellar disc","circumstellar disk","disc around a young star"]}
 {"name":"wormhole","says":"a wormhole","words":["tunnel through space","space tunnel","tunnel in space","einstein rosen bridge"]}
-{"name":"big-bang","says":"the Big Bang","words":["start of the universe","birth of the universe","beginning of the universe","origin of the universe","how the universe began"]}
-{"name":"exoplanet","says":"a planet round another star","words":["alien planet","extrasolar planet","planet around another star","planet orbiting another star"]}
-{"name":"moon-rock","says":"a piece of moon rock","words":["lunar rock","rock from the moon","lunar sample"]}
-{"name":"moon-footprint","says":"a boot print in moon dust","words":["boot print on the moon","footprint on the moon","lunar footprint","footprint in moon dust"]}
-{"name":"moon-flag","says":"a flag planted on the Moon","words":["flag on the moon","lunar flag","moon landing flag"]}
-{"name":"moon-buggy","says":"a moon buggy","words":["lunar rover","lunar roving vehicle","lunar buggy"]}
-{"name":"moon-base","says":"a base of domes on the Moon","words":["lunar base","space colony","space base","moon colony","lunar colony","lunar outpost"]}
+{"name":"big-bang","says":"the Big Bang","words":["start of the universe","birth of the universe","beginning of the universe","origin of the universe","how the universe began","big bang explosion"]}
+{"name":"exoplanet","says":"a planet round another star","words":["alien planet","extrasolar planet","planet around another star","planet orbiting another star","planet outside the solar system","planet beyond the solar system"]}
+{"name":"moon-rock","says":"a piece of moon rock","words":["lunar rock","rock from the moon","lunar sample","moon rock sample","lunar rock sample"]}
+{"name":"moon-footprint","says":"a boot print in moon dust","words":["boot print on the moon","footprint on the moon","lunar footprint","footprint in moon dust","boot print in moon dust","footprint on the lunar surface"]}
+{"name":"moon-flag","says":"a flag planted on the Moon","words":["flag on the moon","lunar flag","moon landing flag","flag on moon","apollo moon flag"]}
+{"name":"moon-buggy","says":"a moon buggy","words":["lunar rover","lunar roving vehicle","lunar buggy","apollo lunar rover","lunar rover vehicle"]}
+{"name":"moon-base","says":"a base of domes on the Moon","words":["lunar base","space colony","space base","moon colony","lunar colony","lunar outpost","moon outpost","moon settlement"]}
 {"name":"space-capsule","says":"a space capsule coming down under parachutes","words":["capsule","crew capsule","landing capsule","apollo capsule","health capsule","reentry capsule"]}
-{"name":"space-probe","says":"a space probe","words":["probe","deep space probe","unmanned spacecraft"]}
-{"name":"early-satellite","says":"a round early satellite with four aerials","words":["first satellite","sputnik","sputnik 1","first artificial satellite"]}
-{"name":"space-telescope","says":"a space telescope","words":["telescope in space","orbiting telescope","orbital telescope"]}
-{"name":"radio-telescope","says":"a radio telescope dish","words":["dish telescope","radio dish"]}
-{"name":"launch-pad","says":"a launch pad with its tower","words":["launch tower","launch site","launching pad"]}
+{"name":"space-probe","says":"a space probe","words":["probe","deep space probe","unmanned spacecraft","interplanetary probe","probe spacecraft","planetary probe"]}
+{"name":"early-satellite","says":"a round early satellite with four aerials","words":["first satellite","sputnik","sputnik 1","first artificial satellite","sputnik satellite","sputnik 1 satellite","first space satellite"]}
+{"name":"space-telescope","says":"a space telescope","words":["telescope in space","orbiting telescope","orbital telescope","space based telescope","orbiting observatory"]}
+{"name":"radio-telescope","says":"a radio telescope dish","words":["dish telescope","radio dish","radio telescope dish","radio astronomy dish"]}
+{"name":"launch-pad","says":"a launch pad with its tower","words":["launch tower","launch site","launching pad","rocket launch pad","rocket launch site","rocket launch tower"]}
 {"name":"rocket-engine","says":"a rocket engine","words":["rocket nozzle","rocket motor","thruster","rocket thruster"]}
-{"name":"rocket-booster","says":"a rocket booster","words":["booster","booster rocket"]}
+{"name":"rocket-booster","says":"a rocket booster","words":["booster","booster rocket","side booster","strap on booster"]}
 {"name":"rocket-stages","says":"a rocket split into its stages","words":["stages of a rocket","rocket sections","multistage rocket"]}
-{"name":"solar-sail","says":"a spacecraft with a solar sail","words":["light sail"]}
-{"name":"space-junk","says":"a cloud of space junk","words":["space debris","orbital debris","space trash","space garbage","space rubbish","orbital junk"]}
-{"name":"star-chart","says":"a star chart","words":["star map","sky map","sky chart","constellation map"]}
-{"name":"alien","says":"a little green alien","words":["extraterrestrial","martian","space alien","alien stare","alien warrior"]}
-{"name":"jetpack","says":"an astronaut's jet pack","words":["rocket pack"]}
-{"name":"space-food","says":"a pouch of space food","words":["astronaut food","space meal","astronaut meal"]}
-{"name":"eclipse-glasses","says":"a pair of eclipse glasses","words":["solar glasses","eclipse viewers","eclipse shades","solar viewing glasses"]}
-{"name":"blue-star","says":"a very hot star glowing blue in space","words":[]}
+{"name":"solar-sail","says":"a spacecraft with a solar sail","words":["light sail","solar sail spacecraft","solar sail ship","space sail","light sail spacecraft","solar sailing spacecraft"]}
+{"name":"space-junk","says":"a cloud of space junk","words":["space debris","orbital debris","space trash","space garbage","space rubbish","orbital junk","orbital trash","space junk cloud"]}
+{"name":"star-chart","says":"a star chart","words":["star map","sky map","sky chart","constellation map","constellation chart","celestial map","celestial chart","night sky map"]}
+{"name":"alien","says":"a little green alien","words":["extraterrestrial","martian","space alien","alien stare","alien warrior","green alien","little green alien"]}
+{"name":"jetpack","says":"an astronaut's jet pack","words":["rocket pack","astronaut jetpack","space jetpack","rocket backpack","jet backpack"]}
+{"name":"space-food","says":"a pouch of space food","words":["astronaut food","space meal","astronaut meal","space food pouch","astronaut food pouch","pouch of space food"]}
+{"name":"eclipse-glasses","says":"a pair of eclipse glasses","words":["solar glasses","eclipse viewers","eclipse shades","solar viewing glasses","solar eclipse glasses","eclipse viewing glasses","solar eclipse viewers"]}
+{"name":"blue-star","says":"a very hot star glowing blue in space","words":["hot blue star"]}
 {"name":"elliptical-galaxy","says":"a smooth oval glow made of lots of stars","words":["oval galaxy"]}
-{"name":"hatch","says":"a round metal door with a wheel handle","words":["airtight hatch","airlock door"]}
-{"name":"heat-shield","says":"a curved shield that stops a space capsule burning up","words":["thermal shield"]}
-{"name":"meteor-strike","says":"a flaming rock crashing into the ground","words":["meteor impact","meteorite strike","asteroid impact","meteorite impact","asteroid strike"]}
-{"name":"mission-badge","says":"a round cloth space badge with a rocket and stars","words":["mission patch","space patch","astronaut patch"]}
-{"name":"planet-core","says":"a planet cut open to show its glowing middle","words":["core of a planet","planetary core"]}
-{"name":"space-dome","says":"a glass dome with a home inside on a rocky planet","words":["habitat dome","colony dome"]}
-{"name":"space-pen","says":"a silver pen that writes while floating in space","words":["astronaut pen","zero gravity pen","zero g pen"]}
-{"name":"space-toilet","says":"a toilet with a suction hose for astronauts","words":["astronaut toilet","zero gravity toilet","zero g toilet","space loo"]}
-{"name":"spacecraft","says":"a small craft with solar panels flying in space","words":["tiny spacecraft","space vehicle"]}
-{"name":"spaceship","says":"a sleek spaceship with wings and glowing engines","words":["starfighter","starship"]}
+{"name":"hatch","says":"a round metal door with a wheel handle","words":["airtight hatch","airlock door","airlock hatch","spacecraft hatch"]}
+{"name":"heat-shield","says":"a curved shield that stops a space capsule burning up","words":["thermal shield","capsule heat shield","reentry heat shield","reentry shield","spacecraft heat shield"]}
+{"name":"meteor-strike","says":"a flaming rock crashing into the ground","words":["meteor impact","meteorite strike","asteroid impact","meteorite impact","asteroid strike","meteor crash","meteorite crash","asteroid crash"]}
+{"name":"mission-badge","says":"a round cloth space badge with a rocket and stars","words":["mission patch","space patch","astronaut patch","space mission patch","space mission badge"]}
+{"name":"planet-core","says":"a planet cut open to show its glowing middle","words":["core of a planet","planetary core","planet cross section","cutaway planet","inside of a planet","planetary interior"]}
+{"name":"space-dome","says":"a glass dome with a home inside on a rocky planet","words":["habitat dome","colony dome","dome habitat","domed habitat","dome colony","domed colony"]}
+{"name":"space-pen","says":"a silver pen that writes while floating in space","words":["astronaut pen","zero gravity pen","zero g pen","space ballpoint pen","zero gravity ballpoint pen"]}
+{"name":"space-toilet","says":"a toilet with a suction hose for astronauts","words":["astronaut toilet","zero gravity toilet","zero g toilet","space loo","space station toilet","toilet in space","spacecraft toilet","iss toilet"]}
+{"name":"spacecraft","says":"a small craft with solar panels flying in space","words":["tiny spacecraft","space vehicle","small spacecraft"]}
+{"name":"spaceship","says":"a sleek spaceship with wings and glowing engines","words":["starfighter","starship","sci fi spaceship","winged spaceship"]}
 {"name":"sunshield","says":"a wide layered silver sheet that shades a space telescope","words":[]}
-{"name":"insulation-layers","says":"a stack of thin shiny silver foil sheets, layered spacesuit insulation","words":["foil layer","insulation layer","foil layers","insulating layer","layers of insulation","multilayer insulation"]}
+{"name":"insulation-layers","says":"a stack of thin shiny silver foil sheets, layered spacesuit insulation","words":["foil layer","insulation layer","foil layers","insulating layer","layers of insulation","multilayer insulation","spacesuit insulation"]}
 {"name":"plasma-contactor","says":"a small metal cylinder device puffing out a glowing purple plasma cloud","words":[]}
-{"name":"protostar","says":"young star: a glowing orange ball of hot gas with a faint haze around it","words":["glowing ball","young star","baby star","newborn star","forming star"]}
-{"name":"universe","says":"the whole universe: dark space filled with many galaxies, stars and nebulae","words":["the universe","cosmos","whole universe"]}
+{"name":"protostar","says":"young star: a glowing orange ball of hot gas with a faint haze around it","words":["glowing ball","young star","baby star","newborn star","forming star","star being born","infant star"]}
+{"name":"universe","says":"the whole universe: dark space filled with many galaxies, stars and nebulae","words":["the universe","cosmos","whole universe","entire universe"]}
 {"name":"accretion-disc","says":"a glowing swirl of gas around a black hole","words":["accretion disk","black hole disc","gas disc"]}
 {"name":"alien-egg","says":"a big leathery alien egg, splitting open at the top","words":["alien eggs","space egg"]}
