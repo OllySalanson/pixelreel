@@ -1,53 +1,53 @@
-{"name":"angel-robe","says":"a long flowing white gown with a gold trim like an angel wears","words":["angel robes","angel gown","angel costume","angel outfit","angel fancy dress","angel dress"]}
-{"name":"angel-wing","says":"a pair of white feathery wings","words":["angel wings"]}
-{"name":"bigfoot","says":"a big hairy ape-like creature walking","words":["sasquatch"]}
-{"name":"broomstick","says":"a witch's broom with a bundle of twigs","words":["magic broom","witches broom","besom","flying broom"]}
-{"name":"devil","says":"a red devil with horns and a pointed tail","words":["demon","fiend"]}
-{"name":"dragon","says":"a winged dragon breathing fire","words":["red dragon"]}
+{"name":"angel-robe","says":"a long flowing white gown with a gold trim like an angel wears","words":["angel robes","angel gown","angel costume","angel outfit","angel fancy dress","angel dress","angelic robe"]}
+{"name":"angel-wing","says":"a pair of white feathery wings","words":["angel wings","pair of angel wings","angelic wings"]}
+{"name":"bigfoot","says":"a big hairy ape-like creature walking","words":["sasquatch","bigfoot creature","sasquatch creature","bigfoot monster"]}
+{"name":"broomstick","says":"a witch's broom with a bundle of twigs","words":["magic broom","witches broom","besom","flying broom","witch broomstick","flying broomstick","magic broomstick"]}
+{"name":"devil","says":"a red devil with horns and a pointed tail","words":["demon","fiend","devil character","devil figure","horned devil"]}
+{"name":"dragon","says":"a winged dragon breathing fire","words":["red dragon","fire breathing dragon","dragon creature","winged dragon","dragon monster","mythical dragon"]}
 {"name":"dragon-egg","says":"a large egg covered in shiny scales","words":["egg of a dragon"]}
-{"name":"dragon-head","says":"a scaly dragon's head with horns","words":["dragon face","dragons head"]}
-{"name":"fire-monster","says":"a monster made of orange flames with glowing eyes","words":["flame monster"]}
-{"name":"gargoyle","says":"a stone creature with wings crouching on a ledge","words":[]}
-{"name":"genie","says":"a genie swirling up out of smoke","words":["djinn","jinn","djinni","jinni"]}
-{"name":"ghost","says":"a white floating ghost with dark eyes","words":["floating ghost","spectre","ghost girl","specter","phantom"]}
-{"name":"goblin","says":"a small green goblin with big pointed ears","words":["goblin head"]}
-{"name":"golden-fleece","says":"a woolly sheepskin made of shining gold","words":["gold fleece"]}
-{"name":"griffin","says":"a beast with an eagle's head and a lion's body","words":["griffin symbol","gryphon","griffon"]}
-{"name":"angel-halo","says":"a glowing gold ring that floats above a head","words":["golden halo"]}
+{"name":"dragon-head","says":"a scaly dragon's head with horns","words":["dragon face","dragons head","head of a dragon"]}
+{"name":"fire-monster","says":"a monster made of orange flames with glowing eyes","words":["flame monster","fire elemental","flame creature","fire creature","flaming monster"]}
+{"name":"gargoyle","says":"a stone creature with wings crouching on a ledge","words":["gargoyle statue","stone gargoyle","gargoyle sculpture","gargoyle figure","gothic gargoyle"]}
+{"name":"genie","says":"a genie swirling up out of smoke","words":["djinn","jinn","djinni","jinni","genie of the lamp","lamp genie","magic genie"]}
+{"name":"ghost","says":"a white floating ghost with dark eyes","words":["floating ghost","spectre","ghost girl","specter","phantom","spooky ghost","ghostly figure"]}
+{"name":"goblin","says":"a small green goblin with big pointed ears","words":["goblin head","goblin creature","goblin monster","fantasy goblin"]}
+{"name":"golden-fleece","says":"a woolly sheepskin made of shining gold","words":["gold fleece","fleece of gold","golden sheepskin","golden ram fleece"]}
+{"name":"griffin","says":"a beast with an eagle's head and a lion's body","words":["griffin symbol","gryphon","griffon","griffin creature","griffin beast","mythical griffin","gryphon creature"]}
+{"name":"angel-halo","says":"a glowing gold ring that floats above a head","words":["golden halo","angelic halo","holy halo"]}
 {"name":"hydra","says":"a monster with many snake heads","words":["lernaean hydra"]}
-{"name":"imp","says":"a little mischievous creature with horns and a tail","words":[]}
-{"name":"magic-lamp","says":"a gold lamp with a curly spout and smoke","words":["genie lamp","aladdins lamp"]}
-{"name":"minotaur","says":"a creature with a bull's head and a person's body","words":[]}
-{"name":"monster","says":"a furry monster with horns and big teeth","words":["green monster","giant monster"]}
-{"name":"ogre","says":"a big lumpy ogre with tusks and a club","words":[]}
-{"name":"orc","says":"a green orc's head with tusks","words":["orc head"]}
-{"name":"phoenix","says":"a fiery bird rising from flames","words":[]}
-{"name":"potion","says":"a round bottle of bubbling magic liquid","words":["magic potion","round potion","potion bottle"]}
-{"name":"rock-monster","says":"a monster made of big grey rocks","words":["rock golem","stone golem","stone monster","rock creature","stone creature"]}
+{"name":"imp","says":"a little mischievous creature with horns and a tail","words":["imp creature","mischievous imp","little imp","imp demon"]}
+{"name":"magic-lamp","says":"a gold lamp with a curly spout and smoke","words":["genie lamp","aladdins lamp","magic oil lamp","genie oil lamp","wishing lamp"]}
+{"name":"minotaur","says":"a creature with a bull's head and a person's body","words":["minotaur monster","minotaur creature","half man half bull","bull headed man"]}
+{"name":"monster","says":"a furry monster with horns and big teeth","words":["green monster","giant monster","furry monster","monster creature","hairy monster","scary monster"]}
+{"name":"ogre","says":"a big lumpy ogre with tusks and a club","words":["ogre monster","ogre creature","fantasy ogre"]}
+{"name":"orc","says":"a green orc's head with tusks","words":["orc head","orc face","orc creature","orc monster"]}
+{"name":"phoenix","says":"a fiery bird rising from flames","words":["phoenix bird","fire phoenix","rising phoenix","flaming phoenix"]}
+{"name":"potion","says":"a round bottle of bubbling magic liquid","words":["magic potion","round potion","potion bottle","potion flask","bubbling potion"]}
+{"name":"rock-monster","says":"a monster made of big grey rocks","words":["rock golem","stone golem","stone monster","rock creature","stone creature","rock beast","stone beast","boulder monster"]}
 {"name":"sea-dragon","says":"a dragon with fins swimming in the sea","words":["ocean dragon"]}
 {"name":"sea-monster","says":"a big fish-like monster rising from the waves","words":["fish monster","water monster","ocean monster"]}
-{"name":"sea-serpent","says":"a long snaky creature looping through the waves","words":["ocean serpent"]}
-{"name":"spell-book","says":"a thick old book of magic spells with a star","words":["book of spells","grimoire"]}
+{"name":"sea-serpent","says":"a long snaky creature looping through the waves","words":["ocean serpent","sea serpent monster"]}
+{"name":"spell-book","says":"a thick old book of magic spells with a star","words":["book of spells","grimoire","magic spellbook","spell tome","magic tome","wizard spellbook"]}
 {"name":"troll","says":"a big-nosed troll with shaggy hair","words":[]}
-{"name":"unicorn","says":"a white horse with one horn on its head","words":[]}
+{"name":"unicorn","says":"a white horse with one horn on its head","words":["unicorn horse","magical unicorn","magic unicorn","one horned horse"]}
 {"name":"vampire-fang","says":"a long sharp white tooth with a drop of blood","words":["vampire tooth","vampire teeth"]}
-{"name":"werewolf","says":"a hairy wolf-person howling at the moon","words":["wolfman","lycanthrope"]}
-{"name":"wizard-staff","says":"a long wooden staff with a glowing crystal","words":["wizards staff","magic staff","witch staff","witchs staff","sorcerers staff"]}
-{"name":"wyvern","says":"a dragon with two legs, wings and a barbed tail","words":[]}
-{"name":"zombie","says":"a green zombie with its arms stretched out","words":["shambling zombie"]}
-{"name":"lion-dance-head","says":"a red and gold Chinese lion costume head","words":["lion dance","lion costume","lion dance costume"]}
-{"name":"day-of-the-dead-altar","says":"an altar with candles, marigolds and sugar skulls","words":["ofrenda","dia de los muertos altar","dia de muertos altar"]}
-{"name":"energy-ball","says":"glowing ball of crackling blue-white energy with a bright core","words":["energy orb","power orb","energy sphere"]}
+{"name":"werewolf","says":"a hairy wolf-person howling at the moon","words":["wolfman","lycanthrope","werewolf monster","werewolf creature","howling werewolf"]}
+{"name":"wizard-staff","says":"a long wooden staff with a glowing crystal","words":["wizards staff","magic staff","witch staff","witchs staff","sorcerers staff","mage staff","crystal staff"]}
+{"name":"wyvern","says":"a dragon with two legs, wings and a barbed tail","words":["wyvern dragon","two legged dragon","wyvern creature"]}
+{"name":"zombie","says":"a green zombie with its arms stretched out","words":["shambling zombie","zombie monster","walking corpse","undead zombie","zombie creature"]}
+{"name":"lion-dance-head","says":"a red and gold Chinese lion costume head","words":["lion dance","lion costume","lion dance costume","lion dance mask","chinese lion costume"]}
+{"name":"day-of-the-dead-altar","says":"an altar with candles, marigolds and sugar skulls","words":["ofrenda","dia de los muertos altar","dia de muertos altar","ofrenda altar","day of the dead ofrenda","dia de los muertos ofrenda"]}
+{"name":"energy-ball","says":"glowing ball of crackling blue-white energy with a bright core","words":["energy orb","power orb","energy sphere","ball of energy","orb of energy"]}
 {"name":"magic-circle","says":"glowing circle of runes and lines drawn on the ground","words":["spell circle","rune circle"]}
-{"name":"winged-shoes","says":"pair of shoes with small white wings at the heels","words":["flying shoes","winged sandals","talaria"]}
+{"name":"winged-shoes","says":"pair of shoes with small white wings at the heels","words":["flying shoes","winged sandals","talaria","shoes with wings"]}
 {"name":"flying-monkey","says":"a monkey with big feathered bird wings, flying","words":["winged monkey","flying monkeys","winged monkeys"]}
 {"name":"yellow-brick-road","says":"a short winding path paved with yellow bricks","words":[]}
-{"name":"wicker-man","says":"a tall human-shaped figure woven from willow sticks, unlit","words":["wicker figure","willow man","wicker effigy"]}
-{"name":"magic-portal","says":"a glowing swirling oval doorway of light","words":["portal","swirling portal","magic gateway"]}
+{"name":"wicker-man","says":"a tall human-shaped figure woven from willow sticks, unlit","words":["wicker figure","willow man","wicker effigy","wicker man effigy","wicker giant","willow effigy"]}
+{"name":"magic-portal","says":"a glowing swirling oval doorway of light","words":["portal","swirling portal","magic gateway","magical portal","magic doorway","glowing portal","portal doorway"]}
 {"name":"street-of-gold","says":"strip of shining gold-paved road leading into the distance, as in heaven","words":["golden street","streets of gold","golden road"]}
-{"name":"star-of-bethlehem","says":"the bright star in the Christmas story","words":["christmas star","bethlehem star","nativity star","star in the east"]}
-{"name":"empty-tomb","says":"a rock tomb with its round stone rolled away","words":["easter tomb","garden tomb","rolled stone tomb","resurrection tomb"]}
-{"name":"rosary","says":"a string of prayer beads with a small cross","words":["rosary beads","catholic beads","rosary chain"]}
+{"name":"star-of-bethlehem","says":"the bright star in the Christmas story","words":["christmas star","bethlehem star","nativity star","star in the east","star over bethlehem"]}
+{"name":"empty-tomb","says":"a rock tomb with its round stone rolled away","words":["easter tomb","garden tomb","rolled stone tomb","resurrection tomb","empty tomb of jesus"]}
+{"name":"rosary","says":"a string of prayer beads with a small cross","words":["rosary beads","catholic beads","rosary chain","catholic rosary","holy rosary"]}
 {"name":"gold-casket","says":"a small gold box, a gift of the three kings","words":["gold box","gift of gold","gold chest","magi gold"]}
 {"name":"golden-deer","says":"a shining gold deer from the Ramayana story","words":["gold deer","magic deer","ramayana deer"]}
 {"name":"thunderbolt","says":"a zigzag bolt of lightning that Zeus throws","words":["zeus thunderbolt","bolt of zeus"]}

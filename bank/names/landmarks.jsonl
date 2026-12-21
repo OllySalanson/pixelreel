@@ -1,40 +1,40 @@
-{"name":"arc-de-triomphe","says":"a big stone arch that stands in Paris","words":["arc triomphe","arc de triumph"]}
-{"name":"big-ben","says":"a tall golden-brown clock tower in London","words":["elizabeth tower"]}
-{"name":"capitol-building","says":"a large white building with columns and a tall dome","words":["us capitol","united states capitol","us capitol building","capitol dome"]}
-{"name":"colosseum","says":"a round old Roman arena with rows of arches","words":["coliseum","roman colosseum","flavian amphitheatre","flavian amphitheater"]}
-{"name":"eiffel-tower","says":"a tall pointed iron tower in Paris","words":[]}
-{"name":"great-wall-of-china","says":"a long stone wall with towers winding over green hills","words":["great wall"]}
-{"name":"kaaba","says":"a black cube building with a gold band","words":["kabah","kaabah"]}
-{"name":"louvre-pyramid","says":"a glass pyramid outside the Louvre museum","words":["glass pyramid"]}
-{"name":"mayan-pyramid","says":"a stepped stone pyramid with stairs up the middle","words":["temple of kukulcan","pyramid of kukulcan"]}
-{"name":"mount-fuji","says":"a tall mountain with a snowy top in Japan","words":["fuji","mt fuji","fujisan","fujiyama"]}
-{"name":"rialto-bridge","says":"a white arched bridge with shops, in Venice","words":[]}
-{"name":"saint-basils-cathedral","says":"a church with colourful onion-shaped domes","words":["saint basil cathedral","st basils cathedral","st basils","saint basils","cathedral of vasily the blessed"]}
-{"name":"space-needle","says":"a thin tower with a saucer-shaped top","words":["seattle space needle"]}
-{"name":"statue-of-liberty","says":"a green statue holding up a torch","words":["lady liberty","liberty enlightening the world"]}
-{"name":"sydney-opera-house","says":"a building with white roofs like sails","words":["opera house sydney"]}
-{"name":"taj-mahal","says":"a white marble palace-like tomb with a big dome and four towers","words":[]}
-{"name":"tower-bridge","says":"a London bridge with two towers that opens","words":["london tower bridge"]}
-{"name":"tower-of-pisa","says":"a white tower that leans to one side","words":["pisa tower","leaning tower of pisa","leaning tower"]}
-{"name":"uluru","says":"a huge red rock in the desert","words":["ayers rock"]}
-{"name":"white-house","says":"a white mansion with tall columns where the US president lives","words":["1600 pennsylvania avenue"]}
-{"name":"stonehenge","says":"the ring of standing stones at Stonehenge","words":[]}
-{"name":"christ-the-redeemer","says":"the tall white statue with arms held wide on a hill in Rio","words":["christ the redeemer statue"]}
-{"name":"machu-picchu","says":"stone terraces and walls below a steep green peak in Peru","words":["inca city","lost city of the incas"]}
-{"name":"petra","says":"a temple front cut into a pink rock cliff in Jordan","words":["rock temple","al khazneh"]}
-{"name":"angkor-wat","says":"a stone temple with three pointed towers in Cambodia","words":[]}
-{"name":"burj-khalifa","says":"a very tall thin stepped glass tower","words":["tallest building","burj dubai"]}
-{"name":"golden-gate-bridge","says":"a long red bridge hung from two tall towers","words":[]}
-{"name":"golden-temple","says":"a golden domed temple standing in water","words":["harmandir sahib","darbar sahib"]}
-{"name":"brandenburg-gate","says":"a wide stone gate of columns with horses on top","words":[]}
-{"name":"notre-dame","says":"a stone cathedral with two square towers and a round window","words":[]}
-{"name":"sagrada-familia","says":"a church with many tall pointed honeycomb towers","words":[]}
-{"name":"table-mountain","says":"a wide mountain with a flat top above a bay","words":["flat topped mountain"]}
-{"name":"victoria-falls","says":"a wide waterfall with mist and a rainbow","words":["mosi oa tunya"]}
-{"name":"terracotta-army","says":"three clay soldiers in a row","words":["terracotta warriors","terracotta soldiers"]}
-{"name":"september-11-memorial-pool","says":"a square sunken pool with water pouring down all four walls into a centre hole","words":["memorial pool","911 memorial","nine eleven memorial","september 11 memorial","ground zero memorial","world trade center memorial","twin towers memorial"]}
-{"name":"brazil-national-congress","says":"Brasília congress: twin towers between a dome and an upturned bowl","words":["brasilia congress building","brasilia congress","brazilian congress","national congress of brazil"]}
-{"name":"mount-kenya","says":"the tallest mountain in Kenya, with snowy peaks","words":["mt kenya","kirinyaga"]}
+{"name":"arc-de-triomphe","says":"a big stone arch that stands in Paris","words":["arc triomphe","arc de triumph","arc de triomphe monument","arc de triomphe arch","arc de triomphe de l etoile"]}
+{"name":"big-ben","says":"a tall golden-brown clock tower in London","words":["elizabeth tower","big ben clock tower","big ben tower"]}
+{"name":"capitol-building","says":"a large white building with columns and a tall dome","words":["us capitol","united states capitol","us capitol building","capitol dome","united states capitol building"]}
+{"name":"colosseum","says":"a round old Roman arena with rows of arches","words":["coliseum","roman colosseum","flavian amphitheatre","flavian amphitheater","rome colosseum","roman coliseum","colosseum arena","colosseum amphitheatre"]}
+{"name":"eiffel-tower","says":"a tall pointed iron tower in Paris","words":["eiffel tower paris","paris eiffel tower","eiffel tower landmark","eiffel tower monument"]}
+{"name":"great-wall-of-china","says":"a long stone wall with towers winding over green hills","words":["great wall","great wall china","wall of china","great chinese wall","china great wall"]}
+{"name":"kaaba","says":"a black cube building with a gold band","words":["kabah","kaabah","kaaba shrine","holy kaaba","kaaba mecca","kaaba building","kaaba cube"]}
+{"name":"louvre-pyramid","says":"a glass pyramid outside the Louvre museum","words":["glass pyramid","louvre glass pyramid","louvre museum pyramid"]}
+{"name":"mayan-pyramid","says":"a stepped stone pyramid with stairs up the middle","words":["temple of kukulcan","pyramid of kukulcan","chichen itza pyramid","kukulcan pyramid"]}
+{"name":"mount-fuji","says":"a tall mountain with a snowy top in Japan","words":["fuji","mt fuji","fujisan","fujiyama","fuji mountain","mount fuji volcano","mount fuji japan"]}
+{"name":"rialto-bridge","says":"a white arched bridge with shops, in Venice","words":["rialto bridge venice","venice rialto bridge"]}
+{"name":"saint-basils-cathedral","says":"a church with colourful onion-shaped domes","words":["saint basil cathedral","st basils cathedral","st basils","saint basils","cathedral of vasily the blessed","st basils cathedral moscow","cathedral of saint basil"]}
+{"name":"space-needle","says":"a thin tower with a saucer-shaped top","words":["seattle space needle","space needle tower","space needle seattle"]}
+{"name":"statue-of-liberty","says":"a green statue holding up a torch","words":["lady liberty","liberty enlightening the world","statue of liberty new york","statue of liberty monument","liberty island statue"]}
+{"name":"sydney-opera-house","says":"a building with white roofs like sails","words":["opera house sydney","sydney opera house building","sydney opera house landmark"]}
+{"name":"taj-mahal","says":"a white marble palace-like tomb with a big dome and four towers","words":["taj mahal mausoleum","taj mahal tomb","taj mahal india","taj mahal agra","taj mahal monument","taj mahal building"]}
+{"name":"tower-bridge","says":"a London bridge with two towers that opens","words":["london tower bridge","tower bridge london"]}
+{"name":"tower-of-pisa","says":"a white tower that leans to one side","words":["pisa tower","leaning tower of pisa","leaning tower","leaning tower pisa","pisa leaning tower","pisa bell tower"]}
+{"name":"uluru","says":"a huge red rock in the desert","words":["ayers rock","uluru rock","uluru monolith","uluru australia"]}
+{"name":"white-house","says":"a white mansion with tall columns where the US president lives","words":["1600 pennsylvania avenue","white house building","white house washington","us white house","white house mansion"]}
+{"name":"stonehenge","says":"the ring of standing stones at Stonehenge","words":["stonehenge monument","stonehenge stone circle","stonehenge stones","stonehenge ring"]}
+{"name":"christ-the-redeemer","says":"the tall white statue with arms held wide on a hill in Rio","words":["christ the redeemer statue","rio christ statue","jesus statue rio","christ the redeemer rio","christ redeemer statue"]}
+{"name":"machu-picchu","says":"stone terraces and walls below a steep green peak in Peru","words":["inca city","lost city of the incas","machu picchu ruins","machu picchu peru","machu picchu citadel"]}
+{"name":"petra","says":"a temple front cut into a pink rock cliff in Jordan","words":["rock temple","al khazneh","petra jordan","petra treasury","petra temple","treasury at petra"]}
+{"name":"angkor-wat","says":"a stone temple with three pointed towers in Cambodia","words":["angkor wat temple","angkor wat cambodia"]}
+{"name":"burj-khalifa","says":"a very tall thin stepped glass tower","words":["tallest building","burj dubai","burj khalifa tower","burj khalifa dubai","burj khalifa skyscraper","burj khalifa building"]}
+{"name":"golden-gate-bridge","says":"a long red bridge hung from two tall towers","words":["golden gate bridge san francisco","golden gate suspension bridge"]}
+{"name":"golden-temple","says":"a golden domed temple standing in water","words":["harmandir sahib","darbar sahib","golden temple amritsar","amritsar golden temple","sri harmandir sahib","sikh golden temple"]}
+{"name":"brandenburg-gate","says":"a wide stone gate of columns with horses on top","words":["brandenburg gate berlin","berlin brandenburg gate"]}
+{"name":"notre-dame","says":"a stone cathedral with two square towers and a round window","words":["notre dame cathedral","notre dame de paris","notre dame paris"]}
+{"name":"sagrada-familia","says":"a church with many tall pointed honeycomb towers","words":["sagrada familia church","sagrada familia basilica","sagrada familia cathedral","sagrada familia barcelona","la sagrada familia"]}
+{"name":"table-mountain","says":"a wide mountain with a flat top above a bay","words":["flat topped mountain","table mountain cape town","cape town table mountain","table mountain south africa"]}
+{"name":"victoria-falls","says":"a wide waterfall with mist and a rainbow","words":["mosi oa tunya","victoria falls waterfall"]}
+{"name":"terracotta-army","says":"three clay soldiers in a row","words":["terracotta warriors","terracotta soldiers","terracotta army soldiers","terracotta army statues","xian terracotta army","terracotta warrior statues"]}
+{"name":"september-11-memorial-pool","says":"a square sunken pool with water pouring down all four walls into a centre hole","words":["memorial pool","911 memorial","nine eleven memorial","september 11 memorial","ground zero memorial","world trade center memorial","twin towers memorial","911 memorial pool"]}
+{"name":"brazil-national-congress","says":"Brasília congress: twin towers between a dome and an upturned bowl","words":["brasilia congress building","brasilia congress","brazilian congress","national congress of brazil","brazil congress","brazilian national congress","brazil congress building"]}
+{"name":"mount-kenya","says":"the tallest mountain in Kenya, with snowy peaks","words":["mt kenya","kirinyaga","mount kenya peak","mount kenya mountain"]}
 {"name":"london-eye","says":"the giant big wheel by the river in London","words":["millennium wheel","london big wheel"]}
 {"name":"mount-kilimanjaro","says":"Africa's tallest mountain, with snow on top","words":["kilimanjaro","mt kilimanjaro","kibo"]}
 {"name":"st-peters-basilica","says":"the huge domed church of the Pope in Rome","words":["basilica","st peters","saint peters basilica","vatican basilica"]}
