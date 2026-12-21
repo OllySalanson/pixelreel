@@ -10,7 +10,7 @@ pictures from: [bank.md](bank.md).
 
 ## What people wear
 
-A person's `wears` (88 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (94 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -54,7 +54,9 @@ those are held back too. A maid in a big white cap was read as a nun, and is kno
 frilled one with a feather duster; a fisherman in oilskins was read as dressed for rain until given
 a fish to hold. Held back as well: a Tudor (read as a pirate, then as Bavarian), a dirndl (known
 only beside lederhosen), a white kurta, Nehru jacket and Gandhi cap (read as a sailor) and a red
-Chinese jacket with a lantern (read as a bellhop or a bandsman).
+Chinese jacket with a lantern (read as a bellhop or a bandsman). So are a butler with a silver tray
+(read as a waiter), a hippie, a flapper, a cheerleader with pom-poms and a lifeguard with a red
+float, each known on one pair of three at most.
 
 ## What happens
 
