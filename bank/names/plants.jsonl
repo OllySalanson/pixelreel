@@ -4,7 +4,7 @@
 {"name":"seedling","says":"a seedling with its first leaves","words":["shoot","young plant","ground sprout","new shoot","plant shoot"]}
 {"name":"root","says":"a plant's roots","words":["roots","plant roots"]}
 {"name":"oak-tree","says":"an oak tree","words":["oak"]}
-{"name":"pine-tree","says":"a pine tree","words":["fir tree","conifer","evergreen","fir"]}
+{"name":"pine-tree","says":"a pine tree","words":["fir tree","conifer","evergreen","fir","pine"]}
 {"name":"palm-tree","says":"a palm tree","words":["coconut tree","coconut palm","palmetto tree"]}
 {"name":"apple-tree","says":"an apple tree with apples","words":[]}
 {"name":"mushroom","says":"a mushroom","words":["mushrooms","brown mushroom","grass mushroom","mushrooms cluster","sliced mushroom","trunk mushroom","blue mushroom"]}
@@ -26,9 +26,9 @@
 {"name":"acorn","says":"an acorn","words":[]}
 {"name":"pine-cone","says":"a pine cone","words":["fir cone"]}
 {"name":"conker","says":"a conker in its spiky case","words":["horse chestnut","horse chestnut seed","buckeye nut"]}
-{"name":"sycamore-seed","says":"a sycamore seed with its wing","words":["helicopter seed","winged seed","maple seed"]}
+{"name":"sycamore-seed","says":"a sycamore seed with its wing","words":["helicopter seed","winged seed","maple seed","sycamore key","maple key"]}
 {"name":"dandelion","says":"a dandelion flower","words":["dandelion flower"]}
-{"name":"dandelion-clock","says":"a dandelion clock of fluffy seeds","words":["dandelion seed head","dandelion seeds"]}
+{"name":"dandelion-clock","says":"a dandelion clock of fluffy seeds","words":["dandelion seed head","dandelion seeds","dandelion puff","dandelion fluff"]}
 {"name":"flower-bulb","says":"a flower bulb","words":["plant bulb"]}
 {"name":"sprouting-seed","says":"a bean seed sprouting","words":["germinating seed","sprouting bean","germination"]}
 {"name":"sapling","says":"a sapling tied to a stake","words":["young tree","newly planted tree"]}
@@ -36,23 +36,23 @@
 {"name":"petal","says":"a petal","words":["petals"]}
 {"name":"stem","says":"a plant stem","words":["stalk","plant stem"]}
 {"name":"pollen","says":"a few grains of pollen","words":["pollen grains","pollen dust"]}
-{"name":"flower-parts","says":"a flower cut open to show its parts","words":["parts of a flower","inside a flower"]}
+{"name":"flower-parts","says":"a flower cut open to show its parts","words":["parts of a flower","inside a flower","flower anatomy","anatomy of a flower","structure of a flower","flower structure","flower cross section","flower diagram"]}
 {"name":"moss","says":"a cushion of moss","words":[]}
 {"name":"seaweed","says":"a frond of seaweed","words":["kelp"]}
 {"name":"vine","says":"a climbing vine","words":["creeper","climbing plant","liana","curling vines"]}
-{"name":"hay-bale","says":"a bale of hay","words":["straw bale","bale","round bale","round straw bale"]}
+{"name":"hay-bale","says":"a bale of hay","words":["straw bale","bale","round bale","round straw bale","bale of hay"]}
 {"name":"willow-tree","says":"a weeping willow","words":["weeping willow","willow"]}
 {"name":"silver-birch","says":"a silver birch tree","words":["birch","birch tree"]}
-{"name":"cherry-blossom-tree","says":"a cherry tree in blossom","words":["cherry tree","blossom tree"]}
+{"name":"cherry-blossom-tree","says":"a cherry tree in blossom","words":["cherry tree","blossom tree","flowering cherry","sakura tree"]}
 {"name":"bare-tree","says":"a bare winter tree","words":["winter tree","leafless tree","dead tree","dead wood"]}
-{"name":"autumn-tree","says":"a tree in autumn colours","words":["fall tree"]}
+{"name":"autumn-tree","says":"a tree in autumn colours","words":["fall tree","autumnal tree","tree in autumn","tree in fall"]}
 {"name":"forest","says":"a clump of forest trees","words":["wood","woodland","woods"]}
 {"name":"rainforest","says":"a thick patch of rainforest","words":["jungle","tropical forest"]}
-{"name":"fallen-tree","says":"a fallen tree","words":["felled tree","blown down tree"]}
+{"name":"fallen-tree","says":"a fallen tree","words":["felled tree","blown down tree","uprooted tree","toppled tree"]}
 {"name":"oak-leaf","says":"an oak leaf","words":[]}
 {"name":"maple-leaf","says":"a maple leaf","words":["leaf maple"]}
-{"name":"leaf-pile","says":"a pile of autumn leaves","words":["autumn leaves","fallen leaves","leaf litter"]}
-{"name":"pine-needles","says":"a sprig of pine needles","words":["pine sprig","fir needles"]}
+{"name":"leaf-pile","says":"a pile of autumn leaves","words":["autumn leaves","fallen leaves","leaf litter","leaf heap","heap of leaves"]}
+{"name":"pine-needles","says":"a sprig of pine needles","words":["pine sprig","fir needles","conifer needles"]}
 {"name":"fern","says":"a fern","words":["fern frond","bracken"]}
 {"name":"lichen","says":"a patch of lichen on a stone","words":[]}
 {"name":"ivy","says":"a trail of ivy","words":[]}
@@ -64,9 +64,9 @@
 {"name":"clover","says":"a clover leaf","words":["shamrock"]}
 {"name":"weed","says":"a weed growing through a crack","words":["weeds"]}
 {"name":"bulrush","says":"a bulrush","words":["reed","reedmace","cattail","bulrushes"]}
-{"name":"water-lily","says":"a water lily on its pad","words":["lily pad"]}
+{"name":"water-lily","says":"a water lily on its pad","words":["lily pad","pond lily"]}
 {"name":"lotus-flower","says":"a lotus flower","words":["lotus"]}
-{"name":"algae","says":"a green film of algae on water","words":["pond scum","green algae"]}
+{"name":"algae","says":"a green film of algae on water","words":["pond scum","green algae","alga","algal bloom"]}
 {"name":"bamboo","says":"a clump of bamboo","words":[]}
 {"name":"poppy","says":"a red poppy","words":[]}
 {"name":"buttercup","says":"a buttercup","words":[]}
@@ -78,11 +78,11 @@
 {"name":"foxglove","says":"a foxglove","words":[]}
 {"name":"marigold","says":"a marigold","words":[]}
 {"name":"hibiscus","says":"a hibiscus flower","words":[]}
-{"name":"cherry-blossom","says":"a sprig of cherry blossom","words":["blossom","sakura"]}
+{"name":"cherry-blossom","says":"a sprig of cherry blossom","words":["blossom","sakura","cherry flower"]}
 {"name":"toadstool","says":"a red toadstool with white spots","words":["fly agaric","agaric","spotted mushroom"]}
 {"name":"bracket-fungus","says":"a bracket fungus on a tree trunk","words":["shelf fungus","tree fungus","fungus","fungi"]}
 {"name":"mould","says":"a patch of fuzzy mould","words":["mold","mildew"]}
-{"name":"mycelium","says":"a web of fine fungus threads underground","words":["fungus threads","fungal network"]}
+{"name":"mycelium","says":"a web of fine fungus threads underground","words":["fungus threads","fungal network","mycelia"]}
 {"name":"plant-cell","says":"a plant cell","words":[]}
 {"name":"chloroplast","says":"a chloroplast, the green part of a plant cell","words":[]}
 {"name":"wheat-sheaf","says":"a sheaf of wheat","words":["sheaf","bundle of wheat","grain bundle"]}
@@ -92,74 +92,74 @@
 {"name":"tomato-plant","says":"a tomato plant","words":["tomato vine"]}
 {"name":"bean-plant","says":"a bean plant climbing its canes","words":["beanstalk","bean poles"]}
 {"name":"strawberry-plant","says":"a strawberry plant","words":[]}
-{"name":"grapevine","says":"a grapevine","words":[]}
+{"name":"grapevine","says":"a grapevine","words":["grape plant"]}
 {"name":"sugar-cane","says":"a clump of sugar cane","words":[]}
 {"name":"cotton-plant","says":"a cotton plant with its fluffy bolls","words":["cotton boll","cotton bush","cotton flower"]}
-{"name":"tea-plant","says":"a tea bush","words":["tea bush"]}
+{"name":"tea-plant","says":"a tea bush","words":["tea bush","camellia sinensis"]}
 {"name":"coffee-plant","says":"a coffee plant with its red berries","words":["coffee bush","coffee tree"]}
-{"name":"cocoa-tree","says":"a cocoa tree with its pods","words":["cacao tree"]}
+{"name":"cocoa-tree","says":"a cocoa tree with its pods","words":["cacao tree","cocoa plant","cacao plant"]}
 {"name":"banana-plant","says":"a banana plant","words":["banana tree"]}
 {"name":"rubber-tree","says":"a rubber tree being tapped","words":[]}
-{"name":"crop-field","says":"a field of young crops in rows","words":["ploughed field","farm field"]}
+{"name":"crop-field","says":"a field of young crops in rows","words":["ploughed field","farm field","arable field"]}
 {"name":"haystack","says":"a haystack","words":["hayrick"]}
 {"name":"baobab","says":"a baobab tree","words":["baobab tree"]}
-{"name":"acacia-tree","says":"a flat-topped acacia tree","words":["acacia","savanna tree","thorn tree"]}
-{"name":"redwood","says":"a giant redwood tree","words":["giant sequoia","sequoia"]}
+{"name":"acacia-tree","says":"a flat-topped acacia tree","words":["acacia","savanna tree","thorn tree","umbrella thorn"]}
+{"name":"redwood","says":"a giant redwood tree","words":["giant sequoia","sequoia","wellingtonia"]}
 {"name":"cypress-tree","says":"a tall thin cypress tree","words":["cypress"]}
 {"name":"olive-tree","says":"an olive tree","words":[]}
 {"name":"orange-tree","says":"an orange tree with oranges","words":[]}
-{"name":"eucalyptus","says":"a eucalyptus tree","words":["gum tree","eucalyptus tree"]}
+{"name":"eucalyptus","says":"a eucalyptus tree","words":["gum tree","eucalyptus tree","eucalypt"]}
 {"name":"mangrove","says":"a mangrove tree on stilt roots","words":["mangrove tree"]}
 {"name":"bonsai","says":"a bonsai tree in its tray","words":["bonsai tree"]}
-{"name":"prickly-pear","says":"a prickly pear cactus","words":["paddle cactus"]}
+{"name":"prickly-pear","says":"a prickly pear cactus","words":["paddle cactus","opuntia"]}
 {"name":"aloe-vera","says":"an aloe vera plant","words":["aloe"]}
 {"name":"venus-flytrap","says":"a Venus flytrap","words":["flytrap","carnivorous plant"]}
 {"name":"compost-heap","says":"a compost heap","words":["compost","compost pile"]}
-{"name":"seed-packet","says":"a packet of seeds","words":["packet of seeds","seeds packet"]}
+{"name":"seed-packet","says":"a packet of seeds","words":["packet of seeds","seeds packet","seed pack","pack of seeds"]}
 {"name":"seed-tray","says":"a seed tray of seedlings","words":["seedling tray","plug tray"]}
 {"name":"plant-cutting","says":"a plant cutting rooting in a glass of water","words":["cutting"]}
-{"name":"olive-branch","says":"an olive branch","words":[]}
+{"name":"olive-branch","says":"an olive branch","words":["olive sprig"]}
 {"name":"nectar-drop","says":"a drop of nectar on a flower","words":["drop of nectar","nectar"]}
 {"name":"bark","says":"a piece of tree bark","words":["tree bark"]}
 {"name":"wheat-field","says":"a field of golden wheat","words":["field of wheat","cornfield"]}
 {"name":"meadow","says":"a patch of wild flower meadow","words":["wildflower meadow","wild flowers","hay meadow"]}
 {"name":"orchard","says":"a row of fruit trees in an orchard","words":["fruit trees"]}
-{"name":"felled-forest","says":"a patch of tree stumps where forest was cut down","words":["deforestation","cleared forest","logged forest"]}
+{"name":"felled-forest","says":"a patch of tree stumps where forest was cut down","words":["deforestation","cleared forest","logged forest","deforested land","deforested area"]}
 {"name":"oil-palm","says":"an oil palm with its bunches of fruit","words":["palm oil tree","palm oil"]}
 {"name":"japanese-knotweed","says":"a clump of Japanese knotweed","words":["knotweed"]}
 {"name":"monstera","says":"a house plant with big holey leaves","words":["swiss cheese plant","cheese plant"]}
 {"name":"cress","says":"a tray of cress seedlings","words":["mustard and cress","cress seedlings"]}
 {"name":"catkin","says":"a twig of hazel catkins","words":["catkins","lambs tails"]}
-{"name":"stoma","says":"a stoma, a tiny breathing pore in a leaf","words":["stomata","leaf pore"]}
+{"name":"stoma","says":"a stoma, a tiny breathing pore in a leaf","words":["stomata","leaf pore","stomate","stomatal pore"]}
 {"name":"puffball","says":"a puffball puffing out its spores","words":["puffball mushroom"]}
 {"name":"apple-pip","says":"some small brown apple pips","words":["apple seeds","apple seed","apple pips"]}
 {"name":"autumn-leaf","says":"an orange and red leaf that has turned in autumn","words":["fall leaf"]}
 {"name":"beech-tree","says":"a beech tree with smooth grey bark","words":["beech"]}
 {"name":"bellflower","says":"some purple bell-shaped flowers","words":["bellflowers","campanula"]}
-{"name":"berry-bush","says":"a leafy bush dotted with berries","words":[]}
-{"name":"bodhi-tree","says":"a wide spreading fig tree with heart-shaped leaves","words":["bo tree","peepal tree","sacred fig"]}
+{"name":"berry-bush","says":"a leafy bush dotted with berries","words":["berry shrub"]}
+{"name":"bodhi-tree","says":"a wide spreading fig tree with heart-shaped leaves","words":["bo tree","peepal tree","sacred fig","pipal tree","peepul tree","ficus religiosa"]}
 {"name":"bunch-of-flowers","says":"a bunch of colourful flowers tied together","words":["bouquet","floral arrangement","flower arrangement","posy","flower bouquet"]}
-{"name":"burning-tree","says":"a tree on fire with orange flames","words":["tree on fire"]}
+{"name":"burning-tree","says":"a tree on fire with orange flames","words":["tree on fire","tree in flames","flaming tree"]}
 {"name":"carnation","says":"a flower with frilly pink petals","words":[]}
 {"name":"cedar-tree","says":"a cedar tree with wide flat branches","words":["cedar"]}
 {"name":"chanterelle","says":"some yellow funnel-shaped mushrooms","words":["chanterelles","girolle"]}
 {"name":"cheese-plant-leaf","says":"a big green leaf with holes and slits","words":["monstera leaf","swiss cheese plant leaf"]}
-{"name":"chestnut-leaf","says":"a leaf with several long leaflets like fingers","words":[]}
-{"name":"chilli-plant","says":"a small green plant hung with red chillies","words":["chili plant","chile plant","chilli pepper plant"]}
+{"name":"chestnut-leaf","says":"a leaf with several long leaflets like fingers","words":["conker leaf"]}
+{"name":"chilli-plant","says":"a small green plant hung with red chillies","words":["chili plant","chile plant","chilli pepper plant","chili pepper plant","chile pepper plant","hot pepper plant"]}
 {"name":"conker-tree","says":"a big tree with hand-shaped leaves and spiky conkers","words":["buckeye tree","horse chestnut tree"]}
 {"name":"crop","says":"some rows of plants growing in a farm field","words":["crop plants","crops","crop plant"]}
-{"name":"dead-leaf","says":"some dry brown curled leaves","words":["dead leaves","dry leaf","withered leaf"]}
+{"name":"dead-leaf","says":"some dry brown curled leaves","words":["dead leaves","dry leaf","withered leaf","dried leaf","brown leaf"]}
 {"name":"elderberry","says":"a cluster of tiny dark elderberries","words":["elderberries"]}
-{"name":"eucalyptus-leaf","says":"some long blue-green leaves on a thin stem","words":["eucalyptus leaves","gum leaf","gum leaves"]}
+{"name":"eucalyptus-leaf","says":"some long blue-green leaves on a thin stem","words":["eucalyptus leaves","gum leaf","gum leaves","eucalypt leaf"]}
 {"name":"evergreen-tree","says":"a pointed green tree that keeps its leaves","words":[]}
 {"name":"fig-leaf","says":"a big green leaf with deep rounded fingers","words":["fig leaves"]}
 {"name":"fig-tree","says":"a tree with big leaves and purple figs","words":[]}
-{"name":"flax","says":"some thin stalks with small blue flowers","words":["flax plant"]}
-{"name":"four-leaf-clover","says":"a green clover with four leaves","words":["4 leaf clover","lucky clover"]}
+{"name":"flax","says":"some thin stalks with small blue flowers","words":["flax plant","linseed plant"]}
+{"name":"four-leaf-clover","says":"a green clover with four leaves","words":["4 leaf clover","lucky clover","four leaved clover"]}
 {"name":"garden","says":"a garden with grass, flowers and a fence","words":[]}
-{"name":"geranium","says":"a plant with round clusters of red flowers","words":[]}
-{"name":"ginkgo-leaf","says":"a yellow fan-shaped leaf","words":["gingko leaf"]}
-{"name":"grave-flower","says":"some flowers laid by a gravestone","words":["grave flowers","cemetery flowers"]}
+{"name":"geranium","says":"a plant with round clusters of red flowers","words":["pelargonium"]}
+{"name":"ginkgo-leaf","says":"a yellow fan-shaped leaf","words":["gingko leaf","maidenhair tree leaf"]}
+{"name":"grave-flower","says":"some flowers laid by a gravestone","words":["grave flowers","cemetery flowers","graveside flowers"]}
 {"name":"hay","says":"a heap of dry yellow grass","words":[]}
 {"name":"heather","says":"a low bushy plant with tiny purple flowers","words":[]}
 {"name":"hop","says":"some green hop cones hanging on a vine","words":["hops"]}
@@ -168,7 +168,7 @@
 {"name":"indigo-plant","says":"a bushy plant with small oval leaves and pink flowers, used for blue dye","words":["indigofera","true indigo"]}
 {"name":"jasmine","says":"some small white star-shaped flowers","words":[]}
 {"name":"jungle-tree","says":"a very tall tree with hanging vines and a leafy top","words":["rainforest tree"]}
-{"name":"leaf-skeleton","says":"a leaf with only its lacy veins left","words":["skeleton leaf"]}
+{"name":"leaf-skeleton","says":"a leaf with only its lacy veins left","words":["skeleton leaf","skeletonised leaf","skeletonized leaf"]}
 {"name":"lemon-tree","says":"a green tree hung with yellow lemons","words":[]}
 {"name":"lentil-plant","says":"a small feathery plant with little flat pods","words":[]}
 {"name":"lilac","says":"a cone-shaped bunch of pale purple blossom","words":[]}
@@ -181,18 +181,18 @@
 {"name":"oat-plant","says":"a tall thin stalk with dangling oat grains","words":["oat stalk"]}
 {"name":"palm-leaf","says":"a large green leaf split into many long thin fingers","words":["palm frond","palm leaves"]}
 {"name":"pansy","says":"a flat purple and yellow flower like a face","words":[]}
-{"name":"pea-plant","says":"a climbing plant with curly tendrils and green pea pods","words":[]}
+{"name":"pea-plant","says":"a climbing plant with curly tendrils and green pea pods","words":["pea vine"]}
 {"name":"peanut-plant","says":"a leafy plant with peanuts growing under the soil","words":["groundnut plant"]}
 {"name":"pepper-plant","says":"a climbing vine with hanging strings of peppercorns","words":["pepper vine","peppercorn plant","black pepper plant"]}
-{"name":"pile-of-sticks","says":"a heap of brown sticks","words":["stick pile","heap of sticks"]}
-{"name":"pitcher-plant","says":"a plant with a deep jug-shaped trap for catching insects","words":[]}
+{"name":"pile-of-sticks","says":"a heap of brown sticks","words":["stick pile","heap of sticks","pile of twigs","heap of twigs","twig pile"]}
+{"name":"pitcher-plant","says":"a plant with a deep jug-shaped trap for catching insects","words":["monkey cup","nepenthes"]}
 {"name":"plant","says":"a green plant with a stem and leaves","words":[]}
-{"name":"pondweed","says":"some wavy green weeds growing under water","words":[]}
+{"name":"pondweed","says":"some wavy green weeds growing under water","words":["water weed"]}
 {"name":"poplar-tree","says":"a very tall thin tree","words":["black poplar","poplar"]}
 {"name":"quinoa-plant","says":"a tall plant with big fluffy heads of tiny seeds","words":[]}
-{"name":"rapeseed","says":"some tall stalks with bright yellow flowers","words":["oilseed rape"]}
+{"name":"rapeseed","says":"some tall stalks with bright yellow flowers","words":["oilseed rape","canola"]}
 {"name":"root-hair","says":"a root covered in very fine little hairs","words":[]}
-{"name":"rosebud","says":"a rose that has not opened yet","words":["shut rose"]}
+{"name":"rosebud","says":"a rose that has not opened yet","words":["shut rose","unopened rose"]}
 {"name":"rosehip","says":"a round red rosehip on a stem","words":[]}
 {"name":"seed-pod","says":"a long split pod with a row of seeds inside","words":[]}
 {"name":"thorny-vine","says":"a twisting vine covered in sharp thorns","words":[]}
@@ -200,37 +200,37 @@
 {"name":"tumbleweed","says":"a round dry ball of twigs rolling along the ground","words":[]}
 {"name":"vanilla-flower","says":"a pale yellow vanilla flower with thin petals and a long green pod","words":["vanilla orchid","vanilla blossom"]}
 {"name":"vine-leaf","says":"a broad green leaf with pointed lobes and a curly tendril","words":["grape leaf","grapevine leaf"]}
-{"name":"wilted-flower","says":"a drooping flower with a bent stem and fallen petals","words":["wilting flower","dead flower","drooping flower"]}
+{"name":"wilted-flower","says":"a drooping flower with a bent stem and fallen petals","words":["wilting flower","dead flower","drooping flower","withered flower","dying flower","droopy flower"]}
 {"name":"wood-chip","says":"some small rough pieces of chopped wood","words":["wood chippings"]}
 {"name":"xylem","says":"a ringed tube that carries water up a plant","words":["xylem tube","xylem vessel"]}
-{"name":"mint-leaf","says":"a sprig of green mint leaves","words":["mint leaves"]}
-{"name":"coca-plant","says":"a green bush with small red berries","words":[]}
-{"name":"banyan-tree","says":"a wide tree with roots hanging from its branches","words":[]}
-{"name":"date-palm","says":"a palm tree with bunches of brown dates","words":[]}
-{"name":"marigold-garland","says":"a string of orange flowers","words":["flower garland for a wedding"]}
-{"name":"protea","says":"a big pink flower like a spiky crown","words":[]}
-{"name":"bird-of-paradise-flower","says":"an orange and blue flower like a bird's head","words":[]}
-{"name":"tea-plantation","says":"rows of round green tea bushes on a hill","words":["tea field"]}
-{"name":"sorghum","says":"a tall plant with a thick red-brown seed head","words":[]}
+{"name":"mint-leaf","says":"a sprig of green mint leaves","words":["mint leaves","sprig of mint","mint sprig"]}
+{"name":"coca-plant","says":"a green bush with small red berries","words":["coca bush","coca shrub","erythroxylum coca"]}
+{"name":"banyan-tree","says":"a wide tree with roots hanging from its branches","words":["banyan","banyan fig","ficus benghalensis"]}
+{"name":"date-palm","says":"a palm tree with bunches of brown dates","words":["date tree","phoenix dactylifera"]}
+{"name":"marigold-garland","says":"a string of orange flowers","words":["flower garland for a wedding","marigold necklace","string of marigolds"]}
+{"name":"protea","says":"a big pink flower like a spiky crown","words":["king protea"]}
+{"name":"bird-of-paradise-flower","says":"an orange and blue flower like a bird's head","words":["strelitzia","crane flower","bird of paradise plant","strelitzia reginae"]}
+{"name":"tea-plantation","says":"rows of round green tea bushes on a hill","words":["tea field","tea estate","tea farm"]}
+{"name":"sorghum","says":"a tall plant with a thick red-brown seed head","words":["great millet","jowar"]}
 {"name":"onion-plant","says":"an onion growing in the soil with green leaves","words":["onions growing"]}
 {"name":"onion-roots","says":"an onion bulb with fine white roots growing down from its base","words":["onion root","onion root tip"]}
-{"name":"caper-bush","says":"low spreading bush with round leaves, green buds and white flowers","words":["caper plant"]}
-{"name":"cannabis-plant","says":"cannabis plant with jagged leaves of five to seven pointed leaflets","words":["marijuana plant","hemp plant"]}
-{"name":"bristlecone-pine","says":"gnarled twisted ancient pine tree, part bare silver wood","words":["bristlecone","ancient pine"]}
+{"name":"caper-bush","says":"low spreading bush with round leaves, green buds and white flowers","words":["caper plant","caper shrub","capparis spinosa"]}
+{"name":"cannabis-plant","says":"cannabis plant with jagged leaves of five to seven pointed leaflets","words":["marijuana plant","hemp plant","cannabis sativa"]}
+{"name":"bristlecone-pine","says":"gnarled twisted ancient pine tree, part bare silver wood","words":["bristlecone","ancient pine","pinus longaeva"]}
 {"name":"welwitschia","says":"a low desert plant with two long, split, curling strap-like leaves on sand","words":["welwitschia mirabilis","tree tumbo"]}
 {"name":"myrrh","says":"a sweet-smelling tree gum, a gift from the three kings","words":["myrrh jar","myrrh resin","jar of myrrh","myrrh gift"]}
 {"name":"frankincense","says":"a sweet-smelling tree gum burnt as incense, a gift from the three kings","words":["frankincense resin","olibanum","incense resin","jar of frankincense"]}
 {"name":"banana-leaf","says":"a big green banana leaf used as a plate","words":["banana leaves","plantain leaf","leaf plate","sadya leaf"]}
 {"name":"tobacco-leaf","says":"large broad oval green tobacco plant leaf","words":["tobacco leaves","tobacco"]}
 {"name":"cannabis-leaf","says":"green leaf with seven long pointed jagged-edged fingers","words":["cannabis","marijuana leaf","marijuana","hemp leaf","pot leaf"]}
-{"name":"butterfly-pea-flower","says":"a bright deep blue butterfly pea flower with a yellow centre","words":["butterfly pea","blue pea flower","blue butterfly pea"]}
+{"name":"butterfly-pea-flower","says":"a bright deep blue butterfly pea flower with a yellow centre","words":["butterfly pea","blue pea flower","blue butterfly pea","asian pigeonwings"]}
 {"name":"brazil-nut-pod","says":"a hard round pod full of brazil nuts","words":["nut pod","brazil nut fruit","pod"]}
 {"name":"turmeric-plant","says":"a leafy plant whose yellow root is a spice","words":["turmeric","turmeric root","haldi plant","manjal"]}
-{"name":"poinsettia","says":"a plant with big red leaves at Christmas","words":["poinsettia plant","christmas star plant","christmas flower","flor de nochebuena"]}
-{"name":"brazil-nut-tree","says":"a very tall rainforest tree that grows brazil nuts","words":["castanheira","brazil nut plant"]}
+{"name":"poinsettia","says":"a plant with big red leaves at Christmas","words":["poinsettia plant","christmas star plant","christmas flower","flor de nochebuena","euphorbia pulcherrima"]}
+{"name":"brazil-nut-tree","says":"a very tall rainforest tree that grows brazil nuts","words":["castanheira","brazil nut plant","bertholletia excelsa"]}
 {"name":"paddy-field","says":"a flooded field where rice grows","words":["rice field","paddy","rice farm"]}
 {"name":"jasmine-garland","says":"a string of small white jasmine flowers","words":["malai","phuang malai","white flower garland","sampaguita garland"]}
-{"name":"fir-branch","says":"a green needly branch of a fir tree","words":["fir twig","evergreen branch","pine branch","christmas tree branch"]}
+{"name":"fir-branch","says":"a green needly branch of a fir tree","words":["fir twig","evergreen branch","pine branch","christmas tree branch","fir bough"]}
 {"name":"rice-seedling","says":"a young rice plant grown before planting out","words":["rice seedlings","rice shoots","paddy seedling","rice nursery","young rice plant"]}
 {"name":"jute-plant","says":"a tall plant whose stems make sacking string","words":["jute","jute fibre","jute stalks","hessian plant"]}
 {"name":"chrysanthemum","says":"a round flower with lots of thin petals","words":["chrysanthemums","mum","mums","kiku"]}
