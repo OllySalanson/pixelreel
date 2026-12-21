@@ -348,3 +348,6 @@
 {"name":"incense-burner","says":"a small pot where sweet-smelling incense smoulders","words":["censer","thurible","incense holder","incense pot"]}
 {"name":"gift-bag","says":"a pretty paper bag with handles for a present","words":["present bag","party bag","goody bag"]}
 {"name":"pillowcase","says":"a cloth cover for a pillow","words":["pillow slip","pillow cover"]}
+{"name":"open-door","says":"a wooden door standing wide open","words":["door left open","opened door","door wide open"]}
+{"name":"empty-fridge","says":"an open fridge with nothing inside it","words":["bare fridge","fridge with no food"]}
+{"name":"plain-christmas-tree","says":"a green Christmas tree with no decorations on it yet","words":["undecorated christmas tree","bare christmas tree","christmas tree without decorations"]}

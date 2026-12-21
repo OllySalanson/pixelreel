@@ -208,3 +208,6 @@
 {"name":"frozen-pond","says":"a pond frozen over with a sheet of pale ice","words":["frozen lake","icy pond"]}
 {"name":"wet-rock","says":"a grey rock, shiny and dripping with water","words":["wet stone","damp rock","damp stone","wet stones"]}
 {"name":"riverbank","says":"the grassy bank of a river, sloping down to the water","words":["bank of a river","riverside"]}
+{"name":"cracked-rock","says":"a grey rock split in two by a deep crack","words":["broken rock","split rock","cracked stone","weathered rock"]}
+{"name":"bare-soil","says":"a patch of bare brown soil with nothing growing in it","words":["bare earth","bare ground","bare dirt"]}
+{"name":"melting-snowman","says":"a snowman melting into a puddle","words":["melted snowman"]}

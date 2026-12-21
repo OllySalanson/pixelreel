@@ -170,3 +170,5 @@
 {"name":"lottery-ball","says":"a numbered ball drawn in a lottery","words":["lotto ball","numbered ball","bingo ball","draw ball"]}
 {"name":"customs-stamp","says":"an ink stamp customs puts on a parcel","words":["customs mark","customs seal","clearance stamp","duty stamp"]}
 {"name":"yen-coin","says":"a Japanese coin","words":["japanese coin","yen","100 yen coin"]}
+{"name":"empty-wallet","says":"an open wallet with nothing inside it","words":["empty purse"]}
+{"name":"empty-shelf","says":"an empty shop shelf with nothing left on it","words":["empty shelves","bare shelves","empty supermarket shelf","empty shop shelves"]}
