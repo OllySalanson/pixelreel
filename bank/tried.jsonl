@@ -5,20 +5,16 @@
 {"name":"brake-pad","tries":[{"seen":"a grey ball with a red megaphone","drawing":"9a25941c"}]}
 {"name":"chamber-pot","tries":[{"seen":"a teacup","drawing":"7e58d5cb"}]}
 {"name":"cheese-string","tries":[{"seen":"a bunch of dry spaghetti","drawing":"44cd2826"}]}
-{"name":"cheesecloth","tries":[{"seen":"a cream airship blimp over a blue tray","drawing":"ba5c028a"}]}
 {"name":"coaster","tries":[{"seen":"a glass of juice with a straw","drawing":"4ded3942"}]}
-{"name":"courier-bag","tries":[{"seen":"a gas cylinder on a wheeled trolley","drawing":"9ed1b12a"}]}
 {"name":"dentists-lamp","tries":[{"seen":"a desk lamp","drawing":"a0db96de"}]}
 {"name":"doll","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"dormouse","tries":[{"seen":"a squirrel","drawing":"74143e32"}]}
 {"name":"flat-tyre","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
-{"name":"gnat","tries":[{"seen":"mosquitoes on a yellow patch","drawing":"1fd1cef8"}]}
 {"name":"greyhound","tries":[{"seen":"a running dog","drawing":"ee01e279"}]}
 {"name":"grit-bin","tries":[{"seen":"a yellow box or drawer","drawing":"280c763e"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"gum-shield","tries":[{"seen":"a blue and white horseshoe magnet or arch","drawing":"6266e4f3"},{"seen":"a boxing glove next to a blue neck pillow","drawing":"4e52dc41"}]}
 {"name":"heart-valve","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
 {"name":"ink-roller","tries":[{"seen":"a blue paint roller","drawing":"2e02c143"}]}
-{"name":"insole","tries":[{"seen":"a trainer shoe with a fly swatter","drawing":"a6fa4de3"}]}
 {"name":"judo-mat","tries":[{"seen":"a red and green brick wall, not sure","drawing":"1d1b6a6d"}]}
 {"name":"kora","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"}]}
 {"name":"liquid-particles","tries":[{"seen":"a beaker of particles (solid)","drawing":"b015a4bf"},{"seen":"not drawn: it could not be made to look like itself","drawing":"none-2"}]}
@@ -42,7 +38,6 @@
 {"name":"rune-stone","tries":[{"seen":"a gravestone","drawing":"d8040680"}]}
 {"name":"safety-bar","tries":[{"seen":"two red cases or lunch boxes on a yellow and blue stand","drawing":"fa122d1d"}]}
 {"name":"safety-ruler","tries":[{"seen":"a circuit board with a connector","drawing":"b5a63f71"}]}
-{"name":"school-gate","tries":[{"seen":"a Chinese temple or pagoda gate","drawing":"e8c6d6f8"},{"seen":"a red clock tower building or town hall","drawing":"aa4e8a69"}]}
 {"name":"shoulder-pads","tries":[{"seen":"a blue jacket","drawing":"4c8f7edd"}]}
 {"name":"sofa-bed","tries":[{"seen":"a bed","drawing":"549b8404"}]}
 {"name":"staple-gun","tries":[{"seen":"not drawn: it could not be made to look like itself","drawing":"none-1"},{"seen":"a stapler","drawing":"49bac322"}]}
