@@ -1857,7 +1857,10 @@ const HATS = {
   santa: ['.....kkk...', '....kCCCk..', '...kCCCCCkk', '..kCCCCCkwk', '.kAAAAAAAk.', 'kAAAAAAAAAk', '.kkkkkkkkk.'],
   tam: ['.kkkkkkkkk.', 'kZZZZZZZZZk', 'kZZZZZZZZZk', '.kkkkkkkkk.', '..kTwTwTk..'],
   halo: ['.yyyyy.', 'y.....y', '.yyyyy.', '.......', '.......'],
-  candles: ['..y...y...y..', '..o...o...o..', '.kwk.kwk.kwk.', '.kwk.kwk.kwk.', 'kgGgGgGgGgGgk', '.kkkkkkkkkkk.']
+  candles: ['..y...y...y..', '..o...o...o..', '.kwk.kwk.kwk.', '.kwk.kwk.kwk.', 'kgGgGgGgGgGgk', '.kkkkkkkkkkk.'],
+  crest: ['..rRrRr..', '.rRrRrRr.', '.........'],
+  kuwagata: ['y.......y', '.y.....y.', '..yyryy..', '.........'],
+  bicorne: ['.....kkk.....', '..kkkkkkkkk..', 'kkkkkkbwrkkkk', '.kkkkkkkkkkk.', '.............']
 };
 
 /**
@@ -1930,13 +1933,18 @@ const WEARS = {
   lucia: { C: '#f4f4ee', A: '#d0312d', add: ['gown', 'sleeves', 'belt'], hat: 'candles', says: 'St Lucia, in a white gown, a red sash and a crown of candles', who: ['lucia', 'lucy', 'saint lucy', 'st lucy', 'santa lucia', 'candle crown', 'crown of candles', 'swedish', 'sweden', 'scandinavian'] },
   pharaoh: { C: '#f4f0e0', A: '#f2c14e', Z: '#1f4e9c', U: '#c8a046', add: ['knee', 'nemes', 'broad-collar', 'belt'], says: 'a pharaoh of ancient Egypt', who: ['pharaoh', 'egyptian', 'egypt', 'tutankhamun', 'ramesses', 'cleopatra', 'nefertiti', 'king tut', 'ancient egypt', 'nemes'] },
   kilt: { C: '#24242c', T: '#b8262f', U: '#1a1a1a', A: '#f4f4ee', Z: '#1f2f5a', add: ['kilt', 'sleeves', 'shirt', 'sporran'], hat: 'tam', says: 'someone in a Scottish kilt and bonnet', who: ['kilt', 'scottish', 'scotland', 'scot', 'highland', 'highlander', 'tartan', 'ceilidh', 'burns night', 'hogmanay'] },
-  piper: { C: '#24242c', T: '#b8262f', U: '#1a1a1a', A: '#f4f4ee', Z: '#1f2f5a', add: ['kilt', 'sleeves', 'shirt', 'sporran', 'bagpipes'], hat: 'tam', says: 'a piper in a kilt, playing the bagpipes', who: ['piper', 'bagpipes', 'bagpipe', 'bagpiper', 'pipe band', 'pipes', 'scottish', 'scotland', 'highland', 'kilt'] }
+  piper: { C: '#24242c', T: '#b8262f', U: '#1a1a1a', A: '#f4f4ee', Z: '#1f2f5a', add: ['kilt', 'sleeves', 'shirt', 'sporran', 'bagpipes'], hat: 'tam', says: 'a piper in a kilt, playing the bagpipes', who: ['piper', 'bagpipes', 'bagpipe', 'bagpiper', 'pipe band', 'pipes', 'scottish', 'scotland', 'highland', 'kilt'] },
+  'roman-soldier': { C: '#c8323c', T: '#8a1f2a', U: '#7a4a24', A: '#c0c8d0', Z: '#d4a017', add: ['knee', 'segmenta', 'pteruges', 'galea', 'scutum'], hat: 'crest', says: 'a Roman soldier', who: ['roman', 'rome', 'legionary', 'legionnaire', 'legion', 'centurion', 'gladiator'] },
+  samurai: { C: '#8a1f1f', T: '#2a2a3a', U: '#1a1a1a', A: '#d4a017', add: ['trousers', 'sleeves', 'sode', 'lames', 'kusazuri', 'kabuto'], hat: 'kuwagata', says: 'a samurai in armour', who: ['samurai', 'shogun', 'ronin', 'japanese warrior', 'feudal japan', 'daimyo'] },
+  cricketer: { C: '#f4f4ee', T: '#f4f4ee', U: '#f4f4ee', A: '#1f2f5a', Z: '#7a1f2a', add: ['trousers', 'sleeves', 'cricket-v', 'cricket-pads', 'bat'], hat: 'cap', says: 'a cricketer, in whites with pads and a bat', who: ['cricket', 'cricketer', 'batter', 'batsman', 'batswoman', 'bowler', 'test match'] },
+  boxer: { C: '#f4f4ee', T: '#1f4e9c', U: '#f4f4ee', A: '#f4f4ee', Z: '#d63a3a', add: ['shorts', 'waistband', 'bare-arms', 'boxing-gloves'], says: 'a boxer', who: ['boxer', 'boxing', 'fighter', 'prizefighter', 'pugilist'] },
+  napoleonic: { C: '#1f3a7a', T: '#f4f4ee', U: '#1a1a1a', A: '#f4f4ee', Z: '#d4a017', add: ['trousers', 'sleeves', 'boots', 'cross-belts', 'epaulettes', 'buttons'], hat: 'bicorne', says: 'a soldier or a general of Napoleon\u2019s time', who: ['napoleon', 'napoleonic', 'bonaparte', 'emperor', 'general', 'french soldier', 'grenadier', 'waterloo', 'wellington', 'french revolution', 'french revolutionary', '1800s soldier', '19th century'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
-const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
-  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'wand'];
+const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'kusazuri', 'cricket-pads', 'boots', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'epaulettes', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'shaved', 'beard', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'wand'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -2323,6 +2331,87 @@ const PART = {
       for (const i of range(from, torso[1])) put(b, i, j, i === from ? 'w' : 'N', '.CH');
     });
   },
+  // a Roman soldier's armour: iron bands round the body, a dark line between each
+  segmenta(b) { for (const [k, i] of b.torso.entries()) for (const j of range(0, b.width)) if (b.rows[i][j] === 'C' && Math.abs(j - b.mid) < span(b.rows[b.lastTop], 'C')[1] - b.mid + 0.5) put(b, i, j, k % 2 ? 'e' : 'A'); },
+  // leather strips hanging from the waist over the top of the tunic
+  pteruges(b) { const [l, r] = span(b.rows[b.lastTop + 1], 'C') ?? [0, -1]; for (const i of b.lower.slice(0, 2)) for (const j of range(l, r + 1)) if ((j - l) % 2 === 0) put(b, i, j, 'N', 'C'); },
+  // a Roman helmet: iron over the head and down the cheeks, the face showing
+  galea: (b) => enclose(b, { shell: 'A', window: 'chin' }),
+  // a tall shield held on the left, red with a gold rim and a gold band across its middle
+  scutum(b) {
+    const { torso } = b, [, r] = span(b.rows[torso[2]], 'CSAe'), rows = range(torso[1], Math.min(b.end - 1, torso[1] + 10));
+    rows.forEach((i, k) => {
+      for (const d of [0, 1, 2, 3]) {
+        const j = r - 1 + d, edge = k === 0 || k === rows.length - 1 || d === 0 || d === 3;
+        put(b, i, j, edge ? 'Z' : k === Math.floor(rows.length / 2) && (d === 1 || d === 2) ? 'Z' : 'T');
+      }
+    });
+  },
+  // a samurai's shoulder guards: plates out past each shoulder, laced across
+  sode(b) {
+    const { torso } = b, [l, r] = span(b.rows[torso[1]], 'C');
+    for (const [k, i] of torso.slice(0, 3).entries()) for (const j of [l - 1, l, r, r + 1]) put(b, i, j, k === 1 ? 'A' : 'C', '.CS');
+  },
+  // lacquered plates laced in rows: a gold line of lacing across every other row
+  lames(b) { for (const [k, i] of b.torso.entries()) if (k % 2 === 1) for (const j of range(0, b.width)) put(b, i, j, 'A', 'C'); },
+  // a samurai's skirt of plates over the trousers, to the knee, laced like the body
+  kusazuri(b) {
+    const { lower } = b, [l, r] = span(b.rows[b.lastTop], 'C');
+    for (const [k, i] of lower.slice(0, Math.max(2, Math.ceil(lower.length / 2) - 1)).entries()) for (const j of range(l, r + 1)) if (j !== Math.round(b.mid) || k === 0) put(b, i, j, k % 2 ? 'A' : 'C', '.TS');
+  },
+  // a samurai's helmet: a bowl and a neck guard flaring beside the face
+  kabuto(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const { rows, firstTop, faceL, faceR } = b;
+    for (const i of [firstTop - 2, firstTop - 1]) { put(b, i, faceL - 2, 'C', '.H'); put(b, i, faceR + 2, 'C', '.H'); }
+    for (let i = b.top - 1; i < firstTop; i++) for (const j of range(0, b.width)) if (rows[i][j] === 'C' && (i - b.top) % 2 === 1 && (j < faceL || j > faceR)) rows[i][j] = 'A';
+  },
+  // a V of club colours at the neck of a cricket jumper
+  'cricket-v'(b) {
+    const { torso, mid } = b, m = Math.round(mid);
+    for (const [i, d] of [[torso[0], 2], [torso[1], 1], [torso[2], 0]]) { put(b, i, m - d, 'A', 'C'); put(b, i, m + d, 'A', 'C'); put(b, i, m - d - 1, 'Z', 'C'); put(b, i, m + d + 1, 'Z', 'C'); }
+    for (const [i, d] of [[torso[0], 1], [torso[1], 0]]) for (const j of range(m - d, m + d + 1)) put(b, i, j, b.faceLetters === 'F' ? 'F' : 'S', 'C');
+  },
+  // a batter's pads: white over the shins, wider than the legs, with lines down them
+  'cricket-pads'(b) {
+    const { rows, shoes } = b; if (shoes < 0) return;
+    const pads = range(shoes - 4, shoes);
+    for (const i of pads) for (const [l, r] of runs(rows[i], 'TS')) for (const j of range(l - (l < b.mid ? 1 : 0), r + (r > b.mid ? 2 : 1))) put(b, i, j, (j - l) % 2 ? 'e' : 'w', '.TS');
+  },
+  // a cricket bat held in the right hand, its blade down to the ground
+  bat(b) {
+    const [i, j] = handOf(b, 'right') ?? [];
+    if (i === undefined) return;
+    put(b, i - 1, j - 1, 'n', '.'); put(b, i, j - 1, 'n', '.');
+    for (const k of range(i + 1, b.end + 1)) { put(b, k, j - 1, 'c', '.'); put(b, k, j - 2, 'c', '.'); }
+  },
+  // arms bare to the shoulder, as in a vest
+  'bare-arms'(b) {
+    if (b.faceLetters === 'F') return;
+    const [l, r] = b.waist;
+    for (const [k, i] of b.torso.entries()) if (k >= 1) for (const j of range(0, b.width)) if ((j < l - (k === 1 ? 1 : 0) || j > r + (k === 1 ? 1 : 0)) && b.rows[i][j] === 'C') b.rows[i][j] = 'S';
+  },
+  // boxing gloves: a big round glove on each hand, a white cuff at the wrist
+  'boxing-gloves'(b) {
+    for (const side of ['right', 'left']) {
+      const [i, j] = handOf(b, side) ?? [];
+      if (i === undefined) continue;
+      const out = side === 'right' ? -1 : 1;
+      for (const di of [-1, 0, 1]) for (const dj of [0, out, -out]) put(b, i + di, j + dj, di === -1 ? 'w' : 'Z', di === -1 ? 'SC' : '.SCTk');
+      put(b, i + 2, j, 'Z', '.'); put(b, i + 2, j + out, 'Z', '.');
+    }
+  },
+  // a white waistband on boxing shorts
+  waistband(b) { const i = b.lastTop + 1; for (const j of range(0, b.width)) put(b, i, j, 'A', 'T'); },
+  // tall boots to the knee
+  boots(b) { const { rows, shoes } = b; if (shoes < 0) return; for (const i of range(shoes - 3, shoes)) for (const j of range(0, b.width)) if ('TS'.includes(rows[i][j]) && i > b.lastTop + 1) rows[i][j] = 'U'; },
+  // white belts crossing on the chest
+  'cross-belts'(b) {
+    const { torso } = b, [l, r] = span(b.rows[torso[1]], 'C'), n = torso.length;
+    torso.slice(0, n - 1).forEach((i, k) => { const d = Math.round(((r - l) * k) / Math.max(1, n - 2)); put(b, i, l + 1 + Math.min(d, r - l - 2), 'A', 'C'); put(b, i, r - 1 - Math.min(d, r - l - 2), 'A', 'C'); });
+  },
+  // gold epaulettes on the shoulders
+  epaulettes(b) { const i = b.torso[0], [l, r] = span(b.rows[b.torso[1]], 'C'); for (const j of [l, l + 1]) put(b, i, j, 'Z'); for (const j of [r - 1, r]) put(b, i, j, 'Z'); put(b, i + 1, l - 1, 'Z', '.'); put(b, i + 1, r + 1, 'Z', '.'); },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {
     enclose(b, { shell: 'A', window: 'face' });
@@ -2387,6 +2476,21 @@ const PART = {
     }
   }
 };
+
+/**
+ * Where a person holds something on one `side` ('right' is theirs, on the left of the picture):
+ * their hand, or on an outline, which has none, the bottom of its arm.
+ */
+function handOf(b, side) {
+  const out = (j) => (side === 'right' ? j < b.mid : j > b.mid);
+  const hand = b.hands.filter(([, j]) => out(j)).sort(([a], [z]) => z - a)[0];
+  if (hand) return hand;
+  const cols = range(0, b.width).filter((j) => out(j) && b.torso.some((i) => b.rows[i][j] === 'C'));
+  if (!cols.length) return null;
+  const j = side === 'right' ? Math.min(...cols) : Math.max(...cols);
+  const i = b.torso.filter((t) => b.rows[t][j] === 'C').at(-1);
+  return [i, j];
+}
 
 /** An apron over the front, or overalls' straps and bib: what both do to the top and the legs. */
 function bib(b, add) {

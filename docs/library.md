@@ -10,7 +10,7 @@ pictures from: [bank.md](bank.md).
 
 ## What people wear
 
-A person's `wears` (61 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (66 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -43,7 +43,9 @@ kilt alone was read as a school uniform; with a tam it is known on most pairs (a
 little tartan, and then it can pass for a soldier's dress), and the piper's bagpipes, a tartan bag
 and three drones over the shoulder, are known on every pair. A rabbi in a black hat and coat was
 read as a gangster, a kurta as an office shirt and a red tang jacket as a nutcracker soldier:
-those three are not drawn yet.
+those three are not drawn yet. A boxer in a red headguard was read as Red Riding Hood, and is
+known by big gloves at the hands instead; a Viking with a round shield, an axe and a nose-guarded
+helmet was named by Opus but read by Sonnet as a medieval foot soldier, and is held back.
 
 ## What happens
 
