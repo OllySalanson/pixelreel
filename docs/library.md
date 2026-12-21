@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (239 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (243 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -167,7 +167,9 @@ a wrapped sweet costume (read as pink pyjamas), a light bulb costume glowing rou
 a dandelion clock), a playing card costume with a red heart (its red corner marks taken for blood),
 a pea pod costume (read as a dinosaur) and a lemon costume (read as a pineapple). The photographer
 held back above, drawn again with a smaller camera hanging at the chest, is named a tourist by both
-readers on two pairs of three, and is kept as the tourist.
+readers on two pairs of three, and is kept as the tourist. A Mrs Claus in a red dress with white fur
+and a white apron (read as the Queen of Hearts) and a hippie in a tie-dyed top with a headband and a
+peace sign (read as dressed in the 1980s) are held back too.
 
 ## What happens
 
