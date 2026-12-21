@@ -1,239 +1,239 @@
-{"name":"tablet-computer","says":"a tablet computer with a touch screen","words":["touchscreen tablet","tablet pc"]}
-{"name":"smart-watch","says":"a smart watch with a square screen","words":["fitness watch","digital smart watch"]}
-{"name":"smart-speaker","says":"a smart speaker that listens and answers","words":["voice assistant","talking speaker","home assistant speaker","voice controlled speaker","voice activated speaker"]}
-{"name":"games-console","says":"a games console with its controller","words":["game console","video game console","console","gaming console","video game system"]}
+{"name":"tablet-computer","says":"a tablet computer with a touch screen","words":["touchscreen tablet","tablet pc","tablet device","computer tablet"]}
+{"name":"smart-watch","says":"a smart watch with a square screen","words":["fitness watch","digital smart watch","smart wristwatch"]}
+{"name":"smart-speaker","says":"a smart speaker that listens and answers","words":["voice assistant","talking speaker","home assistant speaker","voice controlled speaker","voice activated speaker","smart home speaker","voice assistant speaker"]}
+{"name":"games-console","says":"a games console with its controller","words":["game console","video game console","console","gaming console","video game system","home console"]}
 {"name":"drone","says":"a small flying drone with four propellers","words":["quadcopter","camera drone","flying drone","quadcopter drone","hexacopter drone","quadrocopter"]}
 {"name":"robot","says":"a friendly boxy robot","words":["bot","humanoid robot","robots","android","megabot","robot golem","tracked robot","vintage robot"]}
 {"name":"monitor","says":"a computer monitor on its stand","words":["computer screen","computer monitor","display","screen","monitor computer monitor"]}
-{"name":"computer-keyboard","says":"a computer keyboard with rows of keys","words":["typing keyboard","pc keyboard","qwerty keyboard"]}
-{"name":"computer-mouse","says":"a computer mouse with its wire","words":["pc mouse","mouse for a computer","wireless mouse","computer mice","wired mouse","usb mouse"]}
-{"name":"usb-stick","says":"a USB memory stick","words":["memory stick","flash drive","usb drive","thumb drive","pen drive","usb key"]}
+{"name":"computer-keyboard","says":"a computer keyboard with rows of keys","words":["typing keyboard","pc keyboard","qwerty keyboard","desktop keyboard"]}
+{"name":"computer-mouse","says":"a computer mouse with its wire","words":["pc mouse","mouse for a computer","wireless mouse","computer mice","wired mouse","usb mouse","corded mouse"]}
+{"name":"usb-stick","says":"a USB memory stick","words":["memory stick","flash drive","usb drive","thumb drive","pen drive","usb key","usb flash drive","usb memory stick"]}
 {"name":"usb-cable","says":"a USB cable with a plug at each end","words":["usb lead","charging cable","charger cable","usb wire","phone cable","usb plug","usb","usb connector"]}
-{"name":"phone-charger","says":"a phone charger plug with its cable","words":["charger","wall charger","charging plug","mobile charger","charging brick"]}
-{"name":"earbuds","says":"a pair of wireless earbuds in their case","words":["wireless earphones","earphones","in ear headphones","wireless earbud"]}
-{"name":"remote-control","says":"a TV remote control","words":["remote","tv remote","zapper","clicker","channel changer"]}
-{"name":"radio","says":"a portable radio with an aerial","words":["radio set","transistor radio","fm radio","portable radio","pocket radio","radio receiver"]}
-{"name":"webcam","says":"a webcam clipped on top of a screen","words":["web camera","computer camera","video call camera","pc camera"]}
+{"name":"phone-charger","says":"a phone charger plug with its cable","words":["charger","wall charger","charging plug","mobile charger","charging brick","mobile phone charger","phone charger plug","cell phone charger"]}
+{"name":"earbuds","says":"a pair of wireless earbuds in their case","words":["wireless earphones","earphones","in ear headphones","wireless earbud","earbuds in case","earbuds and case"]}
+{"name":"remote-control","says":"a TV remote control","words":["remote","tv remote","zapper","clicker","channel changer","television remote","tv remote control","television remote control"]}
+{"name":"radio","says":"a portable radio with an aerial","words":["radio set","transistor radio","fm radio","portable radio","pocket radio","radio receiver","battery radio"]}
+{"name":"webcam","says":"a webcam clipped on top of a screen","words":["web camera","computer camera","video call camera","pc camera","usb webcam","computer webcam"]}
 {"name":"microchip","says":"a black microchip with metal legs","words":["chip","computer chip","silicon chip","integrated circuit","stack of computer chips","memory chip"]}
-{"name":"circuit-board","says":"a green circuit board with tracks and parts","words":["printed circuit board","pcb","electronics board","circuitry"]}
-{"name":"hard-drive","says":"a hard drive opened to show its spinning disk","words":["hard disk","hard disk drive","hdd","disk drive","hard disc"]}
-{"name":"cable","says":"a coiled cable","words":["cord","coil of cable","steel cable"]}
-{"name":"satellite-dish","says":"a satellite dish on a wall bracket","words":["tv dish","dish aerial","satellite tv dish","dish antenna","satellite antenna","sat dish"]}
-{"name":"tv-aerial","says":"a rooftop TV aerial","words":["aerial","antenna","tv antenna","television aerial","aerial signal"]}
+{"name":"circuit-board","says":"a green circuit board with tracks and parts","words":["printed circuit board","pcb","electronics board","circuitry","electronic circuit board","pcb board"]}
+{"name":"hard-drive","says":"a hard drive opened to show its spinning disk","words":["hard disk","hard disk drive","hdd","disk drive","hard disc","computer hard drive","internal hard drive","hard disc drive"]}
+{"name":"cable","says":"a coiled cable","words":["cord","coil of cable","steel cable","coiled cable","cable coil","coiled cord"]}
+{"name":"satellite-dish","says":"a satellite dish on a wall bracket","words":["tv dish","dish aerial","satellite tv dish","dish antenna","satellite antenna","sat dish","satellite television dish"]}
+{"name":"tv-aerial","says":"a rooftop TV aerial","words":["aerial","antenna","tv antenna","television aerial","aerial signal","television antenna","rooftop aerial","roof aerial"]}
 {"name":"vr-headset","says":"a virtual reality headset","words":["virtual reality headset","vr goggles","virtual reality goggles","virtual reality","vr glasses","virtual reality glasses"]}
 {"name":"three-d-printer","says":"a 3D printer building a small model","words":["model printer","three dimensional printer","3d printer","3d printing machine"]}
-{"name":"barcode-scanner","says":"a handheld barcode scanner with a red beam","words":["barcode reader","scanner gun","price scanner","handheld scanner","barcode gun"]}
-{"name":"barcode","says":"a barcode of black and white stripes","words":["product code","stripe code","upc code","universal product code"]}
-{"name":"record-player","says":"a record player with a record on it","words":["turntable","vinyl player","record deck"]}
-{"name":"security-camera","says":"a security camera on a wall bracket","words":["cctv camera","cctv","surveillance camera","security cam","closed circuit television camera","closed circuit camera"]}
-{"name":"e-reader","says":"an e-reader showing a page of a book","words":["ebook reader","electronic book","ebook"]}
-{"name":"power-bank","says":"a portable power bank for charging on the go","words":["portable charger","battery pack","portable battery","power pack","external battery"]}
-{"name":"sim-card","says":"a SIM card with its gold chip","words":["sim","phone sim","mobile sim","subscriber identity module"]}
-{"name":"memory-card","says":"a small memory card for a camera or a phone","words":["sd card","micro sd card","camera card","storage card"]}
+{"name":"barcode-scanner","says":"a handheld barcode scanner with a red beam","words":["barcode reader","scanner gun","price scanner","handheld scanner","barcode gun","handheld barcode scanner","scan gun","barcode scanning gun"]}
+{"name":"barcode","says":"a barcode of black and white stripes","words":["product code","stripe code","upc code","universal product code","product barcode","upc barcode"]}
+{"name":"record-player","says":"a record player with a record on it","words":["turntable","vinyl player","record deck","vinyl record player","vinyl turntable","record turntable"]}
+{"name":"security-camera","says":"a security camera on a wall bracket","words":["cctv camera","cctv","surveillance camera","security cam","closed circuit television camera","closed circuit camera","cctv security camera","surveillance cam"]}
+{"name":"e-reader","says":"an e-reader showing a page of a book","words":["ebook reader","electronic book","ebook","electronic book reader","digital book reader"]}
+{"name":"power-bank","says":"a portable power bank for charging on the go","words":["portable charger","battery pack","portable battery","power pack","external battery","portable power bank","phone power bank"]}
+{"name":"sim-card","says":"a SIM card with its gold chip","words":["sim","phone sim","mobile sim","subscriber identity module","phone sim card","mobile sim card"]}
+{"name":"memory-card","says":"a small memory card for a camera or a phone","words":["sd card","micro sd card","camera card","storage card","sd memory card","camera memory card","flash memory card","phone memory card"]}
 {"name":"computer-tower","says":"a computer tower case","words":["pc tower","tower pc","desktop tower","computer case","tower computer","computer box","pc case","system unit"]}
 {"name":"processor","says":"a computer processor: a square chip with gold pins","words":["cpu","central processing unit","computer processor","processor chip","microprocessor","central processor"]}
-{"name":"motherboard","says":"a computer motherboard with slots and sockets","words":["mainboard","system board"]}
-{"name":"ram-stick","says":"a stick of computer memory","words":["memory module","computer memory","stick of ram","ram module","random access memory"]}
-{"name":"graphics-card","says":"a graphics card with two cooling fans","words":["gpu","video card","graphics processor","graphics processing unit","graphics adapter"]}
-{"name":"computer-fan","says":"a square cooling fan from inside a computer","words":["pc fan","case fan","fan inside a computer","chassis fan"]}
-{"name":"solid-state-drive","says":"a solid state drive: a slim storage box with no moving parts","words":["ssd","solid state disk","flash storage drive"]}
+{"name":"motherboard","says":"a computer motherboard with slots and sockets","words":["mainboard","system board","computer motherboard","pc motherboard"]}
+{"name":"ram-stick","says":"a stick of computer memory","words":["memory module","computer memory","stick of ram","ram module","random access memory","ram memory","computer ram"]}
+{"name":"graphics-card","says":"a graphics card with two cooling fans","words":["gpu","video card","graphics processor","graphics processing unit","graphics adapter","gpu card","computer graphics card","pc graphics card"]}
+{"name":"computer-fan","says":"a square cooling fan from inside a computer","words":["pc fan","case fan","fan inside a computer","chassis fan","computer cooling fan","pc cooling fan","case cooling fan"]}
+{"name":"solid-state-drive","says":"a solid state drive: a slim storage box with no moving parts","words":["ssd","solid state disk","flash storage drive","ssd drive","solid state storage drive"]}
 {"name":"ethernet-cable","says":"a network cable with a clip-in plug","words":["network cable","lan cable","internet cable","broadband cable","ethernet","network lead","cat5 cable","cat6 cable"]}
 {"name":"fibre-optic-cable","says":"a fibre optic cable with glowing tips","words":["fibre cable","optical fibre","fiber optic cable","fibre broadband cable","fibre optics","fiber cable","optical fiber","fiber optics"]}
-{"name":"undersea-cable","says":"a thick undersea internet cable cut to show its layers","words":["submarine cable","subsea cable","seabed cable","ocean cable","seafloor cable","deep sea cable"]}
-{"name":"server-rack","says":"a tall rack of servers with blinking lights","words":["rack of servers","data centre rack","server cabinet","server tower","data center rack"]}
-{"name":"broadband-cabinet","says":"a green broadband cabinet from the street","words":["street cabinet","telecoms cabinet","green cabinet","fibre cabinet","fiber cabinet"]}
-{"name":"telegraph-pole","says":"a wooden telegraph pole with wires","words":["telephone pole","utility pole","phone pole","telegraph post","telephone post"]}
-{"name":"signal-bars","says":"a set of phone signal bars, short to tall","words":["phone signal","mobile signal","reception bars","signal strength","antenna bars","cell signal"]}
-{"name":"browser-window","says":"a web page open in a browser window","words":["web page","website","web browser","browser","browser tab","app window","website page"]}
-{"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","application","mobile app"]}
-{"name":"email","says":"an email: an envelope on a screen","words":["electronic mail","email message","inbox message"]}
-{"name":"phishing-email","says":"a fishing hook through an envelope: a scam email","words":["phishing","scam email","email scam","phishing scam","fake email"]}
-{"name":"address-bar","says":"a web address bar with a small padlock","words":["url bar","web address","browser bar","website address","url"]}
-{"name":"notification","says":"a notification banner with a red dot","words":["alert","push notification","phone alert","notification badge"]}
-{"name":"cloud-storage","says":"a cloud with an arrow going up into it: files kept online","words":["the cloud","cloud upload","online storage","cloud backup","cloud computing"]}
-{"name":"cursor","says":"a mouse pointer arrow","words":["mouse pointer","arrow cursor","mouse cursor","pointer arrow","pointer","mouse arrow"]}
-{"name":"password-box","says":"a password box filled with dots","words":["password field","login box","password","sign in box"]}
-{"name":"text-message","says":"a text message: chat bubbles on a phone","words":["text","sms","chat message","instant message","phone message","message"]}
-{"name":"home-screen","says":"a phone home screen with a grid of apps","words":["phone home screen","app grid","apps on a phone","app screen"]}
-{"name":"video-call","says":"a video call: faces in boxes on a screen","words":["video chat","video meeting","online meeting","video conference","video conferencing","virtual meeting"]}
+{"name":"undersea-cable","says":"a thick undersea internet cable cut to show its layers","words":["submarine cable","subsea cable","seabed cable","ocean cable","seafloor cable","deep sea cable","undersea internet cable"]}
+{"name":"server-rack","says":"a tall rack of servers with blinking lights","words":["rack of servers","data centre rack","server cabinet","server tower","data center rack","data centre server rack","server rack cabinet"]}
+{"name":"broadband-cabinet","says":"a green broadband cabinet from the street","words":["street cabinet","telecoms cabinet","green cabinet","fibre cabinet","fiber cabinet","street broadband cabinet","green street cabinet"]}
+{"name":"telegraph-pole","says":"a wooden telegraph pole with wires","words":["telephone pole","utility pole","phone pole","telegraph post","telephone post","wooden telegraph pole","wooden utility pole"]}
+{"name":"signal-bars","says":"a set of phone signal bars, short to tall","words":["phone signal","mobile signal","reception bars","signal strength","antenna bars","cell signal","phone signal bars","signal strength bars"]}
+{"name":"browser-window","says":"a web page open in a browser window","words":["web page","website","web browser","browser","browser tab","app window","website page","web browser window"]}
+{"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","application","mobile app","phone app icon","application icon","mobile app icon"]}
+{"name":"email","says":"an email: an envelope on a screen","words":["electronic mail","email message","inbox message","email envelope","email icon"]}
+{"name":"phishing-email","says":"a fishing hook through an envelope: a scam email","words":["phishing","scam email","email scam","phishing scam","fake email","email phishing","phishing attack","phishing attempt"]}
+{"name":"address-bar","says":"a web address bar with a small padlock","words":["url bar","web address","browser bar","website address","url","browser address bar","web address bar","url address bar"]}
+{"name":"notification","says":"a notification banner with a red dot","words":["alert","push notification","phone alert","notification badge","phone notification","notification banner","app notification"]}
+{"name":"cloud-storage","says":"a cloud with an arrow going up into it: files kept online","words":["the cloud","cloud upload","online storage","cloud backup","cloud computing","cloud upload icon"]}
+{"name":"cursor","says":"a mouse pointer arrow","words":["mouse pointer","arrow cursor","mouse cursor","pointer arrow","pointer","mouse arrow","cursor arrow"]}
+{"name":"password-box","says":"a password box filled with dots","words":["password field","login box","password","sign in box","password input box"]}
+{"name":"text-message","says":"a text message: chat bubbles on a phone","words":["text","sms","chat message","instant message","phone message","message","sms message","phone text"]}
+{"name":"home-screen","says":"a phone home screen with a grid of apps","words":["phone home screen","app grid","apps on a phone","app screen","smartphone home screen","mobile home screen","phone screen with apps"]}
+{"name":"video-call","says":"a video call: faces in boxes on a screen","words":["video chat","video meeting","online meeting","video conference","video conferencing","virtual meeting","video call screen","online video call"]}
 {"name":"video-player","says":"a video on a screen with a play button","words":["online video","video clip","streaming video","video"]}
 {"name":"computer-code","says":"a window of computer code in coloured lines","words":["code","source code","lines of code","program","programming","code screen","coding screen","programming screen"]}
-{"name":"loading-bar","says":"a loading bar part filled","words":["progress bar","download bar","loading progress","upload bar"]}
-{"name":"loading-spinner","says":"a loading spinner: a ring of fading dots","words":["loading wheel","buffering circle","loading circle","buffering wheel","loading symbol","buffering icon"]}
-{"name":"pixels","says":"a few big square pixels in a grid","words":["pixel grid","pixel","screen pixels","picture dots"]}
-{"name":"web-link","says":"a web link: two chain links joined","words":["hyperlink","link","chain link icon","url link"]}
+{"name":"loading-bar","says":"a loading bar part filled","words":["progress bar","download bar","loading progress","upload bar","loading progress bar","download progress bar"]}
+{"name":"loading-spinner","says":"a loading spinner: a ring of fading dots","words":["loading wheel","buffering circle","loading circle","buffering wheel","loading symbol","buffering icon","buffering spinner","spinning loading icon"]}
+{"name":"pixels","says":"a few big square pixels in a grid","words":["pixel grid","pixel","screen pixels","picture dots","grid of pixels","square pixels","pixel squares"]}
+{"name":"web-link","says":"a web link: two chain links joined","words":["hyperlink","link","chain link icon","url link","link icon","hyperlink icon","website link"]}
 {"name":"pop-up","says":"a pop-up window over a web page, with a close button","words":["pop up window","popup ad","pop up advert","pop up box","pop up message","pop up advertisement"]}
-{"name":"social-media-post","says":"a social media post: a picture with a heart under it","words":["social post","photo post","online post","social media"]}
-{"name":"profile-picture","says":"a profile picture: a head and shoulders in a circle","words":["avatar","profile photo","user icon","account icon","profile pic","profile image","display picture"]}
-{"name":"toggle-switch","says":"an on-off toggle from a settings screen","words":["toggle","settings switch","on off toggle","slider switch"]}
-{"name":"error-screen","says":"a computer screen showing an error warning","words":["crash screen","blue screen","computer crash","frozen screen"]}
-{"name":"computer-virus","says":"a computer virus: a spiky bug on a screen","words":["malware","virus on a computer","computer infection","trojan","malicious software"]}
-{"name":"database","says":"a database: a stack of three discs","words":["data store","data cylinder","stored data","data bank"]}
+{"name":"social-media-post","says":"a social media post: a picture with a heart under it","words":["social post","photo post","online post","social media","social network post"]}
+{"name":"profile-picture","says":"a profile picture: a head and shoulders in a circle","words":["avatar","profile photo","user icon","account icon","profile pic","profile image","display picture","user avatar"]}
+{"name":"toggle-switch","says":"an on-off toggle from a settings screen","words":["toggle","settings switch","on off toggle","slider switch","settings toggle","toggle button","on off slider"]}
+{"name":"error-screen","says":"a computer screen showing an error warning","words":["crash screen","blue screen","computer crash","frozen screen","computer error screen","error warning screen","system error screen"]}
+{"name":"computer-virus","says":"a computer virus: a spiky bug on a screen","words":["malware","virus on a computer","computer infection","trojan","malicious software","pc virus","computer malware"]}
+{"name":"database","says":"a database: a stack of three discs","words":["data store","data cylinder","stored data","data bank","database icon","database symbol","database cylinder"]}
 {"name":"neural-network","says":"a neural network: layers of dots joined by lines","words":["neural net","artificial neural network","ai model","machine learning model"]}
-{"name":"chatbot","says":"a chatbot: a little robot face in a speech bubble","words":["ai chatbot","ai assistant","chat assistant","virtual assistant"]}
-{"name":"circuit-brain","says":"a brain made of circuit lines: artificial intelligence","words":["artificial intelligence","ai","ai brain","machine brain","electronic brain","machine intelligence"]}
-{"name":"firewall","says":"a firewall: a brick wall with a flame on it","words":["network firewall","security wall","internet firewall"]}
-{"name":"blockchain","says":"a blockchain: blocks joined in a chain","words":["chain of blocks","crypto ledger"]}
-{"name":"face-scan","says":"a face inside a scanning frame","words":["face recognition","facial recognition","face unlock","face scanner","facial scan","face scanning"]}
-{"name":"fingerprint-scanner","says":"a finger on a fingerprint scanner","words":["fingerprint reader","fingerprint sensor","fingerprint unlock","touch sensor","fingerprint scan"]}
-{"name":"keypad","says":"a door keypad with number buttons","words":["number pad","pin pad","entry keypad","numeric keypad","code pad","dialpad","number keypad"]}
-{"name":"smart-doorbell","says":"a video doorbell with a camera and a button","words":["video doorbell","doorbell camera","camera doorbell"]}
-{"name":"walkie-talkie","says":"a walkie-talkie with a stubby aerial","words":["two way radio","handheld radio","walkie talkies","handheld transceiver"]}
-{"name":"headset","says":"a headset with a microphone arm","words":["gaming headset","call headset","headphones with a microphone","call centre headset","headset microphone","headphones with mic"]}
-{"name":"handheld-console","says":"a handheld games console","words":["portable console","handheld game console","pocket games console","handheld games machine","handheld gaming device","portable gaming device"]}
-{"name":"joystick","says":"a joystick with a red ball top","words":["game joystick","control stick","arcade stick"]}
-{"name":"game-cartridge","says":"a video game cartridge","words":["games cartridge","game cart","video game cartridge"]}
-{"name":"camcorder","says":"a handheld video camera","words":["video camera","home video camera","handheld video camera","slow motion camera"]}
-{"name":"action-camera","says":"a tiny tough action camera","words":["sports camera","helmet camera","adventure camera","action cam","helmet cam","sports cam"]}
-{"name":"dashcam","says":"a dashcam stuck to a windscreen","words":["dashboard camera","car camera","dash camera"]}
-{"name":"projector","says":"a projector throwing a beam of light","words":["digital projector","video projector","data projector"]}
-{"name":"document-scanner","says":"a flatbed scanner with its lid up","words":["flatbed scanner","paper scanner"]}
-{"name":"ink-cartridge","says":"a printer ink cartridge","words":["printer cartridge","printer ink","toner cartridge","ink capsule"]}
-{"name":"laptop-charger","says":"a laptop charger with its power brick","words":["power brick","power adapter","laptop power supply","ac adapter","ac adaptor","laptop adapter","laptop adaptor"]}
-{"name":"external-drive","says":"an external hard drive with its cable","words":["backup drive","portable hard drive","external hard drive","usb hard drive","external hard disk","external hdd","portable hard disk"]}
-{"name":"wireless-charger","says":"a wireless charging pad with a phone on it","words":["charging pad","wireless charging pad","charging mat","inductive charger","induction charger"]}
-{"name":"button-battery","says":"a small round button battery","words":["coin cell","watch battery","button cell","coin battery"]}
-{"name":"landline-phone","says":"a home phone with a handset and buttons","words":["landline","home phone","desk phone","house phone","telephone","corded phone","telephone set"]}
-{"name":"flip-phone","says":"a flip phone opened up","words":["clamshell phone","folding phone","flip mobile"]}
-{"name":"brick-phone","says":"an early mobile phone, big as a brick","words":["early mobile phone","old mobile phone","first mobile phone","old cell phone","early cell phone","first cell phone","1980s mobile phone"]}
-{"name":"cracked-phone","says":"a phone with a cracked screen","words":["broken phone","smashed screen","cracked screen","smashed phone","screen crack","cracked mobile"]}
-{"name":"pager","says":"a pager with a small screen","words":["bleeper","beeper","bleep"]}
-{"name":"fax-machine","says":"a fax machine with a page coming out","words":["fax","facsimile machine"]}
+{"name":"chatbot","says":"a chatbot: a little robot face in a speech bubble","words":["ai chatbot","ai assistant","chat assistant","virtual assistant","chatbot icon","chat robot","robot chat bubble"]}
+{"name":"circuit-brain","says":"a brain made of circuit lines: artificial intelligence","words":["artificial intelligence","ai","ai brain","machine brain","electronic brain","machine intelligence","circuit board brain"]}
+{"name":"firewall","says":"a firewall: a brick wall with a flame on it","words":["network firewall","security wall","internet firewall","computer firewall","firewall icon","cyber security firewall"]}
+{"name":"blockchain","says":"a blockchain: blocks joined in a chain","words":["chain of blocks","crypto ledger","blockchain ledger","crypto blockchain","blockchain technology"]}
+{"name":"face-scan","says":"a face inside a scanning frame","words":["face recognition","facial recognition","face unlock","face scanner","facial scan","face scanning","facial recognition scan","face recognition scan"]}
+{"name":"fingerprint-scanner","says":"a finger on a fingerprint scanner","words":["fingerprint reader","fingerprint sensor","fingerprint unlock","touch sensor","fingerprint scan","finger scanner","fingerprint id scanner"]}
+{"name":"keypad","says":"a door keypad with number buttons","words":["number pad","pin pad","entry keypad","numeric keypad","code pad","dialpad","number keypad","door keypad"]}
+{"name":"smart-doorbell","says":"a video doorbell with a camera and a button","words":["video doorbell","doorbell camera","camera doorbell","doorbell cam","video doorbell camera"]}
+{"name":"walkie-talkie","says":"a walkie-talkie with a stubby aerial","words":["two way radio","handheld radio","walkie talkies","handheld transceiver","walkie talkie radio","handheld two way radio"]}
+{"name":"headset","says":"a headset with a microphone arm","words":["gaming headset","call headset","headphones with a microphone","call centre headset","headset microphone","headphones with mic","headset with microphone","headset with mic"]}
+{"name":"handheld-console","says":"a handheld games console","words":["portable console","handheld game console","pocket games console","handheld games machine","handheld gaming device","portable gaming device","handheld gaming console","portable game console"]}
+{"name":"joystick","says":"a joystick with a red ball top","words":["game joystick","control stick","arcade stick","arcade joystick","joystick controller","gaming joystick"]}
+{"name":"game-cartridge","says":"a video game cartridge","words":["games cartridge","game cart","video game cartridge","console cartridge","console game cartridge"]}
+{"name":"camcorder","says":"a handheld video camera","words":["video camera","home video camera","handheld video camera","slow motion camera","handheld camcorder","video camcorder","digital camcorder"]}
+{"name":"action-camera","says":"a tiny tough action camera","words":["sports camera","helmet camera","adventure camera","action cam","helmet cam","sports cam","helmet mounted camera","sports action camera"]}
+{"name":"dashcam","says":"a dashcam stuck to a windscreen","words":["dashboard camera","car camera","dash camera","car dashcam","car dashboard camera","dashboard cam","car dash camera"]}
+{"name":"projector","says":"a projector throwing a beam of light","words":["digital projector","video projector","data projector","home cinema projector","home theater projector","multimedia projector","lcd projector"]}
+{"name":"document-scanner","says":"a flatbed scanner with its lid up","words":["flatbed scanner","paper scanner","computer scanner","flatbed document scanner","image scanner","photo scanner","desktop scanner"]}
+{"name":"ink-cartridge","says":"a printer ink cartridge","words":["printer cartridge","printer ink","toner cartridge","ink capsule","printer ink cartridge","inkjet cartridge","print cartridge"]}
+{"name":"laptop-charger","says":"a laptop charger with its power brick","words":["power brick","power adapter","laptop power supply","ac adapter","ac adaptor","laptop adapter","laptop adaptor","laptop power adapter"]}
+{"name":"external-drive","says":"an external hard drive with its cable","words":["backup drive","portable hard drive","external hard drive","usb hard drive","external hard disk","external hdd","portable hard disk","portable hdd"]}
+{"name":"wireless-charger","says":"a wireless charging pad with a phone on it","words":["charging pad","wireless charging pad","charging mat","inductive charger","induction charger","wireless phone charger","phone charging pad","wireless charging mat"]}
+{"name":"button-battery","says":"a small round button battery","words":["coin cell","watch battery","button cell","coin battery","coin cell battery","button cell battery","lithium coin battery","cr2032 battery"]}
+{"name":"landline-phone","says":"a home phone with a handset and buttons","words":["landline","home phone","desk phone","house phone","telephone","corded phone","telephone set","landline telephone"]}
+{"name":"flip-phone","says":"a flip phone opened up","words":["clamshell phone","folding phone","flip mobile","flip mobile phone","flip cell phone","clamshell mobile phone","flip top phone"]}
+{"name":"brick-phone","says":"an early mobile phone, big as a brick","words":["early mobile phone","old mobile phone","first mobile phone","old cell phone","early cell phone","first cell phone","1980s mobile phone","brick mobile phone"]}
+{"name":"cracked-phone","says":"a phone with a cracked screen","words":["broken phone","smashed screen","cracked screen","smashed phone","screen crack","cracked mobile","cracked phone screen","cracked smartphone"]}
+{"name":"pager","says":"a pager with a small screen","words":["bleeper","beeper","bleep","pager device","radio pager","pocket pager"]}
+{"name":"fax-machine","says":"a fax machine with a page coming out","words":["fax","facsimile machine","fax device"]}
 {"name":"floppy-disk","says":"a floppy disk","words":["floppy","diskette","floppy disc","save disk","computer disk","save button"]}
-{"name":"cassette-player","says":"a portable cassette player with headphones","words":["personal stereo","tape player","portable tape player","cassette deck"]}
-{"name":"video-tape","says":"a video tape","words":["video cassette","vhs tape","vhs"]}
-{"name":"video-recorder","says":"a video recorder with a tape going in","words":["vcr","video player machine","video cassette recorder","vhs player","vhs recorder","video cassette player"]}
-{"name":"dvd-player","says":"a DVD player with its tray open","words":["disc player","dvd machine"]}
-{"name":"cd-player","says":"a portable CD player with its lid open","words":["compact disc player","portable cd player","personal cd player"]}
-{"name":"streaming-stick","says":"a streaming stick that plugs into the back of a television","words":["tv stick","streaming dongle","hdmi stick","smart tv stick"]}
-{"name":"set-top-box","says":"a set-top box that sits under a television","words":["tv box","streaming box","digital box","cable box","decoder box"]}
-{"name":"boombox","says":"a boombox with two big speakers and a handle","words":["portable stereo","radio cassette player","radio cassette"]}
-{"name":"mp3-player","says":"a pocket music player with earphones","words":["music player","digital music player","portable music player","media player","digital audio player"]}
-{"name":"stereo-system","says":"a stereo system with a speaker each side","words":["hi fi","stereo","sound system","music centre","music center"]}
+{"name":"cassette-player","says":"a portable cassette player with headphones","words":["personal stereo","tape player","portable tape player","cassette deck","portable cassette player","personal cassette player","cassette tape player"]}
+{"name":"video-tape","says":"a video tape","words":["video cassette","vhs tape","vhs","vhs cassette","vhs video tape","vcr tape","video cassette tape"]}
+{"name":"video-recorder","says":"a video recorder with a tape going in","words":["vcr","video player machine","video cassette recorder","vhs player","vhs recorder","video cassette player","vcr player","vhs machine"]}
+{"name":"dvd-player","says":"a DVD player with its tray open","words":["disc player","dvd machine","dvd video player","digital video disc player"]}
+{"name":"cd-player","says":"a portable CD player with its lid open","words":["compact disc player","portable cd player","personal cd player","portable compact disc player"]}
+{"name":"streaming-stick","says":"a streaming stick that plugs into the back of a television","words":["tv stick","streaming dongle","hdmi stick","smart tv stick","tv streaming stick","streaming media stick","hdmi streaming stick","media streaming stick"]}
+{"name":"set-top-box","says":"a set-top box that sits under a television","words":["tv box","streaming box","digital box","cable box","decoder box","tv set top box","digital tv box","tv decoder"]}
+{"name":"boombox","says":"a boombox with two big speakers and a handle","words":["portable stereo","radio cassette player","radio cassette","boombox radio","boombox stereo","radio cassette recorder","portable boombox"]}
+{"name":"mp3-player","says":"a pocket music player with earphones","words":["music player","digital music player","portable music player","media player","digital audio player","pocket music player","portable mp3 player"]}
+{"name":"stereo-system","says":"a stereo system with a speaker each side","words":["hi fi","stereo","sound system","music centre","music center","hi fi system","home stereo","music system"]}
 {"name":"old-tv","says":"an old box television with dials and an aerial","words":["old television","box television","retro tv","tube tv","vintage television","crt tv","old telly","vintage tv"]}
-{"name":"old-computer","says":"an early home computer with a chunky screen","words":["retro computer","early home computer","vintage computer","old pc","retro pc","vintage pc","1980s computer"]}
-{"name":"mainframe-computer","says":"an early room-sized computer with tape reels","words":["mainframe","early computer","first computer","room sized computer","room size computer"]}
-{"name":"punch-card","says":"a punched card full of holes","words":["punched card","computer card"]}
-{"name":"vacuum-tube","says":"a glowing glass vacuum tube","words":["radio valve","thermionic valve","electron tube"]}
-{"name":"transistor","says":"a transistor with three legs","words":[]}
+{"name":"old-computer","says":"an early home computer with a chunky screen","words":["retro computer","early home computer","vintage computer","old pc","retro pc","vintage pc","1980s computer","vintage home computer"]}
+{"name":"mainframe-computer","says":"an early room-sized computer with tape reels","words":["mainframe","early computer","first computer","room sized computer","room size computer","early mainframe computer","computer mainframe","vintage mainframe"]}
+{"name":"punch-card","says":"a punched card full of holes","words":["punched card","computer card","computer punch card","punched computer card"]}
+{"name":"vacuum-tube","says":"a glowing glass vacuum tube","words":["radio valve","thermionic valve","electron tube","thermionic tube","radio tube"]}
+{"name":"transistor","says":"a transistor with three legs","words":["transistor component","electronic transistor","three legged transistor"]}
 {"name":"breadboard","says":"a breadboard with wires and parts plugged in","words":["prototyping board","electronics breadboard","solderless board"]}
-{"name":"switchboard","says":"an old telephone switchboard with plugs and cords","words":["telephone switchboard","telephone exchange","operator switchboard"]}
-{"name":"radar-dish","says":"a turning radar dish","words":["radar antenna","radar scanner","radar aerial"]}
-{"name":"quantum-computer","says":"a quantum computer: a golden chandelier of tubes","words":["quantum processor","quantum machine"]}
+{"name":"switchboard","says":"an old telephone switchboard with plugs and cords","words":["telephone switchboard","telephone exchange","operator switchboard","phone switchboard","manual switchboard"]}
+{"name":"radar-dish","says":"a turning radar dish","words":["radar antenna","radar scanner","radar aerial","rotating radar dish","radar antenna dish","spinning radar dish"]}
+{"name":"quantum-computer","says":"a quantum computer: a golden chandelier of tubes","words":["quantum processor","quantum machine","quantum computing machine"]}
 {"name":"touchscreen-kiosk","says":"a self-service touch screen on a stand","words":["self service screen","information kiosk","ordering screen","self service kiosk","ordering kiosk","interactive kiosk"]}
-{"name":"keyboard-key","says":"a single key from a computer keyboard","words":["key cap","computer key","enter key","letter key","keyboard button"]}
-{"name":"heat-sink","says":"a heat sink with metal fins","words":["cooling fins","cpu cooler"]}
-{"name":"hdmi-cable","says":"a screen cable with a flat plug","words":["hdmi lead","tv cable","monitor cable","display cable","screen cable"]}
+{"name":"keyboard-key","says":"a single key from a computer keyboard","words":["key cap","computer key","enter key","letter key","keyboard button","computer keyboard key","keyboard keycap"]}
+{"name":"heat-sink","says":"a heat sink with metal fins","words":["cooling fins","cpu cooler","cpu heat sink","computer heat sink","metal heat sink","cooling heat sink"]}
+{"name":"hdmi-cable","says":"a screen cable with a flat plug","words":["hdmi lead","tv cable","monitor cable","display cable","screen cable","hdmi cord","hdmi wire"]}
 {"name":"stylus","says":"a stylus pen for a touch screen","words":["tablet pen","digital pen","touchscreen pen","touch pen"]}
-{"name":"graphics-tablet","says":"a drawing tablet with its pen","words":["drawing tablet","pen tablet","digital drawing pad","art tablet"]}
-{"name":"wifi-booster","says":"a wifi booster plugged into a socket","words":["wifi extender","range extender","wifi repeater","signal booster","wireless extender","wireless repeater"]}
-{"name":"phone-socket","says":"a phone line socket on a wall","words":["master socket","telephone socket","broadband socket","phone point","telephone jack","landline socket"]}
+{"name":"graphics-tablet","says":"a drawing tablet with its pen","words":["drawing tablet","pen tablet","digital drawing pad","art tablet","graphic tablet","digital drawing tablet","graphics drawing tablet"]}
+{"name":"wifi-booster","says":"a wifi booster plugged into a socket","words":["wifi extender","range extender","wifi repeater","signal booster","wireless extender","wireless repeater","wifi signal booster"]}
+{"name":"phone-socket","says":"a phone line socket on a wall","words":["master socket","telephone socket","broadband socket","phone point","telephone jack","landline socket","telephone point","phone wall socket"]}
 {"name":"usb-port","says":"a USB port to plug into","words":["usb socket","usb slot","charging port","usb c port"]}
-{"name":"headphone-jack","says":"a headphone plug on its lead","words":["audio jack","jack plug","aux plug","aux cable","headphone plug","mini jack"]}
-{"name":"smart-glasses","says":"a pair of smart glasses with a tiny screen","words":["ar glasses","augmented reality glasses","computer glasses"]}
-{"name":"fitness-tracker","says":"a slim fitness band for the wrist","words":["fitness band","activity tracker","step counter","activity band","fitness wristband","activity wristband","smart band"]}
-{"name":"robot-dog","says":"a four-legged robot dog","words":["robotic dog","four legged robot","walking robot","robodog"]}
-{"name":"delivery-robot","says":"a little six-wheeled delivery robot","words":["pavement robot","robot courier","delivery bot","sidewalk robot"]}
+{"name":"headphone-jack","says":"a headphone plug on its lead","words":["audio jack","jack plug","aux plug","aux cable","headphone plug","mini jack","headphone jack plug"]}
+{"name":"smart-glasses","says":"a pair of smart glasses with a tiny screen","words":["ar glasses","augmented reality glasses","computer glasses","smart eyeglasses","ar smart glasses","smart specs"]}
+{"name":"fitness-tracker","says":"a slim fitness band for the wrist","words":["fitness band","activity tracker","step counter","activity band","fitness wristband","activity wristband","smart band","smart wristband"]}
+{"name":"robot-dog","says":"a four-legged robot dog","words":["robotic dog","four legged robot","walking robot","robodog","quadruped robot","dog robot","robotic quadruped"]}
+{"name":"delivery-robot","says":"a little six-wheeled delivery robot","words":["pavement robot","robot courier","delivery bot","sidewalk robot","food delivery robot","parcel delivery robot","autonomous delivery robot"]}
 {"name":"tracker-tag","says":"a small tracker tag on a key ring","words":["key finder","luggage tracker","item tracker","tracking tag","key tracker"]}
-{"name":"intercom","says":"a door entry intercom with a speaker and buttons","words":["door entry phone","entry buzzer","door buzzer","entryphone","door phone"]}
-{"name":"dongle","says":"a mobile broadband dongle","words":["wifi dongle","usb dongle","mobile broadband stick","internet dongle","usb modem","internet stick"]}
-{"name":"ring-light","says":"a ring light on a stand with a phone in the middle","words":["selfie light","video light","selfie ring light"]}
-{"name":"pet-microchip","says":"a pet microchip, as small as a grain of rice","words":["pet chip","microchip implant","animal microchip","dog microchip","pet id chip"]}
-{"name":"silicon-wafer","says":"a round silicon wafer covered in tiny chips","words":["chip wafer","semiconductor wafer","wafer of chips","microchip wafer"]}
-{"name":"cipher-machine","says":"a wartime cipher machine with keys and rotors","words":["code machine","cypher machine","coding machine","encryption machine","rotor machine"]}
-{"name":"warehouse-robot","says":"a low warehouse robot carrying a shelf of goods","words":["picking robot","shelf carrying robot","warehouse bot"]}
-{"name":"subtitles","says":"a screen with subtitles along the bottom","words":["captions","closed captions","subtitle bar"]}
-{"name":"advert-screen","says":"a big bright screen on a post showing an advert","words":["digital billboard","advertising screen","ad screen","electronic billboard","advertisement screen","digital advertising board"]}
+{"name":"intercom","says":"a door entry intercom with a speaker and buttons","words":["door entry phone","entry buzzer","door buzzer","entryphone","door phone","door intercom","intercom panel","door entry intercom"]}
+{"name":"dongle","says":"a mobile broadband dongle","words":["wifi dongle","usb dongle","mobile broadband stick","internet dongle","usb modem","internet stick","broadband dongle"]}
+{"name":"ring-light","says":"a ring light on a stand with a phone in the middle","words":["selfie light","video light","selfie ring light","ring lamp","led ring light"]}
+{"name":"pet-microchip","says":"a pet microchip, as small as a grain of rice","words":["pet chip","microchip implant","animal microchip","dog microchip","pet id chip","pet identity chip"]}
+{"name":"silicon-wafer","says":"a round silicon wafer covered in tiny chips","words":["chip wafer","semiconductor wafer","wafer of chips","microchip wafer","silicon chip wafer","computer chip wafer","integrated circuit wafer"]}
+{"name":"cipher-machine","says":"a wartime cipher machine with keys and rotors","words":["code machine","cypher machine","coding machine","encryption machine","rotor machine","enciphering machine"]}
+{"name":"warehouse-robot","says":"a low warehouse robot carrying a shelf of goods","words":["picking robot","shelf carrying robot","warehouse bot","shelf moving robot","robotic shelf carrier"]}
+{"name":"subtitles","says":"a screen with subtitles along the bottom","words":["captions","closed captions","subtitle bar","on screen subtitles","screen with subtitles"]}
+{"name":"advert-screen","says":"a big bright screen on a post showing an advert","words":["digital billboard","advertising screen","ad screen","electronic billboard","advertisement screen","digital advertising board","led billboard","billboard screen"]}
 {"name":"binary-code","says":"some rows of noughts and ones","words":["binary","binary numbers","ones and zeros","zeros and ones","noughts and ones","binary digits","zeroes and ones"]}
-{"name":"bomb-disposal-robot","says":"a robot on tracks with a long arm and a camera","words":["bomb robot","bomb squad robot","explosive ordnance disposal robot"]}
-{"name":"computer-bug","says":"a beetle on a computer screen, a mistake in a program","words":["software bug","program bug","code bug"]}
-{"name":"delete-key","says":"a keyboard key marked delete","words":["delete button","del key","del button"]}
-{"name":"delivery-drone","says":"a flying drone carrying a parcel","words":["parcel drone","package drone","courier drone"]}
+{"name":"bomb-disposal-robot","says":"a robot on tracks with a long arm and a camera","words":["bomb robot","bomb squad robot","explosive ordnance disposal robot","bomb defusal robot","explosives disposal robot","bomb disposal bot"]}
+{"name":"computer-bug","says":"a beetle on a computer screen, a mistake in a program","words":["software bug","program bug","code bug","programming bug","coding bug","bug in code"]}
+{"name":"delete-key","says":"a keyboard key marked delete","words":["delete button","del key","del button","keyboard delete key","delete keyboard key"]}
+{"name":"delivery-drone","says":"a flying drone carrying a parcel","words":["parcel drone","package drone","courier drone","parcel delivery drone","package delivery drone","drone with parcel","drone carrying package"]}
 {"name":"dial","says":"a round knob with marks around it that you turn","words":["control knob","control knobs","dial knob","rotary knob"]}
-{"name":"earbud-case","says":"a small open case holding two earbuds","words":["charging case","earbud charging case","earbuds case","earphone case"]}
-{"name":"earpiece","says":"a small earpiece with a curly wire","words":["security earpiece","surveillance earpiece","radio earpiece"]}
-{"name":"equipment-cabinet","says":"a tall metal cupboard full of machines and blinking lights","words":["equipment rack","rack cabinet","network cabinet","comms cabinet"]}
-{"name":"flashbulb","says":"a glass bulb that flashes bright for a photo","words":["photoflash bulb"]}
-{"name":"game-disc","says":"a shiny round disc with a video game on it","words":["video game disc","game disk"]}
-{"name":"handheld-computer","says":"a small computer with a screen that fits in your hand","words":["palmtop","pda","personal digital assistant","pocket computer"]}
-{"name":"hash-key","says":"a phone key with a hash on it","words":["pound key","hash button","pound button"]}
+{"name":"earbud-case","says":"a small open case holding two earbuds","words":["charging case","earbud charging case","earbuds case","earphone case","earphone charging case","wireless earbud case","case of earbuds"]}
+{"name":"earpiece","says":"a small earpiece with a curly wire","words":["security earpiece","surveillance earpiece","radio earpiece","coiled earpiece","security earphone","bodyguard earpiece"]}
+{"name":"equipment-cabinet","says":"a tall metal cupboard full of machines and blinking lights","words":["equipment rack","rack cabinet","network cabinet","comms cabinet","comms rack"]}
+{"name":"flashbulb","says":"a glass bulb that flashes bright for a photo","words":["photoflash bulb","camera flashbulb","photographic flashbulb"]}
+{"name":"game-disc","says":"a shiny round disc with a video game on it","words":["video game disc","game disk","video game cd","video game disk","gaming disc"]}
+{"name":"handheld-computer","says":"a small computer with a screen that fits in your hand","words":["palmtop","pda","personal digital assistant","pocket computer","palmtop computer"]}
+{"name":"hash-key","says":"a phone key with a hash on it","words":["pound key","hash button","pound button","phone hash key"]}
 {"name":"hdmi-port","says":"a flat socket with angled corners for a screen cable","words":["hdmi socket","hdmi slot"]}
-{"name":"key-card","says":"a plastic card that opens a door","words":["access card","door card","room card"]}
-{"name":"lens-cap","says":"a round black cover for a camera lens","words":["lens cover"]}
-{"name":"lie-detector","says":"a machine drawing wiggly lines to spot fibs","words":["polygraph machine","polygraph"]}
-{"name":"light-sensor","says":"a small round part that notices how bright it is","words":["light detector","photocell","photosensor","light dependent resistor","ldr","photoresistor"]}
-{"name":"motion-sensor","says":"a little white box on a wall that spots movement","words":["movement sensor","motion detector","pir sensor"]}
-{"name":"mouse-mat","says":"a flat mat with a computer mouse on it","words":["mousepad"]}
-{"name":"news-desk","says":"a newsreader's desk with a screen behind it","words":["anchor desk","newsreader desk"]}
-{"name":"old-computer-screen","says":"a chunky old computer screen with a deep back","words":["crt screen","crt monitor","crt display","cathode ray tube monitor"]}
-{"name":"payphone","says":"a public telephone with a coin slot","words":["coin phone","pay telephone","coin operated phone"]}
-{"name":"phone-case","says":"a coloured cover that protects a phone","words":["phone cover","mobile case","cellphone case","smartphone case","mobile cover"]}
-{"name":"phone-pouch","says":"a soft bag with a phone peeping out","words":["phone bag","phone sleeve","cellphone pouch"]}
-{"name":"phone-screen","says":"the glass front of a mobile phone, lit up with apps","words":["mobile screen","smartphone screen","cellphone screen","phone display"]}
-{"name":"phone-stand","says":"a little stand that holds a phone upright","words":["phone holder","phone dock","cellphone stand"]}
-{"name":"phone-torch","says":"a phone shining a beam of light","words":["phone flashlight","mobile torch","mobile flashlight","cellphone flashlight"]}
-{"name":"printer-filament","says":"a reel of coloured plastic thread for a 3D printer","words":["plastic filament","3d printer filament","filament spool","3d printing filament"]}
-{"name":"projector-screen","says":"a big white pull down screen on a stand","words":["projection screen","pull down screen"]}
-{"name":"robot-claw","says":"a metal claw with pincers on a robot arm","words":["robot grab","robotic claw"]}
+{"name":"key-card","says":"a plastic card that opens a door","words":["access card","door card","room card","hotel key card","card key","room key card","door key card"]}
+{"name":"lens-cap","says":"a round black cover for a camera lens","words":["lens cover","camera lens cap"]}
+{"name":"lie-detector","says":"a machine drawing wiggly lines to spot fibs","words":["polygraph machine","polygraph","lie detector machine"]}
+{"name":"light-sensor","says":"a small round part that notices how bright it is","words":["light detector","photocell","photosensor","light dependent resistor","ldr","photoresistor","ambient light sensor"]}
+{"name":"motion-sensor","says":"a little white box on a wall that spots movement","words":["movement sensor","motion detector","pir sensor","pir motion sensor","passive infrared sensor","movement detector","pir detector"]}
+{"name":"mouse-mat","says":"a flat mat with a computer mouse on it","words":["mousepad","computer mouse mat","computer mouse pad"]}
+{"name":"news-desk","says":"a newsreader's desk with a screen behind it","words":["anchor desk","newsreader desk","news anchor desk","tv news desk","news studio desk","news presenter desk"]}
+{"name":"old-computer-screen","says":"a chunky old computer screen with a deep back","words":["crt screen","crt monitor","crt display","cathode ray tube monitor","old computer monitor","crt computer monitor","retro computer monitor","vintage computer monitor"]}
+{"name":"payphone","says":"a public telephone with a coin slot","words":["coin phone","pay telephone","coin operated phone","coin operated telephone","coin telephone","public payphone"]}
+{"name":"phone-case","says":"a coloured cover that protects a phone","words":["phone cover","mobile case","cellphone case","smartphone case","mobile cover","protective phone case","mobile phone case"]}
+{"name":"phone-pouch","says":"a soft bag with a phone peeping out","words":["phone bag","phone sleeve","cellphone pouch","mobile phone pouch","smartphone pouch"]}
+{"name":"phone-screen","says":"the glass front of a mobile phone, lit up with apps","words":["mobile screen","smartphone screen","cellphone screen","phone display","mobile phone screen","smartphone display","phone touchscreen"]}
+{"name":"phone-stand","says":"a little stand that holds a phone upright","words":["phone holder","phone dock","cellphone stand","mobile phone stand","smartphone stand"]}
+{"name":"phone-torch","says":"a phone shining a beam of light","words":["phone flashlight","mobile torch","mobile flashlight","cellphone flashlight","smartphone flashlight","mobile phone torch","smartphone torch","cellphone torch"]}
+{"name":"printer-filament","says":"a reel of coloured plastic thread for a 3D printer","words":["plastic filament","3d printer filament","filament spool","3d printing filament","3d filament","pla filament","3d printer filament spool"]}
+{"name":"projector-screen","says":"a big white pull down screen on a stand","words":["projection screen","pull down screen","pull down projector screen"]}
+{"name":"robot-claw","says":"a metal claw with pincers on a robot arm","words":["robot grab","robotic claw","robot arm claw","robotic arm claw","robot pincer","robotic pincer"]}
 {"name":"robot-hand","says":"a metal hand with jointed fingers","words":["metal hand","robotic hand"]}
-{"name":"robot-head","says":"a metal robot head with glowing eyes and an aerial","words":["mecha head","robotic head"]}
-{"name":"sensor","says":"a small gadget that notices things and sends a signal","words":["detector"]}
-{"name":"sorting-machine","says":"a machine with a belt that puts things into separate bins","words":["sorter"]}
-{"name":"space-bar","says":"the long wide key at the bottom of a keyboard","words":["space key"]}
-{"name":"star-key","says":"a phone key with a star on it","words":["asterisk key","star button","asterisk button"]}
-{"name":"swipe-card","says":"a card with a dark stripe being swiped through a reader","words":["magnetic stripe card","magnetic card","magstripe card"]}
-{"name":"tape-recorder","says":"a machine with two reels that records sound on tape","words":["tape machine","tape deck","reel to reel recorder","reel to reel"]}
-{"name":"telephone-receiver","says":"a telephone handset with an ear end and a mouth end","words":["handset","phone receiver"]}
-{"name":"telephone-wire","says":"some wires strung between wooden poles","words":["phone wire","telephone line","phone line"]}
-{"name":"touchpad","says":"a flat square you stroke to move a pointer","words":["trackpad"]}
-{"name":"touchscreen","says":"a screen you tap with your finger","words":["touch display"]}
-{"name":"tv-camera","says":"a big television camera on a stand","words":["television camera","studio camera","broadcast camera"]}
-{"name":"voice-recorder","says":"a small hand held gadget that records talking","words":["dictaphone","audio recorder","sound recorder","dictation machine"]}
-{"name":"volume-knob","says":"a round knob you turn to make sound louder","words":["volume dial","volume control"]}
-{"name":"zip-file","says":"a file icon with a zip down the middle","words":["zipped file","compressed file","zip folder","zip archive","compressed folder","zipped folder"]}
-{"name":"play-button","says":"a round button with a triangle pointing right","words":["play symbol","play icon"]}
-{"name":"record-button","says":"a round red record button","words":["rec button"]}
-{"name":"search-bar","says":"a long white box with a small magnifying glass","words":["search field"]}
-{"name":"rugged-phone","says":"a thick phone in a tough rubber case","words":["tough phone","rugged smartphone","rugged mobile"]}
+{"name":"robot-head","says":"a metal robot head with glowing eyes and an aerial","words":["mecha head","robotic head","metal robot head"]}
+{"name":"sensor","says":"a small gadget that notices things and sends a signal","words":["detector","electronic sensor","sensor device","sensor module"]}
+{"name":"sorting-machine","says":"a machine with a belt that puts things into separate bins","words":["sorter","automatic sorting machine","conveyor sorter","automated sorter"]}
+{"name":"space-bar","says":"the long wide key at the bottom of a keyboard","words":["space key","keyboard spacebar","spacebar key","keyboard space key"]}
+{"name":"star-key","says":"a phone key with a star on it","words":["asterisk key","star button","asterisk button","phone star key","phone asterisk key"]}
+{"name":"swipe-card","says":"a card with a dark stripe being swiped through a reader","words":["magnetic stripe card","magnetic card","magstripe card","magnetic swipe card","magnetic strip card"]}
+{"name":"tape-recorder","says":"a machine with two reels that records sound on tape","words":["tape machine","tape deck","reel to reel recorder","reel to reel","reel to reel tape recorder","open reel recorder","reel tape recorder","open reel tape recorder"]}
+{"name":"telephone-receiver","says":"a telephone handset with an ear end and a mouth end","words":["handset","phone receiver","telephone handset","phone handset","landline receiver","landline handset"]}
+{"name":"telephone-wire","says":"some wires strung between wooden poles","words":["phone wire","telephone line","phone line","overhead telephone wire","overhead phone line","telephone pole wire"]}
+{"name":"touchpad","says":"a flat square you stroke to move a pointer","words":["trackpad","laptop touchpad","laptop trackpad"]}
+{"name":"touchscreen","says":"a screen you tap with your finger","words":["touch display","touchscreen display","touch sensitive screen"]}
+{"name":"tv-camera","says":"a big television camera on a stand","words":["television camera","studio camera","broadcast camera","tv studio camera","television studio camera"]}
+{"name":"voice-recorder","says":"a small hand held gadget that records talking","words":["dictaphone","audio recorder","sound recorder","dictation machine","digital voice recorder","dictation device"]}
+{"name":"volume-knob","says":"a round knob you turn to make sound louder","words":["volume dial","volume control","volume control knob"]}
+{"name":"zip-file","says":"a file icon with a zip down the middle","words":["zipped file","compressed file","zip folder","zip archive","compressed folder","zipped folder","zip file icon"]}
+{"name":"play-button","says":"a round button with a triangle pointing right","words":["play symbol","play icon","play button icon","video play button"]}
+{"name":"record-button","says":"a round red record button","words":["rec button","recording button"]}
+{"name":"search-bar","says":"a long white box with a small magnifying glass","words":["search field","search text box"]}
+{"name":"rugged-phone","says":"a thick phone in a tough rubber case","words":["tough phone","rugged smartphone","rugged mobile","rugged mobile phone","rugged cell phone","tough mobile phone"]}
 {"name":"mobile-money","says":"a simple phone with a coin above it","words":["phone money"]}
-{"name":"high-speed-camera","says":"boxy industrial high-speed camera with a big lens on a tripod","words":["high speed video camera"]}
-{"name":"network-switch","says":"a flat box with a row of network cable ports and small green lights","words":["ethernet switch","lan switch"]}
-{"name":"block-button","says":"rounded red app button with a white circle-and-slash block symbol","words":["block contact","block caller","block number","block icon"]}
-{"name":"file-icon","says":"flat screen icon of a page with its top right corner folded down","words":["document icon","computer file","pdf file","doc icon"]}
-{"name":"friend-list","says":"app panel listing small profile pictures with green online dots","words":["friends list","contact list","contacts list"]}
+{"name":"high-speed-camera","says":"boxy industrial high-speed camera with a big lens on a tripod","words":["high speed video camera","high frame rate camera"]}
+{"name":"network-switch","says":"a flat box with a row of network cable ports and small green lights","words":["ethernet switch","lan switch","network switch box","ethernet switch box"]}
+{"name":"block-button","says":"rounded red app button with a white circle-and-slash block symbol","words":["block contact","block caller","block number","block icon","block user button","block contact button","block button icon"]}
+{"name":"file-icon","says":"flat screen icon of a page with its top right corner folded down","words":["document icon","computer file","pdf file","doc icon","file symbol","document symbol","computer file icon"]}
+{"name":"friend-list","says":"app panel listing small profile pictures with green online dots","words":["friends list","contact list","contacts list","friends list panel","online friends list","online contacts list"]}
 {"name":"print-bed","says":"flat square build plate of a 3d printer, seen at an angle","words":["build plate","printer bed","3d printer bed"]}
-{"name":"share-icon","says":"share symbol: curved arrow sweeping up and right out of an open box","words":["share arrow","share button","share symbol"]}
-{"name":"crossed-out-eye","says":"eye icon with a diagonal line struck through it","words":["hidden eye","eye slash","hide icon","eye off icon","hide password icon"]}
-{"name":"game-menu-screen","says":"screen showing a video game menu: list of options, one highlighted","words":["menu screen","game menu","main menu","options screen"]}
-{"name":"verification-code","says":"row of six boxes each holding one digit, like a one-time code","words":["number code","one time code","security code","otp","authentication code","2fa code","login code"]}
-{"name":"minus-key","says":"single keyboard key showing a minus sign","words":["hyphen key","dash key"]}
-{"name":"controller-light-bar","says":"game controller with a glowing blue light strip along its front edge","words":["light bar","controller light"]}
-{"name":"join-button","says":"a rounded green on-screen button with a white plus sign","words":["join group button"]}
-{"name":"playlist","says":"a screen list of song rows, each with a small music note and blank lines","words":["song list","music playlist"]}
-{"name":"tab-key","says":"wide computer keyboard key marked with an arrow pointing to a bar","words":["tab button"]}
-{"name":"taskbar","says":"long thin bar along a screen bottom with start button and app icons","words":[]}
-{"name":"online-advert","says":"a small web banner advert box with a picture and a little close cross","words":["advert","web advert","banner ad","online ad","advertisement","online advertisement","internet advert"]}
-{"name":"rescue-listening-device","says":"search and rescue sensor probe on a cable with a headset, for hearing survivors","words":["listening device","rescue sensor","acoustic sensor","geophone"]}
-{"name":"refund-button","says":"on-screen button showing a curved back arrow around a coin","words":["refund","money back"]}
-{"name":"cable-repeater","says":"sausage-shaped metal signal booster joined into an undersea cable","words":["signal amplifier","undersea repeater","optical amplifier","subsea repeater","submarine repeater"]}
-{"name":"light-gun","says":"plastic pistol-shaped games console light gun with a cable","words":["game gun","arcade gun"]}
-{"name":"menu-icon","says":"app menu button of three stacked horizontal lines on a rounded square","words":["menu button","hamburger menu","three line menu","hamburger icon"]}
-{"name":"command-key","says":"a square keyboard key with the looped four-loop command symbol on it","words":["cmd key","command symbol","mac command key"]}
-{"name":"video-file","says":"a file icon with a folded corner and a play triangle on it","words":["movie file","recording file","mp4 file"]}
-{"name":"text-box","says":"an on-screen text entry box, white with a thin border and a blinking cursor","words":["name box","text field","input box","text input","name field","input field"]}
-{"name":"printer-drum","says":"green cylinder imaging drum from a laser printer, cogs at the ends","words":["imaging drum","drum unit","laser printer drum","photoconductor drum"]}
-{"name":"command-minus-keys","says":"two keyboard keys side by side: one with the ⌘ symbol, one with a minus sign","words":["command minus","zoom out keys","cmd minus"]}
-{"name":"network-node","says":"one round dot with lines linking out to other smaller dots","words":["node","neural node"]}
-{"name":"data-packet","says":"a small glowing parcel-shaped block marked with 1 and 0 digits, moving on a wire","words":["packet of data","network packet","internet packet","data packets"]}
+{"name":"share-icon","says":"share symbol: curved arrow sweeping up and right out of an open box","words":["share arrow","share button","share symbol","share button icon","share arrow icon"]}
+{"name":"crossed-out-eye","says":"eye icon with a diagonal line struck through it","words":["hidden eye","eye slash","hide icon","eye off icon","hide password icon","eye slash icon","crossed eye icon","hidden eye icon"]}
+{"name":"game-menu-screen","says":"screen showing a video game menu: list of options, one highlighted","words":["menu screen","game menu","main menu","options screen","video game menu","game main menu"]}
+{"name":"verification-code","says":"row of six boxes each holding one digit, like a one-time code","words":["number code","one time code","security code","otp","authentication code","2fa code","login code","otp code"]}
+{"name":"minus-key","says":"single keyboard key showing a minus sign","words":["hyphen key","dash key","minus sign key","hyphen minus key","minus keyboard key"]}
+{"name":"controller-light-bar","says":"game controller with a glowing blue light strip along its front edge","words":["light bar","controller light","gamepad light bar"]}
+{"name":"join-button","says":"a rounded green on-screen button with a white plus sign","words":["join group button","join group icon"]}
+{"name":"playlist","says":"a screen list of song rows, each with a small music note and blank lines","words":["song list","music playlist","song playlist","playlist screen"]}
+{"name":"tab-key","says":"wide computer keyboard key marked with an arrow pointing to a bar","words":["tab button","keyboard tab key","tabulator key"]}
+{"name":"taskbar","says":"long thin bar along a screen bottom with start button and app icons","words":["desktop taskbar","computer taskbar","pc taskbar"]}
+{"name":"online-advert","says":"a small web banner advert box with a picture and a little close cross","words":["advert","web advert","banner ad","online ad","advertisement","online advertisement","internet advert","web ad"]}
+{"name":"rescue-listening-device","says":"search and rescue sensor probe on a cable with a headset, for hearing survivors","words":["listening device","rescue sensor","acoustic sensor","geophone","rescue listening probe","survivor listening device"]}
+{"name":"refund-button","says":"on-screen button showing a curved back arrow around a coin","words":["refund","money back","refund icon","money back button","refund symbol"]}
+{"name":"cable-repeater","says":"sausage-shaped metal signal booster joined into an undersea cable","words":["signal amplifier","undersea repeater","optical amplifier","subsea repeater","submarine repeater","submarine cable repeater","undersea cable repeater","subsea cable repeater"]}
+{"name":"light-gun","says":"plastic pistol-shaped games console light gun with a cable","words":["game gun","arcade gun","light gun controller","console light gun"]}
+{"name":"menu-icon","says":"app menu button of three stacked horizontal lines on a rounded square","words":["menu button","hamburger menu","three line menu","hamburger icon","hamburger menu icon","three line menu icon"]}
+{"name":"command-key","says":"a square keyboard key with the looped four-loop command symbol on it","words":["cmd key","command symbol","mac command key","mac cmd key","command keyboard key"]}
+{"name":"video-file","says":"a file icon with a folded corner and a play triangle on it","words":["movie file","recording file","mp4 file","video file icon","movie file icon","mp4 icon"]}
+{"name":"text-box","says":"an on-screen text entry box, white with a thin border and a blinking cursor","words":["name box","text field","input box","text input","name field","input field","text entry box","text input box"]}
+{"name":"printer-drum","says":"green cylinder imaging drum from a laser printer, cogs at the ends","words":["imaging drum","drum unit","laser printer drum","photoconductor drum","printer drum unit"]}
+{"name":"command-minus-keys","says":"two keyboard keys side by side: one with the ⌘ symbol, one with a minus sign","words":["command minus","zoom out keys","cmd minus","cmd minus keys","command and minus keys"]}
+{"name":"network-node","says":"one round dot with lines linking out to other smaller dots","words":["node","neural node","network node icon"]}
+{"name":"data-packet","says":"a small glowing parcel-shaped block marked with 1 and 0 digits, moving on a wire","words":["packet of data","network packet","internet packet","data packets","ip packet"]}
 {"name":"blurred-patch","says":"a square of blurry, pixelated smudge hiding part of a picture","words":["blur patch","pixelated patch","censor blur","blurred area"]}
-{"name":"dating-profile-card","says":"phone app card with a big photo square and short lines below it","words":["profile card","dating profile","dating app profile","user profile card"]}
-{"name":"control-key","says":"single keyboard key cap marked with a caret ^ symbol","words":["ctrl key","ctrl"]}
-{"name":"digital-wallet","says":"phone screen showing a wallet icon with coins coming out","words":["crypto wallet","e wallet","mobile wallet","online wallet","virtual wallet"]}
-{"name":"app-toolbar","says":"long strip of small square software icon buttons along a window top","words":["toolbar","menu bar","software toolbar"]}
-{"name":"print-screen-key","says":"single keyboard key cap with a small screen and camera icon","words":["print screen","prtsc","screenshot key","prtscn","prtscr"]}
+{"name":"dating-profile-card","says":"phone app card with a big photo square and short lines below it","words":["profile card","dating profile","dating app profile","user profile card","dating app card","dating app profile card"]}
+{"name":"control-key","says":"single keyboard key cap marked with a caret ^ symbol","words":["ctrl key","ctrl","ctrl button","keyboard control key"]}
+{"name":"digital-wallet","says":"phone screen showing a wallet icon with coins coming out","words":["crypto wallet","e wallet","mobile wallet","online wallet","virtual wallet","digital wallet app","mobile wallet app"]}
+{"name":"app-toolbar","says":"long strip of small square software icon buttons along a window top","words":["toolbar","menu bar","software toolbar","icon toolbar","window toolbar"]}
+{"name":"print-screen-key","says":"single keyboard key cap with a small screen and camera icon","words":["print screen","prtsc","screenshot key","prtscn","prtscr","print screen button"]}
 {"name":"hard-disk-platter","says":"shiny mirror-silver hard drive disk on a centre spindle","words":["disk platter","hard drive platter","hard disc platter","hdd platter"]}
-{"name":"disk-read-write-arm","says":"the thin swinging metal arm with a tiny head that reads a hard disk platter","words":["read write arm","actuator arm","hard disk arm","disk head arm","read write head","hard disc arm","hdd arm"]}
-{"name":"wifi-router","says":"a box with aerials that sends out wifi","words":["wireless router","broadband router","internet box"]}
+{"name":"disk-read-write-arm","says":"the thin swinging metal arm with a tiny head that reads a hard disk platter","words":["read write arm","actuator arm","hard disk arm","disk head arm","read write head","hard disc arm","hdd arm","hard drive arm"]}
+{"name":"wifi-router","says":"a box with aerials that sends out wifi","words":["wireless router","broadband router","internet box","internet router","home router"]}
 {"name":"printed-model","says":"a small plastic shape made by a 3D printer","words":["3d print","3d printed model","3d printed part"]}
 {"name":"spool-holder","says":"a holder the 3D printer's filament reel sits on","words":["filament holder","spool mount","filament spool holder","reel holder"]}
 {"name":"chat-window","says":"a screen of message bubbles","words":["chat box","chat screen","message thread","messenger window"]}
