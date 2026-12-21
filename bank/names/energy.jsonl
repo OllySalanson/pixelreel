@@ -117,3 +117,4 @@
 {"name":"reactor-containment-dome","says":"a thick round concrete dome building that houses a nuclear reactor","words":["containment dome","containment building","reactor dome","reactor containment"]}
 {"name":"offset-pipe","says":"an upright pipe with two bends jogging sideways then down again","words":["pipe offset","offset bend","jogged pipe"]}
 {"name":"aircraft-waste-tank","says":"a sealed metal tank with pipes that holds toilet waste on a plane","words":["waste tank","holding tank","toilet waste tank","sewage holding tank"]}
+{"name":"electricity-pole","says":"a tall pole that carries power wires along a street","words":["electric pole","power pole","electric post","light pole"]}

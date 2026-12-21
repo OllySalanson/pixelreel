@@ -234,3 +234,6 @@
 {"name":"hard-disk-platter","says":"shiny mirror-silver hard drive disk on a centre spindle","words":["disk platter","hard drive platter"]}
 {"name":"disk-read-write-arm","says":"the thin swinging metal arm with a tiny head that reads a hard disk platter","words":["read write arm","actuator arm","hard disk arm","disk head arm","read write head"]}
 {"name":"wifi-router","says":"a box with aerials that sends out wifi","words":["wireless router","broadband router","internet box"]}
+{"name":"printed-model","says":"a small plastic shape made by a 3D printer","words":["3d print","3d printed model","3d printed part"]}
+{"name":"spool-holder","says":"a holder the 3D printer's filament reel sits on","words":["filament holder","spool mount","filament spool holder","reel holder"]}
+{"name":"chat-window","says":"a screen of message bubbles","words":["chat box","chat screen","message thread","messenger window"]}

@@ -231,3 +231,8 @@
 {"name":"paddy-field","says":"a flooded field where rice grows","words":["rice field","paddy","rice farm"]}
 {"name":"jasmine-garland","says":"a string of small white jasmine flowers","words":["malai","phuang malai","white flower garland","sampaguita garland"]}
 {"name":"fir-branch","says":"a green needly branch of a fir tree","words":["fir twig","evergreen branch","pine branch","christmas tree branch"]}
+{"name":"rice-seedling","says":"a young rice plant grown before planting out","words":["rice seedlings","rice shoots","paddy seedling","rice nursery","young rice plant"]}
+{"name":"jute-plant","says":"a tall plant whose stems make sacking string","words":["jute","jute fibre","jute stalks","hessian plant"]}
+{"name":"chrysanthemum","says":"a round flower with lots of thin petals","words":["chrysanthemums","mum","mums","kiku"]}
+{"name":"trigger-hair","says":"a tiny hair inside a Venus flytrap that snaps it shut","words":["trigger hairs","flytrap hair","sensitive hair"]}
+{"name":"phloem","says":"tubes in a plant that carry sugary food","words":["phloem tubes","sieve tubes","phloem vessel"]}

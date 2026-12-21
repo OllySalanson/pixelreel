@@ -305,3 +305,6 @@
 {"name":"scrum-cap","says":"a soft padded hat for rugby","words":["rugby headguard","rugby helmet","headguard","rugby headgear"]}
 {"name":"boundary-rope","says":"a rope round the edge of a cricket field","words":["cricket boundary"]}
 {"name":"toy-truck","says":"a toy lorry with a tipping back","words":["toy lorry","toy dump truck","toy tipper"]}
+{"name":"linesman-flag","says":"a small chequered flag the linesman waves for offside","words":["offside flag","linesmans flag","assistant referee flag","referee flag","touch flag"]}
+{"name":"weight-plate","says":"a heavy round disc put on a barbell","words":["barbell plate","weight disc","bumper plate"]}
+{"name":"starting-grid","says":"painted boxes where racing cars line up to start","words":["start grid","grid slots","f1 grid"]}
