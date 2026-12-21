@@ -10,7 +10,7 @@ pictures from: [bank.md](bank.md).
 
 ## What people wear
 
-A person's `wears` (71 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (77 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -49,7 +49,9 @@ helmet was named by Opus but read by Sonnet as a medieval foot soldier, and is h
 redcoat in a closed coat was read as a royal guard, and is known in an open one over a white
 waistcoat; a detective in a trench coat was read as a safari explorer, a fighter pilot as an
 astronaut, a Maasai shuka and beaded collar as Andean dress, a chaniya choli as a flamenco
-dancer's, and a rabbi with a prayer shawl over the head as a nun: those are held back too.
+dancer's, and a rabbi with a prayer shawl over the head as a nun: those are held back too. So
+are a maid in a white cap and apron, read as a nun, and a Tudor in a feathered cap, read as a
+pirate.
 
 ## What happens
 
