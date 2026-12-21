@@ -261,7 +261,7 @@
 {"name":"neutral-face","says":"round yellow face with dot eyes and a flat straight mouth","words":["blank face","expressionless face","straight face","poker face"]}
 {"name":"number-three","says":"the digit 3 as one big bold glyph","words":["number 3","digit three","digit 3","three"]}
 {"name":"number-thirteen","says":"the number 13 as two big bold digits","words":["number 13","thirteen"]}
-{"name":"red-flag","says":"plain red flag on a pole, waving","words":["plain red flag"]}
+{"name":"red-flag","says":"plain red flag on a pole, waving","words":["plain red flag","red banner","red standard"]}
 {"name":"tangent-line","says":"a straight line just touching a curve at one single point","words":["tangent"]}
 {"name":"gold-star","says":"shiny gold five-pointed star sticker","words":["golden star","star sticker"]}
 {"name":"tournament-bracket","says":"a knockout chart: pairs of boxes joined by lines, narrowing to one box","words":["tournament chart","knockout chart","playoff bracket"]}
@@ -293,3 +293,4 @@
 {"name":"number-28","says":"the digits 28 as one big glyph","words":["twenty eight","28"]}
 {"name":"diagonal-line","says":"straight line slanting from bottom left corner to top right corner","words":["diagonal","slanted line","sloping line"]}
 {"name":"letter-c","says":"the capital letter C as one big glyph","words":["capital c"]}
+{"name":"ashoka-chakra","says":"the blue wheel with 24 spokes on India's flag","words":["ashoka wheel","chakra","24 spoke wheel","wheel of law"]}

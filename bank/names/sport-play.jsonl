@@ -299,3 +299,9 @@
 {"name":"home-plate","says":"baseball home plate: a flat white five-sided rubber slab on the dirt","words":["baseball home plate"]}
 {"name":"court-line","says":"a patch of sports court floor with a white painted boundary line across it","words":["court boundary line","sideline","line on court"]}
 {"name":"hockey-penalty-box","says":"small ice hockey sin bin booth with glass walls and a bench inside","words":["penalty box","sin bin","penalty bench"]}
+{"name":"climbing-rope","says":"a strong coloured rope for climbing","words":["safety rope","abseil rope","belay rope"]}
+{"name":"hina-doll","says":"a Japanese doll in court robes set out on Girls' Day","words":["hina ningyo","hinamatsuri doll","girls day doll"]}
+{"name":"sand-pagoda","says":"a little pointed temple built of sand at Songkran","words":["sand stupa","sand chedi","sand temple"]}
+{"name":"scrum-cap","says":"a soft padded hat for rugby","words":["rugby headguard","rugby helmet","headguard","rugby headgear"]}
+{"name":"boundary-rope","says":"a rope round the edge of a cricket field","words":["cricket boundary"]}
+{"name":"toy-truck","says":"a toy lorry with a tipping back","words":["toy lorry","toy dump truck","toy tipper"]}

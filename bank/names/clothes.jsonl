@@ -398,3 +398,5 @@
 {"name":"leather-roll","says":"rolled-up brown leather hide","words":["roll of leather","rolled leather","leather hide"]}
 {"name":"wig-stand","says":"pale foam head on a short pole stand, wearing a wig","words":["wig head","wig holder","foam head"]}
 {"name":"viscose-fabric","says":"folded soft silky drape of smooth viscose cloth","words":["viscose","rayon","rayon fabric"]}
+{"name":"fur-hood","says":"a coat hood with a furry edge","words":["fur trimmed hood","fur lined hood","parka hood"]}
+{"name":"kikoi","says":"a striped cotton cloth wrap from Kenya","words":["kikoy","kikoi wrap","kenyan sarong"]}

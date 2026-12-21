@@ -196,7 +196,7 @@
 {"name":"search-bar","says":"a long white box with a small magnifying glass","words":["search field"]}
 {"name":"rugged-phone","says":"a thick phone in a tough rubber case","words":["tough phone"]}
 {"name":"mobile-money","says":"a simple phone with a coin above it","words":["phone money"]}
-{"name":"high-speed-camera","says":"boxy industrial high-speed camera with a big lens on a tripod","words":[]}
+{"name":"high-speed-camera","says":"boxy industrial high-speed camera with a big lens on a tripod","words":["high speed video camera"]}
 {"name":"network-switch","says":"a flat box with a row of network cable ports and small green lights","words":["ethernet switch","lan switch"]}
 {"name":"block-button","says":"rounded red app button with a white circle-and-slash block symbol","words":["block contact","block caller","block number"]}
 {"name":"file-icon","says":"flat screen icon of a page with its top right corner folded down","words":["document icon","computer file","pdf file"]}
@@ -233,3 +233,4 @@
 {"name":"print-screen-key","says":"single keyboard key cap with a small screen and camera icon","words":["print screen","prtsc","screenshot key"]}
 {"name":"hard-disk-platter","says":"shiny mirror-silver hard drive disk on a centre spindle","words":["disk platter","hard drive platter"]}
 {"name":"disk-read-write-arm","says":"the thin swinging metal arm with a tiny head that reads a hard disk platter","words":["read write arm","actuator arm","hard disk arm","disk head arm","read write head"]}
+{"name":"wifi-router","says":"a box with aerials that sends out wifi","words":["wireless router","broadband router","internet box"]}
