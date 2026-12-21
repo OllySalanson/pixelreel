@@ -270,7 +270,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `earth-costume`, `gnome`, `statue-of-liberty`, `leprechaun`, `uncle-sam`, `grim-reaper`,
   `flapper`, `mime`, `swiss-guard`, `red-riding-hood`, `hula`, `ao-dai`, `cupid`,
   `hedgehog-costume`, `candle-costume`, `medusa`, `zeus`, `poseidon`, `anubis`, `minotaur`,
-  `cone-costume`, `acorn-costume`, `aubergine-costume`, `father-time` or `britannia` (`WEARS` in
+  `cone-costume`, `acorn-costume`, `aubergine-costume`, `father-time`, `britannia`, `alice`,
+  `white-rabbit`, `cheshire-cat`, `mad-hatter`, `queen-of-hearts` or `hamlet` (`WEARS` in
   `src/library.js`: each is put together from the person's own rows, so it fits every person, and
   `npm run library -- outfits --look` shows them all to two readers who are not told their names, as
   the bank's pictures are).
