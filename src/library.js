@@ -578,7 +578,7 @@ export const WEARS = {
   'earth-costume': { C: '#2a6ac8', T: '#2a6ac8', U: '#1a3a7a', A: '#8a6a3a', Z: '#3aa84a', add: ['trousers', 'sleeves', 'earth-land'], says: 'someone in a costume of the Earth, a globe', who: ['earth', 'the earth', 'planet earth', 'globe', 'world', 'planet', 'earth costume', 'globe costume'] },
   gnome: { C: '#2a5ab8', T: '#7a4a24', U: '#3a2414', A: '#3a2414', add: ['trousers', 'sleeves', 'belt', 'beard'], hat: 'gnome-hat', says: 'someone dressed as a garden gnome, in a tall red hat and a white beard', who: ['gnome', 'gnomes', 'garden gnome', 'gnome costume'] },
   'statue-of-liberty': { C: '#5aa890', T: '#5aa890', U: '#3a7a68', A: '#5aa890', add: ['robe', 'sleeves', 'liberty-torch'], hat: 'liberty-crown', says: 'someone dressed as the Statue of Liberty, with its crown and torch', who: ['statue of liberty', 'lady liberty', 'liberty', 'statue of liberty costume'] },
-  leprechaun: { C: '#2a8a3a', T: '#2a8a3a', U: '#1a1a1a', A: '#e8c040', Z: '#2a8a3a', add: ['trousers', 'sleeves', 'buttons', 'belt'], hat: 'top-hat', says: 'someone dressed as a leprechaun, all in green with a tall hat', who: ['leprechaun', 'leprechauns', 'leprechaun costume'] }
+  leprechaun: { C: '#2a8a3a', T: '#2a8a3a', U: '#1a1a1a', A: '#e8c040', Z: '#2a8a3a', add: ['trousers', 'sleeves', 'belt'], hat: 'top-hat', says: 'someone dressed as a leprechaun, all in green with a tall hat', who: ['leprechaun', 'leprechauns', 'leprechaun costume'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
