@@ -242,7 +242,7 @@
 {"name":"dream-cloud","says":"a thought cloud with stars and a moon in it","words":["dream bubble"]}
 {"name":"waving-hand","says":"a pale outline of a raised hand with wave lines","words":["hand waving"]}
 {"name":"letter-a","says":"the letter A as one big bold glyph","words":["capital a","uppercase a"]}
-{"name":"letter-l","says":"the letter L as one big bold glyph","words":[]}
+{"name":"letter-l","says":"the letter L as one big bold glyph","words":["capital l","uppercase l"]}
 {"name":"sleep-cycle-graph","says":"a stepped line graph going up and down, showing sleep stages through a night","words":["sleep graph","hypnogram","sleep stages graph","sleep chart","sleep cycle chart"]}
 {"name":"number-eleven","says":"the number 11 as one big bold glyph","words":["eleven","number 11","11"]}
 {"name":"number-twelve","says":"the number 12 as one big bold glyph","words":["twelve","number 12","12"]}
@@ -301,3 +301,19 @@
 {"name":"number-24","says":"the number twenty-four","words":["24","twenty four","number twenty four"]}
 {"name":"green-flag","says":"a plain green flag","words":["green banner","green pennant"]}
 {"name":"purple-flag","says":"a plain purple flag","words":["purple banner","purple pennant"]}
+{"name":"letter-b","says":"the letter B as one big bold glyph","words":["capital b","uppercase b"]}
+{"name":"letter-d","says":"the letter D as one big bold glyph","words":["capital d","uppercase d"]}
+{"name":"letter-g","says":"the letter G as one big bold glyph","words":["capital g","uppercase g"]}
+{"name":"letter-h","says":"the letter H as one big bold glyph","words":["capital h","uppercase h"]}
+{"name":"letter-i","says":"the letter I as one big bold glyph","words":["capital i","uppercase i"]}
+{"name":"letter-j","says":"the letter J as one big bold glyph","words":["capital j","uppercase j"]}
+{"name":"letter-m","says":"the letter M as one big bold glyph","words":["capital m","uppercase m"]}
+{"name":"letter-n","says":"the letter N as one big bold glyph","words":["capital n","uppercase n"]}
+{"name":"letter-o","says":"the letter O as one big bold glyph","words":["capital o","uppercase o"]}
+{"name":"letter-p","says":"the letter P as one big bold glyph","words":["capital p","uppercase p"]}
+{"name":"letter-q","says":"the letter Q as one big bold glyph","words":["capital q","uppercase q"]}
+{"name":"letter-r","says":"the letter R as one big bold glyph","words":["capital r","uppercase r"]}
+{"name":"letter-s","says":"the letter S as one big bold glyph","words":["capital s","uppercase s"]}
+{"name":"letter-t","says":"the letter T as one big bold glyph","words":["capital t","uppercase t"]}
+{"name":"letter-y","says":"the letter Y as one big bold glyph","words":["capital y","uppercase y"]}
+{"name":"letter-z","says":"the letter Z as one big bold glyph","words":["capital z","uppercase z"]}
