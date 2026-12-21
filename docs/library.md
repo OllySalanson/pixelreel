@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (106 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (112 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -65,21 +65,25 @@ too. A maid in a big white cap was read as a nun, and is known in a small frille
 duster; a fisherman in oilskins was read as dressed for rain until given a fish to hold. Held back
 as well: a Tudor (read as a pirate, then as Bavarian), a dirndl (known only beside lederhosen), a
 white kurta, Nehru jacket and Gandhi cap (read as a sailor) and a red Chinese jacket with a lantern
-(read as a bellhop or a bandsman). So are a butler with a silver tray (read as a waiter), a hippie,
-a flapper, a cheerleader with pom-poms and a lifeguard with a red float, each known on one pair of
-three at most. A ringmaster in a closed red coat with gold braid was read as a toy soldier or a
-guard, and is known in an open one over a white shirt and a bow tie. Held back too: an evacuee with
-a luggage label and a gas mask's box (read as a mail carrier) and a hanbok, known on two pairs of
-three, then on one when drawn again with striped sleeves. The Chinese jacket is known in red with
-gold flowers, a band collar and knotted buttons, as worn at Lunar New Year; a dragon dancer holds
-the dragon's head up on a pole. Held back as well: a dhoti with a shawl and a sacred thread (read as
-wedding dress, and on a woman as a sari), a qipao (read as a sari or a bride's dress), a gele with a
-wax print and an agbada (read as festival dress and a uniform), a climber with a rope across the
-chest (read as a sash), a gangster in a fedora (read as a jazz musician), a rabbi with a Torah
-scroll (the scroll read as a violin), an imam in a bisht and a white turban (read as a merchant or
-one of the wise men), a garba dancer with dandiya sticks (read as a flamenco or folk dancer) and a
-kurta (read as a monk's robe). A star boy's white robe and tall white pointed hat is never drawn: at
-this size it could be taken for a Ku Klux Klan hood.
+(read as a bellhop or a bandsman). So are a hippie, a flapper, a cheerleader with pom-poms and a
+lifeguard with a red float, each known on one pair of three at most. A ringmaster in a closed red
+coat with gold braid was read as a toy soldier or a guard, and is known in an open one over a white
+shirt and a bow tie. Held back too: an evacuee with a luggage label and a gas mask's box (read as a
+mail carrier) and a hanbok, known on two pairs of three, then on one when drawn again with striped
+sleeves. The Chinese jacket is known in red with gold flowers, a band collar and knotted buttons, as
+worn at Lunar New Year; a dragon dancer holds the dragon's head up on a pole. Held back as well: a
+dhoti with a shawl and a sacred thread (read as wedding dress, and on a woman as a sari), a qipao
+(read as a sari or a bride's dress), a gele with a wax print and an agbada (read as festival dress
+and a uniform), a climber with a rope across the chest (read as a sash), a gangster in a fedora
+(read as a jazz musician), a rabbi with a Torah scroll (the scroll read as a violin), an imam in a
+bisht and a white turban (read as a merchant or one of the wise men), a garba dancer with dandiya
+sticks (read as a flamenco or folk dancer) and a kurta (read as a monk's robe). A star boy's white
+robe and tall white pointed hat is never drawn: at this size it could be taken for a Ku Klux Klan
+hood. A butler with a silver tray was read as a waiter, and is drawn as the waiter; a tennis
+player's red racket was read as an Olympic torch, and is known as a blue one with a ball in the
+other hand. Held back too: a Mexican revolutionary with bandoliers (read as a cowboy or a safari
+explorer), a hooded medieval peasant (read as a forest ranger) and a suffragette in a sash of
+purple, white and green (read as a witch beside one, and in a straw hat as dressed for the races).
 
 ## What happens
 
