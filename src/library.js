@@ -265,7 +265,11 @@ const HATS = {
   'robin-cap': ['.......r.', '..kkkkkr.', '.kCCCCCk.', 'kCCCCCCCk', '.kkkkkkk.'],
   'miner-helmet': ['..kkkkk..', '.kAAAAAk.', 'kAAywyAAk', 'kkkkkkkkk'],
   beret: ['..kkkkk...', '.kAAAAAkk.', 'kAAAAAAAAk', '.kkkkkkkk.'],
-  deerstalker: ['...kkkkk...', '..kCZCZCk..', '.kZCZCZCZk.', 'kkCZCZCZCkk', 'k.kkkkkkk.k']
+  deerstalker: ['...kkkkk...', '..kCZCZCk..', '.kZCZCZCZk.', 'kkCZCZCZCkk', 'k.kkkkkkk.k'],
+  'lion-head': ['..kkkkkkk..', '.kyrryrryk.', 'krrrwrwrrrk', 'krwkrrrkwrk', 'kyrrrrrrryk', 'kwwwwwwwwwk', '.kkkkkkkkk.'],
+  'dragon-head': ['.y.......y.', '.yy.....yy.', '..kgggggk..', '.kgwkgkwgk.', 'kgggggggggk', 'rgrwwwwwrgr', 'r..kkkkk..r'],
+  'non-la': ['.....k.....', '....kck....', '...kccck...', '..kccccck..', '.kccccccck.', 'kkkkkkkkkkk'],
+  'feather-crown': ['..r.y.g.p..', '.rr.yyg.pp.', '.rryyggbpp.', '..ryygbbp..', '.kyryyybyk.', '.kkkkkkkkk.']
 };
 
 /**
@@ -377,13 +381,19 @@ export const WEARS = {
   miner: { C: '#3a3a40', T: '#3a3a40', U: '#1a1a1a', A: '#e8e8e0', add: ['trousers', 'sleeves', 'soot', 'pickaxe'], hat: 'miner-helmet', says: 'a coal miner, in a helmet with a lamp', who: ['miner', 'miners', 'coal miner', 'coal miners', 'mining', 'colliery', 'pitman', 'gold miner'] },
   artist: { C: '#f4f4ee', T: '#3a3a44', U: '#5a3418', A: '#c8202a', add: ['trousers', 'sleeves', 'splashes', 'palette'], hat: 'beret', says: 'a painter, in a beret with a palette', who: ['artist', 'artists', 'painter', 'painters', 'french artist', 'art student'] },
   detective: { C: '#b8a070', T: '#4a4a50', U: '#3a2a1a', Z: '#8a7448', add: ['trousers', 'coat', 'sleeves', 'capelet', 'magnifier'], hat: 'deerstalker', says: 'a detective in a deerstalker, such as Sherlock Holmes', who: ['detective', 'sherlock', 'sherlock holmes', 'investigator', 'private detective', 'private investigator', 'sleuth', 'inspector'] },
-  ringmaster: { C: '#c8202a', T: '#f4f4ee', U: '#1a1a1a', A: '#1a1a1a', Z: '#d4a017', add: ['trousers', 'sleeves', 'boots', 'tails', 'open-coat', 'frogging', 'bow-tie', 'whip'], hat: 'gent-hat', says: 'a circus ringmaster', who: ['ringmaster', 'ring master', 'circus', 'ringleader', 'circus master', 'showman'] }
+  ringmaster: { C: '#c8202a', T: '#f4f4ee', U: '#1a1a1a', A: '#1a1a1a', Z: '#d4a017', add: ['trousers', 'sleeves', 'boots', 'tails', 'open-coat', 'frogging', 'bow-tie', 'whip'], hat: 'gent-hat', says: 'a circus ringmaster', who: ['ringmaster', 'ring master', 'circus', 'ringleader', 'circus master', 'showman'] },
+  'lion-dance': { C: '#d63a3a', T: '#d63a3a', U: '#1a1a1a', A: '#f2c14e', add: ['trousers', 'sleeves', 'lion-scales'], hat: 'lion-head', says: 'a lion dancer, for Chinese or Lunar New Year', who: ['lion dance', 'lion dancer', 'lion dancers', 'chinese lion', 'lion costume', 'chinese new year', 'lunar new year', 'spring festival'] },
+  'dragon-dance': { C: '#f2c14e', T: '#d63a3a', U: '#1a1a1a', A: '#d63a3a', add: ['trousers', 'sleeves', 'sash', 'dragon-pole'], hat: 'dragon-head', says: 'a dragon dancer, holding up a Chinese dragon on a pole', who: ['dragon dance', 'dragon dancer', 'dragon dancers', 'chinese dragon', 'dragon costume', 'chinese new year', 'lunar new year', 'spring festival'] },
+  'tang-suit': { C: '#c8202a', T: '#1a1a1a', U: '#1a1a1a', A: '#f2c14e', Z: '#f2c14e', add: ['trousers', 'sleeves', 'qipao-flowers', 'mandarin-collar', 'frog-buttons'], says: 'someone in a red Chinese jacket for Lunar New Year', who: ['tang suit', 'tangzhuang', 'chinese jacket', 'chinese new year', 'lunar new year', 'spring festival', 'chinese traditional', 'chinese costume', 'chinese outfit'] },
+  kente: { C: '#f2c14e', A: '#1a1a1a', U: '#5a3418', add: ['robe', 'kente-cloth', 'drape'], says: 'someone in kente cloth from Ghana', who: ['kente', 'kente cloth', 'ghana', 'ghanaian', 'ashanti', 'asante', 'akan', 'west african', 'african'] },
+  'rice-farmer': { C: '#d8d0b8', T: '#3a3a44', add: ['trousers', 'sleeves', 'barefoot', 'sheaf'], hat: 'non-la', says: 'a rice farmer, in a conical hat', who: ['rice farmer', 'rice farmers', 'rice', 'paddy', 'rice paddy', 'paddy field', 'conical hat', 'non la', 'vietnamese', 'vietnam', 'asian farmer', 'rice grower', 'rice field'] },
+  samba: { C: '#c82a8a', A: '#f2c14e', U: '#f2c14e', add: ['knee', 'bare-arms', 'sequins'], hat: 'feather-crown', says: 'a samba dancer at a carnival, in a feathered headdress', who: ['samba', 'samba dancer', 'samba dancers', 'carnival', 'rio carnival', 'carnival dancer', 'brazilian carnival', 'showgirl', 'rio'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
 const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'shoe-buckles', 'tails', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
-  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'wand'];
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'sheaf', 'dragon-pole', 'wand'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -1195,6 +1205,39 @@ const PART = {
   tails(b) { const { lower } = b; for (const i of lower.slice(0, Math.ceil(lower.length / 2))) { const rs = runs(b.rows[i], 'T'); if (!rs.length) continue; put(b, i, rs[0][0] - 1, 'C', '.'); put(b, i, rs.at(-1)[1] + 1, 'C', '.'); } },
   // braid in the second colour across the coat, either side of its open front
   frogging(b) { const m = Math.round(b.mid); for (const i of b.torso.slice(1, -1)) if ((i - b.firstTop) % 2) for (const j of [m - 3, m - 2, m + 2, m + 3]) put(b, i, j, 'Z', 'C'); },
+  // a lion dancer's scales, gold on red, and white fur along the hem of the top
+  'lion-scales'(b) {
+    for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if (i % 2 === 0 ? j % 4 === 0 : j % 4 === 2) put(b, i, j, 'A', 'CT');
+    for (const j of range(0, b.width)) if (j % 2) put(b, b.lastTop, j, 'w', 'CA');
+  },
+  // kente: bands of woven strips, in turn striped and plain with black marks
+  'kente-cloth'(b) {
+    for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) {
+      const band = Math.floor((i - b.firstTop) / 2) % 2;
+      put(b, i, j, band ? (j % 3 === 0 ? 'k' : 'y') : ['g', 'y', 'r', 'y'][j % 4], 'C');
+    }
+  },
+  // small flowers scattered over a dress
+  'qipao-flowers'(b) { for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if ((i - b.firstTop) % 3 === 1 && (i + j) % 4 === 0) put(b, i, j, 'Z', 'C'); },
+  // a high band collar, and the dress's opening across from it to one side, with knotted buttons
+  'mandarin-collar'(b) { const m = Math.round(b.mid); for (const j of [m - 1, m, m + 1]) { put(b, b.firstTop, j, 'A'); put(b, b.firstTop - 1, j, 'A', 'S'); } },
+  // sequins in the accent colour, catching the light over a dress
+  sequins(b) { for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if ((i + 2 * j) % 5 === 0) put(b, i, j, 'A', 'C'); },
+  // knotted buttons across a Chinese jacket, in pairs, gold
+  'frog-buttons'(b) { const m = Math.round(b.mid); for (const i of b.torso.slice(1, -1)) if ((i - b.firstTop) % 2) for (const j of [m - 1, m, m + 1]) put(b, i, j, j === m ? 'k' : 'A', 'CZ'); },
+  // a sheaf of rice in the left hand, its ears gold
+  sheaf(b) {
+    const [i, j] = handOf(b, 'left') ?? [];
+    if (i === undefined) return;
+    for (const di of [-1, -2, -3]) for (const dj of [1, 2]) put(b, i + di, j + dj, 'g', '.');
+    for (const [di, dj] of [[-4, 1], [-4, 2], [-5, 0], [-5, 3], [-4, 0], [-4, 3]]) put(b, i + di, j + dj, 'y', '.');
+  },
+  // a long pole held up in the right hand, for a dragon dance
+  'dragon-pole'(b) {
+    const [i, j] = handOf(b, 'right') ?? [];
+    if (i === undefined) return;
+    for (const k of range(b.top + 1, i + 2)) put(b, k, j - 1, 'n', '.CS');
+  },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {
     enclose(b, { shell: 'A', window: 'face' });

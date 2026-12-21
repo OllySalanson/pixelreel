@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (100 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (106 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -52,11 +52,11 @@ back: worn with everyday clothes it was read as a beanie, a clown's wig or hair,
 kilt alone was read as a school uniform; with a tam it is known on most pairs (a short body shows
 little tartan, and then it can pass for a soldier's dress), and the piper's bagpipes, a tartan bag
 and three drones over the shoulder, are known on every pair. A rabbi in a black hat and coat was
-read as a gangster, a kurta as an office shirt and a red tang jacket as a nutcracker soldier:
-those three are not drawn yet. A boxer in a red headguard was read as Red Riding Hood, and is known
-by big gloves at the hands instead; a Viking with a round shield, an axe and a nose-guarded helmet
-was named by Opus but read by Sonnet as a medieval foot soldier, and is held back; drawn again with
-a bigger painted shield, it was read so again. A redcoat in a closed coat was read as a royal guard,
+read as a gangster, a kurta as an office shirt and a red tang jacket as a nutcracker soldier: the
+first two are not drawn yet. A boxer in a red headguard was read as Red Riding Hood, and is known by
+big gloves at the hands instead; a Viking with a round shield, an axe and a nose-guarded helmet was
+named by Opus but read by Sonnet as a medieval foot soldier, and is held back; drawn again with a
+bigger painted shield, it was read so again. A redcoat in a closed coat was read as a royal guard,
 and is known in an open one over a white waistcoat; a detective in a trench coat was read as a
 safari explorer (one in a deerstalker and a short cape, with a magnifying glass, is known), a
 fighter pilot as an astronaut, a Maasai shuka and beaded collar as Andean dress, a chaniya choli as
@@ -70,7 +70,16 @@ a flapper, a cheerleader with pom-poms and a lifeguard with a red float, each kn
 three at most. A ringmaster in a closed red coat with gold braid was read as a toy soldier or a
 guard, and is known in an open one over a white shirt and a bow tie. Held back too: an evacuee with
 a luggage label and a gas mask's box (read as a mail carrier) and a hanbok, known on two pairs of
-three, then on one when drawn again with striped sleeves.
+three, then on one when drawn again with striped sleeves. The Chinese jacket is known in red with
+gold flowers, a band collar and knotted buttons, as worn at Lunar New Year; a dragon dancer holds
+the dragon's head up on a pole. Held back as well: a dhoti with a shawl and a sacred thread (read as
+wedding dress, and on a woman as a sari), a qipao (read as a sari or a bride's dress), a gele with a
+wax print and an agbada (read as festival dress and a uniform), a climber with a rope across the
+chest (read as a sash), a gangster in a fedora (read as a jazz musician), a rabbi with a Torah
+scroll (the scroll read as a violin), an imam in a bisht and a white turban (read as a merchant or
+one of the wise men), a garba dancer with dandiya sticks (read as a flamenco or folk dancer) and a
+kurta (read as a monk's robe). A star boy's white robe and tall white pointed hat is never drawn: at
+this size it could be taken for a Ku Klux Klan hood.
 
 ## What happens
 
