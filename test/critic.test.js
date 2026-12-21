@@ -106,6 +106,28 @@ describe('the free checks', () => {
     assert.deepEqual(freeChecks(others).filter((f) => f.startsWith('scene 4') && f.includes('is labelled')).map((f) => f.split('"')[1]), ['palm']);
   });
 
+  it('find a thing standing in for another the bank has, by its label: a cow labelled "Ox" in a reel on the alphabet', async () => {
+    // 21 Dec 2026: today's writer drew the ox of the first letter as a cow labelled "Ox", and the ship of a reel on plates
+    // as a "Sea floor", where the bank has an ox and the seabed; the critic may use only what it is told is there
+    const bank = createBank();
+    const at = (things) => ({ format: 'pixelreel/1', title: 'How the alphabet began', scenes: [{ title: 'Ox', caption: 'A is an ox.', say: 'The first letter was a picture of an ox.', picture: { type: 'stage', place: 'plain', things, moves: [{ do: 'pulse', on: things[0].id, cue: 'an ox' }] } }] });
+    const hinted = (things) => freeChecks(at(things), { bank }).filter((f) => f.includes('the picture bank has')).map((f) => f.split('"')[1]);
+    const cow = { id: 'ox', is: 'cow', spot: 'left', label: 'Ox' };
+    assert.deepEqual(hinted([cow]), ['ox']);
+    assert.match(freeChecks(at([cow]), { bank })[0], /^scene 1: "ox", drawn as cow, is labelled "Ox", and the picture bank has an ox by that name \("ox"\)\. If what Peter says here means that, swap its name for "ox"/);
+    // never a person, the thing itself, one of its kinds or what it is a kind of, a label that is no picture, or without the bank
+    assert.deepEqual(hinted([{ id: 'w', is: 'woman', spot: 'left', label: 'Ox' }, { id: 'o', is: 'ox', spot: 'middle', label: 'Ox' },
+      { id: 't', is: 'pine-tree', spot: 'right', label: 'Tree' }, { id: 'y', is: 'cow', spot: 'far-left', label: 'Your cow' }]), []);
+    assert.deepEqual(freeChecks(at([cow])).filter((f) => f.includes('the picture bank has')), []);
+    // the critic is shown it, told it is a fault, and that it may swap for the picture the check names, but never for another
+    // meaning of the word, nor where the label says what the thing holds or makes
+    const client = standIn([{ faults: [], pictures: [] }]);
+    await createCritic({ client, bank })(fill(at([cow]), bank).raw);
+    assert.match(client.asked[0].messages[0].content.at(-1).text, /scene 1: "ox", drawn as cow, is labelled "Ox"/);
+    assert.match(toldOf(client.asked[0]), /a cow labelled "Ox", a jelly bean labelled "Joey"/);
+    assert.match(toldOf(client.asked[0]), /tectonic plates are no dinner plates/);
+  });
+
   it('find nothing wrong with the guide\'s own example', () => {
     assert.deepEqual(freeChecks(reel), []);
   });

@@ -75,6 +75,13 @@ const SAID_WITH = new Set(['a', 'an', 'the', 'and', 'very', 'so', 'too', 'still'
 /** A word as one of a thing: "stones" is stone, "boxes" box. */
 const oneOf = (word) => word.replace(/(?<=[^s])e?s$/, '');
 
+/** Whether two pictures' names are one a kind of the other, by their words: a pine tree is a tree, an LED bulb is no lightbulb. */
+const kin = (a, b) => {
+  const words = (name) => name.split('-').map(oneOf);
+  const [x, y] = [words(a), words(b)];
+  return x.every((w) => y.includes(w)) || y.every((w) => x.includes(w));
+};
+
 /** Whether `move` (a stage's) shows thing `id` as `shown` (one of SHOWN_BY) says: rain over the whole stage wets everything on it. */
 const shows = (move, shown, id) => shown.by.some((by) => {
   const wanted = by(id);
@@ -87,7 +94,7 @@ const shows = (move, shown, id) => shown.by.some((by) => {
  * ("scene 3: ..."), for the critic to put right and for the log. Never a reason to turn a reel
  * away: the format's own checks do that. `widthOf(text, size)` measures a label.
  */
-export function freeChecks(raw, { widthOf = (text, size) => text.length * size * LETTER } = {}) {
+export function freeChecks(raw, { widthOf = (text, size) => text.length * size * LETTER, bank = null } = {}) {
   const found = [], seen = new Map();
   (raw?.scenes ?? []).forEach((scene, i) => {
     const p = scene?.picture, where = `scene ${i + 1}`;
@@ -126,6 +133,14 @@ export function freeChecks(raw, { widthOf = (text, size) => text.length * size *
         found.push(`${where}: "${th.id}" is labelled "${th.label}", but its picture (${th.is.replace(/-/g, ' ')}) does not look ${shown.how}, and a label cannot make it so. If the label says the ${th.is.replace(/-/g, ' ')} itself is ${shown.how}, show it with ${JSON.stringify(shown.by[0](th.id))} and a cue, so ${shown.shows}`);
       }
     }
+    // a thing that stands in for another the picture bank has, by its label: a cow labelled "Ox", where the bank has an ox
+    for (const th of p.things) {
+      if (!bank || typeof th.label !== 'string' || typeof th.is !== 'string' || CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is)) continue;
+      const other = bank.find(th.label);
+      if (!other || other.name === th.is || kin(other.name, th.is)) continue;
+      const is = th.is.replace(/-/g, ' ');
+      found.push(`${where}: "${th.id}", drawn as ${is}, is labelled "${th.label}", and the picture bank has ${other.says} by that name ("${other.name}"). If what Peter says here means that, swap its name for "${other.name}"; leave it where the label means something else, or names what the ${is} holds, makes or stands for`);
+    }
     // the same person or thing, by its label, keeps its spot from scene to scene
     for (const th of p.things) {
       if (!th.label || th.up) continue;
@@ -152,6 +167,7 @@ A fault is only one of these:
 - a thing that is not what Peter says it is, or stands for something it is not (a spanner for a compressor, a house for a computer, a cross on something that is not wrong);
 - a thing with the right word but the wrong kind of thing for the scene: its label or name fits what Peter says, but the picture shows another thing that word can mean (a siren's flashing blue light in a scene about why the sky is blue, a traffic light for the red light of a sunset, a stingray for a ray of sunlight). Judge by what the picture shows, not by its name;
 - a thing whose label says how it is (wet, hot, broken, burning, lit) while its picture shows it plain and no move shows it: a plain grey rock labelled "Wet stone", for the wet things wrinkly fingers grip, is read as a whetstone, a stone for sharpening knives;
+- a thing standing in for another that its label names, where the picture bank has a picture of that one: a cow labelled "Ox", a jelly bean labelled "Joey", a spanner labelled "Sword" (the free checks name each, with what the bank's picture is);
 - something a viewer cannot make out: floating where it should stand, overlapping, cut off, or a label running into another or crossed by rings or lines;
 - a second of something the place shows already, such as a sun on the grass under the sky's own;
 - a person shown as someone they are not, or the same person jumping spots between scenes for no reason;
@@ -161,9 +177,10 @@ Matters of taste are not faults. If you are not sure something is wrong, it is n
 How to mend:
 - Mend, never replace. Keep the scene's place, its people, its things and its moves, and change the least that puts it right: swap the one wrong thing, move a thing to a free spot, or mend, add or drop one move.
 - Every thing Peter talks about in a scene stays in its picture. Never turn a stage into a card, or a card into a stage.
-- You may use only the library's things, the icons, and the pictures this reel has already (the names in its "drawings"). If the right thing is not among them, leave the picture as it is and put the thing's plain name in "wishes": a near thing in its place is worse than what the writer chose.
+- You may use only the library's things, the icons, the pictures this reel has already (the names in its "drawings") and the pictures the free checks name. If the right thing is not among them, leave the picture as it is and put the thing's plain name in "wishes": a near thing in its place is worse than what the writer chose.
 - But a thing of the wrong kind for its scene (above) never stays, whether it stands on the stage (its "is") or a move sends it (its "what"): swap its name for a library thing, an icon or a picture this reel has that shows what the scene means, and if none does, for a few plain words that say what the scene means ("blue light", "sunbeams"), and give a thing that stands a short "label" too. The reel then shows the picture bank's picture of those words, if it has one, or else a plain card with them. Put those words in "wishes" too. A plain card with the right name teaches nothing wrong; the wrong kind of thing does.
 - A thing whose label says how it is: keep the thing and its label, and add the move that shows it, cued to the words Peter says about it (the free checks name it): rain falling from it for wet, steam rising for hot, or it breaks, burns or glows. Only where the label says it of the thing the picture is: a factory labelled "Burning fuel" is not on fire, and the Earth labelled "Cracked shell" does not fall to pieces, so leave those as they are.
+- A stand-in whose label names a picture the bank has: swap its name for that picture's where what Peter says means that thing, and keep its label. Leave it where the label means something else by the same word (tectonic plates are no dinner plates, a river's bank no bank for money) or names what the thing holds, makes or stands for (drums labelled "Music", a kettle labelled "Steam").
 - Change pictures only: never a scene's title, caption or say, and never the number or order of the scenes.
 
 Reply with one JSON object and nothing else: {"faults": ["scene 2: ...", ...], "pictures": [one entry for each scene, in order: for a scene you mend, its mended picture; for every other scene, its own picture copied exactly as it is], "wishes": [short names of things a picture needed that it could not have, such as "tube map"]}. If nothing is wrong, reply {"faults": [], "pictures": [], "wishes": []}.
@@ -229,10 +246,10 @@ export async function handedPictures(raw, reply, filled) {
  * bank.mjs, which may be async), so the critic may move a stage to one of its places, or swap
  * a thing of the wrong kind for its picture of the right one, or a plain card (handedPictures).
  */
-export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, bank = null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function look(raw, { id = '' } = {}) {
-    const checks = freeChecks(raw);
+    const checks = freeChecks(raw, { bank });
     if (!cap.take()) { log(`critic: ${id} not looked at: ${perDay} looks today already`); return { raw, faults: checks }; }
     try {
       // one frame a scene, near the end of its line, at its own size: Claude Haiku looking once found as much as
