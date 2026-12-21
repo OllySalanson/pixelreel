@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (248 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (272 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -175,7 +175,32 @@ skullcap (read as a nun, a child at First Communion, an altar server or a bishop
 as a ball gown) and Welsh traditional dress (read as a Pilgrim or a witch). So are a Sikh turban
 (read as an afro or a head wrap), a baseball player (read as doing karate or as a cricketer), a
 runner with a race number (read as a sports fan), a Greek Evzone (named by both on one pair,
-otherwise a cheerleader or a majorette) and a Pearly King (read as a prisoner).
+otherwise a cheerleader or a majorette) and a Pearly King (read as a prisoner). So are a pencil
+costume (read as a candle, an ice cream cone or candy corn), a Saturn costume with its ring (read as
+a golden knight with a sword), a moose costume (read as a reindeer) and Hermes in his winged helmet
+and sandals with his staff (read as a Valkyrie or Athena). So are costumes of a clock (read as a
+bear), a phone (read as a Christmas jumper), a volcano (read as a flaming Christmas pudding), a
+virus (read as a cactus), a lighthouse (read as an elf or a candy cane), a paintbrush (read as a
+bobble hat), a toothbrush (read as a sailor), a trophy (read as a reindeer), a bowling pin (read as
+a winter parka) and a lollipop (read as a peppermint), and Athena with her helmet, shield and owl
+(read as a hoplite), Ra with a falcon's hood and the sun on his head (read as a hula dancer) and a
+Valkyrie (read as a Viking). Held back too are costumes of a battery (read as a police officer or an
+astronaut) and a rain cloud (read as an astronaut), Peter Rabbit in his blue jacket (read as the
+Easter Bunny), Atlas with the world on his head (read as Mother Earth), Lady Justice with her scales
+and sword (read as a Greek goddess), Krampus with his horns, chains and birch twigs (read as a
+Viking) and Mother Nature in a gown of leaves and flowers (read as a spring flower maiden). So are
+Rapunzel with her long golden braid (read as a princess), Odin with his eye patch, spear and ravens
+(read as a wizard), Scrooge in his nightcap and gown with a candle (read as someone going to bed),
+King Arthur in his crown beside the sword in the stone (read as a king), Jack Frost in icy blue with
+snowflakes (read as someone in pyjamas), Cinderella in a pale blue gown with a glass slipper (read
+as a bride or Ophelia) and Frankenstein's monster with a flat top and bolts in the neck (read as
+someone dressed in black). So are Captain Hook in his red coat with a hook for a hand (read as a
+pirate or a musketeer), Little Bo Peep in her bonnet with a crook (read as a shepherdess), the Pied
+Piper in his coat of two colours with a pipe and a rat (read as a jester), Humpty Dumpty as an egg
+on a brick wall (read as someone in a parka by an igloo), Thor with his hammer and winged helmet
+(read as a Viking), Hercules in a lion's skin with a club (read as a caveman), Artemis with her bow
+and a crescent moon (read as an archer), and costumes of a tomato (read as a strawberry) and a die
+(read as a polar bear or a Dalmatian).
 
 ## What happens
 
