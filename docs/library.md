@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (145 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (151 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -112,7 +112,11 @@ magician in black, a painter in teal), a skateboarder with the board upright at 
 archer), a juggler (read as a jester), a saxophonist (read as a musician, not more), a tailor with a
 tape measure round the neck (read as a waiter or a bandleader), a gymnast with a ribbon (read as
 holding a sparkler) and a teacher in a cardigan with a book and a pointer (read as an explorer with
-a torch).
+a torch). A lion costume with a mane round the face and a tufted tail was read as a reindeer, and is
+held back. A rice farmer holding a sheaf of rice was counted known by a reading of a Vietnamese
+street vendor, which names no role, and when looked at again it was read as a party guest with a
+drink, its tall conical hat as a witch's: it is known with a bundle of rice seedlings, the paddy's
+water round its feet and a wide, shallow conical hat, and its words no longer name a nationality.
 
 ## What happens
 
