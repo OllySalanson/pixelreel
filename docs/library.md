@@ -10,7 +10,7 @@ pictures from: [bank.md](bank.md).
 
 ## What people wear
 
-A person's `wears` (77 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (82 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -49,9 +49,12 @@ helmet was named by Opus but read by Sonnet as a medieval foot soldier, and is h
 redcoat in a closed coat was read as a royal guard, and is known in an open one over a white
 waistcoat; a detective in a trench coat was read as a safari explorer, a fighter pilot as an
 astronaut, a Maasai shuka and beaded collar as Andean dress, a chaniya choli as a flamenco
-dancer's, and a rabbi with a prayer shawl over the head as a nun: those are held back too. So
-are a maid in a white cap and apron, read as a nun, and a Tudor in a feathered cap, read as a
-pirate.
+dancer's, and a rabbi with a prayer shawl over the head as a nun: those are held back too. A
+maid in a big white cap was read as a nun, and is known in a small frilled one with a feather
+duster; a fisherman in oilskins was read as dressed for rain until he held a fish. Held back as
+well: a Tudor (read as a pirate, then as Bavarian), a dirndl (known only beside lederhosen), a
+white kurta, Nehru jacket and Gandhi cap (read as a sailor) and a red Chinese jacket with a
+lantern (read as a bellhop or a bandsman).
 
 ## What happens
 
