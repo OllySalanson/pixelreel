@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (112 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (118 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -83,7 +83,11 @@ hood. A butler with a silver tray was read as a waiter, and is drawn as the wait
 player's red racket was read as an Olympic torch, and is known as a blue one with a ball in the
 other hand. Held back too: a Mexican revolutionary with bandoliers (read as a cowboy or a safari
 explorer), a hooded medieval peasant (read as a forest ranger) and a suffragette in a sash of
-purple, white and green (read as a witch beside one, and in a straw hat as dressed for the races).
+purple, white and green (read as a witch beside one, and in a straw hat as dressed for the races). A
+conductor with only a baton was read as a magician, and is known with a musical note in the air
+beside the head. Held back as well: a reporter (in a trench coat and a fedora with a press card,
+read as a detective; in shirtsleeves and a waistcoat, known by only one reader) and a photographer
+(a camera at the chest read as a bow tie, and held up to the eye as a diver's mask or a welder's).
 
 ## What happens
 

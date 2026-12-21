@@ -1891,7 +1891,9 @@ const HATS = {
   'dragon-head': ['.y.......y.', '.yy.....yy.', '..kgggggk..', '.kgwkgkwgk.', 'kgggggggggk', 'rgrwwwwwrgr', 'r..kkkkk..r'],
   'non-la': ['.....k.....', '....kck....', '...kccck...', '..kccccck..', '.kccccccck.', 'kkkkkkkkkkk'],
   'feather-crown': ['..r.y.g.p..', '.rr.yyg.pp.', '.rryyggbpp.', '..ryygbbp..', '.kyryyybyk.', '.kkkkkkkkk.'],
-  'witch-hat': ['......kk...', '.....kCk...', '....kCCk...', '...kCCCk...', '..kAAAAAk..', '.kCCCCCCCk.', 'kkkkkkkkkkk']
+  'witch-hat': ['......kk...', '.....kCk...', '....kCCk...', '...kCCCk...', '..kAAAAAk..', '.kCCCCCCCk.', 'kkkkkkkkkkk'],
+  'party-hat': ['...w...', '..kZk..', '..kAk..', '.kZAZk.', 'kkkkkkk'],
+  'jockey-cap': ['..kkkkk...', '.kCZCZCk..', 'kCZCZCZCk.', 'kkkkkkkkkk']
 };
 
 /**
@@ -2015,13 +2017,19 @@ const WEARS = {
   scout: { C: '#8a8a4a', T: '#5a5a3a', U: '#5a3418', A: '#c8202a', Z: '#3a6a2a', add: ['shorts', 'knee-socks', 'sleeves', 'scarf', 'badge-sash'], says: 'a scout or a guide, in a neckerchief and a sash of badges', who: ['scout', 'scouts', 'boy scout', 'boy scouts', 'girl scout', 'girl scouts', 'girl guide', 'girl guides', 'guide', 'guides', 'cub scout', 'cubs', 'brownie', 'brownies', 'scouting'] },
   witch: { C: '#3a3a4a', A: '#8e5bd6', U: '#1a1a1a', add: ['robe', 'sleeves', 'broom'], hat: 'witch-hat', says: 'a witch from a story or at Halloween, with a broomstick', who: ['witch', 'witches', 'witch costume', 'halloween witch', 'salem witch', 'sorceress'] },
   friar: { C: '#6a4a2a', T: '#6a4a2a', A: '#e8e0c8', Z: '#5a3a1a', U: '#7a4a24', add: ['robe', 'sleeves', 'rope-belt', 'cowl-down', 'tonsure'], says: 'a monk or a friar of the Middle Ages, in a brown habit', who: ['friar', 'friars', 'medieval monk', 'medieval monks', 'christian monk', 'catholic monk', 'franciscan', 'franciscans', 'benedictine', 'monastery', 'monastic', 'abbot'] },
-  tennis: { C: '#f4f4ee', T: '#f4f4ee', U: '#f4f4ee', A: '#1f6ac8', add: ['shorts', 'bare-arms', 'sweatband', 'racket'], says: 'a tennis player, with a racket', who: ['tennis', 'tennis player', 'tennis players', 'wimbledon', 'tennis star', 'tennis match', 'tennis champion'] }
+  tennis: { C: '#f4f4ee', T: '#f4f4ee', U: '#f4f4ee', A: '#1f6ac8', add: ['shorts', 'bare-arms', 'sweatband', 'racket'], says: 'a tennis player, with a racket', who: ['tennis', 'tennis player', 'tennis players', 'wimbledon', 'tennis star', 'tennis match', 'tennis champion'] },
+  ninja: { C: '#2a2a3a', T: '#2a2a3a', U: '#1a1a1a', A: '#c8202a', add: ['trousers', 'sleeves', 'belt', 'ninja-mask', 'sword-back'], says: 'a ninja of old Japan, all in black', who: ['ninja', 'ninjas', 'shinobi', 'ninja warrior'] },
+  clown: { C: '#f2c14e', T: '#f2c14e', U: '#d63a3a', Z: '#d63a3a', A: '#1f6ac8', add: ['trousers', 'sleeves', 'dots', 'ruff', 'clown-nose', 'clown-shoes'], hat: 'party-hat', says: 'a circus clown, with a red nose', who: ['clown', 'clowns', 'circus clown', 'birthday clown', 'clown costume'] },
+  jockey: { C: '#c8202a', Z: '#f2c14e', T: '#f4f4ee', U: '#1a1a1a', add: ['trousers', 'sleeves', 'boots', 'silks', 'crop'], hat: 'jockey-cap', says: 'a jockey in racing silks, for a horse race', who: ['jockey', 'jockeys', 'horse racing', 'horse race', 'grand national', 'kentucky derby', 'racing silks', 'horse racer'] },
+  conductor: { C: '#24242c', T: '#24242c', U: '#1a1a1a', A: '#1a1a1a', add: ['trousers', 'sleeves', 'tails', 'open-coat', 'bow-tie', 'baton', 'music-note'], says: 'the conductor of an orchestra, with a baton', who: ['conductor', 'conductors', 'orchestra conductor', 'conducting', 'maestro', 'orchestra', 'symphony'] },
+  skier: { C: '#d63a3a', T: '#1f2d4a', U: '#1a1a1a', A: '#1f6ac8', add: ['trousers', 'sleeves', 'gloves', 'goggles', 'ski-poles'], hat: 'woolly', says: 'a skier, with goggles and ski poles', who: ['skier', 'skiers', 'skiing', 'ski', 'ski instructor', 'winter olympics', 'slalom', 'downhill skier'] },
+  hiker: { C: '#3a7a4a', T: '#6a5a4a', U: '#5a3418', Z: '#c8601e', A: '#f2c14e', add: ['trousers', 'sleeves', 'boots', 'rucksack', 'walking-pole'], says: 'a hiker or a walker, with a rucksack and a walking pole', who: ['hiker', 'hikers', 'hiking', 'walker', 'rambler', 'ramblers', 'backpacker', 'backpackers', 'trekker', 'trekking'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
 const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'shoe-buckles', 'tails', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
-  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'rope-belt', 'cowl-down', 'badge-sash', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'sheaf', 'dragon-pole', 'tray', 'broom', 'racket', 'wand'];
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'rope-belt', 'cowl-down', 'badge-sash', 'silks', 'rucksack', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'ninja-mask', 'clown-nose', 'goggles', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'sheaf', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'music-note', 'ski-poles', 'walking-pole', 'wand', 'sword-back', 'clown-shoes'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -2913,6 +2921,38 @@ const PART = {
     const [bi, bj] = handOf(b, 'right') ?? [];
     if (bi !== undefined) put(b, bi + 1, bj, 'y', '.');
   },
+  // a jockey's silks: big diamonds of the second colour over the top
+  silks(b) { for (const i of b.torso) for (const j of range(0, b.width)) if (b.rows[i][j] === 'C' && ((i + j) % 4 === 0 || (i - j + 400) % 4 === 0)) b.rows[i][j] = 'Z'; },
+  // a rucksack: its straps over the shoulders, its top standing up behind one shoulder
+  rucksack(b) {
+    const { torso, firstTop } = b, [l, r] = span(b.rows[torso[0]], 'C');
+    for (const i of torso.slice(0, 4)) { put(b, i, l + 1, 'Z', 'C'); put(b, i, r - 1, 'Z', 'C'); }
+    for (const di of [1, 2, 3, 4]) for (const dj of [-1, 0, 1]) put(b, firstTop - di, r + dj, 'Z', '.Hk');
+    for (const dj of [-1, 0, 1]) put(b, firstTop - 5, r + dj, 'A', '.Hk');
+  },
+  // a ninja's hood and mask: the whole head covered but for a slit at the eyes
+  'ninja-mask': (b) => enclose(b, { shell: 'C', window: 'eyes' }),
+  // a clown's round red nose
+  'clown-nose'(b) { const m = Math.round(b.mid); put(b, b.eyeRow + 1, m, 'r', 'S'); },
+  // ski goggles pushed up on the brow, their lenses orange
+  goggles(b) { const { faceL, faceR, eyeRow } = b, m = Math.round(b.mid), i = eyeRow - 2; for (const j of range(faceL - 1, faceR + 2)) put(b, i, j, 'k', 'SH'); for (const j of [m - 2, m - 1, m + 1, m + 2]) put(b, i, j, 'o', 'k'); },
+  // a riding crop in the right hand
+  crop(b) { const [i, j] = handOf(b, 'right') ?? []; if (i === undefined) return; for (const k of [1, 2, 3, 4]) put(b, i - k, j - 1 - (k > 2 ? 1 : 0), 'N', '.'); },
+  // a conductor's baton raised in the right hand
+  baton(b) { const [i, j] = handOf(b, 'right') ?? []; if (i === undefined) return; for (const k of [1, 2, 3]) put(b, i - k, j - k, 'w', '.'); },
+  // a musical note in the air beside the head, on the other side from the baton
+  'music-note'(b) {
+    const { top, faceR } = b;
+    ['.yy', '.y.', 'yy.', 'yy.'].forEach((row, r) => [...row].forEach((ch, c) => { if (ch !== '.') put(b, top + 1 + r, faceR + 2 + c, ch, '.'); }));
+  },
+  // a ski pole in each hand, down to the snow
+  'ski-poles'(b) { for (const side of ['left', 'right']) { const [i, j] = handOf(b, side) ?? []; if (i === undefined) continue; const out = j < b.mid ? -1 : 1; for (const k of range(i + 1, b.end + 1)) put(b, k, j + out, 'e', '.'); put(b, b.end - 1, j + out * 2, 'e', '.'); } },
+  // a walking pole in the right hand, down to the ground
+  'walking-pole'(b) { const [i, j] = handOf(b, 'right') ?? []; if (i === undefined) return; for (const k of range(i - 2, b.end + 1)) put(b, k, j - 1, 'e', '.'); },
+  // a sword's hilt standing up over the shoulder from a scabbard on the back
+  'sword-back'(b) { const { firstTop } = b, [, r] = span(b.rows[firstTop], 'C'); for (const [di, dj, ch] of [[-1, 0, 'y'], [-2, 1, 'r'], [-3, 1, 'r'], [-4, 2, 'r']]) put(b, firstTop + di, r + dj, ch, '.H'); },
+  // a clown's shoes: each a pixel longer, out to the side
+  'clown-shoes'(b) { const { rows, shoes } = b; if (shoes < 0) return; const rs = runs(rows[shoes], 'U'); if (!rs.length) return; put(b, shoes, rs[0][0] - 1, 'U', '.'); put(b, shoes, rs.at(-1)[1] + 1, 'U', '.'); },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {
     enclose(b, { shell: 'A', window: 'face' });
