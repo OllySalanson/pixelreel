@@ -1,82 +1,82 @@
 {"name":"american-football-helmet","says":"a round hard helmet with a face cage and a stripe","words":["football helmet","gridiron helmet"]}
-{"name":"american-football-kit","says":"a padded football shirt and tight trousers with a helmet","words":["american football uniform","gridiron kit","football uniform"]}
+{"name":"american-football-kit","says":"a padded football shirt and tight trousers with a helmet","words":["american football uniform","gridiron kit","football uniform","gridiron uniform"]}
 {"name":"archer-outfit","says":"a green hooded tunic with a belt and a quiver of arrows","words":["archer costume","archers outfit"]}
-{"name":"armour-boot","says":"a shiny boot made of jointed metal plates","words":["metal boot","armor boot","sabaton"]}
-{"name":"army-boot","says":"a tall laced boot with a thick sole for soldiers","words":["combat boots","combat boot","military boot"]}
-{"name":"army-uniform","says":"a green and brown soldier's jacket and trousers","words":["combat fatigues","khaki outfit","khaki uniform","military uniform","soldier uniform","soldiers uniform"]}
+{"name":"armour-boot","says":"a shiny boot made of jointed metal plates","words":["metal boot","armor boot","sabaton","armoured boot","armored boot"]}
+{"name":"army-boot","says":"a tall laced boot with a thick sole for soldiers","words":["combat boots","combat boot","military boot","soldier boot"]}
+{"name":"army-uniform","says":"a green and brown soldier's jacket and trousers","words":["combat fatigues","khaki outfit","khaki uniform","military uniform","soldier uniform","soldiers uniform","fatigues"]}
 {"name":"batting-glove","says":"a padded glove with a wrist strap for holding a bat","words":["batters glove"]}
-{"name":"batting-helmet","says":"a hard shiny baseball helmet with an ear flap","words":["batters helmet","baseball batting helmet"]}
-{"name":"beekeeper-suit","says":"a white suit with a netted hood to stop bee stings","words":["beekeeping suit","bee suit"]}
+{"name":"batting-helmet","says":"a hard shiny baseball helmet with an ear flap","words":["batters helmet","baseball batting helmet","baseball helmet"]}
+{"name":"beekeeper-suit","says":"a white suit with a netted hood to stop bee stings","words":["beekeeping suit","bee suit","beekeeper outfit","beekeeping outfit"]}
 {"name":"biker-leathers","says":"a black leather motorbike jacket and trousers","words":["motorbike leathers","motorcycle leathers","bike leathers"]}
-{"name":"bomb-suit","says":"a very thick padded green suit with a big visor","words":["bomb disposal suit","eod suit"]}
+{"name":"bomb-suit","says":"a very thick padded green suit with a big visor","words":["bomb disposal suit","eod suit","blast suit","bomb squad suit"]}
 {"name":"breastplate","says":"a shiny metal plate that covers a knight's chest","words":["chest armor","cuirass","chest armour"]}
-{"name":"bulletproof-vest","says":"a dark padded vest with side straps to stop bullets","words":["body armour","armor vest","kevlar vest","body armor"]}
-{"name":"cabin-crew-hat","says":"a small neat hat with a badge, worn by cabin crew","words":["crew hat","flight attendant hat","air hostess hat"]}
-{"name":"chain-mail","says":"a shirt made of lots of linked metal rings","words":["chain armor","mail shirt","ring mail","chain armour"]}
-{"name":"chef-jacket","says":"a white jacket with two rows of buttons","words":["chefs jacket"]}
+{"name":"bulletproof-vest","says":"a dark padded vest with side straps to stop bullets","words":["body armour","armor vest","kevlar vest","body armor","ballistic vest","bullet resistant vest"]}
+{"name":"cabin-crew-hat","says":"a small neat hat with a badge, worn by cabin crew","words":["crew hat","flight attendant hat","air hostess hat","stewardess hat","air stewardess hat"]}
+{"name":"chain-mail","says":"a shirt made of lots of linked metal rings","words":["chain armor","mail shirt","ring mail","chain armour","mail armour","mail armor"]}
+{"name":"chef-jacket","says":"a white jacket with two rows of buttons","words":["chefs jacket","chef coat"]}
 {"name":"chest-strap","says":"a black strap with a buckle that goes round the chest","words":["chest belt","chest band"]}
 {"name":"climbing-harness","says":"a set of strong straps with leg loops and a clip","words":[]}
-{"name":"climbing-helmet","says":"a light hard helmet with air slots and a chin strap","words":[]}
+{"name":"climbing-helmet","says":"a light hard helmet with air slots and a chin strap","words":["climbers helmet"]}
 {"name":"crampon","says":"a spiked metal frame that straps under a boot","words":["crampons","ice spikes"]}
-{"name":"cricket-helmet","says":"a helmet with a peak and a metal face grille","words":[]}
+{"name":"cricket-helmet","says":"a helmet with a peak and a metal face grille","words":["cricketers helmet"]}
 {"name":"cricket-pad","says":"a long white padded guard for a batter's leg","words":["cricket pads","batting pad"]}
-{"name":"cycling-glove","says":"a padded glove with cut off fingers for bike riding","words":["cycling gloves","bike glove"]}
-{"name":"diving-helmet","says":"a round brass helmet with little round windows","words":["divers helmet"]}
+{"name":"cycling-glove","says":"a padded glove with cut off fingers for bike riding","words":["cycling gloves","bike glove","bicycle glove","cycle glove"]}
+{"name":"diving-helmet","says":"a round brass helmet with little round windows","words":["divers helmet","deep sea helmet"]}
 {"name":"dog-tag","says":"some metal name tags on a bead chain","words":["dog tags","identity tags"]}
-{"name":"elbow-pad","says":"a padded cup with straps to protect an elbow","words":["elbow pads","elbow guard"]}
+{"name":"elbow-pad","says":"a padded cup with straps to protect an elbow","words":["elbow pads","elbow guard","elbow protector"]}
 {"name":"epaulette","says":"a shoulder decoration with a gold fringe","words":["epaulettes","epaulet"]}
 {"name":"evidence-bag","says":"a clear sealed bag with a red strip and a clue inside","words":[]}
 {"name":"face-shield","says":"a clear plastic screen on a headband to cover the face","words":["face visor"]}
-{"name":"fighting-glove","says":"a padded glove with open fingers for fighting sports","words":["fighting gloves","mma glove"]}
+{"name":"fighting-glove","says":"a padded glove with open fingers for fighting sports","words":["fighting gloves","mma glove","grappling glove"]}
 {"name":"fire-hose","says":"a coiled thick hose with a metal nozzle","words":["fire fighting hose"]}
-{"name":"fire-suit","says":"a thick tan firefighter suit with shiny yellow stripes","words":["firefighter suit"]}
+{"name":"fire-suit","says":"a thick tan firefighter suit with shiny yellow stripes","words":["firefighter suit","turnout gear","bunker gear","fireman suit"]}
 {"name":"flight-suit","says":"an orange one piece suit with zips and patches","words":["orange flight suit","flying suit"]}
-{"name":"flying-helmet","says":"a pilot's helmet with a dark visor and ear cups","words":["flight helmet"]}
+{"name":"flying-helmet","says":"a pilot's helmet with a dark visor and ear cups","words":["flight helmet","pilot helmet"]}
 {"name":"foot-strap","says":"a strong strap with a loop that holds a foot in place","words":[]}
 {"name":"g-suit","says":"some tight padded trousers with hoses for jet pilots","words":["anti g suit"]}
-{"name":"gauntlet","says":"a long armoured glove made of metal plates","words":[]}
-{"name":"goalkeeper-glove","says":"some big padded gloves for catching a ball","words":["goalkeeper gloves","goalie gloves"]}
-{"name":"goalkeeper-kit","says":"a bright padded shirt, shorts and big goalkeeper gloves","words":["goalie kit","goalkeeper uniform"]}
-{"name":"golf-glove","says":"a thin white glove with a wrist tab","words":[]}
+{"name":"gauntlet","says":"a long armoured glove made of metal plates","words":["armoured glove","armored glove"]}
+{"name":"goalkeeper-glove","says":"some big padded gloves for catching a ball","words":["goalkeeper gloves","goalie gloves","goalkeeping gloves"]}
+{"name":"goalkeeper-kit","says":"a bright padded shirt, shorts and big goalkeeper gloves","words":["goalie kit","goalkeeper uniform","goalkeeping kit","goalkeeper outfit"]}
+{"name":"golf-glove","says":"a thin white glove with a wrist tab","words":["golfing glove","golfers glove"]}
 {"name":"gum-shield","says":"a curved soft guard that fits over the teeth","words":["mouth guard"]}
 {"name":"hairnet","says":"a fine stretchy net that holds hair in","words":[]}
-{"name":"hazmat-suit","says":"a yellow sealed suit with a clear window for the face","words":["hazardous materials suit"]}
-{"name":"heatproof-suit","says":"a shiny silver suit and hood that keeps out heat","words":[]}
-{"name":"helmet","says":"a heavy metal helmet with a slit to see through","words":["heavy helm","heavy helmet","round helmet"]}
-{"name":"hi-vis-overalls","says":"some bright orange overalls with silver stripes","words":["high vis overalls"]}
+{"name":"hazmat-suit","says":"a yellow sealed suit with a clear window for the face","words":["hazardous materials suit","biohazard suit","chemical suit","chemical protective suit"]}
+{"name":"heatproof-suit","says":"a shiny silver suit and hood that keeps out heat","words":["heat resistant suit"]}
+{"name":"helmet","says":"a heavy metal helmet with a slit to see through","words":["heavy helm","heavy helmet","round helmet","great helm"]}
+{"name":"hi-vis-overalls","says":"some bright orange overalls with silver stripes","words":["high vis overalls","high visibility overalls","hi viz overalls","hi vis coveralls","high visibility coveralls"]}
 {"name":"hockey-helmet","says":"a hard round helmet with a see-through visor for ice hockey","words":["ice hockey helmet"]}
-{"name":"hockey-mask","says":"a white face mask full of small round holes","words":["goalie mask"]}
+{"name":"hockey-mask","says":"a white face mask full of small round holes","words":["goalie mask","goaltender mask","ice hockey mask"]}
 {"name":"horse-blanket","says":"a checked rug with straps that a horse wears","words":["horse rug"]}
 {"name":"ice-hockey-kit","says":"a big padded jersey with a helmet, gloves and skates","words":["ice hockey uniform","ice hockey gear"]}
-{"name":"jockey-cap","says":"a round silk cap in bright colours with a short peak","words":["jockeys cap"]}
+{"name":"jockey-cap","says":"a round silk cap in bright colours with a short peak","words":["jockeys cap","jockey hat"]}
 {"name":"lab-gloves","says":"some thin blue rubber gloves","words":["laboratory gloves"]}
-{"name":"lead-apron","says":"a heavy blue apron worn for x rays","words":["x ray apron"]}
+{"name":"lead-apron","says":"a heavy blue apron worn for x rays","words":["x ray apron","radiation apron","radiation protection apron"]}
 {"name":"lead-shield","says":"a heavy grey screen of lead with a small window","words":["lead screen"]}
-{"name":"leather-helmet","says":"a brown stitched leather helmet with ear flaps","words":[]}
+{"name":"leather-helmet","says":"a brown stitched leather helmet with ear flaps","words":["aviator cap","flying cap","leather flying helmet"]}
 {"name":"leg-armour","says":"some jointed metal plates that cover a leg","words":["leg armor"]}
-{"name":"marshalling-wand","says":"some glowing orange sticks for guiding planes","words":["marshalling wands"]}
+{"name":"marshalling-wand","says":"some glowing orange sticks for guiding planes","words":["marshalling wands","marshaling wand","marshalling baton","marshaling baton"]}
 {"name":"metal-mask","says":"a shiny metal face mask with holes for the eyes","words":[]}
-{"name":"miners-helmet","says":"a yellow hard hat with a lamp on the front","words":["helmet with lamp","mining helmet"]}
+{"name":"miners-helmet","says":"a yellow hard hat with a lamp on the front","words":["helmet with lamp","mining helmet","miners hat","mining hat","hard hat with lamp","hard hat with light"]}
 {"name":"muzzle","says":"a strap basket that fits over a dog's nose","words":[]}
 {"name":"night-vision-goggles","says":"some goggles with green glowing lenses for seeing in the dark","words":["night goggles","night vision glasses"]}
-{"name":"ninja-mask","says":"a black cloth hood that shows only the eyes","words":[]}
-{"name":"ninja-outfit","says":"a black wrapped suit with a belt and hood","words":["ninja armor","ninja suit"]}
+{"name":"ninja-mask","says":"a black cloth hood that shows only the eyes","words":["ninja hood"]}
+{"name":"ninja-outfit","says":"a black wrapped suit with a belt and hood","words":["ninja armor","ninja suit","ninja costume","ninja clothes","ninja uniform","ninja garb"]}
 {"name":"nose-clip","says":"a small springy clip that pinches the nose shut","words":["nose plug","swimming nose clip"]}
-{"name":"nurse-hat","says":"a white folded nurse's cap with a red cross","words":["nurse cap","nurses hat"]}
+{"name":"nurse-hat","says":"a white folded nurse's cap with a red cross","words":["nurse cap","nurses hat","nursing cap","nursing hat"]}
 {"name":"oilskins","says":"a yellow waterproof coat and hat for stormy seas","words":["yellow oilskins"]}
-{"name":"paramedic-uniform","says":"a green shirt and trousers with a medical badge","words":["green paramedic uniform"]}
-{"name":"pilot-hat","says":"a navy peaked cap with a gold wings badge","words":["pilots cap","pilot cap"]}
-{"name":"pilot-uniform","says":"a navy jacket with gold stripes on the cuffs and a tie","words":[]}
-{"name":"police-badge","says":"a shiny police badge shaped like a shield with a star","words":["police officer badge","police shield","cop badge"]}
-{"name":"police-uniform","says":"a dark shirt and trousers with a badge and belt","words":[]}
-{"name":"postie-uniform","says":"a red jacket and shorts with a post bag","words":["postman uniform","mail carrier uniform"]}
-{"name":"press-badge","says":"a card on a lanyard with a photo that says press","words":["press pass"]}
-{"name":"protective-suit","says":"a white all over suit with a hood","words":["white protective suit"]}
-{"name":"race-number","says":"a white paper square with a big number and pins","words":["race bib","bib number"]}
-{"name":"racing-glove","says":"some grippy gloves for driving a race car","words":["racing gloves"]}
+{"name":"paramedic-uniform","says":"a green shirt and trousers with a medical badge","words":["green paramedic uniform","ambulance uniform","emt uniform","ems uniform","ambulance crew uniform"]}
+{"name":"pilot-hat","says":"a navy peaked cap with a gold wings badge","words":["pilots cap","pilot cap","airline captain hat"]}
+{"name":"pilot-uniform","says":"a navy jacket with gold stripes on the cuffs and a tie","words":["airline captain uniform"]}
+{"name":"police-badge","says":"a shiny police badge shaped like a shield with a star","words":["police officer badge","police shield","cop badge","policemans badge","law enforcement badge"]}
+{"name":"police-uniform","says":"a dark shirt and trousers with a badge and belt","words":["cop uniform","policemans uniform","police officer uniform","police outfit","law enforcement uniform"]}
+{"name":"postie-uniform","says":"a red jacket and shorts with a post bag","words":["postman uniform","mail carrier uniform","postal uniform","mailman uniform","postal worker uniform","postwoman uniform","letter carrier uniform"]}
+{"name":"press-badge","says":"a card on a lanyard with a photo that says press","words":["press pass","press card","media pass","media badge","press credentials","press id"]}
+{"name":"protective-suit","says":"a white all over suit with a hood","words":["white protective suit","protective coverall","disposable coverall","forensic suit","ppe suit","paper suit","crime scene suit"]}
+{"name":"race-number","says":"a white paper square with a big number and pins","words":["race bib","bib number","number bib","running bib","marathon bib"]}
+{"name":"racing-glove","says":"some grippy gloves for driving a race car","words":["racing gloves","motorsport gloves","race car gloves","racing driver gloves","race driving gloves"]}
 {"name":"racing-helmet","says":"a full face helmet with a visor and racing stripes","words":[]}
-{"name":"racing-suit","says":"a bright one piece driver suit with patches","words":["fireproof race suit","race suit"]}
-{"name":"railway-uniform","says":"a dark jacket with brass buttons and a peaked cap","words":[]}
+{"name":"racing-suit","says":"a bright one piece driver suit with patches","words":["fireproof race suit","race suit","racing overalls","race overalls"]}
+{"name":"railway-uniform","says":"a dark jacket with brass buttons and a peaked cap","words":["railroad uniform"]}
 {"name":"ranger-uniform","says":"a khaki shirt with a badge and a wide brimmed hat","words":[]}
 {"name":"referee-shirt","says":"a black and white striped referee's shirt","words":["referee jersey","ref shirt","umpire shirt"]}
 {"name":"reins","says":"some long leather straps for steering a horse","words":[]}
@@ -84,11 +84,11 @@
 {"name":"rescue-rope","says":"a coil of bright strong rope with a metal clip","words":[]}
 {"name":"rescue-uniform","says":"an orange jacket and trousers with shiny stripes","words":[]}
 {"name":"riding-crop","says":"a short thin whip with a loop at the end","words":["riding whip"]}
-{"name":"riding-hat","says":"a rounded velvet hard hat with a chin strap","words":["riding helmet"]}
+{"name":"riding-hat","says":"a rounded velvet hard hat with a chin strap","words":["riding helmet","equestrian helmet"]}
 {"name":"riot-shield","says":"a tall clear shield with a handle","words":[]}
 {"name":"robot-helmet","says":"a metal helmet with a glowing visor and antennas","words":[]}
 {"name":"safety-bar","says":"a padded metal bar that locks across to hold a rider in","words":["lap bar"]}
-{"name":"safety-trousers","says":"some bright work trousers with silver stripes and knee pads","words":["safety pants"]}
+{"name":"safety-trousers","says":"some bright work trousers with silver stripes and knee pads","words":["safety pants","hi vis trousers","high vis trousers","high visibility trousers"]}
 {"name":"security-uniform","says":"a dark shirt with a security badge and a cap","words":["security guard uniform"]}
 {"name":"shin-pad","says":"a curved hard pad with straps that guards the shin","words":["shin guard"]}
 {"name":"shoulder-armour","says":"a curved layered metal plate for the shoulder","words":["shoulder armor","pauldron"]}
@@ -96,20 +96,20 @@
 {"name":"skate-helmet","says":"a round hard helmet with holes, for skating","words":["skateboard helmet","skating helmet","skateboarding helmet"]}
 {"name":"skate-pad","says":"some knee and elbow pads with hard caps for skating","words":["skateboarding gear","skate pads","skating pads","skateboard pads"]}
 {"name":"ski-boot","says":"a chunky stiff plastic boot with buckles","words":["ski boots"]}
-{"name":"ski-goggles","says":"some wide tinted goggles with a thick strap","words":["snow goggles"]}
-{"name":"ski-helmet","says":"a rounded snow helmet with ear pads","words":[]}
-{"name":"space-glove","says":"a thick white astronaut glove with a metal cuff","words":["space gloves","astronaut glove"]}
+{"name":"ski-goggles","says":"some wide tinted goggles with a thick strap","words":["snow goggles","skiing goggles","snowboard goggles"]}
+{"name":"ski-helmet","says":"a rounded snow helmet with ear pads","words":["skiing helmet","snowboard helmet"]}
+{"name":"space-glove","says":"a thick white astronaut glove with a metal cuff","words":["space gloves","astronaut glove","spacesuit glove"]}
 {"name":"spur","says":"a metal heel piece with a little spiky wheel","words":["spurs"]}
 {"name":"stirrup","says":"a metal foot loop hanging from a leather strap","words":[]}
-{"name":"surgical-cap","says":"a soft green cap tied at the back for operations","words":["scrub cap"]}
-{"name":"surgical-gown","says":"a long green gown with ties for operations","words":["operating gown"]}
+{"name":"surgical-cap","says":"a soft green cap tied at the back for operations","words":["scrub cap","surgeons cap","scrub hat"]}
+{"name":"surgical-gown","says":"a long green gown with ties for operations","words":["operating gown","surgeons gown"]}
 {"name":"visor","says":"a curved peak on a headband that shades the eyes","words":["vizor","sun visor"]}
 {"name":"visor-helmet","says":"a helmet with a shiny see through visor pulled down","words":["helmet with visor"]}
 {"name":"waders","says":"some tall waterproof boots joined to trousers with braces","words":["chest waders"]}
-{"name":"weight-belt","says":"a wide thick belt with a big buckle for lifting","words":["weightlifting belt","lifting belt"]}
+{"name":"weight-belt","says":"a wide thick belt with a big buckle for lifting","words":["weightlifting belt","lifting belt","powerlifting belt"]}
 {"name":"welding-apron","says":"a tough brown leather apron that stops sparks","words":["welders apron"]}
 {"name":"wicket-keeper-gloves","says":"a pair of big padded gloves for catching a cricket ball","words":["wicket keeping gloves","keeper gloves"]}
-{"name":"wrestling-mask","says":"a bright cloth mask with bold shapes round the eyes and mouth","words":["wrestler mask","luchador mask"]}
+{"name":"wrestling-mask","says":"a bright cloth mask with bold shapes round the eyes and mouth","words":["wrestler mask","luchador mask","lucha libre mask","lucha mask"]}
 {"name":"gun-holster","says":"brown leather pistol holster on a belt loop, empty","words":["holster","pistol holster"]}
 {"name":"lathi","says":"a long bamboo stick carried by Indian police","words":["lathi stick","police stick","bamboo baton","bamboo stick"]}
 {"name":"submachine-gun","says":"a small gun that fires very fast","words":["smg","machine pistol","automatic gun"]}

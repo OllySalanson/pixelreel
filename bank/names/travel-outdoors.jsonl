@@ -1,11 +1,11 @@
 {"name":"map","says":"a folded map","words":["road map","paper map","map pinned"]}
-{"name":"signpost","says":"a signpost with pointing arms","words":["fingerpost","direction sign","direction signs"]}
+{"name":"signpost","says":"a signpost with pointing arms","words":["fingerpost","direction sign","direction signs","guidepost"]}
 {"name":"torch","says":"an electric torch","words":["flashlight"]}
 {"name":"binoculars","says":"a pair of binoculars","words":["field glasses"]}
 {"name":"campfire","says":"a campfire","words":[]}
 {"name":"kindling","says":"a bundle of kindling sticks","words":["bundle of sticks","firewood sticks","twigs"]}
 {"name":"sleeping-bag","says":"a sleeping bag","words":[]}
-{"name":"lantern","says":"a camping lantern","words":["camp lantern","storm lantern","lantern flame","old lantern","green lantern","red lantern"]}
+{"name":"lantern","says":"a camping lantern","words":["camp lantern","storm lantern","lantern flame","old lantern","green lantern","red lantern","camping lamp"]}
 {"name":"bench","says":"a park bench","words":["park bench","green bench","red bench"]}
 {"name":"street-lamp","says":"a street lamp","words":["streetlight","lamp post","double street lights"]}
 {"name":"fountain","says":"a fountain","words":["ornamental fountain"]}
@@ -14,30 +14,30 @@
 {"name":"lifebuoy","says":"a lifebuoy","words":["life ring","lifebelt","life preserver","life saver","rescue buoy","ring buoy"]}
 {"name":"buoy","says":"a buoy floating at sea","words":[]}
 {"name":"passport-stamp","says":"a passport stamp","words":["visa stamp","entry stamp"]}
-{"name":"luggage-trolley","says":"a trolley of suitcases","words":["suitcase trolley","baggage trolley","luggage cart","airport trolley"]}
-{"name":"wheeled-suitcase","says":"a suitcase on wheels with a pull handle","words":["cabin bag","trolley case","roller bag","carry on"]}
-{"name":"beach-umbrella","says":"a beach umbrella","words":["parasol","sunshade","beach parasol","umbrella beach","umbrella on ground"]}
+{"name":"luggage-trolley","says":"a trolley of suitcases","words":["suitcase trolley","baggage trolley","luggage cart","airport trolley","baggage cart"]}
+{"name":"wheeled-suitcase","says":"a suitcase on wheels with a pull handle","words":["cabin bag","trolley case","roller bag","carry on","wheelie bag","wheelie case","rolling luggage"]}
+{"name":"beach-umbrella","says":"a beach umbrella","words":["parasol","sunshade","beach parasol","umbrella beach","umbrella on ground","beach brolly"]}
 {"name":"deckchair","says":"a deckchair","words":["beach chair"]}
 {"name":"sandcastle","says":"a sandcastle","words":[]}
-{"name":"bucket-and-spade","says":"a bucket and spade","words":["beach bucket","seaside bucket","pail and shovel"]}
+{"name":"bucket-and-spade","says":"a bucket and spade","words":["beach bucket","seaside bucket","pail and shovel","bucket and shovel","pail and spade"]}
 {"name":"boarding-pass","says":"a boarding pass","words":["plane ticket","flight ticket","boarding card"]}
-{"name":"luggage-tag","says":"a luggage tag","words":["luggage label","baggage tag"]}
+{"name":"luggage-tag","says":"a luggage tag","words":["luggage label","baggage tag","bag tag","suitcase tag","baggage label"]}
 {"name":"departure-board","says":"a departure board","words":["departures board","arrivals board","flight board"]}
 {"name":"world-map","says":"a flat map of the world","words":["map of the world"]}
-{"name":"route-map","says":"a map of coloured lines and stops","words":["metro map","underground map","subway map","tube map"]}
+{"name":"route-map","says":"a map of coloured lines and stops","words":["metro map","underground map","subway map","tube map","transit map"]}
 {"name":"guidebook","says":"a travel guidebook","words":["travel guide"]}
 {"name":"phrasebook","says":"a phrasebook for another language","words":["language guide"]}
 {"name":"bus-stop","says":"a bus stop with its shelter","words":[]}
 {"name":"ticket-machine","says":"a ticket machine","words":[]}
-{"name":"ticket-barrier","says":"a station ticket barrier","words":["ticket gate"]}
+{"name":"ticket-barrier","says":"a station ticket barrier","words":["ticket gate","fare gate"]}
 {"name":"timetable","says":"a timetable on a board","words":["schedule"]}
 {"name":"sun-lounger","says":"a sun lounger","words":["sunbed","lounger"]}
 {"name":"rubber-ring","says":"an inflatable rubber ring","words":["swim ring","swimming ring","pool ring","inflatable ring"]}
 {"name":"life-jacket","says":"a life jacket","words":["life vest","buoyancy aid","personal flotation device"]}
 {"name":"head-torch","says":"a head torch","words":["headlamp"]}
-{"name":"camping-stove","says":"a camping stove","words":["camp stove"]}
+{"name":"camping-stove","says":"a camping stove","words":["camp stove","camping cooker","camp cooker"]}
 {"name":"camping-chair","says":"a folding camping chair","words":["camp chair"]}
-{"name":"vacuum-flask","says":"a flask for hot drinks","words":["drinks flask","flask of tea"]}
+{"name":"vacuum-flask","says":"a flask for hot drinks","words":["drinks flask","flask of tea","vacuum bottle","insulated flask","thermal flask","tea flask","coffee flask"]}
 {"name":"cool-box","says":"a cool box","words":["cooler","ice box","ice chest","cooler box"]}
 {"name":"picnic-basket","says":"a picnic basket","words":["picnic hamper","hamper"]}
 {"name":"picnic-blanket","says":"a checked picnic blanket","words":["picnic rug","picnic"]}
@@ -46,92 +46,92 @@
 {"name":"drinking-fountain","says":"a drinking fountain","words":["water fountain","bubbler"]}
 {"name":"ships-wheel","says":"a ship's wheel","words":["ship wheel","helm","boat wheel"]}
 {"name":"knot","says":"a knot in a rope","words":["rope knot"]}
-{"name":"message-bottle","says":"a bottle with a message inside","words":["message in a bottle","bottle with a note"]}
-{"name":"ship-in-bottle","says":"a model ship in a bottle","words":["ship in a bottle","bottle ship"]}
-{"name":"travel-pillow","says":"a neck pillow for travelling","words":["neck pillow"]}
-{"name":"travel-adaptor","says":"a travel plug adaptor","words":["plug adaptor","travel adapter","plug adapter"]}
-{"name":"sleep-mask","says":"a sleep mask","words":["eye mask","domino mask"]}
-{"name":"wash-bag","says":"a wash bag","words":["toiletry bag","sponge bag","toilet bag"]}
+{"name":"message-bottle","says":"a bottle with a message inside","words":["message in a bottle","bottle with a note","note in a bottle","letter in a bottle"]}
+{"name":"ship-in-bottle","says":"a model ship in a bottle","words":["ship in a bottle","bottle ship","boat in a bottle"]}
+{"name":"travel-pillow","says":"a neck pillow for travelling","words":["neck pillow","neck cushion","travel cushion"]}
+{"name":"travel-adaptor","says":"a travel plug adaptor","words":["plug adaptor","travel adapter","plug adapter","travel plug","international adapter","international adaptor"]}
+{"name":"sleep-mask","says":"a sleep mask","words":["eye mask","domino mask","sleeping mask"]}
+{"name":"wash-bag","says":"a wash bag","words":["toiletry bag","sponge bag","toilet bag","toiletry kit"]}
 {"name":"hotel-key","says":"a hotel room key on a fob","words":["room key"]}
-{"name":"door-hanger","says":"a do not disturb sign on a door handle","words":["do not disturb sign"]}
-{"name":"reception-bell","says":"a bell on a reception desk","words":["desk bell","service bell","hotel bell","bellhop bell"]}
-{"name":"baggage-carousel","says":"an airport baggage carousel","words":["luggage carousel","baggage belt","baggage reclaim"]}
-{"name":"bag-scanner","says":"an airport bag scanner with a case on its belt","words":["luggage scanner","baggage scanner","security scanner"]}
+{"name":"door-hanger","says":"a do not disturb sign on a door handle","words":["do not disturb sign","do not disturb hanger","doorknob hanger"]}
+{"name":"reception-bell","says":"a bell on a reception desk","words":["desk bell","service bell","hotel bell","bellhop bell","counter bell"]}
+{"name":"baggage-carousel","says":"an airport baggage carousel","words":["luggage carousel","baggage belt","baggage reclaim","luggage belt"]}
+{"name":"bag-scanner","says":"an airport bag scanner with a case on its belt","words":["luggage scanner","baggage scanner","security scanner","baggage x ray","luggage x ray","bag x ray"]}
 {"name":"world-clocks","says":"a row of clocks showing different times","words":["time zone clocks","time zones"]}
 {"name":"selfie-stick","says":"a phone on a selfie stick","words":[]}
 {"name":"windbreak","says":"a striped beach windbreak","words":[]}
-{"name":"air-bed","says":"an inflatable air bed","words":["air mattress","inflatable mattress"]}
-{"name":"roll-mat","says":"a rolled camping mat","words":["sleeping mat","camping mat","foam mat"]}
-{"name":"camp-bed","says":"a folding camp bed","words":["camping bed","folding bed"]}
-{"name":"lifeguard-chair","says":"a lifeguard's tall chair","words":["lifeguard station"]}
+{"name":"air-bed","says":"an inflatable air bed","words":["air mattress","inflatable mattress","blow up bed","blow up mattress","inflatable bed"]}
+{"name":"roll-mat","says":"a rolled camping mat","words":["sleeping mat","camping mat","foam mat","sleeping pad","camping pad","sleep mat","camp mat"]}
+{"name":"camp-bed","says":"a folding camp bed","words":["camping bed","folding bed","camping cot"]}
+{"name":"lifeguard-chair","says":"a lifeguard's tall chair","words":["lifeguard station","lifeguard seat"]}
 {"name":"mooring-post","says":"a mooring post with a rope","words":["mooring bollard"]}
-{"name":"lobster-pot","says":"a lobster pot","words":["crab pot","creel"]}
-{"name":"distress-flare","says":"a distress flare","words":["signal flare","distress signal"]}
+{"name":"lobster-pot","says":"a lobster pot","words":["crab pot","creel","lobster trap","crab trap"]}
+{"name":"distress-flare","says":"a distress flare","words":["signal flare","distress signal","marine flare"]}
 {"name":"groyne","says":"a wooden groyne on a beach","words":["groin"]}
 {"name":"tent-peg","says":"a tent peg","words":["tent stake"]}
 {"name":"water-canteen","says":"a water canteen on a strap","words":["canteen"]}
 {"name":"water-carrier","says":"a water carrier with a tap","words":["water container","water jerrycan","water gallon"]}
-{"name":"toasted-marshmallow","says":"a marshmallow toasting on a stick","words":["marshmallow on a stick","roasted marshmallow"]}
+{"name":"toasted-marshmallow","says":"a marshmallow toasting on a stick","words":["marshmallow on a stick","roasted marshmallow","toasting marshmallow","roasting marshmallow","campfire marshmallow"]}
 {"name":"walking-pole","says":"a walking pole","words":["trekking pole","hiking pole","hiking stick"]}
-{"name":"insect-repellent","says":"a can of insect repellent","words":["bug spray","mosquito spray","insect spray"]}
-{"name":"mosquito-net","says":"a mosquito net over a bed","words":["bed net"]}
+{"name":"insect-repellent","says":"a can of insect repellent","words":["bug spray","mosquito spray","insect spray","bug repellent","mosquito repellent"]}
+{"name":"mosquito-net","says":"a mosquito net over a bed","words":["bed net","mosquito netting"]}
 {"name":"snowshoes","says":"a pair of snowshoes","words":[]}
-{"name":"ice-axe","says":"an ice axe","words":[]}
+{"name":"ice-axe","says":"an ice axe","words":["ice ax"]}
 {"name":"cairn","says":"a cairn, a pile of stones marking a path","words":["stone pile","pile of stones","stone stack"]}
 {"name":"stile","says":"a wooden stile over a fence","words":[]}
-{"name":"trig-point","says":"a trig point, a stone pillar on a hilltop","words":["trig pillar","triangulation pillar"]}
-{"name":"waymarker","says":"a short post with an arrow marking a path","words":["waymark","trail marker","footpath marker"]}
+{"name":"trig-point","says":"a trig point, a stone pillar on a hilltop","words":["trig pillar","triangulation pillar","triangulation point"]}
+{"name":"waymarker","says":"a short post with an arrow marking a path","words":["waymark","trail marker","footpath marker","path marker","trail post"]}
 {"name":"milestone","says":"a milestone at the roadside","words":["mile marker","milepost"]}
 {"name":"stepping-stones","says":"a row of stepping stones","words":[]}
-{"name":"dry-stone-wall","says":"a dry stone wall","words":["stone wall"]}
-{"name":"woodland-den","says":"a den built of branches","words":["stick den","branch shelter"]}
+{"name":"dry-stone-wall","says":"a dry stone wall","words":["stone wall","stone fence"]}
+{"name":"woodland-den","says":"a den built of branches","words":["stick den","branch shelter","stick shelter","branch den","stick fort"]}
 {"name":"zip-wire","says":"a zip wire","words":["zip line","flying fox"]}
-{"name":"contour-lines","says":"a set of contour lines from a map","words":["contours","map contours","contour map"]}
+{"name":"contour-lines","says":"a set of contour lines from a map","words":["contours","map contours","contour map","topographic lines","topo lines"]}
 {"name":"seaside-telescope","says":"a coin telescope on a stand at a viewpoint","words":["viewpoint telescope","tower viewer","coin telescope"]}
-{"name":"travel-trunk","says":"an old travel trunk","words":["steamer trunk"]}
+{"name":"travel-trunk","says":"an old travel trunk","words":["steamer trunk","travelling trunk","traveling trunk"]}
 {"name":"bollard","says":"a street bollard","words":[]}
-{"name":"fire-hydrant","says":"a fire hydrant","words":["hydrant","fireplug"]}
+{"name":"fire-hydrant","says":"a fire hydrant","words":["hydrant","fireplug","water hydrant"]}
 {"name":"parking-meter","says":"a parking meter","words":[]}
-{"name":"bike-rack","says":"a bike rack","words":["cycle rack","bike stand","bicycle rack"]}
+{"name":"bike-rack","says":"a bike rack","words":["cycle rack","bike stand","bicycle rack","cycle stand","bicycle stand"]}
 {"name":"notice-board","says":"a notice board","words":["bulletin board","pinboard","corkboard"]}
-{"name":"information-board","says":"a map board that shows where you are","words":["you are here board","map board"]}
-{"name":"street-sign","says":"a street name sign","words":["street name","road name sign"]}
+{"name":"information-board","says":"a map board that shows where you are","words":["you are here board","map board","you are here map","info board"]}
+{"name":"street-sign","says":"a street name sign","words":["street name","road name sign","street name plate"]}
 {"name":"litter","says":"a few bits of dropped litter","words":["dropped rubbish","rubbish","garbage","trash"]}
-{"name":"bait-box","says":"a small box holding wriggly worms for fishing","words":["bait tin","worm box"]}
+{"name":"bait-box","says":"a small box holding wriggly worms for fishing","words":["bait tin","worm box","worm tin"]}
 {"name":"bird-box","says":"a little wooden house with a round hole for birds","words":["bird house","nest box","nesting box"]}
 {"name":"bonfire","says":"a big outdoor fire of piled logs","words":["celebration fire"]}
 {"name":"breakwater","says":"a wall of rocks in the sea that stops the waves","words":[]}
-{"name":"camping-pot","says":"a cooking pot with a wire handle for camping","words":["camp cooking pot"]}
+{"name":"camping-pot","says":"a cooking pot with a wire handle for camping","words":["camp cooking pot","billycan","billy pot","camp pot"]}
 {"name":"canal","says":"a straight man made river with stone sides","words":[]}
-{"name":"canopy","says":"a cloth roof held up on poles","words":[]}
-{"name":"cobblestones","says":"some round bumpy stones making a road","words":["cobbles","cobblestone","cobbled street"]}
-{"name":"crash-barrier","says":"a long metal rail along the side of a road","words":["guard rail"]}
-{"name":"crossroads","says":"two roads crossing each other","words":["crossroad"]}
+{"name":"canopy","says":"a cloth roof held up on poles","words":["pop up gazebo"]}
+{"name":"cobblestones","says":"some round bumpy stones making a road","words":["cobbles","cobblestone","cobbled street","cobbled road"]}
+{"name":"crash-barrier","says":"a long metal rail along the side of a road","words":["guard rail","road safety barrier"]}
+{"name":"crossroads","says":"two roads crossing each other","words":["crossroad","four way intersection"]}
 {"name":"crows-nest","says":"a lookout basket at the top of a ship's mast","words":["crow nest"]}
 {"name":"dirt-track","says":"a bumpy brown earth road","words":["dirt road","mud track"]}
-{"name":"dock","says":"a wooden landing by the water for boats","words":["harbor dock","harbour dock"]}
+{"name":"dock","says":"a wooden landing by the water for boats","words":["harbor dock","harbour dock","landing stage"]}
 {"name":"driftwood","says":"a smooth pale branch washed up on a beach","words":[]}
 {"name":"farm-gate","says":"a wide gate with bars across a field entrance","words":["ranch gate","field gate"]}
 {"name":"fish-bucket","says":"a bucket full of fish with tails sticking out","words":["bucket of fish"]}
 {"name":"flagpole","says":"a tall pole with a flag flying at the top","words":["flagstaff"]}
 {"name":"fuel-bottle","says":"a metal bottle with a screw cap for camping stove fuel","words":["camping fuel bottle"]}
-{"name":"hand-warmer","says":"a small soft pouch that gets warm to heat cold hands","words":[]}
+{"name":"hand-warmer","says":"a small soft pouch that gets warm to heat cold hands","words":["pocket warmer"]}
 {"name":"kerb","says":"a raised stone edge between the pavement and road","words":["curb"]}
 {"name":"map-key","says":"a box on a map that explains its symbols","words":["map legend"]}
 {"name":"map-of-britain","says":"a map showing the shape of Great Britain in the sea","words":["britain map","map of great britain"]}
-{"name":"motorway","says":"a wide road with many lanes and a middle barrier","words":["freeway"]}
+{"name":"motorway","says":"a wide road with many lanes and a middle barrier","words":["freeway","expressway"]}
 {"name":"path","says":"a winding path of flat stones through grass","words":["stone path","footpath","running path","walking path"]}
 {"name":"pavement","says":"a paved walkway of flat slabs beside a road","words":["sidewalk"]}
 {"name":"reflector","says":"a small shiny piece that glows when light hits it","words":[]}
-{"name":"road","says":"a grey road with a dashed line down the middle","words":[]}
-{"name":"road-bend","says":"a road curving sharply round a corner","words":["bend in the road","road curve"]}
+{"name":"road","says":"a grey road with a dashed line down the middle","words":["roadway"]}
+{"name":"road-bend","says":"a road curving sharply round a corner","words":["bend in the road","road curve","sharp bend"]}
 {"name":"rope-fence","says":"some wooden posts joined by thick rope","words":["post and rope fence"]}
 {"name":"runway","says":"a long straight strip where planes take off and land","words":["airstrip","landing strip"]}
 {"name":"saddlebag","says":"a leather bag that hangs beside a saddle","words":[]}
 {"name":"skid-mark","says":"some black tyre streaks on a road","words":[]}
-{"name":"slip-knot","says":"a knot in a rope with a loop that slides","words":[]}
-{"name":"tarmac","says":"a patch of smooth black road surface","words":["asphalt","blacktop"]}
-{"name":"travel-card","says":"a card you tap to ride buses and trains","words":["subway pass","travel pass","transit card"]}
+{"name":"slip-knot","says":"a knot in a rope with a loop that slides","words":["running knot"]}
+{"name":"tarmac","says":"a patch of smooth black road surface","words":["asphalt","blacktop","tarmacadam"]}
+{"name":"travel-card","says":"a card you tap to ride buses and trains","words":["subway pass","travel pass","transit card","fare card","transit pass"]}
 {"name":"turnstile","says":"a gate with turning arms that lets one person through","words":[]}
 {"name":"map-of-africa","says":"the shape of Africa on a map","words":["africa map"]}
 {"name":"map-of-asia","says":"the shape of Asia on a map","words":["asia map"]}
@@ -140,7 +140,7 @@
 {"name":"map-of-north-america","says":"the shape of North America on a map","words":["north america map"]}
 {"name":"map-of-the-middle-east","says":"the shape of the Middle East on a map","words":["middle east map"]}
 {"name":"map-of-ireland","says":"the shape of Ireland on a map","words":["ireland map"]}
-{"name":"map-of-the-usa","says":"the shape of the United States on a map","words":["usa map","map of america"]}
+{"name":"map-of-the-usa","says":"the shape of the United States on a map","words":["usa map","map of america","map of the united states","united states map","us map"]}
 {"name":"map-of-canada","says":"the shape of Canada on a map","words":["canada map"]}
 {"name":"map-of-mexico","says":"the shape of Mexico on a map","words":["mexico map"]}
 {"name":"map-of-brazil","says":"the shape of Brazil on a map","words":["brazil map"]}
@@ -148,42 +148,42 @@
 {"name":"map-of-chile","says":"the shape of Chile on a map","words":["chile map"]}
 {"name":"map-of-france","says":"the shape of France on a map","words":["france map"]}
 {"name":"map-of-spain","says":"the shape of Spain on a map","words":["spain map"]}
-{"name":"map-of-portugal","says":"the shape of Portugal on a map","words":["portugal map"]}
-{"name":"map-of-italy","says":"the shape of Italy on a map","words":["italy map"]}
-{"name":"map-of-germany","says":"the shape of Germany on a map","words":["germany map"]}
-{"name":"map-of-greece","says":"the shape of Greece on a map","words":["greece map"]}
-{"name":"map-of-norway","says":"the shape of Norway on a map","words":["norway map"]}
-{"name":"map-of-sweden","says":"the shape of Sweden on a map","words":["sweden map"]}
-{"name":"map-of-turkey","says":"the shape of Turkey on a map","words":["turkey map"]}
-{"name":"map-of-ukraine","says":"the shape of Ukraine on a map","words":["ukraine map"]}
-{"name":"map-of-russia","says":"the shape of Russia on a map","words":["russia map"]}
-{"name":"map-of-egypt","says":"the shape of Egypt on a map","words":["egypt map"]}
-{"name":"map-of-nigeria","says":"the shape of Nigeria on a map","words":["nigeria map"]}
-{"name":"map-of-kenya","says":"the shape of Kenya on a map","words":["kenya map"]}
-{"name":"map-of-south-africa","says":"the shape of South Africa on a map","words":["south africa map"]}
+{"name":"map-of-portugal","says":"the shape of Portugal on a map","words":["portugal map","portugal outline","outline of portugal"]}
+{"name":"map-of-italy","says":"the shape of Italy on a map","words":["italy map","italy outline","outline of italy"]}
+{"name":"map-of-germany","says":"the shape of Germany on a map","words":["germany map","germany outline","outline of germany"]}
+{"name":"map-of-greece","says":"the shape of Greece on a map","words":["greece map","greece outline","outline of greece"]}
+{"name":"map-of-norway","says":"the shape of Norway on a map","words":["norway map","norway outline","outline of norway"]}
+{"name":"map-of-sweden","says":"the shape of Sweden on a map","words":["sweden map","sweden outline","outline of sweden"]}
+{"name":"map-of-turkey","says":"the shape of Turkey on a map","words":["turkey map","turkiye map","map of turkiye"]}
+{"name":"map-of-ukraine","says":"the shape of Ukraine on a map","words":["ukraine map","ukraine outline","outline of ukraine"]}
+{"name":"map-of-russia","says":"the shape of Russia on a map","words":["russia map","russian federation map","russia outline","outline of russia"]}
+{"name":"map-of-egypt","says":"the shape of Egypt on a map","words":["egypt map","egypt outline","outline of egypt"]}
+{"name":"map-of-nigeria","says":"the shape of Nigeria on a map","words":["nigeria map","nigeria outline","outline of nigeria"]}
+{"name":"map-of-kenya","says":"the shape of Kenya on a map","words":["kenya map","kenya outline","outline of kenya"]}
+{"name":"map-of-south-africa","says":"the shape of South Africa on a map","words":["south africa map","south africa outline","outline of south africa"]}
 {"name":"map-of-israel","says":"the shape of Israel on a map","words":["israel map"]}
-{"name":"map-of-saudi-arabia","says":"the shape of Saudi Arabia on a map","words":["saudi arabia map"]}
-{"name":"map-of-iran","says":"the shape of Iran on a map","words":["iran map"]}
-{"name":"map-of-india","says":"the shape of India on a map","words":["india map"]}
-{"name":"map-of-pakistan","says":"the shape of Pakistan on a map","words":["pakistan map"]}
-{"name":"map-of-china","says":"the shape of China on a map","words":["china map"]}
-{"name":"map-of-japan","says":"the shape of Japan on a map","words":["japan map"]}
-{"name":"map-of-south-korea","says":"the shape of South Korea on a map","words":["south korea map"]}
-{"name":"map-of-vietnam","says":"the shape of Vietnam on a map","words":["vietnam map"]}
-{"name":"map-of-indonesia","says":"the shape of Indonesia on a map","words":["indonesia map"]}
-{"name":"map-of-philippines","says":"the shape of Philippines on a map","words":["philippines map"]}
-{"name":"map-of-australia","says":"the shape of Australia on a map","words":["australia map"]}
-{"name":"map-of-new-zealand","says":"the shape of New Zealand on a map","words":["new zealand map"]}
-{"name":"map-of-cuba","says":"the shape of Cuba on a map","words":["cuba map"]}
-{"name":"map-of-iceland","says":"the shape of Iceland on a map","words":["iceland map"]}
-{"name":"map-of-poland","says":"the shape of Poland on a map","words":["poland map"]}
-{"name":"map-of-greenland","says":"the shape of Greenland on a map","words":["greenland map"]}
+{"name":"map-of-saudi-arabia","says":"the shape of Saudi Arabia on a map","words":["saudi arabia map","saudi arabia outline","outline of saudi arabia"]}
+{"name":"map-of-iran","says":"the shape of Iran on a map","words":["iran map","iran outline","outline of iran"]}
+{"name":"map-of-india","says":"the shape of India on a map","words":["india map","india outline","outline of india"]}
+{"name":"map-of-pakistan","says":"the shape of Pakistan on a map","words":["pakistan map","pakistan outline","outline of pakistan"]}
+{"name":"map-of-china","says":"the shape of China on a map","words":["china map","china outline","outline of china"]}
+{"name":"map-of-japan","says":"the shape of Japan on a map","words":["japan map","japan outline","outline of japan"]}
+{"name":"map-of-south-korea","says":"the shape of South Korea on a map","words":["south korea map","republic of korea map","south korea outline","outline of south korea"]}
+{"name":"map-of-vietnam","says":"the shape of Vietnam on a map","words":["vietnam map","vietnam outline","outline of vietnam"]}
+{"name":"map-of-indonesia","says":"the shape of Indonesia on a map","words":["indonesia map","indonesia outline","outline of indonesia"]}
+{"name":"map-of-philippines","says":"the shape of Philippines on a map","words":["philippines map","philippines outline","outline of the philippines"]}
+{"name":"map-of-australia","says":"the shape of Australia on a map","words":["australia map","australia outline","outline of australia"]}
+{"name":"map-of-new-zealand","says":"the shape of New Zealand on a map","words":["new zealand map","aotearoa map","map of aotearoa","new zealand outline","outline of new zealand"]}
+{"name":"map-of-cuba","says":"the shape of Cuba on a map","words":["cuba map","cuba outline","outline of cuba"]}
+{"name":"map-of-iceland","says":"the shape of Iceland on a map","words":["iceland map","iceland outline","outline of iceland"]}
+{"name":"map-of-poland","says":"the shape of Poland on a map","words":["poland map","poland outline","outline of poland"]}
+{"name":"map-of-greenland","says":"the shape of Greenland on a map","words":["greenland map","greenland outline","outline of greenland"]}
 {"name":"road-expansion-joint","says":"two grey concrete road slabs with a narrow dark filled gap between them","words":["road joint","expansion joint","concrete joint","road seam","concrete road joint"]}
 {"name":"crash-barrel","says":"yellow plastic roadside barrel filled with sand to soften crashes","words":["sand barrel","impact barrel","crash cushion"]}
 {"name":"map-border-line","says":"a piece of map split in two by a dashed red border line","words":["border line","boundary line","frontier line","map border"]}
 {"name":"cloth-bundle","says":"a bundle of belongings tied up in a knotted cloth","words":["bundle","bundle of belongings","bindle"]}
 {"name":"oyster-cage","says":"a rectangular mesh farming cage full of oysters, with floats on top","words":["oyster bag","oyster farming cage"]}
-{"name":"cracked-road","says":"a piece of grey tarmac road with a long jagged crack","words":["road crack","crack in road","cracked tarmac"]}
-{"name":"road-trench","says":"a road dug open in a trench with a pipe showing at the bottom","words":["roadworks trench","dug up road","utility trench"]}
+{"name":"cracked-road","says":"a piece of grey tarmac road with a long jagged crack","words":["road crack","crack in road","cracked tarmac","cracked asphalt","asphalt crack"]}
+{"name":"road-trench","says":"a road dug open in a trench with a pipe showing at the bottom","words":["roadworks trench","dug up road","utility trench","road excavation","trench in road","street excavation"]}
 {"name":"bedouin-tent","says":"a long low tent of dark cloth in the desert","words":["desert tent","nomad tent","black tent"]}
 {"name":"fishing-line","says":"a thin strong string with a hook on the end","words":["fishing string","line and hook"]}
