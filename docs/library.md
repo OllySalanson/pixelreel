@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (133 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (139 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -102,7 +102,10 @@ officer) and an Orthodox priest in a kamilavka (read as a priest, a Victorian un
 graduate). So were a dashiki and kufi (read as flamenco dress, then as kente cloth), a wise man of
 the nativity with a crown and a gift (read as a king or a queen), a Sikh dastar (read as a pumpkin
 costume in orange and as a surgeon's cap in blue) and a Jewish prayer shawl and kippah (read as
-ancient Egyptian dress or a sailor's).
+ancient Egyptian dress or a sailor's). Held back too: a golfer with a club and a bag of clubs (read
+as a skier or Nordic walking), a hairdresser in black with scissors and a hairdryer (read as a
+magician) and a singer at a microphone stand in a sequinned top (read as a tourist in a Hawaiian
+shirt, fishing).
 
 ## What happens
 
