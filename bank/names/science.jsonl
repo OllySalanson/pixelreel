@@ -22,18 +22,18 @@
 {"name":"bar-magnet","says":"a bar magnet","words":[]}
 {"name":"magnetic-field","says":"a bar magnet with its field lines","words":["field lines","magnetic field lines"]}
 {"name":"electromagnet","says":"an electromagnet, a nail wound with wire","words":[]}
-{"name":"test-tube-rack","says":"a rack of test tubes","words":["test tubes in a rack"]}
+{"name":"test-tube-rack","says":"a rack of test tubes","words":["test tubes in a rack","test tube stand"]}
 {"name":"round-flask","says":"a round-bottomed flask","words":["round bottom flask","boiling flask","glass flask"]}
 {"name":"measuring-cylinder","says":"a measuring cylinder","words":["graduated cylinder"]}
 {"name":"pipette","says":"a glass dropper","words":["dropper","eye dropper","water dropper"]}
 {"name":"lab-tripod","says":"a lab tripod and gauze","words":["tripod and gauze","bunsen tripod"]}
 {"name":"filter-funnel","says":"a funnel with filter paper","words":["filter paper","lab funnel"]}
-{"name":"retort-stand","says":"a retort stand with its clamp","words":["clamp stand","lab stand"]}
+{"name":"retort-stand","says":"a retort stand with its clamp","words":["clamp stand","lab stand","ring stand"]}
 {"name":"chemical-bottle","says":"a bottle of chemicals","words":["reagent bottle","chemicals"]}
 {"name":"microscope-slide","says":"a microscope slide","words":["glass slide"]}
 {"name":"stopwatch","says":"a stopwatch","words":[]}
 {"name":"weight","says":"a metal weight","words":["kilogram weight","mass","heavy weight"]}
-{"name":"steam","says":"a puff of steam","words":["water vapour","vapour","water vapor","vapour cloud","steam puff"]}
+{"name":"steam","says":"a puff of steam","words":["water vapour","vapour","water vapor","vapour cloud","steam puff","vapor"]}
 {"name":"bubble","says":"a soap bubble","words":["bubbles","soap bubble","boiling bubbles","oxygen bubble","grey gas bubble","air bubble","gas bubble","gas bubbles"]}
 {"name":"wire","says":"a length of electric wire","words":["wires","electrical wire","copper wire"]}
 {"name":"circuit-switch","says":"a switch in a circuit","words":["knife switch","on off switch"]}
@@ -41,23 +41,23 @@
 {"name":"dynamo","says":"a dynamo with a handle to turn","words":["hand generator","hand crank generator","bike dynamo","bicycle dynamo"]}
 {"name":"spark","says":"an electric spark","words":["sparks","static shock"]}
 {"name":"laser","says":"a laser with its beam","words":["laser beam","laser pointer"]}
-{"name":"light-beam","says":"a beam of light","words":["ray of light","light ray"]}
-{"name":"light-spectrum","says":"a band of the colours of light","words":["spectrum","colours of the rainbow","visible spectrum"]}
+{"name":"light-beam","says":"a beam of light","words":["ray of light","light ray","shaft of light"]}
+{"name":"light-spectrum","says":"a band of the colours of light","words":["spectrum","colours of the rainbow","visible spectrum","rainbow colours","rainbow colors","colors of the rainbow","roygbiv"]}
 {"name":"shadow","says":"a post and its shadow","words":["shadows"]}
 {"name":"sound-wave","says":"a set of sound waves spreading out","words":["vibrations"]}
-{"name":"rising-heat","says":"a set of wavy lines of rising heat","words":["heat","heat lines","hot air rising"]}
-{"name":"atomic-nucleus","says":"the nucleus of an atom","words":["protons and neutrons"]}
+{"name":"rising-heat","says":"a set of wavy lines of rising heat","words":["heat","heat lines","hot air rising","warm air rising"]}
+{"name":"atomic-nucleus","says":"the nucleus of an atom","words":["protons and neutrons","nucleus of an atom","atom nucleus"]}
 {"name":"electron","says":"an electron","words":["electrons"]}
-{"name":"water-molecule","says":"a water molecule","words":["molecule of water","water particle"]}
-{"name":"carbon-dioxide-molecule","says":"a carbon dioxide molecule","words":["carbon dioxide","carbon dioxide cloud"]}
-{"name":"oxygen-molecule","says":"an oxygen molecule","words":["oxygen"]}
+{"name":"water-molecule","says":"a water molecule","words":["molecule of water","water particle","h2o molecule"]}
+{"name":"carbon-dioxide-molecule","says":"a carbon dioxide molecule","words":["carbon dioxide","carbon dioxide cloud","co2","co2 molecule"]}
+{"name":"oxygen-molecule","says":"an oxygen molecule","words":["oxygen","o2 molecule"]}
 {"name":"periodic-table","says":"the periodic table","words":["table of elements"]}
-{"name":"solid-particles","says":"a block of particles packed tight in a solid","words":["solid","particles in a solid"]}
+{"name":"solid-particles","says":"a block of particles packed tight in a solid","words":["solid","particles in a solid","molecules in a solid"]}
 {"name":"liquid-particles","says":"a jar of particles sliding about in a liquid","words":["liquid","particles in a liquid"]}
-{"name":"gas-particles","says":"a jar of particles flying about in a gas","words":["gas","particles in a gas"]}
-{"name":"explosion","says":"an explosion","words":["bang","blast","boom","bright explosion","spiky explosion"]}
-{"name":"litmus-paper","says":"a strip of litmus paper","words":["test strip","indicator paper","ph paper"]}
-{"name":"ph-scale","says":"a pH colour scale, from acid to alkali","words":["acid and alkali scale","universal indicator"]}
+{"name":"gas-particles","says":"a jar of particles flying about in a gas","words":["gas","particles in a gas","molecules in a gas"]}
+{"name":"explosion","says":"an explosion","words":["bang","blast","boom","bright explosion","spiky explosion","kaboom"]}
+{"name":"litmus-paper","says":"a strip of litmus paper","words":["test strip","indicator paper","ph paper","litmus strip","ph strip"]}
+{"name":"ph-scale","says":"a pH colour scale, from acid to alkali","words":["acid and alkali scale","universal indicator","ph chart","acid base scale"]}
 {"name":"newton-meter","says":"a spring balance","words":["spring balance","force meter","spring scale"]}
 {"name":"newtons-cradle","says":"a Newton's cradle of swinging balls","words":["swinging balls","clacking balls"]}
 {"name":"inclined-plane","says":"a block on a ramp","words":["slope","block on a slope","slanted plane"]}
@@ -66,109 +66,109 @@
 {"name":"gyroscope","says":"a gyroscope","words":["gyro"]}
 {"name":"periscope","says":"a periscope","words":[]}
 {"name":"lemon-battery","says":"a lemon wired up as a battery","words":["fruit battery","potato battery"]}
-{"name":"model-volcano","says":"a model volcano fizzing over","words":["baking soda volcano","vinegar volcano","volcano experiment"]}
-{"name":"rusty-nail","says":"a rusty nail","words":["rust"]}
+{"name":"model-volcano","says":"a model volcano fizzing over","words":["baking soda volcano","vinegar volcano","volcano experiment","bicarbonate of soda volcano","bicarb volcano","science fair volcano","homemade volcano"]}
+{"name":"rusty-nail","says":"a rusty nail","words":["rust","rusted nail"]}
 {"name":"matchstick","says":"a lit match","words":[]}
-{"name":"crystal-lattice","says":"a grid of atoms in a crystal","words":["atomic lattice","salt crystal structure"]}
-{"name":"splitting-atom","says":"an atom splitting in two","words":["nuclear fission","fission","splitting the atom"]}
-{"name":"methane-molecule","says":"a methane molecule","words":["methane"]}
+{"name":"crystal-lattice","says":"a grid of atoms in a crystal","words":["atomic lattice","salt crystal structure","ionic lattice"]}
+{"name":"splitting-atom","says":"an atom splitting in two","words":["nuclear fission","fission","splitting the atom","split atom"]}
+{"name":"methane-molecule","says":"a methane molecule","words":["methane","ch4"]}
 {"name":"polymer-chain","says":"a long chain of linked beads, as in plastic","words":["polymer","plastic molecule"]}
-{"name":"microplastics","says":"a scatter of tiny bits of plastic","words":["microplastic","plastic bits"]}
+{"name":"microplastics","says":"a scatter of tiny bits of plastic","words":["microplastic","plastic bits","plastic particles"]}
 {"name":"specimen-jar","says":"a specimen jar","words":["sample jar"]}
 {"name":"glass-vial","says":"a small glass vial with a cap","words":["sample tube","phial"]}
-{"name":"dropper-bottle","says":"a small bottle with a dropper","words":[]}
-{"name":"lab-balance","says":"a digital lab balance","words":["digital scales","lab scales"]}
+{"name":"dropper-bottle","says":"a small bottle with a dropper","words":["dropping bottle"]}
+{"name":"lab-balance","says":"a digital lab balance","words":["digital scales","lab scales","laboratory balance","laboratory scales"]}
 {"name":"crucible","says":"a crucible with its lid","words":[]}
-{"name":"crucible-tongs","says":"a pair of lab tongs","words":["lab tongs"]}
-{"name":"evaporating-dish","says":"an evaporating dish","words":["evaporating basin"]}
-{"name":"burette","says":"a burette on its stand","words":[]}
-{"name":"separating-funnel","says":"a separating funnel with its tap","words":[]}
-{"name":"distillation-kit","says":"a flask and tube set up for distilling","words":["still","distillation","condenser","condenser tube"]}
+{"name":"crucible-tongs","says":"a pair of lab tongs","words":["lab tongs","laboratory tongs"]}
+{"name":"evaporating-dish","says":"an evaporating dish","words":["evaporating basin","evaporation dish","evaporation basin"]}
+{"name":"burette","says":"a burette on its stand","words":["buret"]}
+{"name":"separating-funnel","says":"a separating funnel with its tap","words":["separatory funnel","separation funnel"]}
+{"name":"distillation-kit","says":"a flask and tube set up for distilling","words":["still","distillation","condenser","condenser tube","distilling apparatus","distilling equipment"]}
 {"name":"bell-jar","says":"a glass bell jar","words":["vacuum jar"]}
-{"name":"spirit-burner","says":"a spirit burner","words":["alcohol lamp","spirit lamp"]}
+{"name":"spirit-burner","says":"a spirit burner","words":["alcohol lamp","spirit lamp","alcohol burner","meths burner"]}
 {"name":"hot-plate","says":"a lab hot plate","words":["heating plate"]}
 {"name":"gas-cylinder","says":"a gas cylinder","words":["gas bottle","gas canister","gas tank","nitrogen cylinder"]}
 {"name":"centrifuge","says":"a lab centrifuge","words":[]}
-{"name":"micropipette","says":"a lab pipette with a plunger","words":["pipettor","pipette gun"]}
-{"name":"fume-cupboard","says":"a fume cupboard","words":["fume hood"]}
-{"name":"chemistry-set","says":"a child's chemistry set","words":["science kit","science set"]}
+{"name":"micropipette","says":"a lab pipette with a plunger","words":["pipettor","pipette gun","automatic pipette","adjustable pipette"]}
+{"name":"fume-cupboard","says":"a fume cupboard","words":["fume hood","fume cabinet"]}
+{"name":"chemistry-set","says":"a child's chemistry set","words":["science kit","science set","chemistry kit"]}
 {"name":"callipers","says":"a pair of callipers","words":["vernier callipers"]}
 {"name":"crocodile-clip","says":"a crocodile clip on a wire","words":["alligator clip","croc clip"]}
 {"name":"resistor","says":"a resistor","words":["electrical resistance"]}
 {"name":"led","says":"an LED","words":["light emitting diode"]}
 {"name":"capacitor","says":"a capacitor","words":[]}
-{"name":"voltmeter","says":"a voltmeter with its needle","words":[]}
-{"name":"battery-cutaway","says":"a battery cut open to show its inside","words":["inside a battery","battery cross section"]}
-{"name":"heating-element","says":"a glowing heating element","words":["heating coil","kettle element"]}
+{"name":"voltmeter","says":"a voltmeter with its needle","words":["voltage meter"]}
+{"name":"battery-cutaway","says":"a battery cut open to show its inside","words":["inside a battery","battery cross section","battery interior"]}
+{"name":"heating-element","says":"a glowing heating element","words":["heating coil","kettle element","heater element","heater coil"]}
 {"name":"plasma-ball","says":"a plasma ball","words":["plasma globe","plasma lamp"]}
 {"name":"static-generator","says":"a metal dome that builds up static electricity","words":["van de graaff generator","static machine","static electricity dome"]}
 {"name":"neon-sign","says":"a glowing neon sign","words":["neon light","neon tube"]}
-{"name":"bent-straw","says":"a straw that looks bent in a glass of water","words":["straw in a glass"]}
+{"name":"bent-straw","says":"a straw that looks bent in a glass of water","words":["straw in a glass","straw in water"]}
 {"name":"pinhole-camera","says":"a pinhole camera made from a box","words":["camera obscura"]}
-{"name":"light-colour-mixing","says":"a set of three overlapping circles of coloured light","words":[]}
-{"name":"optical-illusion","says":"a shape that tricks the eye","words":["illusion","impossible triangle"]}
+{"name":"light-colour-mixing","says":"a set of three overlapping circles of coloured light","words":["light color mixing","additive colour mixing","additive color mixing","primary colours of light","primary colors of light","mixing coloured light","mixing colored light"]}
+{"name":"optical-illusion","says":"a shape that tricks the eye","words":["illusion","impossible triangle","trick of the eye"]}
 {"name":"oscilloscope","says":"an oscilloscope showing a wave","words":["scope","wave screen"]}
-{"name":"tin-can-telephone","says":"a telephone made of two tin cans and string","words":["string telephone","tin can phone","cup and string phone"]}
+{"name":"tin-can-telephone","says":"a telephone made of two tin cans and string","words":["string telephone","tin can phone","cup and string phone","string phone"]}
 {"name":"radar-screen","says":"a radar screen with its sweeping line","words":["radar","radar display","radar sweep"]}
-{"name":"double-slit","says":"a screen with two slits and the bands of light behind","words":["double slit experiment","two slit experiment"]}
-{"name":"archimedes-screw","says":"a screw in a tube that lifts water","words":["screw pump","water screw"]}
+{"name":"double-slit","says":"a screen with two slits and the bands of light behind","words":["double slit experiment","two slit experiment","youngs slits","youngs experiment"]}
+{"name":"archimedes-screw","says":"a screw in a tube that lifts water","words":["screw pump","water screw","archimedean screw"]}
 {"name":"bottle-rocket","says":"a rocket made from a plastic bottle","words":["water rocket","pop bottle rocket"]}
 {"name":"ball-bearing","says":"a ball bearing ring","words":["bearing","bearings"]}
-{"name":"density-column","says":"a glass of liquids floating in layers","words":["density tower","layered liquids","oil and water"]}
+{"name":"density-column","says":"a glass of liquids floating in layers","words":["density tower","layered liquids","oil and water","liquid layers","layers of liquid"]}
 {"name":"ink-in-water","says":"a drop of ink spreading in a glass of water","words":["dye in water","ink drop in water"]}
-{"name":"electrolysis","says":"a jar with two rods wired to a battery, bubbling","words":["electrodes","splitting water"]}
+{"name":"electrolysis","says":"a jar with two rods wired to a battery, bubbling","words":["electrodes","splitting water","electrolytic cell"]}
 {"name":"fizzing-tablet","says":"a tablet fizzing in a glass of water","words":["fizzy tablet","dissolving tablet","effervescent tablet"]}
 {"name":"glow-stick","says":"a glow stick","words":["light stick"]}
 {"name":"slime","says":"a blob of slime","words":["goo","gunge"]}
 {"name":"water-filter","says":"a bottle of sand and gravel that filters water","words":["sand filter","homemade water filter"]}
 {"name":"orrery","says":"a model of the planets going round the sun","words":["solar system model","model solar system","model of the planets"]}
-{"name":"geiger-counter","says":"a Geiger counter","words":["radiation detector","radiation meter"]}
+{"name":"geiger-counter","says":"a Geiger counter","words":["radiation detector","radiation meter","radiation counter"]}
 {"name":"metal-detector","says":"a metal detector","words":[]}
 {"name":"particle-accelerator","says":"a ring-shaped particle accelerator","words":["particle collider","atom smasher","collider"]}
 {"name":"fusion-reactor","says":"a ring-shaped fusion reactor","words":["tokamak","fusion machine"]}
-{"name":"gravity-well","says":"a heavy ball bending a stretched sheet","words":["curved space","bent spacetime","bent space","warped space","spacetime"]}
-{"name":"control-panel","says":"a control panel of dials and switches","words":["control desk","dials and switches"]}
-{"name":"amoeba","says":"an amoeba","words":["ameba"]}
+{"name":"gravity-well","says":"a heavy ball bending a stretched sheet","words":["curved space","bent spacetime","bent space","warped space","spacetime","rubber sheet analogy","rubber sheet model"]}
+{"name":"control-panel","says":"a control panel of dials and switches","words":["control desk","dials and switches","control console"]}
+{"name":"amoeba","says":"an amoeba","words":["ameba","amoebae","amebae"]}
 {"name":"butterfly-net","says":"a long-handled net for catching insects or pond life","words":["pond net","insect net","dipping net","bug net"]}
-{"name":"tree-of-life","says":"a branching tree showing how living things are related","words":["evolution tree","evolutionary tree"]}
-{"name":"cat-in-box","says":"a cat peeping out of a closed box","words":["schrodingers cat","cat in a box"]}
+{"name":"tree-of-life","says":"a branching tree showing how living things are related","words":["evolution tree","evolutionary tree","phylogenetic tree"]}
+{"name":"cat-in-box","says":"a cat peeping out of a closed box","words":["schrodingers cat","cat in a box","schroedingers cat"]}
 {"name":"maze","says":"a small maze seen from above","words":["labyrinth"]}
-{"name":"bell-curve","says":"a bell-shaped curve on a graph","words":["normal distribution","bell shaped curve","chart bell curve"]}
+{"name":"bell-curve","says":"a bell-shaped curve on a graph","words":["normal distribution","bell shaped curve","chart bell curve","gaussian curve","gaussian distribution","normal curve"]}
 {"name":"mobius-strip","says":"a strip with one twist and only one side","words":["moebius strip","mobius band","twisted loop","moebius"]}
-{"name":"circuit-diagram","says":"a circuit drawn with its symbols","words":["circuit symbols","wiring diagram","schematic"]}
-{"name":"force-arrows","says":"a box with push and pull arrows on it","words":["forces","push and pull","force diagram"]}
+{"name":"circuit-diagram","says":"a circuit drawn with its symbols","words":["circuit symbols","wiring diagram","schematic","circuit drawing"]}
+{"name":"force-arrows","says":"a box with push and pull arrows on it","words":["forces","push and pull","force diagram","free body diagram"]}
 {"name":"float-and-sink","says":"a tank of water with one thing floating and one sunk","words":["floating and sinking","float or sink","buoyancy"]}
 {"name":"static-balloon","says":"a balloon making hair stand on end","words":["static electricity","balloon and hair","static hair"]}
-{"name":"fire-triangle","says":"a triangle of heat, fuel and air round a flame","words":["triangle of fire","what fire needs"]}
+{"name":"fire-triangle","says":"a triangle of heat, fuel and air round a flame","words":["triangle of fire","what fire needs","combustion triangle","heat fuel and oxygen"]}
 {"name":"food-chain","says":"a chain of arrows from a plant to a rabbit to a fox","words":["who eats who","feeding chain"]}
 {"name":"fair-test","says":"a pair of matching pots with one thing changed","words":["experiment","controlled experiment","control and test"]}
-{"name":"candle-in-jar","says":"a candle going out under a jar","words":["candle under a jar","candle and jar"]}
+{"name":"candle-in-jar","says":"a candle going out under a jar","words":["candle under a jar","candle and jar","candle under a glass","glass over a candle","jar over a candle"]}
 {"name":"chromatography","says":"a strip of paper with ink split into colours","words":["chromatography paper","ink separation"]}
 {"name":"crystal-growing","says":"a string of crystals growing in a jar","words":["growing crystals","sugar crystals","crystal garden"]}
 {"name":"salt-in-water","says":"a spoon of salt dissolving in a glass of water","words":["dissolving","salt water","solution","salty water"]}
-{"name":"uv-lamp","says":"an ultraviolet lamp glowing purple","words":["uv light","ultraviolet light","black light"]}
+{"name":"uv-lamp","says":"an ultraviolet lamp glowing purple","words":["uv light","ultraviolet light","black light","ultraviolet lamp"]}
 {"name":"floating-magnet","says":"a magnet floating above another","words":["magnetic levitation","levitating magnet","maglev"]}
 {"name":"hydraulics","says":"a pair of syringes joined by a tube of water","words":["hydraulic system","hydraulic syringes","hydraulic"]}
-{"name":"spring-and-weight","says":"a weight stretching a spring","words":["stretched spring","weight on a spring"]}
-{"name":"clockwork","says":"a set of springs and gears from inside a clock","words":["clock mechanism","clock gears","clockwork mechanism"]}
-{"name":"lock-mechanism","says":"a lock cut open to show its pins","words":["inside a lock","pin tumbler lock","how a lock works"]}
+{"name":"spring-and-weight","says":"a weight stretching a spring","words":["stretched spring","weight on a spring","mass on a spring","spring and mass"]}
+{"name":"clockwork","says":"a set of springs and gears from inside a clock","words":["clock mechanism","clock gears","clockwork mechanism","inside a clock","clock movement"]}
+{"name":"lock-mechanism","says":"a lock cut open to show its pins","words":["inside a lock","pin tumbler lock","how a lock works","cutaway lock"]}
 {"name":"wire-coil","says":"a coil of copper wire","words":["solenoid","coil of wire","coil","copper coil","metal coil"]}
-{"name":"curved-mirror","says":"a curved mirror with a stretched reflection","words":["concave mirror","convex mirror","funny mirror"]}
-{"name":"microscope-view","says":"a circle of cells seen down a microscope","words":["under the microscope","magnified cells","microscope image"]}
-{"name":"pond-water","says":"a drop of pond water full of tiny life","words":["pond life","microbes in water","drop of pond water"]}
+{"name":"curved-mirror","says":"a curved mirror with a stretched reflection","words":["concave mirror","convex mirror","funny mirror","funhouse mirror","distorting mirror","fairground mirror","carnival mirror"]}
+{"name":"microscope-view","says":"a circle of cells seen down a microscope","words":["under the microscope","magnified cells","microscope image","cells under a microscope","microscopic view"]}
+{"name":"pond-water","says":"a drop of pond water full of tiny life","words":["pond life","microbes in water","drop of pond water","pond microorganisms"]}
 {"name":"evolution-line","says":"a line of creatures changing step by step","words":["evolution","march of progress","evolving animals"]}
-{"name":"punnett-square","says":"a four-box grid for working out what is inherited","words":["genetics grid","inheritance square","genetic cross"]}
-{"name":"dna-gel","says":"a gel with bands of DNA in lanes","words":["dna fingerprint","dna profile","gel electrophoresis"]}
-{"name":"gene-scissors","says":"a tiny pair of scissors cutting a strand of DNA","words":["gene editing","crispr","genome editing"]}
-{"name":"scatter-graph","says":"a graph of scattered dots with a line through them","words":["scatter plot","scatter chart","line of best fit","chart scatter"]}
+{"name":"punnett-square","says":"a four-box grid for working out what is inherited","words":["genetics grid","inheritance square","genetic cross","monohybrid cross"]}
+{"name":"dna-gel","says":"a gel with bands of DNA in lanes","words":["dna fingerprint","dna profile","gel electrophoresis","genetic fingerprint"]}
+{"name":"gene-scissors","says":"a tiny pair of scissors cutting a strand of DNA","words":["gene editing","crispr","genome editing","dna scissors"]}
+{"name":"scatter-graph","says":"a graph of scattered dots with a line through them","words":["scatter plot","scatter chart","line of best fit","chart scatter","scatter diagram","scattergram"]}
 {"name":"glucose-molecule","says":"a ring-shaped sugar molecule","words":["glucose","sugar molecule"]}
 {"name":"acid-bottle","says":"a glass bottle of acid with a warning label","words":["bottle of acid"]}
 {"name":"air-molecule","says":"some pairs of small joined balls floating about","words":[]}
-{"name":"ammeter","says":"a meter with a needle and a letter A for measuring current","words":["amp meter"]}
+{"name":"ammeter","says":"a meter with a needle and a letter A for measuring current","words":["amp meter","ampere meter"]}
 {"name":"anode","says":"a metal rod with a plus sign dipped in liquid","words":["positive electrode"]}
 {"name":"atp-molecule","says":"a shape joined to a chain of three small glowing balls","words":["atp","adenosine triphosphate"]}
 {"name":"base-pair","says":"two coloured pieces of DNA fitted together like a ladder rung","words":["dna base pair"]}
-{"name":"blue-solution","says":"a glass beaker of clear blue liquid","words":["blue liquid"]}
+{"name":"blue-solution","says":"a glass beaker of clear blue liquid","words":["blue liquid","copper sulfate solution","copper sulphate solution"]}
 {"name":"bung","says":"a rubber stopper that plugs the top of a tube","words":["stopper","rubber bung","rubber stopper"]}
 {"name":"carbon-atom","says":"a dark middle with six little electrons circling it","words":["atom of carbon"]}
 {"name":"carbon-fibre","says":"a black woven sheet with a criss-cross shine","words":["carbon fiber"]}
@@ -176,24 +176,24 @@
 {"name":"carrier-protein","says":"a blob in a cell skin that changes shape to carry things across","words":["transport carrier protein"]}
 {"name":"cathode","says":"a metal rod with a minus sign dipped in liquid","words":["negative electrode"]}
 {"name":"cell-wall","says":"a thick green box-like edge around a plant cell","words":["plant cell wall"]}
-{"name":"channel-protein","says":"a tube through a cell skin that lets tiny things pass","words":[]}
+{"name":"channel-protein","says":"a tube through a cell skin that lets tiny things pass","words":["ion channel"]}
 {"name":"chemical-drop","says":"a bright green drop of chemical falling from a glass dropper","words":["drop of chemical"]}
-{"name":"chemical-drum","says":"a big barrel with a chemical warning sign","words":["chemical barrel"]}
+{"name":"chemical-drum","says":"a big barrel with a chemical warning sign","words":["chemical barrel","toxic waste barrel"]}
 {"name":"chemical-tank","says":"a big metal tank with a warning label and pipes","words":["chemical storage tank"]}
 {"name":"chlorine","says":"a jar of pale yellow-green gas","words":["chlorine gas"]}
 {"name":"chlorophyll","says":"some green discs that catch light inside a leaf","words":["chlorophyl"]}
 {"name":"concave-lens","says":"a glass lens that is thin in the middle and thick at the edges","words":["lens concave","diverging lens"]}
 {"name":"copper-bar","says":"a long shiny orange-brown bar of copper","words":["bar of copper"]}
-{"name":"copper-block","says":"a chunky shiny cube of orange-brown copper","words":["block of copper"]}
+{"name":"copper-block","says":"a chunky shiny cube of orange-brown copper","words":["block of copper","copper cube","cube of copper"]}
 {"name":"counterweight","says":"a heavy block hung to balance a crane arm","words":["counterbalance","counterpoise"]}
-{"name":"fat-drop","says":"a round yellow blob of fat","words":["drop of fat","fat droplet","droplet of fat"]}
-{"name":"fermenter","says":"a big steel tank with pipes and a stirrer for growing microbes","words":["fermentor","fermentation tank","bioreactor"]}
+{"name":"fat-drop","says":"a round yellow blob of fat","words":["drop of fat","fat droplet","droplet of fat","fat globule","globule of fat","fat blob","blob of fat"]}
+{"name":"fermenter","says":"a big steel tank with pipes and a stirrer for growing microbes","words":["fermentor","fermentation tank","bioreactor","fermentation vessel"]}
 {"name":"filter","says":"a mesh screen that catches bits and lets water through","words":["mesh filter"]}
 {"name":"gas-jar","says":"a tall glass jar with a flat lid for holding gas","words":[]}
 {"name":"gas-molecule","says":"two joined balls zooming along","words":[]}
 {"name":"gas-syringe","says":"a marked glass tube with a plunger that measures gas","words":[]}
-{"name":"glass-block","says":"a clear thick block of glass","words":["block of glass"]}
-{"name":"glass-rod","says":"a thin clear stick of glass","words":["rod of glass"]}
+{"name":"glass-block","says":"a clear thick block of glass","words":["block of glass","glass slab","slab of glass"]}
+{"name":"glass-rod","says":"a thin clear stick of glass","words":["rod of glass","glass stirrer"]}
 {"name":"graphene","says":"a flat sheet of carbon atoms joined in hexagons","words":["graphene sheet"]}
 {"name":"graphite","says":"a dark grey shiny lump that leaves black marks","words":[]}
 {"name":"hormone","says":"some little messenger shapes floating in a blood tube","words":[]}
@@ -201,23 +201,23 @@
 {"name":"iodine-bottle","says":"a brown dropper bottle of orange-brown iodine","words":["bottle of iodine"]}
 {"name":"iron-filing","says":"some tiny grey slivers of iron in a small heap","words":["iron filings"]}
 {"name":"lab-machine","says":"a box-shaped science machine with a screen and dials","words":["laboratory machine"]}
-{"name":"lead-block","says":"a heavy dull grey block of lead","words":["block of lead"]}
+{"name":"lead-block","says":"a heavy dull grey block of lead","words":["block of lead","lead brick"]}
 {"name":"lead-sheet","says":"a thin dull grey sheet of lead with a curled edge","words":["sheet of lead","sheet lead"]}
 {"name":"light-wave","says":"a wavy line of light changing through rainbow colours","words":["wave of light"]}
-{"name":"lit-splint","says":"a thin stick of wood with a small flame at the end","words":["burning splint","lighted splint"]}
+{"name":"lit-splint","says":"a thin stick of wood with a small flame at the end","words":["burning splint","lighted splint","flaming splint"]}
 {"name":"magnesium-ribbon","says":"a coil of thin silvery metal strip","words":["magnesium strip"]}
 {"name":"metal-ball","says":"a shiny round ball of metal","words":["metal sphere","steel ball"]}
-{"name":"metal-lump","says":"a rough shiny grey chunk of metal","words":["lump of metal"]}
+{"name":"metal-lump","says":"a rough shiny grey chunk of metal","words":["lump of metal","metal chunk","chunk of metal"]}
 {"name":"molten-glass","says":"a glowing orange blob of hot glass on a pipe","words":["melted glass"]}
 {"name":"muscle-cell","says":"a long pink striped cell from a muscle","words":["muscle fibre","muscle fiber","myocyte"]}
 {"name":"nanobot","says":"a tiny round robot with little metal arms","words":["nanorobot","nanite"]}
 {"name":"negative-ion","says":"a round blue ball with a minus sign on it","words":["anion"]}
 {"name":"neutron","says":"a small grey ball with no charge","words":[]}
-{"name":"oil-drop","says":"a golden drop of oil","words":["drop of oil","oil droplet"]}
-{"name":"paramecium","says":"a slipper-shaped tiny living thing with hairs all around it","words":["parmecia","paramecia"]}
+{"name":"oil-drop","says":"a golden drop of oil","words":["drop of oil","oil droplet","oil globule","globule of oil"]}
+{"name":"paramecium","says":"a slipper-shaped tiny living thing with hairs all around it","words":["parmecia","paramecia","paramoecium","paramoecia"]}
 {"name":"pivot","says":"a beam balancing on a pointed triangle","words":["fulcrum"]}
-{"name":"plastic-pellet","says":"some small round beads of coloured plastic","words":["nurdle"]}
-{"name":"plastic-rod","says":"a straight stick of coloured plastic","words":["rod of plastic"]}
+{"name":"plastic-pellet","says":"some small round beads of coloured plastic","words":["nurdle","resin pellet"]}
+{"name":"plastic-rod","says":"a straight stick of coloured plastic","words":["rod of plastic","polythene rod","plastic stick"]}
 {"name":"poison-bottle","says":"a dark bottle with a skull and crossbones on the label","words":["poison","bottle of poison"]}
 {"name":"positive-ion","says":"a round red ball with a plus sign on it","words":["cation"]}
 {"name":"protein","says":"a long curly chain of coloured beads folded up","words":["protein molecule"]}
@@ -240,9 +240,9 @@
 {"name":"temperature-probe","says":"a thin metal probe wired to a box that shows the temperature","words":["thermometer probe","temperature sensor"]}
 {"name":"tesla-coil","says":"a tall coil with a metal ring on top shooting purple sparks","words":[]}
 {"name":"vacuole","says":"a big bag of watery sap inside a plant cell","words":[]}
-{"name":"wave-graph","says":"a graph with a smooth line going up and down","words":["waveform"]}
+{"name":"wave-graph","says":"a graph with a smooth line going up and down","words":["waveform","sine wave","sine curve"]}
 {"name":"whale-skeleton","says":"the bones of a huge whale","words":["whale bones"]}
-{"name":"wire-loop","says":"a thin wire with a small ring at the end on a handle","words":["loop of wire"]}
+{"name":"wire-loop","says":"a thin wire with a small ring at the end on a handle","words":["loop of wire","inoculating loop","inoculation loop"]}
 {"name":"yeast-cell","says":"some oval cells with little buds growing off","words":["yeast cells"]}
 {"name":"zinc","says":"some dull silvery grey pieces of zinc metal","words":["zinc metal"]}
 {"name":"lead-weight","says":"a heavy grey metal weight with a ring on top","words":["metal weight"]}
@@ -257,7 +257,7 @@
 {"name":"ph-meter","says":"a digital meter with a screen and a probe dipped in a beaker of liquid","words":["ph probe","ph tester"]}
 {"name":"shock-generator","says":"a grey control box with a long row of switches, a dial and a red light","words":["shock machine","milgram machine"]}
 {"name":"linkage-mechanism","says":"strips of card joined by split pins so they pivot and move together","words":["linkage","linkages","card linkage"]}
-{"name":"galvanometer","says":"a meter with a needle resting at zero in the middle and two terminals","words":[]}
+{"name":"galvanometer","says":"a meter with a needle resting at zero in the middle and two terminals","words":["centre zero meter","center zero meter"]}
 {"name":"clinometer","says":"a handheld half-circle angle scale with a swinging pointer and sight","words":["inclinometer","slope meter"]}
 {"name":"sodium-metal","says":"a soft silvery lump of metal, freshly cut to show a shiny face","words":["sodium","lump of sodium"]}
 {"name":"phosphate-group","says":"a ball and stick molecule: one phosphorus atom joined to four oxygen atoms","words":["phosphate","phosphate ion","phosphate molecule"]}
@@ -274,33 +274,33 @@
 {"name":"neutrino","says":"tiny faint glowing particle with a long thin motion trail","words":["ghost particle"]}
 {"name":"particle","says":"one small shaded round ball, a single particle as in particle diagrams","words":["single particle"]}
 {"name":"vacuum-chamber","says":"a sealed steel chamber with a round window and a pipe to a pump","words":[]}
-{"name":"ion-pair","says":"a ball marked with a plus sign beside a ball marked with a minus sign","words":["ion","ions","charged particles"]}
+{"name":"ion-pair","says":"a ball marked with a plus sign beside a ball marked with a minus sign","words":["ion","ions","charged particles","cation and anion"]}
 {"name":"white-powder","says":"small heap of fine white chemical powder","words":["chemical powder","heap of powder"]}
 {"name":"nickel-metal","says":"shiny silvery-grey lump of nickel metal","words":["lump of nickel"]}
 {"name":"mixing-tank","says":"large steel factory tank with a motor and stirring paddle on top","words":["mixing vessel","industrial mixer","agitator tank"]}
-{"name":"quicklime","says":"a small heap of white lumps of quicklime","words":["calcium oxide","burnt lime"]}
+{"name":"quicklime","says":"a small heap of white lumps of quicklime","words":["calcium oxide","burnt lime","unslaked lime"]}
 {"name":"black-powder-pile","says":"small heap of fine black powder","words":["black powder","toner powder","toner","pile of black powder"]}
 {"name":"purine-molecule","says":"purine molecule: fused six and five atom rings, ball and stick","words":["purine","purines"]}
 {"name":"hydrogen-ion","says":"small red ball marked with a plus sign, a hydrogen ion","words":["hydrogen ions","h plus ion"]}
 {"name":"budding-yeast-cell","says":"oval yeast cell with a small daughter bud growing off it","words":["yeast bud","budding yeast","yeast budding"]}
 {"name":"dust-speck","says":"one tiny grey grain of dust floating in the air","words":["speck of dust","dust particle","dust grain"]}
-{"name":"platinum-mesh","says":"small square of fine silvery platinum wire mesh, used as a catalyst","words":["platinum catalyst","catalyst mesh"]}
+{"name":"platinum-mesh","says":"small square of fine silvery platinum wire mesh, used as a catalyst","words":["platinum catalyst","catalyst mesh","platinum gauze"]}
 {"name":"antimatter-trap","says":"metal cylinder ringed with magnet coils, holding a glowing particle inside","words":["penning trap","particle trap"]}
 {"name":"particle-detector","says":"huge round barrel-shaped detector of layered rings, like at CERN","words":["physics detector"]}
-{"name":"flash-of-light","says":"bright white and yellow starburst flash of light","words":["energy flash","bright flash","light flash"]}
+{"name":"flash-of-light","says":"bright white and yellow starburst flash of light","words":["energy flash","bright flash","light flash","burst of light"]}
 {"name":"flywheel","says":"heavy round metal wheel spinning on an axle","words":["heavy flywheel","spinning flywheel","energy wheel"]}
-{"name":"colour-filter","says":"a square of see-through red coloured plastic film in a thin frame","words":["color filter","coloured filter","lighting gel","colour gel","light filter"]}
+{"name":"colour-filter","says":"a square of see-through red coloured plastic film in a thin frame","words":["color filter","coloured filter","lighting gel","colour gel","light filter","color gel","colored filter","gel filter"]}
 {"name":"buckyball","says":"a C60 carbon molecule: a ball of linked hexagons and pentagons like a football","words":["football molecule","buckminsterfullerene","fullerene","c60 molecule"]}
-{"name":"sugar-solution","says":"a glass beaker of clear liquid with sugar grains dissolving in it","words":["sugar water","sugary water","glucose solution"]}
+{"name":"sugar-solution","says":"a glass beaker of clear liquid with sugar grains dissolving in it","words":["sugar water","sugary water","glucose solution","sucrose solution"]}
 {"name":"rough-floor","says":"a slab of rough, bumpy, gritty grey floor surface seen from the side","words":["rough surface","rough ground","bumpy surface"]}
 {"name":"zinc-strip","says":"a thin flat strip of dull bluish grey zinc metal, used as an electrode","words":["zinc electrode","strip of zinc"]}
-{"name":"zinc-ion","says":"a small grey sphere with a 2+ charge mark beside it: a zinc ion","words":["zinc ions"]}
+{"name":"zinc-ion","says":"a small grey sphere with a 2+ charge mark beside it: a zinc ion","words":["zinc ions","zinc cation"]}
 {"name":"copper-strip","says":"a thin flat strip of shiny orange brown copper metal, used as an electrode","words":["copper electrode","strip of copper"]}
 {"name":"u-tube","says":"a glass tube bent into a U shape, open at both ends, part filled with liquid","words":["u shaped tube","u shaped glass tube"]}
-{"name":"nutrient-broth","says":"a glass flask of pinkish nutrient liquid used for growing cells","words":["nutrient liquid","growth medium","culture medium","cell growth liquid"]}
+{"name":"nutrient-broth","says":"a glass flask of pinkish nutrient liquid used for growing cells","words":["nutrient liquid","growth medium","culture medium","cell growth liquid","culture media","growth media"]}
 {"name":"quark-particle","says":"tiny glowing coloured ball, a subatomic particle","words":["quark","quarks"]}
 {"name":"ratchet-and-pawl","says":"a toothed wheel with a small hinged catch that locks it turning one way","words":["ratchet pawl","pawl","ratchet wheel","locking pawl"]}
-{"name":"anatomy-chart","says":"a poster showing the inside of a body","words":["anatomy poster","body chart","body diagram"]}
+{"name":"anatomy-chart","says":"a poster showing the inside of a body","words":["anatomy poster","body chart","body diagram","anatomical chart","anatomical poster"]}
 {"name":"firework-star","says":"a small coloured pellet that makes a firework's sparks","words":["fireworks pellets","firework pellets","firework stars","star pellets","colour pellets"]}
 {"name":"hormone-molecule","says":"a tiny chemical messenger the body sends in the blood","words":["chemical messenger","testosterone molecule","oestrogen molecule"]}
 {"name":"lithium-metal","says":"a soft silver metal kept in oil","words":["lithium","lithium lump"]}
