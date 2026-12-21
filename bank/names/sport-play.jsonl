@@ -3,308 +3,308 @@
 {"name":"rugby-ball","says":"a rugby ball","words":["rugby","rugby football"]}
 {"name":"cricket-bat","says":"a cricket bat","words":["cricket game"]}
 {"name":"cricket-ball","says":"a red cricket ball","words":[]}
-{"name":"cricket-stumps","says":"a set of cricket stumps with bails","words":["wicket","stumps","cricket wicket"]}
+{"name":"cricket-stumps","says":"a set of cricket stumps with bails","words":["wicket","stumps","cricket wicket","stumps and bails"]}
 {"name":"basketball","says":"a basketball","words":["basketball ball"]}
 {"name":"basketball-hoop","says":"a basketball hoop on its backboard","words":["basketball net","basketball basket","basketball backboard","basketball goal","basketball ring"]}
 {"name":"golf-ball","says":"a golf ball with its dimples","words":[]}
 {"name":"golf-club","says":"a golf club","words":[]}
-{"name":"medal","says":"a medal on a ribbon","words":["military medal","ribbon medal","sport medal","sports medal"]}
-{"name":"whistle","says":"a referee's whistle","words":["referee whistle"]}
+{"name":"medal","says":"a medal on a ribbon","words":["military medal","ribbon medal","sport medal","sports medal","award medal","medal with ribbon"]}
+{"name":"whistle","says":"a referee's whistle","words":["referee whistle","sports whistle","coach whistle"]}
 {"name":"podium","says":"a winners' podium with three steps","words":["winners podium","medal podium","rostrum","podium second","podium third","podium winner"]}
-{"name":"scoreboard","says":"a scoreboard showing the score","words":[]}
+{"name":"scoreboard","says":"a scoreboard showing the score","words":["sports scoreboard"]}
 {"name":"skateboard","says":"a skateboard","words":[]}
-{"name":"skis","says":"a pair of skis with poles","words":["ski"]}
+{"name":"skis","says":"a pair of skis with poles","words":["ski","skis and poles","skis with poles"]}
 {"name":"kite","says":"a kite on its string","words":[]}
-{"name":"teddy-bear","says":"a teddy bear","words":["teddy","soft toy bear"]}
-{"name":"building-blocks","says":"a few wooden building blocks","words":["wooden blocks","toy blocks","alphabet blocks","blocks"]}
+{"name":"teddy-bear","says":"a teddy bear","words":["teddy","soft toy bear","teddy bear toy","plush bear","toy bear"]}
+{"name":"building-blocks","says":"a few wooden building blocks","words":["wooden blocks","toy blocks","alphabet blocks","blocks","wooden toy blocks","play blocks"]}
 {"name":"doll","says":"a doll","words":["dolly","cowgirl doll"]}
-{"name":"toy-car","says":"a toy car","words":["model car"]}
+{"name":"toy-car","says":"a toy car","words":["model car","diecast car"]}
 {"name":"jigsaw-piece","says":"a single jigsaw piece","words":["puzzle piece","jigsaw puzzle piece"]}
 {"name":"dice","says":"a pair of dice","words":["die","dice d","dice six faces","dice six faces five","dice six faces four","dice six faces six","dice six faces three","game die"]}
-{"name":"playing-cards","says":"a hand of playing cards","words":["deck of cards","pack of cards","cards","card play","poker card","poker hand","card deck"]}
-{"name":"chess-pawn","says":"a chess pawn","words":["pawn"]}
-{"name":"chess-knight","says":"a chess knight, the horse's head","words":["knight chess piece","knight piece"]}
-{"name":"chess-king","says":"a chess king","words":["king chess piece","king piece"]}
-{"name":"chess-queen","says":"a chess queen","words":["queen chess piece","queen piece"]}
-{"name":"chess-bishop","says":"a chess bishop","words":["bishop chess piece","bishop piece","bishop"]}
-{"name":"chess-rook","says":"a chess rook, the little tower","words":["castle chess piece","chess castle"]}
-{"name":"chessboard","says":"a chessboard","words":["draughts board","checkerboard","chess set","chess"]}
-{"name":"fishing-rod","says":"a fishing rod with its line","words":["fishing pole","rod and line","fishing"]}
-{"name":"canoe","says":"a canoe","words":["wood canoe"]}
-{"name":"swing","says":"a playground swing","words":["swings"]}
+{"name":"playing-cards","says":"a hand of playing cards","words":["deck of cards","pack of cards","cards","card play","poker card","poker hand","card deck","hand of cards"]}
+{"name":"chess-pawn","says":"a chess pawn","words":["pawn","pawn chess piece","pawn piece"]}
+{"name":"chess-knight","says":"a chess knight, the horse's head","words":["knight chess piece","knight piece","chess horse","horse chess piece"]}
+{"name":"chess-king","says":"a chess king","words":["king chess piece","king piece","chess king piece"]}
+{"name":"chess-queen","says":"a chess queen","words":["queen chess piece","queen piece","chess queen piece"]}
+{"name":"chess-bishop","says":"a chess bishop","words":["bishop chess piece","bishop piece","bishop","chess bishop piece"]}
+{"name":"chess-rook","says":"a chess rook, the little tower","words":["castle chess piece","chess castle","rook chess piece","rook piece"]}
+{"name":"chessboard","says":"a chessboard","words":["draughts board","checkerboard","chess set","chess","draughtboard"]}
+{"name":"fishing-rod","says":"a fishing rod with its line","words":["fishing pole","rod and line","fishing","angling rod","fishing rod and line"]}
+{"name":"canoe","says":"a canoe","words":["wood canoe","wooden canoe","canadian canoe"]}
+{"name":"swing","says":"a playground swing","words":["swings","playground swing","swing set"]}
 {"name":"slide","says":"a playground slide","words":["kid slide","playground slide"]}
-{"name":"seesaw","says":"a seesaw","words":["teeter totter"]}
-{"name":"yoyo","says":"a yoyo on its string","words":[]}
-{"name":"rocking-horse","says":"a rocking horse","words":[]}
-{"name":"hula-hoop","says":"a hula hoop","words":["hoop"]}
+{"name":"seesaw","says":"a seesaw","words":["teeter totter","playground seesaw"]}
+{"name":"yoyo","says":"a yoyo on its string","words":["yoyo toy"]}
+{"name":"rocking-horse","says":"a rocking horse","words":["toy rocking horse","rocking horse toy"]}
+{"name":"hula-hoop","says":"a hula hoop","words":["hoop","exercise hoop","fitness hoop","hula hoop toy","hula hoop ring"]}
 {"name":"skipping-rope","says":"a skipping rope","words":["jump rope","skip rope","jumping rope"]}
-{"name":"trampoline","says":"a trampoline","words":[]}
-{"name":"dumbbell","says":"a dumbbell","words":["hand weight"]}
-{"name":"boxing-glove","says":"a boxing glove","words":["boxing gloves","boxing"]}
-{"name":"dartboard","says":"a dartboard","words":[]}
-{"name":"dart","says":"a dart","words":["darts"]}
-{"name":"bowling-ball","says":"a tenpin bowling ball","words":["tenpin ball"]}
-{"name":"bowling-pin","says":"a tenpin bowling pin","words":["skittle","tenpin","bowling skittle"]}
-{"name":"surfboard","says":"a surfboard","words":[]}
-{"name":"snowboard","says":"a snowboard","words":[]}
-{"name":"sledge","says":"a sledge for the snow","words":["sled","toboggan"]}
-{"name":"ice-skate","says":"an ice skate","words":["ice skates","skate"]}
-{"name":"roller-skate","says":"a roller skate","words":["roller skates","quad skate"]}
-{"name":"snowman","says":"a snowman","words":["snowman without snow","snowmen"]}
-{"name":"red-card","says":"a referee's red card","words":["sending off card"]}
+{"name":"trampoline","says":"a trampoline","words":["garden trampoline","backyard trampoline","outdoor trampoline"]}
+{"name":"dumbbell","says":"a dumbbell","words":["hand weight","dumbbell weight","gym dumbbell","exercise dumbbell"]}
+{"name":"boxing-glove","says":"a boxing glove","words":["boxing gloves","boxing","boxers glove"]}
+{"name":"dartboard","says":"a dartboard","words":["dartboard target","bristle dartboard"]}
+{"name":"dart","says":"a dart","words":["darts","throwing dart"]}
+{"name":"bowling-ball","says":"a tenpin bowling ball","words":["tenpin ball","tenpin bowling ball","bowling alley ball"]}
+{"name":"bowling-pin","says":"a tenpin bowling pin","words":["skittle","tenpin","bowling skittle","tenpin bowling pin","bowling alley pin","tenpin skittle"]}
+{"name":"surfboard","says":"a surfboard","words":["surfing board","surfers board"]}
+{"name":"snowboard","says":"a snowboard","words":["snowboarding board"]}
+{"name":"sledge","says":"a sledge for the snow","words":["sled","toboggan","snow sled","snow sledge","snow toboggan"]}
+{"name":"ice-skate","says":"an ice skate","words":["ice skates","skate","ice skating boot","ice skate boot"]}
+{"name":"roller-skate","says":"a roller skate","words":["roller skates","quad skate","roller skating boot","quad roller skate","roller skate boot"]}
+{"name":"snowman","says":"a snowman","words":["snowman without snow","snowmen","snowman figure"]}
+{"name":"red-card","says":"a referee's red card","words":["sending off card","referee red card","football red card","send off card"]}
 {"name":"volleyball","says":"a volleyball","words":["volleyball ball"]}
 {"name":"baseball","says":"a baseball with its red stitching","words":[]}
 {"name":"baseball-bat","says":"a baseball bat","words":[]}
-{"name":"baseball-glove","says":"a baseball glove","words":["baseball mitt","catchers mitt"]}
+{"name":"baseball-glove","says":"a baseball glove","words":["baseball mitt","catchers mitt","fielding glove","fielders glove","catchers glove","baseball catching glove"]}
 {"name":"american-football","says":"an American football","words":["gridiron ball","american football ball"]}
-{"name":"hockey-stick","says":"a hockey stick","words":["field hockey","hockey"]}
+{"name":"hockey-stick","says":"a hockey stick","words":["field hockey","hockey","field hockey stick"]}
 {"name":"hockey-puck","says":"an ice hockey puck","words":["puck","ice hockey puck"]}
-{"name":"shuttlecock","says":"a shuttlecock","words":["badminton birdie","birdie","badminton shuttle"]}
+{"name":"shuttlecock","says":"a shuttlecock","words":["badminton birdie","birdie","badminton shuttle","badminton shuttlecock","badminton bird"]}
 {"name":"badminton-racket","says":"a badminton racket","words":["badminton racquet","badminton"]}
-{"name":"table-tennis-bat","says":"a table tennis bat","words":["ping pong bat","table tennis paddle","ping pong paddle","ping pong","table tennis racket"]}
+{"name":"table-tennis-bat","says":"a table tennis bat","words":["ping pong bat","table tennis paddle","ping pong paddle","ping pong","table tennis racket","ping pong racket","table tennis racquet","ping pong racquet"]}
 {"name":"table-tennis-table","says":"a table tennis table with its net","words":["ping pong table","table tennis"]}
-{"name":"netball-post","says":"a netball post with its ring","words":["netball hoop","netball net","netball goal"]}
-{"name":"rugby-posts","says":"a set of rugby posts","words":["rugby goal","rugby goalposts"]}
-{"name":"tennis-net","says":"a tennis net","words":[]}
-{"name":"golf-flag","says":"a golf hole with its flag","words":["golf hole","golf pin","flag in hole","flagstick"]}
-{"name":"football-boot","says":"a football boot with studs","words":["soccer boot","football cleat","soccer cleat","studded boot","cleat"]}
+{"name":"netball-post","says":"a netball post with its ring","words":["netball hoop","netball net","netball goal","netball goal post"]}
+{"name":"rugby-posts","says":"a set of rugby posts","words":["rugby goal","rugby goalposts","rugby uprights"]}
+{"name":"tennis-net","says":"a tennis net","words":["tennis court net"]}
+{"name":"golf-flag","says":"a golf hole with its flag","words":["golf hole","golf pin","flag in hole","flagstick","golf hole flag","golf pin flag"]}
+{"name":"football-boot","says":"a football boot with studs","words":["soccer boot","football cleat","soccer cleat","studded boot","cleat","studded football boot"]}
 {"name":"football-pitch","says":"a football pitch seen from above","words":["soccer pitch","soccer field","football field","footy field","playing field","sports field"]}
-{"name":"running-track","says":"a running track seen from above","words":["athletics track"]}
-{"name":"snooker-ball","says":"a snooker ball","words":["pool ball","billiard ball","pool 8 ball"]}
-{"name":"snooker-cue","says":"a snooker cue","words":["pool cue","cue","billiard cue"]}
+{"name":"running-track","says":"a running track seen from above","words":["athletics track","athletics running track","track and field track"]}
+{"name":"snooker-ball","says":"a snooker ball","words":["pool ball","billiard ball","pool 8 ball","pool table ball"]}
+{"name":"snooker-cue","says":"a snooker cue","words":["pool cue","cue","billiard cue","cue stick","pool stick","snooker stick","billiard stick"]}
 {"name":"pool-table","says":"a pool table with its pockets","words":["snooker table","billiard table","billiards"]}
-{"name":"beach-ball","says":"a striped beach ball","words":[]}
-{"name":"chequered-flag","says":"a chequered flag for the end of a race","words":["checkered flag","racing flag","finish flag","flag checkered"]}
-{"name":"starting-pistol","says":"a starting pistol","words":["starter pistol","starting gun","starter gun"]}
-{"name":"finish-line","says":"a finish line with its tape","words":["finishing line","finishing tape","finish tape"]}
-{"name":"hurdle","says":"an athletics hurdle","words":["hurdles"]}
-{"name":"javelin","says":"a javelin","words":[]}
-{"name":"discus","says":"a discus","words":[]}
-{"name":"relay-baton","says":"a relay baton","words":[]}
-{"name":"starting-blocks","says":"a set of starting blocks","words":["sprint blocks"]}
-{"name":"high-jump-bar","says":"a high jump bar on its posts","words":["high jump"]}
-{"name":"balance-beam","says":"a gymnastics balance beam","words":["gymnastics beam"]}
-{"name":"gymnastics-ribbon","says":"a gymnastics ribbon on a stick","words":["ribbon wand","rhythmic ribbon"]}
-{"name":"barbell","says":"a barbell with weights on each end","words":["weightlifting bar","weights bar"]}
-{"name":"kettlebell","says":"a kettlebell","words":[]}
-{"name":"yoga-mat","says":"a rolled yoga mat","words":["exercise mat"]}
-{"name":"exercise-bike","says":"an exercise bike","words":["stationary bike","spin bike","gym bike","stationary bicycle","exercise bicycle"]}
-{"name":"treadmill","says":"a treadmill","words":["running machine"]}
-{"name":"punchbag","says":"a hanging punchbag","words":["punching bag","boxing bag"]}
-{"name":"black-belt","says":"a martial arts black belt","words":["karate belt","judo belt"]}
-{"name":"paddle","says":"a paddle for a canoe","words":["canoe paddle","kayak paddle","boat paddle"]}
+{"name":"beach-ball","says":"a striped beach ball","words":["inflatable beach ball","striped beach ball"]}
+{"name":"chequered-flag","says":"a chequered flag for the end of a race","words":["checkered flag","racing flag","finish flag","flag checkered","chequered racing flag","checkered racing flag","finish line flag"]}
+{"name":"starting-pistol","says":"a starting pistol","words":["starter pistol","starting gun","starter gun","race starting pistol","race starting gun"]}
+{"name":"finish-line","says":"a finish line with its tape","words":["finishing line","finishing tape","finish tape","finish line tape","race finish line","finish line ribbon"]}
+{"name":"hurdle","says":"an athletics hurdle","words":["hurdles","athletics hurdle","track hurdle","running hurdle","track and field hurdle"]}
+{"name":"javelin","says":"a javelin","words":["athletics javelin","throwing javelin"]}
+{"name":"discus","says":"a discus","words":["athletics discus","throwing discus"]}
+{"name":"relay-baton","says":"a relay baton","words":["relay race baton","running baton","athletics baton","track baton"]}
+{"name":"starting-blocks","says":"a set of starting blocks","words":["sprint blocks","sprint starting blocks","race starting blocks","track starting blocks","athletics starting blocks"]}
+{"name":"high-jump-bar","says":"a high jump bar on its posts","words":["high jump","high jump crossbar","high jump bar and posts"]}
+{"name":"balance-beam","says":"a gymnastics balance beam","words":["gymnastics beam","gymnastics balance beam","gym balance beam"]}
+{"name":"gymnastics-ribbon","says":"a gymnastics ribbon on a stick","words":["ribbon wand","rhythmic ribbon","rhythmic gymnastics ribbon"]}
+{"name":"barbell","says":"a barbell with weights on each end","words":["weightlifting bar","weights bar","weightlifting barbell","barbell with plates"]}
+{"name":"kettlebell","says":"a kettlebell","words":["kettlebell weight","gym kettlebell"]}
+{"name":"yoga-mat","says":"a rolled yoga mat","words":["exercise mat","rolled yoga mat","rolled up yoga mat","yoga mat roll"]}
+{"name":"exercise-bike","says":"an exercise bike","words":["stationary bike","spin bike","gym bike","stationary bicycle","exercise bicycle","indoor cycling bike","exercise cycle"]}
+{"name":"treadmill","says":"a treadmill","words":["running machine","treadmill machine","running treadmill","gym treadmill"]}
+{"name":"punchbag","says":"a hanging punchbag","words":["punching bag","boxing bag","boxing punchbag","hanging punch bag","boxing punching bag","kickboxing bag"]}
+{"name":"black-belt","says":"a martial arts black belt","words":["karate belt","judo belt","martial arts black belt","karate black belt","judo black belt","taekwondo black belt"]}
+{"name":"paddle","says":"a paddle for a canoe","words":["canoe paddle","kayak paddle","boat paddle","canoeing paddle","kayaking paddle"]}
 {"name":"oar","says":"a rowing oar","words":["oars"]}
-{"name":"snorkel","says":"a snorkel and mask","words":["snorkel mask","diving mask","scuba mask","snorkelling mask","snorkeling mask"]}
+{"name":"snorkel","says":"a snorkel and mask","words":["snorkel mask","diving mask","scuba mask","snorkelling mask","snorkeling mask","snorkel and mask","mask and snorkel","snorkel set"]}
 {"name":"flippers","says":"a pair of swimming flippers","words":["swim fins","diving fins","swimming fins"]}
-{"name":"swimming-goggles","says":"a pair of swimming goggles","words":["swim goggles"]}
+{"name":"swimming-goggles","says":"a pair of swimming goggles","words":["swim goggles","pool goggles","swimmer goggles"]}
 {"name":"armbands","says":"a pair of swimming armbands","words":["water wings","swim armbands","floaties","captains armband"]}
-{"name":"diving-board","says":"a diving board","words":["springboard"]}
-{"name":"scuba-tank","says":"a scuba diving air tank","words":["diving cylinder","air tank","scuba cylinder","diving tank","dive tank","dive cylinder"]}
-{"name":"fishing-net","says":"a fishing net on a pole","words":["landing net","dip net","net with handle","scoop net"]}
+{"name":"diving-board","says":"a diving board","words":["springboard","pool diving board","dive board","diving springboard","swimming pool diving board"]}
+{"name":"scuba-tank","says":"a scuba diving air tank","words":["diving cylinder","air tank","scuba cylinder","diving tank","dive tank","dive cylinder","scuba air tank","diving air tank"]}
+{"name":"fishing-net","says":"a fishing net on a pole","words":["landing net","dip net","net with handle","scoop net","fishing landing net"]}
 {"name":"fishing-float","says":"a fishing float","words":["bobber","fishing bobber","bobfloat"]}
-{"name":"fish-hook","says":"a fish hook","words":["fishing hook"]}
-{"name":"curling-stone","says":"a curling stone","words":["curling rock","curling"]}
-{"name":"skate-ramp","says":"a skateboard ramp","words":["half pipe","skateboard ramp"]}
-{"name":"pogo-stick","says":"a pogo stick","words":[]}
-{"name":"flying-disc","says":"a flying disc for throwing","words":["throwing disc","frisbee"]}
-{"name":"boomerang","says":"a boomerang","words":[]}
-{"name":"climbing-wall","says":"a climbing wall with holds","words":["rock climbing wall","bouldering wall"]}
-{"name":"carabiner","says":"a carabiner, a climber's clip","words":["karabiner","climbing clip"]}
-{"name":"parachute","says":"a parachute","words":[]}
-{"name":"playground-roundabout","says":"a playground roundabout","words":["playground spinner","playground merry go round"]}
-{"name":"climbing-frame","says":"a climbing frame","words":["jungle gym","monkey bars"]}
-{"name":"sandpit","says":"a sandpit","words":["sandbox"]}
-{"name":"hopscotch","says":"a hopscotch grid chalked on the ground","words":[]}
-{"name":"bouncy-castle","says":"a bouncy castle","words":["bounce house","inflatable castle","bouncy house","jumping castle"]}
-{"name":"paddling-pool","says":"a paddling pool","words":["kiddie pool","wading pool","kiddy pool","paddle pool"]}
-{"name":"tyre-swing","says":"a tyre swing on a rope","words":["tire swing","rope swing"]}
-{"name":"big-wheel","says":"a big wheel at a funfair","words":[]}
-{"name":"dodgem","says":"a dodgem car","words":["bumper car","dodgems"]}
-{"name":"claw-machine","says":"a claw machine full of prizes","words":["grabber machine","claw crane","crane machine","claw game","crane game"]}
-{"name":"toy-bricks","says":"a few plastic toy bricks that click together","words":["building bricks","plastic bricks","construction bricks","l brick","interlocking bricks"]}
-{"name":"dolls-house","says":"a dolls' house","words":["dollhouse"]}
-{"name":"toy-train","says":"a toy train","words":["train set","wooden train"]}
-{"name":"toy-boat","says":"a toy sailing boat","words":["toy yacht","model boat","toy sailboat","model yacht","pond yacht"]}
+{"name":"fish-hook","says":"a fish hook","words":["fishing hook","angling hook"]}
+{"name":"curling-stone","says":"a curling stone","words":["curling rock","curling","ice curling stone"]}
+{"name":"skate-ramp","says":"a skateboard ramp","words":["half pipe","skateboard ramp","skateboarding ramp","skatepark ramp","half pipe ramp","skate half pipe"]}
+{"name":"pogo-stick","says":"a pogo stick","words":["pogo stick toy"]}
+{"name":"flying-disc","says":"a flying disc for throwing","words":["throwing disc","frisbee","flying disk","throwing disk","ultimate disc"]}
+{"name":"boomerang","says":"a boomerang","words":["throwing boomerang"]}
+{"name":"climbing-wall","says":"a climbing wall with holds","words":["rock climbing wall","bouldering wall","indoor climbing wall","climbing wall with holds","artificial climbing wall","climbing gym wall"]}
+{"name":"carabiner","says":"a carabiner, a climber's clip","words":["karabiner","climbing clip","carabiner clip","climbing carabiner","karabiner clip","climbing karabiner"]}
+{"name":"parachute","says":"a parachute","words":["skydiving parachute"]}
+{"name":"playground-roundabout","says":"a playground roundabout","words":["playground spinner","playground merry go round","childrens roundabout"]}
+{"name":"climbing-frame","says":"a climbing frame","words":["jungle gym","monkey bars","playground climbing frame","playground climber"]}
+{"name":"sandpit","says":"a sandpit","words":["sandbox","playground sandpit","childrens sandpit"]}
+{"name":"hopscotch","says":"a hopscotch grid chalked on the ground","words":["hopscotch grid","chalk hopscotch","hopscotch squares","chalk hopscotch grid"]}
+{"name":"bouncy-castle","says":"a bouncy castle","words":["bounce house","inflatable castle","bouncy house","jumping castle","inflatable bouncy castle"]}
+{"name":"paddling-pool","says":"a paddling pool","words":["kiddie pool","wading pool","kiddy pool","paddle pool","childrens paddling pool","kids paddling pool"]}
+{"name":"tyre-swing","says":"a tyre swing on a rope","words":["tire swing","rope swing","tyre swing on rope","tire swing on rope","rope tyre swing","tyre rope swing","hanging tyre swing"]}
+{"name":"big-wheel","says":"a big wheel at a funfair","words":["funfair ferris wheel","fairground ferris wheel"]}
+{"name":"dodgem","says":"a dodgem car","words":["bumper car","dodgems","dodgem car"]}
+{"name":"claw-machine","says":"a claw machine full of prizes","words":["grabber machine","claw crane","crane machine","claw game","crane game","toy claw machine","arcade claw machine","prize claw machine"]}
+{"name":"toy-bricks","says":"a few plastic toy bricks that click together","words":["building bricks","plastic bricks","construction bricks","l brick","interlocking bricks","toy building bricks","plastic toy bricks"]}
+{"name":"dolls-house","says":"a dolls' house","words":["dollhouse","dollhouse toy","toy dolls house","toy dollhouse"]}
+{"name":"toy-train","says":"a toy train","words":["train set","wooden train","toy train set","train toy"]}
+{"name":"toy-boat","says":"a toy sailing boat","words":["toy yacht","model boat","toy sailboat","model yacht","pond yacht","toy sailing boat","model sailing boat","toy sailing yacht"]}
 {"name":"toy-soldier","says":"a toy soldier","words":["tin soldier"]}
-{"name":"toy-windmill","says":"a toy windmill on a stick","words":["pinwheel","paper windmill"]}
-{"name":"spinning-top","says":"a spinning top","words":["humming top","toy top"]}
-{"name":"rubber-duck","says":"a rubber duck","words":["bath duck","rubber ducky","plastic duck","rubber duckie"]}
-{"name":"wind-up-toy","says":"a wind-up toy with its key","words":["clockwork toy"]}
-{"name":"nesting-dolls","says":"a set of nesting dolls","words":["russian dolls","matryoshka","stacking dolls","matryoshka dolls","russian doll","babushka dolls","nested dolls"]}
-{"name":"toy-box","says":"a toy box full of toys","words":["toy chest","toy trunk"]}
-{"name":"bubble-wand","says":"a bubble wand blowing bubbles","words":["bubble blower","soap bubbles"]}
-{"name":"water-pistol","says":"a water pistol","words":["water gun","squirt gun"]}
-{"name":"paper-plane","says":"a paper aeroplane","words":["paper aeroplane","paper airplane","paper dart"]}
-{"name":"marbles","says":"a few glass marbles","words":[]}
-{"name":"kaleidoscope","says":"a kaleidoscope","words":[]}
-{"name":"fidget-spinner","says":"a fidget spinner","words":["fidget toy","fidget","fiddle toy","hand spinner","finger spinner"]}
-{"name":"juggling-balls","says":"a set of three juggling balls","words":[]}
-{"name":"origami-crane","says":"an origami paper crane","words":["paper crane","origami bird"]}
-{"name":"pinata","says":"a pinata full of sweets","words":["pi ata"]}
-{"name":"ace-of-spades","says":"a single playing card, the ace of spades","words":["playing card","ace","card ace spades"]}
-{"name":"domino","says":"a domino","words":["dominoes","domino tiles"]}
-{"name":"board-game","says":"a board game with counters and dice","words":["game board"]}
-{"name":"game-counter","says":"a board game counter","words":["game piece","playing piece","game token","meeple"]}
-{"name":"noughts-and-crosses","says":"a game of noughts and crosses","words":["tic tac toe"]}
-{"name":"crossword","says":"a crossword grid","words":["crossword puzzle"]}
-{"name":"arcade-machine","says":"an arcade game machine","words":["arcade cabinet","arcade game","video arcade","video game cabinet"]}
-{"name":"fruit-machine","says":"a fruit machine","words":["slot machine","one armed bandit","poker machine","pokie"]}
-{"name":"roulette-wheel","says":"a roulette wheel","words":["roulette"]}
+{"name":"toy-windmill","says":"a toy windmill on a stick","words":["pinwheel","paper windmill","windmill toy","toy pinwheel","pinwheel toy","paper pinwheel","windmill on a stick","pinwheel on a stick"]}
+{"name":"spinning-top","says":"a spinning top","words":["humming top","toy top","toy spinning top","spinning top toy"]}
+{"name":"rubber-duck","says":"a rubber duck","words":["bath duck","rubber ducky","plastic duck","rubber duckie","rubber duck toy","bath toy duck","squeaky duck","rubber bath duck"]}
+{"name":"wind-up-toy","says":"a wind-up toy with its key","words":["clockwork toy","clockwork wind up toy","wind up toy with key","clockwork toy with key"]}
+{"name":"nesting-dolls","says":"a set of nesting dolls","words":["russian dolls","matryoshka","stacking dolls","matryoshka dolls","russian doll","babushka dolls","nested dolls","russian nesting dolls"]}
+{"name":"toy-box","says":"a toy box full of toys","words":["toy chest","toy trunk","box of toys","toy storage box","toy storage chest","chest of toys"]}
+{"name":"bubble-wand","says":"a bubble wand blowing bubbles","words":["bubble blower","soap bubbles","bubble blowing wand","soap bubble wand"]}
+{"name":"water-pistol","says":"a water pistol","words":["water gun","squirt gun","toy water pistol","toy water gun"]}
+{"name":"paper-plane","says":"a paper aeroplane","words":["paper aeroplane","paper airplane","paper dart","origami plane","origami airplane","origami aeroplane","folded paper plane","paper aircraft"]}
+{"name":"marbles","says":"a few glass marbles","words":["glass marbles","toy marbles"]}
+{"name":"kaleidoscope","says":"a kaleidoscope","words":["kaleidoscope toy","toy kaleidoscope"]}
+{"name":"fidget-spinner","says":"a fidget spinner","words":["fidget toy","fidget","fiddle toy","hand spinner","finger spinner","fidget spinner toy","spinner fidget toy"]}
+{"name":"juggling-balls","says":"a set of three juggling balls","words":["set of juggling balls","juggling ball set","juggler balls","three juggling balls"]}
+{"name":"origami-crane","says":"an origami paper crane","words":["paper crane","origami bird","origami paper crane","folded paper crane","paper origami crane"]}
+{"name":"pinata","says":"a pinata full of sweets","words":["pi ata","party pinata","candy pinata","birthday pinata","pinata full of sweets"]}
+{"name":"ace-of-spades","says":"a single playing card, the ace of spades","words":["playing card","ace","card ace spades","ace of spades card","ace of spades playing card","spades ace"]}
+{"name":"domino","says":"a domino","words":["dominoes","domino tiles","domino piece"]}
+{"name":"board-game","says":"a board game with counters and dice","words":["game board","board game with dice","board game set"]}
+{"name":"game-counter","says":"a board game counter","words":["game piece","playing piece","game token","meeple","board game piece","board game token","board game counter"]}
+{"name":"noughts-and-crosses","says":"a game of noughts and crosses","words":["tic tac toe","noughts and crosses game","tic tac toe game","tic tac toe grid","noughts and crosses grid"]}
+{"name":"crossword","says":"a crossword grid","words":["crossword puzzle","crossword grid","crossword puzzle grid"]}
+{"name":"arcade-machine","says":"an arcade game machine","words":["arcade cabinet","arcade game","video arcade","video game cabinet","arcade game machine","coin op arcade game"]}
+{"name":"fruit-machine","says":"a fruit machine","words":["slot machine","one armed bandit","poker machine","pokie","fruit slot machine","casino slot machine"]}
+{"name":"roulette-wheel","says":"a roulette wheel","words":["roulette","casino roulette wheel"]}
 {"name":"casino-chip","says":"a casino chip","words":["poker chip","betting chip","gambling chip"]}
-{"name":"knitting-needles","says":"a pair of knitting needles with knitting","words":["knitting"]}
-{"name":"ace-of-clubs","says":"a playing card with an A and one big black club","words":["card ace clubs"]}
-{"name":"ace-of-diamonds","says":"a playing card with an A and one big red diamond","words":["card ace diamonds"]}
-{"name":"ace-of-hearts","says":"a playing card with an A and one big red heart","words":["card ace hearts"]}
+{"name":"knitting-needles","says":"a pair of knitting needles with knitting","words":["knitting","pair of knitting needles","knitting needles and yarn"]}
+{"name":"ace-of-clubs","says":"a playing card with an A and one big black club","words":["card ace clubs","ace of clubs card","ace of clubs playing card"]}
+{"name":"ace-of-diamonds","says":"a playing card with an A and one big red diamond","words":["card ace diamonds","ace of diamonds card","ace of diamonds playing card"]}
+{"name":"ace-of-hearts","says":"a playing card with an A and one big red heart","words":["card ace hearts","ace of hearts card","ace of hearts playing card"]}
 {"name":"action-figure","says":"a toy hero with arms and legs that bend","words":["action toy","poseable figure"]}
-{"name":"american-football-goalposts","says":"a tall yellow fork shaped goal for American football","words":["american goalposts","field goal posts"]}
-{"name":"backgammon","says":"a board of long pointed triangles with round counters and dice","words":["backgammon board"]}
-{"name":"balloon-dog","says":"a dog made from a long twisted balloon","words":["balloon animal dog"]}
-{"name":"balloon-pump","says":"a hand pump blowing up a balloon","words":["balloon inflator"]}
-{"name":"baseball-base","says":"a flat white square pad on a dirt pitch","words":[]}
+{"name":"american-football-goalposts","says":"a tall yellow fork shaped goal for American football","words":["american goalposts","field goal posts","american football goal","field goal uprights","gridiron goalposts","football field goal posts"]}
+{"name":"backgammon","says":"a board of long pointed triangles with round counters and dice","words":["backgammon board","backgammon set","backgammon game","game of backgammon"]}
+{"name":"balloon-dog","says":"a dog made from a long twisted balloon","words":["balloon animal dog","twisted balloon dog","dog balloon animal"]}
+{"name":"balloon-pump","says":"a hand pump blowing up a balloon","words":["balloon inflator","balloon hand pump","hand balloon pump"]}
+{"name":"baseball-base","says":"a flat white square pad on a dirt pitch","words":["baseball base bag"]}
 {"name":"block","says":"a coloured wooden square block","words":["square block"]}
-{"name":"bobsleigh","says":"a sleek sledge with riders speeding down an icy track","words":["bobsled"]}
-{"name":"bowling","says":"a heavy bowling ball and some white pins","words":["bowling equipment","tenpin bowling"]}
-{"name":"boxing-bell","says":"a round metal bell that starts and ends a boxing round","words":["ring bell","ringside bell"]}
-{"name":"boxing-ring","says":"a square platform with ropes around it for boxing","words":[]}
-{"name":"bronze-medal","says":"a bronze medal with a number 3 on a ribbon","words":["3rd place medal","third place medal"]}
+{"name":"bobsleigh","says":"a sleek sledge with riders speeding down an icy track","words":["bobsled","bobsleigh sled"]}
+{"name":"bowling","says":"a heavy bowling ball and some white pins","words":["bowling equipment","tenpin bowling","bowling ball and pins","bowling pins and ball","bowling set"]}
+{"name":"boxing-bell","says":"a round metal bell that starts and ends a boxing round","words":["ring bell","ringside bell","boxing ring bell","boxing match bell"]}
+{"name":"boxing-ring","says":"a square platform with ropes around it for boxing","words":["roped boxing ring","prize fighting ring"]}
+{"name":"bronze-medal","says":"a bronze medal with a number 3 on a ribbon","words":["3rd place medal","third place medal","third prize medal","3rd prize medal","bronze medal with ribbon"]}
 {"name":"buzzer","says":"a big red button that you hit to answer first","words":["quiz buzzer","game show buzzer"]}
-{"name":"card-album","says":"an open book with pockets holding collecting cards","words":["card binder","trading card album","card folder"]}
-{"name":"carousel-horse","says":"a painted horse on a twisty golden pole","words":["merry go round horse"]}
-{"name":"champion-belt","says":"a wide belt with a big gold plate on the front","words":["championship belt","title belt","champion s belt"]}
-{"name":"chess-clock","says":"a box with two clock faces and two buttons for chess","words":["chess timer","game clock"]}
-{"name":"chess-piece","says":"a carved piece from a game of chess","words":["chessman","chessmen"]}
+{"name":"card-album","says":"an open book with pockets holding collecting cards","words":["card binder","trading card album","card folder","trading card binder","card collection binder","card collector album","collectible card binder"]}
+{"name":"carousel-horse","says":"a painted horse on a twisty golden pole","words":["merry go round horse","carousel pony","merry go round pony","carousel horse on pole"]}
+{"name":"champion-belt","says":"a wide belt with a big gold plate on the front","words":["championship belt","title belt","champion s belt","wrestling belt","boxing championship belt","wrestling championship belt","world title belt"]}
+{"name":"chess-clock","says":"a box with two clock faces and two buttons for chess","words":["chess timer","game clock","chess game clock","chess tournament clock","chess timer clock"]}
+{"name":"chess-piece","says":"a carved piece from a game of chess","words":["chessman","chessmen","chess game piece"]}
 {"name":"china-doll","says":"a doll with a shiny pale face and a frilly dress","words":["porcelain doll"]}
-{"name":"clown-mask","says":"a clown face mask with a red nose and curly hair","words":[]}
-{"name":"confetti-ball","says":"a hanging ball bursting open with coloured confetti","words":[]}
-{"name":"corner-flag","says":"a small flag on a pole at the corner of a pitch","words":[]}
-{"name":"croquet-ball","says":"a solid coloured ball beside a small wire hoop","words":[]}
-{"name":"diabolo","says":"a spinning double cone on a string between two sticks","words":["chinese yo yo"]}
-{"name":"dice-cup","says":"a leather cup tipping out dice","words":["rolling dice cup","dice shaker"]}
-{"name":"dreidel","says":"a four sided spinning top with Hebrew letters","words":["draydel","dreidl","sevivon"]}
-{"name":"eight-ball","says":"a black ball with a number 8 in a white circle","words":["8 ball"]}
-{"name":"exercise-ball","says":"a big bouncy ball used for keeping fit","words":["gym ball","swiss ball","yoga ball","fitness ball","stability ball"]}
-{"name":"fairground-ride","says":"a spinning ride with seats at a fair","words":["theme park ride","amusement park ride","carnival ride","funfair ride","amusement ride"]}
-{"name":"felt-mat","says":"a flat soft mat of green felt","words":["felt playmat"]}
-{"name":"fishing-bait","says":"a wriggly worm on a fishing hook","words":["bait","worm on a hook"]}
-{"name":"fishing-lure","says":"a shiny fish-shaped spoon with a hook","words":["fishing spoon","lure"]}
-{"name":"floodlight","says":"a tall pole with bright lamps that light a stadium","words":["stadium light"]}
-{"name":"foam-block","says":"a big soft cube of foam","words":["soft block","foam cube"]}
-{"name":"foam-roller","says":"a bumpy foam tube for rolling sore muscles","words":["muscle roller"]}
+{"name":"clown-mask","says":"a clown face mask with a red nose and curly hair","words":["clown face mask","clown costume mask","halloween clown mask"]}
+{"name":"confetti-ball","says":"a hanging ball bursting open with coloured confetti","words":["bursting confetti ball","hanging confetti ball","celebration confetti ball"]}
+{"name":"corner-flag","says":"a small flag on a pole at the corner of a pitch","words":["soccer corner flag","football corner flag","corner flag post"]}
+{"name":"croquet-ball","says":"a solid coloured ball beside a small wire hoop","words":["croquet ball and hoop","croquet ball and wicket","croquet ball with hoop"]}
+{"name":"diabolo","says":"a spinning double cone on a string between two sticks","words":["chinese yo yo","diabolo toy","juggling diabolo","diabolo and sticks"]}
+{"name":"dice-cup","says":"a leather cup tipping out dice","words":["rolling dice cup","dice shaker","leather dice cup","dice shaker cup","cup of dice"]}
+{"name":"dreidel","says":"a four sided spinning top with Hebrew letters","words":["draydel","dreidl","sevivon","hanukkah dreidel","chanukah dreidel","hanukkah spinning top","dreidel top"]}
+{"name":"eight-ball","says":"a black ball with a number 8 in a white circle","words":["8 ball","pool eight ball","billiard eight ball","eight ball pool ball","8 ball pool ball"]}
+{"name":"exercise-ball","says":"a big bouncy ball used for keeping fit","words":["gym ball","swiss ball","yoga ball","fitness ball","stability ball","physio ball"]}
+{"name":"fairground-ride","says":"a spinning ride with seats at a fair","words":["theme park ride","amusement park ride","carnival ride","funfair ride","amusement ride","fair ride","spinning fair ride"]}
+{"name":"felt-mat","says":"a flat soft mat of green felt","words":["felt playmat","felt playing mat","green felt mat"]}
+{"name":"fishing-bait","says":"a wriggly worm on a fishing hook","words":["bait","worm on a hook","fishing worm","worm on hook","bait worm","worm bait","fishing hook with worm"]}
+{"name":"fishing-lure","says":"a shiny fish-shaped spoon with a hook","words":["fishing spoon","lure","spoon lure","fish lure","spoon bait","fishing spoon lure"]}
+{"name":"floodlight","says":"a tall pole with bright lamps that light a stadium","words":["stadium light","stadium floodlight","floodlight tower","stadium light tower"]}
+{"name":"foam-block","says":"a big soft cube of foam","words":["soft block","foam cube","block of foam"]}
+{"name":"foam-roller","says":"a bumpy foam tube for rolling sore muscles","words":["muscle roller","foam massage roller","foam muscle roller"]}
 {"name":"fortune-teller","says":"a folded paper game with four coloured points","words":["cootie catcher","chatterbox"]}
-{"name":"ghost-mask","says":"a white spooky ghost face mask","words":[]}
-{"name":"go-board","says":"a wooden board of lines with black and white stones","words":["goban","weiqi board","baduk board"]}
-{"name":"goalpost","says":"a white goal frame with a net","words":["goalposts","soccer goal"]}
-{"name":"gold-medal","says":"a gold medal with a number 1 on a ribbon","words":["1st place medal","first place medal"]}
+{"name":"ghost-mask","says":"a white spooky ghost face mask","words":["halloween ghost mask","spooky ghost mask"]}
+{"name":"go-board","says":"a wooden board of lines with black and white stones","words":["goban","weiqi board","baduk board","go game board","go board and stones"]}
+{"name":"goalpost","says":"a white goal frame with a net","words":["goalposts","soccer goal","soccer goalpost","soccer net"]}
+{"name":"gold-medal","says":"a gold medal with a number 1 on a ribbon","words":["1st place medal","first place medal","first prize medal","number one medal","gold medal award"]}
 {"name":"golden-ball","says":"a shiny gold football on a stand, given as a prize","words":["golden ball award","golden ball trophy","golden football"]}
-{"name":"golden-boot","says":"a shiny gold football boot, a prize for scoring goals","words":["golden boot award","golden boot trophy","gold boot"]}
-{"name":"golf","says":"a golf club next to a ball by a flag on the green","words":[]}
-{"name":"golf-bag","says":"a tall bag holding several golf clubs","words":["golf club bag","caddie bag"]}
-{"name":"golf-tee","says":"a small peg holding up a white golf ball","words":["tee","tee peg","golf peg"]}
-{"name":"gym-mat","says":"a thick padded mat for tumbling","words":["crash mat","tumbling mat","gymnastics mat"]}
-{"name":"high-bar","says":"a metal bar held high on two posts for swinging","words":["horizontal bar"]}
-{"name":"hockey-goal","says":"a low goal with a net and a hockey stick and ball","words":["hockey net"]}
+{"name":"golden-boot","says":"a shiny gold football boot, a prize for scoring goals","words":["golden boot award","golden boot trophy","gold boot","golden football boot","gold football boot","golden boot prize","gold boot trophy","golden soccer boot"]}
+{"name":"golf","says":"a golf club next to a ball by a flag on the green","words":["golf club and ball","golf ball and club"]}
+{"name":"golf-bag","says":"a tall bag holding several golf clubs","words":["golf club bag","caddie bag","golf bag with clubs","golf caddie bag"]}
+{"name":"golf-tee","says":"a small peg holding up a white golf ball","words":["tee","tee peg","golf peg","golf ball on tee","golf tee peg","golf ball tee"]}
+{"name":"gym-mat","says":"a thick padded mat for tumbling","words":["crash mat","tumbling mat","gymnastics mat","gymnastic mat","tumble mat","gymnastics crash mat"]}
+{"name":"high-bar","says":"a metal bar held high on two posts for swinging","words":["horizontal bar","gymnastics high bar","gymnastics horizontal bar"]}
+{"name":"hockey-goal","says":"a low goal with a net and a hockey stick and ball","words":["hockey net","field hockey goal","hockey goal net","field hockey net"]}
 {"name":"hoverboard","says":"a board with two wheels and foot pads that you stand on","words":["self balancing scooter","self balancing board"]}
-{"name":"ice-hockey-stick","says":"a long stick with a flat blade beside a black puck","words":["ice hockey","hockey stick ice"]}
+{"name":"ice-hockey-stick","says":"a long stick with a flat blade beside a black puck","words":["ice hockey","hockey stick ice","ice hockey stick and puck","hockey stick and puck","hockey stick with puck","puck and stick"]}
 {"name":"ice-rink","says":"a floor of smooth ice with a low wall for skating","words":["skating rink","ice skating rink"]}
-{"name":"inline-skate","says":"a boot with a row of wheels underneath","words":["rollerblade"]}
-{"name":"jack-of-clubs","says":"a playing card with a J, a young man and black clubs","words":["card jack clubs","knave of clubs"]}
+{"name":"inline-skate","says":"a boot with a row of wheels underneath","words":["rollerblade","inline roller skate","inline skate boot"]}
+{"name":"jack-of-clubs","says":"a playing card with a J, a young man and black clubs","words":["card jack clubs","knave of clubs","jack of clubs card","jack of clubs playing card"]}
 {"name":"jack-of-diamonds","says":"a playing card with a J, a young man and red diamonds","words":["card jack diamonds"]}
-{"name":"jack-of-hearts","says":"a playing card with a J, a young man and red hearts","words":["card jack hearts","knave of hearts"]}
-{"name":"jack-of-spades","says":"a playing card with a J, a young man and black spades","words":["card jack spades","knave of spades"]}
-{"name":"japanese-doll","says":"a Japanese doll with black hair and a bright kimono","words":["japanese dolls","kokeshi"]}
-{"name":"joke-glasses","says":"some joke glasses with a big nose and a moustache","words":["prank glasses","novelty glasses","disguise glasses","nose glasses"]}
-{"name":"joker-card","says":"a playing card with a jester in a pointed hat","words":["card joker","joker","joker playing card"]}
+{"name":"jack-of-hearts","says":"a playing card with a J, a young man and red hearts","words":["card jack hearts","knave of hearts","jack of hearts card","jack of hearts playing card"]}
+{"name":"jack-of-spades","says":"a playing card with a J, a young man and black spades","words":["card jack spades","knave of spades","jack of spades card","jack of spades playing card"]}
+{"name":"japanese-doll","says":"a Japanese doll with black hair and a bright kimono","words":["japanese dolls","kokeshi","kokeshi doll","japanese kimono doll","traditional japanese doll"]}
+{"name":"joke-glasses","says":"some joke glasses with a big nose and a moustache","words":["prank glasses","novelty glasses","disguise glasses","nose glasses","nose and mustache glasses","fake nose glasses"]}
+{"name":"joker-card","says":"a playing card with a jester in a pointed hat","words":["card joker","joker","joker playing card","jester card","jester playing card"]}
 {"name":"judo-mat","says":"a padded square mat for judo","words":["tatami mat"]}
-{"name":"juggling-club","says":"a juggling club shaped like a skittle with bright stripes","words":["juggling clubs","juggling pin"]}
-{"name":"king-of-clubs","says":"a playing card with a king and a black club","words":["card king clubs"]}
-{"name":"king-of-diamonds","says":"a playing card with a king and a red diamond","words":["card king diamonds"]}
-{"name":"king-of-hearts","says":"a playing card with a king and a red heart","words":["card king hearts"]}
-{"name":"king-of-spades","says":"a playing card with a king and a black spade","words":["card king spades"]}
+{"name":"juggling-club","says":"a juggling club shaped like a skittle with bright stripes","words":["juggling clubs","juggling pin","juggling skittle","juggler club","juggler pin"]}
+{"name":"king-of-clubs","says":"a playing card with a king and a black club","words":["card king clubs","king of clubs card","king of clubs playing card"]}
+{"name":"king-of-diamonds","says":"a playing card with a king and a red diamond","words":["card king diamonds","king of diamonds card","king of diamonds playing card"]}
+{"name":"king-of-hearts","says":"a playing card with a king and a red heart","words":["card king hearts","king of hearts card","king of hearts playing card"]}
+{"name":"king-of-spades","says":"a playing card with a king and a black spade","words":["card king spades","king of spades card","king of spades playing card"]}
 {"name":"lacrosse-stick","says":"a long stick with a net pocket for catching a ball","words":["lacrosse","crosse"]}
 {"name":"leaderboard","says":"a board listing who is first, second and third","words":["scoreboard ranking"]}
-{"name":"league-table","says":"a chart of teams in order with their points","words":["league standings","standings table","points table"]}
-{"name":"letter-block","says":"a wooden toy cube with letters on its sides","words":["alphabet block","abc block","building block with letters"]}
-{"name":"letter-tile","says":"a small square tile with a letter on it for word games","words":["word game tile"]}
-{"name":"ludo","says":"a ludo board with four coloured corners and counters","words":["ludo board","ludo game"]}
+{"name":"league-table","says":"a chart of teams in order with their points","words":["league standings","standings table","points table","league standings table","league ranking table","team standings","league rankings"]}
+{"name":"letter-block","says":"a wooden toy cube with letters on its sides","words":["alphabet block","abc block","building block with letters","wooden alphabet block","wooden letter block","toy letter block","abc toy block","abc building block"]}
+{"name":"letter-tile","says":"a small square tile with a letter on it for word games","words":["word game tile","letter game tile","game letter tile"]}
+{"name":"ludo","says":"a ludo board with four coloured corners and counters","words":["ludo board","ludo game","ludo board game","ludo game board","ludo set"]}
 {"name":"medicine-ball","says":"a heavy padded ball for exercise","words":["wall ball","weighted ball","med ball"]}
-{"name":"model-house","says":"a small model of a house on a stand","words":["model building","miniature house","scale model house"]}
-{"name":"model-kit","says":"some plastic parts on a frame to build a model plane","words":["plastic model","model making kit","scale model kit"]}
-{"name":"nunchucks","says":"two short sticks joined by a chain","words":["nunchaku","nunchuks","chain sticks"]}
-{"name":"parallel-bars","says":"some gym bars side by side on tall legs","words":["gymnastics parallel bars"]}
-{"name":"party-popper","says":"a party popper bursting with coloured paper","words":["confetti popper"]}
+{"name":"model-house","says":"a small model of a house on a stand","words":["model building","miniature house","scale model house","house model","miniature model house","architectural house model","scale house model"]}
+{"name":"model-kit","says":"some plastic parts on a frame to build a model plane","words":["plastic model","model making kit","scale model kit","model plane kit","model airplane kit","plastic model kit","model aircraft kit"]}
+{"name":"nunchucks","says":"two short sticks joined by a chain","words":["nunchaku","nunchuks","chain sticks","nunchaku sticks","nunchuck sticks"]}
+{"name":"parallel-bars","says":"some gym bars side by side on tall legs","words":["gymnastics parallel bars","gym parallel bars"]}
+{"name":"party-popper","says":"a party popper bursting with coloured paper","words":["confetti popper","confetti party popper"]}
 {"name":"ping-pong-ball","says":"a small round white ball for table tennis","words":["table tennis ball"]}
 {"name":"pom-pom","says":"a fluffy shaking bunch of bright strips on a handle","words":["pom poms","cheerleader pom pom"]}
-{"name":"pool-triangle","says":"a triangle frame holding coloured pool balls","words":["ball rack","pool rack","snooker triangle","billiard triangle","billiard rack"]}
+{"name":"pool-triangle","says":"a triangle frame holding coloured pool balls","words":["ball rack","pool rack","snooker triangle","billiard triangle","billiard rack","pool ball rack","pool ball triangle","billiard ball rack"]}
 {"name":"putty","says":"a squishy blob of stretchy coloured putty","words":["putty ball","putty puddle"]}
-{"name":"queen-of-clubs","says":"a playing card with a queen and a black club","words":["card queen clubs"]}
+{"name":"queen-of-clubs","says":"a playing card with a queen and a black club","words":["card queen clubs","queen of clubs card","queen of clubs playing card"]}
 {"name":"queen-of-diamonds","says":"a playing card with a queen and a red diamond","words":["card queen diamonds"]}
-{"name":"queen-of-hearts","says":"a playing card with a queen and a red heart","words":["card queen hearts"]}
-{"name":"queen-of-spades","says":"a playing card with a queen and a black spade","words":["card queen spades"]}
-{"name":"race-track","says":"a looped road with stripy edges for racing","words":["racing track","racing circuit"]}
-{"name":"rag-doll","says":"a soft cloth doll with wool hair and button eyes","words":["cloth doll"]}
-{"name":"ray-gun","says":"a toy space gun with rings on its nose","words":["laser gun","space gun","blaster"]}
-{"name":"resistance-band","says":"a stretchy loop of band for exercise","words":["exercise band","stretch band","loop band"]}
-{"name":"rowing-machine","says":"an exercise machine with a sliding seat and a pull handle","words":["indoor rower","rower machine","rowing ergometer","rowing erg"]}
+{"name":"queen-of-hearts","says":"a playing card with a queen and a red heart","words":["card queen hearts","queen of hearts card","queen of hearts playing card"]}
+{"name":"queen-of-spades","says":"a playing card with a queen and a black spade","words":["card queen spades","queen of spades card","queen of spades playing card"]}
+{"name":"race-track","says":"a looped road with stripy edges for racing","words":["racing track","racing circuit","race circuit","car race track","racing car track","motorsport track"]}
+{"name":"rag-doll","says":"a soft cloth doll with wool hair and button eyes","words":["cloth doll","cloth rag doll"]}
+{"name":"ray-gun","says":"a toy space gun with rings on its nose","words":["laser gun","space gun","blaster","space pistol","toy ray gun","sci fi ray gun"]}
+{"name":"resistance-band","says":"a stretchy loop of band for exercise","words":["exercise band","stretch band","loop band","exercise resistance band","elastic exercise band","resistance loop band"]}
+{"name":"rowing-machine","says":"an exercise machine with a sliding seat and a pull handle","words":["indoor rower","rower machine","rowing ergometer","rowing erg","indoor rowing machine"]}
 {"name":"saddle","says":"a brown leather saddle with stirrups","words":["horse saddle"]}
-{"name":"score-paddle","says":"a round card on a handle showing a score","words":["scoring paddle","score card paddle"]}
-{"name":"scorecard","says":"a card with boxes for writing down scores","words":["score sheet"]}
-{"name":"silver-medal","says":"a silver medal on a ribbon","words":["2nd place medal","second place medal"]}
-{"name":"ski-machine","says":"an exercise machine with handles you pull as if skiing","words":["ski erg","ski trainer","ski ergometer"]}
-{"name":"ski-pole","says":"a thin ski pole with a handle and a ring near the tip","words":["ski poles","ski stick"]}
-{"name":"slalom-gate","says":"two flexible poles with a flag that skiers weave round","words":["ski gate"]}
-{"name":"softball","says":"a big yellow ball with red stitching","words":[]}
-{"name":"spring-toy","says":"a stretchy rainbow coil that can walk down stairs","words":["slinky","rainbow spring","walking spring"]}
+{"name":"score-paddle","says":"a round card on a handle showing a score","words":["scoring paddle","score card paddle","judges score paddle"]}
+{"name":"scorecard","says":"a card with boxes for writing down scores","words":["score sheet","scoring card"]}
+{"name":"silver-medal","says":"a silver medal on a ribbon","words":["2nd place medal","second place medal","second prize medal","silver prize medal"]}
+{"name":"ski-machine","says":"an exercise machine with handles you pull as if skiing","words":["ski erg","ski trainer","ski ergometer","ski erg machine","ski ergometer machine"]}
+{"name":"ski-pole","says":"a thin ski pole with a handle and a ring near the tip","words":["ski poles","ski stick","skiing pole"]}
+{"name":"slalom-gate","says":"two flexible poles with a flag that skiers weave round","words":["ski gate","ski slalom gate","slalom flag gate"]}
+{"name":"softball","says":"a big yellow ball with red stitching","words":["softball ball"]}
+{"name":"spring-toy","says":"a stretchy rainbow coil that can walk down stairs","words":["slinky","rainbow spring","walking spring","toy spring"]}
 {"name":"streamer","says":"a curly ribbon of coloured party paper","words":["party streamer","paper streamer"]}
-{"name":"table-football","says":"a football table with little players on rods","words":["babyfoot players","foosball","babyfoot","table soccer"]}
-{"name":"tactics-board","says":"a board showing a pitch with crosses, circles and arrows","words":["tactic board","coaching board","tactical board"]}
-{"name":"tarot-card","says":"a tall decorated card with a sun, used to tell fortunes","words":["tarot"]}
+{"name":"table-football","says":"a football table with little players on rods","words":["babyfoot players","foosball","babyfoot","table soccer","foosball table","table football game","table soccer game"]}
+{"name":"tactics-board","says":"a board showing a pitch with crosses, circles and arrows","words":["tactic board","coaching board","tactical board","tactics whiteboard","coaching whiteboard","football tactics board","tactical whiteboard"]}
+{"name":"tarot-card","says":"a tall decorated card with a sun, used to tell fortunes","words":["tarot","sun tarot card"]}
 {"name":"tennis-court","says":"a tennis court with white lines and a net","words":["grass court"]}
-{"name":"toy","says":"a child's plaything, a bright spinning top and ball","words":["plaything"]}
-{"name":"toy-dragon","says":"a soft green toy dragon with little wings","words":["stuffed dragon","plush dragon","cuddly dragon","dragon plushie"]}
-{"name":"toy-hammer","says":"a chunky toy hammer in bright colours","words":["toy mallet","squeaky hammer"]}
-{"name":"toy-robot","says":"a little tin robot with a wind up key","words":["robot toy","tin robot","wind up robot"]}
-{"name":"toy-rocket","says":"a small bright plastic rocket to play with","words":["rocket toy"]}
-{"name":"toy-sword","says":"a soft pretend sword for playing","words":["foam sword","play sword","pretend sword"]}
-{"name":"trading-card","says":"a collecting card with a picture and scores on it","words":["collectible card","collector card","collectable card"]}
-{"name":"tree-swing","says":"a swing hanging by ropes from a tree branch","words":[]}
-{"name":"umpire-chair","says":"a very tall chair with a ladder beside a tennis court","words":["umpire seat","tennis umpire chair"]}
+{"name":"toy","says":"a child's plaything, a bright spinning top and ball","words":["plaything","kids toy","child toy","childrens toy"]}
+{"name":"toy-dragon","says":"a soft green toy dragon with little wings","words":["stuffed dragon","plush dragon","cuddly dragon","dragon plushie","dragon toy","dragon plush","dragon soft toy","stuffed toy dragon"]}
+{"name":"toy-hammer","says":"a chunky toy hammer in bright colours","words":["toy mallet","squeaky hammer","hammer toy","kids toy hammer"]}
+{"name":"toy-robot","says":"a little tin robot with a wind up key","words":["robot toy","tin robot","wind up robot","tin toy robot","wind up toy robot"]}
+{"name":"toy-rocket","says":"a small bright plastic rocket to play with","words":["rocket toy","toy rocket ship","toy space rocket","rocket ship toy","plastic toy rocket","kids rocket toy"]}
+{"name":"toy-sword","says":"a soft pretend sword for playing","words":["foam sword","play sword","pretend sword","sword toy","foam toy sword"]}
+{"name":"trading-card","says":"a collecting card with a picture and scores on it","words":["collectible card","collector card","collectable card","collectible trading card","tcg card","trading card game card"]}
+{"name":"tree-swing","says":"a swing hanging by ropes from a tree branch","words":["tree rope swing"]}
+{"name":"umpire-chair","says":"a very tall chair with a ladder beside a tennis court","words":["umpire seat","tennis umpire chair","tennis umpire seat","umpire high chair","tennis umpire stand"]}
 {"name":"video-game","says":"a screen showing a little game with a controller","words":["video game box","computer game"]}
-{"name":"water-balloon","says":"a wobbly balloon filled with water","words":["water bomb"]}
+{"name":"water-balloon","says":"a wobbly balloon filled with water","words":["water bomb","water filled balloon","balloon of water","water bomb balloon"]}
 {"name":"water-polo","says":"a swimmer in a cap holding a ball by a goal in water","words":[]}
-{"name":"water-ski","says":"a long ski with a foot strap, skimming on water","words":[]}
-{"name":"weight-bench","says":"a padded bench with a bar of weights above it","words":["training bench","bench press","weightlifting bench","workout bench"]}
-{"name":"wrestling-mat","says":"a padded mat with a circle for wrestling","words":[]}
-{"name":"wrestling-ring","says":"a raised square with ropes and padded corners for wrestlers","words":[]}
-{"name":"yellow-card","says":"a hand holding up a yellow referee's card","words":["booking card"]}
-{"name":"pea-shooter","says":"a thin tube with a pea flying from its end","words":["blowpipe toy"]}
+{"name":"water-ski","says":"a long ski with a foot strap, skimming on water","words":["slalom water ski"]}
+{"name":"weight-bench","says":"a padded bench with a bar of weights above it","words":["training bench","bench press","weightlifting bench","workout bench","barbell bench","bench press bench"]}
+{"name":"wrestling-mat","says":"a padded mat with a circle for wrestling","words":["wrestling floor mat","mat for wrestling"]}
+{"name":"wrestling-ring","says":"a raised square with ropes and padded corners for wrestlers","words":["pro wrestling ring","professional wrestling ring"]}
+{"name":"yellow-card","says":"a hand holding up a yellow referee's card","words":["booking card","referee yellow card","football yellow card","soccer yellow card"]}
+{"name":"pea-shooter","says":"a thin tube with a pea flying from its end","words":["blowpipe toy","toy pea shooter","pea shooter toy","pea shooter tube"]}
 {"name":"drinking-bird","says":"a glass toy bird dipping its beak in a cup","words":["dipping bird","dippy bird","dunking bird"]}
-{"name":"ouija-board","says":"a wooden letter board with a pointer","words":["spirit board","talking board"]}
+{"name":"ouija-board","says":"a wooden letter board with a pointer","words":["spirit board","talking board","seance board","witch board"]}
 {"name":"sumo-ring","says":"a raised clay ring marked with a straw circle","words":["sumo"]}
-{"name":"polo-mallet","says":"a long stick with a wooden hammer head and a white ball","words":["polo","polo stick"]}
+{"name":"polo-mallet","says":"a long stick with a wooden hammer head and a white ball","words":["polo","polo stick","horse polo mallet"]}
 {"name":"shuffled-chess-pieces","says":"row of chess pieces in a mixed random order along a board edge","words":["fischer random chess","chess960"]}
 {"name":"vibration-plate","says":"fitness vibration platform: flat standing base with an upright handlebar column","words":["vibration platform","vibration machine"]}
-{"name":"toy-gun","says":"plastic toy pistol with a bright orange tip","words":["toy pistol","cap gun","pretend gun","cap pistol"]}
+{"name":"toy-gun","says":"plastic toy pistol with a bright orange tip","words":["toy pistol","cap gun","pretend gun","cap pistol","play gun","plastic toy gun","toy handgun"]}
 {"name":"squidger","says":"flat plastic disc pressing the edge of a small tiddlywink counter","words":["tiddlywinks","tiddlywink"]}
-{"name":"pit-board","says":"a racing team's board on a pole with blank slots for numbers","words":["pit signal board"]}
-{"name":"pitchers-mound","says":"a low round dirt mound with a white rubber slab on top, as in baseball","words":["pitching mound","baseball mound"]}
-{"name":"championship-ring","says":"a big chunky gold ring crowded with gems, a sports title prize","words":["championship rings","title ring","champions ring"]}
+{"name":"pit-board","says":"a racing team's board on a pole with blank slots for numbers","words":["pit signal board","pit wall board","racing pit board","f1 pit board","pit sign board"]}
+{"name":"pitchers-mound","says":"a low round dirt mound with a white rubber slab on top, as in baseball","words":["pitching mound","baseball mound","pitcher mound","baseball pitchers mound","baseball pitching mound"]}
+{"name":"championship-ring","says":"a big chunky gold ring crowded with gems, a sports title prize","words":["championship rings","title ring","champions ring","sports championship ring"]}
 {"name":"mma-cage","says":"an eight-sided wire mesh fighting ring with padded posts","words":["fighting cage","octagon cage","cage fighting ring"]}
 {"name":"turnbuckle","says":"padded corner post of a wrestling ring with three ropes tied to it","words":["wrestling turnbuckle","ring corner post"]}
-{"name":"yard-line","says":"stretch of green american football turf with white yard lines across it","words":["yard lines"]}
-{"name":"planchette","says":"a heart-shaped wooden ouija pointer with a round glass window","words":["ouija pointer","spirit board pointer","talking board pointer"]}
+{"name":"yard-line","says":"stretch of green american football turf with white yard lines across it","words":["yard lines","football yard line","gridiron yard line","yard line markings"]}
+{"name":"planchette","says":"a heart-shaped wooden ouija pointer with a round glass window","words":["ouija pointer","spirit board pointer","talking board pointer","ouija planchette","ouija board pointer","ouija board planchette"]}
 {"name":"scorebook","says":"a book where cricket scores are written down","words":["cricket scorebook","scoring book"]}
-{"name":"pit-garage","says":"the garage where a racing car is fixed during a race","words":["pit box","pit lane garage","f1 garage","pits"]}
-{"name":"playbook","says":"open ring binder showing a page of x and o football play diagrams","words":["football playbook"]}
-{"name":"kung-fu-dummy","says":"wooden kung fu training post with three arms and a leg sticking out","words":["wooden dummy","wing chun dummy","mook jong"]}
-{"name":"home-plate","says":"baseball home plate: a flat white five-sided rubber slab on the dirt","words":["baseball home plate"]}
-{"name":"court-line","says":"a patch of sports court floor with a white painted boundary line across it","words":["court boundary line","sideline","line on court"]}
+{"name":"pit-garage","says":"the garage where a racing car is fixed during a race","words":["pit box","pit lane garage","f1 garage","pits","formula 1 garage","racing pit garage"]}
+{"name":"playbook","says":"open ring binder showing a page of x and o football play diagrams","words":["football playbook","playbook binder","football playbook binder"]}
+{"name":"kung-fu-dummy","says":"wooden kung fu training post with three arms and a leg sticking out","words":["wooden dummy","wing chun dummy","mook jong","wing chun wooden dummy","kung fu training dummy","kung fu wooden dummy"]}
+{"name":"home-plate","says":"baseball home plate: a flat white five-sided rubber slab on the dirt","words":["baseball home plate","home plate base"]}
+{"name":"court-line","says":"a patch of sports court floor with a white painted boundary line across it","words":["court boundary line","sideline","line on court","court line marking"]}
 {"name":"hockey-penalty-box","says":"small ice hockey sin bin booth with glass walls and a bench inside","words":["penalty box","sin bin","penalty bench"]}
-{"name":"climbing-rope","says":"a strong coloured rope for climbing","words":["safety rope","abseil rope","belay rope","mountaineering rope"]}
-{"name":"hina-doll","says":"a Japanese doll in court robes set out on Girls' Day","words":["hina ningyo","hinamatsuri doll","girls day doll"]}
+{"name":"climbing-rope","says":"a strong coloured rope for climbing","words":["safety rope","abseil rope","belay rope","mountaineering rope","rock climbing rope","dynamic climbing rope","climbers rope"]}
+{"name":"hina-doll","says":"a Japanese doll in court robes set out on Girls' Day","words":["hina ningyo","hinamatsuri doll","girls day doll","japanese hina doll","doll festival doll"]}
 {"name":"sand-pagoda","says":"a little pointed temple built of sand at Songkran","words":["sand stupa","sand chedi","sand temple"]}
-{"name":"scrum-cap","says":"a soft padded hat for rugby","words":["rugby headguard","rugby helmet","headguard","rugby headgear"]}
+{"name":"scrum-cap","says":"a soft padded hat for rugby","words":["rugby headguard","rugby helmet","headguard","rugby headgear","rugby scrum cap"]}
 {"name":"boundary-rope","says":"a rope round the edge of a cricket field","words":["cricket boundary"]}
-{"name":"toy-truck","says":"a toy lorry with a tipping back","words":["toy lorry","toy dump truck","toy tipper"]}
+{"name":"toy-truck","says":"a toy lorry with a tipping back","words":["toy lorry","toy dump truck","toy tipper","toy tipper truck","dump truck toy","toy tipping lorry"]}
 {"name":"linesman-flag","says":"a small chequered flag the linesman waves for offside","words":["offside flag","linesmans flag","assistant referee flag","referee flag","touch flag"]}
 {"name":"weight-plate","says":"a heavy round disc put on a barbell","words":["barbell plate","weight disc","bumper plate"]}
 {"name":"starting-grid","says":"painted boxes where racing cars line up to start","words":["start grid","grid slots","f1 grid"]}
