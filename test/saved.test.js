@@ -1070,7 +1070,10 @@ describe('a question that means the same as one kept', () => {
 
   it('is given the reel kept for the other at once, and the day book says so, with what the check cost', async () => {
     const said = [], { judge, asked: checked } = judgeOf();
-    const { store, asked, server } = service('alike-same', { kept: { typed: true, judge }, general: () => true, log: (line) => said.push(line) });
+    const { store, asked, server, writer } = service('alike-same', { kept: { typed: true, judge }, general: () => true, log: (line) => said.push(line) });
+    // the pictures that fit a reel are begun for its writer before a kept one is looked for (hints.mjs), and stopped when one is given
+    const begun = [], givenUp = [];
+    writer.ahead = (source) => { begun.push(source.notes[0]); return () => givenUp.push(source.notes[0]); };
     const local = await listening(server);
     const keptOnes = [...new Set(PAIRS.same.map(([kept]) => kept))];
     for (const kept of keptOnes) { await tryWith(local, { notes: [kept] }); await server.kept(); }
@@ -1086,6 +1089,8 @@ describe('a question that means the same as one kept', () => {
     }
     assert.equal(checked.length - checks, PAIRS.same.length);
     assert.ok(said.includes('saved: a typed question was given the reel kept for one that means the same (2 scenes, 14 seconds)'));
+    assert.deepEqual(givenUp, PAIRS.same.map(([, typed]) => typed), 'each one begun for a reel not written was stopped');
+    assert.deepEqual(begun, [...keptOnes, ...givenUp], 'and only those that were written were not');
 
     // the same words again are known to mean the same, so Claude is not asked a second time; and a kept one's own words need no check
     const again = await (await tryWith(local, { notes: [PAIRS.same[0][1]] })).json();

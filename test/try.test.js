@@ -17,6 +17,7 @@ import { ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, languageOf, MAX_JSON
 import { wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
+import { hintLine } from '../service/hints.mjs';
 import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere } from '../service/writer.mjs';
 import { FIVE_MINUTES } from '../service/cached.mjs';
 
@@ -391,6 +392,37 @@ describe('the writer', () => {
     const cards = fakeClient(reply(JSON.stringify(tea)));
     await writerOf({ client: cards, pictures: 'cards' })(asked('US'));
     assert.doesNotMatch(cards.asked[0].messages[0].content, /American English/, 'the cards are told exactly what they always were');
+  });
+
+  it('tells Claude the bank\'s pictures that fit the reel by name, in each request for it, and never in what every reel is told', async () => {
+    const client = fakeClient(...Array.from({ length: 4 }, () => reply(JSON.stringify(tea)))), given = [];
+    const hints = async (source, options) => { given.push([source, options]); return source.notes?.[0] === 'nothing fits' ? [] : ['courthouse', 'gavel']; };
+    hints.made = { told: 'the hints' };
+    hints.ahead = (source) => given.push(['ahead', source]);
+    const write = createWriter({ client, hints }), asked = { kind: 'notes', notes: ['Why do courts have juries?'] };
+    write.ahead(asked);
+    assert.deepEqual(given.splice(0), [['ahead', asked]], 'begun before the reel is written, once its visitor is let in');
+    await write(asked);
+    const line = hintLine(['courthouse', 'gavel']);
+    assert.ok(client.asked[0].messages[0].content.endsWith(`\n\n${line}\n\n${WHEN}`), 'after what it is asked, before the day');
+    assert.deepEqual(given, [[asked, { pages: [], shown: asked }]], 'chosen from what the visitor gave, and the pages read for it');
+    await write(asked, { before: tea, problems: ['a slip'] });
+    assert.ok(client.asked[1].messages[0].content.includes(line), 'again as it is put right');
+    const plain = fakeClient(reply(JSON.stringify(tea)), reply(JSON.stringify(tea)));
+    await createWriter({ client: plain })(asked);
+    assert.equal(toldOf(client.asked[0]), toldOf(plain.asked[0]), 'what every reel is told is the same with them, so it stays kept to hand');
+    assert.doesNotMatch(toldOf(client.asked[0]), /gavel/);
+    await write({ kind: 'notes', notes: ['nothing fits'] });
+    await createWriter({ client: plain })({ kind: 'notes', notes: ['nothing fits'] });
+    assert.equal(client.asked[2].messages[0].content, plain.asked[1].messages[0].content, 'nothing added where nothing fits');
+    assert.deepEqual(write.made.hints, hints.made, 'they decide how a reel comes out, so they are in the reel maker\'s print');
+    assert.equal(createWriter({ client }).made.hints, undefined, 'and without them the print is as it was');
+    const cards = createWriter({ client, hints, pictures: 'cards' });
+    await cards(asked);
+    assert.doesNotMatch(client.asked[3].messages[0].content, /Pixel Reel has pictures of these/, 'the cards are told exactly what they always were');
+    assert.equal(given.length, 3);
+    assert.equal(cards.made.hints, undefined);
+    assert.equal(cards.ahead, undefined);
   });
 
   it('asks how far the answer holds in the request, where the reel may be kept for others, and never in what every reel is told', async () => {
@@ -1398,6 +1430,22 @@ describe('make it right here, over HTTP', () => {
     return reels.status(id);
   };
   const playOf = async (id, ask = '') => (await fetch(`${local}/r/${id}/play.json${ask}`)).json();
+
+  it('begins choosing the pictures that fit a reel for its writer once the visitor is let in, never for one turned away', async () => {
+    const begun = [];
+    writer.ahead = (source) => begun.push(source);
+    try {
+      await outcome(await ask('why do courts have juries', { 'x-forwarded-for': '203.0.113.41' }));
+      assert.deepEqual(begun.map((source) => [source.kind, source.about]), [['words', 'why do courts have juries']]);
+      assert.equal(calls.at(-1)[0].about, begun[0].about, 'for the reel its writer then writes');
+      pause.hold();
+      assert.equal((await ask('why do courts have juries', { 'x-forwarded-for': '203.0.113.41' })).status, 503);
+      assert.equal(begun.length, 1, 'nothing is paid for a visitor who is not let in');
+    } finally {
+      delete writer.ahead;
+      pausedAt += 600_000;   // the tests after this one are not paused
+    }
+  });
 
   it("keeps for a reel's end what it taught, in its writer's words, and what it was made from, as the service knows it", async () => {
     // every marker who saw a reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c)

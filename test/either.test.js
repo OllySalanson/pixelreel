@@ -112,6 +112,33 @@ describe('the setting that names another writer', () => {
   });
 });
 
+describe('the pictures that fit a reel, in the service', () => {
+  const env = { PIXELREEL_TRY: '1', PIXELREEL_CRITIC: '0', PIXELREEL_MATCH: '0' };
+  const makers = (more = {}) => reelMakers({ ...env, ...more }, { store: new DiskStore(join(tmp, 'hints')), client: () => fakeClaude(JSON.stringify(tea)) });
+
+  it('are chosen by Claude Haiku and the bank\'s own lookup, of the real bank, or by the lookup alone, or none', async () => {
+    const claude = fakeClaude(JSON.stringify(tea));
+    const { writer } = await reelMakers({ ...env, PIXELREEL_HINTS: 'lookup' }, { store: new DiskStore(join(tmp, 'hints')), client: () => claude });
+    await writer(notes('Why do the courts have juries?'));
+    assert.match(claude.asked[0].messages[0].content, /Pixel Reel has pictures of these, among others: courthouse\b/);
+    assert.ok(writer.made.hints.lookUp);
+    assert.equal(writer.made.hints.choose, undefined, 'the lookup alone');
+    const { writer: both } = await makers();
+    assert.equal(both.made.hints.choose.model, 'claude-haiku-5-5', 'Claude Haiku unless told otherwise');
+    assert.ok(both.made.hints.lookUp);
+    assert.equal(typeof both.ahead, 'function');
+    assert.equal((await makers({ PIXELREEL_HINTS: '0' })).writer.made.hints, undefined);
+    assert.equal((await makers({ PIXELREEL_PICTURES: 'cards' })).writer.made.hints, undefined, 'the cards are told what they always were');
+  });
+
+  it('are the same for the other writer, so that a reel it hands over is told them as it was', async () => {
+    const { writer } = await makers({ PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY });
+    assert.ok(writer.made.other.hints.lookUp);
+    assert.deepEqual(writer.made.other.hints, writer.made.hints);
+    assert.equal(typeof writer.ahead, 'function', 'begun once for both');
+  });
+});
+
 describe('a request through OpenRouter', () => {
   it('asks only for hosts that keep nothing and train on nothing, with no other to fall back on', () => {
     const request = requestOf({ model: EMBER, max_tokens: 16000, output_config: { effort: 'low' }, system: [{ type: 'text', text: 'You write reels.', cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: 'tea' }] });

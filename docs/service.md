@@ -73,6 +73,10 @@ npm run service
 | `PIXELREEL_PICK` | on, with the look | `0` turns the picker off: the look is shown only the pictures named in a thing's own words, so a wyvern finds no dragon. |
 | `PIXELREEL_PICK_PER_DAY` | `1000` | How many reels the picker picks for in a day, which bounds what it costs: about a fifth of a US cent a pick. |
 | `PIXELREEL_PICK_MODEL` | `claude-haiku-5-5` | The model that picks, from every picture's name, the few that might stand in for a thing (`service/picker.mjs`). |
+| `PIXELREEL_HINTS` | on, with the stage and Make it right here | Whoever writes a website reel is told the picture bank's pictures that fit it, by name, chosen by Claude Haiku and the bank's own lookup. `lookup` is the lookup alone, which is free, as is a service without a credential for the Claude API; `0` tells it none. See [bank.md](bank.md), "Told the pictures that fit, before it writes". |
+| `PIXELREEL_HINTS_PER_DAY` | `1000` | How many reels Claude Haiku chooses pictures for in a day, which bounds what it costs: about a twentieth of a US cent a reel, three quarters of a cent where nobody's reel came in the hour before. Past it, the lookup alone chooses. |
+| `PIXELREEL_HINTS_MODEL` | `claude-haiku-5-5` | The model that chooses, at low effort. |
+| `PIXELREEL_HINTS_WAIT_MS` | `1000` | How much longer a writer waits for Claude Haiku's choice once it is ready to write, which its visitor waits too; it takes the names written by then. |
 | `PIXELREEL_DRAW` | off | Nothing is drawn while a visitor waits (16 Dec 2026): what the bank lacks goes on the list of pictures wanted (`npm run bank -- wanted`). `1` brings back the drawer as before: what the look does not match is drawn while Peter records, on the service's Claude key, and no picture stands in. See [bank.md](bank.md). |
 | `PIXELREEL_DRAW_PER_DAY` | `200` | With `PIXELREEL_DRAW=1`, how many pictures the drawer draws in a day, which bounds what it costs: about 7 US cents a picture. Past it, a missing thing keeps its card until tomorrow. |
 | `PIXELREEL_DRAW_MODEL` | `claude-sonnet-5-5` | With `PIXELREEL_DRAW=1`, the model that draws, as hard as `DRAW` in `service/drawer.mjs` says. |
@@ -1257,10 +1261,11 @@ Claude's connector is told in hours ("Try again in 3 hours, after midnight UTC."
 and `dayStart` (`service/tally.mjs`) are the one switch to count the visitor's own day instead. Set
 wrongly, the service says so in its log at start ("no campaign days: ...") and every day
 keeps the usual number; set rightly, its start line says the campaign's number and days.
-The critic, the look and the picker have their own day's limits (`PIXELREEL_CRITIC_PER_DAY`,
-100 looks, and `PIXELREEL_MATCH_PER_DAY` and `PIXELREEL_PICK_PER_DAY`, 1000 reels each), which a
-campaign does not raise: past them a reel is still made, without the critic's look or with a
-plain card where a picture was missing.
+The critic, the look, the picker and the choice of pictures that fit have their own day's limits
+(`PIXELREEL_CRITIC_PER_DAY`, 100 looks, and `PIXELREEL_MATCH_PER_DAY`, `PIXELREEL_PICK_PER_DAY`
+and `PIXELREEL_HINTS_PER_DAY`, 1000 reels each), which a campaign does not raise: past them a
+reel is still made, without the critic's look, with a plain card where a picture was missing,
+or told only the pictures the bank's own lookup finds.
 
 **A GitHub repository is read by the service, from GitHub's API.** GitHub answers Claude's
 page reader with "too many requests" for its own pages (github.com), so a link to a repository
@@ -2486,6 +2491,10 @@ keep them for an hour; each read starts the time again.
 - **The picker** keeps for an hour its words and the name of every picture there is, about
   17,000 tokens on Claude Haiku, sorted so they are the same to the byte while the bank is
   (`service/picker.mjs`). It is asked only for a reel that lacks a picture.
+- **The choice of pictures that fit a reel** keeps for an hour its words and every picture's
+  name, about 31,000 tokens on Claude Haiku, sorted the same way (`service/hints.mjs`): a reel
+  costs about a twentieth of a US cent where they were kept, and three quarters of a cent where
+  they were not, once an hour at most.
 
 Measured on 16 December 2026, the same three questions made into reels one after another on a
 local service, twice, the calls priced at the API's prices with and without the marks: the

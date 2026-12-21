@@ -182,7 +182,7 @@ export function loginClient(stage, ask) {
     return self;
   };
   const countTokens = async () => { throw new Error('claude -p cannot count tokens: only a PDF needs that, and no reel made here is of one'); };
-  return { messages: { create: call, countTokens }, beta: { messages: { create: call, stream } } };
+  return { messages: { create: call, countTokens, stream }, beta: { messages: { create: call, stream } } };
 }
 
 /**

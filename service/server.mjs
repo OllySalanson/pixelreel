@@ -468,9 +468,13 @@ async function handleTry(req, res, context) {
   // Let in, past the robot check and with their hour allowing it: none kept for its words, one may be for a question that
   // means the same, which Claude Haiku is asked (alike.mjs). Given one, nothing is written, so nothing they were let in for is
   // counted; none, what checking cost is counted with the reel made instead.
+  // The pictures that fit it are begun now, for its writer (hints.mjs), so that choosing them takes its time while this is
+  // decided; and stopped if it is not written after all, so that nothing more is paid for them.
+  const notWritten = writer.ahead?.(source);
   if (keepable) {
     const { kept } = await giveKept(true);
     if (kept) {
+      notWritten?.();
       led?.(null);
       limits?.tries.undo(tried);
       context.door?.release(admitted);
@@ -487,6 +491,7 @@ async function handleTry(req, res, context) {
       owned: true, from, made, language: source.language, narrator: source.narrator, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
+    notWritten?.();
     led?.(null);
     limits?.tries.undo(tried);   // nothing has reached Claude yet
     context.door?.release(admitted);
