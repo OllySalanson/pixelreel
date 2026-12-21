@@ -170,15 +170,16 @@ ready").
 
 What it did, in a trial on 240 of the saved reels' questions (21 Dec 2026): Claude Sonnet wrote
 each reel each way, and a fresh Claude read every reel blind, not knowing which way it was
-written, for things shown as something else ("near pictures"); each figure is the average of
-its readings. Told no pictures, the reels showed 79 near pictures, 68 of them where the bank had
-the real thing, and 16 plain cards. Told the lookup's alone, 64 (49) and 12. Told Claude
-Haiku's and the lookup's, Claude Haiku waited for until it was done, 43 (32) and 5. As here,
-with Claude Haiku's names taken as they stood 1.2 seconds after it was begun (the writer's
-second, after the 0.2 to 0.4 seconds the service takes to look for a kept reel and begin the
-visitor's: six calls to the store), 38 (23) and 9, at an hour when its first names came after
-0.8 seconds. When they came after 1.1 seconds, a second's wait with no head start gave it almost
-none, and the reels were no better than told nothing (77 near pictures). The bank's pictures in a
+written, for things shown as something else ("near pictures"), up to four times. Told no
+pictures, the reels showed 84 near pictures, 73 of them where the bank had the real thing, and
+16 plain cards. Against those, in the same readings: told the lookup's alone, 81 in 100 of the
+near pictures (70 in 100 where the bank had the real thing) and 12 cards; Claude Haiku's and the
+lookup's, Claude Haiku waited for until it was done, 52 (46) and 5. As here, with Claude Haiku's
+names taken as they stood 1.2 seconds after it was begun (the writer's second, after the 0.2 to
+0.4 seconds the service takes to look for a kept reel and begin the visitor's: six calls to the
+store), 48 (32) and 9, at an hour when its first names came after 0.8 seconds. When they came
+after 1.1 seconds, a second's wait gave it almost none: 94 (86) and 22, as good as nothing; a
+second and a half's (`PIXELREEL_HINTS_WAIT_MS=1500`) gave 40 (24) and 6. The bank's pictures in a
 reel went from 3.1 to 5.9, and its writer's request grew by 100 to 200 tokens.
 
 ## Places
