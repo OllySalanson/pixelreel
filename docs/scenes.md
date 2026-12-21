@@ -248,7 +248,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `waiter`, `scout`, `witch`, `friar`, `tennis`, `ninja`, `clown`, `jockey`, `conductor`, `skier`,
   `hiker`, `fairy`, `vampire`, `basketball`, `trench-coat`, `ice-hockey`, `chinese-emperor`,
   `burglar`, `thai-dance`, `bellhop`, `gondolier`, `janitor`, `rock-star`, `violinist`, `sheriff`,
-  `shepherd`, `skeleton`, `mummy`, `mermaid`, `weightlifter`, `rugby` or `blacksmith` (`WEARS` in
+  `shepherd`, `skeleton`, `mummy`, `mermaid`, `weightlifter`, `rugby`, `blacksmith`, `gardener`,
+  `golfer`, `butcher`, `robot-costume`, `pumpkin-costume` or `reindeer-costume` (`WEARS` in
   `src/library.js`: each is put together from the person's own rows, so it fits every person, and
   `npm run library -- outfits --look` shows them all to two readers who are not told their names, as
   the bank's pictures are).

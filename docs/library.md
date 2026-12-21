@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (139 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (145 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -102,10 +102,17 @@ officer) and an Orthodox priest in a kamilavka (read as a priest, a Victorian un
 graduate). So were a dashiki and kufi (read as flamenco dress, then as kente cloth), a wise man of
 the nativity with a crown and a gift (read as a king or a queen), a Sikh dastar (read as a pumpkin
 costume in orange and as a surgeon's cap in blue) and a Jewish prayer shawl and kippah (read as
-ancient Egyptian dress or a sailor's). Held back too: a golfer with a club and a bag of clubs (read
-as a skier or Nordic walking), a hairdresser in black with scissors and a hairdryer (read as a
-magician) and a singer at a microphone stand in a sequinned top (read as a tourist in a Hawaiian
-shirt, fishing).
+ancient Egyptian dress or a sailor's). A golfer with a club and a bag of clubs was read as a skier
+or Nordic walking, and in a flat cap, an argyle sweater and plus-fours as a cowboy; one with a
+single club and a ball is known. A butcher in a boater was read as a barbershop singer, and is known
+with a string of sausages instead. Held back too: a singer at a microphone stand (in red sequins
+read as a tourist in a Hawaiian shirt, fishing; in black with silver sequins and a musical note, as
+a musician or a performer, not a singer), a hairdresser with scissors and a hairdryer (read as a
+magician in black, a painter in teal), a skateboarder with the board upright at the side (read as an
+archer), a juggler (read as a jester), a saxophonist (read as a musician, not more), a tailor with a
+tape measure round the neck (read as a waiter or a bandleader), a gymnast with a ribbon (read as
+holding a sparkler) and a teacher in a cardigan with a book and a pointer (read as an explorer with
+a torch).
 
 ## What happens
 
