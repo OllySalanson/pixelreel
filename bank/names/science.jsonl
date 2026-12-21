@@ -288,7 +288,7 @@
 {"name":"antimatter-trap","says":"metal cylinder ringed with magnet coils, holding a glowing particle inside","words":["penning trap","particle trap"]}
 {"name":"particle-detector","says":"huge round barrel-shaped detector of layered rings, like at CERN","words":["physics detector"]}
 {"name":"flash-of-light","says":"bright white and yellow starburst flash of light","words":["energy flash","bright flash","light flash"]}
-{"name":"flywheel","says":"heavy round metal wheel spinning on an axle","words":["heavy flywheel"]}
+{"name":"flywheel","says":"heavy round metal wheel spinning on an axle","words":["heavy flywheel","spinning flywheel","energy wheel"]}
 {"name":"colour-filter","says":"a square of see-through red coloured plastic film in a thin frame","words":["color filter","coloured filter","lighting gel","colour gel","light filter"]}
 {"name":"buckyball","says":"a C60 carbon molecule: a ball of linked hexagons and pentagons like a football","words":["football molecule","buckminsterfullerene","fullerene","c60 molecule"]}
 {"name":"sugar-solution","says":"a glass beaker of clear liquid with sugar grains dissolving in it","words":["sugar water","sugary water","glucose solution"]}
@@ -300,3 +300,4 @@
 {"name":"nutrient-broth","says":"a glass flask of pinkish nutrient liquid used for growing cells","words":["nutrient liquid","growth medium","culture medium","cell growth liquid"]}
 {"name":"quark-particle","says":"tiny glowing coloured ball, a subatomic particle","words":["quark","quarks"]}
 {"name":"ratchet-and-pawl","says":"a toothed wheel with a small hinged catch that locks it turning one way","words":["ratchet pawl","pawl","ratchet wheel","locking pawl"]}
+{"name":"anatomy-chart","says":"a poster showing the inside of a body","words":["anatomy poster","body chart","body diagram"]}

@@ -322,7 +322,7 @@
 {"name":"starch-powder","says":"a small heap of fine white starch powder with a scoop","words":["starch","cornflour","cornstarch","potato starch"]}
 {"name":"king-cake","says":"a ring cake with a tiny toy hidden inside, eaten at Epiphany","words":["kings cake","galette des rois","rosca de reyes","three kings cake","epiphany cake"]}
 {"name":"saffron-bun","says":"a yellow S-shaped bun eaten on St Lucia's Day","words":["saint bun","lucia bun","st lucia bun","lussekatt","lussekatter"]}
-{"name":"hot-punch","says":"a warm fruit drink served at Christmas time","words":["ponche","ponche navideno","warm punch","fruit punch","christmas punch"]}
+{"name":"hot-punch","says":"a warm fruit drink served at Christmas time","words":["ponche","ponche navideno","warm punch","fruit punch","christmas punch","punch cup","punch mug"]}
 {"name":"shortbread","says":"a crumbly butter biscuit from Scotland","words":["shortbread biscuit","shortbread finger","scottish shortbread","petticoat tails"]}
 {"name":"tteok","says":"Korean rice cakes: white chewy cylinders on a plate","words":["korean rice cake","korean rice cakes","garaetteok"]}
 {"name":"gelatine-packet","says":"small paper sachet of powdered gelatine","words":["gelatin packet","gelatine","gelatin","packet of gelatine"]}
@@ -330,3 +330,15 @@
 {"name":"jar-of-capers","says":"small glass jar of tiny round green capers in brine, with a lid","words":["caper jar","capers jar"]}
 {"name":"liquid-whey","says":"glass jug of thin pale yellow-green whey liquid strained from curds","words":["whey","milk whey"]}
 {"name":"blue-spirulina-powder","says":"a small bowl heaped with bright blue spirulina powder","words":["blue spirulina","phycocyanin powder"]}
+{"name":"jaggery","says":"a lump of brown cane sugar","words":["gur","jaggery block","cane sugar lump","palm sugar","panela"]}
+{"name":"jar-of-peppers","says":"a glass jar full of pickled peppers","words":["pickled peppers","jar of pickled peppers"]}
+{"name":"chocolate-coin","says":"a chocolate coin wrapped in gold foil","words":["gelt","gelt coin","hanukkah gelt","chocolate money","foil coin"]}
+{"name":"pan-de-muerto","says":"a sweet round bread with bone shapes on top","words":["bread of the dead","day of the dead bread","dead bread"]}
+{"name":"pumpkin-pie","says":"an orange pie made with pumpkin","words":["pumpkin tart","thanksgiving pie"]}
+{"name":"cranberry-sauce","says":"a red berry sauce eaten with turkey","words":["cranberry jelly","cranberry relish"]}
+{"name":"sweet-box","says":"a box of Indian sweets given as a gift","words":["sweets box","mithai box","box of sweets","diwali sweets box"]}
+{"name":"buffet","says":"a long table of dishes to help yourself from","words":["buffet table","self service food","all you can eat","smorgasbord"]}
+{"name":"sadya","says":"a big meal served on a banana leaf","words":["feast","onam sadya","onam feast","banana leaf meal","kerala feast"]}
+{"name":"tikoy","says":"a sticky sweet rice cake for Chinese New Year","words":["nian gao","new year cake","sticky rice cake","glutinous rice cake"]}
+{"name":"ghee","says":"a jar of golden melted butter","words":["clarified butter","desi ghee","ghee jar"]}
+{"name":"bibingka","says":"a rice cake baked on a banana leaf","words":["bibingka rice cake","filipino rice cake","baked rice cake"]}

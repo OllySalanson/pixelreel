@@ -332,9 +332,14 @@
 {"name":"grease-spot","says":"a see-through oily grease stain on a white sheet of paper","words":["grease stain","greasy mark","oily stain","oil stain"]}
 {"name":"fabric-fibres","says":"a small fluffy tangle of loose coloured cloth fibres, like lint","words":["fibre","fibres","cloth fibres","lint","fluff"]}
 {"name":"one-way-mirror","says":"a large dark shiny glass window set in a wall, reflecting the room","words":["two way mirror","observation window"]}
-{"name":"ashtray","says":"round glass ashtray with a stubbed-out cigarette end","words":["cigarette ashtray"]}
+{"name":"ashtray","says":"round glass ashtray with a stubbed-out cigarette end","words":["cigarette ashtray","cigarette tray","ash dish"]}
 {"name":"kinara","says":"a wooden holder for seven candles lit at Kwanzaa","words":["kwanzaa candle holder","kwanzaa candles","seven candle holder","kinara candle"]}
 {"name":"kalash","says":"a brass pot topped with mango leaves and a coconut","words":["kalasha","kalash pot","kumbh","purna kumbha","holy pot"]}
 {"name":"tree-stand","says":"a stand with a water bowl that holds up a Christmas tree","words":["christmas tree stand","tree holder","tree base"]}
 {"name":"advent-wreath","says":"a ring of greenery with four candles for Advent","words":["advent ring","advent candles","advent crown"]}
 {"name":"nail-lamp","says":"small curved white uv lamp you put a hand under to dry nail polish","words":["uv nail lamp","gel nail lamp","nail dryer"]}
+{"name":"paper-tissue","says":"a soft paper for blowing your nose","words":["paper hanky","facial tissue","nose tissue"]}
+{"name":"mkeka-mat","says":"a woven straw mat used at Kwanzaa","words":["mkeka","kwanzaa mat","woven straw mat"]}
+{"name":"star-lantern","says":"a star-shaped paper lantern hung at Christmas","words":["parol","christmas star lantern","paper star","star lamp"]}
+{"name":"silver-bowl","says":"a shiny metal bowl for pouring water","words":["songkran bowl","khan bowl","metal water bowl"]}
+{"name":"cigar","says":"a fat roll of tobacco leaf for smoking","words":["cuban cigar","cheroot","smoking cigar"]}

@@ -260,7 +260,7 @@
 {"name":"rifle","says":"a plain long rifle lying sideways, wooden stock and dark metal barrel","words":["army rifle","long gun","rifle gun","hunting rifle","assault rifle"]}
 {"name":"missile","says":"a plain grey military missile on its side, pointed nose and small tail fins","words":["ballistic missile","cruise missile","guided missile","rocket missile","warhead"]}
 {"name":"handgun","says":"a plain black handgun lying sideways, pointing left","words":["pistol","gun","firearm"]}
-{"name":"bullet","says":"one brass bullet cartridge with a copper tip, standing upright","words":["bullets","gun bullet"]}
+{"name":"bullet","says":"one brass bullet cartridge with a copper tip, standing upright","words":["bullets","gun bullet","gun round","bullet round","ammo","gun shell"]}
 {"name":"gun-trigger","says":"close view of a gun's trigger inside its curved trigger guard","words":["trigger"]}
 {"name":"maiden-statue","says":"stone statue of a robed maiden holding a sheaf of wheat","words":["statue of a maiden","virgo maiden"]}
 {"name":"bomb-fuze","says":"the small timer device screwed into the nose of a bomb","words":["bomb fuse","fuze","bomb timer fuse"]}
@@ -271,3 +271,9 @@
 {"name":"empty-bullet-casing","says":"an empty brass cartridge case with no bullet in it","words":["bullet casing","shell casing","spent cartridge","cartridge case","brass casing"]}
 {"name":"ammunition-magazine","says":"a curved metal box magazine that holds rifle rounds","words":["ammo magazine","gun magazine","rifle magazine","ammo clip"]}
 {"name":"iron-bloom","says":"a rough spongy glowing lump of raw iron from an old furnace","words":["bloom of iron","bloomery iron","raw iron lump"]}
+{"name":"nuclear-bomb","says":"a huge bomb that splits atoms","words":["atomic bomb","atom bomb","nuke","hydrogen bomb"]}
+{"name":"poison-jar","says":"a small pot of poison paste","words":["poison pot","pot of poison","poison paste jar"]}
+{"name":"constitution-book","says":"the big book of a country's main laws","words":["constitution","national constitution","book of the constitution"]}
+{"name":"servant-bell","says":"a row of bells that called servants in big houses","words":["servants bells","bell board","call bell"]}
+{"name":"telegram","says":"a paper message sent by telegraph","words":["telegraph message","cable message","telegram slip"]}
+{"name":"palm-leaf-manuscript","says":"an old book written on strips of palm leaf","words":["palm leaf book","ola leaf","olai","tala patra"]}

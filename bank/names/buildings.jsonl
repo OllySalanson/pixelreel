@@ -257,7 +257,7 @@
 {"name":"lift-floor-dial","says":"half-moon dial with a pointer showing which floor a lift is on","words":["floor dial","floor indicator","lift floor indicator","elevator floor indicator"]}
 {"name":"room-ceiling","says":"corner of a white plaster room ceiling seen from below, with coving","words":["ceiling"]}
 {"name":"metal-wall","says":"a flat wall of grey riveted steel panels","words":["steel wall"]}
-{"name":"cofferdam","says":"ring of steel sheet walls standing in a river, pumped dry inside","words":[]}
+{"name":"cofferdam","says":"ring of steel sheet walls standing in a river, pumped dry inside","words":["temporary dam","water barrier wall"]}
 {"name":"gun-shop","says":"a shop that sells guns","words":["gun seller","gun store","weapons shop","arms shop"]}
 {"name":"dental-surgery","says":"a building where dentists look after teeth","words":["dental clinic","dental office","dental practice","dentist","dentists"]}
 {"name":"pandal","says":"a big decorated tent built for Durga Puja","words":["puja pandal","durga puja pandal","marquee","shamiana"]}
@@ -268,3 +268,10 @@
 {"name":"seismic-base-isolator","says":"a squat cylinder of rubber and steel layers set under a building column","words":["rubber bearing","base isolator","seismic isolator","rubber isolator","earthquake bearing"]}
 {"name":"roof-snow-guard","says":"a sloping roof edge with small metal brackets holding back snow","words":["snow guard","snow guards","snow stop"]}
 {"name":"caisson-shaft","says":"cutaway of a concrete tube sunk down through mud to rock below","words":["caisson","foundation caisson","bridge caisson"]}
+{"name":"nail-salon","says":"a shop where people get their nails painted","words":["nail bar","nail shop","manicure salon","nail parlour"]}
+{"name":"brick-kiln","says":"a big oven with a tall chimney for baking bricks","words":["brick oven","brickworks","bhatta"]}
+{"name":"bank-building","says":"a big stone bank with pillars","words":["bank branch","high street bank"]}
+{"name":"school-building","says":"a building where children go to school","words":["schoolhouse","primary school"]}
+{"name":"shop-window","says":"a big shop front window full of things to buy","words":["store window","display window","shop front"]}
+{"name":"wigwam","says":"a round hut of bark and bent poles","words":["wetu","wickiup","bark hut","dome lodge"]}
+{"name":"prison-wall","says":"a tall grey wall with wire round a prison","words":["jail wall","prison fence","perimeter wall"]}

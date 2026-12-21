@@ -278,3 +278,10 @@
 {"name":"shock-absorber","says":"a metal piston cylinder wrapped in a coil spring, as on a car","words":["shock absorbers","suspension damper","car shock absorber"]}
 {"name":"cockpit-instrument-panel","says":"a plane's panel of round dials and small screens","words":["cockpit instruments","flight instruments","cockpit dials","aircraft instruments","plane instrument panel"]}
 {"name":"helicopter-tail-rotor","says":"a helicopter's tail boom end with its small side spinning rotor","words":["tail rotor","anti torque rotor"]}
+{"name":"parade-float","says":"a decorated lorry in a parade","words":["float","carnival float","festival float"]}
+{"name":"stealth-jet","says":"a flat pointy war plane that radar cannot see","words":["stealth fighter","stealth aircraft"]}
+{"name":"army-jeep","says":"a small open army car for rough ground","words":["jeep","military jeep","army car","army four by four"]}
+{"name":"felucca","says":"a wooden sailing boat on the Nile","words":["nile boat","felucca boat","egyptian sailing boat"]}
+{"name":"safari-truck","says":"an open-top truck for looking at wild animals","words":["safari jeep","safari car","game drive vehicle"]}
+{"name":"snake-boat","says":"a very long thin race boat from Kerala","words":["chundan vallam","kerala race boat","vallam kali boat"]}
+{"name":"ornithopter","says":"a flying machine with flapping wings","words":["thopter","flapping wing aircraft","flapping wing plane"]}

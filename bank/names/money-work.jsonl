@@ -162,3 +162,8 @@
 {"name":"aid-supplies-box","says":"an open cardboard box packed with food tins, water bottles and medicine","words":["box of supplies","supplies box","aid box","aid supplies","relief supplies"]}
 {"name":"fruit-cart","says":"a street cart piled with fruit to sell","words":["fruit barrow","fruit seller cart","fruit stall cart","street fruit cart"]}
 {"name":"alms-box","says":"a church box where people put money for the poor","words":["poor box","collection box","church box"]}
+{"name":"naira-sign","says":"the sign for Nigerian money","words":["naira symbol","nigerian naira sign"]}
+{"name":"cash-machine","says":"a machine in a wall that gives out money","words":["atm","hole in the wall","bank machine"]}
+{"name":"bull-statue","says":"a bronze statue of a charging bull","words":["stock market bull","bronze bull"]}
+{"name":"rand-coin","says":"a South African coin","words":["rand","south african rand","south african coin"]}
+{"name":"peso-coin","says":"a Philippine coin","words":["peso","philippine peso","piso coin"]}
