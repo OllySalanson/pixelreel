@@ -1,6 +1,7 @@
 // The critic: before anyone watches a reel, its pictures are looked at. First the free checks,
 // rules a computer can test in no time (a label too long to sit under its thing, a move whose
-// cue Peter never says, a person who moves spot between scenes, a second sun, rings through a label). Then one look: Claude is shown
+// cue Peter never says, a person who moves spot between scenes, a second sun, rings through a label, a label that says a
+// thing is wet or hot when nothing shows it). Then one look: Claude is shown
 // each scene drawn as it will play, once near the end of its line, with what Peter says, and mends any picture that shows
 // the wrong thing, a thing standing for something it is not, or anything hard to read. It works
 // while Peter records, and may change pictures only: never a word, so the recording stands.
@@ -10,7 +11,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { reelFromData } from '../src/format.js';
 import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
-import { SPOTS } from '../src/stage.js';
+import { PEOPLE } from '../src/library.js';
+import { CAST, SPOTS } from '../src/stage.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { centsOf } from './costs.mjs';
 import { drawScenes } from './frames.mjs';
@@ -28,6 +30,57 @@ const SKY_HAS = { outside: 'sun' };
 
 /** The words of `cue` that Peter must say, in order, for its move to be timed to them. */
 const plainWords = (text) => spokenWords(text).map((w) => w.word);
+
+/**
+ * How a thing is that a move can show, by the words a label says it with: the moves that show it on thing `id`, the first
+ * the one to add, and the things whose pictures are that way already (a cloud is wet, a sun hot), by a word of their
+ * names. A label alone cannot: the bank's plain grey rock labelled "Wet stone", standing for the wet things wrinkly
+ * fingers grip, was read as a whetstone, a stone for sharpening knives (20 Dec 2026), and reels written for real
+ * questions put "Hot pan", "Collapsed building" and "Lit tree" under a plain pan, a whole block of flats and a dark tree.
+ * A cloud labelled "Damp air" is left alone: rain from it would say it rains. So is a label that says it of something else
+ * than the thing (its id or its picture, by name): the Earth labelled "Cracked shell" was broken to pieces by the critic,
+ * which teaches that it fell apart.
+ */
+export const SHOWN_BY = [
+  {
+    words: ['wet', 'damp', 'soaked', 'soaking', 'soggy', 'dripping', 'drenched', 'sodden'], how: 'wet', shows: 'water drips from it',
+    by: [(id) => ({ do: 'fall', what: 'rain', on: id })],
+    already: ['cloud', 'clouds', 'fog', 'mist', 'steam', 'water', 'rain', 'sea', 'wave', 'waves', 'river', 'lake', 'pond', 'puddle', 'ocean', 'drop', 'droplet', 'droplets', 'pool', 'bath', 'shower', 'splash', 'dew', 'sweat', 'tear', 'tears', 'waterfall', 'fountain', 'swamp', 'marsh']
+  },
+  {
+    words: ['hot', 'boiling', 'steaming', 'scalding', 'sizzling'], how: 'hot', shows: 'steam rises from it',
+    by: [(id) => ({ do: 'rise', on: id }), (id) => ({ do: 'glow', on: id }), (id) => ({ do: 'burn', on: id })],
+    already: ['fire', 'flame', 'flames', 'sun', 'lava', 'magma', 'volcano', 'campfire', 'bonfire', 'candle', 'steam']
+  },
+  {
+    words: ['burning', 'blazing', 'alight', 'flaming'], how: 'burning', shows: 'flames catch on it',
+    by: [(id) => ({ do: 'burn', on: id })],
+    already: ['fire', 'flame', 'flames', 'campfire', 'bonfire', 'candle', 'torch']
+  },
+  {
+    words: ['broken', 'cracked', 'smashed', 'shattered', 'collapsed', 'collapsing', 'crumbling'], how: 'broken', shows: 'it cracks and falls to pieces',
+    by: [(id) => ({ do: 'break', who: id })],
+    already: ['rubble', 'ruin', 'ruins', 'wreck', 'wreckage', 'debris', 'crack', 'pothole']
+  },
+  {
+    words: ['lit', 'glowing', 'shining'], how: 'lit', shows: 'it lights up',
+    by: [(id) => ({ do: 'glow', on: id }), (id) => ({ do: 'pulse', on: id })],
+    already: ['lamp', 'bulb', 'lightbulb', 'light', 'lights', 'torch', 'candle', 'lantern', 'lighthouse', 'sun', 'star', 'stars', 'fire', 'flame', 'neon']
+  }
+];
+
+/** Words a label may say beside how a thing is, and still be about that thing: "Warm and wet", "Very hot". */
+const SAID_WITH = new Set(['a', 'an', 'the', 'and', 'very', 'so', 'too', 'still', 'all', 'now', 'warm', 'cold', 'it', 'its', 'is', 'gets', 'got', 'getting', 'gone', 'your', 'my', 'our', 'their']);
+
+/** A word as one of a thing: "stones" is stone, "boxes" box. */
+const oneOf = (word) => word.replace(/(?<=[^s])e?s$/, '');
+
+/** Whether `move` (a stage's) shows thing `id` as `shown` (one of SHOWN_BY) says: rain over the whole stage wets everything on it. */
+const shows = (move, shown, id) => shown.by.some((by) => {
+  const wanted = by(id);
+  return move?.do === wanted.do && (wanted.what === undefined || move.what === wanted.what)
+    && ((move.on ?? move.who) === id || (wanted.do === 'fall' && move.on === undefined));
+});
 
 /**
  * The free checks: what is wrong with a reel's pictures that a rule can tell, as plain sentences
@@ -60,6 +113,19 @@ export function freeChecks(raw, { widthOf = (text, size) => text.length * size *
       const on = m.do === 'pulse' ? p.things.find((th) => th.id === m.on) : null;
       if (on?.up && on.label) found.push(`${where}: the rings of the pulse on "${on.id}" run through its label "${on.label}", as it is up; stand it on the ground, or leave out its label or the pulse`);
     }
+    // a label that says how a thing is, which its picture does not show and no move shows either: the move that would
+    for (const th of p.things) {
+      if (typeof th.label !== 'string' || typeof th.is !== 'string' || CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is)) continue;
+      const words = (text) => text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+      const said = new Set(words(th.label)), named = new Set(words(th.is)), itself = new Set([...words(th.is), ...words(th.id)].map(oneOf));
+      // "Wet stone" on a stone, "Hot pan" on a pan; never "Cracked shell" on the Earth or "Burning fuel" on a factory
+      if ([...said].some((w) => !SHOWN_BY.some((shown) => shown.words.includes(w)) && !SAID_WITH.has(w) && !itself.has(oneOf(w)))) continue;
+      for (const shown of SHOWN_BY) {
+        const word = shown.words.find((w) => said.has(w));
+        if (!word || [...shown.words, ...shown.already].some((w) => named.has(w)) || p.moves.some((m) => shows(m, shown, th.id))) continue;
+        found.push(`${where}: "${th.id}" is labelled "${th.label}", but its picture (${th.is.replace(/-/g, ' ')}) does not look ${shown.how}, and a label cannot make it so. If the label says the ${th.is.replace(/-/g, ' ')} itself is ${shown.how}, show it with ${JSON.stringify(shown.by[0](th.id))} and a cue, so ${shown.shows}`);
+      }
+    }
     // the same person or thing, by its label, keeps its spot from scene to scene
     for (const th of p.things) {
       if (!th.label || th.up) continue;
@@ -85,6 +151,7 @@ Your job is to catch what a viewer would notice in the second or two a picture i
 A fault is only one of these:
 - a thing that is not what Peter says it is, or stands for something it is not (a spanner for a compressor, a house for a computer, a cross on something that is not wrong);
 - a thing with the right word but the wrong kind of thing for the scene: its label or name fits what Peter says, but the picture shows another thing that word can mean (a siren's flashing blue light in a scene about why the sky is blue, a traffic light for the red light of a sunset, a stingray for a ray of sunlight). Judge by what the picture shows, not by its name;
+- a thing whose label says how it is (wet, hot, broken, burning, lit) while its picture shows it plain and no move shows it: a plain grey rock labelled "Wet stone", for the wet things wrinkly fingers grip, is read as a whetstone, a stone for sharpening knives;
 - something a viewer cannot make out: floating where it should stand, overlapping, cut off, or a label running into another or crossed by rings or lines;
 - a second of something the place shows already, such as a sun on the grass under the sky's own;
 - a person shown as someone they are not, or the same person jumping spots between scenes for no reason;
@@ -96,6 +163,7 @@ How to mend:
 - Every thing Peter talks about in a scene stays in its picture. Never turn a stage into a card, or a card into a stage.
 - You may use only the library's things, the icons, and the pictures this reel has already (the names in its "drawings"). If the right thing is not among them, leave the picture as it is and put the thing's plain name in "wishes": a near thing in its place is worse than what the writer chose.
 - But a thing of the wrong kind for its scene (above) never stays, whether it stands on the stage (its "is") or a move sends it (its "what"): swap its name for a library thing, an icon or a picture this reel has that shows what the scene means, and if none does, for a few plain words that say what the scene means ("blue light", "sunbeams"), and give a thing that stands a short "label" too. The reel then shows the picture bank's picture of those words, if it has one, or else a plain card with them. Put those words in "wishes" too. A plain card with the right name teaches nothing wrong; the wrong kind of thing does.
+- A thing whose label says how it is: keep the thing and its label, and add the move that shows it, cued to the words Peter says about it (the free checks name it): rain falling from it for wet, steam rising for hot, or it breaks, burns or glows. Only where the label says it of the thing the picture is: a factory labelled "Burning fuel" is not on fire, and the Earth labelled "Cracked shell" does not fall to pieces, so leave those as they are.
 - Change pictures only: never a scene's title, caption or say, and never the number or order of the scenes.
 
 Reply with one JSON object and nothing else: {"faults": ["scene 2: ...", ...], "pictures": [one entry for each scene, in order: for a scene you mend, its mended picture; for every other scene, its own picture copied exactly as it is], "wishes": [short names of things a picture needed that it could not have, such as "tube map"]}. If nothing is wrong, reply {"faults": [], "pictures": [], "wishes": []}.

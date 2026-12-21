@@ -37,9 +37,10 @@ before then hold no reels of them.
 `runs/before-bank` and `runs/bank` are the six questions on 11 Dec 2026, before the picture
 bank and with it (`--draw medium`, 115 pictures in the bank): before, the bees reel had no bee
 in it and a cat was the outline of a person.
-`runs/puzzled` is not a topic run: it is two live reels that puzzled people in the usability
-test of 12 Dec 2026, kept as the service made them (each names its link and what puzzled), for
-the critic to be tried on (`npm run bench -- look puzzled`, then `sheet puzzled puzzled-looked`):
-a second sun on the grass beside an Earth the same size, Reelie saying "Happy birthday!" when
-nobody has a birthday, and alarms ringing through their own labels. `test/critic.test.js` holds
-the free checks to finding the sun and the rings.
+`runs/puzzled` is not a topic run: it is live reels that puzzled people, two in the usability
+test of 12 Dec 2026 and a thing to try on 20 Dec 2026, kept as the service made them (each names
+where it came from and what puzzled), for the critic to be tried on (`npm run bench -- look
+puzzled`, then `sheet puzzled puzzled-looked`): a second sun on the grass beside an Earth the same
+size, Reelie saying "Happy birthday!" when nobody has a birthday, alarms ringing through their own
+labels, and a plain grey rock labelled "Wet stone" read as a whetstone. `test/critic.test.js` holds
+the free checks to finding the sun, the rings and the dry "Wet stone".

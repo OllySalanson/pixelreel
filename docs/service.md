@@ -2503,7 +2503,11 @@ prices what was kept from these log lines (`usageCents` in `scripts/bench.mjs`).
 
 While Peter records a reel, the critic (`service/critic.mjs`) looks at its pictures. First the
 free checks: a move whose cue Peter never says, a label too long for its place, the cast moving
-spots between scenes, a second sun under the sky's own, an alarm's rings through its label. Then
+spots between scenes, a second sun under the sky's own, an alarm's rings through its label, and a
+label that says a thing is wet, hot, broken, burning or lit when its picture shows it plain and no
+move shows it, with the move that would (`SHOWN_BY`): only a label about that thing ("Wet stone"
+on a stone), never one about something else ("Cracked shell" on the Earth, which the critic once
+broke to pieces), and never a picture that is so already (a cloud labelled "Damp air"). Then
 one look: Claude Haiku is shown every scene drawn once as it will play, near the end of its line,
 with what Peter says. It mends only what a viewer would notice in the second or two a picture is
 on screen (a thing standing for something it is not, something that cannot be made out, a second
@@ -2515,7 +2519,12 @@ kind of picture for its scene (a siren's blue light in a reel on why the sky is 
 light for a sunset's red light), which it swaps for a thing that shows what the scene means, or
 else a plain card: it names what the scene means ("blue light ray"), and the reel is handed the
 picture bank's picture of that if there is one, or a card with its label (`handedPictures`;
-`filled` in `service/makers.mjs` is the bank's `fill`), and the words go in its `wishes`. It changes pictures only, never a word, so the recording stands; a
+`filled` in `service/makers.mjs` is the bank's `fill`), and the words go in its `wishes`. And a
+thing whose label says how it is, where nothing shows it, is shown so by a move, the thing and its
+label kept: on 20 Dec 2026 a thing to try on why fingers go wrinkly in the bath stood the bank's
+plain grey rock, labelled "Wet stone", for the wet things wrinkled fingers grip, and a viewer read
+it as a whetstone, a stone for sharpening knives; water now drips from it (`fall`, `what` rain,
+`on` it). Steam rises from a hot pan, a collapsed building breaks, a lit tree glows. It changes pictures only, never a word, so the recording stands; a
 mended picture that would not play is dropped, and the scene keeps its own. Whatever goes wrong,
 the reel goes on as it was. Each look is logged as `critic:` with what it took.
 

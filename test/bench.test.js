@@ -57,9 +57,9 @@ test('every reel of the cards run is one the service would take', () => {
   for (const [topic, kept] of Object.entries(run)) assert.deepEqual(benchProblems(kept.reel), [], topic);
 });
 
-test('the two reels that puzzled people (usability test, 12 Dec 2026) are kept as cases, as the live service made them', () => {
+test('the reels that puzzled people (usability test, 12 Dec 2026; a thing to try, 20 Dec 2026) are kept as cases, as the live service made them', () => {
   const run = readRun('puzzled');
-  assert.deepEqual(Object.keys(run).sort(), ['landlord-safety', 'leap-years']);
+  assert.deepEqual(Object.keys(run).sort(), ['landlord-safety', 'leap-years', 'wrinkly-fingers']);
   for (const [topic, kept] of Object.entries(run)) {
     assert.match(kept.from, /^https:\/\/pixelreel\.pro\/r\/\w+$/, topic);
     assert.deepEqual(benchProblems(kept.reel), [], topic);
