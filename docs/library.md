@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (169 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (175 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -124,7 +124,14 @@ named for itself, not as a groom's, so the outfit is black tie; with a grey bow 
 business suit. A decorator spattered all over was read as a surgeon or as blue and white china, and
 is known with a few spots and a roller on a long handle. Held back as well: Mrs Claus in a red dress
 trimmed with white and a mob cap (read as Santa Claus), a bear costume (read as a reindeer) and a
-swimmer in a yellow cap (read as a construction worker in a hard hat).
+swimmer in a yellow cap (read as a construction worker in a hard hat). Held back too: a star costume
+with its points round the face (read as a banana), a town crier in a red coat and a tricorn with a
+bell and a scroll (read as a bellhop, a drum major or a ringmaster), an ice cream seller in pink
+stripes and a paper hat (read as a barbershop singer or a candy striper), a snooker player with a
+cue (read as a butler or a chimney sweep), a welder with a torch and a leather apron (read as a
+blacksmith), a traffic warden (read as a burglar or a chef), a milkman with a crate of bottles (read
+as a baker with a cake), a food delivery rider with a big box on the back (read as in an orange
+hood) and a florist with a bunch of flowers (read as a gardener).
 
 ## What happens
 
