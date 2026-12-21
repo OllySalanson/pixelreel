@@ -1,120 +1,120 @@
 {"name":"wind-turbine","says":"a wind turbine with three blades","words":["wind generator","wind power turbine"]}
 {"name":"solar-panel","says":"a solar panel tilted to the sun","words":["solar cell panel","pv panel","photovoltaic panel","solar module","solar array","solar power","solar thermal collector"]}
-{"name":"pylon","says":"an electricity pylon carrying power lines","words":["electricity pylon","power pylon","transmission tower","power line tower"]}
+{"name":"pylon","says":"an electricity pylon carrying power lines","words":["electricity pylon","power pylon","transmission tower","power line tower","electricity tower","electric pylon"]}
 {"name":"power-station","says":"a power station with tall chimneys","words":["power plant","electricity station","generating station","coal power station"]}
 {"name":"cooling-tower","says":"a wide cooling tower with steam rising","words":["power station cooling tower","steam tower"]}
 {"name":"oil-rig","says":"an oil rig standing in the sea","words":["oil platform","offshore rig","drilling platform","gas rig","offshore platform"]}
-{"name":"gas-flame","says":"a ring of blue gas flame from a hob","words":["gas hob flame","blue flame","gas ring","gas burner flame"]}
+{"name":"gas-flame","says":"a ring of blue gas flame from a hob","words":["gas hob flame","blue flame","gas ring","gas burner flame","hob flame"]}
 {"name":"heat-pump","says":"a heat pump: a box with a big fan, outside a house","words":["air source heat pump","heat pump unit"]}
 {"name":"hot-water-tank","says":"a hot water tank in its insulating jacket","words":["hot water cylinder","immersion tank","water cylinder","immersion heater tank","water heater"]}
 {"name":"thermostat","says":"a heating thermostat dial on a wall","words":["room thermostat","heating dial","heating thermostat","temperature control"]}
 {"name":"smart-meter","says":"a smart meter display showing energy use","words":["in home display","energy monitor","smart meter display","smart energy meter"]}
-{"name":"fuse-box","says":"a fuse box with a row of switches","words":["consumer unit","fuseboard","breaker box","electrical panel"]}
+{"name":"fuse-box","says":"a fuse box with a row of switches","words":["consumer unit","fuseboard","breaker box","electrical panel","breaker panel","distribution board","load center","load centre"]}
 {"name":"light-switch","says":"a light switch on a wall","words":["wall switch","switch","rocker switch"]}
 {"name":"pipe","says":"a length of copper pipe with a bend","words":["water pipe","copper pipe","pipework","plumbing pipe","lead pipe","piping","straight pipe","water tube"]}
-{"name":"stopcock","says":"a stopcock: the tap that shuts off the water","words":["stop tap","stop valve","mains water tap","water shut off valve"]}
+{"name":"stopcock","says":"a stopcock: the tap that shuts off the water","words":["stop tap","stop valve","mains water tap","water shut off valve","main water valve"]}
 {"name":"water-tower","says":"a water tower on tall legs","words":["water tank tower","elevated water tank"]}
-{"name":"drain","says":"a drain grate in the ground","words":["drain cover","road drain","storm drain","drain grate"]}
-{"name":"radiator-key","says":"a small radiator key for bleeding radiators","words":["bleed key","radiator bleed key","radiator bleeding key"]}
+{"name":"drain","says":"a drain grate in the ground","words":["drain cover","road drain","storm drain","drain grate","storm grate"]}
+{"name":"radiator-key","says":"a small radiator key for bleeding radiators","words":["bleed key","radiator bleed key","radiator bleeding key","rad key","bleeding key"]}
 {"name":"pressure-gauge","says":"a pressure gauge with a needle on a dial","words":["boiler pressure gauge","pressure meter","manometer"]}
-{"name":"log-burner","says":"a log burner with a fire behind its glass door","words":["wood burner","wood burning stove","wood stove","multi fuel stove"]}
+{"name":"log-burner","says":"a log burner with a fire behind its glass door","words":["wood burner","wood burning stove","wood stove","multi fuel stove","log stove"]}
 {"name":"chimney","says":"a brick chimney with a pot on top","words":["chimney pot","house chimney"]}
 {"name":"radiator-valve","says":"a thermostatic radiator valve to turn the heat up or down","words":["trv","thermostatic radiator valve","thermostatic valve","radiator thermostat","radiator knob"]}
-{"name":"heating-timer","says":"a central heating timer on a wall","words":["heating programmer","heating controller","boiler timer","central heating timer","heating control"]}
-{"name":"extension-lead","says":"an extension lead with four sockets","words":["extension cable","power strip","multi socket adaptor","four way extension","extension cord"]}
+{"name":"heating-timer","says":"a central heating timer on a wall","words":["heating programmer","heating controller","boiler timer","central heating timer","heating control","boiler programmer"]}
+{"name":"extension-lead","says":"an extension lead with four sockets","words":["extension cable","power strip","multi socket adaptor","four way extension","extension cord","4 way extension"]}
 {"name":"fuse","says":"a small plug fuse","words":["plug fuse","cartridge fuse","electrical fuse"]}
 {"name":"circuit-breaker","says":"a circuit breaker switch from a fuse box","words":["trip switch","mcb","rcd"]}
 {"name":"open-plug","says":"a plug opened to show its three wires and its fuse","words":["plug wiring","inside a plug","wiring a plug","wired plug"]}
 {"name":"electric-cable","says":"an electric cable cut to show its three coloured wires","words":["mains cable","electrical cable","flex","three core cable","electric wire","power cord","power lead"]}
-{"name":"nuclear-power-station","says":"a nuclear power station with a domed reactor","words":["nuclear plant","nuclear power plant","atomic power station","nuclear station"]}
+{"name":"nuclear-power-station","says":"a nuclear power station with a domed reactor","words":["nuclear plant","nuclear power plant","atomic power station","nuclear station","atomic power plant","nuclear generating station"]}
 {"name":"substation","says":"an electricity substation behind a fence","words":["electrical substation","electricity substation","transformer station"]}
 {"name":"transformer","says":"an electricity transformer with cooling fins","words":["electrical transformer","power transformer","pole transformer"]}
 {"name":"generator","says":"a portable generator that makes electricity","words":["electricity generator","backup generator","portable generator","diesel generator","power generator","electric generator"]}
 {"name":"turbine","says":"a turbine: a wheel of curved blades on a shaft","words":["steam turbine","turbine wheel","turbine blades","water turbine"]}
-{"name":"solar-roof","says":"a house roof covered in solar panels","words":["rooftop solar","solar panels on a roof","roof solar panels","solar roof panels"]}
-{"name":"solar-farm","says":"a solar farm: rows of solar panels in a field","words":["solar park","solar field","field of solar panels","solar power station"]}
-{"name":"wind-farm","says":"a wind farm: a few wind turbines on a hill","words":["wind turbines","wind park","onshore wind farm","offshore wind farm"]}
+{"name":"solar-roof","says":"a house roof covered in solar panels","words":["rooftop solar","solar panels on a roof","roof solar panels","solar roof panels","rooftop pv"]}
+{"name":"solar-farm","says":"a solar farm: rows of solar panels in a field","words":["solar park","solar field","field of solar panels","solar power station","solar power plant"]}
+{"name":"wind-farm","says":"a wind farm: a few wind turbines on a hill","words":["wind turbines","wind park","onshore wind farm","offshore wind farm","wind power plant","wind power station"]}
 {"name":"home-battery","says":"a home battery on a wall for storing electricity","words":["battery storage","house battery","storage battery","solar battery","battery wall"]}
 {"name":"solar-inverter","says":"a solar inverter box on a wall","words":["inverter","solar power inverter","pv inverter"]}
 {"name":"energy-label","says":"an energy rating label with coloured bars from green to red","words":["energy rating","energy efficiency label","epc rating","energy performance certificate","efficiency rating"]}
 {"name":"thermal-image","says":"a house in heat-camera colours, showing where heat escapes","words":["thermal picture","heat loss picture","infrared picture","thermal camera image","heat map of a house"]}
-{"name":"cavity-wall","says":"a brick wall cut open to show the insulation inside","words":["cavity wall insulation","wall insulation","insulated wall"]}
-{"name":"double-glazing","says":"a double-glazed window cut to show its two panes","words":["double glazed window","double glazed unit","two pane window"]}
-{"name":"pipe-lagging","says":"a pipe wrapped in foam lagging","words":["pipe insulation","lagged pipe","foam pipe cover","lagging"]}
-{"name":"energy-saving-bulb","says":"an energy-saving light bulb with a spiral tube","words":["cfl bulb","low energy bulb","compact fluorescent bulb","spiral bulb"]}
+{"name":"cavity-wall","says":"a brick wall cut open to show the insulation inside","words":["cavity wall insulation","wall insulation","insulated wall","cavity insulation"]}
+{"name":"double-glazing","says":"a double-glazed window cut to show its two panes","words":["double glazed window","double glazed unit","two pane window","double pane window","dual pane window"]}
+{"name":"pipe-lagging","says":"a pipe wrapped in foam lagging","words":["pipe insulation","lagged pipe","foam pipe cover","lagging","insulated pipe"]}
+{"name":"energy-saving-bulb","says":"an energy-saving light bulb with a spiral tube","words":["cfl bulb","low energy bulb","compact fluorescent bulb","spiral bulb","cfl","compact fluorescent lamp","energy saver bulb"]}
 {"name":"led-bulb","says":"an LED light bulb","words":["led light bulb","led lamp"]}
 {"name":"electric-heater","says":"a plug-in electric heater glowing orange","words":["fan heater","portable heater","space heater","plug in heater","electric fire","heater"]}
 {"name":"storage-heater","says":"a night storage heater on a wall","words":["night storage heater","electric storage heater","storage radiator"]}
 {"name":"gas-fire","says":"a gas fire glowing in a living room wall","words":["gas fireplace","gas heater","living room gas fire"]}
-{"name":"underfloor-heating","says":"a floor cut away to show its heating pipes","words":["floor heating","underfloor pipes","heated floor"]}
+{"name":"underfloor-heating","says":"a floor cut away to show its heating pipes","words":["floor heating","underfloor pipes","heated floor","radiant floor"]}
 {"name":"air-conditioner","says":"an air conditioner on a wall blowing cool air","words":["air conditioning unit","air con","ac unit"]}
-{"name":"extractor-fan","says":"an extractor fan in a wall","words":["bathroom fan","ventilation fan","vent fan","extraction fan"]}
-{"name":"air-vent","says":"an air vent grille","words":["wall vent","ventilation grille","air brick","trickle vent"]}
+{"name":"extractor-fan","says":"an extractor fan in a wall","words":["bathroom fan","ventilation fan","vent fan","extraction fan","exhaust fan","extract fan"]}
+{"name":"air-vent","says":"an air vent grille","words":["wall vent","ventilation grille","air brick","trickle vent","air grille"]}
 {"name":"boiler-flue","says":"a boiler flue through a wall with a plume of steam","words":["flue","flue pipe","boiler vent","boiler exhaust"]}
-{"name":"filling-loop","says":"a boiler filling loop: a braided hose with two small taps","words":["boiler filling loop","top up loop","filling hose"]}
+{"name":"filling-loop","says":"a boiler filling loop: a braided hose with two small taps","words":["boiler filling loop","top up loop","filling hose","fill loop"]}
 {"name":"condensate-pipe","says":"a white plastic boiler pipe on an outside wall, frozen at the end","words":["boiler condensate pipe","frozen condensate pipe","boiler waste pipe"]}
-{"name":"gas-valve","says":"a gas shut-off lever on a pipe","words":["gas shut off valve","gas lever","emergency control valve","gas isolation valve","gas tap"]}
-{"name":"prepayment-meter","says":"a prepayment meter with a slot for a key","words":["pay as you go meter","key meter","top up meter","prepay meter","card meter"]}
-{"name":"meter-key","says":"a top-up key for a prepayment meter","words":["electricity key","top up key","prepayment key"]}
+{"name":"gas-valve","says":"a gas shut-off lever on a pipe","words":["gas shut off valve","gas lever","emergency control valve","gas isolation valve","gas tap","gas isolator"]}
+{"name":"prepayment-meter","says":"a prepayment meter with a slot for a key","words":["pay as you go meter","key meter","top up meter","prepay meter","card meter","prepaid meter","payg meter"]}
+{"name":"meter-key","says":"a top-up key for a prepayment meter","words":["electricity key","top up key","prepayment key","prepay key","payg key"]}
 {"name":"meter-box","says":"a meter box on an outside wall with its door open","words":["meter cupboard","meter cabinet","outside meter box"]}
 {"name":"water-meter","says":"a water meter with a dial under a round lid","words":["water usage meter","mains water meter"]}
 {"name":"valve","says":"a pipe valve with a red wheel handle","words":["gate valve","wheel valve","shut off valve","water valve","isolating valve"]}
-{"name":"burst-pipe","says":"a burst pipe spraying water","words":["leaking pipe","pipe leak","split pipe","broken pipe"]}
-{"name":"dripping-tap","says":"a tap with a drip falling from it","words":["leaking tap","leaky tap","dripping faucet","leaky faucet"]}
-{"name":"limescale","says":"a tap crusted with white limescale","words":["hard water scale","kettle scale","furred up tap"]}
-{"name":"ballcock","says":"a ballcock: the float and arm inside a toilet cistern","words":["float valve","ball valve","cistern float","ball float"]}
-{"name":"water-tank","says":"a cold water tank from a loft","words":["cold water tank","loft tank","header tank","storage tank","steel tank"]}
+{"name":"burst-pipe","says":"a burst pipe spraying water","words":["leaking pipe","pipe leak","split pipe","broken pipe","ruptured pipe"]}
+{"name":"dripping-tap","says":"a tap with a drip falling from it","words":["leaking tap","leaky tap","dripping faucet","leaky faucet","leaking faucet"]}
+{"name":"limescale","says":"a tap crusted with white limescale","words":["hard water scale","kettle scale","furred up tap","hard water deposits"]}
+{"name":"ballcock","says":"a ballcock: the float and arm inside a toilet cistern","words":["float valve","ball valve","cistern float","ball float","toilet float"]}
+{"name":"water-tank","says":"a cold water tank from a loft","words":["cold water tank","loft tank","header tank","storage tank","steel tank","attic tank"]}
 {"name":"drainpipe","says":"a drainpipe down a wall","words":["downpipe","rainwater pipe","downspout"]}
-{"name":"manhole-cover","says":"a round manhole cover in the road","words":["manhole","inspection cover","sewer cover","drain lid"]}
+{"name":"manhole-cover","says":"a round manhole cover in the road","words":["manhole","inspection cover","sewer cover","drain lid","maintenance hole cover"]}
 {"name":"sewer","says":"a sewer pipe under the street","words":["sewer pipe","sewer tunnel","sewage pipe","sewerage"]}
-{"name":"sewage-works","says":"a sewage works with round settling tanks","words":["sewage treatment works","water treatment works","sewage plant","treatment works","sewage farm"]}
+{"name":"sewage-works","says":"a sewage works with round settling tanks","words":["sewage treatment works","water treatment works","sewage plant","treatment works","sewage farm","wastewater treatment plant"]}
 {"name":"septic-tank","says":"a septic tank buried in the ground","words":["cesspit","sewage tank","underground waste tank"]}
-{"name":"fatberg","says":"a fatberg blocking a sewer pipe","words":["sewer blockage","fat blockage","blocked sewer"]}
-{"name":"oil-well","says":"an oil well pump nodding up and down","words":["pumpjack","nodding donkey","oil pump"]}
+{"name":"fatberg","says":"a fatberg blocking a sewer pipe","words":["sewer blockage","fat blockage","blocked sewer","clogged sewer"]}
+{"name":"oil-well","says":"an oil well pump nodding up and down","words":["pumpjack","nodding donkey","oil pump","beam pump"]}
 {"name":"oil-barrel","says":"a barrel of oil","words":["oil drum","barrel of oil","crude oil barrel"]}
-{"name":"oil-refinery","says":"an oil refinery with towers, pipes and a flare","words":["refinery","oil refining plant","petrol refinery"]}
-{"name":"oil-tank","says":"a heating oil tank beside a house","words":["heating oil tank","fuel tank","oil storage tank","domestic oil tank"]}
+{"name":"oil-refinery","says":"an oil refinery with towers, pipes and a flare","words":["refinery","oil refining plant","petrol refinery","petroleum refinery"]}
+{"name":"oil-tank","says":"a heating oil tank beside a house","words":["heating oil tank","fuel tank","oil storage tank","domestic oil tank","kerosene tank"]}
 {"name":"pipeline","says":"a big pipeline on supports","words":["gas pipeline","oil pipeline","gas main"]}
 {"name":"drilling-rig","says":"a drilling rig with a tall derrick","words":["derrick","drill rig","oil derrick","gas drilling rig","fracking rig"]}
 {"name":"gas-holder","says":"a round gas holder in its metal frame","words":["gasometer","gas storage tank"]}
 {"name":"coal","says":"a heap of black coal","words":["lump of coal","coal lumps","pile of coal","coals","coal pile"]}
-{"name":"log-pile","says":"a stack of firewood logs","words":["firewood","woodpile","stack of logs"]}
+{"name":"log-pile","says":"a stack of firewood logs","words":["firewood","woodpile","stack of logs","cordwood","stacked wood"]}
 {"name":"nuclear-reactor","says":"a nuclear reactor cut open to show its glowing core","words":["reactor","reactor core","atomic reactor","reactor vessel"]}
 {"name":"fuel-rod","says":"a bundle of nuclear fuel rods","words":["nuclear fuel rod","uranium rod","fuel rods","nuclear fuel"]}
 {"name":"nuclear-waste-barrel","says":"a yellow barrel of nuclear waste","words":["radioactive waste","nuclear waste","waste drum","radioactive barrel"]}
-{"name":"tidal-turbine","says":"a tidal turbine on the seabed","words":["tidal power turbine","underwater turbine","tidal energy turbine"]}
-{"name":"geothermal-plant","says":"a geothermal power plant with steam rising from pipes in the ground","words":["geothermal power station","geothermal energy","geothermal power"]}
+{"name":"tidal-turbine","says":"a tidal turbine on the seabed","words":["tidal power turbine","underwater turbine","tidal energy turbine","tidal stream generator"]}
+{"name":"geothermal-plant","says":"a geothermal power plant with steam rising from pipes in the ground","words":["geothermal power station","geothermal energy","geothermal power","geothermal station"]}
 {"name":"wood-pellets","says":"a scoop of wood pellets for burning","words":["biomass pellets","pellet fuel","biomass","fuel pellets"]}
-{"name":"grid-battery","says":"a row of big battery containers storing electricity for the grid","words":["battery storage site","grid storage","battery farm","grid scale battery"]}
-{"name":"timer-plug","says":"a plug-in timer switch with a dial","words":["timer switch","socket timer","plug in timer","timer socket"]}
+{"name":"grid-battery","says":"a row of big battery containers storing electricity for the grid","words":["battery storage site","grid storage","battery farm","grid scale battery","battery energy storage system"]}
+{"name":"timer-plug","says":"a plug-in timer switch with a dial","words":["timer switch","socket timer","plug in timer","timer socket","outlet timer"]}
 {"name":"dimmer-switch","says":"a dimmer switch with a round knob","words":["dimmer","light dimmer","dimmer knob"]}
-{"name":"backup-battery","says":"a box-shaped battery with a plug for when power goes off","words":["battery backup"]}
+{"name":"backup-battery","says":"a box-shaped battery with a plug for when power goes off","words":["battery backup","uninterruptible power supply"]}
 {"name":"charging-battery","says":"a battery filling up with a lightning bolt on it","words":["battery charging"]}
-{"name":"earth-wire","says":"a wire with green and yellow stripes","words":["ground wire"]}
+{"name":"earth-wire","says":"a wire with green and yellow stripes","words":["ground wire","earthing wire","grounding wire","earth cable"]}
 {"name":"embers","says":"some glowing orange bits left from a fire","words":["burning embers"]}
-{"name":"fireball","says":"a ball of fire with a flaming tail","words":[]}
+{"name":"fireball","says":"a ball of fire with a flaming tail","words":["ball of fire"]}
 {"name":"flame","says":"a soft flickering orange and yellow flame","words":["fluffy flame"]}
 {"name":"furnace","says":"a very hot oven with a fire glowing inside","words":[]}
 {"name":"gas-pipe","says":"a yellow pipe with a valve and a little flame sign","words":["gas line"]}
-{"name":"green-energy","says":"a green leaf with a lightning bolt for clean power","words":["green power"]}
-{"name":"live-wire","says":"a brown wire with a bare end giving off sparks","words":[]}
+{"name":"green-energy","says":"a green leaf with a lightning bolt for clean power","words":["green power","clean energy","clean power"]}
+{"name":"live-wire","says":"a brown wire with a bare end giving off sparks","words":["live cable"]}
 {"name":"low-battery","says":"a nearly empty battery with one red bar","words":["battery low"]}
-{"name":"power-line","says":"wires strung between tall poles","words":["power cable","electricity line","overhead line"]}
-{"name":"steam-pipe","says":"a metal pipe with puffs of white steam","words":[]}
+{"name":"power-line","says":"wires strung between tall poles","words":["power cable","electricity line","overhead line","power wires"]}
+{"name":"steam-pipe","says":"a metal pipe with puffs of white steam","words":["steam line"]}
 {"name":"uranium-pellet","says":"a small dark metal cylinder with a green glow","words":["fuel pellet"]}
 {"name":"control-rod","says":"a long metal rod going down into a reactor","words":[]}
 {"name":"insulator","says":"a stack of ribbed brown discs that holds a power line","words":["power line insulator"]}
 {"name":"solar-lantern","says":"a small lamp with a solar panel on top","words":["solar lamp"]}
-{"name":"plug-in-power-meter","says":"a small plug-in box with a digital screen showing the watts a device uses","words":["power meter","watt meter","plug in energy monitor"]}
-{"name":"earth-pin","says":"a three-pin plug seen from the pins, its top earth pin picked out in yellow","words":["ground pin","earth prong","ground prong"]}
-{"name":"fractionating-column","says":"a tall tower with side pipes at many heights and a heater at the bottom","words":["distillation column","fractionating tower","fractional distillation"]}
+{"name":"plug-in-power-meter","says":"a small plug-in box with a digital screen showing the watts a device uses","words":["power meter","watt meter","plug in energy monitor","plug in power monitor"]}
+{"name":"earth-pin","says":"a three-pin plug seen from the pins, its top earth pin picked out in yellow","words":["ground pin","earth prong","ground prong","grounding pin","earthing pin","grounding prong"]}
+{"name":"fractionating-column","says":"a tall tower with side pipes at many heights and a heater at the bottom","words":["distillation column","fractionating tower","fractional distillation","distillation tower"]}
 {"name":"dry-cask","says":"tall grey concrete cylinder storing spent nuclear fuel","words":["concrete cask","dry cask storage","nuclear waste cask","fuel cask"]}
 {"name":"fuel-bundle","says":"a bundle of long metal rods that fuel a nuclear reactor","words":["fuel assembly","fuel rod bundle"]}
 {"name":"reactor-lid","says":"the heavy round lid on top of a nuclear reactor","words":["reactor head","reactor vessel head","reactor cap","reactor top"]}
 {"name":"cooling-coil","says":"zigzag coil of copper pipe with frost on it","words":["evaporator coil","refrigeration coil"]}
-{"name":"fridge-compressor","says":"black rounded fridge compressor unit with copper pipes","words":["compressor pump","refrigerant compressor","heat pump compressor"]}
-{"name":"pressure-regulator","says":"brass valve with a knob and small dial, fitted on top of a gas cylinder","words":["gas regulator","regulator valve"]}
+{"name":"fridge-compressor","says":"black rounded fridge compressor unit with copper pipes","words":["compressor pump","refrigerant compressor","heat pump compressor","refrigerator compressor","refrigeration compressor","freezer compressor"]}
+{"name":"pressure-regulator","says":"brass valve with a knob and small dial, fitted on top of a gas cylinder","words":["gas regulator","regulator valve","gas bottle regulator"]}
 {"name":"reactor-containment-dome","says":"a thick round concrete dome building that houses a nuclear reactor","words":["containment dome","containment building","reactor dome","reactor containment"]}
 {"name":"offset-pipe","says":"an upright pipe with two bends jogging sideways then down again","words":["pipe offset","offset bend","jogged pipe"]}
-{"name":"aircraft-waste-tank","says":"a sealed metal tank with pipes that holds toilet waste on a plane","words":["waste tank","holding tank","toilet waste tank","sewage holding tank"]}
+{"name":"aircraft-waste-tank","says":"a sealed metal tank with pipes that holds toilet waste on a plane","words":["waste tank","holding tank","toilet waste tank","sewage holding tank","plane toilet tank","aircraft sewage tank"]}
 {"name":"electricity-pole","says":"a tall pole that carries power wires along a street","words":["electric pole","power pole","electric post","light pole"]}

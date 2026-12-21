@@ -1,5 +1,5 @@
 {"name":"volcano","says":"a volcano","words":["erupting volcano","eruption","smoking volcano"]}
-{"name":"storm-cloud","says":"a dark storm cloud with lightning","words":["thundercloud","thunderstorm","cloud bolt","cloud with lightning","cloud with lightning and rain","lightning storm"]}
+{"name":"storm-cloud","says":"a dark storm cloud with lightning","words":["thundercloud","thunderstorm","cloud bolt","cloud with lightning","cloud with lightning and rain","lightning storm","cumulonimbus","thunderhead"]}
 {"name":"snow","says":"a cloud with snow falling","words":["snowfall","snow cloud","snowing","cloud snow","cloud with snow"]}
 {"name":"rainbow","says":"a rainbow","words":[]}
 {"name":"wind","says":"a gust of wind","words":["gust","breeze","blowing wind","wind face","wind gust"]}
@@ -7,10 +7,10 @@
 {"name":"tornado","says":"a tornado","words":["twister","whirlwind"]}
 {"name":"sea-wave","says":"a sea wave","words":["ocean wave","breaking wave","big wave","water wave"]}
 {"name":"mountain","says":"a mountain with a snowy top","words":["peak","mount","alp","snow capped mountain","summits","mountain top","mountain peak","summit"]}
-{"name":"island","says":"a small island","words":["desert island","isle"]}
+{"name":"island","says":"a small island","words":["desert island","isle","islet"]}
 {"name":"river","says":"a winding river","words":[]}
 {"name":"waterfall","says":"a waterfall","words":["falls"]}
-{"name":"lake","says":"a lake","words":["loch"]}
+{"name":"lake","says":"a lake","words":["loch","lough"]}
 {"name":"cave","says":"a cave mouth","words":["cavern","cave entrance","mountain cave","underground cave"]}
 {"name":"rock","says":"a rock","words":["boulder","stone","falling boulder"]}
 {"name":"crystal","says":"a crystal","words":["crystals","quartz","crystal cluster","crystal growth","crystal shine","floating crystal","mineral","minerals"]}
@@ -19,179 +19,179 @@
 {"name":"iceberg","says":"an iceberg, mostly under water","words":[]}
 {"name":"glacier","says":"a glacier flowing between mountains","words":["river of ice"]}
 {"name":"sand-dune","says":"a desert sand dune","words":["dune","desert dune"]}
-{"name":"earth-layers","says":"the Earth cut open to show its layers","words":["layers of the earth","inside the earth","earths core","crust mantle and core","earth cutaway"]}
+{"name":"earth-layers","says":"the Earth cut open to show its layers","words":["layers of the earth","inside the earth","earths core","crust mantle and core","earth cutaway","structure of the earth","earths interior"]}
 {"name":"hurricane","says":"a hurricane seen from above","words":["cyclone","typhoon","tropical storm"]}
 {"name":"hail","says":"a cloud with hail falling","words":["hailstorm"]}
 {"name":"sun-behind-cloud","says":"a sun half hidden by a cloud","words":["sunny spells","partly cloudy","sunny intervals","cloud sun","cloudy sun","sun behind large cloud","sun behind small cloud","sun cloud"]}
-{"name":"grey-cloud","says":"a dark grey cloud","words":["dark cloud","overcast"]}
+{"name":"grey-cloud","says":"a dark grey cloud","words":["dark cloud","overcast","gray cloud"]}
 {"name":"flood","says":"a house standing in flood water","words":["flooding","flood water","flooded house"]}
 {"name":"drought","says":"a patch of dry cracked ground","words":["dry ground","cracked earth","parched ground","cracked soil","cracked mud","parched soil","parched earth"]}
 {"name":"earthquake","says":"a crack in the ground from an earthquake","words":["quake","cracked ground"]}
 {"name":"wildfire","says":"a forest fire","words":["forest fire","bushfire","burning forest"]}
 {"name":"tsunami","says":"a giant tsunami wave","words":["tidal wave","giant wave","tsunami wave"]}
 {"name":"avalanche","says":"an avalanche of snow","words":["snow slide"]}
-{"name":"landslide","says":"a landslide","words":["mudslide","landslip","rockfall","falling rocks"]}
-{"name":"hill","says":"a green hill","words":["small hill","countryside hills","green hill"]}
-{"name":"valley","says":"a valley between two hills","words":[]}
+{"name":"landslide","says":"a landslide","words":["mudslide","landslip","rockfall","falling rocks","rockslide"]}
+{"name":"hill","says":"a green hill","words":["small hill","countryside hills","green hill","hillock","knoll"]}
+{"name":"valley","says":"a valley between two hills","words":["vale"]}
 {"name":"cliff","says":"a sea cliff","words":["cliffs","cliff edge","crags","sea cliff"]}
 {"name":"beach","says":"a sandy beach","words":["shore","seashore","seaside","beach with umbrella"]}
-{"name":"stream","says":"a little stream","words":["brook","beck","burn","creek","splashy stream"]}
+{"name":"stream","says":"a little stream","words":["brook","beck","burn","creek","splashy stream","rivulet"]}
 {"name":"pond","says":"a pond","words":[]}
 {"name":"icicle","says":"an icicle","words":["icicles"]}
 {"name":"frost","says":"a pane of glass with frost on it","words":["frosty window","ice crystals"]}
-{"name":"snowdrift","says":"a drift of snow","words":["snow pile","pile of snow"]}
-{"name":"dewdrop","says":"a dewdrop on a blade of grass","words":["dew"]}
-{"name":"hailstone","says":"a hailstone","words":["ball of ice"]}
-{"name":"ice-patch","says":"a patch of slippery ice","words":["black ice","frozen puddle"]}
-{"name":"smoke","says":"a plume of smoke","words":["smoke cloud","fumes","white smoke"]}
-{"name":"smog","says":"a brown haze of smog over rooftops","words":["air pollution","haze"]}
-{"name":"condensation","says":"a cold window misted with water drops","words":["misted window","steamed up window","damp window"]}
-{"name":"wispy-cloud","says":"a high wispy cloud","words":["cirrus","cirrus cloud"]}
-{"name":"moon-behind-cloud","says":"a moon half hidden by a cloud","words":["cloudy night","night cloud","cloud moon"]}
-{"name":"sunbeams","says":"a burst of sunbeams through cloud","words":["sunbeam","sun rays","rays of sunshine","shafts of sunlight","sun radiations"]}
+{"name":"snowdrift","says":"a drift of snow","words":["snow pile","pile of snow","snowbank","drift of snow","snow heap","heap of snow"]}
+{"name":"dewdrop","says":"a dewdrop on a blade of grass","words":["dew","drop of dew","morning dew"]}
+{"name":"hailstone","says":"a hailstone","words":["ball of ice","piece of hail"]}
+{"name":"ice-patch","says":"a patch of slippery ice","words":["black ice","frozen puddle","patch of ice","icy patch","slippery ice"]}
+{"name":"smoke","says":"a plume of smoke","words":["smoke cloud","fumes","white smoke","plume of smoke","smoke plume","column of smoke"]}
+{"name":"smog","says":"a brown haze of smog over rooftops","words":["air pollution","haze","smoggy sky"]}
+{"name":"condensation","says":"a cold window misted with water drops","words":["misted window","steamed up window","damp window","misty window","foggy window","fogged up window","steamy window"]}
+{"name":"wispy-cloud","says":"a high wispy cloud","words":["cirrus","cirrus cloud","feathery cloud","wisp of cloud"]}
+{"name":"moon-behind-cloud","says":"a moon half hidden by a cloud","words":["cloudy night","night cloud","cloud moon","cloudy moon","moon in the clouds"]}
+{"name":"sunbeams","says":"a burst of sunbeams through cloud","words":["sunbeam","sun rays","rays of sunshine","shafts of sunlight","sun radiations","crepuscular rays","god rays","beams of sunlight"]}
 {"name":"weather-map","says":"a weather map with its symbols","words":["weather forecast","weather chart","forecast map"]}
 {"name":"weather-vane","says":"a weather vane","words":["weathercock","wind vane","vane"]}
-{"name":"windsock","says":"a windsock","words":["air sleeve","air sock"]}
-{"name":"anemometer","says":"an anemometer, spinning cups that measure wind","words":["wind gauge","wind meter","wind speed meter"]}
-{"name":"rain-gauge","says":"a rain gauge","words":["rain measure","rain collector"]}
+{"name":"windsock","says":"a windsock","words":["air sleeve","air sock","wind cone"]}
+{"name":"anemometer","says":"an anemometer, spinning cups that measure wind","words":["wind gauge","wind meter","wind speed meter","wind speed gauge"]}
+{"name":"rain-gauge","says":"a rain gauge","words":["rain measure","rain collector","rainfall gauge"]}
 {"name":"barometer","says":"a barometer","words":["pressure dial","weather glass"]}
-{"name":"weather-balloon","says":"a weather balloon","words":[]}
-{"name":"weather-station","says":"a weather station","words":["weather box","met station"]}
+{"name":"weather-balloon","says":"a weather balloon","words":["meteorological balloon"]}
+{"name":"weather-station","says":"a weather station","words":["weather box","met station","meteorological station","weather monitoring station"]}
 {"name":"lightning-conductor","says":"a lightning conductor on a roof","words":["lightning rod"]}
 {"name":"sandbag","says":"a stack of sandbags","words":["sandbags"]}
 {"name":"grit-bin","says":"a roadside bin of grit for icy days","words":["salt bin","grit box"]}
-{"name":"seismograph","says":"a seismograph drawing an earthquake","words":["seismometer","earthquake recorder","earthquake sensor","earthquake detector"]}
-{"name":"tectonic-plates","says":"the Earth's crust cracked into plates","words":["plate tectonics","earths plates","continental plates"]}
-{"name":"volcano-cutaway","says":"a volcano cut open to show the magma inside","words":["inside a volcano","magma chamber","volcano cross section"]}
+{"name":"seismograph","says":"a seismograph drawing an earthquake","words":["seismometer","earthquake recorder","earthquake sensor","earthquake detector","earthquake monitor","seismic recorder"]}
+{"name":"tectonic-plates","says":"the Earth's crust cracked into plates","words":["plate tectonics","earths plates","continental plates","crustal plates","lithospheric plates"]}
+{"name":"volcano-cutaway","says":"a volcano cut open to show the magma inside","words":["inside a volcano","magma chamber","volcano cross section","cross section of a volcano","volcano interior"]}
 {"name":"lava","says":"a flow of glowing lava","words":["lava flow","molten rock","magma"]}
 {"name":"crater","says":"a crater","words":["caldera"]}
-{"name":"ash-cloud","says":"a cloud of volcanic ash","words":["volcanic ash","ash plume"]}
+{"name":"ash-cloud","says":"a cloud of volcanic ash","words":["volcanic ash","ash plume","eruption cloud","eruption column","volcanic plume","volcanic cloud"]}
 {"name":"geyser","says":"a geyser shooting up hot water","words":[]}
-{"name":"hot-spring","says":"a steaming hot spring","words":["thermal spring","hot pool"]}
-{"name":"water-spring","says":"a spring of water bubbling from the ground","words":["natural spring","river source","spring water"]}
+{"name":"hot-spring","says":"a steaming hot spring","words":["thermal spring","hot pool","geothermal spring"]}
+{"name":"water-spring","says":"a spring of water bubbling from the ground","words":["natural spring","river source","spring water","freshwater spring"]}
 {"name":"canyon","says":"a deep canyon","words":["gorge","ravine"]}
-{"name":"mountain-range","says":"a range of mountains","words":["mountains","mountain chain"]}
+{"name":"mountain-range","says":"a range of mountains","words":["mountains","mountain chain","chain of mountains"]}
 {"name":"sea-stack","says":"a pillar of rock standing in the sea","words":["rock stack","sea pillar"]}
 {"name":"rock-arch","says":"a natural arch of rock","words":["natural arch","sea arch"]}
-{"name":"mesa","says":"a flat-topped desert hill","words":["butte","plateau"]}
+{"name":"mesa","says":"a flat-topped desert hill","words":["butte","plateau","flat topped hill"]}
 {"name":"stalactites","says":"a row of stalactites in a cave","words":["stalactite","stalagmite","stalagmites","stalagtite"]}
 {"name":"sinkhole","says":"a sinkhole","words":[]}
 {"name":"hole","says":"a hole in the ground","words":["dug hole","dig hole","small hole"]}
 {"name":"soil","says":"a heap of soil","words":["dirt","mound of soil","pile of earth","humus"]}
-{"name":"soil-layers","says":"a slice of ground showing its layers of soil","words":["soil profile","topsoil","layers of soil"]}
-{"name":"rock-layers","says":"a stack of rock layers","words":["strata","rock strata","layers of rock"]}
-{"name":"atmosphere","says":"the layers of air around the Earth","words":["earths atmosphere","layers of the atmosphere"]}
+{"name":"soil-layers","says":"a slice of ground showing its layers of soil","words":["soil profile","topsoil","layers of soil","soil horizons","soil cross section"]}
+{"name":"rock-layers","says":"a stack of rock layers","words":["strata","rock strata","layers of rock","layered rock"]}
+{"name":"atmosphere","says":"the layers of air around the Earth","words":["earths atmosphere","layers of the atmosphere","atmospheric layers"]}
 {"name":"ozone-hole","says":"the hole in the ozone layer","words":["ozone layer","hole in the ozone"]}
 {"name":"ripples","says":"a ring of ripples on water","words":["ripple","water rings"]}
 {"name":"splash","says":"a splash of water","words":["water splash","droplet splash"]}
 {"name":"whirlpool","says":"a whirlpool","words":["vortex","maelstrom"]}
-{"name":"waterspout","says":"a waterspout at sea","words":["sea tornado"]}
-{"name":"sandstorm","says":"a sandstorm rolling in","words":["dust storm"]}
-{"name":"windswept-tree","says":"a tree bent over by the wind","words":["windy tree","tree in a gale"]}
-{"name":"vapour-trail","says":"a vapour trail behind a plane","words":["contrail","vapor trail","plane trail"]}
+{"name":"waterspout","says":"a waterspout at sea","words":["sea tornado","water tornado"]}
+{"name":"sandstorm","says":"a sandstorm rolling in","words":["dust storm","haboob"]}
+{"name":"windswept-tree","says":"a tree bent over by the wind","words":["windy tree","tree in a gale","windblown tree"]}
+{"name":"vapour-trail","says":"a vapour trail behind a plane","words":["contrail","vapor trail","plane trail","condensation trail","jet trail"]}
 {"name":"mirage","says":"a mirage shimmering in the desert","words":["heat haze"]}
-{"name":"river-bend","says":"a river looping in a bend","words":["meander","river meander"]}
+{"name":"river-bend","says":"a river looping in a bend","words":["meander","river meander","meandering river"]}
 {"name":"river-delta","says":"a river delta fanning into the sea","words":["delta","river mouth"]}
-{"name":"oxbow-lake","says":"an oxbow lake beside its river","words":["oxbow"]}
+{"name":"oxbow-lake","says":"an oxbow lake beside its river","words":["oxbow","horseshoe lake"]}
 {"name":"rapids","says":"a stretch of white-water rapids","words":["white water"]}
-{"name":"marsh","says":"a patch of marsh with reeds","words":["bog","swamp","wetland"]}
+{"name":"marsh","says":"a patch of marsh with reeds","words":["bog","swamp","wetland","marshland"]}
 {"name":"peat-bog","says":"a peat bog with cut peat","words":["peat","peatland"]}
 {"name":"mud","says":"a patch of sticky mud","words":["muddy patch","mud patch","mud pile"]}
-{"name":"oasis","says":"a desert oasis","words":[]}
+{"name":"oasis","says":"a desert oasis","words":["oases"]}
 {"name":"rock-pool","says":"a rock pool on the shore","words":["tide pool","tidal pool"]}
 {"name":"fjord","says":"a fjord between steep cliffs","words":["fiord"]}
 {"name":"atoll","says":"a ring-shaped coral island","words":["coral island","coral atoll"]}
-{"name":"ice-floe","says":"a slab of floating sea ice","words":["sea ice","pack ice","floating ice"]}
+{"name":"ice-floe","says":"a slab of floating sea ice","words":["sea ice","pack ice","floating ice","floe","drift ice"]}
 {"name":"ice-shelf","says":"a cliff of ice at the edge of the sea","words":["ice cliff","ice sheet"]}
-{"name":"crevasse","says":"a deep crack in a glacier","words":[]}
+{"name":"crevasse","says":"a deep crack in a glacier","words":["crack in a glacier","glacier crack"]}
 {"name":"permafrost","says":"a layer of frozen ground under the soil","words":["frozen ground"]}
 {"name":"ice-core","says":"a core of ice drilled from a glacier","words":["ice sample"]}
 {"name":"groundwater","says":"a layer of water held in rock underground","words":["water table","aquifer","underground water"]}
-{"name":"ocean-trench","says":"a deep trench in the sea floor","words":["sea trench","deep sea trench"]}
+{"name":"ocean-trench","says":"a deep trench in the sea floor","words":["sea trench","deep sea trench","oceanic trench"]}
 {"name":"hydrothermal-vent","says":"a deep-sea vent smoking on the sea floor","words":["deep sea vent","black smoker","sea vent"]}
-{"name":"salt-pile","says":"a heap of sea salt beside a drying pool","words":["salt pan","sea salt","salt flat"]}
+{"name":"salt-pile","says":"a heap of sea salt beside a drying pool","words":["salt pan","sea salt","salt flat","salt heap","heap of salt","salt mound"]}
 {"name":"pebbles","says":"a few smooth pebbles","words":["pebble","stones","shingle","small pebble"]}
 {"name":"sand","says":"a heap of sand","words":[]}
 {"name":"diamond","says":"a cut diamond","words":["big diamond","cut diamond"]}
 {"name":"gemstone","says":"a coloured gemstone","words":["gem","jewel","precious stone"]}
 {"name":"gold-nugget","says":"a nugget of gold","words":["nugget","gold"]}
 {"name":"geode","says":"a geode split open to show its crystals","words":[]}
-{"name":"amber-fossil","says":"a lump of amber with an insect inside","words":["amber mosquito","mosquito in amber"]}
+{"name":"amber-fossil","says":"a lump of amber with an insect inside","words":["amber mosquito","mosquito in amber","insect in amber","bug in amber"]}
 {"name":"ore","says":"a lump of rock with metal in it","words":["metal ore","iron ore"]}
 {"name":"granite","says":"a speckled lump of granite","words":[]}
 {"name":"sandstone","says":"a lump of sandstone in layers","words":[]}
 {"name":"marble-block","says":"a block of white marble with veins","words":[]}
 {"name":"pumice","says":"a lump of pumice, a rock full of holes","words":["pumice stone","volcanic rock"]}
-{"name":"basalt-columns","says":"a cluster of six-sided basalt columns","words":["basalt","rock columns"]}
-{"name":"coal-seam","says":"a black band of coal between layers of rock","words":["seam of coal"]}
-{"name":"fossil-footprint","says":"a dinosaur footprint in rock","words":["dinosaur footprint","fossil track","velociraptor tracks"]}
-{"name":"fossil-fish","says":"a fish skeleton in rock","words":["fish fossil"]}
+{"name":"basalt-columns","says":"a cluster of six-sided basalt columns","words":["basalt","rock columns","columnar basalt","basalt pillars","hexagonal rock columns"]}
+{"name":"coal-seam","says":"a black band of coal between layers of rock","words":["seam of coal","coal bed","coal layer"]}
+{"name":"fossil-footprint","says":"a dinosaur footprint in rock","words":["dinosaur footprint","fossil track","velociraptor tracks","dinosaur track","fossilised footprint","fossilized footprint","dino footprint"]}
+{"name":"fossil-fish","says":"a fish skeleton in rock","words":["fish fossil","fossilised fish","fossilized fish"]}
 {"name":"fault-line","says":"a break where rock layers have slipped","words":["fault","geological fault"]}
-{"name":"folded-rock","says":"a set of rock layers squeezed into folds","words":["fold mountains","rock folds"]}
+{"name":"folded-rock","says":"a set of rock layers squeezed into folds","words":["fold mountains","rock folds","folded strata"]}
 {"name":"quarry","says":"a quarry cut into a hillside","words":["stone quarry","open pit"]}
-{"name":"landfill","says":"a rubbish tip, a hill of buried waste","words":["rubbish tip","rubbish dump","garbage dump","landfill site"]}
+{"name":"landfill","says":"a rubbish tip, a hill of buried waste","words":["rubbish tip","rubbish dump","garbage dump","landfill site","trash dump","refuse tip"]}
 {"name":"oil-spill","says":"a black slick of spilled oil on the sea","words":["oil slick","oil puddle"]}
-{"name":"ocean-plastic","says":"a patch of plastic rubbish floating at sea","words":["plastic pollution","floating litter","garbage patch","sea plastic"]}
-{"name":"terraces","says":"a hillside cut into steps for farming","words":["rice terraces","terraced hillside","terraced fields"]}
-{"name":"crumbling-cliff","says":"a cliff crumbling into the sea","words":["coastal erosion","cliff fall","eroding cliff"]}
+{"name":"ocean-plastic","says":"a patch of plastic rubbish floating at sea","words":["plastic pollution","floating litter","garbage patch","sea plastic","marine plastic","marine litter","ocean trash"]}
+{"name":"terraces","says":"a hillside cut into steps for farming","words":["rice terraces","terraced hillside","terraced fields","terraced farmland","stepped fields"]}
+{"name":"crumbling-cliff","says":"a cliff crumbling into the sea","words":["coastal erosion","cliff fall","eroding cliff","cliff erosion","collapsing cliff","cliff collapse"]}
 {"name":"quicksand","says":"a patch of quicksand","words":["sinking sand"]}
 {"name":"water-drop","says":"a drop of water","words":["drop of water","water droplet","droplet","raindrop","drop","grouped drops"]}
-{"name":"rising-tide","says":"the sea rising up a beach, with a marker post","words":["rising sea","high tide","tide","sea that rises and falls"]}
-{"name":"water-cycle","says":"the water cycle: sea to cloud to rain to river","words":["rain cycle","hydrological cycle"]}
-{"name":"greenhouse-effect","says":"the Earth wrapped in a blanket of heat-trapping gas","words":["global warming","greenhouse gases","warming planet"]}
-{"name":"tides","says":"the Moon pulling the sea into a bulge","words":["tidal bulge","high and low tide"]}
+{"name":"rising-tide","says":"the sea rising up a beach, with a marker post","words":["rising sea","high tide","tide","sea that rises and falls","incoming tide","tide coming in"]}
+{"name":"water-cycle","says":"the water cycle: sea to cloud to rain to river","words":["rain cycle","hydrological cycle","hydrologic cycle"]}
+{"name":"greenhouse-effect","says":"the Earth wrapped in a blanket of heat-trapping gas","words":["global warming","greenhouse gases","warming planet","greenhouse warming"]}
+{"name":"tides","says":"the Moon pulling the sea into a bulge","words":["tidal bulge","high and low tide","tidal pull","pull of the moon"]}
 {"name":"heavy-rain","says":"a dark cloud pouring heavy rain","words":["downpour","torrential rain","cloudburst","rainstorm","rain cloud","cloud rain","cloud with rain","rainy cloud"]}
 {"name":"sun-and-showers","says":"a sun, a cloud and a shower of rain","words":["sunny showers","sunshine and showers","showers","cloud sun rain","sun and rain","sun behind rain cloud","sun shower"]}
-{"name":"sleet","says":"a cloud with rain and snow falling together","words":["wintry showers","wintry mix"]}
+{"name":"sleet","says":"a cloud with rain and snow falling together","words":["wintry showers","wintry mix","rain and snow","snow and rain"]}
 {"name":"blizzard","says":"a blizzard of driving snow","words":["snowstorm","whiteout"]}
-{"name":"heatwave","says":"a blazing sun over shimmering ground","words":["hot weather"]}
+{"name":"heatwave","says":"a blazing sun over shimmering ground","words":["hot weather","hot spell","extreme heat"]}
 {"name":"lightning-strike","says":"a bolt of lightning striking a tree","words":["struck by lightning","lightning hitting a tree","lightning symbol","lightning bolt symbol","lightning icon","thunderbolt symbol","lightning","chain lightning"]}
-{"name":"melting-ice","says":"a block of ice melting into a pool","words":["meltwater","thaw","melting glacier"]}
-{"name":"reservoir","says":"a reservoir of stored water","words":["man made lake"]}
-{"name":"estuary","says":"a river widening into the sea","words":["firth","tidal river"]}
+{"name":"melting-ice","says":"a block of ice melting into a pool","words":["meltwater","thaw","melting glacier","thawing ice"]}
+{"name":"reservoir","says":"a reservoir of stored water","words":["man made lake","artificial lake"]}
+{"name":"estuary","says":"a river widening into the sea","words":["firth","tidal river","mouth of the river","mouth of a river"]}
 {"name":"lagoon","says":"a calm lagoon behind a reef","words":[]}
-{"name":"dry-riverbed","says":"a dried-up river bed","words":["dry river","dried up river","wadi"]}
+{"name":"dry-riverbed","says":"a dried-up river bed","words":["dry river","dried up river","wadi","arroyo","dry creek bed","dry stream bed","dried riverbed"]}
 {"name":"grassland","says":"a stretch of dry grassland with a lone tree","words":["savannah","savanna","prairie","steppe"]}
 {"name":"slate","says":"a slab of dark slate","words":[]}
 {"name":"limestone","says":"a lump of pale limestone with shell marks","words":[]}
 {"name":"salt-crystal","says":"a cube-shaped crystal of rock salt","words":["rock salt","salt crystals","halite"]}
-{"name":"flood-marker","says":"a marker post showing how high the water has risen","words":["water level marker","depth marker","tide gauge"]}
+{"name":"flood-marker","says":"a marker post showing how high the water has risen","words":["water level marker","depth marker","tide gauge","flood gauge","water level gauge"]}
 {"name":"hygrometer","says":"a hygrometer, a dial that measures damp in the air","words":["humidity meter","humidity gauge"]}
-{"name":"amethyst","says":"a purple crystal gemstone","words":[]}
+{"name":"amethyst","says":"a purple crystal gemstone","words":["purple quartz"]}
 {"name":"ash","says":"a soft grey pile of powder left after a fire","words":["ashes","cinders"]}
 {"name":"bedrock","says":"a thick layer of solid rock under the soil and grass","words":[]}
-{"name":"crack-in-ground","says":"a long jagged crack in the earth","words":["earth crack"]}
+{"name":"crack-in-ground","says":"a long jagged crack in the earth","words":["earth crack","ground crack"]}
 {"name":"crop-circle","says":"a round pattern flattened into a field of golden wheat","words":["corn circle"]}
 {"name":"desert","says":"some sandy dunes under a hot sun with a cactus","words":[]}
 {"name":"emerald","says":"a shiny green gemstone","words":[]}
 {"name":"equator","says":"a globe with a red line round its middle","words":["the equator","equator line"]}
-{"name":"grain-of-sand","says":"a single tiny tan speck of sand, shown up close","words":["sand grain"]}
-{"name":"gravel","says":"some small grey and brown stones in a heap","words":["grit","loose chippings"]}
+{"name":"grain-of-sand","says":"a single tiny tan speck of sand, shown up close","words":["sand grain","speck of sand","sand particle"]}
+{"name":"gravel","says":"some small grey and brown stones in a heap","words":["grit","loose chippings","stone chippings"]}
 {"name":"green-stone","says":"a smooth rounded green stone with a little shine","words":["green rock","green pebble"]}
 {"name":"headland","says":"a high piece of land sticking out into the sea","words":["promontory","peninsula","peninsula map"]}
 {"name":"ice-block","says":"a clear blue block of ice","words":["frozen block","block of ice"]}
 {"name":"ice-wall","says":"a tall steep wall of blue and white ice","words":["wall of ice"]}
-{"name":"mound","says":"a small rounded heap of earth","words":["earth mound","mound of earth","heap of earth","dirt mound"]}
+{"name":"mound","says":"a small rounded heap of earth","words":["earth mound","mound of earth","heap of earth","dirt mound","soil mound"]}
 {"name":"mud-pit","says":"a hole in the ground full of thick brown mud","words":["mud hole","muddy pit"]}
 {"name":"muddy-puddle","says":"a splashy brown puddle of mud","words":["mud puddle"]}
 {"name":"north-pole-marker","says":"a red and white striped pole standing in the snow","words":[]}
 {"name":"pile-of-rocks","says":"a heap of grey rocks stacked on each other","words":["rock pile","heap of rocks"]}
 {"name":"rainy-night","says":"a moon behind a cloud with rain falling in the dark","words":["cloud moon rain","night rain","rainy evening"]}
-{"name":"rock-ledge","says":"a flat shelf of rock sticking out from a cliff","words":["rocky ledge","stone ledge"]}
-{"name":"rubbish-fire","says":"a heap of rubbish and bags with flames and smoke","words":["trash fire","garbage fire","burning rubbish","burning trash"]}
+{"name":"rock-ledge","says":"a flat shelf of rock sticking out from a cliff","words":["rocky ledge","stone ledge","cliff ledge"]}
+{"name":"rubbish-fire","says":"a heap of rubbish and bags with flames and smoke","words":["trash fire","garbage fire","burning rubbish","burning trash","burning garbage","refuse fire"]}
 {"name":"sapphire","says":"a shiny deep blue cut gemstone","words":["saphir","sapphire gem","sapphire stone","sapphire jewel"]}
 {"name":"sea","says":"some blue water with rolling waves","words":["ocean"]}
-{"name":"seabed","says":"the sandy floor under the sea with weed, shells and rocks","words":["sea floor","ocean floor","bottom of the sea"]}
+{"name":"seabed","says":"the sandy floor under the sea with weed, shells and rocks","words":["sea floor","ocean floor","bottom of the sea","ocean bed","ocean bottom","sea bottom"]}
 {"name":"sky","says":"a blue sky with soft white clouds","words":["blue sky","the sky"]}
 {"name":"stone-block","says":"a square grey block of stone","words":["block of stone","stone cube","stone brick"]}
 {"name":"topaz","says":"a shiny golden orange cut gemstone","words":["topaz gem","topaz stone","topaz jewel"]}
 {"name":"water-spray","says":"a fan of blue water drops shooting into the air","words":["spray of water","spraying water"]}
 {"name":"snowball","says":"a round ball of packed snow","words":["ball of snow"]}
-{"name":"blue-light-ray","says":"a bright blue ray coming from the Sun","words":["ray of blue light"]}
-{"name":"red-light-ray","says":"a bright red ray coming from the Sun","words":["ray of red light"]}
-{"name":"snowy-mountain","says":"a tall mountain with a white top","words":["snowy peak"]}
-{"name":"mushroom-cloud","says":"a huge mushroom-shaped cloud after an explosion","words":["nuclear cloud"]}
-{"name":"diamond-ore","says":"a lump of grey rock with blue gems in it","words":[]}
+{"name":"blue-light-ray","says":"a bright blue ray coming from the Sun","words":["ray of blue light","beam of blue light","blue light beam"]}
+{"name":"red-light-ray","says":"a bright red ray coming from the Sun","words":["ray of red light","beam of red light","red light beam"]}
+{"name":"snowy-mountain","says":"a tall mountain with a white top","words":["snowy peak","snow covered mountain","snow mountain"]}
+{"name":"mushroom-cloud","says":"a huge mushroom-shaped cloud after an explosion","words":["nuclear cloud","atomic cloud"]}
+{"name":"diamond-ore","says":"a lump of grey rock with blue gems in it","words":["diamond bearing rock"]}
 {"name":"monsoon","says":"heavy rain slanting over palm trees","words":["monsoon rain"]}
 {"name":"jade","says":"a smooth carved green stone","words":["jade stone"]}
 {"name":"earth-crust","says":"a cutaway Earth with its thin rocky outer crust picked out in brown","words":["crust","earths crust"]}
