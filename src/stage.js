@@ -401,9 +401,14 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     for (let x = 6; x < W; x += 22) px.rect('#2d5540', x + ((x / 22) % 3) * 3, GROUND + 6 + ((x / 22) % 4) * 6, 3, 2);
   } else if (kind === 'sea') {
     px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 12, 4);
-    px.rect('#1f6aa0', 0, GROUND - 22, W, 22);
-    for (let x = 0; x < W; x += 16) px.rect('#5aa6d6', x + Math.round(Math.sin(t * 2 + x / 20) * 2), GROUND - 16 + ((x / 16) % 3) * 5, 8, 2);
-    px.rect('#e8c98a', 0, GROUND, W, H - GROUND); px.rect('#d4b06c', 0, GROUND, W, 2);
+    px.rect('#2a80bc', 0, GROUND - 22, W, 22);
+    for (let x = 0; x < W; x += 16) px.rect('#6ab4e0', x + Math.round(Math.sin(t * 2 + x / 20) * 2), GROUND - 18 + ((x / 16) % 3) * 5, 8, 2);
+    // the sand, and where the sea runs up it: a band of wet sand and a line of foam that comes and goes
+    px.rect('#e8c98a', 0, GROUND, W, H - GROUND); px.rect('#c9a66a', 0, GROUND - 3, W, 5);
+    for (let x = 0; x < W; x += 2) {
+      const reach = Math.round(1.5 + 1.5 * Math.sin(x / 9 + t * 1.5) + Math.sin(x / 23 - t));
+      px.rect('#eef6f9', x, GROUND - 3 - reach, 2, 2);
+    }
   } else if (kind === 'home') {
     px.rect('#4d3f63', 0, 0, W, GROUND); px.rect('#3a2f4a', 0, 0, W, 6);
     for (let x = 12; x < W; x += 24) px.rect('#58496f', x, 6, 2, GROUND - 26);
@@ -444,7 +449,8 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     px.rect('#5d6f86', 0, GROUND, W, H - GROUND); px.rect('#4f5f74', 0, GROUND, W, 2);
   } else if (kind === 'surgery') {
     px.rect('#d7eee6', 0, 0, W, GROUND); px.rect('#bfe0d4', 0, GROUND - 26, W, 26); px.rect('#9fcbbb', 0, GROUND - 27, W, 1);
-    px.rect(INK, 148, 8, 24, 24); px.rect(LIGHT, 149, 9, 22, 22); px.rect(RED, 157, 12, 6, 16); px.rect(RED, 152, 17, 16, 6);
+    // the red cross on the right of the wall, clear of anything up high in the middle
+    px.rect(INK, 252, 12, 24, 24); px.rect(LIGHT, 253, 13, 22, 22); px.rect(RED, 261, 16, 6, 16); px.rect(RED, 256, 21, 16, 6);
     px.rect(INK, 22, 12, 46, 30); px.rect('#c8925a', 23, 13, 44, 28);
     for (const [x, y, c] of [[27, 16, LIGHT], [44, 17, '#ffe08a'], [30, 28, '#8fd3ff'], [48, 29, LIGHT]]) px.rect(c, x, y, 13, 9);
     px.rect('#e9ecef', 0, GROUND, W, H - GROUND); px.rect('#c9ced6', 0, GROUND, W, 2);
@@ -510,7 +516,7 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
   } else if (kind === 'park') {
     px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 12, 4);
     px.hills('#5ab45a', GROUND - 18, 14, 0, 3);
-    for (const [x, r] of [[24, 18], [92, 14], [228, 20], [300, 15]]) { px.rect('#6a4a24', x - 2, GROUND - 40, 5, 26); px.circle(INK, x, GROUND - 46, r + 1); px.circle('#2a7a35', x, GROUND - 46, r); px.circle('#3fa34d', x - 3, GROUND - 49, r - 5); }
+    for (const [x, r] of [[24, 18], [92, 14], [228, 20], [318, 15]]) { px.rect('#6a4a24', x - 2, GROUND - 40, 5, 26); px.circle(INK, x, GROUND - 46, r + 1); px.circle('#2a7a35', x, GROUND - 46, r); px.circle('#3fa34d', x - 3, GROUND - 49, r - 5); }
     px.rect('#3fa34d', 0, GROUND - 14, W, 14);
     px.rect(INK, 140, GROUND - 26, 44, 3); px.rect('#a36a3a', 141, GROUND - 25, 42, 1); px.rect(INK, 140, GROUND - 20, 44, 3); px.rect(INK, 143, GROUND - 17, 2, 6); px.rect(INK, 179, GROUND - 17, 2, 6);
     px.rect('#d8c49a', 0, GROUND, W, H - GROUND); px.rect('#c4ad7e', 0, GROUND, W, 2);
@@ -550,7 +556,8 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
   } else if (kind === 'plain') {
     px.rect(NAVY, 0, 0, W, H);
     for (let y = 4; y < H; y += 8) for (let x = 4; x < W; x += 8) px.rect('#1a2b47', x, y, 1, 1);
-    px.rect('#0b1220', 0, GROUND, W, H - GROUND); px.rect('#24476b', 0, GROUND, W, 1);
+    // a floor a little lighter than the wall, its edge plain, so feet are seen to stand on something
+    px.rect('#1d2c4a', 0, GROUND, W, H - GROUND); px.rect('#3a5f8f', 0, GROUND, W, 2);
   } else {
     px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 12, 4); px.circle(GOLD, 284, 26, 11); px.circle('#ffe08a', 282, 24, 5);
     px.hills('#3fa34d', GROUND + 4, 18, 0, 3);
