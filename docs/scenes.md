@@ -269,7 +269,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `tree-costume`, `rainbow-costume`, `daisy-costume`, `chips-costume`, `grapes-costume`, `tourist`,
   `earth-costume`, `gnome`, `statue-of-liberty`, `leprechaun`, `uncle-sam`, `grim-reaper`,
   `flapper`, `mime`, `swiss-guard`, `red-riding-hood`, `hula`, `ao-dai`, `cupid`,
-  `hedgehog-costume`, `candle-costume`, `medusa`, `zeus`, `poseidon` or `anubis` (`WEARS` in
+  `hedgehog-costume`, `candle-costume`, `medusa`, `zeus`, `poseidon`, `anubis`, `minotaur`,
+  `cone-costume`, `acorn-costume`, `aubergine-costume`, `father-time` or `britannia` (`WEARS` in
   `src/library.js`: each is put together from the person's own rows, so it fits every person, and
   `npm run library -- outfits --look` shows them all to two readers who are not told their names, as
   the bank's pictures are).

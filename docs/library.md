@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (254 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (260 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -178,7 +178,17 @@ runner with a race number (read as a sports fan), a Greek Evzone (named by both 
 otherwise a cheerleader or a majorette) and a Pearly King (read as a prisoner). So are a pencil
 costume (read as a candle, an ice cream cone or candy corn), a Saturn costume with its ring (read as
 a golden knight with a sword), a moose costume (read as a reindeer) and Hermes in his winged helmet
-and sandals with his staff (read as a Valkyrie or Athena).
+and sandals with his staff (read as a Valkyrie or Athena). So are costumes of a clock (read as a
+bear), a phone (read as a Christmas jumper), a volcano (read as a flaming Christmas pudding), a
+virus (read as a cactus), a lighthouse (read as an elf or a candy cane), a paintbrush (read as a
+bobble hat), a toothbrush (read as a sailor), a trophy (read as a reindeer), a bowling pin (read as
+a winter parka) and a lollipop (read as a peppermint), and Athena with her helmet, shield and owl
+(read as a hoplite), Ra with a falcon's hood and the sun on his head (read as a hula dancer) and a
+Valkyrie (read as a Viking). Held back too are costumes of a battery (read as a police officer or an
+astronaut) and a rain cloud (read as an astronaut), Peter Rabbit in his blue jacket (read as the
+Easter Bunny), Atlas with the world on his head (read as Mother Earth), Lady Justice with her scales
+and sword (read as a Greek goddess), Krampus with his horns, chains and birch twigs (read as a
+Viking) and Mother Nature in a gown of leaves and flowers (read as a spring flower maiden).
 
 ## What happens
 
