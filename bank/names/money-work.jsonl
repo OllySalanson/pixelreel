@@ -167,3 +167,5 @@
 {"name":"bull-statue","says":"a bronze statue of a charging bull","words":["stock market bull","bronze bull"]}
 {"name":"rand-coin","says":"a South African coin","words":["rand","south african rand","south african coin"]}
 {"name":"peso-coin","says":"a Philippine coin","words":["peso","philippine peso","piso coin"]}
+{"name":"lottery-ball","says":"a numbered ball drawn in a lottery","words":["lotto ball","numbered ball","bingo ball","draw ball"]}
+{"name":"customs-stamp","says":"an ink stamp customs puts on a parcel","words":["customs mark","customs seal","clearance stamp","duty stamp"]}

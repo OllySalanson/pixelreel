@@ -282,3 +282,6 @@
 {"name":"anaconda","says":"a thick green snake with dark spots, coiled","words":[]}
 {"name":"deer-eye","says":"close-up of a deer's big glossy dark brown eye with lashes","words":["eye of a deer","deers eye"]}
 {"name":"springbok","says":"a small brown and white antelope of South Africa","words":["springbuck","springbok antelope"]}
+{"name":"mane","says":"the long thick hair round a lion's head","words":["lions mane","lion mane","mane hair"]}
+{"name":"baby-rabbit","says":"a tiny young rabbit","words":["kit","baby bunny","young rabbit"]}
+{"name":"egg-case","says":"a little brown purse of eggs a cockroach lays","words":["ootheca","cockroach egg case","egg capsule","egg purse"]}

@@ -275,3 +275,7 @@
 {"name":"shop-window","says":"a big shop front window full of things to buy","words":["store window","display window","shop front"]}
 {"name":"wigwam","says":"a round hut of bark and bent poles","words":["wetu","wickiup","bark hut","dome lodge"]}
 {"name":"prison-wall","says":"a tall grey wall with wire round a prison","words":["jail wall","prison fence","perimeter wall"]}
+{"name":"tube-well","says":"a deep pipe well with a pump for farm water","words":["borewell","borehole"]}
+{"name":"villa","says":"a large house with a garden in a warm place","words":["villa house","holiday villa","country villa"]}
+{"name":"judges-bench","says":"the high desk where a judge sits in court","words":["judge bench","court bench","judges desk"]}
+{"name":"bike-shop","says":"a shop that sells and fixes bicycles","words":["bicycle shop","cycle shop","bike store"]}

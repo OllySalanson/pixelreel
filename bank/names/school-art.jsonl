@@ -180,3 +180,6 @@
 {"name":"rhinoceros-woodcut","says":"a black and white woodcut print on paper of an armour-plated rhinoceros (Durer)","words":["rhinoceros woodcut print","rhino woodcut","durer rhinoceros","rhinoceros print"]}
 {"name":"papel-picado","says":"bright cut paper flags strung on a line","words":["paper banner","cut paper bunting","paper flags","punched paper"]}
 {"name":"manga","says":"a Japanese comic book","words":["manga book","manga comic","japanese comic"]}
+{"name":"t-square","says":"a long T-shaped ruler for technical drawing","words":["tee square","drafting square","drawing t square"]}
+{"name":"mural","says":"a big painting on a wall","words":["wall painting","wall art","street mural","painted wall"]}
+{"name":"dot-painting","says":"an Aboriginal painting made of many dots","words":["aboriginal dot painting","dot art","aboriginal art"]}
