@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (248 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (254 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -175,7 +175,10 @@ skullcap (read as a nun, a child at First Communion, an altar server or a bishop
 as a ball gown) and Welsh traditional dress (read as a Pilgrim or a witch). So are a Sikh turban
 (read as an afro or a head wrap), a baseball player (read as doing karate or as a cricketer), a
 runner with a race number (read as a sports fan), a Greek Evzone (named by both on one pair,
-otherwise a cheerleader or a majorette) and a Pearly King (read as a prisoner).
+otherwise a cheerleader or a majorette) and a Pearly King (read as a prisoner). So are a pencil
+costume (read as a candle, an ice cream cone or candy corn), a Saturn costume with its ring (read as
+a golden knight with a sword), a moose costume (read as a reindeer) and Hermes in his winged helmet
+and sandals with his staff (read as a Valkyrie or Athena).
 
 ## What happens
 
