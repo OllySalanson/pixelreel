@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (272 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (278 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -201,6 +201,24 @@ on a brick wall (read as someone in a parka by an igloo), Thor with his hammer a
 (read as a Viking), Hercules in a lion's skin with a club (read as a caveman), Artemis with her bow
 and a crescent moon (read as an archer), and costumes of a tomato (read as a strawberry) and a die
 (read as a polar bear or a Dalmatian).
+
+Six held back above were drawn again, each changed where its readers went wrong, and are known now.
+A lifeguard in yellow and red holds an orange and white ring and wears a whistle (a red and white
+ring was read as a candy cane). A snooker player's cue is pale with a dark butt, and the other hand
+holds a red ball (a dark cue was read as a chimney sweep's brush). A baseball player wears grey
+trousers, blue sleeves and a batting helmet, with a thin dark bat and a glove with a ball in it (in a cap
+with a pale bat, a cricketer). A hanbok's short pale jacket has a white collar band and a long
+red ribbon, over a pink skirt from high on the chest (a gold collar over a red gown was read as a
+ball gown). An Evzone has a black pompom on each red shoe (without them, a majorette).
+A hippie wears a fringed suede waistcoat over the tie-dye, flared jeans and flowers in the hair (in
+round orange glasses, a clown). Drawn twice more and still held back: a welder with the mask down
+and sparks from the torch (named by one reader every time; the other read the mask as a hood, a
+hijab or a sorcerer's), the Pope in a red mozzetta over white (read as a bishop or a priest, with
+the staff or without it), a town crier with a handbell and a long scroll (in a black tricorn, a
+pirate captain), a Maasai in a red shuka with a bead collar and a staff (read as a shepherd, a monk
+or a nativity play's Mary), a florist with a wrapped bouquet and a bucket of flowers (read as a
+wedding guest or a gardener), a dirndl (in green and red, a Christmas elf; with a black bodice, a
+school uniform) and a milkman with a crate of bottles (read as a waiter with beer steins).
 
 ## What happens
 

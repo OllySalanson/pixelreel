@@ -272,8 +272,9 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `hedgehog-costume`, `candle-costume`, `medusa`, `zeus`, `poseidon`, `anubis`, `minotaur`,
   `cone-costume`, `acorn-costume`, `aubergine-costume`, `father-time`, `britannia`, `alice`,
   `white-rabbit`, `cheshire-cat`, `mad-hatter`, `queen-of-hearts`, `hamlet`, `dorothy`, `tin-man`,
-  `puss-in-boots`, `peter-pan`, `pinocchio` or `aladdin` (`WEARS` in `src/library.js`: each is put
-  together from the person's own rows, so it fits every person, and
+  `puss-in-boots`, `peter-pan`, `pinocchio`, `aladdin`, `lifeguard`, `snooker-player`, `baseball`,
+  `hanbok`, `evzone` or `hippie` (`WEARS` in `src/library.js`: each is put together from the
+  person's own rows, so it fits every person, and
   `npm run library -- outfits --look` shows them all to two readers who are not told their names, as
   the bank's pictures are).
   The people are `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man` and
