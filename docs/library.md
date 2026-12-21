@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (211 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (217 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -148,7 +148,10 @@ joey in its pouch (read as a reindeer) and an octopus costume with arms spreadin
 as a purple dragon) are held back too, as are a polar bear costume (read as a panda), a beaver
 costume with two big front teeth and a flat tail (read by one reader as a raccoon), a wolf costume
 with pointed ears and a bushy tail (read by one reader as a grey cat or a raccoon) and a sloth
-costume with a dark stripe back from each eye (read as a monkey or a mole).
+costume with a dark stripe back from each eye (read as a monkey or a mole). So are a rhino costume
+with a pale horn on the brow (read as a badger), a horse costume with a white blaze and a dark mane
+(read as a skunk), a flamingo costume with a curved beak and pink wings (read as a pink bunny) and a
+hamster costume with white cheeks (read as a puppy).
 
 ## What happens
 
