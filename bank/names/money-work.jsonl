@@ -95,7 +95,7 @@
 {"name":"courier-bag","says":"a big square delivery backpack","words":["delivery bag","food delivery bag","delivery backpack","insulated delivery bag"]}
 {"name":"postbag","says":"a sack of post","words":["mailbag","mail sack","post sack","sack of letters","sack of mail","postal sack"]}
 {"name":"leaflet","says":"a folded leaflet","words":["flyer","pamphlet","brochure","handbill","flier","instruction leaflet"]}
-{"name":"sandwich-board","says":"a sandwich board standing on the pavement","words":["a board","pavement sign","a frame sign","pavement board","sidewalk sign","a frame board"]}
+{"name":"sandwich-board","says":"a sandwich board standing on the pavement","words":["pavement sign","a frame sign","pavement board","sidewalk sign","a frame board"]}
 {"name":"menu","says":"a restaurant menu","words":["restaurant menu","cafe menu","bill of fare","price list"]}
 {"name":"wet-floor-sign","says":"a yellow wet floor sign","words":["caution sign","slippery floor sign","cleaning sign","wet floor cone"]}
 {"name":"barber-pole","says":"a striped barber's pole","words":["barbers pole","barber shop pole"]}

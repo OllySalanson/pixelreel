@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
+import { ONLY } from '../src/library.js';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
@@ -1822,6 +1823,13 @@ describe('the service over HTTP', async () => {
     const staged = formatGuide(), stageExample = JSON.parse(staged.slice(staged.indexOf('{"format"')));
     assert.match(staged, /^- place: where it happens, one of: home \(.*; laboratory \(A science laboratory: benches of flasks and test tubes, and shelves of bottles\);.*; plain \(A plain dark blue, for things that have no place\)\.$/m, 'the bank\'s places are offered beside the player\'s');
     assert.deepEqual(stageExample, EXAMPLE_STAGE_REEL);
+    // a library thing whose name says more than its picture shows says what it is (21 Dec 2026: the player's piano
+    // keyboard stood in two things to try on typing, and its envelope for a letter of the alphabet)
+    assert.match(staged, /Post and paperwork: letter \(in its envelope\), /);
+    assert.match(staged, /Music and festivals: [^.]*keyboard \(a piano's\)/);
+    for (const [name, note] of Object.entries(ONLY)) assert.ok(staged.includes(` ${name} (${note})`), `${name} is a library thing, and says what it is`);
+    assert.match(staged, /A thing with a note is only that: name any other kind plainly \("computer keyboard", "letter A"/);
+    assert.doesNotMatch(formatGuide([], [], { pictures: 'cards' }), /a piano's/, 'the cards are told what they always were');
     assert.deepEqual(limitProblems(reelFromData(stageExample), stageExample), []);
     assert.ok(stageExample.scenes.filter((s) => s.picture.type === 'stage').length >= stageExample.scenes.length / 2, 'most of its scenes are a stage');
     for (const scene of stageExample.scenes) for (const m of scene.picture.moves ?? []) assert.ok(scene.say.includes(m.cue), `"${m.cue}" is said in scene "${scene.title}"`);

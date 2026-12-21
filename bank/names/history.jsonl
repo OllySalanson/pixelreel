@@ -36,7 +36,7 @@
 {"name":"sword","says":"a sword","words":["ancient sword","broadsword","handed sword","piercing sword","pointy sword","rusty sword","shining sword","short sword"]}
 {"name":"suit-of-armour","says":"a suit of armour","words":["knights armour","armour","suit of armor","armor","layered armor","leather armor","spiked armor","armour and cloak"]}
 {"name":"castle-gate","says":"a castle gate with its portcullis","words":["portcullis","castle gatehouse","gatehouse","medieval gate","portculis"]}
-{"name":"catapult","says":"a siege catapult","words":["siege catapult","mangonel","slingshot"]}
+{"name":"catapult","says":"a siege catapult","words":["siege catapult","mangonel"]}
 {"name":"cannon","says":"an old cannon","words":["cannon shot","pirate cannon"]}
 {"name":"throne","says":"a throne","words":["stone throne","throne king"]}
 {"name":"scroll","says":"a scroll","words":["parchment scroll","parchment","rolled parchment","paper scroll","scroll unfurled","tied scroll","old scroll","treaty scroll"]}
@@ -221,7 +221,7 @@
 {"name":"tomb","says":"a stone burial place with a heavy lid","words":["empty stone tomb"]}
 {"name":"torah-ark","says":"a tall cupboard with curtains holding Torah scrolls","words":["holy ark","aron kodesh","aron hakodesh"]}
 {"name":"torah-scroll","says":"a long scroll of Hebrew writing rolled on two wooden poles","words":["sefer torah","sifrei torah"]}
-{"name":"torc","says":"a twisted gold neck ring open at the front","words":["torque"]}
+{"name":"torc","says":"a twisted gold neck ring open at the front","words":[]}
 {"name":"treaty","says":"a long paper with writing, signatures and a red wax seal","words":["peace treaty"]}
 {"name":"trebuchet","says":"a tall wooden machine with a swinging arm that flings rocks","words":[]}
 {"name":"trench","says":"a long deep ditch in the mud lined with sandbags","words":[]}

@@ -10,7 +10,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
+import { ONLY, PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
 import { HAIRS, SKINS } from '../src/pictures.js';
 import { DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX, WEATHER } from '../src/stage.js';
 import { bundle } from './bundle.mjs';
@@ -102,9 +102,9 @@ export function stageGuide() {
     '',
     'The library, by what things are about:',
     '',
-    ...Object.entries(THING_GROUPS).map(([group, names]) => `- **${group}:** ${code(names)}`),
+    ...Object.entries(THING_GROUPS).map(([group, names]) => `- **${group}:** ${names.map((n) => (ONLY[n] ? `\`${n}\` (${ONLY[n]})` : `\`${n}\``)).join(', ')}`),
     '',
-    `If nothing there is the thing, draw your own: \`rows\` (and \`colours\`) instead of \`is\`, as a sprite's, at most ${OWN_MAX.cols} across and ${OWN_MAX.rows} down, outlined in \`k\`.`,
+    `A thing with a note is only that: a computer keyboard, the letter A or a ship's mast is not in the library. If nothing there is the thing, draw your own: \`rows\` (and \`colours\`) instead of \`is\`, as a sprite's, at most ${OWN_MAX.cols} across and ${OWN_MAX.rows} down, outlined in \`k\`.`,
     '',
     `A drawing of your own that more than one scene needs, or that a move sends, is drawn once: put it in the reel's \`"drawings"\`, beside \`"scenes"\`, as \`{ "bee": { "rows": [...], "colours": { ... } } }\` (a name in small letters, numbers and dashes; at most ${DRAWN_MAX.cols} across and ${DRAWN_MAX.rows} down), then name it in \`is\` or \`what\`.`,
     '',

@@ -73,7 +73,7 @@
 {"name":"oil-well","says":"an oil well pump nodding up and down","words":["pumpjack","nodding donkey","oil pump","beam pump"]}
 {"name":"oil-barrel","says":"a barrel of oil","words":["oil drum","barrel of oil","crude oil barrel"]}
 {"name":"oil-refinery","says":"an oil refinery with towers, pipes and a flare","words":["refinery","oil refining plant","petrol refinery","petroleum refinery"]}
-{"name":"oil-tank","says":"a heating oil tank beside a house","words":["heating oil tank","fuel tank","oil storage tank","domestic oil tank","kerosene tank"]}
+{"name":"oil-tank","says":"a heating oil tank beside a house","words":["heating oil tank","oil storage tank","domestic oil tank","kerosene tank"]}
 {"name":"pipeline","says":"a big pipeline on supports","words":["gas pipeline","oil pipeline","gas main"]}
 {"name":"drilling-rig","says":"a drilling rig with a tall derrick","words":["derrick","drill rig","oil derrick","gas drilling rig","fracking rig"]}
 {"name":"gas-holder","says":"a round gas holder in its metal frame","words":["gasometer","gas storage tank"]}
@@ -117,4 +117,4 @@
 {"name":"reactor-containment-dome","says":"a thick round concrete dome building that houses a nuclear reactor","words":["containment dome","containment building","reactor dome","reactor containment"]}
 {"name":"offset-pipe","says":"an upright pipe with two bends jogging sideways then down again","words":["pipe offset","offset bend","jogged pipe"]}
 {"name":"aircraft-waste-tank","says":"a sealed metal tank with pipes that holds toilet waste on a plane","words":["waste tank","holding tank","toilet waste tank","sewage holding tank","plane toilet tank","aircraft sewage tank"]}
-{"name":"electricity-pole","says":"a tall pole that carries power wires along a street","words":["electric pole","power pole","electric post","light pole"]}
+{"name":"electricity-pole","says":"a tall pole that carries power wires along a street","words":["electric pole","power pole","electric post"]}

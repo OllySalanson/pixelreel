@@ -2863,3 +2863,14 @@ export const THING_GROUPS = Object.entries(THINGS).reduce((groups, [name, thing]
   (groups[thing.group] ??= []).push(name);
   return groups;
 }, {});
+
+/**
+ * The things whose names say more than their pictures show, each with what it is, as the guides list them: a writer
+ * that took "keyboard" for any keyboard showed the piano one in two things to try on typing, and an envelope for a
+ * letter of the alphabet (21 Dec 2026). Any other kind is named plainly (service/mcp.mjs) or drawn (scripts/skill.mjs).
+ */
+export const ONLY = Object.freeze({
+  keyboard: "a piano's", letter: 'in its envelope', mast: 'a phone mast', printer: 'an office printer', plate: 'of food',
+  card: 'a bank card', goal: 'a football goal', bill: 'to pay', speaker: 'a loudspeaker', socket: 'for a plug',
+  server: 'a computer', bank: 'for money', bed: 'to sleep in'
+});

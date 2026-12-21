@@ -67,7 +67,7 @@
 {"name":"mobility-scooter","says":"a mobility scooter","words":["disability scooter"]}
 {"name":"white-cane","says":"a white cane","words":["long cane","white stick"]}
 {"name":"prosthetic-leg","says":"a prosthetic leg","words":["artificial leg","false leg","leg prosthesis"]}
-{"name":"running-blade","says":"a running blade","words":["blade","prosthetic blade","cutting blade","running prosthesis"]}
+{"name":"running-blade","says":"a running blade","words":["prosthetic blade","running prosthesis"]}
 {"name":"stairlift","says":"a stairlift","words":[]}
 {"name":"grab-rail","says":"a grab rail","words":["grab bar","handrail"]}
 {"name":"wheelchair-ramp","says":"a ramp for a wheelchair","words":["accessibility ramp"]}
@@ -81,7 +81,7 @@
 {"name":"mouthwash","says":"a bottle of mouthwash","words":["mouth rinse"]}
 {"name":"dental-mirror","says":"a dentist's mirror","words":["dentists mirror","mouth mirror"]}
 {"name":"dentists-chair","says":"a dentist's chair","words":["dental chair","dentist chair"]}
-{"name":"dental-braces","says":"a set of braces on teeth","words":["braces","teeth braces","orthodontic braces","suspenders"]}
+{"name":"dental-braces","says":"a set of braces on teeth","words":["braces","teeth braces","orthodontic braces"]}
 {"name":"dentures","says":"a set of false teeth","words":["false teeth"]}
 {"name":"tooth-filling","says":"a tooth with a filling","words":["filling"]}
 {"name":"nit-comb","says":"a nit comb","words":["lice comb","head lice comb"]}

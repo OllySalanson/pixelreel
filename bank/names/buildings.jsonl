@@ -126,7 +126,7 @@
 {"name":"torii-gate","says":"a torii, the gate of a Shinto shrine","words":["torii","shinto shrine","shrine gate","temple gate","shinto gate"]}
 {"name":"monastery","says":"a monastery on a hill","words":["abbey"]}
 {"name":"minaret","says":"a minaret","words":["mosque tower"]}
-{"name":"greek-temple","says":"an ancient temple with columns","words":["ancient temple","classical temple","roman temple","temple","classical building"]}
+{"name":"greek-temple","says":"an ancient temple with columns","words":["ancient temple","classical temple","roman temple","classical building"]}
 {"name":"stone-circle","says":"a circle of standing stones","words":["standing stones","henge","megalith","standing stone","menhir","ring of stones"]}
 {"name":"amphitheatre","says":"an ancient amphitheatre","words":["amphitheater","roman arena","gladiator arena"]}
 {"name":"stained-glass-window","says":"a stained glass window","words":["church window"]}

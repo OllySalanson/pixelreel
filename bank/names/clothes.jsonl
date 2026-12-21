@@ -27,7 +27,7 @@
 {"name":"tie","says":"a necktie","words":["necktie","school tie","windsor tie"]}
 {"name":"suit","says":"a suit jacket and trousers","words":["business suit","two piece suit","suit and tie","black suit","dress suit","formal suit","smart suit"]}
 {"name":"pyjamas","says":"a pair of striped pyjamas","words":["pajamas","pjs","nightwear","jim jams","sleepwear","striped pyjamas","jammies"]}
-{"name":"dressing-gown","says":"a dressing gown with a tied belt","words":["bathrobe","robe","housecoat","ceremonial robe","nobles robes","ducal robes"]}
+{"name":"dressing-gown","says":"a dressing gown with a tied belt","words":["bathrobe","housecoat"]}
 {"name":"underpants","says":"a pair of underpants","words":["knickers","boxers","briefs","underwear","undies","underclothes","underclothing","underdrawers"]}
 {"name":"vest","says":"a sleeveless vest","words":["undershirt","singlet","under vest","tank top","white vest"]}
 {"name":"bra","says":"a bra","words":["brassiere","sports bra"]}
@@ -47,7 +47,7 @@
 {"name":"button","says":"a round button with four holes","words":["shirt button","coat button","sewing button"]}
 {"name":"zip","says":"a zip half done up","words":["zipper","zip fastener","zip fastening"]}
 {"name":"ball-of-wool","says":"a ball of wool","words":["ball of yarn","yarn","knitting wool","yarn ball","wool ball","wool"]}
-{"name":"needle-and-thread","says":"a needle with a length of thread","words":["sewing needle","threaded needle","needle and cotton","needle","embroidery needle"]}
+{"name":"needle-and-thread","says":"a needle with a length of thread","words":["sewing needle","threaded needle","needle and cotton","embroidery needle"]}
 {"name":"cotton-reel","says":"a reel of sewing thread","words":["spool of thread","reel of cotton","thread spool","bobbin","cotton spool","silk thread","reel of thread"]}
 {"name":"sewing-machine","says":"a sewing machine","words":["electric sewing machine","stitching machine"]}
 {"name":"clothes-label","says":"a clothes care label with washing symbols","words":["care label","washing label","garment label","clothing tag","laundry label","care tag","wash label"]}
@@ -105,7 +105,7 @@
 {"name":"beret","says":"a beret","words":["french beret","flat round hat","army beret","green beret"]}
 {"name":"flat-cap","says":"a flat cap","words":["cloth cap","newsboy cap","tweed cap","ivy cap","driving cap"]}
 {"name":"top-hat","says":"a tall top hat","words":["stovepipe hat","tall hat","high hat","opera hat"]}
-{"name":"bowler-hat","says":"a bowler hat","words":["derby hat","bowler"]}
+{"name":"bowler-hat","says":"a bowler hat","words":["derby hat"]}
 {"name":"cowboy-hat","says":"a cowboy hat","words":["western hat","ten gallon hat","cowgirl hat","toy cowboy hat"]}
 {"name":"santa-hat","says":"a red Santa hat with a white bobble","words":["father christmas hat","christmas hat","santa claus hat"]}
 {"name":"ear-muffs","says":"a pair of fluffy ear muffs","words":["ear warmers"]}
@@ -298,7 +298,7 @@
 {"name":"purse","says":"a small shiny purse with a snap clasp","words":["shiny purse","coin purse","change purse"]}
 {"name":"rabbis-clothes","says":"a rabbi's dark coat, black hat and striped prayer shawl","words":["rabbis dress","rabbi clothes","rabbi outfit","rabbi clothing"]}
 {"name":"rakhi","says":"a red thread bracelet with a bright flower-like middle","words":["rakhi bracelet","raksha bandhan bracelet","raksha bandhan thread"]}
-{"name":"reading-glasses","says":"a pair of small half-moon glasses","words":["readers","half moon glasses","half moon spectacles","reading spectacles","reading specs"]}
+{"name":"reading-glasses","says":"a pair of small half-moon glasses","words":["half moon glasses","half moon spectacles","reading spectacles","reading specs"]}
 {"name":"red-nose","says":"a round red clown nose to wear","words":["clown nose"]}
 {"name":"red-shoe","says":"a sparkly red shoe with a bow","words":["ruby slipper"]}
 {"name":"riding-boots","says":"a pair of tall shiny boots for horse riding","words":["equestrian boots"]}

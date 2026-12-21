@@ -105,12 +105,12 @@
 {"name":"krill","says":"a krill, like a tiny prawn","words":[]}
 {"name":"scorpion","says":"a scorpion","words":["giant scorpion"]}
 {"name":"tarantula","says":"a tarantula","words":[]}
-{"name":"daddy-long-legs","says":"a daddy-long-legs","words":["crane fly","harvestman"]}
+{"name":"daddy-long-legs","says":"a daddy-long-legs","words":["crane fly"]}
 {"name":"stick-insect","says":"a stick insect","words":["stick bug","walking stick insect"]}
 {"name":"praying-mantis","says":"a praying mantis","words":["mantis","mantid","praying mantid"]}
 {"name":"cockroach","says":"a cockroach","words":["roach"]}
 {"name":"flea","says":"a flea, seen close up","words":[]}
-{"name":"head-louse","says":"a head louse, seen close up","words":["nit","head lice","louse","louse egg","lice"]}
+{"name":"head-louse","says":"a head louse, seen close up","words":["head lice","louse","lice"]}
 {"name":"biting-tick","says":"a tick, the tiny biting bug","words":["deer tick","sheep tick","tick bug"]}
 {"name":"bedbug","says":"a bedbug","words":[]}
 {"name":"dust-mite","says":"a dust mite, seen close up","words":["mite"]}
@@ -202,14 +202,14 @@
 {"name":"blue-whale","says":"a huge blue whale with a long body and a pale grooved tummy","words":[]}
 {"name":"butterfly-on-flower","says":"a butterfly resting on top of a flower","words":["butterfly flower","butterfly on a flower"]}
 {"name":"chickadee","says":"a small round bird with a black cap and white cheeks","words":[]}
-{"name":"clutch-of-eggs","says":"some eggs lying close together in a group","words":["egg clutch","clutch"]}
+{"name":"clutch-of-eggs","says":"some eggs lying close together in a group","words":["egg clutch"]}
 {"name":"cockle","says":"a round ribbed seashell","words":["cockle shell"]}
 {"name":"condor","says":"a huge black bird with a bare head, a white ruff and wide wings","words":["condor emblem"]}
 {"name":"coot","says":"a round black water bird with a white beak and forehead","words":["american coot"]}
 {"name":"coral-polyp","says":"a small coral animal with a ring of soft arms on top","words":["polyp"]}
 {"name":"crab-claw","says":"a crab's red pincer claw","words":["crab pincer","crabs claw"]}
 {"name":"crested-crane","says":"a tall crane with a crown of golden feathers on its head","words":["crowned crane","grey crowned crane"]}
-{"name":"cricket","says":"a brown jumping insect with long back legs and long feelers","words":["cricket insect"]}
+{"name":"cricket-insect","says":"a brown jumping insect with long back legs and long feelers","words":[]}
 {"name":"damselfly","says":"a thin blue insect with its wings folded along its back","words":[]}
 {"name":"dugong","says":"a grey sea animal with a broad snout and a whale-like tail","words":[]}
 {"name":"eagle-head","says":"an eagle's head with a sharp hooked yellow beak","words":["eagles head"]}

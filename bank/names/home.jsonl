@@ -16,10 +16,10 @@
 {"name":"broom","says":"a broom","words":["sweeping brush","yard brush"]}
 {"name":"vacuum-cleaner","says":"a vacuum cleaner","words":["upright vacuum","hoover vacuum"]}
 {"name":"wheelie-bin","says":"a wheelie bin","words":["wheely bin","wheeled bin","outside bin","bin cart","garbage cart"]}
-{"name":"fence","says":"a garden fence","words":["garden fence","fence panel","wooden fence","picket fence","spiked fence","split rail fence","stakes fence","border fence"]}
+{"name":"fence","says":"a garden fence","words":["garden fence","fence panel","wooden fence","picket fence","spiked fence","split rail fence","stakes fence"]}
 {"name":"gate","says":"a garden gate","words":["garden gate","front gate"]}
 {"name":"garden-shed","says":"a garden shed","words":["shed","tool shed"]}
-{"name":"cot","says":"a baby's cot","words":["crib","baby bed","infant bed"]}
+{"name":"cot","says":"a baby's cot","words":["baby bed","infant bed"]}
 {"name":"pram","says":"a pram","words":["baby carriage","perambulator"]}
 {"name":"pushchair","says":"a pushchair","words":["buggy","stroller","baby buggy","pushchair buggy"]}
 {"name":"shower-head","says":"a shower head","words":["shower rose"]}
@@ -50,7 +50,7 @@
 {"name":"nail-varnish","says":"a bottle of nail varnish","words":["nail polish","nail lacquer","nail enamel"]}
 {"name":"dustpan-and-brush","says":"a dustpan and brush","words":["dustpan"]}
 {"name":"duster","says":"a feather duster","words":["feather duster"]}
-{"name":"cleaning-cloth","says":"a cleaning cloth","words":["cloth","rag","wiping cloth","oily rag","beggars rags","rags"]}
+{"name":"cleaning-cloth","says":"a cleaning cloth","words":["cloth","rag","wiping cloth","oily rag","rags"]}
 {"name":"spray-bottle","says":"a spray bottle of cleaner","words":["cleaning spray","spray cleaner","trigger spray","atomiser","atomizer","cleaning products","cleanser","cleansing agent"]}
 {"name":"bleach-bottle","says":"a bottle of bleach","words":["bleach","bottle of bleach"]}
 {"name":"scrubbing-brush","says":"a scrubbing brush","words":["scrub brush"]}
@@ -77,7 +77,7 @@
 {"name":"coffee-table","says":"a low coffee table","words":["low table"]}
 {"name":"bookcase","says":"a bookcase","words":["bookshelf","bookshelves"]}
 {"name":"shelf","says":"a shelf on a wall","words":["wall shelf"]}
-{"name":"cupboard","says":"a cupboard","words":["cabinet","storage cupboard","cabinetry"]}
+{"name":"cupboard","says":"a cupboard","words":["storage cupboard","cabinetry"]}
 {"name":"wardrobe","says":"a wardrobe","words":["clothes cupboard","armoire","closet"]}
 {"name":"chest-of-drawers","says":"a chest of drawers","words":["drawers","dresser","set of drawers"]}
 {"name":"drawer","says":"an open drawer","words":["open drawer"]}
@@ -99,7 +99,7 @@
 {"name":"fireplace","says":"a fireplace","words":["hearth","open fire"]}
 {"name":"window-blind","says":"a window blind","words":["roller blind","venetian blind","window shade"]}
 {"name":"carpet","says":"a roll of carpet","words":["roll of carpet","fitted carpet"]}
-{"name":"picture-frame","says":"a picture in a frame","words":["framed picture","photo frame","framed photo","wooden frame","wood frame"]}
+{"name":"picture-frame","says":"a picture in a frame","words":["framed picture","photo frame","framed photo"]}
 {"name":"vase","says":"a vase","words":["flower vase","column vase","porcelain vase"]}
 {"name":"doormat","says":"a doormat","words":["welcome mat"]}
 {"name":"doorbell","says":"a doorbell","words":["bell push"]}
