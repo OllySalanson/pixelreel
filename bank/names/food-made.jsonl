@@ -1,347 +1,347 @@
 {"name":"honey-jar","says":"a jar of honey","words":["jar of honey","honey pot","pot of honey","honey","dripping honey"]}
-{"name":"sandwich","says":"a sandwich","words":["sarnie"]}
+{"name":"sandwich","says":"a sandwich","words":["sarnie","butty"]}
 {"name":"toast","says":"a slice of toast","words":["slice of toast","buttered toast","butter toast","toasted bread"]}
 {"name":"slice-of-bread","says":"a slice of bread","words":["bread slice","sliced bread"]}
 {"name":"cup-of-tea","says":"a cup of tea","words":["tea","cuppa","mug of tea","milk tea"]}
 {"name":"teapot","says":"a teapot","words":["pot of tea"]}
 {"name":"tea-bag","says":"a tea bag","words":[]}
-{"name":"cup-of-coffee","says":"a cup of coffee","words":["coffee","mug of coffee","coffee cup","coffee mug"]}
+{"name":"cup-of-coffee","says":"a cup of coffee","words":["coffee","mug of coffee","coffee cup","coffee mug","cup of joe"]}
 {"name":"milk-carton","says":"a carton of milk","words":["carton of milk","milk"]}
 {"name":"milk-bottle","says":"a bottle of milk","words":["bottle of milk","pint of milk"]}
 {"name":"glass-of-milk","says":"a glass of milk","words":["milk glass"]}
 {"name":"glass-of-water","says":"a glass of water","words":["water glass","drink of water","glass water"]}
 {"name":"juice-glass","says":"a glass of juice","words":["glass of juice","orange juice","glass of orange juice","glass of purple juice","fruit juice"]}
-{"name":"juice-carton","says":"a carton of juice with a straw","words":["juice box","carton of juice","drink carton","beverage box","juice"]}
-{"name":"tin-of-beans","says":"a tin of baked beans","words":["baked beans","can of beans","tin of baked beans"]}
-{"name":"tin-can","says":"a tin of food","words":["can","tinned food","canned food","food tin","canned","round tin","stacked tins"]}
+{"name":"juice-carton","says":"a carton of juice with a straw","words":["juice box","carton of juice","drink carton","beverage box","juice","drink box"]}
+{"name":"tin-of-beans","says":"a tin of baked beans","words":["baked beans","can of beans","tin of baked beans","can of baked beans","baked beans tin","baked beans can"]}
+{"name":"tin-can","says":"a tin of food","words":["can","tinned food","canned food","food tin","canned","round tin","stacked tins","food can"]}
 {"name":"jam-jar","says":"a jar of jam","words":["jar of jam","jam","pot of jam","mason jar"]}
 {"name":"soup","says":"a bowl of soup","words":["bowl of soup","consomme","steaming bowl"]}
-{"name":"salad","says":"a bowl of salad","words":["bowl of salad","green salad","side salad","salad plate","salad bowl"]}
-{"name":"spaghetti","says":"a plate of spaghetti","words":["pasta","plate of pasta","spaghetti bolognese","pasta spaghetti","spag bol","spaghetti bolognaise"]}
+{"name":"salad","says":"a bowl of salad","words":["bowl of salad","green salad","side salad","salad plate","salad bowl","garden salad","mixed salad"]}
+{"name":"spaghetti","says":"a plate of spaghetti","words":["pasta","plate of pasta","spaghetti bolognese","pasta spaghetti","spag bol","spaghetti bolognaise","plate of spaghetti","spaghetti plate"]}
 {"name":"chips","says":"a portion of chips","words":["fries","french fries"]}
-{"name":"fish-and-chips","says":"a portion of fish and chips","words":["fish n chips","fish supper"]}
-{"name":"crisps","says":"a packet of crisps","words":["packet of crisps","potato chips","bag of chips","bag of crisps","chips bag","crisp packet"]}
+{"name":"fish-and-chips","says":"a portion of fish and chips","words":["fish n chips","fish supper","fish and chips meal","portion of fish and chips"]}
+{"name":"crisps","says":"a packet of crisps","words":["packet of crisps","potato chips","bag of chips","bag of crisps","chips bag","crisp packet","potato crisps","crisps packet"]}
 {"name":"biscuit","says":"a round biscuit","words":["digestive biscuit","plain biscuit","cooky"]}
 {"name":"cookie","says":"a chocolate chip cookie","words":["chocolate chip cookie","choc chip cookie"]}
-{"name":"chocolate-bar","says":"a bar of chocolate","words":["bar of chocolate","chocolate","candy bar","chocolate sweet"]}
-{"name":"sweets","says":"a bag of sweets","words":["candy","sweeties","bag of sweets"]}
-{"name":"lollipop","says":"a lollipop","words":["lolly","sucker","spiral lollipop"]}
+{"name":"chocolate-bar","says":"a bar of chocolate","words":["bar of chocolate","chocolate","candy bar","chocolate sweet","choc bar"]}
+{"name":"sweets","says":"a bag of sweets","words":["candy","sweeties","bag of sweets","bag of candy","packet of sweets","candy bag"]}
+{"name":"lollipop","says":"a lollipop","words":["lolly","sucker","spiral lollipop","lollipop candy"]}
 {"name":"doughnut","says":"a doughnut","words":["donut"]}
 {"name":"cupcake","says":"a cupcake","words":["fairy cake"]}
-{"name":"slice-of-cake","says":"a slice of cake","words":["cake slice","piece of cake"]}
-{"name":"birthday-cake","says":"a birthday cake with candles","words":[]}
+{"name":"slice-of-cake","says":"a slice of cake","words":["cake slice","piece of cake","wedge of cake","cake piece"]}
+{"name":"birthday-cake","says":"a birthday cake with candles","words":["cake with candles","birthday cake with candles"]}
 {"name":"pie","says":"a pie with a pastry crust","words":["pie slice","pot pie"]}
-{"name":"pancakes","says":"a stack of pancakes","words":["pancake","stack of pancakes","hotcakes"]}
-{"name":"croissant","says":"a croissant","words":["crescent roll"]}
-{"name":"baguette","says":"a baguette","words":["french stick","french bread","baguet","baguette bread"]}
-{"name":"bread-roll","says":"a bread roll","words":["roll","bap","bun","cob","bread bun"]}
+{"name":"pancakes","says":"a stack of pancakes","words":["pancake","stack of pancakes","hotcakes","pancake stack","pile of pancakes"]}
+{"name":"croissant","says":"a croissant","words":["crescent roll","croissant pastry"]}
+{"name":"baguette","says":"a baguette","words":["french stick","french bread","baguet","baguette bread","french baguette"]}
+{"name":"bread-roll","says":"a bread roll","words":["roll","bap","bun","cob","bread bun","dinner roll"]}
 {"name":"fried-egg","says":"a fried egg","words":["egg fried"]}
-{"name":"boiled-egg","says":"a boiled egg in an egg cup","words":["soft boiled egg","egg and soldiers","dippy egg","coddled egg"]}
-{"name":"porridge","says":"a bowl of porridge","words":["oatmeal","bowl of porridge","porridge bowl"]}
+{"name":"boiled-egg","says":"a boiled egg in an egg cup","words":["soft boiled egg","egg and soldiers","dippy egg","coddled egg","egg in egg cup","egg in an egg cup"]}
+{"name":"porridge","says":"a bowl of porridge","words":["oatmeal","bowl of porridge","porridge bowl","bowl of oatmeal","oatmeal bowl","oat porridge"]}
 {"name":"cereal","says":"a bowl of cereal","words":["bowl of cereal","breakfast cereal","cornflakes","cereal square"]}
-{"name":"cereal-box","says":"a box of cereal","words":["box of cereal","cereal packet"]}
-{"name":"yoghurt","says":"a pot of yoghurt","words":["yogurt","pot of yoghurt","yoghurt pot","yoghourt"]}
+{"name":"cereal-box","says":"a box of cereal","words":["box of cereal","cereal packet","packet of cereal","breakfast cereal box","cornflakes box","box of cornflakes"]}
+{"name":"yoghurt","says":"a pot of yoghurt","words":["yogurt","pot of yoghurt","yoghurt pot","yoghourt","yogurt pot","pot of yogurt","yogurt cup","yoghurt cup"]}
 {"name":"hot-dog","says":"a hot dog in a bun","words":[]}
-{"name":"pizza-slice","says":"a slice of pizza","words":["slice of pizza"]}
-{"name":"curry","says":"a bowl of curry and rice","words":["bowl of curry","curry and rice","curry rice"]}
-{"name":"bowl-of-rice","says":"a bowl of cooked rice","words":["cooked rice","rice bowl","steamed rice","boiled rice","plain rice"]}
-{"name":"noodles","says":"a bowl of noodles","words":["bowl of noodles","chow mein","noodle bowl","udon noodle"]}
-{"name":"sushi","says":"a few pieces of sushi","words":["sushi roll","maki"]}
-{"name":"taco","says":"a taco","words":[]}
-{"name":"roast-dinner","says":"a roast dinner on a plate","words":["sunday roast","roast"]}
-{"name":"roast-chicken","says":"a roast chicken","words":["roasted chicken","cooked chicken","chicken oven","rotisserie chicken"]}
-{"name":"fried-breakfast","says":"a cooked breakfast on a plate","words":["full english","cooked breakfast","fry up","breakfast"]}
-{"name":"beans-on-toast","says":"a plate of beans on toast","words":[]}
-{"name":"jacket-potato","says":"a jacket potato","words":["baked potato"]}
-{"name":"sausage-and-mash","says":"a plate of sausage and mash","words":["bangers and mash","sausage and mashed potato"]}
-{"name":"stew","says":"a pot of stew","words":["casserole","pot of stew","hotpot"]}
-{"name":"drink-can","says":"a can of fizzy drink","words":["can of drink","soda can","can of pop","fizzy drink can","drinks can","pop can"]}
-{"name":"fizzy-drink","says":"a glass of fizzy drink with a straw","words":["soda","pop","soft drink","cola","lemonade","soda pop"]}
-{"name":"fizzy-bottle","says":"a plastic bottle of fizzy drink","words":["bottle of pop","soda bottle","bottle of fizzy drink","soft drink bottle"]}
-{"name":"smoothie","says":"a smoothie","words":["smoothie glass"]}
-{"name":"milkshake","says":"a milkshake","words":[]}
-{"name":"hot-chocolate","says":"a mug of hot chocolate","words":["cocoa","mug of cocoa","drinking chocolate"]}
-{"name":"takeaway-coffee","says":"a takeaway coffee in a paper cup","words":["coffee to go","paper coffee cup","takeout coffee","disposable cup","takeaway cup","takeout cup"]}
+{"name":"pizza-slice","says":"a slice of pizza","words":["slice of pizza","piece of pizza","pizza piece"]}
+{"name":"curry","says":"a bowl of curry and rice","words":["bowl of curry","curry and rice","curry rice","curry with rice","rice and curry","curry bowl"]}
+{"name":"bowl-of-rice","says":"a bowl of cooked rice","words":["cooked rice","rice bowl","steamed rice","boiled rice","plain rice","bowl of cooked rice","bowl of steamed rice","steamed rice bowl"]}
+{"name":"noodles","says":"a bowl of noodles","words":["bowl of noodles","chow mein","noodle bowl","udon noodle","cooked noodles"]}
+{"name":"sushi","says":"a few pieces of sushi","words":["sushi roll","maki","pieces of sushi","sushi piece","maki roll"]}
+{"name":"taco","says":"a taco","words":["mexican taco"]}
+{"name":"roast-dinner","says":"a roast dinner on a plate","words":["sunday roast","roast","sunday dinner","plate of roast dinner","roast dinner plate"]}
+{"name":"roast-chicken","says":"a roast chicken","words":["roasted chicken","cooked chicken","chicken oven","rotisserie chicken","whole roast chicken","whole roasted chicken"]}
+{"name":"fried-breakfast","says":"a cooked breakfast on a plate","words":["full english","cooked breakfast","fry up","breakfast","full english breakfast","full breakfast"]}
+{"name":"beans-on-toast","says":"a plate of beans on toast","words":["baked beans on toast","plate of beans on toast","beans and toast","toast with beans"]}
+{"name":"jacket-potato","says":"a jacket potato","words":["baked potato","jacket spud","baked spud"]}
+{"name":"sausage-and-mash","says":"a plate of sausage and mash","words":["bangers and mash","sausage and mashed potato","sausage with mash","plate of sausage and mash","sausage with mashed potato"]}
+{"name":"stew","says":"a pot of stew","words":["casserole","pot of stew","hotpot","stew in a pot","pot of casserole"]}
+{"name":"drink-can","says":"a can of fizzy drink","words":["can of drink","soda can","can of pop","fizzy drink can","drinks can","pop can","soft drink can","can of soda"]}
+{"name":"fizzy-drink","says":"a glass of fizzy drink with a straw","words":["soda","pop","soft drink","cola","lemonade","soda pop","glass of soda","glass of fizzy drink"]}
+{"name":"fizzy-bottle","says":"a plastic bottle of fizzy drink","words":["bottle of pop","soda bottle","bottle of fizzy drink","soft drink bottle","fizzy drink bottle","bottle of soda","pop bottle","plastic soda bottle"]}
+{"name":"smoothie","says":"a smoothie","words":["smoothie glass","fruit smoothie","glass of smoothie","smoothie drink"]}
+{"name":"milkshake","says":"a milkshake","words":["glass of milkshake","milkshake drink"]}
+{"name":"hot-chocolate","says":"a mug of hot chocolate","words":["cocoa","mug of cocoa","drinking chocolate","mug of hot chocolate","hot cocoa","hot chocolate mug","cup of hot chocolate","cup of cocoa"]}
+{"name":"takeaway-coffee","says":"a takeaway coffee in a paper cup","words":["coffee to go","paper coffee cup","takeout coffee","disposable cup","takeaway cup","takeout cup","takeaway coffee cup","takeout coffee cup"]}
 {"name":"ice-cube","says":"an ice cube","words":["cube of ice","ice cubes","melting ice cube"]}
 {"name":"ice-lolly","says":"an ice lolly","words":["popsicle","ice pop"]}
-{"name":"popcorn","says":"a tub of popcorn","words":["popcorn bag"]}
-{"name":"pretzel","says":"a pretzel","words":[]}
-{"name":"muffin","says":"a muffin","words":[]}
+{"name":"popcorn","says":"a tub of popcorn","words":["popcorn bag","tub of popcorn","popcorn tub","popcorn bucket","bucket of popcorn","cinema popcorn"]}
+{"name":"pretzel","says":"a pretzel","words":["soft pretzel","bavarian pretzel"]}
+{"name":"muffin","says":"a muffin","words":["american muffin"]}
 {"name":"scone","says":"a scone","words":[]}
 {"name":"crumpet","says":"a crumpet","words":[]}
 {"name":"bagel","says":"a bagel","words":["beigel"]}
 {"name":"brownie","says":"a chocolate brownie","words":["chocolate brownie"]}
-{"name":"waffle","says":"a waffle","words":[]}
+{"name":"waffle","says":"a waffle","words":["belgian waffle"]}
 {"name":"jelly","says":"a wobbly jelly","words":["jello"]}
-{"name":"gingerbread-man","says":"a gingerbread man","words":["gingerbread person","gingerbread"]}
+{"name":"gingerbread-man","says":"a gingerbread man","words":["gingerbread person","gingerbread","gingerbread men","gingerbread boy","gingerbread figure","gingerbread man cookie","gingerbread man biscuit"]}
 {"name":"hot-cross-bun","says":"a hot cross bun","words":[]}
-{"name":"mince-pie","says":"a mince pie","words":[]}
-{"name":"christmas-pudding","says":"a Christmas pudding","words":["plum pudding","xmas pudding","christmas pud"]}
-{"name":"easter-egg","says":"a chocolate Easter egg","words":["chocolate egg"]}
-{"name":"pasty","says":"a pasty","words":["cornish pasty"]}
-{"name":"sausage-roll","says":"a sausage roll","words":[]}
+{"name":"mince-pie","says":"a mince pie","words":["christmas mince pie","fruit mince pie"]}
+{"name":"christmas-pudding","says":"a Christmas pudding","words":["plum pudding","xmas pudding","christmas pud","xmas pud"]}
+{"name":"easter-egg","says":"a chocolate Easter egg","words":["chocolate egg","chocolate easter egg"]}
+{"name":"pasty","says":"a pasty","words":["cornish pasty","meat pasty"]}
+{"name":"sausage-roll","says":"a sausage roll","words":["pork sausage roll"]}
 {"name":"jam-tart","says":"a jam tart","words":[]}
-{"name":"omelette","says":"an omelette","words":["omelet"]}
-{"name":"fish-fingers","says":"a few fish fingers","words":["fish sticks","fish finger"]}
-{"name":"chicken-nuggets","says":"a few chicken nuggets","words":["nuggets"]}
+{"name":"omelette","says":"an omelette","words":["omelet","egg omelette","egg omelet"]}
+{"name":"fish-fingers","says":"a few fish fingers","words":["fish sticks","fish finger","breaded fish fingers"]}
+{"name":"chicken-nuggets","says":"a few chicken nuggets","words":["nuggets","breaded chicken nuggets"]}
 {"name":"drumstick","says":"a cooked chicken drumstick","words":["chicken drumstick","chicken leg","poultry leg"]}
 {"name":"kebab","says":"a kebab on a skewer","words":["shish kebab","kabob","kebob","shish kabob"]}
 {"name":"wrap","says":"a filled wrap","words":["tortilla wrap"]}
-{"name":"burrito","says":"a burrito","words":[]}
-{"name":"falafel","says":"a few falafel","words":["felafel"]}
-{"name":"samosa","says":"a samosa","words":[]}
-{"name":"naan","says":"a naan bread","words":["naan bread","nan bread"]}
-{"name":"chapati","says":"a chapati","words":["roti","flatbread","chapatti"]}
-{"name":"pitta","says":"a pitta bread","words":["pita","pitta bread","pocket bread"]}
-{"name":"dumplings","says":"a few dumplings","words":["gyoza","dim sum","potstickers","jiaozi"]}
-{"name":"spring-roll","says":"a spring roll","words":["egg roll"]}
-{"name":"ramen","says":"a bowl of ramen","words":["noodle soup","bowl of ramen"]}
-{"name":"stir-fry","says":"a stir-fry in a wok","words":[]}
-{"name":"paella","says":"a pan of paella","words":[]}
-{"name":"lasagne","says":"a slice of lasagne","words":["lasagna"]}
-{"name":"tagine","says":"a tagine pot with its cone lid","words":["tajine"]}
-{"name":"hummus","says":"a bowl of hummus","words":["houmous","hommos","hummous"]}
-{"name":"ketchup-bottle","says":"a bottle of ketchup","words":["ketchup","tomato ketchup","tomato sauce","sauce bottle","condiment","ketchup blob","catsup"]}
-{"name":"peanut-butter","says":"a jar of peanut butter","words":["jar of peanut butter"]}
-{"name":"pickle-jar","says":"a jar of pickles","words":["jar of pickles","pickles","pickled gherkins","jar of gherkins"]}
-{"name":"soy-sauce","says":"a bottle of soy sauce","words":["soya sauce"]}
-{"name":"takeaway-box","says":"a takeaway box","words":["takeout box","noodle box"]}
-{"name":"pizza-box","says":"a pizza box","words":[]}
-{"name":"ready-meal","says":"a ready meal in its tray","words":["microwave meal","tv dinner","frozen meal"]}
-{"name":"mouldy-bread","says":"a slice of mouldy bread","words":["moldy bread","mould on bread"]}
-{"name":"wrapped-sweet","says":"a sweet in its wrapper","words":["sweet","toffee","boiled sweet","toffee brittle","wrapped candy"]}
-{"name":"candy-floss","says":"a stick of candy floss","words":["cotton candy","fairy floss"]}
-{"name":"chewing-gum","says":"a stick of chewing gum","words":["gum","stick of gum","bubble gum"]}
-{"name":"marshmallow","says":"a marshmallow","words":[]}
+{"name":"burrito","says":"a burrito","words":["mexican burrito"]}
+{"name":"falafel","says":"a few falafel","words":["felafel","falafel balls"]}
+{"name":"samosa","says":"a samosa","words":["indian samosa"]}
+{"name":"naan","says":"a naan bread","words":["naan bread","nan bread","naan flatbread"]}
+{"name":"chapati","says":"a chapati","words":["roti","flatbread","chapatti","chapati bread","roti bread","chapatti bread"]}
+{"name":"pitta","says":"a pitta bread","words":["pita","pitta bread","pocket bread","pita bread","pita pocket","pitta pocket"]}
+{"name":"dumplings","says":"a few dumplings","words":["gyoza","dim sum","potstickers","jiaozi","chinese dumplings","dim sum dumplings","gyoza dumplings"]}
+{"name":"spring-roll","says":"a spring roll","words":["egg roll","chinese spring roll"]}
+{"name":"ramen","says":"a bowl of ramen","words":["noodle soup","bowl of ramen","ramen bowl","japanese ramen","ramen soup"]}
+{"name":"stir-fry","says":"a stir-fry in a wok","words":["wok stir fry","wok of stir fry","stir fry dish"]}
+{"name":"paella","says":"a pan of paella","words":["pan of paella","spanish paella","paella dish"]}
+{"name":"lasagne","says":"a slice of lasagne","words":["lasagna","slice of lasagne","lasagne slice","lasagna slice","slice of lasagna"]}
+{"name":"tagine","says":"a tagine pot with its cone lid","words":["tajine","tagine pot","tajine pot","moroccan tagine","tagine dish"]}
+{"name":"hummus","says":"a bowl of hummus","words":["houmous","hommos","hummous","bowl of hummus","hummus bowl","hummus dip"]}
+{"name":"ketchup-bottle","says":"a bottle of ketchup","words":["ketchup","tomato ketchup","tomato sauce","sauce bottle","condiment","ketchup blob","catsup","bottle of ketchup"]}
+{"name":"peanut-butter","says":"a jar of peanut butter","words":["jar of peanut butter","peanut butter jar"]}
+{"name":"pickle-jar","says":"a jar of pickles","words":["jar of pickles","pickles","pickled gherkins","jar of gherkins","gherkin jar","pickled cucumbers","jar of pickled cucumbers"]}
+{"name":"soy-sauce","says":"a bottle of soy sauce","words":["soya sauce","soy sauce bottle","bottle of soy sauce","soya sauce bottle"]}
+{"name":"takeaway-box","says":"a takeaway box","words":["takeout box","noodle box","takeout carton","takeaway carton","chinese takeout box"]}
+{"name":"pizza-box","says":"a pizza box","words":["pizza delivery box","cardboard pizza box","pizza takeaway box"]}
+{"name":"ready-meal","says":"a ready meal in its tray","words":["microwave meal","tv dinner","frozen meal","microwave dinner","frozen dinner","ready meal tray","microwave ready meal"]}
+{"name":"mouldy-bread","says":"a slice of mouldy bread","words":["moldy bread","mould on bread","slice of mouldy bread","mouldy bread slice","slice of moldy bread","moldy bread slice"]}
+{"name":"wrapped-sweet","says":"a sweet in its wrapper","words":["sweet","toffee","boiled sweet","toffee brittle","wrapped candy","wrapped sweetie","wrapped toffee"]}
+{"name":"candy-floss","says":"a stick of candy floss","words":["cotton candy","fairy floss","candy floss stick","cotton candy stick","stick of candy floss","stick of cotton candy"]}
+{"name":"chewing-gum","says":"a stick of chewing gum","words":["gum","stick of gum","bubble gum","chewing gum stick","stick of chewing gum"]}
+{"name":"marshmallow","says":"a marshmallow","words":["marshmallow sweet","marshmallow candy"]}
 {"name":"crackers","says":"a few crackers","words":["cracker","cream cracker"]}
-{"name":"pint-of-beer","says":"a pint of beer","words":["beer","pint","glass of beer","lager","beer glass","pint glass"]}
-{"name":"glass-of-wine","says":"a glass of wine","words":["wine","wine glass","glass of red wine","wine cup","cup of wine","red wine"]}
+{"name":"pint-of-beer","says":"a pint of beer","words":["beer","pint","glass of beer","lager","beer glass","pint glass","pint of lager","beer pint"]}
+{"name":"glass-of-wine","says":"a glass of wine","words":["wine","wine glass","glass of red wine","wine cup","cup of wine","red wine","red wine glass"]}
 {"name":"wine-bottle","says":"a bottle of wine","words":["bottle of wine","bottle wine"]}
-{"name":"bubble-tea","says":"a cup of bubble tea","words":["boba","boba tea","pearl milk tea"]}
-{"name":"cocktail","says":"a cocktail with a little umbrella","words":["martini","tropical drink","cocktail glass","glass cocktail","martini glass"]}
+{"name":"bubble-tea","says":"a cup of bubble tea","words":["boba","boba tea","pearl milk tea","bubble tea cup","boba milk tea","bubble milk tea","boba drink","cup of bubble tea"]}
+{"name":"cocktail","says":"a cocktail with a little umbrella","words":["martini","tropical drink","cocktail glass","glass cocktail","martini glass","umbrella drink","cocktail drink","tropical cocktail"]}
 {"name":"champagne","says":"a bottle of champagne, its cork popping","words":["sparkling wine","fizz","prosecco","bottle of bubbly","champagne bottle","bottle with popping cork","bottle of champagne","bubbly"]}
 {"name":"beer-bottle","says":"a bottle of beer","words":["bottle of beer","bottled beer","bottle of lager","lager bottle"]}
 {"name":"whisky","says":"a glass of whisky","words":["whiskey","glass of whisky","spirits","whisky bottle","bottle of whisky","whiskey bottle","bottle of whiskey"]}
-{"name":"coffee-jar","says":"a jar of instant coffee","words":["instant coffee","jar of coffee"]}
-{"name":"maple-syrup","says":"a bottle of maple syrup","words":["syrup"]}
+{"name":"coffee-jar","says":"a jar of instant coffee","words":["instant coffee","jar of coffee","instant coffee jar","jar of instant coffee"]}
+{"name":"maple-syrup","says":"a bottle of maple syrup","words":["syrup","maple syrup bottle","bottle of maple syrup"]}
 {"name":"mustard","says":"a jar of mustard","words":["mustard blob","mustard bottle","bottle of mustard","squeezy mustard"]}
-{"name":"mayonnaise","says":"a jar of mayonnaise","words":["mayo","mayonnaise jar"]}
+{"name":"mayonnaise","says":"a jar of mayonnaise","words":["mayo","mayonnaise jar","jar of mayonnaise","mayo jar","jar of mayo"]}
 {"name":"tin-of-fish","says":"a flat tin of fish, part open","words":["tin of sardines","tin of tuna","canned fish","sardine tin","tinned fish","can of fish","can of sardines","sardine can"]}
-{"name":"scrambled-egg","says":"a plate of scrambled egg","words":["scrambled eggs"]}
-{"name":"mashed-potato","says":"a scoop of mashed potato","words":["mash","mashed potatoes"]}
+{"name":"scrambled-egg","says":"a plate of scrambled egg","words":["scrambled eggs","plate of scrambled eggs"]}
+{"name":"mashed-potato","says":"a scoop of mashed potato","words":["mash","mashed potatoes","potato mash","scoop of mashed potato","mashed spuds"]}
 {"name":"shepherds-pie","says":"a shepherd's pie","words":["cottage pie"]}
 {"name":"yorkshire-pudding","says":"a Yorkshire pudding","words":["yorkshire pud"]}
-{"name":"haggis","says":"a haggis","words":[]}
-{"name":"macaroni-cheese","says":"a bowl of macaroni cheese","words":["mac and cheese","macaroni and cheese","mac n cheese"]}
+{"name":"haggis","says":"a haggis","words":["scottish haggis"]}
+{"name":"macaroni-cheese","says":"a bowl of macaroni cheese","words":["mac and cheese","macaroni and cheese","mac n cheese","bowl of mac and cheese","mac and cheese bowl","bowl of macaroni cheese","macaroni cheese bowl"]}
 {"name":"meatballs","says":"a few meatballs","words":[]}
-{"name":"fried-chicken","says":"a piece of fried chicken","words":["bucket of chicken","chicken bucket"]}
+{"name":"fried-chicken","says":"a piece of fried chicken","words":["bucket of chicken","chicken bucket","piece of fried chicken","fried chicken piece","southern fried chicken"]}
 {"name":"toastie","says":"a toasted sandwich","words":["toasted sandwich","grilled cheese","cheese toastie"]}
-{"name":"nachos","says":"a plate of nachos","words":[]}
-{"name":"dal","says":"a bowl of dal","words":["dhal","daal","lentil curry","dahl"]}
-{"name":"onigiri","says":"an onigiri, a rice ball","words":["rice ball","onigori"]}
+{"name":"nachos","says":"a plate of nachos","words":["plate of nachos","nacho plate","loaded nachos","nacho platter"]}
+{"name":"dal","says":"a bowl of dal","words":["dhal","daal","lentil curry","dahl","bowl of dal","dal bowl","bowl of dhal"]}
+{"name":"onigiri","says":"an onigiri, a rice ball","words":["rice ball","onigori","japanese rice ball","onigiri rice ball"]}
 {"name":"noodle-pot","says":"a pot of instant noodles","words":["instant noodles","cup noodles","fast noodles","pot noodle","noodle cup","pot noodles","instant ramen","cup ramen"]}
-{"name":"bao","says":"a steamed bao bun","words":["bao bun","steamed bun","baozi","dumpling bao"]}
-{"name":"bento-box","says":"a bento box","words":["bento"]}
-{"name":"jollof-rice","says":"a plate of jollof rice","words":["jollof"]}
-{"name":"empanada","says":"an empanada","words":[]}
-{"name":"couscous","says":"a bowl of couscous","words":[]}
-{"name":"fruit-salad","says":"a bowl of fruit salad","words":[]}
-{"name":"meal-tray","says":"a meal on a tray","words":["dinner tray","school dinner","canteen tray","tray of food"]}
-{"name":"wedding-cake","says":"a tiered wedding cake","words":["bridecake"]}
-{"name":"cheesecake","says":"a slice of cheesecake","words":[]}
-{"name":"cinnamon-bun","says":"a cinnamon bun","words":["cinnamon roll","cinnamon swirl"]}
-{"name":"churros","says":"a few churros","words":[]}
-{"name":"macaron","says":"a macaron","words":[]}
-{"name":"meringue","says":"a meringue","words":[]}
-{"name":"baklava","says":"a piece of baklava","words":[]}
-{"name":"mooncake","says":"a mooncake","words":[]}
-{"name":"challah","says":"a plaited challah loaf","words":["plaited loaf","braided loaf","braided bread","plaited bread"]}
-{"name":"matzo","says":"a sheet of matzo","words":["matzah","matzoh"]}
+{"name":"bao","says":"a steamed bao bun","words":["bao bun","steamed bun","baozi","dumpling bao","steamed bao","chinese steamed bun"]}
+{"name":"bento-box","says":"a bento box","words":["bento","bento lunch box","japanese lunch box","bento lunch"]}
+{"name":"jollof-rice","says":"a plate of jollof rice","words":["jollof","plate of jollof rice","jollof rice dish","jollof rice plate"]}
+{"name":"empanada","says":"an empanada","words":["empanada pastry"]}
+{"name":"couscous","says":"a bowl of couscous","words":["bowl of couscous","couscous bowl"]}
+{"name":"fruit-salad","says":"a bowl of fruit salad","words":["bowl of fruit salad","fruit salad bowl","mixed fruit salad"]}
+{"name":"meal-tray","says":"a meal on a tray","words":["dinner tray","school dinner","canteen tray","tray of food","meal on a tray","tray meal"]}
+{"name":"wedding-cake","says":"a tiered wedding cake","words":["bridecake","tiered wedding cake"]}
+{"name":"cheesecake","says":"a slice of cheesecake","words":["slice of cheesecake","cheesecake slice","piece of cheesecake"]}
+{"name":"cinnamon-bun","says":"a cinnamon bun","words":["cinnamon roll","cinnamon swirl","cinnamon scroll"]}
+{"name":"churros","says":"a few churros","words":["churro sticks","spanish churros"]}
+{"name":"macaron","says":"a macaron","words":["french macaron","macaron cookie","macaron biscuit","parisian macaron"]}
+{"name":"meringue","says":"a meringue","words":["meringue cookie","meringue kiss"]}
+{"name":"baklava","says":"a piece of baklava","words":["baklava pastry","piece of baklava","baklava slice"]}
+{"name":"mooncake","says":"a mooncake","words":["chinese mooncake","mooncake pastry","mid autumn mooncake"]}
+{"name":"challah","says":"a plaited challah loaf","words":["plaited loaf","braided loaf","braided bread","plaited bread","challah bread","challah loaf"]}
+{"name":"matzo","says":"a sheet of matzo","words":["matzah","matzoh","matzo bread","matzo cracker","matzah bread","matzo sheet"]}
 {"name":"tortilla","says":"a flat tortilla","words":["corn tortilla"]}
-{"name":"poppadom","says":"a poppadom","words":["papadum","papad","poppadum","papadam","pappadum"]}
-{"name":"quiche","says":"a quiche","words":[]}
-{"name":"eclair","says":"a chocolate eclair","words":[]}
-{"name":"box-of-chocolates","says":"a box of chocolates","words":["chocolate box"]}
-{"name":"ice-cream-sundae","says":"an ice cream sundae","words":["sundae"]}
-{"name":"candy-cane","says":"a candy cane","words":[]}
-{"name":"toffee-apple","says":"a toffee apple","words":["candy apple","caramel apple","taffy apple"]}
-{"name":"cereal-bar","says":"a cereal bar","words":["granola bar","muesli bar"]}
-{"name":"scotch-egg","says":"a Scotch egg, cut in half","words":[]}
-{"name":"kimchi","says":"a jar of kimchi","words":["kimchee"]}
-{"name":"burnt-toast","says":"a slice of burnt toast","words":["burned toast"]}
-{"name":"crumbs","says":"a few crumbs","words":["breadcrumbs"]}
-{"name":"apple-sauce","says":"a bowl of smooth pale apple sauce beside an apple","words":[]}
-{"name":"baby-food","says":"a little jar of mashed food with a spoon","words":["baby food jar"]}
-{"name":"bag-of-salt","says":"a bag of white salt","words":["salt bag"]}
-{"name":"baking-powder","says":"a small tub of white powder for making cakes rise","words":[]}
-{"name":"beer-can","says":"a metal can of beer with a foamy mug picture","words":["can of beer","tin of beer","lager can"]}
-{"name":"black-pudding","says":"some dark round slices of sausage with white flecks","words":["blood sausage","blood pudding"]}
+{"name":"poppadom","says":"a poppadom","words":["papadum","papad","poppadum","papadam","pappadum","indian poppadom"]}
+{"name":"quiche","says":"a quiche","words":["quiche lorraine"]}
+{"name":"eclair","says":"a chocolate eclair","words":["chocolate eclair","eclair pastry"]}
+{"name":"box-of-chocolates","says":"a box of chocolates","words":["chocolate box","chocolate gift box","boxed chocolates","box of chocs"]}
+{"name":"ice-cream-sundae","says":"an ice cream sundae","words":["sundae","sundae dessert"]}
+{"name":"candy-cane","says":"a candy cane","words":["christmas candy cane","peppermint candy cane","candy cane sweet"]}
+{"name":"toffee-apple","says":"a toffee apple","words":["candy apple","caramel apple","taffy apple","candied apple","toffee covered apple","toffee apple on stick"]}
+{"name":"cereal-bar","says":"a cereal bar","words":["granola bar","muesli bar","cereal snack bar","granola snack bar","muesli snack bar"]}
+{"name":"scotch-egg","says":"a Scotch egg, cut in half","words":["halved scotch egg","scotch egg halves"]}
+{"name":"kimchi","says":"a jar of kimchi","words":["kimchee","kimchi jar","jar of kimchi","korean kimchi"]}
+{"name":"burnt-toast","says":"a slice of burnt toast","words":["burned toast","charred toast","burnt toast slice","slice of burnt toast","blackened toast"]}
+{"name":"crumbs","says":"a few crumbs","words":["breadcrumbs","food crumbs"]}
+{"name":"apple-sauce","says":"a bowl of smooth pale apple sauce beside an apple","words":["apple sauce bowl","bowl of apple sauce"]}
+{"name":"baby-food","says":"a little jar of mashed food with a spoon","words":["baby food jar","jar of baby food","baby puree","pureed baby food"]}
+{"name":"bag-of-salt","says":"a bag of white salt","words":["salt bag","sack of salt","salt sack"]}
+{"name":"baking-powder","says":"a small tub of white powder for making cakes rise","words":["baking powder tub","tub of baking powder","baking powder container","baking powder tin"]}
+{"name":"beer-can","says":"a metal can of beer with a foamy mug picture","words":["can of beer","tin of beer","lager can","canned beer","beer tin","can of lager"]}
+{"name":"black-pudding","says":"some dark round slices of sausage with white flecks","words":["blood sausage","blood pudding","black pudding slices","sliced black pudding","blood sausage slices"]}
 {"name":"bottle-of-alcohol","says":"a tall glass bottle of strong drink with a label","words":["booze","booze bottle","alcoholic drink","alcohol","alcoholic beverage","bottle of spirits","liquor","liquor bottle"]}
-{"name":"bran-cereal","says":"a bowl of brown bran cereal with milk","words":["bran flakes"]}
+{"name":"bran-cereal","says":"a bowl of brown bran cereal with milk","words":["bran flakes","bowl of bran cereal","bran cereal bowl","bowl of bran flakes","bran breakfast cereal"]}
 {"name":"brandy-bottle","says":"a wide round bottle of golden brown brandy","words":["bottle of brandy"]}
-{"name":"brewing-tank","says":"a big shiny metal tank with pipes for brewing","words":["brew tank","brewing vat"]}
-{"name":"brown-sugar","says":"a bowl of soft brown sugar","words":[]}
-{"name":"burger-patty","says":"a round brown grilled patty with dark stripes","words":["patty","beefburger patty","hamburger patty"]}
-{"name":"calamari","says":"some golden battered squid rings with a lemon wedge","words":["fried squid","squid rings"]}
-{"name":"caper","says":"some small round green pickled flower buds","words":[]}
-{"name":"cappuccino","says":"a cup of coffee with thick foam and chocolate dusting","words":["coffee cappuccino"]}
-{"name":"carbonara","says":"a plate of creamy spaghetti with bacon bits and pepper","words":["spaghetti carbonara","pasta carbonara"]}
-{"name":"caviar","says":"a small open tin of tiny shiny black fish eggs","words":[]}
+{"name":"brewing-tank","says":"a big shiny metal tank with pipes for brewing","words":["brew tank","brewing vat","brewery tank"]}
+{"name":"brown-sugar","says":"a bowl of soft brown sugar","words":["bowl of brown sugar","brown sugar bowl","soft brown sugar"]}
+{"name":"burger-patty","says":"a round brown grilled patty with dark stripes","words":["patty","beefburger patty","hamburger patty","grilled patty","grilled burger patty"]}
+{"name":"calamari","says":"some golden battered squid rings with a lemon wedge","words":["fried squid","squid rings","calamari rings","fried calamari","battered squid","battered squid rings"]}
+{"name":"caper","says":"some small round green pickled flower buds","words":["caper buds","pickled capers"]}
+{"name":"cappuccino","says":"a cup of coffee with thick foam and chocolate dusting","words":["coffee cappuccino","cappuccino cup","cup of cappuccino","cappuccino coffee","cappuccino mug"]}
+{"name":"carbonara","says":"a plate of creamy spaghetti with bacon bits and pepper","words":["spaghetti carbonara","pasta carbonara","carbonara pasta","spaghetti alla carbonara","plate of carbonara","carbonara spaghetti","pasta alla carbonara"]}
+{"name":"caviar","says":"a small open tin of tiny shiny black fish eggs","words":["caviar tin","tin of caviar","black caviar","sturgeon caviar","caviar can"]}
 {"name":"cheese-string","says":"a pale yellow stick of cheese peeling into strands","words":["string cheese"]}
-{"name":"cheeseburger","says":"a burger in a bun with a slice of melted cheese","words":[]}
-{"name":"chocolate-cake","says":"a slice of dark brown cake with chocolate icing","words":["choc cake","chocolate gateau"]}
-{"name":"chocolate-milk","says":"a glass of light brown milk with a straw","words":["chocolate milkdrink","choc milk"]}
-{"name":"chocolate-mousse","says":"a glass pot of fluffy chocolate mousse with a swirl","words":[]}
-{"name":"chocolate-sauce","says":"a squeezy bottle drizzling glossy brown chocolate","words":["chocolate syrup"]}
-{"name":"chocolate-truffle","says":"some round chocolate balls dusted with cocoa","words":[]}
-{"name":"chorizo","says":"a red spicy sausage with a few slices cut off","words":["chorizo sausage"]}
-{"name":"cider","says":"a glass of golden fizzy drink beside an apple","words":["cyder"]}
-{"name":"clinking-glasses","says":"some glasses tapping together to celebrate","words":["glass celebration","cheers","toasting glasses"]}
-{"name":"coffee-pod","says":"a small sealed cup of coffee for a machine","words":["coffee capsule"]}
-{"name":"coleslaw","says":"a bowl of creamy shredded cabbage and carrot","words":["slaw"]}
-{"name":"cooked-fish","says":"a browned whole fish on a plate with lemon","words":["fish cooked","fish dish"]}
-{"name":"cooked-snails","says":"some snail shells with green garlic butter on a plate","words":["escargot","escargots"]}
-{"name":"cornbread","says":"a golden yellow square of crumbly bread","words":[]}
-{"name":"cornmeal","says":"a sack of grainy yellow flour beside a corn cob","words":["maize meal"]}
-{"name":"crab-meat","says":"a bowl of white and pink flakes of crab","words":[]}
-{"name":"crab-stick","says":"a white fishy stick with a red-orange outside","words":["seafood stick","imitation crab stick","imitation crab"]}
+{"name":"cheeseburger","says":"a burger in a bun with a slice of melted cheese","words":["burger with cheese","hamburger with cheese","cheese hamburger","cheeseburger sandwich"]}
+{"name":"chocolate-cake","says":"a slice of dark brown cake with chocolate icing","words":["choc cake","chocolate gateau","chocolate cake slice","slice of chocolate cake"]}
+{"name":"chocolate-milk","says":"a glass of light brown milk with a straw","words":["chocolate milkdrink","choc milk","glass of chocolate milk","chocolate flavoured milk","chocolate flavored milk"]}
+{"name":"chocolate-mousse","says":"a glass pot of fluffy chocolate mousse with a swirl","words":["chocolate mousse pot","pot of chocolate mousse","chocolate mousse dessert","chocolate mousse cup"]}
+{"name":"chocolate-sauce","says":"a squeezy bottle drizzling glossy brown chocolate","words":["chocolate syrup","chocolate sauce bottle","bottle of chocolate sauce","chocolate syrup bottle"]}
+{"name":"chocolate-truffle","says":"some round chocolate balls dusted with cocoa","words":["chocolate truffle ball","chocolate truffle sweet","chocolate truffle candy"]}
+{"name":"chorizo","says":"a red spicy sausage with a few slices cut off","words":["chorizo sausage","spanish chorizo","sliced chorizo"]}
+{"name":"cider","says":"a glass of golden fizzy drink beside an apple","words":["cyder","glass of cider","hard cider","pint of cider"]}
+{"name":"clinking-glasses","says":"some glasses tapping together to celebrate","words":["glass celebration","cheers","toasting glasses","glasses clinking","clinking drinks"]}
+{"name":"coffee-pod","says":"a small sealed cup of coffee for a machine","words":["coffee capsule","espresso pod","espresso capsule","coffee machine pod","single serve coffee pod"]}
+{"name":"coleslaw","says":"a bowl of creamy shredded cabbage and carrot","words":["slaw","bowl of coleslaw","coleslaw bowl","coleslaw salad","cabbage slaw"]}
+{"name":"cooked-fish","says":"a browned whole fish on a plate with lemon","words":["fish cooked","fish dish","plate of fish","fish on a plate","grilled fish","baked fish","roast fish"]}
+{"name":"cooked-snails","says":"some snail shells with green garlic butter on a plate","words":["escargot","escargots","snails in garlic butter","escargot dish","garlic snails","escargots de bourgogne"]}
+{"name":"cornbread","says":"a golden yellow square of crumbly bread","words":["piece of cornbread","cornbread slice","cornbread square","slice of cornbread"]}
+{"name":"cornmeal","says":"a sack of grainy yellow flour beside a corn cob","words":["maize meal","bag of cornmeal","sack of cornmeal","cornmeal bag","cornmeal sack","ground cornmeal"]}
+{"name":"crab-meat","says":"a bowl of white and pink flakes of crab","words":["bowl of crab meat","crab meat bowl","flaked crab","white crab meat"]}
+{"name":"crab-stick","says":"a white fishy stick with a red-orange outside","words":["seafood stick","imitation crab stick","imitation crab","imitation crab meat","fake crab stick","fake crab"]}
 {"name":"cream","says":"a small jug pouring thick white cream","words":[]}
-{"name":"creme-caramel","says":"a wobbly yellow custard with a brown caramel top","words":["cr me caramel","caramel custard","flan"]}
+{"name":"creme-caramel","says":"a wobbly yellow custard with a brown caramel top","words":["cr me caramel","caramel custard","flan","caramel flan","creme caramel dessert","leche flan"]}
 {"name":"crepe","says":"a very thin pancake folded into a triangle","words":["french pancake"]}
-{"name":"crouton","says":"some small golden cubes of crunchy toasted bread","words":[]}
-{"name":"custard","says":"a jug pouring smooth yellow custard into a bowl","words":[]}
-{"name":"custard-pie","says":"a pie full of yellow custard with a pastry edge","words":[]}
-{"name":"custard-slice","says":"a layered pastry slice with yellow custard and white icing","words":["millefeuille","vanilla slice"]}
-{"name":"doner-kebab","says":"a flatbread stuffed with sliced meat and salad","words":["donner kebab","doner"]}
-{"name":"drink","says":"a glass filled with a colourful drink","words":["beverage"]}
-{"name":"drink-with-straw","says":"a takeaway cup with a lid and a striped straw","words":["cup with straw"]}
-{"name":"egg-tart","says":"a small pastry case filled with bright yellow custard","words":["custard tart","dan tat"]}
-{"name":"eggnog","says":"a glass of creamy pale yellow drink with spice on top","words":[]}
-{"name":"eggy-bread","says":"some golden slices of bread fried in egg","words":["french toast"]}
-{"name":"energy-drink","says":"a tall can with a lightning bolt on it","words":["energy drink can"]}
-{"name":"espresso","says":"a tiny cup of very dark coffee on a saucer","words":["expresso"]}
+{"name":"crouton","says":"some small golden cubes of crunchy toasted bread","words":["salad crouton","bread crouton","toasted bread cube","fried bread cube","soup crouton"]}
+{"name":"custard","says":"a jug pouring smooth yellow custard into a bowl","words":["jug of custard","custard sauce","vanilla custard"]}
+{"name":"custard-pie","says":"a pie full of yellow custard with a pastry edge","words":["egg custard pie","baked custard pie","vanilla custard pie"]}
+{"name":"custard-slice","says":"a layered pastry slice with yellow custard and white icing","words":["millefeuille","vanilla slice","napoleon pastry","custard square","vanilla custard slice","mille feuille pastry"]}
+{"name":"doner-kebab","says":"a flatbread stuffed with sliced meat and salad","words":["donner kebab","doner","doner wrap","doner kebab wrap","doner pitta"]}
+{"name":"drink","says":"a glass filled with a colourful drink","words":["beverage","glass of drink"]}
+{"name":"drink-with-straw","says":"a takeaway cup with a lid and a striped straw","words":["cup with straw","drink with a straw","cup with lid and straw","takeaway cup with straw","fountain drink","soda cup","soft drink cup","drink cup with straw"]}
+{"name":"egg-tart","says":"a small pastry case filled with bright yellow custard","words":["custard tart","dan tat","egg custard tart","hong kong egg tart","custard tartlet"]}
+{"name":"eggnog","says":"a glass of creamy pale yellow drink with spice on top","words":["glass of eggnog","eggnog drink","christmas eggnog","holiday eggnog"]}
+{"name":"eggy-bread","says":"some golden slices of bread fried in egg","words":["french toast","french toast slice","egg fried bread","egg dipped bread"]}
+{"name":"energy-drink","says":"a tall can with a lightning bolt on it","words":["energy drink can","can of energy drink","energy drink tin"]}
+{"name":"espresso","says":"a tiny cup of very dark coffee on a saucer","words":["expresso","espresso shot","shot of espresso","cup of espresso","espresso coffee","single espresso"]}
 {"name":"fish-cake","says":"a white slice of fish cake with a pink swirl","words":["fish cake with swirl","narutomaki"]}
-{"name":"fish-paste","says":"a small jar of pink spread with a fish label","words":["fish spread"]}
+{"name":"fish-paste","says":"a small jar of pink spread with a fish label","words":["fish spread","fish paste jar","jar of fish paste"]}
 {"name":"flapjack","says":"a golden oat bar cut into a square","words":[]}
-{"name":"fondue","says":"a pot of melted cheese with bread on long forks","words":["cheese fondue"]}
-{"name":"food-label","says":"a label with a table showing what is in a food","words":["nutrition label","nutrition facts","nutritional label"]}
-{"name":"food-packet","says":"a sealed crinkly packet with food inside","words":["packet of food"]}
-{"name":"food-platter","says":"a large tray spread with lots of snacks","words":["platter of food"]}
-{"name":"fortune-cookie","says":"a folded golden biscuit with a paper slip poking out","words":[]}
-{"name":"fried-fish","says":"a crispy golden battered fish","words":["battered fish"]}
-{"name":"fried-prawn","says":"a crispy golden prawn with a pink tail","words":["fried shrimp"]}
-{"name":"fritter","says":"a big lumpy golden piece of fried batter","words":["large fritter"]}
-{"name":"frozen-yoghurt","says":"a tub with a swirl of frozen yoghurt and berries","words":["frozen yogurt","froyo"]}
-{"name":"fruit-cake","says":"a slice of brown cake full of dried fruit","words":[]}
-{"name":"fudge","says":"some soft light brown squares of fudge","words":[]}
-{"name":"gherkin","says":"a small bumpy green pickled cucumber","words":["pickle","pickled gherkin"]}
-{"name":"ginger-biscuit","says":"a round golden-brown biscuit with cracks on top","words":["ginger nut","ginger snap","ginger cookie"]}
-{"name":"guacamole","says":"a bowl of chunky green avocado dip","words":["avocado dip","guac"]}
-{"name":"hot-drink","says":"a steaming mug of something warm","words":["hot beverage"]}
-{"name":"hot-sauce","says":"a small thin bottle of red sauce with a chilli on it","words":["tabasco sauce","chilli sauce","hot pepper sauce"]}
+{"name":"fondue","says":"a pot of melted cheese with bread on long forks","words":["cheese fondue","swiss fondue","cheese fondue pot"]}
+{"name":"food-label","says":"a label with a table showing what is in a food","words":["nutrition label","nutrition facts","nutritional label","nutrition facts label","nutrition panel","food nutrition label","nutrition table"]}
+{"name":"food-packet","says":"a sealed crinkly packet with food inside","words":["packet of food","sealed food packet"]}
+{"name":"food-platter","says":"a large tray spread with lots of snacks","words":["platter of food","snack platter","party platter","sharing platter","grazing platter","platter of snacks","buffet platter","finger food platter"]}
+{"name":"fortune-cookie","says":"a folded golden biscuit with a paper slip poking out","words":["chinese fortune cookie","fortune cookie with message","fortune cookie with paper"]}
+{"name":"fried-fish","says":"a crispy golden battered fish","words":["battered fish","deep fried fish","fish in batter","fried fish fillet","battered fish fillet","beer battered fish","crispy fried fish"]}
+{"name":"fried-prawn","says":"a crispy golden prawn with a pink tail","words":["fried shrimp","battered prawn","breaded prawn","prawn tempura","tempura prawn","crispy prawn","battered shrimp","breaded shrimp"]}
+{"name":"fritter","says":"a big lumpy golden piece of fried batter","words":["large fritter","fried fritter"]}
+{"name":"frozen-yoghurt","says":"a tub with a swirl of frozen yoghurt and berries","words":["frozen yogurt","froyo","frozen yogurt cup","frozen yoghurt cup","frozen yogurt tub","frozen yoghurt tub","froyo cup"]}
+{"name":"fruit-cake","says":"a slice of brown cake full of dried fruit","words":["fruit cake slice","slice of fruit cake","dried fruit cake"]}
+{"name":"fudge","says":"some soft light brown squares of fudge","words":["fudge square","fudge piece","piece of fudge","square of fudge","fudge candy","fudge sweet"]}
+{"name":"gherkin","says":"a small bumpy green pickled cucumber","words":["pickle","pickled gherkin","dill pickle","gherkin pickle"]}
+{"name":"ginger-biscuit","says":"a round golden-brown biscuit with cracks on top","words":["ginger nut","ginger snap","ginger cookie","ginger nut biscuit","ginger snap biscuit","ginger snap cookie"]}
+{"name":"guacamole","says":"a bowl of chunky green avocado dip","words":["avocado dip","guac","guacamole dip","bowl of guacamole","guacamole bowl"]}
+{"name":"hot-drink","says":"a steaming mug of something warm","words":["hot beverage","hot drink mug","mug of hot drink","steaming mug","warm beverage","steaming drink"]}
+{"name":"hot-sauce","says":"a small thin bottle of red sauce with a chilli on it","words":["tabasco sauce","chilli sauce","hot pepper sauce","hot sauce bottle","bottle of hot sauce","chilli sauce bottle","chili sauce bottle","hot chilli sauce"]}
 {"name":"icing","says":"a bowl of white icing with a spoon dripping sweet topping","words":["frosting"]}
-{"name":"indian-sweet","says":"some colourful Indian sweets piled on a plate","words":["indian sweets","mithai"]}
-{"name":"jelly-bean","says":"some shiny bean shaped sweets in bright colours","words":["jelly beans"]}
-{"name":"maize-porridge","says":"a bowl of thick yellow porridge made from maize","words":["cornmeal porridge","cornmeal mush","corn porridge"]}
-{"name":"meal","says":"a plate of food with a knife and fork","words":["hot meal","food","plate of food"]}
-{"name":"meatloaf","says":"a brown loaf of baked minced meat with slices cut","words":[]}
-{"name":"melted-ice-cream","says":"a puddle of runny ice cream that has melted","words":["melting ice cream"]}
-{"name":"mochi","says":"some soft round pastel rice dough balls","words":["mochi ball"]}
-{"name":"open-tin","says":"a tin of food with its round lid peeled up","words":["opened food can","open can","opened tin","opened can"]}
-{"name":"pan-of-food","says":"a wide shallow pan full of cooked food","words":["shallow pan of food"]}
-{"name":"pastry","says":"a flaky golden swirl of baked pastry","words":[]}
-{"name":"potato-pancake","says":"a flat golden pancake made of grated potato with crispy edges","words":["latke"]}
-{"name":"protein-powder","says":"a big tub of protein powder with a scoop beside it","words":["protein powder tub","protein tub"]}
-{"name":"prune","says":"some dark wrinkly dried plums","words":["dried plum"]}
+{"name":"indian-sweet","says":"some colourful Indian sweets piled on a plate","words":["indian sweets","mithai","plate of indian sweets","indian sweet plate","mithai plate"]}
+{"name":"jelly-bean","says":"some shiny bean shaped sweets in bright colours","words":["jelly beans","jelly bean candy","jelly bean sweet","pile of jelly beans","handful of jelly beans"]}
+{"name":"maize-porridge","says":"a bowl of thick yellow porridge made from maize","words":["cornmeal porridge","cornmeal mush","corn porridge","bowl of maize porridge","maize meal porridge","mealie pap","mealie meal porridge","maize porridge bowl"]}
+{"name":"meal","says":"a plate of food with a knife and fork","words":["hot meal","food","plate of food","plated meal","plate with food","cooked meal","plate of dinner"]}
+{"name":"meatloaf","says":"a brown loaf of baked minced meat with slices cut","words":["sliced meatloaf","baked meatloaf"]}
+{"name":"melted-ice-cream","says":"a puddle of runny ice cream that has melted","words":["melting ice cream","ice cream puddle","puddle of ice cream","puddle of melted ice cream","melted ice cream puddle","runny ice cream"]}
+{"name":"mochi","says":"some soft round pastel rice dough balls","words":["mochi ball","mochi dessert","japanese mochi"]}
+{"name":"open-tin","says":"a tin of food with its round lid peeled up","words":["opened food can","open can","opened tin","opened can","open tin can","opened tin can","open food tin","open can of food"]}
+{"name":"pan-of-food","says":"a wide shallow pan full of cooked food","words":["shallow pan of food","pan with food","pan of cooked food","skillet of food","frying pan of food"]}
+{"name":"pastry","says":"a flaky golden swirl of baked pastry","words":["pastry swirl","swirl pastry"]}
+{"name":"potato-pancake","says":"a flat golden pancake made of grated potato with crispy edges","words":["latke","potato latke","grated potato pancake"]}
+{"name":"protein-powder","says":"a big tub of protein powder with a scoop beside it","words":["protein powder tub","protein tub","tub of protein powder","protein powder container","protein powder jar"]}
+{"name":"prune","says":"some dark wrinkly dried plums","words":["dried plum","dried prune"]}
 {"name":"pudding","says":"a sweet sponge pudding with sauce dripping down","words":["dessert"]}
-{"name":"quesadilla","says":"some toasted tortilla wedges with melted cheese","words":[]}
-{"name":"quinoa","says":"a bowl of tiny round quinoa seeds","words":[]}
+{"name":"quesadilla","says":"some toasted tortilla wedges with melted cheese","words":["cheese quesadilla","quesadilla wedge","quesadilla slice","cheesy quesadilla","grilled quesadilla"]}
+{"name":"quinoa","says":"a bowl of tiny round quinoa seeds","words":["bowl of quinoa","quinoa seed","quinoa grain"]}
 {"name":"rice-cake","says":"a round crunchy cake made of puffed rice","words":["puffed rice cake"]}
-{"name":"rice-cereal","says":"a bowl of puffed rice cereal in milk","words":["puffed rice cereal","crisped rice cereal","crispy rice cereal"]}
+{"name":"rice-cereal","says":"a bowl of puffed rice cereal in milk","words":["puffed rice cereal","crisped rice cereal","crispy rice cereal","bowl of rice cereal","rice cereal bowl","bowl of puffed rice cereal"]}
 {"name":"rice-cracker","says":"a round crunchy cracker wrapped with dark seaweed","words":["senbei"]}
-{"name":"risotto","says":"a shallow bowl of creamy rice with bits of vegetable","words":[]}
-{"name":"roast-sweet-potato","says":"a split roasted sweet potato with soft orange inside","words":["roasted sweet potato","baked sweet potato"]}
-{"name":"root-beer","says":"a frosty mug of dark brown fizzy drink with foam","words":[]}
-{"name":"saffron","says":"some thin red saffron threads in a little dish","words":["saffron threads","saffron strands"]}
-{"name":"sake","says":"a small white flask and cup of rice wine","words":["saki","rice wine"]}
-{"name":"salami","says":"a speckled red sausage with round slices cut off","words":[]}
+{"name":"risotto","says":"a shallow bowl of creamy rice with bits of vegetable","words":["bowl of risotto","risotto bowl","vegetable risotto","risotto dish","creamy risotto","italian risotto"]}
+{"name":"roast-sweet-potato","says":"a split roasted sweet potato with soft orange inside","words":["roasted sweet potato","baked sweet potato","jacket sweet potato","oven roasted sweet potato","oven baked sweet potato"]}
+{"name":"root-beer","says":"a frosty mug of dark brown fizzy drink with foam","words":["root beer mug","mug of root beer","root beer soda","root beer drink"]}
+{"name":"saffron","says":"some thin red saffron threads in a little dish","words":["saffron threads","saffron strands","saffron spice","dish of saffron"]}
+{"name":"sake","says":"a small white flask and cup of rice wine","words":["saki","rice wine","japanese rice wine"]}
+{"name":"salami","says":"a speckled red sausage with round slices cut off","words":["salami sausage","sliced salami","salami stick","italian salami"]}
 {"name":"salsa","says":"a bowl of chopped tomato and onion dip","words":["salsa dip"]}
-{"name":"shaved-ice","says":"a cup heaped with fluffy ice and bright syrup","words":["shave ice","kakigori"]}
+{"name":"shaved-ice","says":"a cup heaped with fluffy ice and bright syrup","words":["shave ice","kakigori","shaved ice dessert","cup of shaved ice","shaved ice cup","hawaiian shave ice","shave ice dessert"]}
 {"name":"sherbet","says":"a bag of fizzy sweet powder with a lolly to dip","words":["sherbert"]}
-{"name":"shortcake","says":"a sponge cake layered with cream and strawberries","words":[]}
-{"name":"sliced-meat","says":"some thin round slices of pink meat on a plate","words":["cold cuts","cold meat","deli meat","cold meats","charcuterie","lunch meat"]}
+{"name":"shortcake","says":"a sponge cake layered with cream and strawberries","words":["strawberry shortcake","strawberry cream cake"]}
+{"name":"sliced-meat","says":"some thin round slices of pink meat on a plate","words":["cold cuts","cold meat","deli meat","cold meats","charcuterie","lunch meat","deli slices"]}
 {"name":"snack-box","says":"a small box filled with little bits to nibble","words":["box of snacks"]}
-{"name":"snack-packet","says":"a shiny crinkly packet with a snack inside","words":["packet of snacks","snack bag","snack pack"]}
+{"name":"snack-packet","says":"a shiny crinkly packet with a snack inside","words":["packet of snacks","snack bag","snack pack","bag of snacks"]}
 {"name":"soup-tin","says":"a tin of soup with a bright label showing a bowl","words":["tin of soup","can of soup","soup can","canned soup","tinned soup"]}
-{"name":"soured-cream","says":"a pot of thick white cream with chopped chives","words":["sour cream"]}
-{"name":"soya-milk","says":"a carton of pale milk with soya beans beside it","words":["soybean milk","soymilk"]}
-{"name":"spice-sack","says":"a cloth sack rolled open and heaped with orange spice","words":["sack of spice","spice bag"]}
-{"name":"sports-drink","says":"a bright blue drink in a bottle with a pull-up cap","words":["energy drink bottle"]}
-{"name":"sprinkle","says":"some tiny sugar sprinkles in many bright colours","words":["sprinkles","hundreds and thousands","jimmies"]}
-{"name":"stuffed-flatbread","says":"a flat bread cut open to show a tasty filling","words":["filled flatbread"]}
-{"name":"sub-roll","says":"a long bread roll filled with meat and salad","words":["submarine sandwich","sub sandwich","hoagie"]}
-{"name":"tamale","says":"a parcel of corn dough wrapped in a corn husk","words":["tamal"]}
-{"name":"tart","says":"a round open pastry case with a sweet filling","words":[]}
-{"name":"tequila","says":"a bottle and small glass with salt and lime","words":[]}
-{"name":"trifle","says":"a glass bowl with layers of jelly, custard and cream","words":[]}
-{"name":"turkey-leg","says":"a browned roast turkey leg with the bone sticking out","words":["turkey drumstick"]}
-{"name":"vodka","says":"a tall clear bottle of vodka with a small glass","words":["vodka bottle"]}
-{"name":"whipped-cream","says":"a fluffy white swirl of cream","words":["whipping cream","squirty cream"]}
+{"name":"soured-cream","says":"a pot of thick white cream with chopped chives","words":["sour cream","sour cream pot","pot of sour cream","soured cream pot","pot of soured cream"]}
+{"name":"soya-milk","says":"a carton of pale milk with soya beans beside it","words":["soybean milk","soymilk","soya milk carton","soy milk carton","carton of soya milk","carton of soy milk"]}
+{"name":"spice-sack","says":"a cloth sack rolled open and heaped with orange spice","words":["sack of spice","spice bag","bag of spice"]}
+{"name":"sports-drink","says":"a bright blue drink in a bottle with a pull-up cap","words":["energy drink bottle","sports drink bottle","bottle of sports drink"]}
+{"name":"sprinkle","says":"some tiny sugar sprinkles in many bright colours","words":["sprinkles","hundreds and thousands","jimmies","sugar sprinkles","rainbow sprinkles","cake sprinkles"]}
+{"name":"stuffed-flatbread","says":"a flat bread cut open to show a tasty filling","words":["filled flatbread","flatbread sandwich"]}
+{"name":"sub-roll","says":"a long bread roll filled with meat and salad","words":["submarine sandwich","sub sandwich","hoagie","hero sandwich"]}
+{"name":"tamale","says":"a parcel of corn dough wrapped in a corn husk","words":["tamal","mexican tamale","corn husk tamale"]}
+{"name":"tart","says":"a round open pastry case with a sweet filling","words":["dessert tart","pastry tart"]}
+{"name":"tequila","says":"a bottle and small glass with salt and lime","words":["tequila bottle","bottle of tequila","tequila shot","shot of tequila"]}
+{"name":"trifle","says":"a glass bowl with layers of jelly, custard and cream","words":["trifle dessert","bowl of trifle","english trifle"]}
+{"name":"turkey-leg","says":"a browned roast turkey leg with the bone sticking out","words":["turkey drumstick","roast turkey leg","roasted turkey leg"]}
+{"name":"vodka","says":"a tall clear bottle of vodka with a small glass","words":["vodka bottle","bottle of vodka","vodka shot","shot of vodka"]}
+{"name":"whipped-cream","says":"a fluffy white swirl of cream","words":["whipping cream","squirty cream","whipped cream swirl","swirl of whipped cream"]}
 {"name":"bread-loaf","says":"a loaf of bread","words":["loaf","loaf of bread"]}
 {"name":"cola-bottle","says":"a plain bottle of cola","words":["bottle of cola"]}
-{"name":"biryani","says":"a pot of yellow rice with meat and herbs","words":["biriani","biriyani"]}
-{"name":"dosa","says":"a long thin rolled crisp pancake with a pot of chutney","words":[]}
-{"name":"idli","says":"white round steamed rice cakes on a leaf","words":["idly"]}
-{"name":"masala-chai","says":"a small glass of milky tea with spices","words":["chai","cup of chai","masala tea"]}
-{"name":"lassi","says":"a tall cup of white yoghurt drink","words":["mango lassi"]}
-{"name":"gulab-jamun","says":"brown round sweets in a bowl of syrup","words":[]}
-{"name":"injera","says":"a wide flat spongy bread with heaps of stew on it","words":[]}
-{"name":"fufu","says":"a smooth white ball of dough in a bowl of soup","words":[]}
-{"name":"bibimbap","says":"a bowl of rice topped with vegetables in colours and an egg","words":[]}
-{"name":"tteokbokki","says":"rice cakes in bright red sauce","words":["topokki","ddeokbokki","spicy rice cakes"]}
-{"name":"peking-duck","says":"a shiny brown roast duck with pancakes","words":["roast duck","beijing duck"]}
-{"name":"pho","says":"a bowl of clear noodle soup with herbs and beef","words":["pho bowl"]}
-{"name":"banh-mi","says":"a filled baguette with carrot and herbs","words":["vietnamese sandwich"]}
-{"name":"pad-thai","says":"fried noodles with a prawn and a slice of lime","words":["phad thai"]}
-{"name":"satay","says":"meat on sticks with a pot of brown sauce","words":["chicken satay"]}
-{"name":"arepa","says":"a thick round corn bread split and filled","words":[]}
-{"name":"ceviche","says":"raw fish with onion and lime in a glass bowl","words":["seviche","cebiche"]}
-{"name":"feijoada","says":"a black bean stew with rice and orange slices","words":["black bean stew"]}
-{"name":"sauerkraut","says":"a jar of pale shredded cabbage","words":[]}
-{"name":"bratwurst","says":"a grilled sausage in a split roll","words":[]}
-{"name":"pierogi","says":"half-moon dumplings with a crimped edge","words":["pierogy","perogy"]}
-{"name":"borscht","says":"a bowl of beetroot-red soup with a blob of cream","words":["beetroot soup","beet soup","borsch","borshch","bortsch"]}
-{"name":"moussaka","says":"a square slice of layered bake","words":[]}
-{"name":"shawarma","says":"a rolled flatbread with meat, beside a turning spit","words":[]}
-{"name":"poutine","says":"chips with gravy and white cheese lumps","words":[]}
-{"name":"pavlova","says":"a white meringue with cream and berries","words":[]}
+{"name":"biryani","says":"a pot of yellow rice with meat and herbs","words":["biriani","biriyani","biryani rice","pot of biryani","biryani pot"]}
+{"name":"dosa","says":"a long thin rolled crisp pancake with a pot of chutney","words":["dosa with chutney","indian dosa","dosa pancake"]}
+{"name":"idli","says":"white round steamed rice cakes on a leaf","words":["idly","idli rice cakes","idli cakes"]}
+{"name":"masala-chai","says":"a small glass of milky tea with spices","words":["chai","cup of chai","masala tea","chai tea","glass of chai","masala chai tea","indian chai"]}
+{"name":"lassi","says":"a tall cup of white yoghurt drink","words":["mango lassi","lassi drink","glass of lassi","cup of lassi"]}
+{"name":"gulab-jamun","says":"brown round sweets in a bowl of syrup","words":["gulab jamun sweets","bowl of gulab jamun"]}
+{"name":"injera","says":"a wide flat spongy bread with heaps of stew on it","words":["injera bread","ethiopian flatbread","ethiopian injera"]}
+{"name":"fufu","says":"a smooth white ball of dough in a bowl of soup","words":["fufu with soup","fufu and soup","foofoo","fufu ball"]}
+{"name":"bibimbap","says":"a bowl of rice topped with vegetables in colours and an egg","words":["bibimbap bowl","bowl of bibimbap"]}
+{"name":"tteokbokki","says":"rice cakes in bright red sauce","words":["topokki","ddeokbokki","spicy rice cakes","dukbokki","ddukbokki"]}
+{"name":"peking-duck","says":"a shiny brown roast duck with pancakes","words":["roast duck","beijing duck","peking roast duck","peking duck with pancakes"]}
+{"name":"pho","says":"a bowl of clear noodle soup with herbs and beef","words":["pho bowl","pho soup","bowl of pho","beef pho","pho bo","pho noodle soup"]}
+{"name":"banh-mi","says":"a filled baguette with carrot and herbs","words":["vietnamese sandwich","banh mi sandwich","banh mi baguette","vietnamese banh mi"]}
+{"name":"pad-thai","says":"fried noodles with a prawn and a slice of lime","words":["phad thai","pad thai noodles","phat thai","prawn pad thai","shrimp pad thai","plate of pad thai"]}
+{"name":"satay","says":"meat on sticks with a pot of brown sauce","words":["chicken satay","satay skewers","satay sticks","satay with peanut sauce","sate skewers"]}
+{"name":"arepa","says":"a thick round corn bread split and filled","words":["arepa sandwich","stuffed arepa","filled arepa","venezuelan arepa"]}
+{"name":"ceviche","says":"raw fish with onion and lime in a glass bowl","words":["seviche","cebiche","fish ceviche","peruvian ceviche","bowl of ceviche","ceviche bowl"]}
+{"name":"feijoada","says":"a black bean stew with rice and orange slices","words":["black bean stew","brazilian feijoada","feijoada stew","brazilian black bean stew","feijoada with rice"]}
+{"name":"sauerkraut","says":"a jar of pale shredded cabbage","words":["jar of sauerkraut","sauerkraut jar"]}
+{"name":"bratwurst","says":"a grilled sausage in a split roll","words":["bratwurst sausage","bratwurst roll","bratwurst bun","bratwurst in a bun","bratwurst sandwich"]}
+{"name":"pierogi","says":"half-moon dumplings with a crimped edge","words":["pierogy","perogy","pierogi dumpling","plate of pierogi"]}
+{"name":"borscht","says":"a bowl of beetroot-red soup with a blob of cream","words":["beetroot soup","beet soup","borsch","borshch","bortsch","borscht soup","bowl of borscht","borscht bowl"]}
+{"name":"moussaka","says":"a square slice of layered bake","words":["moussaka slice","slice of moussaka","greek moussaka","moussaka casserole"]}
+{"name":"shawarma","says":"a rolled flatbread with meat, beside a turning spit","words":["shawarma wrap","shawarma sandwich","shawarma roll"]}
+{"name":"poutine","says":"chips with gravy and white cheese lumps","words":["poutine fries","plate of poutine","canadian poutine","poutine dish"]}
+{"name":"pavlova","says":"a white meringue with cream and berries","words":["pavlova dessert","pavlova cake","pavlova meringue"]}
 {"name":"meat-pie","says":"a small round pie with a pastry lid","words":[]}
-{"name":"potato-flakes","says":"small pile of dry pale yellow potato flakes","words":["potato flake","instant mash","instant mashed potato","dried potato","instant potato"]}
-{"name":"tapioca-pearls","says":"small pile of shiny dark brown tapioca pearls","words":["boba ball","boba balls","tapioca pearl","boba pearls","tapioca balls","bubble tea pearls"]}
-{"name":"xylitol-crystals","says":"small heap of white sugar-like xylitol sweetener crystals","words":["xylitol crystal","xylitol","xylitol sweetener","birch sugar"]}
-{"name":"starch-powder","says":"a small heap of fine white starch powder with a scoop","words":["starch","cornflour","cornstarch","potato starch"]}
+{"name":"potato-flakes","says":"small pile of dry pale yellow potato flakes","words":["potato flake","instant mash","instant mashed potato","dried potato","instant potato","instant potato flakes","dehydrated potato flakes","mashed potato flakes"]}
+{"name":"tapioca-pearls","says":"small pile of shiny dark brown tapioca pearls","words":["boba ball","boba balls","tapioca pearl","boba pearls","tapioca balls","bubble tea pearls","tapioca boba"]}
+{"name":"xylitol-crystals","says":"small heap of white sugar-like xylitol sweetener crystals","words":["xylitol crystal","xylitol","xylitol sweetener","birch sugar","xylitol granules","granulated xylitol","xylitol sugar"]}
+{"name":"starch-powder","says":"a small heap of fine white starch powder with a scoop","words":["starch","cornflour","cornstarch","potato starch","cornstarch powder"]}
 {"name":"king-cake","says":"a ring cake with a tiny toy hidden inside, eaten at Epiphany","words":["kings cake","galette des rois","rosca de reyes","three kings cake","epiphany cake","roscon de reyes"]}
 {"name":"saffron-bun","says":"a yellow S-shaped bun eaten on St Lucia's Day","words":["saint bun","lucia bun","st lucia bun","lussekatt","lussekatter"]}
-{"name":"hot-punch","says":"a warm fruit drink served at Christmas time","words":["ponche","ponche navideno","warm punch","fruit punch","christmas punch","punch cup","punch mug"]}
-{"name":"shortbread","says":"a crumbly butter biscuit from Scotland","words":["shortbread biscuit","shortbread finger","scottish shortbread","petticoat tails"]}
-{"name":"tteok","says":"Korean rice cakes: white chewy cylinders on a plate","words":["korean rice cake","korean rice cakes","garaetteok","ddeok","dduk"]}
-{"name":"gelatine-packet","says":"small paper sachet of powdered gelatine","words":["gelatin packet","gelatine","gelatin","packet of gelatine"]}
-{"name":"marshmallow-rope","says":"long white extruded marshmallow rope cut into pieces at one end","words":["marshmallow log"]}
-{"name":"jar-of-capers","says":"small glass jar of tiny round green capers in brine, with a lid","words":["caper jar","capers jar"]}
-{"name":"liquid-whey","says":"glass jug of thin pale yellow-green whey liquid strained from curds","words":["whey","milk whey"]}
-{"name":"blue-spirulina-powder","says":"a small bowl heaped with bright blue spirulina powder","words":["blue spirulina","phycocyanin powder"]}
-{"name":"jaggery","says":"a lump of brown cane sugar","words":["gur","jaggery block","cane sugar lump","palm sugar","panela","piloncillo","rapadura"]}
-{"name":"jar-of-peppers","says":"a glass jar full of pickled peppers","words":["pickled peppers","jar of pickled peppers"]}
-{"name":"chocolate-coin","says":"a chocolate coin wrapped in gold foil","words":["gelt","gelt coin","hanukkah gelt","chocolate money","foil coin"]}
-{"name":"pan-de-muerto","says":"a sweet round bread with bone shapes on top","words":["bread of the dead","day of the dead bread","dead bread"]}
-{"name":"pumpkin-pie","says":"an orange pie made with pumpkin","words":["pumpkin tart","thanksgiving pie"]}
-{"name":"cranberry-sauce","says":"a red berry sauce eaten with turkey","words":["cranberry jelly","cranberry relish"]}
-{"name":"sweet-box","says":"a box of Indian sweets given as a gift","words":["sweets box","mithai box","box of sweets","diwali sweets box","box of mithai"]}
-{"name":"buffet","says":"a long table of dishes to help yourself from","words":["buffet table","self service food","all you can eat","smorgasbord"]}
+{"name":"hot-punch","says":"a warm fruit drink served at Christmas time","words":["ponche","ponche navideno","warm punch","fruit punch","christmas punch","punch cup","punch mug","hot fruit punch"]}
+{"name":"shortbread","says":"a crumbly butter biscuit from Scotland","words":["shortbread biscuit","shortbread finger","scottish shortbread","petticoat tails","shortbread cookie","butter shortbread","scotch shortbread"]}
+{"name":"tteok","says":"Korean rice cakes: white chewy cylinders on a plate","words":["korean rice cake","korean rice cakes","garaetteok","ddeok","dduk","tteok rice cake"]}
+{"name":"gelatine-packet","says":"small paper sachet of powdered gelatine","words":["gelatin packet","gelatine","gelatin","packet of gelatine","gelatine sachet","gelatin sachet","packet of gelatin","gelatin envelope"]}
+{"name":"marshmallow-rope","says":"long white extruded marshmallow rope cut into pieces at one end","words":["marshmallow log","rope of marshmallow","extruded marshmallow rope"]}
+{"name":"jar-of-capers","says":"small glass jar of tiny round green capers in brine, with a lid","words":["caper jar","capers jar","jarred capers"]}
+{"name":"liquid-whey","says":"glass jug of thin pale yellow-green whey liquid strained from curds","words":["whey","milk whey","jug of whey","whey jug","whey liquid"]}
+{"name":"blue-spirulina-powder","says":"a small bowl heaped with bright blue spirulina powder","words":["blue spirulina","phycocyanin powder","bowl of blue spirulina"]}
+{"name":"jaggery","says":"a lump of brown cane sugar","words":["gur","jaggery block","cane sugar lump","palm sugar","panela","piloncillo","rapadura","jaggery lump"]}
+{"name":"jar-of-peppers","says":"a glass jar full of pickled peppers","words":["pickled peppers","jar of pickled peppers","pickled pepper jar"]}
+{"name":"chocolate-coin","says":"a chocolate coin wrapped in gold foil","words":["gelt","gelt coin","hanukkah gelt","chocolate money","foil coin","chocolate gold coin","foil chocolate coin","chocolate gelt"]}
+{"name":"pan-de-muerto","says":"a sweet round bread with bone shapes on top","words":["bread of the dead","day of the dead bread","dead bread","dia de muertos bread","dia de los muertos bread","mexican bread of the dead"]}
+{"name":"pumpkin-pie","says":"an orange pie made with pumpkin","words":["pumpkin tart","thanksgiving pie","thanksgiving pumpkin pie"]}
+{"name":"cranberry-sauce","says":"a red berry sauce eaten with turkey","words":["cranberry jelly","cranberry relish","bowl of cranberry sauce","cranberry sauce bowl"]}
+{"name":"sweet-box","says":"a box of Indian sweets given as a gift","words":["sweets box","mithai box","box of sweets","diwali sweets box","box of mithai","mithai gift box","indian sweets box","box of indian sweets"]}
+{"name":"buffet","says":"a long table of dishes to help yourself from","words":["buffet table","self service food","all you can eat","smorgasbord","buffet spread","food buffet","self service buffet"]}
 {"name":"sadya","says":"a big meal served on a banana leaf","words":["feast","onam sadya","onam feast","banana leaf meal","kerala feast"]}
-{"name":"tikoy","says":"a sticky sweet rice cake for Chinese New Year","words":["nian gao","new year cake","sticky rice cake","glutinous rice cake"]}
-{"name":"ghee","says":"a jar of golden melted butter","words":["clarified butter","desi ghee","ghee jar"]}
-{"name":"bibingka","says":"a rice cake baked on a banana leaf","words":["bibingka rice cake","filipino rice cake","baked rice cake"]}
+{"name":"tikoy","says":"a sticky sweet rice cake for Chinese New Year","words":["nian gao","new year cake","sticky rice cake","glutinous rice cake","chinese new year cake","tikoy rice cake","nian gao cake"]}
+{"name":"ghee","says":"a jar of golden melted butter","words":["clarified butter","desi ghee","ghee jar","jar of ghee","ghee butter","clarified butter jar","jar of clarified butter"]}
+{"name":"bibingka","says":"a rice cake baked on a banana leaf","words":["bibingka rice cake","filipino rice cake","baked rice cake","bibingka cake","filipino bibingka"]}
 {"name":"wine-gum","says":"a chewy coloured fruit sweet","words":["wine gums","fruit gum","gummy sweet"]}
 {"name":"sweet-jar","says":"a big glass jar full of sweets","words":["jar of sweets","candy jar","sweetie jar"]}
 {"name":"puto-bumbong","says":"a purple sticky rice cake eaten at Christmas in the Philippines","words":["purple rice cake"]}
