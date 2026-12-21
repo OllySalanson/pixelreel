@@ -294,7 +294,11 @@ const HATS = {
   'plumed-hat': ['.........ww..', '...kkkkk.www.', '..kkkkkkk..w.', 'kkkkkkkkkkkkk'],
   'flower-hat': ['...kkkkk...', '..kyyyyyk..', '.kryAygAyk.', 'kkkkkkkkkkk'],
   holly: ['.gg.gg.', 'gGgrgGg', '..rrr..'],
-  'gift-bow': ['.kk...kk.', 'kAAk.kAAk', '.kAAkAAk.', '..kAAAk..']
+  'gift-bow': ['.kk...kk.', 'kAAk.kAAk', '.kAAkAAk.', '..kAAAk..'],
+  'fox-ears': ['.k.....k.', 'kCk...kCk', 'kCCk.kCCk'],
+  'cow-horns': ['c.......c', 'ck.....kc'],
+  'frog-eyes': ['.kkk...kkk.', 'kwwwk.kwwwk', 'kwkwkkkwkwk'],
+  'pig-ears': ['.k.....k.', 'kAk...kAk']
 };
 
 /**
@@ -481,13 +485,19 @@ export const WEARS = {
   'pudding-costume': { C: '#5a3418', T: '#1a1a1a', U: '#1a1a1a', A: '#f4f4ee', add: ['trousers', 'sleeves', 'pudding-icing'], hat: 'holly', says: 'someone in a Christmas pudding costume', who: ['christmas pudding', 'plum pudding', 'figgy pudding', 'pudding costume', 'christmas pudding costume', 'pudding'] },
   'present-costume': { C: '#c8202a', T: '#1a1a1a', U: '#1a1a1a', A: '#f2d12e', add: ['trousers', 'sleeves', 'gift-ribbon'], hat: 'gift-bow', says: 'someone dressed as a wrapped present', who: ['present', 'presents', 'christmas present', 'gift', 'gift box', 'present costume', 'wrapped present', 'parcel'] },
   'candy-cane-costume': { C: '#f4f4ee', T: '#f4f4ee', U: '#c8202a', add: ['trousers', 'sleeves', 'candy-stripes'], says: 'someone in a candy cane costume', who: ['candy cane', 'candy canes', 'candy cane costume', 'peppermint', 'candy stick'] },
-  punk: { C: '#1a1a1a', T: '#c8202a', U: '#1a1a1a', A: '#c0c8d0', Z: '#3fd66b', add: ['trousers', 'sleeves', 'studs', 'mohawk'], says: 'a punk, with a mohawk and a studded jacket', who: ['punk', 'punks', 'punk rocker', 'punk rock'] }
+  punk: { C: '#1a1a1a', T: '#c8202a', U: '#1a1a1a', A: '#c0c8d0', Z: '#3fd66b', add: ['trousers', 'sleeves', 'studs', 'mohawk'], says: 'a punk, with a mohawk and a studded jacket', who: ['punk', 'punks', 'punk rocker', 'punk rock'] },
+  'dalmatian-costume': { C: '#f4f4ee', T: '#f4f4ee', U: '#1a1a1a', add: ['trousers', 'sleeves', 'dalmatian-spots'], says: 'someone in a dalmatian costume, white with black spots', who: ['dalmatian', 'dalmatians', 'dalmatian costume', 'dog', 'dog costume', 'puppy', 'puppy costume', 'spotty dog'] },
+  'fox-costume': { C: '#e0701a', T: '#e0701a', U: '#1a1a1a', Z: '#f4f4ee', add: ['trousers', 'sleeves', 'fox-hood'], hat: 'fox-ears', says: 'someone in a fox costume', who: ['fox', 'foxes', 'fox costume', 'vixen'] },
+  'cow-costume': { C: '#f4f4ee', T: '#f4f4ee', U: '#1a1a1a', add: ['trousers', 'sleeves', 'cow-patches'], hat: 'cow-horns', says: 'someone in a cow costume', who: ['cow', 'cows', 'cow costume', 'cattle', 'calf', 'ox'] },
+  'sheep-costume': { C: '#f4f4ee', T: '#1a1a1a', U: '#1a1a1a', Z: '#e0dcc8', add: ['trousers', 'sleeves', 'fleecy'], says: 'someone in a sheep costume, as in a nativity play', who: ['sheep', 'lamb', 'lambs', 'sheep costume', 'lamb costume', 'ewe'] },
+  'frog-costume': { C: '#4ab04a', T: '#4ab04a', U: '#2a7a2a', Z: '#c8e07a', add: ['trousers', 'sleeves', 'frog-hood'], hat: 'frog-eyes', says: 'someone in a frog costume', who: ['frog', 'frogs', 'frog costume', 'toad', 'toads'] },
+  'pig-costume': { C: '#f0a0b0', T: '#f0a0b0', U: '#c87080', A: '#d87888', add: ['trousers', 'sleeves', 'pig-hood'], hat: 'pig-ears', says: 'someone in a pig costume', who: ['pig', 'pigs', 'pig costume', 'piglet', 'hog'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
 const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'shoe-buckles', 'tails', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
-  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'rope-belt', 'cowl-down', 'badge-sash', 'silks', 'rucksack', 'top-hoops', 'dragon-robe', 'red-kerchief', 'butcher-apron', 'robot-panel', 'pumpkin-face', 'snowman-buttons', 'icing', 'baubles', 'straw', 'snowflakes', 'frills', 'tiger-stripes', 'ladybird-spots', 'tabard-cross', 'pudding-icing', 'gift-ribbon', 'candy-stripes', 'paint-drips', 'dress-shirt', 'buttonhole', 'bones', 'bandages', 'mer-tail', 'star-badge', 'lamb', 'trench-belt', 'long-coat', 'up-collar', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'roller', 'foil', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings'];
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'rope-belt', 'cowl-down', 'badge-sash', 'silks', 'rucksack', 'top-hoops', 'dragon-robe', 'red-kerchief', 'butcher-apron', 'robot-panel', 'pumpkin-face', 'snowman-buttons', 'icing', 'baubles', 'straw', 'snowflakes', 'frills', 'tiger-stripes', 'ladybird-spots', 'dalmatian-spots', 'cow-patches', 'fleecy', 'tabard-cross', 'pudding-icing', 'gift-ribbon', 'candy-stripes', 'paint-drips', 'dress-shirt', 'buttonhole', 'bones', 'bandages', 'mer-tail', 'star-badge', 'lamb', 'trench-belt', 'long-coat', 'up-collar', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'fox-hood', 'frog-hood', 'pig-hood', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'roller', 'foil', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -1893,6 +1903,53 @@ const PART = {
       const out = side === 'right' ? -1 : 1;
       for (const [di, dj] of [[-1, 1], [-2, 1], [-2, 2], [-3, 2]]) put(b, i + di, j + dj * out, 'w', '.');
     }
+  },
+  // a dalmatian costume's hood with black ears hanging down each side, and black spots over the white
+  'dalmatian-spots'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const { rows, eyeRow, faceL, faceR } = b;
+    for (const i of [eyeRow - 1, eyeRow, eyeRow + 1, eyeRow + 2]) { put(b, i, faceL - 2, 'k', 'C.'); put(b, i, faceR + 2, 'k', 'C.'); }
+    for (const i of [...b.torso, ...b.lower]) for (const j of range(0, b.width)) if ('CT'.includes(rows[i][j]) && (i * 5 + j * 7) % 9 === 0) rows[i][j] = 'k';
+  },
+  // a cow costume's hood, and big black patches over the white
+  'cow-patches'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const { rows } = b;
+    const blobs = [[2, -3], [3, -3], [3, -2], [2, 2], [5, 1], [5, 2], [6, 2], [6, 3], [1, 3]];
+    const m = Math.round(b.mid);
+    for (const [k, d] of blobs) put(b, b.torso[k] ?? -1, m + d, 'k', 'C');
+    for (const i of b.lower.slice(1, 3)) for (const j of range(0, b.width)) if (rows[i][j] === 'T' && j < m) rows[i][j] = 'k';
+  },
+  // a sheep costume's woolly hood and body, white and cream in turn, with black ears out at the sides
+  fleecy(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const { rows, eyeRow, faceL, faceR } = b;
+    for (const i of range(0, rows.length)) for (const j of range(0, b.width)) if (rows[i][j] === 'C' && (i + j) % 2 === 0) rows[i][j] = 'Z';
+    for (const j of [faceL - 2, faceL - 3]) put(b, eyeRow, j, 'k', '.CZ');
+    for (const j of [faceR + 2, faceR + 3]) put(b, eyeRow, j, 'k', '.CZ');
+  },
+  // a fox costume's hood round the face, a white front, and a bushy tail with a white tip at the left side
+  'fox-hood'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const m = Math.round(b.mid);
+    b.torso.forEach((i, k) => { if (k >= 1) for (const j of range(m - 1, m + 2)) put(b, i, j, 'Z', 'C'); });
+    const [i, j] = handOf(b, 'left') ?? [];
+    if (i !== undefined) for (const [di, dj, ch] of [[0, 1, 'C'], [1, 1, 'C'], [1, 2, 'C'], [2, 1, 'C'], [2, 2, 'C'], [3, 2, 'C'], [3, 1, 'C'], [4, 2, 'Z'], [4, 1, 'Z']]) put(b, i + di, j + dj, ch, '.');
+  },
+  // a frog costume's green hood round the face and a pale belly
+  'frog-hood'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const m = Math.round(b.mid);
+    b.torso.forEach((i, k) => { const w = k === 0 ? -1 : k === 1 ? 1 : 2; for (const j of range(m - w, m + w + 1)) put(b, i, j, 'Z', 'C'); });
+  },
+  // a pig costume's hood round the face, its snout over the brow, and a curly tail at the left side
+  'pig-hood'(b) {
+    enclose(b, { shell: 'C', window: 'face' });
+    const m = Math.round(b.mid), { eyeRow } = b;
+    for (const [d, ch] of [[-1, 'A'], [0, 'A'], [1, 'A']]) { put(b, eyeRow - 2, m + d, ch, 'C'); put(b, eyeRow - 3, m + d, 'A', 'C'); }
+    put(b, eyeRow - 2, m - 1, 'k', 'A'); put(b, eyeRow - 2, m + 1, 'k', 'A');
+    const [i, j] = handOf(b, 'left') ?? [];
+    if (i !== undefined) for (const [di, dj] of [[0, 1], [0, 2], [-1, 2], [-1, 1]]) put(b, i + di, j + dj, 'A', '.');
   },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {
