@@ -52,6 +52,9 @@ const PROJECT = 'pixelreel-515501', REGION = 'europe-west1', SECRET = 'pixelreel
  */
 export const SLOWER = 10;
 
+/** How long a reel's writer here waits for the pictures Claude Haiku chooses for it (CHOOSE_WAIT_MS in hints.mjs): all it takes, for the same reason. */
+export const HINTS_WAIT_MS = 120_000;
+
 /**
  * A wait that does not keep the command running by itself: a reel races its drawings and its
  * critic against one (Reels), and the one that loses would otherwise hold the command open
@@ -188,8 +191,9 @@ export async function main(argv, { out = (line) => console.log(line), fetch = gl
   } catch (err) {
     return stop(`the live service's settings could not be read with gcloud: ${err.message}`);
   }
-  // the reel maker as the service has it, every Claude call of it on the login: the settings it needs Make it right here for
-  const settings = { ...env, PIXELREEL_TRY: '1' };
+  // the reel maker as the service has it, every Claude call of it on the login: the settings it needs Make it right here for,
+  // and a writer that waits for every picture Claude Haiku chooses for it (makers.mjs), as nobody waits here and the login is slower
+  const settings = { ...env, PIXELREEL_TRY: '1', PIXELREEL_HINTS_WAIT_MS: String(HINTS_WAIT_MS) };
   // where another writer writes first, through OpenRouter, it is asked with this machine's key: live's is a secret, named
   // in its settings only as "secret <name>", and with none here Claude writes them all, which `out` is told (makers.mjs)
   if (settings.PIXELREEL_WRITER && !asked.data) settings.PIXELREEL_OPENROUTER_KEY = openRouterKey();

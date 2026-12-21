@@ -63,7 +63,8 @@ describe('npm run ready', () => {
     }
     assert.equal(claude.calls.filter((call) => call.system.startsWith('You write pixel reels')).length, 2);
     assert.equal(claude.calls.filter((call) => call.system.startsWith('You are the critic')).length, 2);
-    assert.match(said.at(-2), /^made and kept 2 of 2, with 9 Claude calls, every one on the login \(key sources: none\); weekly use now 30%$/);
+    assert.equal(claude.calls.filter((call) => call.system.startsWith('A short explainer video shows things on a little stage')).length, 2, 'Claude Haiku chose the pictures that fit each');
+    assert.match(said.at(-2), /^made and kept 2 of 2, with 11 Claude calls, every one on the login \(key sources: none\); weekly use now 30%$/);
 
     // the live store has each under saved/, and nothing else of the making: no reel, no day book
     const keys = [...bucket.objects.keys()].sort();
@@ -158,12 +159,12 @@ describe('npm run ready', () => {
 
   it('stops when a call takes the week past 90%: the reel in hand is not kept, and the old one plays on', async () => {
     const { bucket, live, site } = await liveService();
-    const claude = fakeClaude({ weekly: (n) => (n >= 2 ? 0.92 : 0.5) });   // the check, then the first writer's call passes it
+    const claude = fakeClaude({ weekly: (n) => (n >= 3 ? 0.92 : 0.5) });   // the check, Claude Haiku's choice of pictures, then the first writer's call passes it
     const { said, done } = run(['make', '--site', site], { live, home: home(), run: claude.run });
     assert.equal(await done, 1);
     assert.ok(said.includes('stopped: the login\'s weekly use is 92%, past 90%: nothing more is asked'), said.join('\n'));
     assert.ok(said.some((line) => line.endsWith(`saved: "${TRY_ONE[0]}" could not be made ready: its facts could not be checked`)), said.join('\n'));
-    assert.equal(claude.calls.length, 2, 'the critic was never asked, nor any other reel written');
+    assert.equal(claude.calls.length, 3, 'the critic was never asked, nor any other reel written');
     assert.deepEqual([...bucket.objects.keys()].filter((key) => key.endsWith('entry.json')), []);
   });
 
@@ -201,7 +202,7 @@ describe('npm run ready', () => {
       child.on('close', (exit) => { clearTimeout(late); done(exit); });
     });
     assert.equal(code, 0, said);
-    assert.match(said, /\nmade and kept 1 of 1, with 5 Claude calls, every one on the login \(key sources: none\); weekly use now 30%\n/);
+    assert.match(said, /\nmade and kept 1 of 1, with 6 Claude calls, every one on the login \(key sources: none\); weekly use now 30%\n/);
     assert.ok(JSON.parse(readFileSync(join(dir, 'saved', keyOf(TRY_MORE[0]), 'entry.json'), 'utf8')).example);
   });
 

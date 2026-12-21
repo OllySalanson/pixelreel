@@ -134,6 +134,53 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
 `get_reel` hands a reel back without these pictures, as it was written, so a reel that is
 changed and sent again gets them afresh.
 
+### Told the pictures that fit, before it writes
+
+A writer that does not know the bank has a thing names one it does know and labels it as the
+thing: a town hall labelled "Court" where the bank has a courthouse. Since 21 Dec 2026 the
+website's writer (Claude or Muse Ember) is told, before it writes, up to 30 of the bank's
+pictures that fit the reel, by name (`service/hints.mjs`), in its request and never in what
+every reel is told, which is kept to hand: "Pixel Reel has pictures of these, among others:
+courthouse, gavel, ... Where one of them is a thing you show, name it by that name, rather
+than another thing labelled as it. Use only those that fit." Two ways choose them, and
+Claude Haiku's come first:
+
+- **Claude Haiku**, shown every picture's name as words ("blood pressure monitor", which it
+  reads and writes sooner than with hyphens), says which pictures a video about the visitor's
+  words would show, the most specific first, never a picture of a person (`createChooser`).
+  It is begun as soon as a visitor is let in (`writer.ahead` in `handleTry`), while the
+  service looks for a reel kept for the question and begins theirs, and the writer waits for
+  it at most a second more (`CHOOSE_WAIT_MS`), then takes the names it has written so far and
+  stops it. Its first names come about 0.8 seconds after it is asked, at a slow hour 1.2.
+  Every picture's name is kept to hand for an hour, about 31,000 tokens, so a reel pays only
+  for its own words and answer; at most `PIXELREEL_HINTS_PER_DAY` reels a day.
+- **The bank's own lookup**, free and in a few milliseconds (`createLookUp`): every name and
+  word the bank's lists have for a picture that the visitor's words say ("tea bags", "blue
+  whale"; a word with two meanings finds nothing, and a flag only its own country's name),
+  then the pictures whose names and words share the most with them. The words, a pasted
+  paper, a page that was read or a document are looked through, their first 8,000 letters.
+
+A link or a file is not begun ahead, as what it says is read later: its pictures are chosen
+as its writer starts. `npm run ready -- make`, which nobody waits for, waits two minutes for
+Claude Haiku (`HINTS_WAIT_MS` in `scripts/ready.mjs`). `PIXELREEL_HINTS=lookup` is the lookup
+alone, as is a service without a credential for the Claude API, and `PIXELREEL_HINTS=0` tells
+the writer none. What a writer is told is part of the reel maker's print, so the things to try
+kept ready are out of date until they are made again (docs/service.md, "Things to try, kept
+ready").
+
+What it did, in a trial on 240 of the saved reels' questions (21 Dec 2026): Claude Sonnet wrote
+each reel each way, and a fresh Claude read every reel blind, not knowing which way it was
+written, for things shown as something else ("near pictures"); each figure is the average of
+its readings. Told no pictures, the reels showed 79 near pictures, 68 of them where the bank had
+the real thing, and 16 plain cards. Told the lookup's alone, 64 (49) and 12. Told Claude
+Haiku's and the lookup's, Claude Haiku waited for until it was done, 43 (32) and 5. As here,
+with Claude Haiku's names taken as they stood 1.2 seconds after it was begun (the writer's
+second, after the 0.2 to 0.4 seconds the service takes to look for a kept reel and begin the
+visitor's: six calls to the store), 38 (23) and 9, at an hour when its first names came after
+0.8 seconds. When they came after 1.1 seconds, a second's wait with no head start gave it almost
+none, and the reels were no better than told nothing (77 near pictures). The bank's pictures in a
+reel went from 3.1 to 5.9, and its writer's request grew by 100 to 200 tokens.
+
 ## Places
 
 The player has sixteen places of its own (`PLACES` in `src/stage.js`): a kitchen, a street,

@@ -15,6 +15,7 @@ import { cents4, centsOf } from './costs.mjs';
 import { TOPICS, topicOf } from './daybook.mjs';
 import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
+import { hintLine } from './hints.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
@@ -534,7 +535,7 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * one before (CLAUDE_SCENE_GAP_MS): a reply that keeps whoever waits longer is given up, asked nothing again, and the reel fails with a
  * TryError that gives the visitor's reel back (`free` with no scene yet, `ours` once it was writing and so may have been paid for).
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -620,7 +621,10 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // Claude is told by the website, which keeps the reels kept ready (saved.mjs) from being made again every day
     // and so is how an American visitor's reel is spelled
     const spelled = source.language || pictures === 'cards' ? null : spellingOf(source.where?.place);
-    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule, spelled, looked ? null : reach].filter(Boolean).join('\n\n');
+    // and the bank's pictures that fit it, by name (hints.mjs), so that it names the courthouse, not a town hall labelled "Court":
+    // chosen once for the reel, from the words the visitor gave and any page or document read here for it, and the same in every request for it
+    const fit = hints && pictures !== 'cards' ? await hints(source, { pages: given, shown: shownAs }) : [];
+    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule, spelled, looked ? null : reach, hintLine(fit)].filter(Boolean).join('\n\n');
     const messages = [{ role: 'user', content: dated(before && !deeper ? askAgain(source) : ask(shownAs, read, given), now(), source.where, more || null) }];
     if (before && problems) {
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });
@@ -787,6 +791,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     log(`try: a pdf of ${size} tokens was turned away (the most is ${maxInputTokens})`);
     throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
   };
+  /** Begins choosing the pictures that fit a reel of `source` (hints.mjs), before it is written, as soon as the visitor is let in; what it gives back stops it, for a reel not written after all. */
+  if (hints?.ahead && pictures !== 'cards') write.ahead = (source) => hints.ahead(source);
   /** What a reel it wrote lacks in depth, which it is then asked for again (writeChecked): thinness in depth.mjs. */
   if (thin) write.thin = thin;
   /** What a reel it wrote says that wastes the viewer's time, which it is then asked to put right (writeChecked): padding in depth.mjs. */
@@ -798,7 +804,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   /** Whether what it needs to know about now is looked up here for it, with another company's search (the privacy page names it). */
   write.looksUp = Boolean(lookUp && searches);
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
-  write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}) };
+  write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}), ...(hints && pictures !== 'cards' ? { hints: hints.made } : {}) };
   return write;
 }
 
@@ -937,6 +943,8 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapW
     }
   });
   write.looksUp = Boolean(other.looksUp);
+  // both are told the same pictures that fit a reel (makers.mjs), so they are chosen once, whoever writes it
+  if (claude.ahead ?? other.ahead) write.ahead = claude.ahead ?? other.ahead;
   write.writers = (source) => (otherMay(source, { reads: other.reads, files: other.files }) && now() >= restUntil ? [timed, byClaude] : [byClaude]);
   write.made = { ...claude.made, other: other.made };
   return write;
