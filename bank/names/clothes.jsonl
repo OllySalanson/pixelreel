@@ -401,3 +401,5 @@
 {"name":"fur-hood","says":"a coat hood with a furry edge","words":["fur trimmed hood","fur lined hood","parka hood","furry hood"]}
 {"name":"kikoi","says":"a striped cotton cloth wrap from Kenya","words":["kikoy","kikoi wrap","kenyan sarong"]}
 {"name":"neck-gaiter","says":"a stretchy tube of cloth worn on the head or neck","words":["buff","neck tube","snood","neck warmer","headwear tube"]}
+{"name":"batik-cloth","says":"cloth dyed with wax patterns","words":["batik","batik fabric","wax dyed cloth"]}
+{"name":"silk-robe","says":"a long shiny silk robe worn in old China","words":["chinese robe","court robe","hanfu"]}

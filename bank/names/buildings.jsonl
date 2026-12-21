@@ -279,3 +279,9 @@
 {"name":"villa","says":"a large house with a garden in a warm place","words":["villa house","holiday villa","country villa"]}
 {"name":"judges-bench","says":"the high desk where a judge sits in court","words":["judge bench","court bench","judges desk"]}
 {"name":"bike-shop","says":"a shop that sells and fixes bicycles","words":["bicycle shop","cycle shop","bike store"]}
+{"name":"pulpit","says":"a raised stand in a church or mosque for preaching","words":["minbar","preaching stand","church pulpit"]}
+{"name":"onion-dome","says":"a round roof shaped like an onion with a point on top","words":["onion domes","russian dome","bulb dome","church dome"]}
+{"name":"kingdom-hall","says":"a plain meeting hall where Jehovah's Witnesses worship","words":["witness hall","jehovahs witness hall"]}
+{"name":"palace-gate","says":"the grand gate into a palace","words":["palace gates","royal gate","palace entrance"]}
+{"name":"gopuram","says":"a tall carved tower over a Hindu temple gate","words":["temple tower","gopura","temple gateway tower","south indian temple tower"]}
+{"name":"dargah","says":"a shrine built over a Sufi saint's tomb","words":["sufi shrine","dargah sharif","saint tomb","mazar"]}

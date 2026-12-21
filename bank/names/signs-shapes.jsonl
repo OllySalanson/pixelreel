@@ -299,3 +299,5 @@
 {"name":"road-marking","says":"painted lines and marks on a road","words":["road markings","road lines","white lines","yellow lines","box junction"]}
 {"name":"red-star","says":"a red five-pointed star","words":["red five pointed star","soviet star","communist star"]}
 {"name":"number-24","says":"the number twenty-four","words":["24","twenty four","number twenty four"]}
+{"name":"green-flag","says":"a plain green flag","words":["green banner","green pennant"]}
+{"name":"purple-flag","says":"a plain purple flag","words":["purple banner","purple pennant"]}

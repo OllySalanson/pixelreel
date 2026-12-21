@@ -237,3 +237,9 @@
 {"name":"printed-model","says":"a small plastic shape made by a 3D printer","words":["3d print","3d printed model","3d printed part"]}
 {"name":"spool-holder","says":"a holder the 3D printer's filament reel sits on","words":["filament holder","spool mount","filament spool holder","reel holder"]}
 {"name":"chat-window","says":"a screen of message bubbles","words":["chat box","chat screen","message thread","messenger window"]}
+{"name":"comment-box","says":"a box on a web page where you type a comment","words":["comments box","comment field","reply box"]}
+{"name":"settings-icon","says":"a little cog picture you tap to change settings","words":["gear icon","cog icon"]}
+{"name":"sim-tray","says":"a tiny tray that slides out of a phone to hold a sim card","words":["sim card tray","sim holder"]}
+{"name":"hologram","says":"a glowing see-through 3D picture made of light","words":["holographic image","3d hologram","holo","light projection"]}
+{"name":"quantum-chip","says":"a special computer chip that works using tiny particles","words":["qubit chip"]}
+{"name":"game-case","says":"a plastic box that holds a video game disc","words":["game box","video game case","disc case"]}
