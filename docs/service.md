@@ -2524,7 +2524,19 @@ thing whose label says how it is, where nothing shows it, is shown so by a move,
 label kept: on 20 Dec 2026 a thing to try on why fingers go wrinkly in the bath stood the bank's
 plain grey rock, labelled "Wet stone", for the wet things wrinkled fingers grip, and a viewer read
 it as a whetstone, a stone for sharpening knives; water now drips from it (`fall`, `what` rain,
-`on` it). Steam rises from a hot pan, a collapsed building breaks, a lit tree glows. It changes pictures only, never a word, so the recording stands; a
+`on` it). Steam rises from a hot pan, a collapsed building breaks, a lit tree glows. And a thing
+standing in for another that its label names, where the bank has that one, is swapped for it when
+Peter's words mean it, its label kept (21 Dec 2026): writers name a thing near one of the player's
+own and say in its label what it is, so a cow labelled "Ox" stood for an ox, a ship labelled "Sea
+floor" for the seabed and a plate labelled "Dates" for dates, while the bank had each. A free check
+names each, with what the bank's picture is (`freeChecks` is given the bank: never a person, the
+thing itself or one of its kinds), and the critic, which could use only the library, the icons and
+the reel's own pictures, may use those too. It leaves one whose label is another meaning of the
+word (tectonic plates labelled "Plate" are no dinner plate) or names what the thing holds or makes
+(a kettle labelled "Steam"). On 49 reels with 97 such things, 24 by today's writer and 25 by the gap
+finder, the critic before left 16 of them as Claude Sonnet judged right, and this one 81; by eye, 3
+of its 68 swaps were wrong (a water buffalo labelled "Demon" made a devil, a pylon labelled "High
+voltage" a warning sign, a pan labelled "Steam" a puff of steam). It changes pictures only, never a word, so the recording stands; a
 mended picture that would not play is dropped, and the scene keeps its own. Whatever goes wrong,
 the reel goes on as it was. Each look is logged as `critic:` with what it took.
 

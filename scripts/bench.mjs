@@ -238,7 +238,7 @@ async function look(run, { model, effort, only, login, weekly }) {
     const one = kept[topic];
     if (!one?.reel) continue;
     const logs = [], started = Date.now();
-    const critic = createCritic({ ...(onLogin ? { client: onLogin.client('critic') } : {}), ...(model ? { model } : {}), effort, filled, log: (line) => logs.push(line) });
+    const critic = createCritic({ ...(onLogin ? { client: onLogin.client('critic') } : {}), ...(model ? { model } : {}), effort, filled, bank, log: (line) => logs.push(line) });
     const { raw, faults } = await critic(one.reel, { id: topic });
     const seconds = Math.round((Date.now() - started) / 100) / 10, tokens = tokensFrom(logs), spent = usageCents(logs, model ?? 'claude-haiku-5-5');
     const looked = { ...one, looked: { model: model ?? 'claude-haiku-5-5', effort, seconds, tokens, cents: spent, faults, mended: raw !== one.reel, log: logs }, reel: raw, cents: Math.round((one.cents + spent) * 10) / 10, problems: benchProblems(raw) };

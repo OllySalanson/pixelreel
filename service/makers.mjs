@@ -42,7 +42,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       // a stage the critic moves to one of the bank's places is handed that place, as the writer's are, and a thing
       // it swaps for one of the right kind the bank's picture of it, or a plain card (the wrong kind is never kept)
       const filled = async (raw) => (await bank.fill(raw)).raw;
-      critic = createCritic({ ...asks('critic'), spend, counter: counter('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, filled, log });
+      critic = createCritic({ ...asks('critic'), spend, counter: counter('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, filled, bank, log });
       log(`the critic looks at every reel's pictures, at most ${Number(env.PIXELREEL_CRITIC_PER_DAY) || 100} a day`);
     } catch (err) {
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
