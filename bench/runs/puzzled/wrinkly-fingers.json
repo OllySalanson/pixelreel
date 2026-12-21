@@ -1,0 +1,488 @@
+{
+ "topic": "wrinkly-fingers",
+ "from": "https://pixelreel.pro/r/lsKATS7TifmDWfccBtdsnQ",
+ "made": "2026-12-18",
+ "puzzled": "a thing to try, kept ready on 18 Dec 2026, watched on 20 Dec 2026: the bank's plain grey rock labelled \"Wet stone\" stood for the wet things wrinkly fingers grip, and was read as a whetstone, a stone for sharpening knives",
+ "seconds": 0,
+ "cents": 0,
+ "problems": [],
+ "reel": {
+  "format": "pixelreel/1",
+  "title": "Why fingers wrinkle in the bath",
+  "transition": "fade",
+  "scenes": [
+   {
+    "title": "The answer",
+    "caption": "Your pads shrink, so the skin folds.",
+    "say": "Your fingers wrinkle because your body deliberately shrinks the soft pads underneath the skin. The loose skin then folds.",
+    "picture": {
+     "type": "title",
+     "text": "WRINKLY FINGERS",
+     "sub": "Why the bath does it"
+    }
+   },
+   {
+    "title": "A signal",
+    "caption": "Warm water tells your brain to act.",
+    "say": "Warm water on your fingers sends nerves a signal to your brain. Your brain narrows the tiny vessels in the pads.",
+    "picture": {
+     "type": "stage",
+     "place": "bathroom",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "bath",
+       "is": "bath",
+       "spot": "middle",
+       "label": "Bath"
+      },
+      {
+       "id": "brain",
+       "is": "brain",
+       "spot": "right",
+       "label": "Brain"
+      }
+     ],
+     "moves": [
+      {
+       "do": "wave",
+       "from": "you",
+       "to": "brain",
+       "cue": "sends nerves a signal",
+       "at": 1.2
+      },
+      {
+       "do": "pulse",
+       "on": "brain",
+       "cue": "narrows the tiny vessels",
+       "at": 3.9
+      }
+     ]
+    }
+   },
+   {
+    "title": "Pads shrink",
+    "caption": "Less blood, puckered skin on top.",
+    "say": "Less blood means the pads shrink slightly underneath. The skin above stays full size, so it folds to fit.",
+    "picture": {
+     "type": "stage",
+     "place": "bathroom",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "bath",
+       "is": "bath",
+       "spot": "middle",
+       "label": "Bath"
+      },
+      {
+       "id": "hand",
+       "is": "hand",
+       "spot": "right",
+       "label": "Fingertips"
+      }
+     ],
+     "moves": [
+      {
+       "do": "shrink",
+       "who": "hand",
+       "cue": "pads shrink slightly",
+       "at": 0.9
+      },
+      {
+       "do": "mark",
+       "on": "hand",
+       "with": "warning",
+       "cue": "it folds to fit",
+       "at": 4.8
+      }
+     ]
+    }
+   },
+   {
+    "title": "Better grip",
+    "caption": "The ridges channel water away.",
+    "say": "Those ridges help you grip wet things, rather like tread on a shoe. They channel water away and stop your hand slipping.",
+    "picture": {
+     "type": "stage",
+     "place": "bathroom",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "bath",
+       "is": "bath",
+       "spot": "middle",
+       "label": "Bath"
+      },
+      {
+       "id": "stone",
+       "is": "rock",
+       "spot": "far-right",
+       "label": "Wet stone"
+      }
+     ],
+     "moves": [
+      {
+       "do": "walk",
+       "who": "you",
+       "to": "right",
+       "cue": "help you grip wet things",
+       "at": 0.5
+      },
+      {
+       "do": "mark",
+       "on": "stone",
+       "with": "tick",
+       "cue": "stop your hand slipping",
+       "at": 4.8
+      }
+     ]
+    }
+   },
+   {
+    "title": "Hands and feet",
+    "caption": "Thick skin, rich blood supply.",
+    "say": "It happens on fingers and toes, where thick skin sits over a rich blood supply. Other wet skin does not respond this way.",
+    "picture": {
+     "type": "stage",
+     "place": "bathroom",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "hand",
+       "is": "hand",
+       "spot": "middle",
+       "label": "Fingers"
+      },
+      {
+       "id": "foot",
+       "is": "foot",
+       "spot": "right",
+       "label": "Toes"
+      }
+     ],
+     "moves": [
+      {
+       "do": "mark",
+       "on": "hand",
+       "with": "tick",
+       "cue": "fingers and toes",
+       "at": 0.6
+      },
+      {
+       "do": "mark",
+       "on": "foot",
+       "with": "tick",
+       "cue": "thick skin sits",
+       "at": 2.1
+      }
+     ]
+    }
+   },
+   {
+    "title": "It fades",
+    "caption": "Dry off, blood returns, wrinkles go.",
+    "say": "When you dry off, blood returns to the pads and they fill out again. The skin pulls smooth, and the wrinkles fade away.",
+    "picture": {
+     "type": "stage",
+     "place": "bathroom",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "towel",
+       "is": "towel",
+       "spot": "middle",
+       "label": "Towel"
+      },
+      {
+       "id": "hand",
+       "is": "hand",
+       "spot": "right",
+       "label": "Fingertips"
+      }
+     ],
+     "moves": [
+      {
+       "do": "grow",
+       "who": "hand",
+       "cue": "fill out again",
+       "at": 2.6
+      },
+      {
+       "do": "mark",
+       "on": "hand",
+       "with": "tick",
+       "cue": "pulls smooth",
+       "at": 4.2
+      }
+     ]
+    }
+   },
+   {
+    "title": "Ready to grip",
+    "caption": "Not damage. Perhaps a grip for wet things.",
+    "say": "So wrinkled fingers are not water damaging your skin at all. They may be your body preparing your grip for a wet, slippery world.",
+    "picture": {
+     "type": "stage",
+     "place": "bathroom",
+     "things": [
+      {
+       "id": "you",
+       "is": "woman",
+       "spot": "left",
+       "label": "You"
+      },
+      {
+       "id": "stone",
+       "is": "rock",
+       "spot": "middle",
+       "label": "Wet stone"
+      },
+      {
+       "id": "bath",
+       "is": "bath",
+       "spot": "right",
+       "label": "Bath"
+      }
+     ],
+     "moves": [
+      {
+       "do": "pulse",
+       "on": "stone",
+       "cue": "preparing your grip",
+       "at": 3.8
+      },
+      {
+       "do": "cheer",
+       "cue": "wet, slippery world",
+       "at": 5
+      }
+     ]
+    }
+   }
+  ],
+  "drawings": {
+   "bathroom": {
+    "rows": [
+     "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+     "maaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "maaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "maaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "maaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakkkkkkkkkkkkkkkkkkkkkamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "mmmmeeeeekkkkkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmkvvvvvvvvvvvvvvvvvvvkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+     "maaaeeeeekeeeekmaaaamaaaamaaaamaaaamaaaamaakvvvvvvvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "maaaekaaakeeeekmaaaamaaaamaaaamaaaamaaaamaakvvvwwwwwwvvvvvvvvvvkamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "maaaekaaakkkkkkmaaaamaaaamaaaamaaaamaaaamaakvvvvvvvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaakeekkkkkkkkkkkkkkkeeka",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakvvwwwwvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaaktttttttttttttkaama",
+     "mmmmekmmmmbmbmbmmmmmmmmmmmmmmmmmmmmmmmmmmmmkvvvvvvvvvvvvvvvvvvvkmmmmmmmmmmmmmmmmmmmmmmmmkGGGGGGGGGGGGGkmmmm",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakvvvvvvvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaaktttttttttttttkaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakvvvvgvvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaaktttttttttttttkaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakvvvygvvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaakGGGGGGGGGGGGGkaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakvvvygvvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaaktttttttttttttkaama",
+     "mmmmekmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkvvkkkkvvvvvvvvvvvvvkmmmmmmmmmmmmmmmmmmmmmmmmktttttttttttttkmmmm",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakvvkrrkvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaakGGGGGGGGGGGGGkaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakvvkrrkvvvvvvvvvvvvvkamaaaamaaaamaaaamaaaamaaktttttttttttttkaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaakkkkkkkkkkkkkkkkkkkkkamaaaamaaaamaaaamaaaamaakwwwwwwwwwwwwwkaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamafffffffffffffffffffffffmaaaamaaaamaaaamaaaamaakGGGGGGGGGGGGGkaama",
+     "mmmmekmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmfffffffffffffffffffffffmmmmmmmmmmmmmmmmmmmmmmmktttttttttttttkmmmm",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamakkkkkkkkkkkkkkkkkkkkkkkmaaaamaaaamaaaamaaaamaakkkkkkkkkkkkkkkaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "kkkkekkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "bbbbekbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "bbbbekbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "bbbbekbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "kkkkekkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkekkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaakkkkkkkkkkkkkkkkkkkaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaakfuuuuuuuuuuuuuuufkaamaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaaama",
+     "mmmmekmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkfuuuuuuuuuuuuuuufkmmmmmmmmmmmmmmmmmkkkkkkkkkkkmmmmmmmmmmmmmmmm",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaakfffffffffffffffffkaamaaaamaaaamaaaakfffffffffkaaaamaaaamaaaama",
+     "maaaekaaaamaaaamaaaamaaaamaaaamaaaamaaaamaaakfffffffffffffffffkaamaaaamaaaamaaaakfffffffffkaaaamaaaamaaaama",
+     "kfffffffffffffffffffffffffffkamaaaamaaaamaaakkkkkkkkkkkkkkkkkkkaamaaaamaaaamaaaakfffffffffkaaaamaaaamaaaama",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaakfffffffffkaaaamaaaamaaaama",
+     "kuuuuuuuuuuuuuuuuuuuuuuuuuukmmmmmmmmmmmmmmmmmmmmmmkfffffkmmmmmmmmmmmmmmmmmmmmmmmkkkkkkkkkkkmmmmmmmmmmmmmmmm",
+     "kuuuuuuuuuuuuuuuuuuuuuuuuuukaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamkkkkuuuuuuukkkmaaaamaaaama",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamkfuuuuuuuuuuukmaaaamaaaama",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamkfffuuuuuuuffkmaaaamaaaama",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamkffffffffffffkmaaaamaaaama",
+     "kffffffffffffffffffffffffffkmmmmmmmmmmmmmmmmmmmmmmkfffffkmmmmmmmmmmmmmmmmmmmmmmmmkkkkkkkkkkkkkkmmmmmmmmmmmm",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamaaakkkkkkkkkaamaaaamaaaama",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamaaakfffffffkaamaaaamaaaama",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamaaakfffffffkaamaaaamaaaama",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamaaakfffffffkaamaaaamaaaama",
+     "kffffffffffffffffffffffffffkmmmmmmmmmmmmmmmmmmmmmmkfffffkmmmmmmmmmmmmmmmmmmmmmmmmmmmkfffffffkmmmmmmmmmmmmmm",
+     "kffffffffffffffffffffffffffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamaaakfffffffkaamaaaamaaaama",
+     "kffkkkffffffffffffffffkkkffkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamaaakfffffffkaamaaaamaaaama",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkaamaaaamaaaamaaaamaaaakfffffkaaamaaaamaaaamaaaamaaaamaaakkkkkkkkkaamaaaamaaaama",
+     "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+     "iiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiii",
+     "iiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiii",
+     "iiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiii",
+     "iiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiii",
+     "hhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhh",
+     "hhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhh",
+     "hhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhh",
+     "hhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhh",
+     "iiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiii",
+     "iiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiii",
+     "iiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiiiihhhhiii"
+    ],
+    "colours": {
+     "a": "#cfe3ea",
+     "m": "#b0c9d2",
+     "i": "#e8e4da",
+     "h": "#d4cec0",
+     "f": "#f4f6f6",
+     "u": "#d5dcdf",
+     "v": "#d9eef5"
+    }
+   },
+   "bath": {
+    "rows": [
+     "..kkkkk.................",
+     "..keeek.................",
+     "..kekkk.................",
+     "..kek...................",
+     "kkkkkkkkkkkkkkkkkkkkkkkk",
+     "kwwwwwwwwwwwwwwwwwwwwwwk",
+     "kkkkkkkkkkkkkkkkkkkkkkkk",
+     ".kwwwwwwwwwwwwwwwwwwwwk.",
+     ".kwwwwwwwwwwwwwwwwwwwwk.",
+     ".kwwwwwwwwwwwwwwwwwwwck.",
+     "..kwwwwwwwwwwwwwwwwwck..",
+     "..kwwwwwwwwwwwwwwwwcck..",
+     "...kkcccccccccccccckk...",
+     ".....kkkkkkkkkkkkkk.....",
+     "...kyyk..........kyyk...",
+     "...kkkk..........kkkk..."
+    ]
+   },
+   "brain": {
+    "rows": [
+     "......kkkkkkkk......",
+     "....kkPPPPPPPPkk....",
+     "..kkPPPPQPPPPPPPkk..",
+     ".kPPPPPQPPPPQQPPPPk.",
+     ".kPPQQQPPPPQPPPPPPk.",
+     "kPPQPPPPPQQPPPPQQPPk",
+     "kPPPPPQPQPPPPPQPPPPk",
+     "kPPPPQQPPPPQQQPPPPPk",
+     "kPPQQPPPPPQPPPPPQQPk",
+     ".kPPPPPPQQPPPPPQPPk.",
+     ".kkPPPPQPPPPPkkkkkk.",
+     "...kkkkkkkPPkQQQQQk.",
+     ".........kPPkQkQkQk.",
+     ".........kPPkkkkkk..",
+     ".........kPPk.......",
+     ".........kkkk......."
+    ],
+    "colours": {
+     "P": "#f4a3b0",
+     "Q": "#d9728a"
+    }
+   },
+   "hand": {
+    "rows": [
+     ".......kkkk......",
+     "....kkkkcckkkk...",
+     "....kcckcckcck...",
+     "....kcckcckcckkkk",
+     "....kcckcckcckcck",
+     "....kcckcckcckcck",
+     "....kcckcckcckcck",
+     "kkk.kcckcckcckcck",
+     "kcckkcckcckcckcck",
+     "kccckccccccccccck",
+     ".kcckccccccccccck",
+     ".kcccccccccccccck",
+     "..kccccccccccccck",
+     "...kcccccccccccck",
+     "...kcccccccccccck",
+     "....kccccccccccck",
+     "....kcccccccccck.",
+     ".....kccccccccck.",
+     ".....kccccccccck.",
+     ".....kkkkkkkkkkk."
+    ]
+   },
+   "rock": {
+    "rows": [
+     ".....kkkkkkk......",
+     "...kkeeeeeeekk....",
+     "..keewweeeeeehk...",
+     ".keeweeeeeeeeehk..",
+     ".keeeeeeeeheeehhk.",
+     "keeeeeeeehheeehhhk",
+     "keeeeeeehheeeehhhk",
+     "keeheeeeeeeeeehhhk",
+     "keehheeeeeeeehhhhk",
+     "khhhhhhhhhhhhhhhhk",
+     ".kkkkkkkkkkkkkkkk."
+    ],
+    "colours": {
+     "h": "#6f7c8a"
+    }
+   },
+   "foot": {
+    "rows": [
+     "...........kkkkkkk..",
+     "...........kccccck..",
+     "...........kccccck..",
+     "...........kccccck..",
+     "..........kcccccck..",
+     "........kkccccccck..",
+     ".....kkkcccccccccck.",
+     "..kkkcccccccccccccck",
+     ".kwckcccccccccccccck",
+     "kccckcccccccccccccck",
+     "kcccccckkkkkkcccccck",
+     ".kkkkkk......kkkkkk."
+    ]
+   },
+   "towel": {
+    "rows": [
+     "...kkkkkkkkkkk...",
+     "kkkktttttttttkkkk",
+     "keektttttttttkeek",
+     "kkkktttttttttkkkk",
+     "...ktttttttttk...",
+     "...ktttttttttk...",
+     "...ktttttttttk...",
+     "...ktttttttttk...",
+     "...ktttttttttk...",
+     "...ktttttttttk...",
+     "...kwwwwwwwwwk...",
+     "...ktttttttttk...",
+     "...kwwwwwwwwwk...",
+     "...ktttttttttk...",
+     "...kkkkkkkkkkk...",
+     "...k.k.k.k.k.k..."
+    ]
+   }
+  }
+ }
+}

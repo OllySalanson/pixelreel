@@ -72,6 +72,40 @@ describe('the free checks', () => {
     assert.ok(!freeChecks(plain).some((f) => f.includes('in its sky')));
   });
 
+  it('find a label that says how a thing is when nothing shows it: the "Wet stone" read as a whetstone (bench/runs/puzzled)', async () => {
+    const wrinkly = JSON.parse(readFileSync(new URL('../bench/runs/puzzled/wrinkly-fingers.json', import.meta.url), 'utf8')).reel;
+    const found = freeChecks(wrinkly).filter((f) => f.includes('is labelled'));
+    assert.deepEqual(found.map((f) => f.slice(0, f.indexOf(':'))), ['scene 4', 'scene 7'], found.join(' | '));
+    assert.match(found[0], /"stone" is labelled "Wet stone", but its picture \(rock\) does not look wet/);
+    assert.match(found[0], /\{"do":"fall","what":"rain","on":"stone"\}/);
+    // the critic is shown it beside the frames, and told it is a fault and how to mend it
+    const client = standIn([{ faults: [], pictures: [] }]);
+    await createCritic({ client })(wrinkly);
+    assert.match(client.asked[0].messages[0].content.at(-1).text, /scene 4: "stone" is labelled "Wet stone"/);
+    assert.match(toldOf(client.asked[0]), /a plain grey rock labelled "Wet stone", for the wet things wrinkly fingers grip, is read as a whetstone/);
+    // water dripping from it, or rain over the whole stage, shows it; so does a picture whose name says it, or that is that
+    // way already (rain from a "Damp air" cloud would say it rains), and a glow shows a thing hot; a person is left alone
+    const shown = structuredClone(wrinkly), scene = (n) => shown.scenes[n - 1].picture;
+    scene(4).moves.push({ do: 'fall', what: 'rain', on: 'stone', cue: 'grip wet things' });
+    scene(7).moves = [{ do: 'fall', what: 'rain', cue: 'a wet, slippery world' }];
+    assert.deepEqual(freeChecks(shown).filter((f) => f.includes('is labelled')), []);
+    const others = structuredClone(wrinkly), stage = others.scenes[3].picture;
+    stage.things = [{ id: 'you', is: 'woman', spot: 'left', label: 'Wet hands' }, { id: 'stone', is: 'wet-rock', spot: 'middle', label: 'Wet stone' },
+      { id: 'pan', is: 'pan', spot: 'right', label: 'Hot pan' }, { id: 'flats', is: 'flats', spot: 'far-right', label: 'Collapsed flats' },
+      { id: 'air', is: 'cloud', spot: 'far-left', label: 'Damp air' }];
+    stage.moves = [{ do: 'rise', on: 'pan', cue: 'grip wet things' }];
+    assert.deepEqual(freeChecks(others).filter((f) => f.startsWith('scene 4') && f.includes('is labelled')).map((f) => f.split('"')[1]), ['flats']);
+    stage.things[2] = { id: 'bulb', is: 'lightbulb', spot: 'right', label: 'Hot bulb' };
+    stage.moves = [{ do: 'glow', on: 'bulb', cue: 'grip wet things' }, { do: 'break', who: 'flats', cue: 'grip wet things' }];
+    assert.deepEqual(freeChecks(others).filter((f) => f.startsWith('scene 4') && f.includes('is labelled')), []);
+    // a label that says it of something else than the thing itself is no fault: breaking the Earth for its cracked
+    // shell would teach that it fell to pieces, and a factory "Burning fuel" is not on fire
+    stage.things = [{ id: 'earth', is: 'world', spot: 'left', label: 'Cracked shell' }, { id: 'plant', is: 'factory', spot: 'right', label: 'Burning fuel' },
+      { id: 'palm', is: 'palm-tree', spot: 'middle', label: 'Warm and wet' }];
+    stage.moves = [{ do: 'spin', who: 'earth', cue: 'grip wet things' }];
+    assert.deepEqual(freeChecks(others).filter((f) => f.startsWith('scene 4') && f.includes('is labelled')).map((f) => f.split('"')[1]), ['palm']);
+  });
+
   it('find nothing wrong with the guide\'s own example', () => {
     assert.deepEqual(freeChecks(reel), []);
   });
