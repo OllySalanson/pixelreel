@@ -1,123 +1,123 @@
 {"name":"elephant","says":"an elephant","words":["african bush elephant","asian elephant","tusker"]}
 {"name":"rabbit","says":"a rabbit","words":["bunny","bunny rabbit","angora rabbit","cottontail rabbit","rabbit face","rabbit head","white rabbit"]}
-{"name":"mouse","says":"a mouse","words":["mice","seated mouse"]}
-{"name":"cow","says":"a cow","words":["dairy cow","cow face","horned cow"]}
-{"name":"pig","says":"a pig","words":["hog","swine"]}
-{"name":"sheep","says":"a sheep","words":["ewe"]}
-{"name":"horse","says":"a horse","words":["horse face","horse head","blue horse"]}
-{"name":"chicken","says":"a chicken","words":["hen"]}
-{"name":"frog","says":"a frog","words":["tailed frog"]}
+{"name":"mouse","says":"a mouse","words":["mice","seated mouse","house mouse"]}
+{"name":"cow","says":"a cow","words":["dairy cow","cow face","horned cow","farm cow","milk cow"]}
+{"name":"pig","says":"a pig","words":["hog","swine","farm pig","domestic pig"]}
+{"name":"sheep","says":"a sheep","words":["ewe","farm sheep","domestic sheep","woolly sheep"]}
+{"name":"horse","says":"a horse","words":["horse face","horse head","blue horse","farm horse","domestic horse"]}
+{"name":"chicken","says":"a chicken","words":["hen","farm chicken","domestic chicken","laying hen"]}
+{"name":"frog","says":"a frog","words":["tailed frog","common frog"]}
 {"name":"fox","says":"a fox","words":["red fox","fox head","grey fox","kit fox"]}
-{"name":"hedgehog","says":"a hedgehog","words":[]}
-{"name":"squirrel","says":"a squirrel","words":["fox squirrel"]}
-{"name":"lion","says":"a lion with a mane","words":["male lion"]}
-{"name":"tiger","says":"a tiger","words":["tiger face","tiger head"]}
+{"name":"hedgehog","says":"a hedgehog","words":["european hedgehog"]}
+{"name":"squirrel","says":"a squirrel","words":["fox squirrel","tree squirrel"]}
+{"name":"lion","says":"a lion with a mane","words":["male lion","african lion","maned lion"]}
+{"name":"tiger","says":"a tiger","words":["tiger face","tiger head","bengal tiger"]}
 {"name":"bear","says":"a brown bear","words":["brown bear","grizzly bear","grizzly","bear face","bear head"]}
 {"name":"monkey","says":"a monkey","words":["macaque"]}
-{"name":"giraffe","says":"a giraffe","words":[]}
-{"name":"zebra","says":"a zebra","words":[]}
+{"name":"giraffe","says":"a giraffe","words":["african giraffe"]}
+{"name":"zebra","says":"a zebra","words":["plains zebra"]}
 {"name":"snake","says":"a snake","words":["serpent","kingsnake","night snake","smooth green snake","vine snake","giant snake"]}
-{"name":"tortoise","says":"a tortoise","words":[]}
-{"name":"puppy","says":"a puppy","words":["pup","young dog"]}
-{"name":"kitten","says":"a kitten","words":["kitty","young cat"]}
-{"name":"goat","says":"a goat","words":["billy goat","nanny goat"]}
-{"name":"donkey","says":"a donkey","words":["burro","domestic ass"]}
-{"name":"cockerel","says":"a cockerel","words":["rooster","cock"]}
-{"name":"chick","says":"a fluffy yellow chick","words":["baby chicken","baby chick","front facing baby chick"]}
-{"name":"lamb","says":"a lamb","words":["baby sheep"]}
+{"name":"tortoise","says":"a tortoise","words":["land tortoise","pet tortoise"]}
+{"name":"puppy","says":"a puppy","words":["pup","young dog","puppy dog","baby dog"]}
+{"name":"kitten","says":"a kitten","words":["kitty","young cat","baby cat"]}
+{"name":"goat","says":"a goat","words":["billy goat","nanny goat","farm goat","domestic goat"]}
+{"name":"donkey","says":"a donkey","words":["burro","domestic ass","farm donkey"]}
+{"name":"cockerel","says":"a cockerel","words":["rooster","cock","male chicken","farm rooster"]}
+{"name":"chick","says":"a fluffy yellow chick","words":["baby chicken","baby chick","front facing baby chick","yellow chick","newborn chick","chicken chick","fluffy chick"]}
+{"name":"lamb","says":"a lamb","words":["baby sheep","baby lamb","young sheep"]}
 {"name":"calf","says":"a calf","words":["calves","baby cow"]}
-{"name":"piglet","says":"a piglet","words":["baby pig"]}
-{"name":"foal","says":"a foal","words":["baby horse"]}
-{"name":"bull","says":"a bull with horns","words":["charging bull"]}
+{"name":"piglet","says":"a piglet","words":["baby pig","young pig","baby piglet"]}
+{"name":"foal","says":"a foal","words":["baby horse","young horse","baby foal","horse foal"]}
+{"name":"bull","says":"a bull with horns","words":["charging bull","farm bull","horned bull"]}
 {"name":"pony","says":"a pony","words":[]}
-{"name":"hamster","says":"a hamster","words":[]}
-{"name":"guinea-pig","says":"a guinea pig","words":["cavy"]}
+{"name":"hamster","says":"a hamster","words":["pet hamster"]}
+{"name":"guinea-pig","says":"a guinea pig","words":["cavy","pet guinea pig"]}
 {"name":"rat","says":"a rat","words":[]}
 {"name":"bat","says":"a bat with its wings out","words":["swamp bat"]}
 {"name":"deer","says":"a deer","words":["cervid","deer head"]}
-{"name":"badger","says":"a badger","words":[]}
+{"name":"badger","says":"a badger","words":["european badger"]}
 {"name":"mole","says":"a mole, the digging animal","words":[]}
-{"name":"wolf","says":"a wolf","words":["wolves","alaskan tundra wolf","grey wolf","red wolf","wolf head","wolf howl"]}
+{"name":"wolf","says":"a wolf","words":["wolves","alaskan tundra wolf","grey wolf","red wolf","wolf head","wolf howl","timber wolf"]}
 {"name":"polar-bear","says":"a polar bear","words":[]}
-{"name":"panda","says":"a giant panda","words":["giant panda","panda bear"]}
+{"name":"panda","says":"a giant panda","words":["giant panda","panda bear","giant panda bear"]}
 {"name":"kangaroo","says":"a kangaroo","words":["roo"]}
 {"name":"koala","says":"a koala","words":["koala bear"]}
 {"name":"gorilla","says":"a gorilla","words":["mountain gorilla"]}
 {"name":"chimpanzee","says":"a chimpanzee","words":["chimp"]}
 {"name":"rhino","says":"a rhino","words":["rhinoceros"]}
 {"name":"hippo","says":"a hippo","words":["hippopotamus","hippopotami"]}
-{"name":"camel","says":"a camel with one hump","words":["dromedary","camel head","two hump camel"]}
+{"name":"camel","says":"a camel with one hump","words":["dromedary","camel head","two hump camel","dromedary camel","one hump camel","arabian camel"]}
 {"name":"crocodile","says":"a crocodile","words":["croc","nile crocodile"]}
 {"name":"lizard","says":"a lizard","words":["european green lizard","reptile"]}
 {"name":"toad","says":"a toad","words":["toad frog"]}
-{"name":"tadpole","says":"a tadpole","words":["pollywog"]}
-{"name":"frogspawn","says":"a clump of frogspawn","words":["frog eggs"]}
-{"name":"paw-print","says":"an animal's paw print","words":["paw mark","animal track","flat paw print"]}
-{"name":"nest","says":"a bird's nest of twigs","words":["bird nest","birds nest","empty nest","nest birds"]}
-{"name":"nest-with-eggs","says":"a nest with eggs in it","words":["eggs in a nest","egg in a nest","nest of eggs"]}
+{"name":"tadpole","says":"a tadpole","words":["pollywog","frog tadpole"]}
+{"name":"frogspawn","says":"a clump of frogspawn","words":["frog eggs","clump of frogspawn"]}
+{"name":"paw-print","says":"an animal's paw print","words":["paw mark","animal track","flat paw print","animal paw print","paw track"]}
+{"name":"nest","says":"a bird's nest of twigs","words":["bird nest","birds nest","empty nest","nest birds","nest of twigs","twig nest"]}
+{"name":"nest-with-eggs","says":"a nest with eggs in it","words":["eggs in a nest","egg in a nest","nest of eggs","bird nest with eggs","eggs in nest","nest full of eggs"]}
 {"name":"bone","says":"a bone","words":["dog bone","lamb bone"]}
 {"name":"kennel","says":"a dog's kennel","words":["dog house","dog kennel"]}
-{"name":"horseshoe","says":"a horseshoe","words":[]}
+{"name":"horseshoe","says":"a horseshoe","words":["lucky horseshoe"]}
 {"name":"otter","says":"an otter","words":[]}
 {"name":"hare","says":"a hare","words":[]}
-{"name":"stag","says":"a stag with antlers","words":["buck","male deer","stag head"]}
+{"name":"stag","says":"a stag with antlers","words":["buck","male deer","stag head","stag deer","deer with antlers","antlered deer"]}
 {"name":"reindeer","says":"a reindeer","words":["caribou"]}
 {"name":"cheetah","says":"a cheetah","words":[]}
 {"name":"leopard","says":"a leopard","words":[]}
-{"name":"sloth","says":"a sloth hanging from a branch","words":["three toed sloth"]}
-{"name":"meerkat","says":"a meerkat standing up","words":["suricate"]}
+{"name":"sloth","says":"a sloth hanging from a branch","words":["three toed sloth","sloth on branch","hanging sloth"]}
+{"name":"meerkat","says":"a meerkat standing up","words":["suricate","standing meerkat","meerkat standing up"]}
 {"name":"beaver","says":"a beaver","words":[]}
-{"name":"raccoon","says":"a raccoon","words":["racoon","raccoon head"]}
+{"name":"raccoon","says":"a raccoon","words":["racoon","raccoon head","trash panda"]}
 {"name":"skunk","says":"a skunk","words":[]}
 {"name":"llama","says":"a llama","words":[]}
 {"name":"alpaca","says":"an alpaca","words":[]}
 {"name":"turkey","says":"a turkey, the bird","words":[]}
-{"name":"sheepdog","says":"a sheepdog","words":["collie","border collie","shepherd dog"]}
-{"name":"guide-dog","says":"a guide dog in its harness","words":["seeing eye dog","assistance dog","service dog"]}
+{"name":"sheepdog","says":"a sheepdog","words":["collie","border collie","shepherd dog","collie dog"]}
+{"name":"guide-dog","says":"a guide dog in its harness","words":["seeing eye dog","assistance dog","service dog","guide dog in harness","guide dog for the blind"]}
 {"name":"gerbil","says":"a gerbil","words":[]}
 {"name":"ferret","says":"a ferret","words":["black footed ferret"]}
-{"name":"chameleon","says":"a chameleon","words":["chameleon glyph"]}
-{"name":"gecko","says":"a gecko","words":["banded gecko"]}
-{"name":"newt","says":"a newt","words":["smooth newt"]}
-{"name":"alligator","says":"an alligator","words":["gator","american alligator"]}
-{"name":"cobra","says":"a cobra with its hood up","words":["indian cobra"]}
-{"name":"hatching-chick","says":"a chick hatching from an egg","words":["hatching egg","chick hatching","egg hatching"]}
-{"name":"antler","says":"a deer's antler","words":["antlers","deer antler","fallen antler"]}
+{"name":"chameleon","says":"a chameleon","words":["chameleon glyph","chameleon lizard"]}
+{"name":"gecko","says":"a gecko","words":["banded gecko","gecko lizard"]}
+{"name":"newt","says":"a newt","words":["smooth newt","pond newt"]}
+{"name":"alligator","says":"an alligator","words":["gator","american alligator","alligator reptile"]}
+{"name":"cobra","says":"a cobra with its hood up","words":["indian cobra","cobra snake","hooded cobra"]}
+{"name":"hatching-chick","says":"a chick hatching from an egg","words":["hatching egg","chick hatching","egg hatching","chick hatching from egg","baby chick hatching"]}
+{"name":"antler","says":"a deer's antler","words":["antlers","deer antler","fallen antler","stag antler"]}
 {"name":"tusk","says":"an elephant's tusk","words":["elephant tusk","ivory tusk","boar tusks"]}
-{"name":"hoof","says":"an animal's hoof","words":["hooves","horse hoof"]}
-{"name":"paw","says":"an animal's paw","words":["dog paw","cat paw"]}
-{"name":"burrow","says":"a burrow in the ground","words":["rabbit hole","animal burrow"]}
-{"name":"molehill","says":"a molehill","words":[]}
+{"name":"hoof","says":"an animal's hoof","words":["hooves","horse hoof","animal hoof"]}
+{"name":"paw","says":"an animal's paw","words":["dog paw","cat paw","animal paw","pet paw"]}
+{"name":"burrow","says":"a burrow in the ground","words":["rabbit hole","animal burrow","rabbit burrow","underground burrow","burrow hole"]}
+{"name":"molehill","says":"a molehill","words":["mole mound","molehill mound"]}
 {"name":"fleece","says":"a sheep's fleece","words":["sheep fleece","wool fleece"]}
-{"name":"lioness","says":"a lioness","words":["female lion"]}
+{"name":"lioness","says":"a lioness","words":["female lion","lion female"]}
 {"name":"lion-cub","says":"a lion cub","words":["baby lion"]}
 {"name":"bear-cub","says":"a bear cub","words":["baby bear","cub"]}
-{"name":"fawn","says":"a fawn","words":["baby deer"]}
+{"name":"fawn","says":"a fawn","words":["baby deer","young deer","deer fawn","fawn deer"]}
 {"name":"froglet","says":"a froglet, a young frog with a tail","words":["young frog"]}
-{"name":"orangutan","says":"an orangutan","words":[]}
+{"name":"orangutan","says":"an orangutan","words":["orangutan ape"]}
 {"name":"baboon","says":"a baboon","words":[]}
-{"name":"lemur","says":"a ring-tailed lemur","words":["ring tailed lemur"]}
-{"name":"hyena","says":"a hyena","words":["hyena head","hyaena"]}
-{"name":"warthog","says":"a warthog","words":[]}
-{"name":"wildebeest","says":"a wildebeest","words":["gnu"]}
+{"name":"lemur","says":"a ring-tailed lemur","words":["ring tailed lemur","ringtail lemur"]}
+{"name":"hyena","says":"a hyena","words":["hyena head","hyaena","laughing hyena"]}
+{"name":"warthog","says":"a warthog","words":["african warthog"]}
+{"name":"wildebeest","says":"a wildebeest","words":["gnu","wildebeest antelope","gnu antelope"]}
 {"name":"antelope","says":"an antelope","words":[]}
 {"name":"moose","says":"a moose","words":["elk"]}
-{"name":"bison","says":"a bison","words":["american buffalo"]}
-{"name":"water-buffalo","says":"a water buffalo","words":["buffalo","buffalo head"]}
-{"name":"yak","says":"a yak","words":[]}
-{"name":"ox","says":"an ox","words":["oxen","bullock"]}
-{"name":"highland-cow","says":"a shaggy highland cow","words":["highland cattle","hairy cow"]}
+{"name":"bison","says":"a bison","words":["american buffalo","american bison"]}
+{"name":"water-buffalo","says":"a water buffalo","words":["buffalo","buffalo head","asian water buffalo"]}
+{"name":"yak","says":"a yak","words":["tibetan yak","himalayan yak"]}
+{"name":"ox","says":"an ox","words":["oxen","bullock","draft ox","working ox"]}
+{"name":"highland-cow","says":"a shaggy highland cow","words":["highland cattle","hairy cow","scottish highland cow"]}
 {"name":"ram","says":"a ram with curled horns","words":["ram profile","male sheep"]}
-{"name":"wild-boar","says":"a wild boar","words":["boar"]}
+{"name":"wild-boar","says":"a wild boar","words":["boar","wild pig"]}
 {"name":"weasel","says":"a weasel","words":[]}
 {"name":"dormouse","says":"a dormouse","words":["dormice"]}
 {"name":"porcupine","says":"a porcupine","words":[]}
 {"name":"chipmunk","says":"a chipmunk","words":[]}
 {"name":"armadillo","says":"an armadillo","words":[]}
-{"name":"anteater","says":"an anteater","words":[]}
+{"name":"anteater","says":"an anteater","words":["giant anteater"]}
 {"name":"aardvark","says":"an aardvark","words":[]}
 {"name":"pangolin","says":"a pangolin","words":["scaly anteater"]}
-{"name":"platypus","says":"a platypus","words":[]}
+{"name":"platypus","says":"a platypus","words":["duck billed platypus","duckbill platypus"]}
 {"name":"wombat","says":"a wombat","words":[]}
 {"name":"echidna","says":"an echidna","words":["spiny anteater"]}
 {"name":"tasmanian-devil","says":"a Tasmanian devil, the animal","words":[]}
@@ -130,156 +130,156 @@
 {"name":"fennec-fox","says":"a fennec fox with big ears","words":["desert fox"]}
 {"name":"capybara","says":"a capybara","words":[]}
 {"name":"tapir","says":"a tapir","words":[]}
-{"name":"opossum","says":"an opossum","words":["possum"]}
+{"name":"opossum","says":"an opossum","words":["possum","virginia opossum"]}
 {"name":"groundhog","says":"a groundhog","words":["woodchuck"]}
-{"name":"gibbon","says":"a gibbon swinging by its arms","words":[]}
-{"name":"mandrill","says":"a mandrill","words":["mandrill head"]}
-{"name":"ibex","says":"an ibex, a wild goat with long horns","words":["alpine ibex"]}
+{"name":"gibbon","says":"a gibbon swinging by its arms","words":["gibbon ape"]}
+{"name":"mandrill","says":"a mandrill","words":["mandrill head","mandrill monkey"]}
+{"name":"ibex","says":"an ibex, a wild goat with long horns","words":["alpine ibex","ibex goat"]}
 {"name":"okapi","says":"an okapi","words":[]}
-{"name":"python-snake","says":"a python, coiled up","words":["african rock python"]}
-{"name":"rattlesnake","says":"a rattlesnake","words":["rattler","eastern diamondback rattlesnake"]}
-{"name":"adder","says":"an adder with a zigzag back","words":["viper"]}
-{"name":"iguana","says":"an iguana","words":["green iguana"]}
-{"name":"komodo-dragon","says":"a Komodo dragon","words":["komodo"]}
-{"name":"bearded-dragon","says":"a bearded dragon, the pet lizard","words":["beardie"]}
-{"name":"slow-worm","says":"a slow-worm, a lizard with no legs","words":["blindworm"]}
+{"name":"python-snake","says":"a python, coiled up","words":["african rock python","coiled python"]}
+{"name":"rattlesnake","says":"a rattlesnake","words":["rattler","eastern diamondback rattlesnake","diamondback rattlesnake","western diamondback rattlesnake"]}
+{"name":"adder","says":"an adder with a zigzag back","words":["viper","adder snake","common adder","european adder"]}
+{"name":"iguana","says":"an iguana","words":["green iguana","iguana lizard","common iguana"]}
+{"name":"komodo-dragon","says":"a Komodo dragon","words":["komodo","komodo dragon lizard","komodo monitor"]}
+{"name":"bearded-dragon","says":"a bearded dragon, the pet lizard","words":["beardie","bearded dragon lizard"]}
+{"name":"slow-worm","says":"a slow-worm, a lizard with no legs","words":["blindworm","slow worm lizard"]}
 {"name":"salamander","says":"a salamander","words":["fire salamander","spotted salamander"]}
-{"name":"axolotl","says":"an axolotl","words":["mexican walking fish"]}
+{"name":"axolotl","says":"an axolotl","words":["mexican walking fish","axolotl salamander","mexican axolotl"]}
 {"name":"tree-frog","says":"a tree frog","words":[]}
-{"name":"poison-dart-frog","says":"a poison dart frog","words":["poison frog","dart frog","poison arrow frog"]}
+{"name":"poison-dart-frog","says":"a poison dart frog","words":["poison frog","dart frog","poison arrow frog","dart poison frog"]}
 {"name":"bullfrog","says":"a bullfrog with its throat puffed out","words":["american bullfrog"]}
 {"name":"snakeskin","says":"a snake's shed skin","words":["shed snake skin"]}
 {"name":"animal-horn","says":"an animal's horn","words":["cow horn"]}
 {"name":"claw","says":"an animal's claw","words":["animal claw","shining claw"]}
-{"name":"hoof-print","says":"a hoof print","words":["hoof mark"]}
-{"name":"warren","says":"a rabbit warren of tunnels","words":["rabbit warren"]}
-{"name":"den","says":"an animal's den","words":["fox den","animal den","lair"]}
+{"name":"hoof-print","says":"a hoof print","words":["hoof mark","hoof track"]}
+{"name":"warren","says":"a rabbit warren of tunnels","words":["rabbit warren","bunny warren"]}
+{"name":"den","says":"an animal's den","words":["fox den","animal den","lair","wolf den"]}
 {"name":"beaver-dam","says":"a beaver's dam of sticks","words":[]}
-{"name":"dung","says":"a pile of animal dung","words":["manure","cowpat","droppings","animal poo","animal poop"]}
-{"name":"feeding-trough","says":"a feeding trough","words":["water trough"]}
+{"name":"dung","says":"a pile of animal dung","words":["manure","cowpat","droppings","animal poo","animal poop","animal dung","pile of dung","cow dung"]}
+{"name":"feeding-trough","says":"a feeding trough","words":["water trough","pig trough","animal trough","livestock trough"]}
 {"name":"udder","says":"a cow's udder","words":["cow udder"]}
-{"name":"flock-of-sheep","says":"a flock of sheep","words":["sheep flock","herd of sheep"]}
-{"name":"herd-of-cows","says":"a herd of cows","words":["cattle","herd of cattle"]}
-{"name":"dachshund","says":"a dachshund","words":["sausage dog","wiener dog"]}
-{"name":"poodle","says":"a poodle","words":["miniature poodle","standard poodle","toy poodle"]}
+{"name":"flock-of-sheep","says":"a flock of sheep","words":["sheep flock","herd of sheep","group of sheep","sheep herd"]}
+{"name":"herd-of-cows","says":"a herd of cows","words":["cattle","herd of cattle","cow herd","cattle herd","group of cows","dairy herd"]}
+{"name":"dachshund","says":"a dachshund","words":["sausage dog","wiener dog","dachshund dog"]}
+{"name":"poodle","says":"a poodle","words":["miniature poodle","standard poodle","toy poodle","poodle dog"]}
 {"name":"greyhound","says":"a greyhound","words":[]}
-{"name":"husky","says":"a husky","words":["siberian husky","sled dog"]}
-{"name":"bulldog","says":"a bulldog","words":[]}
-{"name":"dalmatian","says":"a dalmatian","words":["spotty dog"]}
+{"name":"husky","says":"a husky","words":["siberian husky","sled dog","husky dog"]}
+{"name":"bulldog","says":"a bulldog","words":["english bulldog"]}
+{"name":"dalmatian","says":"a dalmatian","words":["spotty dog","dalmatian dog"]}
 {"name":"pug","says":"a pug","words":["pug dog"]}
-{"name":"german-shepherd","says":"a German shepherd dog","words":["alsatian","german shepherd dog"]}
-{"name":"terrier","says":"a terrier","words":[]}
-{"name":"chihuahua","says":"a chihuahua","words":[]}
-{"name":"corgi","says":"a corgi","words":["cardigan welsh corgi","pembroke welsh corgi"]}
+{"name":"german-shepherd","says":"a German shepherd dog","words":["alsatian","german shepherd dog","alsatian dog"]}
+{"name":"terrier","says":"a terrier","words":["terrier dog"]}
+{"name":"chihuahua","says":"a chihuahua","words":["chihuahua dog"]}
+{"name":"corgi","says":"a corgi","words":["cardigan welsh corgi","pembroke welsh corgi","corgi dog","welsh corgi"]}
 {"name":"shire-horse","says":"a shire horse","words":["cart horse","heavy horse","draught horse","draft horse"]}
-{"name":"flying-squirrel","says":"a flying squirrel, gliding","words":[]}
+{"name":"flying-squirrel","says":"a flying squirrel, gliding","words":["gliding squirrel"]}
 {"name":"chinchilla","says":"a chinchilla","words":[]}
 {"name":"mongoose","says":"a mongoose","words":[]}
 {"name":"coyote","says":"a coyote","words":["prairie wolf"]}
-{"name":"elephant-calf","says":"a baby elephant","words":["baby elephant"]}
-{"name":"joey","says":"a joey, a baby kangaroo","words":["baby kangaroo"]}
-{"name":"goat-kid","says":"a young goat","words":["baby goat","kid goat"]}
+{"name":"elephant-calf","says":"a baby elephant","words":["baby elephant","young elephant","infant elephant"]}
+{"name":"joey","says":"a joey, a baby kangaroo","words":["baby kangaroo","kangaroo joey","young kangaroo","kangaroo baby"]}
+{"name":"goat-kid","says":"a young goat","words":["baby goat","kid goat","young goat"]}
 {"name":"mule","says":"a mule","words":[]}
-{"name":"zebu","says":"a zebu, a cow with a hump","words":["humped cattle","brahman cow","brahman cattle","humped cow"]}
-{"name":"giant-tortoise","says":"a giant tortoise","words":["galapagos tortoise"]}
-{"name":"terrapin","says":"a terrapin","words":["pond turtle","freshwater turtle"]}
+{"name":"zebu","says":"a zebu, a cow with a hump","words":["humped cattle","brahman cow","brahman cattle","humped cow","zebu cow","zebu cattle"]}
+{"name":"giant-tortoise","says":"a giant tortoise","words":["galapagos tortoise","galapagos giant tortoise"]}
+{"name":"terrapin","says":"a terrapin","words":["pond turtle","freshwater turtle","terrapin turtle"]}
 {"name":"wallaby","says":"a wallaby","words":[]}
 {"name":"gazelle","says":"a gazelle","words":[]}
 {"name":"prairie-dog","says":"a prairie dog","words":[]}
 {"name":"vole","says":"a vole","words":[]}
 {"name":"shrew","says":"a shrew","words":[]}
 {"name":"naked-mole-rat","says":"a naked mole rat","words":[]}
-{"name":"mountain-goat","says":"a white mountain goat","words":[]}
-{"name":"bactrian-camel","says":"a camel with two humps","words":["two humped camel"]}
-{"name":"shorn-sheep","says":"a sheep just after shearing","words":["sheared sheep","shaved sheep"]}
-{"name":"eggshell","says":"a broken eggshell","words":["cracked eggshell"]}
+{"name":"mountain-goat","says":"a white mountain goat","words":["rocky mountain goat"]}
+{"name":"bactrian-camel","says":"a camel with two humps","words":["two humped camel","double humped camel"]}
+{"name":"shorn-sheep","says":"a sheep just after shearing","words":["sheared sheep","shaved sheep","freshly shorn sheep","sheep after shearing"]}
+{"name":"eggshell","says":"a broken eggshell","words":["cracked eggshell","broken eggshell"]}
 {"name":"drey","says":"a squirrel's drey","words":["squirrel nest"]}
-{"name":"mouse-hole","says":"a mouse hole in a wall","words":[]}
-{"name":"fang","says":"a snake's fang","words":["snake fang","fangs","bestial fangs","pretty fangs"]}
-{"name":"curled-hedgehog","says":"a hedgehog curled into a ball","words":["hedgehog ball","rolled up hedgehog"]}
-{"name":"hanging-bat","says":"a bat hanging upside down","words":["roosting bat","sleeping bat","upside down bat"]}
+{"name":"mouse-hole","says":"a mouse hole in a wall","words":["mouse hole in wall"]}
+{"name":"fang","says":"a snake's fang","words":["snake fang","fangs","bestial fangs","pretty fangs","serpent fang"]}
+{"name":"curled-hedgehog","says":"a hedgehog curled into a ball","words":["hedgehog ball","rolled up hedgehog","curled up hedgehog","hedgehog curled up","balled up hedgehog"]}
+{"name":"hanging-bat","says":"a bat hanging upside down","words":["roosting bat","sleeping bat","upside down bat","bat hanging upside down"]}
 {"name":"ape","says":"a big furry ape with long arms and no tail","words":[]}
-{"name":"baby-gorilla","says":"a small black furry gorilla with big round eyes","words":["infant gorilla","young gorilla"]}
-{"name":"basset-hound","says":"a dog's head with very long droopy ears and sad eyes","words":["basset hound head","basset"]}
+{"name":"baby-gorilla","says":"a small black furry gorilla with big round eyes","words":["infant gorilla","young gorilla","gorilla baby","gorilla infant"]}
+{"name":"basset-hound","says":"a dog's head with very long droopy ears and sad eyes","words":["basset hound head","basset","basset hound face"]}
 {"name":"beagle","says":"a small brown, black and white dog with floppy ears","words":[]}
 {"name":"black-bear","says":"a black bear with a tan muzzle and round ears","words":["american black bear"]}
 {"name":"black-cat","says":"a black cat with yellow eyes","words":[]}
 {"name":"black-sheep","says":"a sheep with black woolly fleece","words":[]}
 {"name":"black-widow-spider","says":"a shiny black spider with a red hourglass mark","words":["southern black widow","black widow"]}
-{"name":"bloodhound","says":"a brown dog with a wrinkly face and long hanging ears","words":[]}
-{"name":"boa-constrictor","says":"a thick patterned snake coiled up","words":["boa"]}
-{"name":"capuchin-monkey","says":"a small dark monkey with a white face and curly tail","words":["white headed capuchin","capuchin"]}
-{"name":"cocker-spaniel","says":"a golden dog with long wavy ears","words":["cocker spaniels"]}
-{"name":"crocodile-jaws","says":"a crocodile's long open jaws full of teeth","words":["croc jaws","crocodile jaw","crocodile mouth","croc mouth"]}
-{"name":"deer-track","says":"a hoof print with two pointed halves","words":["deer print","deer footprint","deer hoofprint"]}
+{"name":"bloodhound","says":"a brown dog with a wrinkly face and long hanging ears","words":["bloodhound dog"]}
+{"name":"boa-constrictor","says":"a thick patterned snake coiled up","words":["boa","boa constrictor snake"]}
+{"name":"capuchin-monkey","says":"a small dark monkey with a white face and curly tail","words":["white headed capuchin","capuchin","white faced capuchin"]}
+{"name":"cocker-spaniel","says":"a golden dog with long wavy ears","words":["cocker spaniels","cocker spaniel dog"]}
+{"name":"crocodile-jaws","says":"a crocodile's long open jaws full of teeth","words":["croc jaws","crocodile jaw","crocodile mouth","croc mouth","open crocodile jaws","open crocodile mouth"]}
+{"name":"deer-track","says":"a hoof print with two pointed halves","words":["deer print","deer footprint","deer hoofprint","deer hoof track"]}
 {"name":"dimetrodon","says":"a lizard-like ancient animal with a big sail on its back","words":[]}
-{"name":"dingo","says":"a sandy-coloured wild dog with pointed ears","words":["australian wild dog"]}
+{"name":"dingo","says":"a sandy-coloured wild dog with pointed ears","words":["australian wild dog","dingo dog","australian dingo"]}
 {"name":"dinosaur","says":"a green dinosaur with a long tail","words":["dino"]}
-{"name":"dobermann","says":"a sleek black and tan dog with a long nose","words":["doberman","doberman pinscher","dobermann pinscher"]}
+{"name":"dobermann","says":"a sleek black and tan dog with a long nose","words":["doberman","doberman pinscher","dobermann pinscher","doberman dog","dobermann dog"]}
 {"name":"dodo","says":"a plump grey bird with a big hooked beak and tiny wings","words":["dodo bird"]}
-{"name":"dog-face","says":"a friendly dog's face with floppy ears and a black nose","words":["dogs face","puppy face"]}
-{"name":"elephant-head","says":"an elephant's head with big ears, tusks and a trunk","words":["elephants head","elephant face"]}
-{"name":"fox-tail","says":"a bushy orange tail with a white tip","words":["foxs tail","fox brush"]}
-{"name":"french-bulldog","says":"a small stocky dog with bat ears and a flat face","words":["frenchie"]}
-{"name":"frilled-lizard","says":"a lizard with a big frill spread round its neck","words":["frilled necked lizard","frill necked lizard","frill neck lizard"]}
-{"name":"frog-foot","says":"a green frog's webbed foot with round toe tips","words":["frogs foot","frog leg foot"]}
-{"name":"fruit-bat","says":"a bat with a fox-like face and big dark wings","words":["megabat"]}
+{"name":"dog-face","says":"a friendly dog's face with floppy ears and a black nose","words":["dogs face","puppy face","doggy face"]}
+{"name":"elephant-head","says":"an elephant's head with big ears, tusks and a trunk","words":["elephants head","elephant face","head of an elephant"]}
+{"name":"fox-tail","says":"a bushy orange tail with a white tip","words":["foxs tail","fox brush","tail of a fox","bushy fox tail"]}
+{"name":"french-bulldog","says":"a small stocky dog with bat ears and a flat face","words":["frenchie","frenchie dog"]}
+{"name":"frilled-lizard","says":"a lizard with a big frill spread round its neck","words":["frilled necked lizard","frill necked lizard","frill neck lizard","frilled neck lizard"]}
+{"name":"frog-foot","says":"a green frog's webbed foot with round toe tips","words":["frogs foot","frog leg foot","webbed frog foot","foot of a frog"]}
+{"name":"fruit-bat","says":"a bat with a fox-like face and big dark wings","words":["megabat","flying fox bat"]}
 {"name":"fur","says":"a patch of soft thick animal hair","words":["animal fur"]}
 {"name":"fur-ball","says":"a round fluffy ball of fur","words":["ball of fur","hairball"]}
-{"name":"garden-spider","says":"a brown spider with a white cross on its back in a web","words":["european garden spider","yellow garden spider","cross spider"]}
-{"name":"golden-retriever","says":"a fluffy golden dog with floppy ears","words":[]}
-{"name":"great-dane","says":"a very tall dog with long legs","words":[]}
+{"name":"garden-spider","says":"a brown spider with a white cross on its back in a web","words":["european garden spider","yellow garden spider","cross spider","cross orb weaver","diadem spider"]}
+{"name":"golden-retriever","says":"a fluffy golden dog with floppy ears","words":["golden retriever dog"]}
+{"name":"great-dane","says":"a very tall dog with long legs","words":["great dane dog"]}
 {"name":"horned-lizard","says":"a flat spiky lizard with horns on its head","words":["horned reptile","horny toad","horned toad"]}
-{"name":"hound","says":"a hunting dog with long ears and its nose to the ground","words":["hunting dog"]}
-{"name":"howler-monkey","says":"a dark monkey with its mouth open in a loud howl","words":["howler"]}
+{"name":"hound","says":"a hunting dog with long ears and its nose to the ground","words":["hunting dog","hound dog"]}
+{"name":"howler-monkey","says":"a dark monkey with its mouth open in a loud howl","words":["howler","howling monkey"]}
 {"name":"impala","says":"a slim tan antelope with long curved horns","words":[]}
 {"name":"insect","says":"a small creature with six legs and two feelers","words":[]}
 {"name":"jaguar","says":"a golden big cat with black ringed spots","words":[]}
 {"name":"jumping-spider","says":"a small furry spider with two very big front eyes","words":[]}
-{"name":"labrador","says":"a dog's head with short fur and soft floppy ears","words":["labrador head","labrador retriever"]}
-{"name":"lemming","says":"a small round brown and ginger rodent with a short tail","words":[]}
-{"name":"longhorn-cow","says":"a brown cow with very long curving horns","words":["longhorn","longhorn cattle"]}
-{"name":"mamba","says":"a long slim green snake","words":["green mamba"]}
-{"name":"marmoset","says":"a tiny monkey with white ear tufts and a striped tail","words":[]}
-{"name":"marmot","says":"a chunky brown furry animal sitting up on a rock","words":[]}
+{"name":"labrador","says":"a dog's head with short fur and soft floppy ears","words":["labrador head","labrador retriever","labrador face","labrador dog"]}
+{"name":"lemming","says":"a small round brown and ginger rodent with a short tail","words":["lemming rodent"]}
+{"name":"longhorn-cow","says":"a brown cow with very long curving horns","words":["longhorn","longhorn cattle","texas longhorn"]}
+{"name":"mamba","says":"a long slim green snake","words":["green mamba","mamba snake","green mamba snake"]}
+{"name":"marmoset","says":"a tiny monkey with white ear tufts and a striped tail","words":["marmoset monkey","common marmoset"]}
+{"name":"marmot","says":"a chunky brown furry animal sitting up on a rock","words":["marmot rodent"]}
 {"name":"mink","says":"a slim dark brown furry animal with a long body","words":[]}
-{"name":"monkey-face","says":"a monkey's face with round ears","words":["monkeys face"]}
-{"name":"mouse-face","says":"a mouse's face with big round ears and whiskers","words":["mouses face"]}
-{"name":"nosebag","says":"a bag of food hung on a horse's nose","words":["feedbag"]}
-{"name":"panda-cub","says":"a small round black and white baby panda","words":["baby panda"]}
-{"name":"parasaurolophus","says":"a dinosaur with a long tube-shaped crest on its head","words":[]}
-{"name":"persian-cat","says":"a very fluffy cat with a flat face","words":[]}
-{"name":"pig-face","says":"a pink pig's head with a round snout and floppy ears","words":["pig head","pigs head","pigs face"]}
-{"name":"pig-snout","says":"a pink pig's nose with two nostrils","words":["pig nose","pigs snout"]}
+{"name":"monkey-face","says":"a monkey's face with round ears","words":["monkeys face","face of a monkey"]}
+{"name":"mouse-face","says":"a mouse's face with big round ears and whiskers","words":["mouses face","face of a mouse"]}
+{"name":"nosebag","says":"a bag of food hung on a horse's nose","words":["feedbag","horse nosebag","horse feed bag"]}
+{"name":"panda-cub","says":"a small round black and white baby panda","words":["baby panda","giant panda cub","baby giant panda","panda bear cub","baby panda bear"]}
+{"name":"parasaurolophus","says":"a dinosaur with a long tube-shaped crest on its head","words":["parasaurolophus dinosaur","parasaurolophus dino"]}
+{"name":"persian-cat","says":"a very fluffy cat with a flat face","words":["persian longhair cat","long haired persian"]}
+{"name":"pig-face","says":"a pink pig's head with a round snout and floppy ears","words":["pig head","pigs head","pigs face","piggy face","face of a pig"]}
+{"name":"pig-snout","says":"a pink pig's nose with two nostrils","words":["pig nose","pigs snout","piggy nose","snout of a pig","piggy snout"]}
 {"name":"polecat","says":"a dark furry animal with a pale mask on its face","words":["european polecat"]}
-{"name":"proboscis-monkey","says":"an orange-brown monkey with a very big hanging nose","words":[]}
-{"name":"queen-ant","says":"a large ant with a very big tail end and a tiny crown","words":["ant queen"]}
-{"name":"rams-horn","says":"a thick ridged horn curled round in a spiral","words":["ram horn"]}
+{"name":"proboscis-monkey","says":"an orange-brown monkey with a very big hanging nose","words":["big nosed monkey","long nose monkey","big nose monkey"]}
+{"name":"queen-ant","says":"a large ant with a very big tail end and a tiny crown","words":["ant queen","queen of the ants","ant colony queen"]}
+{"name":"rams-horn","says":"a thick ridged horn curled round in a spiral","words":["ram horn","curled ram horn","curly ram horn"]}
 {"name":"rescue-dog","says":"a dog in a red rescue vest","words":["search and rescue dog","search dog"]}
-{"name":"rottweiler","says":"a strong black dog with tan cheeks and paws","words":["rottie"]}
-{"name":"scottie-dog","says":"a small black dog with short legs, a beard and pointed ears","words":["scottish terrier","scottie"]}
-{"name":"shih-tzu","says":"a small dog with long silky hair and a topknot","words":[]}
-{"name":"siamese-cat","says":"a cream cat with a dark face and ears and blue eyes","words":[]}
-{"name":"sidewinder-snake","says":"a sandy snake moving sideways across the desert","words":["sidewinder","horned rattlesnake"]}
-{"name":"snake-egg","says":"a soft white egg with a baby snake peeping out","words":["snakes egg"]}
-{"name":"sniffer-dog","says":"a working dog sniffing a bag","words":["detection dog","detector dog"]}
-{"name":"spaniel","says":"a brown and white dog with long soft ears","words":["english springer spaniel"]}
+{"name":"rottweiler","says":"a strong black dog with tan cheeks and paws","words":["rottie","rottweiler dog","rottie dog"]}
+{"name":"scottie-dog","says":"a small black dog with short legs, a beard and pointed ears","words":["scottish terrier","scottie","scotty dog","scottish terrier dog"]}
+{"name":"shih-tzu","says":"a small dog with long silky hair and a topknot","words":["shih tzu dog"]}
+{"name":"siamese-cat","says":"a cream cat with a dark face and ears and blue eyes","words":["siamese kitty"]}
+{"name":"sidewinder-snake","says":"a sandy snake moving sideways across the desert","words":["sidewinder","horned rattlesnake","sidewinder rattlesnake","desert sidewinder"]}
+{"name":"snake-egg","says":"a soft white egg with a baby snake peeping out","words":["snakes egg","hatching snake egg","egg of a snake"]}
+{"name":"sniffer-dog","says":"a working dog sniffing a bag","words":["detection dog","detector dog","drug sniffer dog","drug sniffing dog","drug dog"]}
+{"name":"spaniel","says":"a brown and white dog with long soft ears","words":["english springer spaniel","springer spaniel","springer spaniel dog"]}
 {"name":"spider-monkey","says":"a monkey with very long thin arms and a curly tail","words":["geoffroys spider monkey"]}
 {"name":"squirrel-monkey","says":"a small yellow-furred monkey with a white face mask","words":["common squirrel monkey"]}
-{"name":"st-bernard","says":"a huge brown and white dog with a barrel on its collar","words":["saint bernard"]}
-{"name":"staffie","says":"a short, muscly dog with a wide head and big grin","words":["staffordshire bull terrier","staffy"]}
-{"name":"stoat","says":"a slim brown animal with a cream belly and black-tipped tail","words":["ermine","short tailed weasel"]}
-{"name":"tarsier","says":"a tiny brown animal with enormous eyes clinging to a branch","words":[]}
-{"name":"tiger-cub","says":"a small fluffy orange baby tiger with black stripes","words":["baby tiger"]}
-{"name":"weevil","says":"a small beetle with a long curved snout","words":["snout beetle"]}
-{"name":"wild-dog","says":"a patchy dog with very big round ears","words":["african wild dog","painted dog","african hunting dog","painted wolf","cape hunting dog"]}
+{"name":"st-bernard","says":"a huge brown and white dog with a barrel on its collar","words":["saint bernard","st bernard dog","saint bernard dog"]}
+{"name":"staffie","says":"a short, muscly dog with a wide head and big grin","words":["staffordshire bull terrier","staffy","staffie dog","staffy dog","staffordshire bull terrier dog"]}
+{"name":"stoat","says":"a slim brown animal with a cream belly and black-tipped tail","words":["ermine","short tailed weasel","stoat animal"]}
+{"name":"tarsier","says":"a tiny brown animal with enormous eyes clinging to a branch","words":["tarsier primate","philippine tarsier"]}
+{"name":"tiger-cub","says":"a small fluffy orange baby tiger with black stripes","words":["baby tiger","baby tiger cub","tiger baby"]}
+{"name":"weevil","says":"a small beetle with a long curved snout","words":["snout beetle","weevil beetle","weevil bug","weevil insect"]}
+{"name":"wild-dog","says":"a patchy dog with very big round ears","words":["african wild dog","painted dog","african hunting dog","painted wolf","cape hunting dog","african painted dog"]}
 {"name":"wolf-spider","says":"a hairy brown spider with big eyes","words":[]}
-{"name":"yorkshire-terrier","says":"a tiny dog with long tan and grey hair and a bow","words":["yorkie"]}
-{"name":"falling-cat","says":"a cat in mid-air with its legs spread","words":["cat falling"]}
+{"name":"yorkshire-terrier","says":"a tiny dog with long tan and grey hair and a bow","words":["yorkie","yorkie dog","yorkshire terrier dog","yorkie terrier"]}
+{"name":"falling-cat","says":"a cat in mid-air with its legs spread","words":["cat falling","cat falling down","cat mid fall"]}
 {"name":"gecko-foot","says":"a gecko's foot with wide round toe pads","words":["gecko toes"]}
 {"name":"camel-caravan","says":"three camels in a line roped together","words":["camels in a row"]}
-{"name":"king-cobra","says":"a snake reared up with a wide hood","words":["cobra with its hood out"]}
-{"name":"anaconda","says":"a thick green snake with dark spots, coiled","words":[]}
+{"name":"king-cobra","says":"a snake reared up with a wide hood","words":["cobra with its hood out","king cobra snake"]}
+{"name":"anaconda","says":"a thick green snake with dark spots, coiled","words":["anaconda snake","green anaconda"]}
 {"name":"deer-eye","says":"close-up of a deer's big glossy dark brown eye with lashes","words":["eye of a deer","deers eye"]}
 {"name":"springbok","says":"a small brown and white antelope of South Africa","words":["springbuck","springbok antelope"]}
 {"name":"mane","says":"the long thick hair round a lion's head","words":["lions mane","lion mane","mane hair"]}

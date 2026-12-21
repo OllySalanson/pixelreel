@@ -1,274 +1,274 @@
 {"name":"bee","says":"a bee","words":["honeybee","bumblebee","worker bee","drone bee"]}
-{"name":"beehive","says":"a beehive","words":["hive","apiary","artificial hive","tree beehive"]}
-{"name":"honeycomb","says":"a piece of honeycomb","words":[]}
-{"name":"bird","says":"a small bird","words":["little bird","songbird","wild bird","blue bird"]}
+{"name":"beehive","says":"a beehive","words":["hive","apiary","artificial hive","tree beehive","hive of bees"]}
+{"name":"honeycomb","says":"a piece of honeycomb","words":["piece of honeycomb","honeycomb piece","comb honey","honeycomb slice"]}
+{"name":"bird","says":"a small bird","words":["little bird","songbird","wild bird","blue bird","small bird","tiny bird"]}
 {"name":"fish","says":"a fish","words":["circling fish","small fish"]}
 {"name":"butterfly","says":"a butterfly","words":["gossamer winged butterfly","monarch butterfly","sulphur butterfly"]}
 {"name":"spider","says":"a spider","words":["angular spider","barn spider","hanging spider","long legged spider"]}
 {"name":"ant","says":"an ant","words":[]}
-{"name":"feather","says":"a feather","words":[]}
+{"name":"feather","says":"a feather","words":["bird feather"]}
 {"name":"shell","says":"a seashell","words":["seashell","opening shell","spiked shell","spiral shell","swirled shell"]}
 {"name":"spider-web","says":"a spider's web","words":["cobweb","spiders web"]}
-{"name":"cocoon","says":"a cocoon","words":["silk cocoon"]}
-{"name":"fish-tank","says":"a fish tank","words":["aquarium"]}
-{"name":"caterpillar","says":"a caterpillar","words":[]}
-{"name":"ladybird","says":"a ladybird","words":["ladybug","lady beetle","ladybird beetle"]}
-{"name":"worm","says":"an earthworm","words":["earthworm"]}
-{"name":"snail","says":"a snail","words":[]}
-{"name":"fly","says":"a housefly","words":["housefly"]}
-{"name":"wasp","says":"a wasp","words":["yellowjacket"]}
-{"name":"duck","says":"a duck","words":["mallard"]}
-{"name":"owl","says":"an owl","words":["great grey owl"]}
-{"name":"robin","says":"a robin","words":["robin redbreast","redbreast"]}
-{"name":"pigeon","says":"a pigeon","words":["rock dove"]}
-{"name":"seagull","says":"a seagull","words":["gull","herring gull","seabird","seafowl"]}
-{"name":"penguin","says":"a penguin","words":["king penguin"]}
-{"name":"eagle","says":"an eagle","words":[]}
-{"name":"swan","says":"a swan","words":[]}
-{"name":"parrot","says":"a parrot","words":["grey parrot","macaw","parrot head"]}
-{"name":"shark","says":"a shark","words":[]}
+{"name":"cocoon","says":"a cocoon","words":["silk cocoon","insect cocoon","moth cocoon","caterpillar cocoon"]}
+{"name":"fish-tank","says":"a fish tank","words":["aquarium","aquarium tank","fish aquarium"]}
+{"name":"caterpillar","says":"a caterpillar","words":["caterpillar larva","butterfly larva"]}
+{"name":"ladybird","says":"a ladybird","words":["ladybug","lady beetle","ladybird beetle","ladybug beetle"]}
+{"name":"worm","says":"an earthworm","words":["earthworm","garden worm"]}
+{"name":"snail","says":"a snail","words":["garden snail","land snail"]}
+{"name":"fly","says":"a housefly","words":["housefly","fly insect"]}
+{"name":"wasp","says":"a wasp","words":["yellowjacket","common wasp","wasp insect"]}
+{"name":"duck","says":"a duck","words":["mallard","mallard duck","duck bird"]}
+{"name":"owl","says":"an owl","words":["great grey owl","owl bird"]}
+{"name":"robin","says":"a robin","words":["robin redbreast","redbreast","robin bird","european robin"]}
+{"name":"pigeon","says":"a pigeon","words":["rock dove","pigeon bird","city pigeon","feral pigeon","street pigeon"]}
+{"name":"seagull","says":"a seagull","words":["gull","herring gull","seabird","seafowl","seagull bird"]}
+{"name":"penguin","says":"a penguin","words":["king penguin","penguin bird"]}
+{"name":"eagle","says":"an eagle","words":["eagle bird"]}
+{"name":"swan","says":"a swan","words":["swan bird"]}
+{"name":"parrot","says":"a parrot","words":["grey parrot","macaw","parrot head","parrot bird"]}
+{"name":"shark","says":"a shark","words":["shark fish"]}
 {"name":"whale","says":"a whale","words":["grey whale","spouting whale"]}
 {"name":"dolphin","says":"a dolphin","words":[]}
 {"name":"octopus","says":"an octopus","words":["octopi"]}
-{"name":"crab","says":"a crab","words":["dungeness crab","rock crab","sad crab"]}
+{"name":"crab","says":"a crab","words":["dungeness crab","rock crab","sad crab","sea crab","beach crab"]}
 {"name":"jellyfish","says":"a jellyfish","words":["sea jelly"]}
 {"name":"starfish","says":"a starfish","words":["sea star"]}
-{"name":"goldfish","says":"a goldfish","words":[]}
-{"name":"turtle","says":"a sea turtle","words":["sea turtle","box turtle","leatherback sea turtle","loggerhead sea turtle","mud turtle"]}
+{"name":"goldfish","says":"a goldfish","words":["pet goldfish"]}
+{"name":"turtle","says":"a sea turtle","words":["sea turtle","box turtle","leatherback sea turtle","loggerhead sea turtle","mud turtle","marine turtle","ocean turtle"]}
 {"name":"seal","says":"a seal, the sea animal","words":["harbor seal","hooded seal"]}
-{"name":"chrysalis","says":"a chrysalis hanging from a twig","words":["pupa","chrysalides"]}
-{"name":"moth","says":"a moth","words":[]}
-{"name":"beetle","says":"a beetle","words":["flying beetle","ground beetle","leaf beetle","longhorn beetle","spotted bug","tiger beetle"]}
-{"name":"mosquito","says":"a mosquito","words":["mozzie"]}
-{"name":"dragonfly","says":"a dragonfly","words":[]}
-{"name":"grasshopper","says":"a grasshopper","words":[]}
-{"name":"slug","says":"a slug","words":[]}
-{"name":"woodlouse","says":"a woodlouse","words":["woodlice","pill bug","roly poly","slater","sow bug"]}
+{"name":"chrysalis","says":"a chrysalis hanging from a twig","words":["pupa","chrysalides","butterfly chrysalis","butterfly pupa"]}
+{"name":"moth","says":"a moth","words":["moth insect"]}
+{"name":"beetle","says":"a beetle","words":["flying beetle","ground beetle","leaf beetle","longhorn beetle","spotted bug","tiger beetle","beetle insect"]}
+{"name":"mosquito","says":"a mosquito","words":["mozzie","mosquito insect"]}
+{"name":"dragonfly","says":"a dragonfly","words":["dragonfly insect"]}
+{"name":"grasshopper","says":"a grasshopper","words":["grasshopper insect"]}
+{"name":"slug","says":"a slug","words":["garden slug"]}
+{"name":"woodlouse","says":"a woodlouse","words":["woodlice","pill bug","roly poly","slater","sow bug","roly poly bug"]}
 {"name":"centipede","says":"a centipede","words":[]}
-{"name":"duckling","says":"a duckling","words":["baby duck"]}
-{"name":"goose","says":"a goose","words":["geese","canadian goose"]}
-{"name":"blackbird","says":"a blackbird","words":[]}
-{"name":"sparrow","says":"a sparrow","words":[]}
-{"name":"blue-tit","says":"a blue tit","words":[]}
-{"name":"magpie","says":"a magpie","words":[]}
-{"name":"crow","says":"a crow","words":["crow dive"]}
-{"name":"dove","says":"a white dove","words":["freedom dove"]}
-{"name":"swallow","says":"a swallow, the bird","words":[]}
-{"name":"woodpecker","says":"a woodpecker","words":[]}
-{"name":"kingfisher","says":"a kingfisher","words":[]}
-{"name":"heron","says":"a heron","words":["little blue heron"]}
-{"name":"puffin","says":"a puffin","words":["sea parrot"]}
-{"name":"flamingo","says":"a flamingo","words":[]}
-{"name":"peacock","says":"a peacock with its tail fanned","words":[]}
-{"name":"ostrich","says":"an ostrich","words":[]}
+{"name":"duckling","says":"a duckling","words":["baby duck","duckling bird","duck chick","baby duckling"]}
+{"name":"goose","says":"a goose","words":["geese","canadian goose","goose bird"]}
+{"name":"blackbird","says":"a blackbird","words":["blackbird bird","common blackbird","eurasian blackbird"]}
+{"name":"sparrow","says":"a sparrow","words":["sparrow bird","house sparrow"]}
+{"name":"blue-tit","says":"a blue tit","words":["blue tit bird","eurasian blue tit"]}
+{"name":"magpie","says":"a magpie","words":["magpie bird","eurasian magpie"]}
+{"name":"crow","says":"a crow","words":["crow dive","crow bird","black crow"]}
+{"name":"dove","says":"a white dove","words":["freedom dove","white dove","dove bird"]}
+{"name":"swallow","says":"a swallow, the bird","words":["swallow bird","barn swallow"]}
+{"name":"woodpecker","says":"a woodpecker","words":["woodpecker bird"]}
+{"name":"kingfisher","says":"a kingfisher","words":["kingfisher bird","common kingfisher"]}
+{"name":"heron","says":"a heron","words":["little blue heron","heron bird"]}
+{"name":"puffin","says":"a puffin","words":["sea parrot","puffin bird","atlantic puffin"]}
+{"name":"flamingo","says":"a flamingo","words":["flamingo bird"]}
+{"name":"peacock","says":"a peacock with its tail fanned","words":["peacock bird","male peafowl"]}
+{"name":"ostrich","says":"an ostrich","words":["ostrich bird"]}
 {"name":"hummingbird","says":"a hummingbird","words":[]}
-{"name":"toucan","says":"a toucan","words":[]}
-{"name":"hawk","says":"a hawk","words":[]}
-{"name":"vulture","says":"a vulture","words":[]}
+{"name":"toucan","says":"a toucan","words":["toucan bird"]}
+{"name":"hawk","says":"a hawk","words":["hawk bird"]}
+{"name":"vulture","says":"a vulture","words":["vulture bird"]}
 {"name":"barn-owl","says":"a barn owl","words":[]}
-{"name":"budgie","says":"a budgie","words":["budgerigar","parakeet","parrakeet","parroket"]}
-{"name":"flock-of-birds","says":"a flock of birds flying in a V","words":["migrating birds","birds in a v"]}
+{"name":"budgie","says":"a budgie","words":["budgerigar","parakeet","parrakeet","parroket","budgie bird","pet budgie","budgerigar bird"]}
+{"name":"flock-of-birds","says":"a flock of birds flying in a V","words":["migrating birds","birds in a v","bird flock","birds in v formation","migrating flock"]}
 {"name":"wing","says":"a bird's wing","words":["bird wing","feathered wing","fluffy wing"]}
 {"name":"beak","says":"a bird's beak","words":["bird beak","bird bill"]}
-{"name":"swarm-of-bees","says":"a swarm of bees","words":["bee swarm"]}
-{"name":"queen-bee","says":"a queen bee, bigger than the rest","words":[]}
+{"name":"swarm-of-bees","says":"a swarm of bees","words":["bee swarm","swarming bees","cloud of bees","honeybee swarm"]}
+{"name":"queen-bee","says":"a queen bee, bigger than the rest","words":["queen honeybee","bee queen"]}
 {"name":"wasp-nest","says":"a wasps' nest","words":["wasps nest","hornet nest"]}
-{"name":"anthill","says":"an anthill","words":["ant nest","ants nest","ant mound"]}
-{"name":"larva","says":"a grub, a young insect","words":["grub","larvae"]}
-{"name":"eggs-on-leaf","says":"a cluster of insect eggs on a leaf","words":["butterfly eggs","insect eggs"]}
-{"name":"snail-shell","says":"an empty snail shell","words":[]}
-{"name":"lobster","says":"a lobster","words":["american lobster","spiny lobster"]}
+{"name":"anthill","says":"an anthill","words":["ant nest","ants nest","ant mound","ant heap"]}
+{"name":"larva","says":"a grub, a young insect","words":["grub","larvae","insect larva","insect grub"]}
+{"name":"eggs-on-leaf","says":"a cluster of insect eggs on a leaf","words":["butterfly eggs","insect eggs","insect eggs on leaf","leaf with eggs","eggs on a leaf"]}
+{"name":"snail-shell","says":"an empty snail shell","words":["empty snail shell","shell of a snail"]}
+{"name":"lobster","says":"a lobster","words":["american lobster","spiny lobster","maine lobster"]}
 {"name":"prawn","says":"a prawn","words":["shrimp"]}
 {"name":"squid","says":"a squid","words":["calamary"]}
-{"name":"seahorse","says":"a seahorse","words":[]}
-{"name":"clownfish","says":"a clownfish","words":["anemone fish"]}
-{"name":"pufferfish","says":"a pufferfish, puffed up","words":["blowfish","porcupinefish","globefish"]}
-{"name":"salmon","says":"a salmon leaping","words":["coho salmon"]}
-{"name":"eel","says":"an eel","words":[]}
-{"name":"stingray","says":"a stingray","words":["rays and skates"]}
-{"name":"orca","says":"an orca","words":["killer whale"]}
-{"name":"walrus","says":"a walrus","words":["walrus head"]}
-{"name":"sea-lion","says":"a sea lion","words":[]}
-{"name":"coral","says":"a branch of coral","words":["brain coral","coral reef"]}
+{"name":"seahorse","says":"a seahorse","words":["seahorse fish"]}
+{"name":"clownfish","says":"a clownfish","words":["anemone fish","clown anemonefish"]}
+{"name":"pufferfish","says":"a pufferfish, puffed up","words":["blowfish","porcupinefish","globefish","inflated pufferfish"]}
+{"name":"salmon","says":"a salmon leaping","words":["coho salmon","leaping salmon","jumping salmon","salmon fish"]}
+{"name":"eel","says":"an eel","words":["eel fish","freshwater eel","common eel"]}
+{"name":"stingray","says":"a stingray","words":["rays and skates","stingray fish"]}
+{"name":"orca","says":"an orca","words":["killer whale","orca whale"]}
+{"name":"walrus","says":"a walrus","words":["walrus head","pacific walrus"]}
+{"name":"sea-lion","says":"a sea lion","words":["california sea lion"]}
+{"name":"coral","says":"a branch of coral","words":["brain coral","coral reef","branching coral","coral branch","staghorn coral"]}
 {"name":"sea-anemone","says":"a sea anemone","words":["anemone"]}
-{"name":"sea-urchin","says":"a sea urchin","words":["urchin"]}
-{"name":"hermit-crab","says":"a hermit crab in its shell","words":[]}
+{"name":"sea-urchin","says":"a sea urchin","words":["urchin","spiny sea urchin"]}
+{"name":"hermit-crab","says":"a hermit crab in its shell","words":["hermit crab in shell","hermit crab in its shell"]}
 {"name":"mussel","says":"a mussel in its shell","words":["native mussel"]}
-{"name":"oyster","says":"an open oyster","words":[]}
-{"name":"pearl","says":"a pearl","words":["oyster pearl"]}
-{"name":"shoal-of-fish","says":"a shoal of fish","words":["school of fish","fish shoal"]}
-{"name":"fish-skeleton","says":"a fish skeleton","words":["fish bones","fishbone"]}
-{"name":"shark-fin","says":"a shark's fin above the water","words":[]}
-{"name":"whale-tail","says":"a whale's tail above the water","words":["whale fluke"]}
+{"name":"oyster","says":"an open oyster","words":["open oyster","opened oyster"]}
+{"name":"pearl","says":"a pearl","words":["oyster pearl","pearl gem","pearl gemstone"]}
+{"name":"shoal-of-fish","says":"a shoal of fish","words":["school of fish","fish shoal","fish school","group of fish"]}
+{"name":"fish-skeleton","says":"a fish skeleton","words":["fish bones","fishbone","skeleton of a fish","fish bone skeleton"]}
+{"name":"shark-fin","says":"a shark's fin above the water","words":["shark dorsal fin","shark fin in water","shark fin above water"]}
+{"name":"whale-tail","says":"a whale's tail above the water","words":["whale fluke","tail of a whale","whale tail above water","whale tail fin"]}
 {"name":"fishbowl","says":"a goldfish bowl","words":["goldfish bowl"]}
-{"name":"plankton","says":"a few plankton, seen close up","words":["phytoplankton"]}
-{"name":"krill","says":"a krill, like a tiny prawn","words":[]}
-{"name":"scorpion","says":"a scorpion","words":["giant scorpion"]}
-{"name":"tarantula","says":"a tarantula","words":[]}
+{"name":"plankton","says":"a few plankton, seen close up","words":["phytoplankton","marine plankton","ocean plankton"]}
+{"name":"krill","says":"a krill, like a tiny prawn","words":["antarctic krill","krill shrimp"]}
+{"name":"scorpion","says":"a scorpion","words":["giant scorpion","scorpion arachnid"]}
+{"name":"tarantula","says":"a tarantula","words":["tarantula spider"]}
 {"name":"daddy-long-legs","says":"a daddy-long-legs","words":["crane fly"]}
 {"name":"stick-insect","says":"a stick insect","words":["stick bug","walking stick insect"]}
-{"name":"praying-mantis","says":"a praying mantis","words":["mantis","mantid","praying mantid"]}
-{"name":"cockroach","says":"a cockroach","words":["roach"]}
-{"name":"flea","says":"a flea, seen close up","words":[]}
-{"name":"head-louse","says":"a head louse, seen close up","words":["head lice","louse","lice"]}
-{"name":"biting-tick","says":"a tick, the tiny biting bug","words":["deer tick","sheep tick","tick bug"]}
-{"name":"bedbug","says":"a bedbug","words":[]}
-{"name":"dust-mite","says":"a dust mite, seen close up","words":["mite"]}
-{"name":"aphid","says":"an aphid","words":["greenfly","blackfly","plant louse","plant lice"]}
-{"name":"termite","says":"a termite","words":["white ant"]}
+{"name":"praying-mantis","says":"a praying mantis","words":["mantis","mantid","praying mantid","praying mantis insect","mantis insect"]}
+{"name":"cockroach","says":"a cockroach","words":["roach","cockroach insect","roach bug"]}
+{"name":"flea","says":"a flea, seen close up","words":["flea insect"]}
+{"name":"head-louse","says":"a head louse, seen close up","words":["head lice","louse","lice","louse insect"]}
+{"name":"biting-tick","says":"a tick, the tiny biting bug","words":["deer tick","sheep tick","tick bug","tick insect","tick parasite"]}
+{"name":"bedbug","says":"a bedbug","words":["bedbug insect"]}
+{"name":"dust-mite","says":"a dust mite, seen close up","words":["mite","house dust mite","dust mite bug"]}
+{"name":"aphid","says":"an aphid","words":["greenfly","blackfly","plant louse","plant lice","aphid insect","aphid bug"]}
+{"name":"termite","says":"a termite","words":["white ant","termite insect","termite bug"]}
 {"name":"termite-mound","says":"a termite mound","words":["termite hill"]}
-{"name":"leafcutter-ant","says":"an ant carrying a piece of leaf","words":["leaf cutting ant","parasol ant"]}
-{"name":"stag-beetle","says":"a stag beetle","words":[]}
-{"name":"dung-beetle","says":"a dung beetle rolling its ball","words":["tumblebug"]}
-{"name":"firefly","says":"a firefly, glowing","words":["lightning bug"]}
-{"name":"earwig","says":"an earwig","words":[]}
-{"name":"millipede","says":"a millipede","words":["millepede"]}
-{"name":"leech","says":"a leech","words":["leeching worm"]}
-{"name":"silkworm","says":"a silkworm","words":[]}
-{"name":"maggot","says":"a maggot","words":["apple maggot","fly larva","fly larvae"]}
-{"name":"pond-skater","says":"a pond skater on the water","words":["water strider","water skater"]}
-{"name":"fruit-fly","says":"a fruit fly","words":["drosophila"]}
-{"name":"cicada","says":"a cicada","words":["cigale"]}
-{"name":"locust","says":"a locust","words":[]}
-{"name":"glow-worm","says":"a glow-worm","words":[]}
-{"name":"tardigrade","says":"a tardigrade, seen close up","words":["water bear","moss piglet"]}
-{"name":"bee-sting","says":"a bee's sting","words":["stinger","bee stinger"]}
-{"name":"rhinoceros-beetle","says":"a rhinoceros beetle","words":["rhino beetle"]}
-{"name":"cuckoo","says":"a cuckoo","words":[]}
-{"name":"starling","says":"a starling","words":[]}
-{"name":"wren","says":"a wren","words":[]}
-{"name":"goldfinch","says":"a goldfinch","words":[]}
-{"name":"thrush","says":"a song thrush","words":["song thrush"]}
-{"name":"swift","says":"a swift, the bird","words":[]}
-{"name":"cygnet","says":"a cygnet","words":["baby swan"]}
-{"name":"penguin-chick","says":"a fluffy penguin chick","words":["baby penguin"]}
-{"name":"carrier-pigeon","says":"a pigeon carrying a message","words":["homing pigeon","messenger pigeon"]}
-{"name":"red-kite","says":"a red kite, the bird with a forked tail","words":[]}
-{"name":"kestrel","says":"a kestrel, hovering","words":[]}
-{"name":"pheasant","says":"a pheasant","words":[]}
-{"name":"stork","says":"a stork","words":["black stork","stork delivery","white stork"]}
-{"name":"pelican","says":"a pelican","words":["eating pelican"]}
-{"name":"albatross","says":"an albatross","words":[]}
-{"name":"cockatoo","says":"a cockatoo","words":["sulphur crested cockatoo"]}
-{"name":"canary","says":"a canary","words":[]}
-{"name":"emu","says":"an emu","words":[]}
+{"name":"leafcutter-ant","says":"an ant carrying a piece of leaf","words":["leaf cutting ant","parasol ant","ant carrying leaf","ant with leaf","leaf cutter ant insect"]}
+{"name":"stag-beetle","says":"a stag beetle","words":["stag beetle insect"]}
+{"name":"dung-beetle","says":"a dung beetle rolling its ball","words":["tumblebug","dung beetle with ball","beetle rolling dung","dung beetle rolling ball","beetle rolling dung ball"]}
+{"name":"firefly","says":"a firefly, glowing","words":["lightning bug","firefly insect","firefly bug","glowing firefly"]}
+{"name":"earwig","says":"an earwig","words":["earwig insect","earwig bug"]}
+{"name":"millipede","says":"a millipede","words":["millepede","millipede bug","millipede insect"]}
+{"name":"leech","says":"a leech","words":["leeching worm","leech worm"]}
+{"name":"silkworm","says":"a silkworm","words":["silkworm caterpillar","silkworm larva","silk moth caterpillar"]}
+{"name":"maggot","says":"a maggot","words":["apple maggot","fly larva","fly larvae","maggot larva","maggot worm"]}
+{"name":"pond-skater","says":"a pond skater on the water","words":["water strider","water skater","pond skater insect","water strider bug","water strider insect"]}
+{"name":"fruit-fly","says":"a fruit fly","words":["drosophila","fruit fly insect","drosophila fly","drosophila melanogaster"]}
+{"name":"cicada","says":"a cicada","words":["cigale","cicada insect","cicada bug"]}
+{"name":"locust","says":"a locust","words":["locust insect"]}
+{"name":"glow-worm","says":"a glow-worm","words":["glow worm insect"]}
+{"name":"tardigrade","says":"a tardigrade, seen close up","words":["water bear","moss piglet","tardigrade animal","tardigrade creature"]}
+{"name":"bee-sting","says":"a bee's sting","words":["stinger","bee stinger","honeybee stinger","stinger of a bee"]}
+{"name":"rhinoceros-beetle","says":"a rhinoceros beetle","words":["rhino beetle","rhinoceros beetle insect","rhino beetle insect"]}
+{"name":"cuckoo","says":"a cuckoo","words":["cuckoo bird","common cuckoo"]}
+{"name":"starling","says":"a starling","words":["starling bird","common starling","european starling"]}
+{"name":"wren","says":"a wren","words":["wren bird","eurasian wren"]}
+{"name":"goldfinch","says":"a goldfinch","words":["goldfinch bird","european goldfinch"]}
+{"name":"thrush","says":"a song thrush","words":["song thrush","song thrush bird"]}
+{"name":"swift","says":"a swift, the bird","words":["swift bird","common swift"]}
+{"name":"cygnet","says":"a cygnet","words":["baby swan","young swan","swan chick","swan cygnet"]}
+{"name":"penguin-chick","says":"a fluffy penguin chick","words":["baby penguin","penguin baby"]}
+{"name":"carrier-pigeon","says":"a pigeon carrying a message","words":["homing pigeon","messenger pigeon","pigeon with message","pigeon carrying message","carrier pigeon bird","message pigeon"]}
+{"name":"red-kite","says":"a red kite, the bird with a forked tail","words":["red kite bird"]}
+{"name":"kestrel","says":"a kestrel, hovering","words":["kestrel bird","hovering kestrel","common kestrel"]}
+{"name":"pheasant","says":"a pheasant","words":["pheasant bird","common pheasant","ring necked pheasant"]}
+{"name":"stork","says":"a stork","words":["black stork","stork delivery","white stork","stork bird"]}
+{"name":"pelican","says":"a pelican","words":["eating pelican","pelican bird"]}
+{"name":"albatross","says":"an albatross","words":["albatross bird","albatross seabird"]}
+{"name":"cockatoo","says":"a cockatoo","words":["sulphur crested cockatoo","cockatoo bird","cockatoo parrot"]}
+{"name":"canary","says":"a canary","words":["canary bird","domestic canary"]}
+{"name":"emu","says":"an emu","words":["emu bird"]}
 {"name":"kiwi-bird","says":"a kiwi, the bird","words":[]}
-{"name":"kookaburra","says":"a kookaburra","words":[]}
+{"name":"kookaburra","says":"a kookaburra","words":["kookaburra bird","laughing kookaburra"]}
 {"name":"cardinal","says":"a red cardinal, the bird","words":[]}
 {"name":"tern","says":"an arctic tern","words":["arctic tern"]}
-{"name":"talon","says":"a bird of prey's talons","words":["talons","bird claw"]}
+{"name":"talon","says":"a bird of prey's talons","words":["talons","bird claw","bird talon"]}
 {"name":"bird-footprint","says":"a bird's footprint","words":["bird track","bird print"]}
 {"name":"owl-pellet","says":"an owl pellet","words":[]}
 {"name":"humpback-whale","says":"a humpback whale","words":["humpback"]}
 {"name":"sperm-whale","says":"a sperm whale","words":["cachalot"]}
-{"name":"narwhal","says":"a narwhal","words":[]}
+{"name":"narwhal","says":"a narwhal","words":["narwhal whale","unicorn whale"]}
 {"name":"beluga","says":"a white beluga whale","words":["beluga whale","white whale"]}
 {"name":"manatee","says":"a manatee","words":["sea cow"]}
-{"name":"seal-pup","says":"a fluffy white seal pup","words":["baby seal"]}
+{"name":"seal-pup","says":"a fluffy white seal pup","words":["baby seal","harp seal pup","baby harp seal"]}
 {"name":"hammerhead-shark","says":"a hammerhead shark","words":["hammerhead"]}
 {"name":"swordfish","says":"a swordfish","words":[]}
-{"name":"tuna","says":"a tuna","words":["tunny"]}
-{"name":"anglerfish","says":"an anglerfish with its light","words":[]}
+{"name":"tuna","says":"a tuna","words":["tunny","tuna fish"]}
+{"name":"anglerfish","says":"an anglerfish with its light","words":["deep sea anglerfish"]}
 {"name":"flying-fish","says":"a flying fish","words":[]}
-{"name":"piranha","says":"a piranha","words":[]}
+{"name":"piranha","says":"a piranha","words":["piranha fish"]}
 {"name":"koi","says":"a koi carp","words":["koi carp","koi fish"]}
 {"name":"angelfish","says":"a striped angelfish","words":[]}
 {"name":"flatfish","says":"a flatfish","words":[]}
 {"name":"catfish","says":"a catfish with whiskers","words":[]}
 {"name":"electric-eel","says":"an electric eel","words":[]}
-{"name":"manta-ray","says":"a manta ray","words":["manta"]}
+{"name":"manta-ray","says":"a manta ray","words":["manta","giant manta ray"]}
 {"name":"cuttlefish","says":"a cuttlefish","words":[]}
 {"name":"crayfish","says":"a crayfish","words":["crawfish","crawdad"]}
 {"name":"horseshoe-crab","says":"a horseshoe crab","words":[]}
 {"name":"mantis-shrimp","says":"a mantis shrimp","words":[]}
-{"name":"mudskipper","says":"a mudskipper","words":[]}
+{"name":"mudskipper","says":"a mudskipper","words":["mudskipper fish"]}
 {"name":"fish-eggs","says":"a cluster of fish eggs","words":["roe","fish roe","fish spawn"]}
 {"name":"shark-tooth","says":"a shark's tooth","words":["shark teeth"]}
-{"name":"scallop-shell","says":"a scallop shell","words":["scallop"]}
-{"name":"conch","says":"a conch shell","words":["conch shell"]}
+{"name":"scallop-shell","says":"a scallop shell","words":["scallop","scallop seashell"]}
+{"name":"conch","says":"a conch shell","words":["conch shell","conch seashell"]}
 {"name":"clam","says":"a clam, half open","words":[]}
 {"name":"limpet","says":"a limpet","words":[]}
 {"name":"barnacle","says":"a barnacle","words":[]}
 {"name":"nautilus","says":"a nautilus","words":["chambered nautilus"]}
 {"name":"cowrie","says":"a cowrie shell","words":["cowrie shell","cowry"]}
-{"name":"sea-sponge","says":"a sea sponge","words":["natural sponge"]}
+{"name":"sea-sponge","says":"a sea sponge","words":["natural sponge","ocean sponge","marine sponge"]}
 {"name":"sea-cucumber","says":"a sea cucumber","words":[]}
-{"name":"american-robin","says":"a brown bird with an orange-red breast and a yellow beak","words":[]}
-{"name":"anchovy","says":"a small thin silver fish with a blue-green back","words":["anchovies"]}
-{"name":"baby-jellyfish","says":"a tiny see-through jellyfish with short wiggly arms","words":["young jellyfish","ephyra","ephyrae"]}
-{"name":"bald-eagle","says":"a brown eagle with a white head and a hooked yellow beak","words":["american eagle"]}
-{"name":"black-swan","says":"a black swan with a long curved neck and a red beak","words":[]}
-{"name":"blue-jay","says":"a blue bird with a pointed crest and a black neck band","words":[]}
+{"name":"american-robin","says":"a brown bird with an orange-red breast and a yellow beak","words":["american robin bird"]}
+{"name":"anchovy","says":"a small thin silver fish with a blue-green back","words":["anchovies","anchovy fish"]}
+{"name":"baby-jellyfish","says":"a tiny see-through jellyfish with short wiggly arms","words":["young jellyfish","ephyra","ephyrae","juvenile jellyfish"]}
+{"name":"bald-eagle","says":"a brown eagle with a white head and a hooked yellow beak","words":["american eagle","bald eagle bird","american bald eagle"]}
+{"name":"black-swan","says":"a black swan with a long curved neck and a red beak","words":["black swan bird"]}
+{"name":"blue-jay","says":"a blue bird with a pointed crest and a black neck band","words":["blue jay bird"]}
 {"name":"blue-whale","says":"a huge blue whale with a long body and a pale grooved tummy","words":[]}
-{"name":"butterfly-on-flower","says":"a butterfly resting on top of a flower","words":["butterfly flower","butterfly on a flower"]}
-{"name":"chickadee","says":"a small round bird with a black cap and white cheeks","words":[]}
+{"name":"butterfly-on-flower","says":"a butterfly resting on top of a flower","words":["butterfly flower","butterfly on a flower","flower with butterfly","flower with a butterfly"]}
+{"name":"chickadee","says":"a small round bird with a black cap and white cheeks","words":["chickadee bird","black capped chickadee"]}
 {"name":"clutch-of-eggs","says":"some eggs lying close together in a group","words":["egg clutch"]}
-{"name":"cockle","says":"a round ribbed seashell","words":["cockle shell"]}
-{"name":"condor","says":"a huge black bird with a bare head, a white ruff and wide wings","words":["condor emblem"]}
-{"name":"coot","says":"a round black water bird with a white beak and forehead","words":["american coot"]}
+{"name":"cockle","says":"a round ribbed seashell","words":["cockle shell","cockle seashell"]}
+{"name":"condor","says":"a huge black bird with a bare head, a white ruff and wide wings","words":["condor emblem","andean condor"]}
+{"name":"coot","says":"a round black water bird with a white beak and forehead","words":["american coot","coot bird"]}
 {"name":"coral-polyp","says":"a small coral animal with a ring of soft arms on top","words":["polyp"]}
-{"name":"crab-claw","says":"a crab's red pincer claw","words":["crab pincer","crabs claw"]}
-{"name":"crested-crane","says":"a tall crane with a crown of golden feathers on its head","words":["crowned crane","grey crowned crane"]}
+{"name":"crab-claw","says":"a crab's red pincer claw","words":["crab pincer","crabs claw","claw of a crab","claw of crab"]}
+{"name":"crested-crane","says":"a tall crane with a crown of golden feathers on its head","words":["crowned crane","grey crowned crane","crested crane bird","crowned crane bird"]}
 {"name":"cricket-insect","says":"a brown jumping insect with long back legs and long feelers","words":[]}
-{"name":"damselfly","says":"a thin blue insect with its wings folded along its back","words":[]}
+{"name":"damselfly","says":"a thin blue insect with its wings folded along its back","words":["damselfly insect"]}
 {"name":"dugong","says":"a grey sea animal with a broad snout and a whale-like tail","words":[]}
-{"name":"eagle-head","says":"an eagle's head with a sharp hooked yellow beak","words":["eagles head"]}
-{"name":"egret","says":"a tall white bird with long legs and a long yellow beak","words":["great egret"]}
+{"name":"eagle-head","says":"an eagle's head with a sharp hooked yellow beak","words":["eagles head","head of an eagle","head of eagle"]}
+{"name":"egret","says":"a tall white bird with long legs and a long yellow beak","words":["great egret","egret bird","white egret"]}
 {"name":"electric-ray","says":"a flat round fish with a short tail and a zap of electricity","words":["torpedo ray"]}
 {"name":"falcon","says":"a bird of prey with pointed wings and a hooked beak","words":[]}
 {"name":"fiddler-crab","says":"a small crab with one very big claw","words":[]}
 {"name":"fin","says":"a fish's pointed fin with thin ridges","words":["fish fin","flipper fin"]}
-{"name":"finch","says":"a small bird with a short thick beak","words":[]}
+{"name":"finch","says":"a small bird with a short thick beak","words":["finch bird"]}
 {"name":"fish-scales","says":"some shiny overlapping fish scales","words":["scales of a fish"]}
 {"name":"flatworm","says":"a flat soft worm with two little eye spots","words":["planarian","planaria"]}
 {"name":"giant-squid","says":"a huge red squid with big eyes and very long tentacles","words":[]}
 {"name":"gnat","says":"a tiny flying insect with thin wings and long legs","words":[]}
 {"name":"great-white-shark","says":"a big grey shark with a white belly and sharp teeth","words":["great white","white shark","white pointer"]}
-{"name":"hornbill","says":"a bird with a very big curved beak with a bump on top","words":[]}
-{"name":"hornet","says":"a big striped wasp with brown and yellow bands","words":[]}
-{"name":"horsefly","says":"a big fly with large striped eyes and clear wings","words":["cleg"]}
-{"name":"ibis","says":"a white wading bird with a long down-curved beak","words":[]}
+{"name":"hornbill","says":"a bird with a very big curved beak with a bump on top","words":["hornbill bird"]}
+{"name":"hornet","says":"a big striped wasp with brown and yellow bands","words":["hornet insect","european hornet"]}
+{"name":"horsefly","says":"a big fly with large striped eyes and clear wings","words":["cleg","horsefly insect"]}
+{"name":"ibis","says":"a white wading bird with a long down-curved beak","words":["ibis bird","white ibis"]}
 {"name":"jay","says":"a pinkish-brown bird with a blue patch on its wing","words":["eurasian jay"]}
-{"name":"king-crab","says":"a big red spiky crab with long legs","words":["red king crab"]}
-{"name":"lacewing","says":"a pale green insect with big see-through lacy wings","words":[]}
+{"name":"king-crab","says":"a big red spiky crab with long legs","words":["red king crab","alaskan king crab"]}
+{"name":"lacewing","says":"a pale green insect with big see-through lacy wings","words":["lacewing insect","green lacewing"]}
 {"name":"lionfish","says":"a striped fish with long spiky fins all round","words":[]}
-{"name":"lorikeet","says":"a bright parrot with a blue head, green wings and orange breast","words":[]}
-{"name":"nautilus-shell","says":"a curly spiral shell with brown stripes","words":[]}
-{"name":"oystercatcher","says":"a black and white shore bird with a long orange beak","words":[]}
+{"name":"lorikeet","says":"a bright parrot with a blue head, green wings and orange breast","words":["rainbow lorikeet","lorikeet parrot","lorikeet bird"]}
+{"name":"nautilus-shell","says":"a curly spiral shell with brown stripes","words":["nautilus seashell","chambered nautilus shell"]}
+{"name":"oystercatcher","says":"a black and white shore bird with a long orange beak","words":["oystercatcher bird"]}
 {"name":"parrotfish","says":"a bright blue and green fish with a beak like a parrot","words":[]}
-{"name":"partridge","says":"a round brown and grey bird with an orange face","words":[]}
+{"name":"partridge","says":"a round brown and grey bird with an orange face","words":["grey partridge","partridge bird"]}
 {"name":"pilot-whale","says":"a black whale with a round bulging forehead","words":[]}
-{"name":"quail","says":"a small plump brown bird with a curly plume on its head","words":["california quail","common quail"]}
-{"name":"raven","says":"a big glossy black bird with a thick beak","words":[]}
-{"name":"razor-shell","says":"a long thin straight seashell","words":["razor clam","jackknife clam"]}
+{"name":"quail","says":"a small plump brown bird with a curly plume on its head","words":["california quail","common quail","quail bird"]}
+{"name":"raven","says":"a big glossy black bird with a thick beak","words":["raven bird","common raven"]}
+{"name":"razor-shell","says":"a long thin straight seashell","words":["razor clam","jackknife clam","razor clam shell"]}
 {"name":"red-admiral-butterfly","says":"a black butterfly with red bands and white spots","words":["red admiral"]}
 {"name":"rook","says":"a black bird with a bare pale patch around its beak","words":[]}
 {"name":"sandworm","says":"a long brownish worm poking out of the sand","words":["lugworm"]}
-{"name":"sardine","says":"a small slim silver fish with a blue back","words":["pilchard"]}
+{"name":"sardine","says":"a small slim silver fish with a blue back","words":["pilchard","sardine fish"]}
 {"name":"sea-slug","says":"a colourful soft sea creature with little horns and frills","words":["nudibranch"]}
 {"name":"sea-snake","says":"a striped snake with a flat tail swimming in the sea","words":[]}
 {"name":"shark-jaws","says":"a shark's open jaws full of pointed teeth","words":["shark jaw","sharks jaws","shark mouth"]}
 {"name":"snowy-owl","says":"a white owl with yellow eyes and a few dark speckles","words":["snow owl"]}
-{"name":"spoonbill","says":"a white wading bird with a long spoon-shaped beak","words":[]}
-{"name":"sturgeon","says":"a long fish with bony bumps on its back and whiskers","words":[]}
-{"name":"tench","says":"an olive-green pond fish with small red eyes","words":[]}
-{"name":"tentacle","says":"a curly purple tentacle with round suckers","words":["curled tentacle","purple tentacle","ringed tentacle","suckered tentacle"]}
+{"name":"spoonbill","says":"a white wading bird with a long spoon-shaped beak","words":["spoonbill bird","eurasian spoonbill"]}
+{"name":"sturgeon","says":"a long fish with bony bumps on its back and whiskers","words":["sturgeon fish"]}
+{"name":"tench","says":"an olive-green pond fish with small red eyes","words":["tench fish"]}
+{"name":"tentacle","says":"a curly purple tentacle with round suckers","words":["curled tentacle","purple tentacle","ringed tentacle","suckered tentacle","curly tentacle"]}
 {"name":"tiger-shark","says":"a grey shark with dark stripes on its sides","words":[]}
 {"name":"tropical-fish","says":"a brightly coloured fish with stripes","words":["exotic fish"]}
-{"name":"trout","says":"a speckled fish with a pink stripe, leaping","words":["flying trout"]}
-{"name":"turtle-shell","says":"a domed green and brown shell with a patchwork pattern","words":["tortoise shell"]}
-{"name":"water-snake","says":"a snake swimming with its head above the water","words":[]}
-{"name":"penguin-foot","says":"a penguin's webbed foot on ice","words":["penguin feet"]}
-{"name":"flying-goose","says":"a goose in flight with its wings spread","words":["goose flying"]}
-{"name":"flock-of-geese","says":"a V of geese flying, seen from below","words":["geese in a v","flying geese","skein of geese","geese in formation"]}
-{"name":"royal-jelly","says":"blob of milky white jelly in a wax honeycomb cell","words":["bee jelly"]}
+{"name":"trout","says":"a speckled fish with a pink stripe, leaping","words":["flying trout","rainbow trout","trout fish","leaping trout","jumping trout"]}
+{"name":"turtle-shell","says":"a domed green and brown shell with a patchwork pattern","words":["tortoise shell","turtle carapace","shell of a turtle"]}
+{"name":"water-snake","says":"a snake swimming with its head above the water","words":["swimming snake","snake in water","snake swimming"]}
+{"name":"penguin-foot","says":"a penguin's webbed foot on ice","words":["penguin feet","webbed penguin foot","foot of a penguin"]}
+{"name":"flying-goose","says":"a goose in flight with its wings spread","words":["goose flying","goose in flight"]}
+{"name":"flock-of-geese","says":"a V of geese flying, seen from below","words":["geese in a v","flying geese","skein of geese","geese in formation","geese flying","v of geese","geese v formation"]}
+{"name":"royal-jelly","says":"blob of milky white jelly in a wax honeycomb cell","words":["bee jelly","royal jelly cell"]}
 {"name":"queen-cell","says":"long peanut-shaped wax cell hanging from the edge of honeycomb","words":["queen cup","queen bee cell"]}
-{"name":"fig-wasp","says":"tiny shiny black wasp with clear wings and a long thin tail spike","words":["fig wasps"]}
+{"name":"fig-wasp","says":"tiny shiny black wasp with clear wings and a long thin tail spike","words":["fig wasps","fig pollinating wasp"]}
 {"name":"jellyfish-nerve-net","says":"see-through jellyfish bell with a web of glowing nerve lines","words":["nerve net","jellyfish nerves","jellyfish nervous system"]}
 {"name":"worm-eggs","says":"tiny oval parasite worm eggs as seen under a microscope","words":["worm egg","roundworm eggs","parasite eggs"]}
-{"name":"spider-leg","says":"a single hairy jointed spider leg, close up","words":["spiders leg","spider legs"]}
-{"name":"face-mite","says":"tiny long worm-like demodex mite with eight stubby legs at the front","words":["demodex","demodex mite","eyelash mite","skin mite","follicle mite","hair follicle mite"]}
+{"name":"spider-leg","says":"a single hairy jointed spider leg, close up","words":["spiders leg","spider legs","hairy spider leg","leg of a spider"]}
+{"name":"face-mite","says":"tiny long worm-like demodex mite with eight stubby legs at the front","words":["demodex","demodex mite","eyelash mite","skin mite","follicle mite","hair follicle mite","demodex folliculorum"]}
 {"name":"sea-louse","says":"tiny flat brown sea louse, a fish parasite with a round shell","words":["sea lice","fish louse","fish lice","fish parasite"]}
-{"name":"eel-larva","says":"flat see-through leaf-shaped eel larva with a tiny head","words":["eel larvae","leptocephalus","leptocephali"]}
-{"name":"zebra-mussel","says":"small D-shaped freshwater mussel shell with brown zigzag stripes","words":["zebra mussels"]}
+{"name":"eel-larva","says":"flat see-through leaf-shaped eel larva with a tiny head","words":["eel larvae","leptocephalus","leptocephali","leptocephalus larva","eel leptocephalus"]}
+{"name":"zebra-mussel","says":"small D-shaped freshwater mussel shell with brown zigzag stripes","words":["zebra mussels","zebra mussel shell"]}
 {"name":"crane-bird","says":"a crane, the tall grey bird with long legs and a long neck","words":["grey crane","common crane","sandhill crane","whooping crane","cranes flying"]}
