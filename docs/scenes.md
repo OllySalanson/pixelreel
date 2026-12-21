@@ -265,7 +265,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `dog-costume`, `walrus-costume`, `pizza-costume`, `popcorn-costume`, `clownfish-costume`,
   `leopard-costume`, `watermelon-costume`, `ice-cream-costume`, `bear-costume`, `devil-costume`,
   `sunflower-costume`, `cactus-costume`, `toadstool-costume`, `apple-costume`, `dragon-costume`,
-  `eagle-costume`, `caterpillar-costume`, `cake-costume`, `peacock-costume` or `lobster-costume`
+  `eagle-costume`, `caterpillar-costume`, `cake-costume`, `peacock-costume`, `lobster-costume`,
+  `tree-costume`, `rainbow-costume`, `daisy-costume`, `chips-costume`, `grapes-costume` or `tourist`
   (`WEARS` in `src/library.js`: each is put together from the person's own rows, so it fits every
   person, and `npm run library -- outfits --look` shows them all to two readers who are not told
   their names, as the bank's pictures are).
