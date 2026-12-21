@@ -16,22 +16,22 @@
 {"name":"bell-pepper","says":"a pepper, the vegetable","words":["pepper","sweet pepper","capsicum","red pepper","pimiento"]}
 {"name":"garlic","says":"a bulb of garlic","words":["garlic bulb","head of garlic"]}
 {"name":"chilli","says":"a chilli pepper","words":["chili","chilli pepper","chili pepper","hot pepper","cayenne","cayenne pepper","jalapeno"]}
-{"name":"egg-box","says":"a box of eggs","words":["egg carton","box of eggs","half dozen eggs"]}
+{"name":"egg-box","says":"a box of eggs","words":["egg carton","box of eggs","half dozen eggs","carton of eggs"]}
 {"name":"cracked-egg","says":"an egg cracked open, with its yolk","words":["broken egg","raw egg","egg yolk","yolk"]}
-{"name":"block-of-cheese","says":"a block of cheese","words":["cheese","cheddar","hard cheese"]}
-{"name":"cheese-wedge","says":"a wedge of cheese with holes","words":["wedge of cheese","swiss cheese"]}
-{"name":"pat-of-butter","says":"a pat of butter","words":["butter","block of butter","stick of butter"]}
+{"name":"block-of-cheese","says":"a block of cheese","words":["cheese","cheddar","hard cheese","cheese block","slab of cheese"]}
+{"name":"cheese-wedge","says":"a wedge of cheese with holes","words":["wedge of cheese","swiss cheese","emmental","emmentaler","cheese with holes"]}
+{"name":"pat-of-butter","says":"a pat of butter","words":["butter","block of butter","stick of butter","butter pat","knob of butter"]}
 {"name":"sack-of-flour","says":"a sack of flour","words":["bag of flour","flour","flour sack","flour bag"]}
 {"name":"bag-of-sugar","says":"a bag of sugar","words":["sugar","sugar bag","packet of sugar"]}
-{"name":"sugar-bowl","says":"a sugar bowl with a spoon","words":["bowl of sugar"]}
-{"name":"sugar-cube","says":"a sugar cube","words":["sugar lump"]}
+{"name":"sugar-bowl","says":"a sugar bowl with a spoon","words":["bowl of sugar","sugar basin"]}
+{"name":"sugar-cube","says":"a sugar cube","words":["sugar lump","lump of sugar","cube of sugar"]}
 {"name":"salt-shaker","says":"a salt shaker","words":["salt cellar","salt pot","salt"]}
 {"name":"pepper-pot","says":"a pepper pot","words":["pepper shaker","ground pepper","pepper jar"]}
 {"name":"fish-fillet","says":"a fillet of fish","words":["fillet of fish","raw fish"]}
 {"name":"joint-of-meat","says":"a joint of meat","words":["roasting joint","meat","raw meat","beef joint","cut of meat","meat on bone","red meat","joint of beef"]}
 {"name":"steak","says":"a raw steak","words":["beef steak","raw steak"]}
-{"name":"raw-chicken","says":"a whole raw chicken","words":["whole chicken","chicken for roasting"]}
-{"name":"sausages","says":"a string of sausages","words":["sausage","bangers","link sausages","sausages ribbon","sliced sausage"]}
+{"name":"raw-chicken","says":"a whole raw chicken","words":["whole chicken","chicken for roasting","uncooked chicken","oven ready chicken"]}
+{"name":"sausages","says":"a string of sausages","words":["sausage","bangers","link sausages","sausages ribbon","sliced sausage","chain of sausages"]}
 {"name":"bacon","says":"a rasher of bacon","words":["rasher","bacon rasher","streaky bacon"]}
 {"name":"wheat","says":"an ear of wheat","words":["ear of wheat","wheat ear","wheat stalk"]}
 {"name":"rice","says":"a heap of rice grains","words":["rice grains","uncooked rice"]}
@@ -68,7 +68,7 @@
 {"name":"ginger","says":"a piece of root ginger","words":["root ginger","ginger root"]}
 {"name":"garlic-clove","says":"a clove of garlic","words":["clove of garlic"]}
 {"name":"peas","says":"a few peas","words":["green peas","garden peas"]}
-{"name":"green-beans","says":"a handful of green beans","words":["runner beans","french beans","string beans"]}
+{"name":"green-beans","says":"a handful of green beans","words":["runner beans","french beans","string beans","snap beans","fine beans"]}
 {"name":"lentils","says":"a scoop of lentils","words":[]}
 {"name":"chickpeas","says":"a scoop of chickpeas","words":["garbanzo beans","garbanzo"]}
 {"name":"kidney-beans","says":"a scoop of kidney beans","words":["red beans"]}
@@ -91,26 +91,26 @@
 {"name":"bunch-of-herbs","says":"a bunch of herbs","words":["herbs","fresh herbs","herbs bundle"]}
 {"name":"cinnamon-stick","says":"a cinnamon stick","words":["cinnamon"]}
 {"name":"spice-jar","says":"a jar of spice","words":["jar of spice","spices","spice pot","cool spices","hot spices"]}
-{"name":"cooking-oil","says":"a bottle of cooking oil","words":["vegetable oil","olive oil","bottle of oil","sunflower oil"]}
+{"name":"cooking-oil","says":"a bottle of cooking oil","words":["vegetable oil","olive oil","bottle of oil","sunflower oil","rapeseed oil"]}
 {"name":"vinegar","says":"a bottle of vinegar","words":["bottle of vinegar","malt vinegar","vinegar jar","vinegar bottle"]}
 {"name":"yeast","says":"a packet of yeast","words":["bakers yeast","dried yeast"]}
-{"name":"baking-soda","says":"a tub of baking soda","words":["bicarbonate of soda","bicarb","bicarb of soda"]}
+{"name":"baking-soda","says":"a tub of baking soda","words":["bicarbonate of soda","bicarb","bicarb of soda","sodium bicarbonate"]}
 {"name":"dough","says":"a ball of dough","words":["bread dough","ball of dough"]}
-{"name":"dried-pasta","says":"a few shapes of dried pasta","words":["pasta shapes","uncooked pasta"]}
+{"name":"dried-pasta","says":"a few shapes of dried pasta","words":["pasta shapes","uncooked pasta","dry pasta"]}
 {"name":"sack-of-rice","says":"a sack of rice","words":["bag of rice","rice sack"]}
 {"name":"sack-of-grain","says":"a sack of grain","words":["bag of grain","grain","grain sack"]}
 {"name":"sack-of-potatoes","says":"a sack of potatoes","words":["bag of potatoes","potato sack"]}
-{"name":"vegetable-box","says":"a box of vegetables","words":["veg box","box of vegetables","crate of vegetables"]}
+{"name":"vegetable-box","says":"a box of vegetables","words":["veg box","box of vegetables","crate of vegetables","veggie box"]}
 {"name":"fruit-bowl","says":"a bowl of fruit","words":["bowl of fruit"]}
 {"name":"apple-core","says":"an apple core","words":[]}
 {"name":"banana-skin","says":"a banana skin","words":["banana peel"]}
 {"name":"orange-slice","says":"a slice of orange","words":["orange segment","slice of orange"]}
 {"name":"lemon-slice","says":"a slice of lemon","words":["slice of lemon"]}
-{"name":"sliced-onion","says":"an onion cut in half","words":["onion half","cut onion"]}
-{"name":"mince","says":"a pack of minced meat","words":["minced beef","ground beef","minced meat"]}
+{"name":"sliced-onion","says":"an onion cut in half","words":["onion half","cut onion","halved onion"]}
+{"name":"mince","says":"a pack of minced meat","words":["minced beef","ground beef","minced meat","ground meat"]}
 {"name":"ham","says":"a leg of ham","words":["leg of ham","gammon","ham shank","jambon"]}
 {"name":"lamb-chop","says":"a raw lamb chop","words":["chop","pork chop","cutlet"]}
-{"name":"tofu","says":"a block of tofu","words":["bean curd"]}
+{"name":"tofu","says":"a block of tofu","words":["bean curd","soybean curd","soya bean curd"]}
 {"name":"cheese-wheel","says":"a whole wheel of cheese","words":["wheel of cheese","round of cheese"]}
 {"name":"mozzarella","says":"a ball of mozzarella","words":[]}
 {"name":"brie","says":"a round of brie with a slice cut out","words":[]}
@@ -125,7 +125,7 @@
 {"name":"papaya","says":"a papaya, cut in half","words":["pawpaw"]}
 {"name":"passion-fruit","says":"a passion fruit, cut in half","words":[]}
 {"name":"lychee","says":"a lychee","words":["litchi"]}
-{"name":"dragon-fruit","says":"a dragon fruit","words":["pitaya"]}
+{"name":"dragon-fruit","says":"a dragon fruit","words":["pitaya","pitahaya"]}
 {"name":"starfruit","says":"a starfruit","words":["carambola"]}
 {"name":"cranberries","says":"a few cranberries","words":["cranberry"]}
 {"name":"gooseberry","says":"a gooseberry","words":[]}
@@ -137,20 +137,20 @@
 {"name":"jackfruit","says":"a jackfruit","words":[]}
 {"name":"durian","says":"a durian","words":[]}
 {"name":"plantain","says":"a plantain, like a big green banana","words":["cooking banana"]}
-{"name":"butternut-squash","says":"a butternut squash","words":["squash","butternut","acorn squash"]}
+{"name":"butternut-squash","says":"a butternut squash","words":["squash","butternut","acorn squash","butternut pumpkin"]}
 {"name":"turnip","says":"a turnip","words":[]}
-{"name":"swede","says":"a swede, the vegetable","words":["rutabaga","neep"]}
+{"name":"swede","says":"a swede, the vegetable","words":["rutabaga","neep","swedish turnip"]}
 {"name":"parsnip","says":"a parsnip","words":[]}
 {"name":"yam","says":"a yam","words":[]}
 {"name":"cassava","says":"a cassava root","words":["manioc","yuca"]}
 {"name":"okra","says":"an okra pod","words":["ladies fingers","bhindi"]}
 {"name":"kale","says":"a bunch of kale","words":[]}
-{"name":"pak-choi","says":"a pak choi","words":["bok choy","pak choy"]}
+{"name":"pak-choi","says":"a pak choi","words":["bok choy","pak choy","bok choi"]}
 {"name":"brussels-sprout","says":"a Brussels sprout","words":["sprout","brussel sprout"]}
 {"name":"asparagus","says":"a few spears of asparagus","words":["garden asparagus"]}
 {"name":"artichoke","says":"an artichoke","words":["globe artichoke"]}
 {"name":"fennel","says":"a fennel bulb","words":[]}
-{"name":"broad-beans","says":"a broad bean pod","words":["fava beans","broad bean"]}
+{"name":"broad-beans","says":"a broad bean pod","words":["fava beans","broad bean","faba bean"]}
 {"name":"soya-beans","says":"a pod of soya beans","words":["soybeans","edamame"]}
 {"name":"sprouting-potato","says":"a potato with sprouts growing","words":["sprouted potato"]}
 {"name":"pistachio","says":"a pistachio","words":[]}
@@ -178,21 +178,21 @@
 {"name":"chard","says":"some big green leaves with bright red stalks","words":["swiss chard"]}
 {"name":"chicory","says":"a tight pointed head of pale leaves with yellow tips","words":["endive","belgian endive","witloof"]}
 {"name":"coconut-shell","says":"an empty brown hairy half of a coconut","words":[]}
-{"name":"corn-kernel","says":"a single yellow seed of sweetcorn","words":["sweetcorn kernel","maize kernel"]}
+{"name":"corn-kernel","says":"a single yellow seed of sweetcorn","words":["sweetcorn kernel","maize kernel","kernel of corn"]}
 {"name":"egg-white","says":"a puddle of clear runny egg with no yolk","words":["albumen"]}
-{"name":"flat-peach","says":"a squashed round peach with a dip in the middle","words":["doughnut peach","donut peach","saturn peach"]}
+{"name":"flat-peach","says":"a squashed round peach with a dip in the middle","words":["doughnut peach","donut peach","saturn peach","saucer peach"]}
 {"name":"food-basket","says":"a basket full of bread, fruit and vegetables","words":["basket of food"]}
 {"name":"fresh-fish","says":"a silvery raw fish lying on a bed of ice","words":["fish on ice","wet fish"]}
 {"name":"fruit","says":"some mixed fruit with an apple, a banana and grapes","words":[]}
 {"name":"fruit-crate","says":"a wooden crate piled with colourful fruit","words":["crate of fruit","box of fruit"]}
-{"name":"goji-berry","says":"some small long red berries","words":["wolfberry"]}
+{"name":"goji-berry","says":"some small long red berries","words":["wolfberry","goji"]}
 {"name":"gourd","says":"a bumpy bottle shaped gourd with a thin curved neck","words":[]}
-{"name":"greens","says":"some green vegetables with leaves and stalks","words":["green vegetables","green veg","leafy greens","leafy green","leaf vegetables"]}
-{"name":"milk-drop","says":"a single white drop of milk","words":["drop of milk"]}
-{"name":"oily-fish","says":"a shiny blue and silver fish on a plate","words":["oil rich fish"]}
+{"name":"greens","says":"some green vegetables with leaves and stalks","words":["green vegetables","green veg","leafy greens","leafy green","leaf vegetables","leafy vegetables","leafy veg"]}
+{"name":"milk-drop","says":"a single white drop of milk","words":["drop of milk","milk droplet","droplet of milk"]}
+{"name":"oily-fish","says":"a shiny blue and silver fish on a plate","words":["oil rich fish","fatty fish"]}
 {"name":"persimmon","says":"a round orange persimmon with a flat leafy cap","words":["sharon fruit","kaki"]}
 {"name":"pine-nut","says":"some small pale teardrop shaped pine nuts","words":["pine kernel","pignoli"]}
-{"name":"pomegranate-seed","says":"some shiny ruby-red pomegranate seeds","words":["pomegranate aril"]}
+{"name":"pomegranate-seed","says":"some shiny ruby-red pomegranate seeds","words":["pomegranate aril","pomegranate pip"]}
 {"name":"pomelo","says":"a very big pale green citrus fruit with thick skin","words":["pummelo","shaddock"]}
 {"name":"pork","says":"a pink slab of pig meat with a strip of white fat","words":["pork meat","pig meat"]}
 {"name":"pumpkin-seed","says":"some flat pale oval seeds from a pumpkin","words":["pumpkin seeds","pumpkin pip","pepita"]}
@@ -202,7 +202,7 @@
 {"name":"seafood","says":"some seafood with a prawn, a fish and shellfish","words":["shellfish"]}
 {"name":"truffle","says":"a knobbly dark fungus cut to show its marbled inside","words":["black truffle"]}
 {"name":"vegetable","says":"a pile of different fresh vegetables","words":["vegetables","veg","veggies"]}
-{"name":"white-radish","says":"a long thick white radish with green leaves","words":["daikon","mooli"]}
+{"name":"white-radish","says":"a long thick white radish with green leaves","words":["daikon","mooli","japanese radish"]}
 {"name":"apple-slice","says":"a slice of apple with its skin","words":["slice of apple","cut apple"]}
 {"name":"tomato-juice","says":"a glass of red tomato juice with a celery stick","words":["glass of tomato juice"]}
 {"name":"guava","says":"a green fruit cut open to show pink inside","words":[]}

@@ -58,7 +58,7 @@
 {"name":"baseball-glove","says":"a baseball glove","words":["baseball mitt","catchers mitt"]}
 {"name":"american-football","says":"an American football","words":["gridiron ball","american football ball"]}
 {"name":"hockey-stick","says":"a hockey stick","words":["field hockey","hockey"]}
-{"name":"hockey-puck","says":"an ice hockey puck","words":["puck"]}
+{"name":"hockey-puck","says":"an ice hockey puck","words":["puck","ice hockey puck"]}
 {"name":"shuttlecock","says":"a shuttlecock","words":["badminton birdie","birdie"]}
 {"name":"badminton-racket","says":"a badminton racket","words":["badminton racquet","badminton"]}
 {"name":"table-tennis-bat","says":"a table tennis bat","words":["ping pong bat","table tennis paddle","ping pong paddle","ping pong","table tennis racket"]}

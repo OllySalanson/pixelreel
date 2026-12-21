@@ -91,7 +91,7 @@
 {"name":"clock-tower","says":"a clock tower","words":["big clock tower"]}
 {"name":"bell-tower","says":"a bell tower","words":["belfry","campanile"]}
 {"name":"watchtower","says":"a watchtower","words":["lookout tower","guard tower","guarded tower"]}
-{"name":"castle-wall","says":"a castle wall with battlements","words":["battlements","rampart","city wall","fortified wall","defensive wall","rempart"]}
+{"name":"castle-wall","says":"a castle wall with battlements","words":["battlements","rampart","city wall","fortified wall","defensive wall","rempart","fortress wall"]}
 {"name":"castle-ruin","says":"a ruined castle","words":["ruin","ruined castle","ruined building"]}
 {"name":"fort","says":"a wooden fort","words":["stockade","stronghold","locked fortress","military fort"]}
 {"name":"factory-chimney","says":"a tall factory chimney with smoke","words":["smokestack","chimney stack"]}
@@ -225,7 +225,7 @@
 {"name":"pigeon-loft","says":"a wooden shed with little openings and pigeons on it","words":["pigeon house","pigeon coop","dovecote"]}
 {"name":"planetarium","says":"a domed building with stars and planets","words":[]}
 {"name":"porch","says":"a little roofed entrance in front of a door","words":[]}
-{"name":"radio-mast","says":"a tall metal tower sending out radio waves","words":["radio tower","transmitting aerial","tv mast","tv tower","television mast","television tower"]}
+{"name":"radio-mast","says":"a tall metal tower sending out radio waves","words":["radio tower","transmitting aerial","tv mast","tv tower","television mast","television tower","broadcast tower"]}
 {"name":"ranch-house","says":"a long low house with a porch and a wooden fence","words":["ranch home"]}
 {"name":"saloon","says":"a wooden wild west building with swinging doors","words":[]}
 {"name":"saloon-doors","says":"some short wooden swinging doors","words":["swing doors","batwing doors"]}

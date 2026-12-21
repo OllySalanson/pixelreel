@@ -13,7 +13,7 @@
 {"name":"no-entry-sign","says":"a no entry sign","words":["no entry","prohibited","blocked sign"]}
 {"name":"target","says":"a target with a bullseye","words":["bullseye","archery target","target arrows","target poster","target shot","target mark"]}
 {"name":"thought-bubble","says":"a thought bubble","words":["thinking bubble","thought cloud"]}
-{"name":"thumbs-up","says":"a thumbs up","words":["thumb up"]}
+{"name":"thumbs-up","says":"a thumbs up","words":["thumb up","thumbs up sign"]}
 {"name":"thumbs-down","says":"a thumbs down","words":["thumb down"]}
 {"name":"handshake","says":"a handshake","words":["shaking hands"]}
 {"name":"peace-dove","says":"a dove with an olive branch","words":["dove of peace"]}
@@ -68,7 +68,7 @@
 {"name":"cone-shape","says":"a cone","words":[]}
 {"name":"zigzag","says":"a zigzag line","words":[]}
 {"name":"infinity-sign","says":"an infinity sign","words":["infinity","infinity symbol"]}
-{"name":"hashtag","says":"a hash sign","words":["hash","hash sign","number sign"]}
+{"name":"hashtag","says":"a hash sign","words":["hash","hash sign","number sign","hashtag sign"]}
 {"name":"at-sign","says":"an at sign","words":["at symbol","at"]}
 {"name":"fire-exit-sign","says":"a green fire exit sign","words":["exit sign","emergency exit sign","fire exit","exit"]}
 {"name":"toilet-sign","says":"a toilets sign","words":["toilets sign","restroom sign","wc sign","loo sign","men s room"]}
@@ -83,12 +83,12 @@
 {"name":"scales-of-justice","says":"the scales of justice","words":["justice scales"]}
 {"name":"female-sign","says":"the sign for female","words":["female symbol","venus sign","gender female"]}
 {"name":"male-sign","says":"the sign for male","words":["male symbol","mars sign","gender male","male"]}
-{"name":"rainbow-flag","says":"a rainbow flag","words":["pride flag"]}
+{"name":"rainbow-flag","says":"a rainbow flag","words":["pride flag","rainbow pride flag"]}
 {"name":"broken-chain","says":"a broken chain","words":["snapped chain"]}
 {"name":"qr-code","says":"a QR code","words":["qr"]}
 {"name":"compass-rose","says":"a compass rose showing north, south, east and west","words":["north arrow","compass points"]}
 {"name":"christian-cross","says":"a Christian cross","words":["latin cross"]}
-{"name":"crescent-and-star","says":"a crescent moon and star","words":["star and crescent","islamic crescent"]}
+{"name":"crescent-and-star","says":"a crescent moon and star","words":["star and crescent","islamic crescent","crescent moon and star"]}
 {"name":"star-of-david","says":"a Star of David","words":["jewish star","magen david","of david"]}
 {"name":"om-symbol","says":"an Om symbol","words":["om","aum","om sign"]}
 {"name":"dharma-wheel","says":"a dharma wheel with eight spokes","words":["wheel of dharma","dharmachakra","buddhist wheel"]}

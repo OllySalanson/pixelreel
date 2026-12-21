@@ -81,7 +81,7 @@
 {"name":"time-clock","says":"a clocking-in machine with a card going in","words":["clocking in machine","punch clock","clock in machine","time recorder"]}
 {"name":"spreadsheet","says":"a spreadsheet: a grid of rows and columns","words":["data table","budget sheet","table of figures","worksheet grid"]}
 {"name":"ledger","says":"an accounts ledger book with columns","words":["account book","accounts book","cash book","bookkeeping book","record book","logbook"]}
-{"name":"bank-book","says":"a savings account book","words":["passbook","savings book","building society book"]}
+{"name":"bank-book","says":"a savings account book","words":["passbook","savings book","building society book","bank passbook"]}
 {"name":"signature","says":"a signature on a dotted line","words":["autograph","signed line","sign here line","signing"]}
 {"name":"ballot-paper","says":"a ballot paper with a cross in one box","words":["voting slip","ballot","voting paper","vote","voting form","ballot slip"]}
 {"name":"polling-booth","says":"a polling booth with a pencil on a string","words":["voting booth","polling station booth","election booth"]}
@@ -89,7 +89,7 @@
 {"name":"handcuffs","says":"a pair of handcuffs","words":["cuffs","police handcuffs"]}
 {"name":"prison-bars","says":"a barred prison cell window","words":["jail bars","cell window","cell bars","behind bars","prison cell"]}
 {"name":"law-book","says":"a thick law book","words":["book of law","statute book","legal book","rule book"]}
-{"name":"warehouse-shelving","says":"a tall warehouse rack stacked with boxes","words":["warehouse racking","pallet racking","storage racks","warehouse shelves"]}
+{"name":"warehouse-shelving","says":"a tall warehouse rack stacked with boxes","words":["warehouse racking","pallet racking","storage racks","warehouse shelves","warehouse shelf"]}
 {"name":"sack-truck","says":"a sack truck carrying boxes","words":["hand truck","sack barrow","hand trolley"]}
 {"name":"barrel","says":"a wooden barrel with metal hoops","words":["wooden barrel","cask","barrell","barrells","cellar barrels","keg"]}
 {"name":"courier-bag","says":"a big square delivery backpack","words":["delivery bag","food delivery bag","delivery backpack","insulated delivery bag"]}

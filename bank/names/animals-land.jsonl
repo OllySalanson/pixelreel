@@ -82,7 +82,7 @@
 {"name":"alligator","says":"an alligator","words":["gator","american alligator"]}
 {"name":"cobra","says":"a cobra with its hood up","words":["indian cobra"]}
 {"name":"hatching-chick","says":"a chick hatching from an egg","words":["hatching egg","chick hatching","egg hatching"]}
-{"name":"antler","says":"a deer's antler","words":["antlers","deer antler"]}
+{"name":"antler","says":"a deer's antler","words":["antlers","deer antler","fallen antler"]}
 {"name":"tusk","says":"an elephant's tusk","words":["elephant tusk","ivory tusk","boar tusks"]}
 {"name":"hoof","says":"an animal's hoof","words":["hooves","horse hoof"]}
 {"name":"paw","says":"an animal's paw","words":["dog paw","cat paw"]}

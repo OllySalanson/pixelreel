@@ -257,7 +257,7 @@
 {"name":"loafer","says":"a leather slip-on shoe with a strap across the top","words":["loafers"]}
 {"name":"locket","says":"a little case on a chain that opens to hold a picture","words":[]}
 {"name":"loincloth","says":"a small cloth worn round the hips","words":[]}
-{"name":"lucky-charm","says":"a small trinket with a clover for good luck","words":["charm","amulet"]}
+{"name":"lucky-charm","says":"a small trinket with a clover for good luck","words":["charm","amulet","talisman"]}
 {"name":"mayors-chain","says":"a heavy gold chain with a big medal","words":["mayoral chain","chain of office"]}
 {"name":"mexican-dress","says":"a wide swirling dress with bright ribbons and flowers","words":[]}
 {"name":"mitre","says":"a tall pointed hat that a bishop wears","words":["miter","bishops hat"]}

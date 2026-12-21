@@ -6,7 +6,7 @@
 {"name":"atom","says":"an atom","words":["atom core","atom model","atom symbol","gas atom","chlorine atom"]}
 {"name":"molecule","says":"a molecule","words":["molecules"]}
 {"name":"circuit","says":"a battery, wires and a bulb joined in a circuit","words":["electric circuit","simple circuit","battery and bulb"]}
-{"name":"prism","says":"a glass prism splitting light","words":[]}
+{"name":"prism","says":"a glass prism splitting light","words":["glass prism"]}
 {"name":"lens","says":"a glass lens","words":["convex lens","lens convex","spectacle lenses"]}
 {"name":"bunsen-burner","says":"a Bunsen burner","words":["gas burner"]}
 {"name":"petri-dish","says":"a petri dish","words":["culture dish","agar plate"]}

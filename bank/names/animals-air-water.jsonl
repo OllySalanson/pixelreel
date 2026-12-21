@@ -171,7 +171,7 @@
 {"name":"anglerfish","says":"an anglerfish with its light","words":[]}
 {"name":"flying-fish","says":"a flying fish","words":[]}
 {"name":"piranha","says":"a piranha","words":[]}
-{"name":"koi","says":"a koi carp","words":["koi carp"]}
+{"name":"koi","says":"a koi carp","words":["koi carp","koi fish"]}
 {"name":"angelfish","says":"a striped angelfish","words":[]}
 {"name":"flatfish","says":"a flatfish","words":[]}
 {"name":"catfish","says":"a catfish with whiskers","words":[]}

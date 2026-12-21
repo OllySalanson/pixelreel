@@ -15,60 +15,60 @@
 {"name":"bucket","says":"a bucket","words":["pail","mop bucket","metal bucket"]}
 {"name":"broom","says":"a broom","words":["sweeping brush","yard brush"]}
 {"name":"vacuum-cleaner","says":"a vacuum cleaner","words":["upright vacuum","hoover vacuum"]}
-{"name":"wheelie-bin","says":"a wheelie bin","words":["wheely bin","wheeled bin","outside bin","bin cart"]}
+{"name":"wheelie-bin","says":"a wheelie bin","words":["wheely bin","wheeled bin","outside bin","bin cart","garbage cart"]}
 {"name":"fence","says":"a garden fence","words":["garden fence","fence panel","wooden fence","picket fence","spiked fence","split rail fence","stakes fence","border fence"]}
 {"name":"gate","says":"a garden gate","words":["garden gate","front gate"]}
 {"name":"garden-shed","says":"a garden shed","words":["shed","tool shed"]}
 {"name":"cot","says":"a baby's cot","words":["crib","baby bed","infant bed"]}
 {"name":"pram","says":"a pram","words":["baby carriage","perambulator"]}
 {"name":"pushchair","says":"a pushchair","words":["buggy","stroller","baby buggy","pushchair buggy"]}
-{"name":"shower-head","says":"a shower head","words":[]}
+{"name":"shower-head","says":"a shower head","words":["shower rose"]}
 {"name":"toilet-roll","says":"a toilet roll","words":["toilet paper","loo roll","toilet tissue","bathroom tissue"]}
 {"name":"toilet-cistern","says":"a toilet cistern","words":["cistern","toilet tank"]}
 {"name":"toilet-brush","says":"a toilet brush","words":["loo brush"]}
-{"name":"plunger","says":"a plunger","words":["sink plunger","toilet plunger"]}
+{"name":"plunger","says":"a plunger","words":["sink plunger","toilet plunger","plumbers helper"]}
 {"name":"bath-mat","says":"a bath mat","words":["bathroom mat"]}
-{"name":"bath-plug","says":"a bath plug on its chain","words":["sink plug","rubber plug"]}
-{"name":"plughole","says":"a plughole","words":["sink drain"]}
+{"name":"bath-plug","says":"a bath plug on its chain","words":["sink plug","rubber plug","bath stopper","plug and chain"]}
+{"name":"plughole","says":"a plughole","words":["sink drain","bath drain","bathtub drain"]}
 {"name":"u-bend","says":"a U-bend pipe under a basin","words":["sink trap","waste trap","p trap","u bend pipe"]}
 {"name":"shower-curtain","says":"a shower curtain","words":[]}
 {"name":"towel-rail","says":"a towel rail","words":["towel rack","heated towel rail","towel bar"]}
 {"name":"soap-dispenser","says":"a soap dispenser with a pump","words":["hand wash","liquid soap","soap pump","hand soap"]}
 {"name":"shampoo-bottle","says":"a bottle of shampoo","words":["shampoo","bottle of shampoo"]}
 {"name":"sponge","says":"a sponge","words":["bath sponge","cleaning sponge"]}
-{"name":"flannel","says":"a flannel","words":["face cloth","washcloth","face flannel","face towel","warm flannel"]}
+{"name":"flannel","says":"a flannel","words":["face cloth","washcloth","face flannel","face towel","warm flannel","washrag"]}
 {"name":"bathroom-scales","says":"a set of bathroom scales","words":["weighing scales","bathroom scale","body scales","metal scales","weight scale"]}
 {"name":"bathroom-cabinet","says":"a bathroom cabinet","words":["medicine cabinet","medicine cupboard","medicine chest"]}
 {"name":"bidet","says":"a bidet","words":[]}
 {"name":"hairbrush","says":"a hairbrush","words":[]}
 {"name":"comb","says":"a comb","words":["hair comb"]}
-{"name":"hairdryer","says":"a hairdryer","words":["blow dryer","hair drier"]}
+{"name":"hairdryer","says":"a hairdryer","words":["blow dryer","hair drier","blow drier"]}
 {"name":"razor","says":"a razor","words":["shaving razor","shaver"]}
 {"name":"deodorant","says":"a deodorant","words":["antiperspirant","deodorant spray","roll on"]}
 {"name":"perfume-bottle","says":"a bottle of perfume","words":["perfume","scent bottle","bottle of perfume","delicate perfume","fragrance"]}
 {"name":"lipstick","says":"a lipstick","words":[]}
-{"name":"nail-varnish","says":"a bottle of nail varnish","words":["nail polish","nail lacquer"]}
+{"name":"nail-varnish","says":"a bottle of nail varnish","words":["nail polish","nail lacquer","nail enamel"]}
 {"name":"dustpan-and-brush","says":"a dustpan and brush","words":["dustpan"]}
 {"name":"duster","says":"a feather duster","words":["feather duster"]}
 {"name":"cleaning-cloth","says":"a cleaning cloth","words":["cloth","rag","wiping cloth","oily rag","beggars rags","rags"]}
 {"name":"spray-bottle","says":"a spray bottle of cleaner","words":["cleaning spray","spray cleaner","trigger spray","atomiser","atomizer","cleaning products","cleanser","cleansing agent"]}
 {"name":"bleach-bottle","says":"a bottle of bleach","words":["bleach","bottle of bleach"]}
 {"name":"scrubbing-brush","says":"a scrubbing brush","words":["scrub brush"]}
-{"name":"rubber-gloves","says":"a pair of rubber gloves","words":["washing up gloves","cleaning gloves"]}
+{"name":"rubber-gloves","says":"a pair of rubber gloves","words":["washing up gloves","cleaning gloves","dishwashing gloves","household gloves"]}
 {"name":"squeegee","says":"a squeegee","words":["window squeegee","window wiper"]}
 {"name":"robot-vacuum","says":"a robot vacuum cleaner","words":["robotic vacuum","robovac","robot cleaner"]}
 {"name":"recycling-bin","says":"a recycling bin","words":["recycling box","recycle bin"]}
 {"name":"mousetrap","says":"a mousetrap","words":[]}
 {"name":"fly-swatter","says":"a fly swatter","words":["fly swat"]}
-{"name":"laundry-basket","says":"a laundry basket","words":["washing basket","linen basket","laundry hamper","clothes basket","clothes hamper"]}
+{"name":"laundry-basket","says":"a laundry basket","words":["washing basket","linen basket","laundry hamper","clothes basket","clothes hamper","wash basket"]}
 {"name":"washing-line","says":"a washing line with clothes on it","words":["clothes line","laundry line"]}
-{"name":"rotary-airer","says":"a rotary washing line","words":["rotary washing line","rotary dryer","whirligig"]}
-{"name":"clothes-peg","says":"a clothes peg","words":["peg","clothespin"]}
+{"name":"rotary-airer","says":"a rotary washing line","words":["rotary washing line","rotary dryer","whirligig","rotary clothesline"]}
+{"name":"clothes-peg","says":"a clothes peg","words":["peg","clothespin","washing peg","laundry peg"]}
 {"name":"clothes-airer","says":"a clothes airer","words":["clothes horse","drying rack","airer"]}
-{"name":"tumble-dryer","says":"a tumble dryer","words":["dryer","clothes dryer","tumble drier"]}
-{"name":"clothes-iron","says":"an iron for pressing clothes","words":["steam iron","smoothing iron"]}
+{"name":"tumble-dryer","says":"a tumble dryer","words":["dryer","clothes dryer","tumble drier","clothes drier"]}
+{"name":"clothes-iron","says":"an iron for pressing clothes","words":["steam iron","smoothing iron","electric iron"]}
 {"name":"ironing-board","says":"an ironing board","words":[]}
-{"name":"washing-powder","says":"a box of washing powder","words":["laundry detergent","soap powder","detergent"]}
+{"name":"washing-powder","says":"a box of washing powder","words":["laundry detergent","soap powder","detergent","laundry powder"]}
 {"name":"coat-hanger","says":"a coat hanger","words":["hanger","clothes hanger","dress hanger"]}
 {"name":"stool","says":"a stool","words":["wooden stool"]}
 {"name":"rocking-chair","says":"a rocking chair","words":["rocker"]}
@@ -91,7 +91,7 @@
 {"name":"cushion","says":"a cushion","words":["scatter cushion","throw pillow"]}
 {"name":"hot-water-bottle","says":"a hot water bottle","words":[]}
 {"name":"alarm-clock","says":"an alarm clock with two bells","words":["bedside clock","ringing alarm"]}
-{"name":"coat-stand","says":"a coat stand","words":["hat stand","coat rack","hatrack"]}
+{"name":"coat-stand","says":"a coat stand","words":["hat stand","coat rack","hatrack","coat tree"]}
 {"name":"coat-hooks","says":"a row of coat hooks","words":["coat hook","coat pegs"]}
 {"name":"shoe-rack","says":"a shoe rack","words":[]}
 {"name":"storage-box","says":"a plastic storage box with a lid","words":["storage tub","plastic box","storage crate"]}
@@ -103,54 +103,54 @@
 {"name":"vase","says":"a vase","words":["flower vase","column vase","porcelain vase"]}
 {"name":"doormat","says":"a doormat","words":["welcome mat"]}
 {"name":"doorbell","says":"a doorbell","words":["bell push"]}
-{"name":"letterbox","says":"a letterbox in a door","words":["mail slot","letter flap","closed mailbox with lowered flag","closed mailbox with raised flag"]}
+{"name":"letterbox","says":"a letterbox in a door","words":["mail slot","letter flap","closed mailbox with lowered flag","closed mailbox with raised flag","letter slot"]}
 {"name":"door-knocker","says":"a door knocker","words":["knocker"]}
 {"name":"keyhole","says":"a keyhole","words":[]}
 {"name":"smoke-alarm","says":"a smoke alarm","words":["smoke detector","fire alarm","alarm smoke"]}
 {"name":"carbon-monoxide-alarm","says":"a carbon monoxide alarm","words":["carbon monoxide detector","co alarm","co detector"]}
-{"name":"burglar-alarm","says":"a burglar alarm box on a wall","words":["house alarm","alarm box","security alarm"]}
+{"name":"burglar-alarm","says":"a burglar alarm box on a wall","words":["house alarm","alarm box","security alarm","intruder alarm"]}
 {"name":"electric-fan","says":"an electric fan","words":["desk fan","pedestal fan","cooling fan","fan","mechanical fan"]}
 {"name":"ceiling-fan","says":"a ceiling fan","words":[]}
-{"name":"draught-excluder","says":"a draught excluder along the foot of a door","words":["draft excluder","draught stopper","door snake"]}
-{"name":"mould-patch","says":"a patch of black mould on a wall","words":["black mould","mold patch","damp patch"]}
+{"name":"draught-excluder","says":"a draught excluder along the foot of a door","words":["draft excluder","draught stopper","door snake","draft stopper"]}
+{"name":"mould-patch","says":"a patch of black mould on a wall","words":["black mould","mold patch","damp patch","black mold","mouldy wall","moldy wall"]}
 {"name":"dehumidifier","says":"a dehumidifier","words":[]}
-{"name":"loft-hatch","says":"a loft hatch with its ladder down","words":["loft ladder","attic hatch","attic ladder"]}
+{"name":"loft-hatch","says":"a loft hatch with its ladder down","words":["loft ladder","attic hatch","attic ladder","loft trapdoor","attic trapdoor"]}
 {"name":"floor-lamp","says":"a floor lamp","words":["standard lamp","standing lamp"]}
-{"name":"desk-lamp","says":"a desk lamp with a bendy arm","words":["reading lamp","angle lamp","flexible lamp"]}
-{"name":"ceiling-light","says":"a ceiling light","words":["pendant light","hanging light","overhead light"]}
-{"name":"lampshade","says":"a lampshade","words":[]}
+{"name":"desk-lamp","says":"a desk lamp with a bendy arm","words":["reading lamp","angle lamp","flexible lamp","desk light","study lamp"]}
+{"name":"ceiling-light","says":"a ceiling light","words":["pendant light","hanging light","overhead light","ceiling lamp"]}
+{"name":"lampshade","says":"a lampshade","words":["light shade"]}
 {"name":"chandelier","says":"a chandelier","words":[]}
 {"name":"candle","says":"a candle","words":["lit candle","wax candle","candle flame","candlebright"]}
 {"name":"candlestick","says":"a candle in a candlestick","words":["candle holder","candlestick holder"]}
-{"name":"fairy-lights","says":"a string of fairy lights","words":["string lights","christmas lights","string of lights"]}
+{"name":"fairy-lights","says":"a string of fairy lights","words":["string lights","christmas lights","string of lights","twinkle lights","twinkly lights","holiday lights"]}
 {"name":"night-light","says":"a night light","words":[]}
 {"name":"strip-light","says":"a strip light","words":["fluorescent tube","tube light","fluorescent light","light tube"]}
 {"name":"lit-match","says":"a match","words":["match head","match tip","burning match"]}
 {"name":"high-chair","says":"a high chair","words":["baby chair","feeding chair"]}
-{"name":"baby-bottle","says":"a baby's bottle","words":["feeding bottle","babys bottle"]}
+{"name":"baby-bottle","says":"a baby's bottle","words":["feeding bottle","babys bottle","nursing bottle"]}
 {"name":"dummy","says":"a baby's dummy","words":["pacifier","soother"]}
 {"name":"nappy","says":"a nappy","words":["diaper"]}
-{"name":"changing-mat","says":"a changing mat","words":["nappy changing mat","changing pad"]}
-{"name":"baby-monitor","says":"a baby monitor","words":[]}
+{"name":"changing-mat","says":"a changing mat","words":["nappy changing mat","changing pad","change mat","change pad"]}
+{"name":"baby-monitor","says":"a baby monitor","words":["nursery monitor"]}
 {"name":"potty","says":"a potty","words":["childs potty","potty chair"]}
-{"name":"baby-bath","says":"a baby bath","words":[]}
+{"name":"baby-bath","says":"a baby bath","words":["baby bathtub","baby tub","infant bath","infant tub"]}
 {"name":"bib","says":"a bib","words":["babys bib"]}
 {"name":"rattle","says":"a baby's rattle","words":["baby rattle"]}
-{"name":"moses-basket","says":"a Moses basket","words":["bassinet","baby basket"]}
-{"name":"cot-mobile","says":"a mobile that hangs over a cot","words":["baby mobile","hanging mobile","crib mobile"]}
+{"name":"moses-basket","says":"a Moses basket","words":["bassinet","baby basket","bassinette"]}
+{"name":"cot-mobile","says":"a mobile that hangs over a cot","words":["baby mobile","hanging mobile","crib mobile","nursery mobile"]}
 {"name":"baby-carrier","says":"a baby carrier","words":["baby sling","papoose"]}
-{"name":"baby-car-seat","says":"a baby car seat","words":["infant car seat","car seat"]}
+{"name":"baby-car-seat","says":"a baby car seat","words":["infant car seat","car seat","baby capsule"]}
 {"name":"stair-gate","says":"a stair gate","words":["baby gate","safety gate"]}
 {"name":"playpen","says":"a playpen","words":[]}
-{"name":"sippy-cup","says":"a sippy cup","words":["toddler cup","trainer cup"]}
-{"name":"wet-wipes","says":"a pack of wet wipes","words":["baby wipes","wipes"]}
+{"name":"sippy-cup","says":"a sippy cup","words":["toddler cup","trainer cup","training cup","toddler beaker"]}
+{"name":"wet-wipes","says":"a pack of wet wipes","words":["baby wipes","wipes","moist wipes","moist towelettes"]}
 {"name":"teething-ring","says":"a teething ring","words":["teether"]}
-{"name":"baby-bouncer","says":"a baby bouncer","words":["bouncy chair","baby rocker"]}
+{"name":"baby-bouncer","says":"a baby bouncer","words":["bouncy chair","baby rocker","bouncy seat","infant bouncer"]}
 {"name":"breast-pump","says":"a breast pump","words":[]}
-{"name":"baby-formula","says":"a tin of baby formula","words":["formula milk","baby milk","infant formula"]}
-{"name":"play-mat","says":"a baby's play mat","words":["baby gym","activity mat"]}
-{"name":"compost-bin","says":"a compost bin","words":["composter"]}
-{"name":"water-butt","says":"a water butt","words":["rain barrel","rainwater barrel"]}
+{"name":"baby-formula","says":"a tin of baby formula","words":["formula milk","baby milk","infant formula","formula tin"]}
+{"name":"play-mat","says":"a baby's play mat","words":["baby gym","activity mat","play gym","activity gym"]}
+{"name":"compost-bin","says":"a compost bin","words":["composter","composting bin"]}
+{"name":"water-butt","says":"a water butt","words":["rain barrel","rainwater barrel","rain butt","rainwater butt"]}
 {"name":"barbecue","says":"a barbecue","words":["bbq","barbeque","grill","metal grill"]}
 {"name":"garden-table","says":"a garden table","words":["patio table","outdoor table"]}
 {"name":"garden-gnome","says":"a garden gnome","words":["gnome","bad gnome"]}
@@ -159,143 +159,143 @@
 {"name":"raised-bed","says":"a raised bed for growing vegetables","words":["vegetable bed","raised planter","vegetable patch","veg patch"]}
 {"name":"bird-bath","says":"a bird bath","words":[]}
 {"name":"bird-table","says":"a bird table","words":[]}
-{"name":"bird-feeder","says":"a hanging bird feeder","words":["seed feeder","nut feeder"]}
-{"name":"window-box","says":"a window box of flowers","words":["flower box"]}
+{"name":"bird-feeder","says":"a hanging bird feeder","words":["seed feeder","nut feeder","hanging feeder"]}
+{"name":"window-box","says":"a window box of flowers","words":["flower box","window planter"]}
 {"name":"hanging-basket","says":"a hanging basket of flowers","words":[]}
 {"name":"trellis","says":"a garden trellis","words":[]}
-{"name":"gutter","says":"a gutter along a roof","words":["guttering","rain gutter"]}
+{"name":"gutter","says":"a gutter along a roof","words":["guttering","rain gutter","eavestrough"]}
 {"name":"garage-door","says":"a garage door","words":[]}
 {"name":"dog-bed","says":"a dog bed","words":["pet bed","dog basket"]}
-{"name":"pet-bowl","says":"a pet's food bowl","words":["dog bowl","food bowl","pet dish","food dish"]}
+{"name":"pet-bowl","says":"a pet's food bowl","words":["dog bowl","food bowl","pet dish","food dish","cat bowl","dog dish","cat dish"]}
 {"name":"dog-lead","says":"a dog lead","words":["leash","dog leash"]}
 {"name":"pet-collar","says":"a pet collar","words":["dog collar","cat collar"]}
-{"name":"cat-flap","says":"a cat flap","words":["pet door","cat door"]}
-{"name":"litter-tray","says":"a cat litter tray","words":["litter box","cat litter"]}
+{"name":"cat-flap","says":"a cat flap","words":["pet door","cat door","pet flap"]}
+{"name":"litter-tray","says":"a cat litter tray","words":["litter box","cat litter","litter pan"]}
 {"name":"scratching-post","says":"a cat scratching post","words":["scratch post","cat tree","cat furniture"]}
 {"name":"pet-carrier","says":"a pet carrier","words":["cat carrier","cat basket","pet crate"]}
-{"name":"bird-cage","says":"a bird cage","words":[]}
+{"name":"bird-cage","says":"a bird cage","words":["budgie cage","canary cage"]}
 {"name":"rabbit-hutch","says":"a rabbit hutch","words":["hutch"]}
-{"name":"hamster-wheel","says":"a hamster wheel","words":["exercise wheel"]}
+{"name":"hamster-wheel","says":"a hamster wheel","words":["exercise wheel","running wheel"]}
 {"name":"pet-food-tin","says":"a tin of pet food","words":["pet food","dog food","cat food","tin of dog food"]}
 {"name":"chew-toy","says":"a dog's chew toy","words":["dog toy","dog chew"]}
 {"name":"christmas-tree","says":"a decorated Christmas tree","words":["xmas tree"]}
-{"name":"bauble","says":"a Christmas bauble","words":["christmas ball","tree ornament","tree decoration"]}
+{"name":"bauble","says":"a Christmas bauble","words":["christmas ball","tree ornament","tree decoration","christmas ornament","christmas bauble"]}
 {"name":"wreath","says":"a wreath for a door","words":["door wreath","christmas wreath"]}
 {"name":"christmas-stocking","says":"a Christmas stocking","words":["stocking"]}
 {"name":"christmas-cracker","says":"a Christmas cracker","words":["party cracker"]}
 {"name":"advent-calendar","says":"an advent calendar with little doors","words":[]}
-{"name":"menorah","says":"a Hanukkah menorah with nine candles","words":["hanukkiah","hanukkah candlestick","chanukiah"]}
-{"name":"diya","says":"a small clay oil lamp for Diwali","words":["diwali lamp","diva lamp","diya lamp","deepak"]}
+{"name":"menorah","says":"a Hanukkah menorah with nine candles","words":["hanukkiah","hanukkah candlestick","chanukiah","hanukiah"]}
+{"name":"diya","says":"a small clay oil lamp for Diwali","words":["diwali lamp","diva lamp","diya lamp","deepak","divali lamp"]}
 {"name":"pumpkin-lantern","says":"a pumpkin carved into a lantern","words":["jack o lantern","halloween pumpkin","carved pumpkin"]}
 {"name":"prayer-mat","says":"a prayer mat","words":["prayer rug"]}
 {"name":"incense-stick","says":"a burning incense stick","words":["incense","joss stick"]}
 {"name":"photo-album","says":"a photo album","words":["photograph album","album"]}
 {"name":"afro-comb","says":"a comb with long wide teeth and a handle","words":["hair pick","afro pick"]}
-{"name":"air-freshener","says":"a can spraying a nice smell into the air","words":["freshener","room spray"]}
+{"name":"air-freshener","says":"a can spraying a nice smell into the air","words":["freshener","room spray","room deodoriser","room deodorizer"]}
 {"name":"air-purifier","says":"a tall white machine with vents that cleans the air","words":["air cleaner"]}
-{"name":"alarm-bell","says":"a red bell ringing loudly to warn people","words":["alarm"]}
-{"name":"baby-blanket","says":"a small soft blanket for wrapping a baby","words":[]}
+{"name":"alarm-bell","says":"a red bell ringing loudly to warn people","words":["alarm","warning bell"]}
+{"name":"baby-blanket","says":"a small soft blanket for wrapping a baby","words":["receiving blanket","swaddle blanket","swaddling blanket"]}
 {"name":"baby-photo","says":"a framed picture of a little baby","words":["baby picture","baby photograph"]}
-{"name":"banister","says":"a handrail on posts running up the stairs","words":["bannister"]}
+{"name":"banister","says":"a handrail on posts running up the stairs","words":["bannister","stair rail","stair railing"]}
 {"name":"bar-stool","says":"a tall stool with a round seat and a foot rest","words":[]}
-{"name":"barbers-chair","says":"a padded chair on a metal stand for having a haircut","words":["barber chair"]}
-{"name":"bedspread","says":"a patterned cover spread over a bed","words":["bed cover","coverlet"]}
-{"name":"broken-bottle","says":"a glass bottle smashed with jagged edges","words":["smashed bottle"]}
-{"name":"broken-glass","says":"some sharp pieces of smashed glass","words":["cracked glass","shattered glass","smashed glass"]}
-{"name":"broken-mirror","says":"a mirror with jagged cracks and a piece fallen out","words":["cracked mirror","smashed mirror"]}
-{"name":"broken-vase","says":"a vase smashed into sharp pieces","words":["smashed vase"]}
-{"name":"broken-window","says":"a window with a jagged hole and cracks in the glass","words":["smashed window"]}
+{"name":"barbers-chair","says":"a padded chair on a metal stand for having a haircut","words":["barber chair","barbershop chair"]}
+{"name":"bedspread","says":"a patterned cover spread over a bed","words":["bed cover","coverlet","counterpane"]}
+{"name":"broken-bottle","says":"a glass bottle smashed with jagged edges","words":["smashed bottle","shattered bottle"]}
+{"name":"broken-glass","says":"some sharp pieces of smashed glass","words":["cracked glass","shattered glass","smashed glass","glass shards","shards of glass","glass fragments"]}
+{"name":"broken-mirror","says":"a mirror with jagged cracks and a piece fallen out","words":["cracked mirror","smashed mirror","shattered mirror"]}
+{"name":"broken-vase","says":"a vase smashed into sharp pieces","words":["smashed vase","shattered vase"]}
+{"name":"broken-window","says":"a window with a jagged hole and cracks in the glass","words":["smashed window","shattered window"]}
 {"name":"brush","says":"a small brush with a handle and bristles","words":["small brush","soft brush"]}
-{"name":"bucket-of-water","says":"a bucket filled to the top with blue water","words":["water bucket","pail of water"]}
+{"name":"bucket-of-water","says":"a bucket filled to the top with blue water","words":["water bucket","pail of water","water pail"]}
 {"name":"cage","says":"a box made of metal bars with a little door","words":["metal cage","steel cage"]}
 {"name":"candelabra","says":"a holder with branches for several candles","words":["lit candelabra","unlit candelabra","candelabrum"]}
-{"name":"canister","says":"a round tin with a lid for storing things","words":["cannister"]}
-{"name":"cat-bed","says":"a soft round cushion with raised sides for a cat","words":[]}
-{"name":"chaise-longue","says":"a long sofa seat with a back at one end for stretching out","words":["chaise lounge"]}
-{"name":"chequered-floor","says":"a floor of black and white squares","words":["checkered floor","checkerboard floor"]}
+{"name":"canister","says":"a round tin with a lid for storing things","words":["cannister","storage tin"]}
+{"name":"cat-bed","says":"a soft round cushion with raised sides for a cat","words":["kitty bed"]}
+{"name":"chaise-longue","says":"a long sofa seat with a back at one end for stretching out","words":["chaise lounge","chaises longues","fainting couch"]}
+{"name":"chequered-floor","says":"a floor of black and white squares","words":["checkered floor","checkerboard floor","chequerboard floor","chessboard floor"]}
 {"name":"china-cabinet","says":"a cupboard with glass doors showing plates and cups","words":["china cupboard"]}
 {"name":"clock-hand","says":"a single black pointer from a clock","words":["hand of a clock"]}
 {"name":"coaster","says":"a small flat mat to stand a drink on","words":["drink mat","drinks mat"]}
 {"name":"confetti","says":"some tiny bits of coloured paper fluttering down","words":[]}
 {"name":"cradle","says":"a small rocking bed for a baby","words":[]}
-{"name":"crystal-ball","says":"a shiny glass ball on a stand for telling fortunes","words":[]}
+{"name":"crystal-ball","says":"a shiny glass ball on a stand for telling fortunes","words":["fortune telling ball"]}
 {"name":"curling-tongs","says":"a hot metal rod with a clamp for curling hair","words":["curling iron","curling wand"]}
 {"name":"daybed","says":"a narrow bed with a back and sides, used like a sofa","words":[]}
-{"name":"detergent-bottle","says":"a big plastic bottle of washing liquid with a handle","words":["washing liquid bottle"]}
+{"name":"detergent-bottle","says":"a big plastic bottle of washing liquid with a handle","words":["washing liquid bottle","laundry liquid bottle"]}
 {"name":"digital-clock","says":"a clock showing the time in glowing numbers","words":[]}
-{"name":"dinner-table","says":"a table set with plates, knives, forks and glasses","words":[]}
+{"name":"dinner-table","says":"a table set with plates, knives, forks and glasses","words":["set table","laid table"]}
 {"name":"dispenser","says":"a box on the wall that gives out a bit at a time","words":[]}
-{"name":"dog-treat","says":"a small bone-shaped biscuit for a dog","words":["doggy treat","dog treats"]}
-{"name":"door-bolt","says":"a sliding metal bar that locks a door","words":["deadbolt","bolt lock"]}
+{"name":"dog-treat","says":"a small bone-shaped biscuit for a dog","words":["doggy treat","dog treats","dog biscuit","doggie treat"]}
+{"name":"door-bolt","says":"a sliding metal bar that locks a door","words":["deadbolt","bolt lock","slide bolt"]}
 {"name":"doorway","says":"an open space in a wall with a frame round it","words":[]}
 {"name":"double-bed","says":"a wide bed with two pillows for two people","words":["bed double"]}
 {"name":"dream-catcher","says":"a hoop with a woven web and hanging feathers","words":[]}
-{"name":"drinks-trolley","says":"a small cart on wheels carrying bottles and glasses","words":["drinks cart","bar cart"]}
+{"name":"drinks-trolley","says":"a small cart on wheels carrying bottles and glasses","words":["drinks cart","bar cart","bar trolley","cocktail cart","cocktail trolley"]}
 {"name":"dust","says":"a soft grey pile of dust with specks floating","words":[]}
 {"name":"electric-razor","says":"a buzzing shaver with round or foil blades","words":["electric shaver"]}
-{"name":"family-photo","says":"a framed picture of a family standing together","words":["family picture","family portrait"]}
+{"name":"family-photo","says":"a framed picture of a family standing together","words":["family picture","family portrait","family photograph"]}
 {"name":"figurine","says":"a small ornament shaped like a person","words":["statuette"]}
 {"name":"fire-pit","says":"a metal bowl outdoors with a fire burning in it","words":["fire bowl"]}
-{"name":"fire-screen","says":"a metal guard standing in front of a fireplace","words":["fire screen sheet","fireguard"]}
+{"name":"fire-screen","says":"a metal guard standing in front of a fireplace","words":["fire screen sheet","fireguard","fireplace screen","fireplace guard"]}
 {"name":"floor-cushion","says":"a big plump cushion for sitting on the floor","words":["floor pillow"]}
-{"name":"floor-polisher","says":"a machine with a long handle and round pads that shines floors","words":["floor buffer"]}
-{"name":"flowerpot","says":"an orange clay pot for growing plants","words":[]}
+{"name":"floor-polisher","says":"a machine with a long handle and round pads that shines floors","words":["floor buffer","floor polishing machine","floor buffing machine"]}
+{"name":"flowerpot","says":"an orange clay pot for growing plants","words":["terracotta pot"]}
 {"name":"flush-button","says":"a round silver button on top of a toilet tank","words":["toilet flush","toilet button"]}
-{"name":"fly-screen","says":"a fine mesh over a window to keep flies out","words":["window screen","insect screen"]}
-{"name":"foam","says":"a pile of white frothy bubbles","words":["froth"]}
-{"name":"folding-chair","says":"a chair with crossed legs that folds flat","words":["foldable chair"]}
-{"name":"food-scrap","says":"some leftover peelings, cores and crusts","words":["food scraps","food waste","leftover scraps"]}
+{"name":"fly-screen","says":"a fine mesh over a window to keep flies out","words":["window screen","insect screen","mosquito screen","bug screen"]}
+{"name":"foam","says":"a pile of white frothy bubbles","words":["froth","suds"]}
+{"name":"folding-chair","says":"a chair with crossed legs that folds flat","words":["foldable chair","fold up chair"]}
+{"name":"food-scrap","says":"some leftover peelings, cores and crusts","words":["food scraps","food waste","leftover scraps","kitchen scraps"]}
 {"name":"four-poster-bed","says":"a bed with a tall post at each corner and curtains","words":["four poster"]}
 {"name":"futon","says":"a low padded mattress that folds into a seat","words":[]}
 {"name":"gaming-chair","says":"a tall padded chair on wheels with bright stripes","words":["gamer chair"]}
 {"name":"get-well-card","says":"a folded card with flowers and a plaster on the front","words":["get well soon card"]}
-{"name":"glass-ball","says":"a clear shiny ball made of glass","words":["glass orb"]}
+{"name":"glass-ball","says":"a clear shiny ball made of glass","words":["glass orb","glass sphere"]}
 {"name":"hair-crimper","says":"a pair of hot wavy plates that make hair zigzag","words":["crimping iron","hair crimpers","crimper"]}
 {"name":"hair-curler","says":"a round tube that hair is wound round to curl it","words":["hair roller","curler","hot rollers","hair rollers","curlers"]}
 {"name":"hairspray","says":"a can spraying a fine mist to hold hair in place","words":[]}
 {"name":"hand-dryer","says":"a box on the wall blowing air to dry wet hands","words":["hand drier"]}
-{"name":"hand-mirror","says":"a small mirror with a handle","words":[]}
-{"name":"handheld-fan","says":"a little battery fan held in your hand","words":["mini fan"]}
+{"name":"hand-mirror","says":"a small mirror with a handle","words":["handheld mirror"]}
+{"name":"handheld-fan","says":"a little battery fan held in your hand","words":["mini fan","pocket fan"]}
 {"name":"hat-box","says":"a round box with a lid for keeping a hat in","words":[]}
 {"name":"headboard","says":"a board standing at the head end of a bed","words":["bed head"]}
 {"name":"hot-tub","says":"a round tub of warm bubbling water to sit in","words":["jacuzzi"]}
 {"name":"humidifier","says":"a machine puffing a cloud of mist into the air","words":[]}
 {"name":"invitation","says":"a pretty card poking out of an envelope, asking someone to come","words":["invite","invitation card"]}
-{"name":"keyring","says":"a metal ring holding some keys","words":[]}
+{"name":"keyring","says":"a metal ring holding some keys","words":["keychain"]}
 {"name":"lava-lamp","says":"a tall lamp with coloured blobs floating inside","words":[]}
-{"name":"leaking-barrel","says":"a wooden barrel with liquid spurting out","words":["barrel leak"]}
+{"name":"leaking-barrel","says":"a wooden barrel with liquid spurting out","words":["barrel leak","leaky barrel"]}
 {"name":"lighter","says":"a small lighter with a flame on top","words":["cigarette lighter"]}
-{"name":"lock-and-key","says":"a metal padlock with its key beside it","words":["padlock and key"]}
+{"name":"lock-and-key","says":"a metal padlock with its key beside it","words":["padlock and key","padlock with key","key and padlock"]}
 {"name":"lotion-bottle","says":"a bottle of lotion with a pump on top","words":["bottle of lotion","lotion","body lotion"]}
-{"name":"love-letter","says":"an envelope with a letter and a red heart","words":[]}
+{"name":"love-letter","says":"an envelope with a letter and a red heart","words":["romantic letter"]}
 {"name":"mailbox","says":"a box on a post with a flag for letters","words":["open mailbox with lowered flag","open mailbox with raised flag"]}
 {"name":"makeup-brush","says":"a soft fluffy brush for putting on make-up","words":["cosmetic brush"]}
-{"name":"makeup-palette","says":"a flat case of little coloured make-up squares","words":["eyeshadow palette"]}
+{"name":"makeup-palette","says":"a flat case of little coloured make-up squares","words":["eyeshadow palette","cosmetics palette"]}
 {"name":"mantel-clock","says":"a clock with a curved top that sits on a shelf over a fire","words":["mantelpiece clock"]}
 {"name":"mascara","says":"a slim black tube with a little brush for eyelashes","words":[]}
 {"name":"matchbox","says":"a small box of matches slid open","words":["box of matches"]}
 {"name":"metal-box","says":"a grey metal box shut tight with rivets","words":["sealed metal box","steel box"]}
 {"name":"metal-chair","says":"a plain shiny chair made of steel","words":["steel chair"]}
-{"name":"metal-container","says":"a round silver metal pot with a lid","words":["metal canister"]}
-{"name":"mezuzah","says":"a small slim case fixed at a slant on a doorpost","words":["mezuza"]}
+{"name":"metal-container","says":"a round silver metal pot with a lid","words":["metal canister","steel canister"]}
+{"name":"mezuzah","says":"a small slim case fixed at a slant on a doorpost","words":["mezuza","mezuzot","mezuzoth"]}
 {"name":"milk-crate","says":"a crate holding bottles of milk","words":[]}
-{"name":"nail-file","says":"a thin rough stick for smoothing fingernails","words":["emery board"]}
-{"name":"sealed-packet","says":"a small sealed paper or foil pack","words":[]}
-{"name":"paper-bag","says":"a brown bag made of paper","words":["paper bag crumpled","paper bag folded"]}
+{"name":"nail-file","says":"a thin rough stick for smoothing fingernails","words":["emery board","fingernail file"]}
+{"name":"sealed-packet","says":"a small sealed paper or foil pack","words":["sachet","foil packet","sealed pack","paper packet"]}
+{"name":"paper-bag","says":"a brown bag made of paper","words":["paper bag crumpled","paper bag folded","paper sack"]}
 {"name":"paper-lantern","says":"a round red paper lantern hanging from a string","words":["asian lantern","red paper lantern","chinese lantern"]}
-{"name":"patio","says":"a paved area with flat stones outside a house","words":[]}
+{"name":"patio","says":"a paved area with flat stones outside a house","words":["paved terrace"]}
 {"name":"pew","says":"a long wooden bench in a church","words":["church bench"]}
 {"name":"phone-book","says":"a thick book of names and telephone numbers","words":["telephone book","telephone directory","phone directory"]}
 {"name":"plastic-bottle","says":"a clear plastic bottle with a screw cap","words":[]}
-{"name":"plastic-sheet","says":"a thin see-through sheet of plastic with creases","words":["plastic sheeting"]}
+{"name":"plastic-sheet","says":"a thin see-through sheet of plastic with creases","words":["plastic sheeting","polythene sheet","polyethylene sheet"]}
 {"name":"poker","says":"a long metal rod for prodding a fire","words":["stove poker","fire poker"]}
-{"name":"poo-bag","says":"a small tied bag for picking up dog mess","words":["dog poo bag","dog waste bag","poop bag"]}
-{"name":"pull-cord","says":"a hanging string with a knob on the end to pull","words":["pull string","light pull"]}
-{"name":"razor-blade","says":"a thin flat sharp blade for shaving","words":[]}
-{"name":"reclining-chair","says":"a comfy chair that tips back with a foot rest","words":["recliner","recliner chair"]}
-{"name":"round-table","says":"a table with a round top","words":[]}
-{"name":"sack","says":"a big rough cloth bag tied at the top","words":["cloth sack","empty sack"]}
-{"name":"shoebox","says":"a cardboard box with a lid and a pair of shoes inside","words":[]}
+{"name":"poo-bag","says":"a small tied bag for picking up dog mess","words":["dog poo bag","dog waste bag","poop bag","dog mess bag","pet waste bag"]}
+{"name":"pull-cord","says":"a hanging string with a knob on the end to pull","words":["pull string","light pull","light switch cord"]}
+{"name":"razor-blade","says":"a thin flat sharp blade for shaving","words":["shaving blade"]}
+{"name":"reclining-chair","says":"a comfy chair that tips back with a foot rest","words":["recliner","recliner chair","reclining armchair","recliner armchair"]}
+{"name":"round-table","says":"a table with a round top","words":["circular table"]}
+{"name":"sack","says":"a big rough cloth bag tied at the top","words":["cloth sack","empty sack","gunny sack","gunny bag"]}
+{"name":"shoebox","says":"a cardboard box with a lid and a pair of shoes inside","words":["box of shoes"]}
 {"name":"shutter","says":"a wooden window cover with slats, on hinges","words":["window shutter"]}
 {"name":"silk","says":"a smooth shiny piece of cloth in soft folds","words":["silk fabric","silk cloth"]}
 {"name":"sliding-door","says":"a glass door that slides sideways along a track","words":["patio door","slide door"]}
@@ -307,11 +307,11 @@
 {"name":"tablecloth","says":"a table covered with a cloth that hangs down","words":["table cover"]}
 {"name":"tassel","says":"a bunch of threads tied at the top and hanging down","words":[]}
 {"name":"tinsel","says":"a shiny, sparkly string of Christmas tinsel","words":[]}
-{"name":"toilet-seat","says":"a toilet seat with its lid","words":["loo seat"]}
+{"name":"toilet-seat","says":"a toilet seat with its lid","words":["loo seat","lavatory seat"]}
 {"name":"trapdoor","says":"a wooden door in the floor with a ring to lift it","words":["floor hatch"]}
-{"name":"tv-stand","says":"a low cabinet with a television on top","words":["entertainment center","television stand","tv unit","tv cabinet","entertainment centre","media unit"]}
+{"name":"tv-stand","says":"a low cabinet with a television on top","words":["entertainment center","television stand","tv unit","tv cabinet","entertainment centre","media unit","tv console","television cabinet"]}
 {"name":"urinal","says":"a white urinal on a toilet wall","words":[]}
-{"name":"vent-pipe","says":"a pipe with a little cap on top that lets air out","words":["ventilation pipe"]}
+{"name":"vent-pipe","says":"a pipe with a little cap on top that lets air out","words":["ventilation pipe","vent stack","plumbing vent"]}
 {"name":"washbowl","says":"a wide bowl of water for washing in","words":[]}
 {"name":"wastepaper-bin","says":"a small bin full of crumpled paper","words":["wastebasket","wastepaper basket","paper bin"]}
 {"name":"water-bowl","says":"a low bowl filled with water","words":["bowl of water"]}
@@ -319,27 +319,27 @@
 {"name":"wire-fence","says":"a fence made of criss-cross wire","words":["chain link fence"]}
 {"name":"wire-wool","says":"a tangled grey pad of thin metal threads for scrubbing","words":["steel wool"]}
 {"name":"coffee-stain","says":"a brown ring left by a coffee cup","words":["coffee ring"]}
-{"name":"flush-handle","says":"a toilet's flush lever","words":["toilet handle"]}
-{"name":"jar-lid","says":"a metal screw lid from a jar","words":["screw lid"]}
+{"name":"flush-handle","says":"a toilet's flush lever","words":["toilet handle","flush lever","toilet lever","cistern handle"]}
+{"name":"jar-lid","says":"a metal screw lid from a jar","words":["screw lid","jar cap"]}
 {"name":"lock-pins","says":"a lock cut open to show its pins and springs","words":["pins in a lock"]}
-{"name":"tobacco-pipe","says":"a curved wooden pipe for smoking","words":["smoking pipe"]}
-{"name":"shoji-screen","says":"a sliding screen of paper squares in a wooden frame","words":["paper screen"]}
-{"name":"crescent-lantern","says":"a hanging lantern shaped for Ramadan with a crescent","words":["ramadan lantern","fanous"]}
-{"name":"black-bin","says":"a black wheelie bin for general rubbish","words":["black wheelie bin","general waste bin"]}
-{"name":"blue-bin","says":"a blue wheelie bin for recycling","words":["blue wheelie bin"]}
+{"name":"tobacco-pipe","says":"a curved wooden pipe for smoking","words":["smoking pipe","briar pipe"]}
+{"name":"shoji-screen","says":"a sliding screen of paper squares in a wooden frame","words":["paper screen","shoji","shoji door"]}
+{"name":"crescent-lantern","says":"a hanging lantern shaped for Ramadan with a crescent","words":["ramadan lantern","fanous","fanoos","ramadan lamp"]}
+{"name":"black-bin","says":"a black wheelie bin for general rubbish","words":["black wheelie bin","general waste bin","landfill bin","general rubbish bin","residual waste bin"]}
+{"name":"blue-bin","says":"a blue wheelie bin for recycling","words":["blue wheelie bin","blue recycling bin"]}
 {"name":"green-bin","says":"a green wheelie bin for garden waste","words":["green wheelie bin","garden waste bin"]}
 {"name":"shower-mixer-valve","says":"wall shower mixer valve with one dial joining hot and cold pipes","words":["mixer valve","shower mixer","mixing valve","thermostatic mixer"]}
-{"name":"grease-spot","says":"a see-through oily grease stain on a white sheet of paper","words":["grease stain","greasy mark","oily stain","oil stain"]}
+{"name":"grease-spot","says":"a see-through oily grease stain on a white sheet of paper","words":["grease stain","greasy mark","oily stain","oil stain","grease mark"]}
 {"name":"fabric-fibres","says":"a small fluffy tangle of loose coloured cloth fibres, like lint","words":["fibre","fibres","cloth fibres","lint","fluff"]}
-{"name":"one-way-mirror","says":"a large dark shiny glass window set in a wall, reflecting the room","words":["two way mirror","observation window"]}
+{"name":"one-way-mirror","says":"a large dark shiny glass window set in a wall, reflecting the room","words":["two way mirror","observation window","one way glass","two way glass"]}
 {"name":"ashtray","says":"round glass ashtray with a stubbed-out cigarette end","words":["cigarette ashtray","cigarette tray","ash dish"]}
 {"name":"kinara","says":"a wooden holder for seven candles lit at Kwanzaa","words":["kwanzaa candle holder","kwanzaa candles","seven candle holder","kinara candle"]}
-{"name":"kalash","says":"a brass pot topped with mango leaves and a coconut","words":["kalasha","kalash pot","kumbh","purna kumbha","holy pot"]}
-{"name":"tree-stand","says":"a stand with a water bowl that holds up a Christmas tree","words":["christmas tree stand","tree holder","tree base"]}
+{"name":"kalash","says":"a brass pot topped with mango leaves and a coconut","words":["kalasha","kalash pot","kumbh","purna kumbha","holy pot","kalasa","purna kalash"]}
+{"name":"tree-stand","says":"a stand with a water bowl that holds up a Christmas tree","words":["christmas tree stand","tree holder","tree base","xmas tree stand"]}
 {"name":"advent-wreath","says":"a ring of greenery with four candles for Advent","words":["advent ring","advent candles","advent crown"]}
-{"name":"nail-lamp","says":"small curved white uv lamp you put a hand under to dry nail polish","words":["uv nail lamp","gel nail lamp","nail dryer"]}
-{"name":"paper-tissue","says":"a soft paper for blowing your nose","words":["paper hanky","facial tissue","nose tissue"]}
+{"name":"nail-lamp","says":"small curved white uv lamp you put a hand under to dry nail polish","words":["uv nail lamp","gel nail lamp","nail dryer","nail curing lamp","gel polish lamp","uv nail light"]}
+{"name":"paper-tissue","says":"a soft paper for blowing your nose","words":["paper hanky","facial tissue","nose tissue","paper handkerchief","paper hankie"]}
 {"name":"mkeka-mat","says":"a woven straw mat used at Kwanzaa","words":["mkeka","kwanzaa mat","woven straw mat"]}
 {"name":"star-lantern","says":"a star-shaped paper lantern hung at Christmas","words":["parol","christmas star lantern","paper star","star lamp"]}
 {"name":"silver-bowl","says":"a shiny metal bowl for pouring water","words":["songkran bowl","khan bowl","metal water bowl"]}
-{"name":"cigar","says":"a fat roll of tobacco leaf for smoking","words":["cuban cigar","cheroot","smoking cigar"]}
+{"name":"cigar","says":"a fat roll of tobacco leaf for smoking","words":["cuban cigar","cheroot","smoking cigar","stogie"]}

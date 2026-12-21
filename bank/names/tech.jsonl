@@ -172,7 +172,7 @@
 {"name":"phone-screen","says":"the glass front of a mobile phone, lit up with apps","words":["mobile screen","smartphone screen"]}
 {"name":"phone-stand","says":"a little stand that holds a phone upright","words":["phone holder","phone dock"]}
 {"name":"phone-torch","says":"a phone shining a beam of light","words":["phone flashlight","mobile torch"]}
-{"name":"printer-filament","says":"a reel of coloured plastic thread for a 3D printer","words":["plastic filament","3d printer filament"]}
+{"name":"printer-filament","says":"a reel of coloured plastic thread for a 3D printer","words":["plastic filament","3d printer filament","filament spool"]}
 {"name":"projector-screen","says":"a big white pull down screen on a stand","words":["projection screen"]}
 {"name":"robot-claw","says":"a metal claw with pincers on a robot arm","words":["robot grab","robotic claw"]}
 {"name":"robot-hand","says":"a metal hand with jointed fingers","words":["metal hand","robotic hand"]}
