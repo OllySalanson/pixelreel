@@ -41,7 +41,7 @@
 {"name":"market-bazaar","says":"a market with cloth roofs, spices and lanterns","words":["bazaar","souk","street market","marketplace","spice market"]}
 {"name":"savanna-plain","says":"a dry grass plain with flat-topped trees","words":["savanna","safari","savannah","african plain"]}
 {"name":"jungle","says":"a thick green jungle with vines and big leaves","words":["rainforest","tropical forest"]}
-{"name":"rice-terraces-valley","says":"green rice terraces stepping down a valley","words":["rice fields","paddy field","rice paddy"]}
+{"name":"rice-terraces-valley","says":"green rice terraces stepping down a valley","words":["rice fields","paddy field","rice paddy","rice terrace","rice terraces"]}
 {"name":"temple-courtyard","says":"a temple courtyard with a pagoda and stone lamps","words":["temple","shrine","pagoda","buddhist temple"]}
 {"name":"tropical-beach","says":"a beach with palm trees and a blue bay","words":["beach","island","island beach","desert island","tropical island","caribbean island"]}
 {"name":"cricket-ground","says":"a cricket ground: a pale pitch with stumps at each end, a pavilion and a stand","words":["cricket pitch","cricket field","cricket oval","cricket stadium","at the cricket","cricket match","test match"]}
@@ -55,7 +55,7 @@
 {"name":"high-rise-city","says":"a big city of tall towers, seen from a paved square","words":["city","big city","downtown","city centre","city center","skyscrapers","city skyline","financial district"]}
 {"name":"airport-terminal","says":"an airport terminal: a big window onto a plane, a flight board and seats","words":["airport","terminal","departure lounge","departures","departure gate","airport gate","check in"]}
 {"name":"open-ocean","says":"the open sea: waves to every edge, and a ship far off","words":["ocean","open sea","at sea","high seas","middle of the ocean","pacific ocean","atlantic ocean","out at sea"]}
-{"name":"village-green","says":"a village: thatched cottages, a church spire and a green","words":["village","country village","english village","small village","village street","hamlet","medieval village"]}
+{"name":"village-green","says":"a village: thatched cottages, a church spire and a green","words":["village","country village","english village","small village","village street","hamlet","medieval village","village lane"]}
 {"name":"harbour-quay","says":"a harbour: boats on the water, a lighthouse, a crane and a stone quay","words":["harbour","harbor","port","docks","dockyard","quayside","fishing harbour","marina"]}
 {"name":"building-site","says":"a building site: a tower crane, scaffolding and mud","words":["construction site","building work","construction","work site","new build","building project"]}
 {"name":"car-repair-garage","says":"a car repair garage: a car up on a lift, tools on the wall and tyres","words":["garage","car garage","repair garage","mot garage","car mechanic","mechanics garage","car workshop","auto repair shop"]}
@@ -165,7 +165,7 @@
 {"name":"open-road","says":"an open road running straight away through fields to far mountains","words":["road","country road","long road","road trip","on the road","mountain road","winding road"]}
 {"name":"house-front","says":"the front of a brick house: a door, windows, a garage and a car on the drive","words":["house","outside the house","front of the house","driveway","suburban house","family house","semi detached house","detached house"]}
 {"name":"presidents-office","says":"a head of state's office: a big desk, flags, gold curtains and a crest","words":["leaders office","prime ministers office","head of state office","office of the president","formal office","seat of government","grand office"]}
-{"name":"snowy-street","says":"a snowy street at night: snow on the roofs, glowing windows and lights","words":["winter street","snowy town","christmas street","street in winter","snow covered street","winter town","christmas lights"]}
+{"name":"snowy-street","says":"a snowy street at night: snow on the roofs, glowing windows and lights","words":["winter street","snowy town","christmas street","street in winter","snow covered street","winter town","christmas lights","snowy city street"]}
 {"name":"phone-shop","says":"a phone shop: a wall of phones on show and tables of phones to try","words":["mobile phone shop","electronics shop","tech shop","computer shop","gadget shop","phone store","electronics store","tech store"]}
 {"name":"jewellery-shop","says":"a jeweller's: glass cabinets of rings and necklaces on dark velvet","words":["jewelry store","jewellers","jewelers","jewellery store","jewelry shop","gold shop","diamond shop","jewellery counter"]}
 {"name":"futuristic-city","says":"a city of the future: glass towers, sky bridges and flying cars at dusk","words":["futuristic headquarters","city of the future","future city","science fiction city","space age city","utopia","tomorrows city"]}

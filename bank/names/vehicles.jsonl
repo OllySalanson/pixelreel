@@ -21,7 +21,7 @@
 {"name":"minibus","says":"a minibus","words":[]}
 {"name":"tram","says":"a tram","words":["streetcar","trolley","light rail","tram car"]}
 {"name":"steam-train","says":"a steam train","words":["steam locomotive","steam loco"]}
-{"name":"underground-train","says":"an underground train","words":["tube train","subway train","metro","the tube","subway"]}
+{"name":"underground-train","says":"an underground train","words":["tube train","subway train","metro","the tube","subway","metro train"]}
 {"name":"high-speed-train","says":"a high-speed train","words":["bullet train","fast train"]}
 {"name":"goods-train","says":"a goods train","words":["freight train"]}
 {"name":"hot-air-balloon","says":"a hot air balloon","words":["air balloon"]}

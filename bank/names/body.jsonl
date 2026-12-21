@@ -5,7 +5,7 @@
 {"name":"liver","says":"a liver","words":[]}
 {"name":"kidney","says":"a kidney","words":[]}
 {"name":"intestines","says":"the intestines, coiled up","words":["guts","bowels","gut","bowel"]}
-{"name":"skeleton","says":"a human skeleton","words":["bones of the body","skeleton inside"]}
+{"name":"skeleton","says":"a human skeleton","words":["bones of the body","skeleton inside","human skeleton"]}
 {"name":"skull","says":"a skull","words":["cranium","human skull","death skull","happy skull","sharped teeth skull"]}
 {"name":"red-blood-cell","says":"a red blood cell","words":["red cell","blood cell"]}
 {"name":"white-blood-cell","says":"a white blood cell","words":["white cell","immune cell"]}

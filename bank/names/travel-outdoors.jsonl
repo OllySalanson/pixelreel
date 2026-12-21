@@ -38,7 +38,7 @@
 {"name":"camping-stove","says":"a camping stove","words":["camp stove"]}
 {"name":"camping-chair","says":"a folding camping chair","words":["camp chair"]}
 {"name":"vacuum-flask","says":"a flask for hot drinks","words":["drinks flask","flask of tea"]}
-{"name":"cool-box","says":"a cool box","words":["cooler","ice box","ice chest"]}
+{"name":"cool-box","says":"a cool box","words":["cooler","ice box","ice chest","cooler box"]}
 {"name":"picnic-basket","says":"a picnic basket","words":["picnic hamper","hamper"]}
 {"name":"picnic-blanket","says":"a checked picnic blanket","words":["picnic rug","picnic"]}
 {"name":"picnic-table","says":"a picnic table with benches","words":["picnic bench"]}

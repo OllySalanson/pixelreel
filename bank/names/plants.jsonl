@@ -108,7 +108,7 @@
 {"name":"cypress-tree","says":"a tall thin cypress tree","words":["cypress"]}
 {"name":"olive-tree","says":"an olive tree","words":[]}
 {"name":"orange-tree","says":"an orange tree with oranges","words":[]}
-{"name":"eucalyptus","says":"a eucalyptus tree","words":["gum tree"]}
+{"name":"eucalyptus","says":"a eucalyptus tree","words":["gum tree","eucalyptus tree"]}
 {"name":"mangrove","says":"a mangrove tree on stilt roots","words":["mangrove tree"]}
 {"name":"bonsai","says":"a bonsai tree in its tray","words":["bonsai tree"]}
 {"name":"prickly-pear","says":"a prickly pear cactus","words":["paddle cactus"]}

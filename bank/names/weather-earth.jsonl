@@ -31,7 +31,7 @@
 {"name":"tsunami","says":"a giant tsunami wave","words":["tidal wave","giant wave","tsunami wave"]}
 {"name":"avalanche","says":"an avalanche of snow","words":["snow slide"]}
 {"name":"landslide","says":"a landslide","words":["mudslide","landslip","rockfall","falling rocks"]}
-{"name":"hill","says":"a green hill","words":["small hill","countryside hills"]}
+{"name":"hill","says":"a green hill","words":["small hill","countryside hills","green hill"]}
 {"name":"valley","says":"a valley between two hills","words":[]}
 {"name":"cliff","says":"a sea cliff","words":["cliffs","cliff edge","crags","sea cliff"]}
 {"name":"beach","says":"a sandy beach","words":["shore","seashore","seaside","beach with umbrella"]}

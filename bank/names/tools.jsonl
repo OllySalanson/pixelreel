@@ -103,7 +103,7 @@
 {"name":"wall-tile","says":"a wall tile","words":["ceramic tile","bathroom tile","tile","square tile"]}
 {"name":"wooden-beam","says":"a wooden beam","words":["joist","timber beam","wood beam"]}
 {"name":"plywood-sheet","says":"a sheet of plywood","words":["plywood","sheet of plywood"]}
-{"name":"plasterboard","says":"a sheet of plasterboard","words":["drywall","drywall sheet"]}
+{"name":"plasterboard","says":"a sheet of plasterboard","words":["drywall","drywall sheet","plasterboard sheet"]}
 {"name":"insulation-roll","says":"a roll of loft insulation","words":["loft insulation","roll of insulation","insulation"]}
 {"name":"glass-pane","says":"a pane of glass","words":["pane of glass","sheet of glass","window pane"]}
 {"name":"steel-girder","says":"a steel girder","words":["girder","steel beam","i beam"]}
