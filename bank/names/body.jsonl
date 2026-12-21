@@ -7,12 +7,12 @@
 {"name":"intestines","says":"the intestines, coiled up","words":["guts","bowels","gut","bowel"]}
 {"name":"skeleton","says":"a human skeleton","words":["bones of the body","skeleton inside","human skeleton"]}
 {"name":"skull","says":"a skull","words":["cranium","human skull","death skull","happy skull","sharped teeth skull"]}
-{"name":"red-blood-cell","says":"a red blood cell","words":["red cell","blood cell"]}
-{"name":"white-blood-cell","says":"a white blood cell","words":["white cell","immune cell"]}
+{"name":"red-blood-cell","says":"a red blood cell","words":["red cell","blood cell","erythrocyte","red blood corpuscle","red corpuscle"]}
+{"name":"white-blood-cell","says":"a white blood cell","words":["white cell","immune cell","leukocyte","leucocyte","white blood corpuscle"]}
 {"name":"germ","says":"a germ","words":["microbe"]}
-{"name":"virus","says":"a virus","words":["virus particle"]}
+{"name":"virus","says":"a virus","words":["virus particle","virion"]}
 {"name":"bacterium","says":"a bacterium","words":["bacteria","bacterial cell"]}
-{"name":"dna","says":"a strand of DNA","words":["double helix","dna strand","dna helix"]}
+{"name":"dna","says":"a strand of DNA","words":["double helix","dna strand","dna helix","deoxyribonucleic acid"]}
 {"name":"hand","says":"a hand","words":["open hand","human hand","right hand","left hand"]}
 {"name":"foot","says":"a foot","words":["bare foot","feet","human foot"]}
 {"name":"ear","says":"an ear","words":["outer ear","human ear"]}
@@ -37,33 +37,33 @@
 {"name":"womb","says":"a womb with its ovaries","words":["uterus"]}
 {"name":"tonsils","says":"a pair of tonsils at the back of the throat","words":[]}
 {"name":"skin-layers","says":"a slice through the skin showing its layers","words":["layers of skin","skin cross section"]}
-{"name":"digestive-system","says":"the digestive system, from mouth to gut","words":["digestive tract","food tube"]}
+{"name":"digestive-system","says":"the digestive system, from mouth to gut","words":["digestive tract","food tube","alimentary canal","gastrointestinal tract","gi tract"]}
 {"name":"circulatory-system","says":"a body showing its blood vessels","words":["blood system","blood circulation","cardiovascular system"]}
 {"name":"nervous-system","says":"a body showing its brain and nerves","words":["nerves of the body"]}
-{"name":"urinary-system","says":"the kidneys and bladder joined by their tubes","words":["kidneys and bladder","urinary tract"]}
+{"name":"urinary-system","says":"the kidneys and bladder joined by their tubes","words":["kidneys and bladder","urinary tract","renal system"]}
 {"name":"torso","says":"a torso","words":["upper body","chest","prop chest"]}
 {"name":"heart-chambers","says":"a heart cut open to show its four chambers","words":["inside of the heart","heart cross section","chambers of the heart"]}
 {"name":"heart-valve","says":"a heart valve","words":[]}
-{"name":"platelet","says":"a platelet","words":["blood platelet"]}
+{"name":"platelet","says":"a platelet","words":["blood platelet","thrombocyte"]}
 {"name":"blood-vessel","says":"a blood vessel with blood cells flowing along it","words":["blood tube"]}
 {"name":"artery","says":"an artery","words":[]}
 {"name":"vein","says":"a vein","words":[]}
 {"name":"capillaries","says":"a web of tiny blood vessels","words":["capillary","tiny blood vessels"]}
-{"name":"blocked-artery","says":"an artery clogged with fat","words":["clogged artery","furred artery","narrowed artery"]}
-{"name":"blood-clot","says":"a blood clot","words":["clot"]}
-{"name":"airways","says":"the branching airways of the lungs","words":["bronchi","bronchial tubes","breathing tubes"]}
-{"name":"air-sacs","says":"a bunch of tiny air sacs in the lung","words":["alveoli","alveolus","lung sacs"]}
+{"name":"blocked-artery","says":"an artery clogged with fat","words":["clogged artery","furred artery","narrowed artery","atherosclerosis"]}
+{"name":"blood-clot","says":"a blood clot","words":["clot","thrombus","thrombi"]}
+{"name":"airways","says":"the branching airways of the lungs","words":["bronchi","bronchial tubes","breathing tubes","bronchial tree"]}
+{"name":"air-sacs","says":"a bunch of tiny air sacs in the lung","words":["alveoli","alveolus","lung sacs","alveolar sacs"]}
 {"name":"brain-cross-section","says":"a brain cut through the middle","words":["inside of the brain","brain slice"]}
 {"name":"neuron","says":"a nerve cell","words":["nerve cell","neurone","brain cell"]}
 {"name":"nerve","says":"a nerve","words":["nerve fibre"]}
-{"name":"synapse","says":"a synapse, the gap between two nerve cells","words":["nerve junction"]}
+{"name":"synapse","says":"a synapse, the gap between two nerve cells","words":["nerve junction","synaptic gap","synaptic cleft"]}
 {"name":"spinal-cord","says":"a spinal cord","words":[]}
-{"name":"spine","says":"a spine","words":["backbone","spinal column","vertebrae"]}
+{"name":"spine","says":"a spine","words":["backbone","spinal column","vertebrae","vertebral column"]}
 {"name":"vertebra","says":"a single bone of the spine","words":["spine bone"]}
-{"name":"spinal-disc","says":"a disc between two bones of the spine","words":["slipped disc"]}
-{"name":"ribcage","says":"a ribcage","words":["ribs"]}
-{"name":"pelvis","says":"a pelvis","words":["hip bones","hips","pelvis bone"]}
-{"name":"thigh-bone","says":"a thigh bone","words":["femur","leg bone"]}
+{"name":"spinal-disc","says":"a disc between two bones of the spine","words":["slipped disc","intervertebral disc","spinal disk","intervertebral disk","slipped disk"]}
+{"name":"ribcage","says":"a ribcage","words":["ribs","thoracic cage"]}
+{"name":"pelvis","says":"a pelvis","words":["hip bones","hips","pelvis bone","pelvic girdle","pelvic bone","pelves"]}
+{"name":"thigh-bone","says":"a thigh bone","words":["femur","leg bone","femora"]}
 {"name":"hand-bones","says":"the bones of a hand","words":["skeleton hand","bones of the hand","skeletal hand"]}
 {"name":"foot-bones","says":"the bones of a foot","words":["skeleton foot","bones of the foot"]}
 {"name":"knee-joint","says":"a knee joint","words":["knee"]}
@@ -77,20 +77,20 @@
 {"name":"tendon","says":"a tendon joining muscle to bone","words":["sinew"]}
 {"name":"eyeball","says":"an eyeball","words":["whole eye"]}
 {"name":"inner-ear","says":"the inside of an ear","words":["inside of the ear","ear cross section"]}
-{"name":"cochlea","says":"a cochlea, the snail-shaped part deep in the ear","words":[]}
-{"name":"eardrum","says":"an eardrum","words":[]}
+{"name":"cochlea","says":"a cochlea, the snail-shaped part deep in the ear","words":["cochleae"]}
+{"name":"eardrum","says":"an eardrum","words":["tympanic membrane"]}
 {"name":"nasal-cavity","says":"the inside of a nose, seen from the side","words":["inside of the nose","nose cross section"]}
 {"name":"lips","says":"a pair of lips","words":["closed mouth"]}
 {"name":"taste-bud","says":"a taste bud","words":[]}
 {"name":"tear","says":"a tear","words":["teardrop","tear tracks"]}
-{"name":"molar","says":"a molar, a wide back tooth","words":["back tooth","molar tooth"]}
-{"name":"incisor","says":"an incisor, a flat front tooth","words":["front tooth"]}
-{"name":"canine-tooth","says":"a pointed canine tooth","words":["eye tooth"]}
+{"name":"molar","says":"a molar, a wide back tooth","words":["back tooth","molar tooth","back teeth","molar teeth"]}
+{"name":"incisor","says":"an incisor, a flat front tooth","words":["front tooth","front teeth","incisor tooth","incisor teeth"]}
+{"name":"canine-tooth","says":"a pointed canine tooth","words":["eye tooth","canine teeth","eye teeth"]}
 {"name":"teeth","says":"a full set of teeth","words":["set of teeth","rows of teeth"]}
-{"name":"tooth-cross-section","says":"a tooth cut open to show its layers","words":["inside of a tooth","tooth layers"]}
-{"name":"decayed-tooth","says":"a tooth with a hole in it","words":["rotten tooth","tooth decay","cavity","bad tooth"]}
-{"name":"wisdom-tooth","says":"a wisdom tooth pushing up sideways","words":["impacted wisdom tooth"]}
-{"name":"finger","says":"a finger","words":["index finger","pointing finger"]}
+{"name":"tooth-cross-section","says":"a tooth cut open to show its layers","words":["inside of a tooth","tooth layers","parts of a tooth","tooth structure","tooth anatomy"]}
+{"name":"decayed-tooth","says":"a tooth with a hole in it","words":["rotten tooth","tooth decay","cavity","bad tooth","rotten teeth","dental caries","decayed teeth"]}
+{"name":"wisdom-tooth","says":"a wisdom tooth pushing up sideways","words":["impacted wisdom tooth","wisdom teeth","third molar"]}
+{"name":"finger","says":"a finger","words":["index finger","pointing finger","forefinger"]}
 {"name":"thumb","says":"a thumb","words":[]}
 {"name":"toe","says":"a big toe","words":["big toe"]}
 {"name":"fingernail","says":"a fingernail","words":[]}
@@ -103,39 +103,39 @@
 {"name":"pregnant-belly","says":"a pregnant belly","words":["baby bump","bump"]}
 {"name":"lock-of-hair","says":"a lock of hair","words":["strand of hair","tuft of hair","hair","hair strands","human hair","hair strand"]}
 {"name":"hair-follicle","says":"a hair growing from its root in the skin","words":["hair root","follicle"]}
-{"name":"sweat-drop","says":"a drop of sweat","words":["bead of sweat","drop of sweat"]}
-{"name":"goosebumps","says":"a patch of skin with goosebumps","words":["goose pimples"]}
+{"name":"sweat-drop","says":"a drop of sweat","words":["bead of sweat","drop of sweat","bead of perspiration","drop of perspiration"]}
+{"name":"goosebumps","says":"a patch of skin with goosebumps","words":["goose pimples","goose flesh"]}
 {"name":"freckles","says":"a patch of freckles","words":[]}
 {"name":"pimple","says":"a spot on the skin","words":["zit","acne spot"]}
-{"name":"skin-mole","says":"a mole on the skin","words":["beauty spot"]}
-{"name":"bruise","says":"a bruise","words":[]}
+{"name":"skin-mole","says":"a mole on the skin","words":["beauty spot","beauty mark"]}
+{"name":"bruise","says":"a bruise","words":["contusion"]}
 {"name":"scab","says":"a scab","words":[]}
 {"name":"rash","says":"a rash of red spots","words":["skin rash","red spots"]}
 {"name":"blister","says":"a blister","words":[]}
 {"name":"grazed-knee","says":"a grazed knee","words":["graze","scraped knee","skinned knee"]}
 {"name":"body-cell","says":"a body cell with its nucleus","words":["cell","human cell","animal cell"]}
-{"name":"cell-nucleus","says":"the nucleus of a cell","words":[]}
-{"name":"mitochondrion","says":"a mitochondrion","words":["mitochondria"]}
+{"name":"cell-nucleus","says":"the nucleus of a cell","words":["cell nuclei"]}
+{"name":"mitochondrion","says":"a mitochondrion","words":["mitochondria","powerhouse of the cell"]}
 {"name":"chromosome","says":"a chromosome","words":[]}
 {"name":"gene","says":"a gene, a short stretch of DNA","words":[]}
-{"name":"rna","says":"a single strand of RNA","words":["mrna","messenger rna"]}
-{"name":"antibody","says":"an antibody","words":[]}
+{"name":"rna","says":"a single strand of RNA","words":["mrna","messenger rna","ribonucleic acid"]}
+{"name":"antibody","says":"an antibody","words":["immunoglobulin"]}
 {"name":"bacteriophage","says":"a virus that attacks bacteria","words":["phage"]}
-{"name":"cancer-cell","says":"a cancer cell","words":["tumour cell","tumor cell"]}
-{"name":"tumour","says":"a tumour","words":["tumor"]}
-{"name":"fat-cell","says":"a fat cell","words":[]}
+{"name":"cancer-cell","says":"a cancer cell","words":["tumour cell","tumor cell","malignant cell"]}
+{"name":"tumour","says":"a tumour","words":["tumor","neoplasm"]}
+{"name":"fat-cell","says":"a fat cell","words":["adipocyte"]}
 {"name":"dividing-cell","says":"a cell splitting in two","words":["cell division","splitting cell"]}
 {"name":"enzyme","says":"an enzyme","words":[]}
 {"name":"lymph-node","says":"a lymph node","words":["lymph gland","gland"]}
-{"name":"kidney-stone","says":"a kidney stone","words":[]}
+{"name":"kidney-stone","says":"a kidney stone","words":["renal calculus","renal stone"]}
 {"name":"villi","says":"the tiny fingers that line the gut","words":["villus","gut lining"]}
-{"name":"sperm-cell","says":"a sperm cell","words":["sperm"]}
-{"name":"egg-cell","says":"a human egg cell","words":["ovum","human egg"]}
+{"name":"sperm-cell","says":"a sperm cell","words":["sperm","spermatozoon","spermatozoa"]}
+{"name":"egg-cell","says":"a human egg cell","words":["ovum","human egg","ova"]}
 {"name":"embryo","says":"an embryo","words":[]}
 {"name":"foetus","says":"an unborn baby curled in the womb","words":["fetus","unborn baby","baby in the womb","baby in womb","baby in tummy"]}
-{"name":"poo","says":"a poo","words":["poop","faeces","turd","dog poo","dog poop","dog mess","dog dirt"]}
+{"name":"poo","says":"a poo","words":["poop","faeces","turd","dog poo","dog poop","dog mess","dog dirt","feces"]}
 {"name":"snot","says":"a blob of snot","words":["mucus","bogey","booger"]}
-{"name":"sneeze-droplets","says":"a spray of droplets from a sneeze","words":["cough droplets","sneeze spray"]}
+{"name":"sneeze-droplets","says":"a spray of droplets from a sneeze","words":["cough droplets","sneeze spray","respiratory droplets"]}
 {"name":"adrenal-gland","says":"a small yellow gland sitting on top of a kidney","words":["suprarenal gland"]}
 {"name":"animal-skull","says":"a bleached animal skull with horns","words":["desert skull","horned skull"]}
 {"name":"ankle","says":"a leg's ankle joint above the foot","words":[]}
@@ -149,50 +149,50 @@
 {"name":"calf-muscle","says":"a lower leg with the big muscle at the back shown in red","words":[]}
 {"name":"cheek","says":"a face with a rosy cheek","words":[]}
 {"name":"chin","says":"the bottom of a face, showing the chin","words":[]}
-{"name":"crossed-fingers","says":"a hand with two fingers crossed for luck","words":["fingers crossed"]}
+{"name":"crossed-fingers","says":"a hand with two fingers crossed for luck","words":["fingers crossed","crossing fingers"]}
 {"name":"earwax","says":"an ear with a blob of orange wax inside","words":["cerumen"]}
 {"name":"epiglottis","says":"a small leaf-shaped flap at the back of the throat","words":[]}
 {"name":"eyebrow","says":"an arched eyebrow above an eye","words":["brow"]}
 {"name":"eyelash","says":"a closed eye with long curly lashes","words":["eyelashes","lashes"]}
 {"name":"eyelid","says":"a closed eye showing the lid and lashes","words":[]}
 {"name":"fallopian-tube","says":"a pink tube with little fingers at the end, by an ovary","words":["uterine tube","oviduct"]}
-{"name":"finger-bone","says":"a short white bone from a finger","words":["phalanx"]}
+{"name":"finger-bone","says":"a short white bone from a finger","words":["phalanx","phalanges"]}
 {"name":"fist","says":"a hand closed tight into a fist","words":["hand fist","clenched fist"]}
 {"name":"forearm","says":"an arm from the elbow to the hand","words":["lower arm"]}
 {"name":"forehead","says":"a face with the part above the eyebrows marked out","words":[]}
 {"name":"hair-bun","says":"a head with hair tied up in a round bun","words":["bun hairstyle"]}
 {"name":"inky-finger","says":"a finger with a dark blob of ink on its tip","words":["inked finger","ink finger"]}
 {"name":"joint","says":"a place where two bones meet and bend","words":["bone joint"]}
-{"name":"kneecap","says":"a knee with the round bone at the front","words":["patella"]}
+{"name":"kneecap","says":"a knee with the round bone at the front","words":["patella","patellae"]}
 {"name":"moustache","says":"a curly moustache","words":["mustache","fake moustache","false moustache","fake mustache","false mustache"]}
 {"name":"neck","says":"a neck between a head and shoulders","words":[]}
-{"name":"nose-hair","says":"a nose with little hairs poking out of the nostril","words":["nasal hair"]}
+{"name":"nose-hair","says":"a nose with little hairs poking out of the nostril","words":["nasal hair","nostril hair"]}
 {"name":"optic-nerve","says":"an eyeball with a yellow nerve coming out of the back","words":[]}
 {"name":"ovary","says":"a pale oval ovary with little round eggs inside","words":[]}
-{"name":"placenta","says":"a round red placenta with a twisty cord","words":["afterbirth"]}
+{"name":"placenta","says":"a round red placenta with a twisty cord","words":["afterbirth","placentae"]}
 {"name":"praying-hands","says":"a pair of hands pressed together in prayer","words":["joined palms","prayer hands"]}
 {"name":"prostate","says":"a small round gland sitting under the bladder","words":["prostate gland"]}
 {"name":"pupil","says":"an eye with a big black dot in the middle","words":["eye pupil"]}
-{"name":"raised-hand","says":"a hand held up high with the palm open","words":["hand up","hand raised"]}
-{"name":"retina","says":"a cut-open eye with the back lining glowing orange","words":[]}
+{"name":"raised-hand","says":"a hand held up high with the palm open","words":["hand up","hand raised","hand in the air","raising hand"]}
+{"name":"retina","says":"a cut-open eye with the back lining glowing orange","words":["retinae"]}
 {"name":"rhino-horn","says":"a pointed curved horn on a rhino's nose","words":["rhinoceros horn","rhinos horn"]}
 {"name":"salivary-gland","says":"a face showing a bumpy spit gland near the jaw","words":["saliva gland","spit gland"]}
 {"name":"scalp","says":"the top of a head with the hair parted to show the skin","words":[]}
-{"name":"scar","says":"a healed line with stitch marks on skin","words":["scar wound"]}
+{"name":"scar","says":"a healed line with stitch marks on skin","words":["scar wound","healed wound","healed cut"]}
 {"name":"shin","says":"a lower leg with the front part marked out","words":[]}
 {"name":"shoulder","says":"the rounded top of an arm beside the neck","words":[]}
 {"name":"skin","says":"a close-up square of skin with tiny lines and hairs","words":["skin close up"]}
 {"name":"skin-flake","says":"a tiny dry curl of skin peeling off","words":["flake of skin"]}
 {"name":"skin-pore","says":"a close-up of skin with a tiny round hole","words":["pore"]}
-{"name":"smile","says":"a happy smiling mouth","words":["grin"]}
+{"name":"smile","says":"a happy smiling mouth","words":["grin","smiling mouth"]}
 {"name":"snout","says":"an animal's long nose and mouth","words":[]}
 {"name":"spiky-hair","says":"a head with hair sticking up in points","words":["spiked hair"]}
 {"name":"sweat","says":"a hot face with drops of sweat running down","words":["perspiration"]}
 {"name":"sweat-gland","says":"a coiled tube under the skin that makes sweat","words":[]}
 {"name":"tail","says":"a furry animal's swishy tail","words":[]}
 {"name":"tattoo","says":"an arm with a heart drawn on the skin","words":[]}
-{"name":"tear-duct","says":"an eye with a tiny opening in the inner corner and a tear","words":[]}
-{"name":"throat","says":"an open mouth showing the way down at the back","words":[]}
+{"name":"tear-duct","says":"an eye with a tiny opening in the inner corner and a tear","words":["lacrimal duct","lachrymal duct"]}
+{"name":"throat","says":"an open mouth showing the way down at the back","words":["pharynx"]}
 {"name":"urethra","says":"a thin tube leading down from the bladder","words":[]}
 {"name":"vagina","says":"a simple health diagram showing the vagina inside the body","words":[]}
 {"name":"wee","says":"a yellow puddle of wee","words":["urine","pee"]}
@@ -201,19 +201,19 @@
 {"name":"hand-on-heart","says":"a right hand laid flat over the heart on a shirted chest","words":["hand over heart"]}
 {"name":"butterfly-rash","says":"face with a red butterfly-shaped rash across both cheeks and the nose","words":["malar rash","lupus rash"]}
 {"name":"hernia-bulge","says":"tummy with a round lump pushing out low near the groin","words":["bulge","hernia"]}
-{"name":"wrinkled-skin","says":"close-up patch of skin with deep wrinkle lines","words":["wrinkle","wrinkles","skin wrinkle","fine lines","crows feet"]}
+{"name":"wrinkled-skin","says":"close-up patch of skin with deep wrinkle lines","words":["wrinkle","wrinkles","skin wrinkle","fine lines","crows feet","wrinkly skin"]}
 {"name":"pus","says":"thick blob of yellowish-white pus","words":["yellow pus"]}
 {"name":"vas-deferens","says":"coiled sperm duct tube running up from a testicle","words":["sperm tube","sperm duct"]}
 {"name":"clapping-hands","says":"two hands meeting in a clap with small motion lines","words":["clapping hand","clap","applause","hand clap"]}
-{"name":"spindle-fibres","says":"dividing cell with fibres from each end pulling chromosomes apart","words":["spindle fibre","spindle fiber","mitotic spindle"]}
+{"name":"spindle-fibres","says":"dividing cell with fibres from each end pulling chromosomes apart","words":["spindle fibre","spindle fiber","mitotic spindle","spindle apparatus"]}
 {"name":"pituitary-gland","says":"small pea-shaped gland hanging under the brain, highlighted","words":["pituitary","master gland"]}
 {"name":"pinching-fingers","says":"a hand with thumb and first finger pinching together","words":["pinch","finger pinch","pinch gesture"]}
 {"name":"cell-membrane","says":"close view of a cell's thin curved outer skin, a double layer","words":["plasma membrane","cell surface membrane"]}
-{"name":"stomach-acid","says":"stomach with bubbling green acid liquid pooled inside","words":["gastric acid","digestive juices"]}
+{"name":"stomach-acid","says":"stomach with bubbling green acid liquid pooled inside","words":["gastric acid","digestive juices","gastric juice"]}
 {"name":"lymph-vessel","says":"thin pale yellow lymph tube with little valve bulges","words":["lymphatic vessel","lymph vessels"]}
 {"name":"tonsil-stone","says":"small lumpy yellowish-white stone of debris lodged in a tonsil","words":["tonsil stones","tonsillolith"]}
 {"name":"hair-stubble","says":"patch of skin with short hairs growing back through it","words":["regrowing hair","hair regrowth","stubble","short hairs"]}
-{"name":"wound","says":"open red cut on a patch of skin, bleeding a little","words":["open wound","gash","flesh wound"]}
+{"name":"wound","says":"open red cut on a patch of skin, bleeding a little","words":["open wound","gash","flesh wound","laceration","bleeding cut"]}
 {"name":"testicle","says":"diagram of an oval testicle with its coiled sperm tube on top","words":["testicles","testis","testes"]}
 {"name":"rubbing-hands","says":"two hands rubbing their palms together, with little motion and heat lines","words":["hands rubbing","rubbing hands together","warming hands"]}
 {"name":"haemoglobin","says":"a haemoglobin protein: four folded red chains, each holding an iron centre","words":["hemoglobin","haemoglobin molecule"]}
