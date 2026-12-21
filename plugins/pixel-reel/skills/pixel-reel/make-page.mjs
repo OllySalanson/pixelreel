@@ -1700,7 +1700,10 @@ const HATS = {
   pointed: ['....kk.....', '...kCCk....', '...kCCk....', '..kCCyCk...', '..kCyyyCk..', '.kCCCCCCk..', 'kkkkkkkkkkk'],
   wreath: ['.gGgGgGg.', 'gG.....Gg'],
   plume: ['..rr.', '.rRr.', '.rr..', '..k..'],
-  'nurse-cap': ['.kkkkk.', 'kwwrwwk', 'kwrrrwk', 'kkkkkkk']
+  'nurse-cap': ['.kkkkk.', 'kwwrwwk', 'kwrrrwk', 'kkkkkkk'],
+  cowboy: ['....kkkkk....', '...knnknnk...', 'k..knnnnnk..k', 'knkkNNNNNkknk', '.knnnnnnnnnk.', '..kkkkkkkkk..'],
+  sailor: ['...kkkkk...', '..kwwwwwk..', '.kwwwwwwwk.', '.kwwwwwwwk.', 'kweeeeeeewk', '.kkkkkkkkk.'],
+  'top-hat': ['.kkkkkkk.', '.kZZZZZk.', '.kZZZZZk.', '.kAAAAAk.', 'kZZZZZZZk', 'kkkkkkkkk']
 };
 
 /**
@@ -1757,13 +1760,18 @@ const WEARS = {
   pyjamas: { C: '#8fb8e8', T: '#8fb8e8', A: '#4a78b8', U: '#8a5a3a', add: ['trousers', 'sleeves', 'stripes'], hat: 'nightcap', says: 'someone ready for bed', who: ['pyjamas', 'pajamas', 'sleep', 'sleepy', 'bed', 'bedtime', 'sleepwear', 'nightcap', 'nightwear'] },
   'american-football': { C: '#1f4e9c', T: '#e8dcc0', A: '#c3c9d0', add: ['trousers', 'pads', 'football-helmet'], says: 'an American football player', who: ['american football', 'football player', 'quarterback', 'nfl', 'gridiron'] },
   goalkeeper: { C: '#ff8c2a', T: '#1a1a1a', gloves: 'w', add: ['shorts', 'sleeves', 'big-gloves'], says: 'a goalkeeper', who: ['goalkeeper', 'keeper', 'goalie'] },
-  'away-kit': { C: '#2b6fd6', T: '#f4f4ee', add: ['shorts'], says: 'someone playing sport for the other team, in blue', who: ['footballer', 'football', 'soccer', 'player', 'athlete', 'sport'] }
+  'away-kit': { C: '#2b6fd6', T: '#f4f4ee', add: ['shorts'], says: 'someone playing sport for the other team, in blue', who: ['footballer', 'football', 'soccer', 'player', 'athlete', 'sport'] },
+  cowboy: { C: '#4a78b8', T: '#2f4a78', U: '#6b3f1f', A: '#d63a3a', Z: '#8a5a32', add: ['vest', 'cravat'], hat: 'cowboy', says: 'a cowboy or a cowgirl: a rancher, the Wild West, a rodeo', who: ['cowboy', 'cowgirl', 'rancher', 'ranch', 'wild west', 'western', 'sheriff', 'rodeo', 'cattle'] },
+  sailor: { C: '#24365e', T: '#24365e', A: '#f4f4ee', Z: '#d63a3a', add: ['trousers', 'sailor-collar'], hat: 'sailor', says: 'a sailor in the navy', who: ['sailor', 'navy', 'naval', 'seaman', 'seafarer', 'crew'] },
+  magician: { C: '#24242c', T: '#24242c', A: '#d63a3a', Z: '#3a3a48', add: ['trousers', 'bow-tie', 'wand'], hat: 'top-hat', says: 'a magician doing tricks on a stage', who: ['magician', 'magic', 'conjurer', 'conjuror', 'illusionist'] },
+  mayor: { C: '#2b2f3a', T: '#2b2f3a', A: '#f4f4ee', Z: '#d4a017', add: ['shirt', 'lapels', 'chain'], says: 'a mayor, or anyone wearing a chain of office', who: ['mayor', 'mayoress', 'lord mayor', 'councillor', 'alderman', 'civic', 'chain of office', 'official', 'dignitary'] },
+  wetsuit: { C: '#22252e', T: '#22252e', U: '#f2e12b', A: '#2bb0d6', Z: '#f2e12b', add: ['trousers', 'sleeves', 'seams', 'fins', 'dive-hood', 'dive-mask', 'snorkel'], says: 'a diver, a snorkeller or a surfer in a wetsuit', who: ['diver', 'diving', 'scuba', 'snorkel', 'snorkeller', 'snorkeler', 'snorkelling', 'snorkeling', 'wetsuit', 'surfer', 'swimmer'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
-const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'sleeves', 'gloves', 'coat', 'stripe', 'stripes', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'tie', 'apron', 'straps',
-  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'bands', 'cravat', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'veil', 'mask', 'cape'];
+const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'sleeves', 'gloves', 'fins', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'tie', 'apron', 'straps',
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wand'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -2003,6 +2011,70 @@ const PART = {
     for (const i of [eyeRow - 1, eyeRow]) for (const j of [faceL - 1, faceR + 1]) put(b, i, j, i === eyeRow ? 'e' : 'w', '.H');
   },
   mask(b) { const { rows, eyeRow, faceL, faceR } = b; for (const j of range(faceL, faceR + 1)) rows[eyeRow][j] = rows[eyeRow][j] === 'k' ? 'w' : 'k'; },
+  // a waistcoat over the body, open down the middle at the neck: the sleeves stay the top's own
+  vest(b) {
+    const mid = Math.round(b.mid), [l, r] = span(b.rows[b.lastTop], 'C');
+    b.torso.forEach((i, k) => { for (const j of range(l, r + 1)) if (Math.abs(j - mid) > (k < 3 ? 1 : 0)) put(b, i, j, 'Z', 'C'); });
+  },
+  // a sailor's collar: a white-edged V from the shoulders, and the knot of a scarf where it meets
+  'sailor-collar'(b) {
+    const mid = Math.round(b.mid), [i0, i1, i2, i3] = b.torso;
+    // the neck shows in the V: an outline's in the colour of its head, as it has no skin
+    for (const j of range(0, b.width)) put(b, i0, j, Math.abs(j - mid) <= 1 ? (b.faceLetters === 'F' ? 'F' : 'S') : 'A', 'C');
+    put(b, i1, mid - 1, 'A', 'C'); put(b, i1, mid + 1, 'A', 'C'); put(b, i1, mid, 'Z', 'C');
+    put(b, i2, mid, 'Z', 'C'); put(b, i3, mid - 1, 'Z', 'C'); put(b, i3, mid + 1, 'Z', 'C');
+  },
+  // a white shirt front and a bow tie at the collar, its two wings either side of the knot
+  'bow-tie'(b) {
+    const mid = Math.round(b.mid), [i0, i1, i2, i3] = b.torso;
+    for (const i of [i1, i2, i3]) put(b, i, mid, 'w', 'C');
+    for (const j of [mid - 2, mid - 1, mid + 1, mid + 2]) put(b, i0, j, 'A', 'C');
+    put(b, i0, mid, 'R', 'C'); put(b, i1, mid - 2, 'A', 'C'); put(b, i1, mid + 2, 'A', 'C');
+  },
+  // a chain of office: a collar of links over the shoulders, down each side, and an enamelled badge hung in the middle
+  chain(b) {
+    const { torso } = b, mid = Math.round(b.mid), [l] = span(b.rows[torso[1] ?? torso[0]], 'C'), out = mid - l - 1, [a, z] = span(b.rows[torso[0]], 'C');
+    for (const j of range(a, z + 1)) if (Math.abs(j - mid) > 1) put(b, torso[0], j, j % 2 ? 'Z' : 'N', 'C');
+    const sides = [out, out - 1, out - 2].slice(0, Math.max(1, torso.length - 4)).filter((o) => o > 0).map((o, k) => [torso[k + 1], o]);
+    for (const [i, o] of sides) { put(b, i, mid - o, 'Z', 'Cw'); put(b, i, mid + o, 'Z', 'Cw'); }
+    const at = torso[sides.length + 1];
+    for (const i of [at, at + 1, at + 2]) for (const j of [mid - 1, mid, mid + 1]) put(b, i, j, 'Z');
+    put(b, at + 1, mid, 'r');
+  },
+  // a seam down each side of a wetsuit, top and legs
+  seams(b) {
+    const [l, r] = span(b.rows[b.lastTop], 'C');
+    for (const i of b.torso.slice(2)) { put(b, i, l, 'A', 'C'); put(b, i, r, 'A', 'C'); }
+    for (const i of b.lower) { const found = span(b.rows[i], 'T'); if (found) { put(b, i, found[0], 'A', 'T'); put(b, i, found[1], 'A', 'T'); } }
+  },
+  // flippers: each shoe a column wider, outwards
+  fins(b) {
+    if (b.shoes < 0) return;
+    const found = runs(b.rows[b.shoes], 'U');
+    for (const [a, z] of found) if (a < b.mid) put(b, b.shoes, a - 1, 'U', '.'); else put(b, b.shoes, z + 1, 'U', '.');
+  },
+  'dive-hood': (b) => enclose(b, { shell: 'C', window: 'face' }),
+  // a diving mask: a frame round the eyes, glass between, the eyes showing through it
+  'dive-mask'(b) {
+    const { rows, eyeRow, faceL, faceR } = b;
+    for (const j of range(faceL, faceR + 1)) {
+      put(b, eyeRow - 1, j, 'A');
+      if (j === faceL || j === faceR) put(b, eyeRow, j, 'A');
+      else if (rows[eyeRow][j] !== 'k' || b.faceLetters === 'F') put(b, eyeRow, j, 'e');
+    }
+  },
+  // a snorkel up the side of the head, from the mouth to above it
+  snorkel(b) {
+    const j = b.faceR + 1;
+    for (const i of range(b.top - 1, b.mouthRow + 1)) put(b, i, j, 'Z');
+    put(b, b.mouthRow, b.faceR, 'Z');
+  },
+  // a magician's wand held out from the right hand, black with a white tip
+  wand(b) {
+    const [i, j] = b.hands.filter(([, hj]) => hj > b.mid).sort(([a], [z]) => z - a)[0] ?? [];
+    if (i === undefined) return;
+    put(b, i - 1, j + 1, 'k', '.'); put(b, i - 2, j + 2, 'k', '.'); put(b, i - 3, j + 3, 'w', '.');
+  },
   cape(b) {
     for (const i of [...b.torso.slice(1), ...b.lower.slice(0, -1)]) {
       const [l, r] = span(b.rows[i], 'CTSAZ');

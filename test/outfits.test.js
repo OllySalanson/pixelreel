@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { WEARS } from '../src/library.js';
 import { MOVES } from '../src/stage.js';
 import { createBank } from '../service/bank.mjs';
-import { lookAtMoves, lookAtOutfits, MOVE_LOOK, MOVE_LOOKS, movePages, OUTFIT_LOOK, outfitPages } from '../scripts/library.mjs';
+import { judgeOutfits, lookAtMoves, lookAtOutfits, MOVE_LOOK, MOVE_LOOKS, movePages, OUTFIT_JUDGES, OUTFIT_LOOK, outfitPages } from '../scripts/library.mjs';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
 
@@ -35,6 +35,21 @@ describe('npm run library -- outfits', () => {
     assert.equal(image.type, 'image');
     assert.equal(words.text, OUTFIT_LOOK);
     for (const name of Object.keys(WEARS)) assert.ok(!OUTFIT_LOOK.toLowerCase().includes(name.replace(/-/g, ' ')), `the reader is not told of ${name}`);
+  });
+
+  it('asks Sonnet and Opus, and knows an outfit only when both name it', async () => {
+    const models = [];
+    const ask = async (stage, params) => {
+      models.push(params.model);
+      const said = params.model.includes('opus') ? ['An astronaut', 'A cowgirl on a ranch'] : ['Spaceman', 'A farmer'];
+      return { result: { result: said.map((seen, k) => JSON.stringify({ n: k + 1, seen })).join('\n') } };
+    };
+    const looks = await judgeOutfits([Buffer.from('page')], { 1: 'spacesuit', 2: 'cowboy' }, ask);
+    assert.deepEqual(models.sort(), OUTFIT_JUDGES.map(([, model]) => model).sort());
+    assert.deepEqual(looks, [
+      { n: 1, name: 'spacesuit', sonnet: 'Spaceman', opus: 'An astronaut', known: true },
+      { n: 2, name: 'cowboy', sonnet: 'A farmer', opus: 'A cowgirl on a ranch', known: false }
+    ]);
   });
 });
 

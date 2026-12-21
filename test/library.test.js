@@ -102,6 +102,7 @@ describe('the library', () => {
     }
     const gown = personRows('person', 'ball-gown');
     assert.ok(gown.at(-2).includes('kC'), 'a long garment on an outline is outlined too');
+    for (const wears of Object.keys(WEARS).filter((name) => WEARS[name])) assert.ok(!personRows('person', wears).join('').includes('S'), `${wears}: an outline is anyone, so no skin shows in it`);
   });
 
   it('dresses a person over their own rows: what is not long or a helmet leaves their shape as it was', () => {
