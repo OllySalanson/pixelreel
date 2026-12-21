@@ -264,10 +264,11 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `parrot-costume`, `raccoon-costume`, `skunk-costume`, `squirrel-costume`, `badger-costume`,
   `dog-costume`, `walrus-costume`, `pizza-costume`, `popcorn-costume`, `clownfish-costume`,
   `leopard-costume`, `watermelon-costume`, `ice-cream-costume`, `bear-costume`, `devil-costume`,
-  `sunflower-costume`, `cactus-costume`, `toadstool-costume` or `apple-costume` (`WEARS` in
-  `src/library.js`: each is put together from the person's own rows, so it fits every person, and
-  `npm run library -- outfits --look` shows them all to two readers who are not told their names, as
-  the bank's pictures are).
+  `sunflower-costume`, `cactus-costume`, `toadstool-costume`, `apple-costume`, `dragon-costume`,
+  `eagle-costume`, `caterpillar-costume`, `cake-costume`, `peacock-costume` or `lobster-costume`
+  (`WEARS` in `src/library.js`: each is put together from the person's own rows, so it fits every
+  person, and `npm run library -- outfits --look` shows them all to two readers who are not told
+  their names, as the bank's pictures are).
   The people are `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man` and
   `person` (an outline: anyone at all). Each gets a look of their own from their label unless
   the reel says, and an older person grey hair.
