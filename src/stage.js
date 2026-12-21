@@ -396,30 +396,42 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
   else if (kind === 'night') {
     px.sky('#0b1220', '#2f5d8a'); px.stars(t); if (moon) px.moon(284, 24);
     px.hills('#1f3b5e', GROUND + 4, 22, 0, 2);
-    px.rect('#142a45', 0, GROUND, W, H - GROUND);
+    // grass in the dark, green so dark clothes and the hills behind stand apart from it
+    px.rect('#1f3d2e', 0, GROUND, W, H - GROUND); px.rect('#2d5540', 0, GROUND, W, 2);
+    for (let x = 6; x < W; x += 22) px.rect('#2d5540', x + ((x / 22) % 3) * 3, GROUND + 6 + ((x / 22) % 4) * 6, 3, 2);
   } else if (kind === 'sea') {
     px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 12, 4);
     px.rect('#1f6aa0', 0, GROUND - 22, W, 22);
     for (let x = 0; x < W; x += 16) px.rect('#5aa6d6', x + Math.round(Math.sin(t * 2 + x / 20) * 2), GROUND - 16 + ((x / 16) % 3) * 5, 8, 2);
     px.rect('#e8c98a', 0, GROUND, W, H - GROUND); px.rect('#d4b06c', 0, GROUND, W, 2);
   } else if (kind === 'home') {
-    px.rect('#3a2f4a', 0, 0, W, GROUND); px.rect('#2c2338', 0, 0, W, 6);
-    for (let x = 12; x < W; x += 24) px.rect('#43375a', x, 6, 2, GROUND - 26);
-    px.rect('#2c2338', 0, GROUND - 20, W, 20); px.rect('#4b3d62', 0, GROUND - 21, W, 2);
+    px.rect('#4d3f63', 0, 0, W, GROUND); px.rect('#3a2f4a', 0, 0, W, 6);
+    for (let x = 12; x < W; x += 24) px.rect('#58496f', x, 6, 2, GROUND - 26);
+    px.rect('#3a2f4a', 0, GROUND - 20, W, 20); px.rect('#5e4d78', 0, GROUND - 21, W, 2);
     px.window(250, 8, 44, 26, '#8fd3ff'); px.rect('#b9e6ff', 252, 10, 18, 10); px.rect(INK, 271, 8, 2, 26); px.rect(INK, 250, 20, 44, 2);
+    // curtains, a sill and a picture on the wall, so it reads as a room somebody lives in
+    px.rect('#a33a4a', 240, 6, 8, 34); px.rect('#a33a4a', 296, 6, 8, 34); px.rect('#7a2a38', 240, 6, 64, 2); px.rect('#8a5a34', 246, 34, 52, 3);
+    px.rect(INK, 28, 12, 34, 24); px.rect('#e8c98a', 30, 14, 30, 20); px.rect('#3fa34d', 31, 26, 28, 7); px.rect('#8fd3ff', 31, 15, 28, 11); px.circle(GOLD, 50, 20, 3);
     px.rect('#7a4a24', 0, GROUND, W, 3); px.rect('#5a3418', 0, GROUND + 3, W, H - GROUND - 3);
     for (let x = 0; x < W; x += 40) px.rect('#4a2a12', x, GROUND + 3, 1, H - GROUND - 3);
   } else if (kind === 'street') {
     px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 10, 4);
-    for (const [x, w, h, c] of [[0, 70, 46, '#c49a86'], [70, 60, 58, '#d1ad8c'], [130, 76, 42, '#bf9282'], [206, 62, 54, '#cda489'], [268, 52, 48, '#c49a86']]) {
-      const top = GROUND - 14 - h;
-      px.rect('#6b5a55', x, top - 1, w, h + 1); px.rect(c, x + 1, top, w - 2, h);
+    // houses two storeys tall, taller than the people in front, each with a door onto the pavement
+    const foot = GROUND - 22;
+    for (const [x, w, top, c] of [[0, 70, 24, '#c49a86'], [70, 60, 10, '#d1ad8c'], [130, 76, 28, '#bf9282'], [206, 62, 14, '#cda489'], [268, 52, 22, '#c49a86']]) {
+      px.rect('#6b5a55', x, top - 1, w, foot - top + 1); px.rect(c, x + 1, top, w - 2, foot - top);
       px.rect('#8a6f66', x, top - 3, w, 3);
-      for (let wx = x + 9; wx < x + w - 12; wx += 18) { px.rect('#6b5a55', wx - 1, top + 9, 10, 12); px.rect('#cfe6f2', wx, top + 10, 8, 10); }
+      // the windows upstairs, kept above where a label up high is written
+      for (const wy of top <= 12 ? [18, 38] : [38]) for (let wx = x + 9; wx < x + w - 12; wx += 18) { px.rect('#6b5a55', wx - 1, wy - 1, 10, 14); px.rect('#cfe6f2', wx, wy, 8, 12); }
+      const door = x + Math.round(w / 2) - 7;
+      px.rect('#6b5a55', door - 1, foot - 29, 16, 29); px.rect('#5a3418', door, foot - 28, 14, 28); px.rect(GOLD, door + 10, foot - 15, 2, 2);
+      for (const wx of [x + 6, x + w - 18]) if (wx + 12 < door || wx > door + 15) { px.rect('#6b5a55', wx - 1, foot - 25, 14, 14); px.rect('#cfe6f2', wx, foot - 24, 12, 12); }
     }
-    px.rect('#9a9a9a', 0, GROUND - 14, W, 14); px.rect('#bdbdbd', 0, GROUND - 14, W, 2);
-    px.rect('#4a4a52', 0, GROUND, W, H - GROUND); px.rect(INK, 0, GROUND, W, 1);
-    for (let x = 8; x < W; x += 40) px.rect(LIGHT, x, GROUND + 18, 20, 3);
+    // the pavement, from the houses to the kerb, where people stand; the road beyond it
+    px.rect('#a9a9a9', 0, foot, W, GROUND + 16 - foot); px.rect('#c4c4c4', 0, foot, W, 2);
+    for (let x = 20; x < W; x += 40) px.rect('#999999', x, foot + 2, 1, GROUND + 14 - foot);
+    px.rect('#8a8a8a', 0, GROUND + 16, W, 3); px.rect('#4a4a52', 0, GROUND + 19, W, H - GROUND - 19);
+    for (let x = 8; x < W; x += 40) px.rect(LIGHT, x, H - 7, 20, 2);
   } else if (kind === 'office') {
     px.rect('#c9d3dc', 0, 0, W, GROUND); px.rect('#b4c0cb', 0, GROUND - 22, W, 22); px.rect('#9fadba', 0, GROUND - 23, W, 1);
     // a long window over the town, high on the wall
@@ -430,7 +442,6 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     }
     for (const x of [94, 160, 226]) px.rect(INK, x, 8, 2, 46);
     px.rect('#5d6f86', 0, GROUND, W, H - GROUND); px.rect('#4f5f74', 0, GROUND, W, 2);
-    for (let x = 0; x < W; x += 8) px.rect('#56687e', x + ((x / 8) % 2) * 4, GROUND + 12, 2, 2);
   } else if (kind === 'surgery') {
     px.rect('#d7eee6', 0, 0, W, GROUND); px.rect('#bfe0d4', 0, GROUND - 26, W, 26); px.rect('#9fcbbb', 0, GROUND - 27, W, 1);
     px.rect(INK, 148, 8, 24, 24); px.rect(LIGHT, 149, 9, 22, 22); px.rect(RED, 157, 12, 6, 16); px.rect(RED, 152, 17, 16, 6);
@@ -440,31 +451,41 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     for (let x = 0; x < W; x += 20) px.rect('#d5dae0', x, GROUND + 2, 1, H - GROUND - 2);
   } else if (kind === 'shop') {
     px.rect('#f1e2c6', 0, 0, W, GROUND);
+    for (const x of [6, 310]) px.rect('#6a4426', x, 10, 4, GROUND - 30);
     for (const y of [16, 44]) {
       px.rect('#8a5a34', 6, y + 18, W - 12, 4); px.rect(INK, 6, y + 22, W - 12, 1);
-      for (let x = 10; x < W - 14; x += 12) {
-        const n = (x - 10) / 12, c = ['#d63a3a', '#3fa34d', '#1f4e9c', '#ffcc4d', '#ff8c2a', '#8e5bd6'][(n * 5 + y) % 6];
-        const h = 10 + ((n * 7 + y) % 3) * 3;
-        px.rect(INK, x, y + 18 - h, 9, h); px.rect(c, x + 1, y + 19 - h, 7, h - 1); px.rect(LIGHT, x + 2, y + 21 - h, 5, 2);
+      for (let x = 12, n = 0; x < W - 22; n++) {
+        const c = ['#d63a3a', '#3fa34d', '#1f4e9c', '#ffcc4d', '#ff8c2a', '#8e5bd6'][(n * 5 + y) % 6], kind = (n * 7 + y / 4) % 3;
+        if (kind === 0) {   // a tin, its label round its middle
+          px.rect(INK, x, y + 8, 12, 10); px.rect(c, x + 1, y + 9, 10, 9); px.rect(LIGHT, x + 1, y + 12, 10, 3); x += 14;
+        } else if (kind === 1) {   // a box, a panel on its front
+          px.rect(INK, x, y + 2, 12, 16); px.rect(c, x + 1, y + 3, 10, 15); px.rect(LIGHT, x + 3, y + 6, 6, 6); x += 14;
+        } else {   // a bottle, its neck and cap
+          px.rect(INK, x + 2, y + 2, 4, 5); px.rect(c, x + 3, y + 3, 2, 3); px.rect(INK, x, y + 6, 8, 12); px.rect(c, x + 1, y + 7, 6, 11); px.rect(LIGHT, x + 2, y + 9, 2, 5); x += 10;
+        }
       }
+      for (let x = 20; x < W - 20; x += 36) px.rect(LIGHT, x, y + 19, 6, 2);   // price tags on the shelf's edge
     }
-    px.rect('#e3cfa8', 0, GROUND - 20, W, 20);
-    for (let x = 0; x < W; x += 16) for (let y = GROUND; y < H; y += 16) px.rect(((x + y) / 16) % 2 ? '#c9ced6' : '#f4f4ee', x, y, 16, 16);
+    px.rect('#e3cfa8', 0, GROUND - 20, W, 20); px.rect('#cdb68a', 0, GROUND - 21, W, 1);
+    for (let x = 0; x < W; x += 16) for (let y = GROUND; y < H; y += 16) px.rect((x + y - GROUND) / 16 % 2 ? '#dde1e8' : '#f4f4ee', x, y, 16, 16);
   } else if (kind === 'school') {
     px.rect('#efe3c4', 0, 0, W, GROUND); px.rect('#d8c49a', 0, GROUND - 22, W, 22); px.rect('#bba57a', 0, GROUND - 23, W, 1);
     px.rect('#7a4a24', 70, 8, 180, 50); px.rect('#24533a', 74, 12, 172, 42);
     for (const [x, y, w] of [[84, 18, 40], [84, 26, 64], [84, 34, 30], [170, 20, 52], [176, 30, 36], [168, 40, 44]]) px.rect('#cfe3d6', x, y, w, 2);
     px.rect('#7a4a24', 64, 58, 192, 4);
     px.rect('#a36a3a', 0, GROUND, W, H - GROUND); px.rect('#8a5a34', 0, GROUND, W, 2);
-    for (let x = 0; x < W; x += 32) px.rect('#8a5a34', x, GROUND + 2, 1, H - GROUND - 2);
+    // floorboards, their ends staggered, so it reads as a floor and not a panelled wall
+    for (let x = 0; x < W; x += 32) { px.rect('#8a5a34', x, GROUND + 2, 1, H - GROUND - 2); px.rect('#8a5a34', x, GROUND + 16 + ((x / 32) % 3) * 6, 32, 1); }
   } else if (kind === 'kitchen') {
+    const top = GROUND - 38;   // the worktop, at a grown-up's hip
     px.rect('#f1ead8', 0, 0, W, GROUND);
-    for (let y = 40; y < GROUND - 24; y += 8) for (let x = (y / 8) % 2 ? 0 : 4; x < W; x += 8) px.rect('#e2d9c2', x, y, 7, 7);
+    for (let y = 40; y < top - 1; y += 8) for (let x = (y / 8) % 2 ? 0 : 4; x < W; x += 8) px.rect('#e2d9c2', x, y, 7, Math.min(7, top - 1 - y));
     for (let x = 8; x < W - 8; x += 52) { px.rect(INK, x, 6, 46, 28); px.rect('#7fb3a0', x + 1, 7, 44, 26); px.rect('#6a9a88', x + 22, 7, 2, 26); px.rect(INK, x + 18, 18, 2, 4); px.rect(INK, x + 26, 18, 2, 4); }
-    px.rect(INK, 0, GROUND - 25, W, 1); px.rect('#c9ced6', 0, GROUND - 24, W, 4); px.rect('#7fb3a0', 0, GROUND - 20, W, 20);
-    for (let x = 30; x < W; x += 60) px.rect(INK, x, GROUND - 18, 1, 18);
+    px.rect(INK, 0, top - 1, W, 1); px.rect('#c9ced6', 0, top, W, 4); px.rect('#9aa3ad', 0, top + 4, W, 1);
+    px.rect('#7fb3a0', 0, top + 5, W, GROUND - top - 5); px.rect('#5e8f7d', 0, GROUND - 5, W, 5);
+    for (let x = 0; x < W; x += 40) { px.rect(INK, x, top + 5, 1, GROUND - top - 10); px.rect(INK, x + 15, top + 10, 10, 2); }
     px.rect('#d8cfb8', 0, GROUND, W, H - GROUND);
-    for (let x = 0; x < W; x += 16) for (let y = GROUND; y < H; y += 16) if (((x + y) / 16) % 2) px.rect('#c4b99e', x, y, 16, 16);
+    for (let x = 0; x < W; x += 16) for (let y = GROUND; y < H; y += 16) if ((x + y - GROUND) / 16 % 2) px.rect('#cbc1a6', x, y, 16, 16);
   } else if (kind === 'bedroom') {
     px.rect('#3c4a7a', 0, 0, W, GROUND); px.rect('#34406b', 0, GROUND - 20, W, 20);
     px.window(36, 10, 60, 46, '#13203a'); px.circle('#fdf6e3', 76, 26, 7); px.circle('#13203a', 79, 24, 6);
@@ -472,7 +493,7 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     px.rect(INK, 65, 10, 2, 46); px.rect(INK, 36, 32, 60, 2);
     px.rect(INK, 230, 12, 40, 30); px.rect('#ffcc4d', 231, 13, 38, 28); px.rect('#3fa34d', 236, 28, 28, 10); px.circle('#d63a3a', 250, 22, 4);
     px.rect('#5a3a6a', 0, GROUND, W, H - GROUND); px.rect('#7a4a8a', 60, GROUND + 6, 200, H - GROUND - 12);
-    for (let x = 64; x < 256; x += 8) px.rect('#9a6aaa', x, GROUND + 9, 4, 2);
+    for (let x = 64; x < 256; x += 8) px.rect('#9a6aaa', x, H - 10, 4, 2);
   } else if (kind === 'cafe') {
     px.rect('#f3e6cf', 0, 0, W, GROUND);
     for (let x = 0; x < W; x += 20) { px.rect(x % 40 ? '#d63a3a' : LIGHT, x, 0, 20, 14); }
@@ -481,9 +502,11 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     px.rect(INK, 200, 26, 96, 50); px.rect('#24333a', 201, 27, 94, 48);
     for (const [y, w] of [[34, 60], [44, 48], [54, 70], [64, 40]]) { px.rect('#e8e2d0', 208, y, w, 2); px.rect(GOLD, 284, y, 6, 2); }
     px.rect(INK, 20, 30, 40, 40); px.rect('#8fd3ff', 21, 31, 38, 38); px.rect(INK, 39, 30, 2, 40); px.rect(INK, 20, 49, 40, 2);
-    px.rect('#8a5a34', 0, GROUND - 24, W, 24); px.rect('#a36a3a', 0, GROUND - 26, W, 3); px.rect(INK, 0, GROUND - 27, W, 1);
-    px.rect('#6a4228', 0, GROUND, W, H - GROUND);
-    for (let x = 0; x < W; x += 24) px.rect('#5a3820', x, GROUND, 1, H - GROUND);
+    px.rect('#8a5a34', 0, GROUND - 36, W, 36); px.rect('#a36a3a', 0, GROUND - 38, W, 3); px.rect(INK, 0, GROUND - 39, W, 1);
+    for (let x = 12; x < W; x += 32) px.rect('#7a4c2a', x, GROUND - 32, 20, 26);
+    px.rect('#b5654a', 0, GROUND, W, H - GROUND); px.rect(INK, 0, GROUND, W, 1);
+    for (let x = 0; x < W; x += 20) px.rect('#9c5340', x, GROUND + 1, 1, H - GROUND - 1);
+    for (let y = GROUND + 12; y < H; y += 12) px.rect('#9c5340', 0, y, W, 1);
   } else if (kind === 'park') {
     px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 12, 4);
     px.hills('#5ab45a', GROUND - 18, 14, 0, 3);
@@ -785,7 +808,7 @@ function flames(t, px, th, k, x, y) {
  * where ink stands out at least twice as well, as test/stage.test.js measures.
  */
 export const PALE_BEHIND = {
-  ground: new Set(['surgery', 'shop', 'kitchen', 'park', 'sea']),
+  ground: new Set(['surgery', 'shop', 'kitchen', 'park', 'street', 'sea']),
   air: new Set(['office', 'surgery', 'shop', 'school', 'kitchen', 'cafe', 'park', 'station', 'outside', 'street', 'sea'])
 };
 
