@@ -308,3 +308,8 @@
 {"name":"linesman-flag","says":"a small chequered flag the linesman waves for offside","words":["offside flag","linesmans flag","assistant referee flag","referee flag","touch flag"]}
 {"name":"weight-plate","says":"a heavy round disc put on a barbell","words":["barbell plate","weight disc","bumper plate"]}
 {"name":"starting-grid","says":"painted boxes where racing cars line up to start","words":["start grid","grid slots","f1 grid"]}
+{"name":"cricket-pitch","says":"the strip of short grass with stumps at each end","words":["cricket strip","batting strip"]}
+{"name":"olympic-torch","says":"the flaming torch carried to start the Olympics","words":["olympic flame","torch relay","olympic torch relay"]}
+{"name":"water-slide","says":"a long twisting slide with water running down it","words":["flume","pool slide"]}
+{"name":"soft-toy","says":"a cuddly toy animal stuffed with soft filling","words":["plush toy","cuddly toy","stuffed animal","plushie","stuffed toy"]}
+{"name":"toy-mouse","says":"a small furry toy mouse for cats to chase","words":["cat toy","catnip mouse","fake mouse"]}

@@ -345,3 +345,6 @@
 {"name":"cigar","says":"a fat roll of tobacco leaf for smoking","words":["cuban cigar","cheroot","smoking cigar","stogie"]}
 {"name":"diner-booth","says":"a padded booth and table in a roadside diner","words":["diner table","restaurant booth","cafe booth"]}
 {"name":"gift-sack","says":"a big cloth sack full of presents","words":["santas sack","present sack","toy sack","sinterklaas sack"]}
+{"name":"incense-burner","says":"a small pot where sweet-smelling incense smoulders","words":["censer","thurible","incense holder","incense pot"]}
+{"name":"gift-bag","says":"a pretty paper bag with handles for a present","words":["present bag","party bag","goody bag"]}
+{"name":"pillowcase","says":"a cloth cover for a pillow","words":["pillow slip","pillow cover"]}

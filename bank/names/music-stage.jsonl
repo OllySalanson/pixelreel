@@ -158,3 +158,5 @@
 {"name":"samba-drum","says":"a big drum played in Brazilian carnival","words":["surdo","brazilian drum","carnival drum"]}
 {"name":"songbook","says":"a book of songs to sing from","words":["carol book","karaoke book","lyrics book"]}
 {"name":"xylophone-bar","says":"a wooden key that rings when hit","words":["wooden bar","xylophone key","marimba bar","tone bar"]}
+{"name":"temple-bell","says":"a big bronze bell hung at a temple","words":["bonsho","buddhist bell","shrine bell","prayer bell"]}
+{"name":"karaoke-machine","says":"a machine with a microphone for singing along to songs","words":["karaoke","karaoke set","sing along machine"]}

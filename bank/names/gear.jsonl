@@ -113,3 +113,5 @@
 {"name":"gun-holster","says":"brown leather pistol holster on a belt loop, empty","words":["holster","pistol holster"]}
 {"name":"lathi","says":"a long bamboo stick carried by Indian police","words":["lathi stick","police stick","bamboo baton","bamboo stick"]}
 {"name":"submachine-gun","says":"a small gun that fires very fast","words":["smg","machine pistol","automatic gun"]}
+{"name":"tear-gas-canister","says":"a metal can that lets out stinging smoke","words":["tear gas","tear gas grenade","smoke canister"]}
+{"name":"bullet-hole","says":"a small round hole a bullet made in a wall","words":["bullet holes","gunshot hole","bullet mark"]}
