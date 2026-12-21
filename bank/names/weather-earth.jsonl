@@ -204,3 +204,7 @@
 {"name":"watering-hole","says":"a pool where wild animals come to drink","words":["water hole","drinking pool","savanna pool"]}
 {"name":"rock-slab","says":"a big flat piece of rock","words":["slab of rock","flat rock","stone slab","rock plate"]}
 {"name":"tropical-island","says":"a small sandy island with palm trees","words":["palm island","island paradise"]}
+{"name":"wet-sand","says":"a heap of dark, damp sand, wet enough to hold its shape","words":["damp sand","soggy sand"]}
+{"name":"frozen-pond","says":"a pond frozen over with a sheet of pale ice","words":["frozen lake","icy pond"]}
+{"name":"wet-rock","says":"a grey rock, shiny and dripping with water","words":["wet stone","damp rock","damp stone","wet stones"]}
+{"name":"riverbank","says":"the grassy bank of a river, sloping down to the water","words":["bank of a river","riverside"]}
