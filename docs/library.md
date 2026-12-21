@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (157 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (163 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -119,7 +119,10 @@ with a drink, its tall conical hat as a witch's: it is known with a bundle of ri
 paddy's water round its feet and a wide, shallow conical hat, and its words no longer name a
 nationality. Held back too: a runner with a race number (read as dressed for every day), a cyclist
 in a vented helmet (read as in festival dress), a life jacket (read as a worker's hi-vis) and the
-Pope in white with a skullcap (read as a nun or a child at First Communion).
+Pope in white with a skullcap (read as a nun or a child at First Communion). A dinner jacket is
+named for itself, not as a groom's, so the outfit is black tie; with a grey bow tie it was read as a
+business suit. A decorator spattered all over was read as a surgeon or as blue and white china, and
+is known with a few spots and a roller on a long handle.
 
 ## What happens
 
