@@ -1728,7 +1728,11 @@ const HATS = {
   bearskin: ['..kkkkk..', '.kekkkkk.', '.kekkkkk.', 'rkekkkkk.', 'rkkkkkkk.', '.kkkkkkk.', '.kkkkkkk.'],
   'tudor-bonnet': ['..kkkkkkk..', '.kkkkkkkkk.', 'kkrkwkbkrkk', '.kkkkkkkkk.'],
   'jester-hat': ['y...y...y', 'C..kZk..Z', 'Ck.kZk.kZ', '.CCCZZZZ.', 'kkkkkkkkk'],
-  'greek-crest': ['...rRr...', '..rRrRr..', '..rRrRr..', '.........']
+  'bee-hat': ['...kkkkk...', '..kwwwwwk..', 'kkwwwwwwwkk', 'kwwwwwwwwwk', '.kkkkkkkkk.'],
+  sombrero: ['....kkkkk....', '...kccccck...', '...kcycyck...', '.kkkkkkkkkkk.', 'kcycycycycyck', '.kkkkkkkkkkk.'],
+  'greek-crest': ['...rRr...', '..rRrRr..', '..rRrRr..', '.........'],
+  'gent-hat': ['.kkkkkkk.', '.kekkkkk.', '.kekkkkk.', '.kekkkkk.', 'kkkkkkkkk', 'kkkkkkkkk'],
+  capotain: ['..kkkkk..', '.kekkkkk.', '.kekkkkk.', '.kkyyykk.', '.kkykykk.', 'kkkkkkkkk']
 };
 
 /**
@@ -1828,13 +1832,19 @@ const WEARS = {
   'chimney-sweep': { C: '#3a3a40', T: '#3a3a40', U: '#1a1a1a', add: ['trousers', 'sleeves', 'soot', 'sweep-brush'], hat: 'flat-cap', says: 'a chimney sweep, with a brush on a pole', who: ['chimney sweep', 'chimney sweeps', 'sweep', 'chimney sweeper', 'victorian sweep'] },
   'stone-age': { C: '#b8864a', Z: '#6a4424', add: ['knee', 'bare-arms', 'hide', 'barefoot', 'club'], says: 'someone from the Stone Age, in an animal skin with a club', who: ['caveman', 'cavemen', 'cavewoman', 'cave man', 'cave woman', 'cave person', 'caveperson', 'cave people', 'stone age', 'prehistoric', 'neanderthal', 'early human'] },
   jester: { C: '#d63a3a', T: '#d63a3a', U: '#d63a3a', Z: '#f2c14e', A: '#1f4e9c', add: ['trousers', 'sleeves', 'motley', 'elf-points'], hat: 'jester-hat', says: 'a court jester', who: ['jester', 'court jester', 'fool', 'medieval jester', 'harlequin', 'jesters'] },
-  hoplite: { C: '#c8202a', U: '#7a4a24', A: '#c8963a', Z: '#a8202a', add: ['knee', 'bare-arms', 'cuirass', 'greaves', 'cloak', 'corinthian', 'hoplon', 'spear'], hat: 'greek-crest', says: 'a soldier of ancient Greece, such as a Spartan', who: ['spartan', 'spartans', 'sparta', 'hoplite', 'hoplites', 'ancient greek', 'greek soldier', 'greek warrior', 'ancient greece', 'athenian', 'greek hoplite', 'trojan'] }
+  hoplite: { C: '#c8202a', U: '#7a4a24', A: '#c8963a', Z: '#a8202a', add: ['knee', 'bare-arms', 'cuirass', 'greaves', 'cloak', 'corinthian', 'hoplon', 'spear'], hat: 'greek-crest', says: 'a soldier of ancient Greece, such as a Spartan', who: ['spartan', 'spartans', 'sparta', 'hoplite', 'hoplites', 'ancient greek', 'greek soldier', 'greek warrior', 'ancient greece', 'athenian', 'greek hoplite', 'trojan'] },
+  beekeeper: { C: '#f4f4ee', T: '#f4f4ee', U: '#1a1a1a', A: '#e0c890', gloves: 'A', add: ['trousers', 'sleeves', 'gloves', 'bee-veil', 'honeycomb'], hat: 'bee-hat', says: 'a beekeeper, in a veil with a frame of honeycomb', who: ['beekeeper', 'bee keeper', 'beekeeping', 'apiarist', 'bees', 'honey'] },
+  ballet: { C: '#f08ab0', T: '#f6c8d8', U: '#f08ab0', add: ['trousers', 'bare-arms', 'tutu'], says: 'a ballet dancer, in a tutu', who: ['ballerina', 'ballet dancer', 'ballet', 'tutu', 'prima ballerina', 'ballerinas'] },
+  mariachi: { C: '#24242c', T: '#24242c', U: '#1a1a1a', A: '#c0c8d0', Z: '#c8202a', add: ['trousers', 'sleeves', 'leg-stripe', 'studs', 'mariachi-bow', 'guitar'], hat: 'sombrero', says: 'a mariachi musician, in a sombrero with a guitar', who: ['mariachi', 'mariachis', 'charro', 'mexican musician', 'mexican band', 'mexican folk', 'mariachi band', 'mexico', 'mexican'] },
+  lumberjack: { C: '#c8202a', T: '#3a5a8a', U: '#5a3418', A: '#5a5a60', Z: '#1a1a1a', add: ['trousers', 'sleeves', 'boots', 'checks', 'axe'], hat: 'woolly', says: 'a lumberjack, in a checked shirt with an axe', who: ['lumberjack', 'lumberjacks', 'woodcutter', 'logger', 'forester', 'woodsman', 'lumberjill', 'woodcutters'] },
+  'victorian-gent': { C: '#24242c', T: '#6a6a70', U: '#1a1a1a', A: '#f4f4ee', Z: '#d4a017', add: ['trousers', 'coat', 'sleeves', 'cravat', 'watch-chain', 'cane'], hat: 'gent-hat', says: 'a Victorian gentleman, in a top hat with a cane', who: ['victorian', 'victorian gentleman', 'gentleman', '1800s', '19th century', 'edwardian', 'dickens', 'dickensian', 'nineteenth century'] },
+  pilgrim: { C: '#24242c', T: '#24242c', U: '#1a1a1a', add: ['breeches', 'sleeves', 'pilgrim-collar', 'shoe-buckles'], hat: 'capotain', says: 'a Pilgrim of the 1600s, in a tall hat and a white collar', who: ['pilgrim', 'pilgrims', 'puritan', 'puritans', 'mayflower', 'plymouth', 'thanksgiving', 'pilgrim fathers', 'colonist', 'colonists', 'quaker'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
-const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
-  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'corinthian', 'ruff', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'hoplon', 'spear', 'cloak', 'wand'];
+const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'shoe-buckles', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'bee-veil', 'corinthian', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'wand'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -2494,6 +2504,40 @@ const PART = {
     for (const i of b.torso) for (const j of range(0, b.width)) if (j > b.mid && b.rows[i][j] === 'C') b.rows[i][j] = 'Z';
     for (const i of b.lower) for (const j of range(0, b.width)) if (j < b.mid && b.rows[i][j] === 'T') b.rows[i][j] = 'Z';
   },
+  // a beekeeper's veil: a hood of mesh round the head, the face seen through it
+  'bee-veil'(b) {
+    enclose(b, { shell: 'e', window: 'face' });
+    const { faceL, faceR, eyeRow, mouthRow } = b, eye = range(faceL, faceR + 1).find((j) => b.rows[eyeRow][j] === 'k') ?? faceL;
+    // the mesh falls on the squares the eyes are on, so the skin round each eye shows
+    for (const i of range(eyeRow - 1, mouthRow + 1)) for (const j of range(faceL, faceR + 1)) if (b.rows[i][j] === 'S' && (i + j) % 2 === (eyeRow + eye) % 2) b.rows[i][j] = 'e';
+  },
+  // a frame of honeycomb held in the left hand
+  honeycomb(b) {
+    const [i, j] = handOf(b, 'left') ?? [];
+    if (i === undefined) return;
+    for (const di of [-4, -3, -2, -1]) for (const dj of [1, 2, 3]) put(b, i + di, j + dj, di === -4 || dj === 3 ? 'n' : (di + dj) % 2 ? 'y' : 'o', '.');
+  },
+  // a ballet dancer's tutu: a flat skirt standing out at the hips
+  tutu(b) {
+    const [l, r] = b.waist, i = b.lastTop + 1;
+    for (const j of range(l - 2, r + 3)) put(b, i, j, 'C', '.TSk');
+    for (const j of range(l - 3, r + 4)) put(b, i + 1, j, Math.abs(j - b.mid) % 2 ? 'w' : 'C', '.TSk');
+  },
+  // a mariachi's bow, red at the neck, over a white shirt front
+  'mariachi-bow'(b) {
+    const m = Math.round(b.mid), [i0, i1, i2] = b.torso;
+    for (const i of [i1, i2]) put(b, i, m, 'w', 'C');
+    for (const j of [m - 2, m - 1, m + 1, m + 2]) put(b, i0, j, 'Z', 'C');
+    put(b, i0, m, 'R', 'C'); put(b, i1, m - 2, 'Z', 'C'); put(b, i1, m + 2, 'Z', 'C');
+  },
+  // silver studs down the front edges of a short jacket
+  studs(b) { const m = Math.round(b.mid); for (const [k, i] of b.torso.entries()) if (k >= 1 && k % 2 === 1) { put(b, i, m - 2, 'A', 'C'); put(b, i, m + 2, 'A', 'C'); } },
+  // a guitar held across the body, its neck up to the left shoulder
+  guitar(b) {
+    const { torso } = b, m = Math.round(b.mid), t = torso[3] ?? torso.at(-1);
+    for (const di of [0, 1, 2]) for (const dj of [-3, -2, -1]) put(b, t + di, m + dj, di === 1 && dj === -2 ? 'k' : 'n', 'CTSw');
+    for (const [di, dj] of [[0, 0], [-1, 1], [-2, 2], [-3, 3]]) put(b, t + di, m + dj, 'N', 'CSwZR');
+  },
   // a bronze breastplate shaped to the chest
   cuirass(b) {
     const m = Math.round(b.mid), [wl, wr] = b.waist;
@@ -2526,6 +2570,30 @@ const PART = {
       put(b, i, l - 1, 'Z', '.'); put(b, i, r + 1, 'Z', '.');
     }
   },
+  // an axe in the right hand
+  axe(b) {
+    const [i, j] = handOf(b, 'right') ?? [];
+    if (i === undefined) return;
+    for (const k of range(i - 5, i + 1)) put(b, k, j - 1, 'n', '.CS');
+    for (const [di, dj] of [[-6, -2], [-5, -2], [-4, -2], [-5, -3], [-6, -3], [-4, -3], [-7, -3], [-3, -3]]) put(b, i + di, j + dj, 'e', '.');
+  },
+  // a walking cane in the right hand, a gold knob at its top
+  cane(b) {
+    const [i, j] = handOf(b, 'right') ?? [];
+    if (i === undefined) return;
+    put(b, i - 1, j - 1, 'y', '.');
+    for (const k of range(i, b.end + 1)) put(b, k, j - 1, 'k', '.');
+  },
+  // a watch chain across the waistcoat, gold
+  'watch-chain'(b) { const m = Math.round(b.mid), i = b.torso[3] ?? b.lastTop; for (const [di, j] of [[0, m - 2], [1, m - 1], [1, m], [0, m + 1]]) put(b, i + di, j, 'Z', 'CZ'); },
+  // a Pilgrim's wide white collar over the shoulders, and white cuffs
+  'pilgrim-collar'(b) {
+    const { torso } = b, m = Math.round(b.mid);
+    for (const j of range(m - 3, m + 4)) { put(b, torso[0], j, 'w', 'C'); if (Math.abs(j - m) <= 2) put(b, torso[1], j, 'w', 'C'); }
+    for (const [i, j] of b.hands) put(b, i - 1, j, 'w', 'C');
+  },
+  // a buckle on the shoes
+  'shoe-buckles'(b) { const { rows, shoes } = b; if (shoes < 0) return; for (const [a, z] of runs(rows[shoes], 'U')) put(b, shoes, Math.round((a + z) / 2), 'y', 'U'); },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {
     enclose(b, { shell: 'A', window: 'face' });
