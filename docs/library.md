@@ -10,7 +10,7 @@ pictures from: [bank.md](bank.md).
 
 ## What people wear
 
-A person's `wears` (55 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (61 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -38,7 +38,12 @@ or a rapper's chain until it lay broad over the shoulders with an enamelled badg
 misses it on the outline and a girl). World dress is drawn plainly, as it is worn: the sari with
 its pallu over one shoulder, the thobe with a checked ghutra and its black agal, the hijab round
 the face and over the neck, the kimono crossed at the collar under an obi. A turban was held
-back: worn with everyday clothes it was read as a beanie, a clown's wig or hair, never named.
+back: worn with everyday clothes it was read as a beanie, a clown's wig or hair, never named. A
+kilt alone was read as a school uniform; with a tam it is known on most pairs (a short body shows
+little tartan, and then it can pass for a soldier's dress), and the piper's bagpipes, a tartan bag
+and three drones over the shoulder, are known on every pair. A rabbi in a black hat and coat was
+read as a gangster, a kurta as an office shirt and a red tang jacket as a nutcracker soldier:
+those three are not drawn yet.
 
 ## What happens
 
