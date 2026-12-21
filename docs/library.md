@@ -10,8 +10,8 @@ pictures from: [bank.md](bank.md).
 
 ## What people wear
 
-A person's `wears` (50 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
-referee's stripes and a cowboy's hat) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
+A person's `wears` (55 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
 whichever person wears it (`personRows`). So a new outfit fits every person, a child, an older
@@ -35,7 +35,10 @@ older woman and a boy, and the outline and a girl before it goes in. The cowboy,
 wetsuit were known on all three pairs at once; the sailor's first cap was read as a boater
 (a gangster, a barbershop singer) until it was rounder, and the mayor's chain as a priest's cross
 or a rapper's chain until it lay broad over the shoulders with an enamelled badge (Sonnet still
-misses it on the outline and a girl).
+misses it on the outline and a girl). World dress is drawn plainly, as it is worn: the sari with
+its pallu over one shoulder, the thobe with a checked ghutra and its black agal, the hijab round
+the face and over the neck, the kimono crossed at the collar under an obi. A turban was held
+back: worn with everyday clothes it was read as a beanie, a clown's wig or hair, never named.
 
 ## What happens
 

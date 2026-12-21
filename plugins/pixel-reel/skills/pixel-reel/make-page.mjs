@@ -1703,7 +1703,8 @@ const HATS = {
   'nurse-cap': ['.kkkkk.', 'kwwrwwk', 'kwrrrwk', 'kkkkkkk'],
   cowboy: ['....kkkkk....', '...knnknnk...', 'k..knnnnnk..k', 'knkkNNNNNkknk', '.knnnnnnnnnk.', '..kkkkkkkkk..'],
   sailor: ['...kkkkk...', '..kwwwwwk..', '.kwwwwwwwk.', '.kwwwwwwwk.', 'kweeeeeeewk', '.kkkkkkkkk.'],
-  'top-hat': ['.kkkkkkk.', '.kZZZZZk.', '.kZZZZZk.', '.kAAAAAk.', 'kZZZZZZZk', 'kkkkkkkkk']
+  'top-hat': ['.kkkkkkk.', '.kZZZZZk.', '.kZZZZZk.', '.kAAAAAk.', 'kZZZZZZZk', 'kkkkkkkkk'],
+  santa: ['.....kkk...', '....kCCCk..', '...kCCCCCkk', '..kCCCCCkwk', '.kAAAAAAAk.', 'kAAAAAAAAAk', '.kkkkkkkkk.']
 };
 
 /**
@@ -1765,13 +1766,18 @@ const WEARS = {
   sailor: { C: '#24365e', T: '#24365e', A: '#f4f4ee', Z: '#d63a3a', add: ['trousers', 'sailor-collar'], hat: 'sailor', says: 'a sailor in the navy', who: ['sailor', 'navy', 'naval', 'seaman', 'seafarer', 'crew'] },
   magician: { C: '#24242c', T: '#24242c', A: '#d63a3a', Z: '#3a3a48', add: ['trousers', 'bow-tie', 'wand'], hat: 'top-hat', says: 'a magician doing tricks on a stage', who: ['magician', 'magic', 'conjurer', 'conjuror', 'illusionist'] },
   mayor: { C: '#2b2f3a', T: '#2b2f3a', A: '#f4f4ee', Z: '#d4a017', add: ['shirt', 'lapels', 'chain'], says: 'a mayor, or anyone wearing a chain of office', who: ['mayor', 'mayoress', 'lord mayor', 'councillor', 'alderman', 'civic', 'chain of office', 'official', 'dignitary'] },
-  wetsuit: { C: '#22252e', T: '#22252e', U: '#f2e12b', A: '#2bb0d6', Z: '#f2e12b', add: ['trousers', 'sleeves', 'seams', 'fins', 'dive-hood', 'dive-mask', 'snorkel'], says: 'a diver, a snorkeller or a surfer in a wetsuit', who: ['diver', 'diving', 'scuba', 'snorkel', 'snorkeller', 'snorkeler', 'snorkelling', 'snorkeling', 'wetsuit', 'surfer', 'swimmer'] }
+  wetsuit: { C: '#22252e', T: '#22252e', U: '#f2e12b', A: '#2bb0d6', Z: '#f2e12b', add: ['trousers', 'sleeves', 'seams', 'fins', 'dive-hood', 'dive-mask', 'snorkel'], says: 'a diver, a snorkeller or a surfer in a wetsuit', who: ['diver', 'diving', 'scuba', 'snorkel', 'snorkeller', 'snorkeler', 'snorkelling', 'snorkeling', 'wetsuit', 'surfer', 'swimmer'] },
+  sari: { C: '#d6336c', A: '#f2c14e', Z: '#7a1f4a', U: '#c8a46a', add: ['robe', 'hem', 'pallu'], says: 'a woman or a girl in a sari', who: ['sari', 'saree', 'indian', 'india', 'south asian', 'hindu', 'bengali', 'tamil'] },
+  thobe: { C: '#f4f4ee', A: '#f4f4ee', Z: '#c8323c', U: '#7a4a24', add: ['robe', 'sleeves', 'ghutra'], says: 'a man in a white thobe and headscarf, as worn in the Gulf', who: ['thobe', 'arab', 'arabian', 'saudi', 'emirati', 'gulf', 'sheikh', 'middle eastern', 'qatari', 'kuwaiti', 'omani', 'ghutra', 'keffiyeh', 'shemagh'] },
+  hijab: { C: '#2b3a52', A: '#8e3a5a', U: '#3a2f24', add: ['robe', 'sleeves', 'hijab'], says: 'a woman or a girl in a hijab and a long dress', who: ['hijab', 'headscarf', 'head scarf', 'muslim', 'islamic', 'modest'] },
+  kimono: { C: '#c8344a', A: '#f2c14e', Z: '#f4f4ee', U: '#f4f4ee', add: ['robe', 'wide-sleeves', 'kimono-collar', 'obi'], says: 'someone in a Japanese kimono', who: ['kimono', 'japanese', 'japan', 'geisha', 'yukata', 'tea ceremony'] },
+  'santa-suit': { C: '#d0312d', T: '#d0312d', U: '#1a1a1a', A: '#f4f4ee', Z: '#1a1a1a', add: ['trousers', 'sleeves', 'coat', 'fur-trim', 'santa-belt', 'beard'], hat: 'santa', says: 'Father Christmas, or anyone dressed as him', who: ['santa', 'santa claus', 'father christmas', 'saint nicholas', 'st nicholas', 'kris kringle', 'christmas'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
-const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'sleeves', 'gloves', 'fins', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'tie', 'apron', 'straps',
-  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wand'];
+const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'sleeves', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'tie', 'apron', 'straps',
+  'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'hazmat', 'crash-helmet', 'football-helmet',
+  'wig', 'short-wig', 'beard', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'wand'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -1815,7 +1821,9 @@ function bodyOf(rows) {
   const eyeRow = faceLetters === 'F' ? head[Math.floor(head.length / 2)] : head.find((i) => rows[i].includes('k') && rows[i].includes('S'));
   const [faceL, faceR] = span(rows[eyeRow], faceLetters);
   const mouthRow = head.find((i) => rows[i].includes('R')) ?? Math.min(eyeRow + 2, firstTop - 1);
-  return { rows, width, mid, top, torso, firstTop, lastTop, shoes, end, lower: range(lastTop + 1, end), arms, hands, legs, head, faceLetters, eyeRow, faceL, faceR, mouthRow };
+  // the waist: as wide as the top of the legs or skirt under it, without the sleeves either side
+  const waist = span(rows[lastTop + 1] ?? [], 'T') ?? span(rows[firstTop], 'C');
+  return { rows, width, mid, top, torso, firstTop, lastTop, shoes, end, lower: range(lastTop + 1, end), arms, hands, legs, head, faceLetters, eyeRow, faceL, faceR, mouthRow, waist };
 }
 
 /** True for hair under the eyes with skin both sides of it, in its row: a moustache, which stays a person's own. */
@@ -2040,6 +2048,81 @@ const PART = {
     const at = torso[sides.length + 1];
     for (const i of [at, at + 1, at + 2]) for (const j of [mid - 1, mid, mid + 1]) put(b, i, j, 'Z');
     put(b, at + 1, mid, 'r');
+  },
+  // a border along the hem of a long garment
+  hem(b) { const i = b.lower.at(-1); if (i !== undefined) for (const j of range(0, b.width)) put(b, i, j, 'A', 'C'); },
+  // a sari's pallu: from the waist on one side up across the chest to the other shoulder, over a blouse, its edge bordered
+  pallu(b) {
+    const { torso } = b, [l, r] = span(b.rows[b.lastTop], 'C'), n = torso.length;
+    for (const i of torso) for (const j of range(0, b.width)) put(b, i, j, 'Z', 'C');
+    torso.forEach((i, k) => {
+      const c = Math.round(r - ((r - l) * k) / Math.max(1, n - 1));
+      for (const j of [c - 1, c, c + 1]) put(b, i, j, 'C', 'Z');
+      put(b, i, c - 2, 'A', 'Z');
+    });
+    // over the shoulder and down the arm on that side
+    const shoulder = b.arms.filter(([, j]) => j > b.mid);
+    for (const [i, j] of shoulder) if (!b.hands.some(([hi, hj]) => hi === i && hj === j)) put(b, i, j, 'C');
+  },
+  // a kimono's sleeves: down over the arms, and hanging wide under them
+  'wide-sleeves'(b) {
+    for (const [i, j] of b.arms) if (!b.hands.some(([hi, hj]) => hi === i && hj === j)) put(b, i, j, 'C');
+    for (const [i, j] of b.hands) { const out = j < b.mid ? -1 : 1; put(b, i - 1, j + out, 'C', '.'); put(b, i, j + out, 'C', '.'); }
+  },
+  // a kimono's collar: white lines from each shoulder, crossed left over right at the chest
+  'kimono-collar'(b) {
+    const mid = Math.round(b.mid), [i0, i1, i2, i3] = b.torso;
+    put(b, i0, mid - 2, 'Z', 'C'); put(b, i0, mid + 2, 'Z', 'C');
+    put(b, i1, mid - 1, 'Z', 'C'); put(b, i1, mid + 1, 'Z', 'C');
+    put(b, i2, mid, 'Z', 'C'); put(b, i3, mid - 1, 'Z', 'C');
+    for (const j of [mid - 1, mid, mid + 1]) put(b, i0, j, b.faceLetters === 'F' ? 'F' : 'S', 'C');
+    put(b, i1, mid, b.faceLetters === 'F' ? 'F' : 'S', 'C');
+  },
+  // a wide sash round the waist, two rows deep
+  obi(b) { const [l, r] = b.waist; for (const i of b.torso.slice(b.torso.length >= 5 ? -2 : -1)) for (const j of range(l, r + 1)) put(b, i, j, 'A', 'C'); },
+  // a headscarf round the face, over the hair and the neck, and down onto the shoulders
+  hijab(b) {
+    enclose(b, { shell: 'A', window: 'face' });
+    const mid = Math.round(b.mid);
+    for (const i of range(b.mouthRow + 1, b.firstTop)) for (const j of range(0, b.width)) put(b, i, j, 'A', 'SH');
+    const [l, r] = span(b.rows[b.firstTop], 'C');
+    for (const j of range(l, r + 1)) put(b, b.firstTop, j, 'A', 'C');
+    put(b, b.firstTop + 1, mid, 'A', 'C');
+  },
+  // a Gulf headscarf: a checked cloth over the head and down beside the face to the shoulders, held by a black cord
+  ghutra(b) {
+    enclose(b, { shell: 'A', window: 'chin' });
+    const { rows, top, firstTop, faceL, faceR } = b;
+    for (const i of range(top - 1, firstTop + 2)) for (const j of range(0, b.width)) if (rows[i][j] === 'A' && (i + j) % 2 === 0) rows[i][j] = 'Z';
+    for (const i of range(b.eyeRow, firstTop + 2)) { put(b, i, faceL - 1, (i + faceL) % 2 ? 'A' : 'Z', '.SHC'); put(b, i, faceR + 1, (i + faceR) % 2 ? 'A' : 'Z', '.SHC'); }
+    const [l, r] = span(rows[top], 'AZ') ?? [faceL, faceR];
+    for (const j of range(l, r + 1)) put(b, top, j, 'k');
+  },
+  // white fur down the front of a coat, along its hem and round the cuffs
+  'fur-trim'(b) {
+    // the coat ends where the legs part: any of it below that is trousers again
+    const mid = Math.round(b.mid), coat = b.rows.map((r, i) => (r.includes('C') ? i : -1)).filter((i) => i >= b.firstTop);
+    const hem = coat.findLast((i) => runs(b.rows[i], 'C').length === 1 || i <= b.lastTop) ?? b.lastTop;
+    for (const i of coat.filter((i) => i > hem)) for (const j of range(0, b.width)) put(b, i, j, 'T', 'C');
+    for (const i of coat.filter((i) => i <= hem)) put(b, i, mid, 'A', 'C');
+    for (const j of range(0, b.width)) put(b, hem, j, 'A', 'C');
+    for (const [i, j] of b.hands) put(b, i - 1, j, 'A', 'C');
+  },
+  // a black belt round the waist with a gold buckle
+  'santa-belt'(b) {
+    const mid = Math.round(b.mid), i = b.lastTop, [l, r] = b.waist;
+    for (const j of range(l, r + 1)) put(b, i, j, 'Z', 'CA');
+    for (const j of [mid - 1, mid, mid + 1]) put(b, i, j, 'y');
+  },
+  // a long white beard: over the cheeks, the mouth and the chin, and down onto the chest
+  beard(b) {
+    if (b.faceLetters === 'F') return;
+    const { rows, eyeRow, faceL, faceR, firstTop } = b, mid = Math.round(b.mid);
+    for (const i of range(eyeRow + 1, firstTop)) for (const j of range(0, b.width)) {
+      const face = 'SR'.includes(rows[i][j]) || (rows[i][j] === 'H' && j >= faceL && j <= faceR) || (rows[i][j] === '.' && i > eyeRow + 1 && j > faceL && j < faceR);
+      if (i === eyeRow + 1 ? (j === faceL || j === faceR) && face : face) put(b, i, j, 'w');
+    }
+    for (const [k, i] of b.torso.slice(0, 2).entries()) for (const j of range(mid - 2 + k, mid + 3 - k)) put(b, i, j, 'w');
   },
   // a seam down each side of a wetsuit, top and legs
   seams(b) {
