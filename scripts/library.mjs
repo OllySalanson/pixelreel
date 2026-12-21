@@ -13,12 +13,13 @@
 //       without its name and says what it sees, and they go on one sheet to approve.
 //   npm run library -- add library-week.json [--skip name,name]
 //       writes the drawings approved into src/library.js.
-//   npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look]
+//   npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look] [--weekly 0.9]
 //       what people wear (WEARS), each on two people (a woman and a man, unless asked), on numbered pages without their
 //       names (outfits-01.png, ...) and key.json, which says which number is which. --look shows
-//       each page to a fresh Claude on a Claude Code login (scripts/claude-login.mjs, never an API key),
-//       which says who each is, and says which were known: by one of the outfit's `who` words.
-//   npm run library -- moves [--only fall,burst] [--out moves/] [--look]
+//       each page to two fresh Claudes, Sonnet and Opus, on a Claude Code login (scripts/claude-login.mjs,
+//       never an API key), which each say who each is, and says which were known: by one of the
+//       outfit's `who` words, in both answers. No call is made once the login's weekly use reaches --weekly.
+//   npm run library -- moves [--only fall,burst] [--out moves/] [--look] [--weekly 0.9]
 //       the moves that show something happening (MOVE_LOOKS: rain falling, a rocket lifting off),
 //       each as a strip of four moments on numbered pages with nothing that names it, and
 //       key.json. --look asks a fresh Claude on a Claude Code login what is happening in each, and
@@ -33,7 +34,7 @@ import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { drawPicture, SKINS } from '../src/pictures.js';
 import { GROUND, PLACES, SPOTS } from '../src/stage.js';
 import { createBank, namesIt } from '../service/bank.mjs';
-import { checkLogin, loginAsker, loginSettings, newMeter } from './claude-login.mjs';
+import { checkLogin, loginAsker, loginSettings, newMeter, WEEKLY_MOST } from './claude-login.mjs';
 import { addToLibrary, blindLook, drawingProblems, drawThing, libraryHas, libraryName } from './drawer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -202,6 +203,18 @@ export async function lookAtOutfits(pages, key, ask, { model = 'claude-sonnet-5-
   return Object.entries(key).map(([n, name]) => ({ n: Number(n), name, seen: seen[n] ?? '', known: namesIt({ name, words: WEARS[name].who ?? [] }, seen[n] ?? '') }));
 }
 
+/** Who looks at the outfits: an outfit is known when both say it, as a bank picture is kept (JUDGES in bank-lot.mjs). */
+export const OUTFIT_JUDGES = [['sonnet', 'claude-sonnet-5-5'], ['opus', 'claude-opus-5-5']];
+
+/**
+ * What each of OUTFIT_JUDGES says of each numbered outfit on `pages`, asked side by side:
+ * [{ n, name, sonnet, opus, known }], known when every judge's answer names it.
+ */
+export async function judgeOutfits(pages, key, ask) {
+  const looks = await Promise.all(OUTFIT_JUDGES.map(([, model]) => lookAtOutfits(pages, key, ask, { model })));
+  return looks[0].map(({ n, name }, k) => ({ n, name, ...Object.fromEntries(OUTFIT_JUDGES.map(([who], j) => [who, looks[j][k].seen])), known: looks.every((look) => look[k].known) }));
+}
+
 /**
  * Each move that shows something happening (an event), in the uses the study found most, as
  * a stage with no labels, the moments to draw it at, and the words that say what is going on,
@@ -337,17 +350,20 @@ const USAGE = `npm run library -- sheet [--only name,name] [--new name,name] [--
 npm run library -- wanted [--service https://pixelreel.pro] [--days 7]
 npm run library -- week [--names "gas meter,wheelchair"] [--most 8] [--days 7] [--out library-week.json]
 npm run library -- add library-week.json [--skip name,name]
-npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look]
-npm run library -- moves [--only fall,burst] [--out moves/] [--look]`;
+npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look] [--weekly 0.9]
+npm run library -- moves [--only fall,burst] [--out moves/] [--look] [--weekly 0.9]`;
 
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
       only: { type: 'string' }, new: { type: 'string' }, out: { type: 'string' }, title: { type: 'string' }, service: { type: 'string', default: 'https://pixelreel.pro' },
-      days: { type: 'string', default: '7' }, names: { type: 'string' }, most: { type: 'string', default: '8' }, skip: { type: 'string' }, look: { type: 'boolean', default: false }, people: { type: 'string' }
+      days: { type: 'string', default: '7' }, names: { type: 'string' }, most: { type: 'string', default: '8' }, skip: { type: 'string' }, look: { type: 'boolean', default: false }, people: { type: 'string' },
+      weekly: { type: 'string' }
     }
   });
+  const weeklyMost = values.weekly === undefined ? WEEKLY_MOST : Number(values.weekly);
+  if (!(weeklyMost > 0 && weeklyMost <= 1)) throw new Error(`--weekly is the most of the login's weekly use to reach, from 0 to 1, not ${values.weekly}`);
   const list = (text) => text?.split(',').map((x) => x.trim()).filter(Boolean);
   const [command, file] = positionals;
   if (command === 'sheet') {
@@ -395,14 +411,14 @@ async function main() {
     writeFileSync(join(out, 'key.json'), `${JSON.stringify(key, null, 1)}\n`);
     console.log(`${pages.length} pages of ${names.length} outfits in ${out}/, and which is which in key.json`);
     if (!values.look) return;
-    const login = loginSettings(), ask = loginAsker({ settings: login.dir, meter: newMeter(), log: (line) => console.log(line) });
+    const login = loginSettings(), ask = loginAsker({ settings: login.dir, meter: newMeter(), weeklyMost, log: (line) => console.log(line) });
     try {
-      const check = await checkLogin({ ask });
+      const check = await checkLogin({ ask, weeklyMost });
       if (check.problems.length) throw new Error(`not looked at: ${check.problems.join('; ')}`);
-      const looks = await lookAtOutfits(pages, key, ask);
+      const looks = await judgeOutfits(pages, key, ask);
       writeFileSync(join(out, 'seen.jsonl'), looks.map((look) => JSON.stringify(look)).join('\n') + '\n');
-      for (const look of looks) console.log(`${String(look.n).padStart(3)} ${look.name}: "${look.seen}"${look.known ? '' : '  NOT KNOWN'}`);
-      console.log(`${looks.filter((look) => look.known).length} of ${looks.length} known without their names`);
+      for (const look of looks) console.log(`${String(look.n).padStart(3)} ${look.name}: ${OUTFIT_JUDGES.map(([who]) => `${who} "${look[who]}"`).join(', ')}${look.known ? '' : '  NOT KNOWN'}`);
+      console.log(`${looks.filter((look) => look.known).length} of ${looks.length} known by both without their names`);
     } finally {
       login.remove();
       ask.remove();
@@ -416,9 +432,9 @@ async function main() {
     writeFileSync(join(out, 'key.json'), `${JSON.stringify(Object.fromEntries(Object.entries(key).map(([n, look]) => [n, `${look.move}: ${look.use}`])), null, 1)}\n`);
     console.log(`${pages.length} pages of ${Object.keys(key).length} moves in ${out}/, and which is which in key.json`);
     if (!values.look) return;
-    const login = loginSettings(), ask = loginAsker({ settings: login.dir, meter: newMeter(), log: (line) => console.log(line) });
+    const login = loginSettings(), ask = loginAsker({ settings: login.dir, meter: newMeter(), weeklyMost, log: (line) => console.log(line) });
     try {
-      const check = await checkLogin({ ask });
+      const check = await checkLogin({ ask, weeklyMost });
       if (check.problems.length) throw new Error(`not looked at: ${check.problems.join('; ')}`);
       const looks = await lookAtMoves(pages, key, ask);
       writeFileSync(join(out, 'seen.jsonl'), looks.map((look) => JSON.stringify(look)).join('\n') + '\n');

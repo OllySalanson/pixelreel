@@ -10,8 +10,8 @@ pictures from: [bank.md](bank.md).
 
 ## What people wear
 
-A person's `wears` (45 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig and
-a referee's stripes) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
+A person's `wears` (50 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+referee's stripes and a cowboy's hat) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
 whichever person wears it (`personRows`). So a new outfit fits every person, a child, an older
@@ -19,14 +19,23 @@ person and the faceless outline too, and their own skin, hair and face stay thei
 whom it is for (`says`, in the writer's guide) and the words for them (`who`).
 
 `npm run library -- outfits` draws them as numbered pages, two people to an outfit and no names,
-and with `--look` shows those pages to Claude Sonnet on a Claude Code login (never the website's key),
-which says who each person is; an outfit is known when the answer names it or one of its `who`
-words, as a bank picture is. `--only spacesuit,judge` and `--people older-woman,boy` choose
+and with `--look` shows those pages to Claude Sonnet and Claude Opus on a Claude Code login (never
+the website's key, and no call once the login's weekly use reaches `--weekly`), which each say who
+each person is; an outfit is known when both answers name it or one of its `who` words, as a bank
+picture is kept (since 21 Dec 2026; before, Sonnet alone looked). `--only spacesuit,judge` and `--people older-woman,boy` choose
 which. On 16 Dec 2026 all 45 were known on a woman and a man, 43 on an older woman and a boy,
 and 39 on the outline and a girl, where most misses were a child in a grown-up's job; a run
 differs from the last by two or three. Look at the pages too: a reader who knows an outfit can
 still miss a fault in it, and a fresh reader of whole reels found one no blind look could (the
 judge and the barristers were one black figure on the outline, so the judge is in red).
+
+From 21 Dec 2026 new outfits come from the outfits the study of real questions found people
+needed (a sari, a thobe, a sailor, a mayor), each known by both readers on a woman and a man, an
+older woman and a boy, and the outline and a girl before it goes in. The cowboy, magician and
+wetsuit were known on all three pairs at once; the sailor's first cap was read as a boater
+(a gangster, a barbershop singer) until it was rounder, and the mayor's chain as a priest's cross
+or a rapper's chain until it lay broad over the shoulders with an enamelled badge (Sonnet still
+misses it on the outline and a girl).
 
 ## What happens
 
