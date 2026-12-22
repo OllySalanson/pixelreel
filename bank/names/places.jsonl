@@ -285,3 +285,15 @@
 {"name":"heaven","says":"heaven: gold gates standing open on the clouds, and light pouring down","words":["heavens","in heaven","kingdom of heaven","afterlife","paradise"]}
 {"name":"swedish-house","says":"a red wooden Swedish house in snow, with candles in every window","words":["swedish home","swedish village","sweden","scandinavian house","swedish town"]}
 {"name":"manila-street","says":"a street in Manila: a painted jeepney, star lanterns and a fruit cart","words":["manila","philippine street","filipino street","philippines street"]}
+{"name":"on-a-bridge","says":"on a big suspension bridge: steel towers, cables, the road and the water below","words":["bridge","suspension bridge","road bridge","river bridge","long bridge"]}
+{"name":"beirut-street","says":"a street in Beirut: stone houses with balconies, a cedar, a flag and the sea","words":["beirut","lebanese street","lebanon street","lebanese city"]}
+{"name":"christmas-tree-farm","says":"a Christmas tree farm: rows of young firs in snow, a barn and a cart of trees","words":["tree farm","christmas trees farm","fir tree farm","tree plantation","tree nursery"]}
+{"name":"fort-gate","says":"an old stone fort: a great spiked gate, towers with battlements, and cannon","words":["fort","old fort","army fort","stone fort","hill fort","fort entrance"]}
+{"name":"embassy","says":"an embassy front: flags on tall poles, a crest over the door, and railings","words":["consulate","visa office","outside an embassy","high commission"]}
+{"name":"comedy-club","says":"a comedy club: a brick wall, a microphone on a stand, a stool and a lit sign","words":["stand up comedy","comedy night","comedy stage","open mic night"]}
+{"name":"hanoi-street","says":"a street in Hanoi: tall thin houses, a scooter, lanterns and a lake tower","words":["hanoi","vietnamese street","vietnam street","vietnamese city"]}
+{"name":"tehran-street","says":"a street in Tehran: flats, a white arch and tower, and snowy mountains behind","words":["tehran","iranian street","iran street","iranian city"]}
+{"name":"rio-street","says":"a street in Rio: a wavy pavement, palms, bright houses and Sugarloaf Mountain","words":["brazilian street","brazil street","rio de janeiro","brazil","brazilian city"]}
+{"name":"venus-surface","says":"the surface of Venus: cracked rock, a volcano, a lander and thick orange cloud","words":["venus","on venus","surface of venus","planet venus"]}
+{"name":"delivery-room","says":"a hospital delivery room: a raised bed, a monitor, a cot and a clock","words":["labour ward","maternity ward","birthing room","labor room","maternity room"]}
+{"name":"games-shop","says":"a video games shop: shelves of game boxes, consoles and a screen to play on","words":["game shop","video game shop","game store","video game store","games store"]}
