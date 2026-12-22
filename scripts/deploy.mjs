@@ -2,26 +2,30 @@
 // Puts main online at pixelreel.pro, keeping Message in a Bottle's notes and every setting safe
 // on the way (docs/deploy.md, "Deploying main"):
 // npm run deploy [-- <more gcloud run deploy settings, such as --update-env-vars X=1>]
+// npm run deploy -- --whole     builds the whole image again, voices and all, as every deploy did before 23 Dec 2026
 //
 // 1. stops unless this checkout is clean and exactly origin/main (gcloud uploads the folder as
 //    it is), and main's CI checks passed;
 // 2. waits for any other build of the service to finish, so deploys never overlap;
-// 3. backs up every note, with the sites and people (scripts/bottles-safe.mjs), and stops if a
+// 3. starts building the site on the voices already made (scripts/image.mjs) and, while that builds,
+//    backs up every note, with the sites and people (scripts/bottles-safe.mjs), and stops if a
 //    note in the last backup is no longer kept;
-// 4. writes deployed.json (the commit, served at /version) and deploys with
-//    `gcloud run deploy --source .`, keeping every other setting;
+// 4. deploys the image, with deployed.json in it (the commit, served at /version), keeping every
+//    other setting; where the site was not built so, or with --whole, it is all built from the
+//    checkout instead (`gcloud run deploy --source .`);
 // 5. checks the new version lists every note it listed before, and says LOST, with how to put
 //    them back, if not;
 // 6. checks every setting, secret and env var is as it was (unless settings were given), and
 //    runs the live check (scripts/live-check.mjs): the site, the commit served, a reel made end
 //    to end, and the log; and where any of it needs a look, names the revision that served before,
 //    for npm run rollback (scripts/rollback.mjs), which refuses one too old for the store.
-import { execFileSync, spawnSync } from 'node:child_process';
-import { rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { backup, check, cloud, liveIds, missing, PROJECT, SERVICE } from './bottles-safe.mjs';
+import { builtImage, plan } from './image.mjs';
 import { liveCheck } from './live-check.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +36,9 @@ const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8'
 /** gcloud, run from a folder of no consequence (the Windows gcloud resets the one it is run from). */
 const gcloud = (...args) => execFileSync('gcloud', [...args, `--project=${PROJECT}`], { encoding: 'utf8', cwd: tmpdir(), stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 }).replace(/\r/g, '').trim();
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const more = process.argv.slice(2);
+const whole = process.argv.includes('--whole'), more = process.argv.slice(2).filter((arg) => arg !== '--whole');
+/** Where `gcloud run deploy --source` keeps what it is given to build, so what is sent here goes there too. */
+const SENT = 'gs://run-sources-pixelreel-515501-europe-west1/site';
 
 /** What must not change in a deploy: who it runs as, its size and limits, and every env var and secret it is given. */
 export function settingsOf(service) {
@@ -52,6 +58,44 @@ export function changedSettings(before, after) {
     : [[at, JSON.stringify(value)]]);
   const a = new Map(flat(before)), b = new Map(flat(after));
   return [...new Set([...a.keys(), ...b.keys()])].filter((key) => a.get(key) !== b.get(key)).sort();
+}
+
+/**
+ * Starts building the image of `commit`, the site on the voices already made (or on new ones, where what they are made from
+ * has changed), from what is committed and nothing else in the folder. Gives { image, stop }: `image` is its address once it
+ * is built, or null, having said why, where it could not be.
+ */
+function building(commit) {
+  const dir = mkdtempSync(join(tmpdir(), 'pixelreel-image-')), said = join(dir, 'build.json'), wrong = join(dir, 'build.log');
+  const clear = () => rmSync(dir, { recursive: true, force: true });
+  const failed = (why) => { out(`The site could not be built on the voices (${why}), so the whole image is built again, which takes about 10 minutes.`); clear(); return null; };
+  let child;
+  try {
+    const { voicesImage, files, config } = plan(ROOT, { tag: commit.slice(0, 12) }), src = join(dir, 'src');
+    let made = true;
+    try { gcloud('artifacts', 'docker', 'images', 'describe', voicesImage, '--format=value(image_summary.digest)'); } catch { made = false; }
+    out(made ? `Building the site on ${voicesImage}...` : `Building the voices again (${voicesImage} is not made yet), and the site on them...`);
+    mkdirSync(src);
+    execFileSync('git', ['archive', '--format=tar', '-o', join(dir, 'src.tar'), commit, '--', '.', ':(exclude)docs'], { cwd: ROOT });   // as .dockerignore has it, so 15 MB goes up and not 52
+    execFileSync('tar', ['-xf', join(dir, 'src.tar'), '-C', src]);
+    for (const [name, text] of Object.entries({ ...files, 'deployed.json': `${JSON.stringify({ commit })}\n` })) writeFileSync(join(src, name), text);
+    execFileSync('tar', ['-czf', join(dir, 'src.tgz'), '-C', src, '.']);
+    writeFileSync(join(dir, 'cloudbuild.json'), JSON.stringify(config(made)));
+    // what it says goes to files: the backup made meanwhile holds this program up, and a full pipe would hold the build up
+    const [fd, fdWrong] = [openSync(said, 'w'), openSync(wrong, 'w')];
+    child = spawn('gcloud', ['builds', 'submit', join(dir, 'src.tgz'), `--config=${join(dir, 'cloudbuild.json')}`, `--region=${REGION}`, `--gcs-source-staging-dir=${SENT}`, '--suppress-logs', '--format=json', '--quiet', `--project=${PROJECT}`], { cwd: tmpdir(), stdio: ['ignore', fd, fdWrong] });
+    closeSync(fd); closeSync(fdWrong);
+  } catch (err) { return { image: Promise.resolve(failed(err.message.split('\n')[0])), stop: () => {} }; }
+  const image = new Promise((ok) => {
+    child.on('error', (err) => ok(failed(err.message)));
+    child.on('close', () => {
+      let image = null;
+      try { image = builtImage(JSON.parse(readFileSync(said, 'utf8'))); } catch { /* said below */ }
+      ok(image ?? failed(readFileSync(wrong, 'utf8').trim().split('\n').at(-1) || 'gcloud did not say why'));
+      if (image) clear();
+    });
+  });
+  return { image, stop: () => { child.kill(); clear(); } };
 }
 
 const described = () => JSON.parse(gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=json'));
@@ -84,10 +128,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await pause(30_000);
   }
 
-  // 3. the notes
-  const store = cloud();
-  const made = await backup({ store, out });
-  if (made.lost.length) stop('put the lost notes back first.');
+  // 3. the site's image, started, as nothing is served from it until 4; and the notes
+  const build = whole ? null : building(commit), store = cloud();
+  let made;
+  try { made = await backup({ store, out }); } catch (err) { build?.stop(); throw err; }
+  if (made.lost.length) { build?.stop(); stop('put the lost notes back first.'); }
   const before = await liveIds({ reader: store.reader() });
   const live = described(), settings = settingsOf(live);
   // the revision serving now, to roll back to if this one goes wrong; traffic sent to one by hand (a rollback) stays there
@@ -96,11 +141,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const since = new Date().toISOString();
   out(`The service lists ${before.length} notes. Deploying ${commit}...`);
 
-  // 4. deploy, from the checkout itself, as --source uploads the folder it names; deployed.json is git-ignored, so the checkout stays clean
+  // 4. deploy the image; or from the checkout itself, as --source uploads the folder it names; deployed.json is git-ignored, so the checkout stays clean
+  const image = await build?.image;
+  if (image) out(`Built ${image}.`);
   writeFileSync(join(ROOT, 'deployed.json'), `${JSON.stringify({ commit })}\n`);
   let deployed;
   try {
-    deployed = spawnSync('gcloud', ['run', 'deploy', 'pixelreel', '--source', '.', `--region=${REGION}`, `--project=${PROJECT}`, '--quiet', ...more], { cwd: ROOT, stdio: 'inherit' });
+    deployed = spawnSync('gcloud', ['run', 'deploy', 'pixelreel', ...(image ? ['--image', image] : ['--source', '.']), `--region=${REGION}`, `--project=${PROJECT}`, '--quiet', ...more], { cwd: ROOT, stdio: 'inherit' });
   } finally { rmSync(join(ROOT, 'deployed.json'), { force: true }); }
   if (deployed.status !== 0) out('gcloud did not say the deploy went. The build may still finish without a new revision: docs/deploy.md, "Deploying main", says what to do. Checking the notes anyway.');
 

@@ -132,13 +132,13 @@ wrong:
    passed on that commit (it waits up to 20 minutes for CI still running). An unmerged or red
    commit is never deployed.
 2. It waits for any other build of the service to finish, so two deploys never overlap.
-3. It backs up Message in a Bottle's notes and stops if one is already lost ("Keeping the notes
-   safe", below).
-4. It writes `deployed.json` (the commit; git-ignored, so the checkout stays clean) and runs
-   `gcloud run deploy pixelreel --source . --region europe-west1 --project pixelreel-515501 --quiet`,
-   with any settings given after `--`. That keeps every setting, secret and env var. The
-   service serves the commit at `/version`. A build takes about 10 minutes, and the new
-   revision a few more to take the traffic.
+3. It starts building the site's image ("The image, in two", below). While that builds it backs up
+   Message in a Bottle's notes, and stops if one is already lost ("Keeping the notes safe", below).
+4. It runs `gcloud run deploy pixelreel --image <what was built> --region europe-west1
+   --project pixelreel-515501 --quiet`, with any settings given after `--`. That keeps every
+   setting, secret and env var. The service serves the commit at `/version` (`deployed.json`, in
+   the image). Where the site could not be built so, it says why and builds the whole image from the
+   checkout instead (`--source .`), which takes about 10 minutes more.
 5. It checks the new version lists every note the old one did.
 6. It compares the service's settings (account, processor, memory, limits, every env var and
    secret, by name and value, never printed) before and after, and fails if any changed when
@@ -159,6 +159,29 @@ It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The li
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
 version check; `--since <ISO time>` sets how far back the log is read, ten minutes by default).
 It makes and deletes one short reel, which needs no Claude call.
+
+#### The image, in two
+
+Nearly all of the image is the voices: Python, PyTorch and the models, 2.3 GB as stored. Until 23
+December 2026 every deploy built and stored all of it again (6 minutes, and 4 more to store it), to
+put perhaps a megabyte of new pictures online. Now it is two images (`scripts/image.mjs`):
+
+- **The voices**, `pixelreel-voices` in the same image repository: everything in the `Dockerfile`
+  above the line that starts `# --- The site`. Its tag is the month and a hash of that half and of the
+  files it copies (`setup-voices.sh`, `voice-versions.txt`), so it is made again only by the first
+  deploy after one of them changes, and by the first of each month, which brings in Debian's fixes
+  (ffmpeg opens what strangers send). That deploy takes as long as the whole image does.
+- **The site**, `pixelreel`: the rest of the `Dockerfile`, on top of the voices.
+
+Measured on 22 December 2026: with the voices made, the site is built and stored in 2 minutes 20 to
+3 minutes 20 (fetching the voices to build on is most of it), where the whole image had taken 10
+minutes 10; making the voices as well takes 11 minutes 20. `docs/`, 50 MB of pictures nothing serves, is no longer
+sent either.
+
+There is still one `Dockerfile`, and it still makes the whole image by itself: `docker build .` for
+anybody's own server, and `npm run deploy -- --whole` here, which is every deploy as it was. Use that if
+the two halves are ever in doubt. Anything slow that rarely changes goes above the line, and nothing of
+the site's own does, or every deploy makes the voices again (`test/image.test.js`).
 
 When something goes wrong:
 

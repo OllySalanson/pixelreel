@@ -12,7 +12,8 @@ RUN apt-get update \
 WORKDIR /app
 ENV HF_HOME=/opt/huggingface
 
-# the voice first: it changes least and takes longest (PyTorch for the CPU, Pocket TTS, the model)
+# the voice first: it changes least and takes longest (PyTorch for the CPU, Pocket TTS, the model), so a deploy
+# builds everything down to "The site" only when it changes, and once a month (docs/deploy.md, "The image, in two")
 # VOICE_LANGUAGES names the other languages the narrator reads: each is a model of about 220 MB.
 # VOICE_NAMES names the other narrators' voices (small files). Both are switched on further down,
 # with PIXELREEL_LANGUAGES and PIXELREEL_NARRATORS: keep the two in step (docs/deploy.md).
@@ -28,6 +29,7 @@ RUN .venv/bin/python -m pip install --quiet --constraint scripts/voice-versions.
   && .venv/bin/python -c "from faster_whisper import WhisperModel; WhisperModel('base.en', device='cpu', compute_type='int8')" \
   && chmod -R a+rX /opt/huggingface
 
+# --- The site, on top of the voices (scripts/image.mjs cuts here) ---
 # vendor/ holds the packed copy of Message in a Bottle that package.json names (npm run bottle-update)
 COPY package.json package-lock.json ./
 COPY vendor vendor
