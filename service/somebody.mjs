@@ -18,13 +18,13 @@
 import { WEARS } from '../src/library.js';
 
 /** The outfits whose own names mean something else as often as whoever wears them, so they are nobody's name. */
-export const NOT_A_NAME = Object.freeze(['everyday', 'habit', 'camouflage', 'pilgrim', 'conductor', 'flapper', 'alice', 'dorothy', 'cheshire-cat']);
+export const NOT_A_NAME = Object.freeze(['everyday', 'habit', 'camouflage', 'pilgrim', 'conductor', 'flapper', 'alice', 'dorothy', 'cheshire-cat', 'catrina']);
 
 /**
  * The outfits that are clothes the bank may have a picture of with nobody in them: named as a thing, they are that picture,
  * unless the reel labels one as somebody ("Driver", for a racing-suit), when somebody is wearing them (fill in bank.mjs).
  */
-export const CLOTHES = Object.freeze(['racing-suit', 'spacesuit', 'suit', 'apron', 'overalls', 'scrubs', 'school-uniform', 'sports-kit', 'winter-coat', 'royal-robe', 'armour', 'ball-gown', 'period-coat', 'period-dress', 'ancient-robe', 'protective-suit', 'hospital-gown', 'wedding-dress', 'pyjamas', 'wetsuit', 'trench-coat', 'sari', 'thobe', 'hijab', 'kimono', 'kilt', 'monk-robe', 'lederhosen', 'hanbok', 'ao-dai', 'dirndl', 'qipao', 'barong', 'folk-dress', 'native-american-dress', 'sparkly-stage-outfit']);
+export const CLOTHES = Object.freeze(['racing-suit', 'spacesuit', 'suit', 'apron', 'overalls', 'scrubs', 'school-uniform', 'sports-kit', 'winter-coat', 'royal-robe', 'armour', 'ball-gown', 'period-coat', 'period-dress', 'ancient-robe', 'protective-suit', 'hospital-gown', 'wedding-dress', 'pyjamas', 'wetsuit', 'trench-coat', 'sari', 'thobe', 'hijab', 'kimono', 'kilt', 'monk-robe', 'lederhosen', 'hanbok', 'ao-dai', 'dirndl', 'qipao', 'barong', 'folk-dress', 'native-american-dress', 'sparkly-stage-outfit', 'gele', 'agbada', 'galabeya', 'xhosa-dress']);
 
 /** What whoever wears each outfit is called, beside the outfit's own name: each as one of them, as fill looks up a name in both ways. */
 export const WORN_BY = Object.freeze({
@@ -170,7 +170,9 @@ export const WORN_BY = Object.freeze({
   welder: ['metalworker'],
   maasai: ['maasai warrior'],
   'security-guard': ['security officer', 'bouncer'],
-  'sparkly-stage-outfit': ['pop star', 'pop singer']
+  'sparkly-stage-outfit': ['pop star', 'pop singer'],
+  catrina: ['la catrina'],
+  'marching-band': ['drum major', 'marching drummer', 'band drummer', 'marching band drummer']
 });
 
 /** The names of people in no outfit of their own, by which of the player's people (or its groups of them) each is. */

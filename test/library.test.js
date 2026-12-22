@@ -57,7 +57,7 @@ describe('the library', () => {
         const rows = personRows(name, wears === 'everyday' ? null : wears);
         assert.equal(new Set(rows.map((r) => r.length)).size, 1, `${name} in ${wears}: rows of one length`);
         assert.ok(rows.length * 3 <= 84, `${name} in ${wears} is not too tall`);
-        if (colours?.A) assert.ok(rows.join('').includes('A') || colours.hat, `${name} in ${wears} shows its accent`);
+        if (outfitOn(name, wears)?.A) assert.ok(rows.join('').includes('A') || outfitOn(name, wears).hat, `${name} in ${wears} shows its accent`);
       }
     }
     assert.ok(pictureProblems({ type: 'stage', place: 'home', things: [{ id: 'h', is: 'house', spot: 'left', wears: 'suit' }], moves: [{ do: 'pulse', on: 'h' }] })
@@ -88,8 +88,17 @@ describe('the library', () => {
     assert.equal(stageLook({ id: 'a', is: 'man', wears: 'qipao' }).T, WEARS['tang-suit'].T, 'in their own colours too');
     assert.equal(outfitOn('man', 'police'), WEARS.police, 'and an outfit that is the same on everybody is left as it is');
     assert.equal(outfitOn('man', undefined), null);
-    for (const [wears, outfit] of Object.entries(WEARS)) for (const own of ['men', 'baby']) {
-      if (outfit?.[own]) assert.ok(outfit[own].add, `${wears}: ${own} says which parts are put on`);
+    for (const name of ['man', 'boy', 'older-man']) {
+      assert.deepEqual(personRows(name, 'gele'), personRows(name, 'agbada'), `a ${name} has the agbada, never the gele, which is a woman's`);
+      for (const [wears, hat] of [['folk-dress', 'flower-ribbons'], ['catrina', 'catrina-hat'], ['xhosa-dress', 'xhosa-wrap']]) assert.notEqual(outfitOn(name, wears).hat, hat, `a ${name} in ${wears} has no ${hat}`);
+    }
+    assert.equal(outfitOn('baby', 'folk-dress').hat, null, 'nor has a baby a crown of flowers');
+    for (const name of ['woman', 'girl', 'older-woman']) {
+      assert.deepEqual(personRows(name, 'agbada'), personRows(name, 'gele'), `a ${name} has the gele, never the agbada, which is a man's`);
+      assert.equal(outfitOn(name, 'galabeya').hat, null, `a ${name} has no turban`);
+    }
+    for (const [wears, outfit] of Object.entries(WEARS)) for (const whose of ['men', 'women', ...Object.keys(PEOPLE)]) {
+      for (const slot of Object.keys(outfit?.[whose] ?? {})) assert.notDeepEqual(outfit[whose][slot], outfit[slot], `${wears}: what it says of ${whose} is different`);
     }
   });
 
