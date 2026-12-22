@@ -274,9 +274,10 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `white-rabbit`, `cheshire-cat`, `mad-hatter`, `queen-of-hearts`, `hamlet`, `dorothy`, `tin-man`,
   `puss-in-boots`, `peter-pan`, `pinocchio`, `aladdin`, `lifeguard`, `snooker-player`, `baseball`,
   `hanbok`, `evzone`, `hippie`, `mrs-claus`, `traffic-warden`, `cyclist`, `delivery-rider`,
-  `swimmer`, `ice-cream-seller` or `ice-skater` (`WEARS` in `src/library.js`: each is put together
-  from the person's own rows, so it fits every person, and `npm run library -- outfits --look`
-  shows them all to two readers who are not told their names, as the bank's pictures are).
+  `swimmer`, `ice-cream-seller`, `ice-skater`, `runner`, `matador`, `chaniya-choli`, `gandhi-cap`
+  or `medieval-lady` (`WEARS` in `src/library.js`: each is put together from the person's own
+  rows, so it fits every person, and `npm run library -- outfits --look` shows them all to two
+  readers who are not told their names, as the bank's pictures are).
   The people are `woman`, `man`, `girl`, `boy`, `baby`, `older-woman`, `older-man` and
   `person` (an outline: anyone at all). Each gets a look of their own from their label unless
   the reel says, and an older person grey hair.
