@@ -519,6 +519,16 @@ take 40 minutes (`CALL_MS`), as Opus drawing twelve at high effort has thought f
 call that fails (the five-hour limit, the internet) stops the lot, and the same line run again
 later carries on: every reply is kept in the lot's folder, and nothing is asked twice.
 
+On 22 Dec 2026 the two judges were themselves tested, on 16 pictures Sonnet alone had turned
+down (Opus passed them), 15 the bank already had and 15 under a wrong name, mixed and blind.
+Asked twice more, Sonnet passed 8 of 32 looks at the first 16 but only 18 of 30 at the pictures
+already kept, so much of what it turns down is chance; no judge passed a wrong one. Asked
+instead whether somebody watching would recognise the picture with its name there, Opus and
+Sonnet passed all 16 and none of the wrong ones, but nearly every muddled drawing too, so that
+question catches a wrong picture, not a poor one. The bar above stands. Seven of the names out
+of tries went in by that question and by eye (their `seen` says passed by eye); 13 more were
+drawn afresh and passed both judges.
+
 ### Flags
 
 The `country-flags` group is every country's flag, made by code and drawn by nobody, so each is the

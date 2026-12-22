@@ -126,7 +126,7 @@
 {"name":"fat-cell","says":"a fat cell","words":["adipocyte","adipose cell","fat storage cell","adipocyte cell"]}
 {"name":"dividing-cell","says":"a cell splitting in two","words":["cell division","splitting cell","cell dividing","mitotic cell","cell mitosis","cell splitting"]}
 {"name":"enzyme","says":"an enzyme","words":["enzyme molecule","enzyme protein"]}
-{"name":"lymph-node","says":"a lymph node","words":["lymph gland","gland"]}
+{"name":"lymph-node","says":"a lymph node","words":["lymph gland"]}
 {"name":"kidney-stone","says":"a kidney stone","words":["renal calculus","renal stone","renal calculi","kidney calculus"]}
 {"name":"villi","says":"the tiny fingers that line the gut","words":["villus","gut lining","intestinal villi","intestinal villus","gut villi","small intestine villi"]}
 {"name":"sperm-cell","says":"a sperm cell","words":["sperm","spermatozoon","spermatozoa","male sex cell"]}

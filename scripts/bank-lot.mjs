@@ -82,8 +82,8 @@ export function tidy(drawing) {
   return { name: drawing.name, rows: t.rows, ...(t.colours && Object.keys(t.colours).length ? { colours: t.colours } : {}) };
 }
 
-/** A name as a reel's label writes it: honey-jar is "Honey jar". */
-const labelOf = (name) => name.replace(/-/g, ' ').replace(/^./, (x) => x.toUpperCase());
+/** A name as a reel's label writes it: honey-jar is "Honey jar", and letter-l "Letter L", as a small l under a capital reads as a mistake. */
+export const labelOf = (name) => name.replace(/-/g, ' ').replace(/^.|(?<=^letter ).$/g, (x) => x.toUpperCase());
 
 /** The drawing on a stage with its name under it, as a reel shows it: an image for Claude. */
 export function staged({ name, rows, colours }) {
