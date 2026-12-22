@@ -97,7 +97,7 @@
 {"name":"snorkel","says":"a snorkel and mask","words":["snorkel mask","diving mask","scuba mask","snorkelling mask","snorkeling mask","snorkel and mask","mask and snorkel","snorkel set"]}
 {"name":"flippers","says":"a pair of swimming flippers","words":["swim fins","diving fins","swimming fins"]}
 {"name":"swimming-goggles","says":"a pair of swimming goggles","words":["swim goggles","pool goggles","swimmer goggles"]}
-{"name":"armbands","says":"a pair of swimming armbands","words":["water wings","swim armbands","floaties","captains armband"]}
+{"name":"armbands","says":"a pair of swimming armbands","words":["water wings","swim armbands","floaties"]}
 {"name":"diving-board","says":"a diving board","words":["springboard","pool diving board","dive board","diving springboard","swimming pool diving board"]}
 {"name":"scuba-tank","says":"a scuba diving air tank","words":["diving cylinder","air tank","scuba cylinder","diving tank","dive tank","dive cylinder","scuba air tank","diving air tank"]}
 {"name":"fishing-net","says":"a fishing net on a pole","words":["landing net","dip net","net with handle","scoop net","fishing landing net"]}
