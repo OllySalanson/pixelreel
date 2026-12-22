@@ -17,7 +17,7 @@ import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, PLACE_SIZE, PLACES, STAGE_MAX, weatherOf } from '../src/stage.js';
+import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, STAGE_MAX, weatherOf } from '../src/stage.js';
 import { laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 
@@ -810,6 +810,7 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
   const whoIs = (name) => (typeof name !== 'string' || isThingName(name, drawings) ? null : worn.has(name) ? { is: 'person', wears: name } : somebodyFor(name, bank));
   for (const { things, moves } of stagesOf(raw)) {
     const gaveWay = new Map();   // in this stage, a general name a thing gave way to its kind: a move of it sends that kind too
+    const was = new Map(things.map((thing) => [thing, thing?.is]));   // and what each thing was called, which is what a move may call it
     for (const thing of things) {
       if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
       const who = whoIs(thing.is);
@@ -822,17 +823,36 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
       if (says && thing.label === undefined && says.split('-').length <= STAGE_MAX.label) thing.label = asLabel(says);
     }
     for (const move of moves) {
-      if (move === null || typeof move !== 'object' || move.what === undefined) continue;
-      // rain, snow and confetti fall as the weather does, drawn by the stage itself: no picture is wanted for them
+      if (move === null || typeof move !== 'object') continue;
+      // somebody who only changes their clothes is who they were
+      if (move.do === 'change' && move.what === undefined && move.wears !== undefined) move.what = things.find((thing) => thing?.id === move.who && Object.hasOwn(PEOPLE, thing.is))?.is;
+      if (move.what === undefined) continue;
+      const eaten = move.do === 'eat' ? things.find((thing) => thing?.id !== move.who && typeof move.what === 'string' && [thing?.id, thing?.is, was.get(thing)].includes(move.what)) : null;
+      const who = move.do === 'change' ? whoIs(move.what) : null;
+      // rain, snow and confetti fall as the weather does, and water, milk or tea is poured in its own colour, drawn by the stage itself: no picture is wanted for them
       if (move.do === 'fall' && weatherOf(move.what)) move.what = weatherOf(move.what);
+      else if (move.do === 'pour' && liquidOf(move.what)) move.what = liquidOf(move.what);
+      else if (eaten) move.what = eaten.id;   // food that stands on the stage is that very thing, not another of it
+      else if (who) turnsInto(move, who);
       else {
-        const kind = gaveWay.get(move.what) ?? kindOf(move.what);
+        const kind = gaveWay.get(move.what) ?? kindOf(move.what, move.do === 'change' ? move.label : undefined);
         move.what = named(kind ? noted(move.what, kind) : move.what);
+        // and what a thing turns into is a thing on the stage from then on: a card there needs its label too
+        const says = move.do === 'change' ? stood ?? (missing.includes(move.what) ? move.what : null) : null;
+        if (says && move.label === undefined && says.split('-').length <= STAGE_MAX.label) move.label = asLabel(says);
       }
     }
   }
   if (found.length || missing.length) raw.drawings = drawings;
   return { raw, found, missing, unplaced, narrowed };
+}
+
+/** Makes what a change (`move`) turns its thing into somebody (`who`), as becomes does a thing. */
+function turnsInto(move, who) {
+  const somebody = { is: move.what, wears: move.wears, label: move.label };
+  becomes(somebody, who);
+  move.what = somebody.is;
+  for (const key of ['wears', 'label']) if (somebody[key] === undefined) delete move[key]; else move[key] = somebody[key];
 }
 
 /**
@@ -870,11 +890,12 @@ export function withPictures(given, pictures) {
   return raw;
 }
 
-/** Puts somebody (`who`: somebodyFor) wherever a thing called `name` stands in reel `raw`, which is changed. True where a move still sends that name: a person cannot be sent, so what is sent keeps its card. */
+/** Puts somebody (`who`: somebodyFor) wherever a thing called `name` stands, or is turned into, in reel `raw`, which is changed. True where a move still sends that name: a person cannot be sent, so what is sent keeps its card. */
 function putSomebody(raw, name, who) {
   let sent = false;
   for (const { things, moves } of stagesOf(raw)) {
     for (const thing of things) if (thing?.is === name) becomes(thing, who);
+    for (const move of moves) if (move?.do === 'change' && move.what === name) turnsInto(move, who);
     sent ||= moves.some((move) => move?.what === name);
   }
   return sent;

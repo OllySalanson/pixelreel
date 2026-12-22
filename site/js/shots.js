@@ -61,13 +61,14 @@ function makeShot(canvas) {
   return shot;
 }
 
-/** Draws the shot's scene `ms` into it. */
-function draw(shot, ms) {
+/** Draws the shot's scene `ms` into it; `still`, as a picture that is held (px.still in src/kit.js). */
+function draw(shot, ms, still = false) {
   const { g, canvas, scene } = shot;
   if (!scene) return;
   g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, W, H);
+  shot.px.still = still;
   try { scene.draw(ms / 1000, shot.px, scene); } catch (err) { console.error('a picture could not draw:', err); }
 }
 
@@ -132,7 +133,7 @@ export function startShots(scope = document) {
       shot.span = shot.spans[now.i];
       ms = now.ms;
     }
-    fitCanvas(shot.canvas); draw(shot, ms ?? shot.span); shot.rested = true; if (shot.scene) shot.canvas.dataset.drawn = '';
+    fitCanvas(shot.canvas); draw(shot, ms ?? shot.span, ms === null); shot.rested = true; if (shot.scene) shot.canvas.dataset.drawn = '';
   };
   const tick = () => {
     if (ticking) return;

@@ -62,7 +62,7 @@ export async function drawCard(raw) {
   g.clip();
   g.translate(left, 0);
   g.scale(SCALE, SCALE);
-  scene.draw(Math.max(2, narrationMs(scene, null) / 1000 - 0.2), createKit(g), scene);
+  scene.draw(Math.max(2, narrationMs(scene, null) / 1000 - 0.2), Object.assign(createKit(g), { still: true }), scene);
   g.restore();
   g.fillStyle = COLOURS.edge;
   g.fillRect(left - EDGE, 0, PICTURE.width + EDGE * 2, EDGE);

@@ -163,7 +163,7 @@ export function scenesOf(raw, names) {
   const about = {}, words = (text, most) => (typeof text === 'string' ? text.trim().replace(/\s+/g, ' ').slice(0, most) : '');
   for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
     const p = scene?.picture?.type === 'stage' ? scene.picture : null;
-    const shown = [...(Array.isArray(p?.things) ? p.things.map((thing) => ({ name: thing?.is, label: thing?.label })) : []), ...(Array.isArray(p?.moves) ? p.moves.map((move) => ({ name: move?.what })) : [])];
+    const shown = [...(Array.isArray(p?.things) ? p.things.map((thing) => ({ name: thing?.is, label: thing?.label })) : []), ...(Array.isArray(p?.moves) ? p.moves.map((move) => ({ name: move?.what, label: move?.label })) : [])];
     for (const { name, label } of shown) {
       if (!names.includes(name) || Object.hasOwn(about, name)) continue;
       const title = words(scene.title, 60), said = words(scene.say ?? scene.caption, 100);

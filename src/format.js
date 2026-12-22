@@ -5,7 +5,7 @@
 import { HAIRS, ICON_NAMES, PERSON_ICONS, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } from './pictures.js';
 import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
-import { CAST, DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, WEATHER } from './stage.js';
+import { CAST, DRAWN_MAX, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, WEATHER } from './stage.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from './reel.js';
 import { TRANSITIONS } from './transitions.js';
 
@@ -204,17 +204,19 @@ const STAGE_SCHEMAS = {
         do: { enum: Object.keys(MOVES), description: Object.entries(MOVES).map(([name, m]) => `${name}: ${m.says} (takes ${m.needs.join(', ')})`).join('. ') },
         cue: { ...TEXT, description: 'The words the narrator says as it happens, so it happens then.' },
         at: { type: 'number', minimum: 0, description: 'Seconds into the scene; set from the voice when it is recorded.' },
-        who: { type: 'string', description: 'The id of the thing that does it: arrives, says, walks, leaves, grows, breaks, shakes, cheers and so on.' },
+        who: { type: 'string', description: 'The id of the thing that does it: arrives, says, walks, leaves, grows, breaks, shakes, cheers, fights, eats, changes and so on.' },
         on: { type: 'string', description: 'The id of the thing it happens on.' },
         from: { type: 'string', description: 'The id of the thing it starts from.' },
         to: { type: ['string', 'number'], description: 'The id of the thing it goes to; a spot for walk; a number for count, or 0 to 1 for meter.' },
-        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES, ...Object.keys(WEATHER)])] }, DRAWN], description: 'The thing that is sent, falls, rises or bursts out: a thing in the library, an icon, or one of the reel\'s own drawings; or, for fall, rain, snow or confetti.' },
+        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES, ...Object.keys(WEATHER)])] }, DRAWN], description: `The thing that is sent, falls, rises, bursts out or is eaten, or that a change turns its thing into: a thing in the library, an icon, or one of the reel's own drawings; or, for fall, rain, snow or confetti; for pour, ${Object.keys(LIQUIDS).join(', ')}; for eat, the id of a thing on the stage; for change, a person.` },
+        wears: { enum: Object.keys(WEARS), description: 'For a change into a person: what they wear from then on, as a thing\'s "wears".' },
+        label: { ...TEXT, description: `For a change: what the thing is called from then on, ${STAGE_MAX.label} words at most.` },
         count: { type: 'integer', minimum: 1, maximum: STAGE_MAX.coins, description: 'How many coins.' },
         with: { enum: MARKS, description: 'The badge.' },
         text: { ...TEXT, description: `What is said, ${STAGE_MAX.say} words at most.` },
         before: { type: 'string', description: 'Before a counted number, such as £.' },
         after: { type: 'string', description: 'After a counted number, such as " days".' },
-        again: { type: 'boolean', description: 'True to do it again and again: send, shake or burst.' }
+        again: { type: 'boolean', description: 'True to do it again and again: send, shake, burst or eat.' }
       }
     }
   }

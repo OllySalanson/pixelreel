@@ -584,6 +584,7 @@ export class ReelPlayer {
     this.shown = -1;
     this.fade = null;
     this.lastT = 0;
+    this.lastStill = false;
     this.warmed = new Set();
     this.allWords = null;   // changed() writes the words in: the short captions, or every word Peter says
     this.markScenes();
@@ -808,7 +809,7 @@ export class ReelPlayer {
     const now = performance.now(), { reel, clipFor } = this.show, scenes = reel.scenes;
     if (state.index !== this.shown) {
       const kind = calm() || this.scrubbing || this.shown < 0 ? 'cut' : scenes[state.index].transition;
-      this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT } : null;
+      this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT, still: this.lastStill } : null;
       this.shown = state.index;
       if (!this.intro) this.tellScene(state);
     }
@@ -1166,28 +1167,35 @@ export class ReelPlayer {
    */
   sceneTime(still = calm()) {
     const p = this.player;
-    if (!still && (p.playing || p.ended || p.held)) return p.elapsedMs / 1000;
-    return this.show.durations[p.index] / 1000;
+    return this.holds(still) ? this.show.durations[p.index] / 1000 : p.elapsedMs / 1000;
+  }
+
+  /** Whether the picture is one held still (sceneTime), so a move that is plain only part of the way through is drawn there (px.still in src/kit.js). */
+  holds(still = calm()) {
+    const p = this.player;
+    return still || !(p.playing || p.ended || p.held);
   }
 
   paint(now) {
     if (!this.player) return;
     const { g, px, canvas } = this, scenes = this.show.reel.scenes;
-    const draw = (i, t) => {
+    const draw = (i, t, still) => {
+      px.still = still;
       try { scenes[i].draw(t, px, scenes[i]); } catch (err) { console.error(`scene ${i + 1} could not draw:`, err); }
     };
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
-    const i = this.player.index, t = this.sceneTime();
+    const i = this.player.index, t = this.sceneTime(), still = this.holds();
     if (this.fade && now - this.fade.start >= this.fade.ms) this.fade = null;
     if (this.fade) {
       const { from, kind, start, ms } = this.fade;
-      px.transition(kind, (now - start) / ms, () => draw(from, this.fade.t + (now - start) / 1000), () => draw(i, t));
+      px.transition(kind, (now - start) / ms, () => draw(from, this.fade.t + (now - start) / 1000, this.fade.still), () => draw(i, t, still));
     } else {
-      draw(i, t);
+      draw(i, t, still);
     }
     this.lastT = t;
+    this.lastStill = still;
   }
 
   /** Whether the picture is moving: only while the reel plays, or changes from one scene to another. */

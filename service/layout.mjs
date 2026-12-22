@@ -11,7 +11,7 @@
 // to answer and the writer to put right.
 import { W } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, TAKES, thingWidth } from '../src/stage.js';
+import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, takenBy, thingWidth } from '../src/stage.js';
 
 const SPOT_NAMES = Object.keys(SPOTS);
 const place = (spot) => SPOT_NAMES.indexOf(spot);
@@ -107,7 +107,7 @@ function asWritten(things, moves, drawn) {
   const at = new Map(things.filter(placed).map((th) => [th.id, th]));
   return moves.map((m) => {
     if (!isPlain(m)) return null;
-    if (TAKES.has(m.do)) at.delete(m.who);
+    at.delete(takenBy(m));
     const me = at.get(m.who);
     if (m.do !== 'walk' || !me || !Object.hasOwn(SPOTS, m.to) || me.spot === m.to) return null;
     const others = [...at.values()].filter((th) => th !== me && layerOf(th) === layerOf(me));
@@ -132,7 +132,7 @@ function walked(things, moves, drawn, written) {
   let off = 0;
   for (const [n, m] of moves.entries()) {
     if (!isPlain(m)) { out.push(m); continue; }
-    if (TAKES.has(m.do)) at.delete(m.who);
+    at.delete(takenBy(m));
     const me = at.get(m.who), was = written[n];
     if (!was || !me) { out.push(m); continue; }
     const others = [...at.values()].filter((th) => th !== me && layerOf(th) === layerOf(me));

@@ -6,7 +6,7 @@
 // picture's `start` and `every` to bring each item in as the narrator names it, and each of a
 // stage's moves its `at`, to start as the narrator says its cue. Pure: no files, no clock.
 import { clipLookup } from '../src/reel.js';
-import { BRINGS, TAKES } from '../src/stage.js';
+import { BRINGS, takenBy } from '../src/stage.js';
 
 /** A picture's items never arrive closer together than this, or further apart than SLOWEST, in seconds. */
 const QUICKEST = 0.45, SLOWEST = 4;
@@ -183,23 +183,24 @@ export function fitPace(said, seconds, { every, start, quickest = QUICKEST } = {
   return { start: round(Math.min(a, last)), every: round(b) };
 }
 
-/** The things a move happens to, or goes between, by their ids: a walk's `to` is a spot, not a thing. */
-const movesOn = (m) => [m.who, m.on, m.from, m.do === 'walk' ? null : m.to].filter((id) => typeof id === 'string');
-const placing = (m) => m.do === 'walk' || TAKES.has(m.do);
+/** The things a move happens to, or goes between, by their ids: a walk's `to` is a spot, not a thing, and an eat's `what` is one where its food stands on the stage. */
+const movesOn = (m) => [m.who, m.on, m.from, m.do === 'walk' ? null : m.to, m.do === 'eat' ? m.what : null].filter((id) => typeof id === 'string');
+const placing = (m) => m.do === 'walk' || takenBy(m) !== undefined;
 
 /**
  * True when move `b`, listed after `a`, has to start after it whenever their cues are said:
  * where the stage (src/stage.js) works out what is seen from the order the moves are listed
  * in. Nothing happens to a thing before it arrives (or grows) or after it leaves (or shrinks
- * away, or lifts off); a walk is taken in turn with the other walks and the leaves, which free
- * the spots walks go to; a thing's later
- * bubble takes the place of its earlier one; and a wave back runs under the one it answers.
+ * away, or lifts off, or is eaten); a walk is taken in turn with the other walks and the leaves,
+ * which free the spots walks go to; a thing's later bubble takes the place of its earlier one,
+ * and what it turns into next that of what it turned into before; and a wave back runs under
+ * the one it answers.
  */
 function mustFollow(a, b) {
   return (BRINGS.has(a.do) && movesOn(b).includes(a.who)) ||
-    (TAKES.has(b.do) && movesOn(a).includes(b.who)) ||
+    (takenBy(b) !== undefined && movesOn(a).includes(takenBy(b))) ||
     (placing(a) && placing(b) && (a.do === 'walk' || b.do === 'walk')) ||
-    (a.do === 'say' && b.do === 'say' && a.who === b.who) ||
+    (a.do === b.do && ['say', 'change'].includes(a.do) && a.who === b.who) ||
     (a.do === 'wave' && b.do === 'wave' && a.from === b.to && a.to === b.from);
 }
 

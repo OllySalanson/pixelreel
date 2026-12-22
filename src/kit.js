@@ -69,6 +69,12 @@ export function createKit(g, images = {}) {
   const px = {
     W, H, PAL: PALETTE, EASE,
 
+    /**
+     * True while whoever plays the reel holds each picture still (less motion asked for, or before Play): a move that
+     * is plain only part of the way through, such as a fight, is then drawn at that moment (stage.js, HELD).
+     */
+    still: false,
+
     /** A filled rectangle. */
     rect(c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); },
 

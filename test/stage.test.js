@@ -104,7 +104,8 @@ describe('the stage', () => {
     // the rest of the moves, one stage each
     for (const move of all) {
       const m = { do: move, ...{ arrive: { who: 'a' }, send: { what: 'letter', from: 'a', to: 'b' }, flow: { from: 'a', to: 'b' }, wave: { from: 'a', to: 'b' }, block: { from: 'a', to: 'b' }, pile: { on: 'a', count: 10 }, meter: { on: 'a', to: 0.5 }, count: { on: 'a', to: 3, after: ' days' }, mark: { on: 'a', with: 'tick' }, pulse: { on: 'a' }, say: { who: 'a', text: 'Hello' }, walk: { who: 'a', to: 'far-right' }, leave: { who: 'a' },
-        fall: { what: 'letter' }, rise: { on: 'a' }, grow: { who: 'a' }, shrink: { who: 'a' }, burst: { on: 'a', again: true }, launch: { who: 'a' }, burn: { on: 'a' }, break: { who: 'a' }, shake: { who: 'a', again: true }, crash: { who: 'a', to: 'b' }, glow: { on: 'a' }, spin: { who: 'a' }, beat: { who: 'a' }, cheer: {} }[move] };
+        fall: { what: 'letter' }, rise: { on: 'a' }, grow: { who: 'a' }, shrink: { who: 'a' }, burst: { on: 'a', again: true }, launch: { who: 'a' }, burn: { on: 'a' }, break: { who: 'a' }, shake: { who: 'a', again: true }, crash: { who: 'a', to: 'b' }, glow: { on: 'a' }, spin: { who: 'a' }, beat: { who: 'a' }, cheer: {},
+        fight: { who: 'a', to: 'b' }, change: { who: 'a', what: 'star' }, eat: { who: 'a', what: 'apple' }, pour: { from: 'a', to: 'b' }, orbit: { who: 'a', to: 'b' } }[move] };
       assert.ok(Object.keys(m).length > 1 || move === 'cheer', `${move} is tried`);
       for (const things of [[{ id: 'a', is: 'phone', spot: 'left' }, { id: 'b', is: 'computer', spot: 'right' }, { id: 'c', is: 'reelie', spot: 'far-left' }], [{ id: 'a', is: 'cloud', spot: 'far-left', up: true }, { id: 'b', is: 'woman', spot: 'right', flip: true, label: 'Ana' }]]) {
         const p = stage({ things, moves: [m] });
