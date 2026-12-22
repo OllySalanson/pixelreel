@@ -67,7 +67,7 @@ import { parseArgs } from 'node:util';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { AIR, DRAWN_MAX, GROUND, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { BANK_DIR, builtInFor, builtInWord, createBank, filedUnder, isSomebody, namesIt, nameFaults, PLACE_COLOURS, PLACE_GROUP, pictureFaults, readLines, readNames, readPictures, readTwoMeanings, renamedFrom, somebodyFor, trimmed, TWO_MEANINGS, WORDS_MAX } from '../service/bank.mjs';
+import { BANK_DIR, builtInFor, builtInWord, createBank, filedUnder, isSomebody, namesIt, nameFaults, PLACE_COLOURS, PLACE_GROUP, pictureFaults, readLines, readNames, readPictures, readTwoMeanings, renamedFrom, somebodyFor, trimmed, TWO_MEANINGS, PLACE_WORDS_MAX, WORDS_MAX } from '../service/bank.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -152,6 +152,7 @@ function twoMeaningFaults(dir, listed) {
     for (const key of filedUnder(line.words)) barred.set(key, line);
   }
   for (const entry of listed.values()) {
+    if (entry.group === PLACE_GROUP) continue;   // a place's own words are only ever asked of places (createBank)
     for (const text of [entry.name, ...(Array.isArray(entry.words) ? entry.words : [])]) {
       const line = filedUnder(text).map((key) => barred.get(key)).find(Boolean);
       if (line) faults.push(`names/${entry.group}: ${entry.name}: "${text}" also means ${line.other}, so nothing is found by it (${TWO_MEANINGS}): name what the picture shows`);
@@ -188,7 +189,8 @@ export function listNames(proposed, { dir = BANK_DIR } = {}) {
   const holder = (text, group) => filedUnder(text).map((key) => claimed[kindOf(group)].get(key)).find(Boolean);
   // words with two meanings are nobody's: whoever proposes one is told to name what the picture shows
   const twoMeanings = new Map(readTwoMeanings(dir).filter((line) => typeof line.words === 'string').flatMap((line) => filedUnder(line.words).map((key) => [key, line])));
-  const twoMeaning = (text) => { const line = filedUnder(text).map((key) => twoMeanings.get(key)).find(Boolean); return line ? `it also means ${line.other}: name what the picture shows` : null; };
+  // (a place may be found by them: a stage is never at a flower bed's "border")
+  const twoMeaning = (text, group) => { if (kindOf(group) === 'place') return null; const line = filedUnder(text).map((key) => twoMeanings.get(key)).find(Boolean); return line ? `it also means ${line.other}: name what the picture shows` : null; };
   // another name for one of the player's own things (a television is its tv) is the player's, never a picture's in the bank
   // and a name of somebody (a judge, a customer) is one of the people the player draws
   const players = (text, group) => (kindOf(group) !== 'thing' ? null : builtInWord(text) ? `it is the player's own ${builtInWord(text)}` : isSomebody(text) ? 'it is somebody, and nobody in the bank is a person' : null);
@@ -206,7 +208,7 @@ export function listNames(proposed, { dir = BANK_DIR } = {}) {
       const name = entry?.name ?? entry?.broken ?? '?', faults = entry?.broken !== undefined ? ['this line is not JSON'] : nameFaults({ ...entry, words: [] }, { place: group === PLACE_GROUP });
       if (!faults.length && listed.has(entry.name) && kindOf(listed.get(entry.name).group) !== kindOf(group)) { left.push({ name, why: `the lists have a ${kindOf(listed.get(entry.name).group)} called that already` }); continue; }
       if (!faults.length && listed.has(entry.name)) { again.push(entry); continue; }   // listed already: it may still gain a word
-      const why = faults.length ? faults.join('; ') : twoMeaning(entry.name) ?? players(entry.name, group) ?? (holder(entry.name, group) ? `${holder(entry.name, group)} is found by that name` : null);
+      const why = faults.length ? faults.join('; ') : twoMeaning(entry.name, group) ?? players(entry.name, group) ?? (holder(entry.name, group) ? `${holder(entry.name, group)} is found by that name` : null);
       if (why) { left.push({ name, why }); continue; }
       claim(entry.name, entry.name, group);
       const taken = { group, name: entry.name, says: entry.says.trim(), words: [] };
@@ -218,10 +220,11 @@ export function listNames(proposed, { dir = BANK_DIR } = {}) {
   const gain = (taken, words) => {
     let gained = 0;
     for (const word of Array.isArray(words) ? words : []) {
-      const fault = nameFaults({ name: taken.name, says: taken.says, words: [word] }).length ? 'it is not a plain word in small letters' : twoMeaning(word) ?? players(word, taken.group);
+      const fault = nameFaults({ name: taken.name, says: taken.says, words: [word] }).length ? 'it is not a plain word in small letters' : twoMeaning(word, taken.group) ?? players(word, taken.group);
       const other = fault ? null : holder(word, taken.group);
       if (fault || other) { if (other !== taken.name) dropped.push({ name: taken.name, word: String(word), why: fault ?? `${other} is found by it` }); continue; }
-      if (taken.words.length >= WORDS_MAX) { dropped.push({ name: taken.name, word, why: `a name is found by ${WORDS_MAX} other words at most` }); continue; }
+      const most = kindOf(taken.group) === 'place' ? PLACE_WORDS_MAX : WORDS_MAX;
+      if (taken.words.length >= most) { dropped.push({ name: taken.name, word, why: `a name is found by ${most} other words at most` }); continue; }
       claim(word, taken.name, taken.group);
       taken.words.push(word);
       gained++;

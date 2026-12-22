@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { PEOPLE, WEARS } from '../src/library.js';
-import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, somebodyFor, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACES, PLACE_SIZE } from '../src/stage.js';
+import { bankName, bankPlaces, builtIn, BUILT_IN_PLACES, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, somebodyFor, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
 import { CALLED, CLOTHES, NOT_A_NAME, WORN_BY } from '../service/somebody.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, FAIR, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
@@ -574,6 +574,28 @@ describe('a reel and the bank\'s places', () => {
     assert.deepEqual(Object.keys(raw.drawings), ['farmyard', 'laboratory', 'bee']);
     assert.deepEqual(raw.drawings.farmyard, { rows: FARM });
     assert.ok(reelFromData(raw), 'the reel plays, with no bank to hand');
+  });
+
+  it('knows the player\'s own places by the names people use, unless the bank has a place by that name', () => {
+    const stood = (b, ...places) => placesFilled(reel(...places.map((place) => stage(place))), b);
+    const { raw, found, unplaced } = stood(bank(), 'Classroom', 'living room', 'City Street', 'Doctor\'s office', 'train station', 'moon base');
+    assert.deepEqual(raw.scenes.map((scene) => scene.picture.place), ['school', 'home', 'street', 'surgery', 'station', NO_PLACE]);
+    assert.deepEqual([found, unplaced], [[], ['moon-base']]);
+    const lounge = createBank([{ ...farmyard({ name: 'airport-lounge' }), group: PLACE_GROUP, says: 'a lounge', words: ['lounge'] }]);
+    assert.equal(stood(lounge, 'lounge').raw.scenes[0].picture.place, 'airport-lounge', 'the bank\'s own comes first');
+    for (const [name, words] of Object.entries(BUILT_IN_PLACES)) {
+      assert.ok(Object.hasOwn(PLACES, name), name);
+      for (const word of words) assert.equal(createBank().findPlace(word), null, `${word} is ${name}: the bank finds nothing by it`);
+    }
+  });
+
+  it('finds a place by a word that means two things among things', () => {
+    const border = { ...farmyard({ name: 'border-crossing' }), group: PLACE_GROUP, says: 'a border crossing', words: ['border'] };
+    const b = createBank([border, { ...BEE, words: ['border'] }], [], { twoMeanings: [{ words: 'border', picture: 'flower-bed', other: 'a border between countries' }] });
+    assert.deepEqual([b.find('border'), b.findPlace('Borders')?.name], [null, 'border-crossing']);
+    const ours = createBank();
+    assert.deepEqual(['border', 'market', 'stage', 'pitch', 'bar'].map((word) => ours.findPlace(word)?.name), ['border-crossing', 'market-town', 'concert-stage', 'sports-field', 'pub-bar']);
+    for (const word of ['border', 'market', 'stage', 'pitch', 'bar']) assert.equal(ours.find(word), null, `${word} still finds no thing`);
   });
 
   it('hands the critic the places alone, and leaves alone a place the reel brings or the player has', () => {
