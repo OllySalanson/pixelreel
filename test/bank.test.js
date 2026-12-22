@@ -1155,6 +1155,15 @@ describe('the bank in this repository', () => {
     for (const { name, rows, colours } of letters) assert.deepEqual([[...new Set(rows.join(''))].sort().join(''), colours], ['.Bbhk', { h: '#4a82d0' }], name);
   });
 
+  it('has 0 to 9 as one set with the letters, and makes every longer number out of those same digits', () => {
+    const of = (name) => pictures.find((picture) => picture.name === `number-${name}`);
+    const digits = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'].map(of);
+    for (const { name, rows, colours } of digits) assert.deepEqual([rows.length, rows[0].length, [...new Set(rows.join(''))].sort().join(''), colours], [17, 14, '.Bbhk', { h: '#4a82d0' }], name);
+    for (const [name, [tens, ones]] of Object.entries({ ten: '10', eleven: '11', twelve: '12', thirteen: '13', 24: '24', 28: '28' })) {
+      assert.deepEqual(of(name).rows, digits[tens].rows.map((row, i) => `${row}.${digits[ones].rows[i]}`), name);
+    }
+  });
+
   it('is sound: every name and every picture passes every check', () => {
     assert.deepEqual(bankFaults(), []);
   });
