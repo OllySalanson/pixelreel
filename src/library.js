@@ -344,7 +344,10 @@ const HATS = {
   'pan-cap': ['.....kA..', '....kCkA.', '...kCCCk.', '..kCCCCCk', '.kkkkkkk.'],
   fez: ['..kkkkk..', '..krrrk.k', '..krrrkk.', '.kkkkkkk.'],
   'batting-helmet': ['..kkkkk..', '.kAAAAAk.', 'kAAwAAAAk', 'kAAAAAAAk', 'kAkkkkkkkk'],
-  farion: ['..kkkkk..', '.kAAAAAk.', 'kAAAAAAAk']
+  farion: ['..kkkkk..', '.kAAAAAk.', 'kAAAAAAAk'],
+  'warden-cap': ['.kkkkkkk.', 'kCCCyCCCk', 'kAAAAAAAk', 'kkkkkkkkk'],
+  'cycle-helmet': ['..kkkkk..', '.kAkAkAk.', 'kAAkAkAAk', 'kAAkAkAAk', 'kkkkkkkkk'],
+  'paper-hat': ['...kkk...', '.kkwwwkk.', '.kwwwwwk.', '.kAAAAAk.', '.kkkkkkk.']
 };
 
 /**
@@ -635,13 +638,19 @@ export const WEARS = {
   hanbok: { C: '#f6e27a', A: '#c8202a', Z: '#e0408a', add: ['gown', 'sleeves', 'hanbok'], says: 'someone in a hanbok, the traditional dress of Korea', who: ['hanbok', 'korean traditional', 'traditional korean', 'korean dress', 'korean costume', 'korean outfit'] },
   evzone: { C: '#f4f4ee', U: '#d62a2a', A: '#d62a2a', Z: '#1a2a5a', add: ['knee', 'wide-sleeves', 'vest', 'pleats', 'tassel', 'pompoms'], hat: 'farion', says: 'an Evzone, a guard of Greece in a white kilt and a red cap with a tassel', who: ['evzone', 'evzones', 'greek guard', 'greek presidential guard', 'tsolias', 'fustanella'] },
   hippie: { C: '#e8c040', T: '#4a7ac8', U: '#8a5a2a', add: ['trousers', 'sleeves', 'tie-dye', 'fringe-vest', 'peace-sign', 'flares', 'flower-band'], says: 'a hippie, as in the 1960s and 70s, with flowers in the hair', who: ['hippie', 'hippies', 'hippy', 'flower power', 'woodstock', 'flower child'] },
-  'mrs-claus': { C: '#d0312d', A: '#f4f4ee', add: ['robe', 'sleeves', 'apron', 'hair-bun', 'specs', 'holly-bun'], says: 'Mrs Claus, the wife of Father Christmas', who: ['mrs claus', 'mrs santa', 'mother christmas', 'mrs santa claus', 'mrs. claus'] }
+  'mrs-claus': { C: '#d0312d', A: '#f4f4ee', add: ['robe', 'sleeves', 'apron', 'hair-bun', 'specs', 'holly-bun'], says: 'Mrs Claus, the wife of Father Christmas', who: ['mrs claus', 'mrs santa', 'mother christmas', 'mrs santa claus', 'mrs. claus'] },
+  'traffic-warden': { C: '#1f2d4a', T: '#1f2d4a', U: '#1a1a1a', A: '#f2d12e', add: ['trousers', 'sleeves', 'stripe', 'parking-meter', 'parking-ticket'], hat: 'warden-cap', says: 'a traffic warden or parking attendant, by a parking meter with a ticket', who: ['traffic warden', 'traffic wardens', 'parking', 'meter maid', 'civil enforcement officer'] },
+  cyclist: { C: '#f2c414', T: '#1a1a1a', U: '#f4f4ee', A: '#f4f4ee', Z: '#d62a2a', add: ['shorts', 'bicycle'], hat: 'cycle-helmet', says: 'a cyclist in a helmet and a yellow jersey, with a bicycle', who: ['cyclist', 'cyclists', 'cycling', 'bicycle', 'bike rider', 'bike racer', 'tour de france', 'biking'] },
+  'delivery-rider': { C: '#3a3f4a', T: '#2b3a52', U: '#f4f4ee', A: '#12b8a6', Z: '#d62a2a', add: ['trousers', 'sleeves', 'bicycle', 'rack-box'], hat: 'cycle-helmet', says: 'a food delivery rider, on a bicycle with a box of food on the back', who: ['delivery rider', 'delivery riders', 'food delivery', 'courier', 'delivery person', 'takeaway delivery', 'delivery cyclist', 'delivery worker', 'delivery man', 'delivery woman', 'delivery boy', 'delivery girl', 'delivery biker', 'delivery driver', 'bike delivery', 'bicycle delivery', 'pizza delivery'] },
+  swimmer: { C: '#1f2d6a', T: '#1f2d6a', A: '#f4f4ee', Z: '#d62a2a', add: ['shorts', 'bare-arms', 'barefoot', 'swim-cap', 'swim-goggles', 'pool-water'], says: 'a swimmer in a cap and goggles, standing in the water', who: ['swimmer', 'swimmers', 'swimming', 'swim team'] },
+  'ice-cream-seller': { C: '#f4f4ee', T: '#2b3a52', A: '#f07ab0', add: ['trousers', 'sleeves', 'big-cone', 'ice-cream-cart'], hat: 'paper-hat', says: 'an ice cream seller behind an ice cream cart, holding a cone', who: ['ice cream seller', 'ice cream man', 'ice cream vendor', 'ice cream lady', 'ice cream van', 'ice cream parlour', 'ice cream parlor', 'ice cream server', 'ice cream shop', 'ice cream cart', 'ice cream truck', 'ice cream stand', 'ice cream scooper', 'soda jerk'] },
+  'ice-skater': { C: '#7a3ad0', T: '#7a3ad0', A: '#e8d0ff', add: ['sleeves', 'skate-dress', 'skater-pose', 'ice-skates'], says: 'an ice skater or figure skater, on the ice in white skates', who: ['ice skater', 'ice skaters', 'figure skater', 'figure skaters', 'ice skating', 'figure skating'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
 const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'cheer-skirt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'shoe-buckles', 'tails', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
   'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'cheer-v', 'camera', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'rope-belt', 'cowl-down', 'badge-sash', 'silks', 'rucksack', 'top-hoops', 'dragon-robe', 'red-kerchief', 'butcher-apron', 'robot-panel', 'pumpkin-face', 'snowman-buttons', 'icing', 'baubles', 'straw', 'snowflakes', 'frills', 'tiger-stripes', 'ladybird-spots', 'dalmatian-spots', 'cow-patches', 'fleecy', 'tabard-cross', 'pudding-icing', 'gift-ribbon', 'candy-stripes', 'paint-drips', 'dress-shirt', 'shirt-sleeves', 'buttonhole', 'bones', 'bandages', 'mer-tail', 'star-badge', 'lamb', 'trench-belt', 'long-coat', 'up-collar', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'fox-hood', 'frog-hood', 'donkey-hood', 'pig-hood', 'chicken-hood', 'owl-hood', 'mouse-hood', 'giraffe-patches', 'zebra-stripes', 'ghost-sheet', 'spider-legs', 'banana-skin', 'strawberry-seeds', 'alien-hood', 'monkey-hood', 'carrot-ridges', 'pineapple-skin', 'cupcake-case', 'hot-dog', 'avocado', 'fried-egg', 'corn-cob', 'parrot-hood', 'chick-hood', 'burger', 'raccoon-hood', 'skunk-tail', 'squirrel-tail', 'badger-hood', 'walrus-hood', 'dog-hood', 'leopard-spots', 'watermelon', 'pizza', 'popcorn', 'ice-cream', 'clownfish-bands', 'bear-hood', 'devil-tail', 'sunflower', 'cactus-spines', 'toadstool', 'apple-shine', 'dragon-wings', 'eagle-hood', 'caterpillar-segments', 'cake-tiers', 'peacock-fan', 'lobster-claws', 'tree-crown', 'rainbow-bands', 'daisy', 'chips-carton', 'grape-bunch', 'earth-land', 'tie-dye', 'peace-sign', 'fringe', 'mime-stripes', 'guard-stripes', 'grass-skirt', 'lei', 'hanbok', 'whistle', 'holly-bun', 'fringe-vest', 'pompoms', 'specs', 'hair-bun', 'flares', 'flower-band', 'raglan', 'ao-dai', 'pleats', 'tassel', 'hedgehog-hood', 'candle-wax', 'snake-hair', 'anubis-hood', 'bull-hood', 'cone-bands', 'plain-hood', 'aubergine-shine', 'heart-dress', 'tin-suit', 'whiskers', 'alice-band', 'gingham', 'bunches', 'pointed-hem', 'grin', 'long-nose', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'pom-poms', 'liberty-torch', 'scythe', 'basket', 'baseball-bat', 'mitt', 'heart-arrow', 'thunderbolt', 'trident', 'heart-sceptre', 'teacup', 'oil-can', 'pocket-watch', 'dagger', 'oil-lamp', 'hourglass', 'union-shield', 'skull', 'roller', 'foil', 'cue', 'life-ring', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings', 'butterfly-wings'];
+  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'fox-hood', 'frog-hood', 'donkey-hood', 'pig-hood', 'chicken-hood', 'owl-hood', 'mouse-hood', 'giraffe-patches', 'zebra-stripes', 'ghost-sheet', 'spider-legs', 'banana-skin', 'strawberry-seeds', 'alien-hood', 'monkey-hood', 'carrot-ridges', 'pineapple-skin', 'cupcake-case', 'hot-dog', 'avocado', 'fried-egg', 'corn-cob', 'parrot-hood', 'chick-hood', 'burger', 'raccoon-hood', 'skunk-tail', 'squirrel-tail', 'badger-hood', 'walrus-hood', 'dog-hood', 'leopard-spots', 'watermelon', 'pizza', 'popcorn', 'ice-cream', 'clownfish-bands', 'bear-hood', 'devil-tail', 'sunflower', 'cactus-spines', 'toadstool', 'apple-shine', 'dragon-wings', 'eagle-hood', 'caterpillar-segments', 'cake-tiers', 'peacock-fan', 'lobster-claws', 'tree-crown', 'rainbow-bands', 'daisy', 'chips-carton', 'grape-bunch', 'earth-land', 'tie-dye', 'peace-sign', 'fringe', 'mime-stripes', 'guard-stripes', 'grass-skirt', 'lei', 'hanbok', 'skate-dress', 'skater-pose', 'ice-skates', 'swim-goggles', 'swim-cap', 'whistle', 'holly-bun', 'fringe-vest', 'pompoms', 'specs', 'hair-bun', 'flares', 'flower-band', 'raglan', 'ao-dai', 'pleats', 'tassel', 'hedgehog-hood', 'candle-wax', 'snake-hair', 'anubis-hood', 'bull-hood', 'cone-bands', 'plain-hood', 'aubergine-shine', 'heart-dress', 'tin-suit', 'whiskers', 'alice-band', 'gingham', 'bunches', 'pointed-hem', 'grin', 'long-nose', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'pom-poms', 'liberty-torch', 'scythe', 'basket', 'baseball-bat', 'mitt', 'heart-arrow', 'thunderbolt', 'trident', 'heart-sceptre', 'teacup', 'oil-can', 'pocket-watch', 'dagger', 'oil-lamp', 'hourglass', 'union-shield', 'skull', 'roller', 'foil', 'cue', 'pool-water', 'bicycle', 'rack-box', 'parking-ticket', 'parking-meter', 'big-cone', 'ice-cream-cart', 'life-ring', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings', 'butterfly-wings'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -701,6 +710,11 @@ function put(b, i, j, ch, only = null) {
   const now = b.rows[i]?.[j];
   if (now === undefined || (only !== null && !only.includes(now))) return;
   b.rows[i][j] = ch;
+}
+
+/** Draws `lines` (rows of letters, '.' see-through) with their top left at row `i`, column `j`, over the letters `only` allows. */
+function stamp(b, i, j, lines, only = null) {
+  lines.forEach((line, r) => [...line].forEach((ch, c) => { if (ch !== '.') put(b, i + r, j + c, ch, only); }));
 }
 
 /**
@@ -2892,6 +2906,99 @@ const PART = {
     const { rows, top } = b, m = Math.round(b.mid);
     for (const i of range(0, b.firstTop)) for (const j of range(0, b.width)) if (rows[i][j] === 'H' && !moustache(b, i, j)) rows[i][j] = 'e';
     for (const i of [top - 1, top - 2]) for (const j of [m - 1, m, m + 1]) put(b, i, j, 'e', '.');
+  },
+  // a skating dress: a sparkling neckline, a stone here and there, and a pale hem
+  'skate-dress'(b) {
+    const m = Math.round(b.mid), [t0, t1, t2] = b.torso;
+    for (const d of [-2, -1, 1, 2]) put(b, d % 2 ? t1 : t0, m + d, 'A', 'C');
+    put(b, t2, m, 'A', 'C');
+    const hem = b.lower.filter((i) => b.rows[i].includes('T')).at(-1);
+    if (hem !== undefined && b.legs.length) for (const j of range(0, b.width)) put(b, hem, j, 'A', 'T');
+  },
+  // a skater's arms: the right one held out, the left one up over the head
+  'skater-pose'(b) {
+    if (b.faceLetters === 'F') return;
+    const { rows, firstTop, waist: [l, r] } = b, [, jr] = handOf(b, 'right') ?? [], [, jl] = handOf(b, 'left') ?? [];
+    if (jr === undefined) return;
+    for (const i of b.torso.slice(2)) for (const j of range(0, b.width)) if ((j < l || j > r) && 'CS'.includes(rows[i][j])) rows[i][j] = '.';
+    for (const i of b.lower) for (const j of [jr, jl]) if (rows[i][j] === 'S' && (j < l - 1 || j > r + 1)) rows[i][j] = '.';
+    const i = firstTop + 1;
+    for (const j of range(jr - 3, l)) put(b, i, j, j === jr - 3 ? 'S' : 'C', '.CS');
+    for (const [k, c] of [[0, jl], [1, jl + 1], [2, jl + 1], [3, jl + 1], [4, jl + 1], [5, jl + 1], [6, jl]]) put(b, i - k, c, k === 6 ? 'S' : 'C', '.CSH');
+  },
+  // white ice skates, a steel blade standing under each boot, on a strip of ice
+  'ice-skates'(b) {
+    const { rows, end, shoes } = b;
+    if (shoes < 0) return;
+    const feet = runs(rows[shoes], b.faceLetters === 'F' ? 'k' : 'U'), high = b.lower.length >= 6;
+    for (const [a, z] of feet) {
+      for (const j of range(a, z + 1)) { for (const k of high ? [4, 3] : [2]) if (rows[end - k][j] !== '.') rows[end - k][j] = 'w'; put(b, end, j, 'e'); }
+      if (high) for (const j of range(a, z + 1)) { put(b, end - 2, j, 'w'); put(b, end - 1, j, j === a || j === z ? 'e' : '.'); }
+      else for (const j of range(a, z + 1)) put(b, end - 1, j, 'w');
+      put(b, end, a - 1, 'e', '.');
+    }
+    for (const j of range(0, b.width)) put(b, end, j, 't', '.');
+  },
+  // swimming goggles over the eyes: two pale blue lenses in dark rims, and the strap round the head
+  'swim-goggles'(b) {
+    const { eyeRow: i, faceL, faceR } = b, m = Math.round(b.mid);
+    for (const [dj, ch] of [[-3, 'k'], [-2, 't'], [-1, 't'], [0, 'k'], [1, 't'], [2, 't'], [3, 'k']]) put(b, i, m + dj, ch);
+    put(b, i, faceL - 1, 'k', '.'); put(b, i, faceR + 1, 'k', '.');
+  },
+  // a swimming cap close to the head, down to the brow and over the ears, all the hair tucked away under it
+  'swim-cap'(b) {
+    const { rows, eyeRow, faceL, faceR } = b;
+    for (const i of range(0, b.firstTop + 2)) for (const j of range(0, b.width)) if (rows[i][j] === 'H' && !moustache(b, i, j)) rows[i][j] = i >= b.firstTop ? 'C' : '.';
+    for (const [up, inset] of [[1, 0], [2, 0], [3, 1], [4, 2]]) for (const j of range(faceL + inset, faceR + 1 - inset)) put(b, eyeRow - up, j, 'A');
+    for (const j of range(faceL, faceR + 1)) put(b, eyeRow - 1, j, 'Z', 'A');
+  },
+  // the water of a pool round the shins, its waves tipped with white
+  'pool-water'(b) {
+    const { end, width: w } = b, i = b.lower.length >= 6 ? end - 2 : end - 1;
+    for (const k of range(i, end + 1)) for (const j of range(0, w)) put(b, k, j, k === i ? 'wtbbt'[j % 5] : (j + 2 * k) % 5 === 0 ? 't' : 'b');
+    for (const j of range(0, w)) if (j % 5 === 0) put(b, i - 1, j, 'w', '.');
+  },
+  // a bicycle in front of the legs, seen from the side: wheels, the frame between them, the saddle and the handlebars; a smaller one for a child
+  bicycle(b) {
+    const { end, width: w, lower } = b;
+    if (lower.length < 3) return;
+    const lines = lower.length >= 6
+      ? ['............kkkk.', '..nnnn.......Z..k', '....ZZZZZZZZZZ...', '....Z.......ZZ...', '.eee.Z.....Z.eee.', 'e...eZ...ZZ.eZ..e', 'e.ZZZZZkk...e.Z.e', 'e...e...k...e...e', '.eee...kk....eee.']
+      : ['..........kkk..', '..nnn......Z...', '....ZZZZZZZZ...', '.eee.Z...Z.eee.', 'e...eZ.ZZ.eZ..e', 'e.ZZZZk...e.Z.e', 'e...e.k...e...e', '.eee.......eee.'];
+    stamp(b, end - lines.length + 1, Math.floor((w - lines[0].length) / 2), lines);
+  },
+  // a food delivery box on the back of a bicycle, a burger painted on its side
+  'rack-box'(b) {
+    if (b.lower.length >= 6) stamp(b, b.end - 14, 0, ['wwwwwww', 'wAAAAAw', 'wAoooAw', 'wAgggAw', 'wANNNAw', 'wAoooAw', 'wwwwwww']);
+    else if (b.lower.length >= 3) stamp(b, b.end - 10, 0, ['wwwww', 'wooow', 'wgggw', 'wNNNw', 'wwwww']);
+  },
+  // a parking ticket held up in the right hand: white paper with print on it
+  'parking-ticket'(b) {
+    const [i, j] = handOf(b, 'right') ?? [];
+    if (i === undefined) return;
+    stamp(b, i - 5, j - 2, ['wwww', 'wkkw', 'wwww', 'wkkw', 'wwww'], b.faceLetters === 'F' ? '.CkA' : '.CSA');
+  },
+  // a parking meter on its post at the left side: a round-topped grey head with a window and a coin slot
+  'parking-meter'(b) {
+    const j = b.width - 5, i = Math.max(b.firstTop, b.end - 13);
+    stamp(b, i, j, ['.eee.', 'ewwwe', 'ewrwe', 'eeeee', 'eekee', '.eee.']);
+    for (const k of range(i + 6, b.end + 1)) stamp(b, k, j, ['..e..']);
+    stamp(b, b.end, j, ['.eee.']);
+  },
+  // an ice cream cone held up in the left hand: a pink scoop, a cherry on it, and a golden wafer cone
+  'big-cone'(b) {
+    const [i, j] = handOf(b, 'left') ?? [];
+    if (i === undefined) return;
+    stamp(b, i - 6, j - 2, ['..r..', '.AAA.', 'AAAAA', 'yoyoy', '.yoy.', '..y..'], b.faceLetters === 'F' ? '.Ck' : '.CSH');
+  },
+  // an ice cream cart in front of the legs: a white counter over a pink side with a cone painted on it, on two wheels
+  'ice-cream-cart'(b) {
+    const { end, width: w } = b, i = Math.max(b.lastTop, end - 8), m = Math.round(b.mid);
+    if (end - i < 3) return;
+    for (const k of range(i, end)) for (const j of range(0, w)) put(b, k, j, k === i ? 'w' : 'A');
+    for (const j of range(0, w)) put(b, end, j, '.');
+    stamp(b, i + 1, m - 2, ['.www.', 'wwwww', '.yyy.', '..y..'].slice(0, end - i - 1));
+    for (const j of [1, w - 5]) stamp(b, end - 2, j, ['.kk.', 'kwwk', '.kk.']);
   },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {

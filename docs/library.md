@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (279 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (285 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -222,6 +222,15 @@ school uniform) and a milkman with a crate of bottles (read as a waiter with bee
 Claus is known in a red dress to the ankles with a white apron, her grey hair in a bun with a sprig
 of holly, and little gold-rimmed glasses (in a long gown trimmed with white fur, a queen or the
 Queen of Hearts).
+
+On 22 Dec 2026 more of those held back were drawn again, each beside or holding the one thing only
+they have, and are known now. A traffic warden stands by a parking meter with a ticket. A cyclist
+has a whole bicycle in front of the legs (with a wheel at either side, it looked like a wheelchair),
+and a food delivery rider the same bicycle with a big box on its back, a burger painted on it (with
+the box worn on the back, only a cyclist). A swimmer in a white cap and goggles stands in the water.
+An ice cream seller has a pink cart as well as a cone. An ice skater has one arm out and one up, on
+white skates with their blades showing (in a spotted dress with the arms down, it looked like
+pyjamas).
 
 ## What happens
 
