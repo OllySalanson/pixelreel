@@ -265,6 +265,20 @@ a bonfire), a Tudor (with a rose, the Day of the Dead; with a timbered house, a 
 evacuee (a traveller with luggage; with a gas mask, a robot) and a milkman (a sailor, a farmer or
 blue and white china).
 
+Nine more were drawn that night for the names reels asked for most. A rabbi has a black hat, a
+striped prayer shawl and an open Torah scroll on a desk. A kippah goes with the shawl and a cloth
+with a Star of David (with a menorah every reader said Hanukkah, which is wrong for a wedding or a
+Sabbath). A qipao has a paper fan and a lantern, and is read as Chinese New Year. A barong goes
+with the flag of the Philippines. Native American dress is fringed buckskin, beadwork, a feather and
+a hand drum in four colours (with a basket of corn, a harvest festival). A kurta, folk dress, a
+security guard behind a velvet rope and a pop star in gold sequins at a microphone are the others.
+Each was named by both readers on at least two of three pairs of people; what counts as naming it is
+its `who`, where a country counts for its clothes, as it does for a sari. The same drawing is not
+always read the same way twice, so an outfit that only passed now and then was left out: a dhoti (a
+Roman, a sari, Diwali), a shalwar kameez (with the flag of Pakistan, only somebody carrying a flag), Zulu
+dress (named by one reader nearly every time, a tribal warrior to the other) and a rescue worker
+(with a lifeboat, a festival float; with a search dog, somebody on a horse).
+
 ## What happens
 
 The events a stage can show (rain falling, a tree growing, a volcano erupting, a rocket lifting

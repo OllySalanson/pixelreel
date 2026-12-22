@@ -1825,7 +1825,11 @@ const HATS = {
   'welsh-hat': ['..kkkkk..', '..kkkkk..', '.kkkkkkk.', '.kkkkkkk.', '.kkkkkkk.', 'kkkkkkkkk', '.wwwwwww.'],
   spangenhelm: ['....e....', '..keeek..', '.keeyeek.', 'keeeyeeek', 'kyyyyyyyk'],
   'air-hat': ['..kkkkkk..', '.kAAAyAAk.', '.kAAAAAAk.', '..kkkkkk..'],
-  'weld-visor': ['.kkkkkkkkk.', 'kZZZZZZZZZk', 'kZkkkkkkkZk', 'kZkGGGGGkZk', 'kZkGwGGGkZk', 'kZkkkkkkkZk', '.kkkkkkkkk.']
+  'weld-visor': ['.kkkkkkkkk.', 'kZZZZZZZZZk', 'kZkkkkkkkZk', 'kZkGGGGGkZk', 'kZkGwGGGkZk', 'kZkkkkkkkZk', '.kkkkkkkkk.'],
+  'flower-ribbons': ['..r.y.r.y..', '.ryrwryrwyr', 'grbrgyrgbrg'],
+  kippah: ['..bbbbb..', '.bwbwbwb.'],
+  'rabbi-hat': ['...kkkkk...', '..kekkkkk..', '..kkkkkkk..', '..kkkkkkk..', 'kkkkkkkkkkk'],
+  'guard-cap': ['.kkkkkkk.', 'kkkkykkkk', 'kyyyyyyyk', '.kkkkkkk.']
 };
 
 /**
@@ -2136,13 +2140,22 @@ const WEARS = {
   welder: { C: '#3a5a8a', T: '#3a5a8a', A: '#8a5a30', Z: '#5a6270', gloves: 'A', add: ['trousers', 'sleeves', 'gloves', 'apron', 'weld-pipe'], hat: 'weld-visor', says: 'a welder with the mask tipped up, sparks flying off the steel in front', who: ['welder', 'welders', 'welding', 'metalworker', 'fabricator', 'metal worker'] },
   pope: { C: '#f4f4ee', A: '#f4f4ee', Z: '#e8c040', add: ['robe', 'sleeves', 'papal-cross', 'cross-staff', 'popemobile'], hat: 'mitre', says: 'the Pope, all in white with a gold cross and a tall white hat, in the popemobile', who: ['pope', 'the pope', 'pontiff', 'holy father', 'papal', 'vatican'] },
   maasai: { C: '#d0202a', T: '#d0202a', Z: '#5a1a5a', add: ['robe', 'one-sleeve', 'shuka', 'maasai-beads', 'staff', 'kenya-flag'], says: 'someone Maasai: a red checked shuka, a bead collar and a staff, with the flag of Kenya', who: ['maasai', 'masai', 'shuka'] },
-  dirndl: { C: '#1a1a1a', T: '#b01e3a', A: '#f4f4ee', Z: '#f0c8d8', add: ['gown', 'sleeves', 'dirndl', 'plaits', 'big-pretzel'], hat: 'alpine', says: 'a dirndl and an Alpine hat, as worn in Bavaria and at Oktoberfest, with a great salted pretzel', who: ['dirndl', 'dirndls', 'bavarian', 'bavaria', 'oktoberfest', 'tyrolean'] }
+  dirndl: { C: '#1a1a1a', T: '#b01e3a', A: '#f4f4ee', Z: '#f0c8d8', add: ['gown', 'sleeves', 'dirndl', 'plaits', 'big-pretzel'], hat: 'alpine', says: 'a dirndl and an Alpine hat, as worn in Bavaria and at Oktoberfest, with a great salted pretzel', who: ['dirndl', 'dirndls', 'bavarian', 'bavaria', 'oktoberfest', 'tyrolean'] },
+  kurta: { C: '#1f7a8a', T: '#f4f4ee', U: '#a86a2a', A: '#8a5a10', Z: '#e8b838', add: ['trousers', 'sleeves', 'kurta-front', 'tilak'], says: 'someone in an Indian kurta, a long tunic with gold at the neck, over white trousers', who: ['kurta', 'sherwani', 'indian', 'south asian'] },
+  qipao: { C: '#d0202e', U: '#e0b030', A: '#f0c040', add: ['robe', 'sleeves', 'qipao-cut', 'mandarin-collar', 'gold-sprays', 'open-fan', 'silk-lantern'], says: 'someone in a red and gold Chinese qipao, with a paper fan and a lantern', who: ['qipao', 'cheongsam', 'chinese new year', 'lunar new year', 'chinese dress', 'traditional chinese'] },
+  barong: { C: '#f0e6c8', T: '#1a1a24', U: '#1a1a1a', Z: '#c8ac70', add: ['trousers', 'sleeves', 'barong-front', 'philippine-flag'], says: 'someone in a barong, the pale embroidered shirt of the Philippines, with its flag', who: ['barong', 'filipino', 'philippine'] },
+  'native-american-dress': { C: '#c8935a', Z: '#8a5a2c', add: ['gown', 'sleeves', 'buckskin', 'bead-band', 'long-braids', 'hand-drum'], says: 'someone in Native American dress: fringed buckskin, beadwork and a feather, with a painted hand drum', who: ['native american', 'wampanoag', 'plains indian', 'buckskin', 'american indian', 'first nations', 'indigenous', 'powwow', 'pow wow'] },
+  'folk-dress': { C: '#f8f4ea', Z: '#d0202e', add: ['gown', 'sleeves', 'folk-stitch', 'ribbon-ends'], hat: 'flower-ribbons', says: 'someone in the folk dress of central or eastern Europe: a flower crown with ribbons, a stitched blouse and a full skirt', who: ['folk dress', 'folk costume', 'folk dancer', 'folk', 'traditional festival', 'traditional dress', 'traditional costume'] },
+  kippah: { C: '#24242e', T: '#24242e', Z: '#e0b030', add: ['trousers', 'sleeves', 'prayer-shawl', 'star-desk'], hat: 'kippah', says: 'someone Jewish at prayer, in a kippah and a striped prayer shawl, at a desk with a Star of David', who: ['kippah', 'yarmulke', 'skullcap', 'jewish', 'torah', 'synagogue', 'bar mitzvah'] },
+  rabbi: { C: '#24242e', T: '#24242e', U: '#1a1a1a', Z: '#e0b030', add: ['trousers', 'sleeves', 'prayer-shawl', 'grey-beard', 'torah-open'], hat: 'rabbi-hat', says: 'a rabbi in a black hat and a striped prayer shawl, reading from an open Torah scroll', who: ['rabbi', 'rabbis', 'orthodox jewish', 'jewish prayer', 'jewish man', 'tallit', 'torah', 'synagogue'] },
+  'security-guard': { C: '#24262e', T: '#24262e', U: '#1a1a1a', add: ['trousers', 'sleeves', 'guard-badge', 'earpiece', 'velvet-rope'], hat: 'guard-cap', says: 'a security guard or a bouncer, in dark glasses, a cap and an earpiece, behind a velvet rope', who: ['security', 'security guard', 'bouncer', 'doorman'] },
+  'sparkly-stage-outfit': { C: '#e8b020', T: '#e8b020', A: '#fff0a8', Z: '#e0388a', add: ['knee', 'sleeves', 'glitter', 'mic-stand', 'stage-lights'], says: 'a pop star or a singer in a gold sequin outfit, at a microphone on a stage', who: ['pop star', 'pop singer', 'sequin', 'sequined', 'sparkly', 'singer', 'pop concert', 'stage performer'] }
 };
 
 /** The order parts are put on in: what changes a person's shape first, then what goes over it. */
 const PARTS = ['trousers', 'shorts', 'breeches', 'robe', 'gown', 'knee', 'kilt', 'cheer-skirt', 'kusazuri', 'cricket-pads', 'boots', 'barefoot', 'wellies', 'puttees', 'knee-socks', 'greaves', 'leg-stripe', 'shoe-buckles', 'tails', 'striped-legs', 'sleeves', 'one-sleeve', 'wide-sleeves', 'gloves', 'fins', 'hem', 'coat', 'vest', 'stripe', 'stripes', 'seams', 'hoops', 'camo', 'plates', 'quilted', 'stars', 'dots', 'collar', 'sailor-collar', 'kimono-collar', 'pallu', 'drape', 'tie', 'apron', 'straps',
   'big-gloves', 'lapels', 'buttons', 'belt', 'sash', 'cheer-v', 'camera', 'suit-of-lights', 'bag', 'panel', 'patch', 'emblem', 'cross', 'pendant', 'chain', 'bare-arms', 'sode', 'segmenta', 'lames', 'pteruges', 'waistband', 'cricket-v', 'cross-belts', 'sam-browne', 'epaulettes', 'cope', 'gi-collar', 'black-belt', 'open-coat', 'checks', 'hooped', 'badge', 'elf-points', 'pinafore', 'braces', 'pockets', 'binoculars', 'collar-tabs', 'hide', 'motley', 'cuirass', 'yeoman-bands', 'studs', 'mariachi-bow', 'tutu', 'watch-chain', 'pilgrim-collar', 'fleece', 'splashes', 'capelet', 'frogging', 'quiver', 'lion-scales', 'kente-cloth', 'qipao-flowers', 'mandarin-collar', 'sequins', 'frog-buttons', 'rope-belt', 'cowl-down', 'badge-sash', 'silks', 'rucksack', 'top-hoops', 'dragon-robe', 'red-kerchief', 'butcher-apron', 'robot-panel', 'pumpkin-face', 'snowman-buttons', 'icing', 'baubles', 'straw', 'snowflakes', 'frills', 'tiger-stripes', 'ladybird-spots', 'dalmatian-spots', 'cow-patches', 'fleecy', 'tabard-cross', 'pudding-icing', 'gift-ribbon', 'candy-stripes', 'paint-drips', 'dress-shirt', 'shirt-sleeves', 'buttonhole', 'bones', 'bandages', 'mer-tail', 'star-badge', 'lamb', 'trench-belt', 'long-coat', 'up-collar', 'sporran', 'obi', 'fur-trim', 'santa-belt', 'bands', 'cravat', 'bow-tie', 'dog-collar', 'shirt', 'stethoscope', 'scarf', 'ermine', 'pads', 'space-helmet', 'helm', 'hood', 'fur-hood', 'dive-hood', 'hijab', 'ghutra', 'nemes', 'broad-collar', 'galea', 'kabuto', 'hazmat', 'crash-helmet', 'football-helmet',
-  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'fox-hood', 'frog-hood', 'donkey-hood', 'pig-hood', 'chicken-hood', 'owl-hood', 'mouse-hood', 'giraffe-patches', 'zebra-stripes', 'ghost-sheet', 'spider-legs', 'banana-skin', 'strawberry-seeds', 'alien-hood', 'monkey-hood', 'carrot-ridges', 'pineapple-skin', 'cupcake-case', 'hot-dog', 'avocado', 'fried-egg', 'corn-cob', 'parrot-hood', 'chick-hood', 'burger', 'raccoon-hood', 'skunk-tail', 'squirrel-tail', 'badger-hood', 'walrus-hood', 'dog-hood', 'leopard-spots', 'watermelon', 'pizza', 'popcorn', 'ice-cream', 'clownfish-bands', 'bear-hood', 'devil-tail', 'sunflower', 'cactus-spines', 'toadstool', 'apple-shine', 'dragon-wings', 'eagle-hood', 'caterpillar-segments', 'cake-tiers', 'peacock-fan', 'lobster-claws', 'tree-crown', 'rainbow-bands', 'daisy', 'chips-carton', 'grape-bunch', 'earth-land', 'tie-dye', 'peace-sign', 'fringe', 'mime-stripes', 'guard-stripes', 'grass-skirt', 'lei', 'hanbok', 'white-apron', 'long-veil', 'red-shawl', 'frill-bonnet', 'nehru-waistcoat', 'tikka', 'garba-skirt', 'foot-up', 'arms-up', 'finish-tape', 'skate-dress', 'skater-pose', 'ice-skates', 'low-belt', 'hanging-sleeves', 'dupatta-drape', 'swim-goggles', 'swim-cap', 'whistle', 'holly-bun', 'fringe-vest', 'pompoms', 'specs', 'hair-bun', 'flares', 'flower-band', 'crier-trim', 'raglan', 'ao-dai', 'pleats', 'tassel', 'hedgehog-hood', 'candle-wax', 'snake-hair', 'anubis-hood', 'bull-hood', 'cone-bands', 'plain-hood', 'aubergine-shine', 'heart-dress', 'tin-suit', 'whiskers', 'alice-band', 'gingham', 'bunches', 'pointed-hem', 'kurta-tail', 'grin', 'long-nose', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'pom-poms', 'muleta', 'liberty-torch', 'scythe', 'basket', 'baseball-bat', 'mitt', 'heart-arrow', 'thunderbolt', 'trident', 'heart-sceptre', 'teacup', 'oil-can', 'pocket-watch', 'dagger', 'oil-lamp', 'hourglass', 'union-shield', 'skull', 'roller', 'foil', 'cue', 'big-bouquet', 'flower-stall', 'ringing-bell', 'crier-scroll', 'welsh-flag', 'india-flag', 'small-bull', 'pool-water', 'bicycle', 'rack-box', 'parking-ticket', 'parking-meter', 'dandiya-sticks', 'big-cone', 'ice-cream-cart', 'life-ring', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings', 'butterfly-wings', 'dirndl', 'plaits', 'fur-shoulders', 'air-scarf', 'papal-cross', 'shuka', 'maasai-beads', 'staff', 'cross-staff', 'small-jet', 'kenya-flag', 'big-pretzel', 'wings-badge', 'sail-ship', 'weld-pipe', 'popemobile'];
+  'wig', 'short-wig', 'shaved', 'beard', 'eyepatch', 'ear-flaps', 'soot', 'circlet', 'tonsure', 'sweatband', 'headcloth', 'dino-hood', 'mane', 'unicorn-hood', 'bunny-hood', 'shark-hood', 'tiger-hood', 'penguin-hood', 'panda-hood', 'rosy-cheeks', 'mohawk', 'fox-hood', 'frog-hood', 'donkey-hood', 'pig-hood', 'chicken-hood', 'owl-hood', 'mouse-hood', 'giraffe-patches', 'zebra-stripes', 'ghost-sheet', 'spider-legs', 'banana-skin', 'strawberry-seeds', 'alien-hood', 'monkey-hood', 'carrot-ridges', 'pineapple-skin', 'cupcake-case', 'hot-dog', 'avocado', 'fried-egg', 'corn-cob', 'parrot-hood', 'chick-hood', 'burger', 'raccoon-hood', 'skunk-tail', 'squirrel-tail', 'badger-hood', 'walrus-hood', 'dog-hood', 'leopard-spots', 'watermelon', 'pizza', 'popcorn', 'ice-cream', 'clownfish-bands', 'bear-hood', 'devil-tail', 'sunflower', 'cactus-spines', 'toadstool', 'apple-shine', 'dragon-wings', 'eagle-hood', 'caterpillar-segments', 'cake-tiers', 'peacock-fan', 'lobster-claws', 'tree-crown', 'rainbow-bands', 'daisy', 'chips-carton', 'grape-bunch', 'earth-land', 'tie-dye', 'peace-sign', 'fringe', 'mime-stripes', 'guard-stripes', 'grass-skirt', 'lei', 'hanbok', 'white-apron', 'long-veil', 'red-shawl', 'frill-bonnet', 'nehru-waistcoat', 'tikka', 'garba-skirt', 'foot-up', 'arms-up', 'finish-tape', 'skate-dress', 'skater-pose', 'ice-skates', 'low-belt', 'hanging-sleeves', 'dupatta-drape', 'swim-goggles', 'swim-cap', 'whistle', 'holly-bun', 'fringe-vest', 'pompoms', 'specs', 'hair-bun', 'flares', 'flower-band', 'crier-trim', 'raglan', 'ao-dai', 'pleats', 'tassel', 'hedgehog-hood', 'candle-wax', 'snake-hair', 'anubis-hood', 'bull-hood', 'cone-bands', 'plain-hood', 'aubergine-shine', 'heart-dress', 'tin-suit', 'whiskers', 'alice-band', 'gingham', 'bunches', 'pointed-hem', 'kurta-tail', 'grin', 'long-nose', 'dj-kit', 'headset', 'ninja-mask', 'clown-nose', 'red-nose', 'goggles', 'fangs', 'bee-veil', 'corinthian', 'flying-helmet', 'ruff', 'guitar', 'veil', 'mask', 'dive-mask', 'snorkel', 'cape', 'high-collar', 'wings', 'bagpipes', 'scutum', 'bat', 'boxing-gloves', 'crozier', 'musket', 'rifle', 'cutlass', 'duster', 'fish', 'halberd', 'sweep-brush', 'club', 'honeycomb', 'hoplon', 'spear', 'cloak', 'axe', 'cane', 'longbow', 'pickaxe', 'palette', 'magnifier', 'whip', 'seedlings', 'dragon-pole', 'tray', 'broom', 'racket', 'crop', 'baton', 'golf-club', 'cat-tail', 'lollipop', 'pom-poms', 'muleta', 'liberty-torch', 'scythe', 'basket', 'baseball-bat', 'mitt', 'heart-arrow', 'thunderbolt', 'trident', 'heart-sceptre', 'teacup', 'oil-can', 'pocket-watch', 'dagger', 'oil-lamp', 'hourglass', 'union-shield', 'skull', 'roller', 'foil', 'cue', 'big-bouquet', 'flower-stall', 'ringing-bell', 'crier-scroll', 'welsh-flag', 'india-flag', 'small-bull', 'pool-water', 'bicycle', 'rack-box', 'parking-ticket', 'parking-meter', 'dandiya-sticks', 'big-cone', 'ice-cream-cart', 'life-ring', 'morris-bells', 'cleaver', 'sausages', 'smithing', 'watering-can', 'barbell', 'rugby-ball', 'mop', 'electric-guitar', 'violin', 'crook', 'swag-bag', 'suitcase', 'oar', 'hockey-stick', 'basketball', 'music-note', 'ski-poles', 'walking-pole', 'star-wand', 'wand', 'sword-back', 'clown-shoes', 'fairy-wings', 'butterfly-wings', 'dirndl', 'plaits', 'fur-shoulders', 'air-scarf', 'papal-cross', 'shuka', 'maasai-beads', 'staff', 'cross-staff', 'small-jet', 'kenya-flag', 'big-pretzel', 'wings-badge', 'sail-ship', 'weld-pipe', 'popemobile', 'tilak', 'prayer-shawl', 'grey-beard', 'torah-open', 'kurta-front', 'glitter', 'stage-lights', 'buckskin', 'bead-band', 'long-braids', 'qipao-cut', 'gold-sprays', 'open-fan', 'folk-stitch', 'earpiece', 'guard-badge', 'velvet-rope', 'barong-front', 'philippine-flag', 'ribbon-ends', 'mic-stand', 'silk-lantern', 'star-desk', 'hand-drum'];
 
 /** The columns of `row` holding any of `letters`: [first, last], or null. */
 function span(row, letters) {
@@ -4761,6 +4774,173 @@ const PART = {
   popemobile(b) {
     before(b, ['..tt.........tt..', '..tt.........tt..', '..tt.........tt..', '.ettttttttttttte.', 'wwwwwwwwwwwwwwwww', 'wwwwwyywwwwwwwwyy', 'wwwwyyyywwwwwwwyy', 'wwwwwyywwwwwwwwww', 'eeekkkeeeeekkkeee', '.kkkekkkkkkkekkk.', '..kkkkkkkkkkkkk..'],
       ['..tt.......tt..', '.ettttttttttte.', 'wwwwwwwwwwwwwww', 'wwwyywwwwwwwwyy', 'wwyyyywwwwwwwww', 'eekkkeeeeekkkee', '.kkkkkkkkkkkkk.']);
+  },
+  // a red mark between the eyes
+  tilak(b) {
+    if (b.faceLetters !== 'F') put(b, b.eyeRow - 1, Math.round(b.mid), 'r', 'SH');
+  },
+  // a white prayer shawl over both shoulders, blue stripes across it
+  'prayer-shawl'(b) {
+    const m = Math.round(b.mid), rows = [...b.torso, ...b.lower.slice(0, 3)], [l, r] = span(b.rows[b.torso[1]], 'C') ?? [];
+    if (l === undefined) return;
+    rows.forEach((i, k) => { for (const j of range(l, r + 1)) if (Math.abs(j - m) >= 2 - (k ? 0 : 1)) put(b, i, j, k === 2 || k === 4 ? 'b' : 'w', 'CTS'); });
+  },
+  // a long grey beard, on a grown-up
+  'grey-beard'(b) {
+    const beside = [...b.rows[b.mouthRow]].some((ch, j) => ch === 'H' && (j < b.faceL || j > b.faceR));
+    if (b.faceLetters === 'F' || b.lower.length < 6 || beside) return;   // long hair beside the mouth: no beard
+const hair = (i) => [...(b.rows[i] ?? [])].some((ch, j) => ch === 'H' && (j < b.faceL || j > b.faceR)), tash = [...b.rows[b.mouthRow]].some((ch, j) => ch === 'H' && j >= b.faceL && j <= b.faceR);
+if (!tash && (hair(b.eyeRow) || hair(b.eyeRow + 1))) return;   // nor on an older woman, whose short hair stops above it
+    const m = Math.round(b.mid);
+    for (const i of range(b.mouthRow, b.firstTop + 3)) for (const j of range(m - 3, m + 4)) if (!(i === b.mouthRow && Math.abs(j - m) < 2) && Math.abs(j - m) <= 3 - Math.max(0, i - b.firstTop)) put(b, i, j, 'e', 'SCRwH.');
+  },
+  // a Torah scroll open on a reading desk in front, lines of writing on it, a wooden roller with gold ends at each side
+  'torah-open'(b) {
+    before(b, ['Z.Z...........Z.Z', 'nnn...........nnn', 'nnncccccccccccnnn', 'nnnckkckkkckkcnnn', 'nnncccccccccccnnn', 'nnnckkkckkkckcnnn', 'nnncccccccccccnnn', 'nnnckckkkckkkcnnn', 'nnnNNNNNNNNNNNnnn', 'Z.ZNNNNNNNNNNNZ.Z', '....NNN...NNN....'],
+      ['Z.Z.........Z.Z', 'nnncccccccccnnn', 'nnnckkckkckcnnn', 'nnncccccccccnnn', 'nnnckckkckkcnnn', 'nnnNNNNNNNNNnnn', 'Z.ZNNNNNNNNNZ.Z']);
+  },
+  // a long shirt to the knee with a stitched gold neck and buttons down to the chest, slim white trousers under it
+  'kurta-front'(b) {
+    const { lower, torso } = b, m = Math.round(b.mid), [l, r] = span(b.rows[b.lastTop], 'C') ?? [];
+    if (l === undefined) return;
+    const long = Math.ceil(lower.length * 0.55);
+    lower.forEach((i, k) => { if (k < long) for (const j of range(l - (k > 1 ? 1 : 0), r + 1 + (k > 1 ? 1 : 0))) put(b, i, j, k === long - 1 ? 'Z' : 'C'); });
+    torso.forEach((i, k) => { if (k < 5) { put(b, i, m - 1, 'Z', 'C'); put(b, i, m + 1, 'Z', 'C'); put(b, i, m, k % 2 ? 'w' : 'A', 'CS'); } else if (k === 5) for (const j of [m - 1, m, m + 1]) put(b, i, j, 'Z', 'C'); });
+    for (const j of [m - 2, m - 1, m, m + 1, m + 2]) put(b, torso[0], j, 'Z', 'CS');
+    for (const [i, j] of b.arms) if (b.hands.some(([hi, hj]) => hj === j && hi === i + 1)) put(b, i, j, 'Z', 'C');
+  },
+  // gold sequins that glint, a pink belt
+  glitter(b) {
+    for (const [k, i] of [...b.torso, ...b.lower].entries()) for (const j of range(0, b.width)) put(b, i, j, (j + 2 * k) % 5 === 0 ? 'w' : (j + 2 * k) % 5 === 3 ? 'A' : 'C', 'CT');
+    const [l, r] = span(b.rows[b.lastTop], 'CwA') ?? [0, -1];
+    for (const j of range(l, r + 1)) put(b, b.torso.at(-1), j, 'Z');
+  },
+  // the front edge of a stage with a row of round lights along it, and music notes in the air
+  'stage-lights'(b) {
+    const { end, width, top } = b, tall = b.lower.length >= 6;
+    stamp(b, top + 1, 0, ['.pp', '.p.', '.p.', 'pp.', 'pp.'], '.'); if (tall) { stamp(b, top + 10, 0, ['.t', '.t', 'tt'], '.'); stamp(b, top - 1, width - 3, ['ttt', 't.t', 't.t'], '.'); }
+    for (const j of range(0, width)) { if (tall) put(b, end - 1, j, j % 4 < 2 ? 'y' : 'R'); put(b, end, j, j % 4 < 2 ? 'o' : 'R'); }
+  },
+  // fringed buckskin: fringes over the chest, down the arms and at the hem, rows of red and turquoise beads
+  buckskin(b) {
+    const { torso, lower } = b, m = Math.round(b.mid), all = (i, f) => { for (const j of range(0, b.width)) f(i, j); };
+    all(torso[0], (i, j) => put(b, i, j, (j + m) % 3 === 0 ? 'r' : (j + m) % 3 === 1 ? 't' : 'w', 'C'));
+    all(torso[2], (i, j) => put(b, i, j, (j + m) % 2 ? 'r' : 't', 'C'));
+    for (const k of [3, 4]) if (torso[k]) all(torso[k], (i, j) => { if ((j + m) % 2) put(b, i, j, 'Z', 'C'); });
+    const hem = lower.filter((i) => b.rows[i].includes('C'));
+    if (hem.length > 2) all(hem.at(-3), (i, j) => put(b, i, j, (j + m) % 2 ? 'r' : 't', 'C'));
+    for (const i of hem.slice(-2)) all(i, (x, j) => { if ((j + m) % 2) put(b, x, j, 'Z', 'C'); });
+  },
+  // a band of beads round the head with an eagle feather standing up behind it
+  'bead-band'(b) {
+    const i = b.eyeRow - 2, [l, r] = span(b.rows[i], 'HSF') ?? [];
+    if (l === undefined) return;
+    for (const j of range(l, r + 1)) put(b, i, j, 'rwt'[(j - l) % 3]);
+    stamp(b, Math.max(0, i - 6), r - 1, ['..k', '.kk', '.ww', '.ww', 'ww.', 'n..'], '.H');
+  },
+  // two long dark braids down the front, tied in red
+  'long-braids'(b) {
+    if (b.faceLetters === 'F') return;
+    for (const c of [b.faceL, b.faceR]) { for (const i of range(b.mouthRow + 1, b.firstTop + 4)) put(b, i, c, 'H', '.HCSrtwZ'); put(b, b.firstTop + 4, c, 'r', 'CZrtw'); }
+  },
+  // a slim dress to the ankle, slit at one side, edged in gold down the slit and round the hem
+  'qipao-cut'(b) {
+    const { lower } = b, [l, r] = span(b.rows[b.lastTop], 'C') ?? [];
+    if (l === undefined) return;
+    const hem = lower.filter((i) => b.rows[i].includes('C'));
+    hem.forEach((i, k) => {
+      for (const j of range(0, b.width)) if ((j < l || j > r) && 'Ck'.includes(b.rows[i][j])) b.rows[i][j] = b.faceLetters === 'F' && (j === l - 1 || j === r + 1) ? 'k' : '.';
+      if (k >= Math.floor(hem.length / 2)) { put(b, i, r, b.faceLetters === 'F' ? 'k' : 'S', 'C'); put(b, i, r - 1, 'A', 'C'); }
+      if (k === hem.length - 1) for (const j of range(l, r)) put(b, i, j, 'A', 'C');
+    });
+    for (const [i, j] of b.arms) if (b.hands.some(([hi, hj]) => hj === j && hi === i + 1)) put(b, i, j, 'A', 'C');
+  },
+  // sprays of gold flowers on the cloth
+  'gold-sprays'(b) {
+    const m = Math.round(b.mid), t = b.torso, low = b.lower.filter((i) => b.rows[i].includes('C'));
+    for (const [i, j] of [[t[2], m - 2], [t.at(-1), m + 2], ...(low.length > 3 ? [[low[2], m - 1]] : [])]) { put(b, i, j, 'w', 'C'); for (const [x, y] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) put(b, i + x, j + y, 'A', 'C'); }
+    put(b, t[1], m + 1, 'A', 'C'); put(b, t[1], m + 2, 'A', 'C');
+  },
+  // a big paper fan held open at the side, a pink flower on it
+  'open-fan'(b) {
+    const [i] = handOf(b, 'left') ?? [];
+    if (i === undefined || b.lower.length < 3) return;
+    stamp(b, i - (b.width > 15 ? 7 : 5), b.width - (b.width > 15 ? 7 : 6), b.width > 15 ? ['..rrrrr', '.rwwwwr', 'rwwpwwr', 'rwpypwr', '.rwpwr.', '..rwr..', '...n...'] : ['.rrrrr', 'rwwpwr', 'rwpypr', '.rwpr.', '..rr..', '..n...'], '.CASHwk');
+  },
+  // a white blouse stitched in red, a black laced waistcoat, a red skirt banded with flowers and ribbon
+  'folk-stitch'(b) {
+    const { torso, lower } = b, m = Math.round(b.mid), [l, r] = span(b.rows[b.lastTop], 'C') ?? [];
+    if (l === undefined) return;
+    for (const [n, [i, j]] of b.arms.entries()) if (!b.hands.some(([hi, hj]) => hi === i && hj === j) && n % 3 !== 2) put(b, i, j, 'r', 'C');
+    torso.forEach((i, k) => { for (const j of range(l, r + 1)) { if (k >= 2) put(b, i, j, Math.abs(j - m) < 1 ? 'r' : Math.abs(j - m) === 1 && k % 2 ? 'y' : 'k', 'C'); else if (Math.abs(j - m) === 1) put(b, i, j, 'r', 'C'); } });
+    const hem = [...lower, b.shoes].filter((i) => b.rows[i]?.includes('C'));
+    hem.forEach((i, k) => { for (const j of range(0, b.width)) put(b, i, j, k === hem.length - 1 ? 'gyrwby'[j % 6] : k === hem.length - 3 ? (j % 3 ? 'y' : 'w') : k === hem.length - 4 ? 'g' : 'Z', 'C'); });
+    for (const i of hem.slice(0, -1)) for (const j of [m - 1, m, m + 1]) if (hem.length > 3) put(b, i, j, (i + j) % 3 ? 'w' : 'r');
+  },
+  // dark glasses, and a curly wire from one ear down to the collar
+  earpiece(b) {
+    if (b.faceLetters === 'F') return;
+    for (const j of range(b.faceL, b.faceR + 1)) put(b, b.eyeRow, j, 'k');
+    for (const j of [b.faceL + 2, b.faceR - 1]) put(b, b.eyeRow, j, 'e', 'k');
+    for (const i of range(b.eyeRow + 1, b.firstTop + 1)) put(b, i, b.faceR + 1, (i - b.eyeRow) % 2 ? 'w' : 'e');
+  },
+  // a yellow badge, and a radio on the belt
+  'guard-badge'(b) {
+    const { torso } = b, m = Math.round(b.mid), [l, r] = span(b.rows[b.lastTop], 'C') ?? [];
+    if (l === undefined) return;
+    for (const [i, j] of [[torso[2], m + 2], [torso[2], m + 3], [torso[3], m + 2], [torso[3], m + 3]]) put(b, i, j, 'y', 'CAw');
+    for (const j of [m - 1, m, m + 1]) put(b, torso[0], j, 'w', 'C'); for (const i of torso.slice(0, 4)) put(b, i, m, 'k');
+    for (const j of range(l, r + 1)) put(b, torso.at(-1), j, 'n', 'C'); put(b, torso.at(-1), m, 'y');
+  },
+  // a red velvet rope hung between two gold posts in front
+  'velvet-rope'(b) {
+    before(b, ['.yyy.........yyy.', '.yyy.........yyy.', '..y...........y..', '..yr.........ry..', '..yrr.......rry..', '..y.rrr...rrr.y..', '..y...rrrrr...y..', '..y...........y..', '..y...........y..', '.yyy.........yyy.', 'yyyyy.......yyyyy'],
+      ['.yyy.......yyy.', '..y.........y..', '..yrr.....rry..', '..y.rrrrrrr.y..', '..y.........y..', '..y.........y..', 'yyyyy.....yyyyy']);
+  },
+  // a thin cream shirt worn loose to the hip, stitched all down the front
+  'barong-front'(b) {
+    const { torso, lower } = b, m = Math.round(b.mid), [l, r] = span(b.rows[b.lastTop], 'C') ?? [];
+    if (l === undefined) return;
+    const long = [...torso, ...lower.slice(0, Math.min(2, Math.floor(lower.length / 2)))];
+    for (const i of long.slice(torso.length)) for (const j of range(l, r + 1)) put(b, i, j, 'C');
+    long.forEach((i, k) => { put(b, i, m, k < 4 ? 'w' : 'C', 'CS'); for (const d of [2, 3]) { put(b, i, m - d, (k + d) % 2 ? 'Z' : 'C', 'C'); put(b, i, m + d, (k + d) % 2 ? 'Z' : 'C', 'C'); } put(b, i, m - 1, 'Z', 'C'); put(b, i, m + 1, 'Z', 'C'); });
+    for (const j of [m - 1, m, m + 1]) put(b, torso[0], j, 'w', 'CSZ');
+  },
+  // a small flag of the Philippines held up at the side
+  'philippine-flag'(b) {
+    const [i] = handOf(b, 'left') ?? [];
+    if (i === undefined || b.lower.length < 3) return;
+    const c = b.width - 5;
+    for (const k of range(i - 9, i + 2)) put(b, k, c, 'n', k > i - 4 ? '.CTSZ' : '.CH');
+    stamp(b, i - 10, c + 1, ['wbbb', 'wwbb', 'wywb', 'wywr', 'wwrr', 'wrrr'], '.CH');
+  },
+  // long ribbons in many colours, hanging down behind the shoulders
+  'ribbon-ends'(b) {
+    const down = b.firstTop + Math.min(5, b.torso.length);
+    for (const i of range(b.eyeRow - 1, down)) for (const [n, j] of [b.faceL - 3, b.faceL - 2, b.faceR + 2, b.faceR + 3].entries()) put(b, i, j, (i + n) % 5 === 4 ? 'w' : 'ygrb'[n], '.H');
+  },
+  // a microphone on a tall stand in front
+  'mic-stand'(b) {
+    const c = b.faceR + 2;
+    for (const i of range(b.mouthRow + 1, b.end)) put(b, i, c, 'e'); put(b, b.mouthRow + 1, c - 1, 'e');
+    for (const [i, j] of [[b.mouthRow - 1, c - 1], [b.mouthRow - 1, c - 2], [b.mouthRow, c - 1], [b.mouthRow, c - 2]]) put(b, i, j, 'k');
+    put(b, b.mouthRow - 1, c - 2, 'w');
+    for (const j of [c - 2, c - 1, c, c + 1, c + 2]) put(b, b.end - 1, j, 'e');
+  },
+  // a round red paper lantern with a gold tassel, hung at the side
+  'silk-lantern'(b) {
+    stamp(b, b.top + 1, 0, b.width > 15 ? ['.k..', 'yyy.', 'rrro', 'rrro', 'rrro', 'yyy.', '.y..', '.y..'] : ['.k.', 'yyy', 'rro', 'rro', 'yyy', '.y.'], '.');
+  },
+  // an open scroll on a desk in front, a Star of David on the cloth that hangs from it
+  'star-desk'(b) {
+    before(b, ['Z.Z...........Z.Z', 'nnncccccccccccnnn', 'nnnckkckkkckkcnnn', 'Z.ZwwwwwwwwwwwZ.Z', '..wwwwwwbwwwwww..', '..wwwwwbwbwwwww..', '..wwwbbbbbbbwww..', '..wwwwbwwwbwwww..', '..wwwbbbbbbbwww..', '..wwwwwbwbwwwww..', '..wwwwwwbwwwwww..'],
+      ['nnnckkckkckcnnn', '..wwwwwbwwwww..', '..wwwwbwbwwww..', '..wwbbbbbbbww..', '..wwwbwwwbwww..', '..wwbbbbbbbww..', '..wwwwbwbwwww..', '..wwwwwbwwwww..']);
+  },
+  // a round hide drum held at the side, painted in the colours of the four winds, two feathers hanging from it
+  'hand-drum'(b) {
+    const [i] = handOf(b, 'left') ?? [];
+    if (i === undefined || b.lower.length < 3) return;
+    stamp(b, i - (b.width > 15 ? 4 : 2), b.width - (b.width > 15 ? 8 : 6), b.width > 15 ? ['..kkkk..', '.kyyrrk.', 'kyycwrrk', 'kyccccrk', 'kwccccNk', 'kwwccNNk', '.kwwNNk.', '..kkkk..', '..w..w..', '..w..w..', '..k..k..'] : ['.kkkk.', 'kyyrrk', 'kycwrk', 'kwccNk', 'kwwNNk', '.kkkk.', '..w.w.', '..k.k.']);
   },
   // a nemes: a striped headcloth over the head, its two lappets down beside the face onto the chest
   nemes(b) {
