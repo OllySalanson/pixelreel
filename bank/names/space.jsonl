@@ -54,7 +54,7 @@
 {"name":"orion-constellation","says":"the constellation Orion, the hunter","words":["orion","the hunter","orion the hunter","constellation of orion"]}
 {"name":"southern-cross","says":"the Southern Cross, four stars in a cross","words":["crux","southern cross constellation","crux constellation","southern cross stars"]}
 {"name":"north-star","says":"the North Star","words":["pole star","polaris","northern star","polaris star","north pole star"]}
-{"name":"zodiac-wheel","says":"a wheel of the twelve star signs","words":["zodiac","star signs","signs of the zodiac","asterisk","star sign"]}
+{"name":"zodiac-wheel","says":"a wheel of the twelve star signs","words":["zodiac","star signs","signs of the zodiac","star sign"]}
 {"name":"star-cluster","says":"a cluster of stars","words":["cluster of stars","stellar cluster"]}
 {"name":"binary-stars","says":"a pair of stars circling each other","words":["double star","binary star","twin stars","stars orbiting each other","two stars circling each other","binary star system","two stars orbiting each other"]}
 {"name":"red-giant","says":"a red giant star","words":["giant star","red giant star"]}
