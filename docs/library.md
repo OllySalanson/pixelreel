@@ -317,7 +317,9 @@ snow and leaves falling, a kettle steaming, a firework and a volcano bursting, a
 rocket taking off) as a strip of four moments, on numbered pages with no labels, and with
 `--look` asks Claude Sonnet on a Claude Code login what is happening in each; one is known when the
 answer says one of its words. On 16 Dec 2026 all 20 were known. `--only fall,burst` chooses
-which.
+which. `--still` draws each as one picture instead, held as it is before Play or for somebody whose
+device asks for less motion. On 22 Dec 2026 the nine of `fight`, `change`, `eat`, `pour` and `orbit`
+were all known both ways.
 
 ## Every day: the day book
 

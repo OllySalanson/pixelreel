@@ -313,12 +313,14 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   confetti, everyone on the stage when it names nobody.
 - Five more show what one thing does to another, or becomes. `fight` (`who`, `to`): the two
   rush at each other, clash in a burst and spring back, again and again until the scene ends
-  or one of them does something else; nobody is hurt, and nobody bleeds. `change` (`who`,
+  or one of them does something else, clear of anybody standing between them; nobody is hurt,
+  and nobody bleeds. `change` (`who`,
   `what`, `wears?`, `label?`): the thing turns into `what` where it stands, from the ground up,
   and is called `label` from then on; `what` may be a person here, and nowhere else, and a new
-  form too wide for its room is drawn narrower. `eat` (`who`, `what`, `again?`): `what` (food
+  form too wide for its room is drawn narrower. Do not stand `what` on the stage as well: two of
+  it hide that one has turned into the other. `eat` (`who`, `what`, `again?`): `what` (food
   by name, or the `id` of a thing on the stage) goes to the mouth and is gone in four bites; a
-  creature turns to face it. `pour` (`from`, `to`, `what?`): `from` is tipped up over `to`, its
+  creature turns to face it and bites into it, and a person holds it up. `pour` (`from`, `to`, `what?`): `from` is tipped up over `to`, its
   spout or lip over the middle, and what runs out fills a cup, a glass or a bath and runs down
   and off anything else; a tap only runs, and a person pours from a jug. `what` is `water`
   unless it says `milk`, `tea`, `coffee`, `juice`, `wine`, `oil`, `sand`, `concrete` or `lava`
@@ -327,8 +329,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   round; a moon can go round a planet that itself goes round a sun.
 - Held still (before Play, or for somebody whose device asks for less motion), a scene shows
   its finished picture. A fight, a meal and a pour are plain only part of the way through, so
-  they are held there (`HELD` in `src/stage.js`, `px.still` in `src/kit.js`), and a change shows
-  what the thing was beside it, small, with an arrow.
+  they are held there (`HELD` in `src/stage.js`, `px.still` in `src/kit.js`), whoever leaves or
+  cheers afterwards (`heldStill`), and a change shows what the thing was beside it, with an arrow.
 - A thing growing, turning, breaking, eaten or poured from keeps the one pixel size: it is
   drawn with fewer or more of its own pixels, never smaller ones. `npm run library -- moves
   --look` shows each in its common uses, as a strip of four moments (or, with `--still`, held

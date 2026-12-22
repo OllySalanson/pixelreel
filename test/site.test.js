@@ -2024,7 +2024,8 @@ describe('a reel\'s picture', () => {
     assert.equal(player({ playing: true, elapsedMs: 600, index: 0 }).sceneTime(true), 3, 'and the next scene\'s, when it comes');
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /\n {2}sceneTime\(still = calm\(\)\) \{/, 'calm.js says whether it is held still');
     const main = readFileSync(root('src/main.js'), 'utf8');
-    assert.match(main, /\n {2}function sceneTime\(\) \{\n {4}if \(!calm\.matches && \(player\.playing \|\| player\.ended \|\| player\.held\)\) return player\.elapsedMs \/ 1000;\n {4}return durations\[player\.index\] \/ 1000;\n {2}\}/, 'and so in the player on one page, in a chat or the skill');
+    assert.match(main, /\n {4}return holds\(\) \? durations\[player\.index\] \/ 1000 : player\.elapsedMs \/ 1000;\n/, 'and so in the player on one page, in a chat or the skill');
+    assert.match(main, /\n {2}function holds\(\) \{ return calm\.matches \|\| !\(player\.playing \|\| player\.ended \|\| player\.held\); \}\n/, 'which is where a move plain only part of the way through is drawn there');
     assert.doesNotMatch(main + readFileSync(root('site/js/player.js'), 'utf8'), /previewStart/, 'which loops through a scene no more');
   });
 });

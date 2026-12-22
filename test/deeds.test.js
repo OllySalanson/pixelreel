@@ -80,6 +80,16 @@ describe('a fight', () => {
   });
 });
 
+describe('a fight with somebody between', () => {
+  it('meets clear of them, and in front of them on the way', () => {
+    const things = [{ id: 'a', is: 'one', spot: 'left' }, { id: 'c', is: 'three', spot: 'middle' }, { id: 'b', is: 'two', spot: 'far-right' }], p = scene([{ do: 'fight', who: 'a', to: 'b', at: 1 }], things);
+    const clash = at(p, 1.6), between = clash.of(THREE).box;
+    assert.ok(clash.of(TWO).box.left > between.right && middle(clash.of(ONE)) > between.right, 'in the wider gap, beyond them');
+    assert.ok(clash.of(ONE).first > clash.of(THREE).last, 'drawn over them');
+    assert.ok(at(p, 0.9).of(ONE).last < at(p, 0.9).of(THREE).first, 'and in its own place before');
+  });
+});
+
 describe('a change', () => {
   const moves = [{ do: 'change', who: 'a', what: 'three', label: 'Other', at: 1 }], things = [{ id: 'a', is: 'one', spot: 'middle', label: 'First' }];
 
@@ -170,6 +180,37 @@ describe('a pour', () => {
   });
 });
 
+describe('a pour, where the stage makes it hard', () => {
+  const water = LIQUIDS.water.colours[0], wet = (got) => got.rects.filter((r) => r.c === water);
+
+  it('lands on the ground where what it is for has not grown yet, and on that once it has', () => {
+    const p = scene([{ do: 'pour', from: 'a', to: 'b', at: 1 }, { do: 'grow', who: 'b', at: 3 }], [{ id: 'a', is: 'jug', spot: 'left' }, { id: 'b', is: 'two', spot: 'middle' }]);
+    const before = wet(at(p, 2.9)), after = wet(at(p, 5)).filter((r) => r.w === 5);
+    assert.ok(before.some((r) => r.w === 5 && r.y >= GROUND - 6), 'down to the ground');
+    assert.ok(after.length && after.every((r) => r.y < GROUND - 14), `onto its top: ${JSON.stringify(after.at(-1))}`);
+  });
+
+  it('is from no lower than what pours hangs in the air, so it is not over its own name', () => {
+    const p = scene([{ do: 'pour', from: 'a', to: 'b', at: 1 }], [{ id: 'a', is: 'jug', spot: 'left', up: true, label: 'Lukewarm water' }, { id: 'b', is: 'cup', spot: 'middle' }]);
+    const stood = at(p, 0.9).of(ONE).box.bottom;
+    for (let t = 1; t < 7; t += 0.1) assert.ok(at(p, t).of(ONE).box.bottom <= stood + 4, `at ${t}`);
+    assert.ok(wet(at(p, 3)).length > 0);
+  });
+});
+
+describe('what is on a thing that fights or goes round another', () => {
+  it('goes with it: its badge, and no badge where it was', () => {
+    const LIGHT = '#fdf6e3', badge = (p, t) => { const g = fakeContext(); drawPicture(p, t, createKit(g), drawn); return g; };
+    for (const [move, t] of [['fight', 2.0 - 0.4], ['orbit', 3]]) {
+      const p = scene([{ do: move, who: 'a', to: 'b', at: 1 }, { do: 'mark', on: 'a', with: 'tick', at: 0.5 }]), plain = scene([{ do: move, who: 'a', to: 'b', at: 1 }]);
+      const added = badge(p, t).rects.filter((r) => r.c === LIGHT).length - badge(plain, t).rects.filter((r) => r.c === LIGHT).length;
+      assert.ok(added > 0, `${move}: there is a badge`);
+      const xs = badge(p, t).rects.slice(-40).map((r) => r.x), { box } = at(p, t).of(ONE);
+      assert.ok(Math.min(...xs) > box.right - 24 && Math.max(...xs) < box.right + 24, `${move}: beside it at ${t}: ${Math.min(...xs)} to ${Math.max(...xs)}, it is ${box.left} to ${box.right}`);
+    }
+  });
+});
+
 describe('an orbit', () => {
   const p = scene([{ do: 'orbit', who: 'a', to: 'b', at: 1 }], [{ id: 'a', is: 'three', spot: 'right' }, { id: 'b', is: 'one', spot: 'middle', size: 'big' }]);
 
@@ -233,6 +274,17 @@ describe('the five of them', () => {
       assert.ok(pour.rects.some((r) => r.c === LIQUIDS.water.colours[0]), `still running at ${t}`);
       assert.deepEqual(at(p('orbit'), t, true).of(ONE).box, at(p('orbit'), 6, true).of(ONE).box, 'and an orbit does not move');
     }
+  });
+
+  it('are held at it still where somebody goes, or cheers, once it is over, unless their place is taken', () => {
+    const things = [{ id: 'a', is: 'one', spot: 'left' }, { id: 'b', is: 'two', spot: 'middle' }], ends = [{ do: 'leave', who: 'b', at: 4 }, { do: 'cheer', who: 'a', at: 4 }];
+    const fought = scene([{ do: 'fight', who: 'a', to: 'b', at: 1 }, ...ends], things);
+    assert.ok(at(fought, 7, true).rects.some((r) => r.c === '#ffcc4d') && at(fought, 7, true).of(TWO).n > 0, 'the clash, and both of them');
+    assert.equal(at(fought, 7).of(TWO).n, 0, 'though the loser has gone as it plays');
+    const round = scene([{ do: 'orbit', who: 'a', to: 'b', at: 1 }, { do: 'launch', who: 'a', at: 5 }], things);
+    assert.ok(at(round, 9, true).of(ONE).n > 0 && at(round, 9).of(ONE).n === 0);
+    const taken = scene([{ do: 'fight', who: 'a', to: 'b', at: 1 }, { do: 'leave', who: 'b', at: 4 }, { do: 'arrive', who: 'c', at: 5 }], [...things, { id: 'c', is: 'three', spot: 'middle' }]);
+    assert.ok(at(taken, 9, true).of(TWO).n === 0 && at(taken, 9, true).of(THREE).n > 0, 'never one on top of another');
   });
 
   it('are told to whoever writes a reel, and in the schema', () => {

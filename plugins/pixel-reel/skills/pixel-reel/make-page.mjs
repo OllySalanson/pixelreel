@@ -6806,7 +6806,7 @@ const MOVES = {
   cheer: { says: 'a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers)', needs: [] },
   // what one thing does to another, or becomes
   fight: { says: 'two things rush at each other, clash and spring back, again and again until the scene ends or one of them does something else (cheers, leaves): a battle, a war, a boxing match, two rivals', needs: ['who', 'to'] },
-  change: { says: 'a thing turns into `what` where it stands: a caterpillar into a butterfly, a boy into a man (what: man), one rock into another; with `wears` for a person who becomes somebody else, and `label` for what it is called from then on', needs: ['who', 'what'] },
+  change: { says: 'a thing turns into `what` where it stands, so `what` is not one of the things too: a caterpillar into a butterfly, a boy into a man (what: man), one rock into another; with `wears` for a person who becomes somebody else, and `label` for what it is called from then on', needs: ['who', 'what'] },
   eat: { says: '`who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another)', needs: ['who', 'what'] },
   pour: { says: 'a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand', needs: ['from', 'to'] },
   orbit: { says: 'a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus', needs: ['who', 'to'] }
@@ -7375,8 +7375,20 @@ const RUNS_FROM = POUR.lift + POUR.tip * 0.7, RUNS_TO = POUR.lift + POUR.tip + P
  * end of its scene a fight may be between two blows, and a meal eaten.
  */
 const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7 };
+/** The moves held at their moment, and what takes a thing away from one (heldStill). */
+const DEEDS = ['fight', 'change', 'eat', 'pour', 'orbit'], OVER = ['walk', 'leave', 'shrink', 'launch', 'break', 'burst', 'crash', 'cheer'];
 /** The moves that end a fight, or an orbit, for the thing that makes them: it does something else with itself from then on. */
 const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'fight', 'orbit', 'cheer', 'eat', 'pour'], orbit: ['walk', 'launch', 'break', 'crash', 'fight', 'orbit', 'pour'] };
+
+/** Thing `th`, where a fight, a pour or an orbit has taken it (its pose's `goes`), for what is drawn on it. */
+function whereItIs(th) {
+  const goes = th?.pose?.goes;
+  if (!goes) return th;
+  const x = th.x + goes.dx, cy = th.cy + goes.dy;
+  if (!th.pose.middle) return { ...th, x, cy, top: th.top + goes.dy };
+  const w = th.w * th.pose.k, h = th.h * th.pose.k;
+  return { ...th, x, cy, w, h, top: cy - h / 2 };
+}
 
 /** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or walking left. */
 const isFlipped = (th) => th.turned ?? (th.flip === true || th.facing === -1);
@@ -7390,6 +7402,21 @@ const turnedTo = (th, other, drawn) => (isSomeone(th) || other.x === th.x ? unde
 
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
 const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
+
+/**
+ * Stage `p` and its moves' times, as it is held still: whoever fights, changes, eats, pours or goes
+ * round something and then does something else, or goes, is held at the first of them, as one
+ * picture cannot show both. Not where somebody else has taken the place they left.
+ */
+function heldStill(p) {
+  const times = moveTimes(p.moves), after = (i, j) => times[j] > times[i] || (times[j] === times[i] && j > i);
+  const taken = (id) => { const th = p.things.find((one) => one.id === id); return !th || p.things.some((o) => o !== th && o.spot === th.spot && (o.up === true) === (th.up === true)) || p.moves.some((m) => m.do === 'walk' && m.who !== id && m.to === th.spot); };
+  const keeps = p.moves.map((m, j) => {
+    const who = m.who ?? m.on;
+    return !OVER.includes(m.do) || who === undefined || taken(who) || !p.moves.some((d, i) => DEEDS.includes(d.do) && after(i, j) && [d.who, d.from, d.to].includes(who));
+  });
+  return { p: { ...p, moves: p.moves.filter((_, j) => keeps[j]) }, times: times.filter((_, j) => keeps[j]) };
+}
 
 /** When whatever move `i` has things `ids` doing is over: the next move (ENDS) in which one of them does something else, or never. */
 function overAt(moves, times, i, ids) {
@@ -7455,11 +7482,11 @@ function layout(t, p, times, drawn, still = false) {
     if (m.do !== 'pour' || !things.has(m.from) || !things.has(m.to) || m.from === m.to) return;
     const from = things.get(m.from), began = t >= times[i];
     if (!began && from.turned !== undefined) return;
-    const pours = pouring(from, things.get(m.to), began ? (still ? HELD.pour : t - times[i]) : 0);
+    const to = things.get(m.to), pours = pouring(from, to, began ? (still ? HELD.pour : t - times[i]) : 0, t >= to.from && to.pose.shown);
     from.turned = pours.flip ?? from.turned;   // its spout is towards what it pours into before it is lifted, and once it is put down
     if (!began) return;
     from.pours = pours;
-    if (pours.pose) Object.assign(from.pose, pours.pose);
+    if (pours.pose) Object.assign(from.pose, pours.pose, { goes: { dx: pours.pose.dx, dy: pours.pose.dy } });
   });
   return things;
 }
@@ -7496,6 +7523,7 @@ function turnInto(th, m, k, since, things, drawn) {
  * What is happening to thing `th` at time t, from its events: how far it is moved (dx, dy),
  * how big it is drawn (k, 1 as it is), how far it is turned (angle), how far it has broken
  * (broken, 0 to 1, or null), whether it is shaking, and whether it is seen at all, and its label.
+ * Where a fight, a pour or an orbit takes it somewhere, `goes` is how far, for the badge, glow or steam on it to go too.
  */
 function pose(t, th, things, still = false) {
   const out = { dx: 0, dy: 0, k: 1, angle: 0, broken: null, shaking: false, shown: true, labelled: true };
@@ -7546,34 +7574,49 @@ function pose(t, th, things, still = false) {
     } else if (e.do === 'cheer') {
       out.dy -= Math.round(Math.abs(Math.sin(since * Math.PI * 2.2 + th.index * 0.9)) * 10);
     } else if (e.do === 'fight') {
-      const at = blow(th, things.get(e.into), since, e.until - e.at);
+      const at = blow(th, things.get(e.into), since, e.until - e.at, things);
       if (!at) continue;
+      const x = out.dx;
       // drawn back, and leaning, no further than the picture's edge
       const dx = at.dx + (at.clash ? jitter(2, 4) : 0), least = 2 + th.w / 2 - th.x, most = 318 - th.w / 2 - th.x;
       out.dx += Math.round(Math.max(Math.min(least, 0), Math.min(Math.max(most, 0), dx))); out.dy += at.dy;
       const left = th.x + out.dx - th.w / 2;
       out.lean = Math.round(Math.max(Math.min(0, -left / th.sc), Math.min(Math.max(0, (320 - left - th.w) / th.sc), at.lean)));
+      out.goes = { dx: out.dx - x, dy: at.dy };
     } else if (e.do === 'eat') {
-      // it dips to each bite
+      // it dips to each bite, and a creature bites into what it eats, which stays where it is
       const now = e.again ? since % (MEAL_LASTS + MEAL.rest) : since, bite = (now - MEAL.first) / MEAL.every;
-      if (bite > -0.5 && bite < MEAL.bites - 0.5) { const near = Math.max(0, 1 - Math.abs(bite - Math.round(bite)) / 0.3); out.dx += Math.round(mouthOf(th).side * 2 * near); out.dy += Math.round(2 * near); }
+      if (bite > -0.5 && bite < MEAL.bites - 0.5) {
+        const near = Math.max(0, 1 - Math.abs(bite - Math.round(bite)) / 0.3), far = isSomeone(th) ? 2 : 6, dip = { dx: Math.round(mouthOf(th).side * far * near), dy: Math.round((far / 2 + 1) * near) };
+        out.dx += dip.dx; out.dy += dip.dy;
+        if (!isSomeone(th)) out.dip = dip;
+      }
     } else if (e.do === 'eaten') { out.shown = false; out.labelled = false; }
   }
   if (th.was && th.was.since < LASTS.tremble) out.dx += jitter(1, 5);
   return out;
 }
 
+/** Where two things whose near sides are at `a` and `b` meet: half way, or in the middle of the widest gap that `others`, standing between them, leave. */
+function meeting(a, b, others) {
+  const [from, to] = [Math.min(a, b), Math.max(a, b)], between = others.filter((o) => o.x > from && o.x < to).sort((one, two) => one.x - two.x);
+  const edges = [from, ...between.flatMap((o) => [o.x - o.w / 2, o.x + o.w / 2]), to], gaps = [];
+  for (let i = 0; i < edges.length; i += 2) gaps.push([edges[i], edges[i + 1]]);
+  const [left, right] = gaps.reduce((best, gap) => (gap[1] - gap[0] > best[1] - best[0] ? gap : best));
+  return (left + right) / 2;
+}
+
 /**
  * Where thing `th` is, `since` seconds into its fight with `other`, which goes on for `lasts`: how
  * far it is moved, how far it leans (in letters at its top, the way it faces its rival), how hard
  * it clashes (`clash`, 0 to 1, or null) and where they meet; null once the fight is over, which is
- * after the round it was in. They meet half way between them, each coming as far as the other.
+ * after the round it was in. They meet half way between them, each coming as far as the other, or clear of what stands there.
  */
-function blow(th, other, since, lasts) {
+function blow(th, other, since, lasts, things) {
   const rounds = Math.max(1, Math.ceil(lasts / ROUND_LASTS - 0.35)), now = since % ROUND_LASTS;
   if (!other || since >= rounds * ROUND_LASTS) return null;
   const dir = Math.sign(other.x - th.x) || (th.index < other.index ? 1 : -1), { draw, rush, clash, spring } = ROUND;
-  const meet = (th.x + (dir * th.w) / 2 + other.x - (dir * other.w) / 2) / 2, reach = meet - dir * (th.w / 2 + 2) - th.x, level = (th.feet + other.feet) / 2 - th.feet;
+  const meet = meeting(th.x + (dir * th.w) / 2, other.x - (dir * other.w) / 2, [...things.values()].filter((o) => o !== th && o !== other && (o.up === th.up || o.up === other.up))), reach = meet - dir * (th.w / 2 + 2) - th.x, level = (th.feet + other.feet) / 2 - th.feet;
   const back = 9, at = { dx: 0, dy: 0, lean: 0, clash: null, meet: { x: meet, y: Math.max(th.top, other.top) + level * (th.top > other.top ? 1 : -1) + Math.min(th.h, other.h) * 0.36 } };
   if (now < draw) { const k = easeOut(now / draw); at.dx = -dir * back * k; at.lean = -dir * 2 * k; }
   else if (now < draw + rush) { const k = ((now - draw) / rush) ** 2; at.dx = -dir * back * (1 - k) + reach * k; at.dy = level * k; at.lean = dir * 3; }
@@ -7648,8 +7691,10 @@ function orbiting(t, th, things, still, asked = new Set()) {
   const join = still ? 1 : easeOut(clamp01(since / 0.7)) * (1 - over), k = small * (0.88 + 0.12 * sin);
   o.path = { cx, cy, left, right, tall, shown: join };
   o.behind = sin < 0;
-  th.pose.dx += Math.round((cx + cos * (cos > 0 ? right : left) - th.x) * join);
-  th.pose.dy += Math.round((cy + sin * tall - th.cy) * join);
+  const goes = { dx: Math.round((cx + cos * (cos > 0 ? right : left) - th.x) * join), dy: Math.round((cy + sin * tall - th.cy) * join) };
+  th.pose.dx += goes.dx;
+  th.pose.dy += goes.dy;
+  th.pose.goes = goes;
   th.pose.k *= 1 + (k - 1) * join;
   th.pose.middle = true;
 }
@@ -7723,13 +7768,14 @@ function spoutOf(rows, handled = false) {
  * tipped towards it, drawn smaller where it would leave the picture, until its lip is over it; a
  * tap is not tipped, and what is too big to lift (a dam, a lorry) runs from its side where it stands.
  */
-function pouring(from, to, since) {
+function pouring(from, to, since, seen = true) {
   const jug = isSomeone(from) || ['people', 'children'].includes(from.is) || !from.drawing, rows = jug ? JUG.rows : from.drawing.rows, body = bodyOf(rows), sc = jug ? 3 : from.sc;
-  const cols = Math.max(...rows.map((r) => r.length)), high = rows.length, tx = to.x + to.pose.dx, top = to.top + to.pose.dy, holds = Boolean(to.drawing) && calledOneOf(to, HOLDS);
+  const cols = Math.max(...rows.map((r) => r.length)), high = rows.length, tx = to.x + to.pose.dx, top = to.top + to.pose.dy, holds = seen && Boolean(to.drawing) && calledOneOf(to, HOLDS);
   const spout = spoutOf(body, calledOneOf(from, LONG_HANDLED)), turned = !jug && isFlipped(from), dir = Math.sign(tx - from.x) || (spout ? spout * (turned ? -1 : 1) : 1);
   const runs = since >= RUNS_FROM && since < RUNS_TO, level = clamp01((since - RUNS_FROM - 0.3) / (POUR.run - 0.6));
   const [rim, floor] = holds ? insideOf(to.drawing.rows) : [0, 0], fills = holds ? floor - Math.round(level * (floor - rim)) : 0, surface = top + fills * to.sc;
-  const falls = { x: tx, y: Math.round(holds ? surface : top + Math.min(6, to.h * 0.2)) }, out = { since, runs, level, holds, fills, floor, falls, jug: null, pose: null };
+  const grown = seen ? Math.min(1, to.pose.k) : 0;   // nothing to pour on until it has grown: it lands on the ground there, and then on as much as there is of it
+  const falls = { x: tx, y: Math.round(holds ? surface : grown < 1 ? to.feet - 3 - to.h * grown * 0.8 : top + Math.min(6, to.h * 0.2)) }, out = { since, runs, level, holds, whole: grown === 1, fills, floor, falls, jug: null, pose: null };
   if (!jug && !calledOneOf(from, RUNS) && (cols > 24 || high > 20 || from.size === 'big')) {
     const x = from.x + dir * (from.w / 2 - 3), y = from.top + from.h * 0.4;
     // a thing taller than where it runs from is wetted on its side
@@ -7742,7 +7788,13 @@ function pouring(from, to, since) {
   body.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.' && ch !== ' ') { const x = (flip ? r.length - 1 - i : i) + 0.5 - ax, y = j + 0.5 - ay; cells.push([cos * x - sin * y, sin * x + cos * y]); } }));
   const lip = cells.reduce((best, cell) => ((tips ? cell[0] * dir - best[0] * dir || best[1] - cell[1] : cell[1] - best[1] || cell[0] * dir - best[0] * dir) > 0 ? cell : best));
   // high enough that what hangs below its lip is clear of what it pours into
-  const heights = cells.map(([, y]) => y), over = lip[1] - Math.min(...heights), under = Math.max(...heights) - lip[1], gap = Math.max(Math.min(top, 26), top - 14 - Math.min(18, under * sc * 0.45)), k = Math.max(0.5, Math.min(1, (gap - 2) / ((over + 1) * sc)));
+  const heights = cells.map(([, y]) => y), over = lip[1] - Math.min(...heights), under = Math.max(...heights) - lip[1];
+  let gap = Math.max(Math.min(top, 26), top - 14 - Math.min(18, under * sc * 0.45)), k = Math.max(0.5, Math.min(1, (gap - 2) / ((over + 1) * sc)));
+  if (from.up && from.label && gap + under * k * sc > from.feet) {
+    // up in the air, and no lower than it is, or it would lie over its own label
+    k = Math.max(0.5, Math.min(1, (from.feet - 2) / ((over + under + 1) * sc)));
+    gap = from.feet - under * k * sc;
+  }
   const lipAt = { x: tx - dir * 5, y: Math.max(8, gap) }, go = (x) => x * x * (3 - 2 * x);
   const home = go(clamp01((since - RUNS_TO - 0.25) / (POUR.back - 0.25))), lifted = go(clamp01(since / POUR.lift)) * (1 - home), tipped = clamp01((since - POUR.lift) / POUR.tip) * (1 - clamp01((since - RUNS_TO) / 0.3));
   // its middle, for its lip to be there
@@ -7781,7 +7833,7 @@ function poured(what, from, drawn) {
 
 /** Draws a pour (pouring) over thing `to`: how full it is, or how wet, then the stream, its splash, and the jug if a person pours. */
 function drawPour(t, px, to, pour, [colour, light, edge]) {
-  const { since, runs, level, holds, fills, floor, falls, lip } = pour, left = Math.round(to.x - to.w / 2) + to.pose.dx, top = to.top + to.pose.dy, feet = to.feet + to.pose.dy;
+  const { since, runs, level, holds, whole, fills, floor, falls, lip } = pour, left = Math.round(to.x - to.w / 2) + to.pose.dx, top = to.top + to.pose.dy, feet = to.feet + to.pose.dy;
   const done = since - RUNS_TO, head = clamp01((since - RUNS_FROM) / 0.25), tail = clamp01(done / 0.2);
   if (level > 0 && holds) {
     // inside it, up to the level: every letter of it but its outline, and the top of it lit
@@ -7795,7 +7847,7 @@ function drawPour(t, px, to, pour, [colour, light, edge]) {
     const wide = Math.round((to.w / 2 + 14) * easeOut(level));
     for (const [c, x, y, w, h] of [[edge, wide, 3, 2 * wide, 1], [edge, wide + 2, -2, 2 * wide + 4, 5], [colour, wide, -2, 2 * wide, 4], [light, Math.round(wide * 0.7), -1, Math.round(wide * 0.5), 1]]) px.rect(c, Math.round(to.x) + to.pose.dx - x, feet + y, w, h);
   }
-  if (!holds && runs && to.drawing) {
+  if (!holds && whole && runs && to.drawing) {
     // and runs down it as it goes
     const { rows } = to.drawing, { sc } = to, cols = Math.round(to.w / sc);
     for (let n = 0; n < 7; n++) {
@@ -7811,8 +7863,8 @@ function drawPour(t, px, to, pour, [colour, light, edge]) {
     for (let n = first; n <= last; n++) { const [x, y] = at(n); px.rect(colour, x - 2, y - 1, 5, 3); }
     for (let n = first; n <= last; n++) { const [x, y] = at(n); if ((((n - t * 60) % 14) + 14) % 14 < 6) px.rect(light, x - 1, y, 2, 2); }
     if (head === 1) for (let n = 0; n < 6; n++) {
-      // drops thrown up where it lands
-      const life = (since * 2.6 + n / 6) % 1, side = n % 2 ? 1 : -1, x = falls.x + side * (3 + life * (6 + n * 1.5)), y = falls.y - Math.sin(life * Math.PI) * (6 + n);
+      // drops thrown out where it lands, low, or it would look like a fountain
+      const life = (since * 2.6 + n / 6) % 1, side = n % 2 ? 1 : -1, x = falls.x + side * (4 + life * (8 + n * 1.5)), y = falls.y + 1 - Math.sin(life * Math.PI) * (2 + n * 0.5);
       px.rect(edge, Math.round(x) - 1, Math.round(y) - 1, 4, 4); px.rect(n % 3 ? colour : light, Math.round(x), Math.round(y), 2, 2);
     }
   }
@@ -7845,11 +7897,11 @@ function crumbsOf(colour) {
 }
 
 /** Draws thing `th` eating (an eat, `since` seconds in): the food coming to its mouth, from where it stands (`food`) or from the hand, and going in bites, with crumbs. */
-function drawMeal(px, th, m, since, food, drawn) {
+function drawMeal(px, th, m, since, food, drawn, look) {
   const now = m.again && !food ? since % (MEAL_LASTS + MEAL.rest) : since, drawing = food ? food.drawing : drawingOf(m.what, drawn);
   if (!drawing || now > MEAL_LASTS + 0.7) return;
   const { rows } = drawing, cols = Math.max(...rows.map((r) => r.length)), mouth = mouthOf(th), { side } = mouth;
-  const mx = mouth.x + th.pose.dx, my = mouth.y + th.pose.dy;
+  const mx = mouth.x + th.pose.dx - (th.pose.dip?.dx ?? 0), my = mouth.y + th.pose.dy - (th.pose.dip?.dy ?? 0);
   // no bigger than a good mouthful or four: as small things are drawn, two picture pixels to one of its own, once it is that small
   const small = Math.min(2, px.clamp(th.h * (isSomeone(th) ? 0.6 : 0.8), 26, 40) / Math.max(cols, rows.length * 0.9)), come = clamp01(now / MEAL.come), eased = come * come * (3 - 2 * come);
   const size = food ? food.sc + (small - food.sc) * eased : small * clamp01(now / 0.2), sc = size > 2 ? food.sc : 2, k = size / sc;
@@ -7862,9 +7914,18 @@ function drawMeal(px, th, m, since, food, drawn) {
   const until = (MEAL.first + bites * MEAL.every - now) / MEAL.every;
   if (mouth.face && bites < MEAL.bites && come > 0.6 && until < 0.45) { px.rect(INK, Math.round(mx - 4), Math.round(my - 3), 9, 8); px.rect(RED, Math.round(mx - 2), Math.round(my), 5, 3); }   // it opens for the next bite
   if (bites < MEAL.bites) bitten(px, rows, drawing.colours ?? null, px.clamp(x, 1 - (side > 0 ? 0 : (bites / MEAL.bites) * w), 319 - w + (side > 0 ? (bites / MEAL.bites) * w : 0)), y, sc, k, side, bites / MEAL.bites, above / h, shaded(mainColour(drawing), 0.72));
+  if (mouth.face && come > 0.8 && bites < MEAL.bites) {
+    // held up to it: a forearm from the elbow, and a hand under the food
+    const skin = look(th.look ?? th, th.index)?.S ?? PALETTE.S, left = w * (1 - bites / MEAL.bites), elbow = { x: th.x + th.pose.dx + side * (th.w / 2 - 4), y: th.top + th.pose.dy + th.h * 0.62 };
+    const hand = { x: mx + side * px.clamp(left * 0.7, 9, th.w / 2 + 1), y: Math.min(elbow.y - 6, Math.max(my + 5, y + h - 1)) }, steps = Math.ceil(Math.hypot(hand.x - elbow.x, hand.y - elbow.y));
+    for (const [c, r] of [[INK, 1], [skin, 0]]) {
+      for (let n = 0; n <= steps; n++) px.rect(c, Math.round(elbow.x + ((hand.x - elbow.x) * n) / steps) - 1 - r, Math.round(elbow.y + ((hand.y - elbow.y) * n) / steps) - r, 3 + 2 * r, 3 + 2 * r);
+      px.rect(c, Math.round(hand.x) - 3 - r, Math.round(hand.y) - 2 - r, 6 + 2 * r, 5 + 2 * r);
+    }
+  }
   if (!bites) return;
   const fell = now - last, crumbs = crumbsOf(mainColour(drawing));
-  for (let n = 0; n < 6 && fell < 0.7; n++) {
+  for (let n = 0; n < (mouth.face ? 4 : 6) && fell < 0.7; n++) {
     const cx = mx + side * (noise(n * 3.3 + bites) * 8 - 2) + side * (noise(n * 5.1) - 0.55) * 40 * fell, cy = my + 3 + n * 1.5 + (noise(n * 2.2) - 0.7) * 50 * fell + 110 * fell * fell;   // from the bite, down in front
     if (cy < th.feet) { px.rect(INK, Math.round(cx) - 1, Math.round(cy) - 1, 4, 4); px.rect(crumbs[n % 3], Math.round(cx), Math.round(cy), 2, 2); }
   }
@@ -8042,7 +8103,7 @@ function flames(t, px, th, k, x, y) {
   // the smoke first, so the flames burn in front of it
   for (let n = 0; n < 5 && k > 0.3; n++) {
     const life = (t * 0.45 + n / 5) % 1;
-    puff(px, Math.round(th.x + (noise(seed + n * 7) - 0.5) * th.w * 0.6 + Math.sin(life * 4 + n) * 5), Math.round(base - tall - 4 - life * 40), Math.round(4 + life * 7), (1 - life) * k, true);
+    puff(px, Math.round(whereItIs(th).x + (noise(seed + n * 7) - 0.5) * th.w * 0.6 + Math.sin(life * 4 + n) * 5), Math.round(base - tall - 4 - life * 40), Math.round(4 + life * 7), (1 - life) * k, true);
   }
   for (let n = 0; n < tongues; n++) {
     const cx = x + 2 + (n + 0.5) * ((th.w - 4) / tongues), flick = 0.7 + 0.3 * Math.sin(t * 9 + n * 2.3 + seed) * Math.cos(t * 6.1 + n);
@@ -8211,7 +8272,7 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     if (!th || t < th.from || (th.grows !== undefined && t < th.grows)) return;
     const x = Math.round(th.x - th.w / 2) + th.pose.dx, y = th.top + th.pose.dy;
     if (m.do === 'glow' && behind) {
-      const k = clamp01(since / 0.3), r = Math.round(Math.max(th.w, th.h) * 0.62 + 6), cx = Math.round(th.x), cy = Math.round(th.cy);
+      const k = clamp01(since / 0.3), on = whereItIs(th), r = Math.round(Math.max(on.w, on.h) * 0.62 + 6), cx = Math.round(on.x), cy = Math.round(on.cy);
       for (const [rr, a] of [[r + 10, 0.16], [r + 3, 0.2], [r - 5, 0.24]]) px.circle(`rgba(255,226,110,${(a * k).toFixed(2)})`, cx, cy, rr);
       for (let a = 0; a < 8; a++) {
         const ang = (a * Math.PI) / 4, from = r + 2, long = (6 + Math.round(2 * Math.sin(t * 6 + a))) * k;
@@ -8220,11 +8281,11 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     }
     if (m.do === 'rise' && behind) {
       // a picture rises fewer at a time and further, so each is seen by itself
-      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6;
+      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6, on = whereItIs(th);
       for (let n = 0; n < many; n++) {
         const life = (since * 0.55 + n / many) % 1, born = since - life / 0.55;
         if (born < 0) continue;
-        const px0 = th.x + (noise(seed + n) - 0.5) * th.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = th.top + 2 - life * (drawing ? 64 : 46);
+        const px0 = on.x + (noise(seed + n) - 0.5) * on.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = on.top + 2 - life * (drawing ? 64 : 46);
         if (drawing) {
           // as small as what falls or bursts out: eight of its pixels at most, two to one, as a send's icon is
           const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 8 / Math.max(cols, rowsN));
@@ -8301,9 +8362,9 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
   });
 }
 
-/** The things in the order they are drawn, each over the one before: as they are listed, but one going round another just behind it or just in front, and one tipped over another last. */
+/** The things in the order they are drawn, each over the one before: as they are listed, but one going round another just behind it or just in front, two that fight over what stands between them, and one tipped over another last. */
 function inDepth(things) {
-  const order = things.filter((th) => !th.orbits?.path && !th.pours?.pose);
+  const others = things.filter((th) => !th.orbits?.path && !th.pours?.pose), order = [...others.filter((th) => !th.pose.goes), ...others.filter((th) => th.pose.goes)];
   let round = things.filter((th) => th.orbits?.path);
   // what goes round something that goes round something else waits for that to have its place
   while (round.length) {
@@ -8329,11 +8390,11 @@ function drawDeeds(t, px, p, times, things, behind, { look, drawn, still }) {
     if (behind) return;
     const since = still ? HELD[m.do] : t - times[i];
     if (m.do === 'fight' && here(to)) {
-      const e = th.events.find((one) => one.do === 'fight' && one.at === times[i]), at = e && blow(th, to, t < e.until ? since : t - times[i], e.until - e.at);
+      const e = th.events.find((one) => one.do === 'fight' && one.at === times[i]), at = e && blow(th, to, t < e.until ? since : t - times[i], e.until - e.at, things);
       if (at && at.clash !== null) drawClash(px, at.meet, at.clash);
     }
-    if (m.do === 'eat') drawMeal(px, th, m, since, eatenOf(m, things), drawn);
-    if (m.do === 'pour' && th.pours && here(to)) drawPour(t, px, to, pouring(th, to, since), poured(m.what, th, drawn));
+    if (m.do === 'eat') drawMeal(px, th, m, since, eatenOf(m, things), drawn, look);
+    if (m.do === 'pour' && th.pours && to && t < to.gone + 0.3) drawPour(t, px, to, pouring(th, to, since, t >= to.from && to.pose.shown), poured(m.what, th, drawn));
   });
 }
 
@@ -8422,8 +8483,8 @@ function flying(t, px, m, a, b, at, wall, drawn) {
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
  */
-function drawStage(t, px, p, look = () => null, drawn = {}) {
-  const still = px.still === true, times = moveTimes(p.moves), things = layout(t, p, times, drawn, still);
+function drawStage(t, px, stage, look = () => null, drawn = {}) {
+  const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
@@ -8433,7 +8494,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
   // behind the things: streams and waves
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
-    const a = things.get(m.from), b = things.get(m.to), on = things.get(m.on);
+    const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
       // rings that spread and fade, kept inside the picture
       for (const lag of [0, 0.5]) {
@@ -8519,7 +8580,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
     }
     if (m.do === 'mark') {
       if (px.tween(t, at, 0.3, 0, 1, 'back') < 0.5) return;
-      const cx = px.clamp(Math.round(th.x + th.w / 2 - 2), 13, px.W - 13), cy = Math.max(13, th.top + 2);   // inside the picture
+      const on = whereItIs(th), cx = px.clamp(Math.round(on.x + on.w / 2 - 2), 13, px.W - 13), cy = Math.max(13, Math.round(on.top) + 2);   // inside the picture
       px.circle(INK, cx, cy, 11); px.circle(LIGHT, cx, cy, 10);
       px.sprite(ICONS[m.with], cx - 8, cy - 8, 1);
     }
