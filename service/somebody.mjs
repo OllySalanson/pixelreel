@@ -24,7 +24,7 @@ export const NOT_A_NAME = Object.freeze(['everyday', 'habit', 'camouflage', 'pil
  * The outfits that are clothes the bank may have a picture of with nobody in them: named as a thing, they are that picture,
  * unless the reel labels one as somebody ("Driver", for a racing-suit), when somebody is wearing them (fill in bank.mjs).
  */
-export const CLOTHES = Object.freeze(['racing-suit', 'spacesuit', 'suit', 'apron', 'overalls', 'scrubs', 'school-uniform', 'sports-kit', 'winter-coat', 'royal-robe', 'armour', 'ball-gown', 'period-coat', 'period-dress', 'ancient-robe', 'protective-suit', 'hospital-gown', 'wedding-dress', 'pyjamas', 'wetsuit', 'trench-coat', 'sari', 'thobe', 'hijab', 'kimono', 'kilt', 'monk-robe', 'lederhosen', 'hanbok', 'ao-dai', 'dirndl', 'kurta', 'qipao', 'barong', 'folk-dress', 'native-american-dress', 'kippah', 'sparkly-stage-outfit']);
+export const CLOTHES = Object.freeze(['racing-suit', 'spacesuit', 'suit', 'apron', 'overalls', 'scrubs', 'school-uniform', 'sports-kit', 'winter-coat', 'royal-robe', 'armour', 'ball-gown', 'period-coat', 'period-dress', 'ancient-robe', 'protective-suit', 'hospital-gown', 'wedding-dress', 'pyjamas', 'wetsuit', 'trench-coat', 'sari', 'thobe', 'hijab', 'kimono', 'kilt', 'monk-robe', 'lederhosen', 'hanbok', 'ao-dai', 'dirndl', 'qipao', 'barong', 'folk-dress', 'native-american-dress', 'sparkly-stage-outfit']);
 
 /** What whoever wears each outfit is called, beside the outfit's own name: each as one of them, as fill looks up a name in both ways. */
 export const WORN_BY = Object.freeze({

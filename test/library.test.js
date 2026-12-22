@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createKit } from '../src/kit.js';
-import { LEGS, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
+import { LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { HAIRS, pictureProblems, SKINS, stageLook } from '../src/pictures.js';
 import { SPOTS } from '../src/stage.js';
@@ -48,8 +48,8 @@ describe('the library', () => {
   });
 
   it('dresses people for what they do, and in everyday clothes otherwise', () => {
-    for (const [wears, colours] of Object.entries(WEARS)) {
-      const look = stageLook({ id: 'a', is: 'man', wears });
+    for (const wears of Object.keys(WEARS)) {
+      const look = stageLook({ id: 'a', is: 'man', wears }), colours = outfitOn('man', wears);
       assert.equal(look.C, colours?.C ?? look.C, wears);
       if (!colours?.C) assert.ok(TOPS.includes(look.C), `${wears}: an everyday top`);
       if (!colours?.T) assert.ok(LEGS.includes(look.T), `${wears}: everyday trousers`);
@@ -75,6 +75,21 @@ describe('the library', () => {
       }
       const shown = new Set(['woman', 'man'].flatMap((name) => [...personRows(name, wears).join('')]));
       for (const slot of ['A', 'Z', 'U']) if (outfit[slot]) assert.ok(shown.has(slot), `${wears}: its ${slot} is drawn somewhere`);
+    }
+  });
+
+  it('dresses men and boys, and a baby, in their own clothes where an outfit is not the same on everybody', () => {
+    for (const name of ['man', 'boy', 'older-man']) {
+      assert.deepEqual(personRows(name, 'qipao'), personRows(name, 'tang-suit'), `a ${name} has a tang suit, never the qipao, which is a woman's dress`);
+      assert.ok(personRows(name, 'native-american-dress').join('').includes('T'), `a ${name} has a shirt and leggings, never the dress`);
+    }
+    for (const name of ['woman', 'girl', 'older-woman', 'person']) assert.ok(!personRows(name, 'native-american-dress').join('').includes('T'), `a ${name} has the dress`);
+    assert.deepEqual([...new Set(personRows('baby', 'native-american-dress').slice(5).join(''))].sort(), ['.', 'C', 'Z'], 'a baby has only a wrap');
+    assert.equal(stageLook({ id: 'a', is: 'man', wears: 'qipao' }).T, WEARS['tang-suit'].T, 'in their own colours too');
+    assert.equal(outfitOn('man', 'police'), WEARS.police, 'and an outfit that is the same on everybody is left as it is');
+    assert.equal(outfitOn('man', undefined), null);
+    for (const [wears, outfit] of Object.entries(WEARS)) for (const own of ['men', 'baby']) {
+      if (outfit?.[own]) assert.ok(outfit[own].add, `${wears}: ${own} says which parts are put on`);
     }
   });
 

@@ -3,7 +3,7 @@
 // an AI agent can write a whole reel without a line of drawing code.
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
-import { PEOPLE, TOPS, LEGS, WEARS } from './library.js';
+import { outfitOn, PEOPLE, TOPS, LEGS } from './library.js';
 import { drawStage, stageProblems } from './stage.js';
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
@@ -467,7 +467,7 @@ function sprite(t, px, p) {
 export function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
-  const h = hash(String(th.label ?? th.id ?? th.is).trim().toLowerCase()), wears = WEARS[th.wears] ?? null;
+  const h = hash(String(th.label ?? th.id ?? th.is).trim().toLowerCase()), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
