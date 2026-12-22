@@ -20,14 +20,14 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (306 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (312 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
 whichever person wears it (`personRows`). So a new outfit fits every person, a child, an older
 person and the faceless outline too, and their own skin, hair and face stay theirs. Where men and
-boys, or a baby, wear something else, its `men` or `baby` says what is different on them
-(`outfitOn`). Each says whom it is for (`says`, in the writer's guide) and the words for them
+boys, women and girls, or one of them (a baby, a boy) wear something else, its `men`, `women`,
+`baby` or `boy` says what is different on them (`outfitOn`). Each says whom it is for (`says`, in the writer's guide) and the words for them
 (`who`).
 
 `npm run library -- outfits` draws them as numbered pages, two people to an outfit and no names,
@@ -280,8 +280,8 @@ dog, somebody on a horse).
 
 **True first, then named.** What people wear for who they are must be right on everybody who wears
 it, so nothing is added to an outfit to make it easier to name unless everybody who wears it would
-have it. Where men and boys, or a baby, wear something else, the outfit says so (`men` and `baby`
-in `WEARS`), and one that cannot be both true and named is left out:
+have it. Where men and boys, or a baby, wear something else, the outfit says so (`men`, `women` and
+`baby` in `WEARS`), and one that cannot be both true and named is left out:
 
 - `qipao` is a woman's dress. Women and girls have it in red and gold, with no fan or lantern; men
   and boys have the red tang suit (`tang-suit`), and a baby a red jacket.
@@ -299,6 +299,24 @@ in `WEARS`), and one that cannot be both true and named is left out:
 - A kippah is left out. It is a small round cap worn with ordinary clothes, and drawn so, no reader
   saw it (a sailor, a casual outing); it had passed only with a prayer shawl and a star. The bank's
   own picture of a kippah is shown for the word.
+- `folk-dress` on a man or a boy is an embroidered waistcoat, a white shirt, a sash and dark
+  trousers. The flower crown and the full skirt are for women and girls; a baby has neither.
+- `gele` and `agbada` are one pair, Yoruba clothes for best from Nigeria: the gele, a great folded
+  headwrap, with a blouse and a printed wrapper on women and girls, the agbada, a wide robe stitched
+  in gold, with a cap on men and boys, whichever of the two is asked for. Without a small flag of
+  Nigeria they were a Brazilian baiana and a Colombian fruit seller.
+- `galabeya` is worn by men and women in Egypt. A man's is striped, with a turban; a woman's is
+  bright and printed, with none; a boy has no turban either. It goes with a small flag of Egypt.
+- `xhosa-dress` is ochre cloth banded in black, beads and a headwrap on a woman, and on a man a white
+  wrap to the knee, a cloth over the left shoulder, both edged in black, and beads. It goes with a
+  small flag of South Africa, which has to be big enough to show its green Y (smaller, Hungary's).
+- `catrina` on a man or a boy is her partner, a Catrín in a black suit and top hat. The skull is
+  painted inside the edges of the face, so whose face it is still shows.
+- `marching-band` is a drummer with music notes on the drum (with a star, Captain America).
+- Left out of the same lot, each after two to seven blind looks: a climber (known once in seven
+  looks; miners, a ski patrol, an astronaut), a hairdresser (a marching band drummer), Sami gakti
+  (a jester riding a reindeer), an Amazon feather headdress (a carnival costume), a dashiki (a
+  reggae drummer, a Latin American folk dancer) and Kathakali (a Thai dancer).
 
 ## What happens
 
