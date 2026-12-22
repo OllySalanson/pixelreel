@@ -10,7 +10,7 @@ import { PICTURE_NOTES, REEL_FORMAT, reelSchema } from '../src/format.js';
 import { ICON_GROUPS } from '../src/icons.js';
 import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
 import { ONLY, PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
-import { CAST, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
+import { CAST, LIQUIDS, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
@@ -152,7 +152,7 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
   if (stage) {
     const thing = stage.properties.things.items.properties, move = stage.properties.moves.items.properties;
     thing.is = { type: 'string', maxLength: NAME_MAX, description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or any other everyday thing by its plain name, one to three words ("bee", "honey jar", "wind turbine").` };
-    move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, falls, rises or bursts out, named as "is" names a thing ("letter", "leaf"; rain, snow and confetti by those words): never a person.' };
+    move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, falls, rises, bursts out, is eaten or poured, or that a thing changes into, named as "is" names a thing ("letter", "leaf"; rain, snow, confetti, water and milk by those words; for eat, the id of food on the stage too): never a person, but for change.' };
     delete thing.rows;
     delete thing.colours;
     // a place by name, the bank's among them: the service hands the reel the bank's picture of it, as it does a thing's
@@ -355,6 +355,7 @@ function STAGE_GUIDE() {
     '- A choice: the things side by side, then a tick on the one to choose and a cross on the other.',
     '- Something works, rings or is switched on: pulse it. Something new turns up: arrive. Something goes: leave. Someone goes somewhere: walk.',
     '- Something happens to a thing: show it happening, not a sign for it. It grows or shrinks away, bursts or erupts, catches fire (burn), breaks, shakes, crashes into another, lights up (glow), spins, beats, or lifts off (launch). Rain, snow, leaves or confetti fall; steam or smoke rises. People win or celebrate: cheer.',
+    '- One thing does something to another: two sides fight, someone or something eats, water or tea is poured or runs from a tap (pour), a moon or a planet goes round (orbit), or one thing turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so).',
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
@@ -369,7 +370,7 @@ function STAGE_GUIDE() {
     '- Anything else, by its plain name: "is": "bee", "is": "tea bag", "is": "volcano". One thing a name, not a scene ("bee", not "bees round a hive").',
     `- moves: 1 to ${STAGE_MAX.moves}, in the order they happen, each { "do", "cue", ... }:`,
     ...Object.entries(MOVES).map(([name, m]) => `  - ${name} (${m.needs.join(', ')}): ${m.says}.`),
-    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing, named as "is" names one (or rain, snow or confetti, for fall); "with" is ${MARKS.join(', ')}.`,
+    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing, named as "is" names one (or rain, snow or confetti, for fall; ${Object.keys(LIQUIDS).join(', ')}, for pour; the id of food on the stage, for eat; a person, for change alone); "with" is ${MARKS.join(', ')}.`,
     ''
   ];
 }

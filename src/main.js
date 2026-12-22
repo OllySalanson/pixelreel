@@ -164,8 +164,8 @@ async function start() {
 
   let shownSecond = -1;                     // the second the time under the picture shows
   let intro = !params.has('scene');        // the "Press Play" card, until anyone does anything
-  let shownIndex = -1, lastT = 0;
-  let fade = null;                          // a transition in progress: { from, kind, start, ms, t }
+  let shownIndex = -1, lastT = 0, lastStill = false;
+  let fade = null;                          // a transition in progress: { from, kind, start, ms, t, still }
   let scrubbing = null;                     // dragging the progress bar: { resume }
   let asked = false;                        // a key has just asked for the scene that comes: said even while it is read (sceneNews)
   const asking = (move) => { asked = true; try { move(); } finally { asked = false; } };
@@ -189,15 +189,16 @@ async function start() {
   // it is each scene's finished picture while the reel plays too, changing only from one scene
   // to the next (round 126: its hills panned, and its stars twinkled, as it played).
   function sceneTime() {
-    if (!calm.matches && (player.playing || player.ended || player.held)) return player.elapsedMs / 1000;
-    return durations[player.index] / 1000;
+    return holds() ? durations[player.index] / 1000 : player.elapsedMs / 1000;
   }
+  // Whether the picture is one held still, so a move that is plain only part of the way through is drawn there (px.still in kit.js).
+  function holds() { return calm.matches || !(player.playing || player.ended || player.held); }
 
   function render(state) {
     const now = performance.now();
     if (state.index !== shownIndex) {
       const kind = calm.matches || scrubbing || shownIndex < 0 ? 'cut' : scenes[state.index].transition;
-      fade = transitionMs(kind) ? { from: shownIndex, kind, start: now, ms: transitionMs(kind), t: lastT } : null;
+      fade = transitionMs(kind) ? { from: shownIndex, kind, start: now, ms: transitionMs(kind), t: lastT, still: lastStill } : null;
       shownIndex = state.index;
       typedText = null;
       const s = scenes[state.index];
@@ -416,7 +417,8 @@ async function start() {
   player.goTo((Number(params.get('scene')) || 1) - 1, params.has('t') ? Math.max(1, (Number(params.get('t')) || 0) * 1000) : 0);
   if (document.body.dataset.sound === 'off') player.setMuted(true);   // a one-file reel with no recordings starts quiet
 
-  function paint(s, t, i) {
+  function paint(s, t, i, still) {
+    px.still = still;
     try {
       s.draw(t, px, s);
     } catch (err) {
@@ -434,15 +436,16 @@ async function start() {
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, W, H);
-    const i = player.index, t = sceneTime();
+    const i = player.index, t = sceneTime(), still = holds();
     if (fade && now - fade.start >= fade.ms) fade = null;
     if (fade) {
       const { from, kind, start, ms } = fade, oldT = fade.t + (now - start) / 1000;
-      px.transition(kind, (now - start) / ms, () => paint(scenes[from], oldT, from), () => paint(scenes[i], t, i));
+      px.transition(kind, (now - start) / ms, () => paint(scenes[from], oldT, from, fade.still), () => paint(scenes[i], t, i, still));
     } else {
-      paint(scenes[i], t, i);
+      paint(scenes[i], t, i, still);
     }
     lastT = t;
+    lastStill = still;
   }
   await (document.fonts ? document.fonts.load("12px 'Orange Kid'").catch(() => {}) : null);
   takeClips();   // any that were left before the player was ready to take them

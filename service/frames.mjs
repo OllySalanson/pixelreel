@@ -40,7 +40,8 @@ async function canvas() {
  * line, `scale` canvas pixels to a picture pixel (a whole number, so it stays crisp). Resolves
  * to [{ title, say, seconds, frames: [canvas, ...] }], one a scene; a frame is an @napi-rs/canvas
  * canvas, so it can be drawn onto another or turned into a PNG. A drawing that throws is drawn
- * as far as it got, and its scene says what went wrong in `broken`.
+ * as far as it got, and its scene says what went wrong in `broken`. One frame a scene has to
+ * show all of it, so it is drawn as a player holds it still (px.still in src/kit.js).
  */
 export async function drawScenes(raw, { parts = [0.85], scale = 1 } = {}) {
   const { createCanvas } = await canvas();
@@ -54,7 +55,7 @@ export async function drawScenes(raw, { parts = [0.85], scale = 1 } = {}) {
       g.setTransform(scale, 0, 0, scale, 0, 0);
       g.fillStyle = '#000';
       g.fillRect(0, 0, W, H);
-      try { scene.draw(seconds * part, createKit(g), scene); } catch (err) { broken ??= err.message; }
+      try { scene.draw(seconds * part, Object.assign(createKit(g), { still: parts.length === 1 }), scene); } catch (err) { broken ??= err.message; }
       return c;
     });
     return { title: scene.title, say: scene.say, seconds, frames, ...(broken ? { broken } : {}) };

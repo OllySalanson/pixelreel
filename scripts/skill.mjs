@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ONLY, PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
 import { HAIRS, SKINS } from '../src/pictures.js';
-import { DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX, WEATHER } from '../src/stage.js';
+import { DRAWN_MAX, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACES, SPOTS, STAGE_MAX, WEATHER } from '../src/stage.js';
 import { bundle } from './bundle.mjs';
 import { pageHtml } from './page.mjs';
 import { zip } from './zip.mjs';
@@ -114,7 +114,7 @@ export function stageGuide() {
     '',
     ...Object.entries(MOVES).map(([name, m]) => `- \`${name}\` (${code(m.needs)}): ${m.says}.`),
     '',
-    `\`who\`, \`on\` and \`from\` are a thing's \`id\`; \`to\` is a thing's \`id\` (a spot for \`walk\`, a number for \`count\`, 0 to 1 for \`meter\`); \`what\` is a thing from the library, an icon or one of the reel's \`drawings\` (or, for \`fall\`, ${code(Object.keys(WEATHER))}, drawn as the weather); \`with\` is ${code(MARKS)}.`,
+    `\`who\`, \`on\` and \`from\` are a thing's \`id\`; \`to\` is a thing's \`id\` (a spot for \`walk\`, a number for \`count\`, 0 to 1 for \`meter\`); \`what\` is a thing from the library, an icon or one of the reel's \`drawings\` (or, for \`fall\`, ${code(Object.keys(WEATHER))}, drawn as the weather; for \`pour\`, ${code(Object.keys(LIQUIDS))}; for \`eat\`, the \`id\` of food on the stage; for \`change\`, a person); \`with\` is ${code(MARKS)}.`,
     '',
     'The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.',
     ''

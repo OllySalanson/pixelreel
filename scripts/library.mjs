@@ -19,11 +19,12 @@
 //       each page to two fresh Claudes, Sonnet and Opus, on a Claude Code login (scripts/claude-login.mjs,
 //       never an API key), which each say who each is, and says which were known: by one of the
 //       outfit's `who` words, in both answers. No call is made once the login's weekly use reaches --weekly.
-//   npm run library -- moves [--only fall,burst] [--out moves/] [--look] [--weekly 0.9]
+//   npm run library -- moves [--only fall,burst] [--still] [--out moves/] [--look] [--weekly 0.9]
 //       the moves that show something happening (MOVE_LOOKS: rain falling, a rocket lifting off),
 //       each as a strip of four moments on numbered pages with nothing that names it, and
 //       key.json. --look asks a fresh Claude on a Claude Code login what is happening in each, and
-//       says which were known: by one of the look's words.
+//       says which were known: by one of the look's words. With --still, each is one picture instead,
+//       as it is held for somebody whose device asks for less motion (px.still in src/kit.js).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -261,26 +262,47 @@ export const MOVE_LOOKS = [
   { move: 'beat', use: 'a heart', pictures: [], times: [1.2, 1.26, 1.5, 2.1], words: ['beat', 'beating', 'beats', 'heartbeat', 'pulse', 'pulsing', 'pulses', 'pulsating', 'throb', 'throbbing', 'pump', 'pumping', 'pounding'],
     stage: { place: 'plain', things: [{ id: 'a', is: 'heart', spot: 'middle', size: 'big' }], moves: [{ do: 'beat', who: 'a', at: 1.2 }] } },
   { move: 'cheer', use: 'people cheering', pictures: [], times: [1, 1.3, 1.55, 1.9], words: ['cheer', 'cheering', 'cheers', 'celebrate', 'celebrating', 'celebrates', 'celebration', 'jump', 'jumping', 'jumps', 'joy', 'joyful', 'party', 'partying', 'win', 'winning', 'excited', 'excitement', 'dance', 'dancing', 'hooray', 'happy'],
-    stage: { place: 'festival', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'man', spot: 'middle' }, { id: 'c', is: 'girl', spot: 'right' }], moves: [{ do: 'cheer', at: 1.2 }] } }
+    stage: { place: 'festival', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'man', spot: 'middle' }, { id: 'c', is: 'girl', spot: 'right' }], moves: [{ do: 'cheer', at: 1.2 }] } },
+  { move: 'fight', use: 'two soldiers', pictures: [], times: [1, 1.75, 1.95, 2.3], words: ['fight', 'fights', 'fighting', 'fought', 'battle', 'battling', 'clash', 'clashing', 'combat', 'duel', 'duelling', 'dueling', 'spar', 'sparring', 'box', 'boxing', 'brawl', 'punch', 'punching', 'attack', 'attacking', 'attacks', 'strike', 'strikes', 'swings', 'swinging', 'war'],
+    stage: { place: 'outside', things: [{ id: 'a', is: 'man', spot: 'left', wears: 'roman-soldier' }, { id: 'b', is: 'man', spot: 'right', wears: 'armour' }], moves: [{ do: 'fight', who: 'a', to: 'b', at: 1.2 }] } },
+  { move: 'fight', use: 'two animals', pictures: ['lion', 'crocodile'], times: [1, 1.75, 1.95, 2.3], words: ['fight', 'fights', 'fighting', 'fought', 'battle', 'battling', 'clash', 'clashing', 'combat', 'duel', 'duelling', 'dueling', 'spar', 'sparring', 'box', 'boxing', 'brawl', 'punch', 'punching', 'attack', 'attacking', 'attacks', 'strike', 'strikes', 'swings', 'swinging', 'war'],
+    stage: { place: 'outside', things: [{ id: 'a', is: 'lion', spot: 'left', flip: true }, { id: 'b', is: 'crocodile', spot: 'right' }], moves: [{ do: 'fight', who: 'a', to: 'b', at: 1.2 }] } },
+  { move: 'change', use: 'a caterpillar', pictures: ['caterpillar', 'butterfly'], times: [1, 2, 2.35, 3.4], words: ['turn into', 'turns into', 'turning into', 'turned into', 'change', 'changes', 'changing', 'transform', 'transforms', 'transforming', 'transformation', 'become', 'becomes', 'becoming', 'metamorphosis', 'evolve', 'evolves', 'evolving', 'morph', 'morphs', 'morphing'],
+    stage: { place: 'park', things: [{ id: 'a', is: 'caterpillar', spot: 'middle' }], moves: [{ do: 'change', who: 'a', what: 'butterfly', at: 1.2 }] } },
+  { move: 'change', use: 'a man', pictures: [], times: [1, 2, 2.35, 3.4], words: ['turn into', 'turns into', 'turning into', 'turned into', 'change', 'changes', 'changing', 'transform', 'transforms', 'transforming', 'transformation', 'become', 'becomes', 'becoming', 'metamorphosis', 'evolve', 'evolves', 'evolving', 'morph', 'morphs', 'morphing'],
+    stage: { place: 'street', things: [{ id: 'a', is: 'man', spot: 'middle' }], moves: [{ do: 'change', who: 'a', what: 'man', wears: 'superhero', at: 1.2 }] } },
+  { move: 'eat', use: 'somebody and bread', pictures: [], times: [1.3, 2, 2.85, 3.7], words: ['eat', 'eats', 'eating', 'ate', 'eaten', 'bite', 'bites', 'biting', 'chew', 'chewing', 'munch', 'munching', 'munches', 'graze', 'grazing', 'grazes', 'devour', 'devouring', 'feed', 'feeding'],
+    stage: { place: 'home', things: [{ id: 'a', is: 'woman', spot: 'middle' }], moves: [{ do: 'eat', who: 'a', what: 'bread', at: 1.2 }] } },
+  { move: 'eat', use: 'a cow and grass', pictures: ['cow', 'grass'], times: [1, 2, 2.85, 3.7], words: ['eat', 'eats', 'eating', 'ate', 'eaten', 'bite', 'bites', 'biting', 'chew', 'chewing', 'munch', 'munching', 'munches', 'graze', 'grazing', 'grazes', 'devour', 'devouring', 'feed', 'feeding'],
+    stage: { place: 'outside', things: [{ id: 'a', is: 'cow', spot: 'right' }, { id: 'b', is: 'grass', spot: 'left' }], moves: [{ do: 'eat', who: 'a', what: 'b', at: 1.2 }] } },
+  { move: 'pour', use: 'tea', pictures: ['teapot'], times: [1, 2.1, 3, 4.4], words: ['pour', 'pours', 'pouring', 'poured', 'fill', 'fills', 'filling', 'filled'],
+    stage: { place: 'kitchen', things: [{ id: 'a', is: 'teapot', spot: 'left' }, { id: 'b', is: 'cup', spot: 'middle' }], moves: [{ do: 'pour', from: 'a', to: 'b', what: 'tea', at: 1.2 }] } },
+  { move: 'pour', use: 'a watering can', pictures: ['watering-can', 'plant'], times: [1, 2.1, 3, 4.4], words: ['pour', 'pours', 'pouring', 'poured', 'fill', 'fills', 'filling', 'filled', 'water', 'watering', 'waters'],
+    stage: { place: 'park', things: [{ id: 'a', is: 'watering-can', spot: 'left' }, { id: 'b', is: 'plant', spot: 'middle' }], moves: [{ do: 'pour', from: 'a', to: 'b', at: 1.2 }] } },
+  { move: 'orbit', use: 'the Moon', pictures: ['earth'], times: [1.2, 2.6, 4, 5.4], words: ['orbit', 'orbits', 'orbiting', 'revolve', 'revolves', 'revolving', 'circle', 'circles', 'circling', 'go around', 'goes around', 'going around', 'moves around', 'moving around', 'travels around', 'rotates around', 'rotating around', 'spins around', 'round'],
+    stage: { place: 'night', things: [{ id: 'a', is: 'moon', spot: 'right' }, { id: 'b', is: 'earth', spot: 'middle' }], moves: [{ do: 'orbit', who: 'a', to: 'b', at: 1.2 }] } }
 ];
 
 /** What a reader shown the moves without their names is asked. */
 export const MOVE_LOOK = 'Each numbered strip is a short animation: four moments from it, left to right, in order. For each number, say what is happening, ' +
   'in six words at most. Reply with one line of JSON for each number, such as {"n": 1, "seen": "your answer"}, and nothing else.';
+/** And one shown each held still, as a single picture. */
+export const STILL_LOOK = MOVE_LOOK.replace('Each numbered strip is a short animation: four moments from it, left to right, in order.', 'Each numbered picture shows something happening.');
 
 /**
  * The moves' looks (MOVE_LOOKS, or those for `moves`) on numbered pages, three strips to a
  * page, each four frames of a stage drawn as the player draws it, with nothing that names
  * what happens: { pages, key }, `key` the look at each number. `bank` gives the bank's
- * pictures by name (createBank in service/bank.mjs).
+ * pictures by name (createBank in service/bank.mjs). With `still`, each is the one picture
+ * a player holds it at, not four moments.
  */
-export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOKS } = {}) {
+export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOKS, still = false } = {}) {
   const { createCanvas } = await canvas();
-  const chosen = looks.filter((look) => !moves || moves.includes(look.move)), scale = 1, frameW = W * scale, frameH = H * scale, gap = 10, band = 44;
-  const pages = [], key = {};
+  const chosen = looks.filter((look) => !moves || moves.includes(look.move)), scale = still ? 3 : 1, frameW = W * scale, frameH = H * scale, gap = 10, band = 44;
+  const pages = [], key = {}, across = still ? 1 : 4;
   for (let start = 0; start < chosen.length; start += per) {
     const these = chosen.slice(start, start + per);
-    const c = createCanvas(band + 4 * frameW + 3 * gap, these.length * (frameH + gap)), g = c.getContext('2d');
+    const c = createCanvas(band + across * frameW + (across - 1) * gap, these.length * (frameH + gap)), g = c.getContext('2d');
     g.imageSmoothingEnabled = false;
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, c.width, c.height);
@@ -292,14 +314,14 @@ export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOK
         if (!picture) throw new Error(`the bank has no picture of ${name}`);
         return [name, { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) }];
       }));
-      look.times.forEach((t, f) => {
+      (still ? [8] : look.times).forEach((t, f) => {
         const x = band + f * (frameW + gap);
         g.save();
         g.beginPath();
         g.rect(x, y, frameW, frameH);
         g.clip();
         g.setTransform(scale, 0, 0, scale, x, y);
-        drawPicture({ type: 'stage', ...look.stage }, t, createKit(g), drawn);
+        drawPicture({ type: 'stage', ...look.stage }, t, Object.assign(createKit(g), { still }), drawn);
         g.restore();
       });
       g.fillStyle = '#ffcc4d';
@@ -315,14 +337,14 @@ export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOK
 
 /**
  * What a reader on a Claude Code login (`ask`, loginAsker) says is happening in each numbered strip
- * on `pages`, and whether it is known (`key` says which look each number is): [{ n, move, use, seen, known }].
+ * (or, `still`, picture) on `pages`, and whether it is known (`key` says which look each number is): [{ n, move, use, seen, known }].
  */
-export async function lookAtMoves(pages, key, ask, { model = 'claude-sonnet-5-5' } = {}) {
+export async function lookAtMoves(pages, key, ask, { model = 'claude-sonnet-5-5', still = false } = {}) {
   const seen = {};
   for (const page of pages) {
     const { result } = await ask('looker', {
       model, output_config: { effort: 'low' }, system: '',
-      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: page.toString('base64') } }, { type: 'text', text: MOVE_LOOK }] }]
+      messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: page.toString('base64') } }, { type: 'text', text: still ? STILL_LOOK : MOVE_LOOK }] }]
     });
     for (const line of String(result.result ?? '').split('\n')) {
       try { const said = JSON.parse(line.trim()); if (Number.isInteger(said?.n) && typeof said.seen === 'string') seen[said.n] = said.seen.trim().slice(0, 60); } catch { /* not a line of JSON */ }
@@ -351,13 +373,13 @@ npm run library -- wanted [--service https://pixelreel.pro] [--days 7]
 npm run library -- week [--names "gas meter,wheelchair"] [--most 8] [--days 7] [--out library-week.json]
 npm run library -- add library-week.json [--skip name,name]
 npm run library -- outfits [--only spacesuit,judge] [--people woman,man] [--out outfits/] [--look] [--weekly 0.9]
-npm run library -- moves [--only fall,burst] [--out moves/] [--look] [--weekly 0.9]`;
+npm run library -- moves [--only fall,burst] [--still] [--out moves/] [--look] [--weekly 0.9]`;
 
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
-      only: { type: 'string' }, new: { type: 'string' }, out: { type: 'string' }, title: { type: 'string' }, service: { type: 'string', default: 'https://pixelreel.pro' },
+      only: { type: 'string' }, still: { type: 'boolean', default: false }, new: { type: 'string' }, out: { type: 'string' }, title: { type: 'string' }, service: { type: 'string', default: 'https://pixelreel.pro' },
       days: { type: 'string', default: '7' }, names: { type: 'string' }, most: { type: 'string', default: '8' }, skip: { type: 'string' }, look: { type: 'boolean', default: false }, people: { type: 'string' },
       weekly: { type: 'string' }
     }
@@ -426,7 +448,7 @@ async function main() {
   } else if (command === 'moves') {
     const moves = list(values.only) ?? null;
     for (const move of moves ?? []) if (!MOVE_LOOKS.some((look) => look.move === move)) throw new Error(`there is no look at a move called ${move}: they are ${[...new Set(MOVE_LOOKS.map((look) => look.move))].join(', ')}`);
-    const out = values.out ?? 'moves', { pages, key } = await movePages(await createBank(), { moves });
+    const out = values.out ?? 'moves', { pages, key } = await movePages(await createBank(), { moves, still: values.still });
     mkdirSync(out, { recursive: true });
     pages.forEach((page, i) => writeFileSync(join(out, `moves-${String(i + 1).padStart(2, '0')}.png`), page));
     writeFileSync(join(out, 'key.json'), `${JSON.stringify(Object.fromEntries(Object.entries(key).map(([n, look]) => [n, `${look.move}: ${look.use}`])), null, 1)}\n`);
@@ -436,7 +458,7 @@ async function main() {
     try {
       const check = await checkLogin({ ask, weeklyMost });
       if (check.problems.length) throw new Error(`not looked at: ${check.problems.join('; ')}`);
-      const looks = await lookAtMoves(pages, key, ask);
+      const looks = await lookAtMoves(pages, key, ask, { still: values.still });
       writeFileSync(join(out, 'seen.jsonl'), looks.map((look) => JSON.stringify(look)).join('\n') + '\n');
       for (const look of looks) console.log(`${String(look.n).padStart(3)} ${look.move} (${look.use}): "${look.seen}"${look.known ? '' : '  NOT KNOWN'}`);
       console.log(`${looks.filter((look) => look.known).length} of ${looks.length} known without their names`);

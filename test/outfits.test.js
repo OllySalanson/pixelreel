@@ -57,7 +57,7 @@ describe('npm run library -- moves', () => {
   it('has a look at every event, each a stage the player can draw, with words for what is happening', async () => {
     const { pictureProblems } = await import('../src/pictures.js');
     const bank = createBank();
-    const events = ['fall', 'rise', 'grow', 'shrink', 'burst', 'launch', 'burn', 'break', 'shake', 'crash', 'glow', 'spin', 'beat', 'cheer'];
+    const events = ['fall', 'rise', 'grow', 'shrink', 'burst', 'launch', 'burn', 'break', 'shake', 'crash', 'glow', 'spin', 'beat', 'cheer', 'fight', 'change', 'eat', 'pour', 'orbit'];
     assert.deepEqual([...new Set(MOVE_LOOKS.map((look) => look.move))].sort(), [...events].sort());
     for (const look of MOVE_LOOKS) {
       assert.ok(MOVES[look.move], look.move);

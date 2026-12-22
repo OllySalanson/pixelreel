@@ -321,9 +321,11 @@ have it. Where men and boys, or a baby, wear something else, the outfit says so 
 ## What happens
 
 The events a stage can show (rain falling, a tree growing, a volcano erupting, a rocket lifting
-off, a house on fire, a glass breaking, a car crash, a heart beating, people cheering: `fall`,
-`rise`, `grow`, `shrink`, `burst`, `launch`, `burn`, `break`, `shake`, `crash`, `glow`, `spin`,
-`beat` and `cheer` in `MOVES`, `src/stage.js`) are moves, not drawings: each is drawn by the
+off, a house on fire, a glass breaking, a car crash, a heart beating, people cheering, two sides
+fighting, a caterpillar turning into a butterfly, a cow eating, tea poured, the Moon going round:
+`fall`, `rise`, `grow`, `shrink`, `burst`, `launch`, `burn`, `break`, `shake`, `crash`, `glow`,
+`spin`, `beat`, `cheer`, `fight`, `change`, `eat`, `pour` and `orbit` in `MOVES`,
+`src/stage.js`) are moves, not drawings: each is drawn by the
 player on whatever thing it happens to, so the library's and the bank's pictures all burn,
 break and spin, and the writer names them as it names any move ([scenes.md](scenes.md)).
 
@@ -333,7 +335,9 @@ snow and leaves falling, a kettle steaming, a firework and a volcano bursting, a
 rocket taking off) as a strip of four moments, on numbered pages with no labels, and with
 `--look` asks Claude Sonnet on a Claude Code login what is happening in each; one is known when the
 answer says one of its words. On 16 Dec 2026 all 20 were known. `--only fall,burst` chooses
-which.
+which. `--still` draws each as one picture instead, held as it is before Play or for somebody whose
+device asks for less motion. On 22 Dec 2026 the nine of `fight`, `change`, `eat`, `pour` and `orbit`
+were all known both ways.
 
 ## Every day: the day book
 

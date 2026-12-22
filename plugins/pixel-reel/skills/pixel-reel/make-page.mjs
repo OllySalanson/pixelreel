@@ -6908,6 +6908,8 @@ const SPOT_NAMES = Object.keys(SPOTS);
 const SPOT_WIDTH = 62;
 /** How far two things side by side may run into each other, in picture pixels, before it shows. */
 const OVERLAP = 6;
+/** And how far whatever eats may, with what it eats: its nose is in the grass, or on the mouse. */
+const AT_TABLE = 20;
 
 /** How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. */
 const SIZES = { medium: 3, big: 4 };
@@ -6944,11 +6946,19 @@ const MOVES = {
   glow: { says: 'a thing lights up and shines until the scene ends: a bulb coming on, a lamp, a bright idea', needs: ['on'] },
   spin: { says: 'a thing turns round and round until the scene ends: a wheel, a gear, a fan, the Earth', needs: ['who'] },
   beat: { says: 'a thing throbs, bigger and smaller, until the scene ends: a heart beating', needs: ['who'] },
-  cheer: { says: 'a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers)', needs: [] }
+  cheer: { says: 'a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers)', needs: [] },
+  // what one thing does to another, or becomes
+  fight: { says: 'two things rush at each other, clash and spring back, again and again until the scene ends or one of them does something else (cheers, leaves): a battle, a war, a boxing match, two rivals', needs: ['who', 'to'] },
+  change: { says: 'a thing turns into `what` where it stands, so `what` is not one of the things too: a caterpillar into a butterfly, a boy into a man (what: man), one rock into another; with `wears` for a person who becomes somebody else, and `label` for what it is called from then on', needs: ['who', 'what'] },
+  eat: { says: '`who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another)', needs: ['who', 'what'] },
+  pour: { says: 'a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand', needs: ['from', 'to'] },
+  orbit: { says: 'a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus', needs: ['who', 'to'] }
 };
 /** The moves that bring a thing in (it is not there before), and those that take it away (it is not there after). */
 const BRINGS = new Set(['arrive', 'grow']);
 const TAKES = new Set(['leave', 'shrink', 'launch']);
+/** The id of the thing that is gone once move `m` is done: the one that leaves, or the one that is eaten. Undefined for a move that takes nothing away. */
+const takenBy = (m) => (m.do === 'eat' ? m.what : TAKES.has(m.do) ? m.who : undefined);
 /** What falls as the weather does, drawn as the weather is rather than as a picture: rain, snow and confetti, by the names a reel may give them. */
 const WEATHER = {
   rain: ['rain', 'raindrop', 'raindrops', 'rain-drop', 'rain-drops', 'water-drop', 'drop', 'droplet', 'drops'],
@@ -6959,6 +6969,28 @@ const WEATHER = {
 const weatherOf = (name) => {
   const plain = typeof name === 'string' ? name.trim().toLowerCase().replace(/[\s_]+/g, '-') : '';
   return Object.keys(WEATHER).find((kind) => WEATHER[kind].includes(plain)) ?? null;
+};
+/**
+ * What can be poured without a picture of it, by the words that name it, as [colour, the light on it,
+ * its dark edge]: anything else pours in the colours of its own picture.
+ */
+const LIQUIDS = {
+  water: { colours: ['#4aa3df', '#d6f1fd', '#1f4e9c'], words: ['water', 'rain', 'rainwater', 'ice', 'sea'] },
+  milk: { colours: ['#fdf6e3', '#ffffff', '#8fa3b8'], words: ['milk', 'cream', 'yoghurt', 'salt', 'sugar', 'flour'] },
+  tea: { colours: ['#b5651d', '#eebd86', '#5a3218'], words: ['tea', 'teapot', 'broth', 'stock', 'soup'] },
+  coffee: { colours: ['#6b3e1c', '#c99a66', '#2e1a0c'], words: ['coffee', 'chocolate', 'cocoa', 'gravy', 'cola'] },
+  juice: { colours: ['#ff9a2a', '#ffe08a', '#a8541a'], words: ['juice', 'squash', 'lemonade', 'smoothie'] },
+  wine: { colours: ['#a3243f', '#f0a0a8', '#4a0d1e'], words: ['wine', 'blood', 'sauce', 'ketchup'] },
+  oil: { colours: ['#f2c230', '#fff0a8', '#94640f'], words: ['oil', 'honey', 'syrup', 'petrol', 'fuel', 'beer', 'custard', 'batter'] },
+  sand: { colours: ['#dcc48c', '#fbeec8', '#8a6c3c'], words: ['sand', 'grain', 'rice', 'gravel', 'soil'] },
+  concrete: { colours: ['#9aa3ad', '#dfe5ea', '#4a525c'], words: ['concrete', 'cement', 'plaster', 'mortar'] },
+  lava: { colours: ['#ff8c2a', '#ffe08a', '#a3241a'], words: ['lava', 'magma', 'molten'] }
+};
+/** The liquid `name` pours as, however it is written ("Lukewarm water", "orange-juice"), by its last word that names one, or null. */
+const liquidOf = (name) => {
+  if (typeof name !== 'string') return null;
+  for (const word of name.toLowerCase().split(/[^a-z]+/).reverse()) for (const [kind, { words: named }] of Object.entries(LIQUIDS)) if (named.includes(word)) return kind;
+  return null;
 };
 /** The badges a mark can be. */
 const MARKS = ['tick', 'cross', 'question', 'warning', 'lock', 'clock', 'heart', 'star'];
@@ -7032,15 +7064,17 @@ function thingWidth(th, drawn = {}) {
 /**
  * The things on a stage that run into each other, as [left, right] pairs: things side by side
  * may be wide (a house, a bus), so long as they do not. Things in the air pass over those on
- * the ground; a thing with no spot is left out, for the checks to name.
+ * the ground; a thing with no spot is left out, for the checks to name. With the stage's `moves`,
+ * a thing may stand closer to what it eats.
  */
-function crowded(things, drawn = {}) {
+function crowded(things, drawn = {}, moves = []) {
+  const eats = (a, b) => Array.isArray(moves) && moves.some((m) => isPlain(m) && m.do === 'eat' && m.who === a.id && [b.id, b.is].includes(m.what));
   const placed = things.filter((th) => isPlain(th) && Object.hasOwn(SPOTS, th.spot))
     .map((th) => ({ layer: th.up ? 'air' : 'ground', x: SPOTS[th.spot], w: thingWidth(th, drawn), th }));
   const pairs = [];
   for (const a of placed) {
     for (const b of placed) {
-      if (a.layer === b.layer && a.x < b.x && (a.w + b.w) / 2 > b.x - a.x + OVERLAP) pairs.push([a.th, b.th]);
+      if (a.layer === b.layer && a.x < b.x && (a.w + b.w) / 2 > b.x - a.x + (eats(a.th, b.th) || eats(b.th, a.th) ? AT_TABLE : OVERLAP)) pairs.push([a.th, b.th]);
     }
   }
   return pairs;
@@ -7064,7 +7098,7 @@ const DRAWN_NAME = /^[a-z][a-z0-9-]{0,39}$/;
 
 /** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's. */
 const thingDrawing = (th, drawn) => (Array.isArray(th.rows) ? { rows: th.rows, colours: th.colours ?? null } : drawingFor(th, drawn));
-const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again'];
+const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
 /**
  * Everything wrong with a stage picture, as messages for whoever wrote it, beyond its being an
@@ -7103,7 +7137,7 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (taken.has(key)) problems.push(`${where}: "${th.id}" stands where "${taken.get(key).id}" does; give it a spot of its own`);
     else taken.set(key, th);
   });
-  for (const [a, b] of crowded([...taken.values()], drawn)) {
+  for (const [a, b] of crowded([...taken.values()], drawn, p.moves)) {
     const aw = thingWidth(a, drawn), bw = thingWidth(b, drawn);
     problems.push(`picture.things: "${a.id}" and "${b.id}" are too wide to stand ${SPOTS[b.spot] - SPOTS[a.spot] === SPOT_WIDTH ? 'side by side' : 'so close'}; leave a spot between them${aw > SPOT_WIDTH || bw > SPOT_WIDTH ? ', as a wide thing such as a house or a bus needs' : ''}`);
   }
@@ -7116,7 +7150,7 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     const spec = MOVES[m.do];
     if (!spec) { problems.push(`${where}.do must be one of: ${Object.keys(MOVES).join(', ')}`); return; }
     for (const key of Object.keys(m)) if (!MOVE_KEYS.includes(key)) problems.push(`${where}: a move takes ${MOVE_KEYS.join(', ')}, not ${key}`);
-    for (const key of spec.needs) if (m[key] === undefined) problems.push(`${where}: a ${m.do} needs "${key}"`);
+    for (const key of spec.needs) if (m[key] === undefined) problems.push(`${where}: ${/^[aeiou]/.test(m.do) ? 'an' : 'a'} ${m.do} needs "${key}"`);
     for (const key of ['who', 'from', 'on']) if (m[key] !== undefined && !ids.has(m[key])) problems.push(`${where}.${key} must be the id of one of the things (${[...ids].join(', ')})`);
     if (m.to !== undefined) {
       if (m.do === 'walk') { if (!Object.hasOwn(SPOTS, m.to)) problems.push(`${where}.to must be a spot: ${SPOT_NAMES.join(', ')}`); }
@@ -7127,7 +7161,14 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (m.from !== undefined && m.from === m.to) problems.push(`${where}: a ${m.do} goes from one thing to another, not to itself`);
     if (m.do === 'cheer' && m.who === undefined && !p.things.some((th) => isPlain(th) && isSomeone(th))) problems.push(`${where}: a cheer with no "who" is everyone on the stage cheering, and nobody is on it: name the thing that cheers, or put people on the stage`);
     if (m.do === 'crash' && m.who !== undefined && m.who === m.to) problems.push(`${where}: a crash is one thing running into another, not into itself`);
-    if (m.what !== undefined && !(m.do === 'fall' && weatherOf(m.what)) && (typeof m.what !== 'string' || !drawingOf(m.what, drawn) || Object.hasOwn(PEOPLE, m.what))) problems.push(`${where}.what must be a thing in the library or an icon, such as letter or money${own.length ? `, or one of this reel's own drawings (${own.join(', ')})` : ''}`);
+    if (m.do === 'fight' && m.who !== undefined && m.who === m.to) problems.push(`${where}: a fight is between two things, not a thing and itself`);
+    if (m.do === 'orbit' && m.who !== undefined && m.who === m.to) problems.push(`${where}: an orbit is one thing going round another, not round itself`);
+    for (const key of ['wears', 'label']) if (m[key] !== undefined && m.do !== 'change') problems.push(`${where}.${key}: only a change takes ${key}, for what the thing turns into`);
+    if (m.do === 'change') problems.push(...changeProblems(m, where, drawn));
+    else if (m.do === 'eat' && ids.has(m.what)) {
+      if (m.what === m.who) problems.push(`${where}: "${m.who}" cannot eat itself; "what" is what it eats`);
+      else if (p.things.some((th) => isPlain(th) && th.id === m.what && isSomeone(th))) problems.push(`${where}: "${m.what}" is somebody, and nobody is eaten; "what" is food, or an animal's prey`);
+    } else if (m.what !== undefined && !(m.do === 'fall' && weatherOf(m.what)) && !(m.do === 'pour' && liquidOf(m.what)) && (typeof m.what !== 'string' || !drawingOf(m.what, drawn) || Object.hasOwn(PEOPLE, m.what))) problems.push(`${where}.what must be a thing in the library or an icon, such as letter or money${own.length ? `, or one of this reel's own drawings (${own.join(', ')})` : ''}`);
     if (m.with !== undefined && !MARKS.includes(m.with)) problems.push(`${where}.with must be one of: ${MARKS.join(', ')}`);
     if (m.count !== undefined && (!Number.isInteger(m.count) || m.count < 1 || m.count > STAGE_MAX.coins)) problems.push(`${where}.count must be a whole number from 1 to ${STAGE_MAX.coins}`);
     if (m.text !== undefined && (!isText(m.text) || words(m.text) > STAGE_MAX.say)) problems.push(`${where}.text must be ${STAGE_MAX.say} words at most`);
@@ -7137,6 +7178,15 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (m.again !== undefined && typeof m.again !== 'boolean') problems.push(`${where}.again must be true or false`);
   });
   problems.push(...walkProblems(p.moves, taken));
+  return problems;
+}
+
+/** What is wrong with what a change turns its thing into: a person (dressed as `wears` says), or a thing as a stage's things are, and the label it has from then on. */
+function changeProblems(m, where, drawn) {
+  const problems = [], own = Object.keys(thingsOf(drawn)), person = Object.hasOwn(PEOPLE, m.what);
+  if (m.what !== undefined && !person && (typeof m.what !== 'string' || !drawingOf(m.what, drawn))) problems.push(`${where}.what must be what it turns into: a person, a thing in the library or an icon${own.length ? `, or one of this reel's own drawings (${own.join(', ')})` : ''}`);
+  if (m.wears !== undefined && (!person || !Object.hasOwn(WEARS, m.wears))) problems.push(`${where}.wears: only a person wears anything, and it is one of: ${Object.keys(WEARS).join(', ')}`);
+  if (m.label !== undefined && (!isText(m.label) || words(m.label) > STAGE_MAX.label)) problems.push(`${where}.label must be ${STAGE_MAX.label} words at most`);
   return problems;
 }
 
@@ -7150,7 +7200,7 @@ function walkProblems(moves, taken) {
   moves.forEach((m, i) => {
     if (!isPlain(m)) return;
     const from = at.get(m.who);
-    if (TAKES.has(m.do) && from) at.delete(m.who);
+    at.delete(takenBy(m));
     if (m.do !== 'walk' || !from || !Object.hasOwn(SPOTS, m.to)) return;
     const to = `${from.split(' ')[0]} ${m.to}`, there = [...at].find(([id, key]) => key === to && id !== m.who)?.[0];
     if (there) problems.push(`picture.moves[${i}]: "${m.who}" walks to ${m.to}, where "${there}" stands; walk it to a free spot, or have "${there}" leave first`);
@@ -7454,13 +7504,79 @@ const easeOut = (k) => 1 - (1 - k) ** 2;
 const seedOf = (id) => [...String(id)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 
 /** How long each event takes, in seconds. */
-const LASTS = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6 };
+const LASTS = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6, tremble: 0.25, turn: 1.35 };
+/** A round of a fight: they draw back, rush, clash and spring back, and stand a moment before the next. */
+const ROUND = { draw: 0.28, rush: 0.2, clash: 0.24, spring: 0.34, stand: 0.2 };
+const ROUND_LASTS = Object.values(ROUND).reduce((a, b) => a + b, 0);
+/** A meal: the food comes to the mouth, then a bite every so often, then a moment before the next helping. */
+const MEAL = { come: 0.8, first: 1, every: 0.6, bites: 4, rest: 0.8 };
+const MEAL_LASTS = MEAL.first + MEAL.every * (MEAL.bites - 1);
+/** A pour: the thing is lifted over the other, tips, runs, tips back and goes home. */
+const POUR = { lift: 0.7, tip: 0.35, run: 3.4, back: 0.9 };
+const RUNS_FROM = POUR.lift + POUR.tip * 0.7, RUNS_TO = POUR.lift + POUR.tip + POUR.run, POUR_LASTS = RUNS_TO + POUR.back;
+/**
+ * The moment of a move that says what it is, in seconds from its start, which is where it is held
+ * while the picture is held still (px.still in kit.js: less motion asked for, or before Play). At the
+ * end of its scene a fight may be between two blows, and a meal eaten.
+ */
+const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7 };
+/** The moves held at their moment, and what takes a thing away from one (heldStill). */
+const DEEDS = ['fight', 'change', 'eat', 'pour', 'orbit'], OVER = ['walk', 'leave', 'shrink', 'launch', 'break', 'burst', 'crash', 'cheer'];
+/** The moves that end a fight, or an orbit, for the thing that makes them: it does something else with itself from then on. */
+const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'fight', 'orbit', 'cheer', 'eat', 'pour'], orbit: ['walk', 'launch', 'break', 'crash', 'fight', 'orbit', 'pour'] };
+
+/** Thing `th`, where a fight, a pour or an orbit has taken it (its pose's `goes`), for what is drawn on it. */
+function whereItIs(th) {
+  const goes = th?.pose?.goes;
+  if (!goes) return th;
+  const x = th.x + goes.dx, cy = th.cy + goes.dy;
+  if (!th.pose.middle) return { ...th, x, cy, top: th.top + goes.dy };
+  const w = th.w * th.pose.k, h = th.h * th.pose.k;
+  return { ...th, x, cy, w, h, top: cy - h / 2 };
+}
+
+/** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or walking left. */
+const isFlipped = (th) => th.turned ?? (th.flip === true || th.facing === -1);
+
+/**
+ * Whether thing `th` is drawn the other way round to face `other`: a picture the reel brings is of
+ * something that faces left, as every creature in the bank does, and the player's own (a car, a van)
+ * faces right. Nothing for a person, who faces us.
+ */
+const turnedTo = (th, other, drawn) => (isSomeone(th) || other.x === th.x ? undefined : (th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is)) === other.x > th.x);
 
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
 const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
 
-/** Where every thing is at time t: its middle, its box, whether it is there yet, how far it has faded, and what is happening to it (its pose). */
-function layout(t, p, times, drawn) {
+/**
+ * Stage `p` and its moves' times, as it is held still: whoever fights, changes, eats, pours or goes
+ * round something and then does something else, or goes, is held at the first of them, as one
+ * picture cannot show both. Not where somebody else has taken the place they left.
+ */
+function heldStill(p) {
+  const times = moveTimes(p.moves), after = (i, j) => times[j] > times[i] || (times[j] === times[i] && j > i);
+  const taken = (id) => { const th = p.things.find((one) => one.id === id); return !th || p.things.some((o) => o !== th && o.spot === th.spot && (o.up === true) === (th.up === true)) || p.moves.some((m) => m.do === 'walk' && m.who !== id && m.to === th.spot); };
+  const keeps = p.moves.map((m, j) => {
+    const who = m.who ?? m.on;
+    return !OVER.includes(m.do) || who === undefined || taken(who) || !p.moves.some((d, i) => DEEDS.includes(d.do) && after(i, j) && [d.who, d.from, d.to].includes(who));
+  });
+  return { p: { ...p, moves: p.moves.filter((_, j) => keeps[j]) }, times: times.filter((_, j) => keeps[j]) };
+}
+
+/** When whatever move `i` has things `ids` doing is over: the next move (ENDS) in which one of them does something else, or never. */
+function overAt(moves, times, i, ids) {
+  const next = moves.map((m, j) => (times[j] > times[i] && ENDS[moves[i].do].includes(m.do) && [m.who, m.do === 'pour' ? m.from : null, m.do === 'fight' || m.do === 'crash' ? m.to : null].some((id) => ids.includes(id)) ? times[j] : Infinity));
+  return Math.min(Infinity, ...next);
+}
+
+/** The thing on the stage that an eat's `what` is (by its id, or else by what it is), or null for food that is not on it. */
+const eatenOf = (m, things) => (m.what !== m.who && things.get(m.what)) || [...things.values()].find((th) => th.id !== m.who && th.is === m.what) || null;
+
+/**
+ * Where every thing is at time t: its middle, its box, whether it is there yet, how far it has faded, and what is happening to it (its pose).
+ * Held `still`, what is only plain part of the way through is held there (HELD).
+ */
+function layout(t, p, times, drawn, still = false) {
   const things = new Map();
   p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
@@ -7482,7 +7598,21 @@ function layout(t, p, times, drawn) {
     }
     if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, into: m.to });
     if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
+    if (m.do === 'fight' && things.has(m.to) && m.to !== m.who) {
+      const until = overAt(p.moves, times, i, [m.who, m.to]);
+      for (const [one, other] of [[th, m.to], [things.get(m.to), m.who]]) { one.events.push({ do: 'fight', at, until, into: other }); one.turned = turnedTo(one, things.get(other), drawn); }
+    }
+    if (m.do === 'orbit' && things.has(m.to) && m.to !== m.who) th.orbits = { at, until: overAt(p.moves, times, i, [m.who]), to: m.to };
+    if (m.do === 'eat') {
+      const food = eatenOf(m, things);
+      th.events.push({ do: 'eat', at, again: m.again === true && !food });
+      food?.events.push({ do: 'eaten', at });
+      if (food && t >= at) th.turned = turnedTo(th, food, drawn);
+    }
   });
+  // what has turned into something else is that from then on, or part of the way there
+  p.moves.map((m, i) => ({ m, at: times[i] })).filter(({ m, at }) => m.do === 'change' && t >= at).sort((a, b) => a.at - b.at)
+    .forEach(({ m, at }) => { const th = things.get(m.who); if (th) turnInto(th, m, still ? 1 : clamp01((t - at - LASTS.tremble) / LASTS.turn), t - at, things, drawn); });
   for (const th of things.values()) {
     th.x = Math.max(2 + th.w / 2, Math.min(320 - 2 - th.w / 2, th.x));   // never past the picture's edge
     th.top = th.feet - th.h;
@@ -7490,20 +7620,61 @@ function layout(t, p, times, drawn) {
     const grows = th.events.find((e) => e.do === 'grow');
     if (grows) th.grows = grows.at;
   }
-  for (const th of things.values()) th.pose = pose(t, th, things);
+  makeRoom(things);
+  for (const th of things.values()) th.pose = pose(t, th, things, still);
+  for (const th of things.values()) if (th.orbits) orbiting(t, th, things, still);
+  p.moves.forEach((m, i) => {
+    if (m.do !== 'pour' || !things.has(m.from) || !things.has(m.to) || m.from === m.to) return;
+    const from = things.get(m.from), began = t >= times[i];
+    if (!began && from.turned !== undefined) return;
+    const to = things.get(m.to), pours = pouring(from, to, began ? (still ? HELD.pour : t - times[i]) : 0, t >= to.from && to.pose.shown);
+    from.turned = pours.flip ?? from.turned;   // its spout is towards what it pours into before it is lifted, and once it is put down
+    if (!began) return;
+    from.pours = pours;
+    if (pours.pose) Object.assign(from.pose, pours.pose, { goes: { dx: pours.pose.dx, dy: pours.pose.dy } });
+  });
   return things;
+}
+
+/** How wide a thing may be drawn where `th` stands before it runs into another there, or off the picture, or `least` if that is more. */
+function roomAt(th, things, least) {
+  const beside = [...things.values()].filter((o) => o !== th && o.up === th.up && o.x !== th.x).map((o) => 2 * (Math.abs(o.x - th.x) - o.w / 2) + OVERLAP);
+  return Math.max(least, Math.min(316, ...beside));
+}
+
+/** A drawing's rows with `cols` letters across, or as they are where they are no wider: for one that would run into what stands beside it. */
+function narrowed(rows, cols) {
+  const wide = Math.max(...rows.map((r) => r.length)), k = cols / wide;
+  if (k >= 1) return rows;
+  return Array.from({ length: Math.max(1, Math.round(rows.length * k)) }, (_, j) => Array.from({ length: Math.max(1, Math.floor(cols)) }, (__, i) => rows[Math.min(rows.length - 1, Math.floor((j + 0.5) / k))][Math.min(wide - 1, Math.floor((i + 0.5) / k))] ?? '.').join(''));
+}
+
+/**
+ * Makes thing `th` what move `m` turns it into, `k` of the way there (0 to 1): what it is drawn
+ * from, its box, which goes from the one size to the other, and its label. What it was is kept in
+ * `was`, for the turning itself. A person who turns into a person keeps their own skin and hair,
+ * and their label where the change gives no other; anything else loses a label it no longer is.
+ */
+function turnInto(th, m, k, since, things, drawn) {
+  const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears };
+  const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
+  const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
+  Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });
+  if (k >= 0.5) th.label = m.label ?? (someone && Object.hasOwn(PEOPLE, m.what) ? th.label : undefined);
 }
 
 /**
  * What is happening to thing `th` at time t, from its events: how far it is moved (dx, dy),
  * how big it is drawn (k, 1 as it is), how far it is turned (angle), how far it has broken
  * (broken, 0 to 1, or null), whether it is shaking, and whether it is seen at all, and its label.
+ * Where a fight, a pour or an orbit takes it somewhere, `goes` is how far, for the badge, glow or steam on it to go too.
  */
-function pose(t, th, things) {
+function pose(t, th, things, still = false) {
   const out = { dx: 0, dy: 0, k: 1, angle: 0, broken: null, shaking: false, shown: true, labelled: true };
   const f = Math.floor(t * 30), jitter = (amp, salt = 0) => Math.round((noise(f * 7 + th.index * 13 + salt) * 2 - 1) * amp);
   for (const e of th.events) {
-    const since = t - e.at;
+    const since = still && t >= e.at && t < (e.until ?? Infinity) ? HELD[e.do] ?? t - e.at : t - e.at;
     if (e.do === 'grow') {
       if (since < 0) { out.shown = false; out.labelled = false; continue; }
       out.k *= easeOut(clamp01(since / LASTS.grow));
@@ -7547,9 +7718,440 @@ function pose(t, th, things) {
       out.k *= 1 + 0.16 * Math.max(bump(0.06), 0.7 * bump(0.3));
     } else if (e.do === 'cheer') {
       out.dy -= Math.round(Math.abs(Math.sin(since * Math.PI * 2.2 + th.index * 0.9)) * 10);
+    } else if (e.do === 'fight') {
+      const at = blow(th, things.get(e.into), since, e.until - e.at, things);
+      if (!at) continue;
+      const x = out.dx;
+      // drawn back, and leaning, no further than the picture's edge
+      const dx = at.dx + (at.clash ? jitter(2, 4) : 0), least = 2 + th.w / 2 - th.x, most = 318 - th.w / 2 - th.x;
+      out.dx += Math.round(Math.max(Math.min(least, 0), Math.min(Math.max(most, 0), dx))); out.dy += at.dy;
+      const left = th.x + out.dx - th.w / 2;
+      out.lean = Math.round(Math.max(Math.min(0, -left / th.sc), Math.min(Math.max(0, (320 - left - th.w) / th.sc), at.lean)));
+      out.goes = { dx: out.dx - x, dy: at.dy };
+    } else if (e.do === 'eat') {
+      // it dips to each bite, and a creature bites into what it eats, which stays where it is
+      const now = e.again ? since % (MEAL_LASTS + MEAL.rest) : since, bite = (now - MEAL.first) / MEAL.every;
+      if (bite > -0.5 && bite < MEAL.bites - 0.5) {
+        const near = Math.max(0, 1 - Math.abs(bite - Math.round(bite)) / 0.3), far = isSomeone(th) ? 2 : 6, dip = { dx: Math.round(mouthOf(th).side * far * near), dy: Math.round((far / 2 + 1) * near) };
+        out.dx += dip.dx; out.dy += dip.dy;
+        if (!isSomeone(th)) out.dip = dip;
+      }
+    } else if (e.do === 'eaten') { out.shown = false; out.labelled = false; }
+  }
+  if (th.was && th.was.since < LASTS.tremble) out.dx += jitter(1, 5);
+  return out;
+}
+
+/** Where two things whose near sides are at `a` and `b` meet: half way, or in the middle of the widest gap that `others`, standing between them, leave. */
+function meeting(a, b, others) {
+  const [from, to] = [Math.min(a, b), Math.max(a, b)], between = others.filter((o) => o.x > from && o.x < to).sort((one, two) => one.x - two.x);
+  const edges = [from, ...between.flatMap((o) => [o.x - o.w / 2, o.x + o.w / 2]), to], gaps = [];
+  for (let i = 0; i < edges.length; i += 2) gaps.push([edges[i], edges[i + 1]]);
+  const [left, right] = gaps.reduce((best, gap) => (gap[1] - gap[0] > best[1] - best[0] ? gap : best));
+  return (left + right) / 2;
+}
+
+/**
+ * Where thing `th` is, `since` seconds into its fight with `other`, which goes on for `lasts`: how
+ * far it is moved, how far it leans (in letters at its top, the way it faces its rival), how hard
+ * it clashes (`clash`, 0 to 1, or null) and where they meet; null once the fight is over, which is
+ * after the round it was in. They meet half way between them, each coming as far as the other, or clear of what stands there.
+ */
+function blow(th, other, since, lasts, things) {
+  const rounds = Math.max(1, Math.ceil(lasts / ROUND_LASTS - 0.35)), now = since % ROUND_LASTS;
+  if (!other || since >= rounds * ROUND_LASTS) return null;
+  const dir = Math.sign(other.x - th.x) || (th.index < other.index ? 1 : -1), { draw, rush, clash, spring } = ROUND;
+  const meet = meeting(th.x + (dir * th.w) / 2, other.x - (dir * other.w) / 2, [...things.values()].filter((o) => o !== th && o !== other && (o.up === th.up || o.up === other.up))), reach = meet - dir * (th.w / 2 + 2) - th.x, level = (th.feet + other.feet) / 2 - th.feet;
+  const back = 9, at = { dx: 0, dy: 0, lean: 0, clash: null, meet: { x: meet, y: Math.max(th.top, other.top) + level * (th.top > other.top ? 1 : -1) + Math.min(th.h, other.h) * 0.36 } };
+  if (now < draw) { const k = easeOut(now / draw); at.dx = -dir * back * k; at.lean = -dir * 2 * k; }
+  else if (now < draw + rush) { const k = ((now - draw) / rush) ** 2; at.dx = -dir * back * (1 - k) + reach * k; at.dy = level * k; at.lean = dir * 3; }
+  else if (now < draw + rush + clash) { at.dx = reach; at.dy = level; at.lean = dir; at.clash = (now - draw - rush) / clash; }
+  else if (now < draw + rush + clash + spring) {
+    // sprung back off each other, in a hop
+    const k = (now - draw - rush - clash) / spring;
+    at.dx = reach * (1 - easeOut(k)) - dir * 6 * Math.sin(k * Math.PI); at.dy = level * (1 - k) - Math.sin(k * Math.PI) * 9; at.lean = -dir * 3 * (1 - k);
+  }
+  return { ...at, dx: Math.round(at.dx), dy: Math.round(at.dy), lean: Math.round(at.lean) };
+}
+
+/**
+ * Where a thing's mouth is and which side of it its food is held, as { x, y, side, face }: a
+ * person's is where their face has one (`face`), a creature that faces us (the same on both
+ * sides) has it in the middle, and any other is drawn from the side, as the bank's are, facing left unless it
+ * is turned round: its mouth is what is furthest forward of the top of it.
+ */
+function mouthOf(th) {
+  const flip = isFlipped(th), toMiddle = th.x > 200 ? -1 : 1;
+  if (!th.drawing) return { x: th.x, y: th.feet - th.w / 2 + 3, side: toMiddle, face: false };
+  const { sc } = th, { rows } = th.drawing, cols = Math.max(...rows.map((r) => r.length)), left = th.x - th.w / 2;
+  const at = (i, j) => ({ x: left + (flip ? cols - 1 - i + 0.5 : i + 0.5) * sc, y: th.top + (j + 0.5) * sc });
+  if (Object.hasOwn(PEOPLE, th.is)) {
+    // as far up from the feet as it is on the person under what they wear, which may add rows over the head
+    const own = PEOPLE[th.is].rows, lips = own.findIndex((r) => r.includes('R')), under = own.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - own.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
+    const open = row.indexOf('SRS'), skin = [...row].flatMap((ch, i) => (ch === 'S' ? [i] : [])), i = open >= 0 ? open + 1 : skin.length ? (skin[0] + skin.at(-1)) / 2 : (cols - 1) / 2;
+    return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
+  }
+  const filled = (i, j) => rows[j]?.[i] !== undefined && rows[j][i] !== '.' && rows[j][i] !== ' ';
+  let same = 0, all = 0;
+  rows.forEach((r, j) => { for (let i = 0; i < cols; i++) if (filled(i, j)) { all++; if (rows[j][cols - 1 - i] === r[i]) same++; } });
+  if (same / all > 0.8) return { ...at((cols - 1) / 2, Math.round(rows.length * 0.55)), side: toMiddle, face: false };
+  const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [[...r].findIndex((_, i) => filled(i, j)), j]).filter(([i]) => i >= 0);
+  const first = Math.min(...forward.map(([i]) => i)), level = forward.filter(([i]) => i <= first + 1).map(([, j]) => j);
+  return { ...at(first, Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip ? 1 : -1, face: false };
+}
+
+/** How big a thing that goes round `centre` is drawn, 1 as it is: smaller than what it goes round. */
+const orbitScale = (th, centre) => Math.max(0.45, Math.min(1, (0.62 * Math.max(centre.w, centre.h)) / Math.max(th.w, th.h)));
+
+/** Stands what another thing goes round further in from the picture's edge, all scene long, so there is room to go round it, as far as what stands beside it lets it. */
+function makeRoom(things) {
+  for (const th of things.values()) {
+    const centre = things.get(th.orbits?.to);
+    if (!centre || centre.orbits || centre.walking) continue;
+    const need = Math.min(160, centre.w / 2 + th.w * orbitScale(th, centre) + 8), to = Math.max(need, Math.min(320 - need, centre.x)), dir = Math.sign(to - centre.x);
+    const free = [...things.values()].filter((o) => o !== centre && o.up === centre.up && (o.x - centre.x) * dir > 0).map((o) => Math.abs(o.x - centre.x) - (o.w + centre.w) / 2);
+    centre.x += dir * Math.round(Math.max(0, Math.min(Math.abs(to - centre.x), ...free)));
+  }
+}
+
+/**
+ * Moves `th` round what it orbits (its `orbits`), after everything else is placed: from its own
+ * spot it joins a path as wide as it stands from the other thing, clear of it and inside the
+ * picture, seen from a little above, so it goes across in front and back behind, a little smaller
+ * there. What it goes round may be going round something else. Leaves the path in `th.orbits.path`.
+ */
+function orbiting(t, th, things, still, asked = new Set()) {
+  const o = th.orbits, centre = things.get(o.to), since = t - o.at;
+  if (since < 0 || o.path || asked.has(th.id)) return;
+  if (centre.orbits) orbiting(t, centre, things, still, asked.add(th.id));
+  const over = clamp01((t - o.until) / 0.3);
+  if (over >= 1) return;
+  const small = orbitScale(th, centre), half = (th.w * small) / 2;
+  // room at the picture's edge for whatever goes round it in its turn
+  const around = Math.max(0, ...[...things.values()].filter((o) => o !== th && o.orbits?.to === th.id).map(() => 0.62 * Math.max(th.w, th.h) * small + 8));
+  const cx = centre.x + centre.pose.dx, cy = centre.cy + centre.pose.dy, clear = (centre.w * centre.pose.k) / 2 + half + 5, wide = centre.orbits?.path ? clear : Math.max(clear, Math.abs(centre.x - th.x));
+  const [left, right] = [cx, 320 - cx].map((room) => Math.max(clear * 0.75, Math.min(wide, room - half - 3 - around))), tall = Math.max(10, Math.min(wide * 0.34, centre.h * 0.3 + 8));
+  const starts = th.x >= centre.x ? 0 : Math.PI, lap = Math.max(3, Math.min(7, 3.4 * (wide / 62) ** 0.8));
+  const angle = still ? (starts ? Math.PI - 0.75 : 0.75) : starts + (2 * Math.PI * since) / lap, cos = Math.cos(angle), sin = Math.sin(angle);
+  const join = still ? 1 : easeOut(clamp01(since / 0.7)) * (1 - over), k = small * (0.88 + 0.12 * sin);
+  o.path = { cx, cy, left, right, tall, shown: join };
+  o.behind = sin < 0;
+  const goes = { dx: Math.round((cx + cos * (cos > 0 ? right : left) - th.x) * join), dy: Math.round((cy + sin * tall - th.cy) * join) };
+  th.pose.dx += goes.dx;
+  th.pose.dy += goes.dy;
+  th.pose.goes = goes;
+  th.pose.k *= 1 + (k - 1) * join;
+  th.pose.middle = true;
+}
+
+/** The jug a person pours from. */
+const JUG = { rows: ['kkkkkkk....', 'kwwwwwwkkk.', '.kwwwwwk..k', '.kbbbbbk..k', '.kwwwwwk..k', '.kbbbbbkkk.', 'kwwwwwwwk..', 'kwwwwwwek..', 'kwwwwwwek..', 'kwwwwwwek..', '.kweeeek...', '..kkkkk....'] };
+/**
+ * Which rows of a vessel's drawing fill, as [the top one, the bottom one]: from a little under its
+ * rim to its own bottom, which is a line of ink with more under it where it stands on a saucer or on feet.
+ */
+function insideOf(rows) {
+  const body = bodyOf(rows), used = (r) => /[^. ]/.test(r), first = body.findIndex(used), last = body.findLastIndex(used);
+  let bottom = last;
+  for (let j = Math.ceil(first + (last - first) * 0.55); j < last; j++) if (/^[.k ]*k{3}[.k ]*$/.test(body[j])) { bottom = j; break; }
+  return [Math.min(bottom, first + 2), bottom];
+}
+/** What runs where it is, without being tipped up, by the words of its name. */
+const RUNS = ['tap', 'taps', 'faucet', 'hose', 'pipe', 'hosepipe', 'nozzle', 'shower', 'pump', 'spout', 'dispenser', 'gutter', 'cloud'];
+/** What holds what is poured into it, by the words of its name: it is seen to fill. Anything else is wetted, and what runs off it gathers round it. */
+const HOLDS = ['glass', 'cup', 'teacup', 'mug', 'bowl', 'bucket', 'pail', 'jug', 'pitcher', 'bath', 'bathtub', 'sink', 'basin', 'bottle', 'pan', 'saucepan', 'pot', 'kettle', 'teapot', 'cauldron', 'vase', 'tank', 'barrel', 'jar',
+  'flask', 'beaker', 'tube', 'trough', 'tub', 'pool', 'container', 'box', 'carton', 'tin', 'vat', 'goblet', 'mould', 'dish', 'pint', 'battery', 'cistern', 'reservoir', 'dam', 'lake', 'sea', 'pond'];
+/** Whether any word of what a thing is, or is called on its stage, is one of `named`. */
+const calledOneOf = (th, named) => [th.is, th.id].some((name) => typeof name === 'string' && name.toLowerCase().split(/[^a-z]+/).some((word) => named.includes(word)));
+
+/** A drawing's largest piece, worked out once: a kettle without the steam over it, a tap without its drip, which would hang in the air as it tipped. */
+const bodies = new WeakMap();
+function bodyOf(rows) {
+  if (bodies.has(rows)) return bodies.get(rows);
+  const piece = new Map(), sizes = [], key = (i, j) => j * 1000 + i, filled = (i, j) => rows[j]?.[i] !== undefined && rows[j][i] !== '.' && rows[j][i] !== ' ';
+  rows.forEach((r, j) => [...r].forEach((_, i) => {
+    if (!filled(i, j) || piece.has(key(i, j))) return;
+    const n = sizes.push(0) - 1, next = [[i, j]];
+    piece.set(key(i, j), n);
+    while (next.length) {
+      const [a, b] = next.pop();
+      sizes[n]++;
+      for (let y = b - 1; y <= b + 1; y++) for (let x = a - 1; x <= a + 1; x++) if (filled(x, y) && !piece.has(key(x, y))) { piece.set(key(x, y), n); next.push([x, y]); }
+    }
+  }));
+  const largest = sizes.indexOf(Math.max(...sizes)), body = rows.map((r, j) => [...r].map((ch, i) => (piece.get(key(i, j)) === largest ? ch : '.')).join(''));
+  bodies.set(rows, body);
+  return body;
+}
+
+/** What has a long handle and no spout, by the words of its name: it is poured from the other side. */
+const LONG_HANDLED = ['pan', 'saucepan', 'skillet', 'wok', 'ladle', 'spoon', 'scoop', 'dipper', 'shovel', 'spade'];
+
+/**
+ * Which side of a drawing its spout is on (-1 left, 1 right): the side away from its handle, which
+ * is a hole seen through it (a jug, a teapot), or else the side that ends in something thin (a
+ * watering can's rose), which on a pan (`handled`) is the handle. 0 for one with neither, such as a bottle.
+ */
+const spouts = new WeakMap();
+function spoutOf(rows, handled = false) {
+  if (spouts.has(rows)) return spouts.get(rows);
+  const cols = Math.max(...rows.map((r) => r.length)), open = new Set(), next = [], empty = (i, j) => (rows[j]?.[i] ?? '.') === '.';
+  const visit = (i, j) => { if (i < -1 || j < -1 || i > cols || j > rows.length || !empty(i, j) || open.has(j * 1000 + i)) return; open.add(j * 1000 + i); next.push([i, j]); };
+  visit(-1, -1);
+  while (next.length) { const [i, j] = next.pop(); visit(i - 1, j); visit(i + 1, j); visit(i, j - 1); visit(i, j + 1); }
+  const holes = rows.flatMap((_, j) => Array.from({ length: cols }, (__, i) => i).filter((i) => empty(i, j) && !open.has(j * 1000 + i)));
+  const at = holes.reduce((a, b) => a + b, 0) / holes.length - (cols - 1) / 2, ends = [0, 1].map((end) => rows.reduce((sum, r) => sum + [...r.padEnd(cols, '.')].filter((ch, i) => ch !== '.' && (end ? cols - 1 - i : i) < cols * 0.2).length, 0));
+  const thin = Math.min(...ends) < Math.max(...ends) * 0.55 ? (ends[0] < ends[1] ? -1 : 1) : 0, side = holes.length > 1 && Math.abs(at) > cols * 0.2 && !handled ? -Math.sign(at) : handled ? -thin : thin;
+  spouts.set(rows, side);
+  return side;
+}
+
+/**
+ * How thing `from` pours into (or over) `to`, `since` seconds after it began: its pose, or the jug
+ * a person pours from; where the stream leaves it (`lip`) and lands (`falls`); and how far it has
+ * got: whether it runs, and how full `to` is (`level`, 0 to 1). It is lifted over the other and
+ * tipped towards it, drawn smaller where it would leave the picture, until its lip is over it; a
+ * tap is not tipped, and what is too big to lift (a dam, a lorry) runs from its side where it stands.
+ */
+function pouring(from, to, since, seen = true) {
+  const jug = isSomeone(from) || ['people', 'children'].includes(from.is) || !from.drawing, rows = jug ? JUG.rows : from.drawing.rows, body = bodyOf(rows), sc = jug ? 3 : from.sc;
+  const cols = Math.max(...rows.map((r) => r.length)), high = rows.length, tx = to.x + to.pose.dx, top = to.top + to.pose.dy, holds = seen && Boolean(to.drawing) && calledOneOf(to, HOLDS);
+  const spout = spoutOf(body, calledOneOf(from, LONG_HANDLED)), turned = !jug && isFlipped(from), dir = Math.sign(tx - from.x) || (spout ? spout * (turned ? -1 : 1) : 1);
+  const runs = since >= RUNS_FROM && since < RUNS_TO, level = clamp01((since - RUNS_FROM - 0.3) / (POUR.run - 0.6));
+  const [rim, floor] = holds ? insideOf(to.drawing.rows) : [0, 0], fills = holds ? floor - Math.round(level * (floor - rim)) : 0, surface = top + fills * to.sc;
+  const grown = seen ? Math.min(1, to.pose.k) : 0;   // nothing to pour on until it has grown: it lands on the ground there, and then on as much as there is of it
+  const falls = { x: tx, y: Math.round(holds ? surface : grown < 1 ? to.feet - 3 - to.h * grown * 0.8 : top + Math.min(6, to.h * 0.2)) }, out = { since, runs, level, holds, whole: grown === 1, fills, floor, falls, jug: null, pose: null };
+  if (!jug && !calledOneOf(from, RUNS) && (cols > 24 || high > 20 || from.size === 'big')) {
+    const x = from.x + dir * (from.w / 2 - 3), y = from.top + from.h * 0.4;
+    // a thing taller than where it runs from is wetted on its side
+    if (y > falls.y - 6) { falls.x = tx - dir * to.w * 0.3; falls.y = Math.round(Math.max(falls.y, y + (to.feet - y) * 0.6)); }
+    return { ...out, lip: Math.abs(tx - from.x) < 10 ? { x: from.x, y: from.feet - 4 } : { x, y } };
+  }
+  const flip = out.flip = spout && spout * (turned ? -1 : 1) !== dir ? !turned : turned, tips = jug || !calledOneOf(from, RUNS), lean = tips ? dir * (spout ? 0.62 : 1.05) : 0, ax = Math.floor(cols / 2), ay = Math.floor(high / 2);
+  // where each letter of it is, tipped, from its middle: the lip is the one furthest forward (or, of a tap, lowest), and how far it reaches over that
+  const cells = [], cos = Math.cos(lean), sin = Math.sin(lean);
+  body.forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== '.' && ch !== ' ') { const x = (flip ? r.length - 1 - i : i) + 0.5 - ax, y = j + 0.5 - ay; cells.push([cos * x - sin * y, sin * x + cos * y]); } }));
+  const lip = cells.reduce((best, cell) => ((tips ? cell[0] * dir - best[0] * dir || best[1] - cell[1] : cell[1] - best[1] || cell[0] * dir - best[0] * dir) > 0 ? cell : best));
+  // high enough that what hangs below its lip is clear of what it pours into
+  const heights = cells.map(([, y]) => y), over = lip[1] - Math.min(...heights), under = Math.max(...heights) - lip[1];
+  let gap = Math.max(Math.min(top, 26), top - 14 - Math.min(18, under * sc * 0.45)), k = Math.max(0.5, Math.min(1, (gap - 2) / ((over + 1) * sc)));
+  if (from.up && from.label && gap + under * k * sc > from.feet) {
+    // up in the air, and no lower than it is, or it would lie over its own label
+    k = Math.max(0.5, Math.min(1, (from.feet - 2) / ((over + under + 1) * sc)));
+    gap = from.feet - under * k * sc;
+  }
+  const lipAt = { x: tx - dir * 5, y: Math.max(8, gap) }, go = (x) => x * x * (3 - 2 * x);
+  const home = go(clamp01((since - RUNS_TO - 0.25) / (POUR.back - 0.25))), lifted = go(clamp01(since / POUR.lift)) * (1 - home), tipped = clamp01((since - POUR.lift) / POUR.tip) * (1 - clamp01((since - RUNS_TO) / 0.3));
+  // its middle, for its lip to be there
+  const x = lipAt.x - lip[0] * k * sc, y = lipAt.y - lip[1] * k * sc;
+  out.lip = lipAt;
+  if (jug) {
+    delete out.flip;
+    const hand = { x: from.x + dir * (from.w / 2 + 4), y: from.top + from.h * 0.55 };
+    if (since < POUR_LASTS) out.jug = { rows, x: Math.round(hand.x + (x - hand.x) * lifted), y: Math.round(hand.y + (y - hand.y) * lifted), k: k * clamp01(since / 0.2) * (1 - clamp01((home - 0.8) / 0.2)), angle: lean * tipped, ax, ay, flip };
+    return out;
+  }
+  if (lifted === 0 && since > POUR.lift) return out;
+  const cx = from.x - from.w / 2 + ax * sc, cy = from.top + ay * sc;
+  out.pose = { dx: Math.round((x - cx) * lifted), dy: Math.round((y - cy) * lifted), k: 1 + (k - 1) * lifted, angle: lean * tipped, flip, middle: true, rows: body };
+  return out;
+}
+
+/** A colour (#rrggbb) made lighter (`by` over 0) or darker, by that much of the way to white or black. */
+const shaded = (colour, by) => `#${[1, 3, 5].map((i) => { const v = parseInt(colour.slice(i, i + 2), 16); return Math.round(by > 0 ? v + (255 - v) * by : v * (1 + by)).toString(16).padStart(2, '0'); }).join('')}`;
+
+/** The colour there is most of in a drawing, its outline apart, as #rrggbb. */
+function mainColour({ rows, colours }) {
+  const seen = new Map();
+  for (const ch of rows.join('')) if (ch !== '.' && ch !== ' ' && ch !== 'k') seen.set(ch, (seen.get(ch) ?? 0) + 1);
+  const most = [...seen].sort((a, b) => b[1] - a[1])[0]?.[0], hex = String(colours?.[most] || PALETTE[most] || CREAM);
+  return hex.length === 4 ? `#${[...hex.slice(1)].map((c) => c + c).join('')}` : hex;
+}
+
+/** What is poured, as [its colour, the light on it, its edge]: a liquid's (LIQUIDS), or else those of the picture of it; where nothing says, what thing `from` is named for (a milk carton), or water. */
+function poured(what, from, drawn) {
+  const liquid = liquidOf(what) ?? (what === undefined ? liquidOf(from.is) ?? 'water' : null), drawing = liquid ? null : drawingOf(what, drawn);
+  if (!drawing) return LIQUIDS[liquid ?? 'water'].colours;
+  const colour = mainColour(drawing);
+  return [colour, shaded(colour, 0.5), shaded(colour, -0.5)];
+}
+
+/** Draws a pour (pouring) over thing `to`: how full it is, or how wet, then the stream, its splash, and the jug if a person pours. */
+function drawPour(t, px, to, pour, [colour, light, edge]) {
+  const { since, runs, level, holds, whole, fills, floor, falls, lip } = pour, left = Math.round(to.x - to.w / 2) + to.pose.dx, top = to.top + to.pose.dy, feet = to.feet + to.pose.dy;
+  const done = since - RUNS_TO, head = clamp01((since - RUNS_FROM) / 0.25), tail = clamp01(done / 0.2);
+  if (level > 0 && holds) {
+    // inside it, up to the level: every letter of it but its outline, and the top of it lit
+    const { rows } = to.drawing, { sc } = to, flip = isFlipped(to);
+    for (let j = fills; j < floor; j++) for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][flip ? rows[j].length - 1 - i : i];
+      if (ch !== '.' && ch !== ' ' && ch !== 'k') px.rect(j === fills ? light : `${colour}d9`, left + i * sc, top + j * sc, sc, sc);
+    }
+  } else if (level > 0 && !to.up) {
+    // what runs off it gathers round its feet, wider and wider
+    const wide = Math.round((to.w / 2 + 14) * easeOut(level));
+    for (const [c, x, y, w, h] of [[edge, wide, 3, 2 * wide, 1], [edge, wide + 2, -2, 2 * wide + 4, 5], [colour, wide, -2, 2 * wide, 4], [light, Math.round(wide * 0.7), -1, Math.round(wide * 0.5), 1]]) px.rect(c, Math.round(to.x) + to.pose.dx - x, feet + y, w, h);
+  }
+  if (!holds && whole && runs && to.drawing) {
+    // and runs down it as it goes
+    const { rows } = to.drawing, { sc } = to, cols = Math.round(to.w / sc);
+    for (let n = 0; n < 7; n++) {
+      const i = Math.floor(cols * (0.2 + 0.6 * noise(n * 7.7))), j = Math.floor((((since * 1.6 + noise(n * 3.1)) % 1)) * rows.length);
+      for (let d = 0; d < 3; d++) if ((rows[j + d]?.[i] ?? '.') !== '.') px.rect(d === 2 ? light : colour, left + i * sc, top + (j + d) * sc, sc, sc);
     }
   }
-  return out;
+  if (head > 0 && tail < 1) {
+    // out of the lip and down, in an arc: its edge, then the stream, then the light running down it
+    const many = Math.max(2, Math.ceil(Math.max(Math.abs(falls.x - lip.x), falls.y - lip.y))), at = (n) => { const k = n / many; return [Math.round(lip.x + (falls.x - lip.x) * Math.min(1, k * 1.5)), Math.round(lip.y + (falls.y - lip.y) * k ** 1.6)]; };
+    const first = Math.floor(many * tail), last = Math.ceil(many * head);
+    for (let n = first; n <= last; n++) { const [x, y] = at(n); px.rect(edge, x - 3, y - 1, 7, 3); }
+    for (let n = first; n <= last; n++) { const [x, y] = at(n); px.rect(colour, x - 2, y - 1, 5, 3); }
+    for (let n = first; n <= last; n++) { const [x, y] = at(n); if ((((n - t * 60) % 14) + 14) % 14 < 6) px.rect(light, x - 1, y, 2, 2); }
+    if (head === 1) for (let n = 0; n < 6; n++) {
+      // drops thrown out where it lands, low, or it would look like a fountain
+      const life = (since * 2.6 + n / 6) % 1, side = n % 2 ? 1 : -1, x = falls.x + side * (4 + life * (8 + n * 1.5)), y = falls.y + 1 - Math.sin(life * Math.PI) * (2 + n * 0.5);
+      px.rect(edge, Math.round(x) - 1, Math.round(y) - 1, 4, 4); px.rect(n % 3 ? colour : light, Math.round(x), Math.round(y), 2, 2);
+    }
+  }
+  if (pour.jug) { const { rows, x, y, k, angle, ax, ay, flip } = pour.jug; warped(px, rows, x - ax * 3, y - ay * 3, 3, flip, null, k, angle, ax, ay); }
+}
+
+/**
+ * Draws a meal's food, `rows`, at a mouth, `eaten` of the way through (0 to 1) from the side the
+ * mouth is on (`side`, the way the food lies from it), which is `level` down it (0 its top, 1 its
+ * foot): what is left of it, a round bite out of it there, with the bite's edge `pale`.
+ */
+function bitten(px, rows, colours, x, y, sc, k, side, eaten, level, pale) {
+  const cols = Math.max(...rows.map((r) => r.length)), w = Math.max(1, Math.round(cols * k)), h = Math.max(1, Math.round(rows.length * k));
+  const round = Math.max(4, h * 0.7), deep = Math.min(4, (1 - eaten) * w * 0.7);
+  for (let j = 0; j < h; j++) {
+    // the bite is round, as far up and down as a mouth is, and less has gone above and below it
+    const v = (j + 0.5 - level * h) / round, edge = eaten > 0 ? eaten * w - deep * 0.5 + deep * Math.max(0, 1 - v * v) : 0;
+    for (let i = 0; i < w; i++) {
+      const near = side > 0 ? i : w - 1 - i, ch = rows[Math.min(rows.length - 1, Math.floor((j + 0.5) / k))][Math.min(cols - 1, Math.floor((i + 0.5) / k))] ?? '.';
+      if (ch === '.' || ch === ' ' || near + 0.5 < edge + (ch === 'k' && eaten > 0 ? 1 : 0)) continue;   // nor is its outline left sticking out
+      px.rect(eaten > 0 && near - 0.5 < edge && ch !== 'k' ? pale : colours?.[ch] || PALETTE[ch] || ch, x + i * sc, y + j * sc, sc, sc);
+    }
+  }
+}
+
+/** The crumbs of food of `colour`, three shades of it: of anything red, a crust's, so that nothing eaten bleeds. */
+function crumbsOf(colour) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+  return r > 90 && r > 1.6 * g && r > 1.6 * b ? ['#e8c98a', LIGHT, '#a8703a'] : [shaded(colour, 0.35), shaded(colour, 0.7), shaded(colour, -0.2)];
+}
+
+/** Draws thing `th` eating (an eat, `since` seconds in): the food coming to its mouth, from where it stands (`food`) or from the hand, and going in bites, with crumbs. */
+function drawMeal(px, th, m, since, food, drawn, look) {
+  const now = m.again && !food ? since % (MEAL_LASTS + MEAL.rest) : since, drawing = food ? food.drawing : drawingOf(m.what, drawn);
+  if (!drawing || now > MEAL_LASTS + 0.7) return;
+  const { rows } = drawing, cols = Math.max(...rows.map((r) => r.length)), mouth = mouthOf(th), { side } = mouth;
+  const mx = mouth.x + th.pose.dx - (th.pose.dip?.dx ?? 0), my = mouth.y + th.pose.dy - (th.pose.dip?.dy ?? 0);
+  // no bigger than a good mouthful or four: as small things are drawn, two picture pixels to one of its own, once it is that small
+  const small = Math.min(2, px.clamp(th.h * (isSomeone(th) ? 0.6 : 0.8), 26, 40) / Math.max(cols, rows.length * 0.9)), come = clamp01(now / MEAL.come), eased = come * come * (3 - 2 * come);
+  const size = food ? food.sc + (small - food.sc) * eased : small * clamp01(now / 0.2), sc = size > 2 ? food.sc : 2, k = size / sc;
+  if (k <= 0.05) return;
+  const bites = Math.max(0, Math.min(MEAL.bites, Math.floor((now - MEAL.first) / MEAL.every) + 1)), w = Math.round(cols * k) * sc, h = Math.round(rows.length * k) * sc;
+  // what is left of it is brought up to the mouth again before the next bite
+  const last = MEAL.first + (bites - 1) * MEAL.every, up = bites ? bites - 1 + clamp01((now - last - 0.15) / 0.3) : 0, near = mx + side * (mouth.face ? 3 : th.drawing ? 1 : 6) - side * (up / MEAL.bites) * w;
+  const above = Math.round(mouth.face ? px.clamp(h * 0.5, 3, 8) : h / 2), there = [near + (side > 0 ? 0 : -w), my - above + 1], here = food ? [food.x + food.pose.dx - w / 2, food.cy + food.pose.dy - h / 2] : [mx + side * 16 - w / 2, th.feet - th.h * 0.3 - h / 2];
+  const x = Math.round(here[0] + (there[0] - here[0]) * eased), y = Math.round(here[1] + (there[1] - here[1]) * eased - Math.sin(come * Math.PI) * (food ? 14 : 0));
+  const until = (MEAL.first + bites * MEAL.every - now) / MEAL.every;
+  if (mouth.face && bites < MEAL.bites && come > 0.6 && until < 0.45) { px.rect(INK, Math.round(mx - 4), Math.round(my - 3), 9, 8); px.rect(RED, Math.round(mx - 2), Math.round(my), 5, 3); }   // it opens for the next bite
+  if (bites < MEAL.bites) bitten(px, rows, drawing.colours ?? null, px.clamp(x, 1 - (side > 0 ? 0 : (bites / MEAL.bites) * w), 319 - w + (side > 0 ? (bites / MEAL.bites) * w : 0)), y, sc, k, side, bites / MEAL.bites, above / h, shaded(mainColour(drawing), 0.72));
+  if (mouth.face && come > 0.8 && bites < MEAL.bites) {
+    // held up to it: a forearm from the elbow, and a hand under the food
+    const skin = look(th.look ?? th, th.index)?.S ?? PALETTE.S, left = w * (1 - bites / MEAL.bites), elbow = { x: th.x + th.pose.dx + side * (th.w / 2 - 4), y: th.top + th.pose.dy + th.h * 0.62 };
+    const hand = { x: mx + side * px.clamp(left * 0.7, 9, th.w / 2 + 1), y: Math.min(elbow.y - 6, Math.max(my + 5, y + h - 1)) }, steps = Math.ceil(Math.hypot(hand.x - elbow.x, hand.y - elbow.y));
+    for (const [c, r] of [[INK, 1], [skin, 0]]) {
+      for (let n = 0; n <= steps; n++) px.rect(c, Math.round(elbow.x + ((hand.x - elbow.x) * n) / steps) - 1 - r, Math.round(elbow.y + ((hand.y - elbow.y) * n) / steps) - r, 3 + 2 * r, 3 + 2 * r);
+      px.rect(c, Math.round(hand.x) - 3 - r, Math.round(hand.y) - 2 - r, 6 + 2 * r, 5 + 2 * r);
+    }
+  }
+  if (!bites) return;
+  const fell = now - last, crumbs = crumbsOf(mainColour(drawing));
+  for (let n = 0; n < (mouth.face ? 4 : 6) && fell < 0.7; n++) {
+    const cx = mx + side * (noise(n * 3.3 + bites) * 8 - 2) + side * (noise(n * 5.1) - 0.55) * 40 * fell, cy = my + 3 + n * 1.5 + (noise(n * 2.2) - 0.7) * 50 * fell + 110 * fell * fell;   // from the bite, down in front
+    if (cy >= th.feet) continue;
+    if (!mouth.face) px.rect(INK, Math.round(cx) - 1, Math.round(cy) - 1, 4, 4);   // not on a person, where they would look like stains on their clothes
+    px.rect(crumbs[n % 3], Math.round(cx), Math.round(cy), 2, 2);
+  }
+}
+
+/** Draws the clash of a fight at `at`, `k` of the way through it (0 to 1): a bang, and sparks flying off it both ways. */
+function drawClash(px, { x, y }, k) {
+  for (let n = 0; n < 12; n++) {
+    const angle = (n / 12) * 2 * Math.PI + 0.2, far = 14 + k * (16 + noise(n * 4.7) * 16);
+    for (const [c, r] of [[INK, 5], [n % 3 ? GOLD : LIGHT, 3]]) px.rect(c, Math.round(x + Math.cos(angle) * far - r / 2), Math.round(y + Math.sin(angle) * far - r / 2), r, r);
+  }
+  bang(px, Math.round(x), Math.round(y), Math.round(19 * (k < 0.25 ? 0.6 + k * 1.6 : 1 - (k - 0.25) * 0.4)));
+}
+
+/** The path of an orbit, a dotted line: the half behind what it goes round (`behind`), or the half in front, but for where the thing itself is. */
+function drawPath(px, th, behind) {
+  const { cx, cy, left, right, tall, shown } = th.orbits.path, x0 = th.x + th.pose.dx, y0 = th.cy + th.pose.dy, clear = (Math.max(th.w, th.h) * th.pose.k) / 2 + 3;
+  const many = Math.max(8, Math.round((left + right) / 9));
+  for (let n = 0; n <= many * shown; n++) {
+    const angle = (behind ? Math.PI : 0) + ((n + 0.5) / (many + 1)) * Math.PI, cos = Math.cos(angle), x = Math.round(cx + cos * (cos > 0 ? right : left)), y = Math.round(cy + Math.sin(angle) * tall);
+    if (Math.hypot(x - x0, y - y0) < clear) continue;
+    px.rect(INK, x - 2, y - 2, 4, 4); px.rect(LIGHT, x - 1, y - 1, 2, 2);
+  }
+}
+
+/** Draws thing `th` turning from what it `was`: from its feet up, letter by letter, its box growing or shrinking to the new one's, with a bright edge where it turns. */
+function turning(px, th, x, y, flip, was, now) {
+  const { sc } = th, { k } = th.was, w = Math.max(1, Math.round(th.w / sc)), h = Math.max(1, Math.round(th.h / sc));
+  const sample = ({ rows, colours }, u, v) => {
+    const cols = Math.max(...rows.map((r) => r.length)), i = Math.min(cols - 1, Math.floor(u * cols)), ch = rows[Math.min(rows.length - 1, Math.floor(v * rows.length))][flip ? cols - 1 - i : i];
+    return ch === undefined || ch === '.' || ch === ' ' ? null : colours?.[ch] || PALETTE[ch] || ch;
+  };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const past = k * 1.2 - ((1 - (j + 0.5) / h) * 0.7 + noise(i * 31.7 + j * 17.3) * 0.3), c = sample(past > 0 ? now : was, (i + 0.5) / w, (j + 0.5) / h);
+    if (c) px.rect(past > 0 && past < 0.12 ? (noise(i * 7.1 + j) > 0.4 ? LIGHT : GOLD) : c, x + i * sc, y + j * sc, sc, sc);
+  }
+}
+
+/** The sparkles that go round a thing as it turns into another, rising with it: those behind it (`behind`), or those in front. */
+function drawSparkles(px, th, behind) {
+  const { since } = th.was;
+  if (since > LASTS.tremble + LASTS.turn + 0.3) return;
+  const k = clamp01((since - 0.05) / (LASTS.tremble + LASTS.turn)), many = 14, wide = th.w / 2 + 8;
+  for (let n = 0; n < many; n++) {
+    const angle = since * 7 - n * 0.42, trail = n / many, up = k * (th.h + 14) - trail * 26;
+    if (Math.sin(angle) < 0 !== behind || up < 0 || up > th.h + 12) continue;
+    const x = Math.round(th.x + th.pose.dx + Math.cos(angle) * wide), y = Math.round(th.feet + th.pose.dy - up + Math.sin(angle) * 5), big = n < 5;
+    if (big) { px.rect(INK, x - 3, y - 1, 7, 3); px.rect(INK, x - 1, y - 3, 3, 7); px.rect(n % 2 ? GOLD : LIGHT, x - 2, y, 5, 1); px.rect(n % 2 ? GOLD : LIGHT, x, y - 2, 1, 5); } else { px.rect(INK, x - 1, y - 1, 4, 4); px.rect(n % 2 ? LIGHT : GOLD, x, y, 2, 2); }
+  }
+}
+
+/**
+ * By a thing held still once it has turned, what it was, and an arrow from the one to the other: a
+ * still of the new thing alone would not say it had been anything else. It stands beside it where
+ * that spot is free, or else over it.
+ */
+function drawWas(px, th, look, things) {
+  const { was } = th, rows = was.drawing?.rows ?? [], cols = Math.max(1, ...rows.map((r) => r.length)), others = [...things.values()].filter((o) => o !== th && o.up === th.up);
+  // as big as it was where there is room for it, or else small, and beside it where that spot is free
+  const as = (sc, k) => ({ sc, k, w: Math.round(cols * k) * sc, h: Math.round(rows.length * k) * sc }), small = as(2, Math.min(1, 26 / Math.max(cols, rows.length)));
+  const beside = [as(th.sc, 1), small].flatMap((size) => [-1, 1].map((dir) => ({ ...size, dir, x: th.x + dir * (th.w / 2 + 25 + size.w / 2) })))
+    .find(({ x, w }) => x - w / 2 > 0 && x + w / 2 < 320 && !others.some((o) => Math.abs(o.x - x) < (o.w + w) / 2 + 2));
+  const { sc, k, w, h } = beside ?? small, x = beside ? beside.x : px.clamp(th.x, 4 + w / 2, 316 - w / 2);
+  const y = beside ? (th.up ? th.cy : th.feet - h / 2) : Math.max(4 + h / 2, th.top - 22 - h / 2);
+  if (rows.length) {
+    const own = look(was.look, th.index), ax = Math.floor(cols / 2), ay = Math.floor(rows.length / 2);
+    warped(px, rows, Math.round(x - (cols * sc) / 2), Math.round(y - (rows.length * sc) / 2), sc, isFlipped(th), own || was.drawing.colours ? { ...was.drawing.colours, ...own } : null, k, 0, ax, ay);
+  }
+  // the sparkles it turned in
+  for (const [n, [a, b]] of [[-0.62, 0.12], [0.6, -0.08], [0.72, 0.55], [-0.35, -0.16], [0.2, -0.2]].entries()) {
+    const sx = Math.round(px.clamp(th.x + a * (th.w + 6), 4, 315)), sy = Math.round(Math.max(4, th.top + b * th.h));
+    px.rect(INK, sx - 3, sy - 1, 7, 3); px.rect(INK, sx - 1, sy - 3, 3, 7); px.rect(n % 2 ? GOLD : LIGHT, sx - 2, sy, 5, 1); px.rect(n % 2 ? GOLD : LIGHT, sx, sy - 2, 1, 5);
+  }
+  // the arrow, along to it or down to it
+  const ax = Math.round(beside ? th.x + beside.dir * (th.w / 2 + 13) : x), ay = Math.round(beside ? (th.up ? y : th.feet - Math.max(12, Math.min(th.h, h) / 2)) : y + h / 2 + 10), dir = beside ? -beside.dir : 0;
+  for (const [c, r] of [[INK, 1], [GOLD, 0]]) for (let n = -7; n <= 7; n++) {
+    const half = n < 0 ? 1 : 7 - n, a = dir ? ax + dir * n : ax - half, b = dir ? ay - half : ay + n;
+    px.rect(c, a - r, b - r, (dir ? 1 : 2 * half + 1) + 2 * r, (dir ? 2 * half + 1 : 1) + 2 * r);
+  }
 }
 
 /**
@@ -7648,7 +8250,7 @@ function flames(t, px, th, k, x, y) {
   // the smoke first, so the flames burn in front of it
   for (let n = 0; n < 5 && k > 0.3; n++) {
     const life = (t * 0.45 + n / 5) % 1;
-    puff(px, Math.round(th.x + (noise(seed + n * 7) - 0.5) * th.w * 0.6 + Math.sin(life * 4 + n) * 5), Math.round(base - tall - 4 - life * 40), Math.round(4 + life * 7), (1 - life) * k, true);
+    puff(px, Math.round(whereItIs(th).x + (noise(seed + n * 7) - 0.5) * th.w * 0.6 + Math.sin(life * 4 + n) * 5), Math.round(base - tall - 4 - life * 40), Math.round(4 + life * 7), (1 - life) * k, true);
   }
   for (let n = 0; n < tongues; n++) {
     const cx = x + 2 + (n + 0.5) * ((th.w - 4) / tongues), flick = 0.7 + 0.3 * Math.sin(t * 9 + n * 2.3 + seed) * Math.cos(t * 6.1 + n);
@@ -7733,20 +8335,28 @@ function drawThing(t, px, th, look, index) {
   const x = Math.round(th.x - th.w / 2) + pz.dx, y = th.top + drop + bob + pz.dy;
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
   const shadow = Math.round((th.w - 8) * Math.min(1, pz.k));
-  if (!th.up && drop === 0 && pz.dy > -6 && shadow > 0 && pz.broken === null) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
+  if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && shadow > 0 && pz.broken === null) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
   if (th.is === 'reelie') {
     const r = Math.round(th.w / 2) - 1, at = Math.round(th.x) + pz.dx, feet = th.feet + drop + bob + pz.dy;
     if (pz.k === 1) reelie(px, at, feet, r, t, true);
     else px.zoom(pz.k, at, th.up ? feet - r : feet, () => reelie(px, at, feet, r, t, true));
   } else {
-    const drawing = th.drawing, own = th.rows ? null : look(th, index), flip = th.flip === true || th.facing === -1;
-    const colours = own || drawing.colours ? { ...drawing.colours, ...own } : null;
-    const whole = (dx, dy) => px.sprite(drawing.rows, x + dx, y + dy, th.sc, flip, colours);
-    if (pz.broken !== null) breaking(px, th, pz.broken, x, y, whole, colours, flip);
+    const drawing = th.drawing, own = th.rows ? null : look(th.look ?? th, index), flip = pz.flip ?? isFlipped(th);
+    const coloursOf = (d, looks) => (looks || d.colours ? { ...d.colours, ...looks } : null), colours = coloursOf(drawing, own);
+    const whole = (dx, dy) => px.sprite(pz.rows ?? drawing.rows, x + dx, y + dy, th.sc, flip, colours);
+    if (th.was && th.was.k < 1) {
+      if (th.was.drawing) turning(px, th, x, y, flip, { rows: th.was.drawing.rows, colours: coloursOf(th.was.drawing, th.was.look.rows ? null : look(th.was.look, index)) }, { rows: drawing.rows, colours });
+      else if (th.was.k < 0.5) reelie(px, Math.round(th.x) + pz.dx, y + th.h, Math.round(th.was.w / 2) - 1, t, false);
+      else whole(0, 0);
+    } else if (pz.broken !== null) breaking(px, th, pz.broken, x, y, whole, colours, flip);
     else if (pz.k !== 1 || pz.angle) {
-      // grows and shrinks from its feet (or its middle, up in the air); turns about its middle
-      const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up;
-      warped(px, drawing.rows, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
+      // grows and shrinks from its feet (or its middle, up in the air, or going round something); turns about its middle
+      const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up || pz.middle === true;
+      warped(px, pz.rows ?? drawing.rows, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
+    } else if (pz.lean) {
+      // leaning into a fight, or back from one: each row of it a letter or two further over, the higher it is
+      const rows = drawing.rows.length;
+      drawing.rows.forEach((row, j) => px.sprite([row], x + Math.round(pz.lean * (1 - (j + 1) / rows)) * th.sc, y + j * th.sc, th.sc, flip, colours));
     } else whole(0, 0);
   }
   if (fade > 0) px.dither('#13203a', x - 2, y - 2, th.w + 4, th.h + 4, fade);
@@ -7809,7 +8419,7 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     if (!th || t < th.from || (th.grows !== undefined && t < th.grows)) return;
     const x = Math.round(th.x - th.w / 2) + th.pose.dx, y = th.top + th.pose.dy;
     if (m.do === 'glow' && behind) {
-      const k = clamp01(since / 0.3), r = Math.round(Math.max(th.w, th.h) * 0.62 + 6), cx = Math.round(th.x), cy = Math.round(th.cy);
+      const k = clamp01(since / 0.3), on = whereItIs(th), r = Math.round(Math.max(on.w, on.h) * 0.62 + 6), cx = Math.round(on.x), cy = Math.round(on.cy);
       for (const [rr, a] of [[r + 10, 0.16], [r + 3, 0.2], [r - 5, 0.24]]) px.circle(`rgba(255,226,110,${(a * k).toFixed(2)})`, cx, cy, rr);
       for (let a = 0; a < 8; a++) {
         const ang = (a * Math.PI) / 4, from = r + 2, long = (6 + Math.round(2 * Math.sin(t * 6 + a))) * k;
@@ -7818,11 +8428,11 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
     }
     if (m.do === 'rise' && behind) {
       // a picture rises fewer at a time and further, so each is seen by itself
-      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6;
+      const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6, on = whereItIs(th);
       for (let n = 0; n < many; n++) {
         const life = (since * 0.55 + n / many) % 1, born = since - life / 0.55;
         if (born < 0) continue;
-        const px0 = th.x + (noise(seed + n) - 0.5) * th.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = th.top + 2 - life * (drawing ? 64 : 46);
+        const px0 = on.x + (noise(seed + n) - 0.5) * on.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = on.top + 2 - life * (drawing ? 64 : 46);
         if (drawing) {
           // as small as what falls or bursts out: eight of its pixels at most, two to one, as a send's icon is
           const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 8 / Math.max(cols, rowsN));
@@ -7896,6 +8506,42 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
         }
       }
     }
+  });
+}
+
+/** The things in the order they are drawn, each over the one before: as they are listed, but one going round another just behind it or just in front, two that fight over what stands between them, and one tipped over another last. */
+function inDepth(things) {
+  const others = things.filter((th) => !th.orbits?.path && !th.pours?.pose), order = [...others.filter((th) => !th.pose.goes), ...others.filter((th) => th.pose.goes)];
+  let round = things.filter((th) => th.orbits?.path);
+  // what goes round something that goes round something else waits for that to have its place
+  while (round.length) {
+    const ready = round.filter((th) => order.some((o) => o.id === th.orbits.to));
+    if (!ready.length) { order.push(...round); break; }
+    for (const th of ready) { const at = order.findIndex((o) => o.id === th.orbits.to); order.splice(th.orbits.behind ? at : at + 1, 0, th); }
+    round = round.filter((th) => !ready.includes(th));
+  }
+  return [...order, ...things.filter((th) => !th.orbits?.path && th.pours?.pose)];
+}
+
+/**
+ * Draws what one thing does to another (fight, eat, pour, orbit), or becomes (change), behind the
+ * things (`behind`, true) or over them, as drawEvents does the events.
+ */
+function drawDeeds(t, px, p, times, things, behind, { look, drawn, still }) {
+  p.moves.forEach((m, i) => {
+    if (t < times[i]) return;
+    const th = things.get(m.who ?? m.from), to = things.get(m.to), here = (one) => one && t >= one.from && t < one.gone + 0.3 && (one.pose.shown || one.events.some((e) => e.do === 'eaten'));
+    if (!here(th)) return;
+    if (m.do === 'orbit' && th.orbits?.at === times[i] && th.orbits.path && here(to)) drawPath(px, th, behind);
+    if (m.do === 'change' && th.was) { if (still) { if (!behind && p.moves.findLastIndex((o) => o.do === 'change' && o.who === m.who) === i) drawWas(px, th, look, things); } else drawSparkles(px, th, behind); }
+    if (behind) return;
+    const since = still ? HELD[m.do] : t - times[i];
+    if (m.do === 'fight' && here(to)) {
+      const e = th.events.find((one) => one.do === 'fight' && one.at === times[i]), at = e && blow(th, to, t < e.until ? since : t - times[i], e.until - e.at, things);
+      if (at && at.clash !== null) drawClash(px, at.meet, at.clash);
+    }
+    if (m.do === 'eat') drawMeal(px, th, m, since, eatenOf(m, things), drawn, look);
+    if (m.do === 'pour' && th.pours && to && t < to.gone + 0.3) drawPour(t, px, to, pouring(th, to, since, t >= to.from && to.pose.shown), poured(m.what, th, drawn));
   });
 }
 
@@ -7984,8 +8630,8 @@ function flying(t, px, m, a, b, at, wall, drawn) {
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
  */
-function drawStage(t, px, p, look = () => null, drawn = {}) {
-  const times = moveTimes(p.moves), things = layout(t, p, times, drawn);
+function drawStage(t, px, stage, look = () => null, drawn = {}) {
+  const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
@@ -7995,7 +8641,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
   // behind the things: streams and waves
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
-    const a = things.get(m.from), b = things.get(m.to), on = things.get(m.on);
+    const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
       // rings that spread and fade, kept inside the picture
       for (const lag of [0, 0.5]) {
@@ -8023,9 +8669,11 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
 
   // behind the things: a glow, puffs rising, a launch's smoke
   drawEvents(t, px, p, times, things, true, drawn);
-  [...things.values()].forEach((th, i) => drawThing(t, px, th, look, i));
-  // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars
+  drawDeeds(t, px, p, times, things, true, { look, drawn, still });
+  for (const th of inDepth([...things.values()])) drawThing(t, px, th, look, th.index);
+  // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars, a stream, a meal
   drawEvents(t, px, p, times, things, false, drawn);
+  drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
   const shown = [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
@@ -8079,7 +8727,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
     }
     if (m.do === 'mark') {
       if (px.tween(t, at, 0.3, 0, 1, 'back') < 0.5) return;
-      const cx = px.clamp(Math.round(th.x + th.w / 2 - 2), 13, px.W - 13), cy = Math.max(13, th.top + 2);   // inside the picture
+      const on = whereItIs(th), cx = px.clamp(Math.round(on.x + on.w / 2 - 2), 13, px.W - 13), cy = Math.max(13, Math.round(on.top) + 2);   // inside the picture
       px.circle(INK, cx, cy, 11); px.circle(LIGHT, cx, cy, 10);
       px.sprite(ICONS[m.with], cx - 8, cy - 8, 1);
     }
@@ -8093,7 +8741,7 @@ function drawStage(t, px, p, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, WEATHER, weatherOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -9181,7 +9829,7 @@ __m['format.js'] = (() => {
 const { HAIRS, ICON_NAMES, PERSON_ICONS, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } = __m['pictures.js'];
 const { PALETTE } = __m['palette.js'];
 const { PEOPLE, THINGS, WEARS } = __m['library.js'];
-const { CAST, DRAWN_MAX, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, WEATHER } = __m['stage.js'];
+const { CAST, DRAWN_MAX, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, WEATHER } = __m['stage.js'];
 const { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } = __m['reel.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 
@@ -9380,17 +10028,19 @@ const STAGE_SCHEMAS = {
         do: { enum: Object.keys(MOVES), description: Object.entries(MOVES).map(([name, m]) => `${name}: ${m.says} (takes ${m.needs.join(', ')})`).join('. ') },
         cue: { ...TEXT, description: 'The words the narrator says as it happens, so it happens then.' },
         at: { type: 'number', minimum: 0, description: 'Seconds into the scene; set from the voice when it is recorded.' },
-        who: { type: 'string', description: 'The id of the thing that does it: arrives, says, walks, leaves, grows, breaks, shakes, cheers and so on.' },
+        who: { type: 'string', description: 'The id of the thing that does it: arrives, says, walks, leaves, grows, breaks, shakes, cheers, fights, eats, changes and so on.' },
         on: { type: 'string', description: 'The id of the thing it happens on.' },
         from: { type: 'string', description: 'The id of the thing it starts from.' },
         to: { type: ['string', 'number'], description: 'The id of the thing it goes to; a spot for walk; a number for count, or 0 to 1 for meter.' },
-        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES, ...Object.keys(WEATHER)])] }, DRAWN], description: 'The thing that is sent, falls, rises or bursts out: a thing in the library, an icon, or one of the reel\'s own drawings; or, for fall, rain, snow or confetti.' },
+        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES, ...Object.keys(WEATHER)])] }, DRAWN], description: `The thing that is sent, falls, rises, bursts out or is eaten, or that a change turns its thing into: a thing in the library, an icon, or one of the reel's own drawings; or, for fall, rain, snow or confetti; for pour, ${Object.keys(LIQUIDS).join(', ')}; for eat, the id of a thing on the stage; for change, a person.` },
+        wears: { enum: Object.keys(WEARS), description: 'For a change into a person: what they wear from then on, as a thing\'s "wears".' },
+        label: { ...TEXT, description: `For a change: what the thing is called from then on, ${STAGE_MAX.label} words at most.` },
         count: { type: 'integer', minimum: 1, maximum: STAGE_MAX.coins, description: 'How many coins.' },
         with: { enum: MARKS, description: 'The badge.' },
         text: { ...TEXT, description: `What is said, ${STAGE_MAX.say} words at most.` },
         before: { type: 'string', description: 'Before a counted number, such as £.' },
         after: { type: 'string', description: 'After a counted number, such as " days".' },
-        again: { type: 'boolean', description: 'True to do it again and again: send, shake or burst.' }
+        again: { type: 'boolean', description: 'True to do it again and again: send, shake, burst or eat.' }
       }
     }
   }

@@ -90,7 +90,12 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 - `spin` (`who`): a thing turns round and round until the scene ends: a wheel, a gear, a fan, the Earth.
 - `beat` (`who`): a thing throbs, bigger and smaller, until the scene ends: a heart beating.
 - `cheer` (): a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers).
+- `fight` (`who`, `to`): two things rush at each other, clash and spring back, again and again until the scene ends or one of them does something else (cheers, leaves): a battle, a war, a boxing match, two rivals.
+- `change` (`who`, `what`): a thing turns into `what` where it stands, so `what` is not one of the things too: a caterpillar into a butterfly, a boy into a man (what: man), one rock into another; with `wears` for a person who becomes somebody else, and `label` for what it is called from then on.
+- `eat` (`who`, `what`): `who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another).
+- `pour` (`from`, `to`): a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand.
+- `orbit` (`who`, `to`): a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus.
 
-`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings` (or, for `fall`, `rain`, `snow`, `confetti`, drawn as the weather); `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
+`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings` (or, for `fall`, `rain`, `snow`, `confetti`, drawn as the weather; for `pour`, `water`, `milk`, `tea`, `coffee`, `juice`, `wine`, `oil`, `sand`, `concrete`, `lava`; for `eat`, the `id` of food on the stage; for `change`, a person); `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
 
 The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.
