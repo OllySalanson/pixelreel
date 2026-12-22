@@ -162,8 +162,9 @@ describe('the service mends where things stand', () => {
 
 describe('the room a new drawing has', () => {
   // the castle of run e7 and the dinosaurs of run e4 in the effort lab of 15 Dec 2026, as their writer wrote them, and the
-  // pictures the bank had for them: the rest were plain cards, to be drawn (test/fixtures/white-cards.json)
-  const { places, dinosaurs } = JSON.parse(readFileSync(new URL('./fixtures/white-cards.json', import.meta.url), 'utf8'));
+  // pictures the bank had for them: the rest were plain cards, to be drawn (test/fixtures/white-cards.json). Its archer is
+  // somebody the player draws now, so a beadle, whom nothing knows, stands in their place
+  const { places, dinosaurs } = JSON.parse(readFileSync(new URL('./fixtures/white-cards.json', import.meta.url), 'utf8'), (_, value) => (value === 'archer' ? 'beadle' : value));
   const box = (cols) => ({ rows: Array.from({ length: 12 }, () => 'k'.repeat(cols)) });
 
   it('is as wide as each new thing may be drawn, all of them at once, so the lab\'s castle and dinosaurs play with none shrunk', () => {
@@ -180,7 +181,7 @@ describe('the room a new drawing has', () => {
     // five dinosaurs stand in a row in the last scene, the triceratops among them as the bank has it, 26 across; the pteranodon
     // flies over them, where nothing else is
     assert.deepEqual(rooms, [
-      { moat: 22, drawbridge: 22, 'arrow-slit': 22, 'castle-battlements': 22, archer: 22 },
+      { moat: 22, drawbridge: 22, 'arrow-slit': 22, 'castle-battlements': 22, beadle: 22 },
       { diplodocus: 19, velociraptor: 19, plesiosaur: 19 }
     ]);
   });

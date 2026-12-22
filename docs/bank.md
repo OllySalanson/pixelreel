@@ -111,6 +111,9 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
 
 - **The bank has it**: the picture goes into the reel's `"drawings"` under the bank's name
   for it, and the name on the stage is written that way too ("Honeybees" becomes `bee`).
+- **It is somebody** (22 Dec 2026): a name for a person by what they do or who they are
+  ("police", "Judges", "customer", "grandma") is one of the people the player draws, in what
+  they wear, free, with no Claude asked (below, "Somebody named by what they do").
 - **Nobody has it**: a picture there is stands in for it, under its own label, where one is
   a fair picture of it (a wyvern as the dragon), and otherwise a plain card with a label
   that says what it is ("Tea bag"); either way it goes on the list of pictures wanted
@@ -130,6 +133,34 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
   picture the reel drew itself are left alone. The service's log says what gave way ("the
   kind the reel means, not a general picture: planet as earth"). A label naming a picture
   that is no kind of the thing changes nothing: "Lift" under a plane is the force, not a lift.
+
+### Somebody named by what they do
+
+Nobody in the bank is a person, so a thing a reel named "police" was a plain card labelled
+"Police" for good: nothing would ever draw it. Yet the player has a person in a police
+uniform. Whoever writes a reel is told the outfits by name, for a person's `wears`, and now
+and then writes one as the thing itself: of the 683 reels written for the study of 21 Dec
+2026, 10 did (police five times, a superhero twice, a judge, a doctor, a wizard, a referee).
+
+`service/somebody.mjs` holds the names: what whoever wears each outfit is called (`WORN_BY`,
+beside the outfit's own name), and people in no outfit (`PLAIN`: a customer, a teacher,
+a mum, a family). `somebodyFor` in `service/bank.mjs` looks a name up there as it looks up
+any, and `fill` puts the person on the stage in the card's place, keeping the thing's label,
+spot and moves, and the clothes the reel gave them if it gave any.
+
+- They are `person`, the outline who may be anyone, unless the word says who (a king, a
+  policewoman, a grandma), as whoever writes a reel is told too.
+- What the bank has under the name as written comes first: a "scarecrow" is its scarecrow.
+  Clothes are the exception (`CLOTHES`): a `racing-suit` the reel labels "Driver" has a
+  driver in it, all through that reel, where one labelled "Race suit" is only the suit.
+- A word that as often means something else in an explainer is nobody's: a conductor carries
+  electricity, a pilgrim may be on the Hajj, a queen may be a bee. Nobody is dressed by where
+  they are from, and no prophet, god or holy person of a living faith is drawn for a word.
+- What a move sends keeps its card, as a person cannot be sent.
+- `check` fails and `list` turns away a name or word on the lists that is somebody, and
+  `find` says who a name is.
+
+A kept reel with a card for somebody shows them as it is read ("Once the bank has it", below).
 
 `get_reel` hands a reel back without these pictures, as it was written, so a reel that is
 changed and sent again gets them afresh.
@@ -228,7 +259,9 @@ otherwise as a plain card with its label; and it goes on the list of pictures wa
 is drawn only when the owner says so (below). In three steps (`matchedIn` in `service/match.mjs`):
 
 1. **Free**: the pictures there are whose name, or one of the words that find them, is made
-   of words of its own name ("bee" for "flying bee", "boat" for "navy boat").
+   of words of its own name ("bee" for "flying bee", "boat" for "navy boat"), and up to two
+   made of words of its label (22 Dec 2026), which often says which of two things a name is:
+   a "crib" labelled "Manger" is the manger, a "spring" labelled "Coil of wire" the wire coil.
 2. **Cheap**: Claude Haiku is shown the name of every picture there is (the bank's, the ones
    kept in the store, the library's own and its icons, `person` and `people`: about 17,000
    tokens, the same for every reel and kept to hand for an hour) and the reel's things, and
@@ -275,7 +308,8 @@ only picks, and Sonnet looks.
 
 A reel keeps what it was made with, so a picture drawn after it was made reaches it only as
 it is read (18 Dec 2026: `Reels.reel`, `wishedFor` in `service/bank.mjs`; nothing is written).
-A plain card the bank now has a picture for shows that picture. A thing of the player's own
+A plain card the bank now has a picture for shows that picture, and a card for somebody
+("police") shows them. A thing of the player's own
 that stood in under a label, as a reel made before the service handed reels the bank's
 pictures (11 Dec 2026) did ("How bees make honey": a person labelled "Bee", a house labelled
 "Hive"), becomes the picture its label names, by itself or by its last word ("Other bee"),

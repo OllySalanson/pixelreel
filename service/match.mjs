@@ -12,7 +12,9 @@
 //    name, or one of the words that find them, is made of words of the thing's name: "bee"
 //    for "flying bee", "down arrow" for "arrow pointing down", most words first, at most MOST
 //    (shortlist). Never "eye drops" for "ear drops", nor a baguette for a bread loaf: a
-//    picture with a word the thing's name lacks is another thing.
+//    picture with a word the thing's name lacks is another thing. And up to BY_LABEL made of
+//    words of its label, which often says which of two things its name is: a "crib" labelled
+//    "Manger", a "spring" labelled "Coil of wire".
 // 2. Cheap: Claude Haiku picks, from the names of every picture there is, the few that might
 //    stand in for each (picker.mjs), the most specific first: the warship for a navy boat.
 // 3. Careful: Claude Sonnet is shown each such thing of a reel (its name, and its label and
@@ -37,6 +39,9 @@ import { DayCap } from './limits.mjs';
 
 /** The most pictures a thing is set beside. */
 export const MOST = 6;
+
+/** The most pictures its label adds to those. */
+export const BY_LABEL = 2;
 
 /** Words in a name that say nothing of what it is. */
 const STOP = new Set(['a', 'an', 'the', 'of', 'and', 'with', 'in', 'on', 'for', 'to', 'at', 'by', 'from', 'its', 'into', 'onto', 'or']);
@@ -169,21 +174,33 @@ export function scenesOf(raw, names) {
   return about;
 }
 
+/** The first label each of `names` has in a reel, the one scenesOf tells the look: { name: label }. */
+function labelsOf(raw, names) {
+  const labels = {};
+  for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
+    for (const thing of scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : []) {
+      if (names.includes(thing?.is) && typeof thing.label === 'string') labels[thing.is] ??= thing.label;
+    }
+  }
+  return labels;
+}
+
 /**
  * For the names `missing` of a reel the bank has filled (`filled`, fill in bank.mjs), the
  * pictures there are of the same things under other names, and of things that stand in for
  * them: what `match` (createMatcher) says, { pairs, standIns, cents } (the pick's cost
  * too), or null when no look was made. Each name is set beside the few of `things` (the
- * bank's pictures), and of the library's own, named in its own words (shortlist), and those
- * `pick` (createPicker in picker.mjs), if given, chose for it by what it means, with its
- * label and scene (scenesOf).
+ * bank's pictures), and of the library's own, named in its own words (shortlist), those named
+ * in its label's, and those `pick` (createPicker in picker.mjs), if given, chose for it by what
+ * it means, with its label and scene (scenesOf). A label often says which of two things a name
+ * is, and names its picture: a "crib" labelled "Manger", a "spring" labelled "Coil of wire".
  */
 export async function matchedIn(filled, missing, { things, match, pick = null }) {
-  const pictures = [...things, ...LIBRARY], about = scenesOf(filled, missing);
+  const pictures = [...things, ...LIBRARY], about = scenesOf(filled, missing), labels = labelsOf(filled, missing);
   const asked = missing.map((name) => ({ name, about: about[name] ?? '' }));
   const picked = pick ? await pick(asked) : null;
   const looked = await match(asked.map((thing) => {
-    const found = [...shortlist(thing.name, pictures), ...(picked?.picks?.get(thing.name) ?? [])];
+    const found = [...shortlist(thing.name, pictures), ...shortlist(labels[thing.name], pictures, BY_LABEL), ...(picked?.picks?.get(thing.name) ?? [])];
     return { ...thing, pictures: found.filter((picture, i) => found.findIndex((other) => other.name === picture.name) === i) };
   }));
   return looked && picked?.cents ? { ...looked, cents: Number((looked.cents + picked.cents).toFixed(4)) } : looked;

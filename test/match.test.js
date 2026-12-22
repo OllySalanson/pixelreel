@@ -168,6 +168,13 @@ describe('the pictures each thing is shown beside', () => {
     assert.deepEqual([...looked.standIns], [['wyvern', 'dragon']]);
   });
 
+  it('are those named in its label too, which says which of two things its name is, before the picker\'s', async () => {
+    seen.length = 0;
+    const barn = { scenes: [{ title: 'Bethlehem', picture: { type: 'stage', things: [{ id: 'c', is: 'crib', label: 'The manger' }, { id: 'b', is: 'bee', label: 'Fly' }] } }, { title: 'Later', picture: { type: 'stage', things: [{ id: 'c', is: 'crib', label: 'Arrow' }] } }] };
+    await matchedIn(barn, ['crib'], { things: [...PICTURES, picture('manger', 'a wooden trough of hay'), picture('cot', "a baby's cot")], match, pick: async () => ({ picks: new Map([['crib', [{ name: 'cot', says: "a baby's cot" }, { name: 'manger', says: 'a wooden trough of hay' }]]]), cents: 0.1 }) });
+    assert.deepEqual(seen[0], [{ name: 'crib', about: 'The manger, in a scene called Bethlehem', pictures: [{ name: 'manger', says: 'a wooden trough of hay' }, { name: 'cot', says: "a baby's cot" }] }], 'by its first label, the one the look is told');
+  });
+
   it('are shown beside what Peter says in its scene, and so is a thing a move sends, which has no label', () => {
     const sky = { scenes: [
       { title: 'Why blue wins', say: 'Blue light has a short, choppy wave, so the air knocks it about in every direction.', picture: { type: 'stage', things: [{ id: 'a', is: 'cloud', label: 'Air' }], moves: [{ do: 'send', what: 'blue-light', from: 'a', to: 'a' }] } },
