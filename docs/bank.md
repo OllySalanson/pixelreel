@@ -60,8 +60,10 @@ more, and the pictures were renamed to say what they show: `emergency-blue-light
 "was"? }`, the words, the picture they used to find, what else they mean, and, where the words
 were the picture's own name, that name (`readTwoMeanings` in `service/bank.mjs`).
 
-- Nothing is found by them, whatever claims them (`createBank`), and no picture is taken
+- No thing is found by them, whatever claims them (`createBank`), and no picture is taken
   under them, so a picture kept in the store under such a name never comes back (`keptBank`).
+  A place may be: a "border" may be a flower bed's among things, but a stage is only ever at
+  a country's, so `border` is a word of the border crossing, `market` of the market town.
 - `npm run bank -- check` fails if a name or word on the lists is one of them again, and
   `list` turns one away, saying what else it means.
 - The bank's tools follow a name that `was` to the name now wherever they keep names written
@@ -233,7 +235,12 @@ name and what it is (`bankPlaces`, read into the guide and `make_reel`'s list of
 apart from things (`findPlace`), each by words of its own, since one word may name both: a
 football pitch is a pitch to stand on a stage, and a stadium to be in. A place nobody has
 drawn is never drawn while a reel waits, as a thing is: its stage is `plain`, and the name
-is noted with what the bank lacked, so the lists can follow what people ask for.
+is noted with what the bank lacked, so the lists can follow what people ask for. A name the
+bank has no place for may be another name for one of the player's own ("classroom" is its
+`school`, "living room" its `home`): those are `BUILT_IN_PLACES` in `service/bank.mjs`. In
+the study of real questions, 2,730 of the places wished for were ones there already, under a
+name nothing was found by; a place may have 14 other words, not a thing's 8, as they go in no
+prompt.
 
 Places go in as every picture does (below), with a brief of their own (`brief --group
 places`) and one more sheet, `sheet tray.jsonl --staged`, that shows each place as a scene
@@ -250,6 +257,10 @@ never saw its name.
 Later on 21 Dec 2026 seventy more joined them, from a dojo, a zoo and a brewery to a casino,
 a golf course and the Great Wall, each named by two fresh Claudes, Sonnet and Opus, without
 seeing its name.
+On 22 Dec 2026 came the places the study of real questions still wanted most, drawn by Claude
+Opus 5.6: a rooftop at night, a Mexican courtyard, a street parade, a Durga Puja pandal, the
+White House. Near twins share one: a South Indian village yard is found as a "village house"
+and a "house courtyard" too.
 
 ## When the bank has no picture
 

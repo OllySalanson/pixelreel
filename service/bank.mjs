@@ -30,6 +30,9 @@ export const PICTURE_MIN = { cols: 6, rows: 6 };
 /** The most other words a picture is found by. */
 export const WORDS_MAX = 8;
 
+/** The most other words a place may be found by: more, as nobody who is asked about a place is sent its words, and one place goes by many names. */
+export const PLACE_WORDS_MAX = 14;
+
 /**
  * The group of the bank that holds places, not things: each picture in it is as big as the whole
  * picture (PLACE_SIZE in src/stage.js) and is drawn behind a stage, never stood on one.
@@ -108,6 +111,26 @@ export const BUILT_IN_WORDS = Object.freeze({
   money: ['cash'],
   hourglass: ['sand timer']
 });
+
+/**
+ * Other names for the player's own places (PLACES in src/stage.js), which has none of its own:
+ * a stage in a "classroom" is in the school. Looked for once the bank has no place by that
+ * name (placesFilled), so a word a place in the bank is found by is always the bank's.
+ */
+export const BUILT_IN_PLACES = Object.freeze({
+  home: ['living room', 'family living room', 'sitting room', 'lounge', 'front room', 'family home', 'apartment', 'flat', 'inside a house'],
+  school: ['classroom', 'school classroom', 'class', 'in class'],
+  street: ['city street', 'town street', 'busy street', 'in the street', 'pavement'],
+  office: ['law office', 'lawyers office', 'tax office', 'insurance office', 'job centre', 'at the office'],
+  surgery: ['doctors office', 'consulting room', 'gp surgery'],
+  kitchen: ['family kitchen', 'home kitchen', 'in the kitchen'],
+  shop: ['newsagent', 'corner shop', 'local shop', 'in a shop'],
+  station: ['railway station', 'train station', 'railway platform', 'train platform', 'station platform'],
+  park: ['city park', 'public park', 'local park', 'in the park']
+});
+
+/** Each other name's keys (filedUnder), and the player's place it names. */
+const builtInPlaces = new Map(Object.entries(BUILT_IN_PLACES).flatMap(([name, words]) => words.flatMap((word) => filedUnder(word).map((key) => [key, name]))));
 
 /** Each other name's keys (filedUnder), and the player's thing it names. */
 const builtInWords = new Map(Object.entries(BUILT_IN_WORDS).flatMap(([name, words]) => words.flatMap((word) => filedUnder(word).map((key) => [key, name]))));
@@ -356,9 +379,9 @@ export function nameFaults(entry, { place = false } = {}) {
   if (!NAME.test(String(entry.name ?? ''))) faults.push('"name" must be small letters, numbers and dashes, such as honey-jar');
   else if (place ? Object.hasOwn(PLACES, entry.name) : builtIn(entry.name)) faults.push(place ? `the player has a place called ${entry.name} built in already` : `the player has a ${entry.name} built in already`);
   if (typeof entry.says !== 'string' || !entry.says.trim() || entry.says.length > 80) faults.push('"says" is what it is, in a few plain words');
-  const words = entry.words ?? [];
-  if (!Array.isArray(words) || words.length > WORDS_MAX || !words.every((word) => typeof word === 'string' && plain(word) && plain(word) === word.trim())) {
-    faults.push(`"words" is up to ${WORDS_MAX} other plain words that find it, in small letters`);
+  const words = entry.words ?? [], most = place ? PLACE_WORDS_MAX : WORDS_MAX;
+  if (!Array.isArray(words) || words.length > most || !words.every((word) => typeof word === 'string' && plain(word) && plain(word) === word.trim())) {
+    faults.push(`"words" is up to ${most} other plain words that find it, in small letters`);
   }
   return faults;
 }
@@ -460,7 +483,8 @@ export function bankPlaces(dir = BANK_DIR) {
  *   size           how many pictures it has
  *   clashes        names and words that two pictures both claim, as messages ([] in a sound bank)
  * `twoMeanings` (readTwoMeanings, read from bank/ with the pictures unless given) are words
- * nothing is found by, whatever claims them.
+ * no thing is found by, whatever claims them. A place may be: a "border" may be a flower bed's or
+ * a country's, but a stage is only ever at a country's.
  */
 export function createBank(pictures, names, { twoMeanings } = {}) {
   if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); twoMeanings ??= readTwoMeanings(); }
@@ -472,8 +496,8 @@ export function createBank(pictures, names, { twoMeanings } = {}) {
   const keys = { thing: new Map(), place: new Map() }, lists = { thing: new Map(), place: new Map() }, clashes = [];
   const kindOf = (line) => (isPlace(line) ? 'place' : 'thing');
   const file = (key, picture, what) => {
-    if (barred.has(key)) return;
-    const byKey = keys[kindOf(picture)], there = byKey.get(key);
+    const kind = kindOf(picture), byKey = keys[kind], there = byKey.get(key);
+    if (kind === 'thing' && barred.has(key)) return;
     if (there && there !== picture) clashes.push(`${what} is both ${there.name} and ${picture.name}`);
     else byKey.set(key, picture);
   };
@@ -482,7 +506,7 @@ export function createBank(pictures, names, { twoMeanings } = {}) {
   for (const picture of pictures) for (const word of picture.words ?? []) for (const key of filedUnder(word)) file(key, picture, `"${word}"`);
   // the lists the same way; two names that claim one word are the lists' fault to mend (bankFaults), and the first keeps it here
   const entries = (names ?? []).filter((entry) => !nameFaults(entry, { place: entry.group === PLACE_GROUP }).length);
-  const list = (key, entry) => { const listed = lists[kindOf(entry)]; if (!listed.has(key) && !barred.has(key)) listed.set(key, entry); };
+  const list = (key, entry) => { const kind = kindOf(entry), listed = lists[kind]; if (!listed.has(key) && !(kind === 'thing' && barred.has(key))) listed.set(key, entry); };
   for (const entry of entries) for (const key of filedUnder(entry.name)) list(key, entry);
   for (const entry of entries) for (const word of entry.words ?? []) for (const key of filedUnder(word)) list(key, entry);
   const named = (wanted) => {
@@ -497,8 +521,8 @@ export function createBank(pictures, names, { twoMeanings } = {}) {
   const lookUp = (wanted, kind) => {
     const byKey = keys[kind];
     for (const key of keysOf(wanted)) {
-      // a word with two meanings finds nothing, even where another form of it is a picture's name: "marble" is not the marbles
-      if (barred.has(key)) return null;
+      // a word with two meanings finds no thing, even where another form of it is a picture's name: "marble" is not the marbles
+      if (kind === 'thing' && barred.has(key)) return null;
       const picture = byKey.get(key);
       if (picture) return handed(picture);
     }
@@ -697,7 +721,7 @@ export function placesFilled(given, bank) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], unplaced: [] };
   const raw = structuredClone(given), own = raw.drawings !== null && typeof raw.drawings === 'object' && !Array.isArray(raw.drawings) ? raw.drawings : {};
   const drawings = { ...own }, found = [], unplaced = [];
-  /** The place a stage names, as the player or the bank has it ("Science lab" is the laboratory, handed to the reel), or NO_PLACE. */
+  /** The place a stage names, as the player or the bank has it ("Science lab" is the laboratory, handed to the reel, and "Classroom" the player's school), or NO_PLACE. */
   const placed = (value) => {
     if (isPlaceName(value, drawings)) return value;
     const built = keysOf(value).map((key) => key.replace(/ /g, '-')).find((key) => Object.hasOwn(PLACES, key));
@@ -712,6 +736,8 @@ export function placesFilled(given, bank) {
       }
       if (isPlaceDrawing(drawings[picture.name])) return picture.name;
     }
+    const own = keysOf(value).map((key) => builtInPlaces.get(key)).find(Boolean);
+    if (own && !picture) return own;
     const name = bankName(value) ?? value.trim().slice(0, 40);
     if (!unplaced.includes(name)) unplaced.push(name);
     return NO_PLACE;
