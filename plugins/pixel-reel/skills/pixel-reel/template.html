@@ -8081,7 +8081,9 @@ function drawMeal(px, th, m, since, food, drawn, look) {
   const fell = now - last, crumbs = crumbsOf(mainColour(drawing));
   for (let n = 0; n < (mouth.face ? 4 : 6) && fell < 0.7; n++) {
     const cx = mx + side * (noise(n * 3.3 + bites) * 8 - 2) + side * (noise(n * 5.1) - 0.55) * 40 * fell, cy = my + 3 + n * 1.5 + (noise(n * 2.2) - 0.7) * 50 * fell + 110 * fell * fell;   // from the bite, down in front
-    if (cy < th.feet) { px.rect(INK, Math.round(cx) - 1, Math.round(cy) - 1, 4, 4); px.rect(crumbs[n % 3], Math.round(cx), Math.round(cy), 2, 2); }
+    if (cy >= th.feet) continue;
+    if (!mouth.face) px.rect(INK, Math.round(cx) - 1, Math.round(cy) - 1, 4, 4);   // not on a person, where they would look like stains on their clothes
+    px.rect(crumbs[n % 3], Math.round(cx), Math.round(cy), 2, 2);
   }
 }
 
