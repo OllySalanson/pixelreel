@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (290 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (293 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -242,6 +242,15 @@ veil and hanging sleeves. Left out after two tries each: a flight attendant (in 
 with a scarf and a wheeled case, known on a woman and a man both times, but on others a traveller, a
 shopper, a paramedic or a pharaoh), and a Sikh turban with a kurta (a chef, a clown in a wig, a
 martial artist).
+
+The last lot that day: Welsh national dress is a tall black hat over a white frilled cap, a red
+shawl and a white apron, and needs the flag of Wales to be known (with a daffodil, it was read as
+the Day of the Dead or a Victorian flower seller). A town crier has a scroll in one hand and a bell
+in the other. A florist stands behind buckets of flowers with a bouquet. Left out after two tries: a
+rabbi (first a musketeer, then, with a menorah, somebody at Hanukkah), a Viking (the dragon on the
+ship's prow is read as a horse), a Tudor (a musketeer, then folk dress) and a wartime evacuee (a
+traveller with a cat, then, holding a gas mask, the Day of the Dead). Left out after one more try: a
+welder, the Pope (known on one pair in three), a Maasai, a dirndl and a milkman.
 
 ## What happens
 
