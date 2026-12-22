@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (293 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (299 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -251,6 +251,19 @@ rabbi (first a musketeer, then, with a menorah, somebody at Hanukkah), a Viking 
 ship's prow is read as a horse), a Tudor (a musketeer, then folk dress) and a wartime evacuee (a
 traveller with a cat, then, holding a gas mask, the Day of the Dead). Left out after one more try: a
 welder, the Pope (known on one pair in three), a Maasai, a dirndl and a milkman.
+
+Later on 22 Dec 2026 six of those left out were drawn again, each with one big thing standing in
+front of the legs that only they go with (`before` in `src/library.js`), and are known now. Cabin
+crew have a white jet in front (with a drinks trolley, an airline's check-in desk). A Viking has a
+whole longship under a red and white striped sail (with shields alone, a medieval knight). A dirndl
+goes with an Alpine hat and a great salted pretzel, a welder with sparks flying off a steel girder,
+and the Pope stands in the popemobile (with the flag of the Vatican, a bishop). A Maasai shuka, bead
+collar and staff go with the flag of Kenya (with a cow, a shepherd). The five still out were tried
+up to six ways each: a rabbi (with a Torah scroll and a Star of David, somebody at a rally; with a
+menorah, Hanukkah), a Sikh turban and kurta (with the flag, a knight with a shield; with the khanda,
+a bonfire), a Tudor (with a rose, the Day of the Dead; with a timbered house, a king or queen), an
+evacuee (a traveller with luggage; with a gas mask, a robot) and a milkman (a sailor, a farmer or
+blue and white china).
 
 ## What happens
 

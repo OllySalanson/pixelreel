@@ -202,7 +202,7 @@
 {"name":"rivet","says":"a short metal pin with a round head that joins metal","words":["metal rivet","round head rivet","solid rivet"]}
 {"name":"rock-hammer","says":"a small hammer with a pointed pick for breaking rocks","words":["geology hammer","geological hammer","rock pick","geologists hammer","geologist hammer","geological pick","geologists pick","geology pick"]}
 {"name":"rope","says":"a coil of thick twisted rope","words":["rope coil","nylon rope","coil of rope","coiled rope"]}
-{"name":"safety-ruler","says":"a metal ruler with a raised guard to protect fingers","words":["safety rule","cutting ruler"]}
+{"name":"safety-ruler","says":"a metal ruler with a raised guard to protect fingers","words":["cutting ruler"]}
 {"name":"saw-blade","says":"a round metal saw blade with sharp teeth","words":["circular sawblade","round saw blade","circular saw disc","buzzsaw blade"]}
 {"name":"sawdust","says":"a little pile of tiny wood crumbs","words":["wood dust","pile of sawdust","sawdust pile","heap of sawdust"]}
 {"name":"shepherds-crook","says":"a long wooden stick with a hooked top","words":["crook","wooden staff","shepherds staff","shepherds stick","crook staff"]}

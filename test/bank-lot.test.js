@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { readPictures } from '../service/bank.mjs';
 import { FAIR, readTray, readTried, take } from '../scripts/bank.mjs';
-import { DRAW, DRAWER, JUDGE, JUDGE_EACH, JUDGES, replyLines, runLot, staged, tidy } from '../scripts/bank-lot.mjs';
+import { DRAW, DRAWER, JUDGE, JUDGE_EACH, JUDGES, labelOf, replyLines, runLot, staged, tidy } from '../scripts/bank-lot.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-bank-lot-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -64,6 +64,10 @@ describe('a lot of the bank\'s pictures', () => {
   it('makes a drawing\'s rows one length, with no empty edge', () => {
     assert.deepEqual(tidy({ name: 'x', rows: ['......', '.kkk', '.kyk..', '.kkk'], colours: {} }), { name: 'x', rows: ['kkk', 'kyk', 'kkk'] });
     assert.deepEqual(tidy({ name: 'bee', rows: BEE.map((row) => row.replace(/w/g, 'W')), colours: { W: '#dff3ff' } }).colours, { W: '#dff3ff' });
+  });
+
+  it('writes a name as a reel\'s label does, a letter of the alphabet as a capital', () => {
+    assert.deepEqual(['honey-jar', 'letter-l', 'letter-opener', 'x-ray'].map(labelOf), ['Honey jar', 'Letter L', 'Letter opener', 'X ray']);
   });
 
   it('shows each judge the drawing as a reel does, on a stage with its name under it', () => {

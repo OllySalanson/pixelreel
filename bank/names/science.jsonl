@@ -232,7 +232,7 @@
 {"name":"skin-cell","says":"a flat pinkish cell with a dark dot in the middle","words":["human skin cell"]}
 {"name":"sound-meter","says":"a hand-held gadget with a microphone that measures loudness","words":["sound level meter","decibel meter","noise meter","noise level meter"]}
 {"name":"spinning-disc","says":"a round disc whirling with motion lines","words":["spinning disk","rotating disc","rotating disk","whirling disc"]}
-{"name":"splint","says":"a thin stick of wood with a glowing tip","words":["wooden splint"]}
+{"name":"glowing-splint","says":"a thin stick of wood with a glowing tip","words":["wooden splint","glowing wooden splint"]}
 {"name":"starch-molecule","says":"a long coiled chain of little hexagons","words":["starch chain","starch polymer"]}
 {"name":"stem-cell","says":"a round cell that can turn into other kinds of cell","words":["human stem cell"]}
 {"name":"stirring-rod","says":"a glass stick stirring liquid in a beaker","words":["stir rod","stirring stick"]}
