@@ -1117,7 +1117,8 @@ export class Reels {
   /**
    * Reel `id`'s reel.json, `raw`, with the pictures it was made wanting (`missing` in its status) that the bank has drawn since, in
    * place of what stood in for them (wishedFor in bank.mjs): its plain cards, or a thing of the player's own labelled as one, as a
-   * reel made before the service handed reels the bank's pictures has, a person labelled "Bee". Where anything fails, `raw` as it is.
+   * reel made before the service handed reels the bank's pictures has, a person labelled "Bee". A card for somebody ("police") shows
+   * them, as a reel written now does. Where anything fails, `raw` as it is.
    */
   async shown(id, raw) {
     if (!this.bank?.find || this.pictures === 'cards') return raw;
@@ -1130,7 +1131,7 @@ export class Reels {
       if (!cards.length && !wished.length) return raw;
       const found = new Map();
       for (const text of new Set([...cards, ...labels, ...wished].filter((text) => typeof text === 'string'))) found.set(text, await this.bank.find(text));
-      return wishedFor(raw, { find: (text) => found.get(text) ?? null }, wished).raw;
+      return wishedFor(raw, { find: (text) => found.get(text) ?? null, barredAs: (key) => this.bank.barredAs?.(key) ?? false }, wished).raw;
     } catch (err) {
       this.log(`${id}: the pictures it was made wanting could not be looked for: ${err.message}`);
       return raw;

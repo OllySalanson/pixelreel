@@ -4,8 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
+import { PEOPLE, WEARS } from '../src/library.js';
 import { DRAWN_MAX, drawingsProblems, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { bankName, bankPlaces, builtIn, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { bankName, bankPlaces, builtIn, BUILT_IN_WORDS, builtInFor, createBank, fill, keptBank, keysOf, namesIt, nameFaults, NO_PLACE, pictureFaults, PLACE_COLOURS, PLACE_GROUP, placesFilled, readNames, readPictures, readTwoMeanings, renamedFrom, shrunk, somebodyFor, SPELLINGS, STAND_IN, trimmed, wishedFor, withPictures, withPicturesThatFit } from '../service/bank.mjs';
+import { CALLED, CLOTHES, NOT_A_NAME, WORN_BY } from '../service/somebody.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { bankCounts, bankFaults, brief, FAIR, flag, gaveUp, home, listNames, placeBrief, printOf, readCoverage, readFlags, readTray, sheetPng, stagedPng, take, leftOut, readTried, TRIES } from '../scripts/bank.mjs';
 
@@ -307,6 +309,66 @@ describe('a reel and the bank', () => {
     }
   });
 
+  it('puts somebody named by what they do, or who they are, on the stage as that person, not a card', () => {
+    // as real reels named them (21 Dec 2026): "police" by a car, "judge" for a court, "doctor-coat" for whoever wears it
+    const given = reel(stage([
+      { id: 'p', is: 'police', spot: 'left' }, { id: 'j', is: 'Judges', spot: 'middle', label: 'Court' },
+      { id: 'd', is: 'doctor-coat', spot: 'right', skin: 'deep' }, { id: 'c', is: 'customers', spot: 'far-right', wears: 'suit' }
+    ], [{ do: 'send', what: 'police', from: 'p', to: 'j', cue: 'bee' }]), stage([
+      { id: 'k', is: 'king', spot: 'left', wears: 'armour', skin: 'deep' }, { id: 'w', is: 'policewoman', spot: 'middle' },
+      { id: 'g', is: 'Grandma', spot: 'right' }, { id: 't', is: 'teacher', spot: 'far-right' }
+    ]));
+    const { raw, missing } = fill(given, bank());
+    assert.deepEqual(raw.scenes[0].picture.things, [
+      { id: 'p', is: 'person', spot: 'left', wears: 'police' },
+      { id: 'j', is: 'person', spot: 'middle', label: 'Court', wears: 'judge' },
+      { id: 'd', is: 'person', spot: 'right', wears: 'doctor-coat' },   // the outline of anyone has no skin to show
+      { id: 'c', is: 'people', spot: 'far-right', label: 'Customers' }   // a group is drawn whole, and nothing they wear says who they are
+    ]);
+    assert.deepEqual(raw.scenes[1].picture.things, [
+      { id: 'k', is: 'man', spot: 'left', wears: 'armour', skin: 'deep' },   // in what the reel dressed them in
+      { id: 'w', is: 'woman', spot: 'middle', wears: 'police' },
+      { id: 'g', is: 'older-woman', spot: 'right', label: 'Grandma' },
+      { id: 't', is: 'person', spot: 'far-right', label: 'Teacher' }
+    ]);
+    assert.deepEqual([missing, raw.drawings, raw.scenes[0].picture.moves[0].what], [['police'], { police: STAND_IN }, 'police'], 'a person cannot be sent, so what is sent is a card');
+    assert.ok(reelFromData(raw));
+  });
+
+  it('puts somebody in clothes the reel labels as somebody, all through it, and leaves clothes that are only clothes', () => {
+    // a real reel on Formula 1 (21 Dec 2026) stood two empty racing suits on the grid, "Driver" and "Rival"
+    const real = createBank(), suits = (...labels) => reel(...labels.map((label) => stage([{ id: 'r', is: 'racing-suit', spot: 'left', label }, { id: 'c', is: 'car', spot: 'right' }])));
+    const shown = (given) => fill(given, real).raw.scenes.map((scene) => [scene.picture.things[0].is, scene.picture.things[0].wears, scene.picture.things[0].label]);
+    assert.deepEqual(shown(suits('Rival', 'Driver')), [['person', 'racing-suit', 'Rival'], ['person', 'racing-suit', 'Driver']]);
+    assert.deepEqual(shown(suits('Race suit', 'Fireproof')), [['racing-suit', undefined, 'Race suit'], ['racing-suit', undefined, 'Fireproof']]);
+    for (const name of CLOTHES) assert.ok(WEARS[name], `${name} is an outfit`);
+  });
+
+  it('leaves a name the reel drew, the bank has or that means something else as it was', () => {
+    const drew = { ...reel(stage([{ id: 'p', is: 'police', spot: 'left' }])), drawings: { police: { rows: BEE } } };
+    assert.deepEqual(fill(drew, bank()).raw, drew, 'the reel\'s own drawing');
+    const real = createBank(), who = (text) => somebodyFor(text, real);
+    assert.deepEqual(who('boxer'), { is: 'person', wears: 'boxer' });
+    assert.equal(who('boxers'), null, 'the bank\'s underpants, by their own word');
+    assert.deepEqual([who('mechanic'), who('mechanics')], [{ is: 'person', wears: 'overalls' }, null], 'mechanics may be physics');
+    for (const name of ['conductor', 'pilgrim', 'habit', 'camouflage', 'queen', 'monarch', 'coach', 'trainer', 'pupil', 'scarecrow', 'prophet', 'god', 'Japanese', 'police car', 'woman']) assert.equal(who(name), null, name);
+  });
+
+  it('knows every name of somebody, each once, as a person the player draws, in clothes there are', () => {
+    const real = createBank();
+    assert.equal(new Set(CALLED).size, CALLED.length, 'no name is two people');
+    for (const name of CALLED) {
+      const who = somebodyFor(name, real);
+      assert.ok(who && builtIn(who.is), `${name} is one of the player's people`);
+      assert.ok(who.wears === undefined || (WEARS[who.wears] && PEOPLE[who.is]), `${name} wears ${who.wears}`);
+    }
+    // whoever writes a reel is told the outfits by name, so each is somebody by its own name too, unless the bank has a picture of it or it means something else
+    for (const name of Object.keys(WEARS).filter((outfit) => !NOT_A_NAME.includes(outfit))) assert.ok(builtInFor(name, real) || real.find(name) || somebodyFor(name, real)?.wears === name, `${name} as a thing on a stage`);
+    // the ones real reels have named, which no picture in the bank may claim a word of
+    for (const name of ['police', 'judge', 'nurse', 'postie', 'doctor-coat', 'wizard', 'superhero', 'referee', 'builder', 'chef', 'farmer', 'firefighter', 'paramedic']) assert.equal(somebodyFor(name, real)?.wears, name);
+    for (const name of [...NOT_A_NAME, ...Object.keys(WORN_BY)]) assert.ok(Object.hasOwn(WEARS, name), `${name} is an outfit`);
+  });
+
   it('hands a name the bank has as written its picture, before the player\'s own by another form of it', () => {
     // "the heart" in a lesson on the body is the heart that pumps blood, not the player's love heart; "heart" is still the player's
     const withHeart = createBank([{ name: 'human-heart', says: 'a heart that pumps blood', words: ['the heart'], rows: BEE }, { name: 'playing-cards', says: 'a fan of playing cards', words: ['cards'], rows: BEE }]);
@@ -406,14 +468,14 @@ describe('a reel and the bank', () => {
 
   it('puts a drawn picture in place of its card, and the outline of a person in place of a person', () => {
     const { raw } = fill(reel(stage(
-      [{ id: 't', is: 'tea bag', spot: 'left' }, { id: 'f', is: 'farmer', spot: 'right' }, { id: 'p', is: 'postie', spot: 'middle' }, { id: 'c', is: 'cloth', spot: 'far-left' }],
-      [{ do: 'send', what: 'postie', from: 't', to: 'f', cue: 'honey' }])), bank());
-    const before = structuredClone(raw), drawn = withPictures(raw, { 'tea-bag': { name: 'tea-bag', says: 'a tea bag', rows: BEE, colours: { W: '#ffffff' } }, farmer: 'person', postie: 'person', 'no-such': { rows: BEE } });
+      [{ id: 't', is: 'tea bag', spot: 'left' }, { id: 'f', is: 'zookeeper', spot: 'right' }, { id: 'p', is: 'beadle', spot: 'middle' }, { id: 'c', is: 'cloth', spot: 'far-left' }],
+      [{ do: 'send', what: 'beadle', from: 't', to: 'f', cue: 'honey' }])), bank());
+    const before = structuredClone(raw), drawn = withPictures(raw, { 'tea-bag': { name: 'tea-bag', says: 'a tea bag', rows: BEE, colours: { W: '#ffffff' } }, zookeeper: 'person', beadle: 'person', 'no-such': { rows: BEE } });
     assert.deepEqual(raw, before, 'the reel given is not changed');
-    assert.deepEqual(drawn.drawings, { 'tea-bag': { rows: BEE, colours: { W: '#ffffff' } }, postie: STAND_IN, cloth: STAND_IN }, 'what is sent keeps its card: a person cannot be sent');
-    assert.deepEqual(drawn.scenes[0].picture.things.map((th) => [th.is, th.label]), [['tea-bag', 'Tea bag'], ['person', 'Farmer'], ['person', 'Postie'], ['cloth', 'Cloth']]);
+    assert.deepEqual(drawn.drawings, { 'tea-bag': { rows: BEE, colours: { W: '#ffffff' } }, beadle: STAND_IN, cloth: STAND_IN }, 'what is sent keeps its card: a person cannot be sent');
+    assert.deepEqual(drawn.scenes[0].picture.things.map((th) => [th.is, th.label]), [['tea-bag', 'Tea bag'], ['person', 'Zookeeper'], ['person', 'Beadle'], ['cloth', 'Cloth']]);
     assert.ok(reelFromData(drawn));
-    const alone = withPictures(fill(reel(stage([{ id: 'f', is: 'farmer', spot: 'left' }])), bank()).raw, { farmer: 'person' });
+    const alone = withPictures(fill(reel(stage([{ id: 'f', is: 'zookeeper', spot: 'left' }])), bank()).raw, { zookeeper: 'person' });
     assert.equal(alone.drawings, undefined, 'a reel with no drawings left carries none');
     assert.deepEqual(withPictures(alone, {}), alone);
   });
@@ -462,6 +524,11 @@ describe('a reel and the bank', () => {
     // a plain card the bank has a picture for now shows it, as fill would hand it today
     const carded = fill(reel(stage([{ id: 'h', is: 'honey pot', spot: 'left' }])), createBank([])).raw;
     assert.deepEqual(wishedFor(carded, bank(), []).raw.drawings['honey-pot'], { rows: jar().rows });
+    // a card for somebody is them too, but for one a move sends, which a person cannot be
+    const police = { ...reel(stage([{ id: 'p', is: 'police', spot: 'left', label: 'Police' }, { id: 'b', is: 'bin', spot: 'right' }])), drawings: { police: STAND_IN } };
+    const { raw: known, shown: who } = wishedFor(police, bank(), ['police']);
+    assert.deepEqual([known.scenes[0].picture.things[0], known.drawings, who], [{ id: 'p', is: 'person', spot: 'left', label: 'Police', wears: 'police' }, undefined, ['police']]);
+    assert.ok(reelFromData(known));
   });
 
   it('draws a wished-for picture narrower where it is too wide to stand where its stand-in stood, and leaves a reel that never played', () => {
@@ -814,6 +881,8 @@ describe('npm run bank', () => {
     assert.deepEqual(dropped, [{ name: 'radio', word: 'smartphone', why: 'it is the player\'s own phone' }]);
     writeFileSync(join(dir, 'names', 'tech.jsonl'), `${JSON.stringify({ name: 'radio', says: 'a radio', words: ['mobile phone'] })}\n`);
     assert.deepEqual(bankFaults(dir), ['names/tech: radio: "mobile phone" is the player\'s own phone (BUILT_IN_WORDS in service/bank.mjs), so nothing is found by it here']);
+    writeFileSync(join(dir, 'names', 'tech.jsonl'), `${JSON.stringify({ name: 'whistle', says: 'a whistle', words: ['umpire'] })}\n`);
+    assert.deepEqual(bankFaults(dir), ['names/tech: whistle: "umpire" is somebody (service/somebody.mjs), and nobody in the bank is a person']);
   });
 
   it('keeps a picture the bank has unless told to take it again, and keeps each group in the order of its names', () => {

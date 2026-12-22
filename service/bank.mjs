@@ -13,12 +13,13 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ICONS } from '../src/icons.js';
-import { PEOPLE, THINGS } from '../src/library.js';
+import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, PLACE_SIZE, PLACES, STAGE_MAX, weatherOf } from '../src/stage.js';
 import { laidOut } from './layout.mjs';
+import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 
 /** The bank kept in this repository: its lists of names, and its pictures. */
 export const BANK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'bank');
@@ -128,6 +129,28 @@ export function builtInFor(text, bank = null) {
   }
   return null;
 }
+
+/**
+ * Who a name as someone wrote it is, where it names somebody by what they do or who they are
+ * ("Police", "judges", "customer": somebody.mjs), or null: { is, wears? }, one of the player's
+ * people and the outfit they wear. The likeliest way of writing it that anything goes by
+ * decides, as in builtInFor: "boxers" is the bank's underpants, and "boxer" somebody who boxes;
+ * "mechanics" may be physics, and nobody, and "mechanic" is somebody who mends things.
+ */
+export function somebodyFor(text, bank = null) {
+  for (const key of keysOf(text)) {
+    if (builtInAt(key) || bank?.filedAs?.(key)) return null;
+    const who = somebodyAt(key);
+    if (who) return who;
+    if (bank?.barredAs?.(key)) return null;
+  }
+  return null;
+}
+
+const called = new Set(CALLED.flatMap(filedUnder));
+
+/** Whether a name or word on the bank's lists, as written, is a name for somebody (somebody.mjs), who is never a picture in it. */
+export const isSomebody = (text) => filedUnder(text).some((key) => called.has(key));
 
 /** The player's own thing a name or word on the bank's lists is another name for (BUILT_IN_WORDS), as written, or null. */
 export const builtInWord = (text) => filedUnder(text).map((key) => builtInWords.get(key)).find(Boolean) ?? null;
@@ -423,6 +446,7 @@ export function bankPlaces(dir = BANK_DIR) {
  *                  as { name, says, rows, colours? }, or null. Never a near thing: a bee or nothing.
  *                  It is for names the player does not draw itself (builtIn): ask the player first.
  *   filedAs(key)   whether a picture of a thing is filed under one of keysOf's keys, as written
+ *   barredAs(key)  whether one of keysOf's keys is, as written, words with two meanings
  *   findPlace(wanted)  the same for a place ("Science lab" is the laboratory), or null
  *   named(wanted)  what the lists call a thing as someone wrote it, whether or not it has a
  *                  picture yet: { name, says, words }, or null. "Transmission towers" is the
@@ -503,7 +527,9 @@ export function createBank(pictures, names, { twoMeanings } = {}) {
     find: (wanted) => lookUp(wanted, 'thing'),
     findPlace: (wanted) => lookUp(wanted, 'place'),
     /** Whether a picture of a thing is filed under `key` (one of keysOf's): its name or one of its words, as written (fill). */
-    filedAs: (key) => keys.thing.has(key)
+    filedAs: (key) => keys.thing.has(key),
+    /** Whether `key` (one of keysOf's) is, as written, words that find nothing as they mean two things (somebodyFor). */
+    barredAs: (key) => barred.has(key)
   };
 }
 
@@ -714,6 +740,9 @@ export function placesFilled(given, bank) {
  * picture, with a label that says what it is, as its card had, and is not missing either.
  * A thing named by a general picture where the reel means one of its kinds is that kind
  * (kinds): "planet" labelled "Earth" is the Earth, and "ball" in a reel on cricket a cricket ball.
+ * A thing that is somebody by what they do or who they are ("police", "judge", "customer") is a
+ * person in what they wear (somebodyFor): nobody in the bank is one, so it was a card for good.
+ * So are clothes the reel labels as somebody: a "racing-suit" labelled "Driver" is not an empty one.
  */
 export function fill(given, bank, { matched = null, standIns = null } = {}) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [], narrowed: [] };
@@ -750,10 +779,15 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
   const brought = given.drawings !== null && typeof given.drawings === 'object' && !Array.isArray(given.drawings) ? given.drawings : {};
   const kindOf = kinds(raw, bank, brought), narrowed = [];
   const noted = (value, kind) => { const said = `${value} as ${kind}`; if (!narrowed.includes(said)) narrowed.push(said); return kind; };
+  const worn = new Set(stagesOf(raw).flatMap(({ things }) => things).filter((thing) => CLOTHES.includes(thing?.is) && typeof thing.label === 'string' && somebodyFor(thing.label, bank)).map((thing) => thing.is));
+  /** Who a thing is, if it is somebody: by its name, or as the clothes it names have somebody in them somewhere in the reel ("Driver"), so whoever wears them is somebody all through it. */
+  const whoIs = (name) => (typeof name !== 'string' || isThingName(name, drawings) ? null : worn.has(name) ? { is: 'person', wears: name } : somebodyFor(name, bank));
   for (const { things, moves } of stagesOf(raw)) {
     const gaveWay = new Map();   // in this stage, a general name a thing gave way to its kind: a move of it sends that kind too
     for (const thing of things) {
       if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
+      const who = whoIs(thing.is);
+      if (who) { becomes(thing, who); continue; }
       const kind = kindOf(thing.is, thing.label);
       if (kind) { gaveWay.set(thing.is, kind); thing.is = noted(thing.is, kind); }
       thing.is = named(thing.is);
@@ -775,6 +809,21 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
   return { raw, found, missing, unplaced, narrowed };
 }
 
+/**
+ * Makes a thing on a stage somebody (`who`, as somebodyFor gives it), in the clothes the reel
+ * gave them if it did, else their own. In no clothes that say who they are, they have a label
+ * that does, as a card has. A look (skin, hair) is only for one who has a face, and a group is
+ * drawn whole.
+ */
+function becomes(thing, who) {
+  if (!who.wears && thing.label === undefined && typeof thing.is === 'string' && wordsIn(thing.is).length <= STAGE_MAX.label) thing.label = asLabel(thing.is.trim());
+  thing.is = who.is;
+  const person = PEOPLE[who.is];   // none for a group (people, children), which is an icon
+  if (!person) delete thing.wears;
+  else if (who.wears && !Object.hasOwn(WEARS, thing.wears ?? '')) thing.wears = who.wears;
+  if (!person || person.outline) { delete thing.skin; delete thing.hair; }
+}
+
 /** The names in a reel (reel.json, parsed) that still have the plain card for a picture (fill): nobody drew them. */
 export const plainCards = (raw) => Object.entries(raw?.drawings ?? {}).filter(([, drawing]) => JSON.stringify(drawing?.rows) === JSON.stringify(STAND_IN.rows)).map(([name]) => name);
 
@@ -788,16 +837,21 @@ export function withPictures(given, pictures) {
   const raw = structuredClone(given), drawings = { ...(raw.drawings ?? {}) };
   for (const [name, picture] of Object.entries(pictures)) {
     if (!Object.hasOwn(drawings, name)) continue;
-    if (picture !== 'person') { drawings[name] = { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) }; continue; }
-    let sent = false;
-    for (const { things, moves } of stagesOf(raw)) {
-      for (const thing of things) if (thing?.is === name) thing.is = 'person';
-      sent ||= moves.some((move) => move?.what === name);   // a person cannot be sent: what is sent keeps its card
-    }
-    if (!sent) delete drawings[name];
+    if (picture !== 'person') drawings[name] = { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) };
+    else if (!putSomebody(raw, name, { is: 'person' })) delete drawings[name];
   }
   if (Object.keys(drawings).length) raw.drawings = drawings; else delete raw.drawings;
   return raw;
+}
+
+/** Puts somebody (`who`: somebodyFor) wherever a thing called `name` stands in reel `raw`, which is changed. True where a move still sends that name: a person cannot be sent, so what is sent keeps its card. */
+function putSomebody(raw, name, who) {
+  let sent = false;
+  for (const { things, moves } of stagesOf(raw)) {
+    for (const thing of things) if (thing?.is === name) becomes(thing, who);
+    sent ||= moves.some((move) => move?.what === name);
+  }
+  return sent;
 }
 
 /** Whether a reel (reel.json, parsed) passes the format's own checks, so a player can play it. */
@@ -861,13 +915,15 @@ export function withPicturesThatFit(given, pictures) {
  * without this it would for good: by a plain card (fill), or, made before the service handed
  * reels the bank's pictures (11 Dec 2026), by a thing of the player's own with a label that
  * says what it is, a person labelled "Bee" or a house labelled "Hive". A card the bank now has
- * a picture for shows that picture, as fill would hand it today; a thing of the player's own
+ * a picture for shows that picture, and one that is somebody ("police") shows them, as fill
+ * would hand it today; a thing of the player's own
  * becomes the picture its label names only where the reel wished for that picture, as a label
  * alone says too little (a woman labelled "Fan" is somebody's fan, not an electric one), and
  * a label names it by itself or by its last word ("Other bee"). A
  * person's looks and clothes go with the person. Each picture goes in only where the reel still
  * plays with it, its things stepped aside where they need to be (laidOut). `bank` needs only
- * find(). Gives { raw, shown }: the reel, and the pictures it now shows. The reel given is not changed.
+ * find(), and barredAs() to know a word with two meanings from somebody. Gives { raw, shown }: the
+ * reel, and the pictures it now shows. The reel given is not changed.
  */
 export function wishedFor(given, bank, wished = []) {
   if (given === null || typeof given !== 'object' || Array.isArray(given) || !plays(laidOut(given).raw)) return { raw: given, shown: [] };
@@ -897,6 +953,14 @@ export function wishedFor(given, bank, wished = []) {
   for (const name of plainCards(given)) {
     const picture = pictureOf(name);
     if (picture && !isPlaceDrawing(picture)) putIn(picture, (next, drawn) => { next.drawings[name] = drawn; });
+    const who = picture ? null : somebodyFor(name, bank);
+    if (!who) continue;
+    const next = structuredClone(raw);
+    if (!putSomebody(next, name, who)) delete next.drawings[name];
+    if (!Object.keys(next.drawings).length) delete next.drawings;
+    if (!plays(laidOut(next).raw)) continue;
+    raw = next;
+    shown.push(name);
   }
   for (const want of wants) {
     const picture = pictureOf(want);
@@ -934,7 +998,7 @@ const FRESH_MS = 60_000;
  *   keep(picture)   keeps a picture the service drew ({ name, says, rows, colours?, seen }), for every later reel
  *   fill(raw, { matched, standIns })   as fill(), with the kept pictures too
  *   things()        as the bank's, with the kept pictures too (those not read yet by their names alone)
- *   named(wanted)   as the bank's
+ *   named(wanted), barredAs(key)   as the bank's
  *   ready()         resolves once it knows which pictures are kept
  *   size            how many pictures there are, kept ones included
  */
@@ -988,6 +1052,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     get size() { return bank.size + waiting.size + reading.size; },
     ready,
     named: (wanted) => bank.named?.(wanted) ?? null,
+    barredAs: (key) => bank.barredAs?.(key) ?? false,
     findPlace: (wanted) => bank.findPlace?.(wanted) ?? null,
     get places() { return bank.places ?? []; },
     things: () => [...(bank.things?.() ?? []), ...[...waiting].map((name) => ({ name, says: name.replace(/-/g, ' '), words: [] }))],

@@ -898,6 +898,20 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.equal((await cards.reel(id)).drawings, undefined, 'with the cards back, as before');
   });
 
+  it('shows somebody named by what they do as that person, asking nobody, and in a reel kept from before too', async () => {
+    // "Speeding notice" (21 Dec 2026) stood a blank card labelled "Police" beside the car
+    const looks = [], { reels, store } = service(null, { matcher: async (asked) => { looks.push(asked); return null; } });
+    const made = await reels.create(bees([{ id: 'c', is: 'car', spot: 'left' }, { id: 'p', is: 'police', spot: 'right', label: 'Police' }]));
+    const now = await reels.reel(made.id), police = { id: 'p', is: 'person', spot: 'right', label: 'Police', wears: 'police' };
+    assert.deepEqual([made.missing, looks, now.drawings, now.scenes[0].picture.things[1]], [undefined, [], undefined, police], 'nothing is lacking, and no Claude is asked');
+    await reels.idle();
+    const id = newId(), old = bees([{ id: 'c', is: 'car', spot: 'left' }, { id: 'p', is: 'police', spot: 'right', label: 'Police' }]);
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: old.title, scenes: old.scenes.length, state: 'ready', missing: ['police'] }));
+    await store.put(`reels/${id}/reel.json`, JSON.stringify({ ...old, drawings: { police: STAND_IN } }));
+    const kept = await reels.reel(id);
+    assert.deepEqual([kept.drawings, kept.scenes[0].picture.things[1]], [undefined, police]);
+  });
+
   it('shows the kind of thing a reel means where it names a general one, and says so in the log', async () => {
     // 18 Dec 2026: "Earth" was a ringed purple planet, as the writer named it "planet"
     const said = [], planet = { name: 'planet', says: 'a planet', words: [], rows: BEE }, earth = { name: 'earth', says: 'the Earth seen from space', words: ['planet earth'], rows: TEA_BAG };
@@ -1065,11 +1079,11 @@ describe('a reel\'s pictures from the picture bank', () => {
 
   it('shows a person nobody can draw as the outline of a person, and leaves a card where nothing could be drawn', async () => {
     const said = [];
-    const { reels } = service({ farmer: { person: true }, 'famous-cola': null, cloth: () => { throw new Error('the drawer fell over'); } }, { log: (line) => said.push(line) });
-    const made = await reels.create(bees([{ id: 'f', is: 'farmer', spot: 'left' }, { id: 'c', is: 'famous cola', spot: 'right' }, { id: 'x', is: 'cloth', spot: 'middle' }]));
+    const { reels } = service({ beadle: { person: true }, 'famous-cola': null, cloth: () => { throw new Error('the drawer fell over'); } }, { log: (line) => said.push(line) });
+    const made = await reels.create(bees([{ id: 'f', is: 'beadle', spot: 'left' }, { id: 'c', is: 'famous cola', spot: 'right' }, { id: 'x', is: 'cloth', spot: 'middle' }]));
     await reels.idle();
     const kept = await reels.reel(made.id);
-    assert.deepEqual(kept.scenes[0].picture.things.map((th) => [th.is, th.label]), [['person', 'Farmer'], ['famous-cola', 'Famous cola'], ['cloth', 'Cloth']]);
+    assert.deepEqual(kept.scenes[0].picture.things.map((th) => [th.is, th.label]), [['person', 'Beadle'], ['famous-cola', 'Famous cola'], ['cloth', 'Cloth']]);
     assert.deepEqual(kept.drawings, { 'famous-cola': STAND_IN, cloth: STAND_IN });
     assert.equal((await reels.status(made.id)).state, 'ready', 'a picture that could not be drawn never fails a reel');
     assert.ok(said.some((line) => line.includes('cloth could not be drawn: Error: the drawer fell over')));
@@ -1364,25 +1378,25 @@ describe('a reel\'s pictures from the picture bank', () => {
   });
 
   it('gives the drawing place of a thing that turns out to be a person to the next thing in line, and tells each how wide it may be', async () => {
-    // the castle of run e7 in the effort lab of 15 Dec 2026, as its writer wrote it: eight things the bank lacked, an archer
-    // among them, and six drawing places. The archer is a person, never drawn, and used up a place: the trebuchet and
+    // the castle of run e7 in the effort lab of 15 Dec 2026, as its writer wrote it but for its archer, whom the player draws by
+    // that name now, so a beadle stands in their place: eight things the bank lacked, and six drawing places. The beadle is a person, never drawn, and used up a place: the trebuchet and
     // the battering ram were plain cards (test/fixtures/white-cards.json has the reel, the bank's pictures and the lab's drawings)
-    const { places } = JSON.parse(readFileSync(new URL('./fixtures/white-cards.json', import.meta.url), 'utf8'));
+    const { places } = JSON.parse(readFileSync(new URL('./fixtures/white-cards.json', import.meta.url), 'utf8'), (_, value) => (value === 'archer' ? 'beadle' : value));
     const store = freshStore(), asked = [];
     const drawer = async (name, { room } = {}) => {
       asked.push(room ? [name, room] : [name]);
-      return name === 'archer' ? { person: true } : { picture: { name, says: `a ${name}`, ...places.drawn[name] }, known: true, seen: name };
+      return name === 'beadle' ? { person: true } : { picture: { name, says: `a ${name}`, ...places.drawn[name] }, known: true, seen: name };
     };
     const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank(places.bank, [])), drawer });
     const begun = await reels.begin('A castle');
     const written = await reels.write(begun.id, places.written);
-    assert.deepEqual(written.drawing.names, ['moat', 'drawbridge', 'arrow-slit', 'castle-battlements', 'archer', 'arrow'], 'six places, as many as its page says are being drawn');
+    assert.deepEqual(written.drawing.names, ['moat', 'drawbridge', 'arrow-slit', 'castle-battlements', 'beadle', 'arrow'], 'six places, as many as its page says are being drawn');
     assert.deepEqual(written.drawing.more, ['trebuchet', 'battering-ram'], 'and the next in line');
     await reels.idle();
     assert.deepEqual(asked, [
-      ['moat', 22], ['drawbridge', 22], ['arrow-slit', 22], ['castle-battlements', 22], ['archer', 22], ['arrow'],
+      ['moat', 22], ['drawbridge', 22], ['arrow-slit', 22], ['castle-battlements', 22], ['beadle', 22], ['arrow'],
       ['trebuchet']
-    ], 'the archer\'s place goes to the trebuchet; the moat and the drawbridge, side by side by the castle, are each told the room they share');
+    ], 'the beadle\'s place goes to the trebuchet; the moat and the drawbridge, side by side by the castle, are each told the room they share');
     const kept = await reels.reel(begun.id);
     assert.doesNotThrow(() => reelFromData(kept));
     assert.deepEqual(Object.keys(kept.drawings).filter((name) => JSON.stringify(kept.drawings[name]) === JSON.stringify(STAND_IN)), ['battering-ram'], 'only the eighth is a plain card: six things are drawn, and no more');
