@@ -277,7 +277,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   `swimmer`, `ice-cream-seller`, `ice-skater`, `runner`, `matador`, `chaniya-choli`, `gandhi-cap`,
   `medieval-lady`, `welsh-dress`, `town-crier`, `florist`, `flight-attendant`, `viking`, `welder`,
   `pope`, `maasai`, `dirndl`, `qipao`, `barong`, `native-american-dress`, `folk-dress`, `rabbi`,
-  `security-guard` or `sparkly-stage-outfit` (`WEARS` in `src/library.js`: each
+  `security-guard`, `sparkly-stage-outfit`, `gele`, `agbada`, `catrina`, `marching-band`,
+  `galabeya` or `xhosa-dress` (`WEARS` in `src/library.js`: each
   is put together from the person's own rows, so it fits every person, and
   `npm run library -- outfits --look` shows them all to two readers who are not told their names,
   as the bank's pictures are).
