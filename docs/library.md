@@ -20,7 +20,7 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (285 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (290 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
@@ -231,6 +231,17 @@ the box worn on the back, only a cyclist). A swimmer in a white cap and goggles 
 An ice cream seller has a pink cart as well as a cone. An ice skater has one arm out and one up, on
 white skates with their blades showing (in a spotted dress with the arms down, it looked like
 pyjamas).
+
+The same day a second lot went in. A runner is breaking the finishing tape with both arms up and one
+foot off the ground, a number on their vest (in only a vest and shorts, a referee or a basketball
+player). A matador has a red cape on one side and a bull on the other. The full banded skirt of a
+chaniya choli is danced in, arms up, a stick in each hand: the readers name it as Indian dance and
+festival dress, not as garba. A white Gandhi cap, a kurta and a brown waistcoat go with a small flag
+of India, and are read as Independence Day. A medieval lady wears a tall pointed hat with a long
+veil and hanging sleeves. Left out after two tries each: a flight attendant (in a pale blue uniform
+with a scarf and a wheeled case, known on a woman and a man both times, but on others a traveller, a
+shopper, a paramedic or a pharaoh), and a Sikh turban with a kurta (a chef, a clown in a wig, a
+martial artist).
 
 ## What happens
 
