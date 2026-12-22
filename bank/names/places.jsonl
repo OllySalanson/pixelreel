@@ -271,3 +271,17 @@
 {"name":"thai-street","says":"a street in Thailand: a tuk-tuk, a food cart, wires and a gold temple roof","words":["bangkok street","bangkok","thailand","thai city","thai market"]}
 {"name":"tundra","says":"open tundra: snow, moss and low hills, a herder's tent and a sledge","words":["arctic tundra","lapland","reindeer herding","the tundra","siberian tundra","sami camp"]}
 {"name":"victorian-parlour","says":"a rich Victorian room: a fireplace, dark panels, heavy curtains, an oil lamp","words":["victorian house","victorian manor","victorian home","victorian room","victorian parlor","victorian living room","drawing room"]}
+{"name":"under-the-bodhi-tree","says":"under the Bodhi tree: a stone seat, prayer flags and a temple tower far behind","words":["bodhi tree","bodhi tree grove","bodh gaya","sacred fig tree","bodhi tree garden"]}
+{"name":"pavilion","says":"a cricket pavilion: a white clubhouse with a clock, a scoreboard and the pitch","words":["cricket pavilion","clubhouse","sports pavilion","cricket club"]}
+{"name":"pyramid-site","says":"the pyramids of Egypt: three great tombs, a sphinx, cut blocks and a palm","words":["pyramids","the pyramids","giza","pyramid","egyptian pyramids","pyramids of giza","great pyramid"]}
+{"name":"river-valley","says":"a green valley: a winding river between wooded hills, and a small farmhouse","words":["valley","green valley","valley floor","wooded valley","river gorge"]}
+{"name":"beauty-salon","says":"a beauty salon: round mirrors ringed with bulbs, chairs and bottles","words":["salon","hair salon","nail salon","spa","beauty parlour","beauty parlor"]}
+{"name":"presidential-palace","says":"a president's palace: a domed front with columns, sentry boxes and a flag","words":["president palace","presidents palace","government palace","presidential residence"]}
+{"name":"cape-town","says":"Cape Town: Table Mountain under its cloud, bright houses and the harbour","words":["table mountain","cape town street","south african city"]}
+{"name":"computer-lab","says":"a school computer room: a row of box computers and a big screen on the wall","words":["computer class","computer suite","computer classroom","it room"]}
+{"name":"nairobi-street","says":"a street in Nairobi: a painted minibus, fruit stalls, purple trees and towers","words":["nairobi","kenyan street","kenya street","kenyan city"]}
+{"name":"christmas-market","says":"a Christmas market at night: wooden huts with lights, a tall tree and snow","words":["christmas fair","christmas stalls","winter market","german christmas market","christmas village"]}
+{"name":"dhaka-street","says":"a street in Dhaka: painted cycle rickshaws, tangled wires and crowded flats","words":["dhaka","bangladesh street","bangladeshi street","bangladesh city"]}
+{"name":"heaven","says":"heaven: gold gates standing open on the clouds, and light pouring down","words":["heavens","in heaven","kingdom of heaven","afterlife","paradise"]}
+{"name":"swedish-house","says":"a red wooden Swedish house in snow, with candles in every window","words":["swedish home","swedish village","sweden","scandinavian house","swedish town"]}
+{"name":"manila-street","says":"a street in Manila: a painted jeepney, star lanterns and a fruit cart","words":["manila","philippine street","filipino street","philippines street"]}
