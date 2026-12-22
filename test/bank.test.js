@@ -1149,6 +1149,12 @@ describe('npm run bank', () => {
 describe('the bank in this repository', () => {
   const names = readNames(), pictures = readPictures();
 
+  it('has the whole alphabet as one set: every letter as tall as the next, in the same colours', () => {
+    const letters = [...'abcdefghijklmnopqrstuvwxyz'].map((letter) => pictures.find(({ name }) => name === `letter-${letter}`));
+    assert.deepEqual(letters.map((picture) => picture?.rows.length), Array(26).fill(17));
+    for (const { name, rows, colours } of letters) assert.deepEqual([[...new Set(rows.join(''))].sort().join(''), colours], ['.Bbhk', { h: '#4a82d0' }], name);
+  });
+
   it('is sound: every name and every picture passes every check', () => {
     assert.deepEqual(bankFaults(), []);
   });
