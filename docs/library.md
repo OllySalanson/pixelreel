@@ -20,13 +20,15 @@ name means two things a note.
 
 ## What people wear
 
-A person's `wears` (299 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
+A person's `wears` (306 outfits, from a doctor's coat to a spacesuit, a judge's robe and wig, a
 referee's stripes, a cowboy's hat and a sari) is `WEARS` in `src/library.js`. An outfit is not a drawing of its own:
 nobody in the bank is a person, so each is a list of small parts (`add`: trousers, a robe, a
 helmet the face shows through, a wig) and a hat, laid in a fixed order over the rows of
 whichever person wears it (`personRows`). So a new outfit fits every person, a child, an older
-person and the faceless outline too, and their own skin, hair and face stay theirs. Each says
-whom it is for (`says`, in the writer's guide) and the words for them (`who`).
+person and the faceless outline too, and their own skin, hair and face stay theirs. Where men and
+boys, or a baby, wear something else, its `men` or `baby` says what is different on them
+(`outfitOn`). Each says whom it is for (`says`, in the writer's guide) and the words for them
+(`who`).
 
 `npm run library -- outfits` draws them as numbered pages, two people to an outfit and no names,
 and with `--look` shows those pages to Claude Sonnet and Claude Opus on a Claude Code login (never
@@ -264,6 +266,39 @@ menorah, Hanukkah), a Sikh turban and kurta (with the flag, a knight with a shie
 a bonfire), a Tudor (with a rose, the Day of the Dead; with a timbered house, a king or queen), an
 evacuee (a traveller with luggage; with a gas mask, a robot) and a milkman (a sailor, a farmer or
 blue and white china).
+
+Seven more were drawn that night for the names reels asked for most. A rabbi has a black hat, a
+striped prayer shawl and an open Torah scroll on a desk. A barong goes with the flag of the
+Philippines. Folk dress, a security guard behind a velvet rope and a pop star in gold sequins at a
+microphone need nothing more. Each was named by both readers on at least two of three pairs of
+people; what counts as naming it is its `who`, where a country counts for its clothes, as it does
+for a sari. The same drawing is not always read the same way twice, so an outfit that only passed
+now and then was left out: a dhoti (a Roman, a sari, Diwali), a shalwar kameez (with the flag of
+Pakistan, only somebody carrying a flag), Zulu dress (named by one reader nearly every time, a
+tribal warrior to the other) and a rescue worker (with a lifeboat, a festival float; with a search
+dog, somebody on a horse).
+
+**True first, then named.** What people wear for who they are must be right on everybody who wears
+it, so nothing is added to an outfit to make it easier to name unless everybody who wears it would
+have it. Where men and boys, or a baby, wear something else, the outfit says so (`men` and `baby`
+in `WEARS`), and one that cannot be both true and named is left out:
+
+- `qipao` is a woman's dress. Women and girls have it in red and gold, with no fan or lantern; men
+  and boys have the red tang suit (`tang-suit`), and a baby a red jacket.
+- `native-american-dress` is Lakota, one people of the Great Plains, not a mixture of many. The
+  woman's hide dress, hanging straight, with its yoke of blue beads and its fringe, is after one of
+  about 1880 in the [Buffalo Bill Center of the West](https://centerofthewest.org/2014/03/07/art-cultural-survival/);
+  the man's leggings, with strips of blue beads down the outside, after a pair of about 1870 in the
+  [Speed Art Museum](https://www.speedmuseum.org/?p=1213), with a hide shirt to match; the two long
+  braids after a photograph of Sitting Bull and his family. These were best clothes: in that
+  photograph the family are in cloth. Nobody has a feather, which was an honour to be earned, or a
+  drum, and a baby has a plain wrap.
+- A kurta is left out. It passed only with a red dot on the forehead, which most who wear one do
+  not have. Of seven drawn without it, plain ones and ones with a scarf or a waistcoat, both readers
+  together knew none: a palace servant, a marching band, a folk dancer.
+- A kippah is left out. It is a small round cap worn with ordinary clothes, and drawn so, no reader
+  saw it (a sailor, a casual outing); it had passed only with a prayer shawl and a star. The bank's
+  own picture of a kippah is shown for the word.
 
 ## What happens
 
