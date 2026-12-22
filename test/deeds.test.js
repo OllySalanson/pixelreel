@@ -147,6 +147,14 @@ describe('a meal', () => {
     assert.match(problems([{ do: 'eat', who: 'a', what: 'woman' }])[0], /what must be a thing/);
   });
 
+  it('may stand closer to its food than two things may, nose in the grass, and no other pair may', () => {
+    const wide = { one: block(20, 10, ONE), two: block(28, 10, TWO) }, stage = (moves) => ({ type: 'stage', place: 'plain', things: [{ id: 'a', is: 'one', spot: 'left' }, { id: 'b', is: 'two', spot: 'middle' }], moves });
+    const wrong = (moves) => pictureProblems(stage(moves), [], wide);
+    assert.deepEqual([wrong([{ do: 'eat', who: 'a', what: 'b' }]), wrong([{ do: 'eat', who: 'b', what: 'one' }])], [[], []], 'by its id or by what it is');
+    assert.match(wrong([{ do: 'fight', who: 'a', to: 'b' }])[0], /too wide to stand side by side/);
+    assert.match(wrong([{ do: 'eat', who: 'a', what: 'apple' }])[0], /too wide to stand side by side/);
+  });
+
   it('frees the spot of what is eaten, for another to walk to, in the checks and as the service mends a scene', () => {
     const walked = scene([{ do: 'eat', who: 'a', what: 'b' }, { do: 'walk', who: 'a', to: 'left' }], [{ id: 'a', is: 'woman', spot: 'right' }, { id: 'b', is: 'cake', spot: 'left' }]);
     assert.deepEqual(pictureProblems(walked), []);

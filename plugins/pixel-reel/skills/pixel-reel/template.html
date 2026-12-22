@@ -6917,6 +6917,8 @@ const SPOT_NAMES = Object.keys(SPOTS);
 const SPOT_WIDTH = 62;
 /** How far two things side by side may run into each other, in picture pixels, before it shows. */
 const OVERLAP = 6;
+/** And how far whatever eats may, with what it eats: its nose is in the grass, or on the mouse. */
+const AT_TABLE = 20;
 
 /** How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. */
 const SIZES = { medium: 3, big: 4 };
@@ -7071,15 +7073,17 @@ function thingWidth(th, drawn = {}) {
 /**
  * The things on a stage that run into each other, as [left, right] pairs: things side by side
  * may be wide (a house, a bus), so long as they do not. Things in the air pass over those on
- * the ground; a thing with no spot is left out, for the checks to name.
+ * the ground; a thing with no spot is left out, for the checks to name. With the stage's `moves`,
+ * a thing may stand closer to what it eats.
  */
-function crowded(things, drawn = {}) {
+function crowded(things, drawn = {}, moves = []) {
+  const eats = (a, b) => Array.isArray(moves) && moves.some((m) => isPlain(m) && m.do === 'eat' && m.who === a.id && [b.id, b.is].includes(m.what));
   const placed = things.filter((th) => isPlain(th) && Object.hasOwn(SPOTS, th.spot))
     .map((th) => ({ layer: th.up ? 'air' : 'ground', x: SPOTS[th.spot], w: thingWidth(th, drawn), th }));
   const pairs = [];
   for (const a of placed) {
     for (const b of placed) {
-      if (a.layer === b.layer && a.x < b.x && (a.w + b.w) / 2 > b.x - a.x + OVERLAP) pairs.push([a.th, b.th]);
+      if (a.layer === b.layer && a.x < b.x && (a.w + b.w) / 2 > b.x - a.x + (eats(a.th, b.th) || eats(b.th, a.th) ? AT_TABLE : OVERLAP)) pairs.push([a.th, b.th]);
     }
   }
   return pairs;
@@ -7142,7 +7146,7 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (taken.has(key)) problems.push(`${where}: "${th.id}" stands where "${taken.get(key).id}" does; give it a spot of its own`);
     else taken.set(key, th);
   });
-  for (const [a, b] of crowded([...taken.values()], drawn)) {
+  for (const [a, b] of crowded([...taken.values()], drawn, p.moves)) {
     const aw = thingWidth(a, drawn), bw = thingWidth(b, drawn);
     problems.push(`picture.things: "${a.id}" and "${b.id}" are too wide to stand ${SPOTS[b.spot] - SPOTS[a.spot] === SPOT_WIDTH ? 'side by side' : 'so close'}; leave a spot between them${aw > SPOT_WIDTH || bw > SPOT_WIDTH ? ', as a wide thing such as a house or a bus needs' : ''}`);
   }
