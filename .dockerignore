@@ -11,3 +11,5 @@ zz-*
 # the bank's browser looks through the bank on one computer, and is never served (docs/bank.md, "Looking through it")
 scripts/bank-browse.mjs
 scripts/bank-browse
+# read here and on GitHub, never served: 50 MB of pictures, two thirds of what a deploy sent (scripts/deploy.mjs leaves it out too)
+docs
