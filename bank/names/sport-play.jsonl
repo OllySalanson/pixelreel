@@ -214,7 +214,7 @@
 {"name":"japanese-doll","says":"a Japanese doll with black hair and a bright kimono","words":["japanese dolls","kokeshi","kokeshi doll","japanese kimono doll","traditional japanese doll"]}
 {"name":"joke-glasses","says":"some joke glasses with a big nose and a moustache","words":["prank glasses","novelty glasses","disguise glasses","nose glasses","nose and mustache glasses","fake nose glasses"]}
 {"name":"joker-card","says":"a playing card with a jester in a pointed hat","words":["card joker","joker","joker playing card","jester card","jester playing card"]}
-{"name":"judo-mat","says":"a padded square mat for judo","words":["tatami mat"]}
+{"name":"judo-mat","says":"a padded square mat for judo","words":[]}
 {"name":"juggling-club","says":"a juggling club shaped like a skittle with bright stripes","words":["juggling clubs","juggling pin","juggling skittle","juggler club","juggler pin"]}
 {"name":"king-of-clubs","says":"a playing card with a king and a black club","words":["card king clubs","king of clubs card","king of clubs playing card"]}
 {"name":"king-of-diamonds","says":"a playing card with a king and a red diamond","words":["card king diamonds","king of diamonds card","king of diamonds playing card"]}
