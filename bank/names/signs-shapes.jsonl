@@ -319,3 +319,10 @@
 {"name":"letter-z","says":"the letter Z as one big bold glyph","words":["capital z","uppercase z"]}
 {"name":"numbers","says":"the numbers 1, 2 and 3 side by side, each a chunky digit in its own colour","words":["numerals","number symbols"]}
 {"name":"shapes","says":"a circle, a square and a triangle side by side, each a different colour","words":["basic shapes","2d shapes","geometric shapes","flat shapes"]}
+{"name":"number-two","says":"the digit 2 as one big bold glyph","words":["number 2","digit two","digit 2","two","2","numeral 2","numeral two"]}
+{"name":"number-four","says":"the digit 4 as one big bold glyph","words":["number 4","digit four","digit 4","four","4","numeral 4","numeral four"]}
+{"name":"number-five","says":"the digit 5 as one big bold glyph","words":["number 5","digit five","digit 5","five","5","numeral 5","numeral five"]}
+{"name":"number-six","says":"the digit 6 as one big bold glyph","words":["number 6","digit six","digit 6","six","6","numeral 6","numeral six"]}
+{"name":"number-seven","says":"the digit 7 as one big bold glyph","words":["number 7","digit seven","digit 7","seven","7","numeral 7","numeral seven"]}
+{"name":"number-eight","says":"the digit 8 as one big bold glyph","words":["number 8","digit eight","digit 8","eight","8","numeral 8","numeral eight"]}
+{"name":"number-nine","says":"the digit 9 as one big bold glyph","words":["number 9","digit nine","digit 9","nine","9","numeral 9","numeral nine"]}
