@@ -222,7 +222,19 @@ come. Here's what it says..."), and now opens on what the bill says. Where the f
 website writes says what the reel will do ("Here's...", "You want to know", "Let's"), or a question's first sentence is
 a question, its writer is told so and asked once to put it right, whether or not it was looked up: it only needs
 rewording, not pages. Where it is thin too it is put right as it goes deeper, in the same turn. The one mended is taken
-only if it wastes less. The log says `try: <id> sent back for time it wastes`.
+only if it wastes less. The log says `try: <id> sent back for time it wastes, or a day it tells wrong`.
+
+**A date with no year is the next one to come** (`service/dates.mjs`, 23 Dec 2026). A school's note given in December, with
+World Book Day on "Thursday 4th March", came back from Muse Ember ending "But remember, those March and February dates have
+already passed": every writer is told to say plainly which of a paper's days have gone, and was not told what a date with no
+year means. Now it is (`NO_YEAR`), beside what day it is today: with any paper, a photo of one too, and with a question or a
+page that names such a date. It has gone only if it was in the last few weeks, as a bill's has that was due on 3 December,
+or if the paper shows so: it says so itself, or has a full date of its own, which its other dates go by.
+
+And a reel that still says so goes back to its writer once, in the turn above (`goneTooSoon`). It asks nothing of anybody: it
+reads the dates the reel names, and the words it was made from where there are any, and works out the next of each. A weekday
+settles the year, as 4 March is a Thursday in 2027 only. It speaks up only where every day meant is nearer ahead than behind, and
+no year is named anywhere. Of 890 reels made that day, it questioned that one.
 
 **Nor does a question's answer come round again**, and the comparison is not a scene of its own (18 Dec 2026). Of 25
 reels Muse Ember wrote, 15 had a scene starting "It is like..." or "Think of...", nearly always scene 5 or 6, and the

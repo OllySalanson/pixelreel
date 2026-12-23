@@ -921,7 +921,7 @@ describe('over HTTP', () => {
       const simpler = await service.ask({ again: paper.answer.id, how: 'simpler' });
       assert.equal(simpler.play.state, 'ready');
       assert.deepEqual(asked(), [1, 2], 'Claude writes it simpler, and the other is not asked');
-      assert.match(claude.asked[1].messages[0].content, /Of the reel: It is material to explain: .*where a day or a time to act by in it has already gone, say plainly that it has/s, 'told to keep to the paper, as the first was');
+      assert.match(claude.asked[1].messages[0].content, /Of the reel: It is material to explain: .*[Ww]here a day or a time to act by in it has already gone, say plainly that it has/s, 'told to keep to the paper, as the first was');
       const more = await service.ask({ next: paper.answer.id, notes: ['What happens if I cannot pay it?'] });
       assert.equal(more.play.state, 'ready');
       assert.deepEqual(asked(), [1, 3], 'Claude answers what was asked about it');
