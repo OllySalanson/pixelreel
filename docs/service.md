@@ -2302,8 +2302,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    token and tries once more. A request with no `x-reel-check` at all is from a page opened while the door was off (a tab
    left open as it is switched on), which has no check to send: a 409 asks it to reload (`RELOAD_SAYS`). Never
    Bot Fight Mode: it would stop Claude's connector and the browser button too. Where the page cannot reach Cloudflare
-   (a school's or an office's filter, a blocker, or Cloudflare down), a token is given up on after ten seconds
-   (`CHECK_WAIT_MS`) and the reel asked for with an empty check all the same, so a reel kept for its words still plays;
+   (a school's or an office's filter, a blocker, or Cloudflare down), its script is given up on after ten seconds
+   (`CHECK_WAIT_MS`; once the script is here nothing blocks it, and a slow phone has thirty more, `CHECK_SLOW_MS`) and the reel asked for with an empty check all the same, so a reel kept for its words still plays;
    a new one is refused, as it must be to keep the money safe (18 Dec 2026), saying the network blocks a check Pixel Reel
    needs (`ROBOT_SAYS.blocked`) and offering the reels that are ready, as a full day does. The token is fetched ahead, as
    somebody types in the box, comes near Make it, or arrives with words already in it (typed before a slow phone's scripts

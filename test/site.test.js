@@ -3029,7 +3029,7 @@ describe('before the page is drawn', () => {
       const heard = {}, page = { loads: 0, html: { dataset: code ? { code } : {}, style: { setProperty() {} } } };
       Object.assign(page, {
         location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online },
-        localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { heard[name] = run; }, TypeError,
+        localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
         sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
         document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
       });

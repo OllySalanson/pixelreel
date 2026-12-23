@@ -158,7 +158,7 @@ export const CHECK_WAIT_MS = 10_000;
  * And how long once Cloudflare's script is here: then no network blocks it, it is only slow. A busy computer took 13 seconds
  * over the check, and was told at 10 that its network blocks it (23 Dec 2026), as somebody on an old phone would have been.
  */
-export const CHECK_SLOW_MS = 40_000;
+export const CHECK_SLOW_MS = 30_000;
 
 /** The front door on this page: its robot check's site key, or null where it is off. */
 export const doorKey = (doc = globalThis.document) => doc?.documentElement?.dataset?.door || null;
