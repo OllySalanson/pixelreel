@@ -10,7 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
-import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { COMPANIES, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
@@ -169,12 +169,50 @@ export function linkName(link) {
 export function askedFor(storage, id) {
   let asked;
   try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
-  const note = Array.isArray(asked) ? asked.find((one) => typeof one === 'string' && one.trim()) : null;
+  return inWords(asked, ASKED_MAX);
+}
+
+/** The first of `notes` that says something, on one line and cut at a word to no more than `most` letters, as askedFor says it; or ''. */
+function inWords(notes, most) {
+  const note = Array.isArray(notes) ? notes.find((one) => typeof one === 'string' && one.trim()) : null;
   if (!note || note.trim().includes('\n') || note.trim().length > ABOUT_MAX) return '';
   const line = isLink(note) ? linkName(note) : note.replace(/\s+/g, ' ').trim();
-  if (line.length <= ASKED_MAX) return line;
-  const room = line.slice(0, ASKED_MAX), space = room.lastIndexOf(' ');
-  return endAtWord(space > ASKED_MAX / 2 ? room.slice(0, space) : room);
+  if (line.length <= most) return line;
+  const room = line.slice(0, most), space = room.lastIndexOf(' ');
+  return endAtWord(space > most / 2 ? room.slice(0, space) : room);
+}
+
+/** Where the tab keeps what the reel it is opening was asked with, for the panel beside it while it is made (saidFor). */
+const SAID = 'pixelreel-said';
+/** The longest a question is shown there: more of it than a name has room for (ASKED_MAX), in about five lines. */
+export const SAID_MAX = 140;
+
+/** Reel `id` was asked for in this tab with `notes`, on the home page or beside another reel. */
+export function keepSaid(tab, id, notes) {
+  try { tab.setItem(SAID, JSON.stringify({ id, notes })); } catch { /* a browser that keeps nothing: the panel says it without them */ }
+}
+
+/** What reel `id` was asked, for the panel beside it while it is made: from this tab, else as the home page's box kept it; or '' as askedFor is. */
+export function saidFor(tab, storage, id) {
+  let said;
+  try { said = JSON.parse(tab?.getItem(SAID) ?? 'null'); } catch { said = null; }
+  if (said?.id === id) return inWords(said.notes, SAID_MAX);
+  try { return inWords(JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'), SAID_MAX); } catch { return ''; }
+}
+
+/**
+ * The panel beside a reel while there is nothing to play yet, for whoever asked for it (waitSideHtml in service/site.mjs): what
+ * they asked, and what the reel will do for them. The box that asks more about it is there out of sight, keeping its room
+ * (site.css), and takes its place as the reel starts to play. `on` is whether it is waiting still.
+ */
+export function waitSide(words, on) {
+  const side = document.getElementById('mynotes-wait');
+  if (!side) return;
+  const title = side.querySelector('.mynotes-title'), asked = side.querySelector('.mynotes-wait-asked');
+  if (words) { title.textContent = 'You asked'; asked.textContent = words; }
+  asked.hidden = !words;
+  side.dataset.said = '';
+  side.closest('.mynotes').setAttribute('aria-labelledby', on ? title.id : 'mynotes-title');
 }
 
 /** Where what came back to the home page's box unmade waits, until that box has said so (cameBack). */
@@ -1024,6 +1062,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       noteUrgent(tab, answer.id, kind);
+      keepSaid(tab, answer.id, notes);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)
@@ -1354,8 +1393,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     says.textContent = addedSays(fileKindOf(cameWith.type), cameWith.name);
     if (fileKindOf(cameWith.type) === 'picture') thumbOf(cameWith.file).then((thumb) => { if (clipped?.file === cameWith.file) { clipped.thumb = thumb; draw(); } });
   }
-  // Google's sign-in leaves the page: what is clipped on waits in this tab until it is back (awayKey)
-  document.getElementById('account-google')?.addEventListener('click', async (e) => {
+  // signing in with a company leaves the page: what is clipped on waits in this tab until it is back (awayKey)
+  for (const name of Object.keys(COMPANIES)) document.getElementById(`account-${name}`)?.addEventListener('click', async (e) => {
     const { href } = e.currentTarget;
     if (!clipped || e.ctrlKey || e.metaKey || e.shiftKey) return;   // opened in another tab, this one stays as it is
     e.preventDefault();
@@ -1413,8 +1452,20 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     gone() { stopListening(); panel.hidden = true; },
     /** Puts the link `page` in the box, in place of any link there: the one just asked for. Nothing is made of it until Make it is pressed. */
     hand(page) { link = page; stepOnce('note_added', { how: 'link' }); draw(); keep(); },
-    /** Gives the box the keyboard, in sight. */
-    focus() { box.focus(); },
+    /**
+     * Gives the box the keyboard, in sight with what goes with it: its name, Make it and the promises under it. Where they
+     * are not all on the screen, the box is brought up until it starts under the bar, clear of the keyboard that comes on a
+     * phone. Left to the browser, an iPhone moved the page only until the line itself was just on the screen: after Make
+     * your own now, at the end of a reel somebody was sent, Make it was under the screen's foot on every iPhone tried
+     * (23 Dec 2026).
+     */
+    focus() {
+      box.focus({ preventScroll: true });
+      const bar = Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);   // on a phone on its side it goes up with the page
+      const foot = Math.max(make.getBoundingClientRect().bottom, panel.querySelector('.promises')?.getBoundingClientRect().bottom ?? 0);
+      if (panel.getBoundingClientRect().top >= bar && foot <= innerHeight) return;   // all in sight already, as beside a reel on a computer: nothing moves
+      panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    },
     add,
     /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone). */
     file: clipOn

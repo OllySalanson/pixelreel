@@ -38,7 +38,7 @@ const say = (line) => process.stdout.write(`${line}\n`);
 const anyGoogle = () => ({
   start: () => ({ location: 'https://accounts.google.com/', cookie: 'pixelreel_google=trip; Path=/' }),
   done: () => 'pixelreel_google=; Path=/; Max-Age=0',
-  finish: async (req, query) => ({ email: `${query.get('code')}@gmail.com`, back: '/' })
+  finish: async (req, query) => ({ company: 'google', sub: query.get('code'), email: `${query.get('code')}@gmail.com`, checked: true, back: '/' })
 });
 
 /** A day of the service, from nothing (its own clock, database, money, reels and counts), or started again on `db` and `counts`. */
