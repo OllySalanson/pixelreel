@@ -272,7 +272,7 @@ html[data-paper="night"] .hero { background: linear-gradient(var(--night) 75%, #
   padding-block: clamp(1.5rem, 3vw, 3rem) calc(14rem + var(--u) * 4); }   /* the hills, and Reelie on the nearest, under the box's shadow */
 h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: min(14em, 100%); }
 .hero h1 { font-size: clamp(2.6rem, 3.6vw + 1rem, 4.75rem); line-height: 1.04; letter-spacing: -0.03em; color: inherit; max-width: none; }
-/* Don't read it. is gold: on the morning, marked in gold with the ink's words, its words on the column and the gold out
+/* Watch the answer. is gold: on the morning, marked in gold with the ink's words, its words on the column and the gold out
    past it, as a button's face is; at night, the words themselves */
 .hero h1 span { display: block; width: fit-content; max-width: calc(100% + var(--u) * 2); margin: calc(var(--u) * 2) 0 var(--u) calc(var(--u) * -2); padding: 0 calc(var(--u) * 2) var(--u);
   color: var(--ink); background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
@@ -1931,7 +1931,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .section { padding-block: 1.25rem; }
   .night, .sky { background: #fff; color: #000; }
   .night h1, .night h1 span, .night h2, .night h3, .night p, .night .lead, .sky h1, .sky h1 span, .sky p { color: #000; }
-  .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Don't read it. */
+  .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Watch the answer. */
   /* the top of the home page: no screen's height to fill, no night sky under it and no reel beside
      it, so no room kept for any of them, and it lines up with the sections under it */
   .hero-in { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.25rem; }
@@ -2110,6 +2110,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the way to Claude in the box's place, a row wide, ends where a frame would (.watch-foot): the frame stands further in
      at its right, for its shadow (round 86, Sam) */
   .make-elsewhere .btn { width: calc(100% - var(--u) * 3); }
+  /* the big words as wide as the screen, on a line each: at a computer's size answer. fell onto a third line, and pushed the box down */
+  .hero h1 { font-size: min(2.6rem, 9.4vw); }
   /* and the box at the top of the home page keeps a phone's room for its shadow, as the reel under it does */
   .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
@@ -2153,7 +2155,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .ask { padding-inline: 0.75rem; }
   .ask-words { font-size: 1.125rem; }
   h1 { font-size: 2.25rem; }   /* so "Credits" fits the page at the biggest, widest letters */
-  .hero h1 { font-size: 2.5rem; }   /* and "Watch" the top of the home page */
   .menu-in, .comfort-in, .send-in { --pad: 1.125rem; }
   .doc h2 { font-size: 1.5rem; }   /* so "Questions" fits the privacy page at the biggest, widest letters */
   .brief h2, .press-h { font-size: 1.5rem; }   /* and "paragraph" the press kit */

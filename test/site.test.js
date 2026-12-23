@@ -687,7 +687,7 @@ describe('making a reel starts on the home page', () => {
 
   it('is the box, alone at the top of the home page under its words, as in a chat', () => {
     // the site flow report's Direction A, chosen on 11 December 2026: the box is the first screen
-    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
+    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Ask anything\. <span>Watch the answer\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
@@ -1905,7 +1905,7 @@ describe('a heading of two sentences', () => {
     const two = headings.filter(([, inner]) => /[.?!] [A-Z]/.test(inner.replace(/<[^>]+>/g, '')));
     assert.ok(two.length >= 4, two.map(([file, inner]) => `${file}: ${inner}`).join('\n'));
     for (const [file, inner] of two) {
-      if (file === 'home.html' && inner.startsWith('Watch it. <span>')) continue;   // the top's, whose second sentence has a line of its own
+      if (file === 'home.html' && inner.startsWith('Ask anything. <span>')) continue;   // the top's, whose second sentence has a line of its own
       assert.match(inner, /^<span class="whole">[^<]+<\/span> <span class="whole">[^<]+<\/span>$/, `${file}: ${inner}`);
     }
     // and the questions and the short words on the cards are set as two halves, not "Can someone else read / it?"
@@ -4756,7 +4756,9 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
     assert.doesNotMatch(box, /var\(--(?:navy|cream|mist|dusk|night)\)|#1d3050/);
     // a line for each light paper's tint, round the things to try
     for (const paper of ['blue', 'peach', 'mint', 'rose', 'lilac']) assert.match(css, new RegExp(`\\nhtml\\[data-paper="${paper}"\\] \\{ [^}]*--tint-line: #[0-9a-f]{6}; \\}`), paper);
-    // Don't read it. marked in gold on the morning, and gold words at night
+    // Watch the answer. marked in gold on the morning, and gold words at night
+    // (and on a phone a line each, as wide as the screen: a size bigger, answer. fell onto a line of its own)
+    assert.match(css, /\n {2}\.hero h1 \{ font-size: min\(2\.6rem, 9\.4vw\); \}/);
     assert.match(css, /\n\.hero h1 span \{ [^}]*color: var\(--ink\); background: var\(--gold\); box-shadow: 0 var\(--u\) 0 0 var\(--gold-lip\); \}/);
     assert.match(css, /\nhtml\[data-paper="night"\] \.hero h1 span \{ [^}]*color: var\(--gold\); background: none; box-shadow: none; \}/);
   });
