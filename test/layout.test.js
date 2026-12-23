@@ -251,7 +251,18 @@ describe('the service stands a house outdoors, not in a room', () => {
     assert.deepEqual(raw.scenes[0].picture.things, given.scenes[0].picture.things, 'nothing in it moved');
     assert.equal(placeOf(given), 'home', 'the reel given is as it was');
     assert.deepEqual(problemsOf(raw), []);
-    assert.equal(layoutInShort(steps), 'scene 1: a house stands outside, not in a home');
+    assert.equal(layoutInShort(steps), 'scene 1: what is too big for a room stands outside, not in home');
+  });
+
+  it('moves out any building or vehicle, from any room (8 of 25 reels Claude wrote for a test, 23 Dec 2026)', () => {
+    const person = { id: 'you', is: 'person', spot: 'left', label: 'You' }, beside = (is) => ({ id: 'big', is, spot: 'right', label: 'Big' });
+    for (const [place, is] of [['home', 'bank'], ['home', 'town-hall'], ['home', 'ambulance'], ['school', 'school'], ['school', 'bus'], ['surgery', 'hospital'], ['office', 'bank']]) {
+      const { raw, steps } = laidOut(reel(stage([person, beside(is)], undefined, place)));
+      assert.equal(placeOf(raw), 'outside', `${is} in ${place}`);
+      assert.deepEqual(steps, [{ scene: 1, place: 'outside', was: place }]);
+      assert.deepEqual(problemsOf(raw), []);
+    }
+    for (const [place, is] of [['shop', 'car'], ['home', 'tv'], ['station', 'train'], ['sea', 'town-hall']]) assert.equal(placeOf(laidOut(reel(stage([person, beside(is)], undefined, place))).raw), place, `${is} in ${place}`);
   });
 
   it('leaves a room that is one: with its furniture in it, with no house, or with a house only thought of, up in the air', () => {
