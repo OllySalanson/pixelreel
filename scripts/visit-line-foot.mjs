@@ -19,8 +19,7 @@ const pressables = (page) => page.evaluate(() => [...document.querySelectorAll('
   return [{ is: at.tagName.toLowerCase(), says: says.slice(0, 140), at: [box.left, box.top, box.width, box.height].map(Math.round) }];
 }));
 
-let asks = 'first morning at the cafe, for new staff';
-async function made(page) {
+async function made(page, asks) {
   await page.goto(site);
   const answer = await page.evaluate(async (ASKS) => {
     const got = await (await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: [ASKS] }) })).json();
@@ -35,13 +34,13 @@ async function made(page) {
   }
 }
 
-async function open(name, more = {}) {
+async function open(name, asks, more = {}) {
   const context = await browser.newContext({ ...PHONE, locale: 'en-GB', timezoneId: 'Europe/London', ...more });
   await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
   const page = await context.newPage();
   page.on('pageerror', (fault) => console.log(`FAULT ${name}: ${fault.message}`));
   page.on('console', (line) => { if (line.type() === 'error') console.log(`${name}: ${line.text()}`); });
-  const { id } = await made(page);
+  const { id } = await made(page, asks);
   const shot = async (step) => {
     await page.screenshot({ path: `${out}/${step}.png` });
     steps[step] = { press: await pressables(page) };
@@ -56,9 +55,11 @@ async function open(name, more = {}) {
 }
 
 
-for (const [reel, words] of [['cafe', asks], ['sky', 'why does the sky look blue']]) for (const [size, width, height, isMobile] of [['small', 320, 568, true], ['short', 320, 700, true], ['narrow', 360, 640, true], ['seven', 375, 667, true], ['phone', 390, 844, true], ['laptop', 1280, 720, false], ['wide', 1366, 768, false]]) {
-  const name = `${reel}-${size}`; asks = words;
-  const { page, context, settled } = await open(name, { viewport: { width, height }, isMobile, hasTouch: isMobile });
+const jobs = [];
+for (const [reel, words] of [['cafe', 'first morning at the cafe, for new staff'], ['sky', 'why does the sky look blue']]) for (const screen of [['small', 320, 568, true], ['short', 320, 700, true], ['narrow', 360, 640, true], ['seven', 375, 667, true], ['phone', 390, 844, true], ['laptop', 1280, 720, false], ['wide', 1366, 768, false]]) jobs.push([reel, words, screen]);
+async function look([reel, words, [size, width, height, isMobile]]) {
+  const name = `${reel}-${size}`;
+  const { page, context, settled } = await open(name, words, { viewport: { width, height }, isMobile, hasTouch: isMobile });
   const feet = () => page.evaluate(() => {
     const foot = (at) => { const one = document.querySelector(at); if (!one) return null; const box = one.getBoundingClientRect(); return box.width && getComputedStyle(one).visibility === 'visible' ? Math.round(box.bottom + scrollY) : null; };
     return { player: foot('.reel'), sendIt: foot('.watch-foot [data-send-it]'), save: foot('#watch-keep'), site: foot('.watch-foot [data-website]'), endSend: foot('.reel-end [data-send-it]') };
@@ -76,4 +77,6 @@ for (const [reel, words] of [['cafe', asks], ['sky', 'why does the sky look blue
   console.log(`${name} ${width}x${height}: ${over > 0 ? `UNDER THE SCREEN BY ${over}` : `on it, ${-over} to spare`} | ${said.join(' | ')}`);
   await context.close();
 }
+// five at a time: where a button stands does not hang on how fast the page is
+await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) await look(jobs.shift()); }));
 await browser.close();
