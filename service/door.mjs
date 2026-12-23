@@ -158,6 +158,15 @@ export class Door {
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
 
+  /**
+   * Whether `account` is a paying member's, let past the hour's and the day's limits everybody else shares (limits.tries,
+   * server.mjs): on a plan other than the free one, with a number of its own set, which is their limit instead. Only where the
+   * day has a safety stop, as that is then what holds what everyone together spends, and those limits are not.
+   */
+  #member(account) {
+    return account.plan !== 'free' && Object.hasOwn(this.settings.plans, account.plan) && this.settings.plans[account.plan] !== null && typeof this.money?.stop === 'number';
+  }
+
   /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. */
   async who(req) {
     const session = this.sessions.of(req);
@@ -184,7 +193,8 @@ export class Door {
 
   /**
    * Whether a new reel may be begun for request `req` from `caller` (its address), and counts it if so: { admitted }, to
-   * give begun() once it is begun or release() if it is not; or { refused: { status, body } } to answer with. `button`:
+   * give begun() once it is begun or release() if it is not (`member` true for a paying member, whom the hour's and the day's
+   * limits do not hold); or { refused: { status, body } } to answer with. `button`:
    * asked by the browser button, which cannot run the robot check nor hold a cookie. `hold` is the most it may cost, in pence.
    */
   async admit(req, { caller, button = false, hold = HOLD.question }) {
@@ -197,7 +207,7 @@ export class Door {
       const checked = await this.robot(req.headers['x-reel-check'], { address: caller, action: 'make' });
       if (!checked.ok) return refuse(403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true });
     }
-    const admitted = { account: null, taken: null, device: null, connection: null, ticket: null, caller, counted: caller };
+    const admitted = { account: null, member: false, taken: null, device: null, connection: null, ticket: null, caller, counted: caller };
     try {
       // an account that cannot be read just now (the database out of reach) is counted as a visitor without one: fail
       // safe, as their device, their connection and the free pot then bound it, but nobody turned away for it
@@ -211,6 +221,7 @@ export class Door {
       }
       if (account) {
         admitted.account = account.id;
+        admitted.member = this.#member(account);
         admitted.counted = `account ${account.id}`;   // the hour's limit counts the account, not its connection (limits.mjs)
       } else if (this.settings.without) {
         const { most, period } = this.settings.without;

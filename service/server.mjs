@@ -448,21 +448,25 @@ async function handleTry(req, res, context) {
     admitted = asked.admitted;
   }
   const counted = admitted?.counted ?? caller;
+  // A paying member's plan says how many they may have, and the day's safety stop what is spent, so neither the hour nor the
+  // day everybody else shares holds them, nor do theirs use it up: with 95 of a month's 100 left one was told "No more reels
+  // just now" after five, and "That is all the new reels for today" once strangers had made thirty (free to paying, 23 Dec 2026)
+  const tries = admitted?.member ? null : limits?.tries;
   // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute.
   // `tried` is this reel's own count, which is what is given back if it is (RateLimit.undo), never the visitor's newest
-  let refused = limits?.tries.check(counted);
-  const tried = limits && !refused ? limits.tries.count(counted) : null;
-  if (tried && !(await limits.tries.claim(tried))) {
-    limits.tries.undo(tried);
-    refused = dayFullSays(limits.tries.now());
+  let refused = tries?.check(counted);
+  const tried = tries && !refused ? tries.count(counted) : null;
+  if (tried && !(await tries.claim(tried))) {
+    tries.undo(tried);
+    refused = dayFullSays(tries.now());
   }
   if (refused) {
     context.door?.release(admitted);
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
     // words, the visitor's used-up hour (`hour`) as the limit says it
-    const day = !limits.tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
+    const day = !tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
     // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
-    await away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
+    await away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
   }
   // Let in, past the robot check and with their hour allowing it: none kept for its words, one may be for a question that

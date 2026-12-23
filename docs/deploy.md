@@ -446,7 +446,9 @@ each step changing nothing a visitor sees until the last:
 
    Add `PIXELREEL_REELS_WITHOUT_ACCOUNT`, `PIXELREEL_REELS_PLAN_FREE` (`3/day`, `40/month`) and
    `PIXELREEL_REELS_PER_CONNECTION` (5 unless set) once their numbers are chosen; unset, nobody has an allowance of
-   their own, as today. The log says at the start what is on (`the front door is on: ...`), or what is missing or
+   their own, as today. The hour's five and the day's thirty (`PIXELREEL_TRIES_PER_HOUR`, `PIXELREEL_TRIES_PER_DAY`) still
+   hold everybody but a paying member, a free account too; a member is let past them only where `PIXELREEL_STOP` is
+   set and so is their plan's number (`PIXELREEL_REELS_PLAN_<NAME>`). The log says at the start what is on (`the front door is on: ...`), or what is missing or
    wrong: live, the door stays off rather than take Cloudflare's test keys (they pass everyone) or
    `PIXELREEL_DOOR_DB=memory` (`doorSettings`).
    Then make a reel on the website from a phone and a computer, sign in both ways, and check `npm run live-check`.

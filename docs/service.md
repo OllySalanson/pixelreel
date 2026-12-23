@@ -865,7 +865,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
 | `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by connection: an IPv4 address, or an IPv6 /64) may make in an hour. |
-| `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
+| `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day, but for paying members ([The front door](#the-front-door)). Where no `PIXELREEL_STOP` is set, this is the cap on what it can cost. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
 | `PIXELREEL_SEARCHES_PER_DAY` | `100` | How many web searches everyone's reels may make in a day, Claude's and the other writer's together, at about a cent each at most; `0` for none. See [A question about now](#a-question-about-now-web-search). |
@@ -2138,7 +2138,11 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    `PIXELREEL_REELS_WITHOUT_ACCOUNT` for somebody without an account, `PIXELREEL_REELS_PLAN_FREE` for a free account, and
    `PIXELREEL_REELS_PLAN_<NAME>` for any other plan, as the account's record carries its plan. Unset, as live is, there is
    no allowance of its own, and the hour's and the day's limits that were there before still hold
-   ([Limits](#limits)). Without an account a reel is counted on the device (a cookie listing the day's or month's reels,
+   ([Limits](#limits)). An account on a plan other than the free one, with its number set, is a paying member: where
+   `PIXELREEL_STOP` is set, that number is their only limit, so the hour's and the day's (`PIXELREEL_TRIES_PER_HOUR`,
+   `PIXELREEL_TRIES_PER_DAY`) neither hold them nor count their reels, and the stop still does (`#member` in
+   `service/door.mjs`; before 23 Dec 2026 a member with 95 left was turned away after five in an hour, and by the
+   day's thirty made by strangers). Without an account a reel is counted on the device (a cookie listing the day's or month's reels,
    from which one that failed through no doing of theirs drops out) and on the internet connection for that UTC day only
    (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (5: a household's devices and one more, or
    a few in a school or an office before they are asked to sign in). Past either, somebody without an account is asked

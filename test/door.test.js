@@ -1957,6 +1957,85 @@ describe('a new reel through the front door', () => {
     } finally { keeping.close(); keeping.closeAllConnections(); }
   });
 
+  describe('and a paying member', () => {
+    // free to paying F1 and F2, 23 Dec 2026: signed in with 95 of the month's 100 left, told "No more reels just now" after five in
+    // an hour, and "That is all the new reels for today" once strangers had made the day's thirty
+    const FEW = { perHour: 2, perDay: 4 };
+    const opened = async ({ stop = 2000, plans = { PIXELREEL_REELS_PLAN_MORE: '6/month' } } = {}) => {
+      const own = new MemoryDb(), purse = new Money({ stop, pot: 1000, db: own, now: () => now });
+      const entry = new Door({
+        settings: doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_REELS_PLAN_FREE: '5/month', ...plans }),
+        db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), google: null, now: () => now,
+        robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now })
+      });
+      const tries = new RateLimit({ ...FEW, now: () => now, name: 'tries', db: own });
+      const till = createService({ reels, baseUrl: BASE, limits: { tries }, writer: async () => tea, trustProxy: true, door: entry, money: purse });
+      await new Promise((ok) => till.listen(0, '127.0.0.1', ok));
+      const there = `http://127.0.0.1:${till.address().port}`;
+      let from = 0;
+      return {
+        /** A cookie for an account on `plan`, as one signed in to it holds. */
+        async member(name, plan) {
+          const { id } = await entry.accounts.signIn(emailOf(`${name}@example.org`), 'email');
+          const found = await own.get(`accounts/${id}`);
+          await own.put(`accounts/${id}`, { ...found.data, plan }, { version: found.version });
+          return { cookie: entry.sessions.cookie(id, 0).split(';')[0] };
+        },
+        async make(headers = { 'x-forwarded-for': `198.51.100.${++from}` }) {
+          const res = await fetch(`${there}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-reel-check': token(), 'x-forwarded-for': '203.0.113.9', ...headers }, body: JSON.stringify({ about: 'tea' }) });
+          await till.written();
+          return { status: res.status, body: await res.json() };
+        },
+        close() { till.close(); till.closeAllConnections(); }
+      };
+    };
+    const several = async (times, make) => {
+      const said = [];
+      for (let i = 0; i < times; i++) said.push((await make()).status);
+      return said;
+    };
+
+    it('makes every reel the plan promises, in one sitting', async () => {
+      const shop = await opened();
+      try {
+        const sam = await shop.member('sam', 'more');
+        assert.deepEqual(await several(6, () => shop.make(sam)), [200, 200, 200, 200, 200, 200], 'an hour holds two for anybody else');
+        const past = await shop.make(sam);
+        assert.deepEqual([past.status, past.body.error], [429, ACCOUNT_FULL_SAYS.month], 'and no more than the plan does');
+      } finally { shop.close(); }
+    });
+
+    it('keeps their place once strangers have made the day\'s reels, and takes none of the strangers\'', async () => {
+      const shop = await opened();
+      try {
+        const sam = await shop.member('sam', 'more');
+        assert.equal((await shop.make(sam)).status, 200);
+        assert.deepEqual(await several(5, () => shop.make()), [200, 200, 200, 200, 429], 'strangers have the day\'s four, and no more than before');
+        assert.equal((await shop.make(sam)).status, 200, 'and the member goes on');
+        const kim = await shop.make(await shop.member('kim', 'free'));
+        assert.deepEqual([kim.status, kim.body.error], [429, FULL_SAYS], 'a free account is one of the day\'s, as before');
+      } finally { shop.close(); }
+    });
+
+    it('still stops at the day\'s safety stop', async () => {
+      const shop = await opened({ stop: 30 });   // each reel here holds 12p, and as this purse is never told one ended, goes on holding it
+      try {
+        const sam = await shop.member('sam', 'more');
+        assert.deepEqual(await several(3, () => shop.make(sam)), [200, 200, 503], 'a member spends no more of the day than anybody could');
+      } finally { shop.close(); }
+    });
+
+    it('is held to the hour and the day where no safety stop is set, or their plan has no number', async () => {
+      for (const as of [{ stop: null }, { plans: {} }]) {
+        const shop = await opened(as);
+        try {
+          const sam = await shop.member('sam', 'more');
+          assert.deepEqual(await several(3, () => shop.make(sam)), [200, 200, 429], 'nothing else would hold what they spend');
+        } finally { shop.close(); }
+      }
+    });
+  });
+
   it('says on every page that it is on, and lets Cloudflare\'s check in', async () => {
     const home = await fetch(`${local}/`);
     assert.match(home.headers.get('content-security-policy'), /frame-src https:\/\/challenges\.cloudflare\.com/);
