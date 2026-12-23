@@ -9,7 +9,7 @@
 {"name":"armchair","says":"an armchair","words":["easy chair"]}
 {"name":"lamp","says":"a table lamp","words":["table lamp","bedside lamp","bed lamp","green lamp"]}
 {"name":"curtain","says":"a window curtain","words":["curtains","drapes","window curtain","drapery","window drapes"]}
-{"name":"rug","says":"a rug","words":["floor rug","mat","area rug","throw rug"]}
+{"name":"rug","says":"a rug","words":["carpet","fitted carpet","floor rug","mat","area rug","throw rug"]}
 {"name":"mirror","says":"a mirror","words":["looking glass","wall mirror","mirror mirror","gold mirror","giant mirror","glass mirror"]}
 {"name":"mop","says":"a mop","words":["floor mop","cleaning mop","wet mop","string mop"]}
 {"name":"bucket","says":"a bucket","words":["pail","mop bucket","metal bucket","cleaning bucket"]}
@@ -98,7 +98,7 @@
 {"name":"grandfather-clock","says":"a grandfather clock","words":["longcase clock","tall clock","tall case clock"]}
 {"name":"fireplace","says":"a fireplace","words":["hearth","open fire","open fireplace"]}
 {"name":"window-blind","says":"a window blind","words":["roller blind","venetian blind","window shade","pull down blind"]}
-{"name":"carpet","says":"a roll of carpet","words":["roll of carpet","fitted carpet","carpet roll","rolled carpet","rolled up carpet"]}
+{"name":"carpet-roll","says":"a roll of carpet","words":["roll of carpet","rolled carpet","rolled up carpet"]}
 {"name":"picture-frame","says":"a picture in a frame","words":["framed picture","photo frame","framed photo","framed artwork","framed art","picture in frame"]}
 {"name":"vase","says":"a vase","words":["flower vase","column vase","porcelain vase","decorative vase"]}
 {"name":"doormat","says":"a doormat","words":["welcome mat","front door mat"]}
