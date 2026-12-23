@@ -49,6 +49,7 @@ await Promise.all(Object.entries(SCREENS).map(async ([name, [width, height]]) =>
   await looks('shown');
   await page.click('.reel-change');
   await page.waitForSelector('.line-form');
+  await page.waitForTimeout(800);   // the page has gone to it
   const at = await page.evaluate(() => {
     const seen = [...document.querySelectorAll('.line-form :is(button, textarea):not([hidden])')].map((one) => { const box = one.getBoundingClientRect(); return `${one.textContent.slice(0, 16) || 'box'} ${Math.round(box.width)}x${Math.round(box.height)} foot ${Math.round(box.bottom)}`; });
     return `${seen.join(', ')}; screen ${innerHeight}`;
