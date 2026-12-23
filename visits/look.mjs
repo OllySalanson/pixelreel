@@ -3,7 +3,7 @@ import { chromium, webkit } from 'playwright';
 const [site, out] = process.argv.slice(2);
 for (const [kind, engine] of [['chromium', chromium], ['webkit', webkit]]) {
   const browser = await engine.launch();
-  await Promise.all([[390, 664], [360, 640], [320, 568], [412, 785], [768, 1000], [1024, 700], [1280, 720], [1366, 650], [1920, 950]].map(async ([width, height]) => {
+  await Promise.all([[390, 664], [360, 640], [320, 568], [412, 785], [768, 1000], [1024, 700], [1024, 650], [820, 1100], [900, 600], [1280, 720], [1366, 650], [1920, 950]].map(async ([width, height]) => {
     const context = await browser.newContext({ viewport: { width, height }, locale: 'en-GB', timezoneId: 'Europe/London', deviceScaleFactor: width < 500 ? 2 : 1 });
     await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
     const page = await context.newPage();
