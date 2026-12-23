@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { drawPicture, pictureProblems } from '../src/pictures.js';
+import { withNames } from '../src/said.js';
 import { arrivals, GROUND } from '../src/stage.js';
 import { fakeContext } from './fake-canvas.js';
 
@@ -15,7 +16,7 @@ const THINGS = [{ id: 'a', is: 'one', spot: 'left', label: 'First' }, { id: 'b',
 const scene = (moves, things = THINGS, place = 'plain') => ({ type: 'stage', place, things, moves });
 /** Stage `p` at `t` seconds: its rects, its words, and the box of what is painted in a colour. */
 function at(p, t, still = false) {
-  assert.deepEqual(pictureProblems(Object.fromEntries(Object.entries(p).filter(([key]) => !['stands', 'arrives'].includes(key))), [], drawn), []);
+  assert.deepEqual(pictureProblems(Object.fromEntries(Object.entries(p).filter(([key]) => !['stands', 'arrives', 'named'].includes(key))), [], drawn), []);
   const g = fakeContext();
   drawPicture(p, t, Object.assign(createKit(g), { still }), drawn);
   const of = (colour) => {
@@ -120,5 +121,45 @@ describe('what is not being spoken of', () => {
   it('is not what is on it, or what it is on', () => {
     const put = { do: 'put', what: 'a', on: 'c', at: 0.5 };
     assert.equal(whole(at(scene([put, { do: 'mark', on: 'c', with: 'tick', at: 3 }]), 4)), '101');
+  });
+
+  it('is not what the voice names: that comes forward as its name is said, and nothing else does', () => {
+    const say = 'Now look at the second one here, which is quite near to the first and never touches it.', moves = [{ ...MARK, cue: 'second one', at: 1 }];
+    const heard = withNames(scene(moves), say), first = heard.named.find((n) => n.id === 'a').at;
+    assert.ok(first > 2.4 && first < 4.5, `the first is named two thirds of the way through: ${first}`);
+    assert.equal(whole(at(heard, first - 0.1)), '010');
+    assert.equal(whole(at(heard, first + 0.5)), '110');
+    assert.equal(whole(at(heard, first + 1)), '110');
+    assert.equal(whole(at(scene(moves), first + 0.5)), '010', 'and only for being named');
+    assert.equal(whole(at(heard, first + 0.5, true)), '111', 'and every picture held still has all of them');
+    // read twice as slowly, by when its moves come, it is named twice as late
+    const slow = withNames(scene([{ ...moves[0], at: 2.13 }]), say).named.find((n) => n.id === 'a').at;
+    assert.ok(Math.abs((slow + 0.13) / (first + 0.13) - 2) < 0.01, `${slow} against ${first}`);
+  });
+
+  it('is not what was named a moment before the move, which stays where it is', () => {
+    const p = { ...scene([{ ...MARK, at: 2 }]), named: [{ id: 'a', at: 1.4 }] };
+    for (const t of [1.9, 2, 2.2, 2.5, 4]) assert.equal(whole(at(p, t))[0], '1', `at ${t}`);
+    assert.equal(whole(at(p, 4)), '110');
+    assert.equal(whole(at({ ...p, named: [{ id: 'a', at: 0.5 }] }, 3)), '010', 'long before is not a moment before');
+  });
+
+  it('is named by its label, by what it is or by what it turns into, and not by a word that two of them share', () => {
+    const named = (things, say, moves = []) => (withNames({ type: 'stage', place: 'plain', things, moves }, say).named ?? []).map((n) => n.id).join(' ');
+    const panes = [{ id: 'o', is: 'window', label: 'Outer pane' }, { id: 'i', is: 'window', label: 'Inner pane' }];
+    assert.equal(named(panes, 'Each window has a pane outside. The inner pane is thin, and the outer one strong.'), 'i o');
+    assert.equal(named([{ id: 'l', is: 'street-lamp' }, { id: 'h', is: 'house' }], 'Houses go by, and lamps.'), 'h l');
+    assert.equal(named([{ id: 'f', is: 'firefly' }, { id: 'b', is: 'bus' }], 'Take care of fireflies in a busy place.'), 'f', 'one or many, and no other word like it');
+    assert.equal(named([{ id: 'p', is: 'person', label: 'Baker' }], 'A person buys bread from the baker.'), 'p', 'somebody by their label alone');
+    assert.equal(named([{ id: 'c', is: 'caterpillar' }], 'It wakes as a butterfly.', [{ do: 'change', who: 'c', what: 'butterfly', at: 1 }]), 'c');
+    assert.equal(named(THINGS, ''), '');
+  });
+
+  it('is so in a whole reel: a scene knows what is said while it is seen', () => {
+    const stage = { ...scene([{ ...MARK, at: 1, cue: 'second one' }]), place: 'plain' }, say = 'Now look at the second one here, which is quite near to the first and never touches it.';
+    const reel = reelFromData({ format: 'pixelreel/1', title: 'Three', drawings: drawn, scenes: [{ title: 'Three', caption: 'Three.', say, picture: stage }] }), g = fakeContext();
+    reel.scenes[0].draw(4.9, createKit(g), reel.scenes[0]);
+    assert.ok(g.rects.some((r) => r.c === ONE), 'the first has come forward');
+    assert.ok(!g.rects.some((r) => r.c === THREE), 'and the third has not');
   });
 });
