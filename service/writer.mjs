@@ -15,7 +15,7 @@ import { brokenOffCents, cents4, centsOf } from './costs.mjs';
 import { TOPICS, topicOf } from './daybook.mjs';
 import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
-import { hintLine } from './hints.mjs';
+import { hintLine, wordsGiven } from './hints.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
@@ -24,6 +24,7 @@ import { between, NOT_PUBLIC, PageError, pageText } from './pages.mjs';
 import { LOCKED, PdfError } from './pdf.mjs';
 import { american, REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
+import { rulesLine } from './rules.mjs';
 import { shareable } from './saved.mjs';
 import { AGAIN, bracedIn, called, replyJson, TryError, writtenSoFar } from './try.mjs';
 
@@ -698,7 +699,10 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // chosen once for the reel, from the words the visitor gave and any page or document read here for it, and the same in every request for it
     const fit = hints && pictures !== 'cards' ? await hints(source, { pages: given, shown: shownAs }) : [];
     const mayOwn = pictures !== 'cards' && !before && !looked && mayBeOwn(source) ? OWN_WORDS : null;
-    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule, mayOwn, spelled, looked ? null : reach, hintLine(fit)].filter(Boolean).join('\n\n');
+    // and what is so now of a rule reels were seen to tell wrong (rules.mjs), for a question that touches one: never with a page, a paper or
+    // what was looked up, as a reel of those says only what is there
+    const known = looked || !searchable(source) || paperIn(source) ? '' : rulesLine(wordsGiven(source), source.where?.place);
+    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule, mayOwn, spelled, looked ? null : reach, known, hintLine(fit)].filter(Boolean).join('\n\n');
     const messages = [{ role: 'user', content: dated(before && !deeper ? askAgain(source) : ask(shownAs, read, given), now(), source.where, more || null) }];
     if (before && problems) {
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });

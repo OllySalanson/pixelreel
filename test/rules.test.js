@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import { createFactCheck, mendsOf } from '../service/facts.mjs';
 import { formatGuide } from '../service/mcp.mjs';
 import { OWN_CASE } from '../service/prompts.mjs';
-import { RULES_NOW, RULES_SEEN, RULES_WHEN, rulesFor, rulesJudged, STILL_SO } from '../service/rules.mjs';
+import { RULES_NOW, RULES_SEEN, RULES_WHEN, rulesFor, rulesJudged, rulesLine, STILL_SO } from '../service/rules.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
-import { instructions } from '../service/writer.mjs';
+import { createWriter, instructions } from '../service/writer.mjs';
 
 // "In England and Wales, prison is possible" of council tax, which Wales ended in April 2019, and "some banks charge a fee" of
 // overdrafts, banned in April 2020: the fact check passed both (reels judged F2 and F4, 23 Dec 2026)
@@ -73,6 +73,20 @@ describe('a rule that changed lately', () => {
     for (const options of [{ asked: words, given: { content: 'A letter from Acas.' } }, { asked: words, place: 'US' }, { asked: words, place: 'IE' }]) for (const one of (await looks(reel, options)).asked) assert.doesNotMatch(one, /read on their official pages/, JSON.stringify(options));
     for (const place of ['GB', 'GB-SCT', null]) assert.match(rulesJudged(words, place), /tribunal/, String(place));
     for (const other of ['how does wifi work', 'how do heat pumps work', 'why do cats purr', 'how does a fridge work', 'what is inflation', 'photosynthesis', 'how do volcanos work']) assert.equal(rulesJudged(other), '', other);
+  });
+
+  it('is told to the writer of a question that touches it, in the request alone, and again as its reel is put right: never with a page or a paper', async () => {
+    const asked = [], client = { beta: { messages: { stream: (request) => { asked.push(structuredClone(request)); throw new Error('far enough'); } } } };
+    const seen = async (source, how) => { await createWriter({ client })(source, how).catch(() => {}); return asked.pop(); };
+    const words = 'how long have i got to take my old boss to a tribunal', again = { before: { title: 'A reel', scenes: [] }, problems: ['a slip'] }, said = JSON.stringify(rulesLine(words)).slice(1, -1);
+    const typed = await seen({ kind: 'notes', notes: [words] });
+    assert.ok(JSON.stringify(typed.messages).includes(said));
+    assert.ok(JSON.stringify((await seen({ kind: 'notes', notes: [words] }, again)).messages).includes(said));
+    for (const [source, how] of [[{ kind: 'text', text: `${words}. `.repeat(20) }], [{ kind: 'notes', notes: [`${words} https://example.com/a-page`] }], [{ kind: 'notes', notes: [`${words} https://example.com/a-page`] }, again], [{ kind: 'notes', notes: [words], where: { place: 'US' } }], [{ kind: 'notes', notes: ['why do cats purr'] }]]) {
+      assert.ok(!JSON.stringify((await seen(source, how)).messages).includes('read on their official pages'), JSON.stringify(source).slice(0, 80));
+    }
+    assert.ok(!JSON.stringify(typed.system).includes('6 months less a day'));
+    assert.deepEqual((await seen({ kind: 'notes', notes: ['why do cats purr'] })).system, typed.system, 'what every reel is told is the same, so none kept ready is made again');
   });
 
   it('is known in the words somebody types', () => {

@@ -70,3 +70,9 @@ export function rulesJudged(words, place = null) {
   const rules = rulesFor(words, place).map(({ so }) => `- ${so}`);
   return rules.length ? `These rules are so on the day it was asked, read on their official pages, and may be newer than what you learnt:\n${rules.join('\n')}\nA line that agrees with one is right: never question it, nor mend it to what you remember. A line that goes against one is wrong. No line is wrong for leaving one out.` : '';
 }
+
+/** What the writer of a reel is told of them, as part of its request, or "" for a question in `words` that touches none. */
+export function rulesLine(words, place = null) {
+  const rules = rulesFor(words, place).map(({ so }) => `- ${so}`);
+  return rules.length ? `These are so now, read on their official pages, and may be newer than what you learnt. Where the answer needs one, say it as it is here, only as much of it as answers what was asked; leave out any that does not belong, and never say that you were told it.\n${rules.join('\n')}` : '';
+}
