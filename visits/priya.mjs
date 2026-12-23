@@ -1,0 +1,20 @@
+// Priya, on an iPhone in the car park, with a boy asking why the Moon follows the car.
+import { devices, tomorrow, visitor } from './kit.mjs';
+const [site, out] = process.argv.slice(2);
+const how = { kind: 'webkit', look: devices['iPhone 15'] };
+let v = await visitor(out, 'priya', how);
+await v.land(site); await v.page.waitForTimeout(4000); await v.see('lands');
+await v.type('why does the moon follow our car'); await v.see('typed');
+await v.press('#mynotes-make');
+await v.reel(); await v.page.waitForTimeout(1500);
+await v.press(/^Send it/); await v.page.waitForTimeout(2500); await v.see('sent');
+await v.scroll(500); await v.see('under'); await v.scroll(500); await v.see('under');
+await v.type('does the moon follow grandma too'); await v.see('typed-again');
+await v.press('#mynotes-make'); await v.page.waitForTimeout(1500); await v.see('pressed-again');
+await v.reel(); await v.page.waitForTimeout(1200);
+const kept = await v.leave();
+v = await visitor(out, 'priya-day2', { ...how, state: tomorrow(kept) });
+await v.land(site); await v.page.waitForTimeout(4000); await v.see('back');
+await v.scroll(560); await v.see('back-down');
+await v.press(/Your newest reel|See all your reels|Your reels/); await v.page.waitForTimeout(3000); await v.see('her-reels');
+await v.leave();

@@ -1,0 +1,22 @@
+// A teacher with ten minutes before class, on the classroom laptop, wanting the water cycle on the board.
+import { visitor, tomorrow } from './kit.mjs';
+const [site, out] = process.argv.slice(2);
+const how = { look: { viewport: { width: 1280, height: 720 } } };
+let v = await visitor(out, 'teacher', how);
+await v.land(site); await v.page.waitForTimeout(3000); await v.see('lands');
+await v.type('the water cycle, for year 4 (age 8 and 9)', { slow: 40 });
+await v.press('#mynotes-make');
+await v.reel(); await v.page.waitForTimeout(1200);
+await v.press(/Play again|^Again/); await v.page.waitForTimeout(2500);
+await v.press(/full screen|Fill the screen/i); await v.page.waitForTimeout(2500); await v.see('full-screen');
+await v.press(/^Pause/); await v.page.waitForTimeout(600); await v.see('paused-to-talk');
+await v.press(/^Next/); await v.page.waitForTimeout(1500); await v.see('next');
+await v.page.keyboard.press('Escape'); await v.page.waitForTimeout(800); await v.see('out-of-full-screen');
+await v.scroll(500); await v.see('under'); await v.scroll(550); await v.see('under'); await v.scroll(550); await v.see('under');
+await v.press(/^Send it/); await v.page.waitForTimeout(1500); await v.see('send-panel');
+await v.press(/Print the pictures/); await v.page.waitForTimeout(1500);
+await v.page.emulateMedia({ media: 'print' }); await v.page.pdf({ path: `${out}/teacher/print.pdf`, format: 'A4' }).catch((e) => v.say(`! no print: ${e.message.slice(0, 100)}`)); await v.page.emulateMedia({ media: null });
+const kept = await v.leave();
+v = await visitor(out, 'teacher-day2', { ...how, state: tomorrow(kept) });
+await v.land(site); await v.page.waitForTimeout(3500); await v.see('back');
+await v.leave();

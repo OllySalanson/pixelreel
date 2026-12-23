@@ -1,5 +1,5 @@
 // A made-up visitor in a real browser: films them, and keeps a diary of what they could see and when.
-/* global scrollBy, scrollY, document, innerWidth, innerHeight, Range, Node, NodeFilter, getComputedStyle, localStorage */
+/* global Navigator, scrollBy, scrollY, document, innerWidth, innerHeight, Range, Node, NodeFilter, getComputedStyle, localStorage */
 import { chromium, devices, firefox, webkit } from 'playwright';
 export { devices };
 const KINDS = { chromium, firefox, webkit };
@@ -8,7 +8,14 @@ export async function visitor(out, name, { kind = 'chromium', look, locale = 'en
   const browser = await KINDS[kind].launch(args ? { args } : {});
   const context = await browser.newContext({ ...look, locale, timezoneId, acceptDownloads: true, ...(state ? { storageState: state } : {}), ...(film ? { recordVideo: { dir: `${out}/${name}`, size: look.viewport } } : {}) });
   await context.addInitScript(() => { try { localStorage.setItem('pixelreel-count', 'off'); } catch { /* none here */ } });
+  // a phone or tablet has its own way of sending things, which these browsers lack: this one says what it was handed
+  if (look.hasTouch) await context.addInitScript(() => {
+    const share = async (d) => { console.log(`SHARED ${JSON.stringify({ title: d.title, text: d.text, url: d.url, files: (d.files ?? []).map((f) => `${f.name} ${Math.round(f.size / 1024)} KB`) })}`); };
+    Object.defineProperty(Navigator.prototype, 'share', { value: share, configurable: true });
+    Object.defineProperty(Navigator.prototype, 'canShare', { value: () => true, configurable: true });
+  });
   const page = await context.newPage();
+  page.on('console', (c) => { if (/^SHARED/.test(c.text())) say(`the phone's own sending is handed: ${c.text().slice(7, 500)}`); });
   const born = Date.now();
   let landed = born, shots = 0;
   const at = () => ((Date.now() - landed) / 1000).toFixed(1).padStart(6);
@@ -44,8 +51,8 @@ export async function visitor(out, name, { kind = 'chromium', look, locale = 'en
     async land(address) { landed = Date.now(); await page.goto(address, { waitUntil: 'commit' }); say(`lands on ${address}`); },
     /** A picture and the words on it. */
     async see(label, { read = true } = {}) {
-      const file = `${name}/${String(++shots).padStart(2, '0')}-${label}.png`;
-      await page.screenshot({ path: `${out}/${file}` }).catch((e) => say(`! no picture: ${e.message.slice(0, 80)}`));
+      const file = `${name}/${String(++shots).padStart(2, '0')}-${label}.jpg`;
+      await page.screenshot({ path: `${out}/${file}`, type: 'jpeg', quality: 72 }).catch((e) => say(`! no picture: ${e.message.slice(0, 80)}`));
       say(`[${file}] ${read ? (await words()).join(' | ').slice(0, 1500) : ''}`);
     },
     /** Presses what somebody would, found by its words, the first one that can be seen. */
@@ -76,7 +83,7 @@ export async function visitor(out, name, { kind = 'chromium', look, locale = 'en
         if (now !== before) {
           const old = new Set(before.split(' | ')), fresh = now.split(' | ').filter((l) => !old.has(l));
           if (fresh.length) say(`sees: ${fresh.join(' | ').slice(0, 500)}`);
-          if (fresh.length && kept < pictures) { kept++; const file = `${name}/${String(++shots).padStart(2, '0')}-watch.png`; await page.screenshot({ path: `${out}/${file}` }).catch(() => {}); say(`[${file}]`); }
+          if (fresh.length && kept < pictures) { kept++; const file = `${name}/${String(++shots).padStart(2, '0')}-watch.jpg`; await page.screenshot({ path: `${out}/${file}`, type: 'jpeg', quality: 72 }).catch(() => {}); say(`[${file}]`); }
           before = now;
         }
         if (until && until.test(now)) return true;
@@ -84,7 +91,26 @@ export async function visitor(out, name, { kind = 'chromium', look, locale = 'en
       }
       return false;
     },
-    async scroll(by) { await page.mouse.wheel(0, by).catch(() => {}); if (look.hasTouch) await page.evaluate((y) => scrollBy({ top: y, behavior: 'instant' }), by); await page.waitForTimeout(700); },
+    async scroll(by) { if (!look.hasTouch) await page.mouse.wheel(0, by).catch(() => {}); else await page.evaluate((y) => scrollBy({ top: y, behavior: 'instant' }), by); await page.waitForTimeout(700); },
+    /** Watches a reel being made and played, until its end is on the screen. */
+    async reel(ms = 110_000, pictures = 14) {
+      const from = Date.now(); let begun = false, before = '', kept = 0;
+      while (Date.now() - from < ms) {
+        const now = await page.evaluate(() => {
+          const seen = (e) => e && e.offsetParent !== null && getComputedStyle(e).visibility === 'visible';
+          const first = (sel) => [...document.querySelectorAll(sel)].find(seen);
+          return { end: !!first('.reel-end'), words: (first('.reel-words') ?? first('.reel-title'))?.innerText.replace(/\s+/g, ' ').trim() ?? '', state: document.querySelector('[data-watch]')?.dataset.state ?? '' , clock: first('.reel-clock, .reel-time')?.innerText ?? '' };
+        }).catch(() => null);
+        if (now) {
+          const line = `${now.state} ${now.words}`;
+          if (line !== before) { say(`reel: (${now.state}) ${now.clock} ${now.words.slice(0, 260)}`); before = line; if (kept < pictures) { kept++; await me.see('reel', { read: false }); } }
+          if (now.end) { say(`the reel ends, ${((Date.now() - from) / 1000).toFixed(1)} s after it was asked for`); await me.see('end'); return true; }
+          begun = true;
+        }
+        await page.waitForTimeout(700);
+      }
+      say(`! no end after ${ms / 1000} s${begun ? '' : ', and no reel seen'}`); await me.see('no-end'); return false;
+    },
     top: () => page.evaluate(() => scrollY),
     /** Closes, and hands back what the browser would still know tomorrow. */
     async leave() { const kept = await context.storageState({ indexedDB: true }).catch(() => context.storageState()); await browser.close(); say('leaves'); return kept; }
