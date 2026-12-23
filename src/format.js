@@ -2,7 +2,7 @@
 // a reel can be written by a tool, an AI agent or a web service and played safely, since
 // nothing in it ever runs. Every picture comes from the ready-made ones (pictures.js).
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-import { HAIRS, ICON_NAMES, PERSON_ICONS, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } from './pictures.js';
+import { HAIRS, ICON_NAMES, PERSON_ICONS, personLook, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } from './pictures.js';
 import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
 import { CAST, DRAWN_MAX, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, WEATHER } from './stage.js';
@@ -66,6 +66,22 @@ function dataProblems(raw) {
     if (!/^scenes\[\d+\]\.draw$/.test(path)) problems.push(`${path}: a reel.json holds data only, not code`);
   }
   return problems;
+}
+
+/**
+ * Each compare in a reel.json (already parsed) whose two cards show the same picture, as plain sentences: "Two folders"
+ * beside "One folder", one sheet of paper on both, compares nothing (programmers F9, 23 Dec 2026). Two of one person icon
+ * differ where their skin or hair does. Not part of the format, so a reel made with one plays: it is for whoever writes a
+ * reel or looks it over, who can still change it.
+ */
+export function sameTwice(raw) {
+  return (Array.isArray(raw?.scenes) ? raw.scenes : []).flatMap((scene, i) => {
+    const { type, bad, good } = scene?.picture ?? {};
+    if (type !== 'compare' || !bad?.icon || bad.icon !== good?.icon) return [];
+    if (JSON.stringify(personLook(bad, 0)) !== JSON.stringify(personLook(good, 1))) return [];
+    const table = JSON.stringify({ type: 'table', columns: ['Not this', 'This'], rows: [[bad.label, good.label]] });
+    return [`scene ${i + 1}: both cards of the compare show the same picture (${bad.icon}), so it compares nothing. Give each card an icon that pictures its own label. Where there is no such icon, do not make another stand for it: use a stage with what each side has on it, or a table with a heading for each side in the reel's own language ("Before" and "After" only where one became the other; ${TABLE_MAX.cell} letters at most in each), such as ${table}`];
+  });
 }
 
 /**
