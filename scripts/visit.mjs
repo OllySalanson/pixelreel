@@ -2,7 +2,7 @@
 // Visits the site in real browsers on GitHub's machine instead of this one
 // (.github/workflows/visit.yml), and puts the films and pictures in the folder asked for:
 //
-//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>]
+//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>]
 //
 // A visit is a script of your own, committed and pushed on a branch of your own; it never
 // needs merging. It is given the address to visit and the folder to put things in, and has
@@ -29,6 +29,9 @@
 // phone's width and a laptop's there is one written already:
 // node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
 //
+// --on=main runs a visit that is on main already, as it is there, whatever is checked out here: npm run
+// deploy ends with one, scripts/visit-older-iphones.sh.
+//
 // It needs nothing but Node and the GitHub command line, signed in. The repository is public:
 // put no key, no real person's name or address and nothing private in a visit, its log or its pictures.
 import { execFileSync } from 'node:child_process';
@@ -50,8 +53,9 @@ const stop = (why) => {
 const args = process.argv.slice(2);
 const [script, out] = args.filter((arg) => !arg.startsWith('--'));
 const page = args.find((arg) => arg.startsWith('--page='))?.slice('--page='.length);
+const on = args.find((arg) => arg.startsWith('--on='))?.slice('--on='.length);
 const stand = args.includes('--stand');
-if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>]');
+if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>]');
 if (stand && page) stop('Choose one: --stand visits this branch\'s own site, --page= somewhere else.');
 if (existsSync(out) && readdirSync(out).length > 0) stop(`${out} has something in it already. Name an empty folder, so two visits cannot be mixed.`);
 
@@ -59,21 +63,24 @@ if (existsSync(out) && readdirSync(out).length > 0) stop(`${out} has something i
 const root = run('git', ['rev-parse', '--show-toplevel']);
 const onBranch = (file) => relative(root, resolve(file)).replaceAll('\\', '/');
 const files = [script, ...(page && !/^https?:/.test(page) ? [page] : [])].map(onBranch);
-for (const file of files) {
-  try {
-    run('git', ['cat-file', '-e', `HEAD:${file}`], { cwd: root });
-  } catch {
-    stop(`${file} is not committed here. Commit it on a branch of your own and push it first.`);
+let branch = on;
+if (!on) {
+  for (const file of files) {
+    try {
+      run('git', ['cat-file', '-e', `HEAD:${file}`], { cwd: root });
+    } catch {
+      stop(`${file} is not committed here. Commit it on a branch of your own and push it first.`);
+    }
   }
+  if (run('git', ['status', '--porcelain', '--untracked-files=no'])) console.warn('Some changes here are not committed, and the visit will not have them.');
+  const commit = run('git', ['rev-parse', 'HEAD']);
+  branch = run('git', ['ls-remote', '--heads', 'origin'])
+    .split('\n')
+    .map((line) => line.split('\t'))
+    .find(([tip]) => tip === commit)?.[1]
+    .replace('refs/heads/', '');
+  if (!branch) stop(`No branch on GitHub ends at ${commit.slice(0, 8)}. Push it first: git push origin HEAD:refs/heads/visit/<a name>`);
 }
-if (run('git', ['status', '--porcelain', '--untracked-files=no'])) console.warn('Some changes here are not committed, and the visit will not have them.');
-const commit = run('git', ['rev-parse', 'HEAD']);
-const branch = run('git', ['ls-remote', '--heads', 'origin'])
-  .split('\n')
-  .map((line) => line.split('\t'))
-  .find(([tip]) => tip === commit)?.[1]
-  .replace('refs/heads/', '');
-if (!branch) stop(`No branch on GitHub ends at ${commit.slice(0, 8)}. Push it first: git push origin HEAD:refs/heads/visit/<a name>`);
 
 // GitHub answers with the run it started, so nobody else's can be taken for it.
 const { workflow_run_id: id, html_url: address } = JSON.parse(

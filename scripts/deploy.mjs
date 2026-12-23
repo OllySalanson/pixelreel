@@ -17,8 +17,11 @@
 //    them back, if not;
 // 6. checks every setting, secret and env var is as it was (unless settings were given), and
 //    runs the live check (scripts/live-check.mjs): the site, the commit served, a reel made end
-//    to end, and the log; and where any of it needs a look, names the revision that served before,
-//    for npm run rollback (scripts/rollback.mjs), which refuses one too old for the store.
+//    to end, and the log;
+// 7. visits the live site in the Safari of older iPhones, on GitHub's machine (scripts/visit-older-iphones.sh,
+//    about 3 minutes): Play plays, and Make it can be pressed. Where any of it needs a look, it names the
+//    revision that served before, for npm run rollback (scripts/rollback.mjs), which refuses one too old
+//    for the store.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -175,6 +178,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const revision = gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=value(status.traffic[0].revisionName)');
   out(`Live revision: ${revision}`);
   if (!(await liveCheck({ commit, since, out }))) ok = false;
+
+  // 7. the live site on older iPhones, which no test here can be: main's own visit, whatever has been merged meanwhile
+  const seen = mkdtempSync(join(tmpdir(), 'pixelreel-older-iphones-'));
+  if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main'], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
+  else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main`); }
   out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
   if (!ok && serving?.revisionName && serving.revisionName !== revision) out(`To put back the revision that served before: npm run rollback -- ${serving.revisionName}`);
   process.exit(ok ? 0 : 1);

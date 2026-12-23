@@ -154,6 +154,11 @@ wrong:
    commit deployed. The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
+7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine
+   (`scripts/visit-older-iphones.sh`, run by `scripts/visit.mjs`; about 3 minutes, free): Play plays a
+   reel, and Make it can be pressed. An iPhone 6s or 7 can go no further than iOS 15, and from 12 to 23
+   December 2026 one pattern in a script, which Safari only learned in 16.4, kept the whole site from
+   starting there, with every test green.
 
 It ends with `DEPLOYED <commit> (<revision>)`, or says what needs a look. The live check can be
 run on its own at any time: `npm run live-check -- --commit <sha>` (`--commit none` skips the
