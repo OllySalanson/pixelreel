@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
 import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, keptSays, keptWords, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
+import { forgetReel, isKept, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -484,8 +484,7 @@ describe('a reel kept on the device', () => {
   });
 
   it('says, once a reel is saved, where to find it, and no day: it stays until it is taken off', () => {
-    assert.equal(keptSays('this computer'), 'Saved in Your reels on this computer.');
-    assert.equal(keptSays('this phone'), 'Saved in Your reels on this phone.');
+    assert.equal(KEPT_HERE_SAYS, 'Saved. It plays here with no internet.');
   });
 
   it('plays with no internet: its page, what its player asks for, and its recordings a part at a time', async () => {
@@ -555,8 +554,8 @@ describe('a reel kept on the device', () => {
     assert.match(page, /<button class="btn btn-paper btn-two" type="button" id="watch-keep" hidden><span class="on">Save to Your reels<\/span><span>Take it off<\/span><\/button>/);
     // where it goes, as kept.js says it too: Save alone had fresh markers ask where to (flow round, 16 Dec 2026)
     assert.equal(KEEP_WORDS, 'Save to Your reels');
-    // what it says keeps its room from the first, as tall as the longest it says (keptSays, below)
-    assert.match(page, /<div class="foot-says" data-room="Saved in Your reels on this computer\.">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
+    // what it says keeps its room from the first, as tall as the longest it says (KEPT_HERE_SAYS, below)
+    assert.match(page, /<div class="foot-says" data-room="Saved\. It plays here with no internet\.">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
   });
 
   it('keeps one width as it changes from Save to Take it off: both are in it, the one not said unseen', () => {

@@ -33,7 +33,7 @@ import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
 import { leadIn, sceneAt, wholeClock } from '../site/js/shots.js';
-import { keptSays } from '../site/js/kept.js';
+import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
 import { isPlace } from '../site/js/place.js';
@@ -1641,12 +1641,12 @@ describe('passing a reel on', () => {
 
   it('keeps room under a made reel for what Save says, from the first', () => {
     // said, Now paste the link moved Too much to take in? and the small print 35 pixels down on a computer (round 75, Jo); Send
-    // it says what it did in its panel, so the room is Save's, as tall as the longest it says (keptSays, kept.js)
+    // it says what it did in its panel, so the room is Save's, as tall as the longest it says (KEPT_HERE_SAYS, kept.js)
     const reel = readFileSync(root('site/pages/reel.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(reel, /<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}"\{\{sendshown\}\}>Send it<\/button>/);
     assert.match(reel, /<div class="foot-says" data-room="\{\{keeproom\}\}">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>\s*<\/div>/);
-    assert.equal(keptSays('this computer'), 'Saved in Your reels on this computer.', 'the room, as the service writes it');
-    assert.match(html.reel, /data-room="Saved in Your reels on this computer\."/);
+    assert.equal(KEPT_HERE_SAYS, 'Saved. It plays here with no internet.', 'the room, as the service writes it');
+    assert.match(html.reel, /data-room="Saved\. It plays here with no internet\."/);
     assert.match(css, /\n\.watch-sent:empty \{ display: none; \}\n/, 'no room otherwise: a phone hands the link on, and says nothing');
     assert.match(css, /\n\.watch-sent\[data-room\]:not\(\[data-room=''\]\):empty \{ display: block; \}/);
     assert.match(css, /\n\.watch-sent\[data-room\]:empty::before \{ content: attr\(data-room\); visibility: hidden; \}/, 'the words themselves, unseen');
@@ -1684,8 +1684,8 @@ describe('passing a reel on', () => {
     const sent = line('Link copied. Now paste it into an email or a message.'), keep = line(), other = line('Too much to take in?', 'label');
     const row = { children: [other, sent, keep] };
     for (const one of [sent, keep, other]) one.parentElement = row;
-    sayInRow(keep, 'Saved in Your reels on this computer.');
-    assert.deepEqual([sent.textContent, keep.textContent, other.textContent], ['', 'Saved in Your reels on this computer.', 'Too much to take in?']);
+    sayInRow(keep, 'Saved. It plays here with no internet.');
+    assert.deepEqual([sent.textContent, keep.textContent, other.textContent], ['', 'Saved. It plays here with no internet.', 'Too much to take in?']);
     sayInRow(sent, 'Link copied. Now paste it into an email or a message.');
     assert.deepEqual([sent.textContent, keep.textContent], ['Link copied. Now paste it into an email or a message.', ''], 'and Copy link after Save');
     sayInRow(sent, '');
@@ -2856,7 +2856,7 @@ describe('who reads', () => {
     assert.match(imogen, /data-hear="voice-imogen">Hear Imogen</);
     const how = sitePage('how', 'https://reels.example', { narrators: ['imogen', 'benjamin', 'wren'], usual: 'imogen' });
     assert.match(how, /<p>Yes\. Imogen reads it unless you choose Benjamin, Wren or Peter\. Pixel Reel cannot copy anybody else's voice\.<\/p>/);
-    assert.match(how, /<p class="lead">Peter can read your pixel reel, if you would rather hear him\. He is warm\./);
+    assert.match(how, /<p class="lead">Peter reads this website to you\. Imogen(, or one from near you,)? reads the reels you make, unless you choose him\. He is warm\./);
     assert.match(narratorsHtml(['anna']), /id="voices" data-usual="peter"/, 'Peter is first where he is the usual narrator');
     for (const narrator of SPEECHIFY_NARRATORS) {
       assert.ok(NARRATORS[narrator], `the site knows ${narrator}`);

@@ -358,10 +358,13 @@ export const pressVoice = (narrators = [], usual = 'peter') => {
   return `${who} All are computer voices${free}: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else's voice.`;
 };
 
-/** How Meet Peter on How it works begins: whether he reads unless someone chooses otherwise, or is one of the voices to choose. */
-export const peterReads = (narrators = [], usual = 'peter') => (readers(narrators, usual)[0] ?? 'peter') === 'peter'
-  ? 'Peter reads your pixel reel, unless you would rather hear someone else.'
-  : 'Peter can read your pixel reel, if you would rather hear him.';
+/** How Meet Peter on How it works begins: whether he reads unless someone chooses otherwise, or who does. */
+export const peterReads = (narrators = [], usual = 'peter') => {
+  const [first = 'peter'] = readers(narrators, usual);
+  return first === 'peter'
+    ? 'Peter reads your pixel reel, unless you would rather hear someone else.'
+    : `Peter reads this website to you. ${named(first)}${nearer(narrators) ? ', or one from near you,' : ''} reads the reels you make, unless you choose him.`;
+};
 
 /** Inline Markdown: `code`, **bold**, *emphasis* and [links](address), and [[words]] no search engine may quote, on escaped text. */
 function inline(text) {
@@ -705,7 +708,7 @@ export function accountPanelHtml(door) {
       </form>
       <form class="account-form" id="account-number" hidden>
         <label for="account-digits">Number from the email</label>
-        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="account-digits-says" required>
+        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" aria-describedby="account-digits-says" required>
         <p class="account-says" id="account-digits-says" role="status"></p>
         <div class="account-buttons">
           <button class="btn btn-teal" type="submit">Sign in</button>
@@ -992,7 +995,7 @@ const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
  * how the reel stands, which the service knows already: Send it once it is written; once it is made, Save, to keep it on
- * this device, with room for the longest it says (keptSays in kept.js), and who it is kept for; and in the box
+ * this device, with room for the longest it says (KEPT_HERE_SAYS in kept.js), and who it is kept for; and in the box
  * beside it, where reels are made here, Make a simpler one and Make a shorter one, for whoever made it, which only their
  * device knows (boot.js says so, for site.css). Where reels are made here, Want one of your own? is not under it: whoever was
  * sent it has the box beside it, to make one of their own (`ownshown`). As a made reel's page opened, they came in four goes over half a second, Keep last, between
@@ -1009,7 +1012,7 @@ function reelFoot({ reelstate = '', here = 'off', reelchecked = '' }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   return {
-    sendshown: shown(!making && reelstate !== 'failed'), keeproom: 'Saved in Your reels on this computer.',
+    sendshown: shown(!making && reelstate !== 'failed'), keeproom: 'Saved. It plays here with no internet.',
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '',
     againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), keptshown: shown(made, true)
   };

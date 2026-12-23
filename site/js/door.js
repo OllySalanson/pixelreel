@@ -97,6 +97,12 @@ export function keepLast(told, storage = globalThis.localStorage) {
 
 /** Where a tab says, once, that the reel it is going to was made straight after signing in (its `id`): boot.js has its page say "You're in." */
 export const JOINED = 'pixelreel-joined';
+
+/**
+ * The number from the email in what was typed or pasted: its digits alone, six at most. The box took six letters of whatever was
+ * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026).
+ */
+export const numberIn = (words) => String(words).replace(/\D/g, '').slice(0, 6);
 export function sayJoined(id, tab = globalThis.sessionStorage) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
@@ -584,6 +590,7 @@ export function startDoor() {
       button.disabled = false;
     }
   };
+  digits.addEventListener('input', () => { const number = numberIn(digits.value); if (number !== digits.value) digits.value = number; });
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     digitsSays.textContent = '';
