@@ -8648,3 +8648,22 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel that cannot play: its page on a laptop, and in another website's frame. |
 | --- |
 | ![Two pictures. Above, the reel's page: Reelie on the night over a sign saying This reel cannot play, and beside it the title How bees make honey and the words This reel cannot be played, with no buttons. Below, the same in a frame on another website, titled Live check, with Made with Pixel Reel at its foot.](log/v415-cannot-play.jpg) |
+
+### Version 416
+
+- **Play pressed before the reel has come is kept.** On a phone on a slow line, Play is on the screen
+  two or three seconds before there is a reel behind it (11.8 seconds after the link was pressed and
+  14.2, on slow 3G). A press in between did nothing and said nothing, and the reel then sat there
+  waiting to be pressed again. Now the button says Starting, its mark going out and in, and the reel
+  plays as soon as it is here: on an example's page, on the pages with a reel in them and on a made
+  reel's page, by a press on the big Play, on the Play key or on the picture, or by Space.
+- **It is heard even before the page's scripts are.** `boot.js`, which runs before the page is drawn,
+  keeps a press made before the player wakes (`pixelreelPressed`) and starts the player's sound,
+  silently, in that press: an iPhone lets a page talk later only so.
+- **A reel that did not come says why, and Play asks for it again.** The internet going for a moment
+  left "This reel will not play" and the browser's own "Failed to fetch" under the picture, for good.
+  Now it says "Pixel Reel could not be reached. Check your internet, then try again.", and does.
+
+| An example's page on a phone: Play pressed before the reel has come, the internet gone for a moment, and the reel playing. |
+| --- |
+| ![Three phone pictures of the page of How a volcano works. Left, an empty night picture with a gold button saying Starting. Middle, the button says Play again, and under the title it says Pixel Reel could not be reached. Check your internet, then try again. Right, the same page playing, with the moon over hills and the words A mountain with a very hot secret.](log/v416-play-pressed-early.jpg) |

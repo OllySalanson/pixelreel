@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, UNREACHED } from './reels.js';
+import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, unreached, UNREACHED } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { titleFoot } from '../../src/pictures.js';
@@ -19,6 +19,8 @@ import { transitionMs } from '../../src/transitions.js';
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
 const FRAME_MS = 50;                          // about 20 frames a second, as in the player itself
 const SILENCE = '/site/art/silence.mp3';
+/** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
+export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
 const talkers = new Set();                    // everything on the page that can make a sound
 
 /** Where the browser keeps a choice, or nothing where it keeps none (a private window may refuse). */
@@ -254,7 +256,8 @@ export class ReelPlayer {
     this.playKey = find('reel-play');
     this.soundKey = find('reel-sound');
     this.fullKey = find('reel-full');
-    this.audio = new Audio();
+    this.pressed = Boolean(root.pixelreelPressed);   // Play was pressed before this script had come: boot.js kept it, with the sound started in that press
+    this.audio = root.pixelreelPressed ?? new Audio();
     this.audio.preload = 'auto';
     this.clock = pacedClock();   // the reel's own clock, which Peter's pace (Easier reading) slows or quickens
     this.show = null;          // what is loaded: see loadReel
@@ -428,8 +431,9 @@ export class ReelPlayer {
    * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
    */
   keyed(e) {
-    if (!this.player || e.target === this.seek) return;
+    if (e.target === this.seek) return;
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
+    if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
     if (asks !== 'sound' && asks !== 'full') e.preventDefault();   // Space moves the page no further
     if (asks === 'toggle') this.toggleShown();
@@ -530,11 +534,18 @@ export class ReelPlayer {
   async load(name) {
     this.stop();
     this.loading = name;
+    this.missing = null;
     let show;
     try {
       show = await loadReel(name);
     } catch (err) {
-      if (this.loading === name) { this.title.textContent = 'This reel will not play'; this.setWords([err.message], 0); }
+      if (this.loading === name) {
+        const lost = err instanceof TypeError;   // the internet's doing, not the reel's
+        if (!lost) this.title.textContent = 'This reel will not play';
+        this.setWords([lost ? unreached(navigator.onLine) : err.message], 0);
+        this.dropPress();
+        this.missing = name;   // Play pressed again asks for it again
+      }
       throw err;
     }
     if (this.loading === name) this.open(show);   // unless another reel was asked for while this one loaded
@@ -712,9 +723,43 @@ export class ReelPlayer {
     else this.root.style.removeProperty('--words-end');
   }
 
+  /**
+   * Keeps a press on Play made before the reel has come, to play as soon as it has (playPressed), and shows it was heard: on
+   * a slow line Play did nothing then, and said nothing. Asks again for a reel that did not come. Gives false where there is
+   * nothing to press: a reel being made, or one that cannot play.
+   */
+  keepPress() {
+    if (this.root.matches('.is-waiting, .is-sorry')) return false;
+    if (this.pressed) return true;
+    hush(this);
+    this.unlock();
+    this.showPressed(true);
+    if (this.missing) this.load(this.missing).then(() => this.playPressed(), (err) => console.error(err));
+    return true;
+  }
+
+  /** Shows that Play was pressed and the reel is coming, or no longer. */
+  showPressed(on) {
+    this.pressed = on;
+    this.root.classList.toggle('is-pressed', on);
+    this.big.lastElementChild.textContent = on ? PRESSED.button : 'Play';
+    this.live.textContent = on ? PRESSED.told : '';
+  }
+
+  /** Forgets a press kept for a reel still to come: something else talks now, or it is not coming. */
+  dropPress() { if (this.pressed) this.showPressed(false); }
+
+  /** Plays the reel, now that it is open, if Play was pressed before it had come. */
+  playPressed() {
+    if (!this.pressed || !this.player) return;
+    this.start();
+    this.fillOnItsSide();   // as the press would have
+  }
+
   /** Plays from the start, or carries on. */
   start() {
-    if (!this.player) return;
+    if (!this.player) { this.keepPress(); return; }
+    this.dropPress();
     hush(this);
     const first = this.intro;
     this.intro = false;
@@ -723,8 +768,7 @@ export class ReelPlayer {
   }
 
   toggle() {
-    if (!this.player) return;
-    if (this.player.playing) this.player.pause(); else this.start();
+    if (this.player?.playing) this.player.pause(); else this.start();
   }
 
   /**
@@ -762,7 +806,7 @@ export class ReelPlayer {
    * taps things). The Play key itself says what it did where it is pressed.
    */
   toggleShown() {
-    if (!this.player) return;
+    if (!this.player) { this.keepPress(); return; }
     const before = { intro: this.intro, ended: this.player.ended, still: calm() };
     this.toggle();
     const mark = pulseFor(before, this.player.playing);
@@ -791,7 +835,7 @@ export class ReelPlayer {
     this.pulseOff = setTimeout(() => this.pulseMark.classList.remove('is-on'), PULSE_MS);
   }
 
-  pause() { this.player?.pause(); }
+  pause() { this.dropPress(); this.player?.pause(); }
 
   /** Stops, and forgets how far it had got. */
   stop() {

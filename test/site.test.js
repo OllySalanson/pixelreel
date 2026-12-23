@@ -17,7 +17,7 @@ import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows, startMenu } from '../site/js/menu.js';
 import { startOnePress } from '../site/js/onepress.js';
-import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PULSE_MS, pulseFor, ReelPlayer, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -27,7 +27,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
-import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, takePictures, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, takePictures, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -1228,8 +1228,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /let waiting = !ready,/);
     assert.match(watch, /\n {2}if \(waiting\) requestAnimationFrame\(draw\);/, 'no wait drawn for a reel made already');
     // Play pressed before it has come plays it as it comes, and a reel the service cannot hand over waits after all
-    assert.match(watch, /if \(ready\) for \(const press of \[big, root\.querySelector\('\.reel-play'\), canvas\]\) press\.addEventListener\('click', \(\) => \{ if \(!begun\) early = true; \}\);/);
-    assert.match(watch, /begun = true;\n[^\n]*\n {4}if \(early\) player\.start\(\);/);
+    assert.match(watch, /const go = [^\n]*\n {4}if \(player\.pressed\) player\.playPressed\(\);/, 'and Play pressed before it has come plays it as it comes (keepPress, player.js)');
     assert.match(watch, /if \(!waiting\) \{[^}]*\n {8}waiting = true;\n {8}playable\(false\);\n {8}requestAnimationFrame\(draw\);\n {6}\}/);
   });
 
@@ -2958,6 +2957,68 @@ describe('before the page is drawn', () => {
     assert.equal(boot({ at: `/r/${id}` }).page.html.dataset.asked, undefined, 'a browser with nowhere to keep the note');
   });
 
+  describe('Play, pressed before the player\'s script has come', () => {
+    /** A reel on the page, as playerHtml writes it, with nothing awake yet; `part` gives something in it to press. */
+    const reel = (state = 'big-shown') => {
+      const on = new Set(state.split(' ')), label = { textContent: 'Play' }, live = { textContent: '' };
+      const box = {
+        classList: { toggle: (name, yes) => { if (yes) on.add(name); else on.delete(name); } },
+        matches: (names) => names.split(', ').some((name) => on.has(name.slice(1))),
+        querySelector: (name) => (name === '.reel-live' ? live : { lastElementChild: label })
+      };
+      const part = (name) => ({ closest: (wanted) => (wanted.split(', ').some((one) => one.endsWith(name)) ? { closest: () => box } : null) });
+      return { box, part, says: () => [label.textContent, live.textContent, on.has('is-pressed')] };
+    };
+    const awake = () => {
+      const { page } = boot();
+      page.made = [];
+      page.Audio = class { constructor(src) { this.src = src; page.made.push(this); } play() { this.playing = true; return Promise.reject(new Error('its sound is not here yet')); } };
+      return page;
+    };
+
+    it('is kept on its reel and shown, with the sound started in the press itself, wherever Play is', () => {
+      for (const name of ['.reel-big', '.reel-play', 'canvas']) {
+        const page = awake(), one = reel();
+        page.heard.click({ target: one.part(name) });
+        assert.deepEqual(one.says(), [PRESSED.button, PRESSED.told, true], name);
+        assert.deepEqual([page.made.length, page.made[0].src, page.made[0].playing], [1, '/site/art/silence.mp3', true]);
+        assert.equal(one.box.pixelreelPressed, page.made[0], 'for the player to talk with: an iPhone lets that one make a sound later');
+        page.heard.click({ target: one.part(name) });
+        assert.equal(page.made.length, 1, 'pressed again, nothing more');
+      }
+    });
+
+    it('leaves alone a player that is awake, a reel still being made or that cannot play, and every other press', () => {
+      const page = awake();
+      for (const one of [Object.assign(reel(), { awake: true }), reel('is-waiting'), reel('is-sorry')]) {
+        if (one.awake) one.box.pixelreel = {};
+        page.heard.click({ target: one.part('.reel-big') });
+        assert.deepEqual([one.says(), one.box.pixelreelPressed], [['Play', '', false], undefined]);
+      }
+      page.heard.click({ target: reel().part('.btn') });
+      page.heard.click({ target: null });
+      assert.equal(page.made.length, 0);
+    });
+
+    it('is the last of two, and is forgotten if the scripts do not come', () => {
+      const page = awake(), first = reel(), second = reel();
+      page.heard.click({ target: first.part('.reel-big') });
+      page.heard.click({ target: second.part('.reel-big') });
+      assert.deepEqual([first.says(), first.box.pixelreelPressed], [['Play', '', false], undefined], 'only one of them talks');
+      assert.equal(second.says()[0], PRESSED.button);
+      page.heard.error({ target: { type: '' } });
+      assert.equal(second.says()[0], PRESSED.button, 'a picture that did not come is nothing to it');
+      page.heard.error({ target: { type: 'module' } });
+      assert.deepEqual([second.says(), second.box.pixelreelPressed], [['Play', '', false], undefined], 'nothing is starting');
+    });
+
+    it('is the player\'s once that is awake', () => {
+      const code = readFileSync(root('site/js/player.js'), 'utf8');
+      assert.match(code, /this\.pressed = Boolean\(root\.pixelreelPressed\);[^\n]*\n {4}this\.audio = root\.pixelreelPressed \?\? new Audio\(\);/);
+      assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /player\.load\(root\.dataset\.reel\)\.then\(\(\) => player\.playPressed\(\)/);
+    });
+  });
+
   it('shows a page in letters chosen other than the usual ones once they are here, or after a second without them', async () => {
     // round 113: asked for only as the page was first drawn, they came after it, and it jumped from the browser's own letters to them
     const coming = () => { const letters = { asked: [], timers: [] }; letters.here = new Promise((resolve) => { letters.come = resolve; }); return letters; };
@@ -3753,7 +3814,7 @@ describe('a reel being made', () => {
     // where the press on the page before does not carry over (Safari), a press on this one while it is made lets it, only for a reel asked for
     assert.match(watch, /const woken = \(\) => \{\n {4}if \(!waiting \|\| !pressed \|\| may\) return;\n {4}player\.unlock\(\);\n {4}may = true;\n {2}\};/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
-    assert.match(begin, /if \(early\) player\.start\(\);\n {4}else if \(itself\) whenSeen\(go\);/, 'not in a tab nobody is looking at');
+    assert.match(begin, /if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n {4}else if \(itself\) whenSeen\(go\);/, 'not in a tab nobody is looking at');
     assert.match(begin, /else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/, 'a poster pressed in Your reels, as before');
   });
 });
@@ -4687,7 +4748,7 @@ describe("a reel's own QR code", () => {
     assert.equal(watch.match(/player\.takePictures\(play\.reel\)/g)?.length, 2, 'and with both, any picture put right since it was opened');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
@@ -5184,7 +5245,7 @@ describe('a poster pressed in Your reels', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /try \{ pressed = askedToPlay\(sessionStorage, id\); \}/);
     assert.match(watch, /const mayPlay = pressed \? player\.soundAllowed\(\) : Promise\.resolve\(false\);/, 'asked while the reel is fetched');
-    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n {4}if \(early\) player\.start\(\);\n[^\n]*\n {4}else if \(asked\) chime\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/);
+    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n {4}if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n[^\n]*\n {4}else if \(asked\) chime\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/);
   });
 
   it('shows no Play for the moment before it starts: the page is marked before it is drawn, and unmarked as soon as it is known', () => {
@@ -5192,6 +5253,95 @@ describe('a poster pressed in Your reels', () => {
     assert.match(css, /html\[data-asked\] \.watch \.reel-big \{ visibility: hidden; \}/);
     assert.match(watch, /mayPlay\.then\(\(may\) => \{ if \(!may\) unasked\(\); \}\);/, 'the browser will not: Play is back at once');
     assert.match(watch, /mayPlay\.then\(unasked\);/, 'started, or waiting after all');
+  });
+});
+
+describe('Play, pressed before its reel has come', () => {
+  /** A player whose reel is still on its way, on a page where `come` brings it. */
+  const waiting = (state = '') => {
+    const on = new Set(state ? [state] : []);
+    const r = Object.assign(Object.create(ReelPlayer.prototype), {
+      root: { classList: { toggle: (name, yes) => { if (yes) on.add(name); else on.delete(name); }, contains: (name) => on.has(name) }, matches: (names) => names.split(', ').some((name) => on.has(name.slice(1))) },
+      big: { lastElementChild: { textContent: 'Play' } }, live: { textContent: '' }, title: { textContent: 'The gas meter' }, said: [],
+      audio: { src: '', plays: 0, play() { this.plays++; return Promise.resolve(); } },
+      player: null, intro: true, pressed: false, tellScene() { this.live.textContent = 'Scene 1 of 7.'; }, fillOnItsSide() {}, stop() {}, hearSound() {}, setWords(list) { this.said = list; }, seek: {},
+      come() { this.player = { plays: 0, playing: false, state: {}, play() { this.playing = true; this.plays++; }, pause() { this.playing = false; } }; }
+    });
+    return { r, says: () => [r.big.lastElementChild.textContent, on.has('is-pressed')] };
+  };
+  const key = (key) => ({ key, target: null, stopped: false, preventDefault() { this.stopped = true; } });
+
+  it('is heard, shown and kept, and the reel plays once as it comes, however it was pressed', () => {
+    for (const [how, press] of Object.entries({ 'the big Play': (r) => r.start(), 'the Play key': (r) => r.toggle(), 'the picture': (r) => r.toggleShown(), Space: (r) => { const e = key(' '); r.keyed(e); assert.ok(e.stopped, 'the page stays where it is'); } })) {
+      const { r, says } = waiting();
+      press(r);
+      assert.deepEqual([...says(), r.live.textContent], [PRESSED.button, true, PRESSED.told], how);
+      assert.deepEqual([r.audio.src, r.audio.plays], ['/site/art/silence.mp3', 1], 'the sound is started in the press, for an iPhone');
+      press(r);
+      assert.equal(r.audio.plays, 1, 'pressed again, nothing more');
+      r.come();
+      r.playPressed();
+      assert.deepEqual([r.player.plays, r.intro, r.pressed, says()[1], r.live.textContent], [1, false, false, false, 'Scene 1 of 7.'], how);
+      r.playPressed();
+      assert.equal(r.player.plays, 1, 'played once');
+    }
+  });
+
+  it('leaves a reel nobody pressed waiting for Play', () => {
+    const { r } = waiting();
+    r.come();
+    r.playPressed();
+    assert.deepEqual([r.player.plays, r.intro], [0, true]);
+    for (const other of ['ArrowRight', 'm', 'f', 'Escape', 'x']) {
+      const { r: late, says } = waiting(), e = key(other);
+      late.keyed(e);
+      assert.deepEqual([says(), e.stopped], [['Play', false], false], other);
+    }
+  });
+
+  it('is not taken while the reel is made or cannot play, and Space still moves the page', () => {
+    for (const state of ['is-waiting', 'is-sorry']) {
+      const { r, says } = waiting(state), e = key(' ');
+      r.toggleShown();
+      r.keyed(e);
+      assert.deepEqual([says(), r.audio.plays, e.stopped], [['Play', false], 0, false], state);
+    }
+  });
+
+  it('is let go when something else on the page talks first', () => {
+    const { r: one, says } = waiting(), { r: other, says: otherSays } = waiting();
+    addTalker(one); addTalker(other);
+    one.start();
+    other.start();
+    assert.deepEqual([says(), otherSays()], [['Play', false], [PRESSED.button, true]]);
+    one.come();
+    one.playPressed();
+    assert.equal(one.player.plays, 0);
+    other.dropPress();
+  });
+
+  it('says why when the reel does not come, and Play pressed again asks for it again', async () => {
+    const was = [globalThis.fetch, console.error], { r, says } = waiting();
+    let asked = 0;
+    globalThis.fetch = async () => { asked++; throw new TypeError('Failed to fetch'); };
+    console.error = () => {};
+    Object.assign(r, { open() { this.come(); } });
+    try {
+      r.start();
+      await assert.rejects(r.load('lost-on-the-way'), TypeError);
+      assert.deepEqual([says(), r.said, r.title.textContent], [['Play', false], [unreached(true)], 'The gas meter'], 'never the browser\'s own words, and the reel keeps its name');
+      const first = asked;
+      r.start();
+      assert.deepEqual(says(), [PRESSED.button, true]);
+      await new Promise((done) => setImmediate(done));
+      assert.ok(asked > first, 'asked for again');
+      assert.deepEqual(says(), ['Play', false]);
+      const reel = readFileSync(root('reels/pension-letter/reel.json'), 'utf8');
+      globalThis.fetch = async (path) => (path.endsWith('reel.json') ? new Response(reel) : new Response('', { status: 404 }));
+      r.start();
+      await new Promise((done) => setTimeout(done, 20));
+      assert.equal(r.player?.plays, 1, 'and it plays as it comes');
+    } finally { [globalThis.fetch, console.error] = was; }
   });
 });
 
@@ -5282,6 +5432,7 @@ describe('the keys of a reel', () => {
     press(r, 'ArrowRight', r.seek);
     assert.deepEqual(r.did, []);
     const none = keyed({ playing: null });
+    none.root.matches = (names) => names.includes('.is-waiting');
     assert.equal(press(none, ' ').prevented, false, 'Space still moves the page while the reel is made');
     assert.deepEqual(none.did, []);
     const plain = keyed({ full: false });
@@ -5356,8 +5507,9 @@ describe('a press on the picture that pauses a reel or plays it on', () => {
       const over = part({ playing: false, ended: true });
       over.r.toggleShown();
       assert.deepEqual(over.r.shown, []);
-      const none = Object.assign(Object.create(ReelPlayer.prototype), { player: null });
-      assert.doesNotThrow(() => none.toggleShown(), 'a reel that has not come');
+      const none = Object.assign(Object.create(ReelPlayer.prototype), { player: null, shown: 0, keepPress() { this.shown++; } });
+      none.toggleShown();
+      assert.equal(none.shown, 1, 'a reel that has not come keeps the press, with no mark');
     } finally { done(); }
     const code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(code, /this\.canvas\.onclick = \(e\) => \{ if \(!secondOfTwo\(e\) && !this\.swiped\) this\.toggleShown\(\); \};/);

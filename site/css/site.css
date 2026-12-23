@@ -418,6 +418,10 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel-then[hidden] { display: none; }
 .reel:not(.then-shown) .reel-then { visibility: hidden; }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
+/* pressed before its reel had come (keepPress, player.js, and boot.js): it says Starting, its mark going out and in, one step each way */
+.reel.is-pressed .reel-big { cursor: progress; }
+.reel.is-pressed .reel-big .ico { animation: starting 1s step-end infinite; }
+@keyframes starting { 50% { opacity: 0.25; } }
 .reel-big[hidden] { display: none; }
 html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pressed on the page before, to play it: no Play is drawn for the moment before it starts (boot.js, watch.js) */
 /* in the bottom corner of the picture, where pictures are plain (a title has its moon in the top one): fills the whole screen with the reel, and puts it back.
