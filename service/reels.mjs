@@ -15,6 +15,7 @@ import { plainCards, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
+import { helpAsked, helpWritten } from './official.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
 import { wantedList } from './wanted.mjs';
@@ -177,7 +178,7 @@ export class BusyError extends Error {
  * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
  * reads them, and what its page says of them. Not its facts, which are that one's to check: that is where its reading comes from.
  */
-const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
+const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful', 'help'];
 
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
 export const newId = () => randomBytes(16).toString('base64url');
@@ -709,6 +710,9 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
+    // a question about somebody's health, money, rights or safety: what about, for its page to say who to ring (helpOf in official.mjs)
+    const help = again ? (await this.status(again))?.help : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
+    if (help) status.help = help;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
     // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
@@ -741,7 +745,7 @@ export class Reels {
    * Keeps a copy of ready reel `id` under `to` in the store, for adopt() to make reels of: what
    * it plays (its reel.json, recordings, picture and video) and nothing that is its own (its
    * status, its key, the notes it was made from). Gives what its status says of it, for whoever
-   * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing, taught }. Null
+   * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing, taught, facts, example }. Null
    * if it is not ready, or if what was copied would not play whole (a reel deleted while it was copied):
    * then nothing is left under `to`, so no part copy is ever kept (odd-data hunt S1, 18 Dec 2026).
    */
@@ -761,7 +765,8 @@ export class Reels {
       await this.store.remove(to);
       return null;
     }
-    return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}), ...(status.taught ? { taught: status.taught } : {}) };
+    return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}), ...(status.taught ? { taught: status.taught } : {}),
+      ...(status.facts ? { facts: status.facts } : {}), ...(status.example ? { example: true } : {}) };   // for its page (helpOf in official.mjs)
   }
 
   /**
@@ -812,6 +817,11 @@ export class Reels {
     // what it taught, as the copy's maker said; and it is from a question, as every reel handed out so is (saved.mjs)
     if (taughtOf(of?.taught)) status.taught = taughtOf(of.taught);
     status.from = { what: 'question' };
+    // whether its facts stood when it was kept (factsStand), and what it is about, for its page (helpOf in official.mjs)
+    if (of?.example) status.example = true;
+    if (of?.facts) status.facts = of.facts;
+    const help = helpWritten(notes ? helpAsked(notes.at(-1)) : null, { title: raw.title, topic: status.topic, scenes: raw.scenes });
+    if (help) status.help = help;
     await this.save(status);
     const key = owned ? await this.keyFor(id) : null;
     await this.book(id, noted);
@@ -937,6 +947,9 @@ export class Reels {
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
+    // what it turned out to be about, by its own words: people type what they see, and its writer knows what that is
+    const help = written.from?.what === 'question' ? helpWritten(status.help ?? null, { title: raw.title, topic: written.topic, scenes: raw.scenes }) : null;
+    if (help) written.help = help;
     await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);
@@ -1079,6 +1092,12 @@ export class Reels {
     const before = this.notes.get(id);
     this.notes.set(id, { title, scenes, done });
     if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
+  }
+
+  /** What is written so far of reel `id` ({ title, scenes }), or of the one it was begun beside, or null: for its page to say who to ring while it waits (helpOf in official.mjs). */
+  draftOf(id) {
+    const note = this.notes.get(this.beside.get(id) ?? id);
+    return note?.done.length ? { title: note.title ?? '', scenes: note.done } : null;
   }
 
   /** Forgets how far the writing of a reel had got (note()), for a reel another writer starts again (writeChecked in writer.mjs). */
@@ -1510,7 +1529,7 @@ export class Reels {
       await this.store.remove(`reels/${id}/reel.json`);
     }
     const who = readerOf(JSON.parse(manifest)), filmed = names.includes('video.mp4');
-    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none', ...(leader ? {} : { copy: { from, voice: true } }) });
+    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none', ...(leader ? { facts: (await this.status(leader))?.facts } : { copy: { from, voice: true } }) });
     if (!filmed && this.videoAfterVoice) this.enqueue({ id, kind: 'video' });   // lined up before it reads ready, as at the end of a voice job
     await ready;
     return true;

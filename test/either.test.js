@@ -8,7 +8,7 @@ import { after, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { ReelError } from '../src/reel.js';
 import { centsOf } from '../service/costs.mjs';
-import { entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
+import { CAREFUL, entryOf, summaryText, writerOf, writersOf } from '../service/daybook.mjs';
 import { otherWriter, reelMakers } from '../service/makers.mjs';
 import { createLookup, EXCERPT_MOST, foundNotes, LookupError, pagesFound, READ_LETTERS, SEARCH_LETTERS, searchRequest, tidySearches } from '../service/lookup.mjs';
 import { RateLimit, SearchAllowance } from '../service/limits.mjs';
@@ -21,7 +21,7 @@ import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { LOCKED, PdfError } from '../service/pdf.mjs';
 import { LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
-import { AWAY_LANGUAGE_SAYS, AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
+import { AWAY_LANGUAGE_SAYS, AWAY_MS, AWAY_SAYS, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));

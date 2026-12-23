@@ -1213,6 +1213,20 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    into its shadow, it stood on one line 1 to 11 pixels past the frame from 410 to 420 wide (round P13 on a phone) */
 .watch-what { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); color: inherit; }
 .watch:has(.watch-what) { padding-top: 0.5rem; }
+/* and in its place, over a reel about somebody's health, money, rights or safety whose facts nothing has checked: who to ring,
+   each number a key to press, found at a glance by somebody frightened who reads nothing else, and that nobody has checked it
+   yet. On a computer they are one row, and the player stands 8 pixels lower than without it; on a phone one under the other,
+   with a key a finger's height */
+.watch-help { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; margin: 0 calc(var(--u) * 4) var(--u) calc(var(--u) * 2); }
+#watch-help p { max-width: none; padding-inline-start: 0; }
+.watch-ring { font-weight: 700; font-size: 1.125rem; line-height: 1.4; }
+.watch-ring a:not([href^="tel:"]) { text-decoration-color: var(--sky-mark); }
+.watch-ring a[href^="tel:"] { display: inline-block; margin: var(--u) calc(var(--u) * 1.5); padding: 0 0.4em; font-size: 1.375em; line-height: 1.125; white-space: nowrap; text-decoration: none; color: #141b2d; background: #fffcf2;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 #141b2d, calc(var(--u) * -1) 0 0 0 #141b2d, var(--u) 0 0 0 #141b2d, 0 var(--u) 0 0 #141b2d; }
+@media (hover: hover) { .watch-ring a[href^="tel:"]:hover { background: #ffcc4d; } }
+@media (orientation: portrait) { .watch-ring a[href^="tel:"] { font-size: 1.625em; line-height: 1.25; } .watch.watch:has(.watch-help:not([hidden])) { padding-top: 0.5rem; } }
+.watch-unchecked { font-size: 1.0625rem; color: var(--sky-soft); }
+.watch-unchecked.is-done { visibility: hidden; }   /* checked while its page was open: its room stays, so nothing under it moves */
 /* over the box on the home page, the way back to the newest reel made here (notes.js): Back, pressed while it was written
    or once it was made, came to an empty box with no word of it, as if it had gone, and Make it ready to make it again
    (round 155, Priya). Over the box's frame, not in it: in it, it squeezed Try one into a strip that scrolled. Its words

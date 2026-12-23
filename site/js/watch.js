@@ -5,6 +5,7 @@
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
+import { OFFICIAL_SAYS, officialName, ringHref, ringParts, UNCHECKED_SAYS } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
@@ -240,6 +241,45 @@ export function startWatching() {
     }
     if (end) checkedLine.append(end);
     checkedLine.hidden = false;
+  };
+  // a reel about somebody's health, money, rights or safety: who to ring over its player, or the official page, and that nobody
+  // has checked it yet, in the place of the line that says what a reel is; and the official page under it (helpHtml and
+  // officialHtml in service/site.mjs say the same on a page opened once it was known). What was typed may say it at once, and
+  // its first scene, written, may say it is more urgent than that. Once its facts are checked that line goes, and keeps its
+  // room, so nothing under it moves
+  const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
+  const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
+  const officialParts = (page) => {
+    const link = linkTo(page.url, officialName(page));
+    link.rel = 'noopener noreferrer';
+    return [`${OFFICIAL_SAYS} `, link, '.'];
+  };
+  let helped = '';
+  const sayHelp = (help) => {
+    if (!help || !helpBox) return;
+    const now = JSON.stringify(help);
+    if (now === helped) return;
+    helped = now;
+    if (help.page) {
+      official.replaceChildren(...officialParts(help.page));
+      official.hidden = false;
+    }
+    const unchecked = helpBox.querySelector('.watch-unchecked');
+    if (!help.unchecked) { unchecked?.classList.add('is-done'); return; }
+    const lines = [], first = help.says ? ringParts(help.says).map(({ ring, stop, text }) => (ring ? linkTo(ringHref(ring), ring) : stop ? Object.assign(document.createElement('span'), { className: 'sr-only', textContent: stop }) : text)) : help.page ? officialParts(help.page) : [];
+    for (const [name, words] of [['watch-ring', first], ['watch-unchecked', [UNCHECKED_SAYS]]]) {
+      if (!words.length) continue;
+      const line = document.createElement('p');
+      line.className = name;
+      line.append(...words);
+      lines.push(line);
+    }
+    const said = lines.map((line) => line.textContent);
+    if (!helpBox.hidden && helpBox.textContent === said.join('')) return;   // as the page was drawn
+    helpBox.replaceChildren(...lines);
+    helpBox.hidden = false;
+    document.getElementById('watch-help-says').textContent = said.join(' ');   // come while the page was open, so said aloud
+    document.getElementById('watch-what').hidden = true;
   };
   // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
   // page aloud, reads them in a voice of that language, and so does the browser's own voice for a line not recorded
@@ -529,6 +569,7 @@ export function startWatching() {
     called(play.title);
     leadBack(play.follows);
     sayChecked(play.checked);
+    sayHelp(play.help);
     speaks(play.language ?? play.reel?.language);
     // if whoever is watching made this reel, their list of reels learns its name; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);

@@ -4,6 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
+import { OFFICIAL_SAYS, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
 import { offerSays } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
@@ -917,13 +918,13 @@ const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?
  * as Peter's last line was recorded, while the reel could already be played, and the section under them moved down 169
  * pixels again (round 126, Priya).
  */
-function reelFoot({ reelstate = '', here = 'off', reelchecked = '' }) {
+function reelFoot({ reelstate = '', here = 'off', reelchecked = '', reelhelp = '', reelofficial = '' }) {
   const made = reelstate === 'ready', making = ['queued', 'writing', 'recording'].includes(reelstate);
   const shown = (on, coming = false) => (on ? '' : coming && making ? ' data-coming' : ' hidden');
   return {
     sendshown: shown(!making && reelstate !== 'failed'), keeproom: 'Saved in Your reels on this computer.',
     keepshown: shown(made, true), ownshown: here === 'on' ? ' hidden' : '',
-    againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), keptshown: shown(made, true)
+    againshown: shown(made && here === 'on', here === 'on'), checkedshown: shown(Boolean(reelchecked)), officialshown: shown(Boolean(reelofficial)), helpshown: shown(Boolean(reelhelp)), whatshown: shown(!reelhelp), keptshown: shown(made, true)
   };
 }
 
@@ -938,6 +939,22 @@ export function checkedHtml(checked) {
   const links = sources.map((source) => `${escapeHtml(source.join)}<a href="${escapeHtml(source.url)}" rel="nofollow noopener noreferrer">${escapeHtml(source.site)}</a>`).join('');
   return `<span class="whole">${escapeHtml(day)}</span>${sources.length ? ` ${escapeHtml(from)} ${links}${end}` : ''}`;
 }
+
+const officialLink = (page) => `${OFFICIAL_SAYS} <a href="${escapeHtml(page.url)}" rel="noopener noreferrer">${escapeHtml(officialName(page))}</a>.`;
+
+/**
+ * What the page of a reel about somebody's health, money, rights or safety says over its player (`help`, helpOf in official.mjs), as HTML,
+ * until its facts are checked: who to ring, each number a link that rings it, or where there is nobody to ring the official
+ * page; and that nobody has checked it yet. Empty for any other reel.
+ */
+export function helpHtml(help) {
+  if (!help?.unchecked) return '';
+  const first = help.says ? ringParts(help.says).map(({ ring, stop, text }) => (ring ? `<a href="${ringHref(ring)}">${escapeHtml(ring)}</a>` : stop ? `<span class="sr-only">${stop}</span>` : escapeHtml(text))).join('') : help.page ? officialLink(help.page) : '';
+  return `${first ? `<p class="watch-ring">${first}</p>` : ''}<p class="watch-unchecked">${UNCHECKED_SAYS}</p>`;
+}
+
+/** The official page a reel about somebody's health, money or rights has under its player, whether or not it was checked, as HTML. Empty for any other reel. */
+export const officialHtml = (help) => (help?.page ? officialLink(help.page) : '');
 
 const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
 
@@ -1117,7 +1134,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...accountKeysHtml() }
     : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '' };
-  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelhelp: '', reelofficial: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)

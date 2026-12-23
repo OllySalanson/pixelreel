@@ -12,7 +12,7 @@ import { fewWords, isLink, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } fro
 import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { brokenOffCents, cents4, centsOf } from './costs.mjs';
-import { TOPICS, topicOf } from './daybook.mjs';
+import { CAREFUL, TOPICS, topicOf } from './daybook.mjs';
 import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
 import { hintLine, wordsGiven } from './hints.mjs';
@@ -321,13 +321,6 @@ const shown = (file) => {
   // a long picture, cut to be read (picture.mjs): its pieces, in order, and what they are
   return [...file.pieces.map(image), { type: 'text', text: `Those ${file.pieces.length} pictures are one long picture the visitor gave, cut into pieces to be read, in order from its ${file.down ? 'top to its bottom' : 'left to its right'}. Each piece repeats a little of the one before it: read them as one picture, and count nothing twice.` }];
 };
-
-/**
- * The topics (TOPICS in daybook.mjs) of a paper Claude always writes about: somebody's health, money or rights. Tried with 14 made-up
- * papers on 18 Dec 2026 (docs/service.md, "Photos, documents and pasted letters"), another writer got a tablet
- * limit, a pension age and a tenancy's rule on subletting wrong, which Claude did not.
- */
-export const CAREFUL = ['health', 'money', 'bills', 'law'];
 
 /**
  * Asked of another writer where what it wants looked up can be (createWriter's `lookUp`): what to search for, and what it is about, so that one

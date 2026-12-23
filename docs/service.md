@@ -2511,6 +2511,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/site.mjs` | Puts the website's pages together, from `site/`. |
 | `service/static.mjs` | Serves the files those pages load (styles, scripts, fonts, pictures and the site's reels), and nothing else. |
 | `service/depth.mjs` | How long a question's reel runs, and the check that sends a thin one back to its writer once, or has a saved one made better. |
+| `service/official.mjs` | Who to ring, and the official page, for a question about somebody's health, money, rights or safety. |
 | `service/older.mjs` | What becomes of saved reels when the reel maker changes: the marks a change leaves on them, and the checks for a weak one and one that no longer plays. |
 | `service/store.mjs` | Where reels are kept: a folder now, behind an interface an S3-style store can take over. |
 
@@ -2811,6 +2812,54 @@ in the other. It costs about one US
 cent a reel, nine tenths of it Sonnet's. The judge misses some itself, so fewer than 1 reel in
 90 is a measure, not a promise: aim for fewer than 2 in 100, and look again with the next writer.
 The lab is kept outside this repository.
+
+## Who to ring
+
+A question about somebody's health, money, rights or safety may be asked by somebody frightened, and
+its reel plays before anybody has checked it. So until its facts are known to stand, its page says
+who to ring over the player, in the place of the line that says what a reel is, and under that
+"Nobody has checked this reel yet.": there from the first second of the wait, and nothing to press
+before Play. Under the reel is a link to the official page, checked or not. An ordinary question's
+page has neither.
+
+**Where the numbers and pages come from.** A short list kept by hand in `service/official.mjs`, for the
+nations of the United Kingdom, Ireland and the United States, with the emergency number of the other
+countries of the European Union, Canada, Australia and New Zealand. Never from the writer: it is not
+asked for a number or an address, so no made-up one can reach a page. Each was read off its own
+official page (`SEEN` says when). `npm run official` opens them all again and says which have gone,
+moved, or no longer show their number: run it before changing the list, and now and then besides.
+
+**How one is picked.** Twice, both in code, at no cost:
+
+1. By the words typed (`helpAsked`), before anything is written: "chest pain", "calpol and
+   ibuprofen", "bailiffs". The patterns bear the spelling people use in a fright. A question asked
+   only out of wonder ("why is there a b in debt") is left alone.
+2. By the reel itself (`helpWritten`), as its first scene is written, and again with its topic once
+   all of it is. People type what they see ("like someone sat on his chest") and the writer knows what
+   that is. A first scene that says to ring 999 makes the page say so too. It may make what is said
+   more urgent, never less.
+
+What it is about is kept as `help` in the reel's status, and `helpOf` makes of it what the page says
+({ `says`, `page`, `unchecked` }), for the place the reel was made for: `help` in play.json, drawn by
+`helpHtml` and `officialHtml` (`service/site.mjs`) or, on a page open while its reel is made, by
+`site/js/watch.js`, both with the words in `site/js/official.js`.
+
+**When it goes.** Once the reel's facts are `passed` or `mended`, "Nobody has checked this reel yet." goes from a page that is open,
+its room kept, so nothing moves, and the number stays there, never to go from under somebody's thumb. Opened again, the page has
+neither; the official page stays. One of the things to try, a copy of a kept reel, and
+one that looked its answer up and names its pages never have the line. A reel made of a letter, a page or a photo that
+is about money, health or the law says that nobody has checked it, and names nobody to ring: that is
+on the letter. A reel made by somebody's own Claude has nothing, as its question never came here.
+
+**How well it does.** Measured on 23 Dec 2026, on 170 questions written to avoid the obvious words, which the list
+had never been shown, in England. By the words alone, 21 of the 40 emergencies and 19 of the 50 costly
+ones were caught, and none of the 80 ordinary ones was marked. With the reel the website's writer wrote,
+all 40 emergencies had something and 39 of them a number to ring, 45 of 49 costly ones had their page
+(one reel was never written), and none of the 10 ordinary ones written was marked. Three sets before it, 502
+questions, shaped the list, so what it catches of those says nothing. An ordinary question with a worrying word in it can
+still be marked: 1 in 70 of a set chosen to hold them. The signs the NHS says to ring 999 for are all in
+it, and `test/official.test.js` asks for each. Missing one costs its page a number, not its reel: the reel itself still
+says what to do.
 
 The day book, the daily summary for the owner and the weekly sheet of new drawings are in
 [library.md](library.md).

@@ -8675,3 +8675,27 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   for a website, which few visitors have, and saving came last. Now it is Send it, Save to Your
   reels, Put it on my website, in the same order on a computer, on a phone and by the keyboard. What
   Save says keeps its place: beside the buttons on a computer, under them all on a phone.
+
+### Version 418
+
+- **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or
+  safety, in the place of the line that says what a reel is: who to ring, and "Nobody has checked this reel
+  yet." It is there from the first second of the wait. Once the reel's facts are known to stand, the second line
+  goes from an open page, its room kept; the number goes the next time the page is opened. Nothing more is pressed: Play is one press, as before
+  ([service.md](../service.md), "Who to ring").
+- **Each number is a key.** Paper and ink in the pixel frame, by day and by night, bigger than the words
+  round it, and a press on it rings. A full stop after one is left to a screen reader, as beside the frame
+  it stood on its own.
+- **The official page is under the reel**, checked or not, by its own name and its site's.
+- **An ordinary question's page is as it was**, to the pixel. On a phone of 375 by 667 with two numbers over the player,
+  the small keys at its foot are partly under the screen's edge; the big Play was on it at every size tried.
+
+| Before and after on a phone. The stand-in's reels are of tea and the sky whatever is asked. |
+| --- |
+| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v418-who-to-ring-phone.jpg) |
+
+| Before and after on a laptop. |
+| --- |
+| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v418-who-to-ring-laptop.jpg) |
+
+The pictures were taken before Version 417 put Save to Your reels ahead of Put it on my website; nothing else in them has changed.

@@ -41,6 +41,7 @@
     "reels": "node scripts/reels.mjs",
     "zones": "node scripts/zones.mjs",
     "flags": "node scripts/flags.mjs",
+    "official": "node scripts/official.mjs",
     "throwaway": "node scripts/throwaway.mjs"
   },
   "devDependencies": {
