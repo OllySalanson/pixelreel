@@ -6872,7 +6872,7 @@ __m['calm.js'] = (() => {
 const CALM = { ink: 0.86, bits: 0.72, flat: 0.25, low: 0.12, pale: 0.12 };
 
 /** A piece this big, in cells, is no detail; how far round a piece counts as round it, in cells; and how unlike its own a colour may be and still count half. */
-const BIG = 90, REACH = 4, ALIKE = 60;
+const BIG = 140, REACH = 4, ALIKE = 60;
 /** An outline is a line of a colour darker than this, of 255, and this much darker than the place it is in. */
 const DARK = { under: 60, by: 30 };
 /** The colour a pale place is paler towards. */
@@ -6943,8 +6943,10 @@ function calmed({ w, h, cells, colours }, { unit = 1, ground = h, worn = [], how
   }
   const isLine = new Uint8Array(pieces), quiet = new Float32Array(pieces * 3), sum = [0, 0, 0];
 
-  // each piece goes towards what is round it, a line and a speck most, and most towards colours like its own
-  for (let i = 0; i < pieces; i++) {
+  // each piece goes towards what is round it, a line and a speck most, and most towards colours like its own; the big ones
+  // first, so a line between two doors goes towards the doors as they now are
+  for (let i = 0; i < pieces; i++) for (let j = 0; j < 3; j++) quiet[i * 3 + j] = own[cells[order[starts[i]]] * 3 + j];
+  for (const i of Array.from({ length: pieces }, (_, n) => n).sort((a, b) => starts[b + 1] - starts[b] - starts[a + 1] + starts[a])) {
     const from = starts[i], size = starts[i + 1] - from, mine = cells[order[from]] * 3, r = own[mine], g = own[mine + 1], b = own[mine + 2];
     let blocks = 0, inked = 0, all = 0;
     for (let s = from; s < from + size; s++) { blocks += drawn[order[s]]; inked += ink[order[s]]; }
@@ -6960,12 +6962,13 @@ function calmed({ w, h, cells, colours }, { unit = 1, ground = h, worn = [], how
             const q = v * w + u, c = cells[q] * 3;
             if (u < 0 || u >= w || ink[q] || c === mine) continue;
             const counts = 1 / (1 + ((own[c] - r) ** 2 + (own[c + 1] - g) ** 2 + (own[c + 2] - b) ** 2) / ALIKE ** 2);
-            sum[0] += own[c] * counts; sum[1] += own[c + 1] * counts; sum[2] += own[c + 2] * counts; all += counts;
+            const now = of[q] * 3;
+            sum[0] += quiet[now] * counts; sum[1] += quiet[now + 1] * counts; sum[2] += quiet[now + 2] * counts; all += counts;
           }
         }
       }
     }
-    for (let j = 0; j < 3; j++) quiet[i * 3 + j] = all ? own[mine + j] + (sum[j] / all - own[mine + j]) * k : own[mine + j];
+    if (all) for (let j = 0; j < 3; j++) quiet[i * 3 + j] = own[mine + j] + (sum[j] / all - own[mine + j]) * k;
   }
 
   // then everything closer together, by its rows so that a sky stays a sky, and paler

@@ -64,6 +64,14 @@ describe('a place behind the things in it', () => {
     assert.ok(far(cell(calm, 8, 8), cell(calm, 70, 40)) > 90, 'and stands out from its wall');
   });
 
+  it('has nothing in it that could be taken for a thing on the stage: a car on the drive goes quiet as its small bits do', () => {
+    // the blue side of a car, in front of a brick wall
+    const rows = Array.from({ length: PLACE_SIZE.rows }, (_, y) => Array.from({ length: PLACE_SIZE.cols }, (_, x) => (y >= 40 && y < 48 && x >= 60 && x < 71 ? 'c' : 'w')).join(''));
+    const colours = { w: '#c4704a', c: '#1f4e9e' }, wall = { rows, colours }, calm = painted({ place: 'wall' }, 5, { drawn: { wall } });
+    const was = far(colours.c, colours.w), now = far(cell(calm, 65, 44), cell(calm, 20, 43));
+    assert.ok(now < was * 0.45, `${now.toFixed(0)} from the wall, and ${was.toFixed(0)} as it was drawn`);
+  });
+
   it('is quiet in the player\'s own places too, which most scenes are in', () => {
     let now = 0, clear = 0;
     for (const place of Object.keys(PLACES)) {
