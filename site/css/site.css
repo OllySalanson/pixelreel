@@ -492,7 +492,18 @@ html[data-scripts][data-made] #watch[data-state="writing"] .reel-stop[hidden] { 
 html.reel-filling { overflow: hidden; }
 .reel.is-full .reel-screen { display: grid; place-items: center; min-height: 0; container-type: size; background: var(--night); }
 .reel.is-full canvas { width: min(100cqw, 100cqh * 16 / 9); }
+/* The words grow with the screen as the picture does: at 1920 x 1080, a classroom's board, they stayed 22 pixels tall, a fiftieth
+   of its height, and the back row could not read them (strangers I5, 23 Dec 2026). There they are 48, on a laptop of 1280 x 720 32, and never
+   smaller than on the page, nor than a reader's own bigger letters. The room they have across grows with them, so a line holds as many.
+   A whole scene's words (.all-words) are longer, and grow by less, or they would take the picture's room. A phone, upright or on its
+   side, and a tablet stood up have their own sizes, and keep them. */
 .reel.is-full .reel-cap, .reel.is-full .reel-keys { width: min(100%, 60rem); margin-inline: auto; }
+@media (min-width: 60rem) and (min-height: 34.01rem) {
+  .reel.is-full .reel-cap, .reel.is-full .reel-keys { width: min(100%, max(60rem, min(133vh, 75vw))); }
+  .reel.is-full .reel-title { font-size: max(2.125rem, min(4.9vh, 2.75vw)); }
+  .reel.is-full .reel-words { font-size: max(1.375rem, min(4.44vh, 2.5vw)); line-height: 1.35; }
+  .reel.is-full.all-words .reel-words { font-size: max(1.1875rem, min(3.1vh, 1.75vw)); }
+}
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
 @media (max-height: 34rem) and (orientation: landscape) {
   /* the words have at least 30 in every 100 of the width, and the keys go two by two where four do not fit what is left
