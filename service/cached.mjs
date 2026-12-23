@@ -29,18 +29,6 @@ export function keptSays(usage) {
   return `, ${read} of them read back and ${kept} newly kept to hand${hour ? ' for an hour' : ''}`;
 }
 
-/**
- * `usage` saying how long the words it newly kept are kept for, which sets their price, where the API gave only how many there were, as it
- * does of the writer's streamed replies (seen on the live site, 23 Dec 2026, whose log then said no hour and whose day's money counted 4 US
- * cents a time too little): what it said of each turn (`iterations`), or else as long as was asked, `keep`.
- */
-export function keptFor(usage, keep) {
-  const kept = usage?.cache_creation_input_tokens ?? 0;
-  const said = [usage?.cache_creation, ...(usage?.iterations ?? []).map((turn) => turn.cache_creation)].find((of) => of?.ephemeral_1h_input_tokens || of?.ephemeral_5m_input_tokens);
-  if (!kept || (said && said === usage.cache_creation)) return usage;
-  return { ...usage, cache_creation: said ?? { ephemeral_5m_input_tokens: keep.ttl === '1h' ? 0 : kept, ephemeral_1h_input_tokens: keep.ttl === '1h' ? kept : 0 } };
-}
-
 /** Two requests' usage, added together, as far as the log needs it. */
 export const addedUsage = (a, b) => ({
   input_tokens: (a?.input_tokens ?? 0) + (b?.input_tokens ?? 0),
