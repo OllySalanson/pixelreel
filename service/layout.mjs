@@ -8,7 +8,8 @@
 // and nothing is pushed off the picture's edge, so a mended scene shows the same things doing
 // the same thing. A mend is kept only where the format's own checks (pictureProblems) then find
 // less wrong and nothing new, so whatever cannot be mended so is left as it was, for the checks
-// to answer and the writer to put right.
+// to answer and the writer to put right. And a price that lost its point ("9.99" said, 999 counted
+// up to) has it put back (pointed).
 import { W } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
 import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, takenBy, thingWidth } from '../src/stage.js';
@@ -203,10 +204,29 @@ function mended(p, problems, check, drawn, stood) {
 }
 
 /**
+ * What a number counting up in `scene` should come to, where it lost its point: its words say 9.99, and nothing in the
+ * scene says 999 (versus F2, 23 Dec 2026). Null where it is right, or may be: "99" and then "p" is 0.99 said another way,
+ * so one that brings a word after it must be said with that word too. Only what has two places, as money does: 15 may well
+ * be fifteen where 1.5 is said too. A number the words never say is left alone, as it is mostly an example (a loaf at £4).
+ */
+function pointed(scene, move) {
+  if (!isPlain(move) || move.do !== 'count' || !Number.isInteger(move.to)) return null;
+  const texts = (list, key) => (Array.isArray(list) ? list.map((one) => one?.[key]) : []);
+  const said = [scene.title, scene.caption, scene.say, ...texts(scene.picture.things, 'label'), ...texts(scene.picture.moves, 'text')].filter((text) => typeof text === 'string').join(' | ');
+  // each number as it is written, its thousands' commas gone and its point a point (a French price is 9,99)
+  const numbers = [...said.matchAll(/\d+(?:[.,]\d+)*/g)].map((found) => ({ is: found[0].replace(/,(?=\d{3}(?!\d))/g, '').replace(',', '.'), then: said.slice(found.index + found[0].length).trimStart() }));
+  if (numbers.some(({ is }) => Number(is) === move.to)) return null;
+  const after = String(move.after ?? '').trim();
+  const meant = numbers.find(({ is, then }) => /^\d+\.\d\d$/.test(is) && Number(is.replace('.', '')) === move.to && then.startsWith(after));
+  return meant ? Number(meant.is) : null;
+}
+
+/**
  * Reel `given` (reel.json, parsed) with the slips in where the things of its stages stand mended,
  * where they can be: { raw, steps }. `steps` says what changed, scene by scene: a thing that
- * stepped aside { scene, id, from, to }, one drawn smaller { scene, id, size, was }, and a walk
- * sent to another spot { scene, walk (the move's index), id (who walks), from, to }. The reel
+ * stepped aside { scene, id, from, to }, one drawn smaller { scene, id, size, was }, a walk
+ * sent to another spot { scene, walk (the move's index), id (who walks), from, to }, and a number
+ * given its point back { scene, count (the move's index), id (what it is over), from, to }. The reel
  * given is not changed; what comes back may still not play, for the checks to say.
  */
 export function laidOut(given) {
@@ -219,6 +239,14 @@ export function laidOut(given) {
   given.scenes.forEach((scene, i) => {
     let p = scene?.picture;
     if (p?.type !== 'stage' || !Array.isArray(p.things)) return;
+    (Array.isArray(p.moves) ? p.moves : []).forEach((move, n) => {
+      const to = pointed(scene, move);
+      if (to === null) return;
+      if (raw === given) raw = structuredClone(given);
+      raw.scenes[i].picture.moves[n].to = to;
+      steps.push({ scene: i + 1, count: n, id: move.on, from: move.to, to });
+    });
+    p = raw.scenes[i].picture;
     const problems = check(p), mend = problems.length ? mended(p, problems, check, drawn, stood) : null;
     if (mend) {
       if (raw === given) raw = structuredClone(given);
@@ -270,6 +298,7 @@ export function roomFor(given, names) {
 
 /** One step laidOut took, in words for the log: with the ids of what moved (`named`), or without them, as the writer's log has it. */
 export function stepInWords(step, { named = true } = {}) {
+  if (step.count !== undefined) return named ? `counted ${step.id} to ${step.to}, not ${step.from}` : 'a number has its point back';
   if (step.walk !== undefined) return named ? `walked ${step.id} to ${step.to}, not ${step.from}` : `a walk ends ${step.to}, not ${step.from}`;
   if (step.size !== undefined) return named ? `drew ${step.id} ${step.size}, not ${step.was}` : `a ${step.was} thing is drawn ${step.size}`;
   return named ? `moved ${step.id} from ${step.from} to ${step.to}` : `a thing stands ${step.to}, not ${step.from}`;

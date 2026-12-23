@@ -1493,7 +1493,9 @@ How it is kept safe:
   apart in the order they stood, and a big one is drawn at the usual size only if no step
   will do; a walk to where something stands ends at a free spot beside it instead, clear of
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
-  picture's edge; a slip that cannot be mended so is sent back. The reel's format, which is
+  picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
+  put right there too: where the words say 9.99 and a number counts up to 999, which nothing in
+  the scene says, it counts to 9.99 (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2024,7 +2026,7 @@ export const MARKS = [
   change to how deep a new reel goes is made in `service/depth.mjs`, so the saved ones are held to the same.
 - **One whose question may no longer be shared** by the rules above (`impersonal`, `timeless`), as they
   are now, is faulty.
-- **One with a slip in where things stand** is mended as it is handed out, as a reel written now is
+- **One with a slip in where things stand**, or a price that lost its point, is mended as it is handed out, as a reel written now is
   (`laidOut` in `service/layout.mjs`), and the mended reel is kept in its place, so the log says so once.
 - **One that no longer plays** even then (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
   from another website) is not handed out. It is left in its place until the reel
