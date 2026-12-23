@@ -99,6 +99,7 @@ describe('a reel that wastes its viewer\'s time', () => {
     assert.equal(lacks(DEEP), 1, 'nor one with no pictures yet');
     assert.equal(lacks(shown('banana', change({ what: 'Banana' }))), 1, 'nor a banana that turns into a banana');
     assert.deepEqual([shown('banana', change({ what: 'brown banana' })), shown('banana', change({ what: 'banana', label: 'Brown banana' })), shown('finger', change({ what: 'wrinkly fingers' })), shown('man', change({ wears: 'superhero' }))].map((reel) => lacks(reel)), [0, 0, 0, 0]);
+    assert.equal(lacks(shown('finger', { do: 'shrink', who: 'a' }, change({ what: 'wrinkly finger' }))), 1, 'nor a finger that has shrunk away first');
     assert.equal(lacks(shown('banana', { do: 'shake', who: 'a' }), 'Why do we eat bananas?'), 0, 'and no other question is asked for one');
     assert.match(formatGuide(), /Where the question is about a thing that changes, show it change/);
   });

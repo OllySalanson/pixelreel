@@ -5,6 +5,7 @@
 // prompts.mjs) and how long that takes (AIM), and a thin one is sent back to its writer once, told
 // exactly what it lacks (writeChecked in writer.mjs).
 import { fewWords, isLink } from '../site/js/given.js';
+import { takenBy } from '../src/stage.js';
 import { countWords } from '../src/timing.js';
 import { colourIn, TINTS } from './tint.mjs';
 
@@ -119,14 +120,14 @@ export const asksOfChange = (words) => TURNS.test(words);
 /**
  * What a question's reel about a thing that changes lacks where nothing in it is seen to: [] where something is. On 23 Dec 2026 the
  * fingers never wrinkled, and a chameleon turned into the chameleon it was: a change into the same thing shows nothing,
- * unless its label says the colour it goes (inColours in bank.mjs).
+ * unless its label says the colour it goes (inColours in bank.mjs), and so does one of a thing that has shrunk away.
  */
 function stillness(reel, source) {
   if (!askedIn(source).some(asksOfChange)) return [];
   const called = (name) => String(name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  const turns = (move, things) => move?.do === 'change' && (called(move.what) !== called(things.find((thing) => thing?.id === move.who)?.is) || Boolean(colourIn(move.label)));
-  if (reel.scenes.some(({ picture } = {}) => Array.isArray(picture?.moves) && Array.isArray(picture.things) && picture.moves.some((move) => turns(move, picture.things)))) return [];
-  return ['It is about a thing that changes, and nothing in the pictures is seen to change. In the scene that says it does, put the thing as it was on the stage and give it a change move into what it becomes ("finger" into "wrinkly fingers"), or, where only its colour changes, the same thing by each colour ("green banana" into "brown banana"). Keep the rest as it is.'];
+  const turns = (move, i, moves, things) => move?.do === 'change' && !moves.slice(0, i).some((one) => one && takenBy(one) === move.who) && (called(move.what) !== called(things.find((thing) => thing?.id === move.who)?.is) || Boolean(colourIn(move.label)));
+  if (reel.scenes.some(({ picture } = {}) => Array.isArray(picture?.moves) && Array.isArray(picture.things) && picture.moves.some((move, i) => turns(move, i, picture.moves, picture.things)))) return [];
+  return ['It is about a thing that changes, and nothing in the pictures is seen to change. In the scene that says it does, put the thing as it was on the stage and give it a change move into what it becomes ("finger" into "wrinkly fingers"), or, where only its colour changes, the same thing by each colour ("green banana" into "brown banana"). A thing that shrinks or leaves first is gone, and nobody sees it change. Keep the rest as it is.'];
 }
 
 /** What a writer is told before what its reel lacks (thinness()): to keep what is good, and not to pad an answer that really is short. */
