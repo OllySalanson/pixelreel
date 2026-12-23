@@ -114,7 +114,8 @@ on their phone too.
 
 Or by hand: in Claude, open **Customize > Connectors**, add a custom connector, and paste the address
 with `/mcp` on the end. It needs no sign-in. Custom connectors work on every Claude plan (the
-Free plan allows one).
+Free plan allows one). On a Team or Enterprise plan, whoever runs Claude for the firm (an Owner) adds it once, and
+everybody there then presses Connect beside it.
 
 It is not in Claude's own connector directory yet. [claude-directory.md](claude-directory.md)
 has everything needed to list it there: Anthropic's rules and where Pixel Reel stands on each

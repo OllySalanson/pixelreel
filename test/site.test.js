@@ -956,6 +956,18 @@ describe('making a reel starts on the home page', () => {
     for (const page of [here, html.press]) assert.doesNotMatch(page, /\{\{press/);
   });
 
+  it('says who can add it at work wherever it says it works on every Claude plan', () => {
+    // programmers F6, 23 Dec 2026: on a Team or Enterprise plan only whoever runs Claude there can add a connector
+    // (support.claude.com, "Get started with custom connectors using remote MCP"), so everybody else could not do the steps
+    const claims = ['site/pages/claude.html', 'docs/service.md'].flatMap((file) => {
+      const words = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+      return [...words.matchAll(/works? on every Claude plan/g)].map(({ index }) => [file, words.slice(index, index + 180)]);
+    });
+    assert.equal(claims.length, 3, 'the page, what a search shows of it, and the docs');
+    for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
+    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /Claude at work\?<\/strong>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
+  });
+
   it('says Pixel Reel is open to everyone, never by invitation, on every page', () => {
     assert.match(html.press, /<dt>Where it is now<\/dt><dd class="even"><span class="whole">Early days\.<\/span> <span class="whole">Open to everyone\.<\/span><\/dd>/);
     for (const [name, page] of Object.entries(html)) assert.doesNotMatch(page, /invitation|invite only/i, `${name} says nothing of an invitation`);
