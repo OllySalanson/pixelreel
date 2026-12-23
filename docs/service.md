@@ -1125,7 +1125,9 @@ left out, up to ten; and where a paper holds more than that, that the last scene
 
 **Nor is anything put in its mouth** (`NOTHING_ADDED`). A shop's returns policy came back with "That's your choice" and "for hygiene
 reasons", which its customers could hold it to: no reason, cause, choice, promise, example or part is given that the paper does not
-give, not even a likely one, and a notice of a few lines makes a short reel.
+give, not even a likely one, and a notice of a few lines makes a short reel. Nor what time it is now, as whoever watches may do so on
+any day. It must still be told plainly and warmly, a hard word swapped for what it means: told only to add nothing, its writer read a
+boss "503 errors" and "no backoff" as they stood, and people shown both reels, not told which was which, found the older ones livelier.
 
 **A few words may be somebody's own too.** A policy pasted as one paragraph, a shop's offer, "No refunds on sale items.": no rule can
 tell them from a thing to explain ("the water cycle, for year 4"), so of a few words that do not plainly ask (`plainlyAsks`), whoever
