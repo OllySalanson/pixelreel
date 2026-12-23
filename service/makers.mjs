@@ -155,7 +155,21 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       log(`no reel's facts are checked: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  return { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay };
+  // A line changed by whoever made the reel (Reels.change) is read for harm before anybody hears it (line.mjs), and says what
+  // else the scene shows must change with it. It needs a credential for the Claude API; PIXELREEL_LINES=0 turns it off, and with
+  // it the changing of lines, and PIXELREEL_LINES_PER_DAY (default 2000) bounds what it costs.
+  let lines = null;
+  if (writer && env.PIXELREEL_LINES !== '0') {
+    try {
+      const { createLineCheck } = await import('./line.mjs');
+      const perDay = limitSet(env, 'PIXELREEL_LINES_PER_DAY', 2000, log);
+      lines = createLineCheck({ ...asks('line'), perDay, spend, counter: counter('lines'), model: env.PIXELREEL_LINES_MODEL || undefined, log });
+      log(`whoever makes a reel may change a line of it, at most ${perDay} a day for everybody`);
+    } catch (err) {
+      log(`no line of a reel can be changed: ${err.message}`);   // no credential for the Claude API, most likely
+    }
+  }
+  return { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, lines, searchesPerDay };
 }
 
 /**

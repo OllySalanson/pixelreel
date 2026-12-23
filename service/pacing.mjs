@@ -251,6 +251,9 @@ export function pacePicture(picture, say, seconds) {
   return { ...picture, ...pace };
 }
 
+/** A picture as it was written, before a recording timed it: a list's or a row's own timings are the recording's, not the picture's. */
+export const unpacedPicture = (picture) => Object.fromEntries(Object.entries(picture).filter(([key]) => key !== 'every' && key !== 'start'));
+
 /**
  * A reel (reel.json, parsed) with every picture timed to its recording. `manifest` is the
  * recordings' manifest; a scene with no recording keeps its picture as it is.

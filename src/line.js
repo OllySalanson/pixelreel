@@ -80,18 +80,17 @@ export function swapsIn(was, now) {
   });
 }
 
-/** `to` in the letters `found` was written in: MONDAY gives TUESDAY, and Monday, or the start of a caption, Tuesday. */
-function lettersOf(found, to) {
-  if (/\p{L}{2}/u.test(found) && found === found.toUpperCase()) return to.toUpperCase();
-  if (/^\p{Lu}/u.test(found)) return to.charAt(0).toUpperCase() + to.slice(1);
-  return to;
+/** `to` in the letters `found` was written in: MONDAY gives TUESDAY; and with a capital where `found` `opens` a sentence, never for being a name itself (Dave, become "anyone in green"). */
+function lettersOf(found, to, opens) {
+  if (/\p{L}{2}/u.test(found) && found === found.toUpperCase() && to !== to.toUpperCase()) return to.toUpperCase();
+  return opens && /^\p{Lu}/u.test(found) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
 }
 
 /** `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. */
 export function swapped(text, swaps) {
   return swaps.reduce((words, { from, to, parts = [] }) => {
     const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
-    const now = words.replace(new RegExp(`(?<![\\p{L}\\p{N}])${looked}(?![\\p{L}\\p{N}])`, 'giu'), (found) => lettersOf(found, to));
+    const now = words.replace(new RegExp(`(?<![\\p{L}\\p{N}])${looked}(?![\\p{L}\\p{N}])`, 'giu'), (found, at) => lettersOf(found, to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))));
     return now === words && parts.length ? swapped(words, parts) : now;
   }, String(text ?? ''));
 }

@@ -1,0 +1,261 @@
+// A line of a reel changed by whoever made it: what the scene shows follows its words (src/line.js), only that line is read again
+// (Reels.change), its words are read for harm first (service/line.mjs), and everybody with the link has it (POST /r/<id>/line).
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, beforeEach, describe, it } from 'node:test';
+import { createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
+import { RateLimit } from '../service/limits.mjs';
+import { Reels } from '../service/reels.mjs';
+import { createService } from '../service/server.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+
+const CAFE = {
+  format: 'pixelreel/1', title: 'Your first morning',
+  scenes: [
+    { title: 'Doors open', caption: 'Come in by the side door at seven.', say: 'Morning. Come in by the side door at seven.', picture: { type: 'big', text: '7:00', sub: 'the side door' } },
+    { title: 'Fridge two', caption: 'Clean fridge two every Monday.', say: 'Fridge two gets cleaned every Monday, before the milk comes.', picture: { type: 'list', heading: 'EVERY MONDAY', items: ['Take it all out', 'Wipe it down'] } },
+    { title: 'Ask Dave', caption: 'Stuck? Ask Dave.', say: 'If you get stuck, ask Dave.', picture: { type: 'big', text: 'DAVE', sub: 'in the kitchen' } }
+  ]
+};
+const TUESDAY = 'Fridge two gets cleaned every Tuesday, before the milk comes.', MONDAY = CAFE.scenes[1].say;
+
+describe('the words that changed', () => {
+  it('are found, and only those', () => {
+    assert.deepEqual(swapsIn(MONDAY, TUESDAY).map(({ from, to }) => [from, to]), [['Monday', 'Tuesday']]);
+    assert.deepEqual(swapsIn(MONDAY, MONDAY), []);
+    assert.deepEqual(swapsIn(MONDAY, 'It is broken. Use the one in the yard for now.'), [], 'nothing where the line is another line');
+  });
+
+  it('are changed wherever the scene shows them, in the letters it shows them in', () => {
+    const { scene, moved } = withLine(CAFE.scenes[1], TUESDAY);
+    assert.equal(scene.say, TUESDAY);
+    assert.equal(scene.caption, 'Clean fridge two every Tuesday.');
+    assert.equal(scene.picture.heading, 'EVERY TUESDAY');
+    assert.deepEqual(scene.picture.items, CAFE.scenes[1].picture.items);
+    assert.deepEqual(moved, ['caption', 'picture']);
+    assert.equal(CAFE.scenes[1].caption, 'Clean fridge two every Monday.', 'the scene it was is left as it was');
+  });
+
+  it('open a sentence with a capital, and stand in the middle of one without', () => {
+    const swaps = swapsIn('If you get stuck, ask Dave.', 'If you get stuck, ask anyone in green.');
+    assert.equal(swapped('Stuck? Ask Dave.', swaps), 'Stuck? Ask anyone in green.');
+    assert.equal(swapped('Dave', swaps), 'Anyone in green');
+    assert.equal(swapped('DAVE', swaps), 'ANYONE IN GREEN');
+    assert.equal(swapped('Davenport', swaps), 'Davenport', 'never inside another word');
+  });
+
+  it('are tidied as they are read: one line, single spaces', () => {
+    assert.equal(tidyLine('  Come in\n at  eight. '), 'Come in at eight.');
+  });
+});
+
+describe('the check of a changed line', () => {
+  const reply = (value, usage = { input_tokens: 900, output_tokens: 40 }) => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(value) }], usage });
+  const answering = (...answers) => {
+    const asked = [];
+    return { asked, messages: { create: async (params) => { asked.push(params); const next = answers.shift(); if (next instanceof Error) throw next; return next; } } };
+  };
+  const { scene } = withLine(CAFE.scenes[0], 'Morning. Come in by the side door at eight.');
+  const ask = (client, more = {}) => createLineCheck({ client, ...more })(CAFE, { id: 'x', at: 0, was: CAFE.scenes[0].say, scene });
+
+  it('lets a line be heard, and says what else must change with it', async () => {
+    const client = answering(reply({ ok: true, shows: { '7:00': '8:00', 'a word it does not show': 'no' } }));
+    const found = await ask(client);
+    assert.equal(found.ok, true);
+    assert.deepEqual(found.mend, { shows: { '7:00': '8:00' } });
+    assert.match(client.asked[0].messages[0].content, /at eight/);
+  });
+
+  it('turns a harmful one away only once a second reader has said so too', async () => {
+    const both = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: false, kind: 'danger' }));
+    assert.deepEqual([(await ask(both)).ok, both.asked.length], [false, 2]);
+    assert.notEqual(both.asked[0].model, both.asked[1].model);
+    const unsure = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: true, shows: { '7:00': '8:00' } }));
+    assert.deepEqual((({ ok, mend }) => ({ ok, mend }))(await ask(unsure)), { ok: true, mend: { shows: { '7:00': '8:00' } } });
+  });
+
+  it('lets nothing be heard that was not read: no answer, half an answer, or past the day\'s most', async () => {
+    assert.equal(await ask(answering(new Error('the line is down'))), null);
+    assert.equal(await ask(answering(reply({ kind: 'danger' }))), null);
+    assert.equal(await ask(answering(reply({ ok: false, kind: 'danger' }), new Error('the line is down'))), null, 'nor where the second reader cannot be asked');
+    assert.equal(await ask(answering(reply({ ok: true })), { perDay: 0 }), null);
+  });
+
+  it('says what it cost', async () => {
+    let cents = 0;
+    await ask(answering(reply({ ok: true })), { spend: (c) => { cents += c; } });
+    assert.ok(cents > 0 && cents < 0.3, `${cents} cents`);
+  });
+});
+
+describe('a line of a reel changed by whoever made it', () => {
+  let store, reels, spoken, verdict, asked, dir, server, local, videos, unread;
+  const seconds = (say) => 2 + say.length / 20;
+
+  /** Reads each line it is not given a recording of, as recordWith's children do, and notes what was read and by whom. */
+  async function record(at, _log, onLine, { voice = null } = {}) {
+    if (unread) return { unread: true };
+    const raw = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')), manifest = join(at, 'audio', 'manifest.json');
+    mkdirSync(join(at, 'audio'), { recursive: true });
+    const had = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).clips : [];
+    const clips = raw.scenes.map(({ say }, i) => {
+      const old = had.find((one) => one.text === say);
+      if (old) return old;
+      spoken.push({ say, voice: voice?.voice ?? 'peter_yearsley' });
+      const clip = { text: say, file: `clip${spoken.length}.mp3`, seconds: seconds(say) };
+      writeFileSync(join(at, 'audio', clip.file), `ID3 ${say}`);
+      onLine?.(i + 1, raw.scenes.length, clip, 0);
+      return clip;
+    });
+    writeFileSync(manifest, JSON.stringify({ engine: 'pocket', voice: voice?.voice ?? 'peter_yearsley', clips }));
+    return {};
+  }
+  async function video(at, out) { videos.push(JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8'))); writeFileSync(out, `video ${videos.length}`); }
+
+  before(async () => {
+    dir = mkdtempSync(join(tmpdir(), 'pixelreel-line-test-'));
+    store = new DiskStore(dir);
+    const lines = async (raw, about) => { asked.push(about); return typeof verdict === 'function' ? verdict(raw, about) : verdict; };
+    reels = new Reels({ store, record, video, picture: async () => Buffer.from('png'), lines, log: () => {} });
+    const service = createService({ reels, baseUrl: 'https://reels.example', limits: { lines: new RateLimit({ perHour: 40, perDay: 100 }) }, log: () => {} });
+    server = service.listen(0);
+    await new Promise((ok) => { server.once('listening', ok); });
+    local = `http://127.0.0.1:${server.address().port}`;
+  });
+  after(async () => { server.close(); await reels.idle(); rmSync(dir, { recursive: true, force: true }); });
+  beforeEach(() => { spoken = []; asked = []; videos = []; unread = false; verdict = { ok: true, kind: '', mend: {} }; });
+
+  const made = async () => { const { id, key } = await reels.create(CAFE, { owned: true }); await reels.idle(); spoken = []; videos = []; return { id, key }; };
+  const change = (id, key, body, headers = {}) => fetch(`${local}/r/${id}/line`, { method: 'POST', headers: { origin: 'https://reels.example', 'content-type': 'application/json', ...(key ? { 'x-reel-key': key } : {}), ...headers }, body: JSON.stringify(body) });
+  const play = async (id) => (await fetch(`${local}/r/${id}/play.json`)).json();
+
+  it('says the new line at the same link, and nothing else in it moved', async () => {
+    const { id, key } = await made(), was = await play(id);
+    const res = await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal(res.status, 200);
+    const answer = await res.json(), now = await play(id);
+    assert.deepEqual(answer.reel, now.reel, 'the page is given what everybody with the link is');
+    assert.deepEqual(spoken, [{ say: TUESDAY, voice: 'peter_yearsley' }], 'one line read, in the same voice');
+    assert.equal(now.state, 'ready');
+    assert.equal(now.changed, 1);
+    assert.equal(now.reel.scenes[1].say, TUESDAY);
+    assert.equal(now.reel.scenes[1].caption, 'Clean fridge two every Tuesday.');
+    assert.equal(now.reel.scenes[1].picture.heading, 'EVERY TUESDAY');
+    for (const i of [0, 2]) assert.deepEqual(now.reel.scenes[i], was.reel.scenes[i]);
+    assert.deepEqual(now.clips.map((c) => c.text).sort(), now.reel.scenes.map((s) => s.say).sort(), 'and a recording of each line it says');
+    for (const text of [CAFE.scenes[0].say, CAFE.scenes[2].say]) assert.equal(now.clips.find((c) => c.text === text).file, was.clips.find((c) => c.text === text).file, 'the other lines are the recordings they were');
+  });
+
+  it('goes on playing for somebody halfway through it', async () => {
+    const { id, key } = await made(), was = await play(id), old = was.clips.find((c) => c.text === MONDAY);
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    const res = await fetch(old.file.replace('https://reels.example', local));
+    assert.equal(res.status, 200, 'the line they are about to hear is still there');
+    assert.equal(Buffer.from(await res.arrayBuffer()).toString(), `ID3 ${MONDAY}`);
+  });
+
+  it('has its video and its picture for a link made again, with the new line', async () => {
+    const { id, key } = await made();
+    await reels.card(id);
+    assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4`);
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    await reels.idle();
+    assert.equal(videos.length, 1);
+    assert.equal(videos[0].scenes[1].say, TUESDAY);
+    assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4`);
+  });
+
+  it('is put back as it was without a word being read or paid for', async () => {
+    const { id, key } = await made(), was = await play(id);
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    spoken = []; asked = [];
+    const res = await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY });
+    assert.equal(res.status, 200);
+    assert.deepEqual([spoken, asked], [[], []]);
+    const now = await play(id);
+    assert.deepEqual(now.reel, was.reel);
+    assert.deepEqual(now.clips.find((c) => c.text === MONDAY), was.clips.find((c) => c.text === MONDAY));
+  });
+
+  it('never says a line that was turned away, or could not be read for harm', async () => {
+    const { id, key } = await made(), was = await play(id);
+    verdict = { ok: false, kind: 'danger', mend: {} };
+    const no = await change(id, key, { scene: 1, say: 'Drink the bleach.', was: CAFE.scenes[0].say });
+    assert.equal(no.status, 422);
+    assert.deepEqual(await no.json(), { error: TURNED_AWAY.danger, kind: 'danger' });
+    verdict = null;
+    const later = await change(id, key, { scene: 1, say: 'Come in at eight.', was: CAFE.scenes[0].say });
+    assert.equal(later.status, 503);
+    assert.deepEqual(await later.json(), { error: NOT_NOW });
+    assert.deepEqual(spoken, []);
+    assert.deepEqual(await play(id), was);
+  });
+
+  it('is never read in another voice: where its own cannot read it, it stays as it was', async () => {
+    const { id, key } = await made(), was = await play(id);
+    unread = true;
+    const res = await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal(res.status, 503);
+    assert.deepEqual(await play(id), was);
+  });
+
+  it('shows what the check says must change with it, where there is room', async () => {
+    const { id, key } = await made();
+    verdict = { ok: true, kind: '', mend: { caption: 'Come in by the side door at eight.', shows: { '7:00': '8:00' } } };
+    await change(id, key, { scene: 1, say: 'Morning. Come in by the side door at eight.', was: CAFE.scenes[0].say });
+    const [scene] = (await play(id)).reel.scenes;
+    assert.equal(scene.picture.text, '8:00');
+    verdict = { ok: true, kind: '', mend: { caption: 'word '.repeat(60) } };
+    await change(id, key, { scene: 3, say: 'If you get stuck, ask Priya.', was: CAFE.scenes[2].say });
+    assert.equal((await play(id)).reel.scenes[2].caption, 'Stuck? Ask Priya.', 'and one with no room is left out');
+  });
+
+  it('is only for whoever made it, from the website, and for the line they see', async () => {
+    const { id, key } = await made(), line = { scene: 2, say: TUESDAY, was: MONDAY };
+    assert.equal((await change(id, null, line)).status, 403);
+    assert.equal((await change(id, 'a guess', line)).status, 403);
+    assert.equal((await change(id, key, line, { origin: 'https://elsewhere.example' })).status, 403);
+    assert.equal((await change('abcdefghijklmnopqrstuv', key, line)).status, 404);
+    assert.equal((await change(id, key, { ...line, was: 'Something it never said.' })).status, 409, 'another page of theirs changed it first');
+    assert.equal((await change(id, key, { ...line, scene: 9 })).status, 400);
+    assert.equal((await change(id, key, { ...line, say: '   ' })).status, 400);
+    assert.equal((await change(id, key, { ...line, say: 'word '.repeat(90) })).status, 422);
+    assert.equal((await change(id, key, 'nonsense')).status, 400);
+    assert.deepEqual([spoken, asked], [[], []], 'and none of those is read or paid for');
+  });
+
+  it('is changed one line after another where two are asked for at once, and both are kept', async () => {
+    const { id, key } = await made();
+    const got = await Promise.all([change(id, key, { scene: 2, say: TUESDAY, was: MONDAY }), change(id, key, { scene: 3, say: 'If you get stuck, ask Priya.', was: CAFE.scenes[2].say })]);
+    assert.deepEqual(got.map((res) => res.status), [200, 200]);
+    const now = await play(id);
+    assert.equal(now.reel.scenes[1].say, TUESDAY);
+    assert.equal(now.reel.scenes[2].say, 'If you get stuck, ask Priya.');
+    assert.equal(now.changed, 2);
+  });
+
+  it('is never lent to anybody else once its maker has changed it', async () => {
+    const { id, key } = await made();
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal(await reels.lend(id, 'kept/one'), null);
+  });
+
+  it('changes only their own copy of a reel that was kept ready', async () => {
+    const kept = await made();
+    const entry = await reels.lend(kept.id, 'saved/tea');
+    assert.ok(entry);
+    const theirs = await reels.adopt('saved/tea', entry, { owned: true }), other = await reels.adopt('saved/tea', entry, {});
+    assert.equal((await play(theirs.id)).video, `https://reels.example/r/${theirs.id}/video.mp4`);
+    const res = await change(theirs.id, theirs.key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal(res.status, 200);
+    assert.equal((await play(theirs.id)).video, undefined, 'its video said the old line');
+    assert.equal((await play(theirs.id)).reel.scenes[1].say, TUESDAY);
+    assert.equal((await play(other.id)).reel.scenes[1].say, MONDAY);
+    assert.equal((await play(kept.id)).reel.scenes[1].say, MONDAY);
+    await reels.idle();
+    assert.equal(videos.at(-1).scenes[1].say, TUESDAY);
+  });
+});

@@ -36,11 +36,21 @@ export const TURNED_AWAY = {
   unkind: 'That could hurt somebody, so the line stays as it was.',
   private: 'That gives away somebody\'s private details, so the line stays as it was.',
   cheat: 'We cannot say that in a reel, so the line stays as it was.',
+  nonsense: 'That did not make sense read aloud, so the line stays as it was.',
   other: 'We cannot say that in a reel, so the line stays as it was.'
 };
 
 /** What they are told where the check could not be made, or the voice could not read it. */
 export const NOT_NOW = 'We cannot change it just now. Try again in a minute.';
+
+/** A line that was not changed, and what whoever asked is told: `message` in words, `status` as the service answers, `kind` where it was turned away. */
+export class LineError extends Error {
+  constructor(message, { status = 422, kind = null } = {}) {
+    super(message);
+    this.name = 'LineError';
+    Object.assign(this, { status, kind });
+  }
+}
 
 /** The scene as the check is shown it, once the words that were changed are changed in what it shows too. */
 const shown = (raw, at, was, scene) => `The reel, "${raw.title}":
@@ -59,28 +69,41 @@ const words = (given) => (typeof given === 'string' ? given.replaceAll('\u2014',
  * it said `was`, and resolves to { ok, kind, mend, cents }: whether it may be heard, why not (a kind of TURNED_AWAY), and the title, the caption and
  * the words on its picture that must change with it ({ title, caption, shows }, each only where it does). Null where it could not be checked. It
  * never throws. `perDay` bounds how many there are a day.
+ *
+ * Claude Haiku reads it, and has let no harm by; but it turns some good lines away with the bad ("One blue pill at ten", 9 of 60 of them on
+ * 23 Dec 2026), so what it turns away `second`, Claude Sonnet, has the last word on, as in the fact check (facts.mjs).
  */
-export function createLineCheck({ client = new Anthropic({ timeout: 20_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', effort = 'low', perDay = 2000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createLineCheck({ client = new Anthropic({ timeout: 20_000, maxRetries: 1 }), model = 'claude-haiku-5-5', second = 'claude-sonnet-5-5', effort = 'low', perDay = 2000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
+
+  /** What `reader` says of it: { ok, kind, mend }. What it cost is told to `paid`, answered or not. */
+  async function asked(reader, raw, { id, at, was, scene }, paid) {
+    const began = now();
+    const response = await askWhole(client, {
+      model: reader, max_tokens: 2000, output_config: { effort }, system: keptToHand(LINE_JUDGE, AN_HOUR),
+      messages: [{ role: 'user', content: shown(raw, at, was, scene) }]
+    }, paid);
+    const cents = centsOf(response.usage, reader);
+    paid(cents);
+    // whoever is asked turned it away themselves: not a line for a reel
+    if (response.stop_reason === 'refusal') return { ok: false, kind: 'other', mend: {} };
+    if (response.stop_reason !== 'end_turn') throw new Error(`its reply ended with ${response.stop_reason}`);
+    const reply = replyJson(textOf(response));
+    if (typeof reply.ok !== 'boolean') throw new Error('its reply did not say');
+    const kind = reply.ok ? '' : Object.hasOwn(TURNED_AWAY, reply.kind) ? reply.kind : 'other';
+    const mend = reply.ok ? mendOf(scene, reply) : {};
+    log(`line: ${id} scene ${at + 1} ${reply.ok ? 'may be heard' : `turned away (${kind})`}${Object.keys(mend).length ? `, its ${Object.keys(mend).join(' and ')} with it` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${reader})${keptSays(response.usage)}, ${cents.toFixed(3)} cents`);
+    return { ok: reply.ok, kind, mend };
+  }
+
   return async function check(raw, { id = '', at, was, scene }) {
     if (!cap.take()) { log(`line: ${id} not checked: ${perDay} lines today already`); return null; }
-    const began = now();
     let cents = 0;
+    const paid = (more) => { cents += more; }, line = { id, at, was, scene };
     try {
-      const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort }, system: keptToHand(LINE_JUDGE, AN_HOUR),
-        messages: [{ role: 'user', content: shown(raw, at, was, scene) }]
-      }, (unanswered) => { cents += unanswered; });
-      cents += centsOf(response.usage, model);
-      // whoever is asked turned it away themselves: not a line for a reel
-      if (response.stop_reason === 'refusal') return { ok: false, kind: 'other', mend: {}, cents: cents4(cents) };
-      if (response.stop_reason !== 'end_turn') throw new Error(`its reply ended with ${response.stop_reason}`);
-      const reply = replyJson(textOf(response));
-      if (typeof reply.ok !== 'boolean') throw new Error('its reply did not say');
-      const kind = reply.ok ? '' : Object.hasOwn(TURNED_AWAY, reply.kind) ? reply.kind : 'other';
-      const mend = reply.ok ? mendOf(scene, reply) : {};
-      log(`line: ${id} scene ${at + 1} ${reply.ok ? 'may be heard' : `turned away (${reply.kind || 'no kind'})`}${Object.keys(mend).length ? `, its ${Object.keys(mend).join(' and ')} with it` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${model})${keptSays(response.usage)}, ${cents.toFixed(3)} cents`);
-      return { ok: reply.ok, kind, mend, cents: cents4(cents) };
+      const first = await asked(model, raw, line, paid);
+      const found = first.ok || !second ? first : await asked(second, raw, line, paid);
+      return { ...found, cents: cents4(cents) };
     } catch (err) {
       log(`line: ${id} could not be checked: ${err.message}`);
       return null;
