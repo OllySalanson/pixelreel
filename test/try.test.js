@@ -100,7 +100,7 @@ describe('what a visitor asks for', () => {
       return performance.now() - start;
     };
     for (const words of [' '.repeat(200_000), ' \t'.repeat(100_000), `a${' '.repeat(200_000)}b`]) {
-      const took = timed(tidyText, words);
+      const took = Math.min(...[1, 2, 3].map(() => timed(tidyText, words)));   // the best of three: a busy machine once took 143 ms over one
       assert.ok(took < 100, `${words.length} letters tidied in ${took.toFixed(0)} ms`);
     }
     // a request may carry about 14 MB: far more than any box takes is turned away untouched, saying why

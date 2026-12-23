@@ -512,20 +512,30 @@ A reel used to wait for its last line before anything played. Now:
   has kept so far and a quarter slower, to be safe. If he is overdue with the line in
   hand, nothing is promised.
 - **The player takes late lines** (`src/main.js`): whoever frames it leaves them in
-  `window.pixelreelClips` (`{ clips, more, guesses }`) and sends a `pixelreel:clips` event.
+  `window.pixelreelClips` (`{ clips, more, guesses, reel }`) and sends a `pixelreel:clips` event.
   The reel's clock and the marks on its progress bar are set again as each arrives.
 - **If the player does get to a line that has not come** (someone presses Next, or Peter
   slows down), it waits for it, saying "This line is still being recorded", rather than
   read it in the browser's own voice; the scene then starts from the top with his.
+- **What a scene says, shows and is heard in changes together** (`src/late.js`). The fact check
+  may put a line right before it is recorded, or after, and a recording is found by its line's
+  words: a player given the new recordings and not the new words read the old ones in the
+  device's own voice (23 December 2026). So each look brings the whole reel as it is by then
+  (`takeReel` in `site/js/player.js`). The scene being said is heard out as it began, picture
+  and all, and is the new one when it is played again.
+- **A line with no recording to play is told to the log**, by the reel's id and the scene's
+  number, never its words: `unheard: <id> scene 5 of 6 ...`, and then `had no recording to play
+  until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the
+  device's own voice` (`POST /r/<id>/unheard`). Any of them is a fault worth finding: a reel with
+  every line recorded never sends one.
 
 The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
-it opens the player once `play.json` says `playable`, hands it each line as it comes
-(`takeClips` in `site/js/player.js`), and says "This line is still being recorded" under the
-picture while a scene waits. With each line it hands over the reel's pictures as they are by
-then (`takePictures`), so one put right since it was opened, by the look for wrong pictures or
-the critic, is seen from the next scene on, never changing under anybody's eyes; until 23 Dec 2026
-whoever watched a reel as it was recorded saw it as it was first written. The player in a chat
-still does. Save (`site/js/kept.js`) waits for the last
+it opens the player once `play.json` says `playable`, hands it each line as it comes, with the
+reel as it is by then (`takeReel` in `site/js/player.js`), and says "This line is still being
+recorded" under the picture while a scene waits. So a picture put right since it was opened, by
+the look for wrong pictures or the critic, is seen from the next scene on too, never changing
+under anybody's eyes; until 23 Dec 2026 whoever watched a reel as it was recorded saw it as it
+was first written. Save (`site/js/kept.js`) waits for the last
 line (the player's `reelready` event), as a reel kept with lines missing would not play offline,
 and then for the service worker that opens it offline to be ready (`opensOffline`, a minute at
 most) before it keeps it and says Saved: on a slow phone's first visit that took 22 seconds.

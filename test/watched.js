@@ -1,0 +1,73 @@
+// A made reel's own page (/r/<id>) with somebody watching it, in Node: the page as the service sends it, its real script
+// (site/js/watch.js) and its real player, with the clock in the test's hands. Every line is written down as it is said, whoever
+// says it, with the words and the picture that were up at the time.
+import { mock } from 'node:test';
+import { sitePage } from '../service/site.mjs';
+import { pageOf } from './small-page.js';
+
+/** Something to draw with that draws nothing: which picture is up is read off the scene, not the paint. */
+const pen = new Proxy({}, {
+  get: (set, name) => (name in set ? set[name] : name === 'measureText' ? () => ({ width: 0 }) : () => ({ addColorStop() {}, data: [] })),
+  set: (set, name, value) => { set[name] = value; return true; }
+});
+
+const still = class { observe() {} disconnect() {} };
+
+/**
+ * Runs `work(watch)` with the page of reel `id` open. `answer(path, body)` is what the service answers (a value, sent as JSON), and
+ * `seconds(file)` how long a recording lasts, or null for one that is not there. The watch is { page, said, asked, pass }: its
+ * player; [{ by, words, scene, title, under, draw }], where `by` is the recording's file, or 'THE DEVICE' with the `words` it was given;
+ * what was asked of the service, [path, body]; and pass(ms), which lets time go by.
+ */
+export async function watching({ id, answer, seconds = () => 4, state = 'recording' }, work) {
+  mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  const document = pageOf(sitePage('reel', 'https://reels.example', { values: { reelid: id, reelstate: state, reeltitle: 'Tea', reelwho: '', reellang: '' } })), said = [], asked = [];
+  for (const canvas of document.querySelectorAll('canvas')) canvas.getContext = () => pen;
+  const root = document.querySelector('.reel');
+  const up = () => {
+    const page = root.pixelreel, at = page.player.index;
+    return { scene: at + 1, title: page.title.textContent, under: page.lines.find((line) => line.classList.contains('on')).textContent, draw: page.show.reel.scenes[at].draw };
+  };
+  /** An <audio> that plays each file for as long as it lasts by the test's clock. */
+  class Sound {
+    constructor() { Object.assign(this, { src: '', paused: true, ended: false, at: 0, since: 0, timer: null }); }
+    get currentTime() { return this.paused ? this.at : this.at + (Date.now() - this.since) / 1000; }
+    set currentTime(at) { this.at = at; this.since = Date.now(); }
+    play() {
+      const lasts = seconds(this.src);
+      if (lasts === null) return Promise.reject(Object.assign(new Error('not there'), { name: 'NotSupportedError' }));
+      Object.assign(this, { paused: false, ended: false, since: Date.now() });
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => { Object.assign(this, { at: lasts, paused: true, ended: true }); this.onended?.(); }, (lasts - this.at) * 1000);
+      const top = this.at === 0;
+      queueMicrotask(() => { this.onplaying?.(); if (top) said.push({ by: this.src, ...up() }); });
+      return Promise.resolve();
+    }
+    pause() { this.at = this.currentTime; this.paused = true; clearTimeout(this.timer); }
+  }
+  const kept = () => ({ getItem: () => null, setItem() {}, removeItem() {} });
+  const given = {
+    document, performance: { now: () => Date.now() }, devicePixelRatio: 1, innerWidth: 1280, innerHeight: 800, navigator: { onLine: true },
+    location: { pathname: `/r/${id}`, hash: '', search: '', href: `https://reels.example/r/${id}`, origin: 'https://reels.example', assign() {} }, history: { replaceState() {} },
+    localStorage: kept(), sessionStorage: kept(), Audio: Sound,
+    speechSynthesis: { getVoices: () => [], cancel() {}, speak(line) { queueMicrotask(() => said.push({ by: 'THE DEVICE', words: line.text, ...up() })); setTimeout(() => line.onend?.(), 4000); } },
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
+    IntersectionObserver: still, ResizeObserver: still, MutationObserver: still,
+    requestAnimationFrame: () => 0, cancelAnimationFrame() {}, addEventListener() {}, removeEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); const value = answer(path, body); return { ok: true, status: 200, json: async () => structuredClone(value) }; }
+  };
+  given.window = given;
+  const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  try {
+    (await import('../site/js/watch.js')).startWatching();
+    const pass = async (ms) => { for (let gone = 0; gone < ms; gone += 50) { mock.timers.tick(50); for (let i = 0; i < 12; i++) await Promise.resolve(); } };
+    await pass(50);
+    await work({ page: root.pixelreel, said, asked, pass });
+  } finally {
+    root.pixelreel?.stop();   // or the next test's reel would have this one to hush
+    for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    mock.timers.reset();
+  }
+}
