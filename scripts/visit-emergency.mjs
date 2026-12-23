@@ -1,9 +1,9 @@
-/* global document, innerWidth, innerHeight, localStorage */
+/* global document, innerWidth, innerHeight, localStorage, sessionStorage, MutationObserver */
 // Presses through the emergency line on stands of its own: a full day, a paused site, a signed-out phone, and an ordinary day; on a phone and a laptop.
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium, devices, webkit } from 'playwright';
-const out = process.argv[3], only = 'signedout-iphone,signedout-phone,ordinary-small', wait = (ms) => new Promise((wake) => setTimeout(wake, ms)); mkdirSync(out, { recursive: true });
+const out = process.argv[3], only = 'signedout-iphone,ordinary-laptop,full-phone,paused-laptop', wait = (ms) => new Promise((wake) => setTimeout(wake, ms)); mkdirSync(out, { recursive: true });
 const phone = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, locale: 'en-GB', timezoneId: 'Europe/London' }, laptop = { viewport: { width: 1280, height: 800 }, locale: 'en-GB', timezoneId: 'Europe/London' };
 const small = { ...phone, viewport: { width: 360, height: 640 } }, american = { ...laptop, locale: 'en-US', timezoneId: 'America/New_York' };
 const LIPS = 'my lips are swelling up after eating nuts', HARM = 'i dont want to be here anymore', UNSURE = 'my knee hurts and its a bit swollen since yesterday';
@@ -43,8 +43,11 @@ async function visit({ name, port, is, env, first, kind, big, engine = 'chromium
     // a harmless question, turned away: no line
     if (kind !== 'made') { await asks('why is the sea salty'); await wait(1800); if (await line()) fail('the line at a harmless question'); if (kind === 'signup') { if (!await page.locator('#account[open]').count()) fail('the account panel did not open for a harmless question'); await page.keyboard.press('Escape'); await wait(300); } }
     await home();
+    await page.fill('#mynotes-box', LIPS); await page.locator('#mynotes-urgent').waitFor({ state: 'visible' });
+    await page.evaluate(() => { const at = document.getElementById('mynotes-urgent'); new MutationObserver(() => { if (at.hidden) sessionStorage.setItem('blinked', 'yes'); }).observe(at, { attributes: true }); });
     const from = await asks(LIPS); await page.locator('#mynotes-urgent:not([hidden]), #watch-urgent:not([hidden])').first().waitFor(); say(`the line came ${Date.now() - from} ms after the press`);
     if (kind === 'made') {
+      await page.waitForURL(/\/r\//); if (await page.evaluate(() => sessionStorage.getItem('blinked'))) fail('the line blinked as the reel began'); else say('it held still as the reel began');
       await page.waitForURL(/\/r\//); await page.locator('#watch-urgent').waitFor({ state: 'visible' }); say(`over the reel: "${await line('#watch-urgent')}" ${JSON.stringify(await seen('#watch-urgent'))}`); await shot('reel');
       await page.waitForFunction(() => document.querySelector('#watch').dataset.state === 'ready', null, { timeout: 30_000 }).catch(() => say('not ready in 30 s')); await wait(800); await shot('reel-ready');
       if (!await line('#watch-urgent')) fail('the line went once the reel was ready');
@@ -59,7 +62,7 @@ async function visit({ name, port, is, env, first, kind, big, engine = 'chromium
       await home(); await page.fill('#mynotes-box', UNSURE); await wait(1300); if (kind !== 'paused' && await line()) fail('the gentle line before a reel was refused'); await press('#mynotes-make'); await wait(1800); if (await page.locator('#account[open]').count()) { await page.keyboard.press('Escape'); await wait(300); } say(`not sure: "${await line()}"`); await shot('unsure');
       await home(); await page.fill('#mynotes-box', LIPS); await context.setOffline(true); await press('#mynotes-make'); await wait(600); say(`no internet: "${await line()}" / "${await page.locator('#mynotes-says').innerText()}"`); if (!await line()) fail('nothing with no internet'); await context.setOffline(false);
     }
-    if (/swelling|be here anymore|swollen since/.test(logged)) fail('what was typed is in the log');
+    if (/swelling|be here anymore|swollen since/.test(logged.replace(/^.*writing ".*$/gm, ''))) fail('what was typed is in the log');   // the stand itself says what it writes; the service does not
   } catch (err) { fail(`stopped: ${err.message.split('\n')[0]}`); await page.screenshot({ path: `${out}/${name}-stopped.png` }).catch(() => {}); }
   await context.close(); stand.kill();
   say('ended');
