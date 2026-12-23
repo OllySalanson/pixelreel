@@ -1455,7 +1455,7 @@ return { ICON_SIZE, ICONS, ICON_GROUPS };
 
 __m['palette.js'] = (() => {
 // The sprite palette: the letters px.sprite() and the ready-made pictures draw with.
-// Its own module so the pictures can check sprite letters without importing the kit.
+// Its own module so the pictures can check sprite letters without importing the kit. And how a sprite is thinned out.
 
 /** Palette letters for px.sprite(). Any other character is used as a CSS colour. */
 const PALETTE = {
@@ -1464,8 +1464,13 @@ const PALETTE = {
   c: '#ebeac5', S: '#c68642', d: '#8d5524'
 };
 
+/** The thresholds of a 4x4 ordered dither, for px.dither() and thinned(). */
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
-return { PALETTE };
+/** The rows of a sprite with some of its letters gone, in an ordered dither: `level` 0 leaves them all, 1 none. */
+const thinned = (rows, level) => rows.map((row, j) => [...row].map((ch, i) => (BAYER[j % 4][i % 4] < level * 16 ? '.' : ch)).join(''));
+
+return { PALETTE, BAYER, thinned };
 })();
 
 __m['library.js'] = (() => {
@@ -6853,7 +6858,7 @@ __m['stage.js'] = (() => {
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
 const { ICONS } = __m['icons.js'];
 const { PEOPLE, personRows, THINGS, WEARS } = __m['library.js'];
-const { PALETTE } = __m['palette.js'];
+const { PALETTE, thinned } = __m['palette.js'];
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -8389,15 +8394,16 @@ function drawThing(t, px, th, look, index) {
   const x = Math.round(th.x - th.w / 2) + pz.dx, y = th.top + drop + bob + pz.dy;
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
   const shadow = Math.round((th.w - 8) * Math.min(1, pz.k));
-  if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && shadow > 0 && pz.broken === null) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
+  if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && shadow > 0 && pz.broken === null && fade < 0.5) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
   if (th.is === 'reelie') {
     const r = Math.round(th.w / 2) - 1, at = Math.round(th.x) + pz.dx, feet = th.feet + drop + bob + pz.dy;
-    if (pz.k === 1) reelie(px, at, feet, r, t, true);
-    else px.zoom(pz.k, at, th.up ? feet - r : feet, () => reelie(px, at, feet, r, t, true));
+    if (pz.k === 1 && !fade) reelie(px, at, feet, r, t, true);
+    else px.zoom(pz.k * (1 - fade), at, th.up ? feet - r : feet, () => reelie(px, at, feet, r, t, true));
   } else {
-    const drawing = th.drawing, own = th.rows ? null : look(th.look ?? th, index), flip = pz.flip ?? isFlipped(th);
+    // one that leaves goes a pixel at a time, with nothing painted over what is behind it
+    const thin = (rows) => (fade && rows ? thinned(rows, fade) : rows), drawing = fade ? { ...th.drawing, rows: thin(th.drawing.rows) } : th.drawing, posed = thin(pz.rows) ?? drawing.rows, own = th.rows ? null : look(th.look ?? th, index), flip = pz.flip ?? isFlipped(th);
     const coloursOf = (d, looks) => (looks || d.colours ? { ...d.colours, ...looks } : null), colours = coloursOf(drawing, own);
-    const whole = (dx, dy) => px.sprite(pz.rows ?? drawing.rows, x + dx, y + dy, th.sc, flip, colours);
+    const whole = (dx, dy) => px.sprite(posed, x + dx, y + dy, th.sc, flip, colours);
     if (th.was && th.was.k < 1) {
       if (th.was.drawing) turning(px, th, x, y, flip, { rows: th.was.drawing.rows, colours: coloursOf(th.was.drawing, th.was.look.rows ? null : look(th.was.look, index)) }, { rows: drawing.rows, colours });
       else if (th.was.k < 0.5) reelie(px, Math.round(th.x) + pz.dx, y + th.h, Math.round(th.was.w / 2) - 1, t, false);
@@ -8405,18 +8411,17 @@ function drawThing(t, px, th, look, index) {
     } else if (pz.broken !== null) breaking(px, th, pz.broken, x, y, whole, colours, flip);
     else if (th.stays && !pz.angle && Math.abs(pz.k - STAYS / th.sc) < 1e-6) {
       // shrunk, and staying: whole letters again, so it is as crisp as it was
-      px.sprite(pz.rows ?? drawing.rows, x + Math.round((th.w * (1 - pz.k)) / 2), y + Math.round((th.h * (1 - pz.k)) / (th.up ? 2 : 1)), STAYS, flip, colours);
+      px.sprite(posed, x + Math.round((th.w * (1 - pz.k)) / 2), y + Math.round((th.h * (1 - pz.k)) / (th.up ? 2 : 1)), STAYS, flip, colours);
     } else if (pz.k !== 1 || pz.angle) {
       // grows and shrinks from its feet (or its middle, up in the air, or going round something); turns about its middle
       const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up || pz.middle === true;
-      warped(px, pz.rows ?? drawing.rows, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
+      warped(px, posed, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
     } else if (pz.lean) {
       // leaning into a fight, or back from one: each row of it a letter or two further over, the higher it is
       const rows = drawing.rows.length;
       drawing.rows.forEach((row, j) => px.sprite([row], x + Math.round(pz.lean * (1 - (j + 1) / rows)) * th.sc, y + j * th.sc, th.sc, flip, colours));
     } else whole(0, 0);
   }
-  if (fade > 0) px.dither('#13203a', x - 2, y - 2, th.w + 4, th.h + 4, fade);
 }
 
 
