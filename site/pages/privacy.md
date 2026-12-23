@@ -3,12 +3,9 @@ title: Privacy - Pixel Reel
 description: What Pixel Reel keeps, for how long, and who can see it. In plain words.
 reel: site-privacy
 -->
-<!-- Draft: to be approved before Pixel Reel is public. The contact address is still to choose. -->
 # Privacy
 
-*Draft: not final yet.*
-
-Pixel Reel keeps as little about you as it can.
+Pixel Reel is run by Oliver Salanson. It keeps as little about you as it can.
 
 ## What it keeps
 
@@ -73,6 +70,14 @@ The button sees only the address of the page you press it on, and only when you 
 sends that address, and your browser's languages, which hint at your country. It never reads the
 page, your other tabs or your history, and it keeps nothing.
 
+## Your rights
+
+You can ask what Pixel Reel keeps about you, and have it put right or deleted. Write to
+[hello@pixelreel.pro](mailto:hello@pixelreel.pro). If you are not happy with the answer, you can
+complain to the [ICO](https://ico.org.uk/make-a-complaint/), which looks after privacy in the UK.
+
 ## Questions
 
-Ask at: [contact to be added].
+Write to [hello@pixelreel.pro](mailto:hello@pixelreel.pro).
+
+This page last changed on 23 December 2026.

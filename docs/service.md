@@ -18,8 +18,7 @@ its own address filled in), a page for each of its own example reels to be sent 
 privacy, terms and credits. Something shared to it from a phone's Share menu is sent to
 `/share`, which the site's own service worker takes on the phone; the service only sends
 the browser on to the make-one box. The site lives in
-[`site/`](../site) and is described in [docs/site/](site/README.md). The privacy and terms
-pages are drafts, still to be approved, and the privacy page still needs a contact address.
+[`site/`](../site) and is described in [docs/site/](site/README.md).
 
 - [Run it](#run-it)
 - [Add it to Claude](#add-it-to-claude)

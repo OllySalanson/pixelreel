@@ -622,6 +622,7 @@ describe('the pages, with the till off and on', () => {
     }
     const terms = page('terms', on);
     for (const said of ['A Seller', 'help@example.org', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
+    assert.match(terms, /14 days[\s\S]*<\/ul>\s*<h2>Questions<\/h2>\s*<p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
     assert.match(page('how', on), /from £1 or \$2 a month/);
     assert.ok(page('home', on).includes('data-till'));

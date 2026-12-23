@@ -189,6 +189,15 @@ describe('putting a page together', () => {
 });
 
 describe('what the pages point at', () => {
+  it('says on the privacy and terms pages whom to write to, and when they changed, and calls neither a draft', () => {
+    assert.match(html.privacy, /<p>Pixel Reel is run by [A-Z]\w+ [A-Z]\w+\. It keeps/, 'and first of all who has what it keeps, as the law asks');
+    for (const name of ['privacy', 'terms']) {
+      assert.match(html[name], /<a href="mailto:hello@pixelreel\.pro">hello@pixelreel\.pro<\/a>/, name);
+      assert.match(html[name], /last changed on \d{1,2} [A-Z][a-z]+ 20\d\d\./, name);
+      assert.doesNotMatch(html[name], /\bdraft\b|to be added/i, name);
+    }
+  });
+
   const reelNames = readdirSync(root('reels'));
 
   it('plays only reels that exist, are plain data, and are fully recorded', () => {
