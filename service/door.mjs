@@ -10,7 +10,7 @@
 //      the day's until there is a safety stop (triesPerDay).
 //      Past it, somebody without an account is asked to make a free one, never turned away.
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
-//      asked to make an account), and the day's safety stop in pounds that nothing passes.
+//      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
 import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
 import { createGoogle } from './google.mjs';
@@ -18,6 +18,7 @@ import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
+import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
@@ -127,15 +128,17 @@ export function madeOn(value, now) {
  * counts what is spent, `reels` says how each reel a device made went, `mail(message)` sends a sign-in email (resend(),
  * or a stand-in), `budget` (MailBudget) keeps sign-in emails first. `robot` and `google` may be given, for tests; else
  * they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
- * forget them. `secure` sends cookies only over https.
+ * forget them. `till` (till.mjs), where it is on, is where somebody signed in pays by the month for more, made from this door's
+ * own accounts: till(accounts). `secure` sends cookies only over https.
  */
 export class Door {
-  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
+  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, till = null, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
     const secure = baseUrl.startsWith('https:');
     Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
     this.origin = new URL(baseUrl).origin;
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
     this.accounts = new Accounts({ db, now });
+    this.till = till?.(this.accounts) ?? null;
     this.signIns = new SignIns({ db, secret: settings.secret, now });
     this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
     this.google = google !== undefined ? google : settings.google ? createGoogle({ ...settings.google, baseUrl, sessions: this.sessions, fetch, secure, now }) : null;
@@ -148,27 +151,29 @@ export class Door {
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, whether Google is offered, and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
-   * account panel says it gives.
+   * account panel says it gives; and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, google: Boolean(this.google), signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null };
+    return { sitekey: this.settings.sitekey, google: Boolean(this.google), signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.till ? { till: this.till.page } : {}) };
   }
 
-  /** The allowance of `account`'s plan: a plan not set is held to a free account's. */
+  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which). */
   allowanceOf(account) {
+    if (this.till && this.accounts.paid(account)) return { most: this.till.reelsOf(account), period: 'paid', until: account.pay.until, from: account.pay.from };
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
 
   /** Whether `account` is a paying member's: on a plan that is not the free one, with a number of its own set. */
   #member(account) {
-    return account.plan !== 'free' && Object.hasOwn(this.settings.plans, account.plan) && this.settings.plans[account.plan] !== null;
+    return Boolean(this.till && this.accounts.paid(account)) || account.plan !== 'free' && Object.hasOwn(this.settings.plans, account.plan) && this.settings.plans[account.plan] !== null;
   }
 
   /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. */
   async who(req) {
     const session = this.sessions.of(req);
     const account = session ? await this.accounts.find(session.id) : null;
-    return account && (account.outs ?? 0) === session.outs ? account : null;
+    if (!account || (account.outs ?? 0) !== session.outs) return null;
+    return this.till ? this.till.fresh(account) : account;
   }
 
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
@@ -213,7 +218,11 @@ export class Door {
       const allowance = account ? this.allowanceOf(account) : null;
       if (account && allowance) {
         const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
-        if (taken === false) return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back: periodEnds(allowance.period, this.now()) });
+        if (taken === false) {
+          // more come with the next month paid for, or the calendar's; a month past its end waits on its card, so there is no day to say
+          const back = allowance.period === 'paid' ? (allowance.until > this.now() ? allowance.until : undefined) : periodEnds(allowance.period, this.now());
+          return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back });
+        }
         if (taken) admitted.taken = allowance; else account = null;
       }
       if (account) {
@@ -274,11 +283,12 @@ export class Door {
   }
 
   /** A POST from the website's own page, as /try takes one: true if it is. */
-  #own(req) {
+  own(req) {
     return req.headers.origin === this.origin && (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin');
   }
 
-  async #body(req) {
+  /** What a POST says, as JSON: null for more than 4 KB, or anything else. */
+  async body(req) {
     let size = 0;
     const chunks = [];
     for await (const chunk of req) {
@@ -318,6 +328,7 @@ export class Door {
   }
 
   async #route(req, res, path, caller) {
+    if (this.till && (await this.till.handle(req, res, path, { door: this, place: whereOf(req.headers).place, json }))) return;
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
@@ -345,7 +356,7 @@ export class Door {
       return;
     }
     if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
-    if (!this.#own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+    if (!this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     if (path === '/account/out' || path === '/account/close') {
       req.resume();
       // signing out ends every cookie of the account, a copy taken from this browser too; one already ended changes nothing
@@ -356,13 +367,14 @@ export class Door {
         return;
       }
       if (account && path === '/account/close') {
+        await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.accounts.close(account.id);
-        this.log('door: a free account closed');
+        this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
       return;
     }
-    const body = await this.#body(req);
+    const body = await this.body(req);
     if (!body || typeof body !== 'object') { json(res, 400, { error: EMAIL_SAYS.bad }); return; }
     if (path === '/account/email') await this.#email(res, body, caller);
     else await this.#in(req, res, body, caller);
