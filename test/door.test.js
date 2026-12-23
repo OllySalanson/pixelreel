@@ -796,7 +796,7 @@ describe('Firestore, by its web address', () => {
   const answers = [];
   const fetch = async (url, init) => { calls.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null, auth: init.headers.authorization }); return answers.shift(); };
   const db = new FirestoreDb({ project: 'pixelreel-515501', token: async () => 'tok', fetch });
-  const root = 'https://firestore.googleapis.com/v1/projects/pixelreel-515501/databases/(default)/documents';
+  const root = 'https://firestore.googleapis.com/v1/projects/pixelreel-515501/databases/pixelreel/documents';
 
   it('makes a record only if there is none, and changes one only as it was read', async () => {
     answers.push(new Response('{}', { status: 200 }), new Response('{"error":{"status":"ALREADY_EXISTS"}}', { status: 409 }));
@@ -815,7 +815,7 @@ describe('Firestore, by its web address', () => {
     answers.push(new Response('{}', { status: 200 }));
     assert.deepEqual(await db.add('days/2026-12-18', { spent: 75, free: 75 }), { spent: undefined, free: undefined }, 'added all the same where it does not say what they came to');
     const { url, body } = calls.at(-1);
-    assert.equal(url, 'https://firestore.googleapis.com/v1/projects/pixelreel-515501/databases/(default)/documents:commit');
+    assert.equal(url, 'https://firestore.googleapis.com/v1/projects/pixelreel-515501/databases/pixelreel/documents:commit');
     assert.deepEqual(body.writes[0].updateMask, { fieldPaths: [] });
     assert.deepEqual(body.writes[0].updateTransforms, [{ fieldPath: 'spent', increment: { integerValue: '75' } }, { fieldPath: 'free', increment: { integerValue: '75' } }]);
     // and is told what each came to, in the order asked, so a count needs no reading back (RateLimit.claim)

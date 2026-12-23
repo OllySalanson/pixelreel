@@ -411,18 +411,22 @@ gcloud run services update pixelreel --region europe-west1 --project pixelreel-5
 
 ### Switching on the front door
 
-The front door ([service.md](service.md#the-front-door)) is off, and nothing it needs has been made. In this order,
+The front door ([service.md](service.md#the-front-door)) is off. In this order,
 each step changing nothing a visitor sees until the last:
 
 1. **Cloudflare Turnstile** (free): in the Cloudflare dashboard, Turnstile, add a widget named Pixel Reel for the
    hostname `pixelreel.pro` (and any other address the site answers at), Managed mode, no pre-clearance. Never switch
    on Bot Fight Mode: it would stop Claude's connector and the browser button. Keep its site key and secret key.
-2. **Firestore**: create the default database in Native mode in `europe-west1`, and let the service's account use it:
+2. **Firestore** (made on 23 Dec 2026): a database of Pixel Reel's own, `pixelreel`, in Native mode in `europe-west1`, which
+   the service's account may use, and no other. Never the project's default one: anything else in the project may use that.
+   Google's free amount is for the default one only; this one costs nothing empty, and pennies for each 100,000 reads or writes.
 
    ```sh
-   gcloud firestore databases create --location europe-west1 --project pixelreel-515501
+   gcloud firestore databases create --database pixelreel --location europe-west1 --type firestore-native \
+     --delete-protection --project pixelreel-515501
    gcloud projects add-iam-policy-binding pixelreel-515501 \
-     --member serviceAccount:pixelreel-run@pixelreel-515501.iam.gserviceaccount.com --role roles/datastore.user
+     --member serviceAccount:pixelreel-run@pixelreel-515501.iam.gserviceaccount.com --role roles/datastore.user \
+     --condition 'title=pixelreel-database-only,expression=resource.name=="projects/pixelreel-515501/databases/pixelreel"'
    ```
 
    Nothing there needs a rule that deletes by age: an account is deleted by closing it, a day's sums (`days/`) are a
