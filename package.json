@@ -31,6 +31,7 @@
     "deploy": "node scripts/deploy.mjs",
     "rollback": "node scripts/rollback.mjs",
     "live-check": "node scripts/live-check.mjs",
+    "keys": "node scripts/keys.mjs",
     "bench": "node scripts/bench.mjs",
     "library": "node scripts/library.mjs",
     "bank": "node scripts/bank.mjs",
