@@ -5,7 +5,7 @@ const { webkit, devices } = createRequire('/work/visit.mjs')('playwright');
 const [site, out] = process.argv.slice(2);
 const browser = await webkit.launch();
 console.log('NOTE WebKit', browser.version());
-for (const [name, path] of [['reel', '/r/G8a0ZQ94uCg6uGhiqAwxiw'], ['home', '/'], ['embed', '/r/G8a0ZQ94uCg6uGhiqAwxiw/embed'], ['example', '/watch/volcano']]) {
+for (const [name, path] of [['reel', process.env.REEL ?? '/r/G8a0ZQ94uCg6uGhiqAwxiw'], ['home', '/'], ['embed', '/r/G8a0ZQ94uCg6uGhiqAwxiw/embed'], ['example', '/watch/volcano']]) {
   const context = await browser.newContext({ ...devices['iPhone SE'], locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 375, height: 667 } });
   await context.addInitScript(() => { localStorage.setItem('pixelreel-count', 'off'); });
   const page = await context.newPage();
