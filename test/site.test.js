@@ -2489,7 +2489,7 @@ describe('a reel that fills the screen', () => {
       const [, base, tall, wide] = /font-size: max\(([\d.]+)rem, min\(([\d.]+)vh, ([\d.]+)vw\)\)/.exec(rule);
       return Math.round(Math.max(base * rem, Math.min(tall * h / 100, wide * w / 100)));
     };
-    const wide = /@media \(min-width: 60rem\) and \(min-height: 34\.01rem\) \{\n(  \.reel\.is-full[^\n]*\n)+\}/.exec(css)[0];
+    const wide = /@media \(min-width: 60rem\) and \(min-height: 34\.01rem\) \{\n(\s+\.reel\.is-full[^\n]*\n)+\}/.exec(css)[0];
     const words = /\.reel\.is-full \.reel-words \{[^}]*\}/.exec(wide)[0], whole = /\.reel\.is-full\.all-words \.reel-words \{[^}]*\}/.exec(wide)[0];
     assert.deepEqual([{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 1024, h: 768 }, { w: 1024, h: 768, rem: 20.8 }].map((screen) => px(words, screen)), [48, 32, 26, 29], 'a board, a laptop, an old board, and the biggest letters on that');
     assert.equal(px(whole, { w: 1920, h: 1080 }), 33, 'all of a scene\'s words by less');
