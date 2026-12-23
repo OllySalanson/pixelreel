@@ -492,7 +492,11 @@ A reel used to wait for its last line before anything played. Now:
 The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
 it opens the player once `play.json` says `playable`, hands it each line as it comes
 (`takeClips` in `site/js/player.js`), and says "This line is still being recorded" under the
-picture while a scene waits. Save (`site/js/kept.js`) waits for the last
+picture while a scene waits. With each line it hands over the reel's pictures as they are by
+then (`takePictures`), so one put right since it was opened, by the look for wrong pictures or
+the critic, is seen from the next scene on, never changing under anybody's eyes; until 23 Dec 2026
+whoever watched a reel as it was recorded saw it as it was first written. The player in a chat
+still does. Save (`site/js/kept.js`) waits for the last
 line (the player's `reelready` event), as a reel kept with lines missing would not play offline,
 and then for the service worker that opens it offline to be ready (`opensOffline`, a minute at
 most) before it keeps it and says Saved: on a slow phone's first visit that took 22 seconds.
@@ -2569,6 +2573,51 @@ Once Peter is done, a reel waits at most 20 seconds more for its answer (`CRITIC
 in `service/reels.mjs`) and then goes on as it was written, the late answer dropped, so a slow
 Claude never keeps a visitor waiting long. The next reel is read meanwhile. It is off
 with `PIXELREEL_PICTURES=cards`.
+
+### A wrong picture put right
+
+Before the critic looks, a picture that shows something else than its reel's words mean is put
+right, where there is a picture that shows it (`service/swap.mjs`, `createSwapper`; made in
+`service/makers.mjs`). Whoever writes a reel is told at most thirty of the bank's pictures, chosen
+from the visitor's question before a word is written ([bank.md](bank.md), "Told the pictures that
+fit, before it writes"), so a scene the question does not give away names the nearest thing its
+writer knows: a trophy labelled "IBF belt" in a reel on a boxer, where the bank has the belt. And
+the critic may use only the library, the reel's own pictures and those a free check names.
+
+Once the reel is written its words say what it shows. So Claude Haiku is given every picture's
+name (about 31,000 tokens, kept to hand for an hour) and the reel: what is said in each scene, and
+each picture in it with its label and what it is a picture of. It names those that show something
+else, each with the picture that shows what is meant, and leaves any that is right, plain or a
+simple symbol. It is asked from words alone, about any reel, whoever wrote it. Each swap changes
+which picture a thing (or what a move sends, or turns a thing into) is, and nothing else: never a
+word, a label, a place or a person, and never a plain card, which the matcher has judged. Where all
+of them together would not play, those that do are kept. The look has fifteen seconds
+(`SWAP_WITHIN_MS`) and takes about six, costs about a tenth of a US cent, is logged as `swap:` with what it
+changed, and whatever goes wrong, the reel goes on to the critic as it was. It is off with
+`PIXELREEL_SWAP=0`, and with `PIXELREEL_PICTURES=cards`.
+
+Nobody waits for it: it looks while the voice is recorded, and what it puts right is kept in the
+reel at once. A reel's page that is playing by then takes it for every scene but the one being
+shown (`takePictures` in `site/js/reels.js`), as it takes what the critic mends
+([Playing while it records](#playing-while-it-records)).
+
+What it did (23 Dec 2026; two fresh Claudes read the scenes blind, each on its own, not knowing which
+were which, and a picture counts as wrong where both said so):
+
+| the scenes | wrong before | wrong after |
+| --- | --- | --- |
+| 61 from older reels that showed a wrong picture, their lines pictured again as the site does now, after the critic | 12 | 7 |
+| all 224 with pictures in 40 fresh reels by Claude Sonnet, after the critic | 14 | 10 |
+| the 35 it changed in 44 reels by Muse Ember of 18 Dec 2026, before the critic | 16 | 3 |
+| the 142 it changed in 58 older reels, before the critic | 105 | 10 |
+
+None of the 61 or the 142 got worse. Of the 35 changed in Muse Ember's, two were right before and wrong
+after (a bush for "bush country", iron filings for the paper under them); of the 38 changed in the fresh
+ones, three were called wrong by one reader who had passed them before. As the 61 were first written, both
+readers called 51 wrong: being told the pictures that fit had mended most of them. What is left is mostly
+what no picture shows (a laboratory's incubator, the plates of cartilage in a throat), and a person
+labelled as a thing (a boy as "Water
+gun"), which it leaves alone. Muse Ember names a near thing more often than Claude does, so it gains most.
 
 ## The fact check
 
