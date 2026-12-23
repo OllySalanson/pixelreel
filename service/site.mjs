@@ -334,8 +334,12 @@ export const whoReads = (narrators = [], usual = 'peter') => {
     : "Not here, yet. Peter reads every reel. Pixel Reel cannot copy anybody's voice.";
 };
 
-/** What the press kit says of who reads: whoReads, without the answer it starts with. */
-export const pressVoice = (narrators, usual) => whoReads(narrators, usual).replace(/^(?:Yes|Not here, yet)\. /, '');
+/** What the press kit says of the voice: who reads, as whoReads has it, and whose the voices are. Speechify's are its own, so only without them is every one modelled on a recording free for anyone to use. */
+export const pressVoice = (narrators = [], usual = 'peter') => {
+  const who = whoReads(narrators, usual).replace(/^(?:Yes|Not here, yet)\. | Pixel Reel cannot copy .*$/g, '');
+  const free = narrators.some((narrator) => NARRATORS[narrator]?.from === 'speechify') ? '' : ', modelled on recordings that are free for anyone to use';
+  return `${who} All are computer voices${free}: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else's voice.`;
+};
 
 /** How Meet Peter on How it works begins: whether he reads unless someone chooses otherwise, or is one of the voices to choose. */
 export const peterReads = (narrators = [], usual = 'peter') => (readers(narrators, usual)[0] ?? 'peter') === 'peter'

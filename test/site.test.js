@@ -2783,8 +2783,8 @@ describe('who reads', () => {
     // the live press kit said Peter, and as long as the reel itself, with Imogen's name on the box and a reel ready in 11 seconds
     const fact = (page, name) => new RegExp(`<dt>${name}</dt><dd>(.*?)</dd>`).exec(page)?.[1];
     const press = sitePage('press', 'https://reels.example', { narrators: ['imogen', 'hugh'], usual: 'imogen', values: { here: 'on' } });
-    assert.equal(fact(press, 'The voice'), 'Imogen reads it unless you choose Hugh or Peter. Pixel Reel cannot copy anybody else\'s voice. All are computer voices: <a href="/credits">the credits</a> say whose.');
-    assert.match(fact(html.press, 'The voice'), /^Peter reads every reel\. Pixel Reel cannot copy anybody's voice\. All are computer voices/);
+    assert.equal(fact(press, 'The voice'), 'Imogen reads it unless you choose Hugh or Peter. All are computer voices: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else\'s voice.');
+    assert.match(fact(html.press, 'The voice'), /^Peter reads every reel\. All are computer voices, modelled on recordings that are free for anyone to use: /);
     const wait = 'About half a minute.';
     assert.ok(readFileSync(root('site/js/reels.js'), 'utf8').includes(wait.slice(1, -1)), 'the wait says it too');
     assert.equal(fact(press, 'How long it takes'), wait);
