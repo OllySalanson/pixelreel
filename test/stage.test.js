@@ -690,11 +690,10 @@ describe('what happens on a stage: the events', () => {
   it('turns round on the way left only what has a front, and never a digit, a sign or money', () => {
     // reels-judged F7, 23 Dec 2026: "bring down the last digit", and a 2 from the bank slid across back to front, then flipped
     const pictures = Object.fromEntries(['number-two', 'sheep', 'letter-e'].map((name) => [name, { rows: bank.get(name).rows, ...(bank.get(name).colours ? { colours: bank.get(name).colours } : {}) }]));
-    const tree = { id: 'tree', is: 'tree', spot: 'far-left' };
     // what is drawn of the thing itself at time t, wherever it is by then
     const shape = (thing, moves, t) => {
-      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length > 1 ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
-      const without = new Set(drawnBy([tree]).map((r) => JSON.stringify(r))), its = drawnBy([tree, thing]).filter((r) => !without.has(JSON.stringify(r)));
+      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
+      const without = new Set(drawnBy([]).map((r) => JSON.stringify(r))), its = drawnBy([thing]).filter((r) => !without.has(JSON.stringify(r)));
       const x = Math.min(...its.map((r) => r.x)), y = Math.min(...its.map((r) => r.y));
       return JSON.stringify(its.map((r) => ({ ...r, x: r.x - x, y: r.y - y })));
     };

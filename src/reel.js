@@ -100,7 +100,9 @@ export function normalizeReel(raw, { base = '' } = {}) {
 
   if (problems.length) throw new ReelError(problems);
   const opening = openingOf(raw);
-  shown.push(...arrivals(stillSo(samePeople(raw.scenes.map((s) => s.picture))), opening?.over?.place));
+  // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
+  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture));
+  shown.push(...arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),

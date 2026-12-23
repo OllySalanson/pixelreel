@@ -77,7 +77,7 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 - `walk` (`who`, `to`): a thing walks to a free spot (or one whose thing has left).
 - `leave` (`who`): a thing fades away.
 - `fall` (`what`): many of `what` fall from the sky, or from `on` (a cloud, a tree), until the scene ends: rain, snow or confetti (what: rain, snow, confetti), leaves (leaf), money (banknote).
-- `rise` (`on`): puffs of steam or smoke rise from a thing until the scene ends: a kettle boils, a chimney smokes, water evaporates; with `what`, that rises instead (bubble, music note).
+- `rise` (`on`): puffs of steam or smoke rise from a thing until something else happens: a kettle boils, a chimney smokes, water evaporates; with `what`, that rises instead (bubble, music note).
 - `grow` (`who`): a thing grows up from nothing to its full size: a plant, a tree, a new building (it is not there until now).
 - `shrink` (`who`): a thing shrinks away to nothing: ice melting, a candle burning down, savings running out.
 - `burst` (`on`): a thing bursts with a flash and a bang: a firework, a volcano erupting, an explosion; with `what`, it throws that out (water drops for a splash); again: true for one burst after another.
@@ -87,9 +87,9 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 - `shake` (`who`): a thing shakes hard: an earthquake, a sneeze, a cough, a phone buzzing; again: true shakes it again and again.
 - `crash` (`who`, `to`): a thing rushes into another with a bang, and both shake: a car crash, a collision, a tackle.
 - `glow` (`on`): a thing lights up and shines until the scene ends: a bulb coming on, a lamp, a bright idea.
-- `spin` (`who`): a thing turns round and round until the scene ends: a wheel, a gear, a fan, the Earth.
-- `beat` (`who`): a thing throbs, bigger and smaller, until the scene ends: a heart beating.
-- `cheer` (): a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers).
+- `spin` (`who`): a thing turns round and round until something else happens: a wheel, a gear, a fan, the Earth.
+- `beat` (`who`): a thing throbs, bigger and smaller, until something else happens: a heart beating.
+- `cheer` (): a thing jumps for joy, with stars over it, until something else happens: someone winning, a crowd cheering (leave out who and every person on the stage cheers).
 - `fight` (`who`, `to`): two things rush at each other, clash and spring back, again and again until the scene ends or one of them does something else (cheers, leaves): a battle, a war, a boxing match, two rivals.
 - `change` (`who`, `what`): a thing turns into `what` where it stands, so `what` is not one of the things too: a caterpillar into a butterfly, a boy into a man (what: man), one rock into another; with `wears` for a person who becomes somebody else, and `label` for what it is called from then on.
 - `eat` (`who`, `what`): `who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another).
