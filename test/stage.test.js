@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
+import { normalizeReel } from '../src/reel.js';
 import { AIR, DRAWN_MAX, drawingsProblems, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
 import { readPictures } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
@@ -547,6 +548,32 @@ describe('what happens on a stage: the events', () => {
     assert.equal(added([...marked, { do: 'launch', who: 'a', at: 1 }], undefined, 5).length, 0, 'or flown away');
     const edge = added(marked, [{ id: 'a', is: 'wide', spot: 'far-right' }], 2);
     assert.ok(edge.length && edge.every((r) => r.x >= 0 && r.x + r.w <= 320), 'and never past the edge of the picture');
+  });
+
+  it('counts on from the number a thing last showed, in the same scene or an earlier one, never from nothing again', () => {
+    // programmers F7, 23 Dec 2026: a balance of £100 going to £110 ran through £0, £37 and £102, "like the bug" the reel was about
+    const balance = { id: 'balance', is: 'bank', label: 'Balance', spot: 'middle' };
+    const scene = (things, moves) => ({ title: 'T', caption: 'C', say: 'It moves.', picture: { type: 'stage', place: 'plain', things, moves } });
+    const to = (n, at, rest = {}) => ({ do: 'count', on: 'balance', to: n, before: '£', at, ...rest });
+    const shown = (reel, i, t) => { const g = fakeContext(); reel.scenes[i].draw(t, createKit(g)); return [...new Set(g.texts.map((tx) => tx.str).filter((s) => /\d/.test(s)))]; };
+    const run = (reel, i, from) => Array.from({ length: 15 }, (_, k) => shown(reel, i, from + k / 10));
+    const pounds = (said) => said.map((s) => Number(s.replace('£', '')));
+
+    const one = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(110, 4)])] });
+    assert.ok(pounds(run(one, 0, 1).flat()).some((n) => n < 50), 'the first counts up from nothing, as before');
+    const second = run(one, 0, 4);
+    assert.ok(second.every((said) => said.length === 1), 'one number at a time, never the old one under the new');
+    assert.ok(pounds(second.flat()).every((n) => n >= 100 && n <= 110), second.join(' '));
+    assert.deepEqual(shown(one, 0, 9), ['£110']);
+
+    const over = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1)]), scene([balance], [{ do: 'pulse', on: 'balance' }]), scene([balance], [to(60, 1)]), scene([balance], [to(75, 1)])] });
+    assert.ok(pounds(run(over, 2, 1).flat()).every((n) => n >= 60 && n <= 100), 'down, two scenes on');
+    assert.ok(pounds(run(over, 3, 1).flat()).every((n) => n >= 60 && n <= 75), 'and up again from there');
+    assert.ok(pounds(run(over, 2, 1).flat()).some((n) => n > 90), 'however the scenes are gone through');
+
+    const others = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(30, 4, { before: '', after: ' days' })]), scene([{ ...balance, label: 'Rent' }], [to(110, 1)])] });
+    assert.ok(run(others, 0, 4).flat().some((s) => /^[0-9] days$/.test(s)), 'a number of something else starts afresh');
+    assert.ok(pounds(run(others, 1, 1).flat()).some((n) => n < 50), 'as does one over a thing called something else');
   });
 
   it('puts a count or a meter beside a thing up in the sky with no room above it, never over it', () => {

@@ -8632,6 +8632,28 @@ function plateAt(px, th, w, h, rise, things) {
   return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.feet + 14 };
 }
 
+/** What a count counts: a thing by its id, what it is and what it is called, and the words round the number. */
+const countsWhat = (p, m) => {
+  const th = p.things.find((one) => one.id === m.on);
+  return JSON.stringify([m.on, th?.is, th?.label ?? '', m.before ?? '', m.after ?? '']);
+};
+
+/**
+ * The number each count of stage `p` starts from, by its move: what the same thing last showed, on this stage or on one
+ * before it (`shown`, by countsWhat), else nothing, so £100 goes on to £110 and never through £37 (programmers F7, 23 Dec
+ * 2026). And `shown` with this stage's own numbers, for the next.
+ */
+function countStarts(p, times = moveTimes(p.moves), shown = new Map()) {
+  const starts = new Map(), after = new Map(shown);
+  const counts = p.moves.map((m, i) => i).filter((i) => p.moves[i].do === 'count').sort((i, j) => times[i] - times[j]);
+  for (const i of counts) {
+    const what = countsWhat(p, p.moves[i]);
+    starts.set(p.moves[i], after.get(what) ?? 0);
+    after.set(what, p.moves[i].to);
+  }
+  return { starts, after };
+}
+
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
 function flying(t, px, m, a, b, at, wall, drawn) {
   const takes = 1.4, since = t - at, k0 = m.again ? (since % (takes + 0.4)) / takes : since / takes;
@@ -8647,9 +8669,9 @@ function flying(t, px, m, a, b, at, wall, drawn) {
 
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
- * pictures.js) and `drawn` the reel's own drawings by name.
+ * pictures.js), `drawn` the reel's own drawings by name, and `earlier` the numbers its things showed in the scenes before (countStarts).
  */
-function drawStage(t, px, stage, look = () => null, drawn = {}) {
+function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefined) {
   const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
@@ -8714,6 +8736,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   }
 
   // in front of the things: what flies, rises, piles up and is said
+  const { starts } = countStarts(p, times, earlier);
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
@@ -8735,11 +8758,12 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
       const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
-    if (m.do === 'count') {
-      const v = px.tween(t, at, 1.4, 0, m.to, 'out'), whole = Number.isInteger(m.to);
-      const shownV = whole ? String(Math.round(v)) : v.toFixed(2);
-      // on a plate as wide as the number at its end, so it does not shift as it counts
-      const end = `${m.before ?? ''}${whole ? m.to : m.to.toFixed(2)}${m.after ?? ''}`, w = px.textW(end, 20) + 12;
+    // one number over a thing at a time: the next takes the last one's place
+    if (m.do === 'count' && !p.moves.some((o, j) => o.do === 'count' && o.on === m.on && live(j) && (times[j] > at || (times[j] === at && j > i)))) {
+      const from = starts.get(m), v = px.tween(t, at, 1.4, from, m.to, 'out'), whole = Number.isInteger(m.to);
+      const said = (n) => (whole ? String(Math.round(n)) : n.toFixed(2)), shownV = said(v);
+      // on a plate as wide as the longer of the numbers at its ends, so it does not shift as it counts
+      const w = Math.max(...[from, m.to].map((n) => px.textW(`${m.before ?? ''}${said(n)}${m.after ?? ''}`, 20))) + 12;
       const { x, y } = plateAt(px, th, w, 24, 28, things);
       px.window(x, y, w, 24, NAVY);
       px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
@@ -8760,7 +8784,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, countStarts, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -9252,8 +9276,8 @@ function stageLook(th) {
   return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
-/** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
-function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
+/** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name, `shown` its numbers so far (countStarts). */
+function stage(t, px, p, drawn, shown) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn, shown); }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
 function stageCheck(p, drawn) {
@@ -9364,11 +9388,11 @@ function pictureProblems(picture, imageNames = [], drawn = {}) {
   return problems;
 }
 
-/** Draws ready-made picture `spec` at time `t` with pixel kit `px`; `drawn` is the reel's own drawings by name. */
-function drawPicture(spec, t, px, drawn = {}) {
+/** Draws ready-made picture `spec` at time `t` with pixel kit `px`; `drawn` is the reel's own drawings by name, `shown` the numbers its scenes before showed. */
+function drawPicture(spec, t, px, drawn = {}, shown = undefined) {
   const kind = PICTURES[spec?.type];
   if (!kind) throw new Error(`there is no ready-made picture called "${spec?.type}"`);
-  kind.draw(t, px, spec, drawn);
+  kind.draw(t, px, spec, drawn, shown);
 }
 
 const BARS = [CREAM, GOLD, TEAL, '#3fa34d', '#8e5bd6', '#d63a3a', BLUE];
@@ -9709,7 +9733,7 @@ __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems } = __m['pictures.js'];
-const { drawingsProblems } = __m['stage.js'];
+const { countStarts, drawingsProblems } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
 
@@ -9777,6 +9801,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   }
 
   const scenes = [];
+  let shown = new Map();   // the numbers its things have shown so far, which a later scene counts on from (countStarts)
   if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) {
     problems.push('scenes: give the reel at least one scene');
   } else {
@@ -9793,7 +9818,11 @@ function normalizeReel(raw, { base = '' } = {}) {
       if (s.picture !== undefined) {
         const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images), drawn);
         for (const p of wrong) problems.push(`${where}: ${p}`);
-        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px, drawn);
+        if (!wrong.length) {
+          const before = shown;
+          draw = (t, px) => drawPicture(s.picture, t, px, drawn, before);
+          if (s.picture.type === 'stage') shown = countStarts(s.picture, undefined, before).after;
+        }
       }
       scenes.push({
         title: s.title,

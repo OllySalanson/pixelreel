@@ -1784,6 +1784,28 @@ function plateAt(px, th, w, h, rise, things) {
   return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.feet + 14 };
 }
 
+/** What a count counts: a thing by its id, what it is and what it is called, and the words round the number. */
+const countsWhat = (p, m) => {
+  const th = p.things.find((one) => one.id === m.on);
+  return JSON.stringify([m.on, th?.is, th?.label ?? '', m.before ?? '', m.after ?? '']);
+};
+
+/**
+ * The number each count of stage `p` starts from, by its move: what the same thing last showed, on this stage or on one
+ * before it (`shown`, by countsWhat), else nothing, so £100 goes on to £110 and never through £37 (programmers F7, 23 Dec
+ * 2026). And `shown` with this stage's own numbers, for the next.
+ */
+export function countStarts(p, times = moveTimes(p.moves), shown = new Map()) {
+  const starts = new Map(), after = new Map(shown);
+  const counts = p.moves.map((m, i) => i).filter((i) => p.moves[i].do === 'count').sort((i, j) => times[i] - times[j]);
+  for (const i of counts) {
+    const what = countsWhat(p, p.moves[i]);
+    starts.set(p.moves[i], after.get(what) ?? 0);
+    after.set(what, p.moves[i].to);
+  }
+  return { starts, after };
+}
+
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
 function flying(t, px, m, a, b, at, wall, drawn) {
   const takes = 1.4, since = t - at, k0 = m.again ? (since % (takes + 0.4)) / takes : since / takes;
@@ -1799,9 +1821,9 @@ function flying(t, px, m, a, b, at, wall, drawn) {
 
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
- * pictures.js) and `drawn` the reel's own drawings by name.
+ * pictures.js), `drawn` the reel's own drawings by name, and `earlier` the numbers its things showed in the scenes before (countStarts).
  */
-export function drawStage(t, px, stage, look = () => null, drawn = {}) {
+export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefined) {
   const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
@@ -1866,6 +1888,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   }
 
   // in front of the things: what flies, rises, piles up and is said
+  const { starts } = countStarts(p, times, earlier);
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
@@ -1887,11 +1910,12 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
       const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
-    if (m.do === 'count') {
-      const v = px.tween(t, at, 1.4, 0, m.to, 'out'), whole = Number.isInteger(m.to);
-      const shownV = whole ? String(Math.round(v)) : v.toFixed(2);
-      // on a plate as wide as the number at its end, so it does not shift as it counts
-      const end = `${m.before ?? ''}${whole ? m.to : m.to.toFixed(2)}${m.after ?? ''}`, w = px.textW(end, 20) + 12;
+    // one number over a thing at a time: the next takes the last one's place
+    if (m.do === 'count' && !p.moves.some((o, j) => o.do === 'count' && o.on === m.on && live(j) && (times[j] > at || (times[j] === at && j > i)))) {
+      const from = starts.get(m), v = px.tween(t, at, 1.4, from, m.to, 'out'), whole = Number.isInteger(m.to);
+      const said = (n) => (whole ? String(Math.round(n)) : n.toFixed(2)), shownV = said(v);
+      // on a plate as wide as the longer of the numbers at its ends, so it does not shift as it counts
+      const w = Math.max(...[from, m.to].map((n) => px.textW(`${m.before ?? ''}${said(n)}${m.after ?? ''}`, 20))) + 12;
       const { x, y } = plateAt(px, th, w, 24, 28, things);
       px.window(x, y, w, 24, NAVY);
       px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
