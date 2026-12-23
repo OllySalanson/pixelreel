@@ -10,7 +10,7 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const root = resolve('.');
 
 /** A stand of `ref`'s own site on `port`, its stand script changed by `patch` first. */
-async function standOf(ref, port, env, patch) {
+export async function standOf(ref, port, env, patch) {
   const dir = resolve(`../site-${port}`);
   git('fetch', '-q', '--depth', '1', 'https://github.com/OllySalanson/pixelreel.git', `refs/heads/${ref}`);
   git('worktree', 'add', '-q', '--detach', dir, 'FETCH_HEAD');
@@ -30,7 +30,7 @@ async function standOf(ref, port, env, patch) {
 }
 
 /** Two pictures beside each other, or one over the other where they are wide, under Before and After. */
-async function beside(files, out) {
+export async function beside(files, out) {
   const { createCanvas, GlobalFonts, loadImage } = createRequire(join(root, 'package.json'))('@napi-rs/canvas');
   GlobalFonts.registerFromPath(join(root, 'fonts/orange-kid.woff2'), 'Orange Kid');
   const [a, b] = await Promise.all(files.map((file) => loadImage(readFileSync(file)))), wide = a.width > a.height;
