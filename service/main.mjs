@@ -52,7 +52,7 @@ import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, RateLimit, REFUSED_CHECKS, triesPerDay } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -120,7 +120,7 @@ const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
 const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
 const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, facts, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
-const setting = (name, fallback) => Number(process.env[name]) || fallback;
+const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
 const ranges = process.env.PIXELREEL_CLAUDE_ADDRESSES === undefined ? CLAUDE_ADDRESSES : process.env.PIXELREEL_CLAUDE_ADDRESSES.split(',').map((r) => r.trim()).filter(Boolean);
 const shared = { ranges, perHour: setting('PIXELREEL_CLAUDE_PER_HOUR', 60) };
@@ -132,11 +132,17 @@ try {
 } catch (err) {
   log(`no campaign days: ${err.message}`);
 }
+// 0 is how the owner stops new reels in a hurry, which a campaign may be the reason for: none on its days either
+const triesADay = setting('PIXELREEL_TRIES_PER_DAY', triesPerDay(money?.stop ?? null));
+if (!triesADay && campaign) {
+  log('no campaign days: PIXELREEL_TRIES_PER_DAY is 0, so no new reel is made on any day');
+  campaign = null;
+}
 const limits = {
   reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'reels' }),
   videos: new RateLimit({ perHour: setting('PIXELREEL_VIDEOS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'videos' }),
   // the day's tries are counted in the front door's database too, where it is on: the day's record every copy shares (claim)
-  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', triesPerDay(money?.stop ?? null)), campaign, tally, name: 'tries', db: doorDb, log }),
+  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: triesADay, campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
   // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
@@ -146,7 +152,8 @@ const limits = {
 };
 
 // Make it right here: off unless asked for, because each reel it writes is paid for
-if (writer) log(`Make it right here is on: ${Number.isFinite(limits.tries.perDay) ? `at most ${limits.tries.perDay} reels a day` : 'as many reels a day as its safety stop allows'}${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor, ${searchesPerDay ? `and ${searchesPerDay} web searches a day` : 'and no web searches'}`);
+if (writer && !(limits.tries.perDay && limits.tries.perHour)) log(`Make it right here makes no new reels: ${limits.tries.perDay ? 'PIXELREEL_TRIES_PER_HOUR' : 'PIXELREEL_TRIES_PER_DAY'} is 0. The reels kept ready still play`);
+else if (writer) log(`Make it right here is on: ${Number.isFinite(limits.tries.perDay) ? `at most ${limits.tries.perDay} reels a day` : 'as many reels a day as its safety stop allows'}${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor, ${searchesPerDay ? `and ${searchesPerDay} web searches a day` : 'and no web searches'}`);
 
 // The box's microphone where the browser cannot hear (Brave, Firefox): a Whisper model on this
 // machine writes it down, loaded the first time someone speaks. Only where there are notes to

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
@@ -1580,6 +1580,17 @@ describe('the service limits', () => {
     assert.equal(limit.hit('c'), 'Pixel Reel has made as many reels as it can today. Try again in 24 hours, after midnight UTC.');
     clock += 86400001;
     assert.equal(limit.hit('a'), null, 'a new day, a new hour');
+  });
+
+  it('reads a limit set to 0 as none, and gives nobody any, by the hour or by the day', () => {
+    // launch day F4, 23 Dec 2026: read as not set, a 0 was the usual number
+    const said = [], of = (value) => limitSet({ LIMIT: value }, 'LIMIT', 30, (line) => said.push(line));
+    assert.deepEqual([undefined, '', ' ', '0', ' 0 ', '-1', '400', '7.9'].map(of), [30, 30, 30, 0, 0, 0, 400, 7]);
+    assert.deepEqual([said.length, of('none'), said[0]], [0, 30, 'LIMIT must be a whole number, not "none": it stays 30']);
+    const midnight = 'Pixel Reel has made as many reels as it can today. Try again in 24 hours, after midnight UTC.';
+    for (const how of [{ perHour: 0, perDay: 300 }, { perHour: 10, perDay: 0 }]) assert.equal(new RateLimit({ ...how, now: () => 0 }).hit('a'), midnight, JSON.stringify(how));
+    const claude = new RateLimit({ perHour: 10, perDay: 300, shared: { ranges: CLAUDE_ADDRESSES, perHour: 0 }, now: () => 0 });
+    assert.deepEqual([claude.hit(CLAUDE_ADDRESSES[0].split('/')[0]), claude.hit('192.0.2.1')], [midnight, null], 'none for everyone using Claude, and as many as ever for the rest');
   });
 
   it('says when the day\'s are all made, and counts only the hour for what costs nothing', () => {
