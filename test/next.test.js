@@ -100,6 +100,7 @@ describe('what the end of a reel somebody was sent offers next', () => {
     assert.equal(own.match(/next\.json/g).length, 1);
     assert.match(own, /if \(!offers \|\| !end\.hidden\) return;/, 'nothing on it moves under a finger');
     assert.match(own, /if \(!offers\.length\) return;/, 'none to offer: it ends as it did');
+    assert.match(own, /\|\| end\.querySelector\('\.reel-by'\)\) return;/, 'nor on an end with its maker\'s own name or logo');
     assert.match(own, /if \(err\.answer\?\.full\) location\.assign\(readyHref\(err\.answer\)\);/, 'never a dead end: the ones that are ready');
     assert.deepEqual(NEXT_SAYS, { title: 'Your turn.', own: 'Ask my own' });
   });

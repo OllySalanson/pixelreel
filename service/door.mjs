@@ -14,13 +14,16 @@
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
 import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
 import { readBody } from './body.mjs';
-import { createGoogle } from './google.mjs';
+import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
+import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
 import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
+import { COMPANIES, createFacebook, createMicrosoft, createPending, WayError } from './ways.mjs';
+import { ENDING_SAYS, EndingError } from '../site/js/ending.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -86,6 +89,8 @@ export function doorSettings(env) {
   return {
     sitekey, robotSecret, secret, db,
     google: env.PIXELREEL_GOOGLE_CLIENT_ID || env.PIXELREEL_GOOGLE_SECRET ? { clientId: need('PIXELREEL_GOOGLE_CLIENT_ID'), clientSecret: need('PIXELREEL_GOOGLE_SECRET') } : null,
+    facebook: env.PIXELREEL_FACEBOOK_APP_ID || env.PIXELREEL_FACEBOOK_SECRET ? { appId: need('PIXELREEL_FACEBOOK_APP_ID'), appSecret: need('PIXELREEL_FACEBOOK_SECRET') } : null,
+    microsoft: env.PIXELREEL_MICROSOFT_CLIENT_ID || env.PIXELREEL_MICROSOFT_SECRET ? { clientId: need('PIXELREEL_MICROSOFT_CLIENT_ID'), clientSecret: need('PIXELREEL_MICROSOFT_SECRET') } : null,
     mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
     without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
     plans,
@@ -127,35 +132,39 @@ export function madeOn(value, now) {
 /**
  * The front door, from doorSettings' `settings`: `db` (db.mjs) keeps the accounts and the day's sums, `money` (money.mjs)
  * counts what is spent, `reels` says how each reel a device made went, `mail(message)` sends a sign-in email (resend(),
- * or a stand-in), `budget` (MailBudget) keeps sign-in emails first. `robot` and `google` may be given, for tests; else
- * they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
+ * or a stand-in), `budget` (MailBudget) keeps sign-in emails first. `robot`, `google`, `facebook` and `microsoft` may be
+ * given, for tests; else they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
  * forget them. `till` (till.mjs), where it is on, is where somebody signed in pays by the month for more, made from this door's
  * own accounts: till(accounts). `secure` sends cookies only over https.
  */
 export class Door {
-  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, till = null, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
+  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, facebook = undefined, microsoft = undefined, till = null, fit = null, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
     const secure = baseUrl.startsWith('https:');
     Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
     this.origin = new URL(baseUrl).origin;
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
     this.accounts = new Accounts({ db, now });
     this.till = till?.(this.accounts) ?? null;
+    this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
     this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
-    this.google = google !== undefined ? google : settings.google ? createGoogle({ ...settings.google, baseUrl, sessions: this.sessions, fetch, secure, now }) : null;
+    // the companies somebody may sign in with (ways.mjs), by name: only those switched on, in the order their buttons are shown
+    const made = (given, set, create) => (given !== undefined ? given : set ? create({ ...set, baseUrl, sessions: this.sessions, fetch, secure, now }) : null);
+    this.ways = new Map(Object.entries({ google: made(google, settings.google, createGoogle), facebook: made(facebook, settings.facebook, createFacebook), microsoft: made(microsoft, settings.microsoft, createMicrosoft) }).filter(([, way]) => way));
+    this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
 
   /**
-   * What the pages are told (sitePage, service/site.mjs): the robot check's site key, whether Google is offered, and
+   * What the pages are told (sitePage, service/site.mjs): the robot check's site key, the companies to sign in with (`ways`), and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
    * account panel says it gives; and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, google: Boolean(this.google), signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.till ? { till: this.till.page } : {}) };
+    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.till ? { till: this.till.page } : {}) };
   }
 
   /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which). */
@@ -283,32 +292,88 @@ export class Door {
     admitted.connection = null;
   }
 
+  /**
+   * What the plan of whoever asks for a reel (request `req`) gives that reel, for Reels.begin: { first, end }, to be read before
+   * the others waiting, and to end with their own name and logo (endFor; `end` is null where it ends as every reel does); or
+   * null for nobody signed in, or a plan without it. What cannot be read is left out: their reel is made all the same.
+   */
+  async ownOf(req) {
+    if (!this.till) return null;
+    try {
+      const account = await this.who(req);
+      if (!account || !this.till.ownOf(account)) return null;
+      return { first: true, end: endFor(await this.endings.of(account.id), { alone: this.till.settings.alone }) };
+    } catch (err) {
+      this.log(`door: what a member's plan gives their reel could not be read: ${err.message}`);
+      return null;
+    }
+  }
+
+  /**
+   * GET and POST /account/end: what a member has at the end of their reels, to see and to change ({ name, web, logo }, as
+   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be.
+   */
+  async #ending(req, res) {
+    if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+    const account = await this.who(req);
+    if (!account || !this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
+    const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
+    if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
+    const given = await this.body(req, ENDING_BYTES);
+    if (!given || typeof given !== 'object') { json(res, 413, { error: ENDING_SAYS.logo }); return; }
+    try {
+      shown(await this.endings.set(account.id, given));
+    } catch (err) {
+      if (!(err instanceof EndingError)) throw err;
+      json(res, 422, { error: err.message });
+    }
+  }
+
   /** A POST from the website's own page, as /try takes one: true if it is. */
   own(req) {
     return req.headers.origin === this.origin && (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin');
   }
 
-  /** What a POST says, as JSON: null for more than 4 KB, or anything else. */
-  async body(req) {
-    try { return JSON.parse(await readBody(req, 4096)); } catch { return null; }
+  /** What a POST says, as JSON: null for more than `most` bytes, or anything else. */
+  async body(req, most = 4096) {
+    try { return JSON.parse(await readBody(req, most)); } catch { return null; }
   }
 
-  /** Signs in the owner of `email` (emailOf) on this response: the account, and the cookie to set. Null if too many accounts were made from `caller` today. */
-  async #signIn(email, via, caller) {
-    const fresh = !(await this.accounts.find(accountIdOf(email.key)));
-    if (fresh && this.joinedBy.count(caller) >= ACCOUNTS_PER_CONNECTION) return null;
-    const account = await this.accounts.signIn(email, via);
+  /** Whether another account may be made from `caller` today. */
+  #room(caller) {
+    return this.joinedBy.count(caller) < ACCOUNTS_PER_CONNECTION;
+  }
+
+  /**
+   * Signs in the owner of `email` (emailOf), who typed its number or opened its link, on this response: the account, and the
+   * cookies to set. Null if too many accounts were made from `caller` today. `news`, whether they ticked the box for emails
+   * about new things; `from`, who a company said they are, where they came from one and this is the address to prove (#asked).
+   */
+  async #signIn(email, caller, { news = false, from = null } = {}) {
+    if (!(await this.accounts.find(accountIdOf(email.key))) && !this.#room(caller)) return null;
+    const account = from ? await this.accounts.prove(from.id, email, from.company, { news: news || from.news }) : await this.accounts.signIn(email, 'email', { news });
+    return this.#signed(account, from?.company ?? 'email', caller);
+  }
+
+  /** Who a company said is in this browser (createPending), where `email` is the address they are to prove, or, with `company` (the page's own word that this is that step), one they are typing as it gave none. */
+  #asked(req, email, company = '') {
+    const from = this.pending.of(req);
+    return from && (from.address ? from.address === accountIdOf(email.key) : from.company === company) ? from : null;
+  }
+
+  /** `account`, signed in to `via`: { account, cookies }, counted if it is new. */
+  #signed(account, via, caller) {
     if (account.new) {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
     }
-    return { account, cookie: this.sessions.cookie(account.id, account.outs ?? 0) };
+    return { account, cookies: [this.sessions.cookie(account.id, account.outs ?? 0), this.pending.done()] };
   }
 
   /**
    * The front door's own addresses: GET /account (who is signed in, and what they have left), POST /account/email (send a
-   * sign-in link), POST /account/in (use one, or its number), POST /account/out, and GET /account/google and its way back.
-   * True if `path` was one of them.
+   * sign-in link), POST /account/in (use one, or its number), POST /account/out, and GET /account/google and its way back, and
+   * the same for each other company (ways.mjs). True if `path` was one of them.
    */
   async handle(req, res, path, { caller }) {
     if (!/^\/account(\/|$)/.test(path)) return false;
@@ -323,30 +388,21 @@ export class Door {
 
   async #route(req, res, path, caller) {
     if (this.till && (await this.till.handle(req, res, path, { door: this, place: whereOf(req.headers).place, json }))) return;
+    if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
         ? { signedIn: true, email: account.email, plan: account.plan, ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period } : {}) }
-        : { signedIn: false, google: Boolean(this.google) });
+        : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }
-    if (path === '/account/google' && req.method === 'GET' && this.google) {
-      const { location, cookie } = this.google.start(new URL(req.url, this.baseUrl).searchParams.get('back'));
-      res.writeHead(302, { location, 'set-cookie': cookie, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
-      return;
-    }
-    if (path === '/account/google/back' && req.method === 'GET' && this.google) {
-      let to = '/#signed=no', cookies = [this.google.done()];
-      try {
-        const { email, back } = await this.google.finish(req, new URL(req.url, this.baseUrl).searchParams);
-        const signed = await this.#signIn(emailOf(email), 'google', caller);
-        if (signed) { to = back; cookies = [...cookies, signed.cookie]; } else to = '/#signed=many';
-      } catch (err) {
-        // anything else, such as the accounts' database out of reach, is said as Google's own failure is, back on the page: a
-        // browser that came here by Google's link was answered in JSON, a white page with a line of code (outside hunt, 18 Dec 2026)
-        if (!(err instanceof AccountError)) this.log(`door: a Google sign-in could not be finished: ${err.message}`);
-      }
-      res.writeHead(303, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+    const [, company, isBack] = /^\/account\/([a-z]+)(\/back)?$/.exec(path) ?? [], way = req.method === 'GET' && this.ways.get(company);
+    if (way) {
+      const query = new URL(req.url, this.baseUrl).searchParams;
+      if (isBack) { await this.#back(req, res, company, query, caller); return; }
+      const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1' });
+      // whoever came from a company before them in this browser is forgotten
+      res.writeHead(302, { location, 'set-cookie': [cookie, this.pending.done()], 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;
     }
     if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
@@ -362,6 +418,7 @@ export class Door {
       }
       if (account && path === '/account/close') {
         await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
+        await this.endings.forget(account.id);
         await this.accounts.close(account.id);
         this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);
@@ -374,6 +431,43 @@ export class Door {
     else await this.#in(req, res, body, caller);
   }
 
+  /**
+   * Somebody back from `company` (its way's finish(), ways.mjs): signed in, on the page they left, or on that page with the panel
+   * open (#signed=, read by door.js) saying what happened (SIGNED_SAYS): `off` where they pressed Cancel there, `no` where it did
+   * not work, `many` where too many accounts were made here today, and `ask` where they have an address to prove (`to`, or none
+   * where it gave none). Never a dead end, nor a line of code: the panel has the other ways in it.
+   */
+  async #back(req, res, company, query, caller) {
+    const page = (back, how, more = {}) => `${back.split('#')[0]}#${new URLSearchParams({ signed: how, by: company, ...more })}`;
+    const cookies = [this.ways.get(company).done()];
+    let to = page('/', 'no');
+    try {
+      const who = await this.ways.get(company).finish(req, query), back = who.back;
+      to = page(back, 'no');
+      const { account, ask, full } = await this.accounts.signInBy(who, () => this.#room(caller));
+      if (account) {
+        cookies.push(...this.#signed(account, company, caller).cookies);
+        to = back;
+      } else if (full) to = page(back, 'many');
+      else if (ask) {
+        cookies.push(this.pending.cookie({ company, id: ask.id, address: ask.address, news: who.news }));
+        to = page(back, 'ask', ask.to ? { to: ask.to } : {});
+      }
+    } catch (err) {
+      // anything else, such as the accounts' database out of reach, is said as the company's own failure is, back on the page: a
+      // browser that came here by Google's link was answered in JSON, a white page with a line of code (outside hunt, 18 Dec 2026)
+      if (err instanceof WayError) to = page(err.back, err.cancelled ? 'off' : err.message === GOOGLE_UNCHECKED ? 'unchecked' : 'no');
+      else if (err instanceof AccountError) to = page(to.split('#')[0], 'own');   // an address nobody keeps (emailOf): their own is asked for
+      else this.log(`door: a sign-in with ${COMPANIES[company]} could not be finished: ${err.message}`);
+    }
+    res.writeHead(303, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+  }
+
+  /** What an email that cannot be sent today says to do instead: the first company's button, where there is one. */
+  get #instead() {
+    return COMPANIES[[...this.ways.keys()][0]] ?? '';
+  }
+
   /** Sends a sign-in email, once the robot check is passed and the address is one an account may have. */
   async #email(res, body, caller) {
     const checked = await this.robot(body.check, { address: caller, action: 'email' });
@@ -383,16 +477,18 @@ export class Door {
       email = emailOf(body.email);
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
-      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.google));
+      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.#instead));
       const { code, number } = await this.signIns.ask(email);
       const taken = await this.budget.take('sign-in');
       if (!taken) {
         await this.signIns.unask(email);
-        throw new AccountError(noMoreToday(EMAIL_SAYS.full, this.google));
+        throw new AccountError(noMoreToday(EMAIL_SAYS.full, this.#instead));
       }
       const counted = this.emailsBy.add(caller);
       try {
-        await this.mail(signInMail({ to: email.to, number, link: `${this.baseUrl}/#signin=${code}` }));
+        // the box ticked, and the company they came from, go with the link, as it opens a page of its own (door.js)
+        const more = new URLSearchParams({ ...(this.ways.has(body.way) ? { by: body.way } : {}), ...(body.news === true ? { news: '1' } : {}) }).toString();
+        await this.mail(signInMail({ to: email.to, number, link: `${this.baseUrl}/#signin=${code}${more && `&${more}`}` }));
       } catch (err) {
         if (!err?.unsent) {
           // No answer, or a line that dropped, does not mean it was not sent: its number and link stay good, and it counts,
@@ -445,8 +541,8 @@ export class Door {
       if (already && already.id === id) { json(res, 200, { signedIn: true, email: already.email }); return; }
     }
     if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number) }); return; }
-    const signed = await this.#signIn(emailOf(address), 'email', caller);
+    const email = emailOf(address), signed = await this.#signIn(email, caller, { news: body.news === true, from: this.#asked(req, email, body.way) });
     if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
-    json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookie });
+    json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookies });
   }
 }

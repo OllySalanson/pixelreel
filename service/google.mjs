@@ -1,5 +1,6 @@
 // Continue with Google, for the front door's accounts (accounts.mjs). The trip there and back is ways.mjs's, as each company's
 // is; only an address Google has checked is taken. docs/deploy.md says how to make the client it signs in as.
+import { signedSays } from '../site/js/door.js';
 import { asked, createTrips, saidBy, tripCookie, WayError } from './ways.mjs';
 
 export { backOf } from './ways.mjs';
@@ -11,7 +12,7 @@ export const GOOGLE = { auth: 'https://accounts.google.com/o/oauth2/v2/auth', to
 export const GOOGLE_COOKIE = tripCookie('google');
 
 /** What the panel says when Google has not checked the address it gave. */
-export const GOOGLE_UNCHECKED = 'Google has not checked that email address. Use the email link.';
+export const GOOGLE_UNCHECKED = signedSays('unchecked', 'google');
 
 /**
  * Signing in with Google, as the OAuth client `clientId` (with `clientSecret`) whose way back is `baseUrl`/account/google/back.
