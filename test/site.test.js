@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, FRONT, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { staticFile } from '../service/static.mjs';
@@ -611,8 +611,8 @@ describe('the site\'s own pictures', () => {
 describe('a page for each example reel', () => {
   const title = (name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).title;
 
-  it('shows the seven examples on the home page, each named by its reel and opening it over the page', () => {
-    assert.equal(EXAMPLES.length, 7);
+  it('shows the six examples on the home page, each named by its reel and opening it over the page', () => {
+    assert.equal(EXAMPLES.length, 6);
     for (const { name, scene, kind } of EXAMPLES) {
       const poster = new RegExp(`<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing" aria-label="([^"]*)">\\s*<canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover [^>]*></canvas>\\s*<span class="poster-title">([^<]*)</span>\\s*<span class="poster-meta"><span class="poster-kind">${kind}</span>`);
       const [, called, words] = poster.exec(html.home) ?? [];
@@ -623,7 +623,7 @@ describe('a page for each example reel', () => {
   });
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
-    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name)]);
+    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), FRONT.name], 'and the front page\'s');
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A pixel reel: a short cartoon'), 'a question ends its own sentence');
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');
     assert.equal(reelPictureAlt('Why do cats purr?'), 'Why do cats purr? A pixel reel. Press Play.');
@@ -641,7 +641,8 @@ describe('a page for each example reel', () => {
       assert.ok(page.includes('<meta property="og:type" content="website">') && !page.includes('og:video'), `${name}: no video for a link's preview, as an example has no MP4`);
       // the others, as links to their own pages, and never itself: six, so they fill two rows of three
       const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)" aria-label="[^"]+">/g)].map((found) => found[1]);
-      assert.deepEqual(links, WATCH.filter((other) => other !== name), name);
+      // (and never the front page's, which would leave one on a row of its own; on that one's page the explainer gives way)
+      assert.deepEqual(links, name === FRONT.name ? EXAMPLES.map((example) => example.name) : WATCH.filter((other) => other !== name && other !== FRONT.name), name);
       assert.equal(links.length, 6);
     }
   });
@@ -850,7 +851,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(css, /\.poster-meta \{ [^\n]*margin: auto var\(--side\) 0;/);
     assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\)::before \{ bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2\); right: calc\(var\(--side\) \+ var\(--u\)\);/);
     assert.match(css, /\.poster:has\(> \.shot\[data-reel\]\)::after \{ [^\n]*bottom: calc\(var\(--foot\) \+ var\(--u\) \* 2 \+ \(var\(--play\) - var\(--h\)\) \/ 2\); right: calc\(var\(--side\) \+ var\(--u\) \+/);
-    assert.doesNotMatch(css, /\.poster:has\(> \.shot\[data-reel\]\)::(?:before|after) \{[^}]*\btop:/, 'never in the picture\'s corner');
+    assert.doesNotMatch(css, /\n *\.poster:has\(> \.shot\[data-reel\]\)::(?:before|after) \{[^}]*\btop:/, 'never in the picture\'s corner (the front page\'s is on a band over its picture)');
     const foot = /@container \(min-width: 17rem\) \{\n([\s\S]*?)\n\}/.exec(css)[1];
     assert.match(foot, /\.poster:has\(> \.shot\[data-reel\]\) > \.poster-meta \{ margin-right: calc\(var\(--side\) \+ var\(--play\) \+ var\(--u\) \* 4\); min-height: calc\(var\(--play\) \+ var\(--u\) \* 3\); align-content: center; \}/, 'beside a line as tall as it is');
     // on a small one there is no room beside both for A good question: the last line beside it, the kind over both
@@ -1036,7 +1037,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(peek, /<span class="poster-meta"><span class="poster-kind">An example<\/span><span data-length="supermarkets">About a minute<\/span><\/span>/);
     assert.match(peek, /<canvas class="shot" data-reel="supermarkets" data-scene="\d+" data-whole data-trailer data-hover width="960" height="540" aria-hidden="true"><\/canvas>/, 'its picture a trailer of the whole reel, once through, and again under the pointer');
     assert.ok(html.home.indexOf('class="hero-peek"') > html.home.indexOf('<aside class="mynotes"') && html.home.indexOf('class="hero-peek"') < html.home.indexOf('</section>'), 'in the first screen, after the box for a screen reader and the keyboard');
-    assert.ok(EXAMPLES.some((reel) => reel.name === 'supermarkets'), 'an example the site has, so it costs nothing and its reel is already asked for');
+    assert.ok(FRONT.name === 'supermarkets' && !EXAMPLES.some((reel) => reel.name === FRONT.name), 'a reel the site has, so it costs nothing, and not one of the six further down');
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/supermarkets\/reel\.json">/);
     for (const name of pages.filter((page) => page !== 'home')) assert.doesNotMatch(html[name], /hero-peek/, name);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
