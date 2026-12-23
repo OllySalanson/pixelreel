@@ -575,7 +575,7 @@ export const TRY_ONE = [
  * on a phone). Every ready reel was watched, a picture of each scene, and they stand by what was seen (23 Dec 2026): first
  * those whose pictures show the answer, down to the phone that knows which way is up, mixed so that each four are of
  * different kinds (animals, the body, tech, an everyday mystery, food, space and weather, the home, money or how to do
- * something); then the fair ones. Each is made ready by npm run ready -- make, after a deploy, and its
+ * something); then the fair ones. Each is made ready once, by npm run ready -- make when a maintainer asks for it, and its
  * reel looked over: one whose words are wrong is taken off the list rather than offered (18 Dec 2026, eleven), and its kept
  * reel is then given to nobody. One whose pictures miss its answer goes to TRY_KEPT.
  */

@@ -81,7 +81,7 @@ describe('the live check', () => {
 
   it('says how many of the things to try are kept ready, where any are, and never fails for it', () => {
     assert.equal(keptNote({ commit: 'abc', kept: { ready: 8, of: 8 } }), 'note: all 8 things to try are kept ready');
-    assert.equal(keptNote({ commit: 'abc', kept: { ready: 3, of: 8 } }), 'note: 3 of the 8 things to try are kept ready by this reel maker; the rest play as they were until npm run ready -- make makes them on a Claude Code login');
+    assert.equal(keptNote({ commit: 'abc', kept: { ready: 3, of: 8 } }), 'note: 3 of the 8 things to try were made by the reel maker as it is now; the rest play as they are, and nothing need be done');
     assert.equal(keptNote({ commit: 'abc' }), null, 'a service that keeps none says nothing');
     assert.equal(keptNote(null), null);
     assert.equal(keptNote({ kept: { ready: 'many' } }), null);

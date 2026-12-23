@@ -12,7 +12,7 @@
 // up to) has it put back (pointed). And a building or a vehicle stood in a room goes outdoors (buildingIndoors).
 import { W } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, takenBy, thingWidth } from '../src/stage.js';
+import { CAST, crowded, DRAWN_MAX, drawingsProblems, leftBy, SPOTS, thingWidth } from '../src/stage.js';
 import { sumsShown } from './sums.mjs';
 
 const SPOT_NAMES = Object.keys(SPOTS);
@@ -109,7 +109,7 @@ function asWritten(things, moves, drawn) {
   const at = new Map(things.filter(placed).map((th) => [th.id, th]));
   return moves.map((m) => {
     if (!isPlain(m)) return null;
-    at.delete(takenBy(m));
+    at.delete(leftBy(m));
     const me = at.get(m.who);
     if (m.do !== 'walk' || !me || !Object.hasOwn(SPOTS, m.to) || me.spot === m.to) return null;
     const others = [...at.values()].filter((th) => th !== me && layerOf(th) === layerOf(me));
@@ -134,7 +134,7 @@ function walked(things, moves, drawn, written) {
   let off = 0;
   for (const [n, m] of moves.entries()) {
     if (!isPlain(m)) { out.push(m); continue; }
-    at.delete(takenBy(m));
+    at.delete(leftBy(m));
     const me = at.get(m.who), was = written[n];
     if (!was || !me) { out.push(m); continue; }
     const others = [...at.values()].filter((th) => th !== me && layerOf(th) === layerOf(me));
