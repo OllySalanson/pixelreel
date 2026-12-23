@@ -1,0 +1,36 @@
+{
+  "engine": "speechify",
+  "voice": "imogen",
+  "clips": [
+    {
+      "text": "It isn't following you at all. The Moon is so far away that your movement barely changes where it looks.",
+      "file": "4ee2d12176330822.mp3",
+      "seconds": 6.61
+    },
+    {
+      "text": "The Moon sits about 384,000 kilometres away, or 239,000 miles. Driving a few miles barely moves you closer or further.",
+      "file": "38a3da76510d90ce.mp3",
+      "seconds": 10.36
+    },
+    {
+      "text": "Think of a far hill from a moving bus. It stays almost in place, while street lamps whip past.",
+      "file": "be6c1ace61e0076d.mp3",
+      "seconds": 6.61
+    },
+    {
+      "text": "Nearby trees and houses rush past because they're close. Their angle changes fast, so they slip backwards.",
+      "file": "148c8b92851551c4.mp3",
+      "seconds": 7.47
+    },
+    {
+      "text": "Turn a corner and the Moon seems to jump in the windscreen. You've turned, so you're looking a different way.",
+      "file": "d1a8488b30e159d5.mp3",
+      "seconds": 6.26
+    },
+    {
+      "text": "Walking, cycling or flying gives the same effect. Anything very far away keeps its direction while your view swings round.",
+      "file": "7ae2ebf45de25505.mp3",
+      "seconds": 7.81
+    }
+  ]
+}

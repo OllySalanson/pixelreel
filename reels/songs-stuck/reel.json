@@ -1,0 +1,301 @@
+{
+  "format": "pixelreel/1",
+  "title": "Songs stuck in your head",
+  "transition": "fade",
+  "scenes": [
+    {
+      "title": "A stuck song",
+      "caption": "Your brain keeps trying to finish it.",
+      "say": "Songs seem to get stuck because your brain keeps trying to finish them. A simple, repeated pattern feels unfinished, so it loops.",
+      "picture": {
+        "type": "title",
+        "text": "STUCK SONG",
+        "sub": "Why tunes loop"
+      }
+    },
+    {
+      "title": "Predicting music",
+      "caption": "Your brain loves guessing what comes next.",
+      "say": "Your brain loves predicting what comes next, and tunes are neat patterns to predict. If one note won't settle, it tries again.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "speaker",
+            "is": "speaker",
+            "spot": "middle"
+          },
+          {
+            "id": "notes",
+            "is": "crotchet",
+            "spot": "right",
+            "label": "Tune"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "speaker",
+            "to": "you",
+            "cue": "predicting what comes next",
+            "at": 0.8
+          },
+          {
+            "do": "pulse",
+            "on": "notes",
+            "cue": "neat patterns to predict",
+            "at": 3.1
+          },
+          {
+            "do": "pulse",
+            "on": "you",
+            "cue": "it tries again",
+            "at": 6.4
+          }
+        ]
+      }
+    },
+    {
+      "title": "Left ajar",
+      "caption": "An unfinished chorus keeps nagging you.",
+      "say": "Think of a doorway left ajar your brain keeps peeking through. An unfinished chorus is much the same, nagging for its last line.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "door",
+            "is": "door",
+            "spot": "middle",
+            "label": "Left ajar"
+          },
+          {
+            "id": "note",
+            "is": "crotchet",
+            "spot": "right",
+            "up": true
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "you",
+            "to": "right",
+            "cue": "keeps peeking through",
+            "at": 2.2
+          },
+          {
+            "do": "send",
+            "what": "crotchet",
+            "from": "door",
+            "to": "you",
+            "cue": "nagging for its last line",
+            "at": 6.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Why some stick",
+      "caption": "Catchy, repeated tunes stick the hardest.",
+      "say": "Repetition helps it stick, especially if the tune is catchy, emotional, or you've just heard it loads. That makes the loop stronger.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "speaker",
+            "is": "speaker",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "crotchet",
+            "from": "speaker",
+            "to": "you",
+            "again": true,
+            "cue": "you've just heard it loads",
+            "at": 4.2
+          },
+          {
+            "do": "pulse",
+            "on": "you",
+            "cue": "makes the loop stronger",
+            "at": 6.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Quiet moments",
+      "caption": "Silence gives the tune room to loop.",
+      "say": "Quiet moments give it room, because there's nothing else competing for your attention. Tiredness and stress can make the loop harder to drop.",
+      "picture": {
+        "type": "stage",
+        "place": "bedroom",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "middle"
+          },
+          {
+            "id": "clock",
+            "is": "clock",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "meter",
+            "on": "you",
+            "to": 0.8,
+            "cue": "Quiet moments give it room",
+            "at": 0.3
+          },
+          {
+            "do": "pulse",
+            "on": "you",
+            "cue": "harder to drop",
+            "at": 6.4
+          }
+        ]
+      }
+    },
+    {
+      "title": "Breaking the loop",
+      "caption": "Hear the ending, then do something absorbing.",
+      "say": "Listening to the whole song can help, because your brain finally gets its ending. Doing something absorbing also gives the loop a rival.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "speaker",
+            "is": "speaker",
+            "spot": "middle"
+          },
+          {
+            "id": "book",
+            "is": "books",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "speaker",
+            "to": "you",
+            "cue": "whole song can help",
+            "at": 0.8
+          },
+          {
+            "do": "mark",
+            "on": "you",
+            "with": "tick",
+            "cue": "finally gets its ending",
+            "at": 3.2
+          },
+          {
+            "do": "pulse",
+            "on": "book",
+            "cue": "something absorbing",
+            "at": 5.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Harmless encore",
+      "caption": "A half-finished tune, usually nothing to worry about.",
+      "say": "Mostly it's harmless, just a half-finished tune on repeat. So enjoy the encore, then give your mind something else to finish.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "note",
+            "is": "crotchet",
+            "spot": "middle",
+            "up": true
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "note",
+            "cue": "half-finished tune on repeat",
+            "at": 2.2
+          },
+          {
+            "do": "say",
+            "who": "reelie",
+            "text": "Enjoy the encore!",
+            "cue": "enjoy the encore",
+            "at": 3.5
+          },
+          {
+            "do": "walk",
+            "who": "you",
+            "to": "middle",
+            "cue": "something else to finish",
+            "at": 5.6
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "crotchet": {
+      "rows": [
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        "...kkkkkk",
+        ".kkkkkkkk",
+        "kkkkkkkkk",
+        "kkkkkkkk.",
+        ".kkkkkk.."
+      ]
+    }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why cats knead blankets",
+  "transition": "fade",
+  "scenes": [
+    {
+      "title": "Kneading blankets",
+      "caption": "Kneading is a calm habit from kittenhood.",
+      "say": "Cats knead soft blankets because it feels safe, like nursing as kittens. It's a sign they're calm and content.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "cat",
+            "is": "cat",
+            "spot": "left",
+            "label": "Cat"
+          },
+          {
+            "id": "blanket",
+            "is": "blanket",
+            "spot": "middle",
+            "up": false,
+            "label": "Blanket"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "beat",
+            "who": "cat",
+            "cue": "knead soft blankets",
+            "at": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "As kittens",
+      "caption": "Kittens press paws while they suckle.",
+      "say": "Kittens push paws against their mother while they suckle. That pressing helps her milk flow, so they learn it early.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "kitten",
+            "is": "kitten",
+            "spot": "left",
+            "label": "Kitten"
+          },
+          {
+            "id": "mother",
+            "is": "cat",
+            "spot": "right",
+            "label": "Mother cat"
+          }
+        ],
+        "moves": [
+          {
+            "do": "beat",
+            "who": "kitten",
+            "cue": "push paws against their mother",
+            "at": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Grown cats",
+      "caption": "Adult cats knead blankets and laps.",
+      "say": "Grown cats do it on blankets or your lap. It reminds them of feeding time, so they settle and relax.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "cat",
+            "is": "cat",
+            "spot": "middle",
+            "label": "Cat"
+          },
+          {
+            "id": "blanket",
+            "is": "blanket",
+            "spot": "right",
+            "label": "Blanket"
+          }
+        ],
+        "moves": [
+          {
+            "do": "beat",
+            "who": "cat",
+            "cue": "do it on blankets",
+            "at": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "title": "Their smell",
+      "caption": "Paws leave scent on the blanket.",
+      "say": "Their paws carry scent glands, so kneading leaves their smell behind. It's like tucking a familiar smell into bed.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "cat",
+            "is": "cat",
+            "spot": "middle",
+            "label": "Cat"
+          },
+          {
+            "id": "blanket",
+            "is": "blanket",
+            "spot": "right",
+            "label": "Blanket"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "cat",
+            "to": "blanket",
+            "cue": "leaves their smell behind",
+            "at": 2.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Calming rhythm",
+      "caption": "The rhythm helps cats settle down.",
+      "say": "It can help shape a cosy spot and calm them. Like squeezing a cushion when nervous, the rhythm soothes them.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "cat",
+            "is": "cat",
+            "spot": "middle",
+            "label": "Cat"
+          },
+          {
+            "id": "blanket",
+            "is": "blanket",
+            "spot": "right",
+            "label": "Cosy spot"
+          }
+        ],
+        "moves": [
+          {
+            "do": "beat",
+            "who": "cat",
+            "cue": "the rhythm soothes them",
+            "at": 5.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "What to do",
+      "caption": "Enjoy the kneading, or offer a blanket.",
+      "say": "So if your cat kneads beside you, take it as company. You can stroke them gently, or settle them with a blanket instead.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "cat",
+            "is": "cat",
+            "spot": "middle",
+            "label": "Cat"
+          },
+          {
+            "id": "blanket",
+            "is": "blanket",
+            "spot": "right",
+            "label": "Blanket"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "beat",
+            "who": "cat",
+            "cue": "kneads beside you",
+            "at": 0.6
+          },
+          {
+            "do": "say",
+            "who": "reelie",
+            "text": "Nice company!",
+            "cue": "take it as company",
+            "at": 1.7
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "blanket": {
+      "rows": [
+        "..kkkkkkkkkkkkkkkk......",
+        ".kRbRkrrrrrrrrrrrk......",
+        ".kbbbkbbbbbbbbbbbk......",
+        ".krrrkyyyyyyyyyyyk......",
+        "kbryrbkbbbbbbbbbbk......",
+        "kbyrybkyryryryryrk......",
+        "kbyrybkrrryrrryrrk......",
+        "kbryrbkyryryryryrk......",
+        ".krrrkbbbbbbbbbbbk......",
+        ".kbbbkyyyyyyyyyyykkkkkk.",
+        ".kRbRkBBBBBBBBBBBkrrrryw",
+        "..kkkkkkkkkkkkkkkkkkkkk."
+      ]
+    },
+    "kitten": {
+      "rows": [
+        ".k......k.........",
+        "khk....khk........",
+        "khhkkkkhhk........",
+        "khhhHHhhhk........",
+        "khkhhhhkhk......k.",
+        "khhwPPwhhk.....khk",
+        ".khwwwwhk......khk",
+        "..khhhhhhkk....kHk",
+        "..khwwhhhhhk...khk",
+        "..khwwhhhHhhk..khk",
+        "..khwwhhhhHhk..kHk",
+        "..khwwhhhHhhhk.khk",
+        "..khwhkhhhhhhkkkhk",
+        "..khwhkhhhhhhhhhhk",
+        ".kwwwwkhhhhhhkkkk.",
+        ".kkkkkkkkkkkkk...."
+      ],
+      "colours": {
+        "h": "#9a9fa8",
+        "H": "#6f7480",
+        "P": "#f29ac0"
+      }
+    }
+  }
+}

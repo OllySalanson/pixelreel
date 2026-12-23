@@ -1,0 +1,36 @@
+{
+  "engine": "speechify",
+  "voice": "imogen",
+  "clips": [
+    {
+      "text": "Cats knead soft blankets because it feels safe, like nursing as kittens. It's a sign they're calm and content.",
+      "file": "0c4394a49d98f3ea.mp3",
+      "seconds": 7.8
+    },
+    {
+      "text": "Kittens push paws against their mother while they suckle. That pressing helps her milk flow, so they learn it early.",
+      "file": "5affc52c816bbb50.mp3",
+      "seconds": 6.78
+    },
+    {
+      "text": "Grown cats do it on blankets or your lap. It reminds them of feeding time, so they settle and relax.",
+      "file": "3fd74fff57fb67a4.mp3",
+      "seconds": 6.61
+    },
+    {
+      "text": "Their paws carry scent glands, so kneading leaves their smell behind. It's like tucking a familiar smell into bed.",
+      "file": "05b1e25c3991da99.mp3",
+      "seconds": 7.29
+    },
+    {
+      "text": "It can help shape a cosy spot and calm them. Like squeezing a cushion when nervous, the rhythm soothes them.",
+      "file": "56fda5e5b8da8fb7.mp3",
+      "seconds": 7.47
+    },
+    {
+      "text": "So if your cat kneads beside you, take it as company. You can stroke them gently, or settle them with a blanket instead.",
+      "file": "b53a7ae395d896ad.mp3",
+      "seconds": 7.33
+    }
+  ]
+}

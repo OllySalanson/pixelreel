@@ -1,0 +1,41 @@
+{
+  "engine": "speechify",
+  "voice": "imogen",
+  "clips": [
+    {
+      "text": "Noise-cancelling headphones make a second sound that fights the noise. The two sounds meet and cancel each other out.",
+      "file": "098bc8e6505afe7c.mp3",
+      "seconds": 7.3
+    },
+    {
+      "text": "A small microphone on your headphones listens to the noise around you. It sends what it heard to a chip inside.",
+      "file": "fc384a7023951636.mp3",
+      "seconds": 7.97
+    },
+    {
+      "text": "The chip flips that sound wave up and down, like ripples on a pond meeting and flattening each other. Now it has the mirror image.",
+      "file": "acb76960522e5c2d.mp3",
+      "seconds": 8.48
+    },
+    {
+      "text": "A speaker in the headphone plays that opposite sound very quickly. It reaches your ear just as the real noise does, and they cancel.",
+      "file": "6ed960a55642f02d.mp3",
+      "seconds": 8.14
+    },
+    {
+      "text": "Steady noises like a plane engine or train hum are easiest to predict and cancel. Sudden bangs and voices change too fast.",
+      "file": "d19ac996c8d5b4b7.mp3",
+      "seconds": 9.02
+    },
+    {
+      "text": "The earcups also block sound physically, like putting your hands over your ears. Together, you hear far less, though not complete silence.",
+      "file": "15818f4bc51d8fa0.mp3",
+      "seconds": 8.82
+    },
+    {
+      "text": "So it works by listening first, flipping the sound, then playing it back. That is why the hum fades when you switch it on.",
+      "file": "bd0db6e65904ee21.mp3",
+      "seconds": 8.01
+    }
+  ]
+}

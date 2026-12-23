@@ -1,0 +1,342 @@
+{
+  "format": "pixelreel/1",
+  "title": "How noise-cancelling works",
+  "transition": "fade",
+  "scenes": [
+    {
+      "title": "The answer",
+      "caption": "It fights noise with opposite sound.",
+      "say": "Noise-cancelling headphones make a second sound that fights the noise. The two sounds meet and cancel each other out.",
+      "picture": {
+        "type": "title",
+        "text": "NOISE-CANCELLING",
+        "sub": "Opposite sound cancels noise"
+      }
+    },
+    {
+      "title": "It listens first",
+      "caption": "A microphone hears the noise outside.",
+      "say": "A small microphone on your headphones listens to the noise around you. It sends what it heard to a chip inside.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "phones",
+            "is": "headphones",
+            "spot": "middle",
+            "label": "Headphones"
+          },
+          {
+            "id": "traffic",
+            "is": "car",
+            "spot": "right",
+            "label": "Traffic"
+          },
+          {
+            "id": "chip",
+            "is": "microchip",
+            "spot": "far-right",
+            "label": "Chip"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "traffic",
+            "to": "phones",
+            "cue": "listens to the noise",
+            "at": 2.2
+          },
+          {
+            "do": "wave",
+            "from": "phones",
+            "to": "chip",
+            "cue": "sends what it heard",
+            "at": 4.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "It flips the sound",
+      "caption": "The chip makes an opposite wave.",
+      "say": "The chip flips that sound wave up and down, like ripples on a pond meeting and flattening each other. Now it has the mirror image.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "phones",
+            "is": "headphones",
+            "spot": "left",
+            "label": "Headphones"
+          },
+          {
+            "id": "chip",
+            "is": "microchip",
+            "spot": "middle",
+            "label": "Chip"
+          },
+          {
+            "id": "wave",
+            "is": "sound-wave",
+            "spot": "right",
+            "label": "Sound wave"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "chip",
+            "cue": "chip flips that sound",
+            "at": 0.3
+          },
+          {
+            "do": "flow",
+            "from": "chip",
+            "to": "wave",
+            "cue": "mirror image",
+            "at": 6.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "It plays it back",
+      "caption": "The opposite sound meets the noise.",
+      "say": "A speaker in the headphone plays that opposite sound very quickly. It reaches your ear just as the real noise does, and they cancel.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "phones",
+            "is": "headphones",
+            "spot": "middle",
+            "label": "Headphones"
+          },
+          {
+            "id": "speaker",
+            "is": "speaker",
+            "spot": "right",
+            "label": "Speaker"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "crotchet",
+            "from": "speaker",
+            "to": "you",
+            "cue": "plays that opposite sound",
+            "at": 1.3
+          },
+          {
+            "do": "pulse",
+            "on": "phones",
+            "cue": "they cancel",
+            "at": 6.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "Steady noise fades",
+      "caption": "Steady drone cancels best of all.",
+      "say": "Steady noises like a plane engine or train hum are easiest to predict and cancel. Sudden bangs and voices change too fast.",
+      "picture": {
+        "type": "stage",
+        "place": "station",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "phones",
+            "is": "headphones",
+            "spot": "middle",
+            "label": "Headphones"
+          },
+          {
+            "id": "train",
+            "is": "train",
+            "spot": "right",
+            "label": "Train"
+          }
+        ],
+        "moves": [
+          {
+            "do": "flow",
+            "from": "train",
+            "to": "phones",
+            "cue": "train hum",
+            "at": 2.2
+          },
+          {
+            "do": "meter",
+            "on": "you",
+            "to": 0.3,
+            "cue": "are easiest to predict",
+            "at": 3.1
+          }
+        ]
+      }
+    },
+    {
+      "title": "Not total silence",
+      "caption": "The cups also block outside sound.",
+      "say": "The earcups also block sound physically, like putting your hands over your ears. Together, you hear far less, though not complete silence.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "middle",
+            "label": "You"
+          },
+          {
+            "id": "phones",
+            "is": "headphones",
+            "spot": "right",
+            "label": "Headphones"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "phones",
+            "cue": "block sound physically",
+            "at": 0.8
+          },
+          {
+            "do": "mark",
+            "on": "you",
+            "with": "tick",
+            "cue": "far less",
+            "at": 5.7
+          }
+        ]
+      }
+    },
+    {
+      "title": "Remember the trick",
+      "caption": "Listen, flip it, play it back.",
+      "say": "So it works by listening first, flipping the sound, then playing it back. That is why the hum fades when you switch it on.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "phones",
+            "is": "headphones",
+            "spot": "middle",
+            "label": "Headphones"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "phones",
+            "to": "you",
+            "cue": "listening first",
+            "at": 0.6
+          },
+          {
+            "do": "pulse",
+            "on": "phones",
+            "cue": "switch it on",
+            "at": 6.4
+          },
+          {
+            "do": "cheer",
+            "cue": "hum fades",
+            "at": 5.4
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "microchip": {
+      "rows": [
+        "..kkkkkkkkkkkkkk..",
+        "eekhhhhhhhhhhhhkee",
+        "..khwhhhhhhhhhhk..",
+        "eekhhhhhhhhhhhhkee",
+        "..khhhhhhhhhhhhk..",
+        "eekhhhhhhhhhhhhkee",
+        "..khhhhhhhhhhhhk..",
+        "eekhhhhhhhhhhhhkee",
+        "..khhhhhhhhhhhhk..",
+        "eekhhhhhhhhhhhhkee",
+        "..khhhhhhhhhhhhk..",
+        "..kkkkkkkkkkkkkk.."
+      ],
+      "colours": {
+        "h": "#33363d"
+      }
+    },
+    "crotchet": {
+      "rows": [
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        "...kkkkkk",
+        ".kkkkkkkk",
+        "kkkkkkkkk",
+        "kkkkkkkk.",
+        ".kkkkkk.."
+      ]
+    },
+    "sound-wave": {
+      "rows": [
+        "...........kk.........kk.",
+        "............kk.........kk",
+        "....kk.......kk.........k",
+        ".....kk.......k.........k",
+        "......k.......kk........k",
+        "..k...kk.......k........k",
+        "...k...k.......k........k",
+        "kk.k...k.......k........k",
+        "kk.k...k.......k........k",
+        "...k...k.......k........k",
+        "..k...kk.......k........k",
+        "......k.......kk........k",
+        ".....kk.......k.........k",
+        "....kk.......kk.........k",
+        "............kk.........kk",
+        "...........kk.........kk."
+      ]
+    }
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why does the Moon follow your car?",
+  "transition": "dissolve",
+  "scenes": [
+    {
+      "title": "It doesn't",
+      "caption": "It isn't following you at all.",
+      "say": "It isn't following you at all. The Moon is so far away that your movement barely changes where it looks.",
+      "picture": {
+        "type": "title",
+        "text": "THE MOON",
+        "sub": "Following your car?"
+      }
+    },
+    {
+      "title": "Very far away",
+      "caption": "Driving miles barely changes the distance.",
+      "say": "The Moon sits about 384,000 kilometres away, or 239,000 miles. Driving a few miles barely moves you closer or further.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "car",
+            "is": "car",
+            "spot": "left",
+            "label": "Your car"
+          },
+          {
+            "id": "moon",
+            "is": "moon",
+            "spot": "right",
+            "up": true,
+            "label": "The Moon"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "car",
+            "to": "middle",
+            "cue": "Driving a few miles",
+            "at": 4.2
+          }
+        ]
+      }
+    },
+    {
+      "title": "A far hill",
+      "caption": "Distant things seem to stay put.",
+      "say": "Think of a far hill from a moving bus. It stays almost in place, while street lamps whip past.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "bus",
+            "is": "bus",
+            "spot": "left",
+            "label": "Moving bus"
+          },
+          {
+            "id": "lamp",
+            "is": "street-lamp",
+            "spot": "right",
+            "label": "Street lamp"
+          },
+          {
+            "id": "hill",
+            "is": "hill",
+            "spot": "far-right",
+            "label": "Far hill"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "bus",
+            "to": "middle",
+            "cue": "from a moving bus",
+            "at": 1.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Near things rush",
+      "caption": "Close things change angle quickly.",
+      "say": "Nearby trees and houses rush past because they're close. Their angle changes fast, so they slip backwards.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "car",
+            "is": "car",
+            "spot": "far-left",
+            "label": "Your car"
+          },
+          {
+            "id": "tree",
+            "is": "tree",
+            "spot": "middle",
+            "label": "Tree"
+          },
+          {
+            "id": "house",
+            "is": "house",
+            "spot": "right",
+            "label": "House"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "car",
+            "to": "left",
+            "cue": "rush past",
+            "at": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "title": "Turning a corner",
+      "caption": "You turned, so the view changed.",
+      "say": "Turn a corner and the Moon seems to jump in the windscreen. You've turned, so you're looking a different way.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "car",
+            "is": "car",
+            "spot": "middle"
+          },
+          {
+            "id": "moon",
+            "is": "moon",
+            "spot": "left",
+            "up": true,
+            "label": "The Moon"
+          }
+        ],
+        "moves": [
+          {
+            "do": "spin",
+            "who": "car",
+            "cue": "Turn a corner",
+            "at": 0.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Everywhere you go",
+      "caption": "Walking or flying does the same.",
+      "say": "Walking, cycling or flying gives the same effect. Anything very far away keeps its direction while your view swings round.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "walker",
+            "is": "person",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "moon",
+            "is": "moon",
+            "spot": "right",
+            "up": true,
+            "label": "The Moon"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "walker",
+            "to": "middle",
+            "cue": "Walking, cycling or flying",
+            "at": 0.3
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "street-lamp": {
+      "rows": [
+        "...kkkkkk...",
+        "..kBBBBBBk..",
+        ".kBBBBBBBBk.",
+        "kkkkkkkkkkkk",
+        ".kyyyyyyyyk.",
+        "..kyywyyyk..",
+        "...kkkkkk...",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        ".....kk.....",
+        "....kkkk....",
+        "...kkkkkk..."
+      ]
+    },
+    "hill": {
+      "rows": [
+        "............kkk.......",
+        "...........kGGGk......",
+        "...........kGGGk......",
+        "............knk.......",
+        "........kkkkkkk.......",
+        ".....kkkggggggkkk.....",
+        "...kkgggggccgggggkk...",
+        "..kggggggccggggggggk..",
+        ".kgggGgggcccggggggGgk.",
+        ".kgggggggggcccgggggGk.",
+        "kggGggggggggcccggggGGk",
+        "kggggggggggccccgggGGGk",
+        "kkkkkkkkkkkkkkkkkkkkkk"
+      ]
+    }
+  }
+}
