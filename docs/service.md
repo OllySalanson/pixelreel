@@ -2616,8 +2616,8 @@ after (a bush for "bush country", iron filings for the paper under them); of the
 ones, three were called wrong by one reader who had passed them before. As the 61 were first written, both
 readers called 51 wrong: being told the pictures that fit had mended most of them. What is left is mostly
 what no picture shows (a laboratory's incubator, the plates of cartilage in a throat), and a person
-labelled as a thing (a boy as "Water
-gun"), which it leaves alone. Muse Ember names a near thing more often than Claude does, so it gains most.
+labelled as a thing (a boy as "Water gun"), which it leaves alone. Muse Ember's gained most; those were
+written before writers were told the pictures that fit, and none written since has been tried.
 
 ## The fact check
 
