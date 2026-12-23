@@ -1817,6 +1817,11 @@ describe('the service over HTTP', async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((t) => t.name), ['reel_format', 'make_reel', 'get_reel', 'get_reel_video', 'delete_reel']);
+    // Claude Code puts an answer over 50,000 characters in a file and shows Claude its first 2,000, unless the tool names a
+    // greater length (code.claude.com/docs/en/mcp): 6 of 15 reels were written without the guide (programmers F11, 23 Dec 2026)
+    const longest = formatGuide(['french', 'german', 'spanish', 'italian', 'portuguese', 'dutch'], Object.keys(NARRATORS)).length;
+    const room = tools[0]._meta['anthropic/maxResultSizeChars'];
+    assert.ok(longest * 1.2 < room && room <= 500_000, `the guide is ${longest} characters at its longest, and Claude Code shows ${room} of it`);
     for (const t of tools) {
       assert.ok(t.title && t.annotations.title, `${t.name} has a title`);
       assert.equal(typeof t.annotations.readOnlyHint, 'boolean', `${t.name} says if it only reads`);

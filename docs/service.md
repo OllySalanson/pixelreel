@@ -159,6 +159,8 @@ Read what it wrote, how many tries it took, and what it said to the person after
 - **One press where it can be.** The essentials are in `make_reel` itself, so Claude can write
   a good reel without calling `reel_format` first, and a first-timer has one fewer thing to
   allow. A reel that leaves out `"format"` is taken as `pixelreel/1` rather than sent back.
+- **The whole guide, in Claude Code too.** Claude Code shows Claude only the start of an answer over 50,000
+  characters, unless the tool says how much to show. The guide is about 71,000, so `reel_format` says so (`GUIDE_ROOM`).
 - **A short answer.** People who ask for a reel often find reading hard work, so the result
   asks Claude to answer in a line or two with the link, not to list the scenes, and not to
   keep checking: the player and the page wait by themselves.
