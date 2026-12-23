@@ -1,0 +1,89 @@
+# Visits the site in real browsers on GitHub's machine and hands back the films and
+# pictures, so nobody's own computer has to hold a browser. Started only by hand, by
+# scripts/visit.mjs, which says how to write a visit. The repository is public, so the
+# machine is free, and what it prints and hands back is there for anybody to read.
+name: Visit
+
+run-name: Visit ${{ inputs.script }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: The visit to run, .mjs or .sh, by its path on this branch
+        required: true
+        type: string
+      page:
+        description: What it visits, an address or a page on this branch by its path
+        default: https://pixelreel.pro
+        type: string
+      stand:
+        description: Visit this branch's own site, stood up here at no cost
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  # The browsers are the ones this version was made with: Chromium, Firefox and WebKit, which is Safari's.
+  PLAYWRIGHT_VERSION: 1.66.1
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Keep the browsers between visits
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ env.PLAYWRIGHT_VERSION }}-${{ runner.os }}
+      # Beside the checkout, not in it: a visit finds it by name, and the site's own packages stay as they are.
+      - name: Fetch the browsers
+        run: |
+          npm install --prefix .. --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          ../node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Stand the site up
+        if: inputs.stand
+        run: |
+          npm ci
+          node scripts/flow-stand.mjs 8790 > "$RUNNER_TEMP/stand.log" 2>&1 &
+          timeout 120 bash -c 'until curl -fsS -o /dev/null http://localhost:8790/; do sleep 1; done' || { cat "$RUNNER_TEMP/stand.log"; exit 1; }
+      - name: Visit
+        env:
+          SCRIPT: ${{ inputs.script }}
+          PAGE: ${{ inputs.stand && 'http://localhost:8790' || inputs.page }}
+        run: |
+          export VISIT_OUT="$RUNNER_TEMP/visit" VISIT_URL="$PAGE"
+          mkdir -p "$VISIT_OUT"
+          case "$PAGE" in
+            http://* | https://*) ;;
+            *)
+              test -f "$PAGE" || { echo "This branch has no page at $PAGE."; exit 1; }
+              python3 -m http.server 8791 --bind 127.0.0.1 > /dev/null 2>&1 &
+              timeout 20 bash -c 'until curl -fsS -o /dev/null http://127.0.0.1:8791/; do sleep 0.2; done'
+              VISIT_URL="http://127.0.0.1:8791/$PAGE"
+              ;;
+          esac
+          case "$SCRIPT" in
+            *.sh) bash -e "$SCRIPT" ;;
+            *) node "$SCRIPT" "$VISIT_URL" "$VISIT_OUT" ;;
+          esac
+      # A visit that failed half way still shows how far it got.
+      - name: Hand back the films and pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visit
+          path: ${{ runner.temp }}/visit
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 0
