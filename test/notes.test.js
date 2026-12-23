@@ -845,7 +845,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
-    for (const id of ['mynotes-paper', 'mynotes-cross']) parts[id] = { ...part(id), content: { firstElementChild: { cloneNode: () => part('drawn') } } };
+    for (const id of ['mynotes-paper', 'mynotes-cross', 'mynotes-link']) parts[id] = { ...part(id), content: { firstElementChild: { cloneNode: () => part('drawn') } } };
     parts['mynotes-box'].value = words;
     let executed = 0, settings = null;
     const was = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'localStorage', 'fetch', 'turnstile', 'navigator', 'location'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -1053,6 +1053,40 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         page.put();
       }
     }
+  });
+
+  // free-to-paying F7, 23 Dec 2026: where the browser button is asked to sign in, it opens the box with its page in it
+  it('puts the page the browser button hands over in the box, for a press, and takes it out of the address', async () => {
+    const { handedOver, startMaking } = await import('../site/js/notes.js');
+    const tea = 'https://example.com/tea?cup=1&sugar=2';
+    for (const [hash, kept, sent] of [
+      [`#make=${encodeURIComponent(tea)}`, [], [tea]],
+      [`#make=${encodeURIComponent(tea)}`, ['https://example.com/last-week'], [tea]],
+      [`#make=${encodeURIComponent(tea)}`, ['Say it simply'], [tea, 'Say it simply']],
+      ['#make=buy%20our%20tea', ['How do bees make honey?'], ['How do bees make honey?']]
+    ]) {
+      const asked = [], addresses = [];
+      const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); throw new TypeError('Failed to fetch'); } });
+      try {
+        Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null) });
+        globalThis.document.querySelector = () => null;
+        globalThis.localStorage.setItem('pixelreel-notes:make', JSON.stringify(kept));
+        Object.assign(globalThis.location, { hash });
+        Object.defineProperty(globalThis, 'history', { value: { replaceState: (state, title, to) => { addresses.push(to); } }, configurable: true, writable: true });
+        startMaking();
+        await new Promise((done) => { setTimeout(done, 5); });
+        assert.deepEqual(asked, [], 'nothing is made until Make it is pressed');
+        assert.deepEqual(addresses, sent[0] === tea ? ['/#make'] : [], 'opened again, it is not put back');
+        await page.press();
+        await new Promise((done) => { setTimeout(done, 20); });
+        assert.deepEqual(asked.map((body) => body.notes), [sent], `${hash} over ${kept}`);
+      } finally {
+        delete globalThis.history;
+        page.put();
+      }
+    }
+    assert.equal(handedOver('#make'), null);
+    assert.equal(handedOver('#make=javascript%3Aalert(1)'), null, 'a link, and nothing else');
   });
 
   // tabs hunt F8, 18 Dec 2026: a phone reloaded the tab, and the box came back with "what is in this picture" in it, no
