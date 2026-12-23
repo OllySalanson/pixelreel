@@ -115,7 +115,6 @@ export function startLines({ player, id, key, raw, local }) {
   const was = new Map();   // what each scene said before it was changed here, to put it back
   let reel = raw, open = null, told = null;   // told: the scene whose line was just changed, and the words that say so
   let unsent = () => false;   // whether the box holds words of theirs that nobody has been sent, or that are on their way
-  root.classList.add('can-change');
 
   const into = el('button', { className: 'reel-change', type: 'button' }, pencil(), el('span', { textContent: 'Change the words' }));
   const back = el('button', { className: 'reel-putback', type: 'button', textContent: 'Undo', hidden: true });
@@ -130,6 +129,7 @@ export function startLines({ player, id, key, raw, local }) {
   const mark = () => {
     const at = shown();
     row.classList.toggle('is-off', at === null);
+    root.classList.toggle('can-change', at !== null && !state().ended);   // the words of a scene: not what is said before Play, nor at the end
     back.hidden = at === null || !was.has(at);
     const words = told?.at === at ? told.words : '';
     if (says.textContent !== words) says.textContent = words;
@@ -243,7 +243,7 @@ export function startLines({ player, id, key, raw, local }) {
     const at = shown();
     start(at === null ? null : meantBy({ at, playing: state().playing, elapsed: player.player.elapsedMs, hand: performance.now() - hand }));
   });
-  player.words.addEventListener('click', (e) => { if (!root.classList.contains('is-full')) start(shown(), pressedWord(e)); });
+  player.words.addEventListener('click', (e) => { if (root.classList.contains('can-change') && !root.classList.contains('is-full')) start(shown(), pressedWord(e)); });
   back.addEventListener('click', async () => {
     const at = shown();
     if (at === null || !was.has(at)) return;
