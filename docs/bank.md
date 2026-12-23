@@ -129,9 +129,11 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
   with no Claude asked. Its label decides first, where that is a picture whose name or words
   hold the general one (a `planet` labelled "Earth" is `earth`, found by "planet earth");
   otherwise what the reel is about, where its title or first scene names the rest of one
-  kind's name, that word is a thing of its own, and no other such kind is named as often (a
-  `ball` in "How cricket is scored" is `cricket-ball`, sent as one too, but a `dog` in hot
-  weather is never a `hot-dog`). People, a label that names some other picture, and a
+  kind's name, that word is a thing of its own, the reel says the two together, in order
+  ("a cricket ball"), and no other such kind is named as often (a `ball` in "How cricket is
+  scored" is then `cricket-ball`, sent as one too, but a `dog` in hot weather is never a
+  `hot-dog`). Since 23 December 2026 both words said apart are not enough: "your card number"
+  had made a bank card a `number-card`, the five of diamonds. People, a label that names some other picture, and a
   picture the reel drew itself are left alone. The service's log says what gave way ("the
   kind the reel means, not a general picture: planet as earth"). A label naming a picture
   that is no kind of the thing changes nothing: "Lift" under a plane is the force, not a lift.
