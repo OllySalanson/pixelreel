@@ -8,7 +8,7 @@
 // Every look costs money, so the service runs it only where it has a credential for the Claude
 // API, with the stage switched on (PIXELREEL_PICTURES), and at most so many a day.
 import Anthropic from '@anthropic-ai/sdk';
-import { reelFromData } from '../src/format.js';
+import { reelFromData, sameTwice } from '../src/format.js';
 import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
 import { PEOPLE } from '../src/library.js';
@@ -104,7 +104,7 @@ const shows = (move, shown, id) => shown.by.some((by) => {
  * away: the format's own checks do that. `widthOf(text, size)` measures a label.
  */
 export function freeChecks(raw, { widthOf = (text, size) => text.length * size * LETTER, bank = null } = {}) {
-  const found = [], seen = new Map();
+  const found = sameTwice(raw), seen = new Map();
   (raw?.scenes ?? []).forEach((scene, i) => {
     const p = scene?.picture, where = `scene ${i + 1}`;
     if (p?.type !== 'stage' || !Array.isArray(p.things) || !Array.isArray(p.moves)) return;

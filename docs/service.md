@@ -2278,6 +2278,11 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   sideways, and Claude, seeing it afterwards, would make the whole reel a second time. The
   player still draws such a sprite as it is given, and a reel written for a visitor to the
   site (`/try`) is not sent back for it, as a second go there costs money and their time.
+- And it sends back a compare with one picture on both its cards (`sameTwice` in `src/format.js`): "Two folders" beside
+  "One folder", the same sheet of paper on each, compares nothing (23 Dec 2026). A reel written for
+  the website is not sent back for it: the critic is told, with its other free checks, and changes the picture in the look it
+  takes anyway, mostly to a small table of the two sides, as few such pairs have an icon each. Told, it mended 12 of 12; not
+  told, 0 of 6. The skill's `make-page.mjs` sends it back too.
 - Each caller (by connection: an IPv4 address, or an IPv6 address's /64, which a home or a
   phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
   a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,

@@ -52,6 +52,9 @@ describe('the free checks', () => {
     }
     raw.scenes[2].picture.things[1] = { id: 'x', is: 'car', spot: 'left', label: 'A very long label' };
     assert.ok(freeChecks(raw).some((f) => f.includes('too long to sit under')));
+    // told of it, the critic mended 12 of 12; asked only to look, 0 of 6 (programmers F9, 23 Dec 2026)
+    raw.scenes[1].picture = { type: 'compare', bad: { icon: 'document', label: 'Two folders' }, good: { icon: 'document', label: 'One folder' } };
+    assert.ok(freeChecks(raw).some((f) => f.startsWith('scene 2: both cards of the compare show the same picture (document)')));
   });
 
   it('find the faults that puzzled people in two live reels (bench/runs/puzzled): a sun on the grass, and an alarm\'s rings through its label', async () => {

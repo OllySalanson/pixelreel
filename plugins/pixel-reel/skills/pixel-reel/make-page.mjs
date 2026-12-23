@@ -9918,7 +9918,7 @@ __m['format.js'] = (() => {
 // a reel can be written by a tool, an AI agent or a web service and played safely, since
 // nothing in it ever runs. Every picture comes from the ready-made ones (pictures.js).
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-const { HAIRS, ICON_NAMES, PERSON_ICONS, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } = __m['pictures.js'];
+const { HAIRS, ICON_NAMES, PERSON_ICONS, personLook, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } = __m['pictures.js'];
 const { PALETTE } = __m['palette.js'];
 const { PEOPLE, THINGS, WEARS } = __m['library.js'];
 const { CAST, DRAWN_MAX, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, WEATHER } = __m['stage.js'];
@@ -9982,6 +9982,22 @@ function dataProblems(raw) {
     if (!/^scenes\[\d+\]\.draw$/.test(path)) problems.push(`${path}: a reel.json holds data only, not code`);
   }
   return problems;
+}
+
+/**
+ * Each compare in a reel.json (already parsed) whose two cards show the same picture, as plain sentences: "Two folders"
+ * beside "One folder", one sheet of paper on both, compares nothing (programmers F9, 23 Dec 2026). Two of one person icon
+ * differ where their skin or hair does. Not part of the format, so a reel made with one plays: it is for whoever writes a
+ * reel or looks it over, who can still change it.
+ */
+function sameTwice(raw) {
+  return (Array.isArray(raw?.scenes) ? raw.scenes : []).flatMap((scene, i) => {
+    const { type, bad, good } = scene?.picture ?? {};
+    if (type !== 'compare' || !bad?.icon || bad.icon !== good?.icon) return [];
+    if (JSON.stringify(personLook(bad, 0)) !== JSON.stringify(personLook(good, 1))) return [];
+    const table = JSON.stringify({ type: 'table', columns: ['Not this', 'This'], rows: [[bad.label, good.label]] });
+    return [`scene ${i + 1}: both cards of the compare show the same picture (${bad.icon}), so it compares nothing. Give each card an icon that pictures its own label. Where there is no such icon, do not make another stand for it: use a stage with what each side has on it, or a table with a heading for each side in the reel's own language ("Before" and "After" only where one became the other; ${TABLE_MAX.cell} letters at most in each), such as ${table}`];
+  });
 }
 
 /**
@@ -10218,7 +10234,7 @@ function reelSchema() {
   });
 }
 
-return { REEL_FORMAT, PICTURE_NOTES, reelFromData, parseReelJson, reelSchema };
+return { REEL_FORMAT, PICTURE_NOTES, sameTwice, reelFromData, parseReelJson, reelSchema };
 })();
 
 __m['timing.js'] = (() => {
@@ -10314,7 +10330,7 @@ function typedLength(text, elapsedMs, narrationMs) {
 return { GAP_MS, WORDS_PER_SECOND, MIN_SCENE_MS, countWords, estimateSpeechMs, narrationMs, speechWatchdogMs, timeline, locate, clockTime, TYPE_SHARE, TYPE_MIN_CPS, typedLength };
 })();
 
-const { parseReelJson } = __m['format.js'];
+const { parseReelJson, sameTwice } = __m['format.js'];
 const { clockTime, narrationMs, timeline } = __m['timing.js'];
 const [input, output] = process.argv.slice(2);
 if (!input) {
@@ -10334,9 +10350,11 @@ try {
   reel = parseReelJson(text);
 } catch (err) {
   if (!err.problems) throw err;
-  console.error('This reel has problems. Fix them all, then run this again:\n- ' + err.problems.join('\n- '));
-  process.exit(1);
+  stop('This reel has problems. Fix them all, then run this again:\n- ' + err.problems.join('\n- '));
 }
+// such a page would play, but whoever wrote the reel is here to mend it
+const slips = sameTwice(JSON.parse(text));
+if (slips.length) stop('This reel has problems. Fix them all, then run this again:\n- ' + slips.join('\n- '));
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const reelJson = JSON.stringify(JSON.parse(text)).replace(/</g, '\\u003c');
 const template = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'template.html'), 'utf8');
