@@ -148,7 +148,7 @@ describe('the free checks', () => {
   // 23 Dec 2026: the service hands the critic the bank it keeps drawings in, whose find is a promise. From 21 Dec every reel with a labelled
   // thing on its stage, 124 of 126 looked at, failed in the free checks, before Claude was asked, and nothing said so
   it('reach Claude with the bank the service really makes, and never stop a look by failing', async () => {
-    const oxen = fill({ format: 'pixelreel/1', title: 'How the alphabet began', scenes: [{ title: 'Ox', caption: 'A is an ox.', say: 'The first letter was a picture of an ox.', picture: { type: 'stage', place: 'plain', things: [{ id: 'ox', is: 'cow', spot: 'left', label: 'Ox' }], moves: [] } }] }, createBank()).raw;
+    const oxen = fill({ format: 'pixelreel/1', title: 'How the alphabet began', scenes: [{ title: 'Ox', caption: 'A is an ox.', say: 'The first letter was a picture of an ox.', picture: { type: 'stage', place: 'plain', things: [{ id: 'ox', is: 'cow', spot: 'left', label: 'Ox' }], moves: [{ do: 'pulse', on: 'ox', cue: 'an ox' }] } }] }, createBank()).raw;
     const client = standIn([{ faults: [], pictures: [] }, { faults: [], pictures: [] }]);
     const { critic } = await reelMakers({}, { store: new DiskStore(join(tmp, 'made')), client: () => client });
     await critic(oxen);
