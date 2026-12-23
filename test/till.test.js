@@ -205,6 +205,25 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(stripe.charges.length, 1);
   });
 
+  it('at the price our page says, never in another currency at a dearer rate, and with no Onelink, whatever Stripe\'s own settings say', async () => {
+    const jo = await person(), page = (go) => stripe.sessions.get(sessionOf(go));
+    assert.deepEqual(stripe.switches, { adaptive: true, link: true }, 'both switched on at Stripe');
+    const { go } = await jo.small();
+    const as = { price: { enabled: false }, wallets: { link: { display: 'never' } } }, of = ({ adaptive_pricing: price, wallet_options: wallets }) => ({ price, wallets });
+    assert.deepEqual(of(page(go)), as);
+    // nor for somebody who paid before, whose page is asked for as the customer Stripe has
+    const sub = await stripe.pay(sessionOf(go));
+    await settled();
+    Object.assign(sub, { status: 'canceled', ended_at: now / 1000 });
+    await stripe.tell('customer.subscription.deleted', sub);
+    const again = page((await jo.small()).go);
+    assert.equal(again.customer, sub.customer);
+    assert.deepEqual(of(again), as);
+    // said outright, in the words of Stripe's description of its API at the version asked for: left out, or misnamed, its settings would decide
+    const sent = stripe.asked.filter(({ what }) => what === 'POST checkout/sessions').map(({ given }) => String(formOf({ adaptive_pricing: given.adaptive_pricing, wallet_options: given.wallet_options })));
+    assert.deepEqual(sent.map(decodeURIComponent), Array(2).fill('adaptive_pricing[enabled]=false&wallet_options[link][display]=never'));
+  });
+
   it('or by Stripe\'s message, if they never come back; a message that comes twice, or late, changes nothing', async () => {
     const jo = await person(), sub = await stripe.pay(sessionOf((await jo.small()).go));
     await settled();
