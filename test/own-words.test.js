@@ -37,7 +37,7 @@ describe('a few words that may be somebody\'s own', () => {
     await write(notes(RETURNS));
     await write(notes('Why is the sky blue?'));
     await write(notes(`${RETURNS}\n${BIKES}`));
-    assert.match(requestOf(client), /Decide first which of two things the visitor gave\..*Of words of their own: It is material to explain: .*add no facts of your own.*give no reason, cause, choice, promise, example, part or step that is not in it.*its rules are never small print.*Add "own" to the reel/s);
+    assert.match(requestOf(client), /Decide first which of two things the visitor gave\..*Of words of their own: It is material to explain: .*add no facts of your own.*give no reason, cause, choice, promise, example, part, step or sum that is not in it.*Saying it in plain words is no addition.*its rules are never small print.*never say what day or time it is now.*Add "own" to the reel/s);
     assert.doesNotMatch(requestOf(client, 1), /Decide first which|add no facts|"own"/, 'a question is asked for exactly as it was');
     assert.match(requestOf(client, 2), /Of the writing: It is material to explain: .*give no reason, cause, choice/s, 'what runs to more than a line is somebody\'s writing for certain');
     assert.doesNotMatch(requestOf(client, 2), /Decide first which/, 'so nobody is asked which it is');
