@@ -368,3 +368,26 @@ describe('the page a line is changed on', () => {
     await assert.rejects(sendLine(mine, line, { ask: async () => { throw new TypeError('offline'); }, online: () => false }), (err) => err.message.length > 10 && !/offline'/.test(err.message));
   });
 });
+
+// 23 Dec 2026: the key came with its reel, and moved everything under the words down; and on a 1366 x 768 laptop's page, about 650 tall, what it says
+// once a line is changed made the player too tall, and the box fell from beside the reel to a screen further down
+describe('the room Change the words takes', () => {
+  const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+
+  it('is there before the key is, as tall, and is all that a small laptop is asked for', () => {
+    assert.match(css, /\nhtml\[data-made\] \.watch \.reel:not\(\.is-full, \.is-sorry\) > \.reel-cap:not\(:has\(> \.reel-change-row\)\)::after \{ content: ''; grid-column: 1 \/ -1; height: var\(--tall\); margin-bottom: calc\(var\(--under\) \* -1\); \}/);
+    assert.match(css, /\n\.reel-change-row \{ [^\n]*margin-bottom: calc\(var\(--under\) \* -1\); \}/);
+    assert.match(css, /\n\.reel-change, \.reel-putback \{ [^\n]*min-height: var\(--tall\);/);
+    const [, under] = /\n\.reel-cap \{ --under: calc\(([\d.]+)rem - var\(--snug, 0px\) \/ 3\); --tall: 2\.75rem; \}/.exec(css);
+    const [, tall] = /@media \(hover: hover\) and \(pointer: fine\) \{ \.reel-cap \{ --tall: ([\d.]+)rem; \} \}/.exec(css), [, row] = /html\[data-made\] \.watch-in \{ --row: ([\d.]+)rem; \}/.exec(css);
+    assert.equal(Math.round((tall - under) * 100), Math.round(row * 100));
+    assert.match(css, new RegExp(`\\n\\.reel-cap \\{ [^\\n]*calc\\(${under}rem - var\\(--snug, 0px\\) / 3\\); \\}`), 'the room under the words, which it lies over');
+  });
+
+  it('is no more on a computer once a line is changed: what it says is on the line of its keys', () => {
+    const [, told] = /@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n( {2}html:not\(\[data-short\]\) \.reel-change-row\.is-told[\s\S]*?)\n\}/.exec(css);
+    assert.match(told, /\.is-told > \.reel-change-says \{ grid-area: 1 \/ 2;/);
+    assert.match(told, /\.is-told > \.reel-putback \{ grid-area: 1 \/ 3; \}/);
+    assert.doesNotMatch(told, /display: none/, 'the pencil keeps its name for whoever has the page read to them');
+  });
+});
