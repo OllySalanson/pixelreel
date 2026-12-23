@@ -27,7 +27,7 @@ describe('a thing gone another colour', () => {
 
   it('is told by the colour in a name, however it is written', () => {
     assert.deepEqual(colourIn('Yellow leaf'), { colour: 'yellow', word: 'yellow', rest: 'leaf' });
-    assert.deepEqual(['dark-brown banana', 'reddish leaves', 'rusty spanner', 'gray hair'].map((name) => Object.values(colourIn(name))), [['brown', 'brown', 'banana'], ['red', 'reddish', 'leaves'], ['brown', 'rusty', 'spanner'], ['grey', 'gray', 'hair']]);
+    assert.deepEqual(['dull dark-brown banana', 'reddish leaves', 'rusty spanner', 'gray hair'].map((name) => Object.values(colourIn(name))), [['brown', 'brown', 'banana'], ['red', 'reddish', 'leaves'], ['brown', 'rusty', 'spanner'], ['grey', 'gray', 'hair']]);
     assert.deepEqual(['leaf', 'orange', 'Butter side down', undefined, 7].map(colourIn), [null, null, null, null, null]);
   });
 });
