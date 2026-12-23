@@ -118,6 +118,20 @@ describe('putting a page together', () => {
     }
   });
 
+  it('tells somebody in Claude Code the one line that adds it, on the page and in the README, and the README\'s plugin fetches only the plugin', () => {
+    // the programmer who read the blog, 23 Dec 2026: the site never said Claude Code, and the README's one line for it fetched
+    // the whole project, 49 MB in 86 seconds, for the reel with no recorded voice
+    const line = (at) => `claude mcp add --transport http --scope user pixelreel ${at}/mcp`;
+    const words = (name) => html[name].replace(/<wbr>/g, '');
+    assert.ok(words('claude').includes(`<code class="address" id="code-line">${line('https://reels.example')}</code>`), 'the service\'s own address');
+    assert.match(html.claude, /<button [^>]*data-copy="#code-line" data-says="#code-said"[^>]*>Copy the line<\/button>/);
+    assert.match(html.claude, /<a href="#claude-code">[^<]+<\/a>[\s\S]*<li id="claude-code"/, 'and the first step says where it is');
+    const readme = readFileSync(root('README.md'), 'utf8');
+    assert.ok(readme.includes(line('https://pixelreel.pro')));
+    for (const [add] of readme.matchAll(/plugin (?:marketplace add|install [^\n]*--marketplace) ?OllySalanson\/pixelreel[^\n]*/g)) assert.match(add, /--sparse \.claude-plugin plugins/, add);
+    assert.ok(readme.includes('claude plugin marketplace add OllySalanson/pixelreel --sparse .claude-plugin plugins\nclaude plugin install pixel-reel@pixelreel'));
+  });
+
   it('offers a plain page as a reel, straight under its heading, when it has one', () => {
     assert.match(html.privacy, /<h1>Privacy<\/h1>\n<p class="doc-reel"><button class="btn btn-reel" type="button" data-reel="site-privacy">Make a pixel reel about this<\/button><button /);
     assert.match(html.terms, /data-reel="site-terms"/);
@@ -940,6 +954,18 @@ describe('making a reel starts on the home page', () => {
     assert.match(html.press, /<p>Pixel Reel is a free add-on for Claude\. Ask Claude to explain something, such as a letter, an article or a plan, and it comes back as a pixel reel: /);
     assert.match(html.press, /<dt>What you need<\/dt><dd>Claude\. Any plan, the free one included\.<\/dd>/);
     for (const page of [here, html.press]) assert.doesNotMatch(page, /\{\{press/);
+  });
+
+  it('says who can add it at work wherever it says it works on every Claude plan', () => {
+    // programmers F6, 23 Dec 2026: on a Team or Enterprise plan only whoever runs Claude there can add a connector
+    // (support.claude.com, "Get started with custom connectors using remote MCP"), so everybody else could not do the steps
+    const claims = ['site/pages/claude.html', 'docs/service.md'].flatMap((file) => {
+      const words = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+      return [...words.matchAll(/works? on every Claude plan/g)].map(({ index }) => [file, words.slice(index, index + 180)]);
+    });
+    assert.equal(claims.length, 3, 'the page, what a search shows of it, and the docs');
+    for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
+    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /Claude at work\?<\/strong>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
   });
 
   it('says Pixel Reel is open to everyone, never by invitation, on every page', () => {

@@ -9046,7 +9046,8 @@ function dotted(px) {
  * for work done, after a "not" that has something before it, and not by the "not" alone.
  */
 const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|sent|signed|merged|fixed|released|deployed|reviewed|measured|confirmed|proven|answered|paid|found';
-const NOT_DONE = new RegExp(`(?<!^(?:do|does|please|must|should))\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
+const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
+const NOT_DONE = new RegExp(`^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
 function list(t, px, p) {
   const { W, H } = px;

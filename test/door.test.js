@@ -2007,8 +2007,13 @@ describe('a new reel through the front door', () => {
       await new Promise((ok) => service.listen(0, '127.0.0.1', ok));
       try {
         const there = `http://127.0.0.1:${service.address().port}`;
-        const said = await Promise.all(Array.from({ length: people }, async (_, n) => (await fetch(`${there}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-reel-check': token(), 'x-forwarded-for': `198.18.${people}.${n}` }, body: JSON.stringify({ about: `tea ${n}` }) })).status));
-        await service.written();
+        const ask = async (n) => (await fetch(`${there}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-reel-check': token(), 'x-forwarded-for': `198.18.${people}.${n}` }, body: JSON.stringify({ about: `tea ${n}` }) })).status;
+        // over the day, eight at a time: more at one moment than the service writes at once (AT_ONCE and its queue) are told it is busy
+        const said = [];
+        while (said.length < people) {
+          said.push(...await Promise.all(Array.from({ length: Math.min(8, people - said.length) }, (_, i) => ask(said.length + i))));
+          await service.written();
+        }
         return said.filter((status) => status === 200).length;
       } finally { service.close(); service.closeAllConnections(); }
     };

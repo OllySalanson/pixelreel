@@ -403,7 +403,7 @@ describe('a reel and the bank', () => {
 
     it('shows a cricket ball, sent as one too, in a reel about cricket that names a ball', () => {
       // 18 Dec 2026: a reel on how cricket is scored bowled a black and white football at the batter
-      const given = asked('How cricket is scored', 'Cricket is scored in runs, and the side with more runs wins.',
+      const given = asked('How cricket is scored', 'Cricket is scored in runs, and hitting the cricket ball is how to get them.',
         stage([{ id: 'b', is: 'man', spot: 'left', label: 'Bowler' }, { id: 'ball', is: 'ball', spot: 'middle', label: 'Ball' }, { id: 'w', is: 'cricket-stumps', spot: 'right', label: 'Wicket' }],
           [{ do: 'send', what: 'ball', from: 'b', to: 'w', cue: 'goes on' }]),
         stage([{ id: 'b', is: 'woman', spot: 'left', label: 'Batter' }, { id: 'f', is: 'fence', spot: 'right', label: 'Boundary' }],
@@ -415,6 +415,23 @@ describe('a reel and the bank', () => {
         'a bowler is still a man, and a hat no bowler hat: a person is never made a thing, and a hat is no kind the reel is about');
       assert.deepEqual(raw.scenes[1].picture.things.map((th) => th.label), ['Bowler', 'Ball', 'Wicket']);
       assert.ok(reelFromData(raw));
+    });
+
+    it('leaves it alone where the reel says both words but never together, in order: a card number is no number card', () => {
+      // 23 Dec 2026: "your card number stays hidden" made a bank card the five of diamonds, and "water" in a reel on microwaves, on the live site, made hot food a dog's bowl
+      for (const [say, is, label] of [
+        ['You tap your bank card on the machine and it pays.', 'card', 'Your card'],
+        ['You tap your bank card and your card number stays hidden.', 'card', 'Your card'],
+        ['How do I get a new PIN number for my card?', 'card', 'Your bank card'],
+        ['A microwave heats the food.', 'clock', 'Two minutes'],
+        ['A microwave heats the water in food.', 'clock', 'Two minutes'],
+        ['A kettle boils water.', 'clock', 'Three minutes'],
+        ['Your birthday is a good day to plant a tree.', 'card', 'From Gran'],
+        ['Microwaves shake the water in food.', 'bowl', 'Hot food'],
+        ['A camera takes 24 pictures a second.', 'car', 'Car'],
+        ['It boils the water. Clocks count the minutes.', 'clock', 'Two minutes']   // nor across the end of a sentence
+      ]) assert.deepEqual(fill(asked('A question', say, stage([{ id: 'a', is, spot: 'left', label }])), real).narrowed, [], say);
+      assert.deepEqual(fill(asked('A question', 'The Egyptians told the time by water, with a water clock.', stage([{ id: 'a', is: 'clock', spot: 'left', label: 'Time' }])), real).narrowed, ['clock as water-clock']);
     });
 
     it('leaves a general picture alone where the reel names no one kind of it, or a word that is no thing of its own', () => {
@@ -429,7 +446,7 @@ describe('a reel and the bank', () => {
       assert.deepEqual(shown(fill(later, real).raw), [['ball']], 'a kind named only once, after the start, is not what the reel is about');
       assert.deepEqual(shown(fill(asked('Why do dogs pant in hot weather?', 'Dogs pant to cool down when it is hot.', stage([{ id: 'd', is: 'dog', spot: 'left', label: 'Dog' }])), real).raw), [['dog']],
         'a dog in hot weather is no hot dog: "hot" is no thing of its own');
-      assert.deepEqual(shown(fill(asked('Cricket and tennis', 'Cricket is scored in runs. Cricket is older than tennis.', stage(ball)), real).raw), [['cricket-ball']], 'the kind named most, where one is');
+      assert.deepEqual(shown(fill(asked('Cricket and tennis', 'Cricket is scored in runs. A cricket ball is harder than a tennis ball, and cricket is older.', stage(ball)), real).raw), [['cricket-ball']], 'the kind named most, where one is');
       assert.deepEqual(shown(fill(asked('How cricket is scored', 'Cricket is scored in runs.', stage([{ id: 'g', is: 'goal', spot: 'right', label: 'Wickets' }, { id: 'b', is: 'ball', spot: 'left', label: 'Football' }])), real).raw), [['goal', 'ball']],
         'a label that names another picture, which is no kind of it, leaves it as the writer named it');
     });
