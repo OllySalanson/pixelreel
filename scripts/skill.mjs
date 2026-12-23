@@ -32,7 +32,7 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 `;
 
-const RUN = `const { parseReelJson } = __m['format.js'];
+const RUN = `const { parseReelJson, sameTwice } = __m['format.js'];
 const { clockTime, narrationMs, timeline } = __m['timing.js'];
 const [input, output] = process.argv.slice(2);
 if (!input) {
@@ -52,9 +52,11 @@ try {
   reel = parseReelJson(text);
 } catch (err) {
   if (!err.problems) throw err;
-  console.error('This reel has problems. Fix them all, then run this again:\\n- ' + err.problems.join('\\n- '));
-  process.exit(1);
+  stop('This reel has problems. Fix them all, then run this again:\\n- ' + err.problems.join('\\n- '));
 }
+// such a page would play, but whoever wrote the reel is here to mend it
+const slips = sameTwice(JSON.parse(text));
+if (slips.length) stop('This reel has problems. Fix them all, then run this again:\\n- ' + slips.join('\\n- '));
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const reelJson = JSON.stringify(JSON.parse(text)).replace(/</g, '\\\\u003c');
 const template = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'template.html'), 'utf8');

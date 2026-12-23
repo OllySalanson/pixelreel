@@ -171,7 +171,7 @@ picture: { type: 'flow', items: [{ icon: 'person', label: 'You ask' }, { icon: '
 ```
 
 **compare**: two cards side by side, the one to avoid (with a cross) and then the one to
-choose (with a tick). Both need an `icon` and a `label`.
+choose (with a tick). Both need an `icon` and a `label`, and a picture each: one icon on both compares nothing.
 
 ```js
 picture: { type: 'compare', bad: { icon: 'document', label: 'A long letter' }, good: { icon: 'computer', label: 'A pixel reel' } }
