@@ -188,16 +188,23 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 .top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-place, .top-make) { padding-inline: 0.25rem; }
 .top-menu { display: none; }
 .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
-/* The free account (door.js), where the front door is on: a person, and a tick beside them once signed in. It goes as the
-   links do, and the Menu key comes in their place, which holds it, so one way to it is always in sight: in the menu alone,
-   a computer never showed it, and nobody signed in there could sign out or close their account (access hunt F1, 18 Dec 2026) */
+/* The account (door.js), where the front door is on: Sign in, in words, at every width, and once signed in a person with a
+   tick on them (data-account, boot.js). Where the Menu key comes, on a phone, the country gives it its place, being in the menu
+   too, and it lets go of its picture; last of all its words go, and the picture is back. In the menu alone, a computer never showed it, and nobody signed in there could sign out
+   or close their account (access hunt F1, 18 Dec 2026) */
 .top-account { position: relative; display: inline-flex; min-width: 2.75rem; white-space: nowrap; }
-.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-account { display: none; }
+:root[data-door] .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-place { display: none; }
+:root:not([data-account="in"]) .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"]) .top-account .px { display: none; }
+.top-in[data-tight="9"] .top-account .account-out { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the biggest letters on the smallest phone: the person alone, its words still read aloud */
+.top-in[data-tight="9"] { gap: 0; }
+.top-in[data-tight="9"] > * { letter-spacing: normal; }
+.top-in[data-tight="9"] .top-account { min-width: 44px; }   /* a finger's width, however big the letters */
+.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-account { padding-inline: 0.25rem; }
 .top-account .px { flex: none; width: 1.5rem; height: auto; }
-/* the tick lies on the person's shoulder, so the key is as wide signed in as not, and the bar boot.js fitted still fits */
+/* the tick lies on the person's shoulder */
 .top-account .account-tick { position: absolute; right: 0.3rem; bottom: 0.35rem; display: flex; }
 .top-account .account-tick .px { width: 1rem; }
-[data-open="account"]:not([data-in]) .account-in, [data-open="account"][data-in] .account-out { display: none; }
+:root:not([data-account="in"]) [data-open="account"] .account-in, :root[data-account="in"] [data-open="account"] .account-out { display: none; }
 /* The country reels are made for (place.js): a picture of the world and the country's short name, UK, France, Scotland,
    which the button's name (Your country: United Kingdom. Change it) says whole. A little smaller where there is less room,
    Make's size on a phone, and then the name alone */
@@ -406,6 +413,13 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel:not(.keys-under) .reel-end [data-again] { display: none; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
+/* where its maker has an ending of their own (ending.mjs): their logo, on a white card but for one made for the dark, their name
+   and their address, as at the end of the video, smaller on a phone, so that the buttons under them still show */
+.reel-by { display: grid; justify-items: center; gap: 0.25rem; max-width: 100%; margin-bottom: 0.4rem; color: var(--cream); overflow-wrap: anywhere; }
+.reel-by img { max-width: min(14rem, 60vw); max-height: 5.5rem; padding: 0.4rem; background: #ffffff; }
+.reel-by img.is-light { padding: 0; background: none; }
+.reel-by strong { font: 1.75rem/1.1 var(--pixel); }
+.reel-by span { font-size: 1.0625rem; }
 /* what to do next side by side, the first gold, where they fit; Play again under them */
 .reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
@@ -1122,23 +1136,22 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 @media (max-height: 60rem) { .watch { padding-top: 1.75rem; } }
 @media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
-/* On a computer's screen with only just the height for the player, up to a rem and a half of the room over and under its words
-   and under its buttons is given up (--snug), as much as the screen is short of what the player needs in the letters chosen
-   (--need, and --name for a very long name). Without it, from 640 to 652 tall with the usual letters, the page was drawn with the box beside the reel, as
-   boot.js says of a screen that tall, and as the reel came the player was measured (fitScreen, player.js), found 12 pixels
-   too tall, and put its words beside its picture and the box a screen further down: a 1366 x 768 laptop's page is about 650
-   tall (23 Dec 2026). The rule in boot.js and --need are never further apart than this can give (test/site.test.js). A
-   longer name, the reel's or a scene's, took a second line, 37 pixels more, and moved it at up to 688 tall: with less than
-   the height for that, names are in letters as big as the time's beside them, and on one line (--less, all of it or none).
-   Said here, before anything is drawn, so nothing moves */
+/* On a computer's screen with only just the height for the player, the names under its picture, the reel's and its scenes', are
+   in letters as big as the time's beside them (--less, all of it or none), and what it is still short of what the player needs
+   in the letters chosen (--need, and --name more for a very long name) is taken from the room over and under its words and
+   under its buttons (--snug). Without it the page was drawn with the box beside the reel, as boot.js says from 640 tall with
+   the usual letters, and as the reel came the player was measured (fitScreen, player.js), found 12 pixels too tall, or 49
+   with a name on two lines, and put its words beside its picture and the box a screen further down: at up to 652 tall, or
+   688, where a 1366 x 768 laptop's page is about 650 (23 Dec 2026). The rule in boot.js and --need are never further apart
+   than the room can give (test/site.test.js). Said here, before anything is drawn, so nothing moves */
 @media (min-width: 62rem) and (orientation: landscape) {
-  .watch-in { --need: 40.75rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) - 100svh, 1.5rem); --less: clamp(0rem, (var(--need) + 2.4rem - 100svh) * 100, 0.625rem); }
-  html[data-space="2"] .watch-in { --need: 41.5rem; }
-  html[data-space="3"] .watch-in { --need: 44rem; }
+  .watch-in { --need: 40.1rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) - 100svh, 1rem); --less: clamp(0rem, (var(--need) + 3.1rem - 100svh) * 100, 0.625rem); }
+  html[data-space="2"] .watch-in { --need: 40.85rem; }
+  html[data-space="3"] .watch-in { --need: 43.35rem; }
   html[data-font="opendyslexic"] .watch-in { --need: 45.5rem; }
-  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 47rem; }
+  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 46.35rem; }
   html[data-font="opendyslexic"][data-space="3"] .watch-in { --need: 48rem; }
-  html[data-named="long"] .watch-in { --name: 2.4rem; }
+  html[data-named="long"] .watch-in { --name: 1.65rem; }
   html[data-short] .watch-in { --snug: 0px; --less: 0rem; }   /* with its words beside its picture it has the room */
 }
 /* On a computer's screen too short for a reel's player one part under another, its buttons under the screen's foot in the
@@ -1613,6 +1626,23 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 .mynotes-again .btn { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.3rem 0.8rem; font-size: 1rem; }
 .mynotes-again-says { flex-basis: 100%; max-width: none; font-weight: 700; color: var(--box-mark); }
 .mynotes-again-says:empty { display: none; }
+/* While there is nothing to play yet, what whoever asked for it asked, and what the reel will do for them, in place of the box
+   that asks more about it, which comes as the reel starts to play. Beside the player it lies over the box, there out of sight, so
+   nothing moves; on a phone it stands straight under the player, where Send it and the rest come once it plays (that room was kept
+   empty, and pushed the box off the screen). Its words come all at once, as the page's script knows the question (waitSide, notes.js) */
+.mynotes-wait { display: none; }
+html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { display: flex; flex-direction: column; gap: 0.75rem; }
+html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }
+.mynotes-wait:not([data-said]) > * { visibility: hidden; }
+@media screen and (width < 62rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
+@media (min-width: 62rem) {
+  html[data-made]:not([data-short]) .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { position: absolute; inset: 0; padding: 1rem 1.25rem 1.25rem; overflow-y: auto; }
+}
+.mynotes-wait-asked { max-width: none; font-size: 1.5rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+.mynotes-wait-asked[hidden] { display: none; }
+.mynotes-wait > ul { display: grid; gap: 0.75rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.mynotes-wait li { display: flex; align-items: center; gap: 0.75rem; font-size: 1.125rem; line-height: 1.35; }
+.mynotes-wait li > .px { flex: none; width: 2rem; height: auto; }
 
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
 .walk { display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }
@@ -1761,19 +1791,29 @@ dialog { color: var(--ink); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 { min-width: calc(1.125rem * 5.4); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 > span { font-size: min(1.4rem, 100cqi / 5.4); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
-/* The free account panel, where the front door is on (door.js): Continue with Google, an email to send and the number from
-   it, as Your country's line to write in; once signed in, who, Sign out and Close account. Labels and buttons only. */
-.account .comfort-in { gap: 1.25rem; }
-.account-ways, .account-in { display: grid; gap: 1.25rem; }
-.account-ways[hidden], .account-in[hidden], .account-form[hidden], .account-check[hidden] { display: none; }
-.account-google { justify-self: stretch; text-align: center; }
+/* The account panel, where the front door is on (door.js, service/joining.mjs): a button for each company, white on every
+   paper with the company's own mark as it gives it out, all as big as each other; or an email to send and the number from it,
+   as Your country's line to write in, and what joining is, small, under them. Once signed in, who, Sign out and Close account */
+.account { --box-ink: var(--ink); --box-mark: var(--ink); --box-well: #ffffff; --box-lit: var(--tint); }
+html[data-paper="night"] .account { --box-ink: var(--cream); --box-mark: var(--gold); --box-well: var(--night); --box-lit: var(--dusk); }
+.account .comfort-in { gap: 1rem; }
+.account-ways, .account-in { display: grid; gap: 1rem; }
+:is(.account-ways, .account-in, .account-form, .account-check, .account-companies, .account-joining)[hidden] { display: none; }
+#account-title:focus { outline: none; }   /* only for a screen reader to begin at */
+.account-companies { display: grid; gap: 0.35rem; }
+.btn.join-way { --bg: #ffffff; --lip: #c9c4a3; --fg: #1f1f1f; justify-content: flex-start; gap: min(0.9rem, 4.3cqi); min-height: 3.25rem; padding-inline: min(1.1rem, 5.3cqi); margin-bottom: calc(var(--u) * 2.5); font-size: min(1.125rem, 8cqi); text-align: left; }   /* Microsoft on one line, however big the letters and small the phone */
+.join-mark { flex: none; width: 1.5rem; height: 1.5rem; }
+.join-or { display: flex; align-items: center; gap: 0.75rem; margin: 0.1rem 0 -0.35rem; max-width: none; font-weight: 500; color: var(--ink-soft); }
+.join-or::before, .join-or::after { content: ''; flex: 1; height: calc(var(--u) / 2); background: var(--tint-line); }
+.account-news { margin: 0; }
+.join-small { margin: 0.25rem 0 0; max-width: none; font-size: 1rem; line-height: 1.5; color: var(--ink-soft); }
 .account-form { display: grid; gap: 0.75rem; }
 .account-form label { font-weight: 700; font-size: 1.125rem; }
 .account-field { box-sizing: border-box; min-height: 2.75rem; margin: var(--u); width: calc(100% - 2 * var(--u)); padding: 0.4rem 0.75rem; font: 500 1.125rem/1.3 var(--font); letter-spacing: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 0;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .account-field:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
 .account-digits { width: calc(8ch + 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.2em; }
-.account-form .btn { justify-self: start; }
+.account-form > .btn { justify-self: stretch; }
 .account-who { margin: 0; font-weight: 700; font-size: 1.125rem; overflow-wrap: anywhere; }
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
@@ -1789,6 +1829,13 @@ dialog { color: var(--ink); }
 .till-pay h3:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; }
 .till-seller { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+/* a line of its own on a plan's key */
+.till-plan > .till-whole { flex-basis: 100%; }
+/* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
+   typed, so that the line being typed in stays where it is as the picture comes */
+.own-end .account-field + .account-buttons { margin-top: 0.5rem; }
+.own-end canvas { display: block; width: 100%; max-width: 24rem; height: auto; }
+.own-end canvas[hidden] { display: none; }
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
 .mynotes-check[hidden] { display: none; }
@@ -2047,7 +2094,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 @media (max-width: 68rem) {
   .top-nav { display: none; }
   .top-menu { display: inline-flex; }
-  .top-account { display: none; }   /* the menu holds it */
   .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* in one column, Reelie stands under the last of the words, at the foot of the top of the home page: 16 more pixels
@@ -2142,6 +2188,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-end { padding: 0.5rem 0.75rem; }
   .reel-end p { margin-bottom: 0.15rem; font-size: 1.625rem; }
   .reel-end .btn { width: auto; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
+  .reel-by { gap: 0.1rem; margin-bottom: 0.15rem; }
+  .reel-by img { max-height: 3.25rem; padding: 0.25rem; }
+  .reel-by strong { font-size: 1.375rem; }
+  .reel-by span { font-size: 1rem; }
   .reel-then { width: max-content; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .specimen-cap { padding-inline: 0.9rem; }

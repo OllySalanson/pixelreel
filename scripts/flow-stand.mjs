@@ -42,12 +42,12 @@
 // PIXELREEL_FLOW_DOOR=1 has the front door on (service/door.mjs), as it is switched on: the robot check with Cloudflare's
 // published test keys (its script loaded from Cloudflare, and its siteverify asked, which with a test key passes, costs
 // nothing and needs no account; PIXELREEL_FLOW_DOOR_KEY=asks has it want a press first, =blocks never pass), accounts in
-// memory, each sign-in email written in the log, and Continue with Google answered by a stand-in on the next port up,
-// where any address may be typed. Its allowances are live's settings, PIXELREEL_REELS_WITHOUT_ACCOUNT (here 1/day unless
+// memory, each sign-in email written in the log, and Continue with Google, Facebook and Microsoft answered by a stand-in on the
+// next port up, where any address may be typed, or none, and Cancel pressed. Its allowances are live's settings, PIXELREEL_REELS_WITHOUT_ACCOUNT (here 1/day unless
 // set), PIXELREEL_REELS_PLAN_FREE (3/day), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
 // PIXELREEL_FLOW_TILL=1, with it, has the till on too (service/till.mjs), against a pretend Stripe two ports up that takes no
 // money (scripts/stripe-stand-in.mjs), whose page to pay on asks only whether the card pays or is refused. Its plans are made
-// up unless PIXELREEL_PLANS says others. Its /month
+// up unless PIXELREEL_PLANS says others, the big one with an ending of its payer's own, and the day's stop £20. Its /month
 // ends the month of everybody who pays, and asks their cards for the next. PIXELREEL_FLOW_TILL=stripe asks Stripe itself, with
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
@@ -187,6 +187,7 @@ const limits = {
 const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
+let companies = null;   // the page the companies to sign in with stand in on (frontDoor)
 const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
 const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
 // the things to try, made before the stand opens (about 20 seconds, for all of them) and without its waits, so that a press of one plays at once: by the
@@ -200,44 +201,49 @@ if (readied !== '0') {
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }
 server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
-const stop = async () => { server.close(); door?.google?.server?.close(); door?.till?.pages?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
+const stop = async () => { server.close(); companies?.close(); door?.till?.pages?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 
-/** The front door, as it is switched on, with Cloudflare's test keys and stand-ins for the database, the email and Google (PIXELREEL_FLOW_DOOR=1). */
+/** The front door, as it is switched on, with Cloudflare's test keys and stand-ins for the database, the email and the companies to sign in with (PIXELREEL_FLOW_DOOR=1). */
 async function frontDoor() {
-  const { AccountError, MailBudget } = await import('../service/accounts.mjs');
+  const { MailBudget } = await import('../service/accounts.mjs');
   const { MemoryDb } = await import('../service/db.mjs');
   const { Door, doorSettings } = await import('../service/door.mjs');
   const { Money } = await import('../service/money.mjs');
   const { TURNSTILE_TEST } = await import('../service/robot.mjs');
+  const { GOOGLE_UNCHECKED } = await import('../service/google.mjs');
+  const { COMPANIES, WayError } = await import('../service/ways.mjs');
   const { createServer } = await import('node:http');
   const key = { asks: TURNSTILE_TEST.asks, blocks: TURNSTILE_TEST.blocks }[process.env.PIXELREEL_FLOW_DOOR_KEY] ?? TURNSTILE_TEST.passesUnseen;
   const settings = doorSettings({
-    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...process.env,
+    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...(process.env.PIXELREEL_FLOW_TILL ? { PIXELREEL_STOP: '20' } : {}), ...process.env,
     PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: key, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses,
     PIXELREEL_DOOR_SECRET: 'the flow stand\'s own secret, of more than 32 letters', PIXELREEL_DOOR_DB: 'memory'
   });
   const db = new MemoryDb();
   const money = settings.pot !== null || settings.stop !== null ? new Money({ stop: settings.stop, pot: settings.pot, db, log }) : null;
-  // Google, standing in: a page on the next port up that asks for any address, and sends it back as Google would
-  const googlePort = port + 1;
-  const google = {
-    start: (back) => ({ location: `http://localhost:${googlePort}/?back=${encodeURIComponent(back ?? '/#make')}`, cookie: 'pixelreel_google=stand; Path=/; HttpOnly; SameSite=Lax' }),
-    done: () => 'pixelreel_google=; Path=/; Max-Age=0',
+  // Google, Facebook and Microsoft, standing in: a page on the next port up that asks who you are there, by any address or
+  // none, whether that company has checked it, and sends that back as the company would; Cancel is a no there
+  const waysPort = port + 1, trip = (company, value, age) => `pixelreel_${company}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}`;
+  const standIn = (company) => ({
+    start: (back, { news = false } = {}) => ({ location: `http://localhost:${waysPort}/?${new URLSearchParams({ company, back: back ?? '/#make', news: news ? '1' : '' })}`, cookie: trip(company, 'stand', 600) }),
+    done: () => trip(company, '', 0),
     finish: async (req, query) => {
-      if (!query.get('code')?.includes('@')) throw new AccountError('Google did not sign you in. Try again.');
-      return { email: query.get('code'), back: query.get('state') || '/#make' };
+      const back = query.get('back') || '/#make', email = query.get('email') ?? '', checked = query.has('checked');
+      if (query.has('cancel') || !query.has('email')) throw new WayError(company, { cancelled: query.has('cancel'), back });
+      if (company === 'google' && !checked) throw new WayError(company, { back, words: GOOGLE_UNCHECKED });
+      return { company, sub: `stand-${email.replace(/@/g, '-at-') || 'nobody'}`, email, checked: checked && company !== 'facebook', back, news: query.get('news') === '1' };
     }
-  };
-  google.server = createServer((req, res) => {
-    const asked = new URL(req.url, `http://localhost:${googlePort}`);
-    const back = asked.searchParams.get('back') ?? '/#make';
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><title>Google (stand-in)</title><form action="${baseUrl}/account/google/back"><p>Google, standing in</p><input type="hidden" name="state" value="${back.replace(/"/g, '&quot;')}"><label>Google account <input name="code" type="email" required autofocus></label> <button>Continue</button></form>`);
-  }).listen(googlePort);
+  });
+  companies = createServer((req, res) => {
+    const asked = new URL(req.url, `http://localhost:${waysPort}`).searchParams, company = COMPANIES[asked.get('company')] ? asked.get('company') : 'google';
+    const hidden = (name) => `<input type="hidden" name="${name}" value="${(asked.get(name) ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`;
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><meta name="viewport" content="width=device-width"><title>${COMPANIES[company]} (stand-in)</title><form action="${baseUrl}/account/${company}/back"><h1>${COMPANIES[company]}, standing in</h1>${hidden('back')}${hidden('news')}<p><label>Your email address there, or none <input name="email" type="email" autofocus></label></p>${company === 'facebook' ? '<p>Facebook never says an address is checked.</p>' : '<p><label><input type="checkbox" name="checked" checked> The company has checked it</label></p>'}<button>Continue</button> <button name="cancel" value="1" formnovalidate>Cancel</button></form>`);
+  }).listen(waysPort);
   const mail = async (message) => { log(`door: ${/sign-in/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
-  const made = new Door({ settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log, mail, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
-  log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google stands in at http://localhost:${googlePort}`);
+  const made = new Door({ settings, db, money, reels, baseUrl, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
+  log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google, Facebook and Microsoft stand in at http://localhost:${waysPort}`);
   return made;
 }
 
@@ -248,7 +254,7 @@ async function pretendTill({ settings, db, mail }) {
   const { pretendStripe, stripePages } = await import('./stripe-stand-in.mjs');
   const real = process.env.PIXELREEL_FLOW_TILL === 'stripe';   // Stripe's own practice side
   const set = tillSettings({
-    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3', PIXELREEL_SELLER: 'The Flow Stand, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
+    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3, own', PIXELREEL_SELLER: 'The Flow Stand, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
     PIXELREEL_TILL: '1', ...(real ? {} : { PIXELREEL_STRIPE_KEY: 'sk_test_stand' }), NODE_ENV: ''
   }, settings);
   if (real) {
