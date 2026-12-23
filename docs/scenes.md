@@ -116,7 +116,9 @@ plain data, so a script or an AI agent can write a whole reel of them. A kit hel
 picture: { type: 'title', text: 'TEA', sub: 'From the bush to the cup' }
 ```
 
-**list**: items arriving one by one with a tick (or a number), `every` seconds from `start`.
+**list**: items arriving one by one with a tick (or a number), `every` seconds from `start`. An
+item that reports something was not done ("Tests not run") has a dash, not a tick. Advice ("Never share
+your PIN") is ticked as anything else is.
 
 ```js
 picture: { type: 'list', heading: 'YOU WILL NEED', items: ['A kettle', 'A teapot', 'Patience'], numbered: true, every: 1.5 }
