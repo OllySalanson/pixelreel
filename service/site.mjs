@@ -17,7 +17,8 @@ import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
-import { companiesHtml, joiningHtml } from './joining.mjs';
+import { frontSideHtml, frontTitleHtml, justJoinedHtml } from './front.mjs';
+import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
@@ -921,7 +922,7 @@ const payTerms = (till) => `
  * not at all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo, Maureen). Beside a reel only whoever
  * was sent it sees them (`mynotes-own`, as boot.js says).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', waiting = false } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', waiting = false, ask = '' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
@@ -934,7 +935,8 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
     <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"></textarea>
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
-      ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}
+      ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${door ? `
+      ${first && voice ? voice.replace(' id="mynotes-voice"', '').replace('mynotes-voice', 'mynotes-voice for-in') + '\n      ' : ''}<span class="left-tag for-in" data-reels-left></span>` : ''}
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
@@ -963,7 +965,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   </div>` : ''}
   <template id="mynotes-paper">${spriteSvg(ICONS.document, { scale: 2 })}</template>
   <template id="mynotes-link">${spriteSvg(ICONS.world, { scale: 2 })}</template>
-  <template id="mynotes-cross">${keyIcon(NOTE_KEYS.x)}</template>${waiting && !first ? waitSideHtml() : ''}
+  <template id="mynotes-cross">${keyIcon(NOTE_KEYS.x)}</template>${waiting && !first ? waitSideHtml() : ''}${first ? '' : ask}
 </aside>`;
 }
 
@@ -994,7 +996,7 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'peek') return peekHtml(name);
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
@@ -1117,6 +1119,15 @@ export const addToClaudeLink = (baseUrl) =>
 
 const reelTitle = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).title;
 
+/** An everyday icon as the first screen for somebody signed in has it (front.mjs). */
+const picture = (name) => spriteSvg(ICONS[name], { scale: 2 });
+
+/** The big words at the top of the home page, but for somebody signed in (frontTitleHtml, front.mjs). */
+const HERO_TITLE = "Watch it. <span>Don't read it.</span>";
+
+/** The examples somebody who has made all their new reels is offered on the home page, to watch until more come (frontSideHtml). */
+const WATCH_WHILE = ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'];
+
 /** The example the home page has someone new watch first, over the rest ({{player:pension-letter}} in home.html). */
 export const FIRST_EXAMPLE = 'pension-letter';
 
@@ -1205,6 +1216,12 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
   : '');
 
 /**
+ * What <html> says of a reel's name (`title`, as HTML) that takes two lines on a small laptop even in the smaller letters names
+ * have there (--less in site.css), some 45 to a line: its page is laid out for two before anything is drawn (boot.js).
+ */
+export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'").length > 44 ? ' data-named="long"' : '');
+
+/**
  * One of the site's pages, for a service at `baseUrl`. `listed` says whether search engines
  * may list it: until Pixel Reel is open to everyone, every page asks them not to. `values`
  * fills names of the page's own (already safe to put in HTML), such as `here` ("on" when the
@@ -1224,8 +1241,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS }
-    : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '' };
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS, herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '' }
+    : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '', herotitle: HERO_TITLE, herosignedin: '', justjoined: '', doorask: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
@@ -1264,7 +1281,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ...links,
     count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
-    opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : '',
+    opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     description: escapeHtml(description ?? (facts.description && fill(facts.description, costs)) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),

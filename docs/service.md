@@ -2422,6 +2422,27 @@ The way in is always in the bar, in words ("Sign in"), and once signed in a pers
 account" (`ACCOUNT_KEYS` in `service/site.mjs`). `boot.js` sets which before the page is drawn (`data-account`), so nothing
 moves. On a phone it takes the place of the country's key, which is in the menu too (23 Dec 2026), and only where the door is on.
 
+**Asked to join beside the last reel they may make without an account.** `/try` says when a visitor without an account has just
+begun their last (`Door.told`: when more come), and the device keeps only that time (`LAST`, `site/js/door.js`). While it holds
+good, once the reel can be played, "Make another?" stands beside it where Ask more about it would be, with what an account
+gives and the ways in to press there and then (`askHtml`, `service/joining.mjs`): the box could make nothing until they joined.
+
+**Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
+reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in
+another tab (`WANTED` in `site/js/notes.js`; Make a simpler one and Make a shorter one the same, in `watch.js`). Its page says
+"You're in." over it, that once. It is let go of if they close the panel, change the box, or take longer than half an hour, and
+a photo clipped on is only ever sent by the tab that has it. Somebody who had asked for nothing is left where they were, with a
+tick on the person in the bar.
+
+**The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
+everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
+their newest reel beside it, with Send it, or four ways to begin where none was made on this device (small moving pictures, the
+reel `starters`; a press only puts the keyboard in the box, asking for that). The bar's own Make is left out there, as Make it is
+right under it. With none left it says when more come, with four examples to watch, and a way to more where the till is on. All of
+it is in the page of everybody the door is on for, shown by three marks on `<html>`: `data-account`, `data-newest` and `data-left`,
+which `boot.js` sets before the page is drawn from what this device last saw (`REELS_LEFT`, `site/js/door.js`, which holds the
+numbers and the day and nothing of who they are), and `GET /account` puts right. With the door off none of it is there.
+
 **Claude's connector and the browser button keep their own doors.** The connector (`/mcp`) is Claude's: Claude writes
 its reels, so only their voice and pictures are paid for (about a third of a website reel), each caller may make 10 an
 hour, everyone on Claude 60 an hour between them, and the service 300 a day, now inside the day's stop; that is enough.
