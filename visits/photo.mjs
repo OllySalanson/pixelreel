@@ -17,16 +17,16 @@ const walk = async (who, browser, options, email) => {
     await page.goto(here.site); await wait(800);
     console.log(`[${who}] first reel:`, await make(page, 'how do I read my gas meter')); await reelReady(page);
     for (const [name, buffer] of [['letter', await letter(context)], ['big-photo', await big(context)]]) {
-      if (name === 'big-photo') { await page.evaluate(() => fetch('/account/out', { method: 'POST' })).catch(() => {}); await context.clearCookies(); await page.evaluate(() => { localStorage.setItem('pixelreel-account', 'out'); }); }
+      if (name === 'big-photo') { await page.evaluate(() => fetch('/account/out', { method: 'POST' })).catch(() => {}); await context.clearCookies(); await page.evaluate(() => { localStorage.removeItem('pixelreel-account'); }); }
       await page.goto(`${here.site}/how`); await page.goto(`${here.site}/#make`); await wait(900);
-      await page.setInputFiles('#mynotes-file', { name: `${name}.jpg`, mimeType: 'image/jpeg', buffer }); await wait(2500);
+      await page.setInputFiles('#mynotes-files', { name: `${name}.jpg`, mimeType: 'image/jpeg', buffer }); await wait(2500);
       await page.fill('#mynotes-box', 'what does this letter want me to do'); await wait(300); console.log(`[${who}] ${name} (${Math.round(buffer.length / 1024)} KB) in the box:`, JSON.stringify(await says(page))); await look(`${name}-in-the-box`);
-      let panel = await make(page); if (panel !== 'panel') { console.log(`[${who}] pressed: ${panel}`, JSON.stringify(await says(page).catch(() => null))); await page.goto(`${here.site}/#make`); await wait(600); if (!(await says(page)).chips) { await page.setInputFiles('#mynotes-file', { name: `${name}.jpg`, mimeType: 'image/jpeg', buffer }); await wait(2500); await page.fill('#mynotes-box', 'what does this letter want me to do'); } await page.locator('[data-open="account"]').first().evaluate((el) => el.click()); await wait(600); }
+      let panel = await make(page); if (panel !== 'panel') { console.log(`[${who}] pressed: ${panel}`, JSON.stringify(await says(page).catch(() => null))); await page.goto(`${here.site}/#make`); await wait(600); if (!(await says(page)).chips) { await page.setInputFiles('#mynotes-files', { name: `${name}.jpg`, mimeType: 'image/jpeg', buffer }); await wait(2500); await page.fill('#mynotes-box', 'what does this letter want me to do'); } await page.locator('[data-open="account"]').first().evaluate((el) => el.click()); await wait(600); }
       await look(`${name}-asked-to-sign-in`); await google(); console.log(`[${who}] ${name} back from Google:`, JSON.stringify(await says(page)), 'left', await left(page)); await look(`${name}-back-from-google`);
       const pressed = await make(page); console.log(`[${who}] ${name} pressed: ${pressed}`, 'left', await left(page)); await wait(500); await look(`${name}-pressed`);
     }
     // only reloaded, the photo is gone: the first press says so and spends nothing
-    await page.goto(`${here.site}/how`); await page.goto(`${here.site}/#make`); await wait(700); await page.setInputFiles('#mynotes-file', { name: 'letter.jpg', mimeType: 'image/jpeg', buffer: await letter(context) }); await wait(1200); await page.fill('#mynotes-box', 'what does this letter want me to do'); await wait(400);
+    await page.goto(`${here.site}/how`); await page.goto(`${here.site}/#make`); await wait(700); await page.setInputFiles('#mynotes-files', { name: 'letter.jpg', mimeType: 'image/jpeg', buffer: await letter(context) }); await wait(1200); await page.fill('#mynotes-box', 'what does this letter want me to do'); await wait(400);
     const before = await left(page); await page.reload(); await wait(1000); console.log(`[${who}] reloaded:`, JSON.stringify(await says(page))); await look('reloaded'); console.log(`[${who}] first press: ${await make(page)}`, 'left', before, await left(page)); console.log(`[${who}] after it:`, JSON.stringify(await says(page))); await look('reloaded-pressed');
   } catch (err) { console.log(`[${who}] FAILED ${err.message.split('\n')[0]}`); await look('failed').catch(() => {}); }
   await context.close();
