@@ -1180,6 +1180,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       grow();
       keep();
       if (again) return;
+      if (!make.disabled) { pressedBy = 'tried'; make.click(); pressedBy = 'button'; return; }   // one tap plays it: its reel is ready
       // the button that makes it, in sight and moved no further than that: given the keyboard
       // below the foot of the screen, the browser put it in the middle, and the page went up
       // some 320 pixels a moment after the press, the player out of sight with it
