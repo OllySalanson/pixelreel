@@ -1238,10 +1238,13 @@ All of that is where Claude writes alone. Where another writer writes first ("An
 Muse Ember"), the box is never paused while that one can write (18 Dec 2026: one hospital letter
 turned every visitor away for ten minutes, though Ember had credit). Instead Claude is away for
 ten minutes (`AWAY_MS` in `eitherWriter`, `service/writer.mjs`): Ember goes on writing every reel
-it may, and only a reel that needs Claude (a careful paper, a page or file Ember cannot read, one
-Ember gives up) fails, by itself, costing the visitor nothing, its page saying "Sorry, this reel
-could not be made. Claude cannot write this one just now. Try again later." (`AWAY_SAYS`) with
-**Try something else** under it. Claude is not asked again until the ten minutes are up, and
+it may, and is asked once more, afresh, for one it gave up by a slip (a reply that could not be read, a
+reel wrong twice, a slow one: `worthAnother`; when the key was refused on 23 December 2026, one of
+four plain questions asked failed that way). Only a reel that needs Claude (a careful paper, a
+page or file Ember cannot read, another language) fails, by itself, costing the visitor nothing, its page
+saying "Sorry, this reel could not be made. That is our fault, not yours: part of Pixel Reel is not
+working. Please try again later." (`AWAY_SAYS`), or, for another language, that the same can be made in
+English just now (`AWAY_LANGUAGE_SAYS`), with **Try something else** under it. Claude is not asked again until the ten minutes are up, and
 the log says `try: Claude is away for 10 minutes: ...` once. Only while Ember rests too (its key
 turned away) does the box pause for everyone, as above.
 The critic and the drawer, turned away the same way, let a reel go on as written, with plain

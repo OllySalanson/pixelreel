@@ -808,12 +808,13 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   return write;
 }
 
-/** Thrown by a writer that gives a reel up for another to write (eitherWriter): `why` says why, in words for the log, and `careful` that it is a paper Claude writes (carefulOf). */
+/** Thrown by a writer that gives a reel up for another to write (eitherWriter): `why` says why, in words for the log, `careful` that it is a paper Claude writes (carefulOf), and `slow` that it only took too long. */
 export class HandOver extends Error {
-  constructor(why, { careful = false } = {}) {
+  constructor(why, { careful = false, slow = false } = {}) {
     super(why);
     this.name = 'HandOver';
     if (careful) this.careful = true;
+    if (slow) this.slow = true;
   }
 }
 
@@ -845,8 +846,20 @@ export const REST_MS = 15 * 60_000;
 /** How long Claude is away, where another writer writes first, after the Claude API turned the service itself away (no credit left, its key refused), in ms: as long as the box pauses where Claude writes alone (Pause in limits.mjs). */
 export const AWAY_MS = 10 * 60_000;
 
-/** What the page of a reel only Claude could write says while Claude is away (eitherWriter), after "Sorry, this reel could not be made.": other reels are still made. */
-export const AWAY_SAYS = 'Claude cannot write this one just now. Try again later.';
+/**
+ * What the page of a reel only Claude could write says while Claude is away (eitherWriter), after "Sorry, this reel could not be
+ * made.": other reels are still made. It names no part of Pixel Reel, which means nothing to a visitor ("Claude cannot write this
+ * one" read as a refusal of what they asked), and one asked for in another language is told what does work: the same in English.
+ */
+export const AWAY_SAYS = 'That is our fault, not yours: part of Pixel Reel is not working. Please try again later.';
+export const AWAY_LANGUAGE_SAYS = 'We can only make reels in English just now. Ask for it in English, or try again later.';
+
+/**
+ * Whether what a writer gave a reel up for (`err`) is worth asking it again, afresh: a reply that could not be read, a reel wrong
+ * twice, a slow one or a fault of its host's, which seldom happen twice; never what it left to Claude on purpose, nor a page, a PDF
+ * or a search that failed, which would again.
+ */
+const worthAnother = (err) => err instanceof Error && !(err instanceof HandOver && !err.slow) && ![PageError, PdfError, LookupError].some((kind) => err instanceof kind);
 
 /** The kinds of picture another writer is given: those Muse Ember's host takes (tried 18 Dec 2026). */
 export const PICTURES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -874,8 +887,9 @@ export function otherMay(source, { reads = false, files = false } = {}) {
  * Called as a writer it is Claude; `writers(source)` is the writers to try for `source`, in turn, for writeChecked. After
  * OpenRouter turns the key itself away, Claude writes everything for REST_MS. After the Claude API turns the service itself
  * away (no credit left, its key refused: the TryError createWriter marks `paused`), Claude is away for `awayFor` ms (AWAY_MS):
- * the other goes on writing every reel it may, and one that only Claude could write fails by itself (AWAY_SAYS), asking Claude
- * nothing, so the box is paused for everyone (Pause, server.mjs) only while the other cannot write either (logs hunt F1,
+ * the other goes on writing every reel it may, is asked once more, afresh, for one it gave up by some slip (worthAnother: while the
+ * key was refused on 23 Dec 2026, one plain question of four failed on a reply that could not be read), and one that only Claude
+ * could write fails by itself (AWAY_SAYS), asking Claude nothing, so the box is paused for everyone (Pause, server.mjs) only while the other cannot write either (logs hunt F1,
  * 18 Dec 2026). `made` is both writers' (saved.mjs).
  */
 export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapWithin = SCENE_GAP_MS, lookedUpWithin = LOOKED_UP_MS, awayFor = AWAY_MS, log = () => {}, now = () => Date.now() }) {
@@ -884,17 +898,18 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapW
    * What fails a reel only Claude could write while Claude is away: that reel's alone, costing the visitor nothing, and no
    * other writer is tried; or, while the other rests too (REST_MS), so that nobody can write, what pauses the box for everyone (server.mjs).
    */
-  const away = () => (now() < restUntil ? new TryError(PAUSED_SAYS, { free: true, paused: true }) : new TryError(AWAY_SAYS, { free: true, final: true }));
+  const away = (source) => (now() < restUntil ? new TryError(PAUSED_SAYS, { free: true, paused: true })
+    : Object.assign(new TryError(source?.language ? AWAY_LANGUAGE_SAYS : AWAY_SAYS, { free: true, final: true }), { away: true }));
   /** What to throw for `err`, from Claude: the Claude API turning the service itself away makes Claude away for `awayFor`, said in the log once. */
-  const awayIf = (err) => {
+  const awayIf = (err, source) => {
     if (!(err instanceof TryError && err.paused)) return err;
     if (now() >= awayUntil) log(`try: Claude is away for ${awayFor / 60_000} minutes: the Claude API turned the service itself away, so ${other.made?.model ?? 'the other writer'} writes what it may, and what only Claude can write is turned away`);
     awayUntil = now() + awayFor;
-    return away();
+    return away(source);
   };
   const timed = async (source, opts = {}) => {
     const stop = new AbortController();
-    const within = (ms, what = 'first scene') => setTimeout(() => stop.abort(new HandOver(`no ${what} in ${ms / 1000} s`)), ms);
+    const within = (ms, what = 'first scene') => setTimeout(() => stop.abort(new HandOver(`no ${what} in ${ms / 1000} s`, { slow: true })), ms);
     let timer = within(firstWithin), whole = 0;
     const onLookUp = () => { clearTimeout(timer); timer = within(lookedUpWithin); };
     const onProgress = (so) => {
@@ -923,29 +938,47 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapW
   timed.thin = other.thin;
   timed.padded = other.padded;
   const byClaude = async (source, opts) => {
-    if (now() < awayUntil) throw away();
+    if (now() < awayUntil) throw away(source);
     try {
       return await claude(source, opts);
     } catch (err) {
-      throw awayIf(err);
+      throw awayIf(err, source);
     }
   };
   byClaude.made = claude.made;
   byClaude.thin = claude.thin;
   byClaude.padded = claude.padded;
+  /** Claude, after the other gave a reel up; or, while Claude is away, the other again, afresh, whose the reel is then (`made`). One for each reel. */
+  const afterOther = () => {
+    let turnedAway = null;
+    const write = async (source, opts = {}) => {
+      if (!turnedAway) {
+        try {
+          return await byClaude(source, opts);
+        } catch (err) {
+          if (!err.away || !worthAnother(opts.gaveUp) || now() < restUntil) throw err;
+          turnedAway = err;
+          write.made = other.made;
+          log(`try: Claude is away, so ${other.made?.model ?? 'the other writer'} is asked once more, afresh`);
+        }
+      }
+      try { return await timed(source, opts); } catch { throw turnedAway; }
+    };
+    return Object.assign(write, { made: claude.made, thin: claude.thin, padded: claude.padded });
+  };
   const write = (source, opts) => byClaude(source, opts);
   // a PDF is measured by Claude first, for nothing: turned away, that PDF fails alone
   write.fits = claude.fits && (async (source) => {
     try {
       return await claude.fits(source);
     } catch (err) {
-      throw awayIf(err);
+      throw awayIf(err, source);
     }
   });
   write.looksUp = Boolean(other.looksUp);
   // both are told the same pictures that fit a reel (makers.mjs), so they are chosen once, whoever writes it
   if (claude.ahead ?? other.ahead) write.ahead = claude.ahead ?? other.ahead;
-  write.writers = (source) => (otherMay(source, { reads: other.reads, files: other.files }) && now() >= restUntil ? [timed, byClaude] : [byClaude]);
+  write.writers = (source) => (otherMay(source, { reads: other.reads, files: other.files }) && now() >= restUntil ? [timed, afterOther()] : [byClaude]);
   write.made = { ...claude.made, other: other.made };
   return write;
 }
@@ -962,7 +995,7 @@ function whyOf(err) {
  * Writes a reel of `source` with `writer` (createWriter's, or eitherWriter's) and has `check(reel, by)` take it, which throws
  * a ReelError if it has problems (Reels.write): then the same writer is asked once to put it right. Where eitherWriter has
  * another writer first, whatever goes wrong with it (an error, or a reel still wrong once mended) hands the reel to Claude,
- * which starts again. `by` says who wrote it and what writing it cost: { model, cents, from }, `from` the writer that gave
+ * which starts again, told what the other gave it up for (`gaveUp`). `by` says who wrote it and what writing it cost: { model, cents, from }, `from` the writer that gave
  * it up and why, if one did; and `given` what the reel was made from (onGiven in createWriter's write), or null for a question. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
  * A reel its writer finds thin as first written (`thin`, thinness in depth.mjs) it is asked for once again, deeper, and that one is taken
  * only if it says more, so that being thin never loses a reel nor hands it over. Never one that was looked up (or that says it could not be):
@@ -977,17 +1010,18 @@ function whyOf(err) {
  */
 export async function writeChecked(writer, source, { check, named = (reel) => reel, onProgress = () => {}, onSearch = () => {}, onThin = () => {}, onPadded = () => {}, onAgain = () => {}, onHandOver = () => {}, onCost: told = () => {} }) {
   const writers = writer.writers?.(source) ?? [writer];
-  let cents = 0, from = null;
+  let cents = 0, from = null, gaveUp = null;
   const onCost = (spent) => { cents += spent; told(spent); };
   for (const [i, write] of writers.entries()) {
-    const last = i === writers.length - 1, model = write.made?.model ?? null;
-    const by = () => ({ model, cents: cents4(cents), ...(from ? { from } : {}) });
+    const last = i === writers.length - 1;
+    const by = () => ({ model: write.made?.model ?? null, cents: cents4(cents), ...(from ? { from } : {}) });
     let looked = false;   // whether this reel was looked up, or could not be
     let given = null;   // what it was made from, for whoever checks its facts (facts.mjs)
-    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost, onGiven: (what) => { given = what; } };
+    const asked = { onProgress, onSearch: (so) => { looked ||= so.spent || so.searches > 0; onSearch(so); }, onCost, onGiven: (what) => { given = what; }, ...(gaveUp ? { gaveUp } : {}) };
     const handOver = (err) => {
       if (last || !(err instanceof Error) || err.final) throw err;   // `final`: no other writer could do better (TryError)
-      from = { model, why: whyOf(err), ...(err.careful ? { careful: true } : {}) };
+      gaveUp = err;
+      from = { model: write.made?.model ?? null, why: whyOf(err), ...(err.careful ? { careful: true } : {}) };
       onHandOver({ ...from, to: writers[i + 1].made?.model ?? null });
     };
     let reel;
