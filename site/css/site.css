@@ -309,6 +309,9 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero-in > .hero-peek { display: block; order: -1; width: min(100%, 30rem); margin-block: -0.5rem; }   /* closer to the words and the box than they are to each other, as they go together */
   .hero-in:has(> .make-newest) > .hero-peek { display: none; }
 }
+/* on a tablet it is no wider than its screen's height has room for: on one held sideways (1024 x 700) Make it went under the
+   first screen (23 Dec 2026) */
+@container hero (min-width: 40rem) and (max-width: 71.9375rem) { .hero-in > .hero-peek { width: min(100%, 30rem, max(18rem, 48svh)); } }
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where its
    name took four lines over a picture a fifth its height, and pushed the box and Make it under the first screen */
 @container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
