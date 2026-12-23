@@ -295,6 +295,10 @@ export class Till {
       mode: 'subscription', line_items: [await this.#item(buy)], client_reference_id: id, metadata, subscription_data: { metadata },
       ...(buy.customer ? { customer: buy.customer } : { customer_email: buy.email }),
       allowed_payment_method_types: ['card'],   // and the phone's own ways to pay by one: each pays, or does not, there and then
+      // Both said each time, as left out each is whatever Stripe's own settings say that day. The price on our page is the price
+      // paid: never offered in the visitor's own currency at a rate with 2 to 4% added. And no Onelink (`link`), which a page
+      // that takes cards may offer though only cards are named above: Stripe's own account for a card, not ours
+      adaptive_pricing: { enabled: false }, wallet_options: { link: { display: 'never' } },
       success_url: `${back}?session={CHECKOUT_SESSION_ID}`, cancel_url: `${back}?no=1`
     }, { once: `buy-${buy.once}` });
   }
