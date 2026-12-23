@@ -354,7 +354,7 @@ function STAGE_GUIDE() {
   return [
     'Pictures: show what is happening, not a sign for it. For every scene ask one question: what is happening here? Then show it on a stage: a place, the people and things in it, and what passes between them. Most scenes are a stage.',
     '- Something travels: send it across (a letter flies from the bank to the house; money from you to the shop).',
-    '- Something goes on another thing and stays there: put it on (a cloth on the stain, a plaster on a knee, a helmet on somebody, a lid on a pan), and somebody in bed or in a chair is put there too. Never send it, which flies across and is gone, nor leave it standing beside. Two things are connected by a lead, a rope or a pipe: join them.',
+    '- Something goes on another thing and stays there: put it on (a cloth on the stain, a plaster on a knee, a helmet on somebody, a lid on a pan), and somebody in bed or in a chair is put there too. Never send it, which flies across and is gone, nor leave it standing beside. Two things are connected by a lead, a rope or a pipe: join them (a red-lead and a black-lead each on its own, where they go to different places). What was put on, joined or stained in one scene still is in the next, until Peter says it is off: have it so there too.',
     '- Someone speaks or calls: a wave from one to the other. Someone says a word or two: say, in a bubble.',
     '- Someone waits: a meter fills over them, or a clock is marked.',
     '- Something is stopped: block it, and send the thing anyway, so it bounces back off the barrier.',

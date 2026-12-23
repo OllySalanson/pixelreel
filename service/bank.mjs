@@ -18,7 +18,7 @@ import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, lineOf, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stainOf, weatherOf } from '../src/stage.js';
+import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, lineOf, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stainLost, stainOf, stainOn, weatherOf } from '../src/stage.js';
 import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { colourIn, tinted } from './tint.mjs';
@@ -927,12 +927,17 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
       if (move === null || typeof move !== 'object') continue;
       // somebody who only changes their clothes is who they were
       if (move.do === 'change' && move.what === undefined && move.wears !== undefined) move.what = things.find((thing) => thing?.id === move.who && Object.hasOwn(PEOPLE, thing.is))?.is;
-      if (move.do === 'join' && move.what !== undefined) move.what = lineOf(move.what);   // drawn by the stage itself
+      // what joins two is drawn by the stage itself; and where only one of a pair of jump leads is spoken of, that one, as the red one on bare metal is a short
+      if (move.do === 'join' && move.what !== undefined) {
+        const one = ['red', 'black'].filter((colour) => wordsIn(said).includes(colour));
+        move.what = lineOf(move.what);
+        if (move.what === 'leads' && one.length === 1) move.what = `${one[0]}-lead`;
+      }
       if (move.what === undefined || move.do === 'join') continue;
       const sense = move.do === 'change' || move.do === 'send' ? meant(move.what, move.label, said) : null;
       if (sense) { const what = { is: move.what, label: move.label }; means(what, noted(move.what, sense), bank); move.what = what.is; if (move.do === 'change' && what.label !== undefined) move.label = what.label; }
       const doer = { eat: move.who, put: move.on }[move.do];
-      const there = doer !== undefined ? things.find((thing) => thing?.id !== doer && typeof move.what === 'string' && [thing?.id, thing?.is, was.get(thing)].includes(move.what)) : null;
+      const there = doer !== undefined && typeof move.what === 'string' ? things.find((thing) => thing?.id !== doer && (move.what === thing?.id || (bankName(move.what) !== null && [thing?.is, was.get(thing)].some((is) => bankName(is) === bankName(move.what))))) : null;
       const who = move.do === 'change' ? whoIs(move.what) : null;
       // rain, snow and confetti fall as the weather does, and water, milk or tea is poured in its own colour, drawn by the stage itself: no picture is wanted for them
       if (move.do === 'fall' && weatherOf(move.what)) move.what = weatherOf(move.what);
@@ -950,8 +955,27 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     // the bank's animals and vehicles face left, so one that walks to the right is turned round: a bee flew in backwards
     for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
   }
-  if (found.length || missing.length || coloured) raw.drawings = drawings;
+  const pale = paleUnderStains(raw, drawings);
+  if (found.length || missing.length || coloured || pale) raw.drawings = drawings;
   return { raw, found, missing, unplaced, narrowed };
+}
+
+/**
+ * Gives a reel (`raw`, whose `drawings` are changed) a white one of whatever is stained where the stain would hardly show, in
+ * every scene it is in: wine spilt on the bank's red rug looked like part of its pattern (23 Dec 2026). True where it gave any.
+ */
+function paleUnderStains(raw, drawings) {
+  let gave = false;
+  for (const { things, moves } of stagesOf(raw)) for (const thing of things) {
+    if (thing === null || typeof thing !== 'object' || typeof thing.is !== 'string' || Object.hasOwn(PEOPLE, thing.is) || CAST.includes(thing.is)) continue;
+    const kind = stainOn({ things, moves }, thing), drawing = kind ? drawingOf(thing.is, drawings) : null;
+    if (!drawing || !stainLost(drawing, kind) || (!Object.hasOwn(drawings, thing.is) && Object.keys(drawings).length >= DRAWN_MAX.count)) continue;
+    const white = tinted(drawing, 'white');
+    if (!white || stainLost(white, kind)) continue;
+    drawings[thing.is] = white;
+    gave = true;
+  }
+  return gave;
 }
 
 /**

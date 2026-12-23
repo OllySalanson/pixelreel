@@ -82,7 +82,10 @@ export function openingStage(scenes) {
   const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
-  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [] };
+  const things = stage.things.filter((th) => !th.up && !later.has(th.id)), there = (id) => things.some((th) => th.id === id);
+  // what the scene puts on something, or joins, is so already: whoever wakes at 3am is in bed from the first, not stood beside it
+  const stays = stage.moves.filter((m) => (m.do === 'put' && there(m.on) && (there(m.what) || !stage.things.some((th) => th.id === m.what))) || (m.do === 'join' && there(m.from) && there(m.to)));
+  return { ...stage, things, moves: stays.map((m) => ({ ...m, at: -2 })) };
 }
 
 /** The spots a thing can stand in, left to right, and their middles. */
@@ -137,7 +140,7 @@ export const MOVES = {
   pour: { says: 'a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand', needs: ['from', 'to'] },
   orbit: { says: 'a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus', needs: ['who', 'to'] },
   put: { says: '`what` is put on another thing and stays there: a cloth on a stain, a plaster on a knee, a lid on a pan, somebody into bed (what: a thing or a person on the stage by its id, or any thing by name)', needs: ['what', 'on'] },
-  join: { says: 'a lead, a rope or a pipe runs from one thing to another and stays: a battery wired to a bulb, a boat tied to a post (what: cable, jump leads, rope, chain, pipe or hose)', needs: ['from', 'to'] }
+  join: { says: 'a lead, a rope or a pipe runs from one thing to another and stays: a battery wired to a bulb, a boat tied to a post (what: cable, leads, red-lead, black-lead, rope, chain, pipe or hose)', needs: ['from', 'to'] }
 };
 /** The moves that bring a thing in (it is not there before), and those that take it away (it is not there after). */
 export const BRINGS = new Set(['arrive', 'grow']);
@@ -193,11 +196,16 @@ export const stainOf = (name) => {
 };
 /**
  * What joins two things, by the words that name it: how thick it is, how far it hangs (0 for a pipe, which is stiff), and
- * the colours of each line of it, as [colour, the light on it]. Jump leads are two, red and black.
+ * the colours of each line of it, as [colour, the light on it]. Jump leads are two, red and black, and each may be shown
+ * alone (`end`: the terminal it goes to, 0 the red one's and 1 the black one's): the black one goes on bare metal, where the
+ * red one with it would be a short.
  */
+const RED_LEAD = ['#d63a3a', '#ff9a8a'], BLACK_LEAD = ['#39414d', '#8b95a3'];
 export const LINES = {
   cable: { thick: 2, hangs: 1, colours: [['#5b6675', '#aab4c0']], words: ['cable', 'cables', 'wire', 'wires', 'cord', 'flex', 'lead', 'plug', 'charger'] },
-  leads: { thick: 2, hangs: 1, colours: [['#d63a3a', '#ff9a8a'], ['#39414d', '#8b95a3']], words: ['leads', 'jumper', 'jump'] },
+  leads: { thick: 2, hangs: 1, colours: [RED_LEAD, BLACK_LEAD], words: ['leads', 'jumper', 'jump'] },
+  'red-lead': { thick: 2, hangs: 1, colours: [RED_LEAD], end: 0, words: [] },
+  'black-lead': { thick: 2, hangs: 1, colours: [BLACK_LEAD], end: 1, words: [] },
   rope: { thick: 2, hangs: 1, colours: [['#b98a4e', '#ecca92']], words: ['rope', 'string', 'thread', 'ribbon', 'line', 'tape', 'leash', 'cotton'] },
   chain: { thick: 2, hangs: 1, colours: [['#8b95a3', '#e6ebf0']], links: true, words: ['chain', 'chains', 'links'] },
   pipe: { thick: 5, hangs: 0, colours: [['#8b95a3', '#dfe5ea']], words: ['pipe', 'pipes', 'tube', 'pipeline', 'duct', 'drain'] },
@@ -205,7 +213,8 @@ export const LINES = {
 };
 /** The line (LINES) `name` is, however it is written ("jump leads", "fuel-pipe"), or a cable for anything else. */
 export const lineOf = (name) => {
-  const said = String(name ?? '').toLowerCase().split(/[^a-z]+/);
+  const said = String(name ?? '').toLowerCase().split(/[^a-z]+/), one = ['red', 'black'].filter((colour) => said.includes(colour));
+  if (one.length === 1 && [...LINES.leads.words, ...LINES.cable.words, 'clip', 'clamp'].some((word) => said.includes(word))) return `${one[0]}-lead`;
   return ['leads', ...Object.keys(LINES)].find((kind) => LINES[kind].words.some((word) => said.includes(word))) ?? 'cable';
 };
 /** The badges a mark can be. */
@@ -894,11 +903,11 @@ function layout(t, p, times, drawn, still = false) {
     if (m.do !== 'pour' || !things.has(m.from) || !things.has(m.to) || m.from === m.to) return;
     const from = things.get(m.from), began = t >= times[i];
     if (!began && from.turned !== undefined) return;
-    const to = things.get(m.to), pours = pouring(from, to, began ? (still ? HELD.pour : t - times[i]) : 0, t >= to.from && to.pose.shown);
+    const to = things.get(m.to), pours = pouring(from, to, began ? pouredFor(t, p, times, i, still) : 0, t >= to.from && to.pose.shown);
     from.turned = pours.flip ?? from.turned;   // its spout is towards what it pours into before it is lifted, and once it is put down
     if (!began) return;
     from.pours = pours;
-    if (soaks(to) && pours.level > 0) { const [colour, , edge] = poured(m.what, from, drawn); to.drawing = stained(to.drawing, [colour, edge], pours.level, isSomeone(to)); }
+    if (soaks(to) && pours.level > 0) { const [colour, , edge] = poured(m.what, from, drawn); to.drawing = to.stain ? washed(to.drawing, pours.level) : stained(to.drawing, [colour, edge], pours.level); }
     if (pours.pose) Object.assign(from.pose, pours.pose, { goes: { dx: pours.pose.dx, dy: pours.pose.dy } });
   });
   return things;
@@ -1184,6 +1193,13 @@ function spoutOf(rows, handled = false) {
   const thin = Math.min(...ends) < Math.max(...ends) * 0.55 ? (ends[0] < ends[1] ? -1 : 1) : 0, side = holes.length > 1 && Math.abs(at) > cols * 0.2 && !handled ? -Math.sign(at) : handled ? -thin : thin;
   spouts.set(rows, side);
   return side;
+}
+
+/** How long pour `i` of stage `p` has run at time t: it is over as soon as anything is put on what it is poured over, which no stream runs on top of. */
+function pouredFor(t, p, times, i, still) {
+  const { to } = p.moves[i], over = Math.min(Infinity, ...p.moves.map((m, j) => (m.do === 'put' && m.on === to && times[j] > times[i] ? times[j] : Infinity)));
+  if (still) return over < Infinity ? POUR_LASTS : HELD.pour;
+  return t < over ? t - times[i] : Math.max(t - times[i], RUNS_TO + t - over);
 }
 
 /**
@@ -1820,8 +1836,8 @@ function restsOn(th, on) {
   if (onSomeone && calledOneOf(th, FACE)) return flat(0.27, 0.8);
   if (onSomeone && calledOneOf(th, HATS)) { const k = fits(0.95); return { x: on.x, feet: Math.round(on.top + on.h * 0.2), k }; }
   if (onSomeone) return flat(0.58, 0.7);
-  if (!someone && !calledOneOf(th, LIDS) && calledOneOf(on, INTO)) { const k = fits(0.62); return { x: on.x, feet: Math.round(Math.min(on.feet - 3, on.top + Math.max(th.h * k * 0.5, on.h * 0.35))), k, inside: true }; }
-  if (!someone && (on.up || calledOneOf(on, FLAT) || calledOneOf(th, STICKS))) return flat(0.5, 0.62);
+  if (!someone && !calledOneOf(th, LIDS) && calledOneOf(on, INTO)) { const k = fits(0.62); return { x: on.x, feet: Math.round(on.top + Math.min(th.h * k * 0.5, on.h * 0.6)), k, inside: true }; }
+  if (!someone && (on.up || calledOneOf(on, FLAT) || calledOneOf(th, STICKS))) return flat(0.5, on.stain ? 0.42 : 0.62);   // with the stain it is on still seen round it
   const k = someone ? 1 : fits(0.85), feet = Math.round(on.top + Math.min(th.h * k * 0.3, on.h * 0.25) + sc);
   return feet - th.h * k < 2 && !someone ? flat(0.5, 0.62) : { x: on.x, feet: Math.max(feet, Math.min(on.feet, th.h * k + 2)), k };
 }
@@ -1839,7 +1855,7 @@ function setDown(t, th, still) {
   th.feet = Math.round(feet + (rest.feet - feet) * go - Math.sin(k * Math.PI) * Math.max(0, Math.min(24, Math.min(feet, rest.feet) - th.h - 2)));
   th.top = th.feet - th.h;
   th.up = on.up; th.base = on.feet;
-  th.gone = Math.min(th.gone, on.gone); th.from = Math.max(th.from, drops ? on.from : 0);
+  th.gone = Math.min(th.gone, on.gone); th.from = Math.max(th.from, on.from);
   th.pose.k *= 1 + (rest.k - 1) * go;
   th.cy = th.feet - (th.h * th.pose.k) / 2;
   th.pose.laid = true;
@@ -1890,6 +1906,20 @@ const sixOf = (colour) => (colour.length === 4 ? `#${[...colour.slice(1)].map((c
 /** How far apart two colours are, 0 to 441. */
 const farApart = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(sixOf(a).slice(i, i + 2), 16) - parseInt(sixOf(b).slice(i, i + 2), 16)));
 
+/** Whether a patch of colour `fill` would hardly show on a drawing, it being much the colour of the thing itself: wine on a red rug. */
+const isLost = (drawing, fill) => farApart(mainColour(drawing), fill) < 130;
+/** Whether stain `kind` (STAINS) would hardly show on `drawing`. */
+export const stainLost = (drawing, kind) => isLost(drawing, STAINS[kind][0]);
+/**
+ * What stage `p` has on thing `th` (one of its things) from the start or by its end, of STAINS: its own stain, or what is
+ * poured on it, if it soaks that up. Null for none.
+ */
+export const stainOn = (p, th) => {
+  if (th.stain) return Object.hasOwn(STAINS, th.stain) ? th.stain : null;
+  const poured = calledOneOf(th, SOAKS) && !isSomeone(th) ? p.moves.find((m) => m?.do === 'pour' && m.to === th.id) : null, kind = poured && (stainOf(poured.what) ?? stainOf(p.things.find((one) => one?.id === poured.from)?.is));
+  return kind ?? null;
+};
+
 const stains = new WeakMap();
 /**
  * A drawing with a stain on it, `[fill, rim]`, spread `level` of the way (0 to 1): a patch with an uneven edge in the middle
@@ -1901,9 +1931,9 @@ function stained(drawing, [fill, rim], level, body = false) {
   if (!stains.has(drawing.rows)) stains.set(drawing.rows, new Map());
   const known = stains.get(drawing.rows);
   if (known.has(key)) return known.get(key);
-  const { rows } = drawing, cols = Math.max(...rows.map((r) => r.length)), high = rows.length, size = Math.sqrt(step / 12), lost = farApart(mainColour(drawing), fill) < 130;
+  const { rows } = drawing, cols = Math.max(...rows.map((r) => r.length)), high = rows.length, size = Math.sqrt(step / 12), lost = isLost(drawing, fill);
   const cx = cols / 2 - 0.5, cy = high * (body ? 0.55 : 0.5) - 0.5, rx = cols * (body ? 0.24 : 0.3) * size, ry = high * (body ? 0.13 : 0.34) * size;
-  const drops = body || step < 9 ? [] : [[-0.42, -0.2], [0.4, 0.26], [0.34, -0.34]].map(([x, y]) => [Math.round(cx + x * cols), Math.round(cy + y * high)]);
+  const drops = body || step < 9 ? [] : [[-0.4, -0.2], [0.35, 0.26], [0.32, -0.34]].map(([x, y]) => [Math.round(cx + x * cols), Math.round(cy + y * high)]);
   const out = rows.map((r, j) => [...r].map((ch, i) => {
     if (ch === '.' || ch === ' ' || ch === 'k') return ch;
     if (drops.some(([x, y]) => (i === x || i === x + 1) && j === y)) return OWN_INK[0];
@@ -1913,6 +1943,12 @@ function stained(drawing, [fill, rim], level, body = false) {
   const made = { rows: out, colours: { ...drawing.colours, [OWN_INK[0]]: lost ? shaded(fill, -0.3) : fill, [OWN_INK[1]]: rim } };
   known.set(key, made);
   return made;
+}
+
+/** A stained drawing with something poured on it, `level` of the way through: the stain it had already, gone paler as it thins. */
+function washed(drawing, level) {
+  const { colours } = drawing, fade = (ch) => `#${[1, 3, 5].map((i) => { const [a, b] = [colours[ch], '#fdf6e3'].map((c) => parseInt(sixOf(c).slice(i, i + 2), 16)); return Math.round(a + (b - a) * 0.5 * level).toString(16).padStart(2, '0'); }).join('')}`;
+  return colours?.[OWN_INK[0]] ? { ...drawing, colours: { ...colours, [OWN_INK[0]]: fade(OWN_INK[0]), [OWN_INK[1]]: fade(OWN_INK[1]) } } : drawing;
 }
 
 /** The join there is already between the two things that flow `m` goes between, for what flows to run along it. */
@@ -1943,10 +1979,10 @@ function fixedTo(th, dir, n, many, stiff, drawn) {
 function drawJoin(t, px, a, b, m, since, behind, flows, drawn) {
   const line = LINES[lineOf(m.what)], dir = Math.sign(b.x - a.x) || 1, reach = clamp01(since / 0.9), over = (x) => [a, b].some((th) => Math.abs(x - th.x - th.pose.dx) < th.w / 2);
   line.colours.forEach(([colour, light], n) => {
-    const stiff = !line.hangs, p0 = fixedTo(a, dir, n, line.colours.length, stiff, drawn), p1 = fixedTo(b, -dir, n, line.colours.length, stiff, drawn);
+    const stiff = !line.hangs, end = line.end ?? n, ends = line.end === undefined ? line.colours.length : 2, p0 = fixedTo(a, dir, end, ends, stiff, drawn), p1 = fixedTo(b, -dir, end, ends, stiff, drawn);
     if (stiff && a.up === b.up) p0.y = p1.y = Math.max(p0.y, p1.y);   // a pipe runs level
     const span = Math.abs(p1.x - p0.x), middle = (p0.y + p1.y) / 2;
-    const sag = line.hangs ? Math.max(6, Math.min((a.up && b.up ? AIR : GROUND) - 5 - n * 4, Math.max(p0.y, p1.y) + 8 + span * 0.12 - n * 7) - middle) : 0, steps = Math.max(2, Math.ceil(Math.hypot(span, p1.y - p0.y, sag) / 1.5));
+    const sag = line.hangs ? Math.max(6, Math.min((a.up && b.up ? AIR : GROUND) - 5 - end * 4, Math.max(p0.y, p1.y) + 8 + span * 0.12 - end * 7) - middle) : 0, steps = Math.max(2, Math.ceil(Math.hypot(span, p1.y - p0.y, sag) / 1.5));
     const at = (k) => [Math.round(p0.x + (p1.x - p0.x) * k), Math.round(p0.y + (p1.y - p0.y) * k + 4 * k * (1 - k) * sag)], points = Array.from({ length: Math.floor(steps * reach) + 1 }, (_, s) => at(s / steps)).filter(([x]) => behind || over(x)), w = line.thick;
     for (const [x, y] of points) px.rect(INK, x - Math.floor(w / 2) - 1, y - Math.floor(w / 2) - 1, w + 2, w + 2);
     points.forEach(([x, y], s) => px.rect(line.links && s % 6 < 2 ? INK : colour, x - Math.floor(w / 2), y - Math.floor(w / 2), w, w));
@@ -2001,7 +2037,7 @@ function drawDeeds(t, px, p, times, things, behind, { look, drawn, still }) {
       if (at && at.clash !== null) drawClash(px, at.meet, at.clash);
     }
     if (m.do === 'eat') drawMeal(px, th, m, since, eatenOf(m, things), drawn, look);
-    if (m.do === 'pour' && th.pours && to && t < to.gone + 0.3) drawPour(t, px, to, pouring(th, to, since, t >= to.from && to.pose.shown), poured(m.what, th, drawn));
+    if (m.do === 'pour' && th.pours && to && t < to.gone + 0.3) drawPour(t, px, to, pouring(th, to, pouredFor(t, p, times, i, still), t >= to.from && to.pose.shown), poured(m.what, th, drawn));
   });
 }
 
