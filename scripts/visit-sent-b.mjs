@@ -1,6 +1,6 @@
 // A visit on the stand (--stand): Sam makes a reel and sends it, and friends open what was sent, watch it, make one of
 // their own from it and send that on. Every press is counted. And the reel in a frame on another website.
-/* global document, innerHeight, localStorage, navigator */
+/* global document */
 import { createServer } from 'node:http';
 import { chromium, devices, webkit } from 'playwright';
 
@@ -30,7 +30,7 @@ async function make(me, words) {
   await me.press('#mynotes-make');
   await me.page.waitForURL(/\/r\//, { timeout: 60000 });
   const at = new URL(me.page.url());
-  await me.page.waitForFunction(() => document.querySelector('#watch') && !document.querySelector('.reel').classList.contains('is-waiting'), null, { timeout: 120000 });
+  await me.page.waitForFunction(() => document.querySelector('#watch') && !document.querySelector('#watch .reel').classList.contains('is-waiting'), null, { timeout: 120000 });
   return at.pathname;
 }
 
@@ -44,12 +44,12 @@ const reel = await make(sam, 'why is the sky blue at noon but red at teatime');
 note('Sam made', reel, 'in presses:', sam.presses());
 await sam.page.waitForTimeout(1500);
 await sam.shot('sam-1-ready');
-const toEnd = async (me) => { for (let i = 0; i < 14 && !(await me.page.locator('.reel-end').isVisible()); i++) { await me.page.locator('.reel-next').click(); await me.page.waitForTimeout(700); } await me.page.waitForTimeout(1200); };
-if (await sam.page.locator('.reel-big').isVisible()) await sam.press('.reel-big');
+const toEnd = async (me) => { for (let i = 0; i < 14 && !(await me.page.locator('#watch .reel-end').isVisible()); i++) { await me.page.locator('#watch .reel-next').click(); await me.page.waitForTimeout(700); } await me.page.waitForTimeout(1200); };
+if (await sam.page.locator('#watch .reel-big').isVisible()) await sam.press('#watch .reel-big');
 await sam.page.waitForTimeout(1500);
 await toEnd(sam);
 await sam.shot('sam-2-end');
-await sam.press('.reel-end [data-send-it]');
+await sam.press('#watch .reel-end [data-send-it]');
 await sam.page.waitForTimeout(900);
 await sam.shot('sam-3-send');
 note('on the clipboard:', await sam.page.evaluate(() => navigator.clipboard.readText()));
@@ -69,13 +69,13 @@ for (const [name, engine, look, words] of [
     await me.page.goto(site + reel);
     await me.page.waitForTimeout(1500);
     await me.shot(`${name}-0-opens`);
-    await me.press('.reel-big');
+    await me.press('#watch .reel-big');
     await me.page.waitForTimeout(4000);
     await me.shot(`${name}-1-plays`);
     await toEnd(me);
     await me.shot(`${name}-2-end`);
-    note(name, 'the end says:', JSON.stringify(await me.page.locator('.reel-end').innerText()));
-    await me.press('.reel-end [data-own]');
+    note(name, 'the end says:', JSON.stringify(await me.page.locator('#watch .reel-end').innerText()));
+    await me.press('#watch .reel-end [data-own]');
     await me.page.waitForTimeout(1500);
     await me.shot(`${name}-3-own`);
     note(name, 'the box says:', JSON.stringify((await me.page.locator('.mynotes').first().innerText()).slice(0, 700)));
@@ -83,7 +83,7 @@ for (const [name, engine, look, words] of [
     note(name, 'has one of their own:', own, 'presses in all:', me.presses(), 'seconds:', Math.round((Date.now() - began) / 1000));
     await me.page.waitForTimeout(1200);
     await me.shot(`${name}-4-theirs`);
-    if (await me.page.locator('.reel-big').isVisible()) note(name, 'their own did not start by itself: Play is showing');
+    if (await me.page.locator('#watch .reel-big').isVisible()) note(name, 'their own did not start by itself: Play is showing');
     await toEnd(me);
     await me.shot(`${name}-5-their-end`);
     await me.page.goto(`${site}/yours`);
@@ -98,7 +98,7 @@ for (const [name, engine, look, words] of [
 }
 
 // the reel on somebody's own website, in the frame Put it on my website gives
-await sam.press('.watch-foot [data-website]');
+await sam.press('#watch .watch-foot [data-website]');
 await sam.page.waitForTimeout(700);
 await sam.shot('sam-4-website');
 const lines = await sam.page.locator('#website-code').inputValue();
