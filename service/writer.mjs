@@ -217,7 +217,8 @@ function linksIn(source) {
  * in the home page's box that are more than a few (fewWords: longer than a question runs to, or on more than one line,
  * which only a paste puts there, as Enter makes the reel) are writing, as a pasted letter or a web page's words are:
  * taken for a question, a business's own words pasted in ended "Your answer: Book online, pay after the clean." (flow
- * round 1216f, Rachel).
+ * round 1216f, Rachel). A few words that ask nothing, a subject or a line of an offer, are { what: 'question', asked: false }:
+ * it costs what a question does, and its end shows the line it taught by itself, as "Your answer:" answers nobody (23 Dec 2026).
  */
 export function fromOf(source) {
   if (source.file) return { what: called(source.file) };
@@ -226,7 +227,22 @@ export function fromOf(source) {
   if (source.kind === 'text') return { what: source.word ? 'document' : 'writing' };
   const sites = [...new Set(linksIn(source).map(siteOf).filter(Boolean))];
   if (sites.length) return { what: 'page', sites: sites.slice(0, PAGES_MOST) };
-  return source.kind === 'notes' && source.notes.some((note) => !fewWords(note)) ? { what: 'writing' } : { what: 'question' };
+  return source.kind === 'notes' && source.notes.some((note) => !fewWords(note)) ? { what: 'writing' } : { what: 'question', ...(source.kind === 'notes' && !source.notes.some(asks) ? { asked: false } : {}) };
+}
+
+/** A word a question starts with. "May" is left out: it is a month in more offers than it is a question. */
+const ASKING = "(?:why|how|what|when|where|who|whom|whose|which|can|could|do|does|did|is|are|am|was|were|will|would|should|shall|must|has|have|had|isn|aren|wasn|weren|don|doesn|didn|couldn|won|wouldn|shouldn)(?:['’]?(?:s|re|d|ll|t))?";
+const STARTS_ASKING = new RegExp(`^\\W*(?:(?:please|so|and|but|ok|okay|hi|hello)\\W+)*${ASKING}(?![\\p{L}\\d])`, 'iu'), SAYS_ASKING = new RegExp(`(?<![\\p{L}\\d])${ASKING}(?![\\p{L}\\d])`, 'iu');
+
+/**
+ * Whether a note asks something: all one question ("Tea or coffee?"), one that starts as a question does and is not a sentence that only
+ * tells ("why is tea brown", but not "When you visit, bring your bike."), or a question among other words ("I am 8. Does the Moon follow
+ * us?"), where the word that asks is there too: an offer's "Need a new bike?" is nobody's question.
+ */
+export function asks(note) {
+  const text = note.trim(), sentences = text.split(/(?<=[.!?？؟])\s+/), marked = (line) => /[?？؟]["'”’)]*$/.test(line);
+  if (sentences.length === 1 && marked(text)) return true;
+  return (STARTS_ASKING.test(text) && !/[.!]$/.test(text)) || sentences.some((line) => marked(line) && SAYS_ASKING.test(line));
 }
 
 /** A web address's website, as people say it: "which.co.uk", with no "www.". Null if it is not one. */

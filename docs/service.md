@@ -1493,7 +1493,9 @@ How it is kept safe:
   apart in the order they stood, and a big one is drawn at the usual size only if no step
   will do; a walk to where something stands ends at a free spot beside it instead, clear of
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
-  picture's edge; a slip that cannot be mended so is sent back. The reel's format, which is
+  picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
+  put right there too: where the words say 9.99 and a number counts up to 999, which nothing in
+  the scene says, it counts to 9.99 (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2024,7 +2026,7 @@ export const MARKS = [
   change to how deep a new reel goes is made in `service/depth.mjs`, so the saved ones are held to the same.
 - **One whose question may no longer be shared** by the rules above (`impersonal`, `timeless`), as they
   are now, is faulty.
-- **One with a slip in where things stand** is mended as it is handed out, as a reel written now is
+- **One with a slip in where things stand**, or a price that lost its point, is mended as it is handed out, as a reel written now is
   (`laidOut` in `service/layout.mjs`), and the mended reel is kept in its place, so the log says so once.
 - **One that no longer plays** even then (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
   from another website) is not handed out. It is left in its place until the reel
@@ -2431,7 +2433,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",

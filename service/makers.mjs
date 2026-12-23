@@ -42,7 +42,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       const { createCritic } = await import('./critic.mjs');
       // a stage the critic moves to one of the bank's places is handed that place, as the writer's are, and a thing
       // it swaps for one of the right kind the bank's picture of it, or a plain card (the wrong kind is never kept)
-      const filled = async (raw) => (await bank.fill(raw)).raw;
+      const filled = async (raw) => (await bank.fill(raw, { chosen: true })).raw;
       critic = createCritic({ ...asks('critic'), spend, counter: counter('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, filled, bank, log });
       log(`the critic looks at every reel's pictures, at most ${Number(env.PIXELREEL_CRITIC_PER_DAY) || 100} a day`);
     } catch (err) {
@@ -65,7 +65,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
         if (things.length !== size) { size = things.length; all = chooserNames(things); shows = new Map(picturesThere(things).map(({ name, says }) => [name, says])); }
         return { all, shows };
       };
-      swapper = createSwapper({ ...asks('swapper'), spend, counter: counter('swapper'), model: env.PIXELREEL_SWAP_MODEL || undefined, perDay, names: () => there().all, says: (name) => there().shows.get(name) ?? name.replace(/-/g, ' '), filled: async (raw) => (await bank.fill(raw)).raw, log });
+      swapper = createSwapper({ ...asks('swapper'), spend, counter: counter('swapper'), model: env.PIXELREEL_SWAP_MODEL || undefined, perDay, names: () => there().all, says: (name) => there().shows.get(name) ?? name.replace(/-/g, ' '), senses: (name) => bank.senses(name).map(({ is }) => is), filled: async (raw) => (await bank.fill(raw, { chosen: true })).raw, log });
       log(`a picture that shows something else than its reel means is put right where there is one that shows it, at most ${perDay} reels a day`);
     } catch (err) {
       log(`wrong pictures are left to the critic: ${err.message}`);   // no credential for the Claude API, most likely
@@ -164,7 +164,7 @@ export async function writerHints(env, { bank, asks = () => ({}), spend = () => 
   if (env.PIXELREEL_HINTS === '0') { log('the writer is told no pictures the bank has that fit its reel (PIXELREEL_HINTS=0)'); return null; }
   if (env.PIXELREEL_HINTS && env.PIXELREEL_HINTS !== 'lookup') log(`PIXELREEL_HINTS: "${env.PIXELREEL_HINTS}" is not 0 or lookup; Claude Haiku and the bank's own lookup choose the pictures that fit a reel`);
   const { chooserNames, createChooser, createHints, createLookUp } = await import('./hints.mjs');
-  const lookUp = createLookUp(bank.things(), { find: (wanted) => bank.find(wanted), twoMeanings: readTwoMeanings() });
+  const lookUp = createLookUp(bank.things(), { find: (wanted) => bank.find(wanted), senses: (wanted) => bank.senses(wanted), twoMeanings: readTwoMeanings() });
   let choose = null;
   if (env.PIXELREEL_HINTS !== 'lookup') {
     try {

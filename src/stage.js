@@ -73,6 +73,18 @@ export const SKY = {
 const brings = (p, body) => [...p.things.map((th) => th.is), ...p.moves.filter((m) => m.do === 'change').map((m) => m.what)]
   .some((is) => SKY[body].is.includes(is) || SKY[body].shows.includes(is));
 
+/**
+ * What a reel's opening title is drawn over: its first stage that is set somewhere, just as that scene opens, or null if it has
+ * none. What comes in later is left out, and what hangs in the sky, where the title's words are; its labels are not drawn
+ * (`shade`, drawStage), but kept, as who somebody is goes by theirs. So the words lift and the story starts where it stood.
+ */
+export function openingStage(scenes) {
+  const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
+  if (!stage) return null;
+  const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
+  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [] };
+}
+
 /** The spots a thing can stand in, left to right, and their middles. */
 export const SPOTS = { 'far-left': 36, left: 98, middle: 160, right: 222, 'far-right': 284 };
 const SPOT_NAMES = Object.keys(SPOTS);
@@ -1822,6 +1834,7 @@ function flying(t, px, m, a, b, at, wall, drawn) {
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js), `drawn` the reel's own drawings by name, and `earlier` the numbers its things showed in the scenes before (countStarts).
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
  */
 export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefined) {
   const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
@@ -1830,6 +1843,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier =
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
   // a moon or a sun of the reel's own takes the sky's place, so there are never two
   place(t, px, p.place, { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn });
+  if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
 
   // behind the things: streams and waves
   p.moves.forEach((m, i) => {
@@ -1869,7 +1883,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier =
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
+  const shown = stage.shade ? [] : [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && o.feet === th.feet).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];

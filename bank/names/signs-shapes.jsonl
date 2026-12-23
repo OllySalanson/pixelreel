@@ -70,7 +70,7 @@
 {"name":"infinity-sign","says":"an infinity sign","words":["infinity","infinity symbol","sideways eight","sideways figure eight"]}
 {"name":"hashtag","says":"a hash sign","words":["hash","hash sign","number sign","hashtag sign","octothorpe","hash symbol","hashtag symbol"]}
 {"name":"at-sign","says":"an at sign","words":["at symbol","at","at character"]}
-{"name":"fire-exit-sign","says":"a green fire exit sign","words":["exit sign","emergency exit sign","fire exit","exit","way out sign","fire escape sign","emergency exit symbol","exit symbol"]}
+{"name":"fire-exit-sign","says":"a green fire exit sign","words":["exit sign","emergency exit sign","fire exit","way out sign","fire escape sign","emergency exit symbol","exit symbol"]}
 {"name":"toilet-sign","says":"a toilets sign","words":["toilets sign","restroom sign","wc sign","loo sign","men s room","bathroom sign","washroom sign","lavatory sign"]}
 {"name":"wheelchair-sign","says":"a wheelchair access sign","words":["disabled sign","accessibility sign","access sign","wheelchair symbol","international symbol of access","wheelchair access sign","disabled access sign"]}
 {"name":"info-sign","says":"an information sign, an i in a circle","words":["information sign","info","information","information symbol","info symbol"]}
@@ -195,7 +195,7 @@
 {"name":"pi-sign","says":"a sign like a little table with two legs that means pi","words":["pi","pi symbol","greek letter pi","pi character","pi letter","pi maths symbol","pi math symbol"]}
 {"name":"pink-ribbon","says":"a looped pink ribbon for breast cancer awareness","words":["breast cancer ribbon","breast cancer awareness ribbon","pink awareness ribbon","pink ribbon symbol","breast cancer awareness symbol","breast cancer symbol"]}
 {"name":"pisces-sign","says":"a star sign of two curves joined by a line","words":["pisces","zodiac pisces","pisces symbol","pisces zodiac sign","pisces star sign","pisces glyph","pisces zodiac symbol","pisces astrology symbol"]}
-{"name":"plaque","says":"a shiny brass plate screwed to a wall","words":["brass plaque","award plaque"]}
+{"name":"wall-plaque","says":"a shiny brass plate screwed to a wall","words":["brass plaque","award plaque"]}
 {"name":"police-tape","says":"a strip of yellow and black tape stretched across","words":["crime scene tape","cordon tape","police line tape","police cordon tape","police barrier tape","crime tape"]}
 {"name":"power-button","says":"a round button with a ring and a line for on and off","words":["power switch","power on button","power off button"]}
 {"name":"prayer-flag","says":"some small coloured square flags strung on a line","words":["prayer flags","tibetan prayer flag","buddhist prayer flag","string of prayer flags","himalayan prayer flag"]}
@@ -284,7 +284,7 @@
 {"name":"group-icon","says":"simple icon of three plain head-and-shoulders silhouettes","words":["crowd symbol","crowd icon","users icon","people icon","people symbol","user group icon","people silhouette icon"]}
 {"name":"stripes","says":"a square of bold black and white vertical stripes","words":["stripe","stripe pattern","striped pattern","stripy pattern","stripey pattern","black and white stripes","vertical stripes","striped square"]}
 {"name":"airflow-arrow","says":"light blue wavy arrow showing air flowing one way","words":["air arrow","wind arrow","air flow","wind direction arrow","air current arrow","wind flow arrow","air movement arrow"]}
-{"name":"maths-equation","says":"a short maths equation in chalk white symbols, like x plus 2 equals 5","words":["equation","math equation","algebra equation","algebraic equation","simple equation","chalk equation"]}
+{"name":"maths-equation","says":"a small chalkboard with plus, minus, equals, times and divide signs on it","words":["equation","math equation","algebra equation","algebraic equation","simple equation","maths","maths sum","maths problem"]}
 {"name":"neon-grid","says":"glowing pink lines of a grid going off into the distance on black","words":["retro grid","synthwave grid"]}
 {"name":"dotted-line","says":"straight line made of short dashes, like a cut here line","words":["dashed line","broken line"]}
 {"name":"number-ten","says":"the number 10 as big bold digits","words":["number 10","ten","10","numeral 10","numeral ten"]}

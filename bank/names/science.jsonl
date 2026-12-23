@@ -145,7 +145,7 @@
 {"name":"candle-in-jar","says":"a candle going out under a jar","words":["candle under a jar","candle and jar","candle under a glass","glass over a candle","jar over a candle","candle jar experiment","candle and jar experiment","candle oxygen experiment"]}
 {"name":"chromatography","says":"a strip of paper with ink split into colours","words":["chromatography paper","ink separation","paper chromatography","chromatography strip","ink chromatography","chromatography experiment"]}
 {"name":"crystal-growing","says":"a string of crystals growing in a jar","words":["growing crystals","sugar crystals","crystal garden","crystal growing experiment","crystals in a jar","crystal growing jar"]}
-{"name":"salt-in-water","says":"a spoon of salt dissolving in a glass of water","words":["dissolving","salt water","solution","salty water","dissolving salt","salt solution","glass of salt water","salt dissolving in water"]}
+{"name":"salt-in-water","says":"a spoon of salt dissolving in a glass of water","words":["dissolving","salt water","salty water","dissolving salt","salt solution","glass of salt water","salt dissolving in water"]}
 {"name":"uv-lamp","says":"an ultraviolet lamp glowing purple","words":["uv light","ultraviolet light","black light","ultraviolet lamp","uv light bulb","black light bulb","uv bulb","ultraviolet bulb"]}
 {"name":"floating-magnet","says":"a magnet floating above another","words":["magnetic levitation","levitating magnet","maglev","magnet levitation"]}
 {"name":"hydraulics","says":"a pair of syringes joined by a tube of water","words":["hydraulic system","hydraulic syringes","hydraulic","syringe hydraulics","hydraulic syringe system","connected syringes"]}
@@ -269,7 +269,7 @@
 {"name":"bomb-calorimeter","says":"steel lab vessel sat in an insulated water bucket with stirrer and thermometer","words":["calorimeter","oxygen bomb calorimeter","bomb calorimeter apparatus"]}
 {"name":"electrical-relay","says":"small electromagnetic relay: wire coil, iron arm and switch contacts","words":["relay switch","electromagnetic relay","electric relay","electromechanical relay"]}
 {"name":"mechanical-cam","says":"egg-shaped cam disc fixed on a turning axle","words":["cam","cam mechanism","cam wheel","egg shaped cam","cam disc","rotating cam"]}
-{"name":"cam-follower","says":"upright rod with flat foot resting on an egg-shaped cam","words":["follower","cam and follower","flat foot follower","flat follower"]}
+{"name":"cam-follower","says":"upright rod with flat foot resting on an egg-shaped cam","words":["cam and follower","flat foot follower","flat follower"]}
 {"name":"single-slit","says":"dark barrier with one narrow vertical slit, light passing through","words":["slit","narrow slit","single slit barrier","slit barrier"]}
 {"name":"neutrino","says":"tiny faint glowing particle with a long thin motion trail","words":["ghost particle","neutrino particle"]}
 {"name":"particle","says":"one small shaded round ball, a single particle as in particle diagrams","words":["single particle","particle ball","particle sphere"]}

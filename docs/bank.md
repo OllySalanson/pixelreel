@@ -101,6 +101,38 @@ written: "marble" finds nothing, though "marbles" still finds the toy, as `find`
 barred word before it tries the word's other forms. A picture's own name that was changed
 still marks a kind of thing, so a ball in a reel on cricket is still the cricket ball (below).
 
+### Said near: which meaning a reel wants
+
+Barring a word makes it find nothing, and a word like "mouse" should find a mouse nearly
+always. So `bank/senses.jsonl` says what a word is where other words are said with it, one
+meaning a line: `{ "word": "mouse", "is": "computer-mouse", "near": ["computer", "click",
+"cursor"] }` (`readSenses`, `senseIn` and `meanings` in `service/bank.mjs`). It is free and
+sure: no Claude is asked, so it works while Claude is away.
+
+- `near` is looked for in the thing's label, then in what its scene says, then in the reel's
+  title, and last in the whole reel, where two of them must be said. The meaning with the
+  most of them wins. Said with none, the word finds what it always did (or, barred, nothing).
+- It is asked only where the reel says the word of the thing: a bank labelled "The council"
+  is never a river's bank, whatever its scene says.
+- `is` may be a bank picture, one of the player's own things, or somebody. Where the bank has
+  no picture of the other meaning, it is the nearest plain thing (a crown for a king who is a
+  "ruler"), and the thing is labelled with its word. Never the wrong meaning.
+- Choose `near` words the first meaning is never said with. "Cricket" is not one for "bat":
+  bats eat crickets. "Bands" is not one for "rock". A word is not said near itself.
+- A barred word may have lines here too: "spring" finds nothing by itself, a coil beside
+  "mattress" and blossom beside "winter".
+- The look that puts wrong pictures right (`service/swap.mjs`) never takes away a picture the
+  narrator names, but for another thing its word means here. What it or the critic chose is
+  not asked again (`chosen` in `fill`).
+- The writer's free hints ask it too, of the dozen words either side (`createLookUp`).
+
+23 Dec 2026: a tutor's "Year 8 pupil" was a giant eyeball in four reels out of four, a web
+page's "Get new link" button one off a shirt, and a roundabout's exit a fire door. The first
+lot, 375 meanings of 234 words, came from reading every one-word name that finds a picture.
+Over 1,966 reels kept from earlier trials it changed 25, each for the better (a laxative's
+"stool" had been a wooden one, IVF's "egg" a hen's). `npm run bank -- check` holds the list
+to its shape, and `test/senses.test.js` says fifty of them both ways round.
+
 ## How a reel gets its pictures
 
 Whoever writes a reel (Claude in a chat through `make_reel`, or the website's writer) names
@@ -225,6 +257,14 @@ store), 48 (32) and 9, at an hour when its first names came after 0.8 seconds. W
 after 1.1 seconds, a second's wait gave it almost none: 94 (86) and 22, as good as nothing; a
 second and a half's (`PIXELREEL_HINTS_WAIT_MS=1500`) gave 40 (24) and 6. The bank's pictures in a
 reel went from 3.1 to 5.9, and its writer's request grew by 100 to 200 tokens.
+
+**The board in a reel about a sum shows that sum** (`service/sums.mjs`, 23 Dec 2026). The bank's picture of
+an equation had 0+0=0 drawn on it, and stood so, ticked, in a tutor's reel on 3x + 5 = 20. Now it has signs
+and no numbers, and the code writes the reel's own sum on it in chalk: the one in the board's label, or
+else in its scene's caption, title or line, and for the reel's first board the one in its title. It is
+worked out each time the reel is laid out (`laidOut` in `service/layout.mjs`), so a label the fact check
+mends mends its board, and a reel made before is right the next time it is watched. Never draw a
+picture with a sum in it: it is wrong in every reel but one.
 
 ## Places
 
