@@ -8,6 +8,7 @@
 // their own work, and made true lines false. No mend takes a warning away or turns it round unless it was read against a source
 // (warnings.mjs): in doubt the writer's words stay. Each check costs money, so there
 // are at most so many a day, and a reel that could not be checked is never kept for the next to ask.
+import { isDeepStrictEqual } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
@@ -183,10 +184,11 @@ export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
     const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
     const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
-    if (lost.length || !(Object.keys(mend).length || shows.length) || words.some((one) => one.scene === line.scene) || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
-    else {
-      words.push({ scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) });
-    }
+    const one = { scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) };
+    const had = words.find(({ scene }) => scene === line.scene);
+    if (had && isDeepStrictEqual(had, one)) continue;   // two questions of one line, answered alike
+    if (lost.length || !(Object.keys(mend).length || shows.length) || had || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
+    else words.push(one);
   }
   return { words, refused, warnings };
 }
