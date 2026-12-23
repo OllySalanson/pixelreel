@@ -1,0 +1,6 @@
+// The same two pieces of writing on one line, and on two: is anything said that they do not say?
+import { askAll } from './vs.mjs';
+const RETURNS = ['Explain our returns policy to customers.', 'You can return anything within 30 days if it is unused and you have the receipt. We refund to the same card. Sale items can be exchanged but not refunded, unless they are faulty. Earrings, underwear and opened food cannot be returned, unless faulty. If something is faulty, bring it back and we will repair it, replace it or give your money back. Online orders can be returned by post within 14 days of arriving; you pay the postage unless the item is faulty.'];
+const INCIDENT = ['Explain this to my boss, who is not technical.', 'On Tuesday at 09:12 the checkout service began returning 503s for about 14% of requests. Root cause: a deploy raised the connection pool limit per pod from 10 to 50, so 24 pods exhausted the database cap of 500 connections. Retries without backoff made it worse. Mitigated at 09:41 by rolling back. Follow-ups: put a connection pooler in front of the database, add exponential backoff with jitter, and alert on connections above 80%.'];
+await askAll([['returns-one', RETURNS.join(' ')], ['incident-one', INCIDENT.join(' ')]]);
+await askAll([['returns-two', RETURNS.join('\n')], ['incident-two', INCIDENT.join('\n')]]);
