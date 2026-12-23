@@ -32,6 +32,24 @@ const BROKEN = {
   mend: `One thing more, whatever the facts: mend a line, title or caption that is broken as English, with a word missing, doubled or out of place, so that somebody listening would stop and think it was a mistake. Put in or move only the word or two it needs and keep every other word. A short, plain or chatty line that sounds natural read aloud is not broken: leave it as it is.`
 };
 
+/**
+ * What both looks are told of a caption, whatever the reel is held to: it is on the screen as its line is read, so the two are heard and
+ * read side by side. One said "millions of tiny numbers" while the voice said billions (reels-judged F8, 23 Dec 2026).
+ */
+const CAPTIONS = {
+  find: 'set each caption beside its own spoken line, as they are read and heard together: a number, day, amount, name or instruction that differs between the two ("billions" said, "millions" written) is "false", whichever of them is wrong',
+  mend: 'Mend a caption that says another number, day, amount, name or instruction than its own spoken line, so that both say what is so.'
+};
+
+/**
+ * And of history, of a reel written from what its writer knows: a pupil was told that the people of the Windrush "were welcomed", when the
+ * government had tried to keep them away (reels-judged F9, 23 Dec 2026).
+ */
+const HISTORY = {
+  find: 'in history, how people were treated and what they wanted: ask who was there and would say it was not so. A line that has them welcomed, willing, happy or sharing, where many were not, is "misleading"',
+  mend: 'A line of history that has people welcomed, willing, happy or sharing, where many were not, is not made simple but wrong: mend it, saying in a few plain words how it was for them.'
+};
+
 /** What the first look is told of a reel written from what its writer knows. */
 const FINDER = `You check the facts in pixel reels: short explainers for the general public, read aloud a scene at a time. Another writer wrote the one you are given, quickly and from memory. Once checked, it is shown to everybody who asks the same question, so a wrong line would be repeated to all of them.
 
@@ -45,6 +63,8 @@ Take every sentence in turn, and every claim inside it: the small ones in passin
 - comparisons: the point in which two things are said to be alike must be true of both;
 - ${RULE_ASKED}
 - scenes that contradict each other;
+- ${CAPTIONS.find};
+- ${HISTORY.find};
 - a promise about how the viewer's own case will turn out ("your job is not lost", "you won't be on the street"), or a rule told as true for everybody where it depends on their kind of case (a tenancy, a visa, a benefit, an illness): "false" wherever it would not hold for everybody who could ask the same.
 
 Put each line you would question in one of three kinds:
@@ -77,6 +97,8 @@ Leave a line as it is where it is:
 - only worded loosely, or thin as an argument.
 A true line changed is as bad as a false one left.
 
+${CAPTIONS.mend} ${HISTORY.mend}
+
 But where a line is about the viewer's own case (their job, home, health, money or right to stay), mend any promise of how it will turn out ("your job is not lost"), and any rule told as true for everybody where it depends on their kind of case: nobody who asks can be promised it, and somebody it is not true for may act on it. Say instead what usually happens and what it depends on, as calmly and kindly as before.
 
 ${RULE_JUDGED}
@@ -107,6 +129,7 @@ Take every sentence of the reel in turn, and every claim inside it, and find the
 - it gives something to act on or to repeat as fact (a number, a date, a name, a rule, a claim about this very thing) that is nowhere in the source;
 - it takes the source's "today", "tomorrow" or "tonight" for the day the reel was made, where the source was written on another day;
 - it promises how the reader's own case will turn out ("you won't lose the flat", "you'll be fine"), which no source can.
+And ${CAPTIONS.find}.
 
 The source is right for this purpose, whatever you know or think of it yourself: never question a line for saying what the source says. Never question a line for leaving something out, for rounding a number, for leaving out "at least", "about" or "up to" where nobody would do anything differently, for saying it simply, for a comparison or an everyday example that helps, for saying what a word means, or for plain general knowledge that only explains what the source says. Leave alone what the writer adds to help, and nobody would take for something the source says: a reminder, a word of comfort that promises nothing, "ask them if anything is unclear", saying a thing the source says once more. What day it was made is given: a line may say how long ago or how soon something is from it. If the source is cut short, what is not there may have been left out: do not question a line only for being missing. When you are not sure, leave the line out. Most reels have nothing wrong in them.
 
@@ -123,13 +146,23 @@ The source is right for this purpose, whatever you know or think of it yourself.
 
 Leave a line as it is where it only leaves something out, rounds a number, leaves out "at least", "about" or "up to" where nobody would do anything differently, says it simply, compares it with something everyday, says what a word means, or adds plain general knowledge that helps explain what the source says; and where the writer only adds a reminder, a word of comfort that promises nothing, or "ask them if anything is unclear", which nobody would take for something the source says. Mend a line that promises how the reader's own case will turn out ("you won't lose the flat"), which no source can: say instead what the source says happens next and what it depends on. If the source is cut short, leave a line whose only fault is that it is not there. A sound line changed is as bad as a wrong one left.
 
-Then read every other line yourself the same way: numbers, dates, names, who does what, what must and what may be done, causes, order. The checker misses some. Mend any that is wrong by the same rule, taking what is right from the source.
+Then read every other line yourself the same way: numbers, dates, names, who does what, what must and what may be done, causes, order. The checker misses some. Mend any that is wrong by the same rule, taking what is right from the source. ${CAPTIONS.mend}
 
 ${LEAST}
 
 ${BROKEN.mend}
 
 ${answer()}`;
+
+/**
+ * What both looks are told as well of a reel made from a few words that are somebody's own (`own` in what it was given: writeChecked in
+ * writer.mjs). What is left alone as a help in any other reel is, in theirs, something they never said and can be held to: "No refunds on
+ * sale items." gained "if it turns out to be faulty, that's different, so ask the shop" (23 Dec 2026). Said with the reel, not in what each
+ * is always told, which is kept to hand.
+ */
+const THEIR_OWN = `
+
+The source is somebody's own words, for other people to be told: a notice, an offer, a policy, a note. Whoever watches takes the reel for their word, and they can be held to it. So in this reel a line is wrong as well where it adds what they did not write, however likely, true or kind: a reason, a promise, a condition or an exception, something to do, a reminder to ask somebody, how often a thing happens, which of it matters most, or that something is open or can be done now. Never for saying what they wrote more simply, more warmly, once more or in other words, for saying what a word means, or for a greeting. To mend it, take out only what was added and keep the rest word for word; where nothing would be left of the line, say in it what the source says of that.`;
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
 const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns'];
@@ -171,12 +204,17 @@ function alike(a, b) {
 /**
  * What a scene says once mended: `mended`, or, where that is only the sentence that was mended and the others were left
  * out of the reply, the whole line with that sentence in the place of the one it is most like. A mend now and then came back so.
+ * One that is only sentences the line had already takes the others out (until 23 Dec 2026 they were put back, and the voice went on saying them).
+ * In a reel of somebody's `own` words whatever stays is kept word for word (THEIR_OWN), so one like none of them is the whole line, said anew.
  */
-export function wholeLine(was, mended) {
+export function wholeLine(was, mended, own = false) {
   const before = sentences(was), after = sentences(mended);
   if (after.length >= before.length || plain(mended).length >= plain(was).length * 0.75) return mended;
+  const had = before.map((sentence) => plain(sentence).join(' '));
+  if (after.length && after.every((sentence) => had.includes(plain(sentence).join(' ')))) return mended;   // each was there already, word for word, so what it mended is the rest: that is taken out
   if (after.length !== 1) return null;   // neither the whole nor one sentence of it: which it stands for cannot be told
   const likeness = before.map((sentence) => alike(sentence, mended)), best = likeness.indexOf(Math.max(...likeness));
+  if (own && likeness[best] < 0.2) return mended;
   return before.map((sentence, i) => (i === best ? mended : sentence)).join(' ');
 }
 
@@ -186,20 +224,23 @@ export function wholeLine(was, mended) {
  * would not do (empty, too long for the player, or not to be placed), which still have a line said to be wrong. Unless the reel was `held` to a
  * source, neither will one do that loses a warning (warningsLost), and `warnings` has each it would have lost: but for one that sends somebody to
  * 999 or A&E where its line did not, or that still does in an `emergency` (its opening sentence: emergency.mjs), as all else gives way to that.
+ * So does a caption or a title that now sends somebody there as its line does: one said "ring 111" where its line said to call 999, and could
+ * not be put right, as "ring 111" was lost (23 Dec 2026).
  */
-export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
+export function mendsOf(raw, lines, { held = false, own = false, emergency = '' } = {}) {
   const words = [], refused = [], warnings = [];
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], mend = {};
     for (const part of ['title', 'caption', 'say']) {
       const given = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
       if (!given || given === was[part]) continue;
-      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given) : given;
+      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given, own) : given;
       if (whole && whole !== was[part]) mend[part] = whole;
     }
     const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
     const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
-    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
+    const joins = (part) => part !== 'say' && sends(after) && sends(mend[part]) && !sends(was[part]);
+    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
     const one = { scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) };
     const had = words.find(({ scene }) => scene === line.scene);
@@ -313,12 +354,12 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         if (!Array.isArray(reply.lines)) throw new Error('its reply had no lines');
         return { ...reply, lines: reply.lines.filter((line) => Number.isInteger(line?.scene) && line.scene >= 1 && line.scene <= raw.scenes.length) };
       };
-      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw))).lines.filter((line) => line.kind !== 'loose');
+      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source && given.own ? THEIR_OWN : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`).join('\n')}`
-        : 'The checker questioned nothing.'}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+        : 'The checker questioned nothing.'}${source && given.own ? THEIR_OWN : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
-      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), emergency });
+      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };

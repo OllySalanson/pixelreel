@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
+import { LEGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
 import { AIR, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
@@ -370,6 +371,23 @@ describe('a thing that leaves', () => {
     const [all] = stood.values(), [some] = going.values();
     assert.ok(some > all * 0.3 && some < all * 0.7, `half way through, about half the ring is left: ${some} of ${all}`);
     assert.equal(changed(2.7).size, 0, 'and then only the kitchen');
+  });
+});
+
+describe('the people on a stage', () => {
+  it('have legs that are seen in every built-in place, as they have no outline (a skirt the colour of the living room wall, 23 Dec 2026)', { skip: !realCanvas && 'needs @napi-rs/canvas (npm install)' }, () => {
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    for (const place of Object.keys(PLACES)) {
+      const g = realCanvas.createCanvas(320, 180).getContext('2d');
+      drawStage(1, createKit(g), { place, things: [], moves: [] });
+      const behind = g.getImageData(0, GROUND - 24, 320, 23).data;   // where legs are, right across
+      for (const legs of LEGS) {
+        const c = hex(legs);
+        let near = 0;
+        for (let i = 0; i < behind.length; i += 4) if (Math.hypot(...c.map((v, k) => v - behind[i + k])) < 40) near++;
+        assert.ok(near < behind.length / 4 / 3, `${legs} trousers stand out in the ${place}`);
+      }
+    }
   });
 });
 

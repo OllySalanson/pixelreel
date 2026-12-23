@@ -15,6 +15,8 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <p class="watch-what" id="watch-what" data-quiet><span class="whole">A pixel reel:</span> <span class="whole">a short cartoon, read aloud.</span></p>
     <!-- a reel made from the notes left on another: the way back to that one. watch.js shows it -->
     <p class="watch-before" id="watch-before" data-quiet hidden><a href="/"><span aria-hidden="true">&lt;</span> Before this: <span></span></a></p>
+    <!-- where what was asked sounds like an emergency: 999 first, over the reel, whether or not it can be made (urgent.js) -->
+    <div class="urgent" id="watch-urgent" role="alert" hidden></div>
     <div class="watch-pair">
       {{player:named}}
       <!-- what to do next, over the last picture: for whoever made it, send it, make another, or play it again; for
@@ -73,7 +75,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <div class="head">
       <p class="eyebrow">Made with Pixel Reel</p>
       <h2 id="own-title">Want one of your own?</h2>
-      <p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one.</span> <span class="whole">It is free.</span></p>
+      <p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one.</span> <span class="whole">{{freelead}}</span></p>
       <div class="row">
         <!-- to the box that makes one, where the service makes reels itself; to adding Pixel Reel to Claude where it does not (service/site.mjs) -->
         <a class="btn btn-gold btn-big" href="{{ownhref}}">{{owndo}}</a>

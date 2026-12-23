@@ -183,6 +183,9 @@ export function fitPace(said, seconds, { every, start, quickest = QUICKEST } = {
   return { start: round(Math.min(a, last)), every: round(b) };
 }
 
+/** How long a stage with nothing on it yet may wait for the word its first thing comes on, and when that thing comes instead: in with the scene. */
+const EMPTY_WAIT = 1.5, WITH_SCENE = 0.6;
+
 /** The things a move happens to, or goes between, by their ids: a walk's `to` is a spot, not a thing, and an eat's `what` is one where its food stands on the stage. */
 const movesOn = (m) => [m.who, m.on, m.from, m.do === 'walk' ? null : m.to, m.do === 'eat' ? m.what : null].filter((id) => typeof id === 'string');
 const placing = (m) => m.do === 'walk' || takenBy(m) !== undefined;
@@ -209,7 +212,9 @@ function mustFollow(a, b) {
  * the moves are listed in. A move whose cue is not found, or that has none, falls in step
  * between the moves listed either side of it. None starts before the scene has come in, or
  * within a beat of another, and the last is in good time before the line ends. The order the
- * moves are listed in is kept only where it changes what is seen (mustFollow).
+ * moves are listed in is kept only where it changes what is seen (mustFollow). And where
+ * everything on the stage has still to come, the first of it does not wait for a word said late:
+ * a leaves reel showed an empty field for five of its eight seconds (23 Dec 2026).
  */
 export function paceStage(picture, say, seconds) {
   const moves = picture.moves ?? [], said = spokenAt(moves.map((m) => m.cue ?? ''), say, seconds, { inOrder: false });
@@ -222,6 +227,8 @@ export function paceStage(picture, say, seconds) {
     const [i0, t0] = before ?? [-1, Math.min(0.6, last)], [i1, t1] = after ?? [moves.length, last];
     return t0 + ((t1 - t0) * (i - i0)) / (i1 - i0);
   });
+  const comes = moves.map((m, i) => i).filter((i) => BRINGS.has(moves[i].do)), first = comes.reduce((a, b) => (at[b] < at[a] ? b : a), comes[0]);
+  if (at[first] > EMPTY_WAIT && picture.things?.every((th) => comes.some((i) => moves[i].who === th.id))) at[first] = WITH_SCENE;
   // a move listed after one it depends on waits for it
   for (let j = 1; j < at.length; j++) for (let i = 0; i < j; i++) if (mustFollow(moves[i], moves[j])) at[j] = Math.max(at[j], at[i] + BEAT);
   // and moves that would start within a beat of each other go a beat apart, the earlier first, or at a tie the one listed first

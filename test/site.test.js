@@ -796,7 +796,7 @@ describe('making a reel starts on the home page', () => {
     // reel the box asks more already
     const home = notesHtml(true, { shown: true });
     assert.match(home, /<h2 class="mynotes-title" id="mynotes-title">Make a reel<\/h2>\n {2}<form/, 'the heading as it was');
-    assert.match(home, /<\/form>\n {2}<label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"><\/span><span>Ask more about <span class="whole" id="mynotes-more-name"><\/span><\/span><\/label>\n {2}<p class="mynotes-says"/);
+    assert.match(home, /<\/form>\n {2}<div class="urgent" id="mynotes-urgent" role="alert" hidden><\/div>\n {2}<label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"><\/span><span>Ask more about <span class="whole" id="mynotes-more-name"><\/span><\/span><\/label>\n {2}<p class="mynotes-says"/);
     assert.equal(MORE_SAYS, 'Ask more about');
     assert.doesNotMatch(notesHtml(false, { shown: true }), /mynotes-more/);
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
@@ -826,7 +826,7 @@ describe('making a reel starts on the home page', () => {
     assert.doesNotMatch(notesHtml(true, { shown: true }), /watch-again|mynotes-own/, 'none on the home page');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\nhtml:not\(\[data-made\]\) :is\(#watch-again, \.mynotes-mine\), html\[data-made\] :is\(#own, \.mynotes-own\) \{ display: none !important; \}/, 'as boot.js says, before the page is drawn, who is looking');
-    assert.match(notesHtml(false, { shown: true }), /<\/form>\n {2}<p class="mynotes-says" id="mynotes-says"[\s\S]*id="watch-again"/, 'under what the box says, beside a player as under it');
+    assert.match(notesHtml(false, { shown: true }), /<\/form>\n {2}<div class="urgent" id="mynotes-urgent" role="alert" hidden><\/div>\n {2}<p class="mynotes-says" id="mynotes-says"[\s\S]*id="watch-again"/, 'under what the box says, beside a player as under it');
     // whoever was sent it makes one of their own there, as on the home page, and the end's Make your own now leads to it
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
     assert.match(watch, /const notes = holder\.dataset\.here !== 'on' \? null : maker \? startNotes\(id\) : startOwn\(\);/);
@@ -1152,7 +1152,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(readFileSync(root('service/site.mjs'), 'utf8'), /const own = waiting \? null : reel\?\.intro \?\? INTRO;\n {2}const intro = waiting \? wholeHtml\(waitingFor\(\{ state: waiting\.state, narrator: waiting\.who \}\)\.words\) : escapeHtml\(keepStarts\(own\)\);/, 'and the page before it');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-title \{[^}]*text-wrap: balance; \}/);
     for (const page of ['reel', 'watch']) {
-      assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one\.<\/span> <span class="whole">It is free\.<\/span><\/p>/);
+      assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one\.<\/span> <span class="whole">\{\{freelead\}\}<\/span><\/p>/);   // "It is free." (tillWords)
     }
   });
 
@@ -3926,8 +3926,8 @@ describe('what the box says', () => {
     // alone at the top of the home page, with nothing beside it, it is said under the box, over the things to try
     assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);
     // under the player (a phone) it is still said under the box: the panel grows downwards there, and the words are read in that order
-    // (with Ask more about between them, where it is offered: it belongs to the box)
-    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*(?:<label class="mynotes-more"[^\n]*<\/label>\s*)?<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
+    // (with an emergency first, urgent.js, and Ask more about between them, where it is offered: it belongs to the box)
+    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*<div class="urgent"[^>]*><\/div>\s*(?:<label class="mynotes-more"[^\n]*<\/label>\s*)?<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
 
   it('has its button at the end of the box\'s row of keys, small, with room for its edge and lip inside the frame', () => {

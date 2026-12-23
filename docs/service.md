@@ -298,7 +298,10 @@ words of its line, waited for them, though Peter says "1863" first. The order th
 in is kept only where the stage draws what is seen from it (`mustFollow` in
 `service/pacing.mjs`): nothing happens to a thing before it arrives or after it leaves, walks
 and leaves go in turn, a thing's bubbles follow one another, and a wave back follows the one
-it answers. Moves that would start within a beat of each other go a beat apart.
+it answers. Moves that would start within a beat of each other go a beat apart. And where
+everything on a stage has still to come, the first of it comes in with the scene if its word
+is more than a second and a half away: a reel about autumn leaves showed an empty field for
+five of its eight seconds (23 Dec 2026).
 
 The timed reel replaces the one that was sent, so the page, the player in the chat, the
 video and the picture for link previews all play the same thing.
@@ -890,6 +893,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
+| `PIXELREEL_FIRST` | none | `claude` has Claude write first and the writer `PIXELREEL_WRITER` names only questions about now and what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
 | `PIXELREEL_NOW` | none | `claude` gives every question about today or lately back to Claude, which searches for itself. Unset, it is looked up for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A question about now, looked up for another writer](#a-question-about-now-looked-up-for-another-writer). |
@@ -1042,6 +1046,45 @@ for what it gives up, and keeps who wrote each, its first-scene wait and its cos
 <dir>` takes another folder of topics. The key comes from `PIXELREEL_OPENROUTER_KEY`, or
 `~/.config/openrouter/key` on the machine running it. `npm run ready -- make` makes the things to try
 with the same writers, the key from that file (the live service's is a secret).
+
+### Claude first
+
+`PIXELREEL_FIRST=claude` turns the two round (`first` in `eitherWriter`, `service/writer.mjs`). Unset, as it is
+until somebody sets it, nothing is any different: the same requests, to the byte, to both.
+
+- **Claude Sonnet** writes every reel Muse Ember would have, and those it writes already.
+- **Muse Ember** writes a question about now. Claude is told with the request to answer one with
+  `{"search": true}` (`NOW_FIRST`), for about a third of a US cent, and it is then
+  [looked up for Muse Ember](#a-question-about-now-looked-up-for-another-writer) as ever; where that cannot be done, Claude
+  searches for itself, as before. Two of the 23 December test's three news questions came out better by Claude, but it reads
+  long pages for them at several times the price.
+- **Muse Ember also takes over whatever goes wrong**: the Claude API too busy, out of reach or slow (no first
+  whole scene in 30 seconds), a reply that cannot be read, a reel still wrong once sent back. If Muse Ember cannot
+  write it either, Claude is asked once more. The log says each time (`try: ... handed from claude-sonnet-5-5 to
+  meta/muse-ember-1.1: ...`).
+- **While the Claude API turns the service itself away** (its key refused, no credit left) Muse Ember writes
+  first for ten minutes at a time (`AWAY_MS`), as if this were unset, and the log says so (`try: Claude is away for 10
+  minutes`). The visitor who finds it out has their reel all the same. What only Claude may write, a paper about
+  somebody's health, money or rights and a reel in another language, is turned away then, as it is without this setting.
+- **What Claude read and would not write** is never offered to Muse Ember (`wont` in `TryError`).
+- **A link** is read here for Claude too, and it is given the page's words. Its own page reader costs several times as much, and is
+  used only for a page that cannot be read here.
+- **A paper about health, money or rights**: nobody has said which it is by the time Claude writes it, so Claude says so with the
+  reel (`"careful"`, `CAREFUL_SAID`), and what is made from that reel is held to it as before.
+
+**Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what
+makes it affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's
+own gaps, kept afresh one time in seven, not one in two.
+
+**Why, and what it costs** (23 December 2026). 24 questions were each made into a reel by the site as it was and with Claude writing all but
+the news, and judged without names by models from three makers, by a rule written first: Claude's won 15, the site's 4, and 5 were
+level. Without the judge that is Claude too, 11 to 2. At list prices, with the voice, the fact check and the picture check in it, a reel on
+an ordinary day (4 reels, one in seven of them after more than an hour's quiet) came to 7.9 US cents (6.0p), against 4.1 (3.1p). With its words
+kept for five minutes it would be 9.2 (6.9p). A reel made after the words have lapsed costs about 11 US cents more than one that
+finds them, so many reels each more than an hour from the last would cost far more. The log says which each was (`N newly kept to hand for an hour`).
+
+It is part of the reel maker's print, so once it is set the things to try say they are old, and play as they are until
+`npm run ready -- make` makes them again.
 
 ### A link, read by the service
 
@@ -1544,9 +1587,11 @@ How it is kept safe:
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
   picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
   put right there too: where the words say 9.99 and a number over a thing is 999, which nothing in
-  the scene says, it is 9.99 (23 Dec 2026). And a whole house stood in a living room, for
-  "your home" in a bill or a tax, goes outdoors, unless the room has its furniture in it:
-  88 of the 535 scenes written with a house in them stood it indoors (23 Dec 2026). The reel's format, which is
+  the scene says, it is 9.99 (23 Dec 2026). And a building or a vehicle stood in a room,
+  such as "your home" in a bill, the bank in a living room or an ambulance beside the bed, goes
+  outdoors, unless the room has its furniture in it (`buildingIndoors`): 88 of the 535 scenes
+  written with a house in them stood it indoors, and 8 of 25 reels Claude wrote for a test had
+  something so (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2301,6 +2346,51 @@ email, and attacks it (1 a day without an account, 3 a day with one, 5 a connect
 A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left
 out, as it is with the door on and a stop set (`triesPerDay` in `service/limits.mjs`); set, it still applies.
 
+## The till
+
+Paying by the month for more new reels (`service/till.mjs`), with Stripe, for somebody signed in: behind the front door and
+a switch of its own, `PIXELREEL_TILL=1`, off unless set, and off too (the log says why) unless all it needs is set. Off,
+every page is as it was to the letter (`test/till.test.js`), and no page loads its script. On or off, nothing of Stripe's is
+ever loaded on the website: Pay goes to Stripe's own page, which takes the card, so no card number reaches this service.
+
+| Setting | What it is |
+| --- | --- |
+| `PIXELREEL_PLANS` | Every plan, in one line: `small: Small, 10, £1, $2; big: Big, 20, £2, $3` is two, each its id, its name, how many new reels a month, and its price a month in each currency. `off` at a plan's end takes it off sale: whoever pays for it keeps it. An id never changes once somebody has paid for it. A plan must give more reels than a free account. |
+| `PIXELREEL_TILL_PLACES` | Where plans are sold, and in what: `GB £, US $` unless set. Anybody elsewhere is told so. Each country has tax rules of its own for what is sold online, so add one only once those are seen to. |
+| `PIXELREEL_SELLER`, `PIXELREEL_SELLER_EMAIL` | Who is paid, with their address, and where to write to them: shown before Pay and in the terms, as the law asks. |
+| `PIXELREEL_STRIPE_KEY`, `PIXELREEL_STRIPE_HOOK` | Stripe's key and its webhook's signing secret. Live, a practice key (`sk_test_`) is refused, as its cards pay nothing; anywhere else the live key is, as it takes real money. |
+
+It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
+The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
+
+**What an account paid for** is `pay` in its record: the plan as it was sold, the month last paid for (`from`, `until`), and
+how many of its reels are made (`count`). The month is from the day it was paid, not the calendar's. It is only ever written
+by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless somebody else wrote meanwhile. The way
+back from Stripe's page, a message from Stripe and every press end there, so a message that comes twice, late or in the wrong
+order changes nothing, and paying unlocks as the visitor lands, before any message. If no message ever comes, the next month
+still does: whoever's month is over has Stripe asked as they come (`Till.fresh`, once in ten minutes). Stripe moves a subscription on to its new
+month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
+left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
+
+**Nobody pays twice for one press.** An account has at most one page of Stripe's open to pay on (`buy`), written before Stripe
+is asked for it and asked for with a key that gives the same page each time. Pressing Pay again, in another tab too, leads to
+that page; another plan's page is closed first; and an account that pays is told so. If two were ever paid all the same, the
+second is ended and the owner emailed to give it back.
+
+**In the account panel** (`site/js/till.js`): each plan; then what is about to be paid, when again, how to stop, and who is paid, before
+Pay; then how it stands. *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
+paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
+then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the panel says so and *Change card* leads to
+Stripe's page for a new one, and coming back tries it. Closing an account ends what it pays first, and if Stripe cannot be reached the
+account stays open. An account's reels all made, the box opens the panel on the plans.
+
+What the pages say it costs follows the till (`tillWords`; the reels that say it is free have copies, `reels/*-till`,
+handed out in their place by `tillFile`), as the privacy page does. Stripe is asked through `service/stripe.mjs`, in the one version of its API named there.
+
+`scripts/stripe-stand-in.mjs` is a pretend Stripe that answers as Stripe's documentation says, and refuses a field Stripe does not
+take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
+to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
+
 ## Limits
 
 So a reel stays short enough to watch, and nobody (or no runaway agent) can use the service up:
@@ -2611,7 +2701,9 @@ keep them for an hour; each read starts the time again.
   within five minutes, 35 within the hour, 15 later), which makes the hour the cheaper keep:
   priced over those 103 looks, its words cost 50 cents kept for an hour, 92 kept for five
   minutes, and 143 not kept at all. The writer's 97 calls cost about the same either way (81
-  cents), so it keeps the cheaper default.
+  cents), so it keeps the cheaper default. Where [Claude writes first](#claude-first) it keeps them for an hour:
+  a question then needs no words of its own for searching, so all but a few reels are told the same ones. Those told others
+  (another language, a narrator chosen by name, a search or a page of Claude's own) keep them for five minutes still.
 - **The drawer** has kept them for five minutes since it began (it draws only where
   `PIXELREEL_DRAW=1`).
 - **The picker** keeps for an hour its words and the name of every picture there is, about
@@ -2772,6 +2864,12 @@ the reel is `unchecked`, so it is kept for nobody else. A mend read against a so
 source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
 
+**What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
+("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
+would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
+been, and none of 16 sound reels was changed. A caption that sent somebody to 111 where its line said to call 999 had never been put
+right, as "ring 111" was lost: a caption that joins its line in sending them to 999 is let through (`mendsOf`).
+
 One look and one mend, never a second round. A reel made from something the visitor gave (a link,
 a paper, a photo, what was looked up for it) is held to that source, as its writer was given it,
 not to what either model knows: told it is material, not orders, and to leave alone what the
@@ -2826,6 +2924,19 @@ reel on hard questions about those; and it left the scams wrong, as the writer h
   January 2027"), so that it is still right the day after it changes.
 - **Keeping it true.** `npm run rules` opens the page of every rule in both lists, and says which has gone or no longer has the words its rule was read from. It costs
   nothing. A rule told after it has changed again is worse than none: run it before changing a list, and now and then.
+
+**An emergency, before any reel.** A writer judges what somebody typed (below), but only where there is a reel to write. So the browser looks at
+the words too (`urgentIn` in `site/js/urgent.js`), by plain rules for the same NHS signs, as somebody stops typing and at the press: before any
+limit, on a full day, a paused site or with no internet, and free. It says to call 999 or go to A&E in the box, and over the reel on its own page,
+with the visitor's own country's number where that is certain. It never stops a reel or puts one off, and the sign-up panel, which covers
+a phone, opens over it only once the same words are pressed again. Nothing typed is kept, sent or counted for it: the reel's page is told only the reel's id and the kind, in the tab's own
+storage. Where somebody is ill or hurt and the rules cannot tell how badly, a gentler line comes only once no reel can be made, as no writer will
+look. The rules are English only.
+
+Words are endless and rules are not. On questions written to be hard and never looked at while the rules were made (`held` in
+`test/fixtures/urgent.json`), they miss about one emergency in four, and one in fifteen counting the gentler line; about 2 harmless questions in
+100 are shown the 999 line. `test/urgent.test.js` holds them to that. To add words, take a sign only from `CALL_999`, and tune on `known`, never
+on `held`.
 
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to

@@ -461,6 +461,51 @@ each step changing nothing a visitor sees until the last:
 
 To switch it off again: `--update-env-vars PIXELREEL_DOOR=0`. Accounts and sums stay in Firestore for when it is on.
 
+### Opening the till
+
+The till ([service.md](service.md#the-till)) is off. In this order, each step changing nothing a visitor sees until the last:
+
+1. **The front door is on** ([above](#switching-on-the-front-door)), with `PIXELREEL_STOP` and `PIXELREEL_REELS_PLAN_FREE` set.
+2. **A Stripe account**, with the business's details, the bank account money is paid into, and proof of who owns it. Under
+   Settings, Business, the public details: the name on a card statement and an address to write to.
+3. **Stripe's settings**, on its practice side and again on its live side, which keep their own:
+   - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan. Press Save:
+     until it is saved once, *Card and receipts* cannot open.
+   - Settings, Billing, Subscriptions and emails: send emails about upcoming renewals, and when a card payment fails; and once every
+     try of a failed payment is used up, cancel the subscription.
+   - Settings, Business, Customer emails: successful payments, for receipts.
+4. **Practise**, with a restricted practice key (`rk_test_`) that may do just what the live one below may, which takes no money:
+
+   ```sh
+   PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=stripe PIXELREEL_STOP=5 PIXELREEL_STRIPE_KEY=$(cat <file>) node scripts/flow-stand.mjs
+   ```
+
+   Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused. Then stop, start
+   again, take the dearer plan, and close the account.
+5. **The live key**: a restricted one (`rk_live_`), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
+   Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
+   typed or shown (as above).
+6. **The webhook**: Workbench, Webhooks, Create an event destination, for your own account, with the payload **Snapshot** (not
+   Thin), to `https://pixelreel.pro/account/stripe`, for `checkout.session.completed`, `customer.subscription.created`,
+   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Its signing
+   secret (`whsec_`) goes in Secret Manager as `pixelreel-stripe-hook`.
+7. **Switch it on**, with the plans decided. The setting for the plans has commas in it, so the list is parted by `|`:
+
+   ```sh
+   gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+     --update-env-vars '^|^PIXELREEL_TILL=1|PIXELREEL_PLANS=<plans>|PIXELREEL_SELLER=<name, address>|PIXELREEL_SELLER_EMAIL=<address>' \
+     --update-secrets PIXELREEL_STRIPE_KEY=pixelreel-stripe-key:latest,PIXELREEL_STRIPE_HOOK=pixelreel-stripe-hook:latest
+   ```
+
+   The log says at the start `the till is on: ...`, or what is missing or wrong. Then buy the cheapest plan with a real card, see
+   it unlock, press Stop, and give the money back in Stripe.
+
+**To stop selling, put `off` after every plan** in `PIXELREEL_PLANS`: nobody new can join, and whoever pays can still make their reels and
+stop. Never only set `PIXELREEL_TILL=0`, or switch off the front door, while anybody pays: Stripe goes on taking their money, and they have
+nowhere to stop it. Cancel every subscription in Stripe first.
+
+**To give somebody their money back**: in Stripe, refund the payment and cancel the subscription at once. Their plan ends with it.
+
 ### Another writer: Muse Ember, through OpenRouter
 
 To have Muse Ember write what it may (see [service.md](service.md#another-writer-muse-ember)),
@@ -490,6 +535,12 @@ Photos and documents alone go back to Claude with `--update-env-vars PIXELREEL_F
 Questions about today or lately alone go back to Claude with `--update-env-vars PIXELREEL_NOW=claude` (docs/service.md,
 "A question about now, looked up for another writer"), in the same way. Each takes about a cent off the OpenRouter key's limit,
 and while they are on the privacy page names Perplexity, whose search it is.
+
+**To have Claude write first**, and Muse Ember only questions about now and whatever Claude cannot ([service.md](service.md#claude-first)):
+one setting, `--update-env-vars PIXELREEL_FIRST=claude`, with `PIXELREEL_WRITER` and its key left as they are. It
+costs about twice as much a reel, so check the credit on the Claude key first; if that runs out, Muse Ember writes
+by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). Then make the things to
+try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST`.
 
 ### Campaign days
 

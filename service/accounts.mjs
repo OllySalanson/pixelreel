@@ -33,6 +33,12 @@ export const THROWAWAY = new Set(readFileSync(new URL('./throwaway.txt', import.
 /** The day (YYYY-MM-DD) or month (YYYY-MM) a time falls in, in UTC: an allowance's period. */
 export const periodOf = (ms, period = 'day') => new Date(ms).toISOString().slice(0, period === 'month' ? 7 : 10);
 
+/**
+ * How long past the end of the month somebody paid for its reels still work while the next is not paid: Stripe asks the card
+ * about an hour after a month begins, and one it refuses has a week to be seen to. No new month's reels come of it.
+ */
+export const LATE_MS = 7 * 86_400_000;
+
 /** Something wrong with what somebody gave, in words for the box. */
 export class AccountError extends Error {}
 
@@ -103,7 +109,9 @@ const sameHash = (a, b) => typeof a === 'string' && typeof b === 'string' && a.l
  * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count }, outs }: `made` counts the
  * new reels made in the allowance's period (periodOf), which take() and giveBack() change, one at a time even when two
  * ask at once (each read and written only if nobody wrote between); `outs` how many times it has signed out (or been
- * closed), which a signed-in cookie must match (Sessions).
+ * closed), which a signed-in cookie must match (Sessions). One that pays by the month has `pay` too, and `buy` while it is
+ * paying, which are the till's (till.mjs): the reels of a month paid for (an allowance of period 'paid') are counted there,
+ * by the month it paid for, not the calendar's.
  */
 export class Accounts {
   constructor({ db, now = () => Date.now() }) {
@@ -154,8 +162,15 @@ export class Accounts {
     return this.#change(id, (account) => (account.closed ? null : { ...account, outs: (account.outs ?? 0) + 1 }));
   }
 
+  /** Whether what `account` paid for still holds: to the end of its month, or LATE_MS longer while the next month's payment is waited for. */
+  paid(account) {
+    const { pay } = account;
+    return Boolean(pay?.until) && this.now() < pay.until + (['on', 'late'].includes(pay.state) ? LATE_MS : 0);
+  }
+
   /** Counts one new reel against account `id`, if it has made fewer than `most` in this `period`: true if it may, false if not, null if there is no such account. */
   take(id, { most, period }) {
+    if (period === 'paid') return this.#change(id, (account) => (this.paid(account) && account.pay.count < most ? { ...account, pay: { ...account.pay, count: account.pay.count + 1 } } : null));
     const now = periodOf(this.now(), period);
     return this.#change(id, (account) => {
       const count = account.made?.period === now ? account.made.count : 0;
@@ -163,8 +178,9 @@ export class Accounts {
     });
   }
 
-  /** Gives back one reel counted in this `period` (it was never made). */
-  giveBack(id, { period }) {
+  /** Gives back one reel counted in this `period` (it was never made); for a month paid for, only while that is still the month (`from`). */
+  giveBack(id, { period, from }) {
+    if (period === 'paid') return this.#change(id, (account) => (account.pay?.from === from && account.pay.count > 0 ? { ...account, pay: { ...account.pay, count: account.pay.count - 1 } } : null));
     const now = periodOf(this.now(), period);
     return this.#change(id, (account) => (account.made?.period === now && account.made.count > 0 ? { ...account, made: { period: now, count: account.made.count - 1 } } : null));
   }
@@ -186,6 +202,7 @@ export class Accounts {
 
   /** How many new reels `account` (find's) has made in this `period`. */
   made(account, { period }) {
+    if (period === 'paid') return account.pay?.count ?? 0;
     return account.made?.period === periodOf(this.now(), period) ? account.made.count : 0;
   }
 }
