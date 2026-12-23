@@ -24,7 +24,7 @@ function watchPlaces() {
   requestAnimationFrame(look);
 }
 
-const screens = [['phone', 390, 844, true], ['laptop', 1280, 720, false], ['small-laptop', 1366, 650, false], ['least', 1366, 641, false]];
+const screens = [['phone', 390, 844, true], ['narrow', 360, 640, true], ['laptop', 1280, 720, false], ['small-laptop', 1366, 650, false], ['least', 1366, 641, false]];
 const jobs = [];
 for (const screen of screens) for (const [reel, comfort] of [['cafe', {}], ...(screen[3] ? [] : [['cafe-dyslexic', { font: 'opendyslexic' }], ['cafe-big', { size: '3' }]])]) jobs.push([reel, 'first morning at the cafe, for new staff', 'maker', screen, comfort]);
 const print = [];
@@ -60,11 +60,17 @@ async function look([reel, asks, who, [size, width, height, isMobile], comfort])
     await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.querySelector('.reel-change-says')?.textContent, undefined, { timeout: 30_000 });
     await page.waitForTimeout(500);
-    after = ` | changed: ${await page.evaluate(() => `keys end ${Math.round(document.querySelector('.reel-keys button').getBoundingClientRect().bottom)} of ${innerHeight}`)}`;
+    await page.waitForTimeout(700);
+    const closed = await page.evaluate(() => document.querySelector('.reel-keys button').getBoundingClientRect().bottom);
+    await page.evaluate(() => document.querySelector('.reel-change').click()); await page.waitForTimeout(400);
+    await page.screenshot({ path: `${out}/${tag}-again.png` });
+    await page.click('.line-leave'); await page.waitForTimeout(400);
+    if (Math.abs(await page.evaluate(() => document.querySelector('.reel-keys button').getBoundingClientRect().bottom) - closed) > 1) after = ' | LEFT IT, AND IT MOVED';
+    after += ` | changed: ${await page.evaluate(() => `keys end ${Math.round(document.querySelector('.reel-keys button').getBoundingClientRect().bottom)} of ${innerHeight}`)}`;
     await page.screenshot({ path: `${out}/${tag}-changed.png` });
   }
   const places = await page.evaluate(() => globalThis.places);
-  print.push(`${name}${after}\n${places.slice(0, 12).map((one) => `    ${one}`).join('\n')}`);
+  print.push(`${name}${after}\n${places.slice(0, 16).map((one) => `    ${one}`).join('\n')}`);
   await context.close();
 }
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) { const job = jobs.shift(); await look(job).catch((e) => console.log(`FAULT ${job[0]} ${job[3][0]}: ${e.message.split('\n')[0]}`)); } }));
