@@ -5490,7 +5490,7 @@ describe('the keys of a reel', () => {
   const keyed = ({ playing = true, filling = false, full = true } = {}) => {
     const did = [];
     const r = Object.assign(Object.create(ReelPlayer.prototype), {
-      did, seek: {}, fullKey: full ? {} : null, player: playing === null ? null : {}, toggleSound: () => did.push('sound'),
+      did, seek: {}, held: [], fullKey: full ? {} : null, player: playing === null ? null : {}, toggleSound: () => did.push('sound'),
       root: { classList: { contains: (cls) => cls === 'is-filling' && filling }, contains: (el) => el?.inside === true },
       toggleShown: () => did.push('toggle'), onward: () => did.push('next'), backward: () => did.push('back'), toggleFull: () => did.push('full')
     });
@@ -5514,14 +5514,13 @@ describe('the keys of a reel', () => {
   it('are left alone, as its picture and strip are, while a line of the reel is typed', () => {
     const r = keyed();
     r.canvas = {};
-    r.hold = ReelPlayer.prototype.hold;
-    r.hold(true);
+    r.lock(true);
     assert.equal(press(r, ' ').prevented, false);
     press(r, 'ArrowRight');
     assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert], [[], true, true, true]);
-    r.hold(false);
+    r.lock(false);
     press(r, 'k');
-    assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert], [['toggle'], false, false, false]);
+    assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert, r.held], [['toggle'], false, false, false, []]);
   });
 
   it('leave Space to a button it is on, the bar to its own arrows, and a reel that has not come alone', () => {
