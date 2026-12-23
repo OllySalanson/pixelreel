@@ -6,7 +6,7 @@ const [site] = process.argv.slice(2);
 const note = (...words) => console.log('NOTE', ...words);
 let reel = '/r/G8a0ZQ94uCg6uGhiqAwxiw';
 if (site.includes('localhost')) {
-  const res = await fetch(`${site}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: site }, body: JSON.stringify({ notes: ['Why do cats knead blankets?'] }) });
+  const res = await fetch(`${site}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: site, 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: ['How do bees make honey?'] }) });
   reel = (await res.json()).watch;
 }
 const browser = await chromium.launch();
