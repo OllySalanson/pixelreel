@@ -174,6 +174,11 @@ export class Till {
     return plan ? { reels: plan.reels, price: priceSays(plan.amount, plan.currency) } : null;
   }
 
+  /** What the pages put before `account` where it pays for nothing (GET /account): the cheapest plan it could buy, as more() has it; null for one that pays, however that stands. */
+  offer(account, most, place) {
+    return this.accounts.paid(account) || this.#paying(account) ? null : this.more(account, most, place);
+  }
+
   /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
   #offers(account, place) {
     const pay = this.#paying(account) ? account.pay : null;
@@ -198,7 +203,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, left: paid ? Math.max(0, this.reelsOf(account) - pay.count) : 0, ...(this.ownOf(account) ? { own: true } : {}) } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, reels: this.reelsOf(account), left: paid ? Math.max(0, this.reelsOf(account) - pay.count) : 0, ...(this.ownOf(account) ? { own: true } : {}) } } : {})
     };
   }
 

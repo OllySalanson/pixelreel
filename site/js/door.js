@@ -8,6 +8,7 @@
 import { backWhen } from './given.js';
 import { forgetReel } from './kept.js';
 import { unreached } from './mine.js';
+import { placeHeaders } from './place.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -47,31 +48,38 @@ export function panelSays(why = '', offer = '') {
 /**
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
  * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
- * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, and `until` when it holds good
- * no longer; null for an account with no allowance. One who has stopped paying is told when what they paid for ends, and then
- * (`then`) what a free account gets (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
+ * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, `more` where they could buy more
+ * (what the cheapest plan gives and costs where they are, Till.offer), and `until` when it holds good no longer; null for an account
+ * with no allowance. One who has stopped paying is told when what they paid for ends, and then (`then`) what a free account gets
+ * (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
  */
 export function leftHere(now, at = {}) {
   if (!Number.isInteger(now?.left)) return null;
-  const { left, most, back, period, called = 'Free' } = now, when = backWhen(back, at), today = period === 'day', stopped = Number.isInteger(now.then), more = stopped ? now.then : most;
-  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: at.zone, day: 'numeric', month: 'long' }).format(back)}.` : '';
+  const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, at), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
+  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
   return {
-    none: left === 0,
-    paid: period === 'paid',
+    none: left === 0, paid: period === 'paid', more: Boolean(more),
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
     says: {
-      'reels-left': `${left} left`, refilled: when ? `${more} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
-      'left-count': String(left), 'left-rest': `reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today.' : ' this month.')}`, 'left-more': when && !lasts ? `${more} more ${when}.` : '',
+      'reels-left': `${left} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
+      // "free" only where there are others to pay for
+      'left-says': `${left || 'No'} ${more ? 'free ' : ''}reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today' : ' this month')}`, 'left-more': when && !lasts ? `${next} more ${when}.` : '',
+      'plan-more': more ? `Get ${more.reels} a month for ${more.price}.` : '',
       'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
     }
   };
 }
 
 /** And with nothing to say, signed out or with no allowance: no number anywhere, and the plan as the page itself has it. */
-const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-count': '', 'left-rest': '', 'left-more': '' };
+const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '', 'left-more': '', 'plan-more': '' };
 
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
+
+/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, and `data-more` where they pay for nothing and could buy more. */
+export function markLeft(root, here) {
+  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
+}
 
 /** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
 export const REELS_LEFT = 'pixelreel-left';
@@ -294,7 +302,7 @@ export async function throughDoor(send, { check = null, kept = false } = {}) {
 /** What GET /account says: { signedIn, email, via, called, emails, left, most, period, back }, or null where it could not be asked. */
 export async function accountNow(ask = globalThis.fetch) {
   try {
-    const res = await ask('/account', { cache: 'no-store' });
+    const res = await ask('/account', { cache: 'no-store', headers: placeHeaders() });   // what more costs is said for where they are
     return res.ok ? await res.json() : null;
   } catch {
     return null;
@@ -409,13 +417,14 @@ export function startDoor() {
   // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
-    if (here?.none) root.dataset.left = 'none'; else delete root.dataset.left;
-    if (here?.paid) root.dataset.paid = 'yes'; else delete root.dataset.paid;
+    markLeft(root, here);
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
   // back from paying, at the box they wanted more reels from (Till.handle): said there, where there is a till
   if (dialog.dataset.till !== undefined && location.pathname === '/' && /^#paid=/.test(location.hash)) import('./till.js').then(({ paidNow }) => { $('mynotes-says').textContent = paidNow(); });
+  // another country chosen: what more costs is said for there
+  addEventListener('place', () => { if (root.dataset.account === 'in') asked(); });
   // back from a company, signed in there: said to the page, as signing in here is (signedIn), for what it was in the middle of
   const before = seen();
   const first = look();

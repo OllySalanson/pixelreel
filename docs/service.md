@@ -2439,8 +2439,8 @@ month says when more come, as a full day does (`periodEnds` in `site/js/given.js
 
 **Your account** is a page of its own, `/you` (`service/member.mjs`, `site/js/you.js`), where every key that says Your account
 leads once somebody is signed in: how many new reels are left and when more come (from `GET /account`, kept on the device for
-the page to be drawn with, `leftHere` in `site/js/door.js`), their plan, their emails, their newest reels, and Sign out and
-Close account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
+the page to be drawn with, `leftHere` in `site/js/door.js`) with their plan, on a band of night first, then their emails, their
+newest reels, and Sign out and Close account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
 `news`: new things, off until they ask, and kept as the day they did). An address a company gave but has not checked
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
 off the page is not there, nor is it ever in the sitemap. How to close an account is said in plain words at `/account/delete`
@@ -2577,12 +2577,16 @@ second is ended and the owner emailed to give it back.
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: each plan
 at its price where its visitor is, for anybody to read; then what is about to be paid, when again, how to stop, and who is paid, before
 Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
-first, and `start` refuses it until it is. Every Get more now leads there, by a link, never by a panel that opens itself,
-and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home page,
-at the box they wanted more reels from, which says so (`#paid=yes`).
+first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
+itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home
+page, at the box they wanted more reels from, which says so (`#paid=yes`).
 
-**On the account's own page**, `/you`: how it stands. On the free plan, *Get more reels* is first, under what is left; whoever has
-stopped is told until when their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
+**On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
+for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
+gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
+so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
+sold nothing: how it stands ("Small: 10 more on 23 January, for £1."), and the keys to it. Whoever has stopped is told until when
+their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page says so and *Change card* leads to
 Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added
