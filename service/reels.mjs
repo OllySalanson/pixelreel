@@ -11,7 +11,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { plainCards, wishedFor, withPicturesThatFit } from './bank.mjs';
+import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
@@ -699,7 +699,7 @@ export class Reels {
    * With `beside`, the id of a reel being written for the same question this moment, it is not written: it is given that
    * one's scenes once they are (took()), and its reading as it comes, so it costs nothing and keeps nobody out.
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null } = {}) {
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null } = {}) {
     const reader = this.reader(narrator, language);
     if (!beside) this.mayWait(reader);
     const status = this.blank(title, 'writing');
@@ -710,6 +710,8 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
+    // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
+    if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
     // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
@@ -1183,11 +1185,25 @@ export class Reels {
    * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
    * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
    * player held a stage to a rule it holds now, plays where it can, its page, picture and video alike, and nothing is written.
-   * It shows too the pictures it was made wanting that the bank has since (shown()).
+   * It shows too the pictures it was made wanting that the bank has since (shown()), and each scene in the weather it is about (inWeather()).
    */
   async reel(id) {
     const bytes = await this.file(id, 'reel.json');
-    return bytes ? laidOut(await this.shown(id, JSON.parse(bytes))).raw : null;
+    return bytes ? laidOut(this.inWeather(id, await this.shown(id, JSON.parse(bytes)))).raw : null;
+  }
+
+  /**
+   * Reel `id`'s reel.json, `raw`, with each scene in the weather it is about, as one written now has it (weathered in bank.mjs): in
+   * reels made before, penguins stood on ice in sunshine. Nothing is written, so the reel kept is as it was made. Where anything fails, `raw` as it is.
+   */
+  inWeather(id, raw) {
+    if (!this.bank?.findPlace || this.pictures === 'cards') return raw;
+    try {
+      return weathered(raw, this.bank);
+    } catch (err) {
+      this.log(`${id}: the weather of its scenes could not be looked at: ${err.message}`);
+      return raw;
+    }
   }
 
   /**

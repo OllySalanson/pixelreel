@@ -459,6 +459,16 @@ describe('what happens on a stage: the events', () => {
     assert.ok(!labelled(drawnAt(scene(moves), 3)));
   });
 
+  it('leaves the last thing on the stage there, small, with its label, never an empty place', () => {
+    const a = { id: 'a', is: 'tall', spot: 'middle', label: 'Rocket' }, shrunk = drawnAt(scene([{ do: 'shrink', who: 'a', at: 1 }], [a]), 6);
+    assert.equal(shrunk.n, 6 * 10 * 2 * 2, 'whole letters, each two pixels where it was three');
+    assert.equal(shrunk.box.bottom, still.box.bottom, 'standing where it stood');
+    assert.ok(labelled(shrunk));
+    const both = (first, last) => drawnAt(scene([{ do: first, who: 'b', at: 1 }, { do: last, who: 'a', at: 2 }]), 8).n;
+    assert.ok(both('leave', 'shrink') > 0, 'the last of two that go stays');
+    assert.equal(both('shrink', 'leave'), 0, 'but one that walks off is gone, as its words say');
+  });
+
   it('launches a tall thing straight up on its fire, and a wide one away like a plane, until it is gone', () => {
     const up = [{ do: 'launch', who: 'a', at: 1 }];
     const climbing = drawnAt(scene(up), 2.3);
