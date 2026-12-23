@@ -882,8 +882,12 @@ export class Reels {
     const reader = this.reader(narrator, written.language ?? null);
     if (reader !== 'peter') written.narrator = reader;
     if (drawing) written.drawing = drawing;
-    if (general === true) written.general = true;
-    if (REACHES.includes(reach)) written.reach = reach;
+    // a few words that were somebody's own (writeChecked in writer.mjs), not a question: from their writing, as its end says, and kept for nobody else
+    if (from?.own) written.from = { what: 'writing' };
+    else {
+      if (general === true) written.general = true;
+      if (REACHES.includes(reach)) written.reach = reach;
+    }
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
     if (this.checks.has(id)) written.facts = 'checking';

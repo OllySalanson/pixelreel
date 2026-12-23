@@ -226,7 +226,7 @@ export function fromOf(source) {
   if (source.kind === 'text') return { what: source.word ? 'document' : 'writing' };
   const sites = [...new Set(linksIn(source).map(siteOf).filter(Boolean))];
   if (sites.length) return { what: 'page', sites: sites.slice(0, PAGES_MOST) };
-  return source.kind === 'notes' && source.notes.some((note) => !fewWords(note)) ? { what: 'writing' } : { what: 'question' };
+  return source.own === true || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note))) ? { what: 'writing' } : { what: 'question' };
 }
 
 /** A web address's website, as people say it: "which.co.uk", with no "www.". Null if it is not one. */
@@ -342,18 +342,55 @@ const ITS_DAYS = 'What day it is today is said below: where a day or a time to a
  */
 const ITS_RULES = 'Unless the visitor asks only about part of it, its rules are never small print. Whatever it says somebody must, must not, never, only or always may do, and every limit, condition, exception, price, date, time, place and way to get in touch in it, the narrator says aloud, as firmly as it is there: a label in a picture is not enough. Say each as it is, and never what you think follows from it: where an alarm is tested on Tuesdays at ten, do not say that an alarm then is only the test. That goes for a phone number, email or address it gives for people to use (a shop\'s, a firm\'s, the one to ring for help) as well: say it as part of its rule, with no word about whose it is or why it is there. Take another scene, up to ten in all, rather than leave one of them out. Only where it has more of them than ten scenes can say, say those that matter most, and say in the last scene that there are more in it to read.';
 
+/**
+ * And of what it does not say, which people are as easily held to as what it does: a shop's returns policy gained "That's your choice" and
+ * "for hygiene reasons", an outage note a cause it never gave, and a bike shop's free check a list of what is checked (versus F1 and
+ * free-to-paying F9, 23 Dec 2026).
+ */
+const NOTHING_ADDED = 'Whoever watches takes the reel for the word of whoever wrote it, so give no reason, cause, choice, promise, example, part or step that is not in it, however likely or kind, neither aloud nor in the words of a picture: where it says a safety check is free, do not say what is checked, and where it gives no reason, give none. A few plain lines make a short reel: two or three scenes will do, and never fill one.';
+
 /** What a paper the visitor gave is called, for the rule about it (materialRule): a careful paper's reel made again, or followed on from, is its reel, or its reels. */
 const givenAs = (source) => (source.file ? called(source.file) : source.kind === 'picture' ? 'picture' : source.kind === 'pdf' || source.word ? 'document'
   : source.kind === 'reel' ? 'reel' : source.kind === 'next' ? 'reels so far' : 'writing');
 
 /** What every writer is told after it is asked about a paper (paperIn): that it is only material to explain (ONLY_MATERIAL), that none of its rules is left out (ITS_RULES), and of its days (ITS_DAYS). */
-const materialRule = (source) => `Of the ${givenAs(source)}: ${ONLY_MATERIAL} ${source.file || !['reel', 'next'].includes(source.kind) ? `${ITS_RULES} ` : ''}${ITS_DAYS}`;
+const materialRule = (source) => `Of the ${givenAs(source)}: ${ONLY_MATERIAL} ${source.file || !['reel', 'next'].includes(source.kind) ? `${NOTHING_ADDED} ${ITS_RULES} ` : ''}${ITS_DAYS}`;
+
+/** How a question begins, or what is asked as one with no question mark: "why is the sky blue", "how to tie a tie". */
+const ASKS = /^(?:why|how|what(?:'s|\s+(?:is|are|was|were|does|do|did|happens|makes|causes))|who(?:'s|\s+(?:is|are|was|were|made|invented)))\s/i;
+
+/**
+ * True for a few words that plainly ask, and are nobody's notice: one question and nothing else (one sentence with a question mark, or one that
+ * begins as a question does: ASKS), or the bare name of a thing, four words at most ("my gas bill", "black holes").
+ */
+export function plainlyAsks(words) {
+  const said = String(words ?? '').trim().replace(/[\u2018\u2019]/g, "'");
+  if (!fewWords(said) || /[.!?:;]["')\]]*\s+\S/.test(said)) return false;
+  return said.endsWith('?') || (ASKS.test(said) && said.length <= 120) || (said.split(/\s+/).length <= 4 && !/\d|[.!]$/.test(said));
+}
+
+/**
+ * Whether a few words the visitor gave may be their own, to be told as they are ("No refunds on sale items."), and not a question or a thing
+ * to explain ("the water cycle, for year 4"). No rule can tell which, so whoever writes the reel says (OWN_WORDS), and is asked
+ * only where it could be: never of what plainly asks, a paper, which is somebody's words for certain, or a page.
+ */
+const mayBeOwn = (source) => !paperIn(source) && !pagesIn(source).length && !reposIn(source).length
+  && (source.kind === 'words' ? [source.about] : source.kind === 'notes' ? source.notes : []).some((words) => !plainlyAsks(words));
+
+/**
+ * What whoever writes a reel is told of a few words that may be somebody's own (mayBeOwn): to hold it to them where they are, as to a paper
+ * (materialRule), and to say so, which is what then holds it to them everywhere else ("own": writeChecked). Until 23 Dec 2026 a
+ * policy pasted as one paragraph was taken for a question, answered from what its writer knew, and sent back to go deeper where it was
+ * short. Said in the request, so that the reels kept ready are not made again for it.
+ */
+const OWN_WORDS = `Decide first which of two things the visitor gave. Most ask: a question, or a subject they want explained ("the water cycle, for year 4", "my boiler keeps cutting out, what is wrong?"). Answer that from what you know, as ever, and nothing else in this paragraph is about it. But some give words of their own, or of their firm, club or school, for others to be told: a notice, an advert, an offer, a policy, rules, opening hours, a message to customers, parents, members, staff or a boss, a note about some work. "Explain this to customers:" may go before them, and one line of them may be a question ("Can you help?"). Of words of their own: ${ONLY_MATERIAL} ${NOTHING_ADDED} ${ITS_RULES} ${ITS_DAYS} Add "own" to the reel, right after "general": true for words of their own, false for a question or a subject. Never leave "own" out.`;
 
 /**
  * True where what the visitor gave has a paper in it, or may: a file, or writing pasted in, or a careful paper's reel to make
- * again or follow on from (`careful`, carefulOf), which is all there is of the paper now. A question or a few words are not one.
+ * again or follow on from (`careful`, carefulOf), which is all there is of the paper now. A question or a few words are not one,
+ * unless their writer said they are somebody's own (`own`: writeChecked).
  */
-const paperIn = (source) => source.careful === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note)));
+const paperIn = (source) => source.careful === true || source.own === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note)));
 
 /**
  * Whether a reel is a careful paper's (`careful` in its status, Reels.write): one made from a paper about somebody's health, money or
@@ -636,7 +673,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // and the bank's pictures that fit it, by name (hints.mjs), so that it names the courthouse, not a town hall labelled "Court":
     // chosen once for the reel, from the words the visitor gave and any page or document read here for it, and the same in every request for it
     const fit = hints && pictures !== 'cards' ? await hints(source, { pages: given, shown: shownAs }) : [];
-    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule, spelled, looked ? null : reach, hintLine(fit)].filter(Boolean).join('\n\n');
+    const mayOwn = pictures !== 'cards' && !before && !looked && mayBeOwn(source) ? OWN_WORDS : null;
+    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : rule, mayOwn, spelled, looked ? null : reach, hintLine(fit)].filter(Boolean).join('\n\n');
     const messages = [{ role: 'user', content: dated(before && !deeper ? askAgain(source) : ask(shownAs, read, given), now(), source.where, more || null) }];
     if (before && problems) {
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });
@@ -768,7 +806,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
     // a paper about somebody's health, money or rights: Claude writes it, whether the other said so first, as asked (CAREFUL_FIRST), or filed the reel so
     if (handsOver && !before && reply.careful === true) throw new HandOver('a paper about health, money or rights', { careful: true });
-    if (handsOver && paperIn(source) && CAREFUL.includes(topicOf(reply.topic))) throw new HandOver(`a paper about ${topicOf(reply.topic)}`, { careful: true });
+    if (handsOver && (paperIn(source) || reply.own === true) && CAREFUL.includes(topicOf(reply.topic))) throw new HandOver(`a paper about ${topicOf(reply.topic)}`, { careful: true });
     // a reel about a topic Claude should write (PIXELREEL_CLAUDE_TOPICS): Claude writes it instead
     if (handsOver && leaves.includes(topicOf(reply.topic))) throw new HandOver(`a reel about ${topicOf(reply.topic)}`);
     if (typeof reply.cannot === 'string') {
@@ -791,6 +829,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // really gave it, and of the day it was looked up (site/js/checked.js), never of what Claude says alone
     delete reel.sources;
     delete reel.checked;
+    // whether these are somebody's own words is asked only where it could be (mayBeOwn), and kept only where they are
+    if (reel.own !== true || looked || !mayBeOwn(source)) delete reel.own;
     // one left without a name, as Muse Ember now and then leaves it, is called what its opening scene is, rather than written again for it
     if (!String(reel.title ?? '').trim() && typeof reel.scenes?.[0]?.title === 'string') reel.title = reel.scenes[0].title;
     if (found.length) reel.checked = { on: dayIn(now(), source.where?.zone), from: sourcesOf(reply.sources, found) };
@@ -1018,7 +1058,7 @@ function whyOf(err) {
  * a ReelError if it has problems (Reels.write): then the same writer is asked once to put it right. Where eitherWriter has
  * another writer first, whatever goes wrong with it (an error, or a reel still wrong once mended) hands the reel to Claude,
  * which starts again, told what the other gave it up for (`gaveUp`). `by` says who wrote it and what writing it cost: { model, cents, from }, `from` the writer that gave
- * it up and why, if one did; and `given` what the reel was made from (onGiven in createWriter's write), or null for a question. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
+ * it up and why, if one did; and `given` what the reel was made from (onGiven in createWriter's write; with `own` for a few words that are somebody's own, not a question), or null for a question. `named(reel)` is the reel as it is taken (a reel made again keeps the service's name).
  * A reel its writer finds thin as first written (`thin`, thinness in depth.mjs) it is asked for once again, deeper, and that one is taken
  * only if it says more, so that being thin never loses a reel nor hands it over. Never one that was looked up (or that says it could not be):
  * asked again, its writer has not the pages to add from, and would have to guess. What was shown of it stays on its page
@@ -1052,6 +1092,12 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     } catch (err) {
       handOver(err);
       continue;
+    }
+    // words its writer says are somebody's own are a paper from here on: held to what they say (facts.mjs), never sent back to go deeper, and nobody else's
+    if (reel.own === true || source.own) {
+      delete reel.own;
+      source = { ...source, own: true };
+      given = { content: `${ask(source)}\n\n${whenAndWhere(Date.now(), source.where)}`, own: true };
     }
     const lacks = looked ? [] : write.thin?.(reel, source) ?? [], padded = write.padded?.(reel, source) ?? [];
     const shown = reel.scenes?.length ?? 0, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already
