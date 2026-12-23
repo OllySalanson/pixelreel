@@ -2,7 +2,7 @@
 import { chromium, devices, webkit } from 'playwright';
 import { stand, camera, quiet, make, reelReady, wait } from './kit.mjs';
 const [, out] = process.argv.slice(2);
-const here = await stand(8820, { PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/month', PIXELREEL_REELS_PLAN_FREE: '5/month' });
+const here = await stand(8820, { PIXELREEL_REELS_WITHOUT_ACCOUNT: '3/month', PIXELREEL_REELS_PLAN_FREE: '5/month' });
 const says = (page) => page.evaluate(() => ({ says: document.getElementById('mynotes-says').textContent, chips: document.querySelectorAll('#mynotes-list .is-file').length, words: document.getElementById('mynotes-box').value, lit: document.getElementById('mynotes-make').getAttribute('aria-disabled') !== 'true', kept: Object.keys(sessionStorage).filter((k) => k.includes('away')).length, at: location.pathname + location.hash }));
 const left = (page) => page.evaluate(async () => (await (await fetch('/account')).json()).left).catch(() => null);
 const letter = async (context) => { const page = await context.newPage(); await page.setContent('<body style="margin:0;background:#fff;font:28px serif;padding:60px;width:900px"><p>Any Town Council</p><p>Dear Resident,</p><p>Your parking permit ends on 31 January. To keep it, send us proof of your address by 15 January.</p><p>Yours faithfully,<br>The Permits Team</p>'); const shot = await page.screenshot({ type: 'jpeg', quality: 90 }); await page.close(); return shot; };
@@ -16,18 +16,11 @@ const walk = async (who, browser, options, email) => {
   try {
     await page.goto(here.site); await wait(800);
     console.log(`[${who}] first reel:`, await make(page, 'how do I read my gas meter')); await reelReady(page);
-    for (const [name, buffer] of [['letter', await letter(context)], ['big-photo', await big(context)]]) {
-      if (name === 'big-photo') { await page.evaluate(() => fetch('/account/out', { method: 'POST' })).catch(() => {}); await context.clearCookies(); await page.evaluate(() => { localStorage.removeItem('pixelreel-account'); }); }
-      await page.goto(`${here.site}/how`); await page.goto(`${here.site}/#make`); await wait(900);
-      await page.setInputFiles('#mynotes-files', { name: `${name}.jpg`, mimeType: 'image/jpeg', buffer }); await wait(2500);
-      await page.fill('#mynotes-box', 'what does this letter want me to do'); await wait(300); console.log(`[${who}] ${name} (${Math.round(buffer.length / 1024)} KB) in the box:`, JSON.stringify(await says(page))); await look(`${name}-in-the-box`);
-      let panel = await make(page); if (panel !== 'panel') { console.log(`[${who}] pressed: ${panel}`, JSON.stringify(await says(page).catch(() => null))); await page.goto(`${here.site}/#make`); await wait(600); if (!(await says(page)).chips) { await page.setInputFiles('#mynotes-files', { name: `${name}.jpg`, mimeType: 'image/jpeg', buffer }); await wait(2500); await page.fill('#mynotes-box', 'what does this letter want me to do'); } await page.locator('[data-open="account"]').first().evaluate((el) => el.click()); await wait(600); }
-      await look(`${name}-asked-to-sign-in`); await google(); console.log(`[${who}] ${name} back from Google:`, JSON.stringify(await says(page)), 'left', await left(page)); await look(`${name}-back-from-google`);
-      const pressed = await make(page); console.log(`[${who}] ${name} pressed: ${pressed}`, 'left', await left(page)); await wait(500); await look(`${name}-pressed`);
-    }
     // only reloaded, the photo is gone: the first press says so and spends nothing
     await page.goto(`${here.site}/how`); await page.goto(`${here.site}/#make`); await wait(700); await page.setInputFiles('#mynotes-files', { name: 'letter.jpg', mimeType: 'image/jpeg', buffer: await letter(context) }); await wait(1200); await page.fill('#mynotes-box', 'what does this letter want me to do'); await wait(400);
-    const before = await left(page); await page.reload(); await wait(1000); console.log(`[${who}] reloaded:`, JSON.stringify(await says(page))); await look('reloaded'); console.log(`[${who}] first press: ${await make(page)}`, 'left', before, await left(page)); console.log(`[${who}] after it:`, JSON.stringify(await says(page))); await look('reloaded-pressed');
+    const before = await left(page); await page.reload(); await wait(1000); console.log(`[${who}] reloaded:`, JSON.stringify(await says(page))); await look('reloaded'); const press = () => page.locator('#mynotes-make').click({ force: true });
+    await press(); await wait(900); console.log(`[${who}] first press:`, JSON.stringify(await says(page)), 'left', before, await left(page), 'keyboard on', await page.evaluate(() => document.activeElement?.id)); await look('reloaded-pressed');
+    await press(); await page.waitForURL(/\/r\//, { timeout: 15000 }).catch(() => {}); await page.waitForLoadState('load'); console.log(`[${who}] second press: at ${new URL(page.url()).pathname}`, 'left', await left(page)); await look('second-press');
   } catch (err) { console.log(`[${who}] FAILED ${err.message.split('\n')[0]}`); await look('failed').catch(() => {}); }
   await context.close();
 };
