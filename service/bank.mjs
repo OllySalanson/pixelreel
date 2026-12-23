@@ -646,12 +646,15 @@ const wordsIn = (text) => plain(text).split(' ').filter(Boolean);
 /** How often `want` (plain words) comes in `words`, in a row, each word as one of a thing or several and spelled either way. */
 const timesIn = (words, want) => (want.length ? words.filter((_, i) => want.every((word, j) => i + j < words.length && sameWord(words[i + j], word))).length : 0);
 
-/** What a reel says, as plain words: its title, and each scene's title, caption, words and title picture; with `first`, only its title and first scene, which say what it is about. */
-const reelWords = (raw, { first = false } = {}) => {
+/** What a reel says, text by text: its title, and each scene's title, caption, words and title picture; with `first`, only its title and first scene, which say what it is about. */
+const reelTexts = (raw, { first = false } = {}) => {
   const scenes = Array.isArray(raw?.scenes) ? raw.scenes : [];
-  return wordsIn([raw?.title, ...(first ? scenes.slice(0, 1) : scenes).flatMap((scene) => [scene?.title, scene?.caption, scene?.say, scene?.picture?.text, scene?.picture?.sub])]
-    .filter((text) => typeof text === 'string').join(' '));
+  return [raw?.title, ...(first ? scenes.slice(0, 1) : scenes).flatMap((scene) => [scene?.title, scene?.caption, scene?.say, scene?.picture?.text, scene?.picture?.sub])]
+    .filter((text) => typeof text === 'string');
 };
+
+/** The same, as plain words. */
+const reelWords = (raw, options) => wordsIn(reelTexts(raw, options).join(' '));
 
 /** Whether a name is somebody, who is never a picture of anything else. */
 const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
@@ -666,8 +669,10 @@ const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
  *     ("Earth" is the bank's earth, found by "planet earth"), or
  *   by what the reel is about, when the thing's label names no other picture, its title or
  *     first scene names the rest of one kind's name ("cricket", with ball, is cricket-ball),
- *     that word is a thing of its own (so "hot" never makes a dog a hot dog), and the reel
- *     names no other such kind as often.
+ *     that word is a thing of its own (so "hot" never makes a dog a hot dog), the reel says the
+ *     two words together, in order, somewhere ("a cricket ball"), and names no other such kind
+ *     as often. Without the last but one, "your card number" made a bank card a number card, the
+ *     five of diamonds, and "water" in a reel on microwaves its hot food a dog's bowl (23 Dec 2026).
  * Free and sure, so no Claude is asked. A person is never made another kind of thing, nor is
  * a picture the reel brought itself. `own` is the reel's own drawings, as it gave them.
  */
@@ -675,6 +680,7 @@ function kinds(raw, bank, own) {
   const known = new Map((bank.things?.() ?? []).map((thing) => [thing.name, thing.words ?? []]));
   const names = [...new Set([...known.keys(), ...Object.keys(THINGS), ...Object.keys(ICONS)])].filter((name) => !somebody(name));
   const about = reelWords(raw, { first: true }), said = reelWords(raw);
+  const sentences = reelTexts(raw).flatMap((text) => text.split(/[.!?,;:]/)).map(wordsIn);
   /** The picture a name as written is, the player's own or the bank's, or null. */
   const pictureOf = (text) => (typeof text === 'string' ? builtInFor(text, bank) ?? bank.find(text)?.name ?? null : null);
   /**
@@ -690,7 +696,7 @@ function kinds(raw, bank, own) {
     if (byTopic.has(general)) return byTopic.get(general);
     const named = names.filter((name) => name.endsWith(`-${general}`))
       .map((name) => ({ name, what: name.slice(0, -general.length - 1).replace(/-/g, ' ') }))
-      .filter(({ what }) => timesIn(about, wordsIn(what)) > 0 && aThing(what))
+      .filter(({ name, what }) => timesIn(about, wordsIn(what)) > 0 && aThing(what) && sentences.some((words) => timesIn(words, wordsIn(name.replace(/-/g, ' '))) > 0))
       .map((kind) => ({ ...kind, times: timesIn(said, wordsIn(kind.what)) }))
       .sort((a, b) => b.times - a.times);
     const kind = named.length && (named.length === 1 || named[0].times > named[1].times) ? named[0].name : null;
