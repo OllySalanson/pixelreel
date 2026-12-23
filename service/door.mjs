@@ -13,6 +13,7 @@
 //      asked to make an account), and the day's safety stop in pounds that nothing passes.
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
 import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
+import { readBody } from './body.mjs';
 import { createGoogle } from './google.mjs';
 import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
@@ -279,14 +280,7 @@ export class Door {
   }
 
   async #body(req) {
-    let size = 0;
-    const chunks = [];
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > 4096) return null;
-      chunks.push(chunk);
-    }
-    try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return null; }
+    try { return JSON.parse(await readBody(req, 4096)); } catch { return null; }
   }
 
   /** Signs in the owner of `email` (emailOf) on this response: the account, and the cookie to set. Null if too many accounts were made from `caller` today. */
