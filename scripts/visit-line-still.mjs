@@ -24,14 +24,14 @@ function watchPlaces() {
   requestAnimationFrame(look);
 }
 
-const screens = [['phone', 390, 844, true], ['narrow', 360, 640, true], ['laptop', 1280, 720, false], ['small-laptop', 1366, 650, false], ['least', 1366, 641, false]];
+const screens = [['phone', 390, 844, true], ['laptop', 1280, 720, false], ['small-laptop', 1366, 650, false], ['least', 1366, 641, false]];
 const jobs = [];
-for (const screen of screens) for (const [reel, asks, who] of [['cafe', 'first morning at the cafe, for new staff', 'maker'], ['sky', 'why does the sky look blue', 'maker'], ['sky', 'why does the sky look blue', 'sent'], ['making', 'how a lighthouse lamp turns all night', 'maker']]) jobs.push([reel, asks, who, screen]);
+for (const screen of screens) for (const [reel, comfort] of [['cafe', {}], ...(screen[3] ? [] : [['cafe-dyslexic', { font: 'opendyslexic' }], ['cafe-big', { size: '3' }]])]) jobs.push([reel, 'first morning at the cafe, for new staff', 'maker', screen, comfort]);
 const print = [];
-async function look([reel, asks, who, [size, width, height, isMobile]]) {
+async function look([reel, asks, who, [size, width, height, isMobile], comfort]) {
   const name = `${size} ${width}x${height} ${reel} ${who}`;
   const context = await browser.newContext({ viewport: { width, height }, isMobile, hasTouch: isMobile, locale: 'en-GB', timezoneId: 'Europe/London' });
-  await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
+  await context.addInitScript((chosen) => { localStorage.setItem('pixelreel-count', 'off'); localStorage.setItem('pixelreel-comfort', JSON.stringify(chosen)); }, comfort);
   const page = await context.newPage();
   page.on('pageerror', (fault) => console.log(`FAULT ${name}: ${fault.message}`));
   await page.goto(site);
@@ -52,7 +52,7 @@ async function look([reel, asks, who, [size, width, height, isMobile]]) {
   const tag = `${size}-${reel}-${who}`;
   await page.screenshot({ path: `${out}/${tag}.png` });
   let after = '';
-  if (reel === 'cafe') {   // a line changed: whether the player's buttons are still on the screen, with what it says under the words
+  if (reel.startsWith('cafe')) {   // a line changed: whether the player's buttons are still on the screen, with what it says under the words
     await page.evaluate(() => { document.querySelector('.reel-play').click(); document.querySelector('.reel-next').click(); });
     await page.waitForTimeout(500);
     await page.evaluate(() => document.querySelector('.reel-change').click());
@@ -64,7 +64,7 @@ async function look([reel, asks, who, [size, width, height, isMobile]]) {
     await page.screenshot({ path: `${out}/${tag}-changed.png` });
   }
   const places = await page.evaluate(() => globalThis.places);
-  print.push(`${name}${after}\n${(reel === 'cafe' ? places.slice(0, 6) : places).map((one) => `    ${one}`).join('\n')}`);
+  print.push(`${name}${after}\n${places.slice(0, 12).map((one) => `    ${one}`).join('\n')}`);
   await context.close();
 }
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) { const job = jobs.shift(); await look(job).catch((e) => console.log(`FAULT ${job[0]} ${job[3][0]}: ${e.message.split('\n')[0]}`)); } }));
