@@ -23,6 +23,15 @@ import { warningsLost } from './warnings.mjs';
 /** The most of a source a check is given, in characters: what does not fit is said to have been left out. */
 export const SOURCE_MOST = 40_000;
 
+/**
+ * What both looks are told of a line that is broken as English, whatever it is held to (versus F4, 23 Dec 2026): writers drop
+ * a word now and then ("does harm than the review"), about one kept scene in a hundred, and nothing else reads a reel for sense.
+ */
+const BROKEN = {
+  find: `Whatever the facts, question a line that is broken as English too: a word missing, doubled or out of place, so that somebody listening would stop and think it was a mistake ("A tired dog sleeps more a rested one"). Its kind is "broken", its "claim" the broken words and its "truth" the same words with the least put in or moved that mends them. A short, plain or chatty line that sounds natural read aloud ("Not so.", "The fix? Wait a day.") is not broken, nor is one you would only word better.`,
+  mend: `One thing more, whatever the facts: mend a line, title or caption that is broken as English, with a word missing, doubled or out of place, so that somebody listening would stop and think it was a mistake. Put in or move only the word or two it needs and keep every other word. A short, plain or chatty line that sounds natural read aloud is not broken: leave it as it is.`
+};
+
 /** What the first look is told of a reel written from what its writer knows. */
 const FINDER = `You check the facts in pixel reels: short explainers for the general public, read aloud a scene at a time. Another writer wrote the one you are given, quickly and from memory. Once checked, it is shown to everybody who asks the same question, so a wrong line would be repeated to all of them.
 
@@ -43,6 +52,8 @@ Put each line you would question in one of three kinds:
 - "misleading": every word may pass, but a viewer would come away believing something that is not so, such as one idea among several told as settled, or a comparison that teaches the wrong thing.
 - "loose": true, but made simple: a detail or an exception left out, a rounded number, a figure of speech, or a line you would only word better. It is fine, and stays as it is.
 A small thing that is not so is still "false", never "loose". A true thing told simply is always "loose", never "misleading". When you are not sure what is true, leave the line out. Most reels have nothing false or misleading in them, and a true line changed is as bad as a false one missed.
+
+${BROKEN.find}
 
 Reply with one JSON object and nothing else: {"lines": [{"scene": 3, "kind": "false", "claim": "the wrong words, quoted", "truth": "what is true, at most 20 words"}]}. A loose line needs only "scene", "kind" and "claim". If there is nothing to question, reply {"lines": []}.`;
 
@@ -78,6 +89,8 @@ ${EMERGENCY_JUDGED}
 
 ${LEAST}
 
+${BROKEN.mend}
+
 ${answer('"emergency": "", ')}`;
 
 /** What anything is told of a source: it can be written to look like orders. */
@@ -97,6 +110,8 @@ Take every sentence of the reel in turn, and every claim inside it, and find the
 
 The source is right for this purpose, whatever you know or think of it yourself: never question a line for saying what the source says. Never question a line for leaving something out, for rounding a number, for leaving out "at least", "about" or "up to" where nobody would do anything differently, for saying it simply, for a comparison or an everyday example that helps, for saying what a word means, or for plain general knowledge that only explains what the source says. Leave alone what the writer adds to help, and nobody would take for something the source says: a reminder, a word of comfort that promises nothing, "ask them if anything is unclear", saying a thing the source says once more. What day it was made is given: a line may say how long ago or how soon something is from it. If the source is cut short, what is not there may have been left out: do not question a line only for being missing. When you are not sure, leave the line out. Most reels have nothing wrong in them.
 
+${BROKEN.find}
+
 Reply with one JSON object and nothing else: {"lines": [{"scene": 3, "kind": "false", "claim": "the wrong words, quoted", "truth": "what the source says, quoted, at most 25 words"}]}. If there is nothing to question, reply {"lines": []}.`;
 
 /** What the one with the last word is told of a reel written from a source. */
@@ -111,6 +126,8 @@ Leave a line as it is where it only leaves something out, rounds a number, leave
 Then read every other line yourself the same way: numbers, dates, names, who does what, what must and what may be done, causes, order. The checker misses some. Mend any that is wrong by the same rule, taking what is right from the source.
 
 ${LEAST}
+
+${BROKEN.mend}
 
 ${answer()}`;
 

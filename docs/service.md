@@ -2168,12 +2168,14 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    them (`HOLD`): a website reel asked in words 12p, one made from anything given to read, or a careful paper, 30p
    (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what
    Speechify charges to read them and 1p (`voiceHold`). That holds on any copy of the service: holds are counted with
-   what was spent in the day's record, which every copy reads and writes (`days/<day>`, a hold written only if nobody
-   wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
+   what was spent in the day's record, which every copy reads and writes (`days/<day>`: the database adds a hold itself and
+   says what the sums came to with it, and one past the stop by then is given back), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
    asked together are decided together (`Rounds` in `service/db.mjs`): one read, each decided in the order asked against
-   what those before it hold, one write, and those asked meanwhile in the next round, so a crowd waits two rounds of the
+   what those before it hold, one added sum, and those asked meanwhile in the next round, so a crowd waits two rounds of the
    database, not one for each visitor before it (with the database at 3 s a call, six visitors pressing Make it together
-   waited 42 to 102 s before 18 Dec 2026). A reel
+   waited 42 to 102 s before 18 Dec 2026). Nothing is written back on condition that the record has not changed: every
+   reel under way writes its spending there, and of 200 pressing within 20 seconds that race alone, with no line for the voice, turned over half away as busy
+   (23 Dec 2026; on the whole site that line turns them away first, `full` in `service/reels.mjs`). A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
@@ -2190,7 +2192,8 @@ line) keeps its number and link, and the panel says to send another if no email 
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
 as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
-money that cannot be read is counted from nought against a quarter of the stop and the pot, read again every 30 seconds,
+money that cannot be read is counted from nought against a quarter of the stop and the pot, and with what was last read
+today never past the whole of them (a stop that was reached stays reached), read again every 30 seconds,
 and what could not be added is added once it can; Cloudflare out of reach from the service asks the visitor to try again
 in a moment, and out of reach from the page (a filter that blocks it) still gives a kept reel, and offers the ready ones
 for a new reel (`ROBOT_SAYS.blocked`).
@@ -2293,7 +2296,8 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
   holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds
-  as its holds are, written only if nobody wrote since they were read), and given back there by `undo`. Without it, the copy's own count decides.
+  as its holds are), and given back there by `undo`. The database adds them itself and says what the count came to, so the money written
+  to the same record cannot get in the way: only a full day is said to be one (launch day F7, 23 Dec 2026). Without it, the copy's own count decides.
 - A visitor's address is never written. What is written is a number of 20 bits it falls in with about 4,000 other IPv4
   addresses, keyed with `counts/key` so that nobody can aim an address at somebody else's number: what is written
   cannot say whose it was, and the privacy page's "never written down" holds. Anything older than a day is dropped.
@@ -2688,6 +2692,14 @@ if it promises nothing. On 18 Dec 2026 "is this legal??" of a landlord's letter 
 on the street next week", and "will I lose my job?" of an expired residence card on "Your job is
 not lost", and the check passed both: it judged facts, not promises. A lodger can be asked to
 leave with no court.
+
+**A line with a word missing.** Both looks also question and mend a line that is broken as English, whatever
+the facts (`BROKEN` in `service/facts.mjs`, 23 Dec 2026): "a rushed, defensive reply stays visible and does harm
+than the review" was read aloud, and nothing read a reel for sense. About one scene in a hundred of the reels kept
+ready had one (10 of 1,032, by one read). The check mended none of 11 broken lines before; told of them, and asked
+three times each, it mended 20 times in 33, that first one every time, and in 22 sound reels it changed no line for its
+English. A warning may have a small word put back that it had dropped ("does more harm than"), and no other
+(`wholeAgain` in `service/warnings.mjs`).
 
 **A rule that has ended.** A rule, a right, a punishment, a fee or a limit is told as it is today, and only of the
 places it is so in: England, Wales, Scotland and Northern Ireland each make their own law on councils, homes, health and schools. Both writers are told so, and both looks at the

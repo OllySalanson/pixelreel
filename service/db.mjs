@@ -6,7 +6,7 @@
 //   get(doc)                        { data, version } or null
 //   create(doc, data)               true, or false if there is one already
 //   put(doc, data, { version })     replaces it, only if it is still the version read (or with no version, always): true, or false if it changed meanwhile
-//   add(doc, counts)                adds to numbers in it, making it if there is none: two at once never lose one
+//   add(doc, counts)                adds to numbers in it, making it if there is none: two at once never lose one, and each is given what its own came to
 //   remove(doc)
 // A doc is "collection/id". Values are strings, numbers, true or false, null, lists and objects of those.
 
@@ -102,6 +102,7 @@ export class MemoryDb {
     const data = this.docs.get(checkDoc(doc))?.data ?? {};
     for (const [name, by] of Object.entries(counts)) data[name] = (Number(data[name]) || 0) + by;
     this.docs.set(doc, { data, version: String(++this.versions) });
+    return Object.fromEntries(Object.keys(counts).map((name) => [name, data[name]]));
   }
 
   async remove(doc) {
@@ -218,6 +219,9 @@ export class FirestoreDb {
     const write = { update: { name, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: Object.entries(counts).map(([fieldPath, by]) => ({ fieldPath, increment: toValue(by) })) };
     const res = await this.#ask(`projects/${this.project}/databases/${this.database}/documents:commit`, { method: 'POST', body: { writes: [write] } });
     if (!res.ok) throw await failed(res, `add to ${doc.split('/')[0]}`);
+    // it says what each came to, in the order asked; added all the same if that cannot be read, so it is no failure here
+    const came = (await res.json().catch(() => null))?.writeResults?.[0]?.transformResults ?? [];
+    return Object.fromEntries(Object.keys(counts).map((name, i) => [name, came[i] ? fromValue(came[i]) : undefined]));
   }
 
   async remove(doc) {
