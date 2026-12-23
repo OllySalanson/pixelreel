@@ -134,7 +134,7 @@ const money = doorSet && (doorSet.stop !== null || doorSet.pot !== null)
   ? new Money({ stop: doorSet.stop, pot: doorSet.pot, db: doorDb, log, tell: (subject, words) => tellOwner(subject, words) })
   : null;
 const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
-const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
+const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
 const reels = new Reels({ store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
@@ -195,7 +195,7 @@ if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ?
 // rest may use 60 of the 100, so at least 40 are always left for people signing in
 const mailBudget = doorSet ? new MailBudget({ db: doorDb, log }) : null;
 if (mailBudget && bottle.mail) bottle.mail = mailBudget.wrap(bottle.mail, 'other');
-if (bottle.mail && replyTo) tellOwner = (subject, text) => bottle.mail({ to: replyTo, subject, text });
+if (bottle.mail && replyTo) tellOwner = (subject, text) => during('the owner being told', bottle.mail({ to: replyTo, subject, text }));
 // The day's summary for the admin (service/daybook.mjs): a page at /day for whoever holds the admin
 // key, and, where email is set up, an email each evening after 21:00 UTC, once a day. The service
 // may be asleep then (it sleeps when nobody uses it), so POST /day/send does the same for a schedule.
@@ -205,7 +205,9 @@ if (bottle.mail && replyTo) {
     const { dayOf, sendSummary } = await import('./daybook.mjs');
     await sendSummary(store, dayOf(Date.now()), { mail: bottle.mail, to: replyTo }).catch((err) => log(`the day's summary could not be sent: ${err.message}`));
   };
-  setInterval(evening, 15 * 60_000).unref();
+  const look = () => during('the day\'s summary', evening());
+  setInterval(look, 15 * 60_000).unref();
+  if (keepAwake.on) look();   // its clock stops between requests, so a visit of an evening that starts the service has it sent too
 }
 // counting visits with Google Analytics: never from a checkout unless asked, so that working on the site is not counted
 const counting = measurementOf(process.env.PIXELREEL_ANALYTICS ?? '');
@@ -239,7 +241,7 @@ if (doorSet && writer) {
   } catch (err) {
     log(`the till stays off: ${err.message}`);
   }
-  const till = tillSet && ((accounts, post) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, post, tell: (subject, words) => tellOwner(subject, words), log }));
+  const till = tillSet && ((accounts, post) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, post, tell: (subject, words) => tellOwner(subject, words), during, log }));
   // a member's logo is looked at as it is added (fit.mjs); where nothing can look, for want of a credential for the Claude API, none is taken
   let fit = null;
   if (tillSet?.plans.some((plan) => plan.own)) {
@@ -249,7 +251,7 @@ if (doorSet && writer) {
       log(`no logo is taken: ${err.message}`);
     }
   }
-  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: keepAwake.over('an email being sent', signInMail), budget: mailBudget, till, fit, tally, log });
+  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: keepAwake.over('an email being sent', signInMail), budget: mailBudget, till, fit, during, tally, log });
   if (tillSet) log(`the till is on: ${tillSet.plans.filter((plan) => plan.sale).map((plan) => `${plan.name}, ${plan.reels} reels a month`).join('; ')}; sold in ${Object.keys(tillSet.places).join(', ')}`);
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
   log(`the front door is on: a robot check on every new reel, ${[...[...door.ways.keys()].map((way) => COMPANIES[way]), 'email'].join(', ')} sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);
@@ -268,7 +270,7 @@ try {
 }
 // a reel being written as a release stops this copy goes to the next one, signed with the store's secret, which every copy has (handover.mjs)
 const handover = process.env.PIXELREEL_S3_SECRET ? new Handover({ secret: process.env.PIXELREEL_S3_SECRET, url: baseUrl }) : null;
-const server = createService({ reels, baseUrl, log, limits, writer, hello, door, handover, keepAwake: keepAwake.on ? keepAwake : null, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+const server = createService({ reels, baseUrl, log, limits, writer, refresh, hello, door, handover, keepAwake: keepAwake.on ? keepAwake : null, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes later, and the
 // voice loads while it answers (voice.mjs).

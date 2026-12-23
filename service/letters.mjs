@@ -5,6 +5,7 @@
 // is sent holds up nobody, and one that cannot go is a line in the log.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { periodEnds } from '../site/js/given.js';
+import { asItIs } from './keep-awake.mjs';
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
@@ -79,17 +80,17 @@ export function createLetters({ baseUrl, free = null, seller = null }) {
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next))}.`] : [])], button: { words: 'Make a reel', to: make },
       after: ['Stop any time, in one press, in your account.', ...(first ? [`Changed your mind? Email us by ${kept(dayOf(now + MIND_DAYS * DAY))} and you get it all back.`] : [])], why: pays
     }),
-    /** A card that did not pay for the next month. */
-    failed: ({ plan, price }) => letter(baseUrl, {
+    /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make, and `count` once it pays. */
+    failed: ({ plan, price, left, count }) => letter(baseUrl, {
       subject: 'Your card did not pay', before: 'Change it to keep your plan.', title: 'Your card did not pay.',
-      lines: [`We could not take ${price} for ${plan}.`, 'You can still make reels for a few days.'], button: { words: 'Change card', to: account },
+      lines: [`We could not take ${price} for ${plan}.`, left ? `You can still make ${reels(left)}, for a few days.` : `Change it, and you have ${count} more to make.`], button: { words: 'Change card', to: account },
       after: ['If you do nothing, your plan ends and you go back to free.'], why: pays
     }),
-    /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is. */
-    stopped: ({ until }) => letter(baseUrl, {
+    /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have it all back (`refund`), if they still may. */
+    stopped: ({ until, refund = null }) => letter(baseUrl, {
       subject: 'You have stopped paying', before: 'Nothing more will be taken.', title: 'You have stopped.',
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
-      after: ['Changed your mind? Start again there, any time.'], why: pays
+      after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays
     }),
     /** Ended, as the card never paid. */
     ended: ({ plan, price }) => letter(baseUrl, {
@@ -114,12 +115,16 @@ export function stopsWho(secret, words) {
  * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). Each of its own calls is over when the email has gone, or cannot, and none ever throws.
  */
 export class Post {
-  constructor({ letters, accounts, mail, budget, secret, plan = () => null, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { letters, accounts, mail, budget, secret, plan, now, log });
+  constructor({ letters, accounts, mail, budget, secret, plan = () => null, during = asItIs, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { letters, accounts, mail, budget, secret, plan, during, now, log });
   }
 
-  /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. */
-  async #send(to, message, kind, what) {
+  /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. Nobody waits for it, so the service stays awake until it has (`during`, keep-awake.mjs). */
+  #send(...email) {
+    return this.during('an email being sent', this.#sent(...email));
+  }
+
+  async #sent(to, message, kind, what) {
     let taken = null;
     try {
       taken = await this.budget.take(kind);
@@ -140,9 +145,14 @@ export class Post {
   }
 
   /** A reel of account `id`'s is made, asked for from `place`: where it was the last its `allowance` had (Door.allowanceOf), they are told when more come, once a month at most, and never where they said no. */
-  async used(id, allowance, place = null) {
+  used(id, allowance, place = null) {
+    return this.during('an email being sent', this.#used(id, allowance, place));
+  }
+
+  async #used(id, allowance, place) {
     try {
-      if (!allowance?.most || allowance.period === 'day' || !(await this.accounts.usedUp(id, allowance))) return false;
+      // where the next month's payment is late or on its way, nobody can say when more come, and an email about the card has gone
+      if (!allowance?.most || allowance.period === 'day' || (allowance.period === 'paid' && allowance.until <= this.now()) || !(await this.accounts.usedUp(id, allowance))) return false;
       const account = await this.accounts.find(id), paying = allowance.period === 'paid';
       const back = paying ? allowance.until : periodEnds(allowance.period, this.now());
       return this.#send(account.email, this.letters.used({ most: allowance.most, more: allowance.then, back, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');

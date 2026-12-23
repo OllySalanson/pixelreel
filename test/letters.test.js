@@ -29,7 +29,7 @@ describe('what each email says', () => {
     welcome: letters.welcome({ stops }),
     used: letters.used({ most: 2, back: Date.parse('2027-02-01T00:00:00Z'), plan: { reels: 10, price: '£1' }, stops }),
     paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), first: true, now: JAN }),
-    failed: letters.failed({ plan: 'Small', price: '£1' }),
+    failed: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10 }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
   };
@@ -62,6 +62,10 @@ describe('what each email says', () => {
     assert.match(all.paid.text, /Changed your mind\? Email us by 3\u00a0February and you get it all back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, now: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller, 1 High Street. Questions? help@example.org'), name);
+    assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
+    assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
+    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Email us by 3\u00a0February and you get it all\./, 'one who stops in the first days');
+    assert.doesNotMatch(all.stopped.text, /money back/);
     assert.match(letters.stopped({ until: null }).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n/);
   });
 
@@ -121,6 +125,7 @@ describe('who is sent which', () => {
     assert.equal(sent.length, 2);
     assert.equal(await post.used(id, { most: 2, period: 'day' }), false, 'nothing for an allowance that is back tomorrow');
     assert.equal(await post.used(id, null), false, 'nor for no limit');
+    assert.equal(await post.used(id, { most: 2, period: 'paid', from: 1, until: now - 1 }), false, 'nor while the next month is not paid for, which said more had come on a day gone by');
   });
 
   it('is nothing to whoever said no, or whose address nobody has checked', async () => {

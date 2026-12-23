@@ -2097,6 +2097,7 @@ export class Reels {
           const answer = looking && (await Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]));
           if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
           dropped = answer === late;
+          if (dropped) this.during('a check that came too late', looking);   // what it cost is counted all the same
           await progress;
           const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
@@ -2107,6 +2108,7 @@ export class Reels {
           // recorded heard them as they were written.
           if (checked) {
             await checked;
+            if (!check.back) this.during('a check that came too late', check.answer);
             if (!check.back) this.log(`${id}: the fact check did not answer within ${FACTS_WAIT}s of the voice, so the reel stands as it was written, and is kept for nobody else`);
             facts = await this.takeFacts(id, await this.reel(id), check);
             if (facts) {

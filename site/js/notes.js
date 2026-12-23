@@ -496,6 +496,29 @@ export function dropWanted(storage) {
   try { storage.removeItem(WANTED); } catch { /* nothing kept */ }
 }
 
+/**
+ * Where this device keeps beside which reel (`id`) somebody was told that their account's new reels are all made: { id, at }. They may
+ * pay for more there and then, and come back to the home page's box, which was empty: what they had paid to ask was still beside
+ * the reel they had left (walked 23 Dec 2026). broughtOn moves it to that box, once, within half an hour, and says whose it was:
+ * { id, notes }; or null, as where that box has words of its own.
+ */
+export const SHORT = 'pixelreel-short';
+
+export function keepShort(storage, id, now = Date.now()) {
+  try { storage.setItem(SHORT, JSON.stringify({ id, at: now })); } catch { /* it stays beside its reel */ }
+}
+
+export function broughtOn(storage, to, now = Date.now()) {
+  try {
+    const kept = JSON.parse(storage.getItem(SHORT));
+    storage.removeItem(SHORT);
+    const notes = kept && now - kept.at <= SIGN_IN_KEEP_MS ? readNotes(storage, kept.id) : [];
+    if (!notes.length || readNotes(storage, to).length || !writeNotes(storage, to, notes)) return null;
+    writeNotes(storage, kept.id, []);
+    return { id: kept.id, notes };
+  } catch { return null; }
+}
+
 /** What the box says as the page opens without the file that was in it (droppedFile). */
 export const droppedSays = (kind) => `Your ${{ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo'} was not kept. Add it again.`;
 
@@ -683,6 +706,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // the panel closed with nobody signed in, and no email on its way: they thought better of it
   if (door) document.getElementById('account')?.addEventListener('close', () => { if (document.documentElement.dataset.account !== 'in' && !door.waiting()) dropWanted(storage); });
   const most = first ? TEXT_MAX : NOTE_MAX;
+  const paid = first && /^#paid=yes/.test(globalThis.location?.hash ?? '') ? broughtOn(storage, id) : null;   // back from paying for more, with what they wanted it for (SHORT)
   const kept = keptAs(readNotes(storage, id), { first });   // what was left in it last time
   let link = kept.link;   // the link given, shown as one (linkLook)
   // words typed while the page's scripts were still on their way (a slow phone's first visit) stay where they are:
@@ -1145,7 +1169,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       lookNow();
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
-      if (err.account) sayPlans(says);
+      if (err.account) {
+        sayPlans(says);
+        if (!first) keepShort(storage, id);
+      }
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
       // (but not over an emergency, which on a phone it would cover whole, until the same words are pressed again)
       const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
@@ -1501,6 +1528,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // a thing to try is a reel of its own, kept ready: picked, it is not asked as more about another
     for (const one of tries) one.addEventListener('click', () => { if (more) chooseMore(false); });
     offerMore();
+    if (paid && moreAbout(readMine(mineStorage()))?.id === paid.id) chooseMore(true);   // it was asked as more about that reel
     addEventListener('pageshow', (e) => { if (e.persisted) offerMore(); });
     document.addEventListener(MINE_LEARNT, offerMore);
   }

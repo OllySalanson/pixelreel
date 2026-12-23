@@ -141,33 +141,26 @@ export function placesFound(list, typed) {
 
 /**
  * The name of a button that opens the list, for `place`: it starts with the words it shows, so someone who presses by saying
- * what they see ("Click UK") reaches it (WCAG 2.5.3). The bar's shows the short name alone (UK), the menu's Your country over
- * it; each says the whole name too. Named "Your country: United Kingdom", the bar's UK was never found by voice (access hunt
- * F7, 18 Dec 2026).
+ * what they see ("Click Your country") reaches it (WCAG 2.5.3), and says the whole name too. In the bar it showed the short name
+ * alone, and named "Your country: United Kingdom" it was never found by voice (access hunt F7, 18 Dec 2026).
  */
-export function placeLabel(place, { inMenu = false } = {}) {
+export function placeLabel(place) {
   const name = place === ANYWHERE ? 'Anywhere' : placeName(place), short = place === ANYWHERE ? 'Anywhere' : shortName(place);
-  const whole = name === short ? '' : `, ${name}`;
-  return inMenu ? `Your country: ${short}${whole}. Change it` : `${short}: your country${whole}. Change it`;
+  return `Your country: ${short}${name === short ? '' : `, ${name}`}. Change it`;
 }
 
-/** Shows where reels are made for on every button that opens the list (data-open="place"), and on the page (data-place, which boot.js fits the bar to). */
+/** Shows where reels are made for on every button that opens the list (data-open="place"), and on the page (data-place). */
 function show(place) {
-  const root = document.documentElement;
   const short = place === ANYWHERE ? 'Anywhere' : shortName(place);
-  root.dataset.place = place;
+  document.documentElement.dataset.place = place;
   for (const opener of document.querySelectorAll('[data-open="place"]')) {
-    opener.setAttribute('aria-label', placeLabel(place, { inMenu: Boolean(opener.closest('.menu')) }));
+    opener.setAttribute('aria-label', placeLabel(place));
     const words = opener.querySelector('[data-place-name]');
-    // in the menu, the country's name goes under the row's own words, smaller: "Netherlands" beside them in OpenDyslexic at
-    // the biggest letters on a 320 phone held the menu wider than the screen (scripts/site-fit.js, 16 Dec 2026)
-    if (words && opener.closest('.menu')) words.replaceChildren('Your country', Object.assign(document.createElement('span'), { className: 'menu-place', textContent: short }));
-    else if (words) words.textContent = short;
+    if (words) words.textContent = `: ${short}`;
   }
-  try { localStorage.setItem(`${PLACE}-shown`, short); } catch { /* it is shown again when the page is next opened */ }
 }
 
-/** Wakes the button in the bar and the list it opens. */
+/** Wakes the buttons that say where reels are made for, at the foot and with the voices, and the list they open. */
 export function startPlace() {
   const dialog = document.getElementById('place');
   if (!dialog) return;

@@ -26,6 +26,7 @@ import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, 
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { nextQuestions } from './next.mjs';
+import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
@@ -1030,8 +1031,9 @@ const DEPLOYED = (() => {
  * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was.
  * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
  * `keepAwake` (keep-awake.mjs) keeps the service awake while it has work nobody waits for, where its processor stops between requests.
+ * `refresh` (createRefresh, refresh.mjs) may have what Claude is told read again as anything at all is asked for; nobody waits for it.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, keepAwake = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, pages: new Map(), cards: new Map(), writing: new Map(),
@@ -1048,7 +1050,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
     // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as the box does
     ...(hearing ? { hear: '/hear' } : {}),
-    ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
+    ...bottle, store: untilTold(reels.store, during, { ...bottle, log }), origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));
@@ -1057,6 +1059,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     try {
       if (secure) res.setHeader('strict-transport-security', HSTS);
       const path = new URL(req.url, 'http://localhost').pathname;
+      if (!context.stopping) during('what Claude is told being read again', refresh?.look());
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
       if (await bottles.handle(req, res)) return;

@@ -1,5 +1,5 @@
 <!--
-title: How it works - Pixel Reel
+title: How it works and questions - Pixel Reel
 description: What a pixel reel is, how one is made, who it is for, the voice that reads it, and the questions people ask most.
 fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
 -->
@@ -16,6 +16,8 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
       <!-- the whole page, read by Peter in the theatre over it (theatre.js): its steps' reel, then site-how-more of the rest.
            It was "Watch this whole page" on the old home page, until the box came back there alone (12 Dec 2026) -->
       <button class="btn btn-reel" type="button" data-reels="{{howreels}}" data-kicker="This page, as a reel">Explain this page as a pixel reel</button>
+      <!-- the questions were a way of their own in the bar and the menu: one page now, so from its top they are a press away -->
+      <p class="home-all"><a href="#questions">Questions people ask <span aria-hidden="true">&gt;</span></a></p>
     </div>
     <!-- the steps, and the reel each picture is from, are howStepsHtml's in service/site.mjs: making one right here, where the service makes reels itself; adding it to Claude first, where it does not -->
 {{howsteps}}

@@ -69,10 +69,10 @@ export function aboutReel({ name, scenes, topic = null, missing = null } = {}) {
   return about;
 }
 
-/** Which part of a page something pressed is in, for Google: the bar across the top, the menu, the foot, a reel laid over the page, or the page itself. */
+/** Which part of a page something pressed is in, for Google: the bar across the top, the account's menu under it, the foot, a reel laid over the page, or the page itself. */
 export function whereOf(el) {
   if (el.closest('.theatre')) return 'theatre';
-  if (el.closest('.menu')) return 'menu';
+  if (el.closest('.person-menu')) return 'menu';
   if (el.closest('header.top')) return 'bar';
   if (el.closest('footer')) return 'foot';
   if (el.closest('.reel-end')) return 'reel end';

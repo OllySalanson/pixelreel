@@ -8,9 +8,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { setTimeout as wait } from 'node:timers/promises';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
+import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
 after(async () => { for (const end of ends) await end(); rmSync(tmp, { recursive: true, force: true }); });
@@ -140,6 +143,24 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.equal(await counted(), 1);
   });
 
+  it('sends the email about a note, which waits until no more have come, though nobody else visits', async () => {
+    const front = await host(), leave = () => fetch(`${front.url}/bottle/notes`, {
+      method: 'POST', headers: { origin: front.url, 'x-bottle-key': 'button', connection: 'close' }, body: JSON.stringify({ note: 'The heading is too big on a phone.', page: { url: `${front.url}/make` }, target: { tag: 'h1' } })
+    });
+    const without = await front.copy({ KEEP: '0', QUIET: '700' });
+    assert.equal((await leave()).status, 201);
+    assert.equal(await without.heard('emails', 2500), null, 'as it was, it waits for the next visitor');
+    without.kill();
+    const next = await front.copy({ QUIET: '700' });   // which finds it waiting still
+    assert.ok(await next.heard('emails', 4000), next.said.join(''));
+    assert.ok(await until(() => next.stopped, 4000), 'and then sleeps');
+    const again = await host(), copy = await again.copy({ QUIET: '1200' });
+    await until(() => copy.stopped);
+    assert.equal((await fetch(`${again.url}/bottle/notes`, { method: 'POST', headers: { origin: again.url, 'x-bottle-key': 'button', connection: 'close' }, body: JSON.stringify({ note: 'And too small here.', page: { url: `${again.url}/make` }, target: { tag: 'h1' } }) })).status, 201);
+    assert.ok(await copy.heard('emails', 5000), copy.said.join(''));
+    assert.ok(await until(() => copy.stopped, 4000));
+  });
+
   it('hands over at a release as before: the reel is made once, by the copy that takes over', async () => {
     const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', STOP_WRITING: '300' });
     const id = await front.ask();
@@ -182,6 +203,137 @@ describe('the service itself, started as it is', () => {
     assert.ok(await copy.heard('is loaded and ready', 6000), copy.said.join(''));
     assert.ok(await copy.heard('after the copy before stopped', 6000), copy.said.join(''));
     assert.ok(await until(() => copy.stopped, 5000));
+  });
+});
+
+/** What the service asks of others, kept here: Stripe (the pretend one), which takes `slow` ms to answer, and Resend, which takes 600. Its database, in memory, takes 100 a call. */
+async function outside(slow) {
+  const mails = [], stripe = pretendStripe(), it = { mails, stripe, slow };
+  const server = createServer(async (req, res) => {
+    const [, to, rest] = /^\/(stripe|resend)(\/.*)$/.exec(req.url), body = await new Response(Readable.toWeb(req)).text();
+    await wait(to === 'stripe' ? it.slow : 600);
+    if (to === 'resend') mails.push(JSON.parse(body));
+    const answer = to === 'resend' ? Response.json({ id: 'm' }) : await stripe.fetch(`https://api.stripe.com${rest}`, { method: req.method, headers: req.headers, body });
+    res.writeHead(answer.status, { 'content-type': 'application/json' }).end(await answer.text());
+  });
+  await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
+  ends.push(async () => { server.close(); server.closeAllConnections(); });
+  it.sent = (to, most = 4000) => until(() => mails.find((mail) => mail.to[0] === to.address && to.about.test(mail.subject)), most);
+  it.preload = `data:text/javascript,${encodeURIComponent(`
+    import dns from 'node:dns/promises';
+    import { syncBuiltinESMExports } from 'node:module';
+    import { setTimeout as after } from 'node:timers/promises';
+    import { MemoryDb } from '${new URL('../service/db.mjs', import.meta.url)}';
+    dns.resolveMx = async () => [{ exchange: 'mail.example.org', priority: 1 }];
+    syncBuiltinESMExports();
+    for (const name of ['get', 'create', 'put', 'add', 'remove']) {
+      const real = MemoryDb.prototype[name];
+      MemoryDb.prototype[name] = async function (...given) { await after(50); const did = await real.apply(this, given); await after(50); return did; };
+    }
+    const real = globalThis.fetch;
+    globalThis.fetch = (url, how) => {
+      const [, to, rest] = /^https:\\/\\/(?:api\\.(stripe|resend)|challenges\\.cloudflare)\\.com(.*)$/.exec(String(url)) ?? [];
+      if (to) return real('http://127.0.0.1:${server.address().port}/' + to + rest, how);
+      return rest ? Promise.resolve(Response.json({ success: true, hostname: '127.0.0.1' })) : real(url, how);
+    };`)}`;
+  return it;
+}
+
+describe('what the service does once it has answered, with sign-in and payments on', { concurrency: true }, () => {
+  /** The service itself (main.mjs) behind the host, and Jo, not signed in yet. */
+  async function shop({ keep = true, slow = 80 } = {}) {
+    const front = await host(), others = await outside(slow), jo = { address: 'jo@example.org' };
+    const copy = await front.start('service/main.mjs', {
+      PIXELREEL_DATA: front.store, PIXELREEL_WARM_VOICE: '0', PIXELREEL_TRY: '1', ANTHROPIC_API_KEY: 'none', ANTHROPIC_BASE_URL: 'http://127.0.0.1:9', ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}),
+      PIXELREEL_RESEND_KEY: 're_pretend', PIXELREEL_SIGN_IN_FROM: 'Pixel Reel <in@example.org>', PIXELREEL_BOTTLE_MAIL_FROM: 'Pixel Reel <notes@example.org>', PIXELREEL_BOTTLE_REPLY_TO: 'owner@example.org',
+      PIXELREEL_DOOR: '1', PIXELREEL_DOOR_DB: 'memory', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'the site\'s own',
+      PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '2/month', PIXELREEL_STOP: '50',
+      PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller, 1 High Street', PIXELREEL_SELLER_EMAIL: 'seller@example.org'
+    }, { answers: '; answering ', args: ['--import', others.preload] });
+    const ask = (path, { body = null, headers = {} } = {}) => fetch(`${front.url}${path}`, {
+      method: body === null ? 'GET' : 'POST', redirect: 'manual', ...(body === null ? {} : { body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) }),
+      headers: { origin: front.url, 'content-type': 'application/json', 'x-reel-place': 'GB', connection: 'close', ...(jo.cookie ? { cookie: jo.cookie } : {}), ...headers }
+    });
+    /** Stripe's messages come here, each noted with whether the account stood right by the time it was answered. */
+    const heard = [];
+    others.stripe.hook = async (raw, signature) => { const res = await ask('/account/stripe', { body: raw, headers: { 'stripe-signature': signature } }); heard.push({ status: res.status, said: copy.said.join('') }); };
+    const signIn = async () => {
+      assert.equal((await ask('/account/email', { body: { email: jo.address, check: 'a-check' } })).status, 200);
+      const number = /\b\d{6}\b/.exec(others.mails.find((mail) => mail.to[0] === jo.address)?.text ?? '')?.[0];
+      assert.ok(number, `its number has gone by the time the page is told so: ${copy.said.join('')}`);
+      const res = await ask('/account/in', { body: { email: jo.address, number } });
+      assert.equal(res.status, 200);
+      jo.cookie = res.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ');
+    };
+    /** Jo presses Pay for the small plan, and pays on Stripe's page: the subscription. */
+    const pay = async () => {
+      const { go } = await (await ask('/account/plan/start', { body: { plan: 'small', amount: 100, currency: 'gbp' } })).json();
+      assert.ok(go, copy.said.join(''));
+      return others.stripe.pay(go.split('/').at(-1));
+    };
+    return { front, copy, ...others, others, ask, heard, signIn, pay, email: (about, most) => others.sent({ address: jo.address, about }, most), owner: (about) => others.sent({ address: 'owner@example.org', about }), asleep: (most = 5000) => until(() => copy.stopped, most) };
+  }
+
+  it('leaves the welcome email unsent once they have their answer, as it was', async () => {
+    const { signIn, email } = await shop({ keep: false });
+    await signIn();
+    assert.equal(await email(/welcome/i, 2500), null);
+  });
+
+  it('sends the number to sign in with before it says so, and the welcome after, and then sleeps', async () => {
+    const { signIn, email, asleep } = await shop();
+    await signIn();
+    assert.ok(await email(/welcome/i));
+    assert.ok(await asleep());
+  });
+
+  it('unlocks what somebody paid before it answers Stripe, and sends every email about their money, with nobody on the site', async () => {
+    const { signIn, pay, email, owner, asleep, heard, stripe, ask, copy, mails } = await shop();
+    await signIn();
+    const sub = await pay();   // and they shut the page: Stripe's messages are all that comes
+    assert.ok(await until(() => heard.length));
+    assert.equal(heard[0].status, 200);
+    assert.match(heard[0].said, /till: Small is on/, 'theirs by the time Stripe has its answer');
+    assert.ok(await email(/paid|receipt|yours/i), JSON.stringify(mails.map((mail) => mail.subject)));
+    await stripe.telling;
+    assert.ok(await asleep());
+    const about = () => mails.filter((mail) => mail.to[0] === 'jo@example.org').length, before = about();
+    // a card refused for the next month
+    stripe.customers.get(sub.customer).card = 'refused';
+    await stripe.monthEnds(sub);
+    await stripe.monthPaid(sub);
+    assert.ok(await until(() => about() === before + 1), copy.said.join(''));
+    assert.match(copy.said.join(''), /Small is late, and was on/);
+    assert.ok(await asleep());
+    // ended, as when its owner gives the money back at Stripe
+    Object.assign(sub, { status: 'canceled', ended_at: Math.floor(Date.now() / 1000), cancellation_details: { reason: 'cancellation_requested' } });
+    await stripe.tell('customer.subscription.deleted', sub);
+    assert.match(heard.at(-1).said, /Small is over, and was late/);
+    assert.ok(await until(() => about() === before + 2), copy.said.join(''));
+    assert.ok(await asleep());
+    // and one paid for by an account that is not there: ended, and the owner told
+    const stray = { ...structuredClone(sub), id: 'sub_stray', status: 'active', ended_at: null, metadata: { ...sub.metadata, account: 'A'.repeat(32) } };
+    stripe.subs.set(stray.id, stray);
+    await stripe.tell('customer.subscription.created', stray);
+    assert.ok(await owner(/may want its money back/), copy.said.join(''));
+    assert.ok(await asleep());
+    assert.equal((await (await ask('/account')).json()).signedIn, true);
+  });
+
+  it('finishes asking Stripe what somebody paid though their page was answered first, as Stripe was slow', async () => {
+    const paid = async (keep) => {
+      const { signIn, pay, others, stripe, ask, copy, email, asleep } = await shop({ keep });
+      await signIn();
+      stripe.hook = null;   // no message ever comes
+      await pay();
+      others.slow = 1300;
+      assert.equal((await ask('/account')).status, 200);
+      assert.doesNotMatch(copy.said.join(''), /Small is on/, 'they are answered before Stripe has said it all');
+      return { on: await copy.heard('till: Small is on', 5000), email: keep && await email(/paid|receipt|yours/i), asleep: await asleep() };
+    };
+    const [without, held] = await Promise.all([paid(false), paid(true)]);
+    assert.equal(without.on, null, 'as it was, what they paid for waits for the next visitor');
+    assert.ok(held.on && held.email && held.asleep);
   });
 });
 

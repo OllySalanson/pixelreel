@@ -42,19 +42,15 @@
 <header class="top">
   <div class="top-in">
     <a class="logo" href="/" aria-label="Pixel Reel, home">{{sprite:reelie:2}}<span>Pixel Reel</span></a>
+    <!-- four things at most, each a way to make, watch, send or buy: what is said to somebody new, signed in, or paying is
+         site.css's to choose (data-account, data-mine, data-more and data-paid on <html>, boot.js) -->
     <nav class="top-nav" aria-label="Main">
-      <a href="/how">How it works</a>
-      <a href="/#examples">Examples</a>
-      <a href="/how#questions">Questions</a>
-      <a href="/yours">Your reels</a>
+      <a class="top-examples" href="/#examples">Examples</a>
+      <a class="top-yours" href="/yours">Your reels</a>{{barprices}}
     </nav>
-    <!-- shown when the bar has no room for its links: they are in the menu it opens (menu.js). Without that script it is a link to the links at the foot -->
-    <a class="top-menu" href="#more" data-open="menu">Menu</a>
-    <a class="btn btn-gold top-make" href="/#make"><span>Make<span class="top-make-what"> a<span class="top-make-more"> pixel</span> reel</span><span class="top-make-now"> now</span></span></a>
-    <!-- Add to Claude is in the menu and at the foot, not the bar: it made people think they needed Claude (the site flow report, 11 Dec 2026) -->
-    <!-- where reels are made for: guessed, and shown, by place.js (boot.js shows what it showed last as the page opens). Easier reading was here, and is in the menu and at the foot (16 Dec 2026) -->
-    <button class="top-place" type="button" data-open="place" aria-haspopup="dialog" aria-label="Your country: change it">{{icon:world:2}}<span class="top-place-name" data-place-name aria-hidden="true"></span></button>
-    <!-- the free account, where the front door is on (accountKeysHtml in service/site.mjs): the menu holds it where the bar has no room for its links -->{{doorbar}}
+    <!-- there only while nothing on the screen says it already: the box, or a button to it (startMakeKey, menu.js) -->
+    <a class="btn btn-gold top-make" href="/#make">Make<span class="top-make-what"> a reel</span></a>{{barmore}}
+    <!-- the free account, where the front door is on: Sign in, or the little person and the one menu under it (personHtml in service/site.mjs) -->{{doorbar}}
   </div>
 </header>
 
@@ -68,17 +64,20 @@
     <div class="foot-brand">
       <a class="logo" href="/" aria-label="Pixel Reel, home">{{sprite:reelie:2}}<span>Pixel Reel</span></a>
       <p>Watch it. Don't read it.</p>
-      <!-- Easier reading, under the site's own words, where the bar had it until the country took its place (16 Dec 2026); the menu has it too -->
-      <button class="foot-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
+      <!-- the first keys of the foot: Easier reading, which is under the box on the home page and in the account's menu too, and the country reels are made for (place.js), which is with the voices too -->
+      <div class="foot-keys">
+        <button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
+        <button class="foot-key" type="button" data-open="place" aria-haspopup="dialog">{{icon:world:2}}<span>Your country<span data-place-name></span></span></button>
+      </div>
     </div>
     <nav class="foot-nav" id="more" aria-label="More pages">
-      <!-- every page of the site is here, in whole rows of three (a test says so): the bar's and the menu's links too -->
-      <a href="/#make">Make a pixel reel</a>
-      <a href="/how">How it works</a>
+      <!-- every page of the site is here, in whole rows of three (a test says so): the bar's and the account's menu's too -->
+      <a href="/#make">Make a reel</a>
+      <a href="/how">How it works and questions</a>
       <a href="/#examples">Examples</a>
-      <a href="/how#questions">Questions</a>{{foottill}}
+      <a href="/yours">Your reels</a>{{foottill}}
       <a href="/app" data-not-app>Add to your phone</a>
-      <a href="/yours" data-in-app>Your reels</a>   <!-- on the home screen it is there already: its place, the reels made there -->
+      <a href="/how#questions" data-in-app>Questions</a>   <!-- on the home screen it is there already: in its place, the questions -->
       <a href="/bank">Picture bank</a>
       <a href="/press">Press kit</a>
       <a href="/privacy">Privacy</a>
@@ -190,27 +189,6 @@
     <ul class="place-list" aria-label="Countries"></ul>
     <p class="place-none" role="status" hidden>No country is called that.</p>
   </form>
-</dialog>
-
-<dialog class="menu" id="menu" aria-labelledby="menu-title">
-  <div class="menu-in">
-    <div class="comfort-head">
-      <h2 id="menu-title">Menu</h2>
-      <button class="btn btn-paper btn-small" type="button" data-close>Close</button>
-    </div>
-    <nav class="menu-list" aria-label="Menu">
-      <a href="/">{{icon:house:3}}<span>Home</span></a>
-      <a href="/#make">{{icon:pencil:3}}<span>Make a pixel reel</span></a>
-      <a href="/how">{{icon:lightbulb:3}}<span>How it works</span></a>
-      <a href="/#examples">{{icon:star:3}}<span>Examples</span></a>
-      <a href="/how#questions">{{icon:question:3}}<span>Questions</span></a>
-      <a href="/yours">{{icon:book:3}}<span>Your reels</span></a>
-      <a href="/app" data-not-app>{{icon:phone:3}}<span>Add to your phone</span></a>
-      <button type="button" data-open="comfort"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
-      <button type="button" data-open="place" aria-haspopup="dialog">{{icon:world:3}}<span data-place-name>Your country</span></button>{{doormenu}}
-      <a href="/claude">{{icon:plug:3}}<span>Add to Claude</span></a>
-    </nav>
-  </div>
 </dialog>
 
 <dialog class="theatre" id="theatre" aria-labelledby="theatre-title" data-pages="{{watchable}}">

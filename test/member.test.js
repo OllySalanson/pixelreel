@@ -112,7 +112,8 @@ describe('an account\'s own page', () => {
     let now = paying('on', { own: true });
     await onPage(page('you'), { address: '/you#paid=yes', answer: (path) => { if (path.endsWith('/stop')) now = paying('ends'); if (path.endsWith('/keep')) now = paying('on'); return Response.json(now); } }, async ({ $, document, asked }) => {
       document.documentElement.dataset.paying = 'yes';   // as boot.js has it, back from paying
-      const plan = startPlan();
+      let told = 0;
+      const plan = startPlan({ changed: () => { told += 1; } });
       assert.equal($('till-says').textContent, PAID_SAYS.yes);
       assert.equal(globalThis.location.hash, '', 'said once, never again on a reload');
       await plan.show();
@@ -126,7 +127,7 @@ describe('an account\'s own page', () => {
       assert.deepEqual([asked.at(-1)[0], shown(), document.activeElement.id], ['/account/plan/stop', ['till-card', 'till-keep'], 'till-keep']);
       assert.match($('you-plan').textContent, /^You have stopped\. .*until 23 January\.$/);
       await $('till-keep').press();
-      assert.deepEqual([shown(), document.activeElement.id], [['till-card', 'till-stop'], 'till-stop']);
+      assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(plan.closing(), /^This stops what you pay/);
     });
   });
@@ -138,6 +139,18 @@ describe('an account\'s own page', () => {
       assert.deepEqual([$('till-card').textContent, $('till-card').classList.contains('btn-gold'), $('till-plans').hidden], ['Change card', true, true]);
       await $('till-card').press();
       assert.deepEqual([went, $('till-card').disabled], [['https://stripe.example/card'], true], 'a second press has nothing to press');
+    });
+  });
+
+  it('says so where stopping a month its card never paid for ends it at once', async () => {
+    let now = paying('late');
+    await onPage(page('you'), { address: '/you', answer: (path) => { if (path.endsWith('/stop')) now = { signedIn: true, plans: [small], seller: SELLER }; return Response.json(now); } }, async ({ $, document }) => {
+      await startPlan().show();
+      await settle();
+      await $('till-stop').press();
+      await settle();
+      assert.deepEqual([$('till-says').textContent, $('you-plan').hidden], ['You have stopped. No more will be taken.', true]);
+      assert.equal(document.activeElement, $('you-offer').querySelector('a'), 'and the keyboard is on the way back');
     });
   });
 
@@ -243,7 +256,9 @@ describe('the page of plans', () => {
       [{ signedIn: false, plans: [{ ...small, price: '$2' }, { ...big, price: '$6' }], seller: SELLER }, [['small', '$2'], ['big', '$6']], '', false],
       [{ signedIn: true, plans: [], sold: ['United Kingdom', 'United States'], seller: SELLER }, [], 'Paid plans are only in the United Kingdom and the United States for now.', false],
       [{ ...paying('on'), plans: [big] }, [['big', '£4']], '', true],
-      [{ ...paying('on', { name: 'Big' }), plans: [] }, [], 'That is the biggest plan there is.', true]
+      [{ ...paying('on', { name: 'Big' }), plans: [] }, [], 'That is the biggest plan there is.', true],
+      [{ ...paying('on', { name: 'Big', left: 0 }), plans: [] }, [], 'That is the biggest plan there is. More come on 23 January.', true],
+      [{ ...paying('ends'), plans: [big] }, [['big', '£4']], 'You have stopped. No more will be taken. What you paid for lasts until 23 January.', true]
     ]) await open(now, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
@@ -252,11 +267,18 @@ describe('the page of plans', () => {
   });
 
   it('offers nobody whose card has failed another plan, but the way to put it right', async () => {
-    await open({ ...paying('late'), plans: [big] }, async ({ $, document }) => {
+    await open({ ...paying('late'), plans: [big] }, async ({ $, document, asked, went }) => {
       startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([offered(document), $('plans-you').hidden], [[], false]);
+      assert.deepEqual([offered(document), $('plans-you').hidden, $('plans-now').hidden], [[], false, true]);
       assert.match($('plans-says').textContent, /did not pay this month/);
+      await $('plans-card').press();
+      assert.deepEqual([asked.at(-1)[0], went], ['/account/plan/card', ['https://stripe.example/pay']], 'there and then: Get more now leads here');
+    });
+    await open({ ...paying('on'), plans: [big] }, async ({ $ }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([$('plans-card').hidden, $('plans-now').hidden], [true, false]);
     });
   });
 

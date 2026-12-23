@@ -13,6 +13,8 @@
 import { randomUUID } from 'node:crypto';
 import { countryOf, placeName } from '../site/js/place.js';
 import { TILL_SAYS } from '../site/js/till.js';
+import { asItIs } from './keep-awake.mjs';
+import { MIND_DAYS } from './letters.mjs';
 import { createStripe, isPractice, signedByStripe, StripeError } from './stripe.mjs';
 
 /** How the currencies a plan may be priced in are written. */
@@ -114,8 +116,8 @@ const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
 /**
  * How subscription `sub` (Stripe's own, with its latest invoice whole) stands, as an account keeps it (`pay`), from what it
- * kept before (`was`): { customer, sub, plan, name, reels, amount, currency, from, until, count, state, tries }. `from` and
- * `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
+ * kept before (`was`): { customer, sub, plan, name, reels, amount, currency, began, from, until, count, state, tries }. `began` is
+ * when it was first paid for, `from` and `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
  * as one begins, Stripe has moved the subscription's month on an hour before it asks the card. `state` is 'on', 'ends' (stopped,
  * so the month paid for is its last), 'late' (the card did not pay for the next) or 'over'.
  */
@@ -127,7 +129,7 @@ export function payOf(sub, was = null) {
   const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : sub.cancel_at_period_end || sub.cancel_at ? 'ends' : 'on';
   return {
     customer: idOf(sub.customer), sub: sub.id, plan: sub.metadata.plan ?? null, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0, ...(sub.metadata.own ? { own: true } : {}),
-    amount: item.price.unit_amount, currency: sub.currency, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
+    amount: item.price.unit_amount, currency: sub.currency, began: kept?.began ?? from, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
     // when its owner went to Stripe's page to see to their card (Till.card): a message about that same card may come before they are back
     ...(kept?.fixing ? { fixing: kept.fixing } : {})
   };
@@ -135,11 +137,12 @@ export function payOf(sub, was = null) {
 
 /**
  * The till, from tillSettings' `settings`: `db` and `accounts` are the front door's (accounts.mjs), `stripe` asks Stripe
- * (createStripe, or a stand-in's), `post` emails whoever pays (Post, letters.mjs), and `tell(subject, words)` tells the owner.
+ * (createStripe, or a stand-in's), `post` emails whoever pays (Post, letters.mjs), and `tell(subject, words)` tells the owner. `during(what, promise)` is told of
+ * what it does after answering, so that the service stays awake until it is done (keep-awake.mjs).
  */
 export class Till {
-  constructor({ settings, db, accounts, baseUrl, post = null, tell = async () => {}, stripe = null, fetch = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { settings, db, accounts, post, tell, now, log, baseUrl: baseUrl.replace(/\/$/, '') });
+  constructor({ settings, db, accounts, baseUrl, post = null, tell = async () => {}, stripe = null, during = asItIs, fetch = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { settings, db, accounts, post, tell, during, now, log, baseUrl: baseUrl.replace(/\/$/, '') });
     this.stripe = stripe ?? createStripe({ key: settings.key, fetch });
     this.practice = isPractice(settings.key);
     this.products = new Map();   // each plan's product at Stripe, once it is there
@@ -189,6 +192,17 @@ export class Till {
       .sort((a, b) => a.amount - b.amount);
   }
 
+  /** How many new reels `account` has left of the month it paid for. */
+  #left(account) {
+    return Math.max(0, this.reelsOf(account) - account.pay.count);
+  }
+
+  /** Until when whoever pays `pay` may have it all back, as they were told before they paid, and whom to ask: { refund, seller }, or {} once that is over. */
+  #refund(pay) {
+    const refund = pay.began + MIND_DAYS * 86_400_000;
+    return refund > this.now() ? { refund, seller: this.settings.seller.email } : {};
+  }
+
   /** Whether `account` has a subscription that may still take money. */
   #paying(account) {
     return Boolean(account?.pay?.sub) && account.pay.state !== 'over';
@@ -203,7 +217,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, reels: this.reelsOf(account), left: paid ? Math.max(0, this.reelsOf(account) - pay.count) : 0, ...(this.ownOf(account) ? { own: true } : {}) } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
     };
   }
 
@@ -280,7 +294,9 @@ export class Till {
     this.looked.set(account.id, this.now());
     let timer;
     const late = new Promise((done) => { timer = setTimeout(done, LOOK_MS, null); });
-    const now = await Promise.race([late, (bought ? this.#bought(account) : this.apply(account.pay.sub)).catch((err) => { this.log(`till: whether a month is paid could not be asked: ${err.message}`); return null; })]);
+    // not answered in time, it is finished all the same, and the service stays awake for it (keep-awake.mjs)
+    const asked = this.during('what somebody paid being asked', bought ? this.#bought(account) : this.apply(account.pay.sub));
+    const now = await Promise.race([late, asked.catch((err) => { this.log(`till: whether a month is paid could not be asked: ${err.message}`); return null; })]);
     clearTimeout(timer);
     return now ? { id: account.id, ...now } : account;
   }
@@ -303,9 +319,9 @@ export class Till {
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
       tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), price, count: pay.reels, next: pay.until, first: !before });
-    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price });
+    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.#left(account), count: pay.reels });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
-    else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null });
+    else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });
   }
 
   /** Has plan `plan` be a product of Stripe's, by the name it has now: its id there. */

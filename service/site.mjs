@@ -325,6 +325,7 @@ export function voicePanelHtml(narrators = [], usual = 'peter') {
       <h2 id="voicing-title"><span>Voice</span></h2>
       <button class="btn btn-paper btn-small" value="close">Done</button>
     </div>
+    <button class="place-key" type="button" data-open="place" aria-haspopup="dialog">${spriteSvg(ICONS.world, { scale: 2 })}<span>Your country<span data-place-name></span></span></button>
     <div id="voices" data-usual="${all[0]}" role="group" aria-labelledby="voicing-title">
 ${accentsHtml(groups)}${groups.map(([accent, names], i) => `${listHtml('voicing-list', accent, i, groups)}
 ${names.map((narrator) => row(narrator, accent)).join('\n')}
@@ -718,16 +719,30 @@ export function accountPanelHtml(door) {
 }
 
 /**
- * The ways to an account (/you), where the front door is on, which open the account panel (door.js) for nobody signed in: a key in
- * the bar that says Sign in, in words, at every width, and a row in the menu. A phone's bar has no room for the country's key as well, which is in the menu there (site.css).
- * There is always one in sight: it was in the menu alone, which a computer never shows, and nobody signed in on one could sign
- * out or close their account (access hunt F1, 18 Dec 2026). Signed in (data-account on <html>, boot.js and door.js), the bar's is
- * a person with a tick on them, and the menu's row says Signed in.
+ * The account in the bar, where the front door is on (door.js): for nobody signed in, Sign in, in words, which opens the account
+ * panel; signed in (data-account on <html>, boot.js and door.js), a little person with a tick on them, and the one menu of the
+ * site under it (startPerson, menu.js): how many new reels are left, then their reels, their plan, how it works, Easier reading
+ * and signing out. There is always one of the two in sight: it was in a menu alone, which a computer never showed, and nobody
+ * signed in on one could sign out or close their account (access hunt F1, 18 Dec 2026). Without the scripts it is a link to /you.
  */
-const ACCOUNT_KEYS = {
-  doorbar: `\n    <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in">${PANEL_SAYS.in}: signed in</span></a>`,
-  doormenu: `\n      <a href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 3 })}<span class="account-out">${PANEL_SAYS.out}</span><span class="account-in">${PANEL_SAYS.in}<span class="menu-place">Signed in</span></span></a>`
-};
+const personHtml = (path) => `
+    <div class="top-person">
+      <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in">${PANEL_SAYS.in}: signed in</span></a>
+      <div class="person-menu" id="person-menu" hidden>
+        <p class="person-left"><strong data-left-says></strong> <span data-left-more></span></p>
+        <ul role="list">
+          ${markHere(['/yours">Your reels', '/you">Your plan', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
+          <li><button type="button" data-open="comfort" aria-haspopup="dialog">Easier reading</button></li>
+          <li><button type="button" id="person-out">Sign out</button></li>
+        </ul>
+        <p class="account-says" id="person-says" role="status"></p>
+      </div>
+    </div>`;
+
+/** What the bar has as well where there is a till: the prices, for somebody not signed in, and the way to more, for whoever could buy it (`data-more`, markLeft in site/js/door.js). */
+const barTill = (door, path) => (door?.till
+  ? { barprices: markHere('\n      <a class="top-prices" href="/plans">Prices</a>', path), barmore: '\n    <a class="btn btn-gold top-more" href="/plans">Get more<span class="top-more-what"> reels</span></a>' }
+  : { barprices: '', barmore: '' });
 
 /**
  * What the site says of itself (QUIET) as visits are counted (`counting`) and as the front door is (`door`, Door.page or
@@ -918,6 +933,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
     <div class="mynotes-try-head">
       <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
       <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
+      <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
     </div>
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
       ${[...TRY_ONE, ...TRY_MORE].map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
@@ -1195,7 +1211,7 @@ export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'")
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
 export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, description = null, path = null, image = null, imagealt = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, door = null } = {}) {
-  // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the menu's way to it;
+  // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the bar's way to it;
   // off, none of it is there, and every page is as it was to the letter
   const doorOn = door && values.here === 'on' ? door : null;
   const { quietly, ...quiet } = quietOf(counting, doorOn);
@@ -1205,8 +1221,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS, herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
-    : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '', herotitle: HERO_TITLE, herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
+    : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
@@ -1246,6 +1262,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ...links,
     code,   // the version of its scripts and styles, which each is asked for by (static.mjs); boot.js knows a page without one for an old one
     foottill: footTill(doorOn, path),
+    ...barTill(doorOn, path),
     count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
     opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
@@ -1316,13 +1333,10 @@ export function ogVideo(video) {
 }
 
 /**
- * The layout with every link to the page it is drawn for marked as the page someone is on: in
- * the bar (Your reels, Claude), the menu ("You are here") and the foot. Marked here, it is there
- * when the page is first shown, rather than changing the bar after. The bar's gold Make a pixel
- * reel is marked on the home page too, as the box is under it there, so that it is not a second
- * gold button over the box's Make it.
+ * The layout with every link to the page it is drawn for marked as the page someone is on: in the bar, the account's menu and
+ * the foot. Marked here, it is there when the page is first shown, rather than changing the bar after.
  */
-const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>]*)>/g, (tag, before, href, after) => (leadsHere(href, path) || (path === '/' && /\btop-make\b/.test(before + after)) ? `<a ${before}href="${href}"${after} aria-current="page">` : tag));
+const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>]*)>/g, (tag, before, href, after) => (leadsHere(href, path) ? `<a ${before}href="${href}"${after} aria-current="page">` : tag));
 
 /**
  * The robots that read a link's page and its picture once, as somebody posts the link, to draw it there: X, LinkedIn,
