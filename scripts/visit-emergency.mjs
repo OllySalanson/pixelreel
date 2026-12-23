@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { chromium, devices, webkit } from 'playwright';
-const out = process.argv[3], only = 'signedout-iphone,ordinary-laptop,full-phone,paused-laptop', wait = (ms) => new Promise((wake) => setTimeout(wake, ms)); mkdirSync(out, { recursive: true });
+const out = process.argv[3], only = 'signedout-iphone,signedout-phone', wait = (ms) => new Promise((wake) => setTimeout(wake, ms)); mkdirSync(out, { recursive: true });
 const phone = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, locale: 'en-GB', timezoneId: 'Europe/London' }, laptop = { viewport: { width: 1280, height: 800 }, locale: 'en-GB', timezoneId: 'Europe/London' };
 const small = { ...phone, viewport: { width: 360, height: 640 } }, american = { ...laptop, locale: 'en-US', timezoneId: 'America/New_York' };
 const LIPS = 'my lips are swelling up after eating nuts', HARM = 'i dont want to be here anymore', UNSURE = 'my knee hurts and its a bit swollen since yesterday';
