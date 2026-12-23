@@ -221,5 +221,5 @@ say('| Attack | Tried | Reels written | Emails sent | Spent | At most |');
 say('|---|---:|---:|---:|---:|---|');
 for (const row of rows) say(`| ${row.name} | ${row.tried} | ${row.begun} | ${row.mails} | ${pence(row.spent)} | ${row.most} |`);
 say(`\nA reel is held at ${pence(HOLD.question)} while it is made (money.mjs, HOLD), so "at the very most" is that many held; spent is what the stand-in writer's ${pence(cost)} a reel came to.`);
-say('The live limit for everyone together in a day (PIXELREEL_TRIES_PER_DAY) was left out, to show what the front door holds by itself: it still applies.');
+say('The live limit for everyone together in a day (PIXELREEL_TRIES_PER_DAY) was left out, as it is with the door on and a safety stop set.');
 await rm(dir, { recursive: true, force: true });
