@@ -9,7 +9,7 @@
 {"name":"mountain","says":"a mountain with a snowy top","words":["peak","mount","alp","snow capped mountain","summits","mountain top","mountain peak","summit"]}
 {"name":"island","says":"a small island","words":["desert island","isle","islet","island in the sea","ocean island"]}
 {"name":"river","says":"a winding river","words":["winding river","flowing river"]}
-{"name":"waterfall","says":"a waterfall","words":["falls","waterfall cascade"]}
+{"name":"waterfall","says":"a waterfall","words":["waterfall cascade"]}
 {"name":"lake","says":"a lake","words":["loch","lough","freshwater lake"]}
 {"name":"cave","says":"a cave mouth","words":["cavern","cave entrance","mountain cave","underground cave","cave mouth","cave opening","rock cave"]}
 {"name":"rock","says":"a rock","words":["boulder","stone","falling boulder","rock boulder"]}
@@ -35,7 +35,7 @@
 {"name":"valley","says":"a valley between two hills","words":["vale","dale","glen","valley between hills"]}
 {"name":"cliff","says":"a sea cliff","words":["cliffs","cliff edge","crags","sea cliff","coastal cliff","seaside cliff"]}
 {"name":"beach","says":"a sandy beach","words":["shore","seashore","seaside","beach with umbrella"]}
-{"name":"stream","says":"a little stream","words":["brook","beck","burn","creek","splashy stream","rivulet","babbling brook","small stream"]}
+{"name":"stream","says":"a little stream","words":["brook","beck","creek","splashy stream","rivulet","babbling brook","small stream"]}
 {"name":"pond","says":"a pond","words":["small pond"]}
 {"name":"icicle","says":"an icicle","words":["icicles","hanging icicle"]}
 {"name":"frost","says":"a pane of glass with frost on it","words":["frosty window","ice crystals","icy window","window frost","frosty pane"]}

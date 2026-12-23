@@ -41,14 +41,14 @@
 {"name":"dictionary","says":"a thick dictionary with thumb tabs","words":["word book","big dictionary","english dictionary","dictionary book"]}
 {"name":"picture-book","says":"a children's picture book with a bright cover","words":["storybook","childrens book","bedtime story book","childrens picture book","kids picture book","picture storybook"]}
 {"name":"exam-paper","says":"an exam paper with questions and answer lines","words":["test paper","exam","test sheet","question paper","examination paper","exam sheet","exam question paper"]}
-{"name":"school-report","says":"a school report","words":["report card","report","grades","end of term report","test report","report sheet","school report card","student report card"]}
+{"name":"school-report","says":"a school report","words":["report card","grades","end of term report","test report","report sheet","school report card","student report card"]}
 {"name":"school-timetable","says":"a school timetable: a grid of lessons for the week","words":["class timetable","lesson timetable","class schedule","weekly timetable","lesson schedule","student timetable","weekly class schedule"]}
 {"name":"flashcards","says":"a few revision flashcards","words":["revision cards","cue cards","index cards","flashcard","study cards","revision flashcards","study flashcards","word card"]}
 {"name":"revision-notes","says":"a page of notes with highlighted lines and a sticky tab","words":["study notes","class notes","lecture notes","memo","highlighted notes","page of notes","notes page"]}
 {"name":"school-desk","says":"a school desk with its chair","words":["pupils desk","classroom desk","desk and chair","student desk","school desk and chair","classroom desk and chair","student desk and chair"]}
 {"name":"lunchbox","says":"a lunchbox with a sandwich and an apple inside","words":["packed lunch","sandwich box","packed lunch box","school lunchbox","kids lunchbox"]}
 {"name":"locker","says":"a tall metal locker","words":["school locker","staff locker","gym locker","lockers","storage locker","metal locker"]}
-{"name":"register","says":"a class register of ticks and crosses","words":["class register","attendance register","attendance list","roll call","register book","attendance sheet"]}
+{"name":"school-register","says":"a class register of ticks and crosses","words":["class register","attendance register","attendance list","roll call","register book","attendance sheet"]}
 {"name":"sticker-chart","says":"a reward chart filling up with star stickers","words":["reward chart","sticker reward chart","behaviour chart","behavior chart","star sticker chart","reward star chart"]}
 {"name":"mortarboard","says":"a graduation cap with a tassel","words":["graduation cap","graduation hat","academic cap","graduate cap","square academic cap","grad cap","graduation mortarboard","academic hat"]}
 {"name":"graduation-gown","says":"a graduation gown","words":["academic gown","graduation robe","academic robe","grad gown","commencement gown","graduate gown"]}

@@ -145,7 +145,7 @@
 {"name":"lifeguard-tower","says":"a lifeguard tower on a beach","words":["lifeguard hut","lifeguard stand","lifeguard post","lifeguard lookout","beach lifeguard tower","lifeguard watchtower"]}
 {"name":"window","says":"a window","words":["house window","window frame"]}
 {"name":"roof","says":"a tiled roof","words":["rooftop","house roof"]}
-{"name":"stairs","says":"a flight of stairs","words":["staircase","steps","stairway","d stairs","flight of stairs","set of stairs","flight of steps"]}
+{"name":"stairs","says":"a flight of stairs","words":["staircase","stairway","d stairs","flight of stairs","set of stairs","flight of steps"]}
 {"name":"balcony","says":"a balcony","words":["house balcony","apartment balcony","building balcony"]}
 {"name":"pillar","says":"a stone pillar","words":["ionic column","classical column","stone pillar"]}
 {"name":"arch","says":"a stone arch","words":["archway","stone arch","stone archway"]}
@@ -161,10 +161,10 @@
 {"name":"housing-estate","says":"a row of matching new houses","words":["new build estate","new houses","housing development","tract housing","new housing estate","new build houses","row of new houses","new build homes"]}
 {"name":"sports-centre","says":"a sports centre","words":["leisure centre","sports hall","gym","sports center","leisure center","recreation centre","recreation center","rec center"]}
 {"name":"food-bank","says":"a food bank with shelves of tins","words":["food pantry","community food bank"]}
-{"name":"station-platform","says":"a railway platform with its canopy","words":["platform","train platform","railway platform","rail platform","train station platform","railway station platform"]}
+{"name":"station-platform","says":"a railway platform with its canopy","words":["train platform","railway platform","rail platform","train station platform","railway station platform"]}
 {"name":"underground-station","says":"a stairway down to an underground station","words":["tube station","subway station","metro station","tube entrance","metro entrance","underground station entrance","tube station entrance"]}
 {"name":"harbour","says":"a harbour wall sheltering boats","words":["harbor","port","quay","harbour with boats","fishing harbour","boat harbour"]}
-{"name":"house-extension","says":"a house with a new extension","words":["extension","home extension","rear extension","home addition","house addition","house with extension","extended house"]}
+{"name":"house-extension","says":"a house with a new extension","words":["home extension","rear extension","home addition","house addition","house with extension","extended house"]}
 {"name":"conservatory","says":"a glass conservatory on a house","words":["sun room","orangery","glass conservatory","conservatory extension","house conservatory"]}
 {"name":"dormer-window","says":"a dormer window in a roof","words":["dormer","loft conversion","loft window","roof dormer","loft dormer","dormer loft conversion"]}
 {"name":"foundations","says":"a wall's foundations below the ground","words":["foundation","footings","house foundations","building foundations","wall foundations","wall footings"]}
@@ -209,7 +209,7 @@
 {"name":"exit-door","says":"a door with a green running-person sign above","words":["way out door","fire door","emergency exit","emergency door","fire exit door","emergency exit door"]}
 {"name":"farm","says":"a red barn and a farmhouse beside a field","words":["farmstead","farm buildings"]}
 {"name":"flour-mill","says":"a tall mill building with sacks of flour outside","words":["gristmill","wheat mill"]}
-{"name":"font","says":"a stone bowl on a pillar holding water for christenings","words":["baptismal font","baptism font","christening font"]}
+{"name":"church-font","says":"a stone bowl on a pillar holding water for christenings","words":["baptismal font","baptism font","christening font"]}
 {"name":"football-stadium","says":"a green pitch with goals, stands and tall floodlights","words":["soccer stadium","soccer ground"]}
 {"name":"gold-mine","says":"a tunnel into rock with a cart full of gold","words":["gold mine entrance","gold mine tunnel"]}
 {"name":"granary","says":"a store building full of grain, raised off the ground","words":["grain storehouse"]}

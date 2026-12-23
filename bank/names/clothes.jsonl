@@ -44,7 +44,7 @@
 {"name":"earrings","says":"a pair of earrings","words":["earring","ear studs","hoop earrings","crystal earrings","drop earrings","pearl earring","pair of earrings"]}
 {"name":"crown","says":"a gold crown with jewels","words":["royal crown","kings crown","queens crown","gold crown","imperial crown","jewel crown","queen crown","coronet"]}
 {"name":"apron","says":"an apron with a front pocket","words":["pinny","kitchen apron","cooking apron","black apron","clay stained apron","coffee shop apron","dusty apron","leather apron"]}
-{"name":"button","says":"a round button with four holes","words":["shirt button","coat button","sewing button"]}
+{"name":"shirt-button","says":"a round button with four holes","words":["coat button","sewing button"]}
 {"name":"zip","says":"a zip half done up","words":["zipper","zip fastener","zip fastening","jacket zip","coat zip","zip closure","zipper closure"]}
 {"name":"ball-of-wool","says":"a ball of wool","words":["ball of yarn","yarn","knitting wool","yarn ball","wool ball","wool","knitting yarn","ball of knitting wool"]}
 {"name":"needle-and-thread","says":"a needle with a length of thread","words":["sewing needle","threaded needle","needle and cotton","embroidery needle","needle with thread","sewing needle and thread","threaded sewing needle"]}
@@ -328,7 +328,7 @@
 {"name":"silk-scarves","says":"some bright silky scarves","words":["colourful silks","silky scarves"]}
 {"name":"ski-suit","says":"a padded all-in-one suit for skiing","words":["ski onesie","one piece ski suit","ski jumpsuit","all in one ski suit"]}
 {"name":"skull-mask","says":"a white mask that looks like a skull","words":["skeleton mask","skull face mask","halloween skull mask","skeleton face mask"]}
-{"name":"sliders","says":"some backless sandals with one wide strap","words":["slides","slider sandals","slide sandals","pool sliders"]}
+{"name":"sliders","says":"some backless sandals with one wide strap","words":["slider sandals","slide sandals","pool sliders"]}
 {"name":"slingback-shoe","says":"a shoe with a strap round the back of the heel","words":["slingbacks","slingback","slingback heel"]}
 {"name":"slip-on-shoe","says":"a shoe with no laces that you slide your foot into","words":["slip on sneaker","slip on trainer"]}
 {"name":"smart-shoes","says":"a pair of shiny lace-up shoes","words":["oxford shoes","dress shoes","formal shoes","oxfords"]}
@@ -349,7 +349,7 @@
 {"name":"sweatband","says":"a stretchy towelling band that soaks up sweat","words":[]}
 {"name":"swimming-cap","says":"a tight rubber cap for swimming","words":["swim cap","bathing cap","swimmers cap","rubber swim cap"]}
 {"name":"tabard","says":"a sleeveless tunic open at the sides","words":["medieval tabard","knight tabard","tabard tunic","tabard top"]}
-{"name":"tailcoat","says":"a smart black coat with long tails at the back","words":["tails","swallowtail coat","tailed coat","coat with tails"]}
+{"name":"tailcoat","says":"a smart black coat with long tails at the back","words":["swallowtail coat","tailed coat","coat with tails"]}
 {"name":"tam-o-shanter","says":"a flat round tartan cap with a bobble on top","words":["tammy","tam o shanter hat","scottish tam","tam hat","tartan tam"]}
 {"name":"tap-shoe","says":"a black shoe with metal plates on the toe and heel","words":["tap dancing shoe","tap dance shoe","tap dancer shoe"]}
 {"name":"tartan","says":"some cloth with a crisscross pattern of coloured stripes","words":["tartan fabric","tartan cloth","tartan pattern","scottish tartan","tartan material"]}
