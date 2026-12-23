@@ -7308,10 +7308,11 @@ function moveTimes(moves) {
  * How far each colour of a place the reel brings is drawn towards the middle colour of the rows it is in, so its sky stays a sky, 0 to 1:
  * its outlines that much more (`ink`), and the `rest` of it by the first of these that leaves it quiet. It is drawn as its things are, as boldly and with the same black outline, and in a bathroom or a
  * street the story could not be told from the furniture: 103 of the bank's 299 places were as loud (`LOUD`, 23 December 2026). What
- * is further off is paler and has no hard edges, so the place still reads as the place, and what stands in it comes first. The
+ * is further off is paler and has no hard edges, so the place still reads as the place, and what stands in it comes first. Twice
+ * as far told the two apart no better and was found duller. The
  * player's own places are drawn quietly to begin with.
  */
-const BEHIND = { ink: 0.33, rest: [0.22, 0.3, 0.38, 0.46] };
+const BEHIND = { ink: 0.4, rest: [0.12, 0.2, 0.28] };
 /** A hard edge is a step this big from one pixel to the next, of 255; and a place is loud with this share of them or more, from the ground up to a person's height. */
 const LOUD = { step: 60, share: 0.04, dark: 45 };
 const placeColours = new WeakMap();
