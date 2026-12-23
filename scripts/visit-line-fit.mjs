@@ -30,7 +30,7 @@ await Promise.all(Object.entries(SCREENS).map(async ([name, [width, height]]) =>
   const page = await context.newPage();
   page.on('pageerror', (fault) => console.log(`FAULT ${name}: ${fault.message}`));
   await page.goto(`${site}/r/${reel.id}`);
-  await page.waitForFunction(() => document.querySelector('.reel.can-change'));
+  await page.waitForFunction(() => document.querySelector('.reel-change-row'));
   const looks = async (when) => {
     await page.screenshot({ path: `${out}/${name}-${when}.png` });
     const fit = await page.evaluate(FIT), press = when === 'shown' ? await page.evaluate(PRESS) : 'not asked';

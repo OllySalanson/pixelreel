@@ -19,13 +19,14 @@ const pressables = (page) => page.evaluate(() => [...document.querySelectorAll('
   return [{ is: at.tagName.toLowerCase(), says: says.slice(0, 140), at: [box.left, box.top, box.width, box.height].map(Math.round) }];
 }));
 
+let asks = 'first morning at the cafe, for new staff';
 async function made(page) {
   await page.goto(site);
-  const answer = await page.evaluate(async () => {
-    const got = await (await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: ['first morning at the cafe, for new staff'] }) })).json();
+  const answer = await page.evaluate(async (ASKS) => {
+    const got = await (await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: [ASKS] }) })).json();
     localStorage.setItem('pixelreel-mine', JSON.stringify([{ id: got.id, title: got.title, key: got.key, made: Date.now(), seen: 0 }]));
     return got;
-  });
+  }, asks);
   for (;;) {
     const { state } = await page.evaluate(async (id) => (await fetch(`/r/${id}/play.json`)).json(), answer.id);
     if (state === 'ready') return answer;
@@ -49,30 +50,30 @@ async function open(name, more = {}) {
   const scene = (n) => until((number) => document.querySelector('.reel-title').textContent.startsWith(`${number}.`), n);
   const settled = () => page.waitForTimeout(400);
   await page.goto(`${site}/r/${id}`);
-  await until(() => document.querySelector('.reel.can-change'));
+  await until(() => document.querySelector('.reel-change-row'));
   await settled();
   return { context, page, id, shot, until, scene, settled };
 }
 
 
-for (const [name, width, height, isMobile] of [['small', 320, 568, true], ['short', 320, 700, true], ['narrow', 360, 640, true], ['seven', 375, 667, true], ['phone', 390, 844, true], ['laptop', 1280, 720, false], ['wide', 1366, 768, false]]) {
+for (const [reel, words] of [['cafe', asks], ['sky', 'why does the sky look blue']]) for (const [size, width, height, isMobile] of [['small', 320, 568, true], ['short', 320, 700, true], ['narrow', 360, 640, true], ['seven', 375, 667, true], ['phone', 390, 844, true], ['laptop', 1280, 720, false], ['wide', 1366, 768, false]]) {
+  const name = `${reel}-${size}`; asks = words;
   const { page, context, settled } = await open(name, { viewport: { width, height }, isMobile, hasTouch: isMobile });
   const feet = () => page.evaluate(() => {
     const foot = (at) => { const one = document.querySelector(at); if (!one) return null; const box = one.getBoundingClientRect(); return box.width && getComputedStyle(one).visibility === 'visible' ? Math.round(box.bottom + scrollY) : null; };
     return { player: foot('.reel'), sendIt: foot('.watch-foot [data-send-it]'), save: foot('#watch-keep'), site: foot('.watch-foot [data-website]'), endSend: foot('.reel-end [data-send-it]') };
   });
-  const without = async (off) => { await page.evaluate((hide) => { document.querySelector('.reel-change-row').style.display = hide ? 'none' : ''; dispatchEvent(new Event('resize')); }, off); await settled(); };
   const said = [];
   said.push(`rest ${JSON.stringify(await feet())}`);
   await page.screenshot({ path: `${out}/${name}-rest.png` });
-  await without(true); said.push(`rest without ${JSON.stringify(await feet())}`); await without(false);
   await page.evaluate(() => document.querySelector('.reel-play').click()); await page.waitForTimeout(300);
   for (let i = 0; i < 4; i++) { await page.evaluate(() => document.querySelector('.reel-next').click()); await page.waitForTimeout(250); }
   await page.waitForFunction(() => /Again/.test(document.querySelector('.reel-play').textContent), undefined, { timeout: 30_000 });
   await settled();
   said.push(`end ${JSON.stringify(await feet())} from ${await page.evaluate(() => scrollY)}`);
   await page.screenshot({ path: `${out}/${name}-end.png` });
-  console.log(`${name} ${width}x${height}: ${said.join(' | ')}`);
+  const at = await feet(), over = (size === 'laptop' || size === 'wide' ? Math.max(at.save, at.site) : at.sendIt) - height;
+  console.log(`${name} ${width}x${height}: ${over > 0 ? `UNDER THE SCREEN BY ${over}` : `on it, ${-over} to spare`} | ${said.join(' | ')}`);
   await context.close();
 }
 await browser.close();

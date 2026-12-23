@@ -83,7 +83,7 @@ for (;;) {
 // ---- hers
 const hers = await phone({ id: reel.id, title: reel.title, key: reel.key, made: Date.now(), seen: 0 });
 await hers.goto(`${site}/r/${reel.id}`);
-await hers.waitForFunction(() => document.querySelector('.reel.can-change'));
+await hers.waitForFunction(() => document.querySelector('.reel-change-row'));
 await hers.evaluate(() => document.querySelector('.reel').pixelreel.player.goTo(1));
 await hers.tap('.reel-play');
 await title(hers, 3);
@@ -118,7 +118,7 @@ await theirs.waitForTimeout(150);
 await theirs.evaluate(() => { const { player } = document.querySelector('.reel').pixelreel; player.goTo(2); });
 two.mark('tuesday');
 await theirs.waitForTimeout(6400);
-console.log(`theirs can change it: ${await theirs.evaluate(() => Boolean(document.querySelector('.reel.can-change, .reel-change, .sheet-line')))}, and says: ${await theirs.evaluate(() => document.querySelector('.reel-words > p.on').innerText)}`);
+console.log(`theirs can change it: ${await theirs.evaluate(() => Boolean(document.querySelector('.reel-change-row, .reel-change, .sheet-line')))}, and says: ${await theirs.evaluate(() => document.querySelector('.reel-words > p.on').innerText)}`);
 await two.stop();
 // the few words beside the two phones, in the site's own letters
 const words = await (await browser.newContext({ viewport: { width: 880, height: 300 } })).newPage();

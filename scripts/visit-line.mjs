@@ -50,7 +50,7 @@ async function open(name, more = {}) {
   const scene = (n) => until((number) => document.querySelector('.reel-title').textContent.startsWith(`${number}.`), n);
   const settled = () => page.waitForTimeout(400);
   await page.goto(`${site}/r/${id}`);
-  await until(() => document.querySelector('.reel.can-change'));
+  await until(() => document.querySelector('.reel-change-row'));
   await settled();
   return { context, page, id, shot, until, scene, settled };
 }
