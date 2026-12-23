@@ -2462,6 +2462,35 @@ handed out in their place by `tillFile`), as the privacy page does. Stripe is as
 take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
 to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
 
+## Email to hello@
+
+What people write to `hello@pixelreel.pro` is passed on to the inbox of whoever looks after the site (`service/hello.mjs`;
+`test/hello.test.js`), so the site needs no mailbox of its own. It is off unless all three of these are set, each of them a
+secret, and the log says which is missing:
+
+| Setting | What it is |
+| --- | --- |
+| `PIXELREEL_HELLO_KEY` | A Resend key with **Full access**: one that may only send cannot read what arrives. |
+| `PIXELREEL_HELLO_HOOK` | The signing secret (`whsec_...`) of the Resend webhook for `email.received`, which asks for `/hello/resend`. |
+| `PIXELREEL_HELLO_TO` | The address it goes on to. It is in no page, no log and no error, and never in this repository. |
+
+Resend takes the email in, and tells the service of it. The service checks that Resend signed that, in the last five minutes,
+fetches the email, and sends it on whole:
+
+- **In the name of whoever wrote** ("Jo Bloggs (jo@shop.example)"), from `passed-on@`, never hello@ itself: whoever gets them may answer as hello@
+  from Gmail, which is said to take no notice of who a reply is for on an email from one's own address. **A reply goes to them**, or where they asked for
+  replies, and stays in their thread.
+- **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
+- **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
+- **Only hello@.** Anything else written to the domain is not even fetched.
+- **It cannot go round.** One already passed on, or that says it is from this site, goes no further.
+- **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more; the last of the 5 says so too. Resend counts what
+  arrives in its free 100 a day as well as what is sent, so each one passed on counts twice, and signing in needs those.
+- **None is lost or sent twice.** Until one has gone, Resend is told so, and tells of it again for a day. Resend is given the same
+  key for it each time (`Idempotency-Key`).
+
+The log says that an email was passed on, how many files it had, or why it was not: never who wrote, what they said or where it went.
+
 ## Limits
 
 So a reel stays short enough to watch, and nobody (or no runaway agent) can use the service up:
