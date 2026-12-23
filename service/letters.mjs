@@ -1,5 +1,5 @@
 // The emails an account is sent, and when. The words are createLetters: the number to sign in with, a welcome, a month's reels
-// all made, and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended. Each is
+// all made, something new for whoever asked (scripts/news.mjs), and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended. Each is
 // { subject, text, html, headers }: a few words, one button, the site's own look, and the same said in plain text. Nothing in them says whether they
 // were opened. Every one but those to sign in and about money has a way to stop them all in one press. Post sends them: what
 // is sent holds up nobody, and one that cannot go is a line in the log.
@@ -71,6 +71,8 @@ export function createLetters({ baseUrl, free = null, seller = null }) {
       lines: [`${most} more come on ${kept(dayOf(back))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
       button: plan ? { words: 'See the plans', to: `${baseUrl}/plans` } : { words: 'See your reels', to: `${baseUrl}/yours` }, why: joined, stops
     }),
+    /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */
+    news: ({ title, lines, button, stops }) => letter(baseUrl, { subject: title, before: lines[0], title, lines, button, why: 'You asked for emails about new things.', stops }),
     /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. The `first` time, with how to have it back. */
     paid: ({ plan, taken, price, count, next, first = false, now }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, title: 'Thank you.', mark: `${taken} paid.`,
@@ -148,6 +150,29 @@ export class Post {
       this.log(`post: whether a month's reels are all made could not be told: ${err.message}`);
       return false;
     }
+  }
+
+  /**
+   * Something new (`given`, what letters.news says), called `name`, to everybody who asked for that and has not had it, one every `gap` ms:
+   * { sent, left }. It stops after three in a row that did not go, as a day's room for them runs out, or Resend is down.
+   */
+  async news(name, given, { gap = 600 } = {}) {
+    const all = await this.accounts.wanting(name);
+    let sent = 0, missed = 0;
+    for (const { id, email } of all) {
+      if (await this.#send(email, this.letters.news({ ...given, stops: stopsOf(this.secret, id) }), 'other', 'something new')) {
+        await this.accounts.hasHad(id, name);
+        sent++;
+        missed = 0;
+      } else if (++missed === 3) break;
+      await new Promise((done) => { setTimeout(done, gap); });
+    }
+    return { sent, left: all.length - sent };
+  }
+
+  /** The same to `to` alone, to look at. */
+  trial(to, given) {
+    return this.#send(to, this.letters.news({ ...given, stops: 'nobody' }), 'other', 'a trial of something new');
   }
 
   /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. */
