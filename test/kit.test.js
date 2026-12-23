@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { createKit, EASE, H, rand, W } from '../src/kit.js';
+import { createKit, directionOf, EASE, H, rand, W } from '../src/kit.js';
 import { coverage, fakeContext } from './fake-canvas.js';
 
 const kit = () => { const g = fakeContext(); return { g, px: createKit(g) }; };
@@ -178,5 +179,23 @@ describe('the pixel kit: shapes and scenery', () => {
     px.picture({ type: 'big', text: 'HELLO' }, 2);
     assert.ok(g.texts.some((x) => x.str === 'HELLO'));
     assert.throws(() => px.picture({ type: 'nope' }, 0), /no ready-made picture called "nope"/);
+  });
+});
+
+describe('the pixel kit: words read from right to left', () => {
+  it('are drawn that way, by their first letter, so what ends a line stands at its end', () => {
+    for (const str of ['ما أجمل السماء!', 'למה השמיים כחולים?', '1. السماء', '"שלום"', '2 اثنان']) assert.equal(directionOf(str), 'rtl', str);
+    for (const str of ['What is the sky?', '1969', '', '£100', 'Ça va?', '日本。', 'He says "שלום"', 'Привет!']) assert.equal(directionOf(str), 'ltr', str);
+    const g = fakeContext(), ways = [], px = createKit(g), write = g.fillText;
+    g.fillText = function (...args) { ways.push(this.direction); write.apply(this, args); };
+    px.text('למה?', 10, 10, 12, '#fff', 'center', '#000');
+    px.text('Why?', 10, 30);
+    assert.deepEqual(ways, ['rtl', 'rtl', 'ltr'], 'its shadow too, and the next line as itself');
+  });
+
+  it('and so is what is written under the picture, on the site and on a page of its own', () => {
+    for (const [file, rule] of [['site/css/site.css', '.reel-title, .reel-words p'], ['src/pixelreel.css', '.caption .title, .caption .body']]) {
+      assert.ok(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').includes(`\n${rule} { unicode-bidi: plaintext; }\n`), file);
+    }
   });
 });
