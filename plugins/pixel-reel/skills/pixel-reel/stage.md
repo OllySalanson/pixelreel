@@ -70,7 +70,7 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 - `block` (`from`, `to`): a red barrier rises between two things: nothing passes, and anything sent between them bounces back.
 - `pile` (`on`, `count`): coins pile up beside a thing, as many as count (1 to 10): what it costs, small or tall.
 - `meter` (`on`): a bar over a thing fills to `to` (0 to 1): waiting, progress, how full.
-- `count` (`on`, `to`): a number over a thing counts up to `to`, with `before` (such as £) and `after` (such as " days").
+- `count` (`on`, `to`): a number over a thing, `to`, with `before` (such as £) and `after` (such as " days").
 - `mark` (`on`, `with`): a badge pops up on a thing: tick, cross, question, warning, lock, clock, heart or star.
 - `pulse` (`on`): rings spread out from a thing: it is ringing, working, switched on.
 - `say` (`who`, `text`): a speech bubble over a thing, four words at most.
