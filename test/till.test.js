@@ -18,7 +18,7 @@ import { createService } from '../service/server.mjs';
 import { pagesAt, privacyDoor, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeError } from '../service/stripe.mjs';
-import { payOf, plansOf, priceSays, stoppedMail, Till, tillSettings } from '../service/till.mjs';
+import { payOf, plansOf, priceSays, Till, tillSettings } from '../service/till.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
@@ -131,7 +131,7 @@ describe('the till, as a visitor pays at it', () => {
     const mail = async (message) => { mails.push(message); return { id: 'm' }; }, budget = new MailBudget({ db, now: () => now });
     door = new Door({
       settings: doorSettings(DOOR), db, money, reels, baseUrl: BASE, mail, budget, google: null, now: () => now, log, robot: createRobotCheck({ secret: 's', hostname: 'reels.example', fetch: async (url, { body }) => Response.json({ success: true, hostname: 'reels.example', action: new URLSearchParams(body).get('response').split(':')[1] }), now: () => now }),
-      till: (accounts) => new Till({ settings, db, accounts, baseUrl: BASE, mail, budget, tell: async (...words) => { told.push(words); }, stripe: createStripe({ key: 'sk_test_pretend', fetch: stripe.fetch, wait: async () => {} }), now: () => now, log })
+      till: (accounts, post) => new Till({ settings, db, accounts, baseUrl: BASE, post, tell: async (...words) => { told.push(words); }, stripe: createStripe({ key: 'sk_test_pretend', fetch: stripe.fetch, wait: async () => {} }), now: () => now, log })
     });
     const writer = async (source, { onCost } = {}) => { onCost?.(cents); return failing ? { ...tea, scenes: [] } : tea; };
     server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer, trustProxy: true, door, money, log });
@@ -167,6 +167,8 @@ describe('the till, as a visitor pays at it', () => {
   }
   const sessionOf = (go) => go.split('/').at(-1);
   const settled = async () => { for (let i = 0; i < 4; i++) { await new Promise((ok) => { setImmediate(ok); }); await stripe.telling; } };
+  /** The subjects of the emails `who` was sent, but those to sign in with. */
+  const sentTo = (who) => mails.filter((mail) => mail.to === who.email && !/is your Pixel Reel number/.test(mail.subject)).map((mail) => mail.subject);
   const written = async () => { await server.written(); await reels.idle(); };
   /** Somebody who has paid for the small plan, and what Stripe has of it. */
   async function member(place) {
@@ -471,6 +473,36 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(await jo.left(), 2);
     assert.deepEqual(await jo.post('stop').then(({ status, pay }) => [status, pay]), [200, undefined], 'stopped, it ends there and then');
     assert.equal(sub.status, 'canceled');
+    await settled();
+    assert.match(mails.at(-1).text, /^You have stopped\./, 'and is said to be stopped, not to have ended for want of a card');
+  });
+
+  it('says by email what it took, when a card did not pay, and that a plan ended for want of it, each once', async () => {
+    const { jo, sub } = await member(), customer = stripe.customers.get(sub.customer);
+    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1']);
+    assert.match(mails.at(-1).text, /The next £1 is on 18\u00a0January\./);
+    assert.match(mails.at(-1).text, /Email us by 1\u00a0January and you get it all back/);
+    now = Date.parse('2027-01-18T13:00:30Z');
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+    assert.deepEqual(sentTo(jo).slice(1), ['Thank you. You paid £1'], 'the next month, as it is paid and not as it begins');
+    assert.doesNotMatch(mails.at(-1).text, /Changed your mind/);
+    customer.card = 'refused';
+    now = Date.parse('2027-02-18T13:00:30Z');
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await stripe.tell('customer.subscription.updated', sub); await settled();
+    assert.deepEqual(sentTo(jo).slice(2), ['Your card did not pay']);
+    assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\n/s);
+    Object.assign(sub, { status: 'canceled', ended_at: now / 1000, cancellation_details: { reason: null } });   // whatever Stripe says of why, but that they asked
+    await stripe.tell('customer.subscription.deleted', sub); await settled();
+    assert.deepEqual(sentTo(jo).slice(3), ['Your plan has ended']);
+    assert.match(mails.at(-1).text, /You have 2 free reels every month\./);
+  });
+
+  it('says a dearer plan was paid for by what was taken for it, and what it costs from then on', async () => {
+    const { jo } = await member();
+    await jo.big(); await settled();
+    assert.equal(sentTo(jo).length, 2);
+    assert.match(mails.at(-1).subject, /^Thank you\. You paid £[\d.]+$/);
+    assert.match(mails.at(-1).text, /^Thank you\. £[\d.]+ paid\.\n\nBig: \d+ new reels a month\.\n\nThe next £4 is on /);
   });
 
   it('is stopped in one press, keeps the month paid for, says so by email, and can be taken back', async () => {
@@ -478,8 +510,8 @@ describe('the till, as a visitor pays at it', () => {
     const { pay } = await jo.post('stop');
     assert.deepEqual([pay.state, pay.left, sub.cancel_at_period_end], ['ends', 3, true]);
     await settled();
-    assert.equal(mails.length, 1, 'once, though Stripe says so too');
-    assert.deepEqual([mails[0].to, /No more will be taken/.test(mails[0].text), /3 new reels until 18 January 2027/.test(mails[0].text)], [jo.email, true, true]);
+    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'You have stopped paying'], 'each once, though Stripe says so too');
+    assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nYou keep what you paid for until 18\u00a0January\. Then you have 2 free reels every month\./);
     assert.equal((await jo.post('keep')).pay.state, 'on');
     assert.equal(sub.cancel_at_period_end, false);
     await jo.post('stop');
@@ -620,9 +652,6 @@ describe('the till\'s words', () => {
     assert.equal(paySays({ ...pay, state: 'late' }, when), 'Your card did not pay this month\'s £1. You can still make 1 new reel, for a few days.');
     assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small: £1 a month. This month\'s payment is on its way.');
     assert.equal(paySays(null), '');
-    const mail = stoppedMail({ to: 'jo@example.org', pay: { name: 'Small', amount: 100, currency: 'gbp', until: at - 1 }, seller: { name: 'A Seller', email: 'help@example.org' }, left: 2, now: at });
-    assert.doesNotMatch(mail.text, /You can still/);
-    assert.match(mail.text, /help@example\.org/);
   });
 });
 

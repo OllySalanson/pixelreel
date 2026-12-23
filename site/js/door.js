@@ -632,6 +632,7 @@ export function startDoor() {
     waiting: () => Boolean(waiting())
   };
   if ($('you')) import('./you.js').then(({ startYou }) => startYou(door));
+  if ($('stop')) import('./stop.js').then(({ startStop }) => startStop());
   if ($('plans')) import('./till.js').then(({ startPlans }) => startPlans(door));
   return door;
 }

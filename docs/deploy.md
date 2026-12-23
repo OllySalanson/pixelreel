@@ -493,8 +493,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan nor cancel (Stripe has
      cancelling on: *Stop paying* on the account's own page does that, and says until when they have their reels). Press Save:
      until it is saved once, *Card and receipts* cannot open.
-   - Settings, Billing, Subscriptions and emails: send emails about upcoming renewals, and when a card payment fails; and once every
-     try of a failed payment is used up, cancel the subscription.
+   - Settings, Billing, Subscriptions and emails: send emails about upcoming renewals, but not when a card payment fails, as Pixel
+     Reel's own says so (`service/letters.mjs`); and once every try of a failed payment is used up, cancel the subscription.
    - Settings, Business, Customer emails: successful payments, for receipts.
 4. **Practise**, with a restricted practice key (`rk_test_`) that may do just what the live one below may, which takes no money:
 

@@ -2369,8 +2369,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
 
 The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
-emails are `days/<YYYY-MM-DD>`. Sign-in emails go through Resend and come first on its free 100 a day: other email
-may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
+emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts against its free 100 a day (`MailBudget`), what
+matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those about money
+at 95, and the last are to sign in with. A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
 line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
@@ -2425,6 +2426,22 @@ Close account. The two ticks are kept by `POST /account/emails` (`used`: when th
 `news`: new things, off until they ask, and kept as the day they did). An address a company gave but has not checked
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
 off the page is not there, nor is it ever in the sitemap.
+
+**The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
+drawn in the site's own look with the same said in plain text. Its picture is the site's icon, the same for everybody, so nothing
+says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again.
+
+| Email | When | To |
+| --- | --- | --- |
+| The number to sign in with, and a link that does the same | They ask for it | Them, at once |
+| Welcome | They join | Everybody, once: not one closed and opened again |
+| That a month's reels are all made | The last is written, so one that failed is not it (`Door.written`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month; never for an allowance by the day |
+| Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+
+Every one but those to sign in and about money has *Stop these emails*, which stops them as the page it opens, `/stop`, wakes
+(`site/js/stop.js`), with nobody to sign in; a mail program's own Unsubscribe does the same (`POST /account/stop?who=...`, RFC
+8058). What the link carries is the account's id, signed (`stopsOf`): it can only stop them, and never runs out. They are
+ticked again on `/you`.
 
  `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
 Cloudflare's test keys, stand-ins for all three companies (each gives any address, or none, checked or not, or says no) and the sign-in emails in its log, for walking it in a browser.
@@ -2487,8 +2504,8 @@ email, and attacks it (1 a day without an account, 3 a day with one, 5 a connect
 | Sign-up emails without a robot check: 100 | 100 | 0 | 0 | 0p | no email sent |
 | A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 20 | 0p | 20 emails (a connection's day), nothing spent: Resend's free plan |
 | A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
-| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 300 | 100 | £3.00 | the safety stop: £10.00 (alarm at £7.50) |
-| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 986 | 0 | £9.86 | the safety stop: £10.00, and what reels under way held then |
+| Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 260 | 100 | £2.60 | the safety stop: £10.00 (alarm at £7.50) |
+| Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 956 | 80 | £9.56 | the safety stop: £10.00, and what reels under way held then |
 
 A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left
 out, as it is with the door on and a stop set (`triesPerDay` in `service/limits.mjs`); set, it still applies.
