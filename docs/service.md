@@ -2439,7 +2439,8 @@ the page to be drawn with, `leftHere` in `site/js/door.js`), their plan, their e
 Close account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
 `news`: new things, off until they ask, and kept as the day they did). An address a company gave but has not checked
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
-off the page is not there, nor is it ever in the sitemap.
+off the page is not there, nor is it ever in the sitemap. How to close an account is said in plain words at `/account/delete`
+(`site/pages/delete.md`), also only with the door on: the companies people sign in with ask for the address of such a page.
 
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
 drawn in the site's own look with the same said in plain text. Its picture is the site's icon, the same for everybody, so nothing
