@@ -270,7 +270,8 @@ export function dayFullSays(at) {
  * and counts; full() says whether the day's are all made. Callers in `shared.ranges` (many people
  * behind a few addresses, as with Claude) are counted together, against `shared.perHour`.
  * With `daily: false` only the caller's hour is checked and counted: for something that costs
- * nothing (a reel kept ready, saved.mjs). On a `campaign` day (campaignDays) the day's number
+ * nothing (a reel kept ready, saved.mjs). With `hourly: false` the caller's hour refuses nothing:
+ * for a paying member, whose plan says how many they may have (door.mjs). On a `campaign` day (campaignDays) the day's number
  * is the campaign's; what was made on a campaign day never counts against a day that is not
  * one, nor the other way about, so the day after an advert starts afresh. Counted in `tally`'s
  * counters `<name>-hour` and `<name>-day` (tally.mjs), which outlast a restart, or in memory.
@@ -316,10 +317,10 @@ export class RateLimit {
     return this.made(at) >= this.allowance(at);
   }
 
-  check(caller, { daily = true } = {}) {
+  check(caller, { daily = true, hourly = true } = {}) {
     const at = this.now(), { key, most, together } = this.bucket(caller);
     const mine = this.hours.times(at - HOUR, key);
-    if (mine.length >= most) {
+    if (hourly && mine.length >= most) {
       const minutes = Math.ceil((mine[0] + HOUR - at) / 60000);
       const wait = `Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
       return together ? `People using Claude have made ${most} in the last hour between them, which is as many as Pixel Reel can make. ${wait}`

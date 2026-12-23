@@ -2142,7 +2142,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    from which one that failed through no doing of theirs drops out) and on the internet connection for that UTC day only
    (an IPv4 address or an IPv6 /64), `PIXELREEL_REELS_PER_CONNECTION` of them (5: a household's devices and one more, or
    a few in a school or an office before they are asked to sign in). Past either, somebody without an account is asked
-   to sign in, never turned away. A signed-in visitor's hour is counted for their account, not their connection.
+   to sign in, never turned away. A signed-in visitor's hour is counted for their account, not their connection, and a
+   paying member (on a plan other than the free one, with its number set) has no hour's limit, as the plan says how many.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
    out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
    means the same: past it, a kept reel is given in the voice it has), and past it they are asked to sign in; and

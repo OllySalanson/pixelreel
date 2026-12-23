@@ -439,7 +439,9 @@ async function handleTry(req, res, context) {
   // The front door, where it is on (door.mjs): the robot check, then the visitor's allowance (an account's, or for nobody in
   // particular the device's and the connection's), the free pot and the day's safety stop. Turned away, somebody without an
   // account is asked to make one (`signup`); an account's reels used up, or the stop reached, are said as a full day is.
-  // A signed-in visitor's hour is their account's, not their connection's, so a school's shared address is no one's limit.
+  // A signed-in visitor's hour is their account's, not their connection's, so a school's shared address is no one's limit; and
+  // a paying member's plan is their only number (`hourly`): with 95 of a month's 100 left, one was told "No more reels just now"
+  // after five in an hour (free to paying F1, 23 Dec 2026).
   let admitted = null;
   if (context.door) {
     // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
@@ -450,7 +452,8 @@ async function handleTry(req, res, context) {
   const counted = admitted?.counted ?? caller;
   // and the day's count every copy shares, where there is one (claim): this copy's own reaches the others only every minute.
   // `tried` is this reel's own count, which is what is given back if it is (RateLimit.undo), never the visitor's newest
-  let refused = limits?.tries.check(counted);
+  const hourly = !admitted?.member;
+  let refused = limits?.tries.check(counted, { hourly });
   const tried = limits && !refused ? limits.tries.count(counted) : null;
   if (tried && !(await limits.tries.claim(tried))) {
     limits.tries.undo(tried);
@@ -460,7 +463,7 @@ async function handleTry(req, res, context) {
     context.door?.release(admitted);
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
     // words, the visitor's used-up hour (`hour`) as the limit says it
-    const day = !limits.tries.check(counted, { daily: false });   // the visitor's hour is not used up, so it is the day's
+    const day = !limits.tries.check(counted, { daily: false, hourly });   // the visitor's hour is not used up, so it is the day's
     // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
     await away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
