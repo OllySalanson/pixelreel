@@ -1145,11 +1145,11 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    688, where a 1366 x 768 laptop's page is about 650 (23 Dec 2026). The rule in boot.js and --need are never further apart
    than the room can give (test/site.test.js). Said here, before anything is drawn, so nothing moves */
 @media (min-width: 62rem) and (orientation: landscape) {
-  .watch-in { --need: 40.1rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) - 100svh, 1rem); --less: clamp(0rem, (var(--need) + 3.1rem - 100svh) * 100, 0.625rem); }
+  .watch-in { --need: 40.1rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) - 100svh, 1.25rem); --less: clamp(0rem, (var(--need) + 3.1rem - 100svh) * 100, 0.625rem); }
   html[data-space="2"] .watch-in { --need: 40.85rem; }
   html[data-space="3"] .watch-in { --need: 43.35rem; }
   html[data-font="opendyslexic"] .watch-in { --need: 45.5rem; }
-  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 46.35rem; }
+  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 46.65rem; }
   html[data-font="opendyslexic"][data-space="3"] .watch-in { --need: 48rem; }
   html[data-named="long"] .watch-in { --name: 1.65rem; }
   html[data-short] .watch-in { --snug: 0px; --less: 0rem; }   /* with its words beside its picture it has the room */
