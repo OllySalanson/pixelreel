@@ -18,8 +18,9 @@ import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, STAGE_MAX, weatherOf } from '../src/stage.js';
-import { laidOut } from './layout.mjs';
+import { houseIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
+import { movesInRoom, placeInWeather } from './weather.mjs';
 
 /** The bank kept in this repository: its lists of names, and its pictures. */
 export const BANK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'bank');
@@ -811,7 +812,19 @@ export function placesFilled(given, bank) {
     if (!unplaced.includes(name)) unplaced.push(name);
     return NO_PLACE;
   };
-  for (const scene of Array.isArray(raw.scenes) ? raw.scenes : []) if (scene?.picture?.type === 'stage' && typeof scene.picture.place === 'string') scene.picture.place = placed(scene.picture.place);
+  /** Where a scene in `place` stands with the weather it is about (weather.mjs), or `place` where there is no such setting, or no room for it. */
+  const inWeather = (scene, place) => {
+    const open = houseIndoors({ ...scene.picture, place }) ? 'outside' : place, fit = placeInWeather(scene, open);
+    if (fit === open) return place;
+    const lacked = unplaced.length, got = placed(fit);
+    unplaced.length = lacked;
+    return got === NO_PLACE ? place : got;
+  };
+  for (const scene of Array.isArray(raw.scenes) ? raw.scenes : []) {
+    if (scene?.picture?.type !== 'stage' || typeof scene.picture.place !== 'string') continue;
+    scene.picture.place = inWeather(scene, placed(scene.picture.place));
+    if (Array.isArray(scene.picture.moves)) scene.picture.moves = movesInRoom(scene, scene.picture.place, somebody);
+  }
   if (found.length) raw.drawings = drawings;
   return { raw, found, unplaced };
 }
