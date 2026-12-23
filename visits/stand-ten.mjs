@@ -17,7 +17,7 @@ async function writer(source, { onProgress = () => {} } = {}) {
   const asked = askedIn(source), job = jobs.find((j) => written.has(j.name) && asked.startsWith(j.notes[0].replace(/\s+/g, ' ').slice(0, 40))) ?? jobs[0];
   const reel = JSON.parse(await readFile(new URL(`${job.name}.json`, here), 'utf8'));
   for (let i = 1; i <= reel.scenes.length; i++) { onProgress({ title: reel.title, scenes: i, done: reel.scenes.slice(0, i) }); await wait(150); }
-  return { ...reel, taught: job.taught ?? reel.title, general: false };
+  return { ...reel };
 }
 async function record(dir, _log, onLine) {
   const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));

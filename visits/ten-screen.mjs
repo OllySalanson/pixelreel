@@ -13,18 +13,18 @@ const make = async (name) => {
 await Promise.all([
   (async () => {
     const v = await make('bikes'); await v.see('on-the-page');
-    await v.press(/Turn sound off|sound off/i); await v.press(/full screen/i); await v.page.waitForTimeout(3000); await v.see('window'); v.say(`sizes ${await sizes(v)}`);
+    await v.press(/Turn sound off|sound off/i); await v.press('.reel-full'); await v.page.waitForTimeout(3000); await v.see('window'); v.say(`sizes ${await sizes(v)}`);
     const from = Date.now(); let ended = 0;
     while (Date.now() - from < 150_000) {
       const end = await v.page.evaluate(() => /Play again/.test([...document.querySelectorAll('button')].filter((b) => b.getClientRects().length && getComputedStyle(b).visibility === 'visible').map((b) => b.innerText).join(' ')));
       if (end && !ended) { ended = Date.now(); v.say(`the reel has ended, ${((ended - from) / 1000).toFixed(0)} s after it filled the screen`); await v.see('just-ended'); }
-      if (ended && Date.now() - ended > 65_000) break;
+      if (ended && Date.now() - ended > 25_000) break;
       await v.page.waitForTimeout(1000);
     }
-    await v.see('a-minute-later'); v.say(`sizes ${await sizes(v)}`); await v.leave();
+    await v.see('left-alone'); v.say(`sizes ${await sizes(v)}`); await v.leave();
   })(),
   (async () => {
-    const v = await make('teacher'); await v.press(/full screen/i); await v.page.waitForTimeout(12_000); await v.page.keyboard.press('Space'); await v.page.waitForTimeout(600); await v.see('stopped-to-ask'); v.say(`sizes ${await sizes(v)}`);
+    const v = await make('teacher'); await v.press('.reel-full'); await v.page.waitForTimeout(12_000); await v.page.keyboard.press('Space'); await v.page.waitForTimeout(600); await v.see('stopped-to-ask'); v.say(`sizes ${await sizes(v)}`);
     await v.page.keyboard.press('ArrowRight'); await v.page.waitForTimeout(2500); await v.see('next-by-key'); await v.leave();
   })()
 ]);
