@@ -5,8 +5,8 @@ import { describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { drawPicture, pictureProblems } from '../src/pictures.js';
-import { withNames } from '../src/said.js';
-import { arrivals, GROUND } from '../src/stage.js';
+import { seenFor, withNames } from '../src/said.js';
+import { arrivals, carriedOn, GROUND } from '../src/stage.js';
 import { fakeContext } from './fake-canvas.js';
 
 const ONE = '#123456', TWO = '#c05612', THREE = '#56c234';
@@ -16,7 +16,7 @@ const THINGS = [{ id: 'a', is: 'one', spot: 'left', label: 'First' }, { id: 'b',
 const scene = (moves, things = THINGS, place = 'plain') => ({ type: 'stage', place, things, moves });
 /** Stage `p` at `t` seconds: its rects, its words, and the box of what is painted in a colour. */
 function at(p, t, still = false) {
-  assert.deepEqual(pictureProblems(Object.fromEntries(Object.entries(p).filter(([key]) => !['stands', 'arrives', 'named'].includes(key))), [], drawn), []);
+  assert.deepEqual(pictureProblems(Object.fromEntries(Object.entries(p).filter(([key]) => !['stands', 'arrives', 'named', 'was'].includes(key))), [], drawn), []);
   const g = fakeContext();
   drawPicture(p, t, Object.assign(createKit(g), { still }), drawn);
   const of = (colour) => {
@@ -161,5 +161,44 @@ describe('what is not being spoken of', () => {
     reel.scenes[0].draw(4.9, createKit(g), reel.scenes[0]);
     assert.ok(g.rects.some((r) => r.c === ONE), 'the first has come forward');
     assert.ok(!g.rects.some((r) => r.c === THREE), 'and the third has not');
+  });
+});
+
+describe('one scene giving way to the next', () => {
+  const first = scene([{ ...MARK, at: 2 }]), pair = (moves, ends = 5) => carriedOn(arrivals([first, scene(moves)]), [ends, 5], drawn)[1];
+  const reds = (p, t) => { const g = fakeContext(); drawPicture(p, t, createKit(g), drawn); return g.rects.map((r) => (/^#[0-9a-f]{6}$/i.test(r.c) ? parseInt(r.c.slice(1, 3), 16) : 0)); };
+  const whole = (p, t) => [ONE, TWO, THREE].map((colour) => (at(p, t).of(colour) ? 1 : 0)).join('');
+
+  it('leaves what had stepped back as it was, and lets it come forward slowly', () => {
+    const next = pair([{ ...MARK, at: 4.5 }]);
+    assert.deepEqual(next.was, { a: 1, c: 1 });
+    assert.equal(whole(first, 5), '010');
+    assert.equal(whole(next, 0), '010', 'as the first scene closed');
+    assert.equal(whole(next, 3), '111');
+    for (let t = 0; t < 3; t += 0.1) { const now = reds(next, t), then = reds(next, t + 0.1); assert.ok(now.every((red, i) => Math.abs(red - then[i]) <= 12), `at ${t.toFixed(1)}`); }
+  });
+
+  it('is brought forward at once by a move about it, or by its name, and never flashes before a move about something else', () => {
+    assert.equal(whole(pair([{ do: 'mark', on: 'a', with: 'tick', at: 0.5 }]), 1)[0], '1');
+    assert.equal(whole({ ...pair([{ ...MARK, at: 4.5 }]), named: [{ id: 'c', at: 0.2 }] }, 0.7), '011');
+    const other = pair([{ ...MARK, at: 1 }]);
+    for (let t = 0; t < 3; t += 0.1) assert.equal(whole(other, t), '010', `at ${t.toFixed(1)}`);
+  });
+
+  it('has nothing to carry where all had come forward, in another place, or with nobody there', () => {
+    assert.equal(pair([MARK], 9).was, undefined);
+    assert.equal(carriedOn(arrivals([first, scene([MARK], THINGS, 'street')]), [5, 5], drawn)[1].was, undefined);
+    assert.equal(carriedOn(arrivals([first, scene([MARK], [THINGS[1]])]), [5, 5], drawn)[1].was, undefined);
+    assert.deepEqual(carriedOn([undefined, first], [4, 5], drawn), [undefined, first]);
+  });
+
+  it('is so in a whole reel, by about how long each scene is seen: its line, and the pause after it', () => {
+    const say = 'Look at the other one.', reel = (n) => reelFromData({ format: 'pixelreel/1', title: 'Three', drawings: drawn, scenes: Array.from({ length: n }, () => ({ title: 'Three', caption: 'Three.', say, picture: first })) }), g = fakeContext();
+    const two = reel(2);
+    two.scenes[1].draw(0, createKit(g), two.scenes[1]);
+    assert.ok(!g.rects.some((r) => r.c === THREE), 'the third is still quiet');
+    assert.equal(seenFor(undefined, 'Short.'), 5.2, 'no scene is seen for less');
+    assert.ok(Math.abs(seenFor(undefined, 'x'.repeat(100)) - 6.92) < 0.01);
+    assert.ok(Math.abs(seenFor(scene([{ ...MARK, at: 5, cue: 'half' }]), 'x'.repeat(49) + ' half ' + 'x'.repeat(45)) - 11.8) < 0.4, 'and as slowly as its moves come');
   });
 });

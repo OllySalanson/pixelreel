@@ -792,7 +792,7 @@ describe('the live service and the things to try', () => {
 
   it('starts by reviewing them, where it is asked to (the image is), never by making them', () => {
     const main = readFileSync(root('service/main.mjs'), 'utf8');
-    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) server\.review\(\);\n/);
+    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', server\.review\(\)\);\n/);
     assert.doesNotMatch(main, /prebuild|make: true/);
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /\n {2}context\.saved = writer \? keptReady\(\{ reels, writer, log, again: [^\n]*, \.\.\.kept, make: false \}\) : null;\n/);
     assert.match(readFileSync(root('Dockerfile'), 'utf8'), /\nENV PIXELREEL_READY=1\n/);
@@ -826,7 +826,7 @@ describe('a question somebody typed', () => {
     for (const fine of ['Why is the sky blue?', 'how do volcanoes erupt', 'What happened in 1066?', 'Why does a year have 365 days?', 'How do you make bread?']) assert.equal(impersonal(fine), true, fine);
     for (const own of [
       'Why does my boiler keep losing pressure?', 'How do I bleed a radiator?', 'what should we do about our damp wall', "I'm scared of the dentist, why?", 'Is this safe for me?',
-      'What is at example.com?', 'Read https://example.org/page', 'Who is jo@example.org?', 'Whose number is 07700 900123?', 'What is 0770090012 for?', 'What is near BN43 5ZA?',
+      'What is at example.com?', 'Read https://example.org/page', 'Who is jo@example.org?', 'Whose number is 07700 900123?', 'What is 0770090012 for?', 'What is near SW1A 1AA?',
       'sky?', `Why is the sky ${'very '.repeat(30)}blue?`, 'Why is the sky blue?\nAsking for Sam'
     ]) assert.equal(impersonal(own), false, own);
   });

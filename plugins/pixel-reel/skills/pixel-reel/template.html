@@ -7743,6 +7743,27 @@ function arrivals(pictures, opens) {
   });
 }
 
+/**
+ * A reel's pictures (arrivals), each stage told how far each thing that stands there already `was` stepped back (stepBack) as the
+ * scene before it ended, so that a scene opens as the last one closed: a quiet thing snapping to its full colours at the change is
+ * something to look at for nothing said. `ends` is how long each scene is seen, in seconds.
+ */
+function carriedOn(pictures, ends, drawn = {}) {
+  const told = [];
+  pictures.forEach((p, i) => {
+    const before = told[i - 1];
+    told.push(p);
+    if (!p?.stands?.length || before?.type !== 'stage') return;
+    const left = [...layout(ends[i - 1], before, moveTimes(before.moves), drawn).values()], was = {};
+    for (const id of p.stands) {
+      const { label } = p.things.find((th) => th.id === id), one = left.find((th) => th.id === id) ?? left.find((th) => label !== undefined && th.label === label);
+      if (one?.back) was[id] = one.back / BACK.far;
+    }
+    if (Object.keys(was).length) told[i] = { ...p, was };
+  });
+  return told;
+}
+
 // ---------------------------------------------------------------------------------------
 // The places
 
@@ -8195,13 +8216,12 @@ function stepBack(t, p, times, things) {
   const [before, last] = [turns.at(-2), turns.at(-1)], now = spoken(last), was = spoken(before), k = last ? clamp01((t - last.at) / BACK.takes) : 0;
   const left = (turn, at) => 1 - clamp01((at - turn.ends - BACK.lasts) / BACK.returns);   // of how far that turn put them back
   // how far back a turn has a thing at a time: not at all once the voice has named it, since that turn or a moment before
-  const away = (turn, ids, id, at) => {
-    if (!ids || ids.has(id)) return 0;
-    const said = (p.named ?? []).filter((n) => n.id === id && n.at >= turn.at - BACK.together).map((n) => clamp01((at - n.at) / BACK.takes));
-    return left(turn, at) * (1 - Math.max(0, ...said));
-  };
+  const forward = (id, since, at) => Math.max(0, ...(p.named ?? []).filter((n) => n.id === id && n.at >= since).map((n) => clamp01((at - n.at) / BACK.takes)));
+  const away = (turn, ids, id, at) => (!ids || ids.has(id) ? 0 : left(turn, at) * (1 - forward(id, turn.at - BACK.together, at)));
+  // and before anything happens, as far as the scene before left it, coming forward from the first
+  const opened = (id, at) => (p.was?.[id] ?? 0) * (1 - clamp01(at / BACK.returns)) * (1 - forward(id, -Infinity, at));
   for (const th of things.values()) {
-    const from = away(before, was, th.id, last?.at), to = away(last, now, th.id, t);
+    const from = before ? away(before, was, th.id, last.at) : opened(th.id, last ? last.at : t), to = away(last, now, th.id, t);
     th.back = (Math.round((from + (to - from) * k) * BACK.steps) / BACK.steps) * BACK.far;
   }
 }
@@ -9621,7 +9641,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, GOES, isSomeone, stainLost, stainOn, countSays, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -10905,13 +10925,107 @@ function createKit(g, images = {}) {
 return { W, H, FONT, PALETTE, EASE, rand, createKit };
 })();
 
+__m['timing.js'] = (() => {
+// How long things take. Pure functions, shared by the player and the tests.
+
+/** Pause after a scene's narration ends, before the next scene starts. */
+const GAP_MS = 1200;
+
+/** Speaking rate used to guess how long a line takes when no recording exists. */
+const WORDS_PER_SECOND = 2.5;
+
+/** No scene is shorter than this, even one with very few words. */
+const MIN_SCENE_MS = 4000;
+
+/** Counts the words in a line of narration. */
+function countWords(text) {
+  const trimmed = String(text ?? '').trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+/** A guess at how long `text` takes to say aloud, in milliseconds. */
+function estimateSpeechMs(text) {
+  return Math.max(MIN_SCENE_MS, Math.round((countWords(text) / WORDS_PER_SECOND) * 1000));
+}
+
+/**
+ * How long a scene's narration lasts: the recorded clip's length when there is one,
+ * otherwise a guess from the number of words. Never shorter than MIN_SCENE_MS.
+ */
+function narrationMs(scene, clip) {
+  if (clip && Number.isFinite(clip.seconds) && clip.seconds > 0) {
+    return Math.max(MIN_SCENE_MS, Math.round(clip.seconds * 1000));
+  }
+  return estimateSpeechMs(scene.say);
+}
+
+/**
+ * The longest we wait for the browser's own voice to say it has finished. Some browsers
+ * never fire the end event, so the player moves on after this rather than stalling.
+ */
+function speechWatchdogMs(text) {
+  return estimateSpeechMs(text) * 2 + 5000;
+}
+
+/**
+ * Lays the scenes end to end: where each one starts on the reel's clock and how long it
+ * lasts, its narration plus the pause after it. `durations` are narration lengths in ms.
+ * Returns { starts, spans, total }, all in milliseconds.
+ */
+function timeline(durations, gapMs = GAP_MS) {
+  const starts = [], spans = [];
+  let at = 0;
+  for (const d of durations) {
+    starts.push(at);
+    const span = Math.max(0, Number(d) || 0) + gapMs;
+    spans.push(span);
+    at += span;
+  }
+  return { starts, spans, total: at };
+}
+
+/** Which scene is playing `ms` into the reel, and how far into it: { index, offset }. */
+function locate(line, ms) {
+  const { starts, total } = line;
+  if (!starts.length) return { index: 0, offset: 0 };
+  const at = Math.max(0, Math.min(total, Number(ms) || 0));
+  let index = starts.length - 1;
+  while (index > 0 && starts[index] > at) index--;
+  return { index, offset: at - starts[index] };
+}
+
+/** A time for people: 83000 becomes "1:23". */
+function clockTime(ms) {
+  const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/** Typewriter captions finish typing at this share of the narration, so the words lead the voice. */
+const TYPE_SHARE = 0.7;
+
+/** ...but never type slower than this many characters a second. */
+const TYPE_MIN_CPS = 12;
+
+/** How many characters of `text` a typewriter caption shows `elapsedMs` into narration lasting `narrationMs`. */
+function typedLength(text, elapsedMs, narrationMs) {
+  const len = String(text ?? '').length;
+  if (!len) return 0;
+  const typingMs = Math.min(narrationMs * TYPE_SHARE, (len / TYPE_MIN_CPS) * 1000);
+  if (!(typingMs > 0)) return len;
+  return Math.max(0, Math.min(len, Math.ceil((len * elapsedMs) / typingMs)));
+}
+
+return { GAP_MS, WORDS_PER_SECOND, MIN_SCENE_MS, countWords, estimateSpeechMs, narrationMs, speechWatchdogMs, timeline, locate, clockTime, TYPE_SHARE, TYPE_MIN_CPS, typedLength };
+})();
+
 __m['said.js'] = (() => {
 // Where in a line of narration each word is said, worked out from the words themselves: the service times a reel's
 // pictures by it (service/pacing.mjs), and the player knows by it when the voice names a thing on a stage. Pure: no clock.
 const { isSomeone } = __m['stage.js'];
+const { GAP_MS, MIN_SCENE_MS } = __m['timing.js'];
 
-/** The silence at the start of a recording. */
-const CLIP_LEAD = 0.12;
+/** The silence at the start of a recording, and at its end. */
+const CLIP_LEAD = 0.12, CLIP_TAIL = 0.3;
 /** An item lands this long before its word is said: the eye is there when the ear arrives. */
 const LEAD = 0.25;
 
@@ -11024,7 +11138,7 @@ function placesSaid(labels, say, inOrder) {
 
 /** When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names. */
 function spokenAt(labels, say, seconds, { inOrder = true } = {}) {
-  const speech = Math.max(0, seconds - CLIP_LEAD - 0.3);
+  const speech = Math.max(0, seconds - CLIP_LEAD - CLIP_TAIL);
   return placesSaid(labels, say, inOrder).map((share) => (share === null ? null : CLIP_LEAD + share * speech));
 }
 
@@ -11039,18 +11153,25 @@ const LETTER = 0.053;
 /** The share of a line a move's cue must come after to tell how fast the line is read. */
 const TELLS = 0.15;
 
+/** How many seconds the words of `say` take, read over picture `p`: how fast they are read is taken from a stage's moves, each of which starts as its cue is said. */
+function speechOf(p, say) {
+  const moves = p?.type === 'stage' ? p.moves : [], cues = placesSaid(moves.map((m) => m.cue ?? ''), say, false);
+  const speeches = moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
+  return speeches[speeches.length >> 1] ?? say.length * LETTER;
+}
+
+/** About how many seconds a scene is seen for, until the next one: its line `say` read over picture `p`, and the pause after it. */
+const seenFor = (p, say) => Math.max(MIN_SCENE_MS / 1000, CLIP_LEAD + speechOf(p, say) + CLIP_TAIL) + GAP_MS / 1000;
+
 /**
  * Stage `p` with when the voice names each thing on it while it says `say`: [{ id, at }], in seconds, a moment before the word
  * as a move is. By its label or what it is; somebody by their label alone; and by what a move turns it into. A word that two
- * things on the stage share names neither ("outer pane", "inner pane"). How fast the line is read is taken from its moves,
- * each of which starts as its cue is said.
+ * things on the stage share names neither ("outer pane", "inner pane").
  */
 function withNames(p, say) {
   if (p?.type !== 'stage' || !say) return p;
   const names = p.things.map((th) => [th.label, isSomeone(th) ? null : th.is, ...p.moves.filter((m) => m.do === 'change' && m.who === th.id).map((m) => m.what)].flatMap(namesIn));
-  const cues = placesSaid(p.moves.map((m) => m.cue ?? ''), say, false);
-  const speeches = p.moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
-  const speech = speeches[speeches.length >> 1] ?? say.length * LETTER;
+  const speech = speechOf(p, say);
   const named = wordsOf(say).flatMap(({ word, at }) => {
     const whose = p.things.filter((_, i) => names[i].some((name) => sameWord(name, word.toLowerCase())));
     return whose.length === 1 ? [{ id: whose[0].id, at: Math.max(0, CLIP_LEAD + at * speech - LEAD) }] : [];
@@ -11058,7 +11179,7 @@ function withNames(p, say) {
   return named.length ? { ...p, named } : p;
 }
 
-return { LEAD, spokenWords, spokenAt, withNames };
+return { LEAD, spokenWords, spokenAt, seenFor, withNames };
 })();
 
 __m['words.js'] = (() => {
@@ -11235,8 +11356,8 @@ __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
-const { withNames } = __m['said.js'];
-const { arrivals, drawingsProblems, openingStage, stillSo } = __m['stage.js'];
+const { seenFor, withNames } = __m['said.js'];
+const { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
 
@@ -11337,7 +11458,8 @@ function normalizeReel(raw, { base = '' } = {}) {
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture));
-  shown.push(...arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say)));
+  const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
+  shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
@@ -11786,99 +11908,6 @@ function loadImages(sources) {
 }
 
 return { loadReel, inlineReel };
-})();
-
-__m['timing.js'] = (() => {
-// How long things take. Pure functions, shared by the player and the tests.
-
-/** Pause after a scene's narration ends, before the next scene starts. */
-const GAP_MS = 1200;
-
-/** Speaking rate used to guess how long a line takes when no recording exists. */
-const WORDS_PER_SECOND = 2.5;
-
-/** No scene is shorter than this, even one with very few words. */
-const MIN_SCENE_MS = 4000;
-
-/** Counts the words in a line of narration. */
-function countWords(text) {
-  const trimmed = String(text ?? '').trim();
-  return trimmed ? trimmed.split(/\s+/).length : 0;
-}
-
-/** A guess at how long `text` takes to say aloud, in milliseconds. */
-function estimateSpeechMs(text) {
-  return Math.max(MIN_SCENE_MS, Math.round((countWords(text) / WORDS_PER_SECOND) * 1000));
-}
-
-/**
- * How long a scene's narration lasts: the recorded clip's length when there is one,
- * otherwise a guess from the number of words. Never shorter than MIN_SCENE_MS.
- */
-function narrationMs(scene, clip) {
-  if (clip && Number.isFinite(clip.seconds) && clip.seconds > 0) {
-    return Math.max(MIN_SCENE_MS, Math.round(clip.seconds * 1000));
-  }
-  return estimateSpeechMs(scene.say);
-}
-
-/**
- * The longest we wait for the browser's own voice to say it has finished. Some browsers
- * never fire the end event, so the player moves on after this rather than stalling.
- */
-function speechWatchdogMs(text) {
-  return estimateSpeechMs(text) * 2 + 5000;
-}
-
-/**
- * Lays the scenes end to end: where each one starts on the reel's clock and how long it
- * lasts, its narration plus the pause after it. `durations` are narration lengths in ms.
- * Returns { starts, spans, total }, all in milliseconds.
- */
-function timeline(durations, gapMs = GAP_MS) {
-  const starts = [], spans = [];
-  let at = 0;
-  for (const d of durations) {
-    starts.push(at);
-    const span = Math.max(0, Number(d) || 0) + gapMs;
-    spans.push(span);
-    at += span;
-  }
-  return { starts, spans, total: at };
-}
-
-/** Which scene is playing `ms` into the reel, and how far into it: { index, offset }. */
-function locate(line, ms) {
-  const { starts, total } = line;
-  if (!starts.length) return { index: 0, offset: 0 };
-  const at = Math.max(0, Math.min(total, Number(ms) || 0));
-  let index = starts.length - 1;
-  while (index > 0 && starts[index] > at) index--;
-  return { index, offset: at - starts[index] };
-}
-
-/** A time for people: 83000 becomes "1:23". */
-function clockTime(ms) {
-  const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-/** Typewriter captions finish typing at this share of the narration, so the words lead the voice. */
-const TYPE_SHARE = 0.7;
-
-/** ...but never type slower than this many characters a second. */
-const TYPE_MIN_CPS = 12;
-
-/** How many characters of `text` a typewriter caption shows `elapsedMs` into narration lasting `narrationMs`. */
-function typedLength(text, elapsedMs, narrationMs) {
-  const len = String(text ?? '').length;
-  if (!len) return 0;
-  const typingMs = Math.min(narrationMs * TYPE_SHARE, (len / TYPE_MIN_CPS) * 1000);
-  if (!(typingMs > 0)) return len;
-  return Math.max(0, Math.min(len, Math.ceil((len * elapsedMs) / typingMs)));
-}
-
-return { GAP_MS, WORDS_PER_SECOND, MIN_SCENE_MS, countWords, estimateSpeechMs, narrationMs, speechWatchdogMs, timeline, locate, clockTime, TYPE_SHARE, TYPE_MIN_CPS, typedLength };
 })();
 
 __m['narrator.js'] = (() => {
