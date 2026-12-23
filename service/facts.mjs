@@ -154,6 +154,16 @@ ${BROKEN.mend}
 
 ${answer()}`;
 
+/**
+ * What both looks are told as well of a reel made from a few words that are somebody's own (`own` in what it was given: writeChecked in
+ * writer.mjs). What is left alone as a help in any other reel is, in theirs, something they never said and can be held to: "No refunds on
+ * sale items." gained "if it turns out to be faulty, that's different, so ask the shop" (23 Dec 2026). Said with the reel, not in what each
+ * is always told, which is kept to hand.
+ */
+const THEIR_OWN = `
+
+The source is somebody's own words, for other people to be told: a notice, an offer, a policy, a note. Whoever watches takes the reel for their word, and they can be held to it. So in this reel a line is wrong as well where it adds what they did not write, however likely, true or kind: a reason, a promise, a condition or an exception, something to do, a reminder to ask somebody, how often a thing happens, which of it matters most, or that something is open or can be done now. Never for saying what they wrote more simply, more warmly, once more or in other words, for saying what a word means, or for a greeting. To mend it, take out only what was added and keep the rest word for word; where nothing would be left of the line, say in it what the source says of that.`;
+
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
 const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns'];
 
@@ -194,12 +204,17 @@ function alike(a, b) {
 /**
  * What a scene says once mended: `mended`, or, where that is only the sentence that was mended and the others were left
  * out of the reply, the whole line with that sentence in the place of the one it is most like. A mend now and then came back so.
+ * One that is only sentences the line had already takes the others out (until 23 Dec 2026 they were put back, and the voice went on saying them).
+ * In a reel of somebody's `own` words whatever stays is kept word for word (THEIR_OWN), so one like none of them is the whole line, said anew.
  */
-export function wholeLine(was, mended) {
+export function wholeLine(was, mended, own = false) {
   const before = sentences(was), after = sentences(mended);
   if (after.length >= before.length || plain(mended).length >= plain(was).length * 0.75) return mended;
+  const had = before.map((sentence) => plain(sentence).join(' '));
+  if (after.length && after.every((sentence) => had.includes(plain(sentence).join(' ')))) return mended;   // each was there already, word for word, so what it mended is the rest: that is taken out
   if (after.length !== 1) return null;   // neither the whole nor one sentence of it: which it stands for cannot be told
   const likeness = before.map((sentence) => alike(sentence, mended)), best = likeness.indexOf(Math.max(...likeness));
+  if (own && likeness[best] < 0.2) return mended;
   return before.map((sentence, i) => (i === best ? mended : sentence)).join(' ');
 }
 
@@ -212,14 +227,14 @@ export function wholeLine(was, mended) {
  * So does a caption or a title that now sends somebody there as its line does: one said "ring 111" where its line said to call 999, and could
  * not be put right, as "ring 111" was lost (23 Dec 2026).
  */
-export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
+export function mendsOf(raw, lines, { held = false, own = false, emergency = '' } = {}) {
   const words = [], refused = [], warnings = [];
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], mend = {};
     for (const part of ['title', 'caption', 'say']) {
       const given = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
       if (!given || given === was[part]) continue;
-      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given) : given;
+      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given, own) : given;
       if (whole && whole !== was[part]) mend[part] = whole;
     }
     const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
@@ -339,12 +354,12 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         if (!Array.isArray(reply.lines)) throw new Error('its reply had no lines');
         return { ...reply, lines: reply.lines.filter((line) => Number.isInteger(line?.scene) && line.scene >= 1 && line.scene <= raw.scenes.length) };
       };
-      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw))).lines.filter((line) => line.kind !== 'loose');
+      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source && given.own ? THEIR_OWN : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`).join('\n')}`
-        : 'The checker questioned nothing.'}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+        : 'The checker questioned nothing.'}${source && given.own ? THEIR_OWN : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
-      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), emergency });
+      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
