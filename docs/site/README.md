@@ -8711,7 +8711,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 - **A phone's keyboard** covers the foot of the page, and the page moves just enough to keep the box and its keys over it, as the box a question
   is typed in does. On paper, the scenes' words print as they did.
 - **While a line is typed the picture holds still**, and so do the strip under it and the player's keys: a stray thumb played the reel on behind
-  the box. Words typed and not sent are never thrown away for another line: a press on one goes back to them.
+  the box. Words typed and not sent are never thrown away for another line: a press on one goes back to them. Send it and Save to Your
+  reels go until it is done: one of 31 who tried it typed Tuesday and pressed Save to Your reels, and their staff would still have heard Monday.
 
 | A reel's page for whoever made it, on a phone: before, then now, then with a word pressed, then once it is changed. |
 | --- |

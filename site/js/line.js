@@ -151,13 +151,19 @@ export function startLines({ player, id, key, raw, local }) {
     root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
   }
 
+  /** Whether a line is being typed: the reel holds still, and what is under it to press goes until it is done, so that no words are left unsent for Save to Your reels. */
+  const typing = (on) => {
+    root.classList.toggle('is-changing', on);
+    root.closest('.watch-in')?.classList.toggle('is-typing', on);
+    player.hold(on);
+  };
+
   const close = () => {
     const here = open?.contains(document.activeElement);
     open?.remove();
     open = null;
     unsent = () => false;
-    root.classList.remove('is-changing');
-    player.hold(false);
+    typing(false);
     mark();
     if (here) into.focus({ preventScroll: true });
   };
@@ -201,7 +207,8 @@ export function startLines({ player, id, key, raw, local }) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (go.disabled) return;
-      if (tidyLine(box.value) === tidyLine(said)) { leave.click(); return; }
+      // Change it, pressed with nothing changed yet, waits for the words; Enter there leaves them as they were
+      if (tidyLine(box.value) === tidyLine(said)) { if (e.submitter) box.focus(); else leave.click(); return; }
       going(true);
       try {
         await change(at, box.value);
@@ -215,8 +222,7 @@ export function startLines({ player, id, key, raw, local }) {
 
     open = form;
     unsent = () => go.disabled || tidyLine(box.value) !== tidyLine(said);
-    root.classList.add('is-changing');
-    player.hold(true);
+    typing(true);
     cap.append(form);
     fit();
     look();
