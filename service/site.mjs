@@ -28,7 +28,7 @@ const UNLISTED_PAGES = new Set(['/offline']);
 /** The example reels on the home page, in order: the scene each one's poster shows, and what kind of thing it explains. */
 export const EXAMPLES = [
   { name: 'gas-meter', scene: 3, kind: 'A chore' },
-  { name: 'cats-knead', scene: 1, kind: 'A cat' },
+  { name: 'supermarkets', scene: 2, kind: 'A secret' },
   { name: 'pension-letter', scene: 2, kind: 'A letter' },
   { name: 'volcano', scene: 4, kind: 'Homework' },
   { name: 'cup-of-tea', scene: 2, kind: 'Important' },

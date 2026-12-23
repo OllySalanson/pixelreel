@@ -162,7 +162,7 @@ export function startShots(scope = document) {
       if (!shot.visible) continue;
       if (!shot.scene && !shot.asked) {
         shot.asked = true;
-        (shot.whole ? loaded() : Promise.resolve()).then(() => loadReel(shot.canvas.dataset.reel)).then(({ reel, durations, line }) => {
+        (shot.whole ? loaded() : Promise.resolve()).then(() => loadReel(shot.canvas.dataset.reel)).then(({ reel, durations, line, opens }) => {
           const i = Math.max(0, Math.min(reel.scenes.length - 1, (Number(shot.canvas.dataset.scene) || 1) - 1));
           shot.scene = reel.scenes[i];
           shot.span = durations[i];
@@ -173,9 +173,13 @@ export function startShots(scope = document) {
             // as a trailer: each scene from its first movement, a little quicker than it is read, and on to the next, so that
             // the first few seconds of a page show a cartoon and not one still picture
             if (shot.trailer) {
-              shot.leads = reel.scenes.map((scene, n) => leadOf({ scene, span: durations[n] }));
-              shot.spans = reel.scenes.map(() => TRAILER_MS);
-              shot.total = TRAILER_MS * reel.scenes.length;
+              // past a title of words alone: the poster's own name says that already
+              const from = opens === 'title' ? 1 : 0;
+              shot.scenes = reel.scenes.slice(from);
+              shot.still = Math.max(0, i - from);
+              shot.leads = shot.scenes.map((scene, n) => leadOf({ scene, span: durations[n + from] }));
+              shot.spans = shot.scenes.map(() => TRAILER_MS);
+              shot.total = TRAILER_MS * shot.scenes.length;
             }
           } else {
             shot.lead = leadOf(shot);

@@ -69,6 +69,7 @@ const listed = (name, all) => (process.env[name] === undefined ? all : process.e
 
 /** The examples it can hand back, and words that pick each one. */
 const EXAMPLES = [
+  ['supermarkets', /supermarkets? (get|sell)/i],
   ['cats-knead', /cats? knead/i],
   ['songs-stuck', /songs? get stuck/i],
   ['noise-cancelling', /noise-cancelling/i],
@@ -82,6 +83,7 @@ const EXAMPLES = [
 ];
 /** The one thing each example teaches, as the real writer adds it beside its topic for the reel's end to say (taughtOf, service/reels.mjs). */
 const TAUGHT = {
+  supermarkets: 'The long way round fills your basket.',
   'cats-knead': 'Kneading means your cat feels safe.',
   'songs-stuck': 'Brain loops unfinished songs.',
   'noise-cancelling': 'Headphones cancel noise with opposite sound.',
