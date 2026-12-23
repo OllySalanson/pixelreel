@@ -9,7 +9,7 @@ import { MARKS } from '../service/older.mjs';
 import { EVERYWHERE, reaches, sameEverywhere, sameInCountry, saysLocal, spotOf } from '../service/reach.mjs';
 import { readerOf, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, Saved, shareable } from '../service/saved.mjs';
-import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import { TRY_KEPT, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-reach-'));
@@ -20,7 +20,7 @@ const says = (...lines) => ({ title: 'A reel', scenes: lines.map((say) => ({ tit
 describe('how far an answer holds, by rule', () => {
   it('is everywhere for what is so of the world, and nearly all the things to try', () => {
     for (const question of ['How do volcanoes erupt?', 'Why does the Moon follow you?', 'How does GPS work?', 'How does a kettle know when to switch off?', "Why can't a country just print more money?", 'How fast is the speed of light?']) assert.ok(sameEverywhere(question), question);
-    const kept = [...TRY_ONE, ...TRY_MORE].filter((question) => !sameEverywhere(question));
+    const kept = [...TRY_ONE, ...TRY_MORE, ...TRY_KEPT].filter((question) => !sameEverywhere(question));
     assert.ok(kept.length <= 4, `it errs towards local, but not much: ${kept.join(' | ')}`);
   });
 

@@ -17,7 +17,7 @@ import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called w
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
@@ -670,7 +670,7 @@ async function makeBetter(context, question, { place, narrator, allow }) {
 export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null, ...(reels.picker ? [reels.picker.made] : []), ...(reels.facts ? [reels.facts.made] : []), ...(reels.swapper ? [reels.swapper.made] : []));
 
 /**
- * The things to try under the box on the home page (TRY_ONE and TRY_MORE), kept ready for a
+ * The things to try under the box on the home page (TRY_ONE and TRY_MORE), and those not offered there (TRY_KEPT), kept ready for a
  * service with `reels` and `writer`, under the print of its reel maker (Saved, saved.mjs). With
  * `make` they can be made, by `writer` with the most drawing there is: only
  * `npm run ready -- make` asks for that, on a Claude Code login (scripts/ready.mjs). The service
@@ -679,7 +679,7 @@ export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels
  */
 export function keptReady({ reels, writer, log = () => {}, make = false, ...options }) {
   const made = make ? { make: (question) => makeKept({ reels, writer, log, limits: null, saved: null, pause: new Pause() }, question) } : {};
-  return new Saved({ reels, examples: [...TRY_ONE, ...TRY_MORE], print: makerPrint(writer, reels), log, ...options, ...made });
+  return new Saved({ reels, examples: [...TRY_ONE, ...TRY_MORE, ...TRY_KEPT], print: makerPrint(writer, reels), log, ...options, ...made });
 }
 
 /**
