@@ -1,0 +1,271 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why toast lands butter down",
+  "scenes": [
+    {
+      "title": "The half turn",
+      "caption": "It turns as it falls.",
+      "say": "Toast lands butter side down because it spins as it falls. From a table, it usually turns half a turn.",
+      "picture": {
+        "type": "title",
+        "text": "BUTTER DOWN?",
+        "sub": "It spins as it falls"
+      }
+    },
+    {
+      "title": "Butter starts up",
+      "caption": "Butter usually starts facing up.",
+      "say": "It isn't the butter pulling it down. You usually put it down butter up, ready to carry to the table.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "toast",
+            "is": "toast",
+            "spot": "middle",
+            "up": true,
+            "label": "Butter up"
+          },
+          {
+            "id": "table",
+            "is": "table",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "toast",
+            "with": "tick",
+            "cue": "butter up",
+            "at": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "title": "It tips off",
+      "caption": "Sliding off gives it a spin.",
+      "say": "As it slides off the edge, one side tips first. That gives the slice a slow tumble through the air.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "table",
+            "is": "table",
+            "spot": "left"
+          },
+          {
+            "id": "toast",
+            "is": "toast",
+            "spot": "middle",
+            "up": true,
+            "label": "Tipping"
+          },
+          {
+            "id": "floor",
+            "is": "floor",
+            "spot": "right",
+            "label": "Floor"
+          }
+        ],
+        "moves": [
+          {
+            "do": "spin",
+            "who": "toast",
+            "cue": "slow tumble",
+            "at": 3.9
+          }
+        ]
+      }
+    },
+    {
+      "title": "Half a turn",
+      "caption": "A table drop allows half a turn.",
+      "say": "It's like a coin knocked from its edge. A short table drop lasts just long enough for half a turn.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "toast",
+            "is": "toast",
+            "spot": "middle",
+            "up": true,
+            "label": "Half turn"
+          },
+          {
+            "id": "table",
+            "is": "table",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "spin",
+            "who": "toast",
+            "cue": "half a turn",
+            "at": 4.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Top becomes bottom",
+      "caption": "The buttered face ends facing down.",
+      "say": "Half a turn swaps top and bottom. So the buttered face that started up ends up facing the floor.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "toast",
+            "is": "toast",
+            "spot": "middle",
+            "label": "Butter down"
+          },
+          {
+            "id": "table",
+            "is": "table",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "fall",
+            "what": "toast",
+            "cue": "facing the floor",
+            "at": 3.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "Higher drops differ",
+      "caption": "A longer fall can bring it round.",
+      "say": "Drop it farther, and it may turn a whole turn and land butter up. The spin decides it.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "toast",
+            "is": "toast",
+            "spot": "middle",
+            "up": true,
+            "label": "Full turn"
+          }
+        ],
+        "moves": [
+          {
+            "do": "spin",
+            "who": "toast",
+            "cue": "whole turn",
+            "at": 1.3
+          },
+          {
+            "do": "mark",
+            "on": "toast",
+            "with": "tick",
+            "cue": "butter up",
+            "at": 2.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Catch it sooner",
+      "caption": "Catch it quickly, if you can.",
+      "say": "So it isn't bad luck or a law of nature. Catch it sooner and you'll beat the half turn.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "person",
+            "spot": "left"
+          },
+          {
+            "id": "toast",
+            "is": "toast",
+            "spot": "middle",
+            "up": true,
+            "label": "Caught"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "toast",
+            "with": "tick",
+            "cue": "Catch it sooner",
+            "at": 1.9
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "toast": {
+      "rows": [
+        "..kkkkk..kkkkk..",
+        ".kdddddkkdddddk.",
+        "kddSSSSSSSSSSddk",
+        "kdSSSSSSSSSSSSdk",
+        "kdSSSSSSSSSSSSdk",
+        ".kdSSSyyyySSSdk.",
+        ".kdSSSyyyySSSdk.",
+        ".kdSSSSSSSSSSdk.",
+        ".kdSSSSSSSSSSdk.",
+        ".kdSSSSSSSSSSdk.",
+        ".kddddddddddddk.",
+        ".kkkkkkkkkkkkkk."
+      ]
+    },
+    "table": {
+      "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkk",
+        "kSSSSSSSSSSSSSSSSSSSSk",
+        "kkkkkkkkkkkkkkkkkkkkkk",
+        ".kSdkddddddddddddkSdk.",
+        ".kSdkkkkkkkkkkkkkkSdk.",
+        ".kSdk............kSdk.",
+        ".kSdk............kSdk.",
+        ".kSdk............kSdk.",
+        ".kSdk............kSdk.",
+        ".kSdk............kSdk.",
+        ".kSdk............kSdk.",
+        ".kkkk............kkkk."
+      ]
+    },
+    "floor": {
+      "rows": [
+        ".kkkkkkkkkkkk.",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwwk",
+        "kwwwwwwwwwwwck",
+        "kwwwwwwwwwwcck",
+        ".kkkkkkkkkkkk."
+      ]
+    }
+  }
+}

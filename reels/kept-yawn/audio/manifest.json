@@ -1,0 +1,41 @@
+{
+  "engine": "speechify",
+  "voice": "imogen",
+  "clips": [
+    {
+      "text": "Yawning may catch because your brain copies it before you notice. Seeing one can set your own jaw moving.",
+      "file": "c8e9118e6f67f2e2.mp3",
+      "seconds": 5.76
+    },
+    {
+      "text": "We copy people all day without thinking, matching a nearby tune without trying. Smiles and stretches can slip across easily.",
+      "file": "1b78ac5d4cdef362.mp3",
+      "seconds": 6.96
+    },
+    {
+      "text": "It happens most with family and close friends, because closeness makes us read each other closely. Empathy turns copying up.",
+      "file": "5d244b3020c98f52.mp3",
+      "seconds": 7.2
+    },
+    {
+      "text": "Watching a yawn wakes brain areas for faces, feelings and movement. Scientists call it mirroring, though one cause explains little.",
+      "file": "146648afd8966e91.mp3",
+      "seconds": 7.68
+    },
+    {
+      "text": "It isn't about needing sleep, because rested people catch them too. Stress, boredom and seeing faces can set one off.",
+      "file": "1d93775e22090bf4.mp3",
+      "seconds": 6.8
+    },
+    {
+      "text": "Young babies rarely catch yawns, because social copying part develops later. Some dogs do, which hints at a social instinct.",
+      "file": "e37e6146d2cfd407.mp3",
+      "seconds": 7.76
+    },
+    {
+      "text": "So don't fight it, or worry it means you're tired. It's your brain quietly joining the person beside you.",
+      "file": "f91a316c675f3f6e.mp3",
+      "seconds": 5.6
+    }
+  ]
+}

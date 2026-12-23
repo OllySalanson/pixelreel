@@ -1,0 +1,41 @@
+{
+  "engine": "speechify",
+  "voice": "imogen",
+  "clips": [
+    {
+      "text": "Prices end in 99 because nine feels far from ten. Shops call it charm pricing, and they've used it for years.",
+      "file": "7e3d3e723001ba95.mp3",
+      "seconds": 7.63
+    },
+    {
+      "text": "You judge a price by the first number you see. A price starting with nine lands in your head with the nine prices.",
+      "file": "9023a3a6de3bded0.mp3",
+      "seconds": 7.13
+    },
+    {
+      "text": "Your brain takes a shortcut and mostly skips the pennies. The jump from nine to ten feels big, though it's only a penny more.",
+      "file": "f1c542920d85852e.mp3",
+      "seconds": 7.81
+    },
+    {
+      "text": "So 9.99 feels like a bargain beside 10.00, even though you save almost nothing. Shops know that feeling sells more things.",
+      "file": "279289fe74f3f660.mp3",
+      "seconds": 7.49
+    },
+    {
+      "text": "In a sale, the trick makes a modest cut look dramatic. You notice the lower digit more than the saving.",
+      "file": "28550213275b1aa7.mp3",
+      "seconds": 6.44
+    },
+    {
+      "text": "It isn't a real saving, mind you. 9.99 is almost ten, just a penny or two short of the round number.",
+      "file": "4152add94b5b68d4.mp3",
+      "seconds": 7.46
+    },
+    {
+      "text": "Next time, pause and round the price up yourself. You'll see the real cost, and choose on that instead.",
+      "file": "b3a4d9956cfe152c.mp3",
+      "seconds": 7.64
+    }
+  ]
+}

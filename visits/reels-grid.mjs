@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 const [site, out] = process.argv.slice(2);
 const browser = await chromium.launch();
-const REELS = ['pension-letter', 'cats-knead', 'moon-follows', 'songs-stuck', 'noise-cancelling', 'volcano', 'blue-sky', 'offside-rule', 'cup-of-tea', 'gas-meter'];
+const REELS = ['cats-knead', 'songs-stuck', 'noise-cancelling', 'moon-follows', 'kept-prices', 'kept-jams', 'kept-goose', 'kept-toast', 'kept-yawn', 'kept-shop'];
 for (const trailer of [true, false]) {
   const page = await browser.newPage({ viewport: { width: 1320, height: 330 } });
   await page.goto(site, { waitUntil: 'load' });

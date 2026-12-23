@@ -1,0 +1,496 @@
+{
+  "format": "pixelreel/1",
+  "title": "Goosebumps from music",
+  "transition": "fade",
+  "scenes": [
+    {
+      "title": "The answer",
+      "caption": "Strong feeling pulls your hairs upright.",
+      "say": "Music gives goosebumps because strong feeling wakes a tiny alarm in your body. It pulls the hairs upright.",
+      "picture": {
+        "type": "title",
+        "text": "GOOSEBUMPS",
+        "sub": "Why music does it"
+      }
+    },
+    {
+      "title": "Your brain predicts",
+      "caption": "Surprise brings a rush of pleasure.",
+      "say": "Your brain races ahead with a tune it loves or expects. When the music surprises it, pleasure chemicals flood in.",
+      "picture": {
+        "type": "stage",
+        "place": "concert-stage",
+        "things": [
+          {
+            "id": "listener",
+            "is": "person",
+            "spot": "left",
+            "label": "Listener"
+          },
+          {
+            "id": "notes",
+            "is": "crotchet",
+            "spot": "middle",
+            "up": true
+          },
+          {
+            "id": "speaker",
+            "is": "speaker",
+            "spot": "right",
+            "label": "Music"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "listener",
+            "cue": "brain races ahead",
+            "at": 0.3
+          },
+          {
+            "do": "rise",
+            "on": "speaker",
+            "what": "crotchet",
+            "cue": "tune it loves",
+            "at": 1.4
+          },
+          {
+            "do": "pulse",
+            "on": "speaker",
+            "cue": "pleasure chemicals flood in",
+            "at": 4.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "Alarm switches on",
+      "caption": "The danger alarm wakes up.",
+      "say": "Strong feeling switches on your body's alarm system, meant for danger. Your heart beats faster and you feel alert.",
+      "picture": {
+        "type": "stage",
+        "place": "inside-the-body",
+        "things": [
+          {
+            "id": "brain",
+            "is": "brain",
+            "spot": "left",
+            "label": "Brain"
+          },
+          {
+            "id": "heart",
+            "is": "heart",
+            "spot": "middle",
+            "label": "Heart"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "brain",
+            "cue": "switches on",
+            "at": 0.6
+          },
+          {
+            "do": "beat",
+            "who": "heart",
+            "cue": "heart beats faster",
+            "at": 4.1
+          }
+        ]
+      }
+    },
+    {
+      "title": "Tiny muscles pull",
+      "caption": "Each hair is tugged upright.",
+      "say": "At every hair sits a tiny muscle, like a drawstring gathering cloth. When it tightens, it pulls the hair upright.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "hair",
+            "is": "hair-follicle",
+            "spot": "middle",
+            "label": "Tiny muscle"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "hair",
+            "cue": "When it tightens",
+            "at": 4.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Once useful",
+      "caption": "Puffed fur kept warmth and looked bigger.",
+      "say": "In furry animals this puffed the fur against cold and fright. It kept warmth in, and made them look bigger.",
+      "picture": {
+        "type": "stage",
+        "place": "outside",
+        "things": [
+          {
+            "id": "dog",
+            "is": "dog",
+            "spot": "left",
+            "label": "Furry animal"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "fall",
+            "what": "snow",
+            "cue": "cold",
+            "at": 2.2
+          },
+          {
+            "do": "shake",
+            "who": "dog",
+            "cue": "made them look bigger",
+            "at": 4.7
+          }
+        ]
+      }
+    },
+    {
+      "title": "Left over",
+      "caption": "We kept the bumps, lost the fur.",
+      "say": "We kept that reflex, with almost no fur left to lift. So you get the bumps, but no useful puffing.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "phones",
+            "is": "headphones",
+            "spot": "middle",
+            "label": "Music"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "you",
+            "with": "star",
+            "cue": "you get the bumps",
+            "at": 3.5
+          },
+          {
+            "do": "pulse",
+            "on": "phones",
+            "cue": "no useful puffing",
+            "at": 4.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Why it hits",
+      "caption": "A moved brain, answered by the body.",
+      "say": "That's why a soaring voice or sudden harmony can hit you hard. Your brain is moved, and your body answers.",
+      "picture": {
+        "type": "stage",
+        "place": "concert-stage",
+        "things": [
+          {
+            "id": "singer",
+            "is": "woman",
+            "spot": "left",
+            "label": "Singer"
+          },
+          {
+            "id": "mic",
+            "is": "microphone",
+            "spot": "middle"
+          },
+          {
+            "id": "listener",
+            "is": "person",
+            "spot": "right",
+            "label": "Listener"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "singer",
+            "to": "listener",
+            "cue": "can hit you hard",
+            "at": 2.1
+          },
+          {
+            "do": "pulse",
+            "on": "listener",
+            "cue": "body answers",
+            "at": 4.5
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "concert-stage": {
+      "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "ihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiii",
+        "ihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiii",
+        "ihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiii",
+        "ihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiii",
+        "ihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiiiiihiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "yiyiyiyiyiyiyiyiyiyiyiyiyayayiyiyiymyayiyiyayayiyiyiyayayiyiyayayiyiyiymymyiyiyayayiyiyiyiyiyiyiyiyiyiyiyiy",
+        "iihiiihiiihiiihiiihhhkaaaaaaaaammmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmaaaaaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaaaammmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmaaaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaaaammmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmaaaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaaaaaaammmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmaaaaaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaaaammmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmaaaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaaammmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmaaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaaaaaammmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmaaaaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaaammmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmaaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaaammmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmaaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaaaaaammmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmaaaaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaammmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaammmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaaaaammmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmaaaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaammmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaaammmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmaaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaaaaammmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmaaaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaammmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaammmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaaaammmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmaaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaammmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaaammmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmaaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihyyyyyykaaaaammmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmaaaaakyyyyyyiihiiihiiihiiih",
+        "iihiiihiiihiiihyyyyyykaaaaammmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmaaaaakyyyyyyiihiiihiiihiiih",
+        "iihiiihiiihiiihkkkkkkkaaaaammmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmaaaaakkkkkkkiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaaammmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmaaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaammmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaaammmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmaaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaammmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaammmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaammmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhhkaaaammmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmaaaakhhhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaaammmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmaaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiikaaammmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmaaakiiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhakaaammmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmaaakahhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiakaaammmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmaaakaiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiakaaammmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmaaakaiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihhakaaammmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmaaakahhihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiiakaammmmmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmmmaakaiiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiiiaakaammmmmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmmmaakaaiihiiihiiihiiihiiih",
+        "iihiiihiiihiiihiiihaakaammmmmmmmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmmmmmmaakaahihiiihiiihiiihiiih",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "uuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkkuuuuuukkkk",
+        "fffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyy",
+        "fffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyyffffffyyyy"
+      ],
+      "colours": {
+        "a": "#2a2238",
+        "m": "#4a4058",
+        "i": "#b2263a",
+        "h": "#8a1c2d",
+        "f": "#8a5a34",
+        "u": "#74482a"
+      }
+    },
+    "inside-the-body": {
+      "rows": [
+        "maamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaama",
+        "maamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaama",
+        "maamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaama",
+        "maamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaama",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaammmmmmmmmmmmaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaammmmmmmmmmmmaaaaaaaaaaaaaa",
+        "mmaaaaaaaaaaaaammmaaaaaaaaaaaammmmaaaaaaaaaaaammmaaaaaaaaaaaaammmaaaaaaaaaaaammmmaaaaaaaaaaaammmaaaaaaaaaaa",
+        "aammmmmmmmmmmmmaaakkkkkkkkkkkkaaaammmmmmmmmmmmaaakkkkkkkkkkkkkaaammmmmmmmmmmmaaaakkkkkkkkkkkkaaammmmmmmmmmm",
+        "kkaaaaaaaaaaaaakkkiiiiiiiiiiiikkkkaaaaaaaaaaaakkkiiiiiiiiiiiiikkkaaaaaaaaaaaakkkkiiiiiiiiiiiikkkaaaaaaaaaaa",
+        "iikkkkkkkkkkkkkiiiiiiiuuuuuiiiiiiikkkkkkkkkkkkiiiiiiiiiiiiuuuuuiikkkkkkkkkkkkiiiiiiiiiiiiiiiiiiikkkkkkkkkkk",
+        "iiiiiiuuuuuiiiiiiiiiiufffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiufffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiuuuuuiiiiiiiiiii",
+        "iiiiuufffffuuiiiiiiiufffffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiufffffffuiiiiiiiiiuuuuuiiiiiiiiiiiufffffuiiiiiiiiii",
+        "iiiiufffffffuiiiiiiiuffuuuffuiiiiiiiiiiuuuuuiiiiiiiiiiiiuffuuuffuiiiiiiiuufffffuuiiiiiiiiufffffffuiiiiiiiii",
+        "iiiufffuuufffuhhiiiiufffffffuiiiiiiihuufffffuuiiihhhhhhiufffffffuhhhiiiiufffffffuiiiiiiihuffuuuffuiiihhhhhh",
+        "iiiuffuuuuuffuiiiiiiiufffffuiiiiiiiiiufffffffuiiiiiiiiiiiufffffuiiiiiiiufffuuufffuiiiiiiiufffffffuiiiiiiiii",
+        "iiiufffuuufffuiiiiiiiiuuuuuiiiiiiiiiufffuuufffuiiiiiiiiiiiuuuuuiiiiiiiiuffuuuuuffuiiiiiiiiufffffuiiiiiiiiii",
+        "iiiiufffffffuiiiiiiiiiiiiiiiiiiiiiiiuffuuuuuffuiiiiiiiiiiiiiiiiiiiiiiiiufffuuufffuiiiiiiiiiuuuuuiiiiiiiiiii",
+        "iiiiuufffffuuiiiiiiiiiiiiiiiiiiiiiiiufffuuufffuiiiiiiiiiiiiiiiiiiiiiiiiiufffffffuiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "ihhhhhuuuuuiiihhhhhhiiiiiiihhhhhhiiiiufffffffuiiiuuuuuhhhhhiiiiiiihhhhhhuufffffuuhhhhiiiiiiihhhhhhiiiiiiihh",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuufffffuuiiuufffuuiiiiiiiiiiiiiiiiiiiuuuuuiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuuuuuiiiiufuuufuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuufffuuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuuuuuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhuuuuuii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuufffffuu",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiufffffffu",
+        "iiuuuuuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiufffuuufff",
+        "iufffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuffuuuuuff",
+        "ufffffffuhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihufffuuufff",
+        "uffuuuffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiufffffffu",
+        "ufffffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuufffffuu",
+        "iufffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuuuuuii",
+        "iiuuuuuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuuuuuiiii",
+        "iiiiuuuuuhhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiufffffuhhi",
+        "iiiufffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiufffffffuii",
+        "iiufffffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiuffuuuffuii",
+        "iiuffuuuffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiufffffffuii",
+        "iiufffffffuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiufffffuiii",
+        "hhhufffffuiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiiiiiiihhhhhhiuuuuuihhh",
+        "iiiiuuuuuiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "kkkkkkkkkkkiiiiiiiiiiiiiiiiiiiiiiikkkkkkkkkkkkkkkiiiiiiiiiiiiiiiiiiiiiiikkkkkkkkkkkkkkkiiiiiiiiiiiiiiiiiiii",
+        "aaaaaaaaaaakkkkaaaaaaaaaaaaaaakkkkaaaaaaaaaaaaaaakkkkaaaaaaaaaaaaaaakkkkaaaaaaaaaaaaaaakkkkaaaaaaaaaaaaaaak",
+        "mmmmmmmmmmmaaaakkkkkkkkkkkkkkkaaaammmmmmmmmmmmmmmaaaakkkkkkkkkkkkkkkaaaammmmmmmmmmmmmmmaaaakkkkkkkkkkkkkkka",
+        "aaaaaaaaaaammmmaaaaaaaaaaaaaaammmmaaaaaaaaaaaaaaammmmaaaaaaaaaaaaaaammmmaaaaaaaaaaaaaaammmmaaaaaaaaaaaaaaam",
+        "aaaaaaaaaaaaaaammmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaammmmmmmmmmmmmmma",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "amaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaam",
+        "amaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaam",
+        "amaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaam",
+        "amaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaamaam"
+      ],
+      "colours": {
+        "a": "#4b1520",
+        "m": "#3a0f17",
+        "i": "#64232d",
+        "h": "#6c2832",
+        "f": "#7a313b",
+        "u": "#521a23"
+      }
+    },
+    "crotchet": {
+      "rows": [
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        ".......kk",
+        "...kkkkkk",
+        ".kkkkkkkk",
+        "kkkkkkkkk",
+        "kkkkkkkk.",
+        ".kkkkkk.."
+      ]
+    },
+    "brain": {
+      "rows": [
+        "......kkkkkkkk......",
+        "....kkPPPPPPPPkk....",
+        "..kkPPPPQPPPPPPPkk..",
+        ".kPPPPPQPPPPQQPPPPk.",
+        ".kPPQQQPPPPQPPPPPPk.",
+        "kPPQPPPPPQQPPPPQQPPk",
+        "kPPPPPQPQPPPPPQPPPPk",
+        "kPPPPQQPPPPQQQPPPPPk",
+        "kPPQQPPPPPQPPPPPQQPk",
+        ".kPPPPPPQQPPPPPQPPk.",
+        ".kkPPPPQPPPPPkkkkkk.",
+        "...kkkkkkkPPkQQQQQk.",
+        ".........kPPkQkQkQk.",
+        ".........kPPkkkkkk..",
+        ".........kPPk.......",
+        ".........kkkk......."
+      ],
+      "colours": {
+        "P": "#f4a3b0",
+        "Q": "#d9728a"
+      }
+    },
+    "hair-follicle": {
+      "rows": [
+        "............kk..............",
+        "...........kNNk.............",
+        "...........kNNk.............",
+        "............kNNk............",
+        ".............kNNk...........",
+        "..............kNNk..........",
+        "..............kNNk..........",
+        ".............kNNk...........",
+        "..kk.....kkkkNNk.kkk.....k..",
+        ".kcckkkkkccQqNNqQccckkkkkck.",
+        "kccccccccccQqNNqQcccccccccck",
+        "kccccccccccQqNNqQcccccccccck",
+        "kcQQcccccQQQqNNqQQQQcccccQck",
+        "kQPPQQQQQPPQqNNqQPPPSSSSQPQk",
+        "kPPPPPPPPPPQqNNqQPPSyyyySPPk",
+        "kPPPPPPPPPPQQNNQyyyywyyyySPk",
+        "kPPPPPPPPPQQwNNwQQSyyyyyySPk",
+        "kPPPPPPPPQwwwNNwwwQyyyyyySPk",
+        "kPPPPPPPQwwwwNNwwwwQyyyySPPk",
+        "kPPPPPPPQwwwwrrwwwwQSSSSPPPk",
+        "kPPPPPPPQwwwrrrrwwwQPPPPPPPk",
+        "kPPPPPPPPQwwrrrrwwQPPPPPPPPk",
+        "kPPPPPPPPPQQwwwwQQPPPPPPPPk.",
+        ".kkkkkkPPPkkQQQQPPkkkkkPPPk.",
+        ".......kkk.....kkk.....kkk.."
+      ],
+      "colours": {
+        "Q": "#d8708c",
+        "P": "#f4a8bf",
+        "q": "#e58aa5"
+      }
+    }
+  }
+}

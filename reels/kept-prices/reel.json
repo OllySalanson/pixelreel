@@ -1,0 +1,328 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why prices end in 99",
+  "transition": "wipe",
+  "scenes": [
+    {
+      "title": "Just under ten",
+      "caption": "99 makes a price feel just below a round number.",
+      "say": "Prices end in 99 because nine feels far from ten. Shops call it charm pricing, and they've used it for years.",
+      "picture": {
+        "type": "title",
+        "text": "99 PRICES",
+        "sub": "Just under a round number"
+      }
+    },
+    {
+      "title": "Read the left",
+      "caption": "You judge a price by its first number first.",
+      "say": "You judge a price by the first number you see. A price starting with nine lands in your head with the nine prices.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "far-left",
+            "label": "You"
+          },
+          {
+            "id": "tag",
+            "is": "price-tag",
+            "spot": "left",
+            "label": "9.99"
+          },
+          {
+            "id": "shop",
+            "is": "shop",
+            "spot": "right",
+            "label": "Shop"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "price-tag",
+            "from": "shop",
+            "to": "you",
+            "cue": "first number you see",
+            "at": 1.2
+          },
+          {
+            "do": "say",
+            "who": "you",
+            "text": "Nine-something",
+            "cue": "nine prices",
+            "at": 5.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Skip the pennies",
+      "caption": "Your brain takes a shortcut and skips the pennies.",
+      "say": "Your brain takes a shortcut and mostly skips the pennies. The jump from nine to ten feels big, though it's only a penny more.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "far-left",
+            "label": "You"
+          },
+          {
+            "id": "nine",
+            "is": "banknote",
+            "spot": "middle",
+            "label": "9.99"
+          },
+          {
+            "id": "ten",
+            "is": "banknote",
+            "spot": "right",
+            "label": "10"
+          }
+        ],
+        "moves": [
+          {
+            "do": "count",
+            "on": "nine",
+            "to": 99,
+            "before": "",
+            "cue": "skips the pennies",
+            "at": 1.9
+          },
+          {
+            "do": "walk",
+            "who": "nine",
+            "to": "middle",
+            "cue": "jump from nine to ten",
+            "at": 3.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Looks like a bargain",
+      "caption": "Just under a round number feels like money saved.",
+      "say": "So 9.99 feels like a bargain beside 10.00, even though you save almost nothing. Shops know that feeling sells more things.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "far-left",
+            "label": "You"
+          },
+          {
+            "id": "cheap",
+            "is": "price-tag",
+            "spot": "left",
+            "label": "9.99"
+          },
+          {
+            "id": "dear",
+            "is": "price-tag",
+            "spot": "middle",
+            "label": "10.00"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "cheap",
+            "with": "tick",
+            "cue": "feels like a bargain",
+            "at": 0.6
+          },
+          {
+            "do": "mark",
+            "on": "dear",
+            "with": "cross",
+            "cue": "beside 10.00",
+            "at": 1.5
+          },
+          {
+            "do": "pile",
+            "on": "cheap",
+            "count": 3,
+            "cue": "sells more things",
+            "at": 5.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "Sales use it too",
+      "caption": "Sales make a small cut look bigger.",
+      "say": "In a sale, the trick makes a modest cut look dramatic. You notice the lower digit more than the saving.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "old",
+            "is": "price-tag",
+            "spot": "left",
+            "label": "Was higher"
+          },
+          {
+            "id": "new",
+            "is": "price-tag",
+            "spot": "middle",
+            "label": "Now lower"
+          },
+          {
+            "id": "bag",
+            "is": "basket",
+            "spot": "right",
+            "label": "Shopping"
+          }
+        ],
+        "moves": [
+          {
+            "do": "shrink",
+            "who": "old",
+            "cue": "look dramatic",
+            "at": 2
+          },
+          {
+            "do": "send",
+            "what": "basket",
+            "from": "new",
+            "to": "bag",
+            "cue": "more than the saving",
+            "at": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Almost the same",
+      "caption": "9.99 is almost 10, not far below it.",
+      "say": "It isn't a real saving, mind you. 9.99 is almost ten, just a penny or two short of the round number.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "coins",
+            "is": "banknote",
+            "spot": "middle",
+            "label": "Almost 10"
+          },
+          {
+            "id": "ten",
+            "is": "banknote",
+            "spot": "right",
+            "label": "10"
+          }
+        ],
+        "moves": [
+          {
+            "do": "count",
+            "on": "coins",
+            "to": 999,
+            "before": "",
+            "cue": "almost ten",
+            "at": 3.1
+          },
+          {
+            "do": "mark",
+            "on": "ten",
+            "with": "clock",
+            "cue": "just a penny or two short",
+            "at": 4.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Round it up",
+      "caption": "Pause and round the price up yourself.",
+      "say": "Next time, pause and round the price up yourself. You'll see the real cost, and choose on that instead.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-left"
+          },
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "tag",
+            "is": "price-tag",
+            "spot": "middle",
+            "label": "Round it up"
+          },
+          {
+            "id": "bag",
+            "is": "basket",
+            "spot": "right",
+            "label": "Shopping"
+          }
+        ],
+        "moves": [
+          {
+            "do": "say",
+            "who": "reelie",
+            "text": "Round it up!",
+            "cue": "round the price up",
+            "at": 1.3
+          },
+          {
+            "do": "mark",
+            "on": "tag",
+            "with": "tick",
+            "cue": "real cost",
+            "at": 4.2
+          },
+          {
+            "do": "say",
+            "who": "you",
+            "text": "That's the cost",
+            "cue": "choose on that instead",
+            "at": 5.3
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "price-tag": {
+      "rows": [
+        "..RRR.................",
+        ".R...R................",
+        "R.....R...............",
+        "R.....R..kkkkkkkkkkkkk",
+        "R......Rkyyyyyyyyyyyyk",
+        ".R.....kRyyyyyyyyyyyyk",
+        "..R...kyRyyyyyyyyyyyyk",
+        "...R.kyykyyyynnnnnnyyk",
+        "....RRRkwkyyyyyyyyyyyk",
+        ".....kyykyyyynnnnyyyyk",
+        "......kyyyyyyyyyyyyyyk",
+        ".......kyyyyyyyyyyyyyk",
+        "........kook.........."
+      ]
+    }
+  }
+}

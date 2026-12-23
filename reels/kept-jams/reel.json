@@ -1,0 +1,287 @@
+{
+  "format": "pixelreel/1",
+  "title": "Phantom traffic jams",
+  "transition": "wipe",
+  "scenes": [
+    {
+      "title": "From nowhere",
+      "caption": "A tap on the brakes can start one.",
+      "say": "They don't come from nowhere. One driver taps the brakes, and each driver behind brakes a little harder still.",
+      "picture": {
+        "type": "title",
+        "text": "PHANTOM JAMS",
+        "sub": "No crash needed"
+      }
+    },
+    {
+      "title": "Too close",
+      "caption": "Late reactions make braking harder behind.",
+      "say": "Drivers follow too closely and react late. By the time you brake, the car ahead is already slowing even more.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "front",
+            "is": "car",
+            "spot": "far-left",
+            "label": "Car ahead"
+          },
+          {
+            "id": "you",
+            "is": "car",
+            "spot": "middle",
+            "label": "You"
+          },
+          {
+            "id": "back",
+            "is": "car",
+            "spot": "far-right",
+            "label": "Behind"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "you",
+            "with": "clock",
+            "cue": "react late",
+            "at": 1.5
+          },
+          {
+            "do": "glow",
+            "on": "front",
+            "cue": "already slowing",
+            "at": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "A backwards ripple",
+      "caption": "The delay ripples backwards through traffic.",
+      "say": "That delay travels backwards through the stream. It's like a wave through a crowd, where everyone flinches after their neighbour.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "front",
+            "is": "car",
+            "spot": "far-left"
+          },
+          {
+            "id": "mid",
+            "is": "car",
+            "spot": "middle"
+          },
+          {
+            "id": "back",
+            "is": "car",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "front",
+            "to": "back",
+            "cue": "travels backwards",
+            "at": 0.4
+          },
+          {
+            "do": "pulse",
+            "on": "mid",
+            "cue": "wave through a crowd",
+            "at": 2.9
+          }
+        ]
+      }
+    },
+    {
+      "title": "Stops from nothing",
+      "caption": "Cars stop, although ahead is clear.",
+      "say": "Soon someone must stop completely, though the road ahead is clear. Cars bunch up, then release, then bunch again back.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "front",
+            "is": "car",
+            "spot": "far-left"
+          },
+          {
+            "id": "mid",
+            "is": "car",
+            "spot": "middle"
+          },
+          {
+            "id": "back",
+            "is": "car",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "mid",
+            "with": "clock",
+            "cue": "stop completely",
+            "at": 0.8
+          },
+          {
+            "do": "glow",
+            "on": "mid",
+            "cue": "road ahead is clear",
+            "at": 2.3
+          },
+          {
+            "do": "glow",
+            "on": "back",
+            "cue": "bunch again back",
+            "at": 5.6
+          }
+        ]
+      }
+    },
+    {
+      "title": "A small trigger",
+      "caption": "No crash or roadworks are needed.",
+      "say": "A truck pulling out, a lane ending, or eyes on the next exit can start it. No crash or roadworks.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "truck",
+            "is": "van",
+            "spot": "far-left",
+            "label": "Truck"
+          },
+          {
+            "id": "mid",
+            "is": "car",
+            "spot": "middle"
+          },
+          {
+            "id": "back",
+            "is": "car",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "truck",
+            "cue": "can start it",
+            "at": 3.9
+          },
+          {
+            "do": "glow",
+            "on": "mid",
+            "cue": "No crash or roadworks",
+            "at": 5
+          }
+        ]
+      }
+    },
+    {
+      "title": "It moves backwards",
+      "caption": "The jam creeps back, then thins out.",
+      "say": "Because the ripple passes on, the jam seems to move backwards while cars move forwards. Eventually it thins and vanishes.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "front",
+            "is": "car",
+            "spot": "far-left"
+          },
+          {
+            "id": "mid",
+            "is": "car",
+            "spot": "middle"
+          },
+          {
+            "id": "back",
+            "is": "car",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "front",
+            "to": "back",
+            "cue": "move backwards",
+            "at": 2.6
+          },
+          {
+            "do": "leave",
+            "who": "mid",
+            "cue": "cars move forwards",
+            "at": 3.8
+          },
+          {
+            "do": "walk",
+            "who": "front",
+            "to": "middle",
+            "cue": "cars move forwards",
+            "at": 4
+          },
+          {
+            "do": "leave",
+            "who": "back",
+            "cue": "vanishes",
+            "at": 6.7
+          }
+        ]
+      }
+    },
+    {
+      "title": "Smooth it out",
+      "caption": "Leave a bigger gap, ease off early.",
+      "say": "Easing off and leaving a bigger gap helps stop it growing. Your driving can stop a jam forming behind you.",
+      "picture": {
+        "type": "stage",
+        "place": "street",
+        "things": [
+          {
+            "id": "front",
+            "is": "car",
+            "spot": "far-left"
+          },
+          {
+            "id": "you",
+            "is": "car",
+            "spot": "middle",
+            "label": "You"
+          },
+          {
+            "id": "back",
+            "is": "car",
+            "spot": "far-right",
+            "label": "Behind"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "you",
+            "cue": "Easing off",
+            "at": 0.3
+          },
+          {
+            "do": "mark",
+            "on": "you",
+            "with": "tick",
+            "cue": "leaving a bigger gap",
+            "at": 0.6
+          }
+        ]
+      }
+    }
+  ]
+}

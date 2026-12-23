@@ -1,0 +1,416 @@
+{
+  "format": "pixelreel/1",
+  "title": "How supermarkets sell more",
+  "scenes": [
+    {
+      "title": "The short answer",
+      "caption": "They lead you past treats to the basics.",
+      "say": "They lead you past treats on your way to the basics, so you grab more than you meant to buy.",
+      "picture": {
+        "type": "title",
+        "text": "SUPERMARKETS",
+        "sub": "Why your basket fills up"
+      }
+    },
+    {
+      "title": "At the door",
+      "caption": "Fruit, bread and flowers catch your eye first.",
+      "say": "At the door, bright fruit, warm bread and flowers catch your eye. They put you in a buying mood.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "fruit",
+            "is": "fruit-crate",
+            "spot": "middle",
+            "label": "Fruit"
+          },
+          {
+            "id": "bread",
+            "is": "bread",
+            "spot": "right",
+            "label": "Warm bread"
+          },
+          {
+            "id": "flowers",
+            "is": "flowers",
+            "spot": "far-right",
+            "label": "Flowers"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "fruit",
+            "cue": "bright fruit",
+            "at": 0.6
+          },
+          {
+            "do": "glow",
+            "on": "bread",
+            "cue": "warm bread",
+            "at": 1.4
+          },
+          {
+            "do": "glow",
+            "on": "flowers",
+            "cue": "catch your eye",
+            "at": 2.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Basics at the back",
+      "caption": "Milk is far away, so you pass everything else.",
+      "say": "Milk sits at the far end, so you walk past everything else to reach it. Plenty else catches your eye on the way.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "far-left",
+            "label": "You"
+          },
+          {
+            "id": "shelves",
+            "is": "shelf",
+            "spot": "left",
+            "label": "Shelves"
+          },
+          {
+            "id": "shelves2",
+            "is": "shelf",
+            "spot": "middle",
+            "label": "More"
+          },
+          {
+            "id": "milk",
+            "is": "milk-bottle",
+            "spot": "far-right",
+            "label": "Milk"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "you",
+            "to": "right",
+            "cue": "you walk past everything",
+            "at": 1.3
+          },
+          {
+            "do": "glow",
+            "on": "shelves",
+            "cue": "catches your eye",
+            "at": 3.8
+          }
+        ]
+      }
+    },
+    {
+      "title": "At eye level",
+      "caption": "Pricier brands sit in front of your eyes.",
+      "say": "The shelves you look at straight on hold the pricier brands. Sweets and toys sit low, where children spot them first.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left"
+          },
+          {
+            "id": "child",
+            "is": "girl",
+            "spot": "middle",
+            "label": "Child"
+          },
+          {
+            "id": "high",
+            "is": "shelf",
+            "spot": "right",
+            "label": "Pricier"
+          },
+          {
+            "id": "low",
+            "is": "shelf",
+            "spot": "far-right",
+            "label": "Sweets"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "high",
+            "cue": "pricier brands",
+            "at": 1.9
+          },
+          {
+            "do": "glow",
+            "on": "low",
+            "cue": "Sweets and toys sit low",
+            "at": 2.9
+          }
+        ]
+      }
+    },
+    {
+      "title": "A big trolley",
+      "caption": "A big trolley makes your shopping look small.",
+      "say": "Big trolleys make your shopping look small, so you keep adding things. It is like taking a big bag out for one loaf.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "trolley",
+            "is": "shopping-trolley",
+            "spot": "middle",
+            "label": "Big trolley"
+          },
+          {
+            "id": "loaf",
+            "is": "bread",
+            "spot": "right",
+            "label": "One loaf"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "bread",
+            "from": "you",
+            "to": "trolley",
+            "cue": "keep adding things",
+            "at": 2.2
+          },
+          {
+            "do": "pulse",
+            "on": "trolley",
+            "cue": "big bag",
+            "at": 4.2
+          }
+        ]
+      }
+    },
+    {
+      "title": "Special offers",
+      "caption": "Free extras make a second pack seem sensible.",
+      "say": "Buy one, get one free and other deals make another pack seem sensible. Soon your cupboard holds things nobody asked for.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "packs",
+            "is": "food-packet",
+            "spot": "middle",
+            "label": "Offer"
+          },
+          {
+            "id": "cupboard",
+            "is": "shelf",
+            "spot": "right",
+            "label": "Cupboard"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "food-packet",
+            "from": "packs",
+            "to": "you",
+            "cue": "another pack",
+            "at": 2.2
+          },
+          {
+            "do": "send",
+            "what": "food-packet",
+            "from": "you",
+            "to": "cupboard",
+            "cue": "cupboard holds things",
+            "at": 4.4
+          }
+        ]
+      }
+    },
+    {
+      "title": "Beat the shop",
+      "caption": "Take a list and use a small basket.",
+      "say": "So take a list, use a small basket, and stay out of the treat aisles. You will buy supper, not the whole shop.",
+      "picture": {
+        "type": "stage",
+        "place": "shop",
+        "things": [
+          {
+            "id": "you",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "list",
+            "is": "document",
+            "spot": "middle",
+            "label": "Your list"
+          },
+          {
+            "id": "basket",
+            "is": "basket",
+            "spot": "right",
+            "label": "Basket"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "list",
+            "with": "tick",
+            "cue": "take a list",
+            "at": 0.3
+          },
+          {
+            "do": "say",
+            "who": "reelie",
+            "text": "List first!",
+            "cue": "not the whole shop",
+            "at": 4.5
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "fruit-crate": {
+      "rows": [
+        "...........kk...........",
+        ".....kkk..krrk..kkk.....",
+        "....koookkwrrrkkyyyk....",
+        "...kowoookrrrrkywyyyk...",
+        "...koooookrrrrkyyyyyk...",
+        "..kkkkokkkkrrkkkkykkkk..",
+        ".kwrrrkwgggkkwoookwpppk.",
+        ".krrrrkgggggkooookpppppk",
+        ".krrrrkgggggkooookpppppk",
+        ".krrrrkggggkkooookppppk.",
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "knnSSSSSSdSSSSSSSSdSSnnk",
+        "knnSSSdSSSSSSSSdSSSSSnnk",
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "knnSSSSSSdSSSSSSSSdSSnnk",
+        "knnSSSdSSSSSSSSdSSSSSnnk",
+        "kkkkkkkkkkkkkkkkkkkkkkkk",
+        "knnSSSSSSdSSSSSSSSdSSnnk",
+        "knnSSSdSSSSSSSSdSSSSSnnk",
+        "kkkkkkkkkkkkkkkkkkkkkkkk"
+      ]
+    },
+    "shelf": {
+      "rows": [
+        "..kkk..kkkkk..kk..",
+        "..krk..kbbbk.kyyk.",
+        "..krk..kbwbk.kyyk.",
+        "..krk..kbbbk.kyyk.",
+        "kkkkkkkkkkkkkkkkkk",
+        "knnnnnnnnnnnnnnnnk",
+        "kkkkkkkkkkkkkkkkkk",
+        "..kNNk......kNNk..",
+        "..kNk.......kNk...",
+        "..kk........kk...."
+      ]
+    },
+    "milk-bottle": {
+      "rows": [
+        "...kkkkkk...",
+        "...keeeek...",
+        "...kkkkkk...",
+        "...kwwwwk...",
+        "...kwwwwk...",
+        "..kwwwwwwk..",
+        ".kwwwwwwwwk.",
+        "kwwwwwwwwwwk",
+        "kwhwwwwwwwwk",
+        "kwhwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kkkkkkkkkkkk"
+      ],
+      "colours": {
+        "h": "#dfe8f0"
+      }
+    },
+    "shopping-trolley": {
+      "rows": [
+        "kkk.................",
+        "..k.................",
+        "..kkkkkkkkkkkkkkkkkk",
+        "..kekekekekekekekekk",
+        "..kkkkkkkkkkkkkkkkk.",
+        "...kekekekekekekekk.",
+        "...kkkkkkkkkkkkkkkk.",
+        "....kekekekekekekk..",
+        "....kkkkkkkkkkkkkk..",
+        ".....k...........k..",
+        ".....kkkkkkkkkkkkkk.",
+        "......kkk.....kkk...",
+        "......kek.....kek...",
+        "......kkk.....kkk..."
+      ]
+    },
+    "food-packet": {
+      "rows": [
+        ".kkkkkkkkkkkkkk.",
+        ".kewewewewewewk.",
+        ".kewewewewewewk.",
+        "keeeeeeeeeeeeeek",
+        "kweeeeeeeeeeeeek",
+        "kweeeeeeeeeeeeek",
+        "kwkkkkkkkkkkkkek",
+        "kwkwwwwnggwwwkek",
+        "kwkwwkkkkkkwwkek",
+        "kwkwkrwrrrrkwkek",
+        "kwkwkrrrrrrkwkek",
+        "kwkwkrrrrrRkwkek",
+        "kwkwkrrrrRRkwkek",
+        "kwkwwkRRRRkwwkek",
+        "kwkwwwkkkkwwwkek",
+        "kwkkkkkkkkkkkkek",
+        "kweeeeeeeeeeeeek",
+        "kweeeeeeeeeeeeek",
+        "kweeeeeeeeeeeeek",
+        ".kewewewewewewk.",
+        ".kewewewewewewk.",
+        ".kkkkkkkkkkkkkk."
+      ]
+    }
+  }
+}

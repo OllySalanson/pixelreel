@@ -1,0 +1,41 @@
+{
+  "engine": "speechify",
+  "voice": "imogen",
+  "clips": [
+    {
+      "text": "Music gives goosebumps because strong feeling wakes a tiny alarm in your body. It pulls the hairs upright.",
+      "file": "1cd2d64ca31c6b5a.mp3",
+      "seconds": 6
+    },
+    {
+      "text": "Your brain races ahead with a tune it loves or expects. When the music surprises it, pleasure chemicals flood in.",
+      "file": "54f16bee402bda61.mp3",
+      "seconds": 7.28
+    },
+    {
+      "text": "Strong feeling switches on your body's alarm system, meant for danger. Your heart beats faster and you feel alert.",
+      "file": "8d7da177bee87725.mp3",
+      "seconds": 6.88
+    },
+    {
+      "text": "At every hair sits a tiny muscle, like a drawstring gathering cloth. When it tightens, it pulls the hair upright.",
+      "file": "e7811b182ae01e5f.mp3",
+      "seconds": 7.28
+    },
+    {
+      "text": "In furry animals this puffed the fur against cold and fright. It kept warmth in, and made them look bigger.",
+      "file": "f1cf073f03c6740f.mp3",
+      "seconds": 6.8
+    },
+    {
+      "text": "We kept that reflex, with almost no fur left to lift. So you get the bumps, but no useful puffing.",
+      "file": "effda38c54208ec1.mp3",
+      "seconds": 5.92
+    },
+    {
+      "text": "That's why a soaring voice or sudden harmony can hit you hard. Your brain is moved, and your body answers.",
+      "file": "c549fa124fc0c174.mp3",
+      "seconds": 6
+    }
+  ]
+}

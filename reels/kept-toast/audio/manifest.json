@@ -1,0 +1,41 @@
+{
+  "engine": "speechify",
+  "voice": "imogen",
+  "clips": [
+    {
+      "text": "Toast lands butter side down because it spins as it falls. From a table, it usually turns half a turn.",
+      "file": "620d8f3400ee2b57.mp3",
+      "seconds": 6.56
+    },
+    {
+      "text": "It isn't the butter pulling it down. You usually put it down butter up, ready to carry to the table.",
+      "file": "01eb769666b270bf.mp3",
+      "seconds": 5.12
+    },
+    {
+      "text": "As it slides off the edge, one side tips first. That gives the slice a slow tumble through the air.",
+      "file": "f31af21437ae9518.mp3",
+      "seconds": 6.24
+    },
+    {
+      "text": "It's like a coin knocked from its edge. A short table drop lasts just long enough for half a turn.",
+      "file": "4d9fecd7ad5fa06b.mp3",
+      "seconds": 5.76
+    },
+    {
+      "text": "Half a turn swaps top and bottom. So the buttered face that started up ends up facing the floor.",
+      "file": "f1b43f160fa71f3c.mp3",
+      "seconds": 5.44
+    },
+    {
+      "text": "Drop it farther, and it may turn a whole turn and land butter up. The spin decides it.",
+      "file": "e37a1b439d08575e.mp3",
+      "seconds": 5.2
+    },
+    {
+      "text": "So it isn't bad luck or a law of nature. Catch it sooner and you'll beat the half turn.",
+      "file": "b8360d96b07cc319.mp3",
+      "seconds": 4.88
+    }
+  ]
+}

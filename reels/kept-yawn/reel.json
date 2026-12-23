@@ -1,0 +1,266 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why yawning catches",
+  "scenes": [
+    {
+      "title": "Yawning catches",
+      "caption": "Your brain may copy a yawn before you notice.",
+      "say": "Yawning may catch because your brain copies it before you notice. Seeing one can set your own jaw moving.",
+      "picture": {
+        "type": "title",
+        "text": "YAWNING",
+        "sub": "It spreads"
+      }
+    },
+    {
+      "title": "We copy automatically",
+      "caption": "We copy smiles, stretches and tunes without trying.",
+      "say": "We copy people all day without thinking, matching a nearby tune without trying. Smiles and stretches can slip across easily.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "woman1",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "mug",
+            "is": "mug",
+            "spot": "middle"
+          },
+          {
+            "id": "man1",
+            "is": "man",
+            "spot": "right",
+            "label": "Friend"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "man1",
+            "to": "woman1",
+            "cue": "matching a nearby tune",
+            "at": 1.9
+          },
+          {
+            "do": "say",
+            "who": "woman1",
+            "text": "Ah, that tune!",
+            "cue": "without trying",
+            "at": 3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Closer people catch more",
+      "caption": "Family and close friends catch yawns most often.",
+      "say": "It happens most with family and close friends, because closeness makes us read each other closely. Empathy turns copying up.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "woman1",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "girl1",
+            "is": "girl",
+            "spot": "right",
+            "label": "Your daughter"
+          }
+        ],
+        "moves": [
+          {
+            "do": "say",
+            "who": "girl1",
+            "text": "Big yawn!",
+            "cue": "family and close friends",
+            "at": 0.9
+          },
+          {
+            "do": "wave",
+            "from": "girl1",
+            "to": "woman1",
+            "cue": "read each other closely",
+            "at": 3.6
+          }
+        ]
+      }
+    },
+    {
+      "title": "Mirroring in the brain",
+      "caption": "Seeing a yawn wakes face and feeling areas.",
+      "say": "Watching a yawn wakes brain areas for faces, feelings and movement. Scientists call it mirroring, though one cause explains little.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "woman1",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "man1",
+            "is": "man",
+            "spot": "right",
+            "label": "Friend"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "man1",
+            "to": "woman1",
+            "cue": "Watching a yawn",
+            "at": 0.3
+          },
+          {
+            "do": "glow",
+            "on": "woman1",
+            "cue": "faces, feelings and movement",
+            "at": 1.7
+          },
+          {
+            "do": "mark",
+            "on": "woman1",
+            "with": "question",
+            "cue": "though one cause explains little",
+            "at": 5.2
+          }
+        ]
+      }
+    },
+    {
+      "title": "Not just tiredness",
+      "caption": "Rested people catch yawns in boring or stressful moments.",
+      "say": "It isn't about needing sleep, because rested people catch them too. Stress, boredom and seeing faces can set one off.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "woman1",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "clock",
+            "is": "clock",
+            "spot": "right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "mark",
+            "on": "clock",
+            "with": "tick",
+            "cue": "rested people catch them too",
+            "at": 1.8
+          },
+          {
+            "do": "say",
+            "who": "woman1",
+            "text": "I am awake!",
+            "cue": "can set one off",
+            "at": 5.4
+          }
+        ]
+      }
+    },
+    {
+      "title": "Babies and dogs",
+      "caption": "Babies rarely catch yawns, but some dogs do.",
+      "say": "Young babies rarely catch yawns, because social copying part develops later. Some dogs do, which hints at a social instinct.",
+      "picture": {
+        "type": "stage",
+        "place": "park",
+        "things": [
+          {
+            "id": "baby1",
+            "is": "baby",
+            "spot": "left",
+            "label": "Baby"
+          },
+          {
+            "id": "man1",
+            "is": "man",
+            "spot": "middle",
+            "label": "Owner"
+          },
+          {
+            "id": "dog1",
+            "is": "dog",
+            "spot": "right",
+            "label": "Dog"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "man1",
+            "to": "dog1",
+            "cue": "Some dogs do",
+            "at": 4.3
+          },
+          {
+            "do": "mark",
+            "on": "baby1",
+            "with": "cross",
+            "cue": "rarely catch yawns",
+            "at": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Joining in quietly",
+      "caption": "It does not mean you are tired.",
+      "say": "So don't fight it, or worry it means you're tired. It's your brain quietly joining the person beside you.",
+      "picture": {
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "woman1",
+            "is": "woman",
+            "spot": "left",
+            "label": "You"
+          },
+          {
+            "id": "man1",
+            "is": "man",
+            "spot": "right",
+            "label": "Friend"
+          }
+        ],
+        "moves": [
+          {
+            "do": "wave",
+            "from": "man1",
+            "to": "woman1",
+            "cue": "joining the person beside you",
+            "at": 3.4
+          },
+          {
+            "do": "mark",
+            "on": "woman1",
+            "with": "tick",
+            "cue": "quietly joining",
+            "at": 3.1
+          }
+        ]
+      }
+    }
+  ]
+}
