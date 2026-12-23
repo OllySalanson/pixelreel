@@ -711,7 +711,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
   // the web searches it made, for the day book, and whether it is about the day it was made: one that looked up the latest,
   // or could not because the day's searches were used up, is never kept for the next to ask, whatever Claude says of it
-  let searches = 0, dated = false;
+  let searches = 0, dated = false, chosen = null;   // `chosen`: whether Claude chose the pictures its writer was told of (hints.mjs)
   // what a search cost is counted once: Claude's at a cent each, as its reply's cost leaves them out; those looked up here are in the cost told already (`billed`)
   const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; if (!searched.billed) money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
   // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
@@ -721,7 +721,8 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
-      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
+      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
+      onChosen: (so) => { chosen = so; },
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onPadded: (padded) => log(`try: ${id} sent back for time it wastes: ${problemsInShort(padded)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended

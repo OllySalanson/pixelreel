@@ -317,7 +317,7 @@ const AHEAD_MOST = 64;
  * the first time, asking nothing again. Never throws.
  */
 export function createHints({ lookUp = null, choose = null, most = HINTS_MOST, wait = CHOOSE_WAIT_MS }) {
-  const given = new WeakMap(), ahead = new Map();
+  const given = new WeakMap(), ahead = new Map(), answered = new WeakMap();
   /** What decides which names a writer is told, for the reel maker's print (printOf in saved.mjs): never the bank's pictures, which grow every week. */
   hints.made = { told: hintLine(['…']), most, ...(lookUp ? { lookUp: { shared: SHARED_MOST, least: SHARED_LEAST } } : {}), ...(choose ? { choose: choose.made } : {}) };
   /** Claude Haiku's choice for `words`, begun ahead or now, once. */
@@ -341,12 +341,15 @@ export function createHints({ lookUp = null, choose = null, most = HINTS_MOST, w
       begun.stop?.();
     };
   };
+  /** Whether Claude Haiku answered for `source` in time, for the reel's line in the log (sayChecks in reels.mjs): null where it was not asked. */
+  hints.answered = (source) => answered.get(source) ?? null;
   return hints;
   function hints(source, { pages = [], shown = source } = {}) {
     if (!given.has(source)) {
       given.set(source, (async () => {
         const words = wordsGiven(shown ?? source, { pages });
         if (!words) return [];
+        if (choose) answered.set(source, false);   // until it has
         const choosing = choose ? chosen(words) : null;
         const found = lookUp ? lookUp(words) : [];
         let picked = [];
@@ -359,6 +362,7 @@ export function createHints({ lookUp = null, choose = null, most = HINTS_MOST, w
             picked = choosing.soFar?.() ?? [];
             choosing.stop?.();
           } else picked = answer?.names ?? [];
+          answered.set(source, answer === LATE ? picked.length > 0 : Boolean(answer));
         }
         // Claude Haiku too gave the traffic light for The Great Gatsby's green light, 6 times in 10, and 10 in 10 told not to
         const wrong = lookUp?.oneMeaning?.(words);

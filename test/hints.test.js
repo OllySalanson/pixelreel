@@ -252,6 +252,12 @@ describe('the hints for a writer', () => {
     assert.deepEqual(await createHints({ choose })(source), ['gavel', 'courthouse']);
     assert.deepEqual(await createHints({ lookUp, choose, most: 2 })(source), ['gavel', 'courthouse']);
     assert.deepEqual(await createHints({ lookUp, choose: async () => null })(source), ['courthouse', 'church'], 'nothing chosen');
+    // and whether Claude answered is known afterwards, for the reel's line in the log: not where nobody asked it
+    for (const [with_, so] of [[{ lookUp, choose }, true], [{ lookUp, choose: async () => null }, false], [{ lookUp, choose: () => { throw new Error('no key'); } }, false], [{ lookUp }, null]]) {
+      const hints = createHints(with_);
+      await hints(source);
+      assert.equal(hints.answered(source), so);
+    }
   });
 
   it('are chosen from what the writer is shown and the pages read for it, once a reel however often it is asked', async () => {

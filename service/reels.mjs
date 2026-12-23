@@ -463,6 +463,7 @@ export class Reels {
     this.notes = new Map();   // how far each reel that is still being written has got: note()
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.checks = new Map();  // and what the fact check says of each whose words are written: checkFacts()
+    this.website = new Map(); // and, of each the website wrote, what its line in the log says of what came before its voice: sayChecks()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
     this.marked = new Map();  // the reels whose mark in MAKING is put, or being put, by this copy: as it is put (mark())
     this.waking = null;       // ends the wait before what a copy before left is picked up: wake()
@@ -878,7 +879,7 @@ export class Reels {
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
    */
-  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, careful = null } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -934,6 +935,7 @@ export class Reels {
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
     if (this.checks.has(id)) written.facts = 'checking';
+    this.website.set(id, { chosen, unread: Boolean(from?.unread) });
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
@@ -1031,6 +1033,17 @@ export class Reels {
     return mended ? { raw: mended, words: took } : null;
   }
 
+  /**
+   * Says in the log, on one line, what each check did for new reel `id`: "checks: <id> pictures=yes facts=no chosen=off voice=yes".
+   * `true` is yes: it worked on this reel. `false` is no: it should have and did not, whatever the reason. `null` is off: there is no
+   * such check here, or not for a reel made this way. The job that records a reel says it, not the checks, so that one which fails
+   * without a word is seen all the same: whoever watches the service counts the noes (the picture check's went unseen on 23 Dec 2026).
+   */
+  sayChecks(id, did) {
+    this.website.delete(id);
+    this.log(`checks: ${id} ${Object.entries(did).map(([what, so]) => `${what}=${so === null ? 'off' : so ? 'yes' : 'no'}`).join(' ')}`);
+  }
+
   /** Changes the line of reel `id` in the day book (`change` is given it), for what is only known after it was noted: `what` says what it was, for the log. Never throws. */
   async bookMore(id, what, change) {
     try {
@@ -1066,6 +1079,7 @@ export class Reels {
     this.notes.delete(id);
     this.drafts.delete(id);
     this.checks.delete(id);
+    this.website.delete(id);
     if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
   }
 
@@ -1319,6 +1333,7 @@ export class Reels {
     this.removed.add(id);
     this.writing.delete(id);
     this.beside.delete(id);
+    this.website.delete(id);
     this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
     this.queue = this.queue.filter((job) => job.id !== id);
@@ -1754,6 +1769,7 @@ export class Reels {
         // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
         // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
         // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
+        let stoodIn = false;   // whether Peter read it for a narrator who could not
         let righted = null, dropped = false;   // what the first of them made of it, for where the critic's answer comes too late, and whether either did
         const looking = (this.swapper || this.critic) && this.pictures !== 'cards' && !status.reread
           ? drawn.inTime.then(async () => {
@@ -1814,6 +1830,7 @@ export class Reels {
             }
             letters = Math.max(letters, recorded?.characters ?? 0);
             if (recorded?.peter) {   // Speechify could not read it: Peter did, and will the next until it can
+              stoodIn = true;
               this.cannotAway();
               await this.update(id, { narrator: undefined });
             } else if (NARRATORS[reader]?.engine === 'speechify') this.noAway = 0;
@@ -1899,10 +1916,20 @@ export class Reels {
           const ready = this.update(id, { ...VOICE_DONE, seconds, ...(video ? { video: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: 'video' });
           await ready;
+          if (!status.reread) {   // a kept reel read afresh was checked when it was made
+            const site = this.website.get(id);
+            this.sayChecks(id, {
+              pictures: this.critic && this.pictures !== 'cards' ? Array.isArray(looked?.wishes) : null,   // only a critic that has looked says what it wishes for
+              facts: !this.facts || site?.unread ? null : check ? check.back && Boolean(check.found) : site ? false : null,   // one made through the connector is Claude's own, and not checked
+              chosen: site?.chosen ?? null,
+              voice: !stoodIn
+            });
+          }
         } catch (err) {
           if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
           await this.update(id, VOICE_FAILED);
+          if (!status.reread) this.sayChecks(id, { voice: false });
         }
       } else {
         await this.update(id, { video: 'making', videoPart: 0 });
