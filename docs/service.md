@@ -1888,6 +1888,29 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
   for tomorrow (16 Dec 2026).
 
+**Two of them at the end of a reel somebody was sent.** Whoever opens a reel with no key to it is
+offered two to tap as it ends, each with its reel ready, over **Ask my own**: one on the same
+subject and one not (`service/next.mjs`). Ending on Make your own now alone, none of ten made-up
+friends watched another, having nothing they wanted to make; with two questions 6, and then 7,
+of them did, and 12 of those 13 taps were on the one about the same subject (23 Dec 2026).
+
+- **`/r/<id>/next.json` says which**: `{ "next": [{ "on": "same", "questions": [...] }, { "on":
+  "other", "questions": [...] }] }`, up to six for each place, best first, of `TRY_ONE` and
+  `TRY_MORE` only, and only those kept ready for the visitor's place (`Saved.offered`). The page
+  asks for it once the reel plays, so a link opens as fast as it did, and shows the first of each
+  this device has had no reel of (`nextOf`, `startNext` in `site/js/watch.js`).
+- **The subject is told from the reel's own words**, with no call to Claude: its question and
+  its name, then its captions and what it is filed under. Each thing to try is under one
+  subject in `SUBJECTS`; one added to the lists goes there too (`test/next.test.js`). Where it
+  cannot tell, both are on other subjects, and different ones.
+- **None after a reel about loss, illness, the law or somebody's papers**, or one in another
+  language, or with its maker's own name or logo on its end, or with none ready: it ends with
+  Make your own now, as it did. The page of whoever made the reel ends as it did too.
+- **A tap is never a dead end.** It gives what a press on the home page gives: a reel of the
+  visitor's own from the kept one, at once, for nothing, on a day when no new one can be made
+  too. No longer kept by then, it is made from their own free ones; those used up, the page goes to
+  the home page's **Ready to watch**, which says why.
+
 **Making them: `npm run ready`.** Only when a maintainer asks for it by name, never as a part of a deploy (23 Dec 2026): the kept
 ones play as they are however old. `/version` counts only those made by the reel maker as it is, so "0 of 117" there is no fault, and
 `GET /try?ready` lists what visitors are offered. It is run on a developer machine, from a checkout of the commit live
@@ -2701,7 +2724,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel somebody was sent: `how`, same, on the subject of that reel, or other) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
