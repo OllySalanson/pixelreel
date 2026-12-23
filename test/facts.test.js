@@ -81,6 +81,43 @@ describe('the fact check', () => {
     assert.match(sourceMender, /Mend a line that promises how the reader's own case will turn out \("you won't lose the flat"\), which no source can/);
   });
 
+  // versus F4, 23 Dec 2026: "A rushed, defensive reply stays visible and does harm than the review" was read aloud, and kept
+  it('questions and mends a line with a word missing, whatever the facts, from what everybody knows or from a source', async () => {
+    const broken = salty();
+    broken.scenes[1].say = 'Pause before you type. A rushed reply stays visible and does harm than the review.';
+    const mended = 'Pause before you type. A rushed reply stays visible and does more harm than the review.';
+    for (const given of [null, { content: 'How to answer a bad review.' }]) {
+      const client = fakeClient([
+        reply({ lines: [{ scene: 2, kind: 'broken', claim: 'does harm than the review', truth: 'does more harm than the review' }] }),
+        reply({ lines: [{ scene: 2, wrong: true, why: 'a word is missing', say: mended }] })
+      ]);
+      const found = await createFactCheck({ client })(broken, { id: 'r1', given });
+      assert.deepEqual([found.questioned, found.words], [1, [{ scene: 2, say: mended }]]);
+      const [finder, mender] = client.asked.map((params) => params.system[0].text);
+      assert.match(finder, /question a line that is broken as English too: a word missing, doubled or out of place/);
+      assert.match(finder, /that sounds natural read aloud \("Not so\.", "The fix\? Wait a day\."\) is not broken/);
+      assert.match(mender, /mend a line, title or caption that is broken as English/);
+      assert.match(client.asked[1].messages[0].content.map((part) => part.text).join(''), /- scene 2: "does harm than the review"\. The checker says: does more harm than the review/);
+    }
+  });
+
+  it('puts back a small word a warning had dropped, and never one that would turn it round', () => {
+    const lost = (was, now) => warningsLost(was, now).length > 0;
+    for (const [was, now] of [
+      ['A rushed reply stays visible and does harm than the review.', 'A rushed reply stays visible and does more harm than the review.'],
+      ['Never leave pan on its own.', 'Never leave the pan on its own.'],
+      ['If it is swollen, go hospital.', 'If it is swollen, go to the hospital.'],
+      ['No than two in a day.', 'No more than two in a day.']
+    ]) assert.equal(lost(was, now), false, now);
+    for (const [was, now] of [
+      ['Do not take it at night.', 'Do not always take it at night.'],
+      ['Do not take tablets.', 'Do not take more tablets.'],
+      ['Do not take tablets.', 'Do not take many tablets.'],
+      ['Never leave the pan on its own.', 'Leave the pan on its own.'],
+      ['Not for children under 16.', 'Not for the children of the under 16.']
+    ]) assert.equal(lost(was, now), true, now);
+  });
+
   it('counts what it cost against the day\'s money, for its reel, a reply nobody could read too', async () => {
     const spent = [];
     const spend = (cents, about) => { spent.push({ cents, ...about }); };

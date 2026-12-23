@@ -558,6 +558,19 @@ describe('the writer', () => {
     assert.equal(toldOf(client.asked[0]), toldOf(client.asked[2]), 'said in the request, so what every reel is told, kept to hand, is the same');
   });
 
+  it('tells whoever writes from a paper that none of its rules is small print: a fire drill lost "Only use an extinguisher if you have been trained" (23 Dec 2026)', async () => {
+    const drill = 'When the fire alarm sounds, stop work and leave by the nearest exit.\nDo not use the lift.\nOnly use an extinguisher if you have been trained.';
+    const client = fakeClient(...Array.from({ length: 6 }, () => reply(JSON.stringify(tea))));
+    const write = createWriter({ client });
+    const rules = /Whatever it says somebody must, must not, never, only or always may do, and every limit, condition, exception, price, date, time, place and way to get in touch in it, the narrator says aloud, as firmly as it is there: .*never what you think follows from it: .*Take another scene, up to ten in all, rather than leave one of them out\./;
+    const asked = async (source) => { await write(source); const { content } = client.asked.at(-1).messages[0]; return typeof content === 'string' ? content : content.at(-1).text; };
+    for (const source of [{ kind: 'notes', notes: [drill] }, { kind: 'text', text: drill }, { kind: 'pdf', data: 'JVBERi0=' }]) assert.match(await asked(source), rules, source.kind);
+    assert.match(await asked({ kind: 'notes', notes: [], file: { kind: 'picture', type: 'image/png', data: 'iVBORw0=' } }), /Unless the visitor asks only about part of it, its rules are never small print\./, 'what is asked of a paper is still what is answered');
+    assert.doesNotMatch(await asked({ kind: 'notes', notes: ['Why is the sky blue?'] }), /small print/, 'a question has no rules to keep');
+    assert.doesNotMatch(await asked({ kind: 'reel', how: 'shorter', reel: tea, careful: true }), /small print/, 'nor a reel made shorter, which was made from the paper');
+    assert.ok(client.asked.every((request) => toldOf(request) === toldOf(client.asked[4])), 'said in the request, so no reel kept ready is made again for it');
+  });
+
   it('names a reel made again for how it was made', () => {
     assert.equal(againTitle('Why leap years?', 'simpler'), 'Why leap years? Simpler');
     assert.equal(againTitle('Tea', 'shorter'), 'Tea: Shorter');
