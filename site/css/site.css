@@ -1197,15 +1197,9 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    it, and under them where it has not, which the window decides, never the words. Not an example's, Send alone, where its
    words fit beside it and no room is kept */
 .watch-foot > .row > .foot-says { flex: 1 1 18rem; min-width: 0; }
-/* where the row's buttons go one under the other, that room is straight under the button it speaks for, so what is said is
-   under the button pressed: after them all, with Chrome's letters at Very large on a laptop it came 250 pixels under it, past
-   the foot of the screen, and Link copied said nothing of what to do next (round 149, Maureen). Under a made reel it is
-   Save's, so it is under Save: between Send it and Save, where a phone's own sheet says nothing for Send it, it was an empty
-   blue band 54 pixels tall (usability test, 12 Dec 2026, Kayla and Jo) */
-@container (width < 40rem) {
-  .watch-foot > .row:has(> .foot-says) > :is(#watch-retry, [data-send], [data-website]) { order: -1; }
-  .watch-foot > .row:has(> .foot-says) > .foot-says { order: 1; }
-}
+/* where the row's buttons go one under the other, that room is after them all: straight under Save it was an empty blue
+   band 54 pixels tall between two buttons, as it was between Send it and Save (usability test, 12 Dec 2026, Kayla and Jo).
+   Save comes before Put it on my website, which few want (23 Dec 2026), so what it says is one button under it, not two */
 /* what comes under a reel once it is made, on the page of one still being made: there, out of sight, keeping its room until
    it comes (reelFoot in service/site.mjs, watch.js, kept.js), so nothing under it moves when it does (round 126, Priya) */
 .watch-foot [data-coming], #watch-again[data-coming] { visibility: hidden; }   /* and the remakes, under the box beside it */

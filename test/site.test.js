@@ -1617,18 +1617,18 @@ describe('passing a reel on', () => {
     assert.match(css, /\n\.foot-says\[data-room\]::before \{ content: attr\(data-room\); visibility: hidden; font-weight: 700; \}/);
   });
 
-  it('gives what Keep says under a made reel one place whatever is said, beside the buttons where there is room, straight under Keep where they go one under the other', () => {
+  it('gives what Keep says under a made reel one place whatever is said, beside the buttons where there is room, under them all where they go one under the other', () => {
     // round 149, Maureen, with Chrome's letters at Very large: the buttons one under the other, Now paste the link came 250
     // pixels under Send, past the foot of the screen; and a short line sat beside the last button where it fitted, a long one
     // under them, so Keep moved Too much to take in? 35 pixels down in OpenDyslexic at 1280 x 800, and taking it off 57 up.
-    // The room is Keep's, so on a phone it is under Keep: between Send and Keep it was an empty band (usability test, 12 Dec 2026)
     const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> \\.foot-says\\)';
     // round U5, Dev and Maureen at 1280 x 800: on a row of its own, Saved in Your reels was under the foot of the screen
     assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex: 1 1 18rem; min-width: 0; \}/, 'its width its own, never its words\'');
-    const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}\.watch-foot > [^\n]+\n)+\}/)?.[0] ?? '';
-    assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\], \\[data-website\\]\\) \\{ order: -1; \\}`), 'Send first, and Put it on my website after it');
-    assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 1; \\}`), 'and what Keep says after Keep');
-    assert.doesNotMatch(stacked, new RegExp(`${row} > \\* \\{`), 'Keep in its own place, between them');
+    // Save comes before Put it on my website, for everybody the second button though few have a website (23 Dec 2026), and the
+    // room after both: between two buttons it was an empty band on a phone
+    const page = readFileSync(root('site/pages/reel.html'), 'utf8'), at = ['data-send-it', 'id="watch-keep"', 'data-website=', 'class="foot-says"'].map((one) => page.indexOf(one));
+    assert.ok(at.every((one, i) => one > (at[i - 1] ?? 0)), `Send it, Save, Put it on my website, then what Save says: ${at}`);
+    assert.doesNotMatch(css, new RegExp(`${row}[^{]*\\{ order:`), 'and on a phone in the same order, which the keyboard goes by too');
     assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
   });
 
