@@ -64,6 +64,19 @@ describe('a place behind the things in it', () => {
     assert.ok(far(cell(calm, 8, 8), cell(calm, 70, 40)) > 90, 'and stands out from its wall');
   });
 
+  it('has nothing in it that could be taken for a thing on the stage: a car on the drive goes quiet as its small bits do', () => {
+    // the blue side of a car, in front of a brick wall
+    const rows = Array.from({ length: PLACE_SIZE.rows }, (_, y) => Array.from({ length: PLACE_SIZE.cols }, (_, x) => (y >= 40 && y < 48 && x >= 60 && x < 71 ? 'c' : 'w')).join(''));
+    const colours = { w: '#c4704a', c: '#1f4e9e' }, wall = { rows, colours }, calm = painted({ place: 'wall' }, 5, { drawn: { wall } });
+    const was = far(colours.c, colours.w), now = far(cell(calm, 65, 44), cell(calm, 20, 43));
+    assert.ok(now < was * 0.45, `${now.toFixed(0)} from the wall, and ${was.toFixed(0)} as it was drawn`);
+  });
+
+  it('keeps a window at night a window: a dark pane is a shape of its own, and not a knot in an outline', () => {
+    const pane = painted({ place: 'bedroom' }), dark = [[20, 9], [22, 13], [29, 12]].map(([x, y]) => cell(pane, x, y));
+    for (const c of dark) assert.ok(far(c, dark[0]) < 12 && far(c, cell(pane, 40, 13)) > 15, `${dark.join(' ')} on ${cell(pane, 40, 13)}`);
+  });
+
   it('is quiet in the player\'s own places too, which most scenes are in', () => {
     let now = 0, clear = 0;
     for (const place of Object.keys(PLACES)) {
