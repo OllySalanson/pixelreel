@@ -66,6 +66,12 @@ own reasons, such as too many reels this hour, a video, or a site that will not 
 read it, the last with the button to the box, where its words can be pasted), with Try again only where
 trying again may help (no internet, or a fault at Pixel Reel's end).
 
+Where the front door is on and the service asks for an account (`signup`), the button cannot sign anybody in, nor tell
+that somebody has (it holds no cookie). It says "Make this one on the Pixel Reel website." and its button opens the box
+with the page in it, for a press of Make it (23 Dec 2026). The address goes after the `#` (`/#make=<address>`, `boxWith`
+in `extension/ask.js`), so it is not sent anywhere until then, and the box takes only a link so (`handedOver` in
+`site/js/notes.js`), in place of any link it held.
+
 The service only takes requests from an extension it knows: its ID must be in
 `PIXELREEL_EXTENSIONS`. A web page cannot pretend to be an extension, so this keeps the same
 rule as before: no other website can spend Pixel Reel's money. The same per-visitor limits

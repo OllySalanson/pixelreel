@@ -1371,6 +1371,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
     offer: offerReady,
     gone() { stopListening(); panel.hidden = true; },
+    /** Puts the link `page` in the box, in place of any link there: the one just asked for. Nothing is made of it until Make it is pressed. */
+    hand(page) { link = page; stepOnce('note_added', { how: 'link' }); draw(); keep(); },
     /** Gives the box the keyboard, in sight. */
     focus() { box.focus(); },
     add,
@@ -1378,6 +1380,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     file: clipOn
   };
 }
+
+/**
+ * The page the browser button hands over, from the address it opened, "#make=<the page's address>" (boxWith in
+ * extension/ask.js), or null: only a link, as anybody can write such an address.
+ */
+export const handedOver = (hash) => (hash.startsWith('#make=') ? loneLink(new URLSearchParams(hash.slice(1)).get('make') ?? '') : null);
 
 /**
  * The box on the home page, for a first reel. Where the service cannot write a reel itself,
@@ -1396,7 +1404,11 @@ export function startMaking() {
   // Said once, as the visitor is sent here: the way to it leaves the address, as a sign-in link's does (door.js). Kept there,
   // the page said "That is all the new reels for today" again whenever it was opened again, from a bookmark, from history or
   // as a browser reopened its tabs the next day, whatever that day held (tabs hunt F7, 18 Dec 2026)
-  const sentHere = location.hash;
+  const sentHere = location.hash, page = handedOver(sentHere);
+  if (page) {
+    try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* the same page is put in the box again if this is opened again */ }
+    notes.hand(page);
+  }
   if (Object.hasOwn(READY_SAYS, sentHere)) {
     try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* it is said again if the page is opened again */ }
     notes.offer(READY_SAYS[sentHere](Date.now()), { paused: sentHere === PAUSED_HREF.slice(1), hour: sentHere === HOUR_HREF.slice(1) });

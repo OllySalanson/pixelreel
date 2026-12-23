@@ -8,6 +8,7 @@ import { ABOUT_MAX as SITE_ABOUT_MAX } from '../site/js/given.js';
 import { ABOUT_MAX, addressOf, beginReel, THE_BOX, SAYS, SayError } from '../extension/ask.js';
 import { SITE } from '../extension/site.js';
 import { EXTENSION, FONTS, fontLicence, packedFiles } from '../scripts/extension.mjs';
+import { handedOver } from '../site/js/notes.js';
 
 const ROOT = join(import.meta.dirname, '..');
 const manifest = JSON.parse(readFileSync(join(EXTENSION, 'manifest.json'), 'utf8'));
@@ -65,6 +66,20 @@ describe('the Pixel Reel button', () => {
     assert.equal(refused.go, null, 'and only then');
     const odd = await beginReel('https://example.com/', { ask: answering(200, { watch: 'https://elsewhere.example/' }) }).catch((err) => err);
     assert.equal(odd.message, SAYS.failed, 'and opens nothing that is not a reel of its own website');
+  });
+
+  // free-to-paying F7, 23 Dec 2026: the button cannot tell who has signed in, so a member with reels left was told "Sign in to
+  // make one.", with nothing to press
+  it('asked to sign in, hands the page to the box on the website, which knows who has, and nothing of it is sent on the way', async () => {
+    for (const about of ['https://example.com/tea', 'https://example.com/a b?x=1&y=50%25+two#part=3']) {
+      const turned = await beginReel(about, { ask: answering(401, { error: 'Sign in to make one.', signup: true }), site: 'https://reels.example' }).catch((err) => err);
+      assert.ok(turned instanceof SayError);
+      assert.deepEqual([turned.message, turned.again, turned.go.label], [SAYS.onSite, false, 'Open Pixel Reel']);
+      const opened = new URL(turned.go.url);
+      assert.equal(`${opened.origin}${opened.pathname}${opened.search}`, 'https://reels.example/', 'the address after the "#", which a browser never sends');
+      assert.equal(handedOver(opened.hash), new URL(about).href, 'and the box finds the very page');
+    }
+    assert.doesNotMatch(SAYS.onSite, /sign/i, 'said to somebody who may be signed in already');
   });
 
   it('asks the browser for no more than the page it is pressed on', () => {
