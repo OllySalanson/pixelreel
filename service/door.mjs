@@ -122,7 +122,7 @@ class ByConnection {
   remove(counted) { this.counter.remove(counted); }
 }
 
-const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...headers }).end(JSON.stringify(value));
+const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
 /** The reels listed in a device's cookie, for the period `now`: the ids, or none if they are for another day or month. */
 export function madeOn(value, now) {
