@@ -1158,7 +1158,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(readFileSync(root('service/site.mjs'), 'utf8'), /const own = waiting \? null : reel\?\.intro \?\? INTRO;\n {2}const intro = waiting \? wholeHtml\(waitingFor\(\{ state: waiting\.state, narrator: waiting\.who \}\)\.words\) : escapeHtml\(keepStarts\(own\)\);/, 'and the page before it');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-title \{[^}]*text-wrap: balance; \}/);
     for (const page of ['reel', 'watch']) {
-      assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one\.<\/span> <span class="whole">It is free\.<\/span><\/p>/);
+      assert.match(readFileSync(root(`site/pages/${page}.html`), 'utf8'), /<p class="lead">Pixel Reel turns anything wordy into a short cartoon like <span class="whole">this one\.<\/span> <span class="whole">\{\{freelead\}\}<\/span><\/p>/);   // "It is free." (tillWords)
     }
   });
 

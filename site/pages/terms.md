@@ -8,7 +8,7 @@ reel: site-terms
 
 *Draft: not final yet.*
 
-Pixel Reel is free, and offered as it is.
+{{freeterms}}
 
 - **Use it for good.** Do not make reels that break the law, deceive people, harass anyone,
   or pretend to be a real person or organisation. The narrators are computer voices, and
@@ -20,5 +20,4 @@ Pixel Reel is free, and offered as it is.
   you the original.
 - **No promises.** Pixel Reel may be slow, may be down, and may delete a reel if it breaks
   these terms.
-- **Fair use.** There are limits on how many reels anyone can make in an hour, so it stays
-  free for everyone.
+- **Fair use.** There are limits on how many reels anyone can make in an hour, {{freefair}}{{payterms}}

@@ -1768,6 +1768,17 @@ dialog { color: var(--ink); }
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
 .account-says:empty { display: none; }
+/* The till in it, where there is one (till.js): how what is paid stands, a key for each plan (its name, its reels, its price),
+   and the step before paying, said line by line */
+.till, .till-pay, .till-plans { display: grid; gap: 1rem; }
+:is(.till, .till-pay)[hidden], .till :empty:is(.till-says, .till-plans) { display: none; }
+.till-says { margin: 0; max-width: none; font-size: 1.125rem; }
+.till-plan > :first-child { flex-basis: 100%; }
+.till-plan { justify-content: space-between; flex-wrap: wrap; gap: 0.15rem 1rem; text-align: left; font-weight: 500; font-size: 1.125rem; }
+.till-pay h3 { margin: 0; font-size: 1.5rem; }
+.till-pay h3:focus { outline: none; }   /* only for a screen reader to begin at */
+.till-pay ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; }
+.till-seller { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
 .mynotes-check[hidden] { display: none; }
