@@ -11,7 +11,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { plainCards, wishedFor, withPicturesThatFit } from './bank.mjs';
+import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
@@ -1183,11 +1183,25 @@ export class Reels {
    * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
    * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
    * player held a stage to a rule it holds now, plays where it can, its page, picture and video alike, and nothing is written.
-   * It shows too the pictures it was made wanting that the bank has since (shown()).
+   * It shows too the pictures it was made wanting that the bank has since (shown()), and each scene in the weather it is about (inWeather()).
    */
   async reel(id) {
     const bytes = await this.file(id, 'reel.json');
-    return bytes ? laidOut(await this.shown(id, JSON.parse(bytes))).raw : null;
+    return bytes ? laidOut(this.inWeather(id, await this.shown(id, JSON.parse(bytes)))).raw : null;
+  }
+
+  /**
+   * Reel `id`'s reel.json, `raw`, with each scene in the weather it is about, as one written now has it (weathered in bank.mjs): in
+   * reels made before, penguins stood on ice in sunshine. Nothing is written, so the reel kept is as it was made. Where anything fails, `raw` as it is.
+   */
+  inWeather(id, raw) {
+    if (!this.bank?.findPlace || this.pictures === 'cards') return raw;
+    try {
+      return weathered(raw, this.bank);
+    } catch (err) {
+      this.log(`${id}: the weather of its scenes could not be looked at: ${err.message}`);
+      return raw;
+    }
   }
 
   /**
