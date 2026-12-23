@@ -840,6 +840,23 @@ describe('making a reel starts on the home page', () => {
     assert.match(page('off'), /<section class="section section-tint" id="own" aria-labelledby="own-title">/);
   });
 
+  it('shows whoever asked for a reel their question, and what it will do for them, beside it while there is nothing to play', () => {
+    // the panel held only the box that asks more about it, before there was anything to ask about, and the rest was empty
+    // cream; on a phone it was off the screen, under the empty room of Send it (23 Dec 2026)
+    const page = (reelstate) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', reelstate, here: 'on' } });
+    for (const state of ['queued', 'writing', 'recording']) {
+      assert.match(page(state), /<div class="mynotes-wait mynotes-mine" id="mynotes-wait">\s*<h2 class="mynotes-title" id="mynotes-wait-title">On its way<\/h2>\s*<p class="mynotes-wait-asked" hidden><\/p>/, state);
+      for (const words of ['It plays here when it is ready', 'Then send it to anybody', 'It stays in Your reels']) assert.ok(page(state).includes(`<span>${words}</span>`), words);
+    }
+    for (const state of ['ready', 'failed']) assert.doesNotMatch(page(state), /mynotes-wait/, state);
+    assert.doesNotMatch(notesHtml(true, { shown: true, waiting: true }), /mynotes-wait/, 'none on the home page');
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), waits = 'html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes';
+    assert.ok(css.includes(`${waits} > .mynotes-wait { display: flex;`) && css.includes(`${waits}:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }`), 'in the box\'s place, for whoever made it alone, until it plays or cannot');
+    assert.match(css, /@media screen and \(width < 62rem\) \{ [^\n]*:has\(\.mynotes-wait\) > \.watch-foot \{ display: none; \} \}/, 'straight under the player on a phone');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /\n {4}if \(maker\) waitSide\(said, !on\);\n {2}\};/, 'and its words go as the reel can be played');
+  });
+
   it('puts a poster\'s Play in its foot, clear of its picture, on a small poster as on a big one', () => {
     // in the corner it sat over the gas meter's last numbers and the offside pitch's goal (round 65), and on a phone's small
     // posters, where it stayed, over the meter's last red number and the pig's snout (round P1 on a phone, Sam)
