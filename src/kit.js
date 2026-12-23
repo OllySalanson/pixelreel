@@ -218,6 +218,23 @@ export function createKit(g, images = {}) {
       for (let x = from; x < W; x += width) draw(x);
     },
 
+    /**
+     * What draw(kit) draws, as a grid of colours and not on the picture: { w, h, cells, colours }, each cell a number in
+     * `colours`, one a picture pixel. For what is made of plain boxes, as a stage's place is: no words, and nothing see-through.
+     */
+    cells(draw) {
+      const cells = new Int32Array(W * H), colours = ['#000000'], at = new Map([['#000000', 0]]);
+      draw(createKit({
+        fillStyle: '#000000',
+        fillRect(x, y, w, h) {
+          if (!at.has(this.fillStyle)) { at.set(this.fillStyle, colours.length); colours.push(this.fillStyle); }
+          const from = Math.max(0, Math.round(x)), to = Math.min(W, Math.round(x + w));
+          if (to > from) for (let j = Math.max(0, Math.round(y)); j < Math.min(H, Math.round(y + h)); j++) cells.fill(at.get(this.fillStyle), j * W + from, j * W + to);
+        }
+      }));
+      return { w: W, h: H, cells, colours };
+    },
+
     /** A filled circle. */
     circle(c, cx, cy, r) {
       cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);

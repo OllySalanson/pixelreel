@@ -375,11 +375,20 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   as nothing behind the things is see-through, named as the stage's `place`. It fills the
   whole picture at the one pixel size, three picture pixels to one of its own, and its row 49
   is the ground, where things stand (row 21 is where a thing in the air has its feet). A reel
-  carries 4 places at most. It is drawn a little further off than the things in it, paler and
-  with no black outline, and more so the busier it is, so draw it as boldly as you like. The
+  carries 4 places at most. Draw it as boldly as you like: it is made calm like any other. The
   labels on it are in ink or cream, whichever its own pixels
   behind them show best. The picture bank has places drawn this way ([bank.md](bank.md),
   "Places"), which the service hands a reel that names one.
+
+- Every place, the player's own or one the reel brings, is calm behind what stands in it, so
+  the story is seen first, above all by somebody easily pulled away by what they see. Only what
+  the story is about has an outline, and only that moves: the place's lines take the colour of
+  what they go round, its small bits (books, tiles, windows) go most of the way towards what is
+  round them, and all of it is a little paler and closer together, most where things stand and
+  are named. No shape is moved or smoothed away, as that turned shelves of books into blots
+  (`src/calm.js`, where `CALM` says how much of each). When a reel comes to a place it shows
+  itself clearly for half a second and then settles back; the scenes after it in the same place
+  start calm, and so does every scene for anybody who asks for less motion.
 
 ```js
 picture: { type: 'stage', place: 'street',
