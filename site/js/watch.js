@@ -15,9 +15,11 @@ import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
+import { startLines } from './line.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences } from './reels.js';
+import { reelFromData } from '../../src/format.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -635,6 +637,20 @@ export function startWatching() {
     say(words);
   };
 
+  // Whoever made a reel may change a line of it while somebody watches it (line.js). They hear it out as it began, every line of
+  // it, and as it ends the page asks for it once more, so that Play again has the new line. Whoever made it has it already.
+  let changes = 0;
+  root.addEventListener('reelend', async () => {
+    try {
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
+      changes = play.changed ?? 0;
+      player.takeScenes(reelFromData(play.reel).scenes, local(play.clips));
+      root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
+    } catch { /* no internet for now: it plays again as it was */ }
+  });
+  root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
+
   async function look() {
     let play;
     try {
@@ -673,6 +689,7 @@ export function startWatching() {
     }
     if (play.state === 'ready') {
       waiting = false;
+      changes = play.changed ?? 0;
       openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
       if (started) {
         player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
@@ -683,6 +700,8 @@ export function startWatching() {
       // heard Peter's last line): the room kept for anything that is not, goes
       for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
       document.getElementById('watch-kept').hidden = false;
+      // and whoever made it can change a line of it, once every line of it is read
+      if (own) startLines({ player, id, key: own.key, raw: play.reel, local });
       if (holder.dataset.here === 'on') {
         notes?.ready();
         const again = document.getElementById('watch-again');   // for whoever made it (site.css), in the room it kept

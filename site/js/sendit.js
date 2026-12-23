@@ -7,7 +7,7 @@ import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
-import { askForVideo, madeVideo, sharesFiles, videoName, videoWords } from './video.js';
+import { askForVideo, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
 
 const AGAIN_MS = 15000;   // how long before asking again for a video that was not made yet
 const TRIES = 40;         // and how many times to ask, at most: ten minutes of the page in view
@@ -68,18 +68,19 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   // as soon as the reel is ready, again every AGAIN_MS while the page is in view until it is had (it is made after the
   // voice), and once more as the reel ends, where Send it is.
   if (share && sharesFiles()) {
-    let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0;
+    let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0, line = 0;   // line: how many times whoever made it has changed a line of it here
     const fetchVideo = async (now = false) => {
       if (!watching || !ready || file || asking || tries >= TRIES || (!now && Date.now() - asked < AGAIN_MS)) return;
       clearTimeout(again);
       asking = true;
       asked = Date.now();
       tries += 1;
+      const as = line;
       try {
         const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
         if (play.video) {
-          const res = await fetch(new URL(play.video, location.href).pathname);
-          if (res.ok) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
+          const res = await fetch(onThisPage(play.video));
+          if (res.ok && as === line) file = new File([await res.blob()], videoName(title()), { type: 'video/mp4' });
         }
         waits = play.videoState === 'queued';
       } catch {
@@ -94,6 +95,8 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     holder.addEventListener('reelplay', watch);
     holder.addEventListener('reelready', () => { ready = true; fetchVideo(); });
     holder.addEventListener('reelend', () => { watching = true; fetchVideo(true); });
+    // a line of it changed (line.js): the video had says the old one, so it is dropped, and the new one asked for as it is made
+    holder.addEventListener('reelline', () => { line += 1; file = null; tries = 0; clearTimeout(again); again = setTimeout(() => fetchVideo(true), AGAIN_MS); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchVideo(); });   // asked for again when back
   } else {
     holder.addEventListener('reelready', () => { ready = true; });

@@ -32,6 +32,9 @@ A reel is kept until whoever made it deletes it. Delete it under Your reels, on 
 {{deletehere}}, or ask Claude in the chat where it was made. It is gone at once, with its
 recordings and video. A copy kept to share stays.
 
+If you change a line of your reel, the line as it was is kept with it, so you can put it
+back. It goes when the reel does.
+
 ## Who can see a reel
 
 Anyone with its link. Links are long and random, so nobody can guess one. But anyone you send

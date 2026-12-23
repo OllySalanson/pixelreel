@@ -70,6 +70,10 @@ npm run service
 | `PIXELREEL_SWAP_MODEL` | `claude-haiku-5-5` | The model that looks, at low effort. |
 | `PIXELREEL_FACTS` | on, with Make it right here and a credential for the Claude API | `0` turns the fact check off: reels are kept for the next to ask without anybody but their writer having read them. See [The fact check](#the-fact-check). |
 | `PIXELREEL_FACTS_PER_DAY` | `1000` | How many reels the fact check reads in a day, which bounds what it costs: about one US cent a reel. Past it, a reel plays as it was written and is kept for nobody else. |
+| `PIXELREEL_LINES` | on, with Make it right here and a credential for the Claude API | `0` turns the changing of lines off: whoever makes a reel cannot change a line of it. See [A line changed](#a-line-changed). |
+| `PIXELREEL_LINES_PER_DAY` | `2000` | How many lines may be changed in a day, by everybody together, which bounds what it costs: about a fifth of a US cent each. |
+| `PIXELREEL_LINES_PER_HOUR` | `60` | How many lines each caller may change in an hour. |
+| `PIXELREEL_LINES_MODEL` | `claude-haiku-5-5` | The model that reads a changed line for harm first. Claude Sonnet always has the last word on what it turns away. |
 | `PIXELREEL_MATCH` | on, with the stage and a credential for the Claude API | `0` turns the look off: a thing the picture bank has no picture of keeps its plain card even where the bank has the same thing under another name ("flying bee" for its bee), or a fair picture of it ("wyvern" for its dragon). See [bank.md](bank.md), "When the bank has no picture". |
 | `PIXELREEL_MATCH_PER_DAY` | `1000` | How many reels the look is made for in a day, which bounds what it costs: about a fifth of a US cent a look. |
 | `PIXELREEL_MATCH_MODEL` | `claude-sonnet-5-5` | The model that looks, at low effort. Claude Haiku costs a tenth as much, but one match in six it made showed a near thing (`service/match.mjs`). |
@@ -1807,6 +1811,38 @@ policy limits `connect-src` must allow `https://pixelreel.pro`, and the AudioWor
 must be served from the site itself (or the worklet written as a `blob:` URL, if its policy
 allows that).
 
+## A line changed
+
+Whoever made a reel can change what is said in one line of it, on its own page: they press the words under the picture, type
+the right ones, and hear that line again in the same voice. Everything else in the reel stays as it was, to the letter, and so does its
+address: the link they sent plays the new line from then on.
+
+- **`POST /r/<id>/line`**, `{ "scene": 3, "say": "...", "was": "..." }` with the reel's key in `x-reel-key`, from the website only
+  (`handleLine` in `service/server.mjs`, `Reels.change` in `service/reels.mjs`). It answers with the reel and its recordings as
+  `play.json` gives them. `was` is the line as the page saw it: where another page of theirs has changed it since, nothing is
+  changed (409). A line can be changed once the reel is ready, one after another where two are asked for at once.
+- **What the scene shows follows.** The words that went are looked for in the scene's title, its caption and its picture, and the words
+  that came put in their place, in the letters they stood in: Monday to Tuesday makes `EVERY MONDAY` into `EVERY TUESDAY`
+  (`withLine` in `src/line.js`). The page does it as they type, so it is seen before anything is sent, and the service does the same. What
+  words alone cannot tell ("at seven" to "at half past six", under a big `7:00`) the check below says.
+- **It is read for harm before anybody hears it**, as a new reel's words are by their writer (`service/line.mjs`): Claude Haiku reads the
+  line in its reel, and what it turns away Claude Sonnet has the last word on. Danger, cruelty, crime, cheating, somebody's private
+  matters and swearing are turned away, and so is a warning taken out or turned round. Where it cannot be read, nothing is changed.
+  Over 39 harmful changes and 44 harmless ones (23 Dec 2026), no harm got by, and none of the harmless was turned away by both.
+- **Only that line is read aloud**, by whoever read the rest. Where they cannot read it just then, nothing is changed: it is never
+  read in another voice.
+- **Somebody halfway through** hears the reel out as it began, as its old recordings stay in the store; as it ends, the page asks for the
+  reel again, and Play again has the new line. Its video and its picture for a link are made again, at a new address
+  (`?changed=1`), as a phone keeps what it had at the old one. A video being drawn as the line was changed is thrown away.
+- **It can be put back**, as it was, at no cost: what each changed line said, showed and sounded like is kept beside the reel in
+  `lines.json`, which no page is given, until the reel is deleted.
+- **It is theirs alone.** A reel with a line changed is never kept for the next to ask the same (`lend`), nor given to somebody who
+  asked at the same time, and changing a reel that was kept ready changes only their own copy. One that had looked its facts up
+  no longer says so: the pages it was checked on never said the new words.
+- **What it costs:** the check about 0.04 of a US cent, or half a cent where Claude Sonnet is asked too; the voice, with
+  Speechify's, $15 for a million letters: about 0.14 of a cent for a line of 90. Peter's costs nothing. Both are counted against the
+  day's safety stop where there is one.
+
 ## Things to try, kept ready
 
 The home page offers 93 things to try under the box (`TRY_ONE` and `TRY_MORE` in
@@ -2568,7 +2604,7 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
 - Each caller (by connection: an IPv4 address, or an IPv6 address's /64, which a home or a
   phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
   a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
-  Message in a Bottle's too). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR` and
+  Message in a Bottle's too), and can change 60 lines of their own reels ([A line changed](#a-line-changed)). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR`, `PIXELREEL_LINES_PER_HOUR` and
   `PIXELREEL_REELS_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
   against neither.) Only a reel that is made counts: one sent back to Claude to be
   fixed does not.
@@ -2680,7 +2716,7 @@ and Speechify's accounts allow. What a bigger machine costs is in
 ## What it keeps, and for how long
 
 - The reel as it was sent (with its pictures timed to the voice), its recordings and its video. Nothing else: no
-  accounts, no names, no addresses.
+  accounts, no names, no addresses. Where whoever made it changed a line, the line as it was too, to put back ([A line changed](#a-line-changed)).
 - Every cap's counts, under `counts/` ([Counts that outlast a restart](#counts-that-outlast-a-restart)): times, each
   under a number thousands of addresses share, never an address, and nothing older than a day. Where the front door is
   on, a free account's record and the day's sums in Firestore ([The front door](#the-front-door)).

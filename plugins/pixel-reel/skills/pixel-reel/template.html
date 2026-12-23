@@ -11682,6 +11682,7 @@ class Player {
     this._stop = null;
     this._gap = null;
     this._turn = 0;
+    this._one = false;       // playing one scene by itself (playOne): it stops where that ends
   }
 
   get state() {
@@ -11722,6 +11723,7 @@ class Player {
    */
   pause(at) {
     if (!this.playing) return;
+    this._one = false;
     const held = Number.isFinite(at) ? Math.max(0, at) : this.elapsedMs;
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
@@ -11733,10 +11735,19 @@ class Player {
 
   toggle() { this.playing ? this.pause() : this.play(); }
 
+  /** Plays scene `i` from its start and stops at its end, for a line heard by itself. Play carries on from there. */
+  playOne(i) {
+    if (this.playing) this.pause();
+    this.goTo(i);
+    this.play();
+    this._one = true;
+  }
+
   /** Shows scene `i` (clamped to the reel), `from` ms in. Narrates it if playing; otherwise holds there. */
   goTo(i, from = 0) {
     this.index = Math.max(0, Math.min(this.count - 1, Math.trunc(i) || 0));
     this.ended = false;
+    this._one = false;
     this._gapLeft = null;
     from = Math.max(0, Number(from) || 0);
     if (!this.playing) {
@@ -11845,6 +11856,7 @@ class Player {
   }
 
   _advance() {
+    if (this._one) { this.pause(this.durations?.[this.index]); return; }
     if (this.index < this.count - 1) { this.index++; this._narrate(0); return; }
     this.playing = false;
     this.ended = true;

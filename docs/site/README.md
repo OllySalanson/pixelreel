@@ -88,6 +88,7 @@ narrator ([Who reads](#who-reads)).
 | `site/js/qr.js` | Makes a QR code from an address, with nothing loaded from anywhere else. The service draws it into a page where the page says `{{scan}}`: the code that opens the page about the phone. |
 | `site/js/app.js`, `site/js/sw.js` | Pixel Reel as an app on a phone: [below](#on-a-phones-home-screen). |
 | `site/js/sheet.js` | The whole reel on one page, under the player on a reel's page: every scene's finished picture with its few words, to glance over and to print. The print rules at the foot of `site.css` leave nothing else on the paper. |
+| `site/js/line.js`, `src/line.js` | Changing a line of a reel, for whoever made it: the words pressed under the picture or on a scene under the reel, the box they are typed over in, and what the scene shows following the new words as they are typed. What the service does with a line is in [service.md](../service.md#a-line-changed). |
 | `site/js/follow.js` | Following the words: splits a line into its sentences and works out which is being said, for the player to mark where every word is written. |
 | `site/fonts/`, `site/art/` | The fonts (with their licences), and the icons, logos and share picture. |
 | `service/site.mjs` | Puts a page together: the layout, the page, and the `{{names}}` in them. |
@@ -8702,3 +8703,31 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | Under a reel somebody made, on a phone: before, then now. |
 | --- |
 | ![Two phone pictures of a made reel's page. Before: under the player, Send it, Save to Your reels and Put it on my website, three buttons each a row wide, down to the foot of the screen. Now: Send it a row wide, the other two side by side under it, and the box that makes another coming in under them.](log/v419-small-buttons.jpg) |
+
+### Version 420
+
+- **Whoever made a reel can change a line of it.** They press the words under the picture, type the right ones and press Change
+  it, and hear that one line again in the same voice. Everything else stays as it was, and the link they sent plays the new line.
+  Nobody else's page has any of this: their device has the reel's key ([service.md](../service.md#a-line-changed)).
+- **The word pressed is the word picked out**, to be typed straight over: under the picture, in the box, and on the scenes under
+  the reel, whose words are pressed too. A second tap on it puts the caret where the finger is. The picture says the new word as it is typed,
+  so what everybody will see is seen before anything is sent.
+- **Three ways were built and tried on made-up people who had never seen one**, as somebody whose reel says Monday for Tuesday. The words
+  under the picture: 3 of 3 pressed Change the words first. The line as a row of words, each its own key: as many found it, and it took
+  a press more. Every line in a box of its own under the reel: all three pressed the words under the picture anyway, took 15 wrong turns
+  between them, and one never got there. So it is the first, with the best of the second: a tap picks up one whole word.
+- **It says the link has it.** None of the nine could be sure that the link they had sent said Tuesday, and two sent it again to be safe.
+  Now the page says "Done. Your link has it. Nothing to send again.", the one of four ways of saying it that left nobody
+  wondering in twelve goes (each of the others left five), and Undo is beside it: "Put it back" was asked "Put what back?".
+- **The line meant.** By the time a thumb is there the next line has often begun, so in its first moments Change the words opens the one just gone,
+  unless they went to it by a press. Two keys for the line before and the line after were built, and nobody pressed them: they pressed
+  Back. So they are gone.
+- **A phone's keyboard** covers the foot of the page, and the page moves just enough to keep the box and its keys over it, as the box a question
+  is typed in does. On paper, the scenes' words print as they did.
+- **While a line is typed the picture holds still**, and so do the strip under it and the player's keys: a stray thumb played the reel on behind
+  the box. Words typed and not sent are never thrown away for another line: a press on one goes back to them. Send it and Save to Your
+  reels go until it is done: one of 31 who tried it typed Tuesday and pressed Save to Your reels, and their staff would still have heard Monday.
+
+| A reel's page for whoever made it, on a phone: before, then now, then with a word pressed, then once it is changed. |
+| --- |
+| ![Four phone pictures of the same moment of a reel for a cafe's new staff, a fridge and a calendar in a kitchen. Before: under the picture, Clean fridge two every Monday, and the player's keys. Now: the same words with a dotted line under them, and a pencil with Change the words. With Monday pressed: the whole line in a white box, Monday picked out in blue, and two keys, Change it and Leave it. Changed: the calendar and the words say Tuesday, and under them Undo, and Done. Your link has it. Nothing to send again.](log/v420-change-a-line.jpg) |

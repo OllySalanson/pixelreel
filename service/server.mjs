@@ -12,7 +12,9 @@ import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
-import { HOLD, websiteHold } from './money.mjs';
+import { LineError, NOT_NOW } from './line.mjs';
+import { HOLD, voiceHold, websiteHold } from './money.mjs';
+import { unpacedPicture } from './pacing.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
@@ -143,10 +145,10 @@ async function handleReel(req, res, id, rest, context) {
     const page = sitePage('reel', baseUrl, {
       values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       end: status.end ?? null,
-      image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
+      image: `${baseUrl}/r/${id}/card.png${asChanged(status)}`, imagealt: reelPictureAlt(status.title),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
-      ...(status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4`, ...VIDEO_SIZE } } : {}),
+      ...(status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`, ...VIDEO_SIZE } } : {}),
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
     });
@@ -157,7 +159,7 @@ async function handleReel(req, res, id, rest, context) {
     // what a player needs: the reel's own page asks for it, and so does the player inside a
     // chat, from another origin (the chat's frame)
     const play = { state: status.state, title: status.title, watch: `${baseUrl}/r/${id}` };
-    const clipAt = (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
+    const clipAt = clipsOf(baseUrl, id);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     if (status.state === 'failed') Object.assign(play, { error: status.error }, status.paused ? { paused: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
@@ -170,6 +172,7 @@ async function handleReel(req, res, id, rest, context) {
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
     // a reel that looked something up on the web: the day, and the pages it took its facts from, for its page to say (watch.js)
     if (status.checked) play.checked = status.checked;
+    if (status.changed) play.changed = status.changed;   // how many times whoever made it has changed a line of it
     if (status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
@@ -197,7 +200,7 @@ async function handleReel(req, res, id, rest, context) {
       play.reel = await reels.reel(id);
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
       if (status.end?.logo) play.logo = `${baseUrl}/r/${id}/${LOGO}`;   // on its page, for whoever keeps the reel offline (kept.js)
-      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4`;
+      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`;
       // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
       else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
     }
@@ -229,6 +232,15 @@ async function handleReel(req, res, id, rest, context) {
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context, UNLISTED); return; }
   sendBytes(req, res, bytes, { ...SAFE, ...UNLISTED, 'content-type': name.endsWith('.mp4') ? 'video/mp4' : 'audio/mpeg', 'cache-control': 'private, max-age=3600' });
 }
+
+/**
+ * After the address of what says every line of a reel (its video, its picture for a link): a new one each time a line of it is changed, as a
+ * browser, or an app that drew a link's preview, keeps what it had at the old one, which says the old line.
+ */
+const asChanged = (status) => (status.changed ? `?changed=${status.changed}` : '');
+
+/** How a page is given a recording of reel `id`: { text, file, seconds }, `file` its whole address. */
+const clipsOf = (baseUrl, id) => (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
 
 const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store', ...extra }).end(JSON.stringify(value));
 
@@ -578,7 +590,7 @@ async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log 
  */
 const unpaced = ({ drawings: _handed, ...reel }) => ({
   ...reel,
-  scenes: reel.scenes.map((scene) => (scene.picture ? { ...scene, picture: Object.fromEntries(Object.entries(scene.picture).filter(([key]) => key !== 'every' && key !== 'start')) } : scene))
+  scenes: reel.scenes.map((scene) => (scene.picture ? { ...scene, picture: unpacedPicture(scene.picture) } : scene))
 });
 
 /**
@@ -594,6 +606,39 @@ async function handleForget(req, res, id, { reels, baseUrl, log }) {
   await reels.remove(id);
   log(`${id}: deleted by whoever made it`);
   sendJson(res, 200, { deleted: true });
+}
+
+/** The most a line sent to be changed may weigh, with the line it was: far more than a scene has room to say, in any alphabet. */
+const LINE_MAX_BYTES = 16 * 1024;
+
+/**
+ * One line of a reel changed by whoever made it (Reels.change): `{ scene, say, was }`, scenes from 1, with the reel's key. Answers with the
+ * reel and its recordings as play.json gives them, or { error } in words for the page. Its words are read for harm and it is read aloud
+ * again, both paid for, so what it may cost is held against the day's safety stop where there is one (money.mjs).
+ */
+async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustProxy, log }) {
+  if (req.headers.origin !== new URL(baseUrl).origin) { req.resume(); sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+  const text = await readBody(req, LINE_MAX_BYTES);
+  if (text === null) { sendJson(res, 413, { error: 'That is too much for one line. Make it shorter.' }); return; }
+  let asked = null;
+  try { asked = JSON.parse(text); } catch { /* not an answer from the page */ }
+  if (!asked || typeof asked.say !== 'string' || !Number.isInteger(asked.scene)) { sendJson(res, 400, { error: 'That did not come through. Try again.' }); return; }
+  if (!(await reels.status(id))) { sendJson(res, 404, { error: 'This reel has gone.' }); return; }
+  if (!(await reels.owns(id, req.headers['x-reel-key']))) { sendJson(res, 403, { error: 'Only whoever made a reel can change it.' }); return; }
+  const refused = limits?.lines?.hit(callerOf(req, trustProxy));
+  if (refused) { sendJson(res, 429, { error: `No more changes for now. ${refused}` }); return; }
+  const held = money ? await money.hold(voiceHold([{ say: asked.say }])) : null;
+  if (held?.refused) { sendJson(res, 503, { error: NOT_NOW }); return; }
+  try {
+    const { reel, clips, changed, scene } = await reels.change(id, asked);
+    sendJson(res, 200, { reel, clips: clips.map(clipsOf(baseUrl, id)), changed, scene });
+  } catch (err) {
+    if (!(err instanceof LineError)) throw err;
+    log(`${id}: scene ${asked.scene} was not changed: ${err.kind ?? err.message}`);
+    sendJson(res, err.status, { error: err.message, ...(err.kind ? { kind: err.kind } : {}) });
+  } finally {
+    if (held) money.end(held.ticket);
+  }
 }
 
 /**
@@ -613,7 +658,7 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
     if (refused) { sendJson(res, 429, { error: `No more videos for now. ${refused}` }); return; }
   }
   const status = await reels.requestVideo(id);
-  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4` } : { videoState: status.video });
+  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}` } : { videoState: status.video });
 }
 
 /** What a reel is called on its page until Claude has given it a title. */
@@ -1008,6 +1053,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const reel = /^\/r\/([^/]+)(?:\/(.*))?$/.exec(path);
       if (reel && isId(reel[1]) && reading) { await handleReel(req, res, reel[1], reel[2] ?? '', context); return; }
       if (reel && isId(reel[1]) && !reel[2] && req.method === 'DELETE') { await handleForget(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && reel[2] === 'line' && req.method === 'POST') { await handleLine(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'video' && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], context); return; }
       // anything else that was meant for a reel is told so: its link is not quite right
       if (reading && /^\/r(?:\/|$)/i.test(path)) { sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED); return; }

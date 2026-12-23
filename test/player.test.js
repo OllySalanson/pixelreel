@@ -36,6 +36,18 @@ describe('Player timing', () => {
     assert.equal(n.calls.length, 0);
   });
 
+  it('plays one scene by itself when asked, as a line just changed is heard, and Play goes on from there', () => {
+    const n = fakeNarrator(5000), p = new Player({ count: 3, narrator: n });
+    p.playOne(1);
+    assert.deepEqual([p.index, p.playing], [1, true]);
+    mock.timers.tick(5000); mock.timers.tick(GAP_MS); mock.timers.tick(5000);
+    assert.deepEqual([p.index, p.playing, p.ended], [1, false, false], 'it stops there, and the next is not begun');
+    p.play();
+    mock.timers.tick(5000); mock.timers.tick(GAP_MS);
+    assert.equal(p.ended, false);
+    assert.equal(p.playing, true, 'Play plays the reel, not one scene of it');
+  });
+
   it('moves on one gap after the narration ends, and stops at the end', () => {
     const n = fakeNarrator(5000);
     const changes = [];

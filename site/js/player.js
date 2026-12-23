@@ -302,7 +302,7 @@ export class ReelPlayer {
     // and on a reel's own page, the picture as big as leaves the whole player on the screen (fitScreen), measured again in the
     // frame after any change of its size: done as it is told of one, the change it makes would be told of in the same frame
     let fitting = 0;
-    const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => this.fitScreen()); };
+    const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => { if (!this.locked) this.fitScreen(); }); };   // locked: the box a line is typed in is there, and is measured as it goes (close, line.js), so nothing round it moves
     new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); fitSoon(); }).observe(this.canvas);
     new ResizeObserver(fitSoon).observe(root);   // a name or words under the picture that take another line
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
@@ -431,7 +431,7 @@ export class ReelPlayer {
    * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
    */
   keyed(e) {
-    if (e.target === this.seek) return;
+    if (e.target === this.seek || this.locked) return;
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
@@ -636,6 +636,36 @@ export class ReelPlayer {
   takePictures(raw) {
     if (this.player) takePictures(this.show.reel.scenes, raw, [this.player.index, this.fade?.from]);
   }
+
+  /** Holds the reel still while a line of it is typed (line.js), or lets it go: a stray thumb on the picture or the strip, or a key, played it on behind the box. */
+  lock(on) {
+    this.locked = on;
+    for (const part of [this.canvas, this.seek, this.fullKey]) if (part) part.inert = on;
+  }
+
+  /** Shows scene `at` as `scene` (one of reelFromData's), as whoever made the reel types another line for it (line.js), standing as it does once it is said. */
+  tryScene(at, scene) {
+    if (!this.player) return;
+    this.show.reel.scenes[at] = { ...this.show.reel.scenes[at], draw: scene.draw, title: scene.title, caption: scene.caption };
+    this.intro = false;
+    if (this.player.playing) this.player.pause();
+    this.player.goTo(at, Math.max(0, this.show.durations[at] - 1));
+    this.paint(performance.now());
+  }
+
+  /** Takes the reel as it is now (`scenes`, reelFromData's, and `clips`, its recordings), a line of it changed by whoever made it. What is on the screen stays as it is, but for what the line changed. */
+  takeScenes(scenes, clips) {
+    if (!this.player || scenes.length !== this.show.reel.scenes.length) return;
+    this.show.reel.scenes.splice(0, scenes.length, ...scenes);
+    this.takeClips(clips, false);
+    this.allWords = null;   // the words under the picture are written again, with the new ones
+    this.changed(this.player.state);
+    if (!this.locked) this.holdCaption();   // or once the box the line was typed in has gone
+    this.wake();
+  }
+
+  /** Plays scene `at` by itself, for a line to be heard as it is now. */
+  hearScene(at) { this.player?.playOne(at); }
 
   /**
    * Takes the lines recorded so far, of a reel opened while Peter was still recording it
@@ -928,6 +958,7 @@ export class ReelPlayer {
       this.holdCaption();
     }
     this.showWords(state);
+    this.onLine?.();   // whoever made it may change the line that is shown (line.js)
     if (state.ended && !this.wasEnded) {
       this.live.textContent = this.endLine?.textContent ? `The end. ${this.endLine.textContent}` : 'The end.';
       this.played = false;   // played again, it is counted again
@@ -1024,6 +1055,7 @@ export class ReelPlayer {
   holdCaption() {
     fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
+    const kept = this.locked ? parseFloat(cap.style.minHeight) || 0 : 0;   // no less while a line is typed: the box's own letters come as it opens
     cap.style.minHeight = '';
     cap.classList.remove('time-under');
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
@@ -1067,7 +1099,7 @@ export class ReelPlayer {
     }
     this.time.textContent = time;
     this.title.textContent = now;
-    cap.style.minHeight = `${most}px`;
+    cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 
   /**

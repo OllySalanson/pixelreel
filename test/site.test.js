@@ -2157,6 +2157,15 @@ describe('the names under a reel\'s picture', () => {
   };
   const hold = (r) => (ReelPlayer.prototype.holdCaption.call(r), r);
 
+  it('keep at least the room they had while a line of the reel is typed, and only what they need after', () => {
+    const r = caption('1. A proper cup of tea', ['A proper cup of tea']);
+    r.cap.style.minHeight = '200px';
+    r.locked = true;
+    assert.equal(hold(r).cap.style.minHeight, '200px', 'the letters of the box came as it opened');
+    r.locked = false;
+    assert.equal(hold(r).cap.style.minHeight, '162px');
+  });
+
   it('measure each name beside the time it is shown with, so leaving a full screen, or a reel ending, moves nothing', () => {
     // round 112, 1280 x 800: what was asked for, on one line beside no time while the reel was made, took two beside 0:05 / 0:47
     // once it played; leaving full screen measured it there, and everything under the picture moved down 37 pixels
@@ -3421,7 +3430,7 @@ describe('before the page is drawn', () => {
   // as its reel came, that it does not, and the box dropped from beside the reel to a screen further down
   it('has the player fit wherever that rule says it does, so the page is not drawn one way and then another', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), boots = readFileSync(root('site/js/boot.js'), 'utf8');
-    const rule = /\n@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n {2}\.watch-in \{ --need: ([\d.]+)rem; --snug: clamp\(0px, var\(--need\) \+ var\(--name, 0rem\) - 100svh, ([\d.]+)rem\); --less: clamp\(0rem, \(var\(--need\) \+ 3\.1rem - 100svh\) \* 100, 0\.625rem\); \}\n([\s\S]*?)\n\}/.exec(css);
+    const rule = /\n@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n {2}\.watch-in \{ --need: ([\d.]+)rem; --snug: clamp\(0px, var\(--need\) \+ var\(--name, 0rem\) \+ var\(--row, 0rem\) - 100svh, ([\d.]+)rem\); --less: clamp\(0rem, \(var\(--need\) \+ var\(--row, 0rem\) \+ 3\.1rem - 100svh\) \* 100, 0\.625rem\); \}\n([\s\S]*?)\n\}/.exec(css);
     const [, usual, gives, others] = rule;
     const said = Object.fromEntries([...others.matchAll(/^ {2}html(\S+) \.watch-in \{ --need: ([\d.]+)rem; \}$/gm)].map(([, letters, rem]) => [letters, Number(rem)]));
     assert.equal(Object.keys(said).length, 5);
@@ -3431,10 +3440,15 @@ describe('before the page is drawn', () => {
     };
     // what boot.js asks, in rem of the letters chosen
     const [, least] = /SHORT_REM = ([\d.]+)/.exec(boots), [, spaced] = /dataset\.space === '3' \? ([\d.]+)/.exec(boots), [, dyslexic] = /dataset\.font === 'opendyslexic' \? ([\d.]+)/.exec(boots);
+    const row = Number(/html\[data-made\] \.watch-in \{ --row: ([\d.]+)rem; \}/.exec(others)[1]);
+    assert.equal(row, Number(/ROW_REM = ([\d.]+)/.exec(boots)[1]));
+    assert.match(boots, /\(root\.dataset\.made && root\.dataset\.space > 1 \? ROW_REM : 0\)/);
     for (const font of ['', 'opendyslexic']) {
       for (const space of ['', '2', '3']) {
         const asked = Number(least) + (space === '3' ? Number(spaced) : 0) + (font ? Number(dyslexic) : 0), short = needs(font, space) - asked;
         assert.ok(short >= 0 && short <= Number(gives), `${font || 'the usual letters'}, spacing ${space || 1}: ${short}rem short, of the ${gives} it can give`);
+        const made = short + row - (space > 1 ? row : 0);   // and for whoever made it, who has Change the words there too
+        assert.ok(made >= 0 && made <= Number(gives) + 1e-9, `whoever made it, ${font || 'the usual letters'}, spacing ${space || 1}: ${made}rem short, of the ${gives} it can give`);
       }
     }
     assert.deepEqual([needs('', ''), needs('', '2'), needs('opendyslexic', '2')], [40.1, 40.85, 46.65], 'measured: the player ends 641 pixels down, its frame and all, with 16 pixel letters and its names on one line');
@@ -3468,7 +3482,7 @@ describe('before the page is drawn', () => {
     assert.match(fit, /settle\(fit \?\? least\(keysOver\) \?\? 0\);/, 'and where nothing fits the frame, its buttons in sight');
     // again after any change of its size, in the next frame (told of a change it made itself in the same frame, it would be
     // told of it again), and at once when the letters change
-    assert.match(player, /const fitSoon = \(\) => \{ cancelAnimationFrame\(fitting\); fitting = requestAnimationFrame\(\(\) => this\.fitScreen\(\)\); \};/);
+    assert.match(player, /const fitSoon = \(\) => \{ cancelAnimationFrame\(fitting\); fitting = requestAnimationFrame\(\(\) => \{ if \(!this\.locked\) this\.fitScreen\(\); \}\); \};/, 'but not round a line that is being typed');
     assert.match(player, /this\.placeThen\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);\n {4}new ResizeObserver\(fitSoon\)\.observe\(root\);/);
     assert.match(player, /this\.placeThen\(\); this\.fitScreen\(\); \}\)\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['data-font', 'data-size', 'data-space'\] \}\);/);
   });
@@ -5563,7 +5577,7 @@ describe('the keys of a reel', () => {
   const keyed = ({ playing = true, filling = false, full = true } = {}) => {
     const did = [];
     const r = Object.assign(Object.create(ReelPlayer.prototype), {
-      did, seek: {}, fullKey: full ? {} : null, player: playing === null ? null : {}, toggleSound: () => did.push('sound'),
+      did, seek: {}, held: [], fullKey: full ? {} : null, player: playing === null ? null : {}, toggleSound: () => did.push('sound'),
       root: { classList: { contains: (cls) => cls === 'is-filling' && filling }, contains: (el) => el?.inside === true },
       toggleShown: () => did.push('toggle'), onward: () => did.push('next'), backward: () => did.push('back'), toggleFull: () => did.push('full')
     });
@@ -5582,6 +5596,30 @@ describe('the keys of a reel', () => {
     assert.deepEqual(r.did, ['toggle', 'toggle', 'next', 'back', 'sound', 'full']);
     assert.equal(press(r, 'm').prevented, false);
     assert.equal(press(r, 'x').prevented, false, 'any other key is left as it was');
+  });
+
+  it('are left alone, as its picture and strip are, while a line of the reel is typed', () => {
+    const r = keyed();
+    r.canvas = {};
+    r.lock(true);
+    assert.equal(press(r, ' ').prevented, false);
+    press(r, 'ArrowRight');
+    assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert], [[], true, true, true]);
+    r.lock(false);
+    press(r, 'k');
+    assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert, r.held], [['toggle'], false, false, false, []]);
+  });
+
+  // 23 Dec 2026: measured with the box in it, the player stood up to 112 pixels too tall for a tenth of a second as the box went, and a small laptop's page was laid out another way
+  it('hold the room round a line still while it is typed, and have it measured once, as the box goes', () => {
+    const held = [];
+    const r = { locked: true, player: { state: {} }, show: { reel: { scenes: [{}] } }, takeClips() {}, changed() {}, wake() {}, holdCaption: () => held.push('held') };
+    ReelPlayer.prototype.takeScenes.call(r, [{ say: 'Tuesday' }], []);
+    assert.deepEqual([held, r.show.reel.scenes], [[], [{ say: 'Tuesday' }]]);
+    r.locked = false;
+    ReelPlayer.prototype.takeScenes.call(r, [{ say: 'Monday' }], []);
+    assert.deepEqual(held, ['held']);
+    assert.match(readFileSync(root('site/js/line.js'), 'utf8'), /\n {4}typing\(false\);\n {4}mark\(\);\n {4}player\.fitScreen\(\);/, 'what it says is there by then');
   });
 
   it('leave Space to a button it is on, the bar to its own arrows, and a reel that has not come alone', () => {

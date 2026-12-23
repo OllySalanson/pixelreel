@@ -123,8 +123,8 @@ const money = doorSet && (doorSet.stop !== null || doorSet.pot !== null)
   ? new Money({ stop: doorSet.stop, pot: doorSet.pot, db: doorDb, log, tell: (subject, words) => tellOwner(subject, words) })
   : null;
 const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
-const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
-const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, facts, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
+const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
+const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
@@ -151,6 +151,8 @@ const limits = {
   tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: triesADay, campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
+  // lines changed by whoever made the reel: each is checked and read aloud, about a fifth of a US cent together as a rule (Reels.change)
+  lines: new RateLimit({ perHour: setting('PIXELREEL_LINES_PER_HOUR', 60), perDay: setting('PIXELREEL_LINES_PER_DAY', 2000), tally, name: 'lines' }),
   // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
   refusedChecks: new EachDay({ perDay: REFUSED_CHECKS, counter: tally.counter('refused-checks', DAY) }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor
