@@ -2441,13 +2441,21 @@ says whether one was opened. None holds anybody up: one that cannot go is a line
 | Welcome | They join | Everybody, once: not one closed and opened again |
 | That a month's reels are all made | The last is written, so one that failed is not it (`Door.written`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month; never for an allowance by the day |
 | Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+| Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
 Every one but those to sign in and about money has *Stop these emails*, which stops them as the page it opens, `/stop`, wakes
 (`site/js/stop.js`), with nobody to sign in; a mail program's own Unsubscribe does the same (`POST /account/stop?who=...`, RFC
 8058). What the link carries is the account's id, signed (`stopsOf`): it can only stop them, and never runs out. They are
 ticked again on `/you`.
 
- `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
+**Something new** is a few words in a file (`scripts/news.mjs` says how it is written), and is sent only by hand, never by the service.
+`npm run news -- <file>` sends nothing: it shows the email and says how many would get it. `--to <address>` sends it to that one
+address, to look at, and `--send <how many>` to everybody, but only where that is how many it just said. It is known by its
+file's name, kept with each account that has had it, so one stopped half way, or past the day's room for it, is gone on
+with by running it again. It asks the live service what it runs with by gcloud, and needs the right to read its secrets
+and its accounts. It never shows an address.
+
+`node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
 Cloudflare's test keys, stand-ins for all three companies (each gives any address, or none, checked or not, or says no) and the sign-in emails in its log, for walking it in a browser.
 
 The way in is always in the bar, in words ("Sign in"), and once signed in a person with a tick, its name read aloud "Your

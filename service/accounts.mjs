@@ -229,6 +229,17 @@ export class Accounts {
     throw new Error('the account kept changing while a reel was counted');
   }
 
+  /** Everybody who asked for emails about new things, at an address that is checked, and has not had the one called `name` yet: { id, email } each. */
+  async wanting(name) {
+    const all = await this.db.having('accounts', 'news', ['email', 'unchecked', 'closed', 'to', 'told']);
+    return all.filter(({ data }) => data.news && data.email && !data.unchecked && !data.closed && !data.to && data.told !== name).map(({ id, data }) => ({ id, email: data.email }));
+  }
+
+  /** Account `id` has had the email about something new called `name` (its `told`). */
+  hasHad(id, name) {
+    return this.#change(id, (account) => (account.closed ? null : { ...account, told: name }));
+  }
+
   /** Which emails account `id` is sent, but those it signs in and pays with: about new things (`news`), and as its reels run out (`used`). One not given stays as it is. */
   mails(id, { news, used }) {
     return this.#change(id, ({ news: since, quiet, ...account }) => {
