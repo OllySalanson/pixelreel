@@ -1422,8 +1422,8 @@ describe('the box beside a reel still being made', () => {
     }
   });
 
-  // 23 Dec 2026: at the end of a reel they were sent, Make your own now left Make it 20 pixels under the foot of every iPhone
-  // tried, as the browser brought only the line into sight
+  // 23 Dec 2026: at the end of a reel they were sent, Make your own now left Make it under the foot of every iPhone tried, as
+  // the browser brought only the line into sight
   it('given the keyboard, comes up whole, with Make it and the promises, where they are not all on the screen', async () => {
     const { startNotes } = await import('../site/js/notes.js');
     const { parts, document } = page();

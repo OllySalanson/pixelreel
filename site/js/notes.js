@@ -1406,8 +1406,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     /**
      * Gives the box the keyboard, in sight with what goes with it: its name, Make it and the promises under it. Where they
      * are not all on the screen, the box is brought up until it starts under the bar, clear of the keyboard that comes on a
-     * phone. Left to the browser, an iPhone moved the page only until the line itself was just on the screen, so Make your
-     * own now at the end of a reel somebody was sent left Make it 20 pixels under the screen's foot, on every iPhone tried
+     * phone. Left to the browser, an iPhone moved the page only until the line itself was just on the screen: after Make
+     * your own now, at the end of a reel somebody was sent, Make it was under the screen's foot on every iPhone tried
      * (23 Dec 2026).
      */
     focus() {
