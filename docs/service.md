@@ -2869,6 +2869,19 @@ reel on hard questions about those; and it left the scams wrong, as the writer h
 - **Keeping it true.** `npm run rules` opens the page of every rule in both lists, and says which has gone or no longer has the words its rule was read from. It costs
   nothing. A rule told after it has changed again is worse than none: run it before changing a list, and now and then.
 
+**An emergency, before any reel.** A writer judges what somebody typed (below), but only where there is a reel to write. So the browser looks at
+the words too (`urgentIn` in `site/js/urgent.js`), by plain rules for the same NHS signs, as somebody stops typing and at the press: before any
+limit, on a full day, a paused site or with no internet, and free. It says to call 999 or go to A&E in the box, and over the reel on its own page,
+with the visitor's own country's number where that is certain. It never stops a reel or puts one off, and the sign-up panel, which covers
+a phone, opens over it only once the same words are pressed again. Nothing typed is kept, sent or counted for it: the reel's page is told only the reel's id and the kind, in the tab's own
+storage. Where somebody is ill or hurt and the rules cannot tell how badly, a gentler line comes only once no reel can be made, as no writer will
+look. The rules are English only.
+
+Words are endless and rules are not. On questions written to be hard and never looked at while the rules were made (`held` in
+`test/fixtures/urgent.json`), they miss about one emergency in four, and one in fifteen counting the gentler line; about 2 harmless questions in
+100 are shown the 999 line. `test/urgent.test.js` holds them to that. To add words, take a sign only from `CALL_999`, and tune on `known`, never
+on `held`.
+
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to
 memory: `CALL_999` in `service/emergency.mjs`, each with the page it came from. A sign goes in only from an NHS page, and one the NHS sends to 111
