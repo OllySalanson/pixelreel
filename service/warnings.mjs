@@ -8,7 +8,7 @@
 const SPELT = [[/\bnine nine nine\b/g, '999'], [/\bone one one\b/g, '111'], [/\bone one two\b/g, '112'], [/\bnine one one\b/g, '911'], [/\bone (?:oh|zero) one\b/g, '101'], [/\bone (?:oh|zero) five\b/g, '105'], [/\bone five nine\b/g, '159']];
 
 /** `text` as it is compared: small letters, no curled marks, a number to ring in figures, and "don't", "can't" and "cannot" as "do not" and "can not". */
-const plain = (text) => SPELT.reduce((words, [spelt, number]) => words.replace(spelt, number), String(text ?? '').toLowerCase()).replace(/[\u2018\u2019]/g, '\'').replace(/\bcan(?:no|')t\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not');
+export const plain = (text) => SPELT.reduce((words, [spelt, number]) => words.replace(spelt, number), String(text ?? '').toLowerCase()).replace(/[\u2018\u2019]/g, '\'').replace(/\bcan(?:no|')t\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not');
 
 /** The clauses of `text`, from one stop, comma or dash to the next, each as its words. */
 const clauses = (text) => plain(text).split(/[.,;:!?()]+(?!\d)|\s-\s/).map((clause) => clause.match(/[\p{L}\p{N}&]+(?:[.,'][\p{L}\p{N}]+)*/gu) ?? []).filter((words) => words.length);
