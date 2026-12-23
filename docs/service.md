@@ -2701,6 +2701,13 @@ three times each, it mended 20 times in 33, that first one every time, and in 22
 English. A warning may have a small word put back that it had dropped ("does more harm than"), and no other
 (`wholeAgain` in `service/warnings.mjs`).
 
+**A rule that has ended.** A rule, a right, a punishment, a fee or a limit is told as it is today, and only of the
+places it is so in: England, Wales, Scotland and Northern Ireland each make their own law on councils, homes, health and schools. Both writers are told so, and both looks at the
+facts ask it of every such line, of each part by itself where it says "the UK" or "England and Wales" (`service/rules.mjs`). Asking was not
+enough where the reader remembered the old rule too: a line that said Wales can still jail somebody over council tax (it ended that in April 2019) was caught 2 times in 7, and 6
+in 6 once told the rule. So the ones a reel got wrong are written down there (`RULES_NOW`), each with the page of
+whoever makes the rule. Where a line gives a newer rule than its reader knows, it stays.
+
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to
 memory: `CALL_999` in `service/emergency.mjs`, each with the page it came from. A sign goes in only from an NHS page, and one the NHS sends to 111

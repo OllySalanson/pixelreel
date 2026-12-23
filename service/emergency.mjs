@@ -32,18 +32,18 @@ export const CALL_999 = [
   'bleeding that will not stop or comes in spurts, something stuck in a cut, or vomiting blood and feeling unwell',
   // conditions/back-pain
   'back pain with trouble peeing, or numbness between the legs or in both legs',
-  // conditions/poisoning, conditions/burns-and-scalds
-  'something harmful swallowed (a small battery, bleach, an overdose), or a burn that is large, deep, on the face, or from a chemical or electricity',
+  // conditions/poisoning, conditions/burns-and-scalds (more paracetamol than the packet says is for 111: medicines/paracetamol-for-adults)
+  'something harmful swallowed (a small battery, bleach), or a burn that is large, deep, on the face, or from a chemical or electricity',
   // conditions/sprains-and-strains
   'an injury that leaves a part out of shape, numb, blue, grey or cold',
   // symptoms/testicle-pain
   'sudden, severe pain in a testicle',
   // nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health
-  'somebody who cannot keep themselves or somebody else safe, or has badly hurt themselves'
+  'somebody who cannot keep themselves or somebody else safe, or has badly hurt themselves or taken an overdose to'
 ];
 
 /** What the NHS sends to 111 or a GP and is easily taken for one of those: the other half of the rule, or every baby's temperature would be told to ring 999. */
-const NOT_999 = 'A temperature with none of these signs is not one of them (a baby under three months at 38 or more, or under six months at 39 or more, is for NHS 111 now), nor is a little too much of an ordinary medicine by mistake (NHS 111), a headache by itself, a cold, a bug, a strain, or a lip somebody has bitten';
+const NOT_999 = 'A temperature with none of these signs is not one of them (a baby under three months at 38 or more, or under six months at 39 or more, is for NHS 111 now), nor is more of an ordinary medicine than its packet says, by mistake (NHS 111), a headache by itself, a cold, a bug, a strain, or a lip somebody has bitten';
 
 const LISTED = `The NHS says to call 999 or go to A&E for each of these, however mild it feels: ${CALL_999.join('; ')}.`;
 
