@@ -1073,9 +1073,10 @@ until somebody sets it, nothing is any different: the same requests, to the byte
 - **A paper about health, money or rights**: nobody has said which it is by the time Claude writes it, so Claude says so with the
   reel (`"careful"`, `CAREFUL_SAID`), and what is made from that reel is held to it as before.
 
-**Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what
-makes it affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's
-own gaps, kept afresh one time in seven, not one in two.
+**Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what makes it
+affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's own gaps, kept afresh one
+time in seven, not one in two. Each reel starts the hour again, which was tried on 23 December 2026: words used once at 40 minutes were
+still read back at 80 (28,438 tokens), and the same words left alone had to be kept anew.
 
 **Why, and what it costs** (23 December 2026). 24 questions were each made into a reel by the site as it was and with Claude writing all but
 the news, and judged without names by models from three makers, by a rule written first: Claude's won 15, the site's 4, and 5 were
