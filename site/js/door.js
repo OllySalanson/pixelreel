@@ -47,18 +47,21 @@ export function panelSays(why = '', offer = '') {
 /**
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
  * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
- * others on the account page and the plans, member.mjs); with `none`, and `until` when it holds good no longer; null for an account
- * with no allowance.
+ * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, and `until` when it holds good
+ * no longer; null for an account with no allowance. One who has stopped paying is told when what they paid for ends, and then
+ * (`then`) what a free account gets (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
  */
 export function leftHere(now, at = {}) {
   if (!Number.isInteger(now?.left)) return null;
-  const { left, most, back, period, called = 'Free' } = now, when = backWhen(back, at), today = period === 'day';
+  const { left, most, back, period, called = 'Free' } = now, when = backWhen(back, at), today = period === 'day', stopped = Number.isInteger(now.then), more = stopped ? now.then : most;
+  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: at.zone, day: 'numeric', month: 'long' }).format(back)}.` : '';
   return {
     none: left === 0,
+    paid: period === 'paid',
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
     says: {
-      'reels-left': `${left} left`, refilled: when ? `${most} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
-      'left-count': String(left), 'left-rest': `reel${left === 1 ? '' : 's'} left ${today ? 'today' : 'this month'}.`, 'left-more': when ? `${most} more ${when}.` : '',
+      'reels-left': `${left} left`, refilled: when ? `${more} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
+      'left-count': String(left), 'left-rest': `reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today.' : ' this month.')}`, 'left-more': when && !lasts ? `${more} more ${when}.` : '',
       'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
     }
   };
@@ -407,9 +410,12 @@ export function startDoor() {
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     if (here?.none) root.dataset.left = 'none'; else delete root.dataset.left;
+    if (here?.paid) root.dataset.paid = 'yes'; else delete root.dataset.paid;
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
+  // back from paying, at the box they wanted more reels from (Till.handle): said there, where there is a till
+  if (dialog.dataset.till !== undefined && location.pathname === '/' && /^#paid=/.test(location.hash)) import('./till.js').then(({ paidNow }) => { $('mynotes-says').textContent = paidNow(); });
   // back from a company, signed in there: said to the page, as signing in here is (signedIn), for what it was in the middle of
   const before = seen();
   const first = look();
@@ -645,7 +651,10 @@ export function startDoor() {
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
      * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both.
      */
-    signUp(why = '', { from: opener = null, said = panelSays(why, offer) } = {}) { if (!resume(opener)) open({ said, opener }); },
+    signUp(why = '', { from: opener = null, said = panelSays(why, offer) } = {}) {
+      if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
+      if (!resume(opener)) open({ said, opener });
+    },
     /** Opens the panel for somebody signed in to prove the address a company gave but has not checked (Door.#prove, service/door.mjs), or says why not. */
     async prove({ from: opener = null } = {}) {
       const done = await post('/account/prove').catch(() => null);

@@ -209,7 +209,7 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(given.success_url, `${BASE}/account/plan/back?session={CHECKOUT_SESSION_ID}`);
     assert.equal(await jo.left(), 2, 'nothing yet');
     await stripe.pay(sessionOf(go));
-    assert.equal(await jo.back(`session=${sessionOf(go)}`), '/you#paid=yes');
+    assert.equal(await jo.back(`session=${sessionOf(go)}`), '/#paid=yes', 'to the box they wanted more reels from (fresh eyes 13, 23 Dec 2026)');
     assert.equal(await jo.left(), 3);
     const { pay, plans } = await jo.plans();
     assert.deepEqual([pay.name, pay.price, pay.state, pay.left, new Date(pay.until).toISOString()], ['Small', '£1', 'on', 3, '2027-01-18T12:00:00.000Z']);
@@ -670,8 +670,24 @@ describe('the pages, with the till off and on', () => {
     assert.match(html, /<strong>Free<\/strong> is 2 new reels every month\./);
     assert.match(html, /Your money back, for 14 days/);
     assert.doesNotMatch(html, /\{\{|undefined/);
+    assert.match(page('you', on), /data-left-more><\/span><\/p>\s*<a class="btn btn-gold" id="till-more" href="\/plans">Get more reels<\/a>/, 'the first thing after what is left');
     assert.match(page('you', on), /href="\/plans">See the plans<\/a>/);
+    assert.match(html, /In place of your <span data-plan-most>2<\/span> a <span data-plan-period>month<\/span>\./, 'and not as well as them (fresh eyes 7, 23 Dec 2026)');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
+  });
+
+  // fresh eyes 5, 23 Dec 2026: nothing a visitor signed out could press led to a price
+  it('have the prices a press away, from the foot of every one and from the question of what it costs, its rows whole', () => {
+    const foot = (html) => [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)[1].matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)];
+    for (const name of [...PAGES, 'you', 'plans']) {
+      const links = foot(page(name, on));
+      assert.ok(links.some(([, href, , words]) => href === '/plans' && words === 'Prices'), name);
+      assert.equal(links.filter(([, , only]) => !only.includes('data-in-app')).length % 3, 0, name);
+      if (!['you', 'plans'].includes(name)) assert.deepEqual(foot(page(name, off)), foot(page(name, null)), name);
+    }
+    assert.deepEqual(foot(page('plans', on)).filter(([, , more]) => more.includes('aria-current')).map(([, href]) => href), ['/plans']);
+    assert.match(page('how', on), /in one press\. <a href="\/plans">See the prices<\/a><\/p>/);
+    assert.doesNotMatch(page('how', off), /\/plans/);
   });
 
   it('give the seller\'s address on the terms alone, and keep it out of search from the moment it is there', () => {
