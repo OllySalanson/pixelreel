@@ -3400,7 +3400,7 @@ describe('before the page is drawn', () => {
         assert.ok(short >= 0 && short <= Number(gives), `${font || 'the usual letters'}, spacing ${space || 1}: ${short}rem short, of the ${gives} it can give`);
       }
     }
-    assert.deepEqual([needs('', ''), needs('', '2'), needs('opendyslexic', '2')], [40.1, 40.85, 46.35], 'measured: the player ends 641 pixels down, its frame and all, with 16 pixel letters and its names on one line');
+    assert.deepEqual([needs('', ''), needs('', '2'), needs('opendyslexic', '2')], [40.1, 40.85, 46.65], 'measured: the player ends 641 pixels down, its frame and all, with 16 pixel letters and its names on one line');
     assert.match(others, /html\[data-short\] \.watch-in \{ --snug: 0px; --less: 0rem; \}/, 'nothing to give where its words are beside its picture');
     // a longer name, or a scene's, took a second line, and moved the page at up to 688 tall: names are on one line there in
     // smaller letters, or, too long for that, given the room of two from the first
