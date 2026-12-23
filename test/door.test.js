@@ -845,9 +845,9 @@ describe('Continue with Google', () => {
     assert.equal(sent.searchParams.get('scope'), 'openid email');
     const req = { headers: { cookie: cookie.split(';')[0] } };
     const back = (state = sent.searchParams.get('state')) => new URLSearchParams({ state, code: 'c' });
-    const token = (said) => `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: DAY / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'jo@gmail.com', email_verified: true, ...said })).toString('base64url')}.y`;
+    const token = (said) => `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', sub: '1001', aud: 'client', exp: DAY / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'jo@gmail.com', email_verified: true, ...said })).toString('base64url')}.y`;
     idToken = token({});
-    assert.deepEqual(await google.finish(req, back()), { email: 'jo@gmail.com', back: '/r/abc' });
+    assert.deepEqual(await google.finish(req, back()), { company: 'google', sub: '1001', email: 'jo@gmail.com', checked: true, back: '/r/abc', news: false });
     await assert.rejects(google.finish(req, back('another')), AccountError, 'another trip');
     await assert.rejects(google.finish({ headers: {} }, back()), AccountError, 'no cookie');
     for (const wrong of [{ aud: 'other' }, { nonce: 'other' }, { iss: 'https://evil.example' }, { exp: DAY / 1000 - 1 }, { email_verified: false }]) {
@@ -1882,7 +1882,7 @@ describe('a new reel through the front door', () => {
     const signIn = async (email) => {
       const start = await fetch(`${local}/account/google`, { redirect: 'manual' });
       const sent = new URL(start.headers.get('location'));
-      googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email, email_verified: true })).toString('base64url')}.y`;
+      googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', sub: '1001', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email, email_verified: true })).toString('base64url')}.y`;
       const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { ...at, cookie: cookieOf(start, GOOGLE_COOKIE) } });
       return { to: back.headers.get('location'), cookie: cookieOf(back, 'pixelreel_account') };
     };
@@ -1915,7 +1915,7 @@ describe('a new reel through the front door', () => {
     assert.equal(start.status, 302);
     const sent = new URL(start.headers.get('location'));
     assert.equal(sent.origin, 'https://accounts.google.com');
-    googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'lee@gmail.com', email_verified: true })).toString('base64url')}.y`;
+    googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', sub: '1001', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'lee@gmail.com', email_verified: true })).toString('base64url')}.y`;
     const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, GOOGLE_COOKIE) } });
     assert.equal(back.status, 303);
     assert.equal(back.headers.get('location'), '/r/abc');
@@ -1928,7 +1928,7 @@ describe('a new reel through the front door', () => {
     // outside hunt F3, 18 Dec 2026: Firestore failing, a good sign-in from Google was answered with JSON and a 503
     const start = await fetch(`${local}/account/google?back=%2Fr%2Fabc`, { redirect: 'manual' });
     const sent = new URL(start.headers.get('location'));
-    googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'ash@gmail.com', email_verified: true })).toString('base64url')}.y`;
+    googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', sub: '1001', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'ash@gmail.com', email_verified: true })).toString('base64url')}.y`;
     db.fail = new Error('Firestore did not answer in 8 s');
     try {
       const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, GOOGLE_COOKIE) } });
@@ -1962,7 +1962,7 @@ describe('a new reel through the front door', () => {
     const signIn = async () => {   // with Google, as an address is sent only one sign-in email every half a minute
       const start = await fetch(`${local}/account/google`, { redirect: 'manual' });
       const sent = new URL(start.headers.get('location'));
-      googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'robin@gmail.com', email_verified: true })).toString('base64url')}.y`;
+      googleToken = `x.${Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', sub: '1001', aud: 'client', exp: now / 1000 + 600, nonce: sent.searchParams.get('nonce'), email: 'robin@gmail.com', email_verified: true })).toString('base64url')}.y`;
       const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { ...at, cookie: cookieOf(start, GOOGLE_COOKIE) } });
       return cookieOf(back, 'pixelreel_account');
     };

@@ -2303,6 +2303,26 @@ a yes, bar a gateway that gave up waiting) counts against nothing, while one tha
 line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
 have gone, or a connection's, the panel sends people to Google's button only where there is one, else to come back tomorrow (`noMoreToday`).
 
+**Signing in with a company** (`service/ways.mjs`, with Google's own part in `service/google.mjs`; Facebook and Microsoft
+are built and not yet on the page, 23 Dec 2026). Each is a trip to the company and back in a signed cookie, finished only in
+the browser that began it, within ten minutes, and the service swaps the code itself, so none of a company's scripts run
+here. Each is asked for the email address and nothing else. One that is down, slow or turned down lands back on the page they
+left, in plain words, with the other ways under them (`WayError`).
+
+One address is one account, whichever way its owner proves it is theirs, but only where it is proved. Google says so of every
+address (`email_verified`), and Microsoft of some (`xms_edov`, a claim its app registration must ask for: whoever runs a
+workplace's accounts can write any address in one). Facebook never does. If a written address were enough, anybody could
+write somebody else's in their profile and open their account. So (`Accounts.signInBy`):
+
+- **Checked:** the address's account, made if there is none.
+- **Not checked, and nobody has that address:** an account of their own at one press, kept under the company's name for them
+  (`wayIdOf`) and marked `unchecked`. Its address is only what the company was told, so nothing that matters may be sent there.
+- **Not checked, and the address has an account, or none was given:** they type the number sent to it, once (`createPending`
+  remembers who is asking, in that browser, for half an hour). From then on the company's button opens that account.
+
+Proving the address later (`Accounts.prove`) moves an `unchecked` account into the address's own, with the reels it made this
+month counted there, so two ways in never make two allowances of one person who has proved both.
+
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
 as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
 money that cannot be read is counted from nought against a quarter of the stop and the pot, and with what was last read
