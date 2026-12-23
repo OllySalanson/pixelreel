@@ -6,6 +6,7 @@ import { after, describe, it } from 'node:test';
 import { createBank, fill, placesFilled, readPictures, STAND_IN } from '../service/bank.mjs';
 import { createCritic, freeChecks, mendedReel, PAINTED_IN } from '../service/critic.mjs';
 import { isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
+import { reelMakers } from '../service/makers.mjs';
 import { EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -142,6 +143,21 @@ describe('the free checks', () => {
 
   it('find nothing wrong with the guide\'s own example', () => {
     assert.deepEqual(freeChecks(reel), []);
+  });
+
+  // 23 Dec 2026: the service hands the critic the bank it keeps drawings in, whose find is a promise. From 21 Dec every reel with a labelled
+  // thing on its stage, 124 of 126 looked at, failed in the free checks, before Claude was asked, and nothing said so
+  it('reach Claude with the bank the service really makes, and never stop a look by failing', async () => {
+    const oxen = fill({ format: 'pixelreel/1', title: 'How the alphabet began', scenes: [{ title: 'Ox', caption: 'A is an ox.', say: 'The first letter was a picture of an ox.', picture: { type: 'stage', place: 'plain', things: [{ id: 'ox', is: 'cow', spot: 'left', label: 'Ox' }], moves: [] } }] }, createBank()).raw;
+    const client = standIn([{ faults: [], pictures: [] }, { faults: [], pictures: [] }]);
+    const { critic } = await reelMakers({}, { store: new DiskStore(join(tmp, 'made')), client: () => client });
+    await critic(oxen);
+    assert.equal(client.asked.length, 1, 'Claude is shown its pictures');
+    assert.match(client.asked[0].messages[0].content.at(-1).text, /"ox", drawn as cow, is labelled "Ox", and the picture bank has an ox by that name/);
+    const lines = [], promised = { find: async () => null };
+    await createCritic({ client, bank: promised, log: (line) => lines.push(line) })(oxen);
+    assert.equal(client.asked.length, 2, 'and is still shown them where the free checks fail');
+    assert.match(lines[0], /the free checks failed, so it is looked at without them/);
   });
 });
 
