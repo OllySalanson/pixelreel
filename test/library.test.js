@@ -3,7 +3,8 @@ import { describe, it } from 'node:test';
 import { createKit } from '../src/kit.js';
 import { LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
-import { HAIRS, pictureProblems, SKINS, stageLook } from '../src/pictures.js';
+import { HAIRS, pictureProblems, samePeople, SKINS, stageLook } from '../src/pictures.js';
+import { normalizeReel } from '../src/reel.js';
 import { SPOTS } from '../src/stage.js';
 import { fakeContext } from './fake-canvas.js';
 
@@ -45,6 +46,54 @@ describe('the library', () => {
     assert.equal(stageLook({ id: 'p', is: 'person' }).S, undefined, 'a person is an outline: anyone at all');
     assert.ok(TOPS.includes(stageLook({ id: 'p', is: 'person' }).C), 'in a colour of their own');
     assert.equal(stageLook({ id: 'h', is: 'house' }), null);
+  });
+
+  describe('one person all through a reel (a son with another face when he "Feels better", 23 Dec 2026)', () => {
+    /** The looks, and who they are drawn as, of the people in these scenes, each a list of things. */
+    const cast = (...scenes) => samePeople(scenes.map((things) => ({ type: 'stage', place: 'home', things, moves: [] }))).map((p) => p.things.map((th) => ({ is: th.is, look: stageLook(th) })));
+    const son = (label, more) => ({ id: 'son', is: 'boy', spot: 'left', ...(label ? { label } : {}), ...more });
+
+    it('keeps their look when their label changes, and when they have none', () => {
+      const [[a], [b], [c]] = cast([son('Your son')], [son('Feels better')], [son()]);
+      assert.notDeepEqual(stageLook(son('Your son')), stageLook(son('Feels better')), 'by their labels alone they would differ');
+      assert.deepEqual([b.look, c.look], [a.look, a.look]);
+      const [[d], , [e]] = cast([son('Your son')], [son('You')], [{ ...son('You'), id: 'x' }]);
+      assert.deepEqual(e.look, d.look, 'nor when a scene calls them something else and gives them another id');
+    });
+
+    it('keeps the skin and hair any scene says, and lets each scene say its own clothes', () => {
+      const [[a], [b]] = cast([son('Your son')], [son('Feels better', { skin: 'deep', hair: 'blonde', wears: 'pyjamas' })]);
+      assert.deepEqual([a.look.S, a.look.H], [SKINS.deep, HAIRS.blonde], 'also in the scenes before it');
+      assert.deepEqual([b.look.S, b.look.H], [SKINS.deep, HAIRS.blonde]);
+      assert.ok(SKINS.deep && HAIRS.blonde && b.look.C !== a.look.C, 'with pyjamas on in one');
+      const [[boy], [old]] = cast([son('Sam', { hair: 'ginger' })], [son('Sam, at 80', { is: 'older-man' })]);
+      assert.equal(old.look.H, HAIRS.grey, 'grown old, they are grey');
+      assert.equal(old.look.S, boy.look.S);
+    });
+
+    it('is not a faceless outline in one scene and a woman in another', () => {
+      const you = (is, label = 'You') => ({ id: 'you', is, spot: 'left', label });
+      assert.deepEqual(cast([you('person')], [you('woman')], [you('person', 'Tired')]).map(([x]) => x.is), ['woman', 'woman', 'woman']);
+      assert.deepEqual(cast([you('person')], [you('person', 'Tired')]).map(([x]) => x.is), ['person', 'person'], 'an outline all through stays one');
+      assert.deepEqual(cast([you('person')], [you('woman')], [you('man')]).map(([x]) => x.is), ['person', 'woman', 'man'], 'nor is it guessed who');
+      assert.deepEqual(cast([you('person')], [you('boy')]).map(([x]) => x.is), ['person', 'boy'], 'and a grown-up does not turn into a child');
+    });
+
+    it('leaves two people two people', () => {
+      const looks = (id, is, first, second) => cast([{ id, is, spot: 'left', label: first }], [{ id, is, spot: 'left', label: second }]).map(([x]) => x.look);
+      const own = (is, ...labels) => labels.map((label) => stageLook({ id: 'z', is, label }));
+      assert.deepEqual(looks('anne', 'woman', 'Anne Boleyn', 'Anne of Cleves'), own('woman', 'Anne Boleyn', 'Anne of Cleves'), 'who share a name');
+      for (const id of ['a', 'p1', 'woman', 'crowd']) assert.deepEqual(looks(id, 'woman', 'Voters', 'Critics'), own('woman', 'Voters', 'Critics'), `an id that does not say who: ${id}`);
+      const [, [one, two]] = cast([son('You')], [son('Pupil'), { id: 'you', is: 'boy', spot: 'right', label: 'You' }]);
+      assert.notDeepEqual(one.look, two.look, 'stood in one scene');
+    });
+
+    it('is so when a reel is played', () => {
+      const scene = (label) => ({ title: 'T', caption: 'C', picture: { type: 'stage', place: 'home', things: [son(label)], moves: [{ do: 'cheer', who: 'son', at: 1 }] } });
+      const colours = (raw) => normalizeReel({ title: 'R', scenes: raw }).scenes.map((s) => { const g = fakeContext(), used = new Set(), fill = g.fillRect; g.fillRect = (...box) => { used.add(g.fillStyle); return fill?.apply(g, box); }; s.draw(3, createKit(g)); return [...used].sort(); });
+      const [a, b] = colours([scene('Your son'), scene('Feels better')]);
+      assert.deepEqual(b, a, 'both scenes are drawn in the same colours');
+    });
   });
 
   it('dresses people for what they do, and in everyday clothes otherwise', () => {

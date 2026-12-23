@@ -1455,7 +1455,7 @@ return { ICON_SIZE, ICONS, ICON_GROUPS };
 
 __m['palette.js'] = (() => {
 // The sprite palette: the letters px.sprite() and the ready-made pictures draw with.
-// Its own module so the pictures can check sprite letters without importing the kit.
+// Its own module so the pictures can check sprite letters without importing the kit. And how a sprite is thinned out.
 
 /** Palette letters for px.sprite(). Any other character is used as a CSS colour. */
 const PALETTE = {
@@ -1464,8 +1464,13 @@ const PALETTE = {
   c: '#ebeac5', S: '#c68642', d: '#8d5524'
 };
 
+/** The thresholds of a 4x4 ordered dither, for px.dither() and thinned(). */
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
-return { PALETTE };
+/** The rows of a sprite with some of its letters gone, in an ordered dither: `level` 0 leaves them all, 1 none. */
+const thinned = (rows, level) => rows.map((row, j) => [...row].map((ch, i) => (BAYER[j % 4][i % 4] < level * 16 ? '.' : ch)).join(''));
+
+return { PALETTE, BAYER, thinned };
 })();
 
 __m['library.js'] = (() => {
@@ -6858,7 +6863,7 @@ __m['stage.js'] = (() => {
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
 const { ICONS } = __m['icons.js'];
 const { PEOPLE, personRows, THINGS, WEARS } = __m['library.js'];
-const { PALETTE } = __m['palette.js'];
+const { PALETTE, thinned } = __m['palette.js'];
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -6930,12 +6935,14 @@ const brings = (p, body) => [...p.things.map((th) => th.is), ...p.moves.filter((
  * What a reel's opening title is drawn over: its first stage that is set somewhere, just as that scene opens, or null if it has
  * none. What comes in later is left out, and what hangs in the sky, where the title's words are; its labels are not drawn
  * (`shade`, drawStage), but kept, as who somebody is goes by theirs. So the words lift and the story starts where it stood.
+ * It `opens`: they come on one after another (ENTERS), its people breathe, and the place slips by behind them (GLIDE), as a first picture in which nothing moved for 4 to 6
+ * seconds was taken for one that had stuck (10 reels of 12, 23 Dec 2026).
  */
 function openingStage(scenes) {
   const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
-  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [] };
+  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [], opens: true };
 }
 
 /** The spots a thing can stand in, left to right, and their middles. */
@@ -7302,9 +7309,10 @@ const placeRuns = new WeakMap();
 
 /**
  * Draws a place the reel brings (isPlaceDrawing) to fill the picture, one rectangle for each
- * run of a colour along a row rather than one a pixel, as it is drawn every frame.
+ * run of a colour along a row rather than one a pixel, as it is drawn every frame. Given a
+ * `strip` ([from, to] across the picture), only what reaches into that is drawn.
  */
-function ownPlace(px, d) {
+function ownPlace(px, d, strip = [-Infinity, Infinity]) {
   if (!placeRuns.has(d)) {
     const runs = [], { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
     d.rows.forEach((row, j) => {
@@ -7317,16 +7325,16 @@ function ownPlace(px, d) {
     });
     placeRuns.set(d, runs);
   }
-  for (const [c, x, y, w] of placeRuns.get(d)) px.rect(c, x, y, w, PLACE_SIZE.scale);
+  for (const [c, x, y, w] of placeRuns.get(d)) if (x < strip[1] && x + w > strip[0]) px.rect(c, x, y, w, PLACE_SIZE.scale);
 }
 
 /**
  * Draws the place `kind` behind the things: one of PLACES, or one of the reel's own drawings
  * (`drawn`) that is a place. `moon` or `sun` false leaves the sky's own out, for a reel that brings one (SKY).
  */
-function place(t, px, kind, { moon = true, sun = true, drawn = {} } = {}) {
+function place(t, px, kind, { moon = true, sun = true, drawn = {}, strip } = {}) {
   const { W, H } = px;
-  if (Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind])) ownPlace(px, drawn[kind]);
+  if (Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind])) ownPlace(px, drawn[kind], strip);
   else if (kind === 'night') {
     px.sky('#0b1220', '#2f5d8a'); px.stars(t); if (moon) px.moon(284, 24);
     px.hills('#1f3b5e', GROUND + 4, 22, 0, 2);
@@ -7539,6 +7547,39 @@ const easeOut = (k) => 1 - (1 - k) ** 2;
 /** A number for a thing's id, so what happens to it is scattered its own way. */
 const seedOf = (id) => [...String(id)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 
+/** How long after the one before it each thing comes on, in seconds, in the picture a reel opens on. */
+const ENTERS = 0.8;
+/**
+ * How the picture a reel opens on goes slowly by, as from a camera moved along: over so many seconds
+ * what stands in it goes this far, in picture pixels, or as far as the picture's edge lets it, and the
+ * place behind it, further off, `far` as much (all of `alone`, with nothing standing there).
+ */
+const GLIDE = { takes: 10, things: 36, far: 0.4, alone: 14 };
+/**
+ * Which way that is: -1 left, 1 right. The place is drawn over itself, so the strip it uncovers at one edge shows
+ * that edge again: the way that shows least of a join (a bath's end would show twice), or else the way with the most room.
+ */
+function glideTo(kind, drawn, room) {
+  const rows = Object.hasOwn(PLACES, kind) ? null : (kind?.rows ?? drawn?.[kind]?.rows), strip = 5;
+  const join = (seen) => (rows ? rows.filter(seen).length : 0);
+  const left = join((r) => r.at(-1) !== r.at(-strip)), right = join((r) => r[0] !== r[strip - 1]);
+  return left === right ? (room.left >= room.right ? -1 : 1) : left < right ? -1 : 1;
+}
+/** How far along that picture is at time t, in picture pixels: its `place`, and the `things` in front. */
+function gliding(t, kind, things, drawn) {
+  const all = [...things.values()], room = { left: Math.min(...all.map((th) => th.x - th.w / 2)) - 2, right: 318 - Math.max(...all.map((th) => th.x + th.w / 2)) };
+  const dir = glideTo(kind, drawn, room), far = all.length ? Math.max(0, Math.min(GLIDE.things, dir < 0 ? room.left : room.right)) : GLIDE.alone / GLIDE.far;
+  const gone = dir * far * clamp01(t / GLIDE.takes);
+  return { place: Math.round(gone * GLIDE.far), things: Math.round(gone) };
+}
+/** How long a person's breath takes, in and out, in seconds: slow, as it goes with any subject, a sad one too. */
+const BREATH = 2.4;
+/** A person's rows as they breathe out: head and shoulders a row lower, over the waist, and their feet where they were. */
+function breathedOut(rows) {
+  const waist = Math.round(rows.length * 0.55);
+  return ['', ...rows.slice(0, waist), ...rows.slice(waist + 1)];
+}
+
 /** How long each event takes, in seconds. */
 const LASTS = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6, tremble: 0.25, turn: 1.35 };
 /** A round of a fight: they draw back, rush, clash and spring back, and stand a moment before the next. */
@@ -7588,6 +7629,27 @@ const isBrought = (th, drawn) => th.rows !== undefined || Object.hasOwn(drawn ??
  */
 const turnedTo = (th, other, drawn) => (isSomeone(th) || other.x === th.x ? undefined : isBrought(th, drawn) === other.x > th.x);
 
+/** Whether a drawing is the same on both sides, as what faces us is, or is seen from above: it faces neither left nor right. */
+function sameBothSides(rows) {
+  const cols = Math.max(...rows.map((r) => r.length));
+  let same = 0, all = 0;
+  for (const r of rows) for (let i = 0; i < r.length; i++) if (r[i] !== '.' && r[i] !== ' ') { all++; if (r[cols - 1 - i] === r[i]) same++; }
+  return same / all > 0.8;
+}
+
+/** What goes up on its own fire and smoke, by the words of its name; anything else that lifts off has neither (a cat that jumped had a rocket's flames under it, and so did two ducks, 23 Dec 2026). */
+const ON_FIRE = ['rocket', 'rockets', 'missile', 'shuttle', 'spaceship', 'spacecraft', 'starship', 'soyuz', 'capsule', 'lander', 'booster', 'jet', 'firework', 'fireworks'];
+/** And what leaves a little smoke behind it as it goes: whatever has an engine, and no bird. */
+const HAS_ENGINE = [...ON_FIRE, ...GOES, 'aeroplane', 'airplane', 'airliner', 'aircraft', 'biplane', 'seaplane', 'bomber', 'concorde', 'coach', 'lorry', 'truck', 'submarine'];
+/**
+ * How thing `th` lifts off: a wide one forward and then up, as a plane does; a tall one straight up on
+ * its fire, or springing up and away the way it faces. `dir` is that way: 1 right, -1 left, 0 neither.
+ */
+function liftOff(th, drawn) {
+  const wide = th.w > th.h * 1.3, fire = !wide && calledOneOf(th, ON_FIRE), upright = !wide && (fire || isSomeone(th) || sameBothSides(th.drawing.rows));
+  return { wide, fire, dir: upright ? 0 : isBrought(th, drawn) === isFlipped(th) ? 1 : -1, rumble: fire ? LASTS.rumble : 0.2 };
+}
+
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
 const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
 
@@ -7620,11 +7682,11 @@ const eatenOf = (m, things) => (m.what !== m.who && things.get(m.what)) || [...t
  * Held `still`, what is only plain part of the way through is held there (HELD).
  */
 function layout(t, p, times, drawn, still = false) {
-  const things = new Map();
+  const things = new Map(), opens = p.opens === true && !still;
   p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: 0, gone: Infinity, walking: false, events: [] });
+    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: opens ? index * ENTERS : 0, breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
   });
   p.moves.forEach((m, i) => {
     const at = times[i];
@@ -7668,7 +7730,7 @@ function layout(t, p, times, drawn, still = false) {
     if (grows) th.grows = grows.at;
   }
   makeRoom(things);
-  for (const th of things.values()) th.pose = pose(t, th, things, still);
+  for (const th of things.values()) th.pose = pose(t, th, things, drawn, still);
   for (const th of things.values()) if (th.orbits) orbiting(t, th, things, still);
   p.moves.forEach((m, i) => {
     if (m.do !== 'pour' || !things.has(m.from) || !things.has(m.to) || m.from === m.to) return;
@@ -7729,7 +7791,7 @@ function turnInto(th, m, k, since, things, drawn) {
  * (broken, 0 to 1, or null), whether it is shaking, and whether it is seen at all, and its label.
  * Where a fight, a pour or an orbit takes it somewhere, `goes` is how far, for the badge, glow or steam on it to go too.
  */
-function pose(t, th, things, still = false) {
+function pose(t, th, things, drawn, still = false) {
   const out = { dx: 0, dy: 0, k: 1, angle: 0, broken: null, shaking: false, shown: true, labelled: true };
   const f = Math.floor(t * 30), jitter = (amp, salt = 0) => Math.round((noise(f * 7 + th.index * 13 + salt) * 2 - 1) * amp);
   for (const e of th.events) {
@@ -7745,15 +7807,17 @@ function pose(t, th, things, still = false) {
       out.k *= 1 - k * k * (th.stays ? 1 - STAYS / th.sc : 1);
       if (k >= 1 && !th.stays) { out.shown = false; out.labelled = false; }
     } else if (e.do === 'launch') {
-      const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : LASTS.rumble);
+      const { wide, dir, rumble } = liftOff(th, drawn), climb = since - rumble;
       if (climb < 0) { out.dx += jitter(1); continue; }
       out.labelled = false;
       const k = climb / LASTS.climb;
-      if (plane) {
-        const dir = th.flip ? -1 : 1;
+      if (wide) {
         out.dx += Math.round(dir * k * k * 220);
         out.dy -= Math.round(Math.max(0, k - 0.25) ** 2 * 2.2 * (th.feet + 20));
-      } else out.dy -= Math.round(k * k * (th.feet + 30));
+      } else {
+        out.dy -= Math.round(k * k * (th.feet + 30));
+        out.dx += Math.round(dir * k * 90);
+      }
       if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
     } else if (e.do === 'break') {
       out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
@@ -7851,9 +7915,7 @@ function mouthOf(th) {
     return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
   }
   const filled = (i, j) => rows[j]?.[i] !== undefined && rows[j][i] !== '.' && rows[j][i] !== ' ';
-  let same = 0, all = 0;
-  rows.forEach((r, j) => { for (let i = 0; i < cols; i++) if (filled(i, j)) { all++; if (rows[j][cols - 1 - i] === r[i]) same++; } });
-  if (same / all > 0.8) return { ...at((cols - 1) / 2, Math.round(rows.length * 0.55)), side: toMiddle, face: false };
+  if (sameBothSides(rows)) return { ...at((cols - 1) / 2, Math.round(rows.length * 0.55)), side: toMiddle, face: false };
   const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [[...r].findIndex((_, i) => filled(i, j)), j]).filter(([i]) => i >= 0);
   const first = Math.min(...forward.map(([i]) => i)), level = forward.filter(([i]) => i <= first + 1).map(([, j]) => j);
   return { ...at(first, Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip ? 1 : -1, face: false };
@@ -8394,15 +8456,17 @@ function drawThing(t, px, th, look, index) {
   const x = Math.round(th.x - th.w / 2) + pz.dx, y = th.top + drop + bob + pz.dy;
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
   const shadow = Math.round((th.w - 8) * Math.min(1, pz.k));
-  if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && shadow > 0 && pz.broken === null) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
+  if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && shadow > 0 && pz.broken === null && fade < 0.5) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
   if (th.is === 'reelie') {
     const r = Math.round(th.w / 2) - 1, at = Math.round(th.x) + pz.dx, feet = th.feet + drop + bob + pz.dy;
-    if (pz.k === 1) reelie(px, at, feet, r, t, true);
-    else px.zoom(pz.k, at, th.up ? feet - r : feet, () => reelie(px, at, feet, r, t, true));
+    if (pz.k === 1 && !fade) reelie(px, at, feet, r, t, true);
+    else px.zoom(pz.k * (1 - fade), at, th.up ? feet - r : feet, () => reelie(px, at, feet, r, t, true));
   } else {
-    const drawing = th.drawing, own = th.rows ? null : look(th.look ?? th, index), flip = pz.flip ?? isFlipped(th);
+    // one that leaves goes a pixel at a time, with nothing painted over what is behind it
+    const thin = (rows) => (fade && rows ? thinned(rows, fade) : rows), out = th.breathes && (t / BREATH + index * 0.37) % 1 > 0.5;
+    const drawing = fade ? { ...th.drawing, rows: thin(th.drawing.rows) } : out ? { ...th.drawing, rows: breathedOut(th.drawing.rows) } : th.drawing, posed = thin(pz.rows) ?? drawing.rows, own = th.rows ? null : look(th.look ?? th, index), flip = pz.flip ?? isFlipped(th);
     const coloursOf = (d, looks) => (looks || d.colours ? { ...d.colours, ...looks } : null), colours = coloursOf(drawing, own);
-    const whole = (dx, dy) => px.sprite(pz.rows ?? drawing.rows, x + dx, y + dy, th.sc, flip, colours);
+    const whole = (dx, dy) => px.sprite(posed, x + dx, y + dy, th.sc, flip, colours);
     if (th.was && th.was.k < 1) {
       if (th.was.drawing) turning(px, th, x, y, flip, { rows: th.was.drawing.rows, colours: coloursOf(th.was.drawing, th.was.look.rows ? null : look(th.was.look, index)) }, { rows: drawing.rows, colours });
       else if (th.was.k < 0.5) reelie(px, Math.round(th.x) + pz.dx, y + th.h, Math.round(th.was.w / 2) - 1, t, false);
@@ -8410,18 +8474,17 @@ function drawThing(t, px, th, look, index) {
     } else if (pz.broken !== null) breaking(px, th, pz.broken, x, y, whole, colours, flip);
     else if (th.stays && !pz.angle && Math.abs(pz.k - STAYS / th.sc) < 1e-6) {
       // shrunk, and staying: whole letters again, so it is as crisp as it was
-      px.sprite(pz.rows ?? drawing.rows, x + Math.round((th.w * (1 - pz.k)) / 2), y + Math.round((th.h * (1 - pz.k)) / (th.up ? 2 : 1)), STAYS, flip, colours);
+      px.sprite(posed, x + Math.round((th.w * (1 - pz.k)) / 2), y + Math.round((th.h * (1 - pz.k)) / (th.up ? 2 : 1)), STAYS, flip, colours);
     } else if (pz.k !== 1 || pz.angle) {
       // grows and shrinks from its feet (or its middle, up in the air, or going round something); turns about its middle
       const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up || pz.middle === true;
-      warped(px, pz.rows ?? drawing.rows, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
+      warped(px, posed, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
     } else if (pz.lean) {
       // leaning into a fight, or back from one: each row of it a letter or two further over, the higher it is
       const rows = drawing.rows.length;
       drawing.rows.forEach((row, j) => px.sprite([row], x + Math.round(pz.lean * (1 - (j + 1) / rows)) * th.sc, y + j * th.sc, th.sc, flip, colours));
     } else whole(0, 0);
   }
-  if (fade > 0) px.dither('#13203a', x - 2, y - 2, th.w + 4, th.h + 4, fade);
 }
 
 
@@ -8503,18 +8566,18 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
       }
     }
     if (m.do === 'launch' && behind && th.pose.shown !== false) {
-      const plane = th.w > th.h * 1.3, climbing = since > (plane ? 0.2 : LASTS.rumble), seed = seedOf(th.id);
-      if (!plane) {
+      const { wide, fire, dir, rumble } = liftOff(th, drawn), climbing = since > rumble, seed = seedOf(th.id);
+      if (fire) {
         // smoke billowing out along the ground (not where it starts up in the sky), then a trail behind it
         if (!th.up) for (let n = 0; n < 8; n++) {
           const k = clamp01(since / 1.2), side = n % 2 ? 1 : -1, spread = (8 + n * 5) * k;
           puff(px, Math.round(th.x + side * spread), th.feet - 4 - (n % 3) * 3, Math.round(4 + 5 * k), clamp01(1 - (since - 2.2) / 1.6));
         }
         if (climbing) for (let n = 0; n < 6; n++) puff(px, Math.round(th.x + Math.sin(n * 2 + seed) * 3), Math.round(th.feet + th.pose.dy + n * 12), 4 + n, clamp01(1 - (since - 1.2 - n * 0.15) / 1.8));
-      } else if (climbing) for (let n = 0; n < 4; n++) puff(px, Math.round(x + (th.flip ? th.w + n * 6 : -n * 6)), Math.round(y + th.h * 0.6 + n * 2), 2 + n, clamp01(0.9 - n * 0.2));
+      } else if (climbing && wide && calledOneOf(th, HAS_ENGINE)) for (let n = 0; n < 4; n++) puff(px, Math.round(x + (dir < 0 ? th.w + n * 6 : -n * 6)), Math.round(y + th.h * 0.6 + n * 2), 2 + n, clamp01(0.9 - n * 0.2));
     }
     if (behind) return;
-    if (m.do === 'launch' && th.pose.shown !== false && th.w <= th.h * 1.3) {
+    if (m.do === 'launch' && th.pose.shown !== false && liftOff(th, drawn).fire) {
       // its fire, under it
       const flick = 0.75 + 0.25 * Math.sin(t * 31), long = Math.round((since < LASTS.rumble ? 10 : 26) * flick), fx = Math.round(th.x) + th.pose.dx, fy = th.feet + th.pose.dy - 2;
       const half = Math.max(4, Math.round(th.w / 6));
@@ -8675,8 +8738,20 @@ function plateAt(px, th, w, h, rise, things) {
   return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.feet + 14 };
 }
 
-/** The number a count shows: money to the penny (£14.50), and anything else as it was given (38.5 C). */
-const countSays = ({ before = '', to, after = '' }) => `${before}${!Number.isInteger(to) && /[£$€]|pound|dollar|euro/i.test(before + after) ? to.toFixed(2) : to}${after}`;
+const MONEY = /[£$€¥₹₦₩₱]|pound|dollar|euro|rupee|naira|^\s*(rs|r|n|kr)\.?\s*$/i;
+/** Whether a count may be a year, which has no comma: 1863, or 1066 AD, but not £1,863 or 1,912 kWh. */
+const maybeYear = ({ before = '', to, after = '' }) => Number.isInteger(to) && to >= 1000 && to < 3000 && !MONEY.test(before) && /^\s*((ad|bc|bce|ce)\b.*)?$/i.test(after);
+/**
+ * The number a count shows: money to the penny (£14.50), and anything else as it was given (38.5 C).
+ * Its thousands are marked as the words it is cued by mark them (£12,570, or 12.570 in German), as
+ * the captions and labels beside it are, or else with a comma (£12570 was hard to read, 23 Dec 2026).
+ */
+function countSays(m) {
+  const { before = '', to, after = '', cue = '' } = m, said = !Number.isInteger(to) && (MONEY.test(before) || MONEY.test(after)) ? to.toFixed(2) : String(to);
+  const marked = (String(cue).match(/\d{1,3}([.,'\u2019\u00a0\u202f ]\d{3})+(?!\d)([.,]\d+)?/g) ?? []).find((number) => number.replace(/\D/g, '') === said.replace(/\D/g, ''));
+  if (marked) return `${before}${to < 0 ? '-' : ''}${marked}${after}`;
+  return before + (maybeYear(m) || !/^-?\d+(\.\d+)?$/.test(said) ? said : said.replace(/^-?\d+/, (whole) => whole.replace(/\B(?=(\d{3})+$)/g, ','))) + after;
+}
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
 function flying(t, px, m, a, b, at, wall, drawn) {
@@ -8702,7 +8777,10 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
   // a moon or a sun of the reel's own takes the sky's place, so there are never two
-  place(t, px, p.place, { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn });
+  const sky = { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide = p.opens && !still ? gliding(t, p.place, things, drawn) : null, by = glide?.place ?? 0;
+  // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
+  if (by) { place(t, px, p.place, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => place(t, px, p.place, sky)); }
+  else place(t, px, p.place, sky);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
 
   // behind the things: streams and waves
@@ -8737,7 +8815,9 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   // behind the things: a glow, puffs rising, a launch's smoke
   drawEvents(t, px, p, times, things, true, drawn);
   drawDeeds(t, px, p, times, things, true, { look, drawn, still });
-  for (const th of inDepth([...things.values()])) drawThing(t, px, th, look, th.index);
+  const cast = () => { for (const th of inDepth([...things.values()])) drawThing(t, px, th, look, th.index); };
+  if (glide) px.shift(glide.things, 0, cast);
+  else cast();
   // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars, a stream, a meal
   drawEvents(t, px, p, times, things, false, drawn);
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
@@ -8809,7 +8889,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, countSays, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -9292,23 +9372,83 @@ function sprite(t, px, p) {
   if (p.label && t >= 0.9) px.sign(p.label, W / 2, H - 30, fit(px, p.label, 16, W - 40), GOLD);
 }
 
+/** What a person's look is chosen from when nothing else is known of them: their label, or their id. */
+const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
+
+const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
+/** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
+const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
+/** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
+const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
+const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
+
+/** The words of a label that start with a capital, as a name's do, in small letters. */
+const namesIn = (label) => new Set((String(label ?? '').match(/\p{Lu}[\p{L}'-]*/gu) ?? []).map((word) => word.toLowerCase()));
+
+/** Whether labels `a` and `b` name two people who share the name their id is: Anne Boleyn and Anne of Cleves, both `anne`. */
+function namesake(id, a, b) {
+  const shared = lettersOf(id), [x, y] = [namesIn(a), namesIn(b)];
+  return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
+}
+
+/**
+ * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
+ * they are all through: the same label, or the same id where it tells who (tellsWho), is the
+ * same person, whatever else a scene calls them. They keep the look they were first seen in,
+ * with any skin and hair a scene says, and are not a faceless outline in one scene and a woman
+ * in another. A label changes with what is said, and a look chosen from it alone gave "Your son"
+ * another face and another shirt when he was "Feels better" (23 December 2026). Clothes a scene
+ * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
+ */
+function samePeople(pictures) {
+  const byLabel = new Map(), byId = new Map();
+  const cast = pictures.map((p) => {
+    if (p?.type !== 'stage') return [];
+    const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
+    const here = new Set(labels.map((label) => byLabel.get(label)));   // whoever is here by their label is them, before anybody is by their id
+    return p.things.map((th, j) => {
+      if (!Object.hasOwn(PEOPLE, th.is)) return null;
+      const label = labels[j], first = tellsWho(th.id) ? byId.get(th.id) : undefined;
+      let who = byLabel.get(label) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
+      who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
+      here.add(who);
+      if (label && !byLabel.has(label)) byLabel.set(label, who);
+      if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
+      who.skin ??= th.skin;
+      who.hair ??= th.hair;
+      if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
+      return who;
+    });
+  });
+  return pictures.map((p, i) => (!cast[i].some(Boolean) ? p : {
+    ...p,
+    things: p.things.map((th, j) => {
+      const who = cast[i][j];
+      if (!who) return th;
+      const [kind] = who.kinds, seen = PEOPLE[th.is].outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : th.is;
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
+    })
+  }));
+}
+
 /**
  * The colours a person on a stage is drawn in: the skin and hair the reel says, or a look of
- * their own chosen from their label (or their id), so the same person looks the same in every
- * scene and nobody is one colour by default; an older person has grey hair unless told. Their
+ * their own chosen from what they are known by (`known`, from samePeople), or else their label (or
+ * their id), so the same person looks the same in every scene and nobody is one colour by
+ * default; an older person has grey hair unless told. Their
  * top and trousers say what they wear, or are their own everyday ones. Null for a thing that is
  * not a person.
  */
 function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
-  const h = hash(String(th.label ?? th.id ?? th.is).trim().toLowerCase()), wears = outfitOn(th.is, th.wears);
+  const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const skin = th.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
-  return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
+  const skin = th.skin ?? th.known?.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
+  return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
 /** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
@@ -9452,7 +9592,7 @@ function noSignal(t, px) {
   px.sign('Have you tried turning it off and on again?', W / 2, 82, 12, NIGHT, CREAM);
 }
 
-return { titleFoot, highlight, PERSON_ICONS, SKINS, HAIRS, personLook, TABLE_MAX, stageLook, PICTURES, ICON_NAMES, SPRITE_MAX, pictureProblems, drawPicture, noSignal };
+return { titleFoot, highlight, PERSON_ICONS, SKINS, HAIRS, personLook, TABLE_MAX, samePeople, stageLook, PICTURES, ICON_NAMES, SPRITE_MAX, pictureProblems, drawPicture, noSignal };
 })();
 
 __m['transitions.js'] = (() => {
@@ -9767,7 +9907,7 @@ return { WORDS, APP_WORDS, LANG_CODES, languageNamed, wordsFor, filled };
 __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-const { drawPicture, pictureProblems } = __m['pictures.js'];
+const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
 const { drawingsProblems, openingStage } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
@@ -9835,7 +9975,7 @@ function normalizeReel(raw, { base = '' } = {}) {
     if (!wrong.length) Object.assign(drawn, raw.drawings);
   }
 
-  const scenes = [];
+  const scenes = [], shown = [];   // each scene's picture as it is drawn, once the whole reel is known to be right
   if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) {
     problems.push('scenes: give the reel at least one scene');
   } else {
@@ -9852,7 +9992,7 @@ function normalizeReel(raw, { base = '' } = {}) {
       if (s.picture !== undefined) {
         const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images), drawn);
         for (const p of wrong) problems.push(`${where}: ${p}`);
-        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px, drawn);
+        if (!wrong.length) draw = (t, px) => drawPicture(shown[i], t, px, drawn);
       }
       scenes.push({
         title: s.title,
@@ -9866,6 +10006,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
+  shown.push(...samePeople(raw.scenes.map((s) => s.picture)));
   const opening = openingOf(raw);
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
