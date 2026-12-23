@@ -103,7 +103,7 @@ export function writerOf(writer) {
 }
 
 /** A model as the summary calls it: "Claude Sonnet", "Muse Ember"; any other by its own id. */
-export const writerName = (model) => ({ 'claude-sonnet-5-5': 'Claude Sonnet', 'claude-haiku-5-5': 'Claude Haiku', 'claude-opus-5-5': 'Claude Opus', 'claude-fable-5-2': 'Claude Fable', 'meta/muse-ember-1.1': 'Muse Ember' })[model] ?? model;
+export const writerName = (model) => ({ 'claude-sonnet-5-6': 'Claude Sonnet', 'claude-sonnet-5-5': 'Claude Sonnet', 'claude-haiku-5-5': 'Claude Haiku', 'claude-opus-5-5': 'Claude Opus', 'claude-fable-5-2': 'Claude Fable', 'meta/muse-ember-1.1': 'Muse Ember' })[model] ?? model;
 
 /**
  * Who wrote the reels of `entries`, for a day's summary: { reels, cents, handed, by }, how many reels say who wrote them,

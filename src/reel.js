@@ -1,6 +1,6 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-import { drawPicture, pictureProblems } from './pictures.js';
+import { drawPicture, pictureProblems, samePeople } from './pictures.js';
 import { drawingsProblems, openingStage } from './stage.js';
 import { TRANSITIONS } from './transitions.js';
 import { LANG_CODES, languageNamed } from './words.js';
@@ -68,7 +68,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
     if (!wrong.length) Object.assign(drawn, raw.drawings);
   }
 
-  const scenes = [];
+  const scenes = [], shown = [];   // each scene's picture as it is drawn, once the whole reel is known to be right
   if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) {
     problems.push('scenes: give the reel at least one scene');
   } else {
@@ -85,7 +85,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
       if (s.picture !== undefined) {
         const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images), drawn);
         for (const p of wrong) problems.push(`${where}: ${p}`);
-        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px, drawn);
+        if (!wrong.length) draw = (t, px) => drawPicture(shown[i], t, px, drawn);
       }
       scenes.push({
         title: s.title,
@@ -99,6 +99,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
+  shown.push(...samePeople(raw.scenes.map((s) => s.picture)));
   const opening = openingOf(raw);
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {

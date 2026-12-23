@@ -70,11 +70,11 @@ export async function ask(paid, { run = gcloud, fetch = globalThis.fetch, now = 
   return warning ? { warning } : {};
 }
 
-/** How many times the live service logged being turned away by each service since `since`: { Claude: 3 }. */
+/** How many times the live service logged being turned away by each service since `since`, and when it last was: { Claude: { times: 3, last: '2026-12-22T13:40:00Z' } }. */
 export function refusals({ since, run = gcloud }) {
   const filter = `resource.type="cloud_run_revision" AND resource.labels.service_name="pixelreel" AND timestamp>="${since}" AND textPayload=~"(?i)(${PAID.map((paid) => paid.logged.source).join('|')})"`;
-  const lines = JSON.parse(run(['logging', 'read', filter, '--limit=200', '--format=json(textPayload)']) || '[]').map((entry) => String(entry.textPayload ?? ''));
-  return Object.fromEntries(PAID.map((paid) => [paid.name, lines.filter((line) => paid.logged.test(line)).length]).filter(([, n]) => n));
+  const lines = JSON.parse(run(['logging', 'read', filter, '--limit=200', '--order=desc', '--format=json(textPayload,timestamp)']) || '[]');
+  return Object.fromEntries(PAID.map((paid) => [paid.name, lines.filter((line) => paid.logged.test(String(line.textPayload ?? '')))]).filter(([, seen]) => seen.length).map(([name, seen]) => [name, { times: seen.length, last: seen[0].timestamp ?? null }]));
 }
 
 /** Looks at everything: [{ name, line, bad, refused, unasked }], a line for each service in plain words, `bad` where somebody should see to it, and `refused` where the key itself is. */
@@ -83,8 +83,8 @@ export async function look({ since, run = gcloud, fetch = globalThis.fetch, now 
   try { logged = refusals({ since, run }); } catch { unread = true; }
   const all = [];
   for (const paid of PAID) {
-    const so = await ask(paid, { run, fetch, now }), times = logged[paid.name] ?? 0;
-    const seen = times ? `, and turned the live site away ${times === 200 ? 'at least ' : ''}${times} ${times === 1 ? 'time' : 'times'} since ${since.slice(0, 16).replace('T', ' ')} UTC` : '';
+    const so = await ask(paid, { run, fetch, now }), { times = 0, last = null } = logged[paid.name] ?? {};
+    const seen = times ? `, and turned the live site away ${times === 200 ? 'at least ' : ''}${times} ${times === 1 ? 'time' : 'times'} since ${since.slice(0, 16).replace('T', ' ')} UTC${last ? `, the last at ${last.slice(0, 16).replace('T', ' ')}` : ''}` : '';   // the last, as a key changed since then is not to blame
     if (so.refused) all.push({ name: paid.name, bad: true, refused: true, line: `${paid.name} REFUSES our key (${so.refused})${seen}: ${paid.without}. It wants a new key` });
     else if (times) all.push({ name: paid.name, bad: true, line: `${paid.name} ${so.unasked ? 'could not be asked' : 'takes our key'}${seen}: look at its credit and its spending limit. Meanwhile ${paid.without}` });
     else if (so.warning) all.push({ name: paid.name, bad: true, line: `${paid.name} takes our key, but ${so.warning}` });
