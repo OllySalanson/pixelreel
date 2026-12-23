@@ -761,6 +761,23 @@ email in its outbox (`npm run bottles -- outbox`); its log says which when it st
    secret `pixelreel-resend-webhook` the same way, given to the service as
    `--update-secrets PIXELREEL_RESEND_WEBHOOK_SECRET=pixelreel-resend-webhook:latest`.
 
+To have what people write to hello@pixelreel.pro passed on to an inbox elsewhere ([service.md](service.md#email-to-hello)):
+
+1. In Resend, open the domain and switch on **Receiving**. Add the MX record it shows, on the domain's bare name, where its DNS
+   is kept. It must be the only MX record there, or the one with the lowest number.
+2. Under API Keys, make a second key, with **Full access**: the one that may only send cannot read what arrives.
+3. Under Webhooks, add `https://pixelreel.pro/hello/resend` for `email.received` only, and copy its signing secret.
+4. Keep the three as secrets, each pasted at the prompt as above: `pixelreel-hello-key`, `pixelreel-hello-hook` and `pixelreel-hello-to`
+   (the address it goes on to), each with `roles/secretmanager.secretAccessor` for the service's account. Then:
+
+   ```sh
+   gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+     --update-secrets PIXELREEL_HELLO_KEY=pixelreel-hello-key:latest,PIXELREEL_HELLO_HOOK=pixelreel-hello-hook:latest,PIXELREEL_HELLO_TO=pixelreel-hello-to:latest
+   ```
+
+5. The log says `what is written to hello@pixelreel.pro is passed on`. Write to it from another address, with a file, and answer
+   what arrives. To stop, `--remove-secrets PIXELREEL_HELLO_KEY,PIXELREEL_HELLO_HOOK,PIXELREEL_HELLO_TO`.
+
 If replies should one day land in an inbox at pixelreel.pro itself (`notes@pixelreel.pro`), that
 needs mail hosting for the domain (its MX records, from a provider such as Fastmail or Google
 Workspace, or Cloudflare Email Routing to forward to your own address); then set

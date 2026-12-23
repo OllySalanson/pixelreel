@@ -265,7 +265,7 @@ const BUILDINGS = [
  * Whether the room stage `p` is in has something in it no room holds (BUILDINGS, VEHICLES): "your home" in a bill, the bank in a
  * living room, the school in its own classroom, an ambulance beside the bed. One scene in six with a house in it was written
  * so (88 of 535, 23 Dec 2026), and 8 of the 25 reels Claude wrote for a test had one (a power station on the living
- * room floor). It goes to the open country ("outside"), where it and what stands beside it are plain to see: the street's own
+ * room floor). It goes to the open country ("outside", or "night" from a bedroom, which is one at night), where it and what stands beside it are plain to see: the street's own
  * doors and windows crowd a bill. One up in the air is only thought of, and stays, as does a room with its furniture in it.
  */
 export function buildingIndoors(p) {
@@ -293,11 +293,13 @@ function placedIn(given) {
       steps.push({ scene: i + 1, count: n, id: move.on, from: move.to, to });
     });
     p = raw.scenes[i].picture;
-    if (buildingIndoors(p) && check({ ...p, place: 'outside' }).length <= check(p).length) {
+    // the bedroom is a room at night, so it is night outside it too: whoever woke at 3am was put on a sunny hill (23 Dec 2026)
+    const out = p.place === 'bedroom' ? 'night' : 'outside';
+    if (buildingIndoors(p) && check({ ...p, place: out }).length <= check(p).length) {
       const was = p.place;
       if (raw === given) raw = structuredClone(given);
-      raw.scenes[i].picture = p = { ...raw.scenes[i].picture, place: 'outside' };
-      steps.push({ scene: i + 1, place: 'outside', was });
+      raw.scenes[i].picture = p = { ...raw.scenes[i].picture, place: out };
+      steps.push({ scene: i + 1, place: out, was });
     }
     const problems = check(p), mend = problems.length ? mended(p, problems, check, drawn, stood) : null;
     if (mend) {
@@ -350,7 +352,7 @@ export function roomFor(given, names) {
 
 /** One step laidOut took, in words for the log: with the ids of what moved (`named`), or without them, as the writer's log has it. */
 export function stepInWords(step, { named = true } = {}) {
-  if (step.place !== undefined) return `what is too big for a room stands ${step.place}, not in ${step.was}`;
+  if (step.place !== undefined) return `what is too big for a room stands ${step.place === 'night' ? 'outside at night' : step.place}, not in ${step.was}`;
   if (step.count !== undefined) return named ? `counted ${step.id} to ${step.to}, not ${step.from}` : 'a number has its point back';
   if (step.walk !== undefined) return named ? `walked ${step.id} to ${step.to}, not ${step.from}` : `a walk ends ${step.to}, not ${step.from}`;
   if (step.size !== undefined) return named ? `drew ${step.id} ${step.size}, not ${step.was}` : `a ${step.was} thing is drawn ${step.size}`;

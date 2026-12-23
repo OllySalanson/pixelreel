@@ -341,7 +341,9 @@ rocket taking off) as a strip of four moments, on numbered pages with no labels,
 answer says one of its words. On 16 Dec 2026 all 20 were known. `--only fall,burst` chooses
 which. `--still` draws each as one picture instead, held as it is before Play or for somebody whose
 device asks for less motion. On 22 Dec 2026 the nine of `fight`, `change`, `eat`, `pour` and `orbit`
-were all known both ways.
+were all known both ways. On 23 Dec 2026 `put` and `join` were looked at too: somebody put into bed,
+jump leads and a mooring rope were known both ways every time. A cloth put on a stain was seen to land on
+a rug, but taken for a pillow, as the bank's `cleaning-cloth` is checked like one.
 
 ## Every day: the day book
 
