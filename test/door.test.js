@@ -438,10 +438,11 @@ describe('the day\'s money', () => {
     assert.deepEqual(await fresh.hold(REEL, { free: true }), { refused: 'busy' }, 'the free pot is everyone\'s too');
   });
 
-  /** The database kept in memory, each call taking `ms(n)` ms, n counting the calls: a slow Firestore. */
+  /** The database kept in memory, each call taking `ms(n)` ms, n counting the calls (`db.asked()` says how many so far): a slow Firestore. */
   const slowDb = (ms) => {
     const db = new MemoryDb();
     let n = 0;
+    db.asked = () => n;
     for (const name of ['get', 'create', 'put', 'add']) {
       const was = db[name].bind(db);
       db[name] = async (...args) => { await new Promise((ok) => setTimeout(ok, ms(n++))); return was(...args); };
@@ -452,18 +453,18 @@ describe('the day\'s money', () => {
   it('holds a crowd\'s reels together on a slow database, rather than each waiting for every one before it', async () => {
     // outside services hunt F9, 18 Dec 2026: each hold read and wrote the day's sums one after another, so with the database at 3 s
     // a call six visitors pressing Make it together waited 42 to 102 s
-    const money = new Money({ stop: 100, pot: 50, db: slowDb(() => 100), now: () => DAY });
-    const started = Date.now();
+    // (what it asks of the database is counted, not timed: a busy computer took 636 ms over it, and it said the crowd had queued)
+    const db = slowDb(() => 100), money = new Money({ stop: 100, pot: 50, db, now: () => DAY });
     const held = await Promise.all(Array.from({ length: 5 }, (_, i) => money.hold(REEL, { free: i % 2 === 0 })));
     assert.ok(held.every((one) => one.ticket), 'all five');
-    assert.ok(Date.now() - started < 500, `one read and one write for them all, not five of each (${Date.now() - started} ms)`);
+    assert.ok(db.asked() <= 2, `one read and one write for them all, not five of each (${db.asked()} calls)`);
     assert.equal((await money.sums()).waiting, 5 * REEL);
     // and one asked while they are written waits for the next round only
-    const later = Date.now(), one = money.hold(REEL), two = money.hold(REEL);
+    const later = db.asked(), one = money.hold(REEL), two = money.hold(REEL);
     await new Promise((ok) => setTimeout(ok, 20));
     const three = money.hold(REEL);
     assert.ok((await Promise.all([one, two, three])).every((it) => it.ticket));
-    assert.ok(Date.now() - later < 700, 'two rounds at most');
+    assert.ok(db.asked() - later <= 4, `two rounds at most (${db.asked() - later} calls)`);
   });
 
   it('never lets a crowd at two copies at once hold past the stop or the pot between them', async () => {
