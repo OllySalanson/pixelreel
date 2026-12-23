@@ -356,6 +356,8 @@ export function startWatching() {
     const freeSaid = free.textContent;
     let asking = false, offers = null, going = null;
     const starting = (button, on) => { for (const [i, words] of [...button.children].entries()) words.classList.toggle('on', i === (on ? 1 : 0)); };
+    // why one could not be had may take a line more, and the end then reaches further over what is under the picture
+    const sayFree = (words) => { free.textContent = words; player.markEndOver(); };
     const put = () => {
       if (!offers || !end.hidden) return;
       root.removeEventListener('reelplay', ask);
@@ -376,7 +378,7 @@ export function startWatching() {
       if (going) return;
       going = button;
       starting(button, true);
-      free.textContent = freeSaid;
+      sayFree(freeSaid);
       count('make_step', { step: 'next_pressed', how: on });
       try {
         const answer = await givenReady(question);
@@ -387,7 +389,7 @@ export function startWatching() {
         starting(button, false);
         // no longer ready, and their free ones used up, or the day's: to the ones that are ready, on the home page, with why
         if (err.answer?.full) location.assign(readyHref(err.answer));
-        else free.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+        else sayFree(err instanceof TypeError ? unreached(navigator.onLine) : err.message);
         if (err.answer?.signup) startDoor()?.signUp(err.message, { from: button });
       }
     };
