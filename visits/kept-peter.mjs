@@ -26,7 +26,10 @@ for (const [name, words] of Object.entries(ASKED)) {
   });
   try {
     await page.goto(site, { waitUntil: 'load' });
-    await page.evaluate((said) => [...document.querySelectorAll('[data-try-note]')].find((one) => one.textContent.trim() === said).click(), words);
+    // the page only plays one that is on show: the arrow brings the others round, a few at a time
+    const one = page.locator('button[data-try-note]').filter({ hasText: words });
+    for (let go = 0; go < 30 && !(await one.isVisible()); go++) { await page.click('#mynotes-turn'); await page.waitForTimeout(250); }
+    await one.click({ timeout: 5000 });
     await page.waitForURL(/\/r\//, { timeout: 25000 });
     const id = new URL(page.url()).pathname.split('/')[2];
     const play = await page.evaluate(async (one) => (await fetch(`/r/${one}/play.json`, { cache: 'no-store' })).json(), id);
