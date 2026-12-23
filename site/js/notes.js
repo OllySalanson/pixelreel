@@ -159,12 +159,50 @@ export function linkName(link) {
 export function askedFor(storage, id) {
   let asked;
   try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
-  const note = Array.isArray(asked) ? asked.find((one) => typeof one === 'string' && one.trim()) : null;
+  return inWords(asked, ASKED_MAX);
+}
+
+/** The first of `notes` that says something, on one line and cut at a word to no more than `most` letters, as askedFor says it; or ''. */
+function inWords(notes, most) {
+  const note = Array.isArray(notes) ? notes.find((one) => typeof one === 'string' && one.trim()) : null;
   if (!note || note.trim().includes('\n') || note.trim().length > ABOUT_MAX) return '';
   const line = isLink(note) ? linkName(note) : note.replace(/\s+/g, ' ').trim();
-  if (line.length <= ASKED_MAX) return line;
-  const room = line.slice(0, ASKED_MAX), space = room.lastIndexOf(' ');
-  return endAtWord(space > ASKED_MAX / 2 ? room.slice(0, space) : room);
+  if (line.length <= most) return line;
+  const room = line.slice(0, most), space = room.lastIndexOf(' ');
+  return endAtWord(space > most / 2 ? room.slice(0, space) : room);
+}
+
+/** Where the tab keeps what the reel it is opening was asked with, for the panel beside it while it is made (saidFor). */
+const SAID = 'pixelreel-said';
+/** The longest a question is shown there: more of it than a name has room for (ASKED_MAX), in about five lines. */
+export const SAID_MAX = 140;
+
+/** Reel `id` was asked for in this tab with `notes`, on the home page or beside another reel. */
+export function keepSaid(tab, id, notes) {
+  try { tab.setItem(SAID, JSON.stringify({ id, notes })); } catch { /* a browser that keeps nothing: the panel says it without them */ }
+}
+
+/** What reel `id` was asked, for the panel beside it while it is made: from this tab, else as the home page's box kept it; or '' as askedFor is. */
+export function saidFor(tab, storage, id) {
+  let said;
+  try { said = JSON.parse(tab?.getItem(SAID) ?? 'null'); } catch { said = null; }
+  if (said?.id === id) return inWords(said.notes, SAID_MAX);
+  try { return inWords(JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'), SAID_MAX); } catch { return ''; }
+}
+
+/**
+ * The panel beside a reel while there is nothing to play yet, for whoever asked for it (waitSideHtml in service/site.mjs): what
+ * they asked, and what the reel will do for them. The box that asks more about it is there out of sight, keeping its room
+ * (site.css), and takes its place as the reel starts to play. `on` is whether it is waiting still.
+ */
+export function waitSide(words, on) {
+  const side = document.getElementById('mynotes-wait');
+  if (!side) return;
+  const title = side.querySelector('.mynotes-title'), asked = side.querySelector('.mynotes-wait-asked');
+  if (words) { title.textContent = 'You asked'; asked.textContent = words; }
+  asked.hidden = !words;
+  side.dataset.said = '';
+  side.closest('.mynotes').setAttribute('aria-labelledby', on ? title.id : 'mynotes-title');
 }
 
 /** Where what came back to the home page's box unmade waits, until that box has said so (cameBack). */
@@ -1014,6 +1052,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       noteUrgent(tab, answer.id, kind);
+      keepSaid(tab, answer.id, notes);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)

@@ -14,6 +14,7 @@
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
 import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
 import { readBody } from './body.mjs';
+import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle } from './google.mjs';
 import { connectionOf } from './limits.mjs';
 import { HOLD } from './money.mjs';
@@ -21,6 +22,7 @@ import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
 import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
+import { ENDING_SAYS, EndingError } from '../site/js/ending.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -133,13 +135,14 @@ export function madeOn(value, now) {
  * own accounts: till(accounts). `secure` sends cookies only over https.
  */
 export class Door {
-  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, till = null, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
+  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, till = null, fit = null, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
     const secure = baseUrl.startsWith('https:');
     Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
     this.origin = new URL(baseUrl).origin;
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
     this.accounts = new Accounts({ db, now });
     this.till = till?.(this.accounts) ?? null;
+    this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
     this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
     this.google = google !== undefined ? google : settings.google ? createGoogle({ ...settings.google, baseUrl, sessions: this.sessions, fetch, secure, now }) : null;
@@ -283,14 +286,51 @@ export class Door {
     admitted.connection = null;
   }
 
+  /**
+   * What the plan of whoever asks for a reel (request `req`) gives that reel, for Reels.begin: { first, end }, to be read before
+   * the others waiting, and to end with their own name and logo (endFor; `end` is null where it ends as every reel does); or
+   * null for nobody signed in, or a plan without it. What cannot be read is left out: their reel is made all the same.
+   */
+  async ownOf(req) {
+    if (!this.till) return null;
+    try {
+      const account = await this.who(req);
+      if (!account || !this.till.ownOf(account)) return null;
+      return { first: true, end: endFor(await this.endings.of(account.id), { alone: this.till.settings.alone }) };
+    } catch (err) {
+      this.log(`door: what a member's plan gives their reel could not be read: ${err.message}`);
+      return null;
+    }
+  }
+
+  /**
+   * GET and POST /account/end: what a member has at the end of their reels, to see and to change ({ name, web, logo }, as
+   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be.
+   */
+  async #ending(req, res) {
+    if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+    const account = await this.who(req);
+    if (!account || !this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
+    const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
+    if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
+    const given = await this.body(req, ENDING_BYTES);
+    if (!given || typeof given !== 'object') { json(res, 413, { error: ENDING_SAYS.logo }); return; }
+    try {
+      shown(await this.endings.set(account.id, given));
+    } catch (err) {
+      if (!(err instanceof EndingError)) throw err;
+      json(res, 422, { error: err.message });
+    }
+  }
+
   /** A POST from the website's own page, as /try takes one: true if it is. */
   own(req) {
     return req.headers.origin === this.origin && (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin');
   }
 
-  /** What a POST says, as JSON: null for more than 4 KB, or anything else. */
-  async body(req) {
-    try { return JSON.parse(await readBody(req, 4096)); } catch { return null; }
+  /** What a POST says, as JSON: null for more than `most` bytes, or anything else. */
+  async body(req, most = 4096) {
+    try { return JSON.parse(await readBody(req, most)); } catch { return null; }
   }
 
   /** Signs in the owner of `email` (emailOf) on this response: the account, and the cookie to set. Null if too many accounts were made from `caller` today. */
@@ -323,6 +363,7 @@ export class Door {
 
   async #route(req, res, path, caller) {
     if (this.till && (await this.till.handle(req, res, path, { door: this, place: whereOf(req.headers).place, json }))) return;
+    if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
@@ -362,6 +403,7 @@ export class Door {
       }
       if (account && path === '/account/close') {
         await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
+        await this.endings.forget(account.id);
         await this.accounts.close(account.id);
         this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);

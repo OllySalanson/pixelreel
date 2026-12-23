@@ -99,6 +99,29 @@ describe('npm run video', { skip }, () => {
     assert.ok(apart(french.at(-1), end.at(-1)) > 0.5, 'in the language the reel is in');
   });
 
+  it('ends with its maker\'s own name and logo in place of ours, through the service\'s own worker, or just ends where they gave none', async () => {
+    const own = join(dir, 'own'), size = 320 * 270, { createCanvas } = await import('@napi-rs/canvas');
+    mkdirSync(own);
+    writeFileSync(join(own, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.', picture: { type: 'big', text: 'BOIL' } }] }));
+    const logo = createCanvas(120, 60), g = logo.getContext('2d');
+    g.fillStyle = '#b3261e';
+    g.fillRect(0, 0, 120, 60);
+    writeFileSync(join(own, 'end.png'), logo.toBuffer('image/png'));
+    const made = async (name, end) => { const out = join(dir, `${name}.mp4`); await videoWith()(own, out, () => {}, { end }); return out; };
+    const last = (file) => {
+      const run = spawnSync(ffmpeg, ['-loglevel', 'error', '-sseof', '-0.5', '-i', file, '-frames:v', '1', '-vf', 'scale=320:270', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 1 << 28 });
+      assert.equal(run.stdout.length, size);
+      return run.stdout;
+    };
+    const ours = await made('ours', null), theirs = await made('theirs', { name: 'Mill Lane', web: 'mill.example', logo: true }), nothing = await made('nothing', {});
+    const [a, b, c] = [ours, theirs, nothing].map(last), bright = (frame, from, to) => frame.subarray(from * 320, to * 320).filter((dot) => dot > 200).length;
+    assert.ok(apart(a, b) > 2, 'a picture of its own, not ours');
+    assert.ok(bright(b, 0, 180) > bright(a, 0, 180), 'with the white card its logo stands on');
+    assert.ok(apart(b, c) > 5, 'and the reel\'s last scene is what one with nothing given ends on');
+    const long = (file) => Number(probe(file).format.duration);
+    assert.ok(Math.abs(long(ours) - long(theirs)) < 0.3 && long(ours) - long(nothing) > NAME_MS / 1000 - 0.5, 'as long as ours is, and no longer than the reel where nothing was given');
+  });
+
   it('has the words for its end in every language a reel can be in', () => {
     assert.deepEqual(Object.keys(MADE_WITH).sort(), [...LANGUAGES].sort());
   });

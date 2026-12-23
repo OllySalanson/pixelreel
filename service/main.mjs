@@ -225,7 +225,16 @@ if (doorSet && writer) {
     log(`the till stays off: ${err.message}`);
   }
   const till = tillSet && ((accounts) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, mail: signInMail, budget: mailBudget, tell: (subject, words) => tellOwner(subject, words), log }));
-  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, till, tally, log });
+  // a member's logo is looked at as it is added (fit.mjs); where nothing can look, for want of a credential for the Claude API, none is taken
+  let fit = null;
+  if (tillSet?.plans.some((plan) => plan.own)) {
+    try {
+      fit = (await import('./fit.mjs')).createFitLook({ model: process.env.PIXELREEL_CRITIC_MODEL || undefined, spend, counter: tally.counter('logos', DAY), log });
+    } catch (err) {
+      log(`no logo is taken: ${err.message}`);
+    }
+  }
+  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, till, fit, tally, log });
   if (tillSet) log(`the till is on: ${tillSet.plans.filter((plan) => plan.sale).map((plan) => `${plan.name}, ${plan.reels} reels a month`).join('; ')}; sold in ${Object.keys(tillSet.places).join(', ')}`);
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
   log(`the front door is on: a robot check on every new reel, ${door.google ? 'Google and ' : ''}email sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);

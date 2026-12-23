@@ -7085,12 +7085,14 @@ const brings = (p, body) => [...p.things.map((th) => th.is), ...p.moves.filter((
  * What a reel's opening title is drawn over: its first stage that is set somewhere, just as that scene opens, or null if it has
  * none. What comes in later is left out, and what hangs in the sky, where the title's words are; its labels are not drawn
  * (`shade`, drawStage), but kept, as who somebody is goes by theirs. So the words lift and the story starts where it stood.
+ * It `opens`: they come on one after another (ENTERS), its people breathe, and the place slips by behind them (GLIDE), as a first picture in which nothing moved for 4 to 6
+ * seconds was taken for one that had stuck (10 reels of 12, 23 Dec 2026).
  */
 function openingStage(scenes) {
   const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
-  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [] };
+  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [], opens: true };
 }
 
 /** The spots a thing can stand in, left to right, and their middles. */
@@ -7457,9 +7459,10 @@ const placeRuns = new WeakMap();
 
 /**
  * Draws a place the reel brings (isPlaceDrawing) to fill the picture, one rectangle for each
- * run of a colour along a row rather than one a pixel, as it is drawn every frame.
+ * run of a colour along a row rather than one a pixel, as it is drawn every frame. Given a
+ * `strip` ([from, to] across the picture), only what reaches into that is drawn.
  */
-function ownPlace(px, d) {
+function ownPlace(px, d, strip = [-Infinity, Infinity]) {
   if (!placeRuns.has(d)) {
     const runs = [], { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
     d.rows.forEach((row, j) => {
@@ -7472,16 +7475,16 @@ function ownPlace(px, d) {
     });
     placeRuns.set(d, runs);
   }
-  for (const [c, x, y, w] of placeRuns.get(d)) px.rect(c, x, y, w, PLACE_SIZE.scale);
+  for (const [c, x, y, w] of placeRuns.get(d)) if (x < strip[1] && x + w > strip[0]) px.rect(c, x, y, w, PLACE_SIZE.scale);
 }
 
 /**
  * Draws the place `kind` behind the things: one of PLACES, or one of the reel's own drawings
  * (`drawn`) that is a place. `moon` or `sun` false leaves the sky's own out, for a reel that brings one (SKY).
  */
-function place(t, px, kind, { moon = true, sun = true, drawn = {} } = {}) {
+function place(t, px, kind, { moon = true, sun = true, drawn = {}, strip } = {}) {
   const { W, H } = px;
-  if (Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind])) ownPlace(px, drawn[kind]);
+  if (Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind])) ownPlace(px, drawn[kind], strip);
   else if (kind === 'night') {
     px.sky('#0b1220', '#2f5d8a'); px.stars(t); if (moon) px.moon(284, 24);
     px.hills('#1f3b5e', GROUND + 4, 22, 0, 2);
@@ -7694,6 +7697,39 @@ const easeOut = (k) => 1 - (1 - k) ** 2;
 /** A number for a thing's id, so what happens to it is scattered its own way. */
 const seedOf = (id) => [...String(id)].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 9973, 7);
 
+/** How long after the one before it each thing comes on, in seconds, in the picture a reel opens on. */
+const ENTERS = 0.8;
+/**
+ * How the picture a reel opens on goes slowly by, as from a camera moved along: over so many seconds
+ * what stands in it goes this far, in picture pixels, or as far as the picture's edge lets it, and the
+ * place behind it, further off, `far` as much (all of `alone`, with nothing standing there).
+ */
+const GLIDE = { takes: 10, things: 36, far: 0.4, alone: 14 };
+/**
+ * Which way that is: -1 left, 1 right. The place is drawn over itself, so the strip it uncovers at one edge shows
+ * that edge again: the way that shows least of a join (a bath's end would show twice), or else the way with the most room.
+ */
+function glideTo(kind, drawn, room) {
+  const rows = Object.hasOwn(PLACES, kind) ? null : (kind?.rows ?? drawn?.[kind]?.rows), strip = 5;
+  const join = (seen) => (rows ? rows.filter(seen).length : 0);
+  const left = join((r) => r.at(-1) !== r.at(-strip)), right = join((r) => r[0] !== r[strip - 1]);
+  return left === right ? (room.left >= room.right ? -1 : 1) : left < right ? -1 : 1;
+}
+/** How far along that picture is at time t, in picture pixels: its `place`, and the `things` in front. */
+function gliding(t, kind, things, drawn) {
+  const all = [...things.values()], room = { left: Math.min(...all.map((th) => th.x - th.w / 2)) - 2, right: 318 - Math.max(...all.map((th) => th.x + th.w / 2)) };
+  const dir = glideTo(kind, drawn, room), far = all.length ? Math.max(0, Math.min(GLIDE.things, dir < 0 ? room.left : room.right)) : GLIDE.alone / GLIDE.far;
+  const gone = dir * far * clamp01(t / GLIDE.takes);
+  return { place: Math.round(gone * GLIDE.far), things: Math.round(gone) };
+}
+/** How long a person's breath takes, in and out, in seconds: slow, as it goes with any subject, a sad one too. */
+const BREATH = 2.4;
+/** A person's rows as they breathe out: head and shoulders a row lower, over the waist, and their feet where they were. */
+function breathedOut(rows) {
+  const waist = Math.round(rows.length * 0.55);
+  return ['', ...rows.slice(0, waist), ...rows.slice(waist + 1)];
+}
+
 /** How long each event takes, in seconds. */
 const LASTS = { grow: 1.6, shrink: 1.6, rumble: 0.6, climb: 1.6, crack: 0.5, shatter: 0.9, shake: 0.8, rush: 0.45, hit: 0.3, back: 0.6, tremble: 0.25, turn: 1.35 };
 /** A round of a fight: they draw back, rush, clash and spring back, and stand a moment before the next. */
@@ -7796,11 +7832,11 @@ const eatenOf = (m, things) => (m.what !== m.who && things.get(m.what)) || [...t
  * Held `still`, what is only plain part of the way through is held there (HELD).
  */
 function layout(t, p, times, drawn, still = false) {
-  const things = new Map();
+  const things = new Map(), opens = p.opens === true && !still;
   p.things.forEach((th, index) => {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
-    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: 0, gone: Infinity, walking: false, events: [] });
+    things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: opens ? index * ENTERS : 0, breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
   });
   p.moves.forEach((m, i) => {
     const at = times[i];
@@ -8577,7 +8613,8 @@ function drawThing(t, px, th, look, index) {
     else px.zoom(pz.k * (1 - fade), at, th.up ? feet - r : feet, () => reelie(px, at, feet, r, t, true));
   } else {
     // one that leaves goes a pixel at a time, with nothing painted over what is behind it
-    const thin = (rows) => (fade && rows ? thinned(rows, fade) : rows), drawing = fade ? { ...th.drawing, rows: thin(th.drawing.rows) } : th.drawing, posed = thin(pz.rows) ?? drawing.rows, own = th.rows ? null : look(th.look ?? th, index), flip = pz.flip ?? isFlipped(th);
+    const thin = (rows) => (fade && rows ? thinned(rows, fade) : rows), out = th.breathes && (t / BREATH + index * 0.37) % 1 > 0.5;
+    const drawing = fade ? { ...th.drawing, rows: thin(th.drawing.rows) } : out ? { ...th.drawing, rows: breathedOut(th.drawing.rows) } : th.drawing, posed = thin(pz.rows) ?? drawing.rows, own = th.rows ? null : look(th.look ?? th, index), flip = pz.flip ?? isFlipped(th);
     const coloursOf = (d, looks) => (looks || d.colours ? { ...d.colours, ...looks } : null), colours = coloursOf(drawing, own);
     const whole = (dx, dy) => px.sprite(posed, x + dx, y + dy, th.sc, flip, colours);
     if (th.was && th.was.k < 1) {
@@ -8890,7 +8927,10 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
   // a moon or a sun of the reel's own takes the sky's place, so there are never two
-  place(t, px, p.place, { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn });
+  const sky = { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide = p.opens && !still ? gliding(t, p.place, things, drawn) : null, by = glide?.place ?? 0;
+  // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
+  if (by) { place(t, px, p.place, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => place(t, px, p.place, sky)); }
+  else place(t, px, p.place, sky);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
 
   // behind the things: streams and waves
@@ -8925,7 +8965,9 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   // behind the things: a glow, puffs rising, a launch's smoke
   drawEvents(t, px, p, times, things, true, drawn);
   drawDeeds(t, px, p, times, things, true, { look, drawn, still });
-  for (const th of inDepth([...things.values()])) drawThing(t, px, th, look, th.index);
+  const cast = () => { for (const th of inDepth([...things.values()])) drawThing(t, px, th, look, th.index); };
+  if (glide) px.shift(glide.things, 0, cast);
+  else cast();
   // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars, a stream, a meal
   drawEvents(t, px, p, times, things, false, drawn);
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
