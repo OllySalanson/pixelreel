@@ -334,10 +334,13 @@ export const whoReads = (narrators = [], usual = 'peter') => {
     : "Not here, yet. Peter reads every reel. Pixel Reel cannot copy anybody's voice.";
 };
 
-/** What the press kit says of the voice: who reads, as whoReads has it, and whose the voices are. Speechify's are its own, so only without them is every one modelled on a recording free for anyone to use. */
+/**
+ * What the press kit says of the voice: who reads, in a line (whoReads names every accent, a list too long for a fact), and
+ * whose the voices are. Speechify's are its own, so only without them is every one modelled on a recording free for anyone to use.
+ */
 export const pressVoice = (narrators = [], usual = 'peter') => {
-  const who = whoReads(narrators, usual).replace(/^(?:Yes|Not here, yet)\. | Pixel Reel cannot copy .*$/g, '');
-  const free = narrators.some((narrator) => NARRATORS[narrator]?.from === 'speechify') ? '' : ', modelled on recordings that are free for anyone to use';
+  const [first] = readers(narrators, usual), free = narrators.some((narrator) => NARRATORS[narrator]?.from === 'speechify') ? '' : ', modelled on recordings that are free for anyone to use';
+  const who = first ? `${named(first)}${nearer(narrators) ? ', or one from near you' : ''}, unless you choose another narrator.` : 'Peter reads every reel.';
   return `${who} All are computer voices${free}: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else's voice.`;
 };
 
