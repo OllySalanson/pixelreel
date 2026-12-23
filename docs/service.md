@@ -1493,7 +1493,9 @@ How it is kept safe:
   apart in the order they stood, and a big one is drawn at the usual size only if no step
   will do; a walk to where something stands ends at a free spot beside it instead, clear of
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
-  picture's edge; a slip that cannot be mended so is sent back. The reel's format, which is
+  picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
+  put right there too: where the words say 9.99 and a number counts up to 999, which nothing in
+  the scene says, it counts to 9.99 (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2024,7 +2026,7 @@ export const MARKS = [
   change to how deep a new reel goes is made in `service/depth.mjs`, so the saved ones are held to the same.
 - **One whose question may no longer be shared** by the rules above (`impersonal`, `timeless`), as they
   are now, is faulty.
-- **One with a slip in where things stand** is mended as it is handed out, as a reel written now is
+- **One with a slip in where things stand**, or a price that lost its point, is mended as it is handed out, as a reel written now is
   (`laidOut` in `service/layout.mjs`), and the mended reel is kept in its place, so the log says so once.
 - **One that no longer plays** even then (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
   from another website) is not handed out. It is left in its place until the reel
@@ -2166,12 +2168,13 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    them (`HOLD`): a website reel asked in words 12p, one made from anything given to read, or a careful paper, 30p
    (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what
    Speechify charges to read them and 1p (`voiceHold`). That holds on any copy of the service: holds are counted with
-   what was spent in the day's record, which every copy reads and writes (`days/<day>`, a hold written only if nobody
-   wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
+   what was spent in the day's record, which every copy reads and writes (`days/<day>`: the database adds a hold itself and
+   says what the sums came to with it, and one past the stop by then is given back), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
    asked together are decided together (`Rounds` in `service/db.mjs`): one read, each decided in the order asked against
-   what those before it hold, one write, and those asked meanwhile in the next round, so a crowd waits two rounds of the
+   what those before it hold, one added sum, and those asked meanwhile in the next round, so a crowd waits two rounds of the
    database, not one for each visitor before it (with the database at 3 s a call, six visitors pressing Make it together
-   waited 42 to 102 s before 18 Dec 2026). A reel
+   waited 42 to 102 s before 18 Dec 2026). Nothing is written back on condition that the record has not changed: every
+   reel under way writes its spending there, and in a rush of 200 that turned over half away as busy (23 Dec 2026). A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
@@ -2291,7 +2294,8 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
   holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds
-  as its holds are, written only if nobody wrote since they were read), and given back there by `undo`. Without it, the copy's own count decides.
+  as its holds are), and given back there by `undo`. The database adds them itself and says what the count came to, so the money written
+  to the same record cannot get in the way: only a full day is said to be one (launch day F7, 23 Dec 2026). Without it, the copy's own count decides.
 - A visitor's address is never written. What is written is a number of 20 bits it falls in with about 4,000 other IPv4
   addresses, keyed with `counts/key` so that nobody can aim an address at somebody else's number: what is written
   cannot say whose it was, and the privacy page's "never written down" holds. Anything older than a day is dropped.
@@ -2431,7 +2435,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
@@ -2686,6 +2690,14 @@ if it promises nothing. On 18 Dec 2026 "is this legal??" of a landlord's letter 
 on the street next week", and "will I lose my job?" of an expired residence card on "Your job is
 not lost", and the check passed both: it judged facts, not promises. A lodger can be asked to
 leave with no court.
+
+**A line with a word missing.** Both looks also question and mend a line that is broken as English, whatever
+the facts (`BROKEN` in `service/facts.mjs`, 23 Dec 2026): "a rushed, defensive reply stays visible and does harm
+than the review" was read aloud, and nothing read a reel for sense. About one scene in a hundred of the reels kept
+ready had one (10 of 1,032, by one read). The check mended none of 11 broken lines before; told of them, and asked
+three times each, it mended 20 times in 33, that first one every time, and in 22 sound reels it changed no line for its
+English. A warning may have a small word put back that it had dropped ("does more harm than"), and no other
+(`wholeAgain` in `service/warnings.mjs`).
 
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to

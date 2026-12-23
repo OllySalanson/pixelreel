@@ -67,7 +67,7 @@ import { parseArgs } from 'node:util';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { AIR, DRAWN_MAX, GROUND, isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
-import { BANK_DIR, builtInFor, builtInWord, createBank, filedUnder, isSomebody, namesIt, nameFaults, PLACE_COLOURS, PLACE_GROUP, pictureFaults, readLines, readNames, readPictures, readTwoMeanings, renamedFrom, somebodyFor, trimmed, TWO_MEANINGS, PLACE_WORDS_MAX, WORDS_MAX } from '../service/bank.mjs';
+import { BANK_DIR, builtIn, builtInFor, builtInWord, createBank, filedUnder, isSomebody, namesIt, nameFaults, PLACE_COLOURS, PLACE_GROUP, pictureFaults, readLines, readNames, readPictures, readSenses, readTwoMeanings, renamedFrom, SENSES, somebodyFor, trimmed, TWO_MEANINGS, PLACE_WORDS_MAX, WORDS_MAX } from '../service/bank.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -130,7 +130,7 @@ export function bankFaults(dir = BANK_DIR) {
     else if (prints.get(line.name) !== line.drawing) faults.push(`${where}: has been drawn again since it was flagged, so its flag should be gone`);
     flagged.add(line.name);
   }
-  faults.push(...twoMeaningFaults(dir, listed));
+  faults.push(...twoMeaningFaults(dir, listed), ...senseFaults(dir, listed));
   faults.push(...readCoverage(dir).faults);
   return [...new Set(faults)];
 }
@@ -157,6 +157,25 @@ function twoMeaningFaults(dir, listed) {
       const line = filedUnder(text).map((key) => barred.get(key)).find(Boolean);
       if (line) faults.push(`names/${entry.group}: ${entry.name}: "${text}" also means ${line.other}, so nothing is found by it (${TWO_MEANINGS}): name what the picture shows`);
     }
+  }
+  return faults;
+}
+
+/**
+ * What is wrong with what words mean where others are said with them in `dir` (readSenses), given the names `listed`
+ * ({ name: entry }): each is { word, is, near }, `is` a name on a list, one of the player's own things or somebody,
+ * and `near` words none of which is the word itself, which would give it away wherever it is said.
+ */
+function senseFaults(dir, listed) {
+  const faults = [], seen = new Set();
+  for (const line of readSenses(dir)) {
+    if (line.broken !== undefined) { faults.push(`senses: a line is not JSON: ${line.broken}`); continue; }
+    const { word, is, near } = line, where = `senses: ${word ?? '?'} as ${is ?? '?'}`;
+    if (![word, is].every((text) => typeof text === 'string' && text.trim()) || !Array.isArray(near) || !near.length || !near.every((text) => typeof text === 'string' && text.trim())) { faults.push(`${where}: a line is { "word", "is", "near" }`); continue; }
+    if (!listed.has(is) && !builtIn(is) && !somebodyFor(is)) faults.push(`${where}: ${is} is not on a list of names, nor the player's own`);
+    if (near.some((text) => filedUnder(text).some((key) => filedUnder(word).includes(key)))) faults.push(`${where}: a word is not said near itself`);
+    if (seen.has(`${word} ${is}`)) faults.push(`${where}: is in ${SENSES} twice`);
+    seen.add(`${word} ${is}`);
   }
   return faults;
 }

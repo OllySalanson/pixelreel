@@ -1,7 +1,7 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 import { drawPicture, pictureProblems } from './pictures.js';
-import { countStarts, drawingsProblems } from './stage.js';
+import { countStarts, drawingsProblems, openingStage } from './stage.js';
 import { TRANSITIONS } from './transitions.js';
 import { LANG_CODES, languageNamed } from './words.js';
 
@@ -104,6 +104,8 @@ export function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
+  const opening = openingOf(raw);
+  if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
     intro: raw.intro ?? INTRO,
@@ -116,6 +118,14 @@ export function normalizeReel(raw, { base = '' } = {}) {
     // the kind of picture it opens on, so the big Play button can keep off a title's words
     opens: raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };
+}
+
+/** The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js), or null if it opens on something else. */
+export function openingOf(raw) {
+  const picture = raw.scenes[0]?.picture;
+  if (picture?.type !== 'title') return null;
+  const over = openingStage(raw.scenes);
+  return over ? { ...picture, over } : picture;
 }
 
 /** What a reel says before Play is pressed, unless it says its own. */

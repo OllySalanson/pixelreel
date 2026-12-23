@@ -19,7 +19,7 @@
 {"name":"double-decker-bus","says":"a double-decker bus","words":["double decker","double deck bus"]}
 {"name":"coach","says":"a long-distance coach","words":["motor coach","tour bus","charter bus"]}
 {"name":"minibus","says":"a minibus","words":["minibus van"]}
-{"name":"tram","says":"a tram","words":["streetcar","trolley","light rail","tram car","trolley car","light rail vehicle","electric tram"]}
+{"name":"tram","says":"a tram","words":["streetcar","light rail","tram car","trolley car","light rail vehicle","electric tram"]}
 {"name":"steam-train","says":"a steam train","words":["steam locomotive","steam loco","steam locomotive train"]}
 {"name":"underground-train","says":"an underground train","words":["tube train","subway train","metro","the tube","subway","metro train","underground metro"]}
 {"name":"high-speed-train","says":"a high-speed train","words":["bullet train","fast train","high speed rail train"]}
@@ -92,7 +92,7 @@
 {"name":"gondola","says":"a gondola","words":["venetian gondola"]}
 {"name":"raft","says":"a wooden raft","words":["log raft","wooden raft","raft boat","timber raft"]}
 {"name":"dinghy","says":"an inflatable dinghy","words":["rubber dinghy","inflatable boat","rubber boat"]}
-{"name":"junk-boat","says":"a junk, a sailing boat with ribbed sails","words":["junk","chinese junk","chinese junk boat","junk sailboat"]}
+{"name":"junk-boat","says":"a junk, a sailing boat with ribbed sails","words":["chinese junk","chinese junk boat","junk sailboat"]}
 {"name":"dhow","says":"a dhow, a sailing boat with a slanted sail","words":["dhow boat","arab dhow","dhow sailing boat","arabian dhow","dhow ship"]}
 {"name":"aircraft-carrier","says":"an aircraft carrier","words":["aircraft carrier ship","supercarrier","navy aircraft carrier"]}
 {"name":"warship","says":"a warship","words":["battleship","navy ship","destroyer","cruiser","dreadnought","iron hulled warship"]}
@@ -265,7 +265,7 @@
 {"name":"supercharger","says":"an engine supercharger: a ribbed air pump on top driven by a belt","words":["engine supercharger","blower supercharger"]}
 {"name":"wheel-gun","says":"a pit-stop air gun for undoing racing car wheel nuts, with a hose","words":["pit gun","pit stop gun","wheel nut gun"]}
 {"name":"propeller-fighter","says":"a WW2 single-seat propeller fighter plane, plain grey-green","words":["fighter plane","ww2 fighter","world war two fighter","warbird","wwii fighter","second world war fighter","world war 2 fighter","ww2 fighter plane"]}
-{"name":"wheel-hub","says":"the metal centre of a lorry wheel with a ring of lug nuts","words":["hub","lorry wheel hub","truck wheel hub"]}
+{"name":"wheel-hub","says":"the metal centre of a lorry wheel with a ring of lug nuts","words":["lorry wheel hub","truck wheel hub"]}
 {"name":"tiltrotor-aircraft","says":"a plane with big propellers on its wingtips tilted upward","words":["tiltrotor","tilt rotor plane","tiltrotor airplane"]}
 {"name":"tyre-mould","says":"a heavy steel tyre mould split open with a new tyre inside","words":["tire mold","tyre mold","tire mould","tyre curing mould","tire curing mold"]}
 {"name":"plane-nose","says":"the long pointed nose of a jet plane, front part only","words":["long nose","aircraft nose","nose cone"]}

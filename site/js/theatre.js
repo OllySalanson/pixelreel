@@ -26,6 +26,11 @@ export function startTheatre() {
     hasPast: more
   });
 
+  // named as it opens: one that did not come the first time may come when Play asks for it again (keepPress, player.js)
+  player.root.addEventListener('reelopen', () => {
+    if (run) title.textContent = run.queue.length > 1 ? `${run.at + 1} of ${run.queue.length}: ${player.show.reel.title}` : player.show.reel.title;
+  });
+
   /** Plays reel `at` of a run: one reel, or one after another for "Watch this whole page". */
   async function play(mine, at) {
     mine.at = at;
@@ -37,7 +42,6 @@ export function startTheatre() {
     try {
       await player.load(name);
       if (!dialog.open || run !== mine || mine.at !== at) return;   // closed, or moved on, while it loaded
-      title.textContent = mine.queue.length > 1 ? `${at + 1} of ${mine.queue.length}: ${player.show.reel.title}` : player.show.reel.title;
       player.start();
     } catch {
       title.textContent = 'Sorry, that one will not play';
@@ -80,6 +84,7 @@ export function startTheatre() {
   dialog.addEventListener('close', () => {
     run = null;
     player.stop();
+    player.dropPress();   // Play pressed before its reel had come: nobody is there for it now
     player.leaveFull();   // closed while it filled the screen: the page comes back
   });
 }

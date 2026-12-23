@@ -113,6 +113,7 @@ button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: i
    twice its size under a child's finger. Two fingers still make the page bigger, and one still moves it. */
 button, .btn, summary, label, input, select, textarea { touch-action: manipulation; }
 :focus-visible { outline: var(--u) solid var(--focus); outline-offset: var(--u); }
+.reel:focus { outline: none; }   /* a reel given the keyboard by a press of the mouse (pressedFull in player.js) is nothing to press itself: no ring round the whole player */
 .night { --focus: #ffffff; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* out of sight by its own height, however many lines the biggest letters wrap it onto, until a keyboard reaches it */
@@ -418,6 +419,10 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel-then[hidden] { display: none; }
 .reel:not(.then-shown) .reel-then { visibility: hidden; }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
+/* pressed before its reel had come (keepPress, player.js, and boot.js): it says Starting, its mark going out and in, one step each way */
+.reel.is-pressed .reel-big { cursor: progress; }
+.reel.is-pressed .reel-big .ico { animation: starting 1s step-end infinite; }
+@keyframes starting { 50% { opacity: 0.25; } }
 .reel-big[hidden] { display: none; }
 html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pressed on the page before, to play it: no Play is drawn for the moment before it starts (boot.js, watch.js) */
 /* in the bottom corner of the picture, where pictures are plain (a title has its moon in the top one): fills the whole screen with the reel, and puts it back.
@@ -487,7 +492,18 @@ html[data-scripts][data-made] #watch[data-state="writing"] .reel-stop[hidden] { 
 html.reel-filling { overflow: hidden; }
 .reel.is-full .reel-screen { display: grid; place-items: center; min-height: 0; container-type: size; background: var(--night); }
 .reel.is-full canvas { width: min(100cqw, 100cqh * 16 / 9); }
+/* The words grow with the screen as the picture does: at 1920 x 1080, a classroom's board, they stayed 22 pixels tall, a fiftieth
+   of its height, and the back row could not read them (strangers I5, 23 Dec 2026). There they are 48, on a laptop of 1280 x 720 32, and never
+   smaller than on the page, nor than a reader's own bigger letters. The room they have across grows with them, so a line holds as many.
+   A whole scene's words (.all-words) are longer, and grow by less, or they would take the picture's room. A phone, upright or on its
+   side, and a tablet stood up have their own sizes, and keep them. */
 .reel.is-full .reel-cap, .reel.is-full .reel-keys { width: min(100%, 60rem); margin-inline: auto; }
+@media (min-width: 60rem) and (min-height: 34.01rem) {
+  .reel.is-full .reel-cap, .reel.is-full .reel-keys { width: min(100%, max(60rem, min(133vh, 75vw))); }
+  .reel.is-full .reel-title { font-size: max(2.125rem, min(4.9vh, 2.75vw)); }
+  .reel.is-full .reel-words { font-size: max(1.375rem, min(4.44vh, 2.5vw)); line-height: 1.35; }
+  .reel.is-full.all-words .reel-words { font-size: max(1.1875rem, min(3.1vh, 1.75vw)); }
+}
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
 @media (max-height: 34rem) and (orientation: landscape) {
   /* the words have at least 30 in every 100 of the width, and the keys go two by two where four do not fit what is left

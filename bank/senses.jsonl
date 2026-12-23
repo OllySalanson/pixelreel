@@ -1,0 +1,374 @@
+{"word":"android","is":"phone","near":["phone","google","iphone","app"]}
+{"word":"application","is":"form","near":["job","visa","loan","mortgage","council","planning","university","passport"]}
+{"word":"application","is":"app-icon","near":["software","install","computer","windows","download","app"]}
+{"word":"arm","is":"robot-arm","near":["robot","robotic","factory"]}
+{"word":"ash","is":"tree","near":["dieback","leaves","woodland"]}
+{"word":"balance","is":"bank-statement","near":["bank","account","overdraft","owe","payment","savings"]}
+{"word":"bank","is":"riverbank","near":["river","stream","flood","erosion"]}
+{"word":"bar","is":"pub","near":["pub","beer","bartender","drinks"]}
+{"word":"bar","is":"chart","near":["chart","graph","axis"]}
+{"word":"bar","is":"chocolate-bar","near":["chocolate","cocoa"]}
+{"word":"bark","is":"dog","near":["dog","puppy","growl","bite","woof"]}
+{"word":"barrel","is":"oil-barrel","near":["crude","opec","petroleum"]}
+{"word":"bass","is":"fish","near":["fishing","lake","sea","grilled","fillet"]}
+{"word":"bat","is":"cricket-bat","near":["cricketer","wicket","batsman","batter","bowler","umpire","cricket match","cricket ball","play cricket","ball"]}
+{"word":"bat","is":"baseball-bat","near":["baseball","pitcher","home run","strike"]}
+{"word":"bat","is":"table-tennis-bat","near":["table tennis","ping pong"]}
+{"word":"baton","is":"relay-baton","near":["relay","sprint","race"]}
+{"word":"belt","is":"seat-belt","near":["seat","seatbelt","driver","passenger","crash"]}
+{"word":"belt","is":"conveyor-belt","near":["conveyor","factory","parcels"]}
+{"word":"belt","is":"asteroid","near":["asteroid","jupiter","mars"]}
+{"word":"bill","is":"beak","near":["bird","duck","puffin","pelican"]}
+{"word":"bill","is":"document","near":["parliament","mps","lords","congress","senate","become law"]}
+{"word":"bishop","is":"person","near":["church","cathedral","pope","priest","diocese"]}
+{"word":"bolt","is":"nut-and-bolt","near":["nut","screw","spanner","thread","tighten"]}
+{"word":"bolt","is":"door-bolt","near":["door","locked","latch"]}
+{"word":"bonnet","is":"car-bonnet","near":["car","engine","dipstick","mechanic"]}
+{"word":"booster","is":"syringe","near":["jab","vaccine","dose","immune","vaccination"]}
+{"word":"booster","is":"wifi-booster","near":["wifi","router","broadband"]}
+{"word":"booster","is":"child-car-seat","near":["child","car seat","seatbelt"]}
+{"word":"boot","is":"car-boot","near":["car","luggage","motorist"]}
+{"word":"bow","is":"hair-bow","near":["hair","ribbon","dress"]}
+{"word":"bow","is":"gift-bow","near":["gift","present","wrapped","wrapping"]}
+{"word":"bow","is":"violin-bow","near":["violin","cello","orchestra","viola","fiddle"]}
+{"word":"bow","is":"ship","near":["stern","hull","iceberg","ship"]}
+{"word":"branch","is":"bank","near":["cashier","high street","customers","bank","savings"]}
+{"word":"branch","is":"parliament","near":["government","congress","judges","president","executive"]}
+{"word":"branch","is":"computer-code","near":["git","commit","merge","code"]}
+{"word":"bridge","is":"teeth","near":["dentist","tooth","denture","crown"]}
+{"word":"bug","is":"computer-bug","near":["code","software","app","program","programmer","crash","update","website"]}
+{"word":"bug","is":"insect","near":["leaf","garden","wings","legs","crawl","insect"]}
+{"word":"bug","is":"germ","near":["tummy","sick","flu","infection","fever","antibiotic","hospital"]}
+{"word":"bulb","is":"flower-bulb","near":["tulip","daffodil","planted","garden","soil","snowdrop"]}
+{"word":"button","is":"shirt-button","near":["shirt","coat","sew","sewing","thread","trousers","cardigan","jacket"]}
+{"word":"button","is":"lift-button","near":["lift","elevator"]}
+{"word":"button","is":"power-button","near":["power","switch","machine","socket","turn on","restart"]}
+{"word":"button","is":"join-button","near":["click","screen","app","website","page","link","tap","online","email","phone","browser","press"]}
+{"word":"cabin","is":"plane-seat","near":["plane","passengers","crew","airline","flight"]}
+{"word":"calf","is":"leg","near":["muscle","shin","cramp","ankle","knee","achilles"]}
+{"word":"cane","is":"sugar-cane","near":["sugar","rum","molasses","plantation"]}
+{"word":"canteen","is":"lunch-tray","near":["school","lunch","dinner","staff","office","workers"]}
+{"word":"cap","is":"bottle-top","near":["bottle","lid"]}
+{"word":"cap","is":"price-tag","near":["price cap","energy","ofgem","tariff","bills"]}
+{"word":"capsule","is":"pill","near":["medicine","dose","swallow","vitamin","painkiller"]}
+{"word":"card","is":"playing-cards","near":["poker","magician","deck","shuffle","ace","jack"]}
+{"word":"card","is":"greetings-card","near":["birthday","valentine","christmas","wish"]}
+{"word":"card","is":"red-card","near":["referee","foul","offside"]}
+{"word":"cardinal","is":"person","near":["pope","vatican","conclave","catholic"]}
+{"word":"cards","is":"card","near":["credit","debit","contactless","bank","payment"]}
+{"word":"carriage","is":"train-carriage","near":["train","railway","passengers"]}
+{"word":"castle","is":"chess-rook","near":["chess","checkmate","pawn","chessboard","castling"]}
+{"word":"cell","is":"prison-bars","near":["prison","jail","prisoner","police","inmate"]}
+{"word":"cell","is":"battery","near":["battery","lithium","volts","anode","rechargeable"]}
+{"word":"cell","is":"solar-panel","near":["solar panel","photovoltaic","sunlight into electricity"]}
+{"word":"cell","is":"spreadsheet","near":["spreadsheet","excel","formula","column"]}
+{"word":"cell","is":"plant-cell","near":["photosynthesis","chlorophyll","chloroplast"]}
+{"word":"cell","is":"honeycomb","near":["honeycomb","hive","beeswax"]}
+{"word":"chain","is":"food-chain","near":["food chain","predator","prey"]}
+{"word":"chain","is":"bike-chain","near":["bike","pedal","bicycle","cyclist"]}
+{"word":"chest","is":"treasure-chest","near":["treasure","pirate","gold","jewels","buried"]}
+{"word":"chest","is":"chest-of-drawers","near":["drawers","bedroom","furniture","clothes"]}
+{"word":"china","is":"china-cups","near":["tea","porcelain","saucer","teacup"]}
+{"word":"china","is":"flag-china","near":["beijing","country","chinese","shanghai","mandarin"]}
+{"word":"chip","is":"chips","near":["fish","potato","fries","vinegar","fried","ketchup"]}
+{"word":"chip","is":"casino-chip","near":["casino","poker","roulette"]}
+{"word":"chips","is":"microchip","near":["computer","silicon","processor","transistor","semiconductor","nvidia","laptop","gpu"]}
+{"word":"chips","is":"casino-chip","near":["casino","poker","roulette"]}
+{"word":"circuit","is":"race-track","near":["race","laps","formula one","f1","drivers"]}
+{"word":"clip","is":"video-player","near":["video","footage","youtube","tiktok","watched"]}
+{"word":"cloud","is":"server","near":["aws","azure","data centre","servers"]}
+{"word":"club","is":"golf-club","near":["golf","golfer","tee","fairway"]}
+{"word":"club","is":"wooden-club","near":["caveman","stone age","weapon"]}
+{"word":"club","is":"stadium","near":["football","premier","league","fans","supporters"]}
+{"word":"coach","is":"person","near":["team","player","athlete","gym","training","mentor","coaching","footballer"]}
+{"word":"contacts","is":"address-book","near":["phone","email","address","number"]}
+{"word":"container","is":"food-container","near":["food","leftovers","fridge","lunchbox","microwave"]}
+{"word":"court","is":"tennis-court","near":["tennis","badminton","racket","wimbledon"]}
+{"word":"court","is":"basketball-hoop","near":["basketball","dunk"]}
+{"word":"court","is":"palace","near":["tudor","courtier","henry","versailles","palace"]}
+{"word":"cracker","is":"christmas-cracker","near":["christmas","joke","paper hat"]}
+{"word":"crane","is":"crane-bird","near":["bird","wetland","feather","flock","migrate","beak"]}
+{"word":"cream","is":"ointment-tube","near":["skin","eczema","rash","itchy","steroid","sunburn"]}
+{"word":"crown","is":"tooth-crown","near":["dentist","tooth","dental","molar"]}
+{"word":"crust","is":"bread-loaf","near":["bread","loaf","pizza","bake","dough","oven","toast"]}
+{"word":"date","is":"dates","near":["fruit","ramadan","iftar","dried","sweet","palm","fasting"]}
+{"word":"dates","is":"calendar","near":["calendar","deadline","diary","meeting","booking","term","appointment"]}
+{"word":"delta","is":"virus","near":["covid","variant"]}
+{"word":"drill","is":"alarm-bell","near":["fire drill","evacuate","evacuation","assembly point"]}
+{"word":"drip","is":"tap","near":["tap","leak","plumber","washer"]}
+{"word":"drone","is":"bee","near":["hive","bee","honey"]}
+{"word":"egg","is":"egg-cell","near":["ovary","sperm","womb","ivf","fertility","ovulation","fertilised","menopause"]}
+{"word":"engine","is":"search","near":["search engine","google"]}
+{"word":"exit","is":"fire-exit-sign","near":["fire","alarm","emergency","evacuate","smoke"]}
+{"word":"exit","is":"road","near":["roundabout","motorway","junction","lane","driver","indicator"]}
+{"word":"exit","is":"exit-door","near":["door","room","shop","corridor","leave"]}
+{"word":"extension","is":"house-extension","near":["house","builder","kitchen","loft","planning","neighbour"]}
+{"word":"extension","is":"app-icon","near":["browser","chrome","install","plugin"]}
+{"word":"extension","is":"calendar","near":["deadline","essay","coursework","homework"]}
+{"word":"face","is":"clock","near":["clock","oclock","dial"]}
+{"word":"face","is":"cliff","near":["cliff","climber","mountain"]}
+{"word":"face","is":"cube","near":["cube","vertices","vertex","edges"]}
+{"word":"falls","is":"waterfall","near":["water","river","niagara","victoria"]}
+{"word":"fan","is":"people","near":["football","team","concert","singer","band","stadium","supporter"]}
+{"word":"farm","is":"wind-turbine","near":["wind","turbine"]}
+{"word":"farm","is":"solar-panel","near":["solar"]}
+{"word":"fault","is":"warning","near":["blame","boiler","electrical","repair","broken"]}
+{"word":"feet","is":"ruler","near":["inch","inches","metre","centimetre"]}
+{"word":"fibre","is":"fibre-optic-cable","near":["broadband","internet","optic","laser","megabits"]}
+{"word":"fibre","is":"vegetable","near":["diet","bowel","gut","oats","wholemeal","constipation","digestion","wholegrain"]}
+{"word":"fibre","is":"muscle-fibres","near":["muscle","exercise","biceps"]}
+{"word":"field","is":"crop-field","near":["farmer","crops","wheat","harvest","cows","sheep","tractor"]}
+{"word":"field","is":"magnet","near":["magnetic","magnet","magnetism"]}
+{"word":"file","is":"document","near":["computer","download","upload","email","folder"]}
+{"word":"file","is":"metal-file","near":["sharpen","smooth","metalwork"]}
+{"word":"filling","is":"pie","near":["pastry","pie","crust","oven"]}
+{"word":"float","is":"float-and-sink","near":["sink","density","water"]}
+{"word":"float","is":"fishing-float","near":["fishing","angler"]}
+{"word":"follower","is":"people","near":["instagram","influencer","tiktok","youtube","twitter","social media"]}
+{"word":"follower","is":"cam-follower","near":["cam","camshaft"]}
+{"word":"font","is":"abc-letters","near":["typeface","letters","text","typing","reading","serif","printed","words","dyslexia","website"]}
+{"word":"font","is":"church-font","near":["baptism","christening","church","baby","vicar"]}
+{"word":"foot","is":"ruler","near":["inch","inches","metre","centimetre"]}
+{"word":"fork","is":"tuning-fork","near":["tuning","vibrate","hum","musician"]}
+{"word":"fork","is":"crossroads","near":["road","junction","path"]}
+{"word":"fork","is":"computer-code","near":["github","repository","code"]}
+{"word":"gas","is":"gas-meter","near":["heating","boiler","tariff","meter","cooker"]}
+{"word":"gas","is":"petrol-pump","near":["gallon","pump","tank","gasoline"]}
+{"word":"gate","is":"circuit-board","near":["transistor","logic","binary","circuit"]}
+{"word":"glasses","is":"clinking-glasses","near":["champagne","wine","cheers","toast"]}
+{"word":"gum","is":"teeth","near":["teeth","tooth","dentist","floss","toothbrush","bleeding"]}
+{"word":"hand","is":"clock","near":["clock","oclock","midnight","noon","dial"]}
+{"word":"hand","is":"playing-cards","near":["poker","dealer","dealt","blackjack"]}
+{"word":"hash","is":"computer-code","near":["password","encrypt","sha"]}
+{"word":"head","is":"coin-toss","near":["tails","coin"]}
+{"word":"hedge","is":"share-chart","near":["investor","investment","shares","currency"]}
+{"word":"heel","is":"foot","near":["plantar","achilles","ankle","arch","insole","barefoot"]}
+{"word":"hood","is":"car-bonnet","near":["car","engine","mechanic"]}
+{"word":"horn","is":"animal-horn","near":["rhino","bull","goat","antelope","unicorn"]}
+{"word":"horn","is":"car","near":["beep","honk","driver","traffic"]}
+{"word":"hub","is":"wheel-hub","near":["wheel","axle","spoke"]}
+{"word":"hub","is":"router","near":["broadband","wifi","internet"]}
+{"word":"ice","is":"ice-cube","near":["drink","freezer","glass","cocktail"]}
+{"word":"ice","is":"iceberg","near":["glacier","arctic","antarctic","antarctica","titanic","polar"]}
+{"word":"iron","is":"clothes-iron","near":["shirt","crease","laundry","ironing","ironed"]}
+{"word":"iron","is":"iron-filing","near":["magnet","magnetic","magnetism"]}
+{"word":"jack","is":"headphone-jack","near":["headphone","audio","socket"]}
+{"word":"jack","is":"jack-of-hearts","near":["cards","ace","queen"]}
+{"word":"jaguar","is":"car","near":["driver","luxury","motor","engine","mph"]}
+{"word":"jam","is":"traffic-jam","near":["traffic","motorway","cars","road","lane","drivers"]}
+{"word":"jam","is":"printer","near":["printer","paper","toner"]}
+{"word":"joint","is":"joint-of-meat","near":["roast","beef","lamb","oven","carve","gravy"]}
+{"word":"junk","is":"junk-boat","near":["sail","china","chinese","hong kong"]}
+{"word":"junk","is":"burger","near":["food","sugar","crisps"]}
+{"word":"junk","is":"litter","near":["attic","clutter","rubbish"]}
+{"word":"key","is":"map-key","near":["map","symbols","atlas"]}
+{"word":"key","is":"piano-key","near":["piano","pianist","octave"]}
+{"word":"key","is":"keyboard-key","near":["keyboard","typing","press","shift"]}
+{"word":"keyboard","is":"synthesiser","near":["song","band","melody","synth","music"]}
+{"word":"king","is":"chess-king","near":["chess","checkmate","pawn","chessboard"]}
+{"word":"kite","is":"red-kite","near":["bird","prey","wingspan","talons","nest"]}
+{"word":"kitty","is":"piggy-bank","near":["money","pot","savings","coins"]}
+{"word":"knight","is":"chess-knight","near":["chess","checkmate","pawn","chessboard"]}
+{"word":"lead","is":"dog-lead","near":["dog","collar","walkies"]}
+{"word":"lead","is":"lead-block","near":["metal","poisonous","periodic","radiation","dense"]}
+{"word":"letter","is":"abc-letters","near":["alphabet","spelling","vowel","consonant","phonics"]}
+{"word":"library","is":"computer-code","near":["code","python","function","javascript","programmer","software","npm"]}
+{"word":"license","is":"certificate","near":["software","copyright","alcohol","marriage","tv","open source"]}
+{"word":"lift","is":"force-arrows","near":["wing","plane","aeroplane","drag","thrust","flight","airflow","helicopter","bird"]}
+{"word":"lime","is":"quicklime","near":["cement","mortar","kiln","limestone","plaster"]}
+{"word":"lock","is":"canal-lock","near":["canal","narrowboat","barge"]}
+{"word":"log","is":"document","near":["server","error","software","website","computer","audit"]}
+{"word":"log","is":"ledger","near":["captain","voyage","ship"]}
+{"word":"mac","is":"laptop","near":["apple","computer","windows","macos","software"]}
+{"word":"magazine","is":"bullet","near":["rifle","bullet","gun","ammunition"]}
+{"word":"market","is":"market-stall","near":["stall","stallholder","vegetables","traders","weekly"]}
+{"word":"market","is":"share-chart","near":["shares","investors","stock","trading"]}
+{"word":"mass","is":"church","near":["catholic","priest","congregation","communion"]}
+{"word":"match","is":"lit-match","near":["flame","candle","strike","lit","spark"]}
+{"word":"match","is":"football","near":["football","team","goal","referee","league","kickoff"]}
+{"word":"matches","is":"lit-match","near":["flame","candle","strike","lit","spark"]}
+{"word":"menu","is":"menu-icon","near":["website","app","screen","click","browser","settings"]}
+{"word":"mercury","is":"planet-mercury","near":["planet","orbit","venus","solar system"]}
+{"word":"mercury","is":"thermometer","near":["thermometer","liquid","temperature"]}
+{"word":"mint","is":"coin","near":["coin","royal","stamped","currency","pennies"]}
+{"word":"mole","is":"skin-mole","near":["skin","freckle","dermatologist","sunburn","melanoma"]}
+{"word":"mole","is":"molecule","near":["avogadro","chemistry","atoms","molar","grams"]}
+{"word":"mould","is":"jelly","near":["jelly","blancmange"]}
+{"word":"mouse","is":"computer-mouse","near":["computer","click","cursor","laptop","keyboard","pointer","trackpad"]}
+{"word":"mummy","is":"woman","near":["daddy","baby","toddler","nursery","bedtime","nappy"]}
+{"word":"nail","is":"fingernail","near":["finger","varnish","manicure","cuticle","toe","salon"]}
+{"word":"note","is":"quaver","near":["music","piano","tune","melody","guitar","sing"]}
+{"word":"note","is":"banknote","near":["cash","wallet","banknote","forged","pounds"]}
+{"word":"note","is":"sticky-note","near":["reminder","fridge","sticky","desk"]}
+{"word":"nucleus","is":"atomic-nucleus","near":["atom","proton","neutron","electron","fission"]}
+{"word":"nucleus","is":"cell-nucleus","near":["cell","dna","chromosome","gene","membrane"]}
+{"word":"nut","is":"nut-and-bolt","near":["bolt","spanner","screw","thread"]}
+{"word":"nuts","is":"nut-and-bolt","near":["bolt","spanner","screw","thread"]}
+{"word":"oil","is":"cooking-oil","near":["olive","fry","frying","sunflower","kitchen","salad"]}
+{"word":"oil","is":"oil-barrel","near":["crude","petrol","opec","drilling","refinery","barrels"]}
+{"word":"organ","is":"pipe-organ","near":["church","organist","hymn","pipes","cathedral"]}
+{"word":"organ","is":"human-heart","near":["transplant","donor","liver","kidney","lungs"]}
+{"word":"page","is":"browser-window","near":["web","website","browser","google","url"]}
+{"word":"palm","is":"palm-tree","near":["beach","coconut","island","desert","tropical","frond"]}
+{"word":"palm","is":"hand","near":["finger","wrist","thumb","skin","fist"]}
+{"word":"panama","is":"canal-lock","near":["canal","ship","pacific","atlantic"]}
+{"word":"panama","is":"flag-panama","near":["country","central america"]}
+{"word":"pick","is":"guitar-pick","near":["guitar","strum"]}
+{"word":"pile","is":"foundation-pile","near":["foundation","riverbed","skyscraper","driven"]}
+{"word":"pin","is":"password-box","near":["cashpoint","bank","cash machine","card"]}
+{"word":"pin","is":"pin-cushion","near":["sewing","fabric","dressmaker"]}
+{"word":"pins","is":"bowling-pin","near":["bowling","alley"]}
+{"word":"plane","is":"wood-plane","near":["carpenter","shavings","timber","joiner"]}
+{"word":"plant","is":"factory","near":["factory","assembly","manufacturing","workers","sewage","carmaker"]}
+{"word":"plant","is":"nuclear-power-station","near":["nuclear","reactor","uranium"]}
+{"word":"plant","is":"power-station","near":["electricity","megawatt","turbine"]}
+{"word":"plaque","is":"decayed-tooth","near":["teeth","tooth","dentist","gum","brushing","sugar"]}
+{"word":"plaque","is":"blocked-artery","near":["artery","arteries","cholesterol","heart","blood"]}
+{"word":"plaque","is":"brain","near":["brain","alzheimers","amyloid","dementia"]}
+{"word":"plaque","is":"wall-plaque","near":["wall","statue","blue","famous","unveiled","memorial"]}
+{"word":"plate","is":"tectonic-plates","near":["tectonic","earthquake","volcano","continent","mantle","crust"]}
+{"word":"plate","is":"number-plate","near":["car","registration","dvla","camera"]}
+{"word":"platform","is":"station-platform","near":["train","rail","railway","station","passengers","commuters"]}
+{"word":"platform","is":"browser-window","near":["app","online","website","users","software","social","digital"]}
+{"word":"platform","is":"oil-rig","near":["oil","rig","drilling"]}
+{"word":"plug","is":"bath-plug","near":["bath","basin","drain","bathwater"]}
+{"word":"poker","is":"playing-cards","near":["cards","casino","bet","bluff","dealer"]}
+{"word":"pole","is":"north-pole-marker","near":["arctic","antarctic","penguin","magnetic","santa"]}
+{"word":"pole","is":"electricity-pole","near":["electricity","wires","power line"]}
+{"word":"pool","is":"pool-table","near":["snooker","cue","pub","billiards"]}
+{"word":"pop","is":"music","near":["song","singer","charts","album"]}
+{"word":"pop","is":"balloons","near":["balloon","burst"]}
+{"word":"port","is":"usb-port","near":["usb","computer","cable","laptop","charger","router","server"]}
+{"word":"port","is":"glass-of-wine","near":["wine","stilton","cheese"]}
+{"word":"portal","is":"browser-window","near":["website","online","login","patient","account","password","log in"]}
+{"word":"portfolio","is":"pie-chart","near":["investment","investor","shares","stocks","bonds","pension"]}
+{"word":"post","is":"social-media-post","near":["instagram","facebook","likes","blog","online","followers","tiktok"]}
+{"word":"post","is":"fence-post","near":["fence","concrete","garden"]}
+{"word":"processor","is":"blender","near":["food processor","blend","kitchen"]}
+{"word":"pupil","is":"eye-pupil","near":["eye","iris","retina","eyeball","eyesight","vision","dilate","optician"]}
+{"word":"python","is":"computer-code","near":["code","programming","program","script"]}
+{"word":"python","is":"python-snake","near":["snake","constrictor"]}
+{"word":"queen","is":"chess-queen","near":["chess","checkmate","pawn","chessboard"]}
+{"word":"ram","is":"ram-stick","near":["memory","computer","laptop","gigabytes","processor"]}
+{"word":"ram","is":"battering-ram","near":["castle","siege","gate","battering"]}
+{"word":"reception","is":"school-building","near":["school","teacher","pupils","children"]}
+{"word":"reception","is":"signal-bars","near":["signal","network","mobile"]}
+{"word":"recorder","is":"voice-recorder","near":["interview","dictaphone","audio"]}
+{"word":"reel","is":"film-reel","near":["film","cinema","footage","projector"]}
+{"word":"reel","is":"video-player","near":["instagram","watch","tiktok","pixel"]}
+{"word":"register","is":"till","near":["till","shop","cash","cashier"]}
+{"word":"register","is":"school-register","near":["school","teacher","attendance","class","pupil"]}
+{"word":"remote","is":"laptop","near":["work from home","office","zoom","colleagues"]}
+{"word":"report","is":"school-report","near":["school","teacher","term","parents evening","grades"]}
+{"word":"report","is":"document","near":["police","boss","company","findings","published","auditor","inspector","scientists"]}
+{"word":"ring","is":"boxing-ring","near":["boxing","boxer","knockout","bout"]}
+{"word":"ring","is":"tree-rings","near":["tree","trunk"]}
+{"word":"rock","is":"electric-guitar","near":["rock band","music","concert","singer","guitarist"]}
+{"word":"rook","is":"chess-rook","near":["chess","checkmate","pawn","king","queen","chessboard"]}
+{"word":"root","is":"tooth","near":["dentist","dental","canal","gum"]}
+{"word":"root","is":"square-root-sign","near":["square","algebra","equation"]}
+{"word":"ruler","is":"crown","near":["king","queen","emperor","empress","empire","throne","kingdom","reign","pharaoh","dynasty","conquer"]}
+{"word":"scales","is":"kitchen-scales","near":["flour","baking","grams","recipe"]}
+{"word":"scales","is":"bathroom-scales","near":["weight loss","diet"]}
+{"word":"scales","is":"balance-scales","near":["justice","balance","weigh"]}
+{"word":"scan","is":"qr-code","near":["qr"]}
+{"word":"scanner","is":"barcode-scanner","near":["barcode","till","checkout"]}
+{"word":"scanner","is":"mri-scanner","near":["hospital","mri","radiographer"]}
+{"word":"scanner","is":"document-scanner","near":["document","photocopier"]}
+{"word":"school","is":"shoal-of-fish","near":["shoal","swim","shark","predator"]}
+{"word":"script","is":"computer-code","near":["code","python","bash","automate","server"]}
+{"word":"seal","is":"wax-seal","near":["wax","envelope","royal","document","stamped","magna carta"]}
+{"word":"shell","is":"eggshell","near":["yolk","chick","hen","egg"]}
+{"word":"shell","is":"snail-shell","near":["snail","slug"]}
+{"word":"shell","is":"turtle-shell","near":["turtle","tortoise"]}
+{"word":"shell","is":"nutshell","near":["nut","walnut","hazelnut"]}
+{"word":"shell","is":"computer-code","near":["terminal","linux","unix","script","bash"]}
+{"word":"shell","is":"bomb","near":["artillery","trench","soldier","cannon","explode","bombardment"]}
+{"word":"shower","is":"sun-and-showers","near":["forecast","rain","umbrella","weather"]}
+{"word":"shower","is":"shooting-star","near":["meteor","perseid","comet"]}
+{"word":"siren","is":"mermaid","near":["greek","odysseus","sailor","myth","legend"]}
+{"word":"slide","is":"projector-screen","near":["presentation","powerpoint","slideshow","audience"]}
+{"word":"slide","is":"microscope-slide","near":["microscope","specimen","lab","sample"]}
+{"word":"slides","is":"projector-screen","near":["presentation","powerpoint","slideshow","audience","meeting"]}
+{"word":"solution","is":"salt-in-water","near":["dissolve","dissolved","salt","solvent","beaker"]}
+{"word":"speaker","is":"person","near":["audience","conference","lectern","speech"]}
+{"word":"spirits","is":"ghost","near":["haunted","ghost","ancestors","souls","dead"]}
+{"word":"spring","is":"coiled-spring","near":["coil","mattress","bounce","stretch","compress","squash"]}
+{"word":"spring","is":"cherry-blossom","near":["winter","summer","autumn","blossom","season","april","march","lambs"]}
+{"word":"squash","is":"tennis-racket","near":["racket","court","serve"]}
+{"word":"stage","is":"theatre-stage","near":["theatre","actor","audience","perform","play"]}
+{"word":"stake","is":"pie-chart","near":["company","shares","investor","shareholder"]}
+{"word":"station","is":"railway-station","near":["train","rail","railway","commuters"]}
+{"word":"station","is":"petrol-station","near":["petrol","diesel","fuel"]}
+{"word":"station","is":"police-station","near":["police","arrested","officer"]}
+{"word":"station","is":"space-station","near":["astronaut","orbit","nasa","space"]}
+{"word":"stem","is":"microscope","near":["engineering","technology","maths","subjects"]}
+{"word":"steps","is":"stairs","near":["climb","stairs","upstairs","staircase","doorstep","handrail"]}
+{"word":"steps","is":"checklist","near":["follow","recipe","guide","plan","list","instructions","simple"]}
+{"word":"stocks","is":"share-chart","near":["shares","investors","trading","dividend"]}
+{"word":"stocks","is":"wooden-stocks","near":["medieval","village","punished","rotten"]}
+{"word":"stone","is":"kidney-stone","near":["kidney","urine","gallbladder","bladder"]}
+{"word":"stone","is":"bathroom-scales","near":["weigh","pounds","kilograms","weight loss"]}
+{"word":"stool","is":"poo","near":["poo","bowel","constipation","diarrhoea","laxative","gut","toilet","faeces","stool sample"]}
+{"word":"straw","is":"hay-bale","near":["hay","barn","roof","thatch","stable","bale","scarecrow","bedding"]}
+{"word":"stream","is":"video-player","near":["video","netflix","online","broadband","twitch","youtube"]}
+{"word":"streamer","is":"gamer","near":["twitch","gamer","livestream","youtube"]}
+{"word":"string","is":"computer-code","near":["code","variable","python","programming","characters"]}
+{"word":"string","is":"guitar","near":["guitar","violin","pluck","strum"]}
+{"word":"summit","is":"meeting-table","near":["leaders","countries","president","treaty","delegates","climate"]}
+{"word":"swallow","is":"throat","near":["throat","oesophagus","tongue","windpipe","gulp","stomach","chew"]}
+{"word":"switch","is":"network-switch","near":["network","router","ethernet","server","packets"]}
+{"word":"table","is":"spreadsheet","near":["spreadsheet","database","column","sql"]}
+{"word":"table","is":"hundred-square","near":["times table","multiplication","multiply"]}
+{"word":"table","is":"league-table","near":["league","relegation","promotion"]}
+{"word":"table","is":"periodic-table","near":["periodic","elements","mendeleev"]}
+{"word":"tablet","is":"tablet-computer","near":["ipad","app","touchscreen","screen","swipe"]}
+{"word":"tablet","is":"pill","near":["medicine","dose","headache","pharmacist","prescription","painkiller","doctor"]}
+{"word":"tablet","is":"stone-tablet","near":["moses","carved","commandments","ancient"]}
+{"word":"tag","is":"luggage-tag","near":["luggage","suitcase","airport"]}
+{"word":"tails","is":"coin-toss","near":["heads","coin"]}
+{"word":"tank","is":"fish-tank","near":["goldfish","aquarium","tropical","guppy"]}
+{"word":"tank","is":"army-tank","near":["army","war","soldier","battlefield","troops"]}
+{"word":"tank","is":"water-tank","near":["loft","plumber","plumbing","ballcock"]}
+{"word":"tanker","is":"oil-tanker","near":["sea","crude","ship"]}
+{"word":"tape","is":"tape-measure","near":["measure","measuring","tailor","centimetre"]}
+{"word":"tape","is":"cassette-tape","near":["cassette","music","recording"]}
+{"word":"temple","is":"head","near":["forehead","headache","migraine","skull"]}
+{"word":"temple","is":"hindu-temple","near":["hindu","hinduism","diwali","shiva","vishnu","krishna","murugan"]}
+{"word":"temple","is":"buddhist-temple","near":["buddhist","buddha","buddhism"]}
+{"word":"temple","is":"greek-temple","near":["greek","greece","athena","zeus","parthenon","roman"]}
+{"word":"test","is":"exam-paper","near":["exam","school","revise","revision","marks"]}
+{"word":"test","is":"lateral-flow-test","near":["covid","swab"]}
+{"word":"tick","is":"insect","near":["bite","blood","lyme","tweezers"]}
+{"word":"token","is":"abc-letters","near":["chatbot","language model","llm","word","prompt"]}
+{"word":"top","is":"spinning-top","near":["spin","spinning","gyroscope"]}
+{"word":"trailer","is":"film-reel","near":["film","cinema","movie"]}
+{"word":"trainer","is":"person","near":["gym","coach","course","staff","workshop","personal","trainee"]}
+{"word":"trainers","is":"people","near":["course","staff","workshop","trainee"]}
+{"word":"transformer","is":"circuit-brain","near":["ai","language model","neural","chatgpt","llm","gpt","attention"]}
+{"word":"trolley","is":"tram","near":["tram","rails","tramway","streetcar","trolley problem","runaway"]}
+{"word":"trolley","is":"luggage-trolley","near":["airport","luggage","suitcase"]}
+{"word":"trunk","is":"elephant","near":["elephant","tusk"]}
+{"word":"trunk","is":"tree-trunk","near":["tree","branch","bark","oak","leaves","forest"]}
+{"word":"trunk","is":"travel-trunk","near":["packed","luggage","voyage","attic"]}
+{"word":"tube","is":"underground-train","near":["london","commute","underground","passengers"]}
+{"word":"tube","is":"test-tube","near":["chemistry","lab","test tube"]}
+{"word":"turkey","is":"flag-turkey","near":["istanbul","ankara","ottoman","country","erdogan","bosphorus","turkish","nato"]}
+{"word":"vat","is":"receipt","near":["tax","hmrc","invoice","price","twenty percent"]}
+{"word":"vessel","is":"blood-vessel","near":["blood","artery","vein","heart","clot"]}
+{"word":"vessel","is":"ship","near":["sea","cargo","sail","captain","harbour","crew"]}
+{"word":"virus","is":"computer-virus","near":["malware","computer","hacker","software","antivirus","download","laptop","attachment"]}
+{"word":"washer","is":"washing-machine","near":["laundry","dirty clothes","detergent"]}
+{"word":"wave","is":"sea-wave","near":["sea","beach","surf","ocean","surfer","tsunami"]}
+{"word":"wave","is":"wave-line","near":["sound","frequency","wavelength","radio","amplitude"]}
+{"word":"waves","is":"sea-wave","near":["sea","beach","surf","ocean","surfer","tsunami"]}
+{"word":"waves","is":"wave-line","near":["sound","frequency","wavelength","radio","amplitude"]}
+{"word":"web","is":"spider-web","near":["spider","silk"]}
+{"word":"web","is":"browser-window","near":["website","internet","browser"]}
+{"word":"well","is":"oil-well","near":["crude","drilling","petroleum"]}
+{"word":"window","is":"monitor","near":["microsoft","computer","desktop"]}
+{"word":"wing","is":"jet-plane","near":["plane","aeroplane","airliner","airline","runway","aircraft","cockpit"]}
+{"word":"wireless","is":"wireless-charger","near":["charge","charging","charger"]}
+{"word":"wireless","is":"wifi","near":["wifi","router","broadband","internet","headphones","bluetooth"]}
+{"word":"worm","is":"computer-virus","near":["malware","computer","hacker","software","antivirus"]}
+{"word":"zip","is":"zip-file","near":["folder","download","compress","email","unzip"]}
