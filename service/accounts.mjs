@@ -1,6 +1,6 @@
-// Accounts, for the front door (door.mjs): free ones, with no password. Somebody signs in with Google (google.mjs) or with
-// a link sent to their email, which also carries a number to type where the link opens in another browser. One small
-// record each, in the database (db.mjs): the email address, how they signed in, their plan, and how many new reels they
+// Accounts, for the front door (door.mjs): free ones, with no password. Somebody signs in with a company they have an account
+// with already (Google in google.mjs, Facebook and Microsoft in ways.mjs), or with a link sent to their email, which also
+// carries a number to type where the link opens in another browser. One small record each, in the database (db.mjs): the email address, how they signed in, their plan, and how many new reels they
 // have made in the allowance's day or month. A plan names an allowance (door.mjs), so a paid plan is one more name.
 // Signed in, a browser holds one cookie, signed by the service, which says whose it is, until when, and how many times
 // the account had signed out when it was made: signing out counts one more, so every copy of an older cookie ends.
@@ -105,51 +105,114 @@ export const accountIdOf = (key) => createHash('sha256').update(`pixelreel-accou
 const hashOf = (words) => createHash('sha256').update(words).digest('base64url');
 const sameHash = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
+/** The id a company's own name for somebody (`sub`) has among the accounts: never that of an address, as those all have an @ in them. */
+export function wayIdOf(company, sub) {
+  if (!/^[a-z]+$/.test(company) || typeof sub !== 'string' || !sub || sub.length > 300 || sub.includes('@')) throw new TypeError(`not a name ${company} gives anybody`);
+  return accountIdOf(`${company}:${sub}`);
+}
+
+/** Of what two accounts of one person have made ({ period, count }), what they made between them (`both`), or the more of the two, in the later period. */
+const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !== b.period ? ((a?.period ?? '') > (b?.period ?? '') ? a : b ?? a) : { period: a.period, count: both ? a.count + b.count : Math.max(a.count, b.count) });
+
 /**
  * The accounts, kept in `db`. An account is { email, plan, via, joined, made: { period, count }, outs }: `made` counts the
  * new reels made in the allowance's period (periodOf), which take() and giveBack() change, one at a time even when two
  * ask at once (each read and written only if nobody wrote between); `outs` how many times it has signed out (or been
  * closed), which a signed-in cookie must match (Sessions). One that pays by the month has `pay` too, and `buy` while it is
  * paying, which are the till's (till.mjs): the reels of a month paid for (an allowance of period 'paid') are counted there,
- * by the month it paid for, not the calendar's.
+ * by the month it paid for, not the calendar's. `news` is the day its owner ticked the box for emails about new things.
+ *
+ * An account is kept under its address (accountIdOf), so every way of proving that address is the one account. A company that
+ * does not say an address is checked (Facebook, and Microsoft at times) proves only who somebody is to that company, so its
+ * people are kept under that (wayIdOf), in one of two ways: `unchecked: true`, an account of its own, whose address is only what
+ * the company was told; or `{ to }`, once they have typed a number sent to an address, the account that address has (prove).
  */
 export class Accounts {
   constructor({ db, now = () => Date.now() }) {
     Object.assign(this, { db, now });
   }
 
-  /** The account with id `id`, as { id, ...it }, or null (none, or closed). */
+  /** The account with id `id`, as { id, ...it }, or null (none, closed, or only the way to another). */
   async find(id) {
     if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return null;
     const found = await this.db.get(`accounts/${id}`);
-    return found && !found.data.closed ? { id, ...found.data } : null;
+    return found && !found.data.closed && !found.data.to ? { id, ...found.data } : null;
   }
 
-  /** Signs in the owner of `email` (emailOf), by `via` ('google' or 'email'): their account, made if it is new ({ ..., new: true } then). */
-  async signIn(email, via) {
-    const id = accountIdOf(email.key), today = periodOf(this.now());
-    const fresh = { email: email.to, plan: FIRST_PLAN, via, joined: today, seen: today, made: { period: '', count: 0 } };
-    if (await this.db.create(`accounts/${id}`, fresh)) return { id, ...fresh, new: true };
-    // there already: kept as it is, but for the day it was last signed in to
-    for (let tries = 0; tries < 5; tries++) {
+  /**
+   * Signs in the owner of `email` (emailOf), who has proved it is theirs, by `via` (a company of ways.mjs's, or 'email'): their
+   * account, made if it is new ({ ..., new: true } then). `news`, whether they ticked the box for emails about new things.
+   */
+  signIn(email, via, { news = false } = {}) {
+    return this.#enter(accountIdOf(email.key), { email: email.to, via, news });
+  }
+
+  /** Signs in to account `id`, made for `email` if there is none, or if it was closed: then the reels it made this day or month still count, or `made` if that is more. */
+  async #enter(id, { email, via, news = false, unchecked = false, made = null }) {
+    const today = periodOf(this.now()), none = { period: '', count: 0 };
+    const fresh = { email, plan: FIRST_PLAN, via, joined: today, seen: today, made: made ?? none, ...(unchecked ? { unchecked } : {}), ...(news ? { news: today } : {}) };
+    for (let tries = 0; tries < 6; tries++) {
       const found = await this.db.get(`accounts/${id}`);
-      if (!found) return this.signIn(email, via);
-      if (found.data.closed) {
-        // closed, and opened again: new, but with the reels it made this day or month still counted
-        const again = { ...fresh, made: found.data.made ?? fresh.made, outs: found.data.outs ?? 0 };
+      if (!found) {
+        if (await this.db.create(`accounts/${id}`, fresh)) return { id, ...fresh, new: true };
+        continue;
+      }
+      if (found.data.closed || found.data.to) {
+        const again = { ...fresh, made: madeBy(found.data.made, made) ?? none, outs: found.data.outs ?? 0 };
         if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true };
         continue;
       }
-      if (found.data.seen === today) return { id, ...found.data };
-      if (await this.db.put(`accounts/${id}`, { ...found.data, seen: today }, { version: found.version })) return { id, ...found.data, seen: today };
+      // there already: kept as it is, but for the day it was last signed in to, and a box ticked since
+      if (found.data.seen === today && (!news || found.data.news)) return { id, ...found.data };
+      const seen = { ...found.data, seen: today, ...(news && !found.data.news ? { news: today } : {}) };
+      if (await this.db.put(`accounts/${id}`, seen, { version: found.version })) return { id, ...seen };
     }
     throw new Error('the account kept changing while it was signed in to');
+  }
+
+  /**
+   * Signs in somebody a company has named (a way's finish(), ways.mjs): { account }, or { ask: { id, address, to } } where they
+   * must first type a number sent to an address: `to`, which has an account already, whose id is `address`, so nobody walks
+   * into it by writing that address in a profile; or, where the company gave none to use, '' and '', for one they are to type.
+   * prove(id, ...) then signs them in, and from then on the company's button is enough.
+   */
+  async signInBy({ company, sub, email: given, checked, news = false }) {
+    const id = wayIdOf(company, sub), way = (await this.db.get(`accounts/${id}`))?.data ?? null, own = way && !way.closed && !way.to ? way : null;
+    const there = way?.to ? await this.find(way.to) : null;
+    if (there) return { account: await this.#enter(there.id, { email: there.email, via: company, news }) };
+    if (checked) return { account: own ? await this.prove(id, emailOf(given), company, { news }) : await this.signIn(emailOf(given), company, { news }) };
+    if (own) return { account: await this.#enter(id, { email: own.email, via: company, news }) };
+    let email = null;
+    try { email = emailOf(given); } catch { /* none, or not one to write to */ }
+    if (!email) return { ask: { id, address: '', to: '' } };
+    const address = accountIdOf(email.key), has = (await this.db.get(`accounts/${address}`))?.data;
+    if (has && !has.closed) return { ask: { id, address, to: email.to } };
+    return { account: await this.#enter(id, { email: email.to, via: company, news, unchecked: true, made: has?.made }) };
+  }
+
+  /**
+   * The person a company knows by `id` (wayIdOf) has proved that `email` (emailOf) is theirs: signs them in to the account that
+   * address has, made if there is none, and that company's button opens it from now on. An account of their own until now
+   * (`unchecked`) goes into it: the reels it made are counted there too, and every browser signed in to it is signed out.
+   */
+  async prove(id, email, company, { news = false } = {}) {
+    const account = await this.signIn(email, company, { news });
+    for (let tries = 0; tries < 6; tries++) {
+      const found = await this.db.get(`accounts/${id}`), was = found?.data, own = was && !was.closed && !was.to ? was : null;
+      if (was?.to === account.id) return account;
+      const way = { to: account.id, outs: (was?.outs ?? 0) + (own ? 1 : 0) };
+      if (!(await (found ? this.db.put(`accounts/${id}`, way, { version: found.version }) : this.db.create(`accounts/${id}`, way)))) continue;
+      if (!own) return account;
+      await this.#change(account.id, (now) => ({ ...now, made: madeBy(now.made, own.made, true), joined: own.joined < now.joined ? own.joined : now.joined, ...(own.news && !now.news ? { news: own.news } : {}) }));
+      return this.find(account.id);
+    }
+    throw new Error('the account kept changing while an address was proved');
   }
 
   async #change(id, change) {
     for (let tries = 0; tries < 8; tries++) {
       const found = await this.db.get(`accounts/${id}`);
-      if (!found) return null;
+      if (!found || found.data.to) return null;
       const next = change(found.data);
       if (next === null) return false;
       if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return true;
@@ -194,7 +257,7 @@ export class Accounts {
     if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return;
     for (let tries = 0; tries < 5; tries++) {
       const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.closed) return;
+      if (!found || found.data.closed || found.data.to) return;
       if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 }, outs: (found.data.outs ?? 0) + 1 }, { version: found.version })) return;
     }
     throw new Error('the account kept changing while it was closed');

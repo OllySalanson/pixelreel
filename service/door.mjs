@@ -13,6 +13,7 @@
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
 import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
+import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle } from './google.mjs';
 import { connectionOf } from './limits.mjs';
@@ -329,14 +330,7 @@ export class Door {
 
   /** What a POST says, as JSON: null for more than `most` bytes, or anything else. */
   async body(req, most = 4096) {
-    let size = 0;
-    const chunks = [];
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > most) return null;
-      chunks.push(chunk);
-    }
-    try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return null; }
+    try { return JSON.parse(await readBody(req, most)); } catch { return null; }
   }
 
   /** Signs in the owner of `email` (emailOf) on this response: the account, and the cookie to set. Null if too many accounts were made from `caller` today. */

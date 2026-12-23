@@ -350,6 +350,30 @@ describe('a reel\'s own drawings', () => {
   });
 });
 
+describe('a thing that leaves', () => {
+  it('thins out where it stands, with nothing painted over the place behind it (a dark box over a bunch of flowers, 23 Dec 2026)', { skip: !realCanvas && 'needs @napi-rs/canvas (npm install)' }, () => {
+    const shot = (things, moves, t) => {
+      const g = realCanvas.createCanvas(320, 180).getContext('2d');
+      drawStage(t, createKit(g), { place: 'kitchen', things, moves });
+      return g.getImageData(0, 0, 320, 180).data;
+    };
+    // a ring: its middle and its corners are see-through, so the kitchen shows there all along
+    const rows = ['..RRRR..', '.R....R.', 'R......R', 'R......R', 'R......R', 'R......R', '.R....R.', '..RRRR..'];
+    const things = [{ id: 'ring', rows, spot: 'middle', size: 'big' }], moves = [{ do: 'leave', who: 'ring', at: 2 }];
+    const kitchen = shot([], [], 2), changed = (t) => {
+      const now = shot(things, moves, t), colours = new Map();
+      for (let i = 0; i < 4 * 320 * (GROUND - 2); i += 4) if ([0, 1, 2].some((k) => now[i + k] !== kitchen[i + k])) { const c = now.slice(i, i + 3).join(); colours.set(c, (colours.get(c) ?? 0) + 1); }
+      return colours;
+    };
+    const stood = changed(1.9), going = changed(2.3);
+    assert.equal(stood.size, 1, 'the ring is one colour, stood on the kitchen');
+    assert.deepEqual([...going.keys()], [...stood.keys()], 'and going, there is still only the ring and the kitchen');
+    const [all] = stood.values(), [some] = going.values();
+    assert.ok(some > all * 0.3 && some < all * 0.7, `half way through, about half the ring is left: ${some} of ${all}`);
+    assert.equal(changed(2.7).size, 0, 'and then only the kitchen');
+  });
+});
+
 describe('the people on a stage', () => {
   it('have legs that are seen in every built-in place, as they have no outline (a skirt the colour of the living room wall, 23 Dec 2026)', { skip: !realCanvas && 'needs @napi-rs/canvas (npm install)' }, () => {
     const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

@@ -14,6 +14,7 @@ import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { HOLD, websiteHold } from './money.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
+import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
@@ -71,24 +72,6 @@ p { margin: 0; }
 
 const sendPage = (res, status, html, extra = {}) => res.writeHead(status, { ...SAFE, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', ...extra }).end(html);
 
-/**
- * Reads a request body up to `max` bytes, as bytes. Null if it is bigger: the rest is left
- * unread, and the line stays open so that the caller can be told why.
- */
-async function readBytes(req, max) {
-  const chunks = [];
-  let size = 0;
-  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
-    size += chunk.length;
-    if (size > max) return null;
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
-}
-
-/** Reads a request body up to `max` bytes, as text. Null if it is bigger. */
-const readBody = async (req, max = MAX_BODY) => (await readBytes(req, max))?.toString('utf8') ?? null;
-
 const rpcError = (res, status, code, message) => res.writeHead(status, { ...SAFE, 'content-type': 'application/json' })
   .end(JSON.stringify({ jsonrpc: '2.0', error: { code, message }, id: null }));
 
@@ -121,7 +104,7 @@ async function handleMcp(req, res, context) {
         : `callers: X-Forwarded-For came with ${seen} address${seen === 1 ? '' : 'es'}, but PIXELREEL_TRUST_PROXY is ${trustProxy}. If ${seen || 'no'} prox${seen === 1 ? 'y is' : 'ies are'} in front, set it to ${seen}, or callers are told apart wrongly`);
     }
   }
-  const raw = await readBody(req);
+  const raw = await readBody(req, MAX_BODY);
   if (raw === null) { rpcError(res, 413, -32600, `A request may carry at most ${MAX_BODY / 1024} KB.`); return; }
   let body;
   try { body = JSON.parse(raw); } catch { rpcError(res, 400, -32700, 'The request is not valid JSON.'); return; }
