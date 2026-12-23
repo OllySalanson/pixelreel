@@ -1488,7 +1488,8 @@ export class Reels {
     const dir = await mkdtemp(join(tmpdir(), 'pixelreel-line-')), voice = NARRATORS[status.narrator ?? null] ?? null;
     let letters = 0;
     try {
-      await writeFile(join(dir, 'reel.json'), JSON.stringify({ format: raw.format, title: raw.title, scenes: [scene] }));
+      // with the reel's own drawings (the bank's pictures): a scene that shows one is no reel without it, and no line in it could be changed
+      await writeFile(join(dir, 'reel.json'), JSON.stringify({ format: raw.format, title: raw.title, ...(raw.drawings ? { drawings: raw.drawings } : {}), scenes: [scene] }));
       const got = await this.record(dir, (line) => this.log(`${id}: ${line}`), (_done, _of, _clip, billed = 0) => { letters += billed; }, {
         language: status.language ?? null, voice, spare: true   // no other reads it for them: one line in another voice would stand out
       });

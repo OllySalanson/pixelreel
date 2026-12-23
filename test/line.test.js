@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
+import { reelFromData } from '../src/format.js';
 import { LATE_MS, lineOf, meantBy, pressedIn, sceneWith, sendLine, wordAt, wordsOf } from '../site/js/line.js';
 import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
@@ -114,6 +115,7 @@ describe('a line of a reel changed by whoever made it', () => {
   async function record(at, _log, onLine, { voice = null } = {}) {
     if (unread) return { unread: true };
     const raw = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')), manifest = join(at, 'audio', 'manifest.json');
+    reelFromData(raw);   // as the real one does first: a reel that would not play is not read
     mkdirSync(join(at, 'audio'), { recursive: true });
     const had = existsSync(manifest) ? JSON.parse(readFileSync(manifest, 'utf8')).clips : [];
     const clips = raw.scenes.map(({ say }, i) => {
@@ -162,6 +164,20 @@ describe('a line of a reel changed by whoever made it', () => {
     for (const i of [0, 2]) assert.deepEqual(now.reel.scenes[i], was.reel.scenes[i]);
     assert.deepEqual(now.clips.map((c) => c.text).sort(), now.reel.scenes.map((s) => s.say).sort(), 'and a recording of each line it says');
     for (const text of [CAFE.scenes[0].say, CAFE.scenes[2].say]) assert.equal(now.clips.find((c) => c.text === text).file, was.clips.find((c) => c.text === text).file, 'the other lines are the recordings they were');
+  });
+
+  it('is changed too in a scene that shows a picture from the bank, which the reel carries as a drawing of its own', async () => {
+    // on 23 Dec 2026 the live site said "We cannot change it just now" to every line of such a scene, as it was read without its drawing
+    const things = [{ id: 'cold', is: 'freezer', spot: 'left', label: 'Freezer' }];
+    const reel = { ...CAFE, drawings: { freezer: { rows: Array.from({ length: 16 }, () => 'k'.repeat(16)) } },
+      scenes: CAFE.scenes.map((scene, i) => (i === 1 ? { ...scene, picture: { type: 'stage', place: 'kitchen', things, moves: [{ do: 'shake', who: 'cold', cue: 'cleaned' }] } } : scene)) };
+    const { id, key } = await reels.create(reel, { owned: true });
+    await reels.idle();
+    const res = await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal(res.status, 200, JSON.stringify(await res.clone().json()).slice(0, 200));
+    const now = await play(id);
+    assert.deepEqual([now.reel.scenes[1].say, now.reel.scenes[1].picture.things[0].is], [TUESDAY, 'freezer']);
+    assert.ok(now.clips.some((clip) => clip.text === TUESDAY));
   });
 
   it('goes on playing for somebody halfway through it', async () => {
