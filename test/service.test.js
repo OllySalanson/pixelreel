@@ -1742,6 +1742,10 @@ describe('the service limits', () => {
     // the slip a real session made: a space typed into two rows of a rainbow, each pushing the rest of its row along
     assert.deepEqual(slipProblems(drawn(['..rrrr..', '.rroo rr.', 'rroyyorr', 'rroy yorr', 'rroyyorr'])),
       ['scene 2: picture.rows must all be the same length, or the drawing breaks where one is not: rows[1] has 9, rows[3] has 9, where the others have 8. A space counts as a pixel. Mend each row where it went wrong, so the drawing lines up: adding "." to its end only hides it.']);
+    // and a compare with one picture on both its cards: "Two folders" and "One folder", each a sheet of paper (programmers F9, 23 Dec 2026)
+    const compared = { ...tea, scenes: [scene(), scene({ picture: { type: 'compare', bad: { icon: 'document', label: 'Two folders' }, good: { icon: 'document', label: 'One folder' } } })] };
+    assert.match(slipProblems(compared).join('\n'), /^scene 2: both cards of the compare show the same picture \(document\), so it compares nothing\./);
+    assert.deepEqual(limitProblems(reelFromData(compared), compared), [], 'nor is that one of the format\'s: a reel made with one still plays');
     assert.match(slipProblems(drawn(['k', 'kk', 'kkk', 'kkkk']))[0], /they run from 1 to 4\./, 'with no usual length to name, it says how far they run');
     assert.deepEqual(limitProblems(reelFromData(drawn(['kk', 'k'])), drawn(['kk', 'k'])), [], 'it is not a limit, and not part of the format: the player draws such a sprite as given');
 

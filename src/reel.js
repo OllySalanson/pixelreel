@@ -1,7 +1,7 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 import { drawPicture, pictureProblems } from './pictures.js';
-import { countStarts, drawingsProblems, openingStage } from './stage.js';
+import { drawingsProblems, openingStage } from './stage.js';
 import { TRANSITIONS } from './transitions.js';
 import { LANG_CODES, languageNamed } from './words.js';
 
@@ -69,7 +69,6 @@ export function normalizeReel(raw, { base = '' } = {}) {
   }
 
   const scenes = [];
-  let shown = new Map();   // the numbers its things have shown so far, which a later scene counts on from (countStarts)
   if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) {
     problems.push('scenes: give the reel at least one scene');
   } else {
@@ -86,11 +85,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
       if (s.picture !== undefined) {
         const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images), drawn);
         for (const p of wrong) problems.push(`${where}: ${p}`);
-        if (!wrong.length) {
-          const before = shown;
-          draw = (t, px) => drawPicture(s.picture, t, px, drawn, before);
-          if (s.picture.type === 'stage') shown = countStarts(s.picture, undefined, before).after;
-        }
+        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px, drawn);
       }
       scenes.push({
         title: s.title,

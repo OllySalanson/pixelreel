@@ -171,7 +171,7 @@ picture: { type: 'flow', items: [{ icon: 'person', label: 'You ask' }, { icon: '
 ```
 
 **compare**: two cards side by side, the one to avoid (with a cross) and then the one to
-choose (with a tick). Both need an `icon` and a `label`.
+choose (with a tick). Both need an `icon` and a `label`, and a picture each: one icon on both compares nothing.
 
 ```js
 picture: { type: 'compare', bad: { icon: 'document', label: 'A long letter' }, good: { icon: 'computer', label: 'A pixel reel' } }
@@ -293,7 +293,7 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   off a `block` (`from`, `to`), a barrier that rises between two things; `flow` (`from`, `to`)
   is a steady stream of dots; `wave` (`from`, `to`) a sound wave; `pile` (`on`, `count` 1 to
   10) coins; `meter` (`on`, `to` 0 to 1) a bar that fills; `count` (`on`, `to`, `before?`,
-  `after?`) a number that counts up; `mark` (`on`, `with`: `tick`, `cross`, `question`,
+  `after?`) a number, shown whole; `mark` (`on`, `with`: `tick`, `cross`, `question`,
   `warning`, `lock`, `clock`, `heart` or `star`) a badge; `pulse` (`on`) rings; `say`
   (`who`, `text` of four words at most) a speech bubble; `walk` (`who`, `to` a spot); and
   `leave` (`who`).

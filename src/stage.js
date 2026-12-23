@@ -109,7 +109,7 @@ export const MOVES = {
   block: { says: 'a red barrier rises between two things: nothing passes, and anything sent between them bounces back', needs: ['from', 'to'] },
   pile: { says: 'coins pile up beside a thing, as many as count (1 to 10): what it costs, small or tall', needs: ['on', 'count'] },
   meter: { says: 'a bar over a thing fills to `to` (0 to 1): waiting, progress, how full', needs: ['on'] },
-  count: { says: 'a number over a thing counts up to `to`, with `before` (such as £) and `after` (such as " days")', needs: ['on', 'to'] },
+  count: { says: 'a number over a thing, `to`, with `before` (such as £) and `after` (such as " days")', needs: ['on', 'to'] },
   mark: { says: 'a badge pops up on a thing: tick, cross, question, warning, lock, clock, heart or star', needs: ['on', 'with'] },
   pulse: { says: 'rings spread out from a thing: it is ringing, working, switched on', needs: ['on'] },
   say: { says: 'a speech bubble over a thing, four words at most', needs: ['who', 'text'] },
@@ -1796,27 +1796,8 @@ function plateAt(px, th, w, h, rise, things) {
   return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.feet + 14 };
 }
 
-/** What a count counts: a thing by its id, what it is and what it is called, and the words round the number. */
-const countsWhat = (p, m) => {
-  const th = p.things.find((one) => one.id === m.on);
-  return JSON.stringify([m.on, th?.is, th?.label ?? '', m.before ?? '', m.after ?? '']);
-};
-
-/**
- * The number each count of stage `p` starts from, by its move: what the same thing last showed, on this stage or on one
- * before it (`shown`, by countsWhat), else nothing, so £100 goes on to £110 and never through £37 (programmers F7, 23 Dec
- * 2026). And `shown` with this stage's own numbers, for the next.
- */
-export function countStarts(p, times = moveTimes(p.moves), shown = new Map()) {
-  const starts = new Map(), after = new Map(shown);
-  const counts = p.moves.map((m, i) => i).filter((i) => p.moves[i].do === 'count').sort((i, j) => times[i] - times[j]);
-  for (const i of counts) {
-    const what = countsWhat(p, p.moves[i]);
-    starts.set(p.moves[i], after.get(what) ?? 0);
-    after.set(what, p.moves[i].to);
-  }
-  return { starts, after };
-}
+/** The number a count shows: money to the penny (£14.50), and anything else as it was given (38.5 C). */
+const countSays = ({ before = '', to, after = '' }) => `${before}${!Number.isInteger(to) && /[£$€]|pound|dollar|euro/i.test(before + after) ? to.toFixed(2) : to}${after}`;
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
 function flying(t, px, m, a, b, at, wall, drawn) {
@@ -1833,10 +1814,10 @@ function flying(t, px, m, a, b, at, wall, drawn) {
 
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
- * pictures.js), `drawn` the reel's own drawings by name, and `earlier` the numbers its things showed in the scenes before (countStarts).
+ * pictures.js) and `drawn` the reel's own drawings by name.
  * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
  */
-export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefined) {
+export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
@@ -1902,7 +1883,6 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier =
   }
 
   // in front of the things: what flies, rises, piles up and is said
-  const { starts } = countStarts(p, times, earlier);
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
@@ -1926,13 +1906,13 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier =
     }
     // one number over a thing at a time: the next takes the last one's place
     if (m.do === 'count' && !p.moves.some((o, j) => o.do === 'count' && o.on === m.on && live(j) && (times[j] > at || (times[j] === at && j > i)))) {
-      const from = starts.get(m), v = px.tween(t, at, 1.4, from, m.to, 'out'), whole = Number.isInteger(m.to);
-      const said = (n) => (whole ? String(Math.round(n)) : n.toFixed(2)), shownV = said(v);
-      // on a plate as wide as the longer of the numbers at its ends, so it does not shift as it counts
-      const w = Math.max(...[from, m.to].map((n) => px.textW(`${m.before ?? ''}${said(n)}${m.after ?? ''}`, 20))) + 12;
-      const { x, y } = plateAt(px, th, w, 24, 28, things);
-      px.window(x, y, w, 24, NAVY);
-      px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
+      // whole from the first, never rolled up to: 50 numbers in reels were sums, dates, limits and doses, and one said last was
+      // wrong while Peter said it, right for the last 0.7 seconds (reels-judged F6, 23 Dec 2026)
+      const said = countSays(m), w = px.textW(said, 20) + 12, { x, y } = plateAt(px, th, w, 24, 28, things);
+      px.zoom(px.tween(t, at, 0.3, 0.6, 1, 'back'), x + w / 2, y + 12, () => {
+        px.window(x, y, w, 24, NAVY);
+        px.text(said, x + w / 2, y + 2, 20, GOLD, 'center', INK);
+      });
     }
     if (m.do === 'mark') {
       if (px.tween(t, at, 0.3, 0, 1, 'back') < 0.5) return;

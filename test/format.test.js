@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseReelJson, PICTURE_NOTES, REEL_FORMAT, reelFromData, reelSchema } from '../src/format.js';
+import { parseReelJson, PICTURE_NOTES, REEL_FORMAT, reelFromData, reelSchema, sameTwice } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from '../src/reel.js';
 import { TRANSITIONS } from '../src/transitions.js';
@@ -230,5 +230,25 @@ describe('reelSchema', () => {
       assert.throws(() => reelFromData(raw), ReelError, JSON.stringify(raw));
       assert.notDeepEqual(schemaErrors(schema, raw), [], JSON.stringify(raw));
     }
+  });
+});
+
+describe('a compare with one picture on both its cards', () => {
+  const said = (bad, good) => sameTwice({ scenes: [{ title: 'A', caption: 'a' }, { title: 'B', caption: 'b', picture: { type: 'compare', bad, good } }] });
+
+  it('is said, with a table that would play in its place', () => {
+    const [line, ...more] = said({ icon: 'document', label: 'The "old" two' }, { icon: 'document', label: 'One folder' });
+    assert.match(line, /^scene 2: both cards of the compare show the same picture \(document\), so it compares nothing\./);
+    const table = JSON.parse(line.slice(line.indexOf('{"type"')));
+    assert.deepEqual([table.rows, more], [[['The "old" two', 'One folder']], []]);
+    assert.equal(reelFromData({ format: REEL_FORMAT, title: 'T', scenes: [{ title: 'A', caption: 'a', picture: table }] }).scenes.length, 1);
+  });
+
+  it('is not said of two pictures, of one person\'s icon in two looks, or of any other picture', () => {
+    assert.deepEqual(said({ icon: 'document', label: 'A long letter' }, { icon: 'computer', label: 'A pixel reel' }), []);
+    assert.deepEqual(said({ icon: 'woman', label: 'Ann', skin: 'deep', hair: 'black' }, { icon: 'woman', label: 'Jo', skin: 'light', hair: 'grey' }), []);
+    assert.equal(said({ icon: 'woman', label: 'Before', skin: 'deep', hair: 'black' }, { icon: 'woman', label: 'After', skin: 'deep', hair: 'black' }).length, 1, 'but it is of one person twice');
+    assert.deepEqual(sameTwice({ scenes: [{ title: 'A', caption: 'a', picture: { type: 'icons', items: [{ icon: 'cup' }, { icon: 'cup' }] } }] }), []);
+    for (const raw of [null, {}, { scenes: 'x' }, { scenes: [null, { picture: { type: 'compare' } }] }]) assert.deepEqual(sameTwice(raw), [], 'and never thrown at by a reel that is no reel');
   });
 });
