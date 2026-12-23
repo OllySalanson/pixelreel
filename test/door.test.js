@@ -592,6 +592,30 @@ describe('the day\'s money', () => {
     assert.equal(db.docs.get('days/2026-12-18').data.spent, 6000, 'and the 10p added in the database too');
   });
 
+  it('keeps a stop that was reached reached while the day\'s sums cannot be read, and counts what was let in meanwhile once they can be', async () => {
+    // £49.90 of £50 spent, then the database out of reach: 60 more reels were let in, a quarter of the stop again (launch day F2, 23 Dec 2026)
+    let now = DAY;
+    const db = new MemoryDb();
+    await db.add('days/2026-12-18', { spent: 499000 });
+    const money = new Money({ stop: 5000, db, now: () => now });
+    assert.deepEqual(await money.hold(12), { refused: 'stop' });
+    db.fail = new Error('unreachable');
+    for (let i = 0; i < 5; i++) assert.deepEqual(await money.hold(12), { refused: 'stop' });
+    assert.ok((await money.hold(6)).ticket, 'one small enough for the 10p left is let in, as before the database was lost');
+    assert.deepEqual(await money.hold(6), { refused: 'stop' }, 'and that is counted too');
+    // read again, the 6p that reel holds, which the database never heard of, is still held against the stop
+    db.fail = null;
+    now += 31_000;
+    assert.deepEqual(await money.hold(6), { refused: 'busy' });
+    // what other copies' reels hold when the database is lost may all be spent, so it counts; a new day starts afresh
+    now += 24 * 3_600_000;
+    await db.add('days/2026-12-19', { held: 495000, spent: 100 });
+    assert.deepEqual(await money.hold(60), { refused: 'busy' });
+    db.fail = new Error('unreachable');
+    assert.deepEqual(await money.hold(60), { refused: 'stop' });
+    assert.ok((await money.hold(40)).ticket);
+  });
+
   it('takes what a reel spends off what it held, so its money is never counted twice while it is made', async () => {
     const db = new MemoryDb(), money = new Money({ stop: 20, db, now: () => DAY });
     const held = await money.hold(10);

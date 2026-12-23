@@ -2191,7 +2191,8 @@ line) keeps its number and link, and the panel says to send another if no email 
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
 as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
-money that cannot be read is counted from nought against a quarter of the stop and the pot, read again every 30 seconds,
+money that cannot be read is counted from nought against a quarter of the stop and the pot, and with what was last read
+today never past the whole of them (a stop that was reached stays reached), read again every 30 seconds,
 and what could not be added is added once it can; Cloudflare out of reach from the service asks the visitor to try again
 in a moment, and out of reach from the page (a filter that blocks it) still gives a kept reel, and offers the ready ones
 for a new reel (`ROBOT_SAYS.blocked`).
