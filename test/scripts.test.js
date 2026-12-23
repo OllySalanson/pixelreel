@@ -134,11 +134,41 @@ describe('reels from a script', () => {
     assert.doesNotThrow(() => normalizeReel(notes.reel));
   });
 
+  it('loses no change from a release, however its notes are laid out', () => {
+    // the shapes of Requests 2.34.0 and 2.34.2, Prettier 3.10.3 and Flask 3.1.3: each lost its list of changes (23 Dec 2026)
+    const said = (lines) => parseScript(lines.join('\n'), { title: 'New' }).reel.scenes.slice(1).map((s) => [s.title, s.say]);
+    assert.deepEqual(said(['2.34.0 (2026-05-11)', '-------------------', '', '**Announcements**', '- Types are now', '  built in. (#7272)', '', '**Bugfixes**', '- No more loops. (#7328)', '- Slashes are kept. (#7315, #7316 by @kim)', '', '## New Contributors', '* @kim made their first contribution in https://github.com/o/r/pull/1']), [
+      ['Announcements', 'Announcements. Types are now built in.'],
+      ['Bugfixes', 'Bugfixes. No more loops. Slashes are kept.'],
+      ['New Contributors', 'New Contributors. kim made their first contribution.']
+    ], 'a line in bold is a heading, a wrapped line is one, and no number or row of dashes is read out');
+    assert.deepEqual(said(['2.34.2 (2026-05-14)', '-------------------', '- Headers are a `Mapping` again. (#7441)', '', '**Full Changelog**: https://github.com/o/r/x']), [['What changed', 'What changed. Headers are a Mapping again.']]);
+    assert.deepEqual(said(['- Fix a semicolon ([#20716](https://x.y/1) by [@sam](https://x.y/sam))', '', '🔗 [Changelog](https://x.y/log)']), [['What changed', 'What changed. Fix a semicolon.']], 'and a line that is only a link does not take its place');
+    const { reel: flask } = parseScript('A security release.\n\n- The session is marked as read. GHSA-68rp-wp8r-4726', { title: 'Flask' });
+    assert.deepEqual(flask.scenes.map((s) => s.say), ['A security release.', 'What changed. The session is marked as read.']);
+    const { reel: two, warnings: none } = parseScript('## Improvements\nQuicker.\n```js\nlet a = 1;\n```\n- One\n- Two');
+    assert.deepEqual([two.scenes.map((s) => [s.title, s.picture.type, s.say]), none], [[['Improvements', 'code', 'Quicker.'], ['Improvements', 'list', 'Improvements. One. Two.']], []], 'a list under another picture has a scene of its own');
+  });
+
+  it('keeps an ordinary heading, a year and words in bold as they are', () => {
+    const { reel: r } = parseScript('## 1984\nA **bold** book.\n\n**Note** the date.\n\n---\n\n## Prices (from 2)\nTwo (or more) pounds.');
+    assert.deepEqual(r.scenes.map((s) => [s.title, s.say]), [['1984', 'A bold book. Note the date.'], ['Prices (from 2)', 'Two (or more) pounds.']]);
+  });
+
+  it('stops at a script nobody would sit through, unless told to go on', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pixelreel-long-'));
+    const script = Array.from({ length: 12 }, (_, i) => `## Part ${i}\n${'word '.repeat(100)}`).join('\n');
+    assert.throws(() => createReel('long', { reelsDir: dir, script }), { message: 'Read out, this script is about 8 minutes long, and nobody watches a reel past three. Cut it to what matters most, or add --long to make it as it is.' });
+    assert.doesNotThrow(() => createReel('long', { reelsDir: dir, script, long: true }), 'and it left nothing behind to be in the way');
+    rmSync(dir, { recursive: true, force: true });
+  });
+
   it('numbers ordered lists, titles code and says what it left out', () => {
     const { reel: r, warnings: w } = parseScript('- stray\n## Steps\n1. One\n2. Two\n```js reel.js\nlet a = 1;\n```\n## Code\n```py\nprint(1)\n```\n```sh\nls\n```');
-    assert.deepEqual(r.scenes[0].picture, { type: 'list', items: ['One', 'Two'], numbered: true });
-    assert.deepEqual(r.scenes[1].picture, { type: 'code', title: 'example.py', lines: ['print(1)'] });
-    assert.deepEqual(w, ['a list before the first scene was left out', 'scene "Steps" has more than one picture; it shows the first',
+    assert.deepEqual(r.scenes[0].picture, { type: 'list', items: ['stray'] });
+    assert.deepEqual(r.scenes[1].picture, { type: 'list', items: ['One', 'Two'], numbered: true });
+    assert.deepEqual(r.scenes[2].picture, { type: 'code', title: 'example.py', lines: ['print(1)'] });
+    assert.deepEqual(w, ['scene "Steps" has more than one picture; it shows the first',
       'scene "Code" has more than one picture; it shows the first']);
   });
 

@@ -140,18 +140,20 @@ steep --minutes 3
 | In the script | In the reel |
 | --- | --- |
 | `# Title` | The reel's title, and an opening title scene over the text that follows it |
-| `## Heading` (or `###`) | A new scene |
+| `## Heading` (or `###`, a line all in `**bold**`, or a line underlined with `---`) | A new scene |
 | The first paragraph | The caption |
-| `> A quote` | What the narrator says (otherwise the paragraphs are read out) |
-| A bullet or numbered list | A [list picture](scenes.md#ready-made-pictures) |
+| `> A quote` | What the narrator says (otherwise the paragraphs are read out, then the list) |
+| A bullet or numbered list | A [list picture](scenes.md#ready-made-pictures), in a scene of its own where it has no heading |
 | A `sh` code block | A terminal picture; any other code block is a code picture |
 | A `chat` block of `Name: words` lines | A chat picture |
 | `![alt](images/x.png)` | An image picture (copy the file into the reel's folder) |
 | Nothing else | A big title card |
 
 The result is an ordinary `reel.js` of plain data, ready to edit, with dissolves and
-typewriter captions switched on. Release notes work as they are: links, addresses and
-"by @someone in" credits are tidied out of the words.
+typewriter captions switched on. Release notes work as they are: links, addresses, issue
+numbers and "by @someone in" credits are tidied out of the words, and no list of changes is
+left out. A script that would take over three minutes to read out stops with an error, as a big
+release's notes can: cut it to what matters most, or add `--long` to make it as it is.
 
 ```sh
 gh release view v1.2.0 --json body --jq .body | npm run new release-1-2 -- --from - --title "What's new in 1.2"
