@@ -21,7 +21,7 @@ import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, p
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
-import { ACCOUNT_SEEN } from '../site/js/door.js';
+import { ACCOUNT_SEEN, JOINED, LAST, REELS_LEFT } from '../site/js/door.js';
 import { speechHere, noteRequest } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
@@ -1925,9 +1925,9 @@ describe('a heading of two sentences', () => {
     const headings = readdirSync(root('site/pages')).filter((file) => file.endsWith('.html'))
       .flatMap((file) => [...readFileSync(root(`site/pages/${file}`), 'utf8').matchAll(/<(h[123])\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => [file, m[2]]));
     const two = headings.filter(([, inner]) => /[.?!] [A-Z]/.test(inner.replace(/<[^>]+>/g, '')));
-    assert.ok(two.length >= 4, two.map(([file, inner]) => `${file}: ${inner}`).join('\n'));
+    // (the top's, whose second sentence has a line of its own, is put in by site.mjs: HERO_TITLE)
+    assert.ok(two.length >= 3, two.map(([file, inner]) => `${file}: ${inner}`).join('\n'));
     for (const [file, inner] of two) {
-      if (file === 'home.html' && inner.startsWith('Watch it. <span>')) continue;   // the top's, whose second sentence has a line of its own
       assert.match(inner, /^<span class="whole">[^<]+<\/span> <span class="whole">[^<]+<\/span>$/, `${file}: ${inner}`);
     }
     // and the questions and the short words on the cards are set as two halves, not "Can someone else read / it?"
@@ -2969,7 +2969,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null, door = null, account = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null, door = null, account = null, left = null, last = null, joined = null, places = {} } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2980,7 +2980,7 @@ describe('before the page is drawn', () => {
     };
     const page = {
       watchers: [], heard: {}, html: { dataset: { ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
-      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : saved) },
+      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
@@ -2990,12 +2990,13 @@ describe('before the page is drawn', () => {
       ...Object.fromEntries(Object.entries(hearing).filter(([name]) => name !== 'navigator')),
       ...(at ? { location: new URL(at, 'https://reels.example'), URLSearchParams } : {}),
       ...(asked ? { sessionStorage: { getItem: (key) => (key === 'pixelreel-play' ? asked.note : null) }, setTimeout: (run, ms) => asked.timers.push([run, ms]) } : {}),
+      ...(joined ? { sessionStorage: { getItem: (key) => (key === JOINED ? joined.id : null), removeItem: (key) => { joined.gone = key; } } } : {}),
       ...(letters ? { setTimeout: (run, ms) => letters.timers.push([run, ms]) } : {}),
       // the window's size, and the size of a rem in the letters chosen (Easier reading's sizes: 1, 1.15 and 1.3 of 16 pixels)
       ...(screen ? { innerWidth: screen.width, innerHeight: screen.height, getComputedStyle: () => ({ fontSize: `${16 * ({ 2: 1.15, 3: 1.3 }[page.html.dataset.size] ?? 1)}px` }) } : {})
     };
     page.document = {
-      documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : selector === '.mynotes-try-list' ? list : selector === 'meta[name="theme-color"]' ? toolbar : null), getElementById: () => ({}),
+      documentElement: page.html, querySelector: (selector) => (selector === '.top-in' ? bar : selector === '.mynotes-try-list' ? list : selector === 'meta[name="theme-color"]' ? toolbar : null), querySelectorAll: (selector) => (places[selector] ? [places[selector]] : []), getElementById: () => ({}),
       fonts: { addEventListener: (name, run) => { page.heard[name] = run; }, ...(letters ? { load: (face) => (letters.asked.push(face), letters.here) } : {}) }
     };
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
@@ -3009,6 +3010,38 @@ describe('before the page is drawn', () => {
     assert.equal(boot({ sound: 'on' }).page.html.dataset.sound, undefined, 'only off is kept');
     assert.equal(boot({ sound: 'off', saved: '{"font":"atkinson"}' }).page.html.dataset.font, 'atkinson', 'beside what Easier reading keeps');
     assert.equal(SOUND_KEPT, 'pixelreel-sound', 'the name boot.js reads it by');
+  });
+
+  it('has the front page of somebody signed in from the first moment: their newest reel, and how many are left', () => {
+    const at = (more) => boot({ door: 'k', account: 'in', ...more }).page.html.dataset;
+    const mine = (key) => JSON.stringify([{ id: 'a', key }]), kept = (left, until) => JSON.stringify({ none: left === 0, until, says: { 'reels-left': `${left} left`, refilled: '3 more on 1 January' } });
+    assert.deepEqual([at({ mine: mine('k1') }).newest, at({ mine: mine('') }).newest, at({}).newest], ['yes', undefined, undefined], 'one made here, not one sent to them');
+    assert.equal(boot({ mine: mine('k1') }).page.html.dataset.newest, undefined, 'and nothing with the front door off');
+    const later = Date.now() + 60_000, tag = { textContent: '' }, title = { textContent: '' }, places = { '[data-reels-left]': tag, '[data-refilled]': title };
+    assert.equal(at({ left: kept(2, later), places }).left, undefined);
+    assert.deepEqual([tag.textContent, title.textContent], ['2 left', '3 more on 1 January']);
+    assert.equal(at({ left: kept(0, later) }).left, 'none');
+    assert.equal(at({ left: kept(0, Date.now() - 1) }).left, undefined, 'more have come since');
+    assert.equal(at({ left: kept(0, later), account: 'out' }).left, undefined, 'signed out');
+    assert.equal(at({ left: '{' }).left, undefined);
+  });
+
+  it('has somebody asked to join, beside a reel of theirs, once their last without an account is made', () => {
+    const at = (more) => boot({ door: 'k', account: 'out', ...more }).page.html.dataset.last;
+    assert.equal(at({ last: String(Date.now() + 60_000) }), 'yes');
+    assert.equal(at({ last: String(Date.now() - 1) }), undefined, 'more have come since');
+    assert.equal(at({}), undefined);
+    assert.equal(at({ last: String(Date.now() + 60_000), account: 'in' }), undefined, 'they have joined');
+    assert.equal(boot({ last: String(Date.now() + 60_000) }).page.html.dataset.last, undefined, 'nothing with the front door off');
+  });
+
+  it('says once, over a reel made straight after signing in, that they are in', () => {
+    const id = 'abcdefghijklmnopqrstuv', joined = { id };
+    assert.equal(boot({ door: 'k', account: 'in', at: `/r/${id}`, joined }).page.html.dataset.joined, 'yes');
+    assert.equal(joined.gone, JOINED, 'and not when it is opened again');
+    const other = { id: 'ABCDEFGHIJKLMNOPQRSTUV' };
+    assert.equal(boot({ door: 'k', account: 'in', at: `/r/${id}`, joined: other }).page.html.dataset.joined, undefined);
+    assert.equal(other.gone, undefined, 'kept for the reel it is of');
   });
 
   it('says when a device has so many reels that Your reels has a line to find one by', () => {
@@ -3257,7 +3290,7 @@ describe('before the page is drawn', () => {
     // finds none after all, so someone new's part is shown after all
     const css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
     assert.match(mine, /\nexport const HOME_MOST = 4;\n/);
-    assert.match(mine, /const reels = readMine\(storage\)\.slice\(0, HOME_MOST\);\n {4}if \(reels\.length\) document\.documentElement\.dataset\.mine = 'yes';[^\n]*\n {4}else delete document\.documentElement\.dataset\.mine;/);
+    assert.match(mine, /\.slice\(0, HOME_MOST\);\n {4}if \(all\.length\) dataset\.mine = 'yes';[^\n]*\n {4}else delete dataset\.mine;/);
     assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nstartMine\(\);\nstartMineHere\(\);\n/);
     // the tag over each section's heading has its capitals in its middle: 3 pixels low, 4 with the biggest letters (round 90, Maureen)
     assert.match(css, /\n\.eyebrow \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);

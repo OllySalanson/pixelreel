@@ -7,9 +7,9 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, triedHere, waitSide } from './notes.js';
-import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { deleteMine, deviceStorage, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { keepLast, sayJoined, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
@@ -340,6 +340,7 @@ export function startWatching() {
     const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ notes: [question] }) }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true });
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
+    keepLast(answer);
     try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
     return answer;
   }
@@ -543,7 +544,17 @@ export function startWatching() {
   // each is a new reel, so it carries a robot check where the front door is on (door.js): the box's, shown under it
   const door = startDoor(), check = remakes.length ? door?.check(document.getElementById('mynotes-check')) ?? null : null;
   // signed in after they asked for it: what was said is done with, for the next press
-  addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn && Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = ''; });
+  // (and where one of these was pressed, theirs is made now: takeWanted, notes.js)
+  const wantedAs = (button) => `${id} ${button.dataset.remake}`;
+  let joining = false;
+  addEventListener('pixelreel-account', (e) => {
+    if (!e.detail?.signedIn) return;
+    if (Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = '';
+    const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one)));
+    if (!button) return;
+    joining = true;
+    button.click();
+  });
   for (const button of remakes) {
     for (const near of ['pointerenter', 'focus']) button.addEventListener(near, () => check?.warm());
     button.addEventListener('click', async () => {
@@ -554,15 +565,21 @@ export function startWatching() {
         const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ again: id, how: button.dataset.remake }) }), { check });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
+        keepLast(answer);
         try { noteUrgent(sessionStorage, answer.id, urgent); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
+        if (joining) sayJoined(answer.id);
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
         location.assign(answer.watch);
       } catch (err) {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
         else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
-        if (err.signUp) door?.signUp(err.message, { from: button });
+        joining = false;
+        if (err.signUp && door) {
+          keepWanted(deviceStorage(), wantedAs(button));
+          door.signUp(err.message, { from: button });
+        }
         for (const each of remakes) each.disabled = false;
         // off while it asked, it had let go of the keyboard: back on it, unless the account panel has it (access hunt F2, 18 Dec 2026)
         if (!err.signUp && (!document.activeElement || document.activeElement === document.body)) button.focus({ preventScroll: true });

@@ -229,9 +229,7 @@ export class Door {
       if (account && allowance) {
         const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
         if (taken === false) {
-          // more come with the next month paid for, or the calendar's; a month past its end waits on its card, so there is no day to say
-          const back = allowance.period === 'paid' ? (allowance.until > this.now() ? allowance.until : undefined) : periodEnds(allowance.period, this.now());
-          return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back });
+          return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back: this.#refilled(allowance) });
         }
         if (taken) admitted.taken = allowance; else account = null;
       }
@@ -274,6 +272,16 @@ export class Door {
     const { ids, period } = admitted.device;
     const list = [periodOf(this.now(), period), ...ids.slice(-40), id].join('.');
     return { 'set-cookie': cookieLine(MADE_COOKIE, list, { days: period === 'month' ? 32 : 2, secure: this.secure }) };
+  }
+
+  /**
+   * What the page is told of the reel just begun for a visitor without an account: `last`, when more come (as `back` says it), if it
+   * was the last their device may make until then, so that they are asked to join beside it (askHtml, joining.mjs), else null.
+   */
+  told(admitted) {
+    if (!admitted.device) return {};
+    const { counted, period } = admitted.device;
+    return { last: counted + 1 >= this.settings.without.most ? periodEnds(period, this.now()) : null };
   }
 
   /** Lets go of everything `admitted` counted: its reel was never begun. */
@@ -339,6 +347,12 @@ export class Door {
     try { return JSON.parse(await readBody(req, most)); } catch { return null; }
   }
 
+  /** When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. */
+  #refilled({ period, until }) {
+    if (period !== 'paid') return periodEnds(period, this.now());
+    return until > this.now() ? until : undefined;
+  }
+
   /** Whether another account may be made from `caller` today. */
   #room(caller) {
     return this.joinedBy.count(caller) < ACCOUNTS_PER_CONNECTION;
@@ -392,7 +406,7 @@ export class Door {
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
-        ? { signedIn: true, email: account.email, plan: account.plan, ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period } : {}) }
+        ? { signedIn: true, email: account.email, plan: account.plan, ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance) } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }
