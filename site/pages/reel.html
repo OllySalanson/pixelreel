@@ -20,9 +20,12 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
     <div class="watch-pair">
       {{player:named}}
       <!-- what to do next, over the last picture: for whoever made it, send it, make another, or play it again; for
-           whoever was sent it, make one of their own, or play it again (watch.js keeps one or the other) -->
+           whoever was sent it, a question to tap, make one of their own, or play it again (watch.js keeps one or the other) -->
       <div class="reel-end" hidden>
         <p>The end.</p>{{reelby}}
+        <!-- for whoever was sent it: two questions whose reels are ready, which play at one tap, one on the same subject and
+             one not (service/next.mjs). watch.js puts them in as the reel plays, where there are any, and shows what is free -->
+        <ul class="reel-end-next" id="watch-next" aria-label="Watch another" hidden></ul>
         <div class="reel-end-do">
           <!-- a phone's own way of sending things, with the reel as a video; on a computer, the link copied and the panel below (sendit.js) -->
           <button class="btn btn-gold" type="button" data-send-it data-send="{{reeltitle}}">Send it</button>
@@ -30,6 +33,7 @@ imagealt: A pixel reel for you. Press Play. Reelie the film reel stands under a 
           <!-- where reels are made here, to the box beside it (watch.js); where they are not, to Claude -->
           <a class="btn btn-gold" href="{{ownhref}}" data-own>{{ownnow}}</a>
         </div>
+        <p class="reel-end-says" id="watch-next-says" role="status" hidden>{{freepromise}}. {{nosignup}}.</p>
         <button class="btn btn-paper" type="button" data-again>Play again</button>
       </div>
       <!-- The box, beside the reel where the service can write a reel itself (notes.js wakes it): for whoever made it, a

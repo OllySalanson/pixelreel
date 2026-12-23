@@ -375,7 +375,9 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   as nothing behind the things is see-through, named as the stage's `place`. It fills the
   whole picture at the one pixel size, three picture pixels to one of its own, and its row 49
   is the ground, where things stand (row 21 is where a thing in the air has its feet). A reel
-  carries 4 places at most. The labels on it are in ink or cream, whichever its own pixels
+  carries 4 places at most. It is drawn a little further off than the things in it, paler and
+  with no black outline, and more so the busier it is, so draw it as boldly as you like. The
+  labels on it are in ink or cream, whichever its own pixels
   behind them show best. The picture bank has places drawn this way ([bank.md](bank.md),
   "Places"), which the service hands a reel that names one.
 

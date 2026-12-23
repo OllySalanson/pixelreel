@@ -763,7 +763,7 @@ describe('making a reel starts on the home page', () => {
     const html = readFileSync(root('site/pages/reel.html'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     const end = /<div class="reel-end" hidden>([\s\S]*?)\n {6}<\/div>/.exec(html)[1];
     assert.match(end, /<div class="reel-end-do">\s*(?:<!--[\s\S]*?-->\s*)?<button class="btn btn-gold" type="button" data-send-it data-send="\{\{reeltitle\}\}">Send it<\/button>\s*<a class="btn btn-paper" href="\/#make" data-another>Make another<\/a>\s*(?:<!--[\s\S]*?-->\s*)?<a class="btn btn-gold" href="\{\{ownhref\}\}" data-own>\{\{ownnow\}\}<\/a>\s*<\/div>/, 'side by side, the first gold');
-    assert.match(end, /<\/div>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'Play again under them: Send it says what it did in its panel (sendit.js)');
+    assert.match(end, /<\/div>\s*<p class="reel-end-says" id="watch-next-says" role="status" hidden>[^<]*<\/p>\s*<button class="btn btn-paper" type="button" data-again>Play again<\/button>$/, 'Play again under them, and under what is free, said with the questions to tap (test/next.test.js): Send it says what it did in its panel (sendit.js)');
     assert.match(watch, /const maker = readMine\(mine\)\.some\(\(reel\) => reel\.id === id && reel\.key\);\n {2}if \(maker\) document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\);\n {2}for \(const offer of holder\.querySelectorAll\(maker \? '\.reel-end \[data-own\]' : '\.reel-end :is\(\[data-send\], \[data-another\]\)'\)\) offer\.remove\(\);/, 'one or the other, never both');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-end-do \{ display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0\.75rem; \}/);
@@ -1648,6 +1648,10 @@ describe('passing a reel on', () => {
     assert.ok(at.every((one, i) => one > (at[i - 1] ?? 0)), `Send it, Save, Put it on my website, then what Save says: ${at}`);
     assert.doesNotMatch(css, new RegExp(`${row}[^{]*\\{ order:`), 'and on a phone in the same order, which the keyboard goes by too');
     assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
+    // on a phone Send it is a row wide, and the two few people want at once are side by side under it, one under another only where
+    // the reader's letters leave no room: three rows of buttons put the box that makes another off the screen (23 Dec 2026)
+    const phone = [...css.matchAll(/\n@container \(width < 40rem\) \{([^@]*?)\n\}/g)].map(([, rules]) => rules).find((rules) => rules.includes('[data-website]')) ?? '';
+    assert.match(phone, /\n {2}\.watch-foot > \.row:has\(> \[data-website\]\) > \.btn \{ width: 100%; \}\n {2}\.watch-foot > \.row > :is\(#watch-keep, \[data-website\]\) \{ flex: 1 1 7rem; align-self: stretch; width: auto; min-width: min-content; min-height: 3rem;/, 'and no smaller than a thumb');
   });
 
   it('says one thing at a time under the reel, the latest, so Keep after Send moves nothing', () => {
@@ -3719,14 +3723,13 @@ describe('a reel\'s own page says what a reel is', () => {
     assert.doesNotMatch(which, /\[data-size="2"\] |\[data-space="3"\] \.|\[data-font="opendyslexic"\] \./, 'not with one of the three alone, where it takes two lines and the player fits under it');
   });
 
-  it('is left to a screen reader on a short phone held upright for whoever made the reel, so Send it under the reel is on the screen at its end', () => {
+  it('is left to a screen reader for whoever made the reel, on any screen, so what they can do with it is on the first one', () => {
     // Send it under the reel, the only one at its end on a phone, ended 14 pixels under the foot of a 320 x 700 screen and 40
-    // under a 360 x 640 one (flow round 1216e); whoever was sent the reel keeps the line, which was made for them (round P8)
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    const short = /\n@media \(max-width: 40rem\) and \(orientation: portrait\) and \(max-height: 45rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
-    assert.ok(short.includes('\n  html[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }'), 'hidden, but read');
-    assert.ok(short.includes('\n  html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }'), 'with the room over the player a short phone has without it');
-    assert.ok(css.indexOf(short) > css.indexOf('\n@media (max-width: 40rem) and (orientation: portrait) and (max-height: 42.5rem) {'), 'after the rules for the bigger letters');
+    // under a 360 x 640 one (flow round 1216e), and all three buttons were cut by the foot of a 1280 x 720 laptop's (23 Dec
+    // 2026); whoever was sent the reel keeps the line, which was made for them (round P8)
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), made = '\nhtml[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\nhtml[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }';
+    assert.ok(css.includes(made), 'hidden, but read, with the room over the player a short phone has without it');
+    assert.ok(css.indexOf(made) > css.indexOf('\n@media (max-width: 40rem) and (orientation: portrait) and (max-height: 42.5rem) {'), 'after the rules for the bigger letters');
   });
 
   it('is left to a screen reader with the same letters on a short laptop screen, where it pushed the line under the reel\'s name under the foot', () => {

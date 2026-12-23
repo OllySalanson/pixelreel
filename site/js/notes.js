@@ -60,6 +60,16 @@ const PASSED = 'pixelreel-passed';
 /** Notes that of `offered` (the home page's things to try) a reel has been made from `made`. Only the site's own words are kept. */
 export const rememberTried = (storage, made, offered) => rememberOf(TRIED, storage, made, offered);
 
+/** The things to try this device has had a reel of, oldest first. */
+export function triedHere(storage) {
+  try {
+    const kept = JSON.parse(storage?.getItem(TRIED) ?? '[]');
+    return Array.isArray(kept) ? kept.filter((one) => typeof one === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Notes that of `offered` those `shown` were on the screen when the arrow round was pressed. */
 export const rememberPassed = (storage, shown, offered) => rememberOf(PASSED, storage, shown, offered);
 
