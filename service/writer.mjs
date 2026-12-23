@@ -679,7 +679,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     }
   }
 
-  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, onGiven = () => {}, onChosen = () => {}, signal = null, looked = null, first = false, keep = FIVE_MINUTES, opens = readPage } = {}) {
+  async function write(source, { before = null, problems = null, deeper = false, onProgress = () => {}, fetched = [], found = [], onSearch = () => {}, onCost = () => {}, onLookUp = () => {}, onGiven = () => {}, onChosen = () => {}, signal = null, looked = null, first = false, keep = FIVE_MINUTES, opens = readPage, looks = null } = {}) {
     // a reel being mended keeps the sources its search gave it: the mend never searches, and Claude is not shown them
     let carried = null;
     if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
@@ -691,9 +691,11 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     let made = 0;
     let search = asking ? (taken ? 'on' : 'spent') : looked ? 'found' : handsOver && !before && searchable(source) ? 'elsewhere' : null;
     // whether it may say what to look up: never from writing pasted in, which is not to choose what is sent to a search company
-    const asksFor = search === 'elsewhere' && Boolean(lookUp && searches) && !paperIn(source);
     const nowElsewhere = first && !before && !looked && searchable(source) && !paperIn(source);
-    const told = () => instructions(source.language ?? null, source.narrator ?? null, { pictures, search });
+    const asksFor = nowElsewhere ? Boolean(looks) : search === 'elsewhere' && Boolean(lookUp && searches) && !paperIn(source);
+    // writing first, Claude is told what goes for a looked up reel with its request (`more`), not in what it is always told: that is kept to hand, and
+    // a second set of it, wanted by so few reels, never would be (7 to 11 US cents a reel, 23 Dec 2026)
+    const told = () => instructions(source.language ?? null, source.narrator ?? null, { pictures, search: first && search === 'found' ? null : search });
     let system = told();
     // a GitHub repository is read here, before Claude is asked: its own pages turn Claude's page reader away.
     // Mending a reel needs no page: what was wrong was its shape, not what it said.
@@ -724,7 +726,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     const known = looked || !searchable(source) || paperIn(source) ? '' : rulesLine(wordsGiven(source), source.where?.place);
     // and what a date with no year means, for a question or a page that has one: a paper's rule says it (ITS_DAYS)
     const noYear = !paperIn(source) && datesIn(wordsGiven(source, { pages: given })).length ? NO_YEAR : '';
-    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : nowElsewhere ? NOW_FIRST : rule, first && rule ? CAREFUL_SAID : null, mayOwn, spelled, looked ? null : reach, known, noYear, hintLine(fit)].filter(Boolean).join('\n\n');
+    const more = [looked ? `${first ? `${searchRules('found')}\n` : ''}${foundNotes(looked)}` : nowElsewhere ? [NOW_FIRST, asksFor && SEARCH_FOR].filter(Boolean).join('\n\n') : asksFor ? SEARCH_FOR : rule, first && rule ? CAREFUL_SAID : null, mayOwn, spelled, looked ? null : reach, known, noYear, hintLine(fit)].filter(Boolean).join('\n\n');
     const messages = [{ role: 'user', content: dated(before && !deeper ? askAgain(source) : ask(shownAs, read, given), now(), source.where, more || null) }];
     if (before && problems) {
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });
@@ -768,7 +770,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         // minutes apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after
         // and where Claude writes first, those most reels are told are kept for an hour (`keep`, eitherWriter): a narrator's, another language's,
         // a search's or a page's own (their tools go before the words) are too seldom wanted twice in one to be worth what that costs
-        system: keptToHand(system, search || pages || source.language || source.narrator ? FIVE_MINUTES : keep),
+        system: keptToHand(system, (search && !(first && search === 'found')) || pages || source.language || source.narrator ? FIVE_MINUTES : keep),
         ...(offered.length ? { tools: offered } : {}),
         messages
       }, { signal: stop.signal });
@@ -848,8 +850,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       const asked = asksFor ? tidySearches(reply.search, SEARCHES_PER_REEL) : [];
       if (!asked.length) throw new HandOver('a question about now');
       const about = topicOf(reply.topic);
-      if (about === null || CAREFUL.includes(about) || leaves.includes(about)) throw new HandOver(`a question about now, about ${about ?? 'nothing it named'}`);
-      return write(source, { onProgress, onSearch, onCost, onGiven, signal, ...await lookedUp(asked, { onSearch, onCost, onLookUp, signal }) });
+      if (about === null || CAREFUL.includes(about) || leaves.includes(about)) throw new HandOver(`a question about now, about ${about ?? 'nothing it named'}`, { itself: first });
+      return write(source, { onProgress, onSearch, onCost, onGiven, signal, first, keep, ...await (looks ?? lookedUp)(asked, { onSearch, onCost, onLookUp, signal }) });
     }
     // a reel made from what was looked up that turns out to be about somebody's health, money or rights, or that says nowhere where its facts are from
     if (found.length && handsOver && typeof reply.cannot !== 'string') {
@@ -920,17 +922,20 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   write.files = Boolean(readPdf);
   /** Whether what it needs to know about now is looked up here for it, with another company's search (the privacy page names it). */
   write.looksUp = Boolean(lookUp && searches);
+  /** What looks it up, for Claude to be given the same where it writes first (eitherWriter). */
+  write.looks = write.looksUp ? lookedUp : null;
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
   write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}), ...(hints && pictures !== 'cards' ? { hints: hints.made } : {}) };
   return write;
 }
 
-/** Thrown by a writer that gives a reel up for another to write (eitherWriter): `why` says why, in words for the log, `careful` that it is a paper Claude writes (carefulOf), and `slow` that it only took too long. */
+/** Thrown by a writer that gives a reel up for another to write (eitherWriter): `why` says why, in words for the log, `careful` that it is a paper Claude writes (carefulOf), `slow` that it only took too long, and `itself` that Claude, writing first, is to look it up for itself (eitherWriter). */
 export class HandOver extends Error {
-  constructor(why, { careful = false, slow = false } = {}) {
+  constructor(why, { careful = false, slow = false, itself = false } = {}) {
     super(why);
     this.name = 'HandOver';
     if (careful) this.careful = true;
+    if (itself) this.itself = true;
     if (slow) this.slow = true;
   }
 }
@@ -1080,10 +1085,10 @@ export function eitherWriter({ other, claude, first = null, firstWithin = FIRST_
    */
   const before = (leaveOut) => Object.assign(async (source, opts = {}) => {
     try {
-      return await byClaude(source, { ...opts, first: true, opens: other.opens });
+      return await byClaude(source, { ...opts, first: true, opens: other.opens, looks: other.looks });
     } catch (err) {
       if (err.away || err.paused) throw new HandOver('Claude is away');
-      if (err instanceof PageError || err.unread) leaveOut();
+      if (err instanceof PageError || err instanceof LookupError || err.unread || err.itself) leaveOut();
       else if (err.wont) err.final = true;   // its answer, not a slip: the other is not asked for what Claude would not write
       throw err;
     }
