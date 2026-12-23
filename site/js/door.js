@@ -42,7 +42,7 @@ export function leftSays(now) {
 }
 
 /** What the box says when an account has made all its new reels. */
-export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.' };
+export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.', paid: 'That is all your new reels for this month.' };
 
 /** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
@@ -293,6 +293,8 @@ export function startDoor() {
     return accountNow().then((now) => { if (now) mark(now.signedIn); return now; });
   };
   look();
+  // the till (till.js), where there is one (data-till, accountPanelHtml in service/site.mjs): brought in only then
+  const till = 'till' in dialog.dataset ? import('./till.js').then(({ startTill }) => startTill({ dialog, says, open: (said) => openIn(said, { left: true }) })) : null;
   google?.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
   let step = null;
@@ -305,6 +307,7 @@ export function startDoor() {
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
     if (google) google.hidden = state === 'link';
+    till?.then((one) => one.show(state === 'in'));
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
@@ -346,6 +349,15 @@ export function startDoor() {
     if (!dialog.open) dialog.showModal();
     if (state === 'email') { emailCheck.warm(); address.focus(); }
     if (state === 'number') digits.focus();
+  };
+
+  // opens the panel on the account, saying `said` and, with `left`, how many new reels are left; on the ways in for nobody signed in
+  const openIn = async (said, { from = null, left = false } = {}) => {
+    const now = await accountNow();
+    if (now) mark(now.signedIn);
+    if (!now?.signedIn) { open({ said, from }); return; }
+    who.textContent = now.email;
+    open({ state: 'in', said: [said, left ? leftSays(now) : ''].filter(Boolean).join(' '), from });
   };
 
   // opens the panel on the step of a sign-in under way in this tab, the link's or the number's: true if there is one
@@ -500,7 +512,9 @@ export function startDoor() {
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
      * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed.
      */
-    signUp(why = '', { from = null } = {}) { if (!resume(from)) open({ said: panelSays(why, offer), from }); }
+    signUp(why = '', { from = null } = {}) { if (!resume(from)) open({ said: panelSays(why, offer), from }); },
+    /** Where there is a till, opens the panel on the account and what it may pay for, saying `why` (an account's reels are all made): null where there is none. */
+    more: till && ((why = '', { from = null } = {}) => openIn(why, { from }))
   };
   return door;
 }

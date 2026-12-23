@@ -81,6 +81,19 @@ describe('the fact check', () => {
     assert.match(sourceMender, /Mend a line that promises how the reader's own case will turn out \("you won't lose the flat"\), which no source can/);
   });
 
+  // "No refunds on sale items." gained "if it turns out to be faulty, that's different, so ask the shop" (own words, 23 Dec 2026)
+  it('takes out what a reel of somebody\'s own few words adds to them, and leaves a letter\'s reel its reminders', async () => {
+    const told = async (given) => {
+      const client = fakeClient([reply({ lines: [] }), reply({ lines: [] })]);
+      await createFactCheck({ client })(salty(), { id: 'r1', given });
+      return client.asked.map((params) => ({ always: params.system[0].text, words: params.messages[0].content.map((part) => part.text).join('') }));
+    };
+    const own = await told({ content: 'No refunds on sale items.', own: true }), letter = await told({ content: 'A letter from the council.' }), question = await told(null);
+    for (const { words } of own) assert.match(words, /The source is somebody's own words, for other people to be told: .*a line is wrong as well where it adds what they did not write, however likely, true or kind: .*take out only what was added/s);
+    for (const { words } of [...letter, ...question]) assert.doesNotMatch(words, /somebody's own words/, 'a letter may be explained, and a question answered');
+    assert.deepEqual(own.map((one) => one.always), letter.map((one) => one.always), 'said with the reel, so what each is always told is still kept to hand');
+  });
+
   // versus F4, 23 Dec 2026: "A rushed, defensive reply stays visible and does harm than the review" was read aloud, and kept
   it('questions and mends a line with a word missing, whatever the facts, from what everybody knows or from a source', async () => {
     const broken = salty();
@@ -164,6 +177,22 @@ describe('the fact check', () => {
     assert.deepEqual((await mended({ say: turned }, { given: { content: 'The leaflet: both may be given at the same time.' } })).words, [{ scene: 1, say: turned }], 'and one read against a source is held to that');
   });
 
+  // 23 Dec 2026: a caption said "ring 111" while its line said to call 999, and its mend was refused each time, as "ring 111" was lost
+  it('puts right a caption that sends somebody to 111 where its own line sends them to 999, and never the other way', async () => {
+    const mended = async (caption, say, right) => {
+      const raw = salty(), one = { scene: 1, title: 'Danger signs', ...right };
+      Object.assign(raw.scenes[0], { title: 'Danger signs', caption, say });
+      const client = fakeClient([reply({ lines: [{ scene: 1, kind: 'false', claim: caption, truth: 'These are signs to call 999.' }] }), reply({ lines: [{ wrong: true, ...one }] })]);
+      const { words, refused } = await createFactCheck({ client })(raw, { id: 'r1' });
+      return refused ? 'refused' : words;
+    };
+    const line = 'Call 999 if they are floppy or hard to wake.', right = 'Floppy, hard to wake: call 999.', wrong = 'Floppy, hard to wake: ring 111.';
+    assert.deepEqual(await mended(wrong, line, { caption: right }), [{ scene: 1, caption: right }]);
+    assert.equal(await mended(right, line, { caption: wrong }), 'refused', 'a caption that sends them to 999 goes on doing so');
+    assert.equal(await mended('Never give it twice. Ring 111.', 'Ring 111 if they are worse.', { caption: 'You can give it twice.' }), 'refused', 'and any other warning in one stays');
+    assert.equal(await mended('Ring 111 first.', 'Ring 111 if they are worse.', { caption: 'No need for 999.' }), 'refused', 'as its line sends nobody there');
+  });
+
   it('knows a warning by its words, and when it has gone', () => {
     const lost = (was, now) => warningsLost(was, now).length > 0;
     assert.deepEqual(warningsIn('Turn it off first. Don\u2019t touch the wires, and ring nine nine nine. Bread is baked at 1,000 bakeries.'), ['do not touch the wires', 'and ring 999']);
@@ -221,6 +250,13 @@ describe('the fact check', () => {
     assert.equal(wholeLine('One. Two is wrong. Three.', 'Two is right.'), 'One. Two is right. Three.');
     assert.equal(wholeLine('One. Two.', 'One. Two, mended.'), 'One. Two, mended.');
     assert.equal(wholeLine('One is long here. Two is long here. Three is long here.', 'One. Two.'), null, 'neither the whole nor one sentence of it');
+    // a sentence taken out is given back as the ones left, word for word: until 23 Dec 2026 it was put back, unsaid, and the voice went on saying it
+    assert.equal(wholeLine("So be sure you want it before you pay. If it turns out to be faulty, that's different, so ask the shop.", 'So be sure you want it before you pay.'), 'So be sure you want it before you pay.');
+    assert.equal(wholeLine('One is long here. Two is long here. Three is long here.', 'One is long here. Three is long here.'), 'One is long here. Three is long here.');
+    // of somebody's own words, one like nothing in the line is the line said anew: "Be sure first. If it is faulty, ask the shop." has nothing of theirs in it
+    const notice = "So be sure you want it before you pay. If it turns out to be faulty, that's different, so ask the shop.";
+    assert.equal(wholeLine(notice, 'No refunds on sale items.', true), 'No refunds on sale items.');
+    assert.equal(wholeLine('Meet at four on Tuesday by the big gate. Bring a mug and a coat.', 'Meet at four on Tuesday.', true), 'Meet at four on Tuesday. Bring a mug and a coat.', 'and one that is like one of them is still that one');
     const { words, refused } = mendsOf(raw, [
       { scene: 2, say: LINES[1] },                         // no change
       { scene: 3, say: 'The sun warms the sea \u2014 slowly.', title: 'Part 3' },

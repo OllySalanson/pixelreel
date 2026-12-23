@@ -47,6 +47,11 @@
 // memory, each sign-in email written in the log, and Continue with Google answered by a stand-in on the next port up,
 // where any address may be typed. Its allowances are live's settings, PIXELREEL_REELS_WITHOUT_ACCOUNT (here 1/day unless
 // set), PIXELREEL_REELS_PLAN_FREE (3/day), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
+// PIXELREEL_FLOW_TILL=1, with it, has the till on too (service/till.mjs), against a pretend Stripe two ports up that takes no
+// money (scripts/stripe-stand-in.mjs), whose page to pay on asks only whether the card pays or is refused. Its plans are made
+// up unless PIXELREEL_PLANS says others. Its /month
+// ends the month of everybody who pays, and asks their cards for the next. PIXELREEL_FLOW_TILL=stripe asks Stripe itself, with
+// a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -202,7 +207,7 @@ if (readied !== '0') {
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }
 server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
-const stop = async () => { server.close(); door?.google?.server?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
+const stop = async () => { server.close(); door?.google?.server?.close(); door?.till?.pages?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 
@@ -237,10 +242,28 @@ async function frontDoor() {
     const back = asked.searchParams.get('back') ?? '/#make';
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><title>Google (stand-in)</title><form action="${baseUrl}/account/google/back"><p>Google, standing in</p><input type="hidden" name="state" value="${back.replace(/"/g, '&quot;')}"><label>Google account <input name="code" type="email" required autofocus></label> <button>Continue</button></form>`);
   }).listen(googlePort);
-  const made = new Door({
-    settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log,
-    mail: async (message) => { log(`door: the sign-in email to ${message.to}:\n${message.text}`); return { id: 'log' }; }
-  });
+  const mail = async (message) => { log(`door: ${/sign-in/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
+  const made = new Door({ settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log, mail, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
   log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google stands in at http://localhost:${googlePort}`);
   return made;
+}
+
+/** The till behind it, against a pretend Stripe on the port two up, whose messages come to the stand as Stripe's do (PIXELREEL_FLOW_TILL=1). */
+async function pretendTill({ settings, db, mail }) {
+  const { createStripe } = await import('../service/stripe.mjs');
+  const { Till, tillSettings } = await import('../service/till.mjs');
+  const { pretendStripe, stripePages } = await import('./stripe-stand-in.mjs');
+  const real = process.env.PIXELREEL_FLOW_TILL === 'stripe';   // Stripe's own practice side
+  const set = tillSettings({
+    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3', PIXELREEL_SELLER: 'The Flow Stand, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
+    PIXELREEL_TILL: '1', ...(real ? {} : { PIXELREEL_STRIPE_KEY: 'sk_test_stand' }), NODE_ENV: ''
+  }, settings);
+  if (real) {
+    log('the till is on, against Stripe itself with a practice key: no money is taken');
+    return (accounts) => new Till({ settings: set, db, accounts, baseUrl, mail, log });
+  }
+  const stripe = pretendStripe({ secret: set.hook });
+  stripe.hook = (raw, signature) => fetch(`${baseUrl}/account/stripe`, { method: 'POST', headers: { 'stripe-signature': signature }, body: raw }).then((res) => res.status, () => 0);
+  log(`the till is on, against a pretend Stripe at http://localhost:${port + 2} that takes no money`);
+  return (accounts) => Object.assign(new Till({ settings: set, db, accounts, baseUrl, mail, log, stripe: createStripe({ key: set.key, fetch: stripe.fetch }) }), { pages: stripePages(stripe, port + 2) });
 }

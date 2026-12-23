@@ -588,10 +588,14 @@ describe('the reels service', () => {
     };
     const reels = new Reels({ store: freshStore(), record, video: fakeVideo, narrators: SPEECHIFY_NARRATORS, usual: 'imogen', languages: ['french'] });
     assert.equal(reels.usual, 'imogen');
+    // each is recorded before the next is asked for: side by side, they reach the recorder in any order
     const usual = await reels.create(tea);
+    await reels.idle();
     assert.equal(usual.narrator, 'imogen', 'Imogen reads when nobody chooses, and the reel says so');
     assert.equal((await reels.create(tea, { narrator: 'benjamin' })).narrator, 'benjamin');
+    await reels.idle();
     assert.equal((await reels.create(tea, { narrator: 'peter' })).narrator, undefined, 'Peter, chosen by name');
+    await reels.idle();
     assert.equal((await reels.create(tea, { language: 'french' })).narrator, undefined, 'Speechify reads English here: Peter reads French');
     await assert.rejects(reels.create(tea, { narrator: 'anna' }),
       (err) => err instanceof ReelError && err.problems[0] === 'narrator: the narrators here are Imogen, Peter, Hugh, Benjamin, Beatrice, Edmund, Wren, Harper, Dominic, Lexi, Wyatt, Claudette, Catriona, Hamish, Senga, Linda, Kim, Mihika, Rohit, Elijah, Isabelle, Augustin, Katharina, Benedikt, Ines, Unai, Gabi, Fidel, Rosanna, Salvatore, Leticia, Thiago, Madalena, Gaspar, Merel, Wout, Iga, Kajetan, Ebba, Arvid, Vasilisa, Vladimir, Aseel, Ismail, Zeynep, Mustafa, Tsumugi, Saku, Yunseul, Doyun, Thoa, Trinh, Mayumi, Bayani, not "anna". Leave it out for Imogen.');

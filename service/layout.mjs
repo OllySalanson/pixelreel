@@ -9,7 +9,7 @@
 // the same thing. A mend is kept only where the format's own checks (pictureProblems) then find
 // less wrong and nothing new, so whatever cannot be mended so is left as it was, for the checks
 // to answer and the writer to put right. And a price that lost its point ("9.99" said, 999 counted
-// up to) has it put back (pointed). And a whole house stood in a living room goes outdoors (houseIndoors).
+// up to) has it put back (pointed). And a building or a vehicle stood in a room goes outdoors (buildingIndoors).
 import { W } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
 import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, takenBy, thingWidth } from '../src/stage.js';
@@ -228,7 +228,7 @@ function pointed(scene, move) {
  * stepped aside { scene, id, from, to }, one drawn smaller { scene, id, size, was }, a walk
  * sent to another spot { scene, walk (the move's index), id (who walks), from, to }, a number
  * given its point back { scene, count (the move's index), id (what it is over), from, to }, and a
- * house taken out of a living room { scene, place, was }. The reel
+ * building or a vehicle taken out of a room { scene, place, was }. The reel
  * given is not changed; what comes back may still not play, for the checks to say.
  */
 export function laidOut(given) {
@@ -246,16 +246,33 @@ function faulty(raw) {
   return drawingsProblems(raw.drawings).length > 0 || raw.scenes.some((scene) => isPlain(scene?.picture) && pictureProblems(scene.picture, images, raw.drawings).length > 0);
 }
 
-/** What shows a scene really is a room of the house, whatever else is in it: a boiler or a sofa stands in no field. */
-const FURNITURE = ['armchair', 'bath', 'bed', 'boiler', 'cooker', 'cupboard', 'fridge', 'heater', 'lamp', 'oven', 'radiator', 'router', 'shower', 'sink', 'sofa', 'television', 'toilet', 'tv', 'washing-machine'];
+/** What shows a scene really is a room, whatever else is in it: a boiler or a sofa stands in no field. */
+const FURNITURE = ['armchair', 'bath', 'bed', 'boiler', 'cooker', 'cupboard', 'desk', 'fridge', 'heater', 'lamp', 'oven', 'radiator', 'router', 'shower', 'sink', 'sofa', 'television', 'toilet', 'tv', 'washing-machine'];
+
+/** The rooms no building stands in. A museum's hall, a showroom or a court is left: what is shown there may be in it. */
+const ROOMS = ['home', 'office', 'surgery', 'shop', 'school', 'kitchen', 'bedroom', 'cafe', 'bathroom', 'dining-room', 'home-study', 'hospital-corridor', 'hospital-ward', 'school-corridor', 'school-hall', 'waiting-room'];
+
+/** What is too big for any of them: buildings, and what is driven, flown or sailed. A shop may sell a car (VEHICLES), but no bank stands in one. */
+const VEHICLES = ['ambulance', 'boat', 'bus', 'car', 'coach', 'double-decker-bus', 'electric-car', 'electric-train', 'fire-engine', 'helicopter', 'high-speed-train', 'jet-plane', 'lorry', 'minibus', 'plane', 'police-car', 'removal-van', 'school-bus', 'ship', 'steam-train', 'tanker-lorry', 'taxi', 'tractor', 'train', 'tram', 'underground-train', 'van'];
+const BUILDINGS = [
+  'airport', 'bank', 'bank-building', 'barn', 'bungalow', 'capitol-building', 'care-home', 'castle', 'cathedral', 'church', 'cinema', 'cottage', 'courthouse', 'doctors-surgery', 'factory', 'farmhouse', 'fire-station', 'flats', 'food-bank',
+  'garage', 'garden-shed', 'half-built-house', 'hospital', 'hotel', 'house', 'hut', 'library', 'mansion', 'mosque', 'museum', 'office-block', 'old-house', 'palace', 'parliament', 'petrol-station', 'pharmacy', 'police-station', 'post-office',
+  'power-station', 'prison', 'pub', 'railway-station', 'restaurant', 'school', 'school-building', 'school-gate', 'semi-detached-house', 'shop', 'skyscraper', 'sports-centre', 'stadium', 'supermarket',
+  'terraced-house', 'theatre', 'tower-block', 'town-hall', 'university', 'village-hall', 'warehouse', 'white-house', 'wooden-house'
+];
 
 /**
- * Whether the living room of stage `p` has a whole house standing in it, for "your home" in a bill or a tax: one scene in
- * six with a house in it was written so (88 of 535, 23 Dec 2026). It goes to the open country ("outside"), where it and what
- * stands beside it are plain to see: the street's own doors and windows crowd a bill. One up in the air is only thought
- * of, and stays, as does a room with its furniture in it.
+ * Whether the room stage `p` is in has something in it no room holds (BUILDINGS, VEHICLES): "your home" in a bill, the bank in a
+ * living room, the school in its own classroom, an ambulance beside the bed. One scene in six with a house in it was written
+ * so (88 of 535, 23 Dec 2026), and 8 of the 25 reels Claude wrote for a test had one (a power station on the living
+ * room floor). It goes to the open country ("outside"), where it and what stands beside it are plain to see: the street's own
+ * doors and windows crowd a bill. One up in the air is only thought of, and stays, as does a room with its furniture in it.
  */
-export const houseIndoors = (p) => p.place === 'home' && Array.isArray(p.things) && p.things.some((th) => th?.is === 'house' && !th.up) && !p.things.some((th) => FURNITURE.includes(th?.is));
+export function buildingIndoors(p) {
+  if (!ROOMS.includes(p.place) || !Array.isArray(p.things)) return false;
+  const named = (th) => String(th?.is ?? '').toLowerCase().replace(/[\s_]+/g, '-');
+  return p.things.some((th) => !th?.up && (BUILDINGS.includes(named(th)) || (p.place !== 'shop' && VEHICLES.includes(named(th))))) && !p.things.some((th) => FURNITURE.includes(named(th)));
+}
 
 /** laidOut, for where things stand alone. */
 function placedIn(given) {
@@ -276,10 +293,11 @@ function placedIn(given) {
       steps.push({ scene: i + 1, count: n, id: move.on, from: move.to, to });
     });
     p = raw.scenes[i].picture;
-    if (houseIndoors(p) && check({ ...p, place: 'outside' }).length <= check(p).length) {
+    if (buildingIndoors(p) && check({ ...p, place: 'outside' }).length <= check(p).length) {
+      const was = p.place;
       if (raw === given) raw = structuredClone(given);
       raw.scenes[i].picture = p = { ...raw.scenes[i].picture, place: 'outside' };
-      steps.push({ scene: i + 1, place: 'outside', was: 'home' });
+      steps.push({ scene: i + 1, place: 'outside', was });
     }
     const problems = check(p), mend = problems.length ? mended(p, problems, check, drawn, stood) : null;
     if (mend) {
@@ -332,7 +350,7 @@ export function roomFor(given, names) {
 
 /** One step laidOut took, in words for the log: with the ids of what moved (`named`), or without them, as the writer's log has it. */
 export function stepInWords(step, { named = true } = {}) {
-  if (step.place !== undefined) return `a house stands ${step.place}, not in a ${step.was}`;
+  if (step.place !== undefined) return `what is too big for a room stands ${step.place}, not in ${step.was}`;
   if (step.count !== undefined) return named ? `counted ${step.id} to ${step.to}, not ${step.from}` : 'a number has its point back';
   if (step.walk !== undefined) return named ? `walked ${step.id} to ${step.to}, not ${step.from}` : `a walk ends ${step.to}, not ${step.from}`;
   if (step.size !== undefined) return named ? `drew ${step.id} ${step.size}, not ${step.was}` : `a ${step.was} thing is drawn ${step.size}`;

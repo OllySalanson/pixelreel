@@ -298,7 +298,10 @@ words of its line, waited for them, though Peter says "1863" first. The order th
 in is kept only where the stage draws what is seen from it (`mustFollow` in
 `service/pacing.mjs`): nothing happens to a thing before it arrives or after it leaves, walks
 and leaves go in turn, a thing's bubbles follow one another, and a wave back follows the one
-it answers. Moves that would start within a beat of each other go a beat apart.
+it answers. Moves that would start within a beat of each other go a beat apart. And where
+everything on a stage has still to come, the first of it comes in with the scene if its word
+is more than a second and a half away: a reel about autumn leaves showed an empty field for
+five of its eight seconds (23 Dec 2026).
 
 The timed reel replaces the one that was sent, so the page, the player in the chat, the
 video and the picture for link previews all play the same thing.
@@ -1584,9 +1587,11 @@ How it is kept safe:
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
   picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
   put right there too: where the words say 9.99 and a number over a thing is 999, which nothing in
-  the scene says, it is 9.99 (23 Dec 2026). And a whole house stood in a living room, for
-  "your home" in a bill or a tax, goes outdoors, unless the room has its furniture in it:
-  88 of the 535 scenes written with a house in them stood it indoors (23 Dec 2026). The reel's format, which is
+  the scene says, it is 9.99 (23 Dec 2026). And a building or a vehicle stood in a room,
+  such as "your home" in a bill, the bank in a living room or an ambulance beside the bed, goes
+  outdoors, unless the room has its furniture in it (`buildingIndoors`): 88 of the 535 scenes
+  written with a house in them stood it indoors, and 8 of 25 reels Claude wrote for a test had
+  something so (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2341,6 +2346,51 @@ email, and attacks it (1 a day without an account, 3 a day with one, 5 a connect
 A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left
 out, as it is with the door on and a stop set (`triesPerDay` in `service/limits.mjs`); set, it still applies.
 
+## The till
+
+Paying by the month for more new reels (`service/till.mjs`), with Stripe, for somebody signed in: behind the front door and
+a switch of its own, `PIXELREEL_TILL=1`, off unless set, and off too (the log says why) unless all it needs is set. Off,
+every page is as it was to the letter (`test/till.test.js`), and no page loads its script. On or off, nothing of Stripe's is
+ever loaded on the website: Pay goes to Stripe's own page, which takes the card, so no card number reaches this service.
+
+| Setting | What it is |
+| --- | --- |
+| `PIXELREEL_PLANS` | Every plan, in one line: `small: Small, 10, £1, $2; big: Big, 20, £2, $3` is two, each its id, its name, how many new reels a month, and its price a month in each currency. `off` at a plan's end takes it off sale: whoever pays for it keeps it. An id never changes once somebody has paid for it. A plan must give more reels than a free account. |
+| `PIXELREEL_TILL_PLACES` | Where plans are sold, and in what: `GB £, US $` unless set. Anybody elsewhere is told so. Each country has tax rules of its own for what is sold online, so add one only once those are seen to. |
+| `PIXELREEL_SELLER`, `PIXELREEL_SELLER_EMAIL` | Who is paid, with their address, and where to write to them: shown before Pay and in the terms, as the law asks. |
+| `PIXELREEL_STRIPE_KEY`, `PIXELREEL_STRIPE_HOOK` | Stripe's key and its webhook's signing secret. Live, a practice key (`sk_test_`) is refused, as its cards pay nothing; anywhere else the live key is, as it takes real money. |
+
+It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
+The stop is above everything: a paid reel is held and counted against it as any other, so no number of plans sold can pass it.
+
+**What an account paid for** is `pay` in its record: the plan as it was sold, the month last paid for (`from`, `until`), and
+how many of its reels are made (`count`). The month is from the day it was paid, not the calendar's. It is only ever written
+by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless somebody else wrote meanwhile. The way
+back from Stripe's page, a message from Stripe and every press end there, so a message that comes twice, late or in the wrong
+order changes nothing, and paying unlocks as the visitor lands, before any message. If no message ever comes, the next month
+still does: whoever's month is over has Stripe asked as they come (`Till.fresh`, once in ten minutes). Stripe moves a subscription on to its new
+month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
+left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
+
+**Nobody pays twice for one press.** An account has at most one page of Stripe's open to pay on (`buy`), written before Stripe
+is asked for it and asked for with a key that gives the same page each time. Pressing Pay again, in another tab too, leads to
+that page; another plan's page is closed first; and an account that pays is told so. If two were ever paid all the same, the
+second is ended and the owner emailed to give it back.
+
+**In the account panel** (`site/js/till.js`): each plan; then what is about to be paid, when again, how to stop, and who is paid, before
+Pay; then how it stands. *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
+paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
+then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the panel says so and *Change card* leads to
+Stripe's page for a new one, and coming back tries it. Closing an account ends what it pays first, and if Stripe cannot be reached the
+account stays open. An account's reels all made, the box opens the panel on the plans.
+
+What the pages say it costs follows the till (`tillWords`; the reels that say it is free have copies, `reels/*-till`,
+handed out in their place by `tillFile`), as the privacy page does. Stripe is asked through `service/stripe.mjs`, in the one version of its API named there.
+
+`scripts/stripe-stand-in.mjs` is a pretend Stripe that answers as Stripe's documentation says, and refuses a field Stripe does not
+take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
+to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
+
 ## Limits
 
 So a reel stays short enough to watch, and nobody (or no runaway agent) can use the service up:
@@ -2814,6 +2864,12 @@ words alone, and in doubt the writer's words stay. The scene then stands as it w
 the reel is `unchecked`, so it is kept for nobody else. A mend read against a source may change one, as the
 source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
+
+**What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
+("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
+would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
+been, and none of 16 sound reels was changed. A caption that sent somebody to 111 where its line said to call 999 had never been put
+right, as "ring 111" was lost: a caption that joins its line in sending them to 999 is let through (`mendsOf`).
 
 One look and one mend, never a second round. A reel made from something the visitor gave (a link,
 a paper, a photo, what was looked up for it) is held to that source, as its writer was given it,
