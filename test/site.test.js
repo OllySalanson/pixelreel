@@ -3357,6 +3357,33 @@ describe('before the page is drawn', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml\[data-short\] \.watch \.reel:not\(\.is-full\) \{ display: grid; grid-template-columns: minmax\(0, max\(12rem, \(100svh - var\(--over\) - var\(--fit, 0px\)\) \* 16 \/ 9\)\) minmax\(calc\(23rem - var\(--u\) \* 4\), 1fr\);/, 'site.css puts its words and buttons beside its picture there');
   });
 
+  // 23 Dec 2026: from 641 to 651 tall, a 1366 x 768 laptop's page among them, boot.js said it fits and the player, measured
+  // as its reel came, that it does not, and the box dropped from beside the reel to a screen further down
+  it('has the player fit wherever that rule says it does, so the page is not drawn one way and then another', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), boots = readFileSync(root('site/js/boot.js'), 'utf8');
+    const rule = /\n@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n {2}\.watch-in \{ --need: ([\d.]+)rem; --snug: clamp\(0px, var\(--need\) - 100svh, ([\d.]+)rem\); \}\n([\s\S]*?)\n\}/.exec(css);
+    const [, usual, gives, others] = rule;
+    const said = Object.fromEntries([...others.matchAll(/^ {2}html(\S+) \.watch-in \{ --need: ([\d.]+)rem; \}$/gm)].map(([, letters, rem]) => [letters, Number(rem)]));
+    assert.equal(Object.keys(said).length, 5);
+    const needs = (font, space) => {   // the last of the most particular, as a browser has it
+      const f = font && `[data-font="${font}"]`, s = space && `[data-space="${space}"]`;
+      return said[`${f}${s}`] ?? said[f] ?? said[s] ?? Number(usual);
+    };
+    // what boot.js asks, in rem of the letters chosen
+    const [, least] = /SHORT_REM = ([\d.]+)/.exec(boots), [, spaced] = /dataset\.space === '3' \? ([\d.]+)/.exec(boots), [, dyslexic] = /dataset\.font === 'opendyslexic' \? ([\d.]+)/.exec(boots);
+    for (const font of ['', 'opendyslexic']) {
+      for (const space of ['', '2', '3']) {
+        const asked = Number(least) + (space === '3' ? Number(spaced) : 0) + (font ? Number(dyslexic) : 0), short = needs(font, space) - asked;
+        assert.ok(short >= 0 && short <= Number(gives), `${font || 'the usual letters'}, spacing ${space || 1}: ${short}rem short, of the ${gives} it can give`);
+      }
+    }
+    assert.deepEqual([needs('', ''), needs('', '2'), needs('opendyslexic', '2')], [40.75, 41.5, 46.75], 'measured: the player ends 651.5 pixels down, its frame and all, with 16 pixel letters');
+    assert.match(others, /html\[data-short\] \.watch-in \{ --snug: 0px; \}/, 'nothing to give where its words are beside its picture');
+    // the parts it comes from add up to all of it
+    assert.match(css, /\n\.reel-cap \{ [^\n]*padding: calc\(0\.9rem - var\(--snug, 0px\) \/ 6\) 1\.25rem calc\(1\.1rem - var\(--snug, 0px\) \/ 3\); \}/);
+    assert.match(css, /\n\.reel-keys \{ [^\n]*calc\(1\.25rem \+ var\(--u\) - var\(--snug, 0px\) \/ 2\); \}/);
+  });
+
   it('takes from the picture as much as the page measures it needs, so the whole player is on a computer\'s screen', () => {
     // the rooms are guesses for each setting: with the biggest OpenDyslexic spaced widest, Back, Pause and Next were 25 pixels
     // under the foot at 1024 x 700, the frame 22 and 28 at 1280 x 720 on a page opened while its reel was made (flow round

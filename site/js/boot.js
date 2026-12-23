@@ -150,6 +150,7 @@
   // words take two lines; in rem, as the letters chosen grow it (a rule of the stylesheet's own measures in the browser's
   // rem, whatever is chosen). With the usual letters at 1366 x 650 it all fits one part under another, the box beside it,
   // which is kept: a fresh marker put the box beside the reel before a bigger picture with it under (Dev, who asks more).
+  // Just over this height it fits by giving up a little of the room round its words and buttons (--snug, site.css).
   // A page opened while its reel is made needs up to 5rem more (WAIT_REM): the wait's words and the making's steps under
   // them, and its words' room kept as the reel begins, so nothing moves. With the usual letters at 1366 x 650 its steps
   // were 26 pixels under the foot, and Back, Pause and Next 2 as it played, the frame under them cut (flow round 1216c,
