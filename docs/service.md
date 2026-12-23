@@ -877,6 +877,10 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
 | `PIXELREEL_SEARCHES_PER_DAY` | `100` | How many web searches everyone's reels may make in a day, Claude's and the other writer's together, at about a cent each at most; `0` for none. See [A question about now](#a-question-about-now-web-search). |
 
+Any limit here or above set to `0` is none: `PIXELREEL_TRIES_PER_DAY=0` stops new reels for everybody at once, on a campaign
+day too, while the reels kept ready still play. One that is not a number is left as it was, and the log says so (`limitSet` in
+`service/limits.mjs`; read as "not set", a 0 meant to stop new reels let in the usual 30: launch day F4, 23 Dec 2026).
+
 What a visitor may give, and how much of it:
 
 | | The most | |
@@ -2256,7 +2260,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
   a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
   Message in a Bottle's too). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR` and
-  `PIXELREEL_REELS_PER_DAY`. Only a reel that is made counts: one sent back to Claude to be
+  `PIXELREEL_REELS_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
+  against neither.) Only a reel that is made counts: one sent back to Claude to be
   fixed does not.
 - **Everyone using Claude shares one, bigger, allowance.** Claude calls a connector from
   Anthropic's own addresses, not the person's, so the service cannot tell one person on

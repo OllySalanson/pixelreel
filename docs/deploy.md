@@ -379,7 +379,9 @@ pixelreel-claude-key --data-file=-`) and a new revision ("A key that is refused"
 `PIXELREEL_TRY_MODEL`, `PIXELREEL_TRIES_PER_HOUR` or `PIXELREEL_TRIES_PER_DAY` the same way to
 change them. What each reel took is in the logs: look for lines that start `try:`.
 
-To switch it off again: `--update-env-vars PIXELREEL_TRY=0`.
+To switch it off again: `--update-env-vars PIXELREEL_TRY=0`. To stop new reels in a hurry and keep the box, with the reels
+kept ready still to play: `--update-env-vars PIXELREEL_TRIES_PER_DAY=0`; visitors are told that is all for today. To let
+them in again: `--remove-env-vars PIXELREEL_TRIES_PER_DAY`.
 
 ### A key that is refused
 

@@ -51,7 +51,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
 import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
-import { campaignDays, KEPT_PER_HOUR, RateLimit } from '../service/limits.mjs';
+import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit } from '../service/limits.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
@@ -175,7 +175,7 @@ const reels = new Reels({
 const limits = {
   reels: new RateLimit({ perHour: 1000, perDay: 10000 }),
   videos: new RateLimit({ perHour: 1000, perDay: 10000 }),
-  tries: new RateLimit({ perHour: Number(process.env.PIXELREEL_TRIES_PER_HOUR) || 1000, perDay: Number(process.env.PIXELREEL_TRIES_PER_DAY) || 10000, campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
+  tries: new RateLimit({ perHour: limitSet(process.env, 'PIXELREEL_TRIES_PER_HOUR', 1000), perDay: limitSet(process.env, 'PIXELREEL_TRIES_PER_DAY', 10000), campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }),
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };

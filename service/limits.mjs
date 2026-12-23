@@ -72,6 +72,20 @@ export function slipProblems(raw) {
 }
 
 /**
+ * A limit as the owner set it in `env`: how many, 0 for none, or `usual` where it is not set. Read as `Number(set) || usual`, a 0
+ * set to stop new reels in a hurry was the usual 30 a day (launch day F4, 23 Dec 2026). One that is no number is the usual
+ * too, and `log` is told, so that a slip is seen.
+ */
+export function limitSet(env, name, usual, log = () => {}) {
+  const said = String(env[name] ?? '').trim();
+  if (!said) return usual;
+  const many = Number(said);
+  if (!Number.isNaN(many)) return Math.max(0, Math.floor(many));
+  log(`${name} must be a whole number, not "${said}": it stays ${Number.isFinite(usual) ? usual : 'unset'}`);
+  return usual;
+}
+
+/**
  * How many reels each visitor (by address) may be given in an hour from ones kept ready
  * (saved.mjs). They cost nothing, so they are not counted with the reels Claude writes; but
  * each is a copy in the store, so a script may not make them without end. Enough for a whole
@@ -330,6 +344,7 @@ export class RateLimit {
   check(caller, { daily = true, hourly = true } = {}) {
     const at = this.now(), { key, most, together } = this.bucket(caller);
     const mine = this.hours.times(at - HOUR, key);
+    if (hourly && most <= 0) return dayFullSays(at);   // set to none: no hour from now is any better
     if (hourly && mine.length >= most) {
       const minutes = Math.ceil((mine[0] + HOUR - at) / 60000);
       const wait = `Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
