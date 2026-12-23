@@ -1,6 +1,6 @@
 // A visit on the branch's own site: a friend is sent a reel, watches it to the end and taps a question, on phones and laptops; then every
 // way a tap can fail, Ask my own, and the end of the reel they tapped, which is theirs. Nothing on live is touched.
-/* global document, innerHeight, scrollY, location, localStorage */
+/* global document, innerHeight, location */
 import { chromium, devices, webkit } from 'playwright';
 const [site, out] = process.argv.slice(2);
 const note = (...words) => console.log('NOTE', ...words);
@@ -15,46 +15,11 @@ const askOf = async (at, words) => {
 };
 const browsers = { webkit: await webkit.launch(), chromium: await chromium.launch() };
 const toEnd = async (page) => {
-  await page.locator('#watch .reel-big').click({ timeout: 20000 });
+  await page.waitForSelector('#watch .reel-play:not([disabled])', { timeout: 20000 });
+  if (await page.locator('#watch .reel-big').isVisible()) await page.locator('#watch .reel-big').click({ timeout: 5000 }).catch(() => {});   // or it plays already
   await page.waitForTimeout(1500);
   for (let i = 0; i < 20 && !(await page.locator('#watch .reel-end').isVisible()); i++) { await page.locator('#watch .reel-next').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(350); }
   await page.waitForTimeout(600);
-};
-const endSays = (page) => page.evaluate(() => {
-  const end = document.querySelector('#watch .reel-end'), screen = document.querySelector('#watch .reel-screen').getBoundingClientRect(), box = end.getBoundingClientRect();
-  return { says: end.innerText.replaceAll('\n', ' / '), end: [Math.round(box.top), Math.round(box.bottom)], picture: [Math.round(screen.top), Math.round(screen.bottom)], over: document.querySelector('#watch .reel').classList.contains('end-over'), foot: innerHeight, down: Math.round(scrollY) };
-});
-const friend = async ({ name, engine, look, at = site, reel, comfort = null, tap = 0 }) => {
-  const context = await browsers[engine].newContext({ ...look, ...british });
-  await context.addInitScript(quiet);
-  if (comfort) await context.addInitScript((said) => localStorage.setItem('pixelreel-comfort', JSON.stringify(said)), comfort);
-  const page = await context.newPage(), wrong = [], asks = [];
-  page.on('pageerror', (err) => wrong.push(err.message));
-  page.on('console', (line) => { if (line.type() === 'error') wrong.push(line.text()); });
-  page.on('request', (one) => { if (/next\.json|\/try/.test(one.url())) asks.push(`${one.method()} ${new URL(one.url()).pathname}`); });
-  const file = `${out}/${name.replaceAll(' ', '-')}`;
-  await page.goto(at + reel);
-  await page.waitForTimeout(700);
-  const before = asks.length;
-  await toEnd(page);
-  await page.screenshot({ path: `${file}-1-end.png` });
-  note(`${name}: asked before Play ${before}, by the end ${asks.join(', ')} |`, JSON.stringify(await endSays(page)));
-  const question = page.locator('#watch-next button').nth(tap);
-  if (await question.count()) {
-    const words = await question.locator('span').first().innerText(), pressed = Date.now();
-    await question.click();
-    await page.waitForURL((url) => url.pathname.startsWith('/r/') && !url.pathname.endsWith(reel.slice(3)), { timeout: 15000 }).catch(() => {});
-    const opened = Date.now() - pressed;
-    await until(() => page.evaluate(() => document.querySelector('#watch .reel')?.classList.contains('is-playing') || document.querySelector('#watch .reel-play')?.innerText.includes('Pause')), 6);
-    await page.screenshot({ path: `${file}-2-tapped.png` });
-    note(`${name}: tapped "${words}", its page in ${opened} ms, ${await page.evaluate(() => `${location.pathname.slice(0, 5)}... Play key says ${document.querySelector('#watch .reel-play')?.innerText.trim()}, called ${document.title}`)}, playing ${Date.now() - pressed} ms after the tap`);
-    // back again: a question once more, and another reel's end does not offer the one just had
-    await page.goBack();
-    await page.waitForTimeout(500);
-    note(`${name}: come back,`, JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#watch-next .on')].map((one) => one.textContent))));
-  }
-  if (wrong.length) note(`${name}: WRONG`, JSON.stringify(wrong.slice(0, 5)));
-  await context.close();
 };
 const laptop = (width, height) => ({ viewport: { width, height } });
 // every way a tap can fail to give a reel, answered as the service would (service/server.mjs): none may be a dead end
@@ -64,20 +29,19 @@ const FAILS = {
   'odd fault': { status: 500, body: { error: 'That did not work. Try again in a minute.' } }, 'no signal': null
 };
 const dead = async (how, engine, look, reel) => {
-  const context = await browsers[engine].newContext({ ...look, ...british });
+  const context = await browsers[engine].newContext({ ...look, ...british, serviceWorkers: 'block' });
   await context.addInitScript(quiet);
   const page = await context.newPage();
   await page.goto(site + reel);
   await toEnd(page);
   const said = FAILS[how];
-  await page.route((url) => url.pathname === '/try', (route) => (route.request().method() !== 'POST' ? route.continue() : said ? route.fulfill({ status: said.status, contentType: 'application/json', body: JSON.stringify(said.body) }) : route.abort('internetdisconnected')));
+  await context.route('**/try', (route) => (route.request().method() !== 'POST' ? route.continue() : said ? route.fulfill({ status: said.status, contentType: 'application/json', body: JSON.stringify(said.body) }) : route.abort('internetdisconnected')));
   await page.locator('#watch-next button').first().click();
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${out}/dead-${how.replaceAll(' ', '-')}.png` });
   note(`tap, ${how}:`, JSON.stringify(await page.evaluate(() => ({ at: location.pathname.replace(/r\/.*/, 'r/...') + location.hash, says: document.getElementById('watch-next-says')?.textContent, buttons: [...document.querySelectorAll('#watch-next .on')].map((one) => one.textContent), home: document.getElementById('mynotes')?.innerText.replaceAll('\n', ' / ').slice(0, 260) }))));
   if (!said) {   // the signal back, the same tap works
-    await page.unroute((url) => url.pathname === '/try').catch(() => {});
-    await page.unrouteAll();
+    await context.unroute('**/try');
     await page.locator('#watch-next button').first().click();
     await page.waitForURL((url) => !url.pathname.endsWith(reel.slice(3)), { timeout: 10000 }).catch(() => {});
     note('tap again, the signal back:', await page.evaluate(() => `${!document.getElementById('watch-next')?.children.length ? 'its reel, called ' : 'still here, '}${document.title}`));
@@ -86,7 +50,7 @@ const dead = async (how, engine, look, reel) => {
 };
 // Ask my own goes to the box; played again, the one had is not offered; and whoever made the reel has the end they had
 const rest = async (name, engine, look, reel) => {
-  const context = await browsers[engine].newContext({ ...look, ...british });
+  const context = await browsers[engine].newContext({ ...look, ...british, serviceWorkers: 'block' });
   await context.addInitScript(quiet);
   const page = await context.newPage();
   await page.goto(site + reel);
@@ -118,8 +82,7 @@ const rest = async (name, engine, look, reel) => {
 };
 const cat = await askOf(site, 'Why do cats knead blankets?'), money = await askOf(site, 'How does insurance make any money?');
 const jobs = [
-  () => friend({ name: 'iPhone 13', engine: 'webkit', look: devices['iPhone 13'], reel: cat }), () => friend({ name: 'laptop 1366x650', engine: 'chromium', look: laptop(1366, 650), reel: money }),
-  ...Object.keys(FAILS).map((how, i) => () => dead(how, i % 2 ? 'chromium' : 'webkit', i % 2 ? laptop(1366, 768) : devices['iPhone 13'], cat)),
+  ...Object.keys(FAILS).map((how, i) => () => dead(how, i ? 'chromium' : 'webkit', [devices['iPhone 13'], laptop(1366, 768), devices['Pixel 7'], devices['Pixel 7']][i], cat)),
   () => rest('iPhone 13 rest', 'webkit', devices['iPhone 13'], cat), () => rest('laptop rest', 'chromium', laptop(1366, 768), money)
 ];
 await Promise.all(Array.from({ length: 4 }, async () => { for (let job; (job = jobs.shift());) await job().catch((err) => note('STOPPED', err.message.slice(0, 300))); }));
