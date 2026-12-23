@@ -118,7 +118,7 @@ describe('an account\'s own page', () => {
       await plan.show();
       await settle();
       assert.equal(document.documentElement.dataset.paying, undefined, 'their plan is shown now that it is known');
-      const shown = () => ['till-plans', 'own-end-key', 'till-card', 'till-stop', 'till-keep'].filter((id) => !$(id).hidden);
+      const shown = () => ['till-more', 'till-plans', 'own-end-key', 'till-card', 'till-stop', 'till-keep'].filter((id) => !$(id).hidden);
       assert.equal($('you-plan').textContent, 'Small: £1 a month. Next payment on 23 January.');
       assert.equal($('you-plan').querySelector('strong').textContent, 'Small: £1 a month. '.trim());
       assert.deepEqual(shown(), ['own-end-key', 'till-card', 'till-stop'], 'nothing dearer to buy, so no way to the plans');
@@ -146,7 +146,7 @@ describe('an account\'s own page', () => {
       const plan = startPlan();
       await plan.show();
       await settle();
-      assert.deepEqual([$('you-plan').read, $('till-plans').hidden, $('till-card').hidden, plan.closing()], ['Free. 3 new reels every month.', false, true, '']);
+      assert.deepEqual([$('you-plan').read, $('till-more').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], ['Free. 3 new reels every month.', false, true, true, '']);
     });
   });
 });

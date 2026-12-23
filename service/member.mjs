@@ -39,7 +39,8 @@ const OWN_END = `
 
 /** What the account page shows somebody signed in (`door`, Door.page): what is left, then their plan, emails, reels and way in, each a card. */
 export function youHtml({ free, till = null }, { picture }) {
-  return `<p class="you-left"><strong data-left-count></strong> <span data-left-rest></span> <span class="whole" data-left-more></span></p>
+  return `<p class="you-left"><strong data-left-count></strong> <span data-left-rest></span> <span class="whole" data-left-more></span></p>${till ? `
+    <a class="btn btn-gold" id="till-more" href="/plans">Get more reels</a>` : ''}
     <p class="account-says" id="you-lost" role="status"></p>
     <div class="you-cards" id="you-cards">
       <section class="you-card" aria-labelledby="you-plan-title">
@@ -107,6 +108,7 @@ export function plansHtml({ free, till }, { picture, escape, reelie }) {
           <p class="plan-price"><strong data-price>${escape(price)}</strong> a month</p>
         </div>
         <p class="plan-count"><strong>${reels}</strong> <span>new reels every month</span></p>
+        <p class="plan-instead">In place of your <span data-plan-most>${free.most}</span> a <span data-plan-period>${free.period}</span>.</p>
         <ul class="plan-gives" role="list">${(own ? OWN_FACTS : ['The same reels, just more.']).map((line) => `<li>${picture('tick', 1)}<span>${line}</span></li>`).join('')}</ul>
         <button class="btn btn-gold" type="button" data-choose>Choose ${escape(name)}</button>
       </li>`;

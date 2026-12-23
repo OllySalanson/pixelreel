@@ -498,15 +498,17 @@ export class Till {
     const press = /^\/account\/plan\/(start|stop|keep|card)$/.exec(path)?.[1];
     if (!(req.method === 'POST' && press) && !(req.method === 'GET' && ['/account/plans', '/account/plan/back'].includes(path))) return false;
     if (path === '/account/plan/back') {
+      const query = new URL(req.url, this.baseUrl).searchParams, card = query.has('card');   // back from changing a card, not from paying for a plan
       let how = 'wait';
       try {
         const account = await door.who(req);
-        if (account) how = await this.back(account, new URL(req.url, this.baseUrl).searchParams);
+        if (account) how = await this.back(account, query);
       } catch (err) {
         this.log(`till: a way back from Stripe could not be finished: ${err.message}`);   // its message will finish it
       }
-      // to their account, which shows what they have now; or, having pressed Stripe's own way back, to the plans again
-      res.writeHead(303, { location: `${how === 'no' ? '/plans' : '/you'}#paid=${how}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      // paid, to the box they wanted more reels from; else to their account, which shows how it stands; or, having pressed Stripe's own way back, to the plans again
+      const to = how === 'no' ? '/plans' : how === 'yes' && !card ? '/' : '/you';
+      res.writeHead(303, { location: `${to}#paid=${how}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return true;
     }
     if (press && !door.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }

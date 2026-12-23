@@ -2574,9 +2574,12 @@ second is ended and the owner emailed to give it back.
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: each plan
 at its price where its visitor is, for anybody to read; then what is about to be paid, when again, how to stop, and who is paid, before
 Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
-first, and `start` refuses it until it is. Every Get more now leads there, by a link, never by a panel that opens itself.
+first, and `start` refuses it until it is. Every Get more now leads there, by a link, never by a panel that opens itself,
+and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home page,
+at the box they wanted more reels from, which says so (`#paid=yes`).
 
-**On the account's own page**, `/you`: how it stands. *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
+**On the account's own page**, `/you`: how it stands. On the free plan, *Get more reels* is first, under what is left; whoever has
+stopped is told until when their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page says so and *Change card* leads to
 Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added

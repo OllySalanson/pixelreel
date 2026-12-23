@@ -127,6 +127,7 @@
       const kept = JSON.parse(localStorage.getItem('pixelreel-left') || 'null');
       if (!root.dataset.paying && root.dataset.account === 'in' && kept?.until > Date.now()) left = kept;
       if (left?.none) root.dataset.left = 'none';
+      if (left?.paid) root.dataset.paid = 'yes';   // or is on the free plan: the way to more is first on their account's page
       // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
       if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
     } catch {

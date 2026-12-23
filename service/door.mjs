@@ -174,9 +174,12 @@ export class Door {
     return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.till ? { till: this.till.page } : {}) };
   }
 
-  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which). */
+  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`). */
   allowanceOf(account) {
-    if (this.till && this.accounts.paid(account)) return { most: this.till.reelsOf(account), period: 'paid', until: account.pay.until, from: account.pay.from };
+    if (this.till && this.accounts.paid(account)) {
+      const { until, from, state } = account.pay, free = this.settings.plans.free?.most;
+      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
+    }
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
 
@@ -434,7 +437,7 @@ export class Door {
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
-        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance) } : {}) }
+        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }
