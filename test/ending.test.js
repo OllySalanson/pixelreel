@@ -155,11 +155,12 @@ describe('the plan that gives it', () => {
   });
 
   it('is on no page unless a plan has it', () => {
-    const on = { sitekey: 'k', ways: [], signUp: true, free: null, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'] } }, own = { ...on, till: { ...on.till, own: true } };
-    const home = (door) => sitePage('home', BASE, { values: { here: 'on' }, door });
-    for (const door of [null, on]) assert.doesNotMatch(home(door), /own-end|Your ending|\{\{/);
-    assert.match(home(own), /id="own-end-key"/);
-    assert.doesNotMatch(home(own), /\{\{/);
+    const on = { sitekey: 'k', ways: [], signUp: true, free: null, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'], plans: [{ id: 'small', name: 'Small', reels: 3, price: '£1', own: false }] } }, own = { ...on, till: { ...on.till, own: true } };
+    const page = (name, door) => sitePage(name, BASE, { values: { here: 'on' }, door });
+    for (const door of [null, on, own]) assert.doesNotMatch(page('home', door), /own-end|Your ending|\{\{/);
+    assert.doesNotMatch(page('you', on), /own-end|Your ending|\{\{/);
+    assert.match(page('you', own), /id="own-end-key"/);   // on their account's own page
+    assert.doesNotMatch(page('you', own), /\{\{/);
     assert.doesNotMatch(privacyDoor(on).nobody + tillWords(on.till).payterms, /own ending|own name/);
     assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or close your account/);
     assert.match(tillWords(own.till).payterms, /Only give a name and a logo that are yours to use/);

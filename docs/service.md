@@ -2413,9 +2413,18 @@ that it keeps no cookies or loads nothing from anywhere else (`quietOf`). The wo
 British and American spelling, but for one line in the account panel (`account-says`, `site/js/door.js`): opened by its own key, it says what an account
 gives ("5 free reels every month."); opened by
 the box, it says why and what a free account gives ("Sign in to make more: 5 new reels a month, free.", the number
-always `PIXELREEL_REELS_PLAN_FREE` as set, `Door.page`), as on a phone the panel covers the box's own line; signed in,
-how many are left ("4 new reels left this month.", from `GET /account`). An account's full month says when more come,
-as a full day does (`periodEnds` in `site/js/given.js`). `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
+always `PIXELREEL_REELS_PLAN_FREE` as set, `Door.page`), as on a phone the panel covers the box's own line. An account's full
+month says when more come, as a full day does (`periodEnds` in `site/js/given.js`).
+
+**Your account** is a page of its own, `/you` (`service/member.mjs`, `site/js/you.js`), where every key that says Your account
+leads once somebody is signed in: how many new reels are left and when more come (from `GET /account`, kept on the device for
+the page to be drawn with, `leftHere` in `site/js/door.js`), their plan, their emails, their newest reels, and Sign out and
+Close account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
+`news`: new things, off until they ask, and kept as the day they did). An address a company gave but has not checked
+gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
+off the page is not there, nor is it ever in the sitemap.
+
+ `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
 Cloudflare's test keys, stand-ins for all three companies (each gives any address, or none, checked or not, or says no) and the sign-in emails in its log, for walking it in a browser.
 
 The way in is always in the bar, in words ("Sign in"), and once signed in a person with a tick, its name read aloud "Your
@@ -2517,15 +2526,19 @@ is asked for it and asked for with a key that gives the same page each time. Pre
 that page; another plan's page is closed first; and an account that pays is told so. If two were ever paid all the same, the
 second is ended and the owner emailed to give it back.
 
-**In the account panel** (`site/js/till.js`): each plan; then what is about to be paid, when again, how to stop, and who is paid, before
-Pay; then how it stands. *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
-paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
-then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the panel says so and *Change card* leads to
-Stripe's page for a new one, and coming back tries it. Closing an account ends what it pays first, and if Stripe cannot be reached the
-account stays open. An account's reels all made, the box opens the panel on the plans.
+**On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: each plan
+at its price where its visitor is, for anybody to read; then what is about to be paid, when again, how to stop, and who is paid, before
+Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
+first, and `start` refuses it until it is. Every Get more now leads there, by a link, never by a panel that opens itself.
 
-**An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your ending* in the account
-panel (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and draws the end of the video as they are
+**On the account's own page**, `/you`: how it stands. *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
+paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
+then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page says so and *Change card* leads to
+Stripe's page for a new one, and coming back tries it. Closing an account ends what it pays first, and if Stripe cannot be reached the
+account stays open.
+
+**An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your ending* on the account's
+page (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and draws the end of the video as they are
 typed, with the very code that draws the video's (`site/js/ending.js`). Their videos then end with it in place of "Made with
 Pixel Reel", and it is over the last picture on the reel's page and where the reel is on another website. Nothing given, a
 video just ends. The address is words, never a link, as nobody has looked at where it goes. The logo is made a PNG of 640 by

@@ -120,7 +120,8 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
  * ask at once (each read and written only if nobody wrote between); `outs` how many times it has signed out (or been
  * closed), which a signed-in cookie must match (Sessions). One that pays by the month has `pay` too, and `buy` while it is
  * paying, which are the till's (till.mjs): the reels of a month paid for (an allowance of period 'paid') are counted there,
- * by the month it paid for, not the calendar's. `news` is the day its owner ticked the box for emails about new things.
+ * by the month it paid for, not the calendar's. `via` is the way it was last signed in to. `news` is the day its owner ticked
+ * the box for emails about new things, and `quiet` that they want none as their reels run out (mails).
  *
  * An account is kept under its address (accountIdOf), so every way of proving that address is the one account. A company that
  * does not say an address is checked (Facebook, and Microsoft at times) proves only who somebody is to that company, so its
@@ -163,9 +164,9 @@ export class Accounts {
         if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true };
         continue;
       }
-      // there already: kept as it is, but for the day it was last signed in to, and a box ticked since
-      if (found.data.seen === today && (!news || found.data.news)) return { id, ...found.data };
-      const seen = { ...found.data, seen: today, ...(news && !found.data.news ? { news: today } : {}) };
+      // there already: kept as it is, but for the day it was last signed in to, and how, and a box ticked since
+      if (found.data.seen === today && found.data.via === via && (!news || found.data.news)) return { id, ...found.data };
+      const seen = { ...found.data, seen: today, via, ...(news && !found.data.news ? { news: today } : {}) };
       if (await this.db.put(`accounts/${id}`, seen, { version: found.version })) return { id, ...seen };
     }
     throw new Error('the account kept changing while it was signed in to');
@@ -227,6 +228,15 @@ export class Accounts {
       if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return true;
     }
     throw new Error('the account kept changing while a reel was counted');
+  }
+
+  /** Which emails account `id` is sent, but those it signs in and pays with: about new things (`news`), and as its reels run out (`used`). One not given stays as it is. */
+  mails(id, { news, used }) {
+    return this.#change(id, ({ news: since, quiet, ...account }) => {
+      if (account.closed) return null;
+      const wants = news ?? Boolean(since), told = used ?? !quiet;
+      return { ...account, ...(wants ? { news: since || periodOf(this.now()) } : {}), ...(told ? {} : { quiet: true }) };
+    });
   }
 
   /** Signs account `id` out everywhere: every signed-in cookie made before now ends (Sessions). */

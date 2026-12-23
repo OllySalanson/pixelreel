@@ -15,14 +15,14 @@ import { Money } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
-import { privacyDoor, SITE_PAGES, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
+import { pagesAt, privacyDoor, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeError } from '../service/stripe.mjs';
 import { payOf, plansOf, priceSays, stoppedMail, Till, tillSettings } from '../service/till.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
-import { daySays, factsOf, monthOn, paySays, TILL_SAYS } from '../site/js/till.js';
+import { daySays, factsOf, monthOn, OWN_FACTS, paySays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -182,7 +182,19 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual([away.plans, away.sold, anywhere.plans], [[], ['United Kingdom', 'United States'], []]);
     assert.equal(here.seller.name, 'A Seller, 1 High Street');
     assert.equal(here.pay, undefined);
-    assert.equal((await fetch(`${local}/account/plans`)).status, 401, 'and nothing to nobody');
+    // somebody not signed in sees what there is to buy too, and can press nothing until they are
+    const nobody = await fetch(`${local}/account/plans`, { headers: { 'x-reel-place': 'US' } }).then((res) => res.json());
+    assert.deepEqual([here.signedIn, nobody.signedIn, nobody.plans.map(({ price }) => price), nobody.pay], [true, false, ['$2', '$6'], undefined]);
+    for (const press of ['start', 'stop', 'keep', 'card']) assert.equal((await fetch(`${local}/account/plan/${press}`, { method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' }, body: '{}' })).status, 401, press);
+  });
+
+  it('takes no money from an account whose address nobody has checked, and says what to do first', async () => {
+    const jo = await person();
+    await db.put(`accounts/${jo.id}`, { ...(await db.get(`accounts/${jo.id}`)).data, unchecked: true });
+    assert.equal((await jo.plans()).unchecked, true);
+    const { status, error, unchecked } = await jo.small();
+    assert.deepEqual([status, error, unchecked], [403, TILL_SAYS.check, true]);
+    assert.equal(stripe.asked.length, 0, 'and Stripe is told nothing');
   });
 
   it('is paid on Stripe\'s own page, and is unlocked as they come back, before any message from Stripe', async () => {
@@ -195,7 +207,7 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(given.success_url, `${BASE}/account/plan/back?session={CHECKOUT_SESSION_ID}`);
     assert.equal(await jo.left(), 2, 'nothing yet');
     await stripe.pay(sessionOf(go));
-    assert.equal(await jo.back(`session=${sessionOf(go)}`), '/#paid=yes');
+    assert.equal(await jo.back(`session=${sessionOf(go)}`), '/you#paid=yes');
     assert.equal(await jo.left(), 3);
     const { pay, plans } = await jo.plans();
     assert.deepEqual([pay.name, pay.price, pay.state, pay.left, new Date(pay.until).toISOString()], ['Small', '£1', 'on', 3, '2027-01-18T12:00:00.000Z']);
@@ -317,7 +329,7 @@ describe('the till, as a visitor pays at it', () => {
   it('opens a new page once the old one is out of time, or was left by a card refused', async () => {
     const jo = await person(), first = await jo.small();
     assert.equal(await stripe.pay(sessionOf(first.go), 'refused'), null, 'they are still on the page, and may try another card');
-    assert.equal(await jo.back('no=1'), '/#paid=no');
+    assert.equal(await jo.back('no=1'), '/plans#paid=no', 'nothing paid: back at the plans');
     assert.equal((await jo.small()).go, first.go);
     now += 25 * 3_600_000;
     const second = await jo.small();
@@ -391,17 +403,17 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual([pay.state, plans.length > 0], ['late', true]);
     assert.equal((await jo.big()).error, TILL_SAYS.late);
     // they look at Stripe's page and change nothing: still late, and nothing taken
-    const page = await jo.post('card', { back: '/how' });
+    const page = await jo.post('card');
     assert.match(page.go, /\/portal\//);
     assert.equal(stripe.asked.at(-1).given.flow_data.type, 'payment_method_update');
-    assert.equal(await jo.back('card=1'), '/how#paid=card');
-    await jo.post('card', { back: '/how' });
+    assert.equal(await jo.back('card=1'), '/you#paid=card');
+    await jo.post('card');
     customer.card = 'pays';
     await stripe.tell('customer.subscription.updated', sub);   // Stripe tells of the new card before they are back
-    assert.equal(await jo.back('card=1'), '/how#paid=yes');
+    assert.equal(await jo.back('card=1'), '/you#paid=yes');
     assert.equal(await jo.left(), 3, 'the new month\'s');
     assert.deepEqual(stripe.charges.map(({ amount }) => amount), [100, 100]);
-    assert.equal(await jo.back('card=1'), '/how#paid=seen', 'and a page kept open does nothing more');
+    assert.equal(await jo.back('card=1'), '/you#paid=seen', 'and a page kept open does nothing more');
   });
 
   it('comes to an end a week after a card that never paid, with what a free account has', async () => {
@@ -472,7 +484,7 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual((await (await person()).plans()).plans.map(({ id }) => id), ['big']);
     // every plan off sale: nothing for anybody new, and whoever pays can still stop
     door.till.settings = settingsOf({ PIXELREEL_PLANS: 'small: Small, 3, £1, $2, off' });
-    assert.deepEqual(await (await person()).plans(), { plans: [], seller: door.till.settings.seller });
+    assert.deepEqual(await (await person()).plans(), { signedIn: true, plans: [], seller: door.till.settings.seller });
     assert.equal(tillWords(door.page.till).freepromise, 'Free');
     assert.match(tillWords(door.page.till).payterms, /If you pay/);
     assert.equal((await jo.post('stop')).pay.state, 'ends');
@@ -566,9 +578,23 @@ describe('the till\'s words', () => {
 });
 
 describe('the pages, with the till off and on', () => {
-  const off = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 2, period: 'month' } }, on = { ...off, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1', '$2'] } };
+  const off = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 2, period: 'month' } }, on = { ...off, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1', '$2'], plans: [{ id: 'small', name: 'Small', reels: 3, price: '£1', own: false }, { id: 'big', name: 'Big', reels: 9, price: '£4', own: true }] } };
   const page = (name, door) => sitePage(name, BASE, { door, values: { here: 'on' } });
   const PAGES = [...new Set(Object.values(SITE_PAGES))];
+
+  it('has a page of plans only while it is on, each with its name, price, reels and what it gives, to choose', () => {
+    assert.deepEqual([null, off, on].map((door) => [pagesAt(door)['/you'], pagesAt(door)['/plans']]), [[undefined, undefined], ['you', undefined], ['you', 'plans']]);
+    assert.deepEqual([null, off, on].map((door) => sitemapXml(BASE, door).includes('/plans<')), [false, false, true]);
+    assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
+    const html = page('plans', on), cards = html.split('<li class="plan"').slice(1);
+    assert.deepEqual(cards.map((card) => [/<h2 class="plan-name">([^<]+)/, /data-price>([^<]+)/, /plan-count"><strong>(\d+)/, /data-choose>([^<]+)/].map((what) => what.exec(card)[1])), [['Small', '£1', '3', 'Choose Small'], ['Big', '£4', '9', 'Choose Big']]);
+    assert.deepEqual(cards.map((card) => OWN_FACTS.every((line) => card.includes(line))), [false, true], 'what the big one gives, on it alone');
+    assert.match(html, /<strong>Free<\/strong> is 2 new reels every month\./);
+    assert.match(html, /Your money back, for 14 days/);
+    assert.doesNotMatch(html, /\{\{|undefined/);
+    assert.match(page('you', on), /href="\/plans">See the plans<\/a>/);
+    assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
+  });
 
   it('have no word of it while it is off', () => {
     for (const name of PAGES) for (const door of [null, off]) assert.doesNotMatch(page(name, door), /\bstripe\b|data-till|id="till|\{\{(?:free|pay)/i, name);
@@ -576,7 +602,7 @@ describe('the pages, with the till off and on', () => {
   });
 
   it('have a way to more, on the home page of somebody whose reels are all made, only while it is on', () => {
-    assert.match(page('home', on), /<div class="used-now">\s*<p data-used><\/p>\s*<button class="btn btn-gold btn-big" type="button" data-open="account" aria-haspopup="dialog">Get more now<\/button>/);
+    assert.match(page('home', on), /<div class="used-now">\s*<p data-used><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
     assert.doesNotMatch(page('home', off), /Get more now/);
   });
 

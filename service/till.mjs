@@ -13,7 +13,6 @@
 import { randomUUID } from 'node:crypto';
 import { countryOf, placeName } from '../site/js/place.js';
 import { TILL_SAYS } from '../site/js/till.js';
-import { backOf } from './google.mjs';
 import { createStripe, isPractice, signedByStripe, StripeError } from './stripe.mjs';
 
 /** How the currencies a plan may be priced in are written. */
@@ -126,8 +125,8 @@ export function payOf(sub, was = null) {
   return {
     customer: idOf(sub.customer), sub: sub.id, plan: sub.metadata.plan ?? null, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0, ...(sub.metadata.own ? { own: true } : {}),
     amount: item.price.unit_amount, currency: sub.currency, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
-    // where its owner went to Stripe's page from, and when, to see to their card (Till.card): a message about that same card may come before they are back
-    ...(kept?.back ? { back: kept.back, fixing: kept.fixing } : {})
+    // when its owner went to Stripe's page to see to their card (Till.card): a message about that same card may come before they are back
+    ...(kept?.fixing ? { fixing: kept.fixing } : {})
   };
 }
 
@@ -144,10 +143,16 @@ export class Till {
     this.looked = new Map();     // when each account past its month was last looked up (fresh)
   }
 
-  /** What the pages say of it (Door.page): who sells, what the cheapest plan on sale costs in each currency sold in (null for none on sale), and whether any plan gives an ending of its payer's own (`own`). */
+  /**
+   * What the pages say of it (Door.page): who sells, what the cheapest plan on sale costs in each currency sold in (null for none
+   * on sale), whether any plan gives an ending of its payer's own (`own`), and the plans on sale, for the plans page to be drawn
+   * with, at the first of those prices, until it has asked what they cost where its visitor is (till.js).
+   */
   get page() {
-    const currencies = [...new Set(Object.values(this.settings.places))], sale = this.settings.plans.filter((plan) => plan.sale);
-    return { seller: this.settings.seller, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null, ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
+    const currencies = [...new Set(Object.values(this.settings.places))], [usual] = currencies;
+    const sale = this.settings.plans.filter((plan) => plan.sale).sort((a, b) => a.prices[usual] - b.prices[usual]);
+    const plans = sale.map(({ id, name, reels, prices, own }) => ({ id, name, reels, price: priceSays(prices[usual], usual), own: Boolean(own) }));
+    return { seller: this.settings.seller, plans, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null, ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
   }
 
   /** How many new reels a month what `account` pays for gives: what it was sold as, or what the plan gives now if that is more. */
@@ -160,7 +165,7 @@ export class Till {
     return this.accounts.paid(account) && Boolean(account.pay.own || this.settings.plans.find((plan) => plan.id === account.pay.plan)?.own);
   }
 
-  /** The plans `account` may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
+  /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
   #offers(account, place) {
     const pay = this.#paying(account) ? account.pay : null;
     const currency = pay ? pay.currency : this.settings.places[place ? countryOf(place) : ''];
@@ -172,14 +177,15 @@ export class Till {
 
   /** Whether `account` has a subscription that may still take money. */
   #paying(account) {
-    return Boolean(account.pay?.sub) && account.pay.state !== 'over';
+    return Boolean(account?.pay?.sub) && account.pay.state !== 'over';
   }
 
-  /** What the account panel shows (site/js/till.js) `account`, asked from `place`. */
+  /** What the plans page and the account page show (site/js/till.js) `account`, or null for nobody signed in, asked from `place`. */
   shown(account, place) {
-    const offer = ({ amount, currency, ...plan }) => ({ ...plan, amount, currency, price: priceSays(amount, currency) }), pay = account.pay;
-    const paid = this.accounts.paid(account), plans = this.#offers(account, place);
+    const offer = ({ amount, currency, ...plan }) => ({ ...plan, amount, currency, price: priceSays(amount, currency) }), pay = account?.pay;
+    const paid = Boolean(account) && this.accounts.paid(account), plans = this.#offers(account, place);
     return {
+      signedIn: Boolean(account), ...(account?.unchecked ? { unchecked: true } : {}),
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
@@ -308,11 +314,13 @@ export class Till {
    * page of Stripe's to pay on, or { paid: true } where it is paid for, as one who pays already and takes a dearer plan pays
    * with the card Stripe has. Throws a Refused for the page. However often it is pressed, one thing is paid for at most once.
    */
-  async start(id, asked, { place, back }) {
+  async start(id, asked, { place }) {
     for (let tries = 0; tries < 6; tries++) {
       const found = await this.db.get(`accounts/${id}`);
       if (!found || found.data.closed) throw new Refused(401, TILL_SAYS.out);
       const account = found.data, buy = account.buy ?? null;
+      // what is paid is said by email, to nobody else's address: one no company has checked is proved first (Door.#prove)
+      if (account.unchecked) throw new Refused(403, TILL_SAYS.check, { unchecked: true });
       if (this.#paying(account)) {
         if (account.pay.plan === asked.plan) throw new Refused(409, TILL_SAYS.have, { have: true });
         if (account.pay.state === 'late') throw new Refused(409, TILL_SAYS.late);
@@ -338,7 +346,7 @@ export class Till {
         }
       }
       // one asked for whose answer never came is asked for again, by the same key, whichever plan it is for: were it left, it could still be paid
-      const mine = buy && !buy.session ? buy : { ...offer, once: randomUUID(), customer: account.pay?.customer ?? null, email: account.email, back: backOf(back) };
+      const mine = buy && !buy.session ? buy : { ...offer, once: randomUUID(), customer: account.pay?.customer ?? null, email: account.email };
       if (mine !== buy && !(await this.db.put(`accounts/${id}`, { ...account, buy: mine }, { version: found.version }))) continue;
       const of = (now) => now.buy?.once === mine.once;
       let page;
@@ -389,36 +397,36 @@ export class Till {
   }
 
   /** Stripe's own page of `account`'s card and receipts, or straight to a new card where the last was refused: { go }. */
-  async card(account, { back }) {
+  async card(account) {
     const { pay } = account;
     if (!pay?.customer) throw new Refused(409, TILL_SAYS.none);
     const page = await this.stripe('POST', 'billing_portal/sessions', {
       customer: pay.customer, return_url: `${this.baseUrl}/account/plan/back?card=1`, ...(pay.state === 'late' ? { flow_data: { type: 'payment_method_update' } } : {})
     });
-    await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, fixing: this.now(), back: backOf(back) } } : null));
+    await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, fixing: this.now() } } : null));
     return { go: page.url };
   }
 
   /**
-   * Back from Stripe (`query`, the address's search), signed in to `account`: where on the website to go, with what came of it
-   * (#paid=yes, wait, no, card or seen, which the account panel says: site/js/till.js). Paid, it is unlocked here and now,
-   * before Stripe's own message comes; an unpaid month is tried again with the new card, once.
+   * Back from Stripe (`query`, the address's search), signed in to `account`: what came of it (`yes`, `wait`, `no`, `card` or
+   * `seen`), which the page they go to says (#paid=, handle; site/js/till.js). Paid, it is unlocked here and now, before
+   * Stripe's own message comes; an unpaid month is tried again with the new card, once.
    */
   async back(account, query) {
-    const { buy, pay } = account, to = (path, how) => `${(path ?? '/#make').split('#')[0]}#paid=${how}`;
-    if (query.has('no')) return to(buy?.back, 'no');
+    const { buy, pay } = account;
+    if (query.has('no')) return 'no';
     if (query.has('session')) {
       // the page this account was sent to pay on, and no other; its message from Stripe may have come first, and settled it
-      if (buy?.session !== query.get('session')) return to(null, this.accounts.paid(account) ? 'yes' : 'wait');
+      if (buy?.session !== query.get('session')) return this.accounts.paid(account) ? 'yes' : 'wait';
       const page = await this.stripe('GET', `checkout/sessions/${buy.session}`);
       const paid = page.status === 'complete' && page.subscription ? await this.apply(idOf(page.subscription)) : null;
-      return to(buy.back, paid && this.accounts.paid(paid) ? 'yes' : 'wait');
+      return paid && this.accounts.paid(paid) ? 'yes' : 'wait';
     }
-    if (pay?.state !== 'late' || !(pay.fixing > this.now() - FIXING_MS)) return to(pay?.back, 'seen');
+    if (pay?.state !== 'late' || !(pay.fixing > this.now() - FIXING_MS)) return 'seen';
     await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, fixing: 0 } } : null));
     const { latest_invoice: invoice } = await this.#subscription(pay.sub);
     if (invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; });
-    return to(pay.back, (await this.apply(pay.sub))?.pay.state === 'late' ? 'card' : 'yes');
+    return (await this.apply(pay.sub))?.pay.state === 'late' ? 'card' : 'yes';
   }
 
   /** Before `account` is closed: what it pays is ended, and its page to pay on closed, or it would go on paying with nobody to stop it. */
@@ -443,7 +451,7 @@ export class Till {
   }
 
   /**
-   * The till's own addresses, for `door` (Door.handle), which says who is asking: GET /account/plans (what the panel shows),
+   * The till's own addresses, for `door` (Door.handle), which says who is asking: GET /account/plans (what may be paid for, and is),
    * POST /account/plan/start, /stop, /keep and /card, GET /account/plan/back, and POST /account/stripe, where Stripe's messages come.
    */
   async handle(req, res, path, { door, place, json }) {
@@ -459,23 +467,24 @@ export class Till {
     const press = /^\/account\/plan\/(start|stop|keep|card)$/.exec(path)?.[1];
     if (!(req.method === 'POST' && press) && !(req.method === 'GET' && ['/account/plans', '/account/plan/back'].includes(path))) return false;
     if (path === '/account/plan/back') {
-      let to = '/#paid=wait';
+      let how = 'wait';
       try {
         const account = await door.who(req);
-        if (account) to = await this.back(account, new URL(req.url, this.baseUrl).searchParams);
+        if (account) how = await this.back(account, new URL(req.url, this.baseUrl).searchParams);
       } catch (err) {
         this.log(`till: a way back from Stripe could not be finished: ${err.message}`);   // its message will finish it
       }
-      res.writeHead(303, { location: to, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      // to their account, which shows what they have now; or, having pressed Stripe's own way back, to the plans again
+      res.writeHead(303, { location: `${how === 'no' ? '/plans' : '/you'}#paid=${how}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return true;
     }
     if (press && !door.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }
     const asked = press ? await door.body(req) ?? {} : {};
     try {
       let account = await door.who(req);
-      if (!account) throw new Refused(401, TILL_SAYS.out);
-      if (press === 'start') { json(res, 200, await this.start(account.id, asked, { place, back: asked.back })); return true; }
-      if (press === 'card') { json(res, 200, await this.card(account, { back: asked.back })); return true; }
+      if (!account && press) throw new Refused(401, TILL_SAYS.out);
+      if (press === 'start') { json(res, 200, await this.start(account.id, asked, { place })); return true; }
+      if (press === 'card') { json(res, 200, await this.card(account)); return true; }
       if (press) account = await this[press](account);
       json(res, 200, this.shown(account, place));
     } catch (err) {

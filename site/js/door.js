@@ -2,7 +2,8 @@
 // the robot check's site key). Asking for a new reel carries a token from Cloudflare's robot check (Turnstile), which
 // most people never see: it is fetched as soon as somebody starts on the box, and shown only if Cloudflare wants a press.
 // A reel kept ready needs none. And the account panel (#account): what somebody joins, a button for each company they may
-// sign in with, or a link sent by email with a number to type; signing out and closing the account. The words here are the service's too.
+// sign in with, or a link sent by email with a number to type. Signed in, what is theirs is on a page of its own (/you, you.js).
+// The words here are the service's too.
 
 import { backWhen } from './given.js';
 import { forgetReel } from './kept.js';
@@ -21,7 +22,7 @@ export const SIGN_UP_SAYS = { more: 'Sign in to make more.', one: 'Sign in to ma
 /** What each company somebody may sign in with is called (service/ways.mjs), in the order of their buttons. */
 export const COMPANIES = { google: 'Google', facebook: 'Facebook', microsoft: 'Microsoft' };
 
-/** What the account panel is called: with the ways to join in it, and once signed in. */
+/** What the account panel is called, and the way to it; and the account's own page (/you), where that way leads once signed in. */
 export const PANEL_SAYS = { out: 'Join or sign in', in: 'Your account' };
 
 /**
@@ -43,26 +44,28 @@ export function panelSays(why = '', offer = '') {
   return `${why.replace(/\.$/, '')}: ${offer}`;
 }
 
-/** What the panel says to somebody signed in: how many new reels are left (GET /account's `left` and `period`); empty for no allowance. */
-export function leftSays(now) {
-  if (!Number.isInteger(now?.left)) return '';
-  return `${now.left} new reel${now.left === 1 ? '' : 's'} left ${now.period === 'day' ? 'today' : 'this month'}.`;
-}
-
 /**
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
- * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left);
- * with `none`, and `until` when it holds good no longer; null for an account with no allowance.
+ * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
+ * others on the account page and the plans, member.mjs); with `none`, and `until` when it holds good no longer; null for an account
+ * with no allowance.
  */
 export function leftHere(now, at = {}) {
   if (!Number.isInteger(now?.left)) return null;
-  const { left, most, back, period } = now, when = backWhen(back, at);
+  const { left, most, back, period, called = 'Free' } = now, when = backWhen(back, at), today = period === 'day';
   return {
     none: left === 0,
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
-    says: { 'reels-left': `${left} left`, refilled: when ? `${most} more ${when}` : 'No new reels left', used: `You made all ${most} ${period === 'day' ? 'today' : 'this month'}.` }
+    says: {
+      'reels-left': `${left} left`, refilled: when ? `${most} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
+      'left-count': String(left), 'left-rest': `reel${left === 1 ? '' : 's'} left ${today ? 'today' : 'this month'}.`, 'left-more': when ? `${most} more ${when}.` : '',
+      'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
+    }
   };
 }
+
+/** And with nothing to say, signed out or with no allowance: no number anywhere, and the plan as the page itself has it. */
+const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-count': '', 'left-rest': '', 'left-more': '' };
 
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
@@ -89,13 +92,22 @@ export function sayJoined(id, tab = globalThis.sessionStorage) {
 /** What the box says when an account has made all its new reels. */
 export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.', month: 'That is all your new reels for this month.', paid: 'That is all your new reels for this month.' };
 
+/** The way to the plans, in words, where more may be paid for. */
+export const PLANS_SAYS = 'Get more now';
+
+/** After what `says` says to somebody whose account's new reels are all made, the way to more, where there is a till (`data-till`, accountPanelHtml in service/site.mjs). A link and no more: nothing opens by itself, as an emergency may be said over the box. */
+export function sayPlans(says, doc = globalThis.document) {
+  if (doc.getElementById('account')?.dataset.till === undefined) return;
+  says.append(' ', Object.assign(doc.createElement('a'), { className: 'mynotes-ready', textContent: PLANS_SAYS, href: '/plans' }));
+}
+
 /** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
 
 /**
- * What the account panel says when Sign out or Close account was not done: `how` is 'offline' (no signal), 'unreached'
- * (Pixel Reel could not be reached) or 'failed' (it went wrong there). The panel stays open on the account, still signed
- * in: it closed as if signed out, and the next person on a borrowed phone had the account (phones hunt F2, 18 Dec 2026).
+ * What the account page says when Sign out or Close account was not done: `how` is 'offline' (no signal), 'unreached'
+ * (Pixel Reel could not be reached) or 'failed' (it went wrong there). The page stays on the account, still signed
+ * in: the panel these were in closed as if signed out, and the next person on a borrowed phone had the account (phones hunt F2, 18 Dec 2026).
  */
 export function notDoneSays(how, { closing = false } = {}) {
   const why = { offline: 'You are not online.', unreached: 'Pixel Reel could not be reached.' }[how] ?? 'That did not work.';
@@ -106,8 +118,8 @@ export function notDoneSays(how, { closing = false } = {}) {
 export const ACCOUNT_SEEN = 'pixelreel-account';
 
 /**
- * What the account panel says once signing out, or closing the account, is done. It stays open to say it, with the ways to sign
- * in under it: it closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
+ * What the account page says once signing out, or closing the account, is done. It stays to say it, with the way to sign
+ * in under it: the panel these were in closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
  */
 export const OUT_SAYS = { out: 'Signed out.', reels: 'Signed out. Your reels are with your account.', close: 'Account closed. Your email address is deleted.' };
 
@@ -260,7 +272,7 @@ export async function throughDoor(send, { check = null, kept = false } = {}) {
   return refused(second) ? turnedAway(second, fresh.lost) : second;
 }
 
-/** What GET /account says: { signedIn, email, left, period, google }, or null where it could not be asked. */
+/** What GET /account says: { signedIn, email, via, called, emails, left, most, period, back }, or null where it could not be asked. */
 export async function accountNow(ask = globalThis.fetch) {
   try {
     const res = await ask('/account', { cache: 'no-store' });
@@ -300,8 +312,9 @@ let door = null, doorOf = null;
 
 /**
  * Wakes the front door on this page, if it is on: the account panel and anything that opens it ([data-open="account"]),
- * a sign-in link opened from its email (#signin=), and the way back from a company (#signed=). Gives back
- * { check(container, action), signUp(), waiting() }, the same each time it is asked on the same page; null where the door is off.
+ * a sign-in link opened from its email (#signin=), and the way back from a company (#signed=); and the script of the account's
+ * own page, or of the plans, where this is one. Gives back { check(container, action), signUp(), prove(), now(), leave(),
+ * waiting() }, the same each time it is asked on the same page; null where the door is off.
  */
 export function startDoor() {
   if (doorOf === document) return door || null;
@@ -310,9 +323,10 @@ export function startDoor() {
   const dialog = document.getElementById('account');
   if (!sitekey || !dialog) { door = false; return null; }
   const $ = (id) => document.getElementById(id);
-  const says = $('account-says'), ways = $('account-ways'), inside = $('account-in'), who = $('account-who');
+  const says = $('account-says');
   const emailForm = $('account-email'), address = $('account-address'), numberForm = $('account-number'), digits = $('account-digits');
   const linkButton = $('account-link'), news = $('account-news'), title = $('account-title');
+  const openers = [...document.querySelectorAll('[data-open="account"]')];
   const companies = Object.keys(COMPANIES).map((name) => ({ name, button: $(`account-${name}`) })).filter(({ button }) => button);
   // the company somebody came back from with an address to prove (#signed=ask): the service puts the two together (Door.#asked)
   let cameBy = null;
@@ -351,14 +365,20 @@ export function startDoor() {
   const root = document.documentElement;
   const mark = (signedIn) => {
     root.dataset.account = signedIn ? 'in' : 'out';
+    name();
     if (!signedIn) showLeft({ signedIn });
     try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
+  };
+  // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so
+  const name = () => {
+    for (const key of openers.filter((one) => one.href)) for (const [what, how] of [['role', 'button'], ['aria-haspopup', 'dialog']]) if (root.dataset.account === 'in') key.removeAttribute(what); else key.setAttribute(what, how);
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
     const last = seen();
     root.dataset.account = last === 'in' ? 'in' : 'out';
+    name();
     if (last === 'out') return Promise.resolve({ signedIn: false });
     return asked();
   };
@@ -369,14 +389,13 @@ export function startDoor() {
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     if (here?.none) root.dataset.left = 'none'; else delete root.dataset.left;
-    for (const name of ['reels-left', 'refilled', 'used']) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = here?.says[name] ?? '';
+    for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
   // back from a company, signed in there: said to the page, as signing in here is (signedIn), for what it was in the middle of
   const before = seen();
-  look().then((now) => { if (now?.signedIn && before !== 'in') dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
-  // the till (till.js), where there is one (data-till, accountPanelHtml in service/site.mjs): brought in only then
-  const till = 'till' in dialog.dataset ? import('./till.js').then(({ startTill }) => startTill({ dialog, says, open: (said) => openIn(said, { left: true }) })) : null;
+  const first = look();
+  first.then((now) => { if (now?.signedIn && before !== 'in') dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
   const aim = () => {
@@ -389,40 +408,30 @@ export function startDoor() {
 
   let step = null;
   const show = (state) => {
-    // signed in, or which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number
-    // to type, or a link to use
+    // which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number to type, or a
+    // link to use; or signed in ('in'), when the panel goes
     step = state;
-    title.textContent = PANEL_SAYS[state === 'in' ? 'in' : 'out'];
-    inside.hidden = state !== 'in';
-    ways.hidden = state === 'in';
     for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
-    till?.then((one) => one.show(state === 'in'));
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
   // Signed in: the panel goes, and they are back where they were, with a tick on the person in the bar, and the home page theirs
-  // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026). Opened
-  // for what may be paid for (`stays`), it stays, on that
-  const signedIn = (email, known = null) => {
-    who.textContent = email;
-    says.textContent = known ? leftSays(known) : '';
-    show('in');
+  // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026)
+  const signedIn = (known = null) => {
+    says.textContent = '';
+    step = 'in';
     mark(true);
     keep(null);
     together();
-    if (known) showLeft(known);
-    else asked().then((now) => { if (now?.signedIn && dialog.open && step === 'in') says.textContent = leftSays(now); });
-    // the number's field, which had the keyboard, is gone: it goes to the panel's Close, or with the panel gone to what opened it, or
-    // the bar's key, which says they are signed in, never to the page (access hunt F2, 18 Dec 2026)
-    if (stays) $('account-close').focus();
-    else {
-      const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel
-      if (!there(back)) back = [...document.querySelectorAll('.top-account')].find(there) ?? null;
-      dialog.close();
-    }
+    if (known) showLeft(known); else asked();
+    // the number's field, which had the keyboard, goes with the panel: it goes to what opened it, or the bar's key, which says
+    // they are signed in, never to the page (access hunt F2, 18 Dec 2026)
+    const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel
+    if (!there(back)) back = [...document.querySelectorAll('.top-account')].find(there) ?? null;
+    dialog.close();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
   };
   // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
@@ -430,7 +439,7 @@ export function startDoor() {
   const inAlready = async () => {
     const now = await accountNow();
     if (!now?.signedIn) return false;
-    if (step !== 'in') signedIn(now.email, now);
+    if (step !== 'in') signedIn(now);
     return true;
   };
   // signed in or out in another tab: the keys say so, and an open panel too, and the box's "Sign in to make more" goes
@@ -438,16 +447,14 @@ export function startDoor() {
     if (e.key !== ACCOUNT_SEEN && e.key !== null) return;
     look().then((now) => {
       if (!now || now.signedIn === (step === 'in')) return;
-      if (now.signedIn && dialog.open) { signedIn(now.email, now); return; }
-      if (dialog.open) { show('email'); says.textContent = OUT_SAYS.out; }
+      if (now.signedIn && dialog.open) { signedIn(now); return; }
+      step = now.signedIn ? 'in' : null;
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
     });
   });
-  let stays = false;
-  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, stay = false } = {}) => {
+  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
     says.textContent = said;
     back = opener;
-    stays = stay;
     if (state === 'email') cameBy = null;
     aim();
     show(state);
@@ -457,14 +464,6 @@ export function startDoor() {
     if (state === 'email') (companies.length ? title : address).focus();
     if (state === 'ask') (address.value ? emailForm.querySelector('button[type="submit"]') : address).focus();
     if (state === 'number') digits.focus();
-  };
-
-  // opens the panel on the account, saying `said` and, with `left`, how many new reels are left; on the ways in for nobody signed in
-  const openIn = async (said, { opener = null, left = false } = {}) => {
-    const now = await asked();
-    if (!now?.signedIn) { open({ said, opener, stay: true }); return; }
-    who.textContent = now.email;
-    open({ state: 'in', said: [said, left ? leftSays(now) : ''].filter(Boolean).join(' '), opener });
   };
 
   // opens the panel on the step of a sign-in under way in this tab, the link's or the number's: true if there is one
@@ -480,13 +479,15 @@ export function startDoor() {
     return true;
   };
 
-  for (const opener of document.querySelectorAll('[data-open="account"]')) {
-    opener.addEventListener('click', (e) => {
+  for (const opener of openers) {
+    const press = (e) => {
+      if (root.dataset.account === 'in' && opener.href) return;   // the link it is
       e.preventDefault();
-      asked().then((now) => {
-        if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else if (!resume()) open();
-      });
-    });
+      if (!resume()) open();   // at once, however slow the line; where they are signed in after all, on to their account
+      asked().then((now) => { if (now?.signedIn) location.assign('/you'); });
+    };
+    opener.addEventListener('click', press);
+    if (opener.href) opener.addEventListener('keydown', (e) => { if (e.key === ' ' && root.dataset.account !== 'in') press(e); });   // a button answers to Space, which a link does not
   }
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   $('account-close').addEventListener('click', () => dialog.close());
@@ -537,7 +538,7 @@ export function startDoor() {
     e.preventDefault();
     const done = await signIn(numberButton, { email: sentTo, number: digits.value, ...more() });
     if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
-    if (done?.ok) signedIn(done.answer.email);
+    if (done?.ok) signedIn();
     else if (!done) says.textContent = lostSays();
     else if (!(await inAlready())) says.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
@@ -548,49 +549,30 @@ export function startDoor() {
     if (!done) { says.textContent = lostSays(); return; }
     code = null;
     keep({ code: undefined });
-    if (done.ok) signedIn(done.answer.email);
+    if (done.ok) signedIn();
     else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
-  const out = async (path) => {
-    const reels = await import('./together.js').catch(() => null);
-    if (path === '/account/out') await reels?.lastWord();
+  /**
+   * Signs out, or with `closing` closes the account, as the account page asks (you.js): { out, said }, whether nobody is signed in
+   * here any more, and what to say of it. Not done, it says so, and they are signed in still.
+   */
+  const leave = async ({ closing = false } = {}) => {
+    const path = closing ? '/account/close' : '/account/out', reels = await import('./together.js').catch(() => null);
+    if (!closing) await reels?.lastWord();
     const done = await post(path).catch(() => null);
-    if (done?.status === 401 && done.answer.signedIn === false) {
-      // nobody signed in here, as they signed out elsewhere: said, with the ways to sign in, and the account is left as it is
-      show('email');
-      mark(false);
-      says.textContent = done.answer.error || CLOSE_NOT_IN_SAYS;
-      emailCheck.warm();
-      address.focus();
-      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
-      return;
-    }
-    if (!done?.ok) {
-      const how = done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached';
-      says.textContent = notDoneSays(how, { closing: path === '/account/close' });
-      return;
-    }
-    show('email');
+    // nobody signed in here, as they signed out elsewhere: said, with the way to sign in, and the account is left as it is
+    const gone = done?.status === 401 && done.answer.signedIn === false;
+    if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
+    step = null;
     mark(false);
     // the reels their account has leave this device with them, and any copy of one kept here to play with no internet
-    const left = reels?.endTogether({ closed: path === '/account/close' }) ?? [];
+    const left = gone ? [] : reels?.endTogether({ closed: closing }) ?? [];
     for (const id of left) forgetReel(id).catch(() => {});
-    says.textContent = OUT_SAYS[path === '/account/close' ? 'close' : left.length ? 'reels' : 'out'];
-    // the button pressed is gone with the account's part of the panel: the keyboard goes to Close, beside what was said
-    $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
+    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
-  $('account-out').addEventListener('click', () => out('/account/out'));
-  // closing an account asks twice: the first press only turns the button into its yes
-  const closeIt = $('account-close-it');
-  closeIt.addEventListener('click', () => {
-    if (closeIt.dataset.sure) out('/account/close');
-    else { closeIt.dataset.sure = 'yes'; closeIt.textContent = 'Yes, close it'; }
-  });
   dialog.addEventListener('close', () => {
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step
-    delete closeIt.dataset.sure;
-    closeIt.textContent = 'Close account';
     // the browser puts the keyboard back where it was before the panel opened, unless that was nowhere: then on what asked for it
     const lost = !document.activeElement || document.activeElement === document.body;
     if (back?.isConnected && lost) back.focus();
@@ -631,13 +613,25 @@ export function startDoor() {
     },
     /**
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
-     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed.
+     * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both.
      */
-    signUp(why = '', { from: opener = null } = {}) { if (!resume(opener)) open({ said: panelSays(why, offer), opener }); },
+    signUp(why = '', { from: opener = null, said = panelSays(why, offer) } = {}) { if (!resume(opener)) open({ said, opener }); },
+    /** Opens the panel for somebody signed in to prove the address a company gave but has not checked (Door.#prove, service/door.mjs), or says why not. */
+    async prove({ from: opener = null } = {}) {
+      const done = await post('/account/prove').catch(() => null);
+      if (!done?.ok) return done ? done.answer.error || DOOR_LOST_SAYS : unreached(navigator.onLine);
+      cameBy = done.answer.company;
+      address.value = done.answer.to;
+      open({ state: 'ask', said: signedSays('prove', cameBy), opener });
+      return '';
+    },
+    /** What GET /account says (accountNow), asked for once as the page opens, or again with `fresh`; { signedIn: false } where they were signed out here last. */
+    now: ({ fresh = false } = {}) => (fresh ? asked() : first),
+    leave,
     /** Whether a sign-in by email is under way in this tab, its number or link not used yet. */
-    waiting: () => Boolean(waiting()),
-    /** Where there is a till, opens the panel on the account and what it may pay for, saying `why` (an account's reels are all made): null where there is none. */
-    more: till && ((why = '', { from: opener = null } = {}) => openIn(why, { opener }))
+    waiting: () => Boolean(waiting())
   };
+  if ($('you')) import('./you.js').then(({ startYou }) => startYou(door));
+  if ($('plans')) import('./till.js').then(({ startPlans }) => startPlans(door));
   return door;
 }

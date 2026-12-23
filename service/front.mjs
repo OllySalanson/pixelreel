@@ -35,7 +35,7 @@ export const frontSideHtml = (watch, { till = false, picture }) => `<div class="
     </ul>
     <div class="used-now">
       <p data-used></p>${till ? `
-      <button class="btn btn-gold btn-big" type="button" data-open="account" aria-haspopup="dialog">Get more now</button>` : ''}
+      <a class="btn btn-gold btn-big" href="/plans">Get more now</a>` : ''}
     </div>
     <ul class="starters front-watch" role="list" aria-label="Watch one">${watch.map(({ name, scene, title }) => cardHtml(`data-reel="${name}"`, name, scene, title)).join('')}
     </ul>`;
