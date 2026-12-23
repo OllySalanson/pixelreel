@@ -122,7 +122,7 @@
 {"name":"parking-lot","says":"a car park: rows of parked cars in white-lined bays, a shop behind","words":["car park","parking","parked cars","parking space","supermarket car park","parking bay","parking garage"]}
 {"name":"monastery-cloister","says":"a monastery cloister: round arches on slim columns round a lawn, a church behind","words":["monastery","abbey","cloister","cloisters","priory","convent","monastery garden","nunnery"]}
 {"name":"churchyard","says":"a churchyard: old headstones in the grass, a stone church and a yew tree","words":["graveyard","cemetery","grave","graves","burial ground","headstones","old graveyard","funeral"]}
-{"name":"alien-planet","says":"an alien planet: teal ground, pink pools, mushroom trees and two moons","words":["alien world","another planet","alien landscape","alien jungle","strange planet","planet surface","distant planet","sci fi planet"]}
+{"name":"alien-planet","says":"an alien planet: teal ground, a pink pool, mushroom trees and two moons","words":["alien world","another planet","alien landscape","alien jungle","strange planet","planet surface","distant planet","sci fi planet"]}
 {"name":"home-study","says":"a study at home: a desk with a computer and a lamp, between bookshelves","words":["study","home office","desk","study desk","working from home","writing desk","study room"]}
 {"name":"countryside-fields","says":"the countryside: a patchwork of fields and hedges, a farm and a lane","words":["countryside","the countryside","patchwork fields","fields","rolling hills","country lane","rural","english countryside"]}
 {"name":"dining-room","says":"a dining room: a long table laid for dinner, a dresser and a chandelier","words":["dining table","dinner table","kitchen table","dinner party","family dinner","at the table","dining hall","formal dinner","family dining room"]}
@@ -135,7 +135,7 @@
 {"name":"post-office-counter","says":"inside a post office: a counter with windows, a red postbox and parcels","words":["post office","postal counter","parcel counter","sorting office","posting a parcel","at the post office","mail office","royal mail"]}
 {"name":"apiary","says":"an apiary: white wooden beehives in a row among flowers, bees in the air","words":["beehives","bee farm","beekeeping","bee yard","honey farm","beehive garden"]}
 {"name":"mountain-lake","says":"a lake among hills: still water with swans and a rowing boat, and a jetty","words":["lake","on the lake","loch","lake district","boating lake","lake in the hills","swans on a lake"]}
-{"name":"cellar-vaults","says":"a cellar: brick vaults, a bare bulb, wine racks, barrels and old steps","words":["cellar","basement","wine cellar","in the cellar","underground room","vaults","beer cellar","crypt"]}
+{"name":"cellar-vaults","says":"a cellar: stone vaults, a bare bulb, a wine rack, barrels and old steps","words":["cellar","basement","wine cellar","in the cellar","underground room","vaults","beer cellar","crypt"]}
 {"name":"sports-field","says":"a school sports field: mown stripes, white lines, a goal, posts and a pavilion","words":["school field","playing fields","training ground","training pitch","sports ground","school pitch","recreation ground","pitch"]}
 {"name":"nightclub","says":"a nightclub: coloured beams, a glitter ball, a DJ's decks and a lit dance floor","words":["disco","dance club","rave","dance floor","clubbing","dj set","party night","discotheque"]}
 {"name":"inside-lift","says":"inside a lift: steel walls, a handrail, a mirror and a panel of buttons","words":["lift","elevator","inside a lift","in the lift","inside an elevator","lift car","elevator car","stuck in a lift"]}
@@ -229,7 +229,7 @@
 {"name":"new-york-street","says":"a New York street: brick blocks with fire escapes, yellow taxis, a tall tower","words":["new york","manhattan","nyc","new york city","brooklyn street","manhattan street","american city street","streets of new york"]}
 {"name":"indian-street","says":"an Indian street: bright shops, wires overhead, a rickshaw, a cow, a temple","words":["india","street in india","indian city","indian market street","delhi street","mumbai street","indian town","rickshaw street","kolkata street"]}
 {"name":"reactor-hall","says":"a reactor hall: a pool glowing blue, a yellow crane and a radiation sign","words":["nuclear reactor","reactor","nuclear power","reactor core","nuclear","atomic energy","atomic reactor","inside a reactor"]}
-{"name":"casino","says":"a casino: a roulette wheel on green felt, slot machines and chandeliers","words":["casino floor","gambling","roulette","slot machines","las vegas casino","gambling hall","betting","casino table"]}
+{"name":"casino","says":"a casino: a roulette wheel on green felt, slot machines and a chandelier","words":["casino floor","gambling","roulette","slot machines","las vegas casino","gambling hall","betting","casino table"]}
 {"name":"flooded-street","says":"a flooded street: floodwater up the houses, a rowing boat, a sunken car","words":["flood","flooding","floods","floodwater","flooded town","flooded houses","storm flooding"]}
 {"name":"golf-course","says":"a golf course: the green with its flag, a bunker, a pond and a buggy","words":["golf","golfing","golf club","playing golf","golf green","putting green","fairway","golf tournament"]}
 {"name":"night-beach","says":"a beach at night: the moon over the sea, palms and a small fire on the sand","words":["beach at night","sea at night","moonlit beach","night by the sea","moonlight beach","midnight beach","beach bonfire","night sea"]}
@@ -281,7 +281,7 @@
 {"name":"computer-lab","says":"a school computer room: a row of box computers and a big screen on the wall","words":["computer class","computer suite","computer classroom","it room"]}
 {"name":"nairobi-street","says":"a street in Nairobi: a painted minibus, fruit stalls, purple trees and towers","words":["nairobi","kenyan street","kenya street","kenyan city"]}
 {"name":"christmas-market","says":"a Christmas market at night: wooden huts with lights, a tall tree and snow","words":["christmas fair","christmas stalls","winter market","german christmas market","christmas village"]}
-{"name":"dhaka-street","says":"a street in Dhaka: painted cycle rickshaws, tangled wires and crowded flats","words":["dhaka","bangladesh street","bangladeshi street","bangladesh city"]}
+{"name":"dhaka-street","says":"a street in Dhaka: a painted cycle rickshaw, wires overhead, a mosque","words":["dhaka","bangladesh street","bangladeshi street","bangladesh city"]}
 {"name":"heaven","says":"heaven: gold gates standing open on the clouds, and light pouring down","words":["heavens","in heaven","kingdom of heaven","afterlife","paradise"]}
 {"name":"swedish-house","says":"a red wooden Swedish house in snow, with candles in every window","words":["swedish home","swedish village","sweden","scandinavian house","swedish town"]}
 {"name":"manila-street","says":"a street in Manila: a painted jeepney, star lanterns and a fruit cart","words":["manila","philippine street","filipino street","philippines street"]}
