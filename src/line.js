@@ -96,6 +96,16 @@ export function swapped(text, swaps) {
 }
 
 /**
+ * Whether `text`, shown while a line is heard, says what the line said before (`was`) and not what it says `now`: half or more of the words it
+ * had from it are gone. A line written anew has no words to swap, and its voice said "Come in at the side door" over "Here is your first morning".
+ */
+export function leftBehind(text, was, now) {
+  const wordsOf = (line) => new Set(tidyLine(line).split(' ').map((word) => bare(word).toLowerCase()).filter((word) => word && !SMALL.has(word)));
+  const before = wordsOf(was), after = wordsOf(now), had = [...wordsOf(text)].filter((word) => before.has(word));
+  return had.length > 0 && had.filter((word) => !after.has(word)).length * 2 >= had.length;
+}
+
+/**
  * Scene `scene` (as reel.json has it) with `say` said in it, and what it shows following: { scene, moved }, `moved` the
  * parts that did ('title', 'caption', 'picture'). A scene whose words are read from its caption is said what its caption says.
  */

@@ -8711,7 +8711,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   Nobody else's page has any of this: their device has the reel's key ([service.md](../service.md#a-line-changed)).
 - **The word pressed is the word picked out**, to be typed straight over: under the picture, in the box, and on the scenes under
   the reel, whose words are pressed too. A second tap on it puts the caret where the finger is. The picture says the new word as it is typed,
-  so what everybody will see is seen before anything is sent.
+  so what everybody will see is seen before anything is sent. A line written anew has no one word to follow, so once it is sent the words
+  under the picture are written to go with it, and are never the old line's.
 - **Three ways were built and tried on made-up people who had never seen one**, as somebody whose reel says Monday for Tuesday. The words
   under the picture: 3 of 3 pressed Change the words first. The line as a row of words, each its own key: as many found it, and it took
   a press more. Every line in a box of its own under the reel: all three pressed the words under the picture anyway, took 15 wrong turns

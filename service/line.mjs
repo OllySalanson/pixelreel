@@ -5,10 +5,10 @@
 // same look says what else in the scene still says what the line said before, where changing the same words there did not
 // put it right (withLine, src/line.js). One that cannot be checked is not changed: nothing unread is ever put behind a link.
 import Anthropic from '@anthropic-ai/sdk';
-import { shownOn } from '../src/line.js';
+import { leftBehind, shownOn } from '../src/line.js';
 import { AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
-import { DayCap } from './limits.mjs';
+import { DayCap, LIMITS } from './limits.mjs';
 import { replyJson } from './try.mjs';
 import { warningsLost } from './warnings.mjs';
 
@@ -52,6 +52,24 @@ export class LineError extends Error {
   }
 }
 
+/** What the check is told of the words shown that are the old line's: a line written anew has no swaps to follow, and the check left them as they were in 4 of 9 (23 Dec 2026). */
+function stillShown(was, scene) {
+  const old = (words) => leftBehind(words, was, scene.say), others = [scene.title ?? '', ...shownOn(scene.picture)].filter(old);
+  return (old(scene.caption ?? '') ? '\nIts caption says what the line said before, not what it is to say: give its new caption.' : '')
+    + (others.length ? `\nAlso shown, and no longer said: ${others.map((words) => JSON.stringify(words)).join(', ')}. Give each a new one from the new line, or leave it where it still fits.` : '');
+}
+
+/** The caption of a line that says `say`, in its own words: as many of its first sentences as are short enough, or as much of the first as there is room for. */
+export function captionOf(say, most = LIMITS.captionChars) {
+  const sentences = say.split(/(?<=[.!?\u3002\uff01\uff1f])\s+/u), short = Math.min(most, 60);
+  let caption = sentences[0];
+  for (const next of sentences.slice(1)) {
+    if (caption.length + 1 + next.length > short) break;
+    caption += ` ${next}`;
+  }
+  return caption.length <= most ? caption : `${caption.slice(0, most - 1).replace(/\s+\S*$/, '')}\u2026`;
+}
+
 /** The scene as the check is shown it, once the words that were changed are changed in what it shows too. */
 const shown = (raw, at, was, scene) => `The reel, "${raw.title}":
 ${raw.scenes.map((each, i) => (i === at ? null : JSON.stringify({ scene: i + 1, say: each.say ?? each.caption }))).filter(Boolean).join('\n')}
@@ -59,7 +77,7 @@ ${raw.scenes.map((each, i) => (i === at ? null : JSON.stringify({ scene: i + 1, 
 Scene ${at + 1} is the one that was changed.
 It said: ${JSON.stringify(was)}
 It is to say: ${JSON.stringify(scene.say)}
-${(() => { const lost = warningsLost(was, scene.say); return lost.length ? `Gone from it, or no longer the same, and it may have been a warning: ${lost.map((words) => `"${words}"`).join(', ')}\n` : ''; })()}It shows: ${JSON.stringify({ title: scene.title, caption: scene.caption, shows: shownOn(scene.picture) })}`;
+${(() => { const lost = warningsLost(was, scene.say); return lost.length ? `Gone from it, or no longer the same, and it may have been a warning: ${lost.map((words) => `"${words}"`).join(', ')}\n` : ''; })()}It shows: ${JSON.stringify({ title: scene.title, caption: scene.caption, shows: shownOn(scene.picture) })}${stillShown(was, scene)}`;
 
 const textOf = (response) => response.content.filter((block) => block.type === 'text').map((block) => block.text).join('');
 const words = (given) => (typeof given === 'string' ? given.replaceAll('\u2014', '-').replace(/\s+/g, ' ').trim() : '');
