@@ -14,7 +14,7 @@ import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
 import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
-import { bareCss, staticFile } from '../service/static.mjs';
+import { bareCss, codeVersion, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
 import { fakeS3 } from './fake-s3.js';
 import { INTRO, QUIET_INTRO, ReelError } from '../src/reel.js';
@@ -2849,14 +2849,28 @@ describe('the service over HTTP', async () => {
     }
   });
 
-  it('has a browser check every page, script and styles with the service each time, so a page never runs with an older copy of its scripts', async () => {
-    // kept for an hour, a visitor back within the hour of a deploy got the new page with the old
-    // scripts, and the new Your country key in the bar did nothing when pressed (16 Dec 2026)
-    const page = await fetch(`${local}/`);
-    const named = [...(await page.text()).matchAll(/(?:href|src)="(\/(?:site|src)\/[^"]+\.(?:js|css))"/g)].map(([, file]) => file);
-    assert.ok(named.includes('/site/js/main.js') && named.includes('/site/js/place.js') && named.includes('/src/kit.js') && named.includes('/site/css/site.css'),
-      'the page names every script it runs ahead, so checking them all costs one round, not one for each step of imports');
-    for (const path of ['/', '/how', '/watch/gas-meter', ...named, '/sw.js', '/reels/pixel-reel/reel.json', '/reels/pixel-reel/audio/manifest.json']) {
+  it('has every page ask for its scripts and styles by their version, kept for good, so that it never runs with those of another', async () => {
+    // named the same from one version to the next, a new page ran an old script twice: the Your country key did nothing when
+    // pressed (16 Dec 2026), and then the Sign in button (23 Dec 2026)
+    const page = await (await fetch(`${local}/`)).text(), code = codeVersion(), files = /(?:href|src)="(\/[^"]+\.(?:js|css))"/g;
+    assert.match(page, new RegExp(`<html lang="en-GB" data-code="${code}"`), 'and it says which it is of');
+    const named = [...page.matchAll(files)].map(([, file]) => file).filter((file) => file !== '/bottle/bottle.js');
+    for (const file of named) assert.ok(file.startsWith(`/v/${code}/`), file);
+    for (const file of ['/site/js/boot.js', '/site/js/main.js', '/site/js/place.js', '/src/kit.js', '/site/css/site.css']) assert.ok(named.includes(`/v/${code}${file}`), `${file}: every one it runs is named ahead`);
+    for (const path of named) {
+      const res = await fetch(`${local}${path}`), plain = await fetch(`${local}${path.slice(`/v/${code}`.length)}`);
+      assert.deepEqual([res.status, res.headers.get('cache-control')], [200, 'public, max-age=31536000, immutable'], path);
+      assert.equal(await res.text(), await plain.text(), `${path}: and the same as at its plain address, which a page from before still asks for`);
+    }
+    const gone = `/v/${'x'.repeat(12)}`, boot = await fetch(`${local}${gone}/site/js/boot.js`);
+    assert.deepEqual([boot.status, boot.headers.get('cache-control')], [200, 'no-store'], 'the first script of a page of a version that is gone');
+    assert.match(await boot.text(), /^globalThis\.pixelreelGone = true;/, 'has it loaded anew');
+    for (const file of ['/site/js/door.js', '/src/kit.js', '/site/css/site.css']) assert.equal((await fetch(`${local}${gone}${file}`)).status, 404, `${file}: never this version's in its place`);
+    for (const bad of [`/v/${code}/site/art/logo.png`, `/v/${code}/site/pages/home.html`, `/v/${code}/package.json`, `/v/${code}/src/pixelreel.css`, `/v/${code}`]) assert.equal((await fetch(`${local}${bad}`)).status, 404, bad);
+  });
+
+  it('has a browser check every page, and what a reel is made of, with the service each time', async () => {
+    for (const path of ['/', '/how', '/watch/gas-meter', '/site/js/main.js', '/site/css/site.css', '/sw.js', '/reels/pixel-reel/reel.json', '/reels/pixel-reel/audio/manifest.json']) {
       const res = await fetch(`${local}${path}`);
       assert.equal(res.headers.get('cache-control'), 'no-cache', path);
       assert.equal((await fetch(`${local}${path}`, { headers: { 'if-none-match': res.headers.get('etag') } })).status, 304, `${path}: and a browser that has it is only told so`);

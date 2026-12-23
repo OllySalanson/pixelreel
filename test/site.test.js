@@ -6,7 +6,7 @@ import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
-import { staticFile } from '../service/static.mjs';
+import { codeVersion, staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
@@ -103,7 +103,7 @@ describe('putting a page together', () => {
   it('asks for every script at once, and the first reel with them', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
-    for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="${path}">`), path);
+    for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="/v/${codeVersion()}${path}">`), path);
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
@@ -2997,7 +2997,7 @@ describe('before the page is drawn', () => {
       }
     };
     const page = {
-      watchers: [], heard: {}, html: { dataset: { ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
+      watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
@@ -3018,9 +3018,42 @@ describe('before the page is drawn', () => {
       fonts: { addEventListener: (name, run) => { page.heard[name] = run; }, ...(letters ? { load: (face) => (letters.asked.push(face), letters.here) } : {}) }
     };
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
+    delete page.html.dataset.code;   // the service's, not boot.js's
     page.watchers[0].run();   // the page has been read as far as the bar
     return { bar, page };
   };
+
+  it('loads anew, once, a page kept from another version than its scripts, and never one that is as it should be', () => {
+    // on 23 Dec 2026 a page and the script of another release ran together, and its Sign in button did nothing when pressed
+    const opens = ({ code, gone = false, kept = {}, online = true, forgets = false, then = () => {} } = {}) => {
+      const heard = {}, page = { loads: 0, html: { dataset: code ? { code } : {}, style: { setProperty() {} } } };
+      Object.assign(page, {
+        location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online },
+        localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { heard[name] = run; }, TypeError,
+        sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
+        document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+      });
+      if (gone) page.pixelreelGone = true;
+      runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
+      then(heard);
+      return page.loads;
+    };
+    assert.equal(opens({ code: 'now' }), 0, 'as it should be');
+    const kept = {};
+    assert.equal(opens({ kept }), 1, 'a page from before pages said their version');
+    assert.equal(opens({ kept }), 0, 'still so, loaded anew: once is enough');
+    const lost = (target) => (heard) => heard.error({ target }), script = { localName: 'script', src: 'https://reels.example/v/abcdefghijkl/site/js/main.js' };
+    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 1, 'one whose script, or one it imports, did not come');
+    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 0, 'still so: something keeps it back, and once is enough for each version');
+    assert.equal(opens({ code: 'now', then: lost({ localName: 'link', rel: 'stylesheet', href: 'https://reels.example/v/abcdefghijkl/site/css/site.css' }) }), 1, 'or its styles');
+    assert.equal(opens({ code: 'now', then: (heard) => heard.unhandledrejection({ reason: new TypeError('Failed to fetch dynamically imported module: x') }) }), 1, 'or what it fetches as it opens');
+    for (const target of [{ localName: 'img', src: '/site/art/logo.png' }, { localName: 'script', src: 'https://elsewhere.example/count.js' }, null]) {
+      assert.equal(opens({ code: 'now', then: lost(target) }), 0, 'never for a picture, or a script that is not the site\'s');
+    }
+    assert.equal(opens({ code: 'before', gone: true }), 1, 'a page of a version that is gone');
+    assert.equal(opens({ online: false }), 0, 'never with no internet: there is no newer one to be had');
+    assert.equal(opens({ forgets: true }), 0, 'nor where it could go round for ever');
+  });
 
   it('says when the sound was left switched off, so a reel\'s Sound key and its words before Play are right from the first moment', () => {
     assert.equal(boot({ sound: 'off' }).page.html.dataset.sound, 'off');
@@ -3426,7 +3459,7 @@ describe('before the page is drawn', () => {
     assert.equal(making(1280, 800, bigger), '', 'but bigger, the steps there 14 pixels under its foot');
     assert.equal(making(390, 844), undefined, 'a phone');
     assert.equal(short(1366, 657), undefined, 'where one opened once made keeps the box beside it');
-    const opened = (reelstate) => /<html lang="en-GB"( data-opened="making")?>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reelstate, reeltitle: 'Tea' } }))?.[1] ?? 'not';
+    const opened = (reelstate) => /<html lang="en-GB" data-code="[\w-]{12}"( data-opened="making")?>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reelstate, reeltitle: 'Tea' } }))?.[1] ?? 'not';
     assert.deepEqual(['queued', 'writing', 'recording', 'ready', 'failed', ''].map(opened), [' data-opened="making"', ' data-opened="making"', ' data-opened="making"', 'not', 'not', 'not'], 'as the service says from the first');
     // and again when the window or the letters change
     const { page } = boot({ screen: { width: 1366, height: 800 } });
@@ -3469,7 +3502,7 @@ describe('before the page is drawn', () => {
     assert.match(others, /html\[data-short\] \.watch-in \{ --snug: 0px; --less: 0rem; \}/, 'nothing to give where its words are beside its picture');
     // a longer name, or a scene's, took a second line, and moved the page at up to 688 tall: names are on one line there in
     // smaller letters, or, too long for that, given the room of two from the first
-    const named = (reeltitle, reelstate = 'ready') => /<html lang="en-GB"([^>]*)>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate, reeltitle } }))[1];
+    const named = (reeltitle, reelstate = 'ready') => /<html lang="en-GB" data-code="[\w-]{12}"([^>]*)>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate, reeltitle } }))[1];
     assert.deepEqual(['Tea', 'Why your phone gets hot', 'Why we forget what we came in for', 'Why do songs get stuck in your head all day long?'].map((title) => named(title)), ['', '', '', ' data-named="long"']);
     assert.equal(named('Bees&#39; honey &amp; what&#39;s in it'), '', 'letters are counted, not how they are written in a page');
     assert.equal(named('Why do songs get stuck in your head all day long?', 'writing'), ' data-opened="making"', 'what it is called while it is made is not its name yet, and its page has more room than either');

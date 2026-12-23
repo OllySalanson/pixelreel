@@ -902,7 +902,7 @@ describe('the website with the front door on', () => {
 
   it('has the account panel, a way to it in the menu, and a place for the check under the box', () => {
     const home = sitePage('home', 'https://reels.example', { door, values: { here: 'on' } });
-    assert.match(home, /<html lang="en-GB" data-door="1x00000000000000000000AA">/);
+    assert.match(home, /<html lang="en-GB" data-code="[\w-]{12}" data-door="1x00000000000000000000AA">/);
     assert.match(home, /<a href="\/you" data-open="account"><svg class="px"[^>]*>.*?<\/svg><span class="account-out">Join or sign in<\/span><span class="account-in">Your account<span class="menu-place">Signed in<\/span><\/span><\/a>/);
     const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
     for (const words of ['Join or sign in', 'Close', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Your email address', 'Email me a number', 'Email me about new things', 'Number from the email', 'Sign in', 'Another email']) assert.ok(panel.includes(`>${words}<`), words);

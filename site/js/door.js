@@ -154,6 +154,12 @@ export const TOKEN_KEEP_MS = 240_000;
  */
 export const CHECK_WAIT_MS = 10_000;
 
+/**
+ * And how long once Cloudflare's script is here: then no network blocks it, it is only slow. A busy computer took 13 seconds
+ * over the check, and was told at 10 that its network blocks it (23 Dec 2026), as somebody on an old phone would have been.
+ */
+export const CHECK_SLOW_MS = 40_000;
+
 /** The front door on this page: its robot check's site key, or null where it is off. */
 export const doorKey = (doc = globalThis.document) => doc?.documentElement?.dataset?.door || null;
 
@@ -176,12 +182,13 @@ function turnstile() {
 
 /**
  * A robot check in `container` (hidden until Cloudflare wants a press), for `action` ('make' or 'email'). warm() fetches
- * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once. One not had in `wait` ms
- * (CHECK_WAIT_MS), with no press asked for, is given up on as 'unreached'; should it come later, it is kept for the next.
+ * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once. Cloudflare's script not had in `wait`
+ * ms (CHECK_WAIT_MS) is given up on as 'unreached', and a token not had in `slow` more (CHECK_SLOW_MS), with no press asked
+ * for, as 'check'; should it come later, it is kept for the next.
  */
 export class RobotCheck {
-  constructor(container, sitekey, action, { now = () => Date.now(), wait = CHECK_WAIT_MS } = {}) {
-    Object.assign(this, { container, sitekey, action, now, wait });
+  constructor(container, sitekey, action, { now = () => Date.now(), wait = CHECK_WAIT_MS, slow = CHECK_SLOW_MS } = {}) {
+    Object.assign(this, { container, sitekey, action, now, wait, slow });
     this.widget = null;
     this.kept = null;       // { token, at }
     this.waiting = null;    // { done, failed } while a token is on its way
@@ -215,15 +222,24 @@ export class RobotCheck {
 
   #ask() {
     this.kept = null;
+    let waiting = null, giveUp = null;
     this.asked = new Promise((done, failed) => {
-      const waiting = {
+      giveUp = (why, wait) => setTimeout(() => { if (this.waiting === waiting) this.waiting = null; failed(new Error(why)); }, wait);
+      waiting = {
         done: (token) => { clearTimeout(waiting.timer); done(token); },
         failed: (err) => { clearTimeout(waiting.timer); failed(err); },
-        timer: setTimeout(() => { if (this.waiting === waiting) this.waiting = null; failed(new Error('unreached')); }, this.wait)
+        timer: giveUp('unreached', this.wait)
       };
       this.waiting = waiting;
     });
-    this.#render().then((api) => { api.reset(this.widget); api.execute(this.container); }, (err) => { this.waiting?.failed(err); this.waiting = null; });
+    this.#render().then((api) => {
+      if (this.waiting === waiting) {
+        clearTimeout(waiting.timer);
+        waiting.timer = giveUp('check', this.slow);
+      }
+      api.reset(this.widget);
+      api.execute(this.container);
+    }, (err) => { this.waiting?.failed(err); this.waiting = null; });
     const asked = this.asked;
     asked.finally(() => { if (this.asked === asked) this.asked = null; }).catch(() => {});
     return asked;

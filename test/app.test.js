@@ -198,53 +198,69 @@ describe('the service worker', () => {
     assert.equal(await titleOf(await (await caches.open('pixelreel-pages-1')).match('/claude')), 'Add it, new');
   });
 
-  it('waits for a fresh script or styles however slow the service is, and hands over the kept copy only with no connection', async () => {
-    for (const file of ['/site/js/mine.js', '/site/css/site.css']) {
-      const { world, timers, ask, release } = worker({ [file]: 'old' });
-      await ask(file, { client: 'home' });
-      world.site[file] = 'new';
-      world.slow.add(file);
-      const answer = ask(file, { client: 'home' });
-      for (let turn = 0; turn < 20; turn++) await new Promise((soon) => setImmediate(soon));
-      assert.deepEqual(timers, [], `${file}: no clock is set that could run out before the service answers (here, after five seconds or more), or a page could run some old files beside new ones`);
-      release();
-      assert.equal(await (await answer).text(), 'new', file);
-      world.online = false;
-      const offline = ask(file, { client: 'home' });
-      release();
-      assert.equal(await (await offline).text(), 'new', `${file}: the kept copy when the fetch fails`);
-    }
+  /** A page of version `v` of the site, with the script and styles it runs. */
+  const V = (letter) => letter.repeat(12), OF = (title, v) => `<!doctype html><html data-code="${V(v)}"><title>${title}</title><link href="/v/${V(v)}/site/css/site.css"><script src="/v/${V(v)}/site/js/main.js"></script>`;
+  const code = (...versions) => Object.fromEntries(versions.flatMap((v) => [[`/v/${V(v)}/site/css/site.css`, `styles ${v}`], [`/v/${V(v)}/site/js/main.js`, `main ${v}`]]));
+  const settle = async () => { for (let turn = 0; turn < 40; turn++) await new Promise((soon) => setImmediate(soon)); };
+
+  it('gives a page the very script it asks for, or none: never an old one because the new could not be fetched', async () => {
+    // on 23 Dec 2026 the new page was given the kept door.js of the release before, and its Sign in button did nothing
+    const { world, asked, visit, ask } = worker({ '/': OF('Home', 'a'), ...code('a') });
+    await visit('/');
+    assert.equal(await (await ask(`/v/${V('a')}/site/js/main.js`)).text(), 'main a');
+    Object.assign(world.site, { '/': OF('Home, new', 'b') }, code('b'));
+    assert.equal(await titleOf(await visit('/')), 'Home, new');
+    world.online = false;
+    await assert.rejects(ask(`/v/${V('b')}/site/js/main.js`), 'lost on the way, it is lost, as with no worker');
+    world.online = true;
+    assert.equal(await (await ask(`/v/${V('b')}/site/js/main.js`)).text(), 'main b');
+    const before = asked.length;
+    assert.equal(await (await ask(`/v/${V('a')}/site/js/main.js`)).text(), 'main a', 'an open page of before still has its own');
+    assert.equal(await (await ask(`/v/${V('b')}/site/js/main.js`)).text(), 'main b');
+    assert.equal(asked.length, before, 'and neither is asked for again, as neither ever changes');
   });
 
-  it("checks every script and styles with the service past the browser's own copy, so an old one is never run beside a new page", async () => {
-    // the service once said to keep them for an hour, and a visitor back soon after a deploy
-    // got the new page with an old script: the Your country key did nothing when pressed
-    const { checked, ask } = worker({ '/src/kit.js': 'kit()', '/site/art/logo.png': 'logo' });
-    for (const file of ['/site/js/main.js', '/src/kit.js', '/site/css/site.css', '/site/art/logo.png']) await ask(file, { client: 'home' });
-    assert.deepEqual(checked, ['/site/js/main.js', '/src/kit.js', '/site/css/site.css'], 'not a picture, which can wait its day');
-  });
-
-  it('gives a page shown from its kept copy the scripts and styles it was kept with, and a picture still only waits four seconds', async () => {
-    const files = ['/site/js/mine.js', '/site/css/site.css', '/site/art/logo.png'];
-    const { world, timers, visit, ask, release } = worker({ '/': PAGE('Home'), ...Object.fromEntries(files.map((file) => [file, 'old'])) });
-    await visit('/', { client: 'first' });
-    for (const file of files) await ask(file, { client: 'first' });
-    world.site['/'] = PAGE('Home, new');
-    for (const file of files) world.site[file] = 'new';
+  it('keeps what the fresh page runs where its kept copy was shown for slowness, so that it too opens with no internet', async () => {
+    const { world, timers, visit, ask, release } = worker({ '/': OF('Home', 'a'), ...code('a') });
+    await visit('/');
+    for (const path of Object.keys(code('a'))) await ask(path);
+    Object.assign(world.site, { '/': OF('Home, new', 'b') }, code('b'));
     world.slow.add('/');
-    const home = visit('/', { client: 'slow' });
+    const home = visit('/');
     while (!timers.length) await new Promise((soon) => setImmediate(soon));
     timers.shift().run();
-    assert.equal(await titleOf(await home), 'Home', 'the old page');
-    assert.equal(await (await ask('/site/js/mine.js', { client: 'slow' })).text(), 'old', 'with its old script, though the new one could be had');
-    assert.equal(await (await ask('/site/css/site.css', { client: 'slow' })).text(), 'old', 'and its old styles');
-    world.slow.add('/site/art/logo.png');
-    const picture = ask('/site/art/logo.png', { client: 'slow' });
-    while (!timers.length) await new Promise((soon) => setImmediate(soon));
-    assert.equal(timers[0].ms, 4000);
+    assert.equal(await titleOf(await home), 'Home');
+    assert.equal(await (await ask(`/v/${V('a')}/site/js/main.js`)).text(), 'main a', 'the old page runs its own script');
     release();
-    assert.equal(await (await picture).text(), 'new');
-    assert.equal(await (await ask('/site/js/mine.js', { client: 'another' })).text(), 'new', "another page's scripts are the service's own");
+    await home.settled();
+    await settle();
+    world.slow.clear();
+    world.online = false;
+    assert.equal(await titleOf(await visit('/')), 'Home, new');
+    for (const [path, says] of Object.entries(code('b'))) assert.equal(await (await ask(path)).text(), says, path);
+  });
+
+  it('lets the scripts of all but the last few versions go, with the pages that run them, but none that a made reel kept here runs', async () => {
+    const pages = Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((v) => [`/page-${v}`, OF(v, v)]));
+    const { world, caches, tell, visit, ask } = worker({ ...pages, ...code('a', 'b', 'c', 'd', 'e'), '/offline': OF('Not online', 'a') });
+    await tell('install');
+    const id = 'abcdefghijklmnopqrstuv';
+    await (await caches.open('pixelreel-reels-1')).put(`/r/${id}`, new Response(OF('A reel', 'b')));
+    await (await caches.open('pixelreel-reels-1')).put(`/r/${id}/play.json`, new Response('{}'));
+    for (const v of ['a', 'b', 'c', 'd', 'e']) {
+      if (v === 'e') world.site['/offline'] = OF('Not online', 'e');   // until then, as an old copy of the service still answers it
+      await visit(`/page-${v}`);
+      for (const path of Object.keys(code(v))) await (await ask(path)).text();
+      await settle();
+    }
+    const kept = caches.paths('pixelreel-pages-1');
+    assert.ok(kept.includes(`/v/${V('b')}/site/js/main.js`), 'the kept reel runs it');
+    for (const v of ['c', 'd', 'e']) assert.ok(kept.includes(`/v/${V(v)}/site/js/main.js`) && kept.includes(`/page-${v}`), v);
+    assert.ok(kept.includes('/offline'), 'the page for no internet is always there');
+    const offline = await (await (await caches.open('pixelreel-pages-1')).match('/offline')).text();
+    assert.equal(kept.includes(`/v/${V('a')}/site/js/main.js`), false, 'the oldest has gone');
+    assert.equal(kept.includes('/page-a'), false, 'and the page that ran it');
+    for (const [, path] of offline.matchAll(/(?:href|src)="([^"]+)"/g)) assert.ok(kept.includes(path), `and so is ${path}, which it runs`);
   });
 
   it('shows the kept copy when the service is in trouble', async () => {
