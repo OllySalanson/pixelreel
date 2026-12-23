@@ -24,7 +24,7 @@ const TAKES = {
     ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]'
   ],
   'DELETE subscriptions/:id': [],
-  'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]'],
+  'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
   'POST invoices/:id/pay': []
 };
 

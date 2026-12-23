@@ -248,6 +248,29 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal((await jo.account()).buy, null);
   });
 
+  it('or by looking for itself, if they never come back and no message ever comes, asking no more often than it must', async () => {
+    const jo = await person(), { go } = await jo.small(), hook = stripe.hook;
+    const looks = () => stripe.asked.filter(({ what }) => what === 'GET checkout/sessions/:id').length;
+    stripe.hook = null;
+    assert.equal((await jo.plans()).pay ?? null, null, 'the page is open still');
+    assert.equal((await jo.plans()).pay ?? null, null);
+    assert.equal(looks(), 1, 'asked once for two looks in a moment');
+    await stripe.pay(sessionOf(go));
+    now += 21_000;
+    assert.deepEqual([(await jo.plans()).pay?.name, await jo.left()], ['Small', 3], 'what they paid for is there as they look again');
+    assert.equal(stripe.charges.length, 1);
+    // a page nobody paid on is let go once it is out of time
+    const flo = await person(), left = stripe.sessions.get(sessionOf((await flo.small()).go));
+    left.expires_at = now / 1000 - 1;
+    assert.equal((await flo.plans()).pay ?? null, null);
+    assert.equal((await flo.account()).buy, null);
+    const before = looks();
+    now += 60_000;
+    await flo.plans();
+    assert.equal(looks(), before, 'and is asked about no more');
+    stripe.hook = hook;
+  });
+
   it('takes no message Stripe did not sign, nor one from its other side, nor one without what it is about', async () => {
     const { jo, sub } = await member(), raw = Buffer.from(JSON.stringify({ livemode: false, data: { object: { object: 'subscription', id: sub.id } } }));
     const sign = (bytes, secret = 'whsec_pretend') => `t=${now / 1000},v1=${createHmac('sha256', secret).update(`${now / 1000}.`).update(bytes).digest('hex')}`;
@@ -262,6 +285,27 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(await stripe.hook(raw, sign(raw)), 200);
     assert.equal(await stripe.hook(Buffer.alloc(600_000), 'x'), 413);
     assert.equal((await jo.account()).pay.state, 'on');
+  });
+
+  it('reads each of the six messages it is sent the same in the version the live endpoint sends, 2026-12-16.endive', async () => {
+    const period = { current_period_start: 1, current_period_end: 2 }, hook = stripe.hook;
+    // as Stripe's own API spec of that version has them: a bill names its subscription under `parent`, and nowhere else
+    const session = (sub) => ({ object: 'checkout.session', id: 'cs_test_1', mode: 'subscription', status: 'complete', payment_status: 'paid', subscription: sub, metadata: {} });
+    const subscription = (sub) => ({ object: 'subscription', id: sub, status: 'active', collection_method: 'charge_automatically', cancellation_details: { reason: null }, items: { object: 'list', data: [period] }, metadata: {} });
+    const invoice = (sub) => ({ object: 'invoice', id: 'in_1', status: 'paid', parent: { type: 'subscription_details', quote_details: null, subscription_details: { metadata: {}, subscription: sub, subscription_proration_date: null } } });
+    for (const [type, about] of Object.entries({
+      'checkout.session.completed': session, 'customer.subscription.created': subscription, 'customer.subscription.updated': subscription,
+      'customer.subscription.deleted': subscription, 'invoice.paid': invoice, 'invoice.payment_failed': invoice
+    })) {
+      stripe.hook = null;   // nothing of what follows is told but by this one message
+      const jo = await person(), { id } = await stripe.pay(sessionOf((await jo.small()).go));
+      assert.equal((await jo.account()).pay ?? null, null, type);
+      const raw = Buffer.from(JSON.stringify({ id: 'evt_1', object: 'event', api_version: '2026-12-16.endive', created: now / 1000, livemode: false, pending_webhooks: 1, request: { id: null, idempotency_key: null }, type, data: { object: about(id) } }));
+      const at = Math.floor(now / 1000), signature = `t=${at},v1=${createHmac('sha256', 'whsec_pretend').update(`${at}.`).update(raw).digest('hex')}`;
+      assert.equal(await hook(raw, signature), 200, type);
+      assert.deepEqual([(await jo.account()).pay?.sub, (await jo.account()).pay?.state], [id, 'on'], type);
+    }
+    stripe.hook = hook;
   });
 
   it('asks Stripe to send a message again when it could not be taken', async () => {
@@ -405,7 +449,9 @@ describe('the till, as a visitor pays at it', () => {
     // they look at Stripe's page and change nothing: still late, and nothing taken
     const page = await jo.post('card');
     assert.match(page.go, /\/portal\//);
-    assert.equal(stripe.asked.at(-1).given.flow_data.type, 'payment_method_update');
+    const { flow_data: flow } = stripe.asked.at(-1).given;
+    assert.equal(flow.type, 'payment_method_update');
+    assert.deepEqual(flow.after_completion, { type: 'redirect', redirect: { return_url: `${BASE}/account/plan/back?card=1` } }, 'and Stripe sends them back by itself, or the month is not tried again');
     assert.equal(await jo.back('card=1'), '/you#paid=card');
     await jo.post('card');
     customer.card = 'pays';
@@ -464,6 +510,9 @@ describe('the till, as a visitor pays at it', () => {
     stripe.customers.get(sub.customer).card = 'refused';
     assert.deepEqual(await jo.big(), { status: 402, error: TILL_SAYS.refused, card: true });
     assert.deepEqual([await jo.left(), sub.metadata.plan, (await jo.account()).pay.tries], [2, 'small', 1]);
+    assert.match((await jo.post('card', { change: true })).go, /\/portal\//);
+    assert.equal(stripe.asked.at(-1).given.flow_data.type, 'payment_method_update', 'straight to a new card, as they pay for another');
+    assert.equal(await jo.back('card=1'), '/you#paid=seen');
     stripe.customers.get(sub.customer).card = 'pays';
     now += 15.5 * DAY;
     const both = await Promise.all([jo.big(), jo.big()]);

@@ -2519,7 +2519,9 @@ how many of its reels are made (`count`). The month is from the day it was paid,
 by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless somebody else wrote meanwhile. The way
 back from Stripe's page, a message from Stripe and every press end there, so a message that comes twice, late or in the wrong
 order changes nothing, and paying unlocks as the visitor lands, before any message. If no message ever comes, the next month
-still does: whoever's month is over has Stripe asked as they come (`Till.fresh`, once in ten minutes). Stripe moves a subscription on to its new
+still does: whoever's month is over has Stripe asked as they come (`Till.fresh`, once in ten minutes). So does the first:
+whoever was sent to a page to pay on, and paid on another device or shut it before they were sent back, has that page looked up
+as they look again (once in 20 seconds, until it is paid or out of time). Stripe moves a subscription on to its new
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
 left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
 
@@ -2536,7 +2538,8 @@ first, and `start` refuses it until it is. Every Get more now leads there, by a 
 **On the account's own page**, `/you`: how it stands. *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page says so and *Change card* leads to
-Stripe's page for a new one, and coming back tries it. Closing an account ends what it pays first, and if Stripe cannot be reached the
+Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added
+successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. Closing an account ends what it pays first, and if Stripe cannot be reached the
 account stays open.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your ending* on the account's

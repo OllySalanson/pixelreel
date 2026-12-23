@@ -180,12 +180,12 @@ export class Door {
     return Boolean(this.till && this.accounts.paid(account)) || account.plan !== 'free' && Object.hasOwn(this.settings.plans, account.plan) && this.settings.plans[account.plan] !== null;
   }
 
-  /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. */
-  async who(req) {
+  /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. `buying` is Till.fresh's. */
+  async who(req, { buying = false } = {}) {
     const session = this.sessions.of(req);
     const account = session ? await this.accounts.find(session.id) : null;
     if (!account || (account.outs ?? 0) !== session.outs) return null;
-    return this.till ? this.till.fresh(account) : account;
+    return this.till ? this.till.fresh(account, { buying }) : account;
   }
 
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
