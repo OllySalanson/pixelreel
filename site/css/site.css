@@ -333,11 +333,17 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .hero-peek .poster > .poster-title { position: absolute; inset: 0 0 auto; height: var(--band); margin: 0; padding: 0.3rem calc(var(--play) + 1.5rem) 0 0.75rem; font-size: 1.0625rem; line-height: 1.3; text-wrap: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--navy); border-bottom: var(--u) solid var(--frame); }
 .hero-peek .poster:has(> .shot[data-reel]) > .poster-meta { position: absolute; inset: 1.65rem auto auto 0.75rem; display: flex; gap: 0.75rem; min-height: 0; margin: 0; padding: 0; font-size: 1.1875rem; line-height: 1.1; }
 .hero-peek .poster:has(> .shot[data-reel]) > .poster-meta > [data-length] { display: inline; min-height: 0; margin: 0; }
-.hero-peek .poster:has(> .shot[data-reel])::before { bottom: auto; top: calc((var(--band) - var(--play)) / 2 - var(--u) / 2); right: 0.75rem; }
-.hero-peek .poster:has(> .shot[data-reel])::after { bottom: auto; top: calc((var(--band) - var(--h)) / 2 - var(--u) / 2); right: calc(0.75rem + (var(--play) - var(--w)) / 2 - var(--play) * 0.03); }
+.hero-peek .poster:has(> .shot[data-reel])::before { z-index: 1; bottom: auto; top: calc((var(--band) - var(--play)) / 2 - var(--u) / 2); right: 0.75rem; }
+.hero-peek .poster:has(> .shot[data-reel])::after { z-index: 1; bottom: auto; top: calc((var(--band) - var(--h)) / 2 - var(--u) / 2); right: calc(0.75rem + (var(--play) - var(--w)) / 2 - var(--play) * 0.03); }
 /* on a phone the picture keeps its foot, where everything in it stands, and loses a little of its top, and the big words are
    as wide as the screen, so that Make it and Free are on the first screen under a browser's own bars (390 x 664) */
-@container hero not (min-width: 30rem) { .hero-peek .poster > .shot { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 100%; } }
+@container hero not (min-width: 30rem) {
+  .hero-peek .poster > .shot { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 100%; }
+  .hero-peek .poster > .poster-title { padding: 0.35rem calc(var(--play) + 1rem) 0 0.6rem; font-size: 0.9375rem; }
+  .hero-peek .poster:has(> .shot[data-reel]) > .poster-meta { left: 0.6rem; }
+  .hero-peek .poster:has(> .shot[data-reel])::before { right: 0.6rem; }
+  .hero-peek .poster:has(> .shot[data-reel])::after { right: calc(0.6rem + (var(--play) - var(--w)) / 2 - var(--play) * 0.03); }
+}
 @media (max-width: 40rem) {
   .hero-in.hero-in { padding-top: 0.75rem; row-gap: 1.25rem; }
   .hero.hero h1 { font-size: min(2.6rem, 9.4vw); }
