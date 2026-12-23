@@ -154,6 +154,7 @@ async function late() {
   await shot('late-opened');
   await page.locator('.line-turn').first().tap();
   await settled();
+  await page.waitForTimeout(1000);
   console.log(`the line before: ${await page.locator('.line-box').inputValue()}`);
   await shot('late-line-before');
   await page.tap('.line-leave');

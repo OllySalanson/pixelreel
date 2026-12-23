@@ -36,7 +36,7 @@ await Promise.all(Object.entries(SCREENS).map(async ([name, [width, height]]) =>
     const fit = await page.evaluate(FIT), press = when === 'shown' ? await page.evaluate(PRESS) : 'not asked';
     console.log(`${name} ${when}: fit ${JSON.stringify(fit).slice(0, 700)} | press ${JSON.stringify(press).slice(0, 500)}`);
     // the biggest letters, whose pictures are looked at too
-    await page.evaluate(() => { document.documentElement.dataset.size = 'biggest'; });
+    await page.evaluate(() => { document.documentElement.dataset.size = '3'; });
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${out}/${name}-${when}-big.png` });
     await page.evaluate(() => { delete document.documentElement.dataset.size; });
