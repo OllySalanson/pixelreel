@@ -8732,3 +8732,19 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel's page for whoever made it, on a phone: before, then now, then with a word pressed, then once it is changed. |
 | --- |
 | ![Four phone pictures of the same moment of a reel for a cafe's new staff, a fridge and a calendar in a kitchen. Before: under the picture, Clean fridge two every Monday, and the player's keys. Now: the same words with a dotted line under them, and a pencil with Change the words. With Monday pressed: the whole line in a white box, Monday picked out in blue, and two keys, Change it and Leave it. Changed: the calendar and the words say Tuesday, and under them Undo, and Done. Your link has it. Nothing to send again.](log/v420-change-a-line.jpg) |
+
+### Version 421
+
+- **The account's page begins with the plan, and the way to more.** With paying switched on, the only way to it was a small white key, See the
+  plans, in the first of four cards, with no price by it: somebody signed in for the first time looked for it and could not find it. Now the
+  first thing under Your account is a band of night: how many reels are left, when more come, what more costs,
+  and one gold key, Get more reels. It is the only gold key in the page itself.
+- **Nobody who pays is sold to.** The same band says what they have, when the next reels come and for how much, with Card and receipts,
+  Change plan and Stop paying beside each other.
+- **With paying switched off there is no price and no such key**, only how many are left and when more come. The price is never written in the
+  page: it comes with the account, from the plans as they are set, in the money of where they are.
+- **Three cards, not four**, as what is left and Your plan are one thing: side by side on a laptop, and the last fills its row on a tablet.
+
+| The account page of somebody with 2 free reels left: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Your account, 2 reels left this month, 3 more on 1 January, and four cards, the first Your plan with a small white key, See the plans. Now: a dark band first, with 2 free reels left this month, 3 more on 1 January, Get 10 a month for £1 (the plans of a made-up shop), Stop any time, in one press, a gold key, Get more reels, and a heap of six smiling Reelies; then three cards, Emails, Your reels and Signed in.](log/v421-account-page.jpg) |

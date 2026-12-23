@@ -436,8 +436,9 @@ export class Door {
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
+      const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
-        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}) }
+        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }

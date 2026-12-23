@@ -154,7 +154,7 @@ describe('the till, as a visitor pays at it', () => {
     const post = (path, body = {}, over = {}) => fetch(`${local}/account/plan/${path}`, { method: 'POST', headers: { ...headers, ...over }, body: JSON.stringify(body) }).then(async (res) => ({ status: res.status, ...(await res.json()) }));
     const get = (path) => fetch(`${local}${path}`, { headers, redirect: 'manual' });
     return {
-      id, email, post,
+      id, email, post, get,
       plans: () => get('/account/plans').then((res) => res.json()),
       back: (query) => get(`/account/plan/back?${query}`).then((res) => { assert.equal(res.status, 303); return res.headers.get('location'); }),
       small: () => post('start', { plan: 'small', amount: place === 'US' ? 200 : 100, currency: place === 'US' ? 'usd' : 'gbp' }),
@@ -188,6 +188,18 @@ describe('the till, as a visitor pays at it', () => {
     const nobody = await fetch(`${local}/account/plans`, { headers: { 'x-reel-place': 'US' } }).then((res) => res.json());
     assert.deepEqual([here.signedIn, nobody.signedIn, nobody.plans.map(({ price }) => price), nobody.pay], [true, false, ['$2', '$6'], undefined]);
     for (const press of ['start', 'stop', 'keep', 'card']) assert.equal((await fetch(`${local}/account/plan/${press}`, { method: 'POST', headers: { origin: BASE, 'content-type': 'application/json' }, body: '{}' })).status, 401, press);
+  });
+
+  it('says with somebody\'s account what more would cost where they are, and nothing to whoever pays or cannot buy', async () => {
+    const more = async (one) => (await one.get('/account').then((res) => res.json())).more;
+    assert.deepEqual([await more(await person('GB')), await more(await person('US')), await more(await person('FR'))], [{ reels: 3, price: '£1' }, { reels: 3, price: '$2' }, undefined]);
+    const { jo, sub } = await member();
+    assert.equal(await more(jo), undefined, 'though there is a dearer one');
+    assert.equal((await jo.plans()).pay.reels, 3);
+    Object.assign(sub, { status: 'past_due' });
+    await stripe.tell('customer.subscription.updated', sub);
+    now += 40 * DAY;
+    assert.equal(await more(jo), undefined, 'nor while their card is refused');
   });
 
   it('takes no money from an account whose address nobody has checked, and says what to do first', async () => {
@@ -646,8 +658,8 @@ describe('the till\'s words', () => {
   });
 
   it('say kindly how it stands', () => {
-    const pay = { name: 'Small', price: '£1', until: at + DAY, left: 1 };
-    assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small: £1 a month. Next payment on 1 February.');
+    const pay = { name: 'Small', price: '£1', reels: 3, until: at + DAY, left: 1 };
+    assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small: 3 more on 1 February, for £1.');
     assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
     assert.equal(paySays({ ...pay, state: 'late' }, when), 'Your card did not pay this month\'s £1. You can still make 1 new reel, for a few days.');
     assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small: £1 a month. This month\'s payment is on its way.');
@@ -670,8 +682,8 @@ describe('the pages, with the till off and on', () => {
     assert.match(html, /<strong>Free<\/strong> is 2 new reels every month\./);
     assert.match(html, /Your money back, for 14 days/);
     assert.doesNotMatch(html, /\{\{|undefined/);
-    assert.match(page('you', on), /data-left-more><\/span><\/p>\s*<a class="btn btn-gold" id="till-more" href="\/plans">Get more reels<\/a>/, 'the first thing after what is left');
-    assert.match(page('you', on), /href="\/plans">See the plans<\/a>/);
+    assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more reels<\/a>/);
+    assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
     assert.match(html, /In place of your <span data-plan-most>2<\/span> a <span data-plan-period>month<\/span>\./, 'and not as well as them (fresh eyes 7, 23 Dec 2026)');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });

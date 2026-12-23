@@ -15,7 +15,7 @@ const ON = { ...OFF, till: { seller: SELLER, from: ['£1'], own: true, plans: [{
 const page = (name, door = ON) => sitePage(name, 'https://reels.example', { door, values: { here: 'on' } });
 const NEXT = Date.parse('2027-01-23T12:00:00Z');
 const small = { id: 'small', name: 'Small', reels: 10, amount: 100, currency: 'gbp', price: '£1' }, big = { id: 'big', name: 'Big', reels: 20, amount: 400, currency: 'gbp', price: '£4', own: true };
-const paying = (state, more = {}) => ({ signedIn: true, plans: [], seller: SELLER, pay: { name: 'Small', price: '£1', state, until: NEXT, left: 9, ...more } });
+const paying = (state, more = {}) => ({ signedIn: true, plans: [], seller: SELLER, pay: { name: 'Small', price: '£1', reels: 10, state, until: NEXT, left: 9, ...more } });
 const JO = { signedIn: true, email: 'jo@example.org', via: 'google', plan: 'free', called: 'Free', emails: { used: true, news: false }, left: 2, most: 3, period: 'month' };
 
 /** The front door as the pages are handed it, with somebody signed in (`now`), and what they asked of it. */
@@ -118,9 +118,9 @@ describe('an account\'s own page', () => {
       await plan.show();
       await settle();
       assert.equal(document.documentElement.dataset.paying, undefined, 'their plan is shown now that it is known');
-      const shown = () => ['till-more', 'till-plans', 'own-end-key', 'till-card', 'till-stop', 'till-keep'].filter((id) => !$(id).hidden);
-      assert.equal($('you-plan').textContent, 'Small: £1 a month. Next payment on 23 January.');
-      assert.equal($('you-plan').querySelector('strong').textContent, 'Small: £1 a month. '.trim());
+      assert.deepEqual([$('you-when').hidden, $('you-offer').hidden], [true, false], 'when more come is said with what they cost');
+      const shown = () => ['till-plans', 'own-end-key', 'till-card', 'till-stop', 'till-keep'].filter((id) => !$(id).hidden);
+      assert.equal($('you-plan').textContent, 'Small: 10 more on 23 January, for £1.');
       assert.deepEqual(shown(), ['own-end-key', 'till-card', 'till-stop'], 'nothing dearer to buy, so no way to the plans');
       await $('till-stop').press();
       assert.deepEqual([asked.at(-1)[0], shown(), document.activeElement.id], ['/account/plan/stop', ['till-card', 'till-keep'], 'till-keep']);
@@ -146,7 +146,15 @@ describe('an account\'s own page', () => {
       const plan = startPlan();
       await plan.show();
       await settle();
-      assert.deepEqual([$('you-plan').read, $('till-more').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], ['Free. 3 new reels every month.', false, true, true, '']);
+      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, '']);
+      assert.equal($('you-offer').querySelector('a').href, '/plans', 'the one way to them');
+    });
+  });
+
+  it('sells nothing again to somebody whose payment is still on its way', async () => {
+    await onPage(page('you'), { address: '/you#paid=wait', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $ }) => {
+      await startPlan().show();
+      assert.deepEqual([$('till-says').textContent, $('you-offer').hidden], [PAID_SAYS.wait, true]);
     });
   });
 });
