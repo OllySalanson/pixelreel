@@ -1,5 +1,5 @@
 // A visit that only looks: a sent reel's page on small laptops, whether it moves once drawn, and how it looks, with a reel's and an example's page.
-/* global document, requestAnimationFrame, performance, innerHeight, PerformanceObserver */
+/* global document, requestAnimationFrame, innerHeight */
 import { chromium, firefox, webkit } from 'playwright';
 const [site, out] = process.argv.slice(2);
 const note = (...words) => console.log('NOTE', ...words);
