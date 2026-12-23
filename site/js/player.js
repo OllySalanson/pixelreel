@@ -637,6 +637,26 @@ export class ReelPlayer {
     if (this.player) takePictures(this.show.reel.scenes, raw, [this.player.index, this.fade?.from]);
   }
 
+  /** Shows scene `at` as `scene` (one of reelFromData's), as whoever made the reel types another line for it (line.js), standing as it does once it is said. */
+  tryScene(at, scene) {
+    if (!this.player) return;
+    this.show.reel.scenes[at] = { ...this.show.reel.scenes[at], draw: scene.draw, title: scene.title, caption: scene.caption };
+    this.intro = false;
+    if (this.player.playing) this.player.pause();
+    this.player.goTo(at, Math.max(0, this.show.durations[at] - 1));
+    this.paint(performance.now());
+  }
+
+  /** Takes a line of the reel changed by whoever made it: scene `at` is `scene` from now on, with `clips` the reel's recordings, and is played by itself. */
+  takeLine(at, scene, clips) {
+    if (!this.player) return;
+    this.show.reel.scenes[at] = scene;
+    this.takeClips(clips, false);
+    this.allWords = null;   // the words under the picture are written again, with the new ones
+    this.holdCaption();
+    this.player.playOne(at);
+  }
+
   /**
    * Takes the lines recorded so far, of a reel opened while Peter was still recording it
    * (`{ text, file, seconds }`, as play.json gives them), with `more` true while others are
@@ -928,6 +948,7 @@ export class ReelPlayer {
       this.holdCaption();
     }
     this.showWords(state);
+    this.onLine?.();   // whoever made it may change the line that is shown (line.js)
     if (state.ended && !this.wasEnded) {
       this.live.textContent = this.endLine?.textContent ? `The end. ${this.endLine.textContent}` : 'The end.';
       this.played = false;   // played again, it is counted again
