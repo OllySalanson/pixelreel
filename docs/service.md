@@ -529,13 +529,12 @@ A reel used to wait for its last line before anything played. Now:
   every line recorded never sends one.
 
 The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
-it opens the player once `play.json` says `playable`, hands it each line as it comes
-(`takeClips` in `site/js/player.js`), and says "This line is still being recorded" under the
-picture while a scene waits. With each line it hands over the reel's pictures as they are by
-then (`takePictures`), so one put right since it was opened, by the look for wrong pictures or
-the critic, is seen from the next scene on, never changing under anybody's eyes; until 23 Dec 2026
-whoever watched a reel as it was recorded saw it as it was first written. The player in a chat
-still does. Save (`site/js/kept.js`) waits for the last
+it opens the player once `play.json` says `playable`, hands it each line as it comes, with the
+reel as it is by then (`takeReel` in `site/js/player.js`), and says "This line is still being
+recorded" under the picture while a scene waits. So a picture put right since it was opened, by
+the look for wrong pictures or the critic, is seen from the next scene on too, never changing
+under anybody's eyes; until 23 Dec 2026 whoever watched a reel as it was recorded saw it as it
+was first written. Save (`site/js/kept.js`) waits for the last
 line (the player's `reelready` event), as a reel kept with lines missing would not play offline,
 and then for the service worker that opens it offline to be ready (`opensOffline`, a minute at
 most) before it keeps it and says Saved: on a slow phone's first visit that took 22 seconds.
