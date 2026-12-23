@@ -2064,6 +2064,12 @@ describe('a new reel through the front door', () => {
     assert.equal((await fetch(`${local}/account`)).headers.get('x-robots-tag'), 'noindex, nofollow');
   });
 
+  it('has the page that says how to delete an account among its own addresses, for whoever asks', async () => {
+    const res = await fetch(`${local}/account/delete`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /<h1[^>]*>Delete your account<\/h1>/);
+  });
+
   it('takes account POSTs only from its own page, and only small ones', async () => {
     // an Origin of another site, without the sec-fetch-site a browser adds: as an older browser, or anything but one, would send it
     const raw = (headers, body) => new Promise((ok, fail) => {

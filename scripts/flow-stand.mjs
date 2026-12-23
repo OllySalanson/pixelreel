@@ -44,7 +44,7 @@
 // nothing and needs no account; PIXELREEL_FLOW_DOOR_KEY=asks has it want a press first, =blocks never pass), accounts in
 // memory, each sign-in email written in the log, and Continue with Google, Facebook and Microsoft answered by a stand-in on the
 // next port up, where any address may be typed, or none, and Cancel pressed. Its allowances are live's settings, PIXELREEL_REELS_WITHOUT_ACCOUNT (here 1/day unless
-// set), PIXELREEL_REELS_PLAN_FREE (3/day), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
+// set), PIXELREEL_REELS_PLAN_FREE (3/day; with the till 2/month, as a plan must give more), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
 // PIXELREEL_FLOW_TILL=1, with it, has the till on too (service/till.mjs), against a pretend Stripe two ports up that takes no
 // money (scripts/stripe-stand-in.mjs), whose page to pay on asks only whether the card pays or is refused. Its plans are made
 // up unless PIXELREEL_PLANS says others, the big one with an ending of its payer's own, and the day's stop £20. Its /month
@@ -242,7 +242,7 @@ async function frontDoor() {
   const { createServer } = await import('node:http');
   const key = { asks: TURNSTILE_TEST.asks, blocks: TURNSTILE_TEST.blocks }[process.env.PIXELREEL_FLOW_DOOR_KEY] ?? TURNSTILE_TEST.passesUnseen;
   const settings = doorSettings({
-    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...(process.env.PIXELREEL_FLOW_TILL ? { PIXELREEL_STOP: '20' } : {}), ...process.env,
+    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...(process.env.PIXELREEL_FLOW_TILL ? { PIXELREEL_STOP: '20', PIXELREEL_REELS_PLAN_FREE: '2/month' } : {}), ...process.env,
     PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: key, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses,
     PIXELREEL_DOOR_SECRET: 'the flow stand\'s own secret, of more than 32 letters', PIXELREEL_DOOR_DB: 'memory'
   });
