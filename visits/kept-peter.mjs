@@ -3,10 +3,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const [site, out] = process.argv.slice(2);
-const ASKED = {
-  popcorn: 'Why does popcorn pop?', songs: 'Why do songs get stuck in your head?', fireflies: 'How do fireflies glow?',
-  jams: 'Why do traffic jams come from nowhere?', shop: 'How do supermarkets get you to buy more?'
-};
+const ASKED = { shop: 'How do supermarkets get you to buy more?' };
 const browser = await chromium.launch();
 const first = await browser.newPage();
 await first.goto(site);
@@ -47,6 +44,7 @@ for (const [name, words] of Object.entries(ASKED)) {
     await writeFile(`${out}/${name}/clips.json`, JSON.stringify(clips, null, 1));
   } catch (fault) {
     console.log(name, 'failed:', fault.message.split('\n')[0]);
+    await page.screenshot({ path: `${out}/${name}-failed.png` }).catch(() => {});
   }
   await context.close();
 }
