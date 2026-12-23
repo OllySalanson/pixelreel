@@ -873,12 +873,12 @@ export class Reels {
    * `searches` how many web searches its writer made, and `matched` what a
    * check of whether a reel was kept for a question that meant the same cost, in cents (alike.mjs), for the day book, and
    * `writer` who wrote it and what writing it cost ({ model, cents, from }: writeChecked in writer.mjs). Its facts are checked from
-   * now on, while its pictures are found and it is recorded (checkFacts): against what is so, for what was `asked`, or against what it was made from (`given`). Null if the reel has gone, or is
+   * now on, while its pictures are found and it is recorded (checkFacts): against what is so, for what was `asked` and in what `place`, or against what it was made from (`given`). Null if the reel has gone, or is
    * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
    */
-  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', given: from = null, careful = null } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, careful = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -917,7 +917,7 @@ export class Reels {
       return null;
     }
     // only a draft that will be read has its facts checked: one the checks send back costs no check (its pictures took a moment)
-    this.checkFacts(id, formatted, { asked, given: from, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
+    this.checkFacts(id, formatted, { asked, place, given: from, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     this.notes.delete(id);
     this.drafts.delete(id);
     const written = { ...status, ...this.measure(reel), state: 'queued' };

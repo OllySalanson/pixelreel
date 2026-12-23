@@ -2741,6 +2741,22 @@ enough where the reader remembered the old rule too: a line that said Wales can 
 in 6 once told the rule. So the ones a reel got wrong are written down there (`RULES_NOW`), each with the page of
 whoever makes the rule. Where a line gives a newer rule than its reader knows, it stays.
 
+**A rule that changed lately.** Being told that was not enough either: the check still made six months to go to a tribunal three again, twelve weeks after they
+became six, and took smoked salmon off what to cook first in pregnancy. So both looks are told the rules that changed lately (`RULES_WHEN` in `service/rules.mjs`,
+through `rulesJudged`), each read on its official page, and that a line which agrees with one is right. They are told only where the question or the reel touches one, and only
+of a question asked in the UK, as all are its rules; never where the reel is held to a source, which says what is so. They go in the request, so what the check is told of every reel is the same, and
+the reels kept ready are not made again.
+
+Measured on 23 December 2026 on 21 reels that had their rules right, a few times each: before, the check spoiled one in 8 of 58 checks (it told somebody whose time to claim
+had run out that it might not have, and a new father that his statutory pay starts on day one); told the rules, in none of 81, the older cases above (paracetamol with ibuprofen, salami,
+paternity leave) among them. Of 16 reels with a line known to be wrong it put right every one, twice each: a scam sent to Action Fraud, a tribunal at three months, savings at £85,000, council tax,
+overdraft fees, swollen lips. It read 33 ordinary reels that touch a rule only in passing, and no rule was put into one where it did not belong.
+
+- **What goes in.** Only a rule that a reel, or the check, was seen to get wrong, in few words, from the page of whoever makes it; with its dates in it ("on or after 1
+  January 2027"), so that it is still right the day after it changes.
+- **Keeping it true.** `npm run rules` opens the page of every rule in both lists, and says which has gone or no longer has the words its rule was read from. It costs
+  nothing. A rule told after it has changed again is worse than none: run it before changing a list, and now and then.
+
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to
 memory: `CALL_999` in `service/emergency.mjs`, each with the page it came from. A sign goes in only from an NHS page, and one the NHS sends to 111
