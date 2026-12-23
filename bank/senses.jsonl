@@ -56,6 +56,7 @@
 {"word":"card","is":"red-card","near":["referee","foul","offside"]}
 {"word":"cardinal","is":"person","near":["pope","vatican","conclave","catholic"]}
 {"word":"cards","is":"card","near":["credit","debit","contactless","bank","payment"]}
+{"word":"carpet","is":"carpet-roll","near":["roll","rolled","fitter","underlay"]}
 {"word":"carriage","is":"train-carriage","near":["train","railway","passengers"]}
 {"word":"castle","is":"chess-rook","near":["chess","checkmate","pawn","chessboard","castling"]}
 {"word":"cell","is":"prison-bars","near":["prison","jail","prisoner","police","inmate"]}

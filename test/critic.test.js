@@ -6,6 +6,7 @@ import { after, describe, it } from 'node:test';
 import { createBank, fill, placesFilled, readPictures, STAND_IN } from '../service/bank.mjs';
 import { createCritic, freeChecks, mendedReel, PAINTED_IN } from '../service/critic.mjs';
 import { isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
+import { reelMakers } from '../service/makers.mjs';
 import { EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -52,6 +53,9 @@ describe('the free checks', () => {
     }
     raw.scenes[2].picture.things[1] = { id: 'x', is: 'car', spot: 'left', label: 'A very long label' };
     assert.ok(freeChecks(raw).some((f) => f.includes('too long to sit under')));
+    // told of it, the critic mended 12 of 12; asked only to look, 0 of 6 (programmers F9, 23 Dec 2026)
+    raw.scenes[1].picture = { type: 'compare', bad: { icon: 'document', label: 'Two folders' }, good: { icon: 'document', label: 'One folder' } };
+    assert.ok(freeChecks(raw).some((f) => f.startsWith('scene 2: both cards of the compare show the same picture (document)')));
   });
 
   it('find the faults that puzzled people in two live reels (bench/runs/puzzled): a sun on the grass, and an alarm\'s rings through its label', async () => {
@@ -143,9 +147,32 @@ describe('the free checks', () => {
   it('find nothing wrong with the guide\'s own example', () => {
     assert.deepEqual(freeChecks(reel), []);
   });
+
+  // 23 Dec 2026: the service hands the critic the bank it keeps drawings in, whose find is a promise. From 21 Dec every reel with a labelled
+  // thing on its stage, 124 of 126 looked at, failed in the free checks, before Claude was asked, and nothing said so
+  it('reach Claude with the bank the service really makes, and never stop a look by failing', async () => {
+    const oxen = fill({ format: 'pixelreel/1', title: 'How the alphabet began', scenes: [{ title: 'Ox', caption: 'A is an ox.', say: 'The first letter was a picture of an ox.', picture: { type: 'stage', place: 'plain', things: [{ id: 'ox', is: 'cow', spot: 'left', label: 'Ox' }], moves: [{ do: 'pulse', on: 'ox', cue: 'an ox' }] } }] }, createBank()).raw;
+    const client = standIn([{ faults: [], pictures: [] }, { faults: [], pictures: [] }]);
+    const { critic } = await reelMakers({}, { store: new DiskStore(join(tmp, 'made')), client: () => client });
+    await critic(oxen);
+    assert.equal(client.asked.length, 1, 'Claude is shown its pictures');
+    assert.match(client.asked[0].messages[0].content.at(-1).text, /"ox", drawn as cow, is labelled "Ox", and the picture bank has an ox by that name/);
+    const lines = [], promised = { find: async () => null };
+    await createCritic({ client, bank: promised, log: (line) => lines.push(line) })(oxen);
+    assert.equal(client.asked.length, 2, 'and is still shown them where the free checks fail');
+    assert.match(lines[0], /the free checks failed, so it is looked at without them/);
+  });
 });
 
 describe('the critic', () => {
+  it('says what it wishes for only where it looked, which is how the log knows that it did (sayChecks in service/reels.mjs)', async () => {
+    const looks = standIn([{ faults: [], pictures: [] }]), refused = standIn([new Error('401 no such key')]);
+    assert.deepEqual((await createCritic({ client: looks })(reel)).wishes, []);
+    assert.equal((await createCritic({ client: refused })(reel)).wishes, undefined);
+    assert.equal((await createCritic({ client: looks, perDay: 0 })(reel)).wishes, undefined, 'none left today');
+    assert.deepEqual([looks.asked.length, refused.asked.length], [1, 1]);
+  });
+
   it('mends pictures, never words', async () => {
     const client = standIn([{ faults: ['scene 2: Reelie should not stand by the gas company'], pictures: better() }]);
     const look = createCritic({ client });
@@ -278,14 +305,26 @@ describe('the critic', () => {
     assert.equal(client.asked.length, 1);
   });
 
+  /** A recorder that reads every line at once, six seconds each. */
+  const record = async (dir) => {
+    const r = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+    mkdirSync(join(dir, 'audio'), { recursive: true });
+    const clips = r.scenes.map((s, i) => ({ text: s.say ?? s.caption, file: `c${i}.mp3`, seconds: 6 }));
+    clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+    writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+  };
+
+  // 21 to 23 Dec 2026: a look that crashed was let go without a word, so nobody knew for two days that no reel was looked at
+  it('a look that crashes is always written in the log, and its reel plays as it was written', async () => {
+    const lines = [], critic = async () => { throw new TypeError("Cannot read properties of undefined (reading 'split')"); };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'crashed')), record, critic, log: (line) => lines.push(line), video: async () => {}, picture: async () => Buffer.from('') });
+    const made = await reels.create(reel);
+    await reels.idle();
+    assert.equal((await reels.status(made.id)).state, 'ready');
+    assert.deepEqual(lines.filter((line) => line.includes('could not be looked at')), [`${made.id}: its pictures could not be looked at: Cannot read properties of undefined (reading 'split')`]);
+  });
+
   it('looks while Peter records, and the reel that plays has its mended pictures, timed to the voice', async () => {
-    const record = async (dir) => {
-      const r = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
-      mkdirSync(join(dir, 'audio'), { recursive: true });
-      const clips = r.scenes.map((s, i) => ({ text: s.say ?? s.caption, file: `c${i}.mp3`, seconds: 6 }));
-      clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
-      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
-    };
     const looked = [];
     const critic = async (raw) => { looked.push(raw.title); return { raw: { ...raw, scenes: raw.scenes.map((s, i) => ({ ...s, picture: better()[i] })) }, faults: ['one'] }; };
     const reels = new Reels({ store: new DiskStore(join(tmp, 'a')), record, critic, video: async () => {}, picture: async () => Buffer.from('') });

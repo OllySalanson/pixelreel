@@ -334,7 +334,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
         const said = await res.json().then((body) => body?.error?.code ?? body?.error?.message ?? body?.message, () => null);
         const after = Number(res.headers?.get?.('retry-after')) * 1000;   // only with one, and soon, is it the moment, not the month's allowance, that is full
         if (res.status === 429 && after > 0 && after <= SPEECHIFY_WAIT) wait = after + Math.round(random() * SPEECHIFY_SPREAD);
-        throw Object.assign(new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`), wait ? { wait } : {});
+        throw Object.assign(new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`), { status: res.status, ...(wait ? { wait } : {}) });
       }
       return await res.json();
     } catch (err) {

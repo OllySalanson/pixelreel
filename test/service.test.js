@@ -5,14 +5,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
-import { PLACE_SIZE, PLACES } from '../src/stage.js';
+import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
 import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
 import { bareCss, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
@@ -314,6 +314,38 @@ describe('the reels service', () => {
     assert.equal((await reels.status(id)).video, 'ready');
     assert.doesNotThrow(() => reelFromData(videos[0]), 'and its video is drawn from the mended reel');
     assert.deepEqual(JSON.parse(await store.get(`reels/${id}/reel.json`)), bees, 'nothing is written: it is mended as it is read');
+  });
+
+  it('plays a reel made before 23 Dec 2026 in the weather it is about, and leaves the one kept as it was made', async () => {
+    const stage = (place, things, moves = [{ do: 'pulse', on: 't0' }]) => ({ type: 'stage', place, things: things.map((th, i) => ({ id: `t${i}`, spot: ['left', 'right'][i], ...th })), moves });
+    const scene = (caption, picture) => ({ title: 'Now', caption, say: `${caption} So it is.`, picture });
+    const old = {
+      format: 'pixelreel/1', title: 'Penguin feet', scenes: [
+        { title: 'Penguin feet', caption: 'They stay warm.', say: 'Their feet stay warm.', picture: stage('plain', [{ is: 'person' }]) },
+        scene('Happy on ice.', stage('outside', [{ is: 'person', label: 'Penguin' }])),
+        scene('A drip from the ice box.', stage('home', [{ is: 'person', label: 'You' }, { is: 'phone', label: 'Ice box' }], [{ do: 'fall', what: 'rain' }])),
+        scene('A sunny day.', stage('outside', [{ is: 'person', label: 'You' }]))
+      ]
+    };
+    assert.doesNotThrow(() => reelFromData(old));
+    const store = freshStore(), id = newId(), key = `reels/${id}/reel.json`;
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: old.title, scenes: old.scenes.length, state: 'ready', created: '2026-12-18T10:00:00.000Z' }));
+    await store.put(key, JSON.stringify(old));
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank()) }), raw = await reels.reel(id);
+    assert.deepEqual(raw.scenes.map((one) => one.picture.place), ['plain', 'snowfield', 'home', 'outside'], 'the ice has snow, and a sunny day its sun');
+    assert.equal(raw.scenes[2].picture.moves[0].on, 't1', 'it drips from the box, not from the ceiling');
+    assert.doesNotThrow(() => reelFromData(raw), 'with the snow it stands in, so it plays');
+    assert.deepEqual(raw.scenes.map((one) => one.say), old.scenes.map((one) => one.say), 'every word as it was, so each line finds its recording');
+    assert.deepEqual(JSON.parse(await store.get(key)), old, 'nothing is written: the reel kept is as it was made');
+    await store.put(key, JSON.stringify(raw));
+    assert.deepEqual(await reels.reel(id), raw, 'one put right already is left alone');
+    // a reel that lets no more drawings in, one that would not play, or a bank that breaks: played as it is
+    const own = Object.fromEntries(Array.from({ length: DRAWN_MAX.count }, (_, i) => [`thing-${i}`, { rows: ['kkk', 'kwk', 'kkk'] }]));
+    await store.put(key, JSON.stringify({ ...old, drawings: own }));
+    assert.equal((await reels.reel(id)).scenes[1].picture.place, 'outside');
+    const broken = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: { findPlace: () => { throw new Error('gone'); } } });
+    await store.put(key, JSON.stringify(old));
+    assert.deepEqual(await broken.reel(id), old);
   });
 
   it('says how far the recording has got, line by line, and that a reel behind another is waiting', async () => {
@@ -1582,6 +1614,17 @@ describe('the service limits', () => {
     assert.equal(limit.hit('a'), null, 'a new day, a new hour');
   });
 
+  it('reads a limit set to 0 as none, and gives nobody any, by the hour or by the day', () => {
+    // launch day F4, 23 Dec 2026: read as not set, a 0 was the usual number
+    const said = [], of = (value) => limitSet({ LIMIT: value }, 'LIMIT', 30, (line) => said.push(line));
+    assert.deepEqual([undefined, '', ' ', '0', ' 0 ', '-1', '400', '7.9'].map(of), [30, 30, 30, 0, 0, 0, 400, 7]);
+    assert.deepEqual([said.length, of('none'), said[0]], [0, 30, 'LIMIT must be a whole number, not "none": it stays 30']);
+    const midnight = 'Pixel Reel has made as many reels as it can today. Try again in 24 hours, after midnight UTC.';
+    for (const how of [{ perHour: 0, perDay: 300 }, { perHour: 10, perDay: 0 }]) assert.equal(new RateLimit({ ...how, now: () => 0 }).hit('a'), midnight, JSON.stringify(how));
+    const claude = new RateLimit({ perHour: 10, perDay: 300, shared: { ranges: CLAUDE_ADDRESSES, perHour: 0 }, now: () => 0 });
+    assert.deepEqual([claude.hit(CLAUDE_ADDRESSES[0].split('/')[0]), claude.hit('192.0.2.1')], [midnight, null], 'none for everyone using Claude, and as many as ever for the rest');
+  });
+
   it('says when the day\'s are all made, and counts only the hour for what costs nothing', () => {
     const limit = new RateLimit({ perHour: 2, perDay: 2, now: () => 0 });
     assert.equal(limit.full(), false);
@@ -1731,6 +1774,10 @@ describe('the service limits', () => {
     // the slip a real session made: a space typed into two rows of a rainbow, each pushing the rest of its row along
     assert.deepEqual(slipProblems(drawn(['..rrrr..', '.rroo rr.', 'rroyyorr', 'rroy yorr', 'rroyyorr'])),
       ['scene 2: picture.rows must all be the same length, or the drawing breaks where one is not: rows[1] has 9, rows[3] has 9, where the others have 8. A space counts as a pixel. Mend each row where it went wrong, so the drawing lines up: adding "." to its end only hides it.']);
+    // and a compare with one picture on both its cards: "Two folders" and "One folder", each a sheet of paper (programmers F9, 23 Dec 2026)
+    const compared = { ...tea, scenes: [scene(), scene({ picture: { type: 'compare', bad: { icon: 'document', label: 'Two folders' }, good: { icon: 'document', label: 'One folder' } } })] };
+    assert.match(slipProblems(compared).join('\n'), /^scene 2: both cards of the compare show the same picture \(document\), so it compares nothing\./);
+    assert.deepEqual(limitProblems(reelFromData(compared), compared), [], 'nor is that one of the format\'s: a reel made with one still plays');
     assert.match(slipProblems(drawn(['k', 'kk', 'kkk', 'kkkk']))[0], /they run from 1 to 4\./, 'with no usual length to name, it says how far they run');
     assert.deepEqual(limitProblems(reelFromData(drawn(['kk', 'k'])), drawn(['kk', 'k'])), [], 'it is not a limit, and not part of the format: the player draws such a sprite as given');
 

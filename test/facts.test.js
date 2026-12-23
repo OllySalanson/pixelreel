@@ -283,9 +283,9 @@ const findsThree = (when = Promise.resolve()) => async () => {
 };
 
 /** Writes the salty reel through `reels`, as the website's writer has it written. */
-async function written(reels) {
+async function written(reels, given = {}) {
   const begun = await reels.begin('Why is the sea salty');
-  await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?' });
+  await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?', ...given });
   return begun.id;
 }
 
@@ -352,6 +352,29 @@ describe('a reel whose facts are checked', () => {
     assert.ok(log.some((line) => line.endsWith(`the fact check did not answer within ${FACTS_WAIT}s of the voice, so the reel stands as it was written, and is kept for nobody else`)));
   });
 
+  it('is said in the log on one line, with what each check did, so that one which fails without a word is seen', async () => {
+    const looks = async (raw) => ({ raw, faults: [], wishes: [] }), found = async () => ({ questioned: 0, words: [], cents: 0 });
+    const line = async (options, given) => {
+      const log = [], reels = new Reels({ store: freshStore(), record: readingRecord([]), video, videoAfterVoice: false, wait: async () => {}, log: (said) => log.push(said), ...options });
+      const id = await written(reels, given);
+      await reels.idle();
+      const said = log.filter((one) => one.startsWith('checks: '));
+      assert.equal(said.length, 1, 'one line a reel');
+      assert.ok(said[0].startsWith(`checks: ${id} `));
+      return said[0].slice(`checks: ${id} `.length);
+    };
+    assert.equal(await line({ critic: looks, facts: found }, { chosen: true }), 'pictures=yes facts=yes chosen=yes voice=yes');
+    assert.equal(await line({}), 'pictures=off facts=off chosen=off voice=yes', 'what is not there is not missed');
+    // each failing its own way: refused, as the critic says it; crashed; never answering; answering nothing
+    assert.equal(await line({ critic: async (raw) => ({ raw, faults: [] }), facts: async () => null }, { chosen: false }), 'pictures=no facts=no chosen=no voice=yes');
+    assert.equal(await line({ critic: async () => { throw new Error('gone'); }, facts: async () => { throw new Error('gone'); } }), 'pictures=no facts=no chosen=off voice=yes');
+    assert.equal(await line({ critic: () => new Promise(() => {}), facts: () => new Promise(() => {}) }), 'pictures=no facts=no chosen=off voice=yes');
+    assert.equal(await line({ facts: async () => null }, { given: { unread: true } }), 'pictures=off facts=off chosen=off voice=yes', 'only its writer could read what its search found');
+    assert.equal(await line({ record: async () => { throw new Error('no voice'); } }), 'voice=no');
+    const read = readingRecord([]);
+    assert.equal(await line({ record: async (...args) => ({ ...await read(...args), peter: true }) }), 'pictures=off facts=off chosen=off voice=no', 'Peter stood in');
+  });
+
   it('keeps the critic\'s pictures and the fact check\'s words, whichever answers last', async () => {
     let answer;
     const answered = new Promise((ok) => { answer = ok; });
@@ -391,9 +414,10 @@ describe('a reel whose facts are checked', () => {
     await assert.rejects(reels.write(begun.id, slipped, { asked: 'Why is the sea salty?' }), (err) => err instanceof ReelError && /^scene 2: picture/.test(err.problems.join('\n')));
     await new Promise((ok) => setImmediate(ok));
     assert.equal(asked.length, 0, 'the draft sent back cost no check');
-    await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?' });
+    await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?', place: 'GB-SCT' });
     await reels.idle();
     assert.equal(asked.length, 1, 'only the one put right is checked');
+    assert.equal(asked[0][1].place, 'GB-SCT', 'and is told where it was asked, for the rules that hold there');
     assert.deepEqual(said, [LINES[0], LINES[1], SUN, LINES[3]], 'and what it found is still put right before its line is read');
   });
 

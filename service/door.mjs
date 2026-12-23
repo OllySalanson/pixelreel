@@ -12,7 +12,7 @@
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
-import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle } from './google.mjs';
 import { connectionOf } from './limits.mjs';
@@ -431,12 +431,12 @@ export class Door {
       email = emailOf(body.email);
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
-      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(EMAIL_SAYS.fromHere);
+      if (this.emailsBy.count(caller) >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.google));
       const { code, number } = await this.signIns.ask(email);
       const taken = await this.budget.take('sign-in');
       if (!taken) {
         await this.signIns.unask(email);
-        throw new AccountError(EMAIL_SAYS.full);
+        throw new AccountError(noMoreToday(EMAIL_SAYS.full, this.google));
       }
       const counted = this.emailsBy.add(caller);
       try {

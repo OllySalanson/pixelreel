@@ -334,6 +334,16 @@ export const whoReads = (narrators = [], usual = 'peter') => {
     : "Not here, yet. Peter reads every reel. Pixel Reel cannot copy anybody's voice.";
 };
 
+/**
+ * What the press kit says of the voice: who reads, in a line (whoReads names every accent, a list too long for a fact), and
+ * whose the voices are. Speechify's are its own, so only without them is every one modelled on a recording free for anyone to use.
+ */
+export const pressVoice = (narrators = [], usual = 'peter') => {
+  const [first] = readers(narrators, usual), free = narrators.some((narrator) => NARRATORS[narrator]?.from === 'speechify') ? '' : ', modelled on recordings that are free for anyone to use';
+  const who = first ? `${named(first)}${nearer(narrators) ? ', or one from near you' : ''}, unless you choose another narrator.` : 'Peter reads every reel.';
+  return `${who} All are computer voices${free}: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else's voice.`;
+};
+
 /** How Meet Peter on How it works begins: whether he reads unless someone chooses otherwise, or is one of the voices to choose. */
 export const peterReads = (narrators = [], usual = 'peter') => (readers(narrators, usual)[0] ?? 'peter') === 'peter'
   ? 'Peter reads your pixel reel, unless you would rather hear someone else.'
@@ -557,45 +567,55 @@ const NOTE_KEYS = {
  * They are offered with the box while nothing of the visitor's own is in it, where one press puts it in the box and plays it.
  */
 export const TRY_ONE = [
-  'Why do cats knead blankets?', 'Why do songs get stuck in your head?', 'How does noise-cancelling work?', 'Why do traffic jams come from nowhere?'
+  'Why does popcorn pop?', 'Why do songs get stuck in your head?', 'How do fireflies glow?', 'Why do traffic jams come from nowhere?'
 ];
 /**
  * More things to try, with the box on the home page only, in the order the arrow round brings them up, four at a time (two
- * on a phone): they were set out so that every two rows had one each of animals, the body, tech, an everyday mystery, food,
- * space and weather, the home, and money or how to do something, and still mix them so. Each is made ready by npm run
- * ready -- make, after a deploy, and its reel looked over: one whose words are wrong or whose pictures miss or work against
- * its answer is taken off the list rather than offered (18 Dec 2026, eleven), and its kept reel is then given to nobody.
+ * on a phone). Every ready reel was watched, a picture of each scene, and they stand by what was seen (23 Dec 2026): first
+ * those whose pictures show the answer, down to the phone that knows which way is up, mixed so that each four are of
+ * different kinds (animals, the body, tech, an everyday mystery, food, space and weather, the home, money or how to do
+ * something); then the fair ones. Each is made ready by npm run ready -- make, after a deploy, and its
+ * reel looked over: one whose words are wrong is taken off the list rather than offered (18 Dec 2026, eleven), and its kept
+ * reel is then given to nobody. One whose pictures miss its answer goes to TRY_KEPT.
  */
 export const TRY_MORE = [
-  'Why does mint taste cold?', 'Why does the Moon follow your car?', 'Why do cables tangle themselves?', 'Why is the other queue always faster?',
-  'How do chameleons change colour?', "Why can't you tickle yourself?", 'Why do phones die faster in the cold?', 'How did people wake before alarm clocks?',
-  'Why does toothpaste ruin orange juice?', 'Why does rain smell so good?', 'How does non-stick stick to the pan?', "Why can't a country just print more money?",
-  'Why do flamingos stand on one leg?', 'Why does music give you goosebumps?', 'Why does turning it off and on again work?', 'Why do plane windows have a tiny hole?',
-  'How do the holes get into Swiss cheese?', 'Why is space dark if the Sun is so bright?', 'Why do prices end in 99?', 'How do birds sleep without falling off?',
-  'Why does your voice sound odd recorded?', 'How does your phone know which way is up?', "Why aren't keyboards in ABC order?", 'Why does ice cream give you brain freeze?',
-  'What if you fell into a black hole?', 'Why does toast land butter side down?', 'How do you spot a fake email?', "Why don't penguins' feet freeze?",
-  'Why do fingers go wrinkly in the bath?', 'What actually is the cloud?', 'How does a plane stay up?', 'Why does popcorn pop?',
-  "Why don't clouds fall out of the sky?", 'How does soap actually clean things?', 'How do banks make money from savings?', 'How do fireflies glow?',
-  'Why is yawning catching?', 'How do touchscreens feel your finger?', 'How does a train steer round a bend?', 'How do they get the caffeine out of coffee?',
-  'Why is the sea salty?', 'Why do kettles go quiet before they boil?', 'How do vending machines know a coin?', 'How do woodpeckers avoid headaches?',
-  'Why do you walk in and forget why?', 'How does Wi-Fi get through walls?', 'Why does an hour have 60 minutes?', 'Why can you see the Moon in the daytime?',
-  'Why do radiators go under the window?', 'How do supermarkets get you to buy more?', 'Why do your feet get pins and needles?', 'How did they keep ice before freezers?',
-  'Why does chilli feel hot?', 'Why do floorboards creak at night?', 'What actually is inflation?', 'How do bees make honey?',
-  'Why do paper cuts hurt so much?', 'How does a barcode know the price?', 'Why do golf balls have dimples?', 'How do you grow a seedless grape?',
-  "Why don't satellites fall down?", 'How does a fridge keep cold?', 'How do you open a stuck jar?', 'Why do cats always land on their feet?',
-  'Why does your tummy rumble?', 'How does a QR code still work when torn?', 'How does a heavy ship float?', 'Why does shaken cola explode?',
-  'Why does thunder come after lightning?', "Why doesn't glue stick to its own bottle?", 'How does insurance make any money?', 'How do pigeons find their way home?',
-  'Why do onions make you cry?', 'How does autocorrect guess your word?', 'How did sailors steer by the stars?', 'Why does honey never go off?',
-  "Why isn't Pluto a planet any more?", 'How does a key know its own lock?', 'How does a compass know where north is?', "Why don't spiders stick to their own webs?",
-  'Why do you jolt awake as you fall asleep?', 'How does a phone charge with no wire?', 'Why does the Tower of Pisa lean?', 'Why do bananas ripen everything near them?',
-  'How does the Moon move the sea?', 'Why do old books smell so good?', 'How do you make a strong password?', 'How do ants all find your picnic?',
-  'Why do wheels spin backwards in films?', 'Why can you hear the sea in a shell?', 'What does a candle flame actually burn?', 'How does a small debt grow so big?',
-  'What actually is a hiccup?', 'How does a video call cross the ocean?', 'How did they move the pyramid stones?', 'Why is snow white when water is clear?',
-  'How does a toilet flush with no power?', 'How do you keep cut flowers alive longer?', 'Why do dreams vanish when you wake up?', "How does a phone know it's your face?",
-  'Why do boomerangs come back?', 'Why do cut apples go brown?', 'Why do stars twinkle?', "Why don't microwaves heat the plate?",
-  'Why is a banknote worth anything?', 'Why do zebras have stripes?', 'Why does time speed up as you get older?', 'How does a whole song fit in a phone?',
-  'Why is February so short?', 'Why do eggs go hard when you boil them?', 'Why do sunsets turn red?', 'Why does cling film cling?',
+  'Why does toothpaste ruin orange juice?', 'How does noise-cancelling work?', 'Why do stars twinkle?', "Why can't a country just print more money?",
+  'Why does shaken cola explode?', "Why can't you tickle yourself?", "Why don't spiders stick to their own webs?", 'How does soap actually clean things?',
+  'Why do bananas ripen everything near them?', 'How does a QR code still work when torn?', 'How do supermarkets get you to buy more?', 'Why do cables tangle themselves?',
+  'Why do flamingos stand on one leg?', 'Why does your tummy rumble?', 'How does a compass know where north is?', 'Why does turning it off and on again work?',
+  'How do the holes get into Swiss cheese?', 'Why can you hear the sea in a shell?', 'How do you open a stuck jar?', 'How do you make a strong password?',
+  'How do bees make honey?', 'What actually is a hiccup?', 'How do touchscreens feel your finger?', 'What does a candle flame actually burn?',
+  'Why does honey never go off?', 'How do banks make money from savings?', 'How does non-stick stick to the pan?', "How does a phone know it's your face?",
+  'Why do onions make you cry?', 'Why do boomerangs come back?', 'How do pigeons find their way home?', 'How do vending machines know a coin?',
+  'Why does chilli feel hot?', 'What actually is the cloud?', "Why don't microwaves heat the plate?", 'Why do old books smell so good?',
+  'Why do eggs go hard when you boil them?', 'How does a video call cross the ocean?', 'How does a small debt grow so big?', 'How do you keep cut flowers alive longer?',
+  'How do they get the caffeine out of coffee?', 'How does Wi-Fi get through walls?', 'How does insurance make any money?', 'Why do kettles go quiet before they boil?',
+  'How does a whole song fit in a phone?', 'Why is a banknote worth anything?', 'How does a phone charge with no wire?', 'How does your phone know which way is up?',
+  'Why does mint taste cold?', 'How did people wake before alarm clocks?', 'Why does rain smell so good?', 'Why does music give you goosebumps?',
+  'Why do plane windows have a tiny hole?', 'Why is space dark if the Sun is so bright?', 'Why do prices end in 99?', 'Why does your voice sound odd recorded?',
+  'Why does ice cream give you brain freeze?', 'What if you fell into a black hole?', 'How do you spot a fake email?', 'How does a plane stay up?',
+  'Why is yawning catching?', 'Why is the sea salty?', 'How do woodpeckers avoid headaches?', 'Why do you walk in and forget why?',
+  'Why does an hour have 60 minutes?', 'Why do your feet get pins and needles?', 'Why do floorboards creak at night?', 'What actually is inflation?',
+  'Why do paper cuts hurt so much?', 'How do you grow a seedless grape?', "Why don't satellites fall down?", 'How does a fridge keep cold?',
+  'How does a heavy ship float?', 'How does autocorrect guess your word?', "Why isn't Pluto a planet any more?", 'How does a key know its own lock?',
+  'Why do you jolt awake as you fall asleep?', 'Why does the Tower of Pisa lean?', 'How does the Moon move the sea?', 'How do ants all find your picnic?',
+  'Why do wheels spin backwards in films?', 'How does a toilet flush with no power?', 'Why do dreams vanish when you wake up?', 'Why do cut apples go brown?',
+  'Why do zebras have stripes?', 'Why does time speed up as you get older?', 'Why is February so short?', 'Why does cling film cling?',
   'How do you stop a door squeaking?'
+];
+
+/**
+ * Things to try that are not offered on the home page, as the pictures of their reels work against their answers: penguins on
+ * ice in sunshine, a chameleon that never changes colour, a barcode reel with no barcode in it (23 Dec 2026). Their reels are
+ * true and stay ready, so whoever asks one is still given it at once and at no cost. One made again and good goes back to TRY_MORE.
+ */
+export const TRY_KEPT = [
+  'How do chameleons change colour?', 'Why do phones die faster in the cold?', 'Why does toast land butter side down?', "Why don't penguins' feet freeze?",
+  'Why do fingers go wrinkly in the bath?', 'Why do radiators go under the window?', 'How did they keep ice before freezers?', 'Why does thunder come after lightning?',
+  'Why do cats knead blankets?', 'Why does the Moon follow your car?', 'Why is the other queue always faster?', 'How do birds sleep without falling off?',
+  "Why aren't keyboards in ABC order?", "Why don't clouds fall out of the sky?", 'How does a train steer round a bend?', 'Why can you see the Moon in the daytime?',
+  'How does a barcode know the price?', 'Why do golf balls have dimples?', 'Why do cats always land on their feet?', "Why doesn't glue stick to its own bottle?",
+  'How did sailors steer by the stars?', 'How did they move the pyramid stones?', 'Why is snow white when water is clear?', 'Why do sunsets turn red?'
 ];
 
 /**
@@ -667,7 +687,7 @@ export function accountPanelHtml(door) {
         <label for="account-address">Email</label>
         <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" required>
         <div class="account-check" id="account-check" hidden></div>
-        <button class="btn btn-teal" type="submit">Send me a link</button>
+        <button class="btn btn-teal" type="submit">Email me a number</button>
       </form>
       <form class="account-form" id="account-number" hidden>
         <label for="account-digits">Number from the email</label>
@@ -920,7 +940,8 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
-  </form>${door ? `
+  </form>
+  <div class="urgent" id="mynotes-urgent" role="alert" hidden></div>${door ? `
   <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `
   <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
@@ -1192,7 +1213,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...accountKeysHtml(door) }
     : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '' };
-  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -1209,10 +1230,11 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner;
   // the whole page as a reel is that reel of its steps, then site-how-more of the rest (12 Dec 2026)
   Object.assign(links, { howsteps: howStepsHtml(links.here === 'on', said, doorOn), howreels: [HOW[links.here === 'on' ? 'on' : 'off'].reel, 'site-how-more'].map((reel) => doorReel(reel, doorOn)).join(' '), deletereel: links.here === 'on' ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.' });
-  // the questions on How it works, answered for a service that makes reels itself or not
+  // the questions on How it works, answered for a service that makes reels itself or not: how long one takes here is what
+  // the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
   Object.assign(links, links.here === 'on'
-    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' }
-    : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.' });
+    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.', howlong: 'About half a minute.' }
+    : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.', howlong: 'About as long as the reel itself. So, a minute or two.' });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading

@@ -459,6 +459,16 @@ describe('what happens on a stage: the events', () => {
     assert.ok(!labelled(drawnAt(scene(moves), 3)));
   });
 
+  it('leaves the last thing on the stage there, small, with its label, never an empty place', () => {
+    const a = { id: 'a', is: 'tall', spot: 'middle', label: 'Rocket' }, shrunk = drawnAt(scene([{ do: 'shrink', who: 'a', at: 1 }], [a]), 6);
+    assert.equal(shrunk.n, 6 * 10 * 2 * 2, 'whole letters, each two pixels where it was three');
+    assert.equal(shrunk.box.bottom, still.box.bottom, 'standing where it stood');
+    assert.ok(labelled(shrunk));
+    const both = (first, last) => drawnAt(scene([{ do: first, who: 'b', at: 1 }, { do: last, who: 'a', at: 2 }]), 8).n;
+    assert.ok(both('leave', 'shrink') > 0, 'the last of two that go stays');
+    assert.equal(both('shrink', 'leave'), 0, 'but one that walks off is gone, as its words say');
+  });
+
   it('launches a tall thing straight up on its fire, and a wide one away like a plane, until it is gone', () => {
     const up = [{ do: 'launch', who: 'a', at: 1 }];
     const climbing = drawnAt(scene(up), 2.3);
@@ -550,30 +560,47 @@ describe('what happens on a stage: the events', () => {
     assert.ok(edge.length && edge.every((r) => r.x >= 0 && r.x + r.w <= 320), 'and never past the edge of the picture');
   });
 
-  it('counts on from the number a thing last showed, in the same scene or an earlier one, never from nothing again', () => {
+  it('shows a number whole from the first moment, never one on the way to it', () => {
+    // reels-judged F6, 23 Dec 2026: Peter read out £214.36 from somebody's energy letter while the screen said £197.49, as the number
+    // rolled up for 1.4 seconds; "8 tablets" went by way of 3. And programmers F7: £100 going to £110 ran through £0, £37 and £102
+    const bill = { id: 'bill', is: 'letter', label: 'Your bill', spot: 'middle' };
+    const reel = (...moves) => normalizeReel({ title: 'R', scenes: [{ title: 'T', caption: 'C', say: 'You owe this much.', picture: { type: 'stage', place: 'plain', things: [bill], moves } }] });
+    const count = (to, at, rest = {}) => ({ do: 'count', on: 'bill', to, at, ...rest });
+    const seen = (r, from, to) => Array.from({ length: Math.round((to - from) * 20) }, (_, k) => {
+      const g = fakeContext(); r.scenes[0].draw(from + k / 20, createKit(g));
+      return [...new Set(g.texts.map((tx) => tx.str).filter((s) => /\d/.test(s)))];
+    });
+    const only = (r, from, to) => [...new Set(seen(r, from, to).flat())];
+
+    for (const [move, said] of [[count(214.36, 1, { before: '£' }), '£214.36'], [count(14.5, 1, { before: '£' }), '£14.50'], [count(28, 1, { after: ' days' }), '28 days'],
+      [count(1863, 1), '1863'], [count(8, 1, { after: ' tablets' }), '8 tablets'], [count(38.5, 1, { after: ' C' }), '38.5 C'], [count(0, 1, { before: '£' }), '£0']]) {
+      assert.deepEqual(only(reel(move), 0, 1), [], `${said} is not there before its time`);
+      assert.deepEqual(only(reel(move), 1, 4), [said]);
+      assert.ok(seen(reel(move), 1, 4).every((now) => now.length), `${said} is there as soon as it is said`);
+    }
+
+  });
+
+  it('goes straight from the number a thing showed to its next, up or down, in the same scene or a later one', () => {
     // programmers F7, 23 Dec 2026: a balance of £100 going to £110 ran through £0, £37 and £102, "like the bug" the reel was about
     const balance = { id: 'balance', is: 'bank', label: 'Balance', spot: 'middle' };
     const scene = (things, moves) => ({ title: 'T', caption: 'C', say: 'It moves.', picture: { type: 'stage', place: 'plain', things, moves } });
     const to = (n, at, rest = {}) => ({ do: 'count', on: 'balance', to: n, before: '£', at, ...rest });
     const shown = (reel, i, t) => { const g = fakeContext(); reel.scenes[i].draw(t, createKit(g)); return [...new Set(g.texts.map((tx) => tx.str).filter((s) => /\d/.test(s)))]; };
-    const run = (reel, i, from) => Array.from({ length: 15 }, (_, k) => shown(reel, i, from + k / 10));
-    const pounds = (said) => said.map((s) => Number(s.replace('£', '')));
+    // every number shown in scene `i`, from one moment to another, in order, with how many were there at once at most
+    const run = (reel, i, from, until) => {
+      const all = Array.from({ length: Math.round((until - from) * 20) }, (_, k) => shown(reel, i, from + k / 20));
+      return [all.flat().filter((said, k, list) => said !== list[k - 1]), Math.max(...all.map((said) => said.length)), Math.min(...all.map((said) => said.length))];
+    };
 
-    const one = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(110, 4)])] });
-    assert.ok(pounds(run(one, 0, 1).flat()).some((n) => n < 50), 'the first counts up from nothing, as before');
-    const second = run(one, 0, 4);
-    assert.ok(second.every((said) => said.length === 1), 'one number at a time, never the old one under the new');
-    assert.ok(pounds(second.flat()).every((n) => n >= 100 && n <= 110), second.join(' '));
-    assert.deepEqual(shown(one, 0, 9), ['£110']);
+    const one = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(110, 3), to(60, 5)])] });
+    assert.deepEqual(run(one, 0, 1, 8), [['£100', '£110', '£60'], 1, 1], 'one at a time, never the old one under the new, and never none');
 
-    const over = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1)]), scene([balance], [{ do: 'pulse', on: 'balance' }]), scene([balance], [to(60, 1)]), scene([balance], [to(75, 1)])] });
-    assert.ok(pounds(run(over, 2, 1).flat()).every((n) => n >= 60 && n <= 100), 'down, two scenes on');
-    assert.ok(pounds(run(over, 3, 1).flat()).every((n) => n >= 60 && n <= 75), 'and up again from there');
-    assert.ok(pounds(run(over, 2, 1).flat()).some((n) => n > 90), 'however the scenes are gone through');
+    const over = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1)]), scene([balance], [{ do: 'pulse', on: 'balance' }]), scene([balance], [to(110, 1), to(60, 3)])] });
+    for (const i of [2, 0, 2]) assert.deepEqual(run(over, i, 0, 6)[0], i ? ['£110', '£60'] : ['£100'], 'however the scenes are gone through');
 
-    const others = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(30, 4, { before: '', after: ' days' })]), scene([{ ...balance, label: 'Rent' }], [to(110, 1)])] });
-    assert.ok(run(others, 0, 4).flat().some((s) => /^[0-9] days$/.test(s)), 'a number of something else starts afresh');
-    assert.ok(pounds(run(others, 1, 1).flat()).some((n) => n < 50), 'as does one over a thing called something else');
+    const others = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(30, 3, { before: '', after: ' days' })]), scene([{ ...balance, label: 'Rent' }], [to(110, 1)])] });
+    assert.deepEqual([run(others, 0, 0, 6)[0], run(others, 1, 0, 4)[0]], [['£100', '30 days'], ['£110']], 'as does a number of something else');
   });
 
   it('puts a count or a meter beside a thing up in the sky with no room above it, never over it', () => {
@@ -590,6 +617,29 @@ describe('what happens on a stage: the events', () => {
     assert.ok(bar.x >= metered.right && bar.y >= 0, `a meter right of a thing at the left: ${bar.x} from ${metered.right}`);
     const beside = drawnOf([{ do: 'meter', on: 'a', to: 0.5, at: 0.5 }], 'middle', [{ id: 'f', is: 'other', spot: 'left', up: true }]), free = beside.g.rects.find((r) => r.c === '#fdf6e3' && r.h === 7 && r.w >= 44);
     assert.ok(free.x >= beside.right - 6, `on the side with nothing else up there: ${free.x} from ${beside.right}`);
+  });
+
+  it('turns round on the way left only what has a front, and never a digit, a sign or money', () => {
+    // reels-judged F7, 23 Dec 2026: "bring down the last digit", and a 2 from the bank slid across back to front, then flipped
+    const pictures = Object.fromEntries(['number-two', 'sheep', 'letter-e'].map((name) => [name, { rows: bank.get(name).rows, ...(bank.get(name).colours ? { colours: bank.get(name).colours } : {}) }]));
+    const tree = { id: 'tree', is: 'tree', spot: 'far-left' };
+    // what is drawn of the thing itself at time t, wherever it is by then
+    const shape = (thing, moves, t) => {
+      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length > 1 ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
+      const without = new Set(drawnBy([tree]).map((r) => JSON.stringify(r))), its = drawnBy([tree, thing]).filter((r) => !without.has(JSON.stringify(r)));
+      const x = Math.min(...its.map((r) => r.x)), y = Math.min(...its.map((r) => r.y));
+      return JSON.stringify(its.map((r) => ({ ...r, x: r.x - x, y: r.y - y })));
+    };
+    // part of the way there, at a moment when its step has it on the ground
+    const facing = (is, spot, to, more = {}) => {
+      const at = (rest, moves = []) => shape({ id: 'a', is, spot, ...rest }, moves, (6 * Math.PI) / 14), mid = at(more, [{ do: 'walk', who: 'a', to, at: 0.8 }]);
+      assert.notEqual(at({}), at({ flip: true }), `${is} is not the same both ways round`);
+      return mid === at({}) ? 'as drawn' : mid === at({ flip: true }) ? 'turned' : 'neither';
+    };
+    for (const is of ['number-two', 'letter-e', 'money', 'question']) for (const [spot, to] of [['far-right', 'middle'], ['left', 'right']]) assert.equal(facing(is, spot, to), 'as drawn', `${is} to the ${to}`);
+    assert.deepEqual([facing('car', 'far-right', 'middle'), facing('car', 'left', 'right')], ['turned', 'as drawn'], 'the player\'s own car faces right');
+    assert.deepEqual([facing('sheep', 'far-right', 'middle'), facing('sheep', 'left', 'right', { flip: true })], ['as drawn', 'turned'], 'and the bank\'s sheep left, turned round by whoever hands it over to walk right (service/bank.mjs)');
+    assert.equal(facing('sheep', 'far-right', 'middle', { flip: true }), 'as drawn', 'even one that had come from the left');
   });
 
   it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {

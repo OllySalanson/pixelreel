@@ -8,12 +8,14 @@
 // their own work, and made true lines false. No mend takes a warning away or turns it round unless it was read against a source
 // (warnings.mjs): in doubt the writer's words stay. Each check costs money, so there
 // are at most so many a day, and a reel that could not be checked is never kept for the next to ask.
+import { isDeepStrictEqual } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
+import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 import { warningsLost } from './warnings.mjs';
@@ -41,6 +43,7 @@ Take every sentence in turn, and every claim inside it: the small ones in passin
 - what nearly everybody believes and is not so: a popular myth, an old textbook story, a guess since shown wrong;
 - numbers, dates, names, units, and "always", "never", "only", "most", "all";
 - comparisons: the point in which two things are said to be alike must be true of both;
+- ${RULE_ASKED}
 - scenes that contradict each other;
 - a promise about how the viewer's own case will turn out ("your job is not lost", "you won't be on the street"), or a rule told as true for everybody where it depends on their kind of case (a tenancy, a visa, a benefit, an illness): "false" wherever it would not hold for everybody who could ask the same.
 
@@ -75,6 +78,8 @@ Leave a line as it is where it is:
 A true line changed is as bad as a false one left.
 
 But where a line is about the viewer's own case (their job, home, health, money or right to stay), mend any promise of how it will turn out ("your job is not lost"), and any rule told as true for everybody where it depends on their kind of case: nobody who asks can be promised it, and somebody it is not true for may act on it. Say instead what usually happens and what it depends on, as calmly and kindly as before.
+
+${RULE_JUDGED}
 
 Then read every other line yourself the same way, each claim in it by itself, small ones too: what does what to what, who did it first, causes, comparisons, numbers, popular myths, scenes that contradict each other. The checker misses some. Mend any that says something that is not so, by the same rule.
 
@@ -196,10 +201,11 @@ export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
     const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
     const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
-    if (lost.length || !(Object.keys(mend).length || shows.length) || words.some((one) => one.scene === line.scene) || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
-    else {
-      words.push({ scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) });
-    }
+    const one = { scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) };
+    const had = words.find(({ scene }) => scene === line.scene);
+    if (had && isDeepStrictEqual(had, one)) continue;   // two questions of one line, answered alike
+    if (lost.length || !(Object.keys(mend).length || shows.length) || had || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
+    else words.push(one);
   }
   return { words, refused, warnings };
 }
@@ -268,8 +274,8 @@ export function sourceParts(given) {
 }
 
 /**
- * A fact checker: check(raw, { id, asked, given, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
- * question, with when and where it was asked), and resolves to { words, taught, questioned, cents }: the words that put it
+ * A fact checker: check(raw, { id, asked, place, given, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
+ * question, with when and where it was asked) by somebody in `place`, whose rules it is told where they changed lately (rulesJudged), and resolves to { words, taught, questioned, cents }: the words that put it
  * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too, how many lines were
  * questioned, and what it cost in US cents. `given` is what it was made from (sourceParts), if anything; one whose source only
  * its writer could read (`unread`: what Claude's own search found) is not checked. `model` asks and `mender` has the last word,
@@ -279,7 +285,7 @@ export function sourceParts(given) {
  */
 export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
-  async function check(raw, { id = '', asked = '', given = null, language = null, taught = null } = {}) {
+  async function check(raw, { id = '', asked = '', place = null, given = null, language = null, taught = null } = {}) {
     if (given?.unread) { log(`facts: ${id} not checked: only its writer could read what its search found`); return null; }
     if (!cap.take()) { log(`facts: ${id} not checked: ${perDay} checks today already`); return null; }
     const began = now();
@@ -288,7 +294,7 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
       const source = sourceParts(given);
       const opening = source
         ? [{ type: 'text', text: `The source${source.cut ? ', cut short' : ''}, as its writer was given it, with what the visitor asked for and the day it was made, is everything before "The reel to check".\n\n` }, ...source.parts, { type: 'text', text: '\n\nThe reel to check:' }]
-        : [{ type: 'text', text: `The question it answers: ${asked || raw.title}` }];
+        : [{ type: 'text', text: [`The question it answers: ${asked || raw.title}`, rulesJudged(`${asked} ${wordsOf(raw)}`, place)].filter(Boolean).join('\n\n') }];
       const ask = async (by, hard, system, reel, more = '') => {
         const response = await askWhole(client, {
           model: by, max_tokens: 8000, output_config: { effort: hard }, system: keptToHand(system, AN_HOUR),

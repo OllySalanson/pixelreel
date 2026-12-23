@@ -2,6 +2,7 @@
 // and quick to record, and rate limits so one caller (or a runaway agent) cannot use it all
 // up or run up a bill. Local tools have no such limits; these apply only to the service.
 import { isIP } from 'node:net';
+import { sameTwice } from '../src/format.js';
 import { clockTime, countWords, GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { Rounds } from './db.mjs';
 import { allowed, counterOf, DAY, dayStart, HOUR, memoryCounter } from './tally.mjs';
@@ -48,14 +49,14 @@ export function limitProblems(reel, raw) {
 }
 
 /**
- * Slips in a reel's own drawings that are worth sending back before anything is recorded:
+ * Slips in a reel's pictures that are worth sending back before anything is recorded:
  * a sprite whose rows are not all one length, where a stray letter or space has pushed the
- * rest of that row sideways. The player draws such a sprite as it is given, so this is not
- * part of the format: it is asked only where whoever wrote the reel is at hand to mend it
+ * rest of that row sideways, and a compare with one picture on both its cards (sameTwice). The player draws each as it is
+ * given, so this is not part of the format: it is asked only where whoever wrote the reel is at hand to mend it
  * and a second go costs nothing (Claude in a chat, through make_reel).
  */
 export function slipProblems(raw) {
-  const problems = [];
+  const problems = sameTwice(raw);
   (Array.isArray(raw?.scenes) ? raw.scenes : []).forEach((scene, i) => {
     const rows = scene?.picture?.type === 'sprite' && Array.isArray(scene.picture.rows) ? scene.picture.rows.map((row) => [...String(row)].length) : [];
     const counts = new Map();
@@ -69,6 +70,20 @@ export function slipProblems(raw) {
     problems.push(`scene ${i + 1}: picture.rows must all be the same length, or the drawing breaks where one is not: ${which}. A space counts as a pixel. Mend each row where it went wrong, so the drawing lines up: adding "." to its end only hides it.`);
   });
   return problems;
+}
+
+/**
+ * A limit as the owner set it in `env`: how many, 0 for none, or `usual` where it is not set. Read as `Number(set) || usual`, a 0
+ * set to stop new reels in a hurry was the usual 30 a day (launch day F4, 23 Dec 2026). One that is no number is the usual
+ * too, and `log` is told, so that a slip is seen.
+ */
+export function limitSet(env, name, usual, log = () => {}) {
+  const said = String(env[name] ?? '').trim();
+  if (!said) return usual;
+  const many = Number(said);
+  if (!Number.isNaN(many)) return Math.max(0, Math.floor(many));
+  log(`${name} must be a whole number, not "${said}": it stays ${Number.isFinite(usual) ? usual : 'unset'}`);
+  return usual;
 }
 
 /**
@@ -330,6 +345,7 @@ export class RateLimit {
   check(caller, { daily = true, hourly = true } = {}) {
     const at = this.now(), { key, most, together } = this.bucket(caller);
     const mine = this.hours.times(at - HOUR, key);
+    if (hourly && most <= 0) return dayFullSays(at);   // set to none: no hour from now is any better
     if (hourly && mine.length >= most) {
       const minutes = Math.ceil((mine[0] + HOUR - at) / 60000);
       const wait = `Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;

@@ -42,6 +42,12 @@ export const LATE_MS = 7 * 86_400_000;
 /** Something wrong with what somebody gave, in words for the box. */
 export class AccountError extends Error {}
 
+/**
+ * What follows EMAIL_SAYS.fromHere and .full, where no email will be sent today: to Google's button, only where there is one
+ * (launch hunt F8, 23 Dec 2026: the 101st to sign up on a day was sent to a button that was not there), else to the next day.
+ */
+export const noMoreToday = (said, google) => `${said} ${google ? 'Continue with Google.' : 'Come back tomorrow.'}`;
+
 /** What the box says when an address cannot be used: one label each (door.js shows them). */
 export const EMAIL_SAYS = {
   bad: 'That is not an email address.',
@@ -49,8 +55,8 @@ export const EMAIL_SAYS = {
   nowhere: 'That address cannot get email.',
   often: 'Sent already. Wait a minute.',
   many: 'Too many emails to that address today.',
-  fromHere: 'Too many sign-in emails from here today. Continue with Google.',
-  full: 'No more sign-in emails today. Continue with Google.',
+  fromHere: 'Too many sign-in emails from here today.',
+  full: 'No more sign-in emails today.',
   number: 'That number is not right.',
   gone: 'That link has run out. Send another.',
   numberGone: 'That number has run out. Send another.',

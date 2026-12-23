@@ -11,7 +11,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { plainCards, wishedFor, withPicturesThatFit } from './bank.mjs';
+import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
@@ -54,6 +54,16 @@ export const videosAtOnce = (cores = availableParallelism()) => Math.min(2, Math
 
 /** How long reels are lined up for this machine's voice once Speechify could not read one, in ms, as Peter reads them all while it cannot. */
 const AWAY_MS = 60_000;
+
+/**
+ * And for how long once it turned the account itself away (no letters left this month, say), as the next reel's would be too:
+ * as long as the writer rests from a key turned away (REST_MS, writer.mjs). Each reel still asks Speechify first, so the first
+ * it reads again ends it.
+ */
+const ACCOUNT_AWAY_MS = 15 * 60_000;
+
+/** How many reels must have been read before the line says how long it will take (lineIn): the last this many to five say it. */
+const READINGS = 3;
 
 /**
  * How long a kept reel read afresh for somebody who chose no voice may take to its first line, in seconds, before they are
@@ -158,8 +168,10 @@ export const unfinished = (status) => Boolean(status) && (status.quiet === true 
 
 /** Too many jobs are waiting: the reel is not made, and the person should try again soon. */
 export class BusyError extends Error {
-  constructor() {
-    super('Pixel Reel is busy recording other reels. Try again in a few minutes.');
+  /** `seconds`: how long until one more may wait, where the last few reels say (Reels.lineIn). */
+  constructor(seconds = null) {
+    const minutes = Math.ceil((seconds ?? 0) / 60);
+    super(`Pixel Reel is busy recording other reels. Try again in ${minutes > 3 ? `about ${minutes} minutes` : 'a few minutes'}.`);
     this.name = 'BusyError';
   }
 }
@@ -188,9 +200,10 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  * A reel Speechify cannot read (no key, its allowance used up, no answer) is read by Peter
  * instead, every line of it, so a reel is never left silent: it resolves to { peter: true } then,
  * and { characters } with what Speechify billed otherwise. With `spare`, whoever waits has another recording to be given,
- * so Peter reads nothing: it resolves to { unread: true }.
+ * so Peter reads nothing: it resolves to { unread: true }. `onAway({ account })` is told the moment Speechify could not read it,
+ * before Peter begins: `account` where it turned the account itself away (no letters left this month, or its key refused).
  */
-export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false } = {}) => {
+export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false, onAway = () => {} } = {}) => {
   const { main, SpeechifyError } = await import('../scripts/voices.mjs');
   const run = (choices) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => onLine(done, of, clip, characters), ...(speaker ? { speaker } : {}) });
   const lang = language ? ['--lang', language] : [];
@@ -199,6 +212,7 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
     return await run(['--engine', 'speechify', '--voice', voice.voice]);
   } catch (err) {
     if (!(err instanceof SpeechifyError)) throw err;
+    onAway({ account: [401, 402, 403].includes(err.status) });
     if (spare) {
       log(`Speechify could not read it (${err.message}), so it is given as it was`);
       return { unread: true };
@@ -453,6 +467,7 @@ export class Reels {
     this.notes = new Map();   // how far each reel that is still being written has got: note()
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.checks = new Map();  // and what the fact check says of each whose words are written: checkFacts()
+    this.website = new Map(); // and, of each the website wrote, what its line in the log says of what came before its voice: sayChecks()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
     this.marked = new Map();  // the reels whose mark in MAKING is put, or being put, by this copy: as it is put (mark())
     this.waking = null;       // ends the wait before what a copy before left is picked up: wake()
@@ -468,6 +483,15 @@ export class Reels {
     // how many seconds each of the last few reels waited for its first line once its voice began: what the wait says
     // before a reel has a line of its own to go by (firstLineIn)
     this.firstLines = [];
+    // how many seconds apart the last few reels were read, by where (slotOf), while there was one to read: what the line's
+    // length is reckoned by (lineIn); and when the last of each was done
+    this.readings = { here: [], away: [] };
+    this.readAt = { here: 0, away: 0 };
+  }
+
+  /** How many seconds a reel waits for its first line once its voice begins: the middle of the last few, or null. */
+  usualFirstLine() {
+    return [...this.firstLines].sort((a, b) => a - b)[Math.floor(this.firstLines.length / 2)] ?? null;
   }
 
   /**
@@ -478,8 +502,7 @@ export class Reels {
    */
   firstLineIn(status) {
     if (!this.firstLines.length || !(status?.since > 0) || status.recorded > 0) return null;
-    const took = [...this.firstLines].sort((a, b) => a - b)[Math.floor(this.firstLines.length / 2)];
-    const left = took - (this.now() - status.since) / 1000;
+    const left = this.usualFirstLine() - (this.now() - status.since) / 1000;
     return left > 0 ? Math.ceil(left) : null;
   }
 
@@ -552,7 +575,7 @@ export class Reels {
     if (spoken && !this.languages.includes(spoken)) {
       throw new ReelError([`language: Peter reads ${['English', ...this.languages.map(languageName)].join(', ')} here, not ${JSON.stringify(language)}. Write the reel in English, and tell the person so.`]);
     }
-    if (this.full(reader)) throw new BusyError();
+    this.mayWait(reader);
     const status = { ...this.blank(reel.title, 'queued'), ...this.measure(reel) };
     await this.put(status.id, 'reel.json', JSON.stringify(raw));
     const kept = await this.shared(improves, reel, { language: spoken, narrator: who });
@@ -682,9 +705,9 @@ export class Reels {
    * `own` is what its maker's plan gives it, or null (Door.ownOf): { first, end }, that it is read before the others waiting,
    * and the ending of their own it is to have (ending.mjs).
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, own = null } = {}) {
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
     const reader = this.reader(narrator, language), first = own?.first === true;
-    if (!beside && this.full(reader, first)) throw new BusyError();
+    if (!beside) this.mayWait(reader, first);
     const status = this.blank(title, 'writing');
     if (quiet) status.quiet = true;
     else if (beside) this.beside.set(status.id, beside);
@@ -693,6 +716,8 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
+    // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
+    if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
     // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
@@ -776,7 +801,7 @@ export class Reels {
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    */
   async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, own = null } = {}) {
-    if (reader && !alongside && this.full(reader, own?.first === true)) throw new BusyError();
+    if (reader && !alongside) this.mayWait(reader, own?.first === true);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
     const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
@@ -882,12 +907,12 @@ export class Reels {
    * `searches` how many web searches its writer made, and `matched` what a
    * check of whether a reel was kept for a question that meant the same cost, in cents (alike.mjs), for the day book, and
    * `writer` who wrote it and what writing it cost ({ model, cents, from }: writeChecked in writer.mjs). Its facts are checked from
-   * now on, while its pictures are found and it is recorded (checkFacts): against what is so, for what was `asked`, or against what it was made from (`given`). Null if the reel has gone, or is
+   * now on, while its pictures are found and it is recorded (checkFacts): against what is so, for what was `asked` and in what `place`, or against what it was made from (`given`). Null if the reel has gone, or is
    * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
    */
-  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', given: from = null, careful = null } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -926,7 +951,7 @@ export class Reels {
       return null;
     }
     // only a draft that will be read has its facts checked: one the checks send back costs no check (its pictures took a moment)
-    this.checkFacts(id, formatted, { asked, given: from, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
+    this.checkFacts(id, formatted, { asked, place, given: from, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     this.notes.delete(id);
     this.drafts.delete(id);
     const written = { ...status, ...this.measure(reel), state: 'queued' };
@@ -934,11 +959,16 @@ export class Reels {
     const reader = this.reader(narrator, written.language ?? null);
     if (reader !== 'peter') written.narrator = reader;
     if (drawing) written.drawing = drawing;
-    if (general === true) written.general = true;
-    if (REACHES.includes(reach)) written.reach = reach;
+    // a few words that were somebody's own (writeChecked in writer.mjs), not a question: from their writing, as its end says, and kept for nobody else
+    if (from?.own) written.from = { what: 'writing' };
+    else {
+      if (general === true) written.general = true;
+      if (REACHES.includes(reach)) written.reach = reach;
+    }
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
     if (this.checks.has(id)) written.facts = 'checking';
+    this.website.set(id, { chosen, unread: Boolean(from?.unread) });
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
@@ -1036,6 +1066,17 @@ export class Reels {
     return mended ? { raw: mended, words: took } : null;
   }
 
+  /**
+   * Says in the log, on one line, what each check did for new reel `id`: "checks: <id> pictures=yes facts=no chosen=off voice=yes".
+   * `true` is yes: it worked on this reel. `false` is no: it should have and did not, whatever the reason. `null` is off: there is no
+   * such check here, or not for a reel made this way. The job that records a reel says it, not the checks, so that one which fails
+   * without a word is seen all the same: whoever watches the service counts the noes (the picture check's went unseen on 23 Dec 2026).
+   */
+  sayChecks(id, did) {
+    this.website.delete(id);
+    this.log(`checks: ${id} ${Object.entries(did).map(([what, so]) => `${what}=${so === null ? 'off' : so ? 'yes' : 'no'}`).join(' ')}`);
+  }
+
   /** Changes the line of reel `id` in the day book (`change` is given it), for what is only known after it was noted: `what` says what it was, for the log. Never throws. */
   async bookMore(id, what, change) {
     try {
@@ -1071,6 +1112,7 @@ export class Reels {
     this.notes.delete(id);
     this.drafts.delete(id);
     this.checks.delete(id);
+    this.website.delete(id);
     if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
   }
 
@@ -1128,9 +1170,20 @@ export class Reels {
   }
 
   /**
+   * In how many seconds `many` reels waiting for the voice at `kind` (slotOf) will have had theirs, by how far apart the last few were
+   * done; null until enough have been. With the voice's letters gone for the month, 47 waited behind Peter, the last for
+   * half an hour, told only how many were before them (launch day F10, 23 Dec 2026).
+   */
+  lineIn(kind, many) {
+    const last = this.readings[kind];
+    return last.length < READINGS ? null : many * last.reduce((sum, each) => sum + each, 0) / last.length;
+  }
+
+  /**
    * How far a reel that is not ready has got, for its page to show: { written, title } (how
    * many scenes Claude has written so far, and the reel's name once it has one) while it is
-   * being written; { ahead } (how many reels have their voice before it) while it waits to be recorded;
+   * being written; { ahead, readyIn } (how many reels have their voice before it, and in how many seconds it may be played, where
+   * the last few say: lineIn) while it waits to be recorded;
    * or nothing. How far the recording itself has got is kept in the reel's status
    * (`recorded`, of `lines`).
    */
@@ -1141,7 +1194,8 @@ export class Reels {
     const job = this.queue.find((each) => each.id === id && each.kind === 'voice');
     if (!job) return {};
     const kind = this.slotOf(job), line = this.queue.filter((each) => this.slotOf(each) === kind);
-    return { ahead: line.indexOf(job) + (this.busy(kind) >= this.atOnce[kind] ? 1 : 0) };   // one of those in hand, to be done first
+    const ahead = line.indexOf(job) + (this.busy(kind) >= this.atOnce[kind] ? 1 : 0), wait = ahead ? this.lineIn(kind, ahead) : null;   // one of those in hand, to be done first
+    return { ahead, ...(wait ? { readyIn: Math.ceil(wait + (this.usualFirstLine() ?? 0)) } : {}) };
   }
 
   /**
@@ -1162,11 +1216,25 @@ export class Reels {
    * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
    * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
    * player held a stage to a rule it holds now, plays where it can, its page, picture and video alike, and nothing is written.
-   * It shows too the pictures it was made wanting that the bank has since (shown()).
+   * It shows too the pictures it was made wanting that the bank has since (shown()), and each scene in the weather it is about (inWeather()).
    */
   async reel(id) {
     const bytes = await this.file(id, 'reel.json');
-    return bytes ? laidOut(await this.shown(id, JSON.parse(bytes))).raw : null;
+    return bytes ? laidOut(this.inWeather(id, await this.shown(id, JSON.parse(bytes)))).raw : null;
+  }
+
+  /**
+   * Reel `id`'s reel.json, `raw`, with each scene in the weather it is about, as one written now has it (weathered in bank.mjs): in
+   * reels made before, penguins stood on ice in sunshine. Nothing is written, so the reel kept is as it was made. Where anything fails, `raw` as it is.
+   */
+  inWeather(id, raw) {
+    if (!this.bank?.findPlace || this.pictures === 'cards') return raw;
+    try {
+      return weathered(raw, this.bank);
+    } catch (err) {
+      this.log(`${id}: the weather of its scenes could not be looked at: ${err.message}`);
+      return raw;
+    }
   }
 
   /**
@@ -1312,6 +1380,7 @@ export class Reels {
     this.removed.add(id);
     this.writing.delete(id);
     this.beside.delete(id);
+    this.website.delete(id);
     this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
     this.queue = this.queue.filter((job) => job.id !== id);
@@ -1461,6 +1530,11 @@ export class Reels {
     return NARRATORS[job.narrator]?.engine === 'speechify' && this.now() >= this.noAway ? 'away' : 'here';
   }
 
+  /** Speechify could not read a reel: they are lined up for this machine's voice for a while, longer where it turned the `account` away. */
+  cannotAway({ account = false } = {}) {
+    this.noAway = Math.max(this.noAway, this.now() + (account ? ACCOUNT_AWAY_MS : AWAY_MS));
+  }
+
   /** How many jobs of one kind (slotOf) are keeping its place busy now. */
   busy(kind) {
     return [...this.active].filter((job) => job.slot === kind).length;
@@ -1539,10 +1613,20 @@ export class Reels {
    * One that goes `first` (enqueue) waits only for the others that do, so only they are counted for it.
    */
   full(narrator, first = false) {
+    return this.over(narrator, first) >= 0;
+  }
+
+  /** How many more reels wait for `narrator` than may: 0 with the line just full, below it with room. */
+  over(narrator, first = false) {
     const kind = this.slotOf({ kind: 'voice', narrator });
     const waiting = this.queue.filter((job) => job.kind === 'voice' && !job.quiet && (!first || job.first) && this.slotOf(job) === kind).length;
     const written = [...this.writing.values()].filter((one) => (!first || one.first) && this.slotOf({ kind: 'voice', narrator: one.reader }) === kind).length;
-    return waiting + written >= this.maxQueue * this.atOnce[kind];
+    return waiting + written - this.maxQueue * this.atOnce[kind];
+  }
+
+  /** Throws a BusyError if too many reels are waiting for `narrator`, saying when there may be room for one more. */
+  mayWait(narrator, first = false) {
+    if (this.full(narrator, first)) throw new BusyError(this.lineIn(this.slotOf({ kind: 'voice', narrator }), this.over(narrator, first) + 1));
   }
 
   /**
@@ -1555,6 +1639,7 @@ export class Reels {
     // one waiting or in hand already is never done twice at once
     if (this.stopped || [...this.queue, ...this.active].some((j) => j.id === job.id && j.kind === job.kind)) return;
     const rank = (j) => (j.kind === 'voice' ? (j.quiet ? 3 : j.first ? 0 : 1) : j.asked ? 2 : 4);
+    job.lined ??= this.now();
     job.over ??= new Promise((ok) => { job.end = ok; });   // once it is done, or will not be
     const before = this.queue.findIndex((j) => rank(j) > rank(job));
     if (before < 0) this.queue.push(job);
@@ -1591,8 +1676,11 @@ export class Reels {
     });
   }
 
-  /** Lets the next in line begin while `job` is finished off with nothing but waiting left to do. */
+  /** Lets the next in line begin while `job`, whose lines are read, is finished off with nothing but waiting left to do. */
   giveWay(job) {
+    const at = this.now(), kind = job.slot;
+    this.readings[kind] = [...this.readings[kind], (at - Math.max(job.lined, this.readAt[kind])) / 1000].slice(-5);
+    this.readAt[kind] = at;
     job.slot = null;
     this.next();
   }
@@ -1732,6 +1820,7 @@ export class Reels {
         // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
         // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
         // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
+        let stoodIn = false;   // whether Peter read it for a narrator who could not
         let righted = null, dropped = false;   // what the first of them made of it, for where the critic's answer comes too late, and whether either did
         const looking = (this.swapper || this.critic) && this.pictures !== 'cards' && !status.reread
           ? drawn.inTime.then(async () => {
@@ -1742,7 +1831,7 @@ export class Reels {
             // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
             return this.critic ? { written, looked: await this.critic(raw, { id }) } : righted;
-          }).catch(() => righted)
+          }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;
         const beginning = new Promise((ok) => { begun = ok; });   // its first line
@@ -1771,14 +1860,20 @@ export class Reels {
             if (!now) return;
             const reader = now.narrator ?? null;   // Peter, once Speechify could not read a line of it
             const each = (done, of, clip, billed = 0) => { letters += billed; return heard(done, of, clip); };
-            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}) });
+            // told at once, not when Peter has read it all: until then the reels after it were lined up for Speechify too, three more
+            // of them begun, and twice as many again let in to wait as Peter's line takes. From here on it is one of Peter's
+            const onAway = (why) => {
+              this.cannotAway(why);
+              if (job.slot === 'away' && !status.spare) job.slot = 'here';
+            };
+            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
             const recorded = wait && (await Promise.race([recording, wait])) === late ? { unread: true, late: true } : await recording;
             if (recorded?.unread) {   // nobody chose this reader, so nobody waits for Peter instead: it is given as it was kept
               given = true;
               await progress;
               if (recorded.late) this.log(`${id}: ${languageName(reader)} had read nothing in ${SPARE_WAIT}s, so it is given as it was kept`);
-              else this.noAway = this.now() + AWAY_MS;
+              else this.cannotAway();
               const kept = !(await this.status(id)) || (await this.asKept(id, status.spare));
               if (recorded.late) await recording.catch(() => {});   // it writes in this job's folder until it is done
               if (!kept) throw new Error(`the copy kept at ${status.spare} has gone`);
@@ -1786,7 +1881,8 @@ export class Reels {
             }
             letters = Math.max(letters, recorded?.characters ?? 0);
             if (recorded?.peter) {   // Speechify could not read it: Peter did, and will the next until it can
-              this.noAway = this.now() + AWAY_MS;
+              stoodIn = true;
+              this.cannotAway();
               await this.update(id, { narrator: undefined });
             } else if (NARRATORS[reader]?.engine === 'speechify') this.noAway = 0;
           } finally {
@@ -1871,10 +1967,20 @@ export class Reels {
           const ready = this.update(id, { ...VOICE_DONE, seconds, ...(video ? { video: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: 'video' });
           await ready;
+          if (!status.reread) {   // a kept reel read afresh was checked when it was made
+            const site = this.website.get(id);
+            this.sayChecks(id, {
+              pictures: this.critic && this.pictures !== 'cards' ? Array.isArray(looked?.wishes) : null,   // only a critic that has looked says what it wishes for
+              facts: !this.facts || site?.unread ? null : check ? check.back && Boolean(check.found) : site ? false : null,   // one made through the connector is Claude's own, and not checked
+              chosen: site?.chosen ?? null,
+              voice: !stoodIn
+            });
+          }
         } catch (err) {
           if (this.removed.has(id)) return;   // deleted under it: there is nothing left to say failed
           this.log(`${id}: recording failed: ${err.stack ?? err}`);
           await this.update(id, VOICE_FAILED);
+          if (!status.reread) this.sayChecks(id, { voice: false });
         }
       } else {
         await this.update(id, { video: 'making', videoPart: 0 });

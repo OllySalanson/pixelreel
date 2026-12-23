@@ -193,7 +193,8 @@ that was kept.
 
 ## Who reads
 
-Peter, unless someone chooses otherwise. Where the service offers other narrators
+The usual narrator (Peter, or Imogen where Speechify's voices read), unless someone chooses otherwise. The press
+kit's facts say who from the same place as the box does. Where the service offers other narrators
 (`PIXELREEL_NARRATORS`, [service.md](../service.md#other-narrators)), the part of the home
 page about the voice has a card for Peter and one for each of them: a name, whether it is a
 man's voice or a woman's, a button to hear them say hello, and one to choose them.
@@ -8667,3 +8668,10 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | An example's page on a phone: Play pressed before the reel has come, the internet gone for a moment, and the reel playing. |
 | --- |
 | ![Three phone pictures of the page of How a volcano works. Left, an empty night picture with a gold button saying Starting. Middle, the button says Play again, and under the title it says Pixel Reel could not be reached. Check your internet, then try again. Right, the same page playing, with the moon over hills and the words A mountain with a very hot secret.](log/v416-play-pressed-early.jpg) |
+
+### Version 417
+
+- **Save to Your reels comes before Put it on my website.** Under a made reel the second button was
+  for a website, which few visitors have, and saving came last. Now it is Send it, Save to Your
+  reels, Put it on my website, in the same order on a computer, on a phone and by the keyboard. What
+  Save says keeps its place: beside the buttons on a computer, under them all on a phone.

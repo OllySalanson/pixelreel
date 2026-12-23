@@ -42,6 +42,7 @@ describe('a question that is itself an emergency', () => {
 
   it('is not every illness: a baby\'s temperature is for 111, and a cold or a strain is answered as usual', () => {
     assert.match(EMERGENCY, /a baby under three months at 38 or more, or under six months at 39 or more, is for NHS 111 now/);
+    assert.match(EMERGENCY, /badly hurt themselves or taken an overdose to.*nor is more of an ordinary medicine than its packet says, by mistake \(NHS 111\)/, 'two extra tablets are not an overdose on purpose');
     assert.match(EMERGENCY, /a cold, a bug, a strain, or a lip somebody has bitten: answer those as usual, and frighten nobody/);
     assert.doesNotMatch(CALL_999.join('; '), /temperature|fever/);
   });

@@ -5,7 +5,9 @@
 // prompts.mjs) and how long that takes (AIM), and a thin one is sent back to its writer once, told
 // exactly what it lacks (writeChecked in writer.mjs).
 import { fewWords, isLink } from '../site/js/given.js';
+import { takenBy } from '../src/stage.js';
 import { countWords } from '../src/timing.js';
+import { colourIn, TINTS } from './tint.mjs';
 
 /** What a reel that answers a question runs to, unless whoever asked wants another length: the guide's words (mcp.mjs) are made from these. */
 export const AIM = { scenes: [6, 8], words: [110, 150], seconds: [45, 60], say: [15, 22] };
@@ -22,6 +24,9 @@ const NUMBER = '(?:\\d+|an?|one|two|three|four|five|six|seven|eight|nine|ten|hal
 /** Words that ask for a length: "in three scenes", "under 30 seconds", "keep it short", "a quick reel". */
 const LENGTH = new RegExp(`\\b${NUMBER}[\\s-]+(?:seconds?|secs?|minutes?|mins?|scenes?|sentences?|words?|lines?|parts?)\\b|\\b(?:short|shorter|brief|briefly|quick|quickly|nutshell|tl;?dr|summary|summarise|one-liner)\\b`, 'i');
 
+/** The words a visitor asked in, a question each. */
+const askedIn = (source) => (source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : []);
+
 /**
  * Whether what the visitor gave (`source`, from sourceOf in try.mjs) is an ordinary question, in English, whose
  * reel should go to the usual depth: a few words, or notes of a few words each, with no page, no file and no length asked
@@ -29,8 +34,9 @@ const LENGTH = new RegExp(`\\b${NUMBER}[\\s-]+(?:seconds?|secs?|minutes?|mins?|s
  */
 export function wantsDepth(source) {
   // a question about a careful paper's reel (carefulOf in writer.mjs) is answered from the paper, as far as it goes: never padded to a question's length
-  if (source.file || source.language || source.careful) return false;
-  const asked = source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : [];
+  // and nor is a reel of somebody's own words (`own`: writeChecked in writer.mjs), which say all there is to say
+  if (source.file || source.language || source.careful || source.own) return false;
+  const asked = askedIn(source);
   return asked.length > 0 && asked.every((words) => fewWords(words) && !isLink(words) && !/https?:\/\/|\bwww\./i.test(words) && !LENGTH.test(words));
 }
 
@@ -80,7 +86,8 @@ const numbersIn = (say) => (say.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n
  * for its writer to put right once (writeChecked in writer.mjs): [] where nothing does. Every reel in English opens on what
  * it has to say, never on word of what it will do ("Here's the figure, and why", three of five reels Claude wrote on
  * 18 Dec 2026). A question's opens on its answer, not on the question said back, and says that answer's number once: the
- * Moon's 384,400 kilometres came again in scenes 6 and 7, the chicken's 75 Celsius in scene 6.
+ * Moon's 384,400 kilometres came again in scenes 6 and 7, the chicken's 75 Celsius in scene 6. And one about a thing
+ * that changes shows it change (stillness).
  */
 export function padding(reel, source) {
   if (source.language || !Array.isArray(reel?.scenes) || !reel.scenes.length) return [];
@@ -93,8 +100,34 @@ export function padding(reel, source) {
       const again = i >= 2 ? numbersIn(say).filter((n) => answer.has(n)) : [];
       if (again.length) found.push(`Scene ${i + 1} says the answer again (${[...new Set(again)].map((n) => `"${n}"`).join(', ')}), already said in scene 1: say something new there instead, such as what follows from it.`);
     });
+    found.push(...stillness(reel, source));
   }
   return found;
+}
+
+/**
+ * Words that ask about a thing as it becomes another, or another colour: "go brown", "change colour", "turn into", "become a frog",
+ * "wrinkly", "rust". Not somebody who does ("we go red", "how do I become a nurse"), who is never painted (tint.mjs).
+ */
+const COLOUR = `(?:(?:bright|dark|light|pale)\\s+)?(?:${Object.keys(TINTS).join('|')}|gray|gold|silver)`, NOBODY = '(?<!\\b(?:I|we|you|they|people|faces?|cheeks?|skin|to)\\s)';
+const TURNS = new RegExp([
+  `${NOBODY}\\b(?:turn|go|get)(?:s|es|ing|ed)?\\s+${COLOUR}\\b`, `${NOBODY}\\bbecomes?\\s+an?\\b`, '\\b(?:chang(?:e|es|ing)|turns?)\\s+(?:its\\s+|their\\s+)?(?:colou?rs?|shape)\\b',
+  '\\b(?:turn|change|transform)(?:s|ing)?\\s+into\\b', '\\b(?:wrinkl(?:e|es|y|ed)|rust(?:s|y|ing)?|ripen(?:s|ing)?|tarnish(?:es|ing)?|mou?ldy)\\b'
+].join('|'), 'i');
+/** Whether words ask about a thing that changes. */
+export const asksOfChange = (words) => TURNS.test(words);
+
+/**
+ * What a question's reel about a thing that changes lacks where nothing in it is seen to: [] where something is. On 23 Dec 2026 the
+ * fingers never wrinkled, and a chameleon turned into the chameleon it was: a change into the same thing shows nothing,
+ * unless its label says the colour it goes (inColours in bank.mjs), and so does one of a thing that has shrunk away.
+ */
+function stillness(reel, source) {
+  if (!askedIn(source).some(asksOfChange)) return [];
+  const called = (name) => String(name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const turns = (move, i, moves, things) => move?.do === 'change' && !moves.slice(0, i).some((one) => one && takenBy(one) === move.who) && (called(move.what) !== called(things.find((thing) => thing?.id === move.who)?.is) || Boolean(colourIn(move.label)));
+  if (reel.scenes.some(({ picture } = {}) => Array.isArray(picture?.moves) && Array.isArray(picture.things) && picture.moves.some((move, i) => turns(move, i, picture.moves, picture.things)))) return [];
+  return ['It is about a thing that changes, and nothing in the pictures is seen to change. In the scene that says it does, put the thing as it was on the stage and give it a change move into what it becomes ("finger" into "wrinkly fingers"), or, where only its colour changes, the same thing by each colour ("green banana" into "brown banana"). A thing that shrinks or leaves first is gone, and nobody sees it change. Keep the rest as it is.'];
 }
 
 /** What a writer is told before what its reel lacks (thinness()): to keep what is good, and not to pad an answer that really is short. */

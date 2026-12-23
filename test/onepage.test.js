@@ -200,6 +200,12 @@ describe('the Claude skill', () => {
     // and a reel of one scene is "1 scene"
     const example = JSON.parse(files['pixel-reel/example.json']);
     writeFileSync(join(dir, 'one.json'), JSON.stringify({ ...example, scenes: example.scenes.slice(0, 1) }));
+    // a compare that shows one picture twice would play, but whoever wrote it is there to mend it
+    writeFileSync(join(dir, 'same.json'), JSON.stringify({ format: 'pixelreel/1', title: 'One place', scenes: [{ title: 'A', caption: 'a', picture: { type: 'compare', bad: { icon: 'document', label: 'Two folders' }, good: { icon: 'document', label: 'One folder' } } }] }));
+    const same = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'same.json')], { encoding: 'utf8', cwd: dir });
+    assert.equal(same.status, 1);
+    assert.match(same.stderr, /^This reel has problems\. Fix them all, then run this again:\n- scene 1: both cards of the compare show the same picture \(document\)/);
+
     const one = spawnSync(process.execPath, [join(dir, 'make-page.mjs'), join(dir, 'one.json')], { encoding: 'utf8', cwd: dir });
     assert.match(one.stdout, /: "How to make a cup of tea", 1 scene, about 0:\d\d\.\n$/);
   });

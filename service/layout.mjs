@@ -9,7 +9,7 @@
 // the same thing. A mend is kept only where the format's own checks (pictureProblems) then find
 // less wrong and nothing new, so whatever cannot be mended so is left as it was, for the checks
 // to answer and the writer to put right. And a price that lost its point ("9.99" said, 999 counted
-// up to) has it put back (pointed).
+// up to) has it put back (pointed). And a whole house stood in a living room goes outdoors (houseIndoors).
 import { W } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
 import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, takenBy, thingWidth } from '../src/stage.js';
@@ -226,8 +226,9 @@ function pointed(scene, move) {
  * Reel `given` (reel.json, parsed) with the slips in where the things of its stages stand mended,
  * where they can be: { raw, steps }. `steps` says what changed, scene by scene: a thing that
  * stepped aside { scene, id, from, to }, one drawn smaller { scene, id, size, was }, a walk
- * sent to another spot { scene, walk (the move's index), id (who walks), from, to }, and a number
- * given its point back { scene, count (the move's index), id (what it is over), from, to }. The reel
+ * sent to another spot { scene, walk (the move's index), id (who walks), from, to }, a number
+ * given its point back { scene, count (the move's index), id (what it is over), from, to }, and a
+ * house taken out of a living room { scene, place, was }. The reel
  * given is not changed; what comes back may still not play, for the checks to say.
  */
 export function laidOut(given) {
@@ -244,6 +245,17 @@ function faulty(raw) {
   const images = isPlain(raw.images) ? Object.keys(raw.images) : [];
   return drawingsProblems(raw.drawings).length > 0 || raw.scenes.some((scene) => isPlain(scene?.picture) && pictureProblems(scene.picture, images, raw.drawings).length > 0);
 }
+
+/** What shows a scene really is a room of the house, whatever else is in it: a boiler or a sofa stands in no field. */
+const FURNITURE = ['armchair', 'bath', 'bed', 'boiler', 'cooker', 'cupboard', 'fridge', 'heater', 'lamp', 'oven', 'radiator', 'router', 'shower', 'sink', 'sofa', 'television', 'toilet', 'tv', 'washing-machine'];
+
+/**
+ * Whether the living room of stage `p` has a whole house standing in it, for "your home" in a bill or a tax: one scene in
+ * six with a house in it was written so (88 of 535, 23 Dec 2026). It goes to the open country ("outside"), where it and what
+ * stands beside it are plain to see: the street's own doors and windows crowd a bill. One up in the air is only thought
+ * of, and stays, as does a room with its furniture in it.
+ */
+export const houseIndoors = (p) => p.place === 'home' && Array.isArray(p.things) && p.things.some((th) => th?.is === 'house' && !th.up) && !p.things.some((th) => FURNITURE.includes(th?.is));
 
 /** laidOut, for where things stand alone. */
 function placedIn(given) {
@@ -264,6 +276,11 @@ function placedIn(given) {
       steps.push({ scene: i + 1, count: n, id: move.on, from: move.to, to });
     });
     p = raw.scenes[i].picture;
+    if (houseIndoors(p) && check({ ...p, place: 'outside' }).length <= check(p).length) {
+      if (raw === given) raw = structuredClone(given);
+      raw.scenes[i].picture = p = { ...raw.scenes[i].picture, place: 'outside' };
+      steps.push({ scene: i + 1, place: 'outside', was: 'home' });
+    }
     const problems = check(p), mend = problems.length ? mended(p, problems, check, drawn, stood) : null;
     if (mend) {
       if (raw === given) raw = structuredClone(given);
@@ -315,6 +332,7 @@ export function roomFor(given, names) {
 
 /** One step laidOut took, in words for the log: with the ids of what moved (`named`), or without them, as the writer's log has it. */
 export function stepInWords(step, { named = true } = {}) {
+  if (step.place !== undefined) return `a house stands ${step.place}, not in a ${step.was}`;
   if (step.count !== undefined) return named ? `counted ${step.id} to ${step.to}, not ${step.from}` : 'a number has its point back';
   if (step.walk !== undefined) return named ? `walked ${step.id} to ${step.to}, not ${step.from}` : `a walk ends ${step.to}, not ${step.from}`;
   if (step.size !== undefined) return named ? `drew ${step.id} ${step.size}, not ${step.was}` : `a ${step.was} thing is drawn ${step.size}`;

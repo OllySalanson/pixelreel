@@ -21,6 +21,7 @@ import { voiceHold } from './money.mjs';
 import { EMERGENCY } from './emergency.mjs';
 import { OWN_CASE, promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
 import { BusyError, byAccent, languageName } from './reels.mjs';
+import { STILL_SO } from './rules.mjs';
 import { TOPICS } from './daybook.mjs';
 import { WATCH } from './site.mjs';
 
@@ -360,7 +361,7 @@ function STAGE_GUIDE() {
     '- A choice: the things side by side, then a tick on the one to choose and a cross on the other.',
     '- Something works, rings or is switched on: pulse it. Something new turns up: arrive. Something goes: leave. Someone goes somewhere: walk.',
     '- Something happens to a thing: show it happening, not a sign for it. It grows or shrinks away, bursts or erupts, catches fire (burn), breaks, shakes, crashes into another, lights up (glow), spins, beats, or lifts off (launch). Rain, snow, leaves or confetti fall; steam or smoke rises. People win or celebrate: cheer.',
-    '- One thing does something to another: two sides fight, someone or something eats, water or tea is poured or runs from a tap (pour), a moon or a planet goes round (orbit), or one thing turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so).',
+    '- One thing does something to another: two sides fight, someone or something eats, water or tea is poured or runs from a tap (pour), a moon or a planet goes round (orbit), or one thing turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so). Where the question is about a thing that changes, show it change, in the scene that says why: "finger" into "wrinkly fingers", or, where only its colour changes, the same thing by each colour, "green banana" into "brown banana", never into itself.',
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
@@ -447,7 +448,7 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
     ] : ['- It is short: 5 to 7 scenes, about 40 seconds in all. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. One idea a scene, in the order a person needs them. Leave out whatever does not change what they understand or do.']),
     '- It sounds like Peter, the narrator: warm, plain, British, a little dry. Short everyday words, written to be said aloud ("It isn\'t." "That\'s it."). No jargon unless the scene explains it.' + (staged ? ' Whole sentences with every small word left in ("the", "a", "and"), as one person tells another over a cup of tea: never clipped notes, and nothing a friend would not say. Each must make sense heard once, by somebody who cannot go back.' : ''),
     '- It opens on a title picture, and ends on what to do next, or the one thing to remember.',
-    `- It is honest: every claim is true to what the person gave you. For money, health or the law, say to check with whoever sent the original.${staged ? ` ${OWN_CASE}` : ''}`,
+    `- It is honest: every claim is true to what the person gave you. For money, health or the law, say to check with whoever sent the original.${staged ? ` ${STILL_SO} ${OWN_CASE}` : ''}`,
     ...(staged ? [`- ${EMERGENCY}`] : []),
     '- It keeps private things private. Anyone with the link can watch, so when you explain someone\'s letter, bill or chat, leave out names, addresses and account or reference numbers unless they ask for them.',
     '- Plain dashes, no emoji.',
