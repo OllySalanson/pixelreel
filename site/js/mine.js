@@ -6,9 +6,11 @@
 // The top half touches no page, so Node can test it.
 import { forgetReel, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
-import { CANNOT_PLAY, haveReel, showOf, waitingFor } from './reels.js';
+import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { createKit, H, W } from '../../src/kit.js';
+
+export { unreached };
 
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
@@ -192,13 +194,6 @@ const NOWHERE = { getItem: () => null, setItem: () => { throw new Error('nowhere
 
 /** The list's storage on this device. */
 export const mineStorage = () => deviceStorage() ?? NOWHERE;
-
-/**
- * What a button that asks the service for something (a reel, a delete) says when the service could not be reached at
- * all (fetch threw). `navigator.onLine` is false only with no network: on a train's or a cafe's
- * wifi with no internet behind it, it is still true, and waiting a minute will not help there.
- */
-export const unreached = (online) => (online === false ? 'You are not online. Check your internet, then try again.' : 'Pixel Reel could not be reached. Check your internet, then try again.');
 
 /**
  * Deletes a reel for good: asks the service, with the key its maker was given, then takes it
