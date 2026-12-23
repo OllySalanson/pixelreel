@@ -222,7 +222,19 @@ come. Here's what it says..."), and now opens on what the bill says. Where the f
 website writes says what the reel will do ("Here's...", "You want to know", "Let's"), or a question's first sentence is
 a question, its writer is told so and asked once to put it right, whether or not it was looked up: it only needs
 rewording, not pages. Where it is thin too it is put right as it goes deeper, in the same turn. The one mended is taken
-only if it wastes less. The log says `try: <id> sent back for time it wastes`.
+only if it wastes less. The log says `try: <id> sent back for time it wastes, or a day it tells wrong`.
+
+**A date with no year is the next one to come** (`service/dates.mjs`, 23 Dec 2026). A school's note given in December, with
+World Book Day on "Thursday 4th March", came back from Muse Ember ending "But remember, those March and February dates have
+already passed": every writer is told to say plainly which of a paper's days have gone, and was not told what a date with no
+year means. Now it is (`NO_YEAR`), beside what day it is today: with any paper, a photo of one too, and with a question or a
+page that names such a date. It has gone only if it was in the last few weeks, as a bill's has that was due on 3 December,
+or if the paper shows so: it says so itself, or has a full date of its own, which its other dates go by.
+
+And a reel that still says so goes back to its writer once, in the turn above (`goneTooSoon`). It asks nothing of anybody: it
+reads the dates the reel names, and the words it was made from where there are any, and works out the next of each. A weekday
+settles the year, as 4 March is a Thursday in 2027 only. It speaks up only where every day meant is nearer ahead than behind, and
+no year is named anywhere. Of 890 reels made that day, it questioned that one.
 
 **Nor does a question's answer come round again**, and the comparison is not a scene of its own (18 Dec 2026). Of 25
 reels Muse Ember wrote, 15 had a scene starting "It is like..." or "Think of...", nearly always scene 5 or 6, and the
@@ -1529,6 +1541,9 @@ How it is kept safe:
   mended the same way as it is read (`Reels.reel`), for its page, its picture and its video,
   with nothing written: three made on 11 Dec 2026, by a service from before a walk could not end
   where something stands, were ready but would not play once the player held them to that.
+  A scene in it about snow, a storm, rain or night is played in that weather too (`weathered` in
+  `service/bank.mjs`, 23 Dec 2026), and the reel kept stays as it was made. A picture or a video
+  drawn before then keeps the weather it was drawn with.
   Two such mends, as the writer wrote each scene and as the service mended it:
 
   ![Two scenes as the writer wrote them, and as the service mended them](laid-out.png)
@@ -1720,10 +1735,10 @@ allows that).
 
 ## Things to try, kept ready
 
-The home page offers 109 things to try under the box (`TRY_ONE` and `TRY_MORE` in
+The home page offers 93 things to try under the box (`TRY_ONE` and `TRY_MORE` in
 `service/site.mjs`, which says what makes a good one), four at a time, or two on a phone: the
-reels whose pictures show the answer first, the weak last. Eight more are kept ready and not
-offered (`TRY_KEPT`), as their pictures work against their answers.
+reels whose pictures show the answer first, the fair after them. Twenty-four more are kept ready
+and not offered (`TRY_KEPT`), as their pictures work against their answers.
 Pressing one used to cost what anything typed costs: Claude wrote it and Peter recorded it,
 half a minute's wait and a few cents, the same reel for every visitor. Now
 (`service/saved.mjs`):
@@ -1792,8 +1807,8 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   stays in the store but is given to nobody (`Saved.givable`), so the same words typed are written
   afresh, as anything typed is. One whose words are right and whose pictures work against its answer
   goes to `TRY_KEPT`: not offered, but still given to whoever asks it, at no cost. All 117 were
-  watched on 23 Dec 2026, a picture of each scene: 52 good, 41 fair and 24 weak, of which eight went
-  there and the rest are offered last.
+  watched on 23 Dec 2026, a picture of each scene: 52 good, 41 fair and 24 weak, and
+  the weak went there.
 - **Never over and over.** Each run of `npm run ready -- make` makes each thing to try at most
   once, and stops once a call takes the login's week past 90%, or the share `--weekly` names. A day's makings are counted in
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
@@ -2801,8 +2816,8 @@ reel on hard questions about those; and it left the scams wrong, as the writer h
 **An emergency, before any reel.** A writer judges what somebody typed (below), but only where there is a reel to write. So the browser looks at
 the words too (`urgentIn` in `site/js/urgent.js`), by plain rules for the same NHS signs, as somebody stops typing and at the press: before any
 limit, on a full day, a paused site or with no internet, and free. It says to call 999 or go to A&E in the box, and over the reel on its own page,
-with the visitor's own country's number where that is certain. It never stops a reel or puts one off, and the sign-up panel never opens over it
-until the next press. Nothing typed is kept, sent or counted for it: the reel's page is told only the reel's id and the kind, in the tab's own
+with the visitor's own country's number where that is certain. It never stops a reel or puts one off, and the sign-up panel, which covers
+a phone, opens over it only once the same words are pressed again. Nothing typed is kept, sent or counted for it: the reel's page is told only the reel's id and the kind, in the tab's own
 storage. Where somebody is ill or hurt and the rules cannot tell how badly, a gentler line comes only once no reel can be made, as no writer will
 look. The rules are English only.
 

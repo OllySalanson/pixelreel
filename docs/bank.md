@@ -296,7 +296,8 @@ the study of real questions, 2,730 of the places wished for were ones there alre
 name nothing was found by; a place may have 14 other words, not a thing's 8, as they go in no
 prompt.
 
-A scene stands in the weather it is about (`service/weather.mjs`, as the places are filled in).
+A scene stands in the weather it is about (`service/weather.mjs`, as the places are filled in,
+and as a reel made before is played, `weathered`).
 The player's own open air is always a fine day, so penguins stood on green hills and a storm
 was counted in sunshine. Where a scene in `outside`, `park` or `street` has snow, cold, a
 storm, rain or night in its title, caption, things or moves, it goes to `snowfield`,

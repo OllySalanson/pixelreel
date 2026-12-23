@@ -4301,12 +4301,12 @@ describe('the box', () => {
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
-    assert.ok(ones.length >= 100, `over a hundred, so the arrow round keeps bringing up others: ${ones.length}`);
+    assert.ok(ones.length >= 90, `ninety or more, so the arrow round keeps bringing up others: ${ones.length}`);
     assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
     assert.equal(TRY_ONE.length, 4, 'the four a computer shows first');
-    // every ready reel was watched on 23 Dec 2026, and eight had pictures against their own answers: penguins on ice in
+    // every ready reel was watched on 23 Dec 2026, and twenty-four had pictures against their own answers: penguins on ice in
     // sunshine, a chameleon that never changes colour. They are offered to nobody, and kept ready for whoever asks (saved.test.js)
-    assert.equal(TRY_KEPT.length, 8);
+    assert.equal(TRY_KEPT.length, 24);
     for (const words of TRY_KEPT) assert.equal(ones.some((one) => keyOf(one) === keyOf(words)), false, `not offered: ${words}`);
     for (const words of ones) {
       assert.ok(words.length <= 45 && /^[A-Z].*\?$/.test(words), `a short question: ${words}`);

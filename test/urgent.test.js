@@ -100,8 +100,8 @@ describe('where the line is said', () => {
     assert.match(notes, /if \(!words && !busy\) lookNow\(\);\n {4}else looking = setTimeout\(\(\) => \{ if \(!busy\) lookNow\(\); \}, URGENT_MS\);/, 'and holds it still while the reel is asked for');
   });
 
-  it('never has the account panel open over a line only just said', () => {
-    assert.match(notes, /const covered = err\.signUp && \(seen \|\| !told \|\| told === 'unsure'\);\n {6}if \(covered\) door\?\.signUp\(/);
+  it('has the account panel, which covers a phone, open over an emergency only once the same words are pressed again', () => {
+    assert.match(notes, /const covered = err\.signUp && \(!kind \|\| kind === 'unsure' \|\| pressedOver === box\.value\);\n {6}pressedOver = box\.value;\n {6}if \(covered\) door\?\.signUp\(/);
   });
 
   it('is over the reel on its own page too, and never stops one', () => {
