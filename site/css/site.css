@@ -674,6 +674,14 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
 .reel.is-full .reel-change-row { display: none; }
 .reel-change-says { flex: 1 0 100%; margin-bottom: var(--under); text-wrap: balance; font-size: 1.0625rem; line-height: 1.4; font-weight: 700; color: var(--gold); }
 .reel-change-says:empty { display: none; }
+/* on a computer what it says shares the keys' line, where the pencil stands without its words meanwhile: a line of its own made the player too tall for a
+   1366 x 768 laptop's page, about 650, and the box fell from beside the reel to a screen further down as a line was changed (23 Dec 2026) */
+@media (min-width: 62rem) and (orientation: landscape) {
+  html:not([data-short]) .reel-change-row.is-told { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.625rem; }
+  html:not([data-short]) .is-told > .reel-change-says { grid-area: 1 / 2; align-self: center; margin: 0; padding-block: 0.3rem; font-size: 1rem; line-height: 1.35; }
+  html:not([data-short]) .is-told > .reel-putback { grid-area: 1 / 3; }
+  html:not([data-short]) .is-told > .reel-change > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 .reel-change, .reel-putback { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tall); padding: 0.25rem 0; font: 700 1.0625rem/1.2 var(--font); color: var(--mist); background: none; border: 0; cursor: pointer; }
 .reel-pencil { width: 1.25rem; height: 1.25rem; flex: none; fill: var(--gold); shape-rendering: crispEdges; }
 .reel.is-changing .reel-change-row, .reel.is-changing .reel-keys, .reel.is-changing .reel-words { display: none; }

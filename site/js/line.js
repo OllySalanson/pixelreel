@@ -133,6 +133,7 @@ export function startLines({ player, id, key, raw, local }) {
     back.hidden = at === null || !was.has(at);
     const words = told?.at === at ? told.words : '';
     if (says.textContent !== words) says.textContent = words;
+    row.classList.toggle('is-told', words !== '');
   };
 
   /** Sends `say` for scene `at`, and plays it once it is so. Throws an Error with words for the page. */
