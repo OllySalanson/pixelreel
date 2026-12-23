@@ -5,7 +5,7 @@
 // for (printOf in saved.mjs).
 import { createBank, keptBank, readTwoMeanings } from './bank.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
-import { SearchAllowance } from './limits.mjs';
+import { limitSet, SearchAllowance } from './limits.mjs';
 import { DAY } from './tally.mjs';
 
 /**
@@ -43,8 +43,11 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       // a stage the critic moves to one of the bank's places is handed that place, as the writer's are, and a thing
       // it swaps for one of the right kind the bank's picture of it, or a plain card (the wrong kind is never kept)
       const filled = async (raw) => (await bank.fill(raw, { chosen: true })).raw;
-      critic = createCritic({ ...asks('critic'), spend, counter: counter('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay: Number(env.PIXELREEL_CRITIC_PER_DAY) || 100, filled, bank, log });
-      log(`the critic looks at every reel's pictures, at most ${Number(env.PIXELREEL_CRITIC_PER_DAY) || 100} a day`);
+      const perDay = limitSet(env, 'PIXELREEL_CRITIC_PER_DAY', 100, log);
+      // its free checks look a label up in the bank's own pictures (`banked`), whose find answers at once: the kept bank's is a promise, which
+      // was read as a picture with no name, so that nearly every look failed before it began, unsaid (21 to 23 Dec 2026)
+      critic = createCritic({ ...asks('critic'), spend, counter: counter('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay, filled, bank: banked, log });
+      log(`the critic looks at every reel's pictures, at most ${perDay} a day`);
     } catch (err) {
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
@@ -57,7 +60,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
     try {
       const { createSwapper } = await import('./swap.mjs');
       const { chooserNames } = await import('./hints.mjs'), { picturesThere } = await import('./picker.mjs');
-      const perDay = Number(env.PIXELREEL_SWAP_PER_DAY) || 1000;
+      const perDay = limitSet(env, 'PIXELREEL_SWAP_PER_DAY', 1000, log);
       // every picture's name and what it shows, worked out again only as the bank grows
       let size = -1, all = [], shows = new Map();
       const there = () => {
@@ -85,7 +88,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
   if (bank && env.PIXELREEL_DRAW === '1') {
     try {
       const { createDrawer } = await import('./drawer.mjs');
-      const perDay = Number(env.PIXELREEL_DRAW_PER_DAY) || 200;
+      const perDay = limitSet(env, 'PIXELREEL_DRAW_PER_DAY', 200, log);
       // what the bank's lists say of a thing (what it is, and the words that name it) tells the drawer what to draw, and whether it was known
       drawer = createDrawer({ ...asks('drawer'), spend, counter: counter('drawer'), model: env.PIXELREEL_DRAW_MODEL || undefined, perDay, listed: bank.named, log });
       log(`a picture the bank lacks is drawn while Peter records, at most ${perDay} a day (PIXELREEL_DRAW=1)`);
@@ -97,7 +100,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
   if (bank && env.PIXELREEL_MATCH !== '0') {
     try {
       const { createMatcher } = await import('./match.mjs');
-      const perDay = Number(env.PIXELREEL_MATCH_PER_DAY) || 1000;
+      const perDay = limitSet(env, 'PIXELREEL_MATCH_PER_DAY', 1000, log);
       matcher = createMatcher({ ...asks('matcher'), spend, counter: counter('matcher'), model: env.PIXELREEL_MATCH_MODEL || undefined, perDay, log });
       log(`a thing the bank lacks is first matched to a picture there is, at most ${perDay} reels a day`);
     } catch (err) {
@@ -108,7 +111,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
   if (matcher && !drawer && env.PIXELREEL_PICK !== '0') {
     try {
       const { createPicker, picturesThere } = await import('./picker.mjs');
-      const perDay = Number(env.PIXELREEL_PICK_PER_DAY) || 1000;
+      const perDay = limitSet(env, 'PIXELREEL_PICK_PER_DAY', 1000, log);
       picker = createPicker({ ...asks('picker'), spend, counter: counter('picker'), model: env.PIXELREEL_PICK_MODEL || undefined, pictures: () => picturesThere(bank.things()), perDay, log });
       log(`a thing the bank lacks may stand as a picture there is that is fair enough, at most ${perDay} reels a day; nothing is drawn while a visitor waits`);
     } catch (err) {
@@ -118,7 +121,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
   // Make it right here: off unless asked for, because each reel it writes is paid for
   let writer = null;
   // each search is paid for (about a cent), so everyone's together are capped in a day; 0 turns searching off
-  const searchesPerDay = /^\d+$/.test(env.PIXELREEL_SEARCHES_PER_DAY ?? '') ? Number(env.PIXELREEL_SEARCHES_PER_DAY) : 100;
+  const searchesPerDay = limitSet(env, 'PIXELREEL_SEARCHES_PER_DAY', 100, log);
   if (env.PIXELREEL_TRY === '1') {
     try {
       const { createWriter, eitherWriter } = await import('./writer.mjs');
@@ -141,7 +144,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
   if (writer && env.PIXELREEL_FACTS !== '0') {
     try {
       const { createFactCheck } = await import('./facts.mjs');
-      const perDay = Number(env.PIXELREEL_FACTS_PER_DAY) || 1000;
+      const perDay = limitSet(env, 'PIXELREEL_FACTS_PER_DAY', 1000, log);
       facts = createFactCheck({ ...asks('facts'), perDay, spend, counter: counter('facts'), log });
       log(`the facts of every reel the website writes are checked, at most ${perDay} a day, and none unchecked is kept for anybody else`);
     } catch (err) {
@@ -168,7 +171,7 @@ export async function writerHints(env, { bank, asks = () => ({}), spend = () => 
   let choose = null;
   if (env.PIXELREEL_HINTS !== 'lookup') {
     try {
-      const perDay = Number(env.PIXELREEL_HINTS_PER_DAY) || 1000;
+      const perDay = limitSet(env, 'PIXELREEL_HINTS_PER_DAY', 1000, log);
       let names = null, size = -1;
       // the same names, to the byte, while the bank is the same, so that they are kept to hand
       const there = () => { if (bank.size !== size) { size = bank.size; names = chooserNames(bank.things()); } return names; };

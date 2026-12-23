@@ -124,7 +124,10 @@ sure: no Claude is asked, so it works while Claude is away.
 - The look that puts wrong pictures right (`service/swap.mjs`) never takes away a picture the
   narrator names, but for another thing its word means here. What it or the critic chose is
   not asked again (`chosen` in `fill`).
-- The writer's free hints ask it too, of the dozen words either side (`createLookUp`).
+- The writer's free hints ask it too, of the dozen words either side (`createLookUp`). And several words that mean two
+  things (`bank/two-meanings.jsonl`: "green light") bring the writer no picture of one meaning alone, by the lookup or by
+  Claude Haiku's choice, unless the words say that one (`oneMeaning`): the green light in The Great Gatsby is no traffic
+  light, and a police car's blue light is still its own. Telling Claude Haiku so instead made it worse (23 Dec 2026).
 
 23 Dec 2026: a tutor's "Year 8 pupil" was a giant eyeball in four reels out of four, a web
 page's "Get new link" button one off a shirt, and a roundabout's exit a fire door. The first
@@ -292,6 +295,28 @@ bank has no place for may be another name for one of the player's own ("classroo
 the study of real questions, 2,730 of the places wished for were ones there already, under a
 name nothing was found by; a place may have 14 other words, not a thing's 8, as they go in no
 prompt.
+
+A thing that changes into itself in another colour is its own drawing with its colours changed
+(`service/tint.mjs`, 23 Dec 2026), made in the reel's own drawings for nothing. Writers name one plainly ("leaf" into
+"yellow leaf", "banana" into "brown banana"), and the bank has no yellow leaf, so the matcher gave the leaf back and it
+turned into what it was: of the 18 reels written for six questions about a thing that changes, 8 asked for one this way. The colour is
+the one in the name, or in the label it has from then on. The letters of the colour there is most of
+take the new one, with its shades; the outline, a stalk or the branch a chameleon is on stay. The thing is that colour wherever else the
+reel names it so. A picture of its own ("rusty nail") comes first, and nobody is painted. Nothing in the player or
+the format is new, so such a reel plays anywhere.
+
+A scene stands in the weather it is about (`service/weather.mjs`, as the places are filled in,
+and as a reel made before is played, `weathered`).
+The player's own open air is always a fine day, so penguins stood on green hills and a storm
+was counted in sunshine. Where a scene in `outside`, `park` or `street` has snow, cold, a
+storm, rain or night in its title, caption, things or moves, it goes to `snowfield`,
+`snowy-forest`, `snowy-street`, `moorland` (a grey sky) or `night`. One with the sun, somewhere
+hot or a rainbow in it stays, as does any setting chosen for itself; what is only said does
+not count. A scene that names no weather has what its reel's title is about. The bank has no street under a grey sky, so rain on the `street` stays there. In a
+room, rain with nothing to fall from runs from the first thing in it, and snow does not fall.
+Of 9,218 scenes from tests, 127 stood in a fine day with a word of weather in them. This moved
+61 of those, and 6 more by their reel's title; most of the rest are right as they are, such as
+a rainbow (23 Dec 2026).
 
 Places go in as every picture does (below), with a brief of their own (`brief --group
 places`) and one more sheet, `sheet tray.jsonl --staged`, that shows each place as a scene

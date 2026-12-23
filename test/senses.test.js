@@ -37,6 +37,9 @@ describe('a word with two meanings', () => {
       ['bank', 'The bank lends you the money.', 'bank'],
       ['chips', 'Nvidia designs the chips inside the computer.', 'microchip'],
       ['chips', 'We had chips on the pier.', 'chips'],
+      // 23 Dec 2026: a stained carpet stood rolled up in every scene of two reels about spilt wine
+      ['carpet', 'Red wine on the carpet? Blot it, do not rub.', 'rug'],
+      ['carpet', 'The fitter cuts the carpet to the shape of the room.', 'carpet-roll'],
       ['seal', 'The king pressed his seal into hot wax.', 'wax-seal'],
       ['seal', 'A seal can hold its breath for half an hour.', 'seal'],
       ['mole', 'Show the doctor a mole on your skin that changes.', 'skin-mole'],

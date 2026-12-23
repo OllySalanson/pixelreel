@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { staticFile } from '../service/static.mjs';
@@ -796,7 +796,7 @@ describe('making a reel starts on the home page', () => {
     // reel the box asks more already
     const home = notesHtml(true, { shown: true });
     assert.match(home, /<h2 class="mynotes-title" id="mynotes-title">Make a reel<\/h2>\n {2}<form/, 'the heading as it was');
-    assert.match(home, /<\/form>\n {2}<label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"><\/span><span>Ask more about <span class="whole" id="mynotes-more-name"><\/span><\/span><\/label>\n {2}<p class="mynotes-says"/);
+    assert.match(home, /<\/form>\n {2}<div class="urgent" id="mynotes-urgent" role="alert" hidden><\/div>\n {2}<label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"><\/span><span>Ask more about <span class="whole" id="mynotes-more-name"><\/span><\/span><\/label>\n {2}<p class="mynotes-says"/);
     assert.equal(MORE_SAYS, 'Ask more about');
     assert.doesNotMatch(notesHtml(false, { shown: true }), /mynotes-more/);
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
@@ -826,7 +826,7 @@ describe('making a reel starts on the home page', () => {
     assert.doesNotMatch(notesHtml(true, { shown: true }), /watch-again|mynotes-own/, 'none on the home page');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\nhtml:not\(\[data-made\]\) :is\(#watch-again, \.mynotes-mine\), html\[data-made\] :is\(#own, \.mynotes-own\) \{ display: none !important; \}/, 'as boot.js says, before the page is drawn, who is looking');
-    assert.match(notesHtml(false, { shown: true }), /<\/form>\n {2}<p class="mynotes-says" id="mynotes-says"[\s\S]*id="watch-again"/, 'under what the box says, beside a player as under it');
+    assert.match(notesHtml(false, { shown: true }), /<\/form>\n {2}<div class="urgent" id="mynotes-urgent" role="alert" hidden><\/div>\n {2}<p class="mynotes-says" id="mynotes-says"[\s\S]*id="watch-again"/, 'under what the box says, beside a player as under it');
     // whoever was sent it makes one of their own there, as on the home page, and the end's Make your own now leads to it
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), notes = readFileSync(root('site/js/notes.js'), 'utf8');
     assert.match(watch, /const notes = holder\.dataset\.here !== 'on' \? null : maker \? startNotes\(id\) : startOwn\(\);/);
@@ -1072,7 +1072,7 @@ describe('waiting for a reel that is being made', () => {
     // "Claude is reading it and writing the scenes. This takes about half a minute." took three lines at 390, at every setting, and the next words two
     const said = waitingWords('Charles');
     assert.deepEqual(said, [
-      'Writing\u00a0it: about half a minute.', 'Writing\u00a0it: 12\u00a0scenes so far.', 'It is written. Pixel\u00a0Reel adds Charles’s voice next.', 'It is written. 12\u00a0reels get their voice first.',
+      'Writing\u00a0it: about half a minute.', 'Writing\u00a0it: 12\u00a0scenes so far.', 'It is written. Pixel\u00a0Reel adds Charles’s voice next.', 'It is written. 12\u00a0reels get their voice first.', 'It is written. 12\u00a0reels go first: about 12\u00a0minutes.',
       'Pixel\u00a0Reel is adding Charles’s voice: scene 12 of 12.', 'Pixel\u00a0Reel is adding Charles’s voice. Not long now.', 'Drawing 12\u00a0pictures for it. Not long now.', 'Trying to reach Pixel\u00a0Reel. One moment.'
     ]);
     assert.ok(said.every((words) => words.length <= 53), 'each about as long as "Pixel Reel is adding Charles\'s voice: scene 12 of 12.", with no room for "Not long now."');
@@ -1085,7 +1085,7 @@ describe('waiting for a reel that is being made', () => {
     // the count of scenes keeps room without its "Not long now.", which is said only where it fits (watch.js): each sentence
     // kept whole, it took three lines at 1366 x 650 and 320 x 700, a line more than a reel keeps, and everything under the
     // picture went up 31 pixels as the reel began (flow round, 16 Dec 2026)
-    assert.equal(told[4], 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.');
+    assert.equal(told[5], 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.');
     assert.deepEqual(waitingFor({ state: 'recording', lines: 12, recorded: 11 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.', part: 0.5 + 0.5 * 11 / 12 });
     // and in how many seconds it may be played, where the service can say: "Not long now." alone left a fresh marker
     // wanting a time (flow round 1216c); the count where it would take a line more
@@ -1127,7 +1127,7 @@ describe('waiting for a reel that is being made', () => {
     // round P2 on a phone, at 390: "Claude is writing / it: 3 scenes so far.", and under the made reel "...can watch. It / is deleted on 8 January."
     const glued = [...waitingWords('Charles'), ...waitingWords(), waitingFor({ state: 'writing', written: 1 }).words, waitingFor({ state: 'queued', ahead: 1 }).words, waitingFor({ state: 'recording', drawing: 1 }).words, READY, ROOM, STILL]
       .flatMap((words) => words.match(/\S*\u00a0\S*(?:\u00a0\S*)*/g) ?? []);
-    assert.deepEqual([...new Set(glued)].sort(), ['12\u00a0pictures', '12\u00a0reels', '12\u00a0scenes', 'One\u00a0reel', 'It\u00a0plays', 'Pixel\u00a0Reel', 'Pixel\u00a0Reel.', 'one\u00a0picture', 'one\u00a0scene', 'the\u00a0voice', 'the\u00a0voice.', 'the\u00a0voice:', 'Writing\u00a0it:'].sort());
+    assert.deepEqual([...new Set(glued)].sort(), ['12\u00a0minutes.', '12\u00a0pictures', '12\u00a0reels', '12\u00a0scenes', 'One\u00a0reel', 'It\u00a0plays', 'Pixel\u00a0Reel', 'Pixel\u00a0Reel.', 'one\u00a0picture', 'one\u00a0scene', 'the\u00a0voice', 'the\u00a0voice.', 'the\u00a0voice:', 'Writing\u00a0it:'].sort());
     // each short enough for a line at the biggest letters on the narrowest phone
     assert.ok(glued.every((words) => words.length <= 13), glued.join(', '));
     assert.equal(waitingFor({ state: 'queued' }).words, 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.');
@@ -1383,6 +1383,9 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.', part: 0.5 });
     assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel gets its voice first.');
     assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels get their voice first.');
+    // and for how long, where the last few reels say: the last of 47 waited half an hour, told only how many (launch day F10)
+    assert.equal(waitingFor({ state: 'queued', ahead: 47, readyIn: 1810 }).words, 'It is written. 47\u00a0reels go first: about 30\u00a0minutes.');
+    assert.equal(waitingFor({ state: 'queued', ahead: 1, readyIn: 33 }).words, 'It is written. One\u00a0reel goes first: about 35\u00a0seconds.');
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 0 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6.', part: 0.5 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 3 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6.', part: 0.75 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 9 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6.', part: 1 }, 'never past the last scene');
@@ -1614,18 +1617,18 @@ describe('passing a reel on', () => {
     assert.match(css, /\n\.foot-says\[data-room\]::before \{ content: attr\(data-room\); visibility: hidden; font-weight: 700; \}/);
   });
 
-  it('gives what Keep says under a made reel one place whatever is said, beside the buttons where there is room, straight under Keep where they go one under the other', () => {
+  it('gives what Keep says under a made reel one place whatever is said, beside the buttons where there is room, under them all where they go one under the other', () => {
     // round 149, Maureen, with Chrome's letters at Very large: the buttons one under the other, Now paste the link came 250
     // pixels under Send, past the foot of the screen; and a short line sat beside the last button where it fitted, a long one
     // under them, so Keep moved Too much to take in? 35 pixels down in OpenDyslexic at 1280 x 800, and taking it off 57 up.
-    // The room is Keep's, so on a phone it is under Keep: between Send and Keep it was an empty band (usability test, 12 Dec 2026)
     const css = readFileSync(root('site/css/site.css'), 'utf8'), row = '\\.watch-foot > \\.row:has\\(> \\.foot-says\\)';
     // round U5, Dev and Maureen at 1280 x 800: on a row of its own, Saved in Your reels was under the foot of the screen
     assert.match(css, /\n\.watch-foot > \.row > \.foot-says \{ flex: 1 1 18rem; min-width: 0; \}/, 'its width its own, never its words\'');
-    const stacked = css.match(/\n@container \(width < 40rem\) \{\n( {2}\.watch-foot > [^\n]+\n)+\}/)?.[0] ?? '';
-    assert.match(stacked, new RegExp(`${row} > :is\\(#watch-retry, \\[data-send\\], \\[data-website\\]\\) \\{ order: -1; \\}`), 'Send first, and Put it on my website after it');
-    assert.match(stacked, new RegExp(`${row} > \\.foot-says \\{ order: 1; \\}`), 'and what Keep says after Keep');
-    assert.doesNotMatch(stacked, new RegExp(`${row} > \\* \\{`), 'Keep in its own place, between them');
+    // Save comes before Put it on my website, for everybody the second button though few have a website (23 Dec 2026), and the
+    // room after both: between two buttons it was an empty band on a phone
+    const page = readFileSync(root('site/pages/reel.html'), 'utf8'), at = ['data-send-it', 'id="watch-keep"', 'data-website=', 'class="foot-says"'].map((one) => page.indexOf(one));
+    assert.ok(at.every((one, i) => one > (at[i - 1] ?? 0)), `Send it, Save, Put it on my website, then what Save says: ${at}`);
+    assert.doesNotMatch(css, new RegExp(`${row}[^{]*\\{ order:`), 'and on a phone in the same order, which the keyboard goes by too');
     assert.doesNotMatch(readFileSync(root('site/pages/watch.html'), 'utf8'), /id="watch-keep-says"/, 'not an example\'s Send, alone in its row, its words beside it where they fit');
   });
 
@@ -2779,6 +2782,19 @@ describe('who reads', () => {
     assert.doesNotMatch(peter.scenes.map((scene) => `${scene.title} ${scene.caption} ${scene.say}`).join(' '), /there's only me|one voice|every pixel reel/i);
   });
 
+  it('says on the press kit who reads and how long the wait is, as the box and the wait themselves do (23 Dec 2026)', () => {
+    // the live press kit said Peter, and as long as the reel itself, with Imogen's name on the box and a reel ready in 11 seconds
+    const fact = (page, name) => new RegExp(`<dt>${name}</dt><dd>(.*?)</dd>`).exec(page)?.[1];
+    const press = sitePage('press', 'https://reels.example', { narrators: ['imogen', 'hugh'], usual: 'imogen', values: { here: 'on' } });
+    assert.equal(fact(press, 'The voice'), 'Imogen, unless you choose another narrator. All are computer voices: <a href="/credits">the credits</a> say whose. Pixel Reel cannot be made to copy anyone else\'s voice.');
+    assert.match(fact(html.press, 'The voice'), /^Peter reads every reel\. All are computer voices, modelled on recordings that are free for anyone to use: /);
+    const wait = 'About half a minute.';
+    assert.ok(readFileSync(root('site/js/reels.js'), 'utf8').includes(wait.slice(1, -1)), 'the wait says it too');
+    assert.equal(fact(press, 'How long it takes'), wait);
+    assert.ok(sitePage('how', 'https://reels.example', { values: { here: 'on' } }).includes(`<summary>How long does it take?</summary>\n        <p>${wait}</p>`));
+    assert.match(plain, /<summary>How long does it take\?<\/summary>\s*<p>About as long as the reel itself\. So, a minute or two\.<\/p>/, 'where Claude writes it in a chat');
+  });
+
   it('puts Imogen first, chosen, where Speechify\'s voices read, and Peter last', () => {
     const imogen = narratorsHtml(['imogen', 'benjamin', 'wren'], 'imogen');
     assert.deepEqual([...imogen.matchAll(/name="narrator-british" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'benjamin', 'wren', 'peter']);
@@ -3910,8 +3926,8 @@ describe('what the box says', () => {
     // alone at the top of the home page, with nothing beside it, it is said under the box, over the things to try
     assert.match(css, /\n\.mynotes\[data-first\] > \* \{ order: 0; \}\n/);
     // under the player (a phone) it is still said under the box: the panel grows downwards there, and the words are read in that order
-    // (with Ask more about between them, where it is offered: it belongs to the box)
-    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*(?:<label class="mynotes-more"[^\n]*<\/label>\s*)?<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
+    // (with an emergency first, urgent.js, and Ask more about between them, where it is offered: it belongs to the box)
+    assert.match(notesHtml(true), /<button class="btn btn-gold mynotes-make"[^>]*>Make it<\/button>\s*<\/div>\s*<input id="mynotes-files"[^>]*>\s*<\/form>\s*<div class="urgent"[^>]*><\/div>\s*(?:<label class="mynotes-more"[^\n]*<\/label>\s*)?<p class="mynotes-says" id="mynotes-says" role="status"><\/p>/);
   });
 
   it('has its button at the end of the box\'s row of keys, small, with room for its edge and lip inside the frame', () => {
@@ -4285,9 +4301,13 @@ describe('the box', () => {
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note>([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
-    assert.ok(ones.length >= 100, `over a hundred, so the arrow round keeps bringing up others: ${ones.length}`);
+    assert.ok(ones.length >= 90, `ninety or more, so the arrow round keeps bringing up others: ${ones.length}`);
     assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
     assert.equal(TRY_ONE.length, 4, 'the four a computer shows first');
+    // every ready reel was watched on 23 Dec 2026, and twenty-four had pictures against their own answers: penguins on ice in
+    // sunshine, a chameleon that never changes colour. They are offered to nobody, and kept ready for whoever asks (saved.test.js)
+    assert.equal(TRY_KEPT.length, 24);
+    for (const words of TRY_KEPT) assert.equal(ones.some((one) => keyOf(one) === keyOf(words)), false, `not offered: ${words}`);
     for (const words of ones) {
       assert.ok(words.length <= 45 && /^[A-Z].*\?$/.test(words), `a short question: ${words}`);
       assert.ok(timeless(words), `as true next year: ${words}`);

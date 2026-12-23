@@ -22,9 +22,10 @@ const moment = () => new Promise((ok) => setTimeout(ok, 30));
 function rush(options = {}) {
   const reading = [], drawing = [], gates = new Map(), store = options.store ?? new DiskStore(mkdtempSync(join(tmp, 'store-')));
   const gate = (key) => { if (!gates.has(key)) { let open; const shut = new Promise((ok) => { open = ok; }); gates.set(key, { open, shut }); } return gates.get(key); };
-  const record = async (dir, _log, _onLine, { voice = null } = {}) => {
+  const record = async (dir, _log, _onLine, { voice = null, onAway = () => {} } = {}) => {
     const title = titleIn(dir);
     reading.push(title);
+    if (voice?.engine === 'speechify' && options.refused?.(title)) onAway({ account: true });
     await gate(`voice ${title}`).shut;
     mkdirSync(join(dir, 'audio'), { recursive: true });
     writeFileSync(join(dir, 'audio', 'clip0.mp3'), 'ID3');
@@ -172,6 +173,48 @@ describe('a rush of visitors', () => {
     now += 1;
     read('C', 'D');
     draw('A', 'B', 'C', 'D');
+    await reels.idle();
+  });
+
+  it('lines reels up for Peter the moment Speechify turns its account away, not once he has read one', async () => {
+    // its letters gone for the month: until Peter had read a whole reel the rest were still lined up for Speechify, three begun
+    // at once on his one voice, and 60 let in to wait where he has 20 (launch day F10, 23 Dec 2026)
+    let now = Date.parse('2026-12-23T12:00:00Z'), gone = true;
+    const { reels, reading, read } = rush({ now: () => now, refused: () => gone, fails: () => gone, videoAfterVoice: false, maxQueue: 2 });
+    await reels.create(reelOf('A'));
+    await soon(() => reading.includes('A'));
+    const b = await reels.create(reelOf('B')), c = await reels.create(reelOf('C'));
+    await moment();
+    assert.deepEqual(reading, ['A'], 'Peter reads one at a time');
+    assert.deepEqual([reels.progress(b.id), reels.progress(c.id)], [{ ahead: 1 }, { ahead: 2 }], 'nobody knows how long yet');
+    await assert.rejects(reels.create(reelOf('D')), (err) => err instanceof BusyError && err.message === 'Pixel Reel is busy recording other reels. Try again in a few minutes.', 'as many wait as Peter gets through');
+    now += 14 * 60_000;
+    assert.equal(reels.slotOf({ kind: 'voice', narrator: 'imogen' }), 'here', 'not tried by three at once again in a minute');
+    // each is still asked of Speechify first, so the first it reads brings it back
+    gone = false;
+    read('A', 'B', 'C');
+    await reels.idle();
+    assert.equal(reels.slotOf({ kind: 'voice', narrator: 'imogen' }), 'away');
+  });
+
+  it('says how long the line will take, once a few reels have been read, and when to come back to somebody turned away', async () => {
+    let now = Date.parse('2026-12-23T12:00:00Z');
+    const { reels, reading, read } = rush({ now: () => now, narrators: ['peter'], usual: null, videoAfterVoice: false, maxQueue: 12 });
+    const made = {}, names = Array.from({ length: 13 }, (_, i) => `R${i}`);
+    for (const name of names) made[name] = await reels.create(reelOf(name));
+    for (const [i, name] of names.slice(0, 3).entries()) {
+      await soon(() => reading.includes(name));
+      assert.equal(reels.progress(made.R12.id).readyIn, undefined, `not by ${i} alone`);
+      now += [80, 50, 50][i] * 1000;
+      read(name);
+      await soon(async () => (await reels.status(made[name].id)).state === 'ready');
+    }
+    await soon(() => reading.includes('R3'));
+    assert.deepEqual([reels.progress(made.R4.id), reels.progress(made.R12.id)], [{ ahead: 1, readyIn: 60 }, { ahead: 9, readyIn: 540 }], 'a minute each, as the last three took');
+    for (let i = 0; i < 3; i++) await reels.create(reelOf(`S${i}`));
+    reels.maxQueue = 8;   // twelve wait where eight may
+    await assert.rejects(reels.create(reelOf('Late')), (err) => err instanceof BusyError && err.message === 'Pixel Reel is busy recording other reels. Try again in about 5 minutes.');
+    read(...names, 'S0', 'S1', 'S2');
     await reels.idle();
   });
 

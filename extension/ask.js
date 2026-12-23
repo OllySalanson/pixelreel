@@ -11,12 +11,19 @@ export const SAYS = {
   ownFile: 'This is a file on your computer, so Pixel Reel cannot see it. Give it to the box on the Pixel Reel website instead.',
   ownNetwork: 'This page is only on your own network, so Pixel Reel cannot read it. Try a page on the internet.',
   tooLong: 'That address is too long for Pixel Reel. Try the page it came from.',
+  onSite: 'Make this one on the Pixel Reel website.',
   offline: 'That did not work. Check your internet, then try again.',
   failed: 'That did not work. Try again in a minute.'
 };
 
 /** The box on the home page, which takes a file (a PDF or a photo) that the button cannot send. */
 export const THE_BOX = { label: 'Open Pixel Reel', url: `${SITE}/#make` };
+
+/**
+ * The box with the page at `about` in it, on `site`, ready for Make it. The address goes after the "#", which the browser
+ * keeps to itself; the box takes it (handedOver in site/js/notes.js).
+ */
+export const boxWith = (about, site = SITE) => ({ label: THE_BOX.label, url: `${site}/#make=${encodeURIComponent(about)}` });
 
 /**
  * Something the button can say to whoever pressed it; `again` when pressing Try again may
@@ -83,6 +90,9 @@ export async function beginReel(url, { ask = fetch, site = SITE, online = () => 
   }
   const answer = await res.json().catch(() => ({}));
   if (!res.ok || typeof answer.watch !== 'string' || !answer.watch.startsWith('/r/')) {
+    // Asked to sign in (the front door, service/door.mjs): the button cannot, nor can it tell that somebody has, so a member
+    // with reels left was told to sign in, with nothing to press (free-to-paying F7, 23 Dec 2026). The website knows them
+    if (answer.signup === true) throw new SayError(SAYS.onSite, { go: boxWith(about, site) });
     // the website's own words, where it gave some (too many reels just now, a video it cannot watch); a fault of its own may pass.
     // Where they say to paste the page's words or clip on a file (a site that will not let it be read, a PDF), the box that takes them is offered
     const said = typeof answer.error === 'string' && answer.error ? answer.error : null;

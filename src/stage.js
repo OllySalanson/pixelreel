@@ -109,7 +109,7 @@ export const MOVES = {
   block: { says: 'a red barrier rises between two things: nothing passes, and anything sent between them bounces back', needs: ['from', 'to'] },
   pile: { says: 'coins pile up beside a thing, as many as count (1 to 10): what it costs, small or tall', needs: ['on', 'count'] },
   meter: { says: 'a bar over a thing fills to `to` (0 to 1): waiting, progress, how full', needs: ['on'] },
-  count: { says: 'a number over a thing counts up to `to`, with `before` (such as £) and `after` (such as " days")', needs: ['on', 'to'] },
+  count: { says: 'a number over a thing, `to`, with `before` (such as £) and `after` (such as " days")', needs: ['on', 'to'] },
   mark: { says: 'a badge pops up on a thing: tick, cross, question, warning, lock, clock, heart or star', needs: ['on', 'with'] },
   pulse: { says: 'rings spread out from a thing: it is ringing, working, switched on', needs: ['on'] },
   say: { says: 'a speech bubble over a thing, four words at most', needs: ['who', 'text'] },
@@ -704,6 +704,8 @@ const RUNS_FROM = POUR.lift + POUR.tip * 0.7, RUNS_TO = POUR.lift + POUR.tip + P
  */
 const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7 };
 /** The moves held at their moment, and what takes a thing away from one (heldStill). */
+/** The pixel size of the last thing on the stage once it has shrunk, as what falls has: it stays, small, as an empty place shows nothing for the rest of its line (lastLeft). */
+const STAYS = 2;
 const DEEDS = ['fight', 'change', 'eat', 'pour', 'orbit'], OVER = ['walk', 'leave', 'shrink', 'launch', 'break', 'burst', 'crash', 'cheer'];
 /** The moves that end a fight, or an orbit, for the thing that makes them: it does something else with itself from then on. */
 const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'fight', 'orbit', 'cheer', 'eat', 'pour'], orbit: ['walk', 'launch', 'break', 'crash', 'fight', 'orbit', 'pour'] };
@@ -718,15 +720,20 @@ function whereItIs(th) {
   return { ...th, x, cy, w, h, top: cy - h / 2 };
 }
 
-/** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or walking left. */
-const isFlipped = (th) => th.turned ?? (th.flip === true || th.facing === -1);
+/** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or its walk. */
+const isFlipped = (th) => th.turned ?? th.flip === true;
+
+/** The player's own things that go somewhere front first: each is drawn facing right. */
+const GOES = new Set(['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike']);
+
+/** Whether the reel brings the picture of thing `th` itself, which then faces left, as every animal and vehicle in the bank does. */
+const isBrought = (th, drawn) => th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is);
 
 /**
- * Whether thing `th` is drawn the other way round to face `other`: a picture the reel brings is of
- * something that faces left, as every creature in the bank does, and the player's own (a car, a van)
- * faces right. Nothing for a person, who faces us.
+ * Whether thing `th` is drawn the other way round to face `other`: a picture the reel brings faces
+ * left (isBrought), and the player's own (a car, a van) right. Nothing for a person, who faces us.
  */
-const turnedTo = (th, other, drawn) => (isSomeone(th) || other.x === th.x ? undefined : (th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is)) === other.x > th.x);
+const turnedTo = (th, other, drawn) => (isSomeone(th) || other.x === th.x ? undefined : isBrought(th, drawn) === other.x > th.x);
 
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
 const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
@@ -777,7 +784,9 @@ function layout(t, p, times, drawn, still = false) {
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
-      if (to < th.x && th.walking) th.facing = -1;
+      // on the way left, what has a front of its own turns to face it, and nothing else is turned round: a 2 from the bank
+      // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
+      if (to < th.x && th.walking) th.flip = !isBrought(th, drawn) && (th.flip === true || isSomeone(th) || GOES.has(th.is));
     }
     if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, into: m.to });
     if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
@@ -793,6 +802,8 @@ function layout(t, p, times, drawn, still = false) {
       if (food && t >= at) th.turned = turnedTo(th, food, drawn);
     }
   });
+  const last = lastLeft(p, times, things);
+  if (last) last.stays = true;
   // what has turned into something else is that from then on, or part of the way there
   p.moves.map((m, i) => ({ m, at: times[i] })).filter(({ m, at }) => m.do === 'change' && t >= at).sort((a, b) => a.at - b.at)
     .forEach(({ m, at }) => { const th = things.get(m.who); if (th) turnInto(th, m, still ? 1 : clamp01((t - at - LASTS.tremble) / LASTS.turn), t - at, things, drawn); });
@@ -817,6 +828,18 @@ function layout(t, p, times, drawn, still = false) {
     if (pours.pose) Object.assign(from.pose, pours.pose, { goes: { dx: pours.pose.dx, dy: pours.pose.dy } });
   });
   return things;
+}
+
+/** The last thing to go, where every one on the stage goes and this one shrinks: null where anything is left, or where the last walks off, flies off or is eaten. */
+function lastLeft(p, times, things) {
+  const goes = new Map();
+  p.moves.forEach((m, i) => {
+    const id = m.do === 'burst' && things.get(m.who)?.up && !m.again ? m.who : takenBy(m);
+    if (things.has(id) && !(goes.get(id)?.at <= times[i])) goes.set(id, { at: times[i], by: m.do });
+  });
+  if (!goes.size || goes.size < things.size) return null;
+  const [id, { by }] = [...goes].reduce((a, b) => (b[1].at >= a[1].at ? b : a));
+  return by === 'shrink' ? things.get(id) : null;
 }
 
 /** How wide a thing may be drawn where `th` stands before it runs into another there, or off the picture, or `least` if that is more. */
@@ -866,8 +889,8 @@ function pose(t, th, things, still = false) {
     if (since < 0) continue;
     if (e.do === 'shrink') {
       const k = clamp01(since / LASTS.shrink);
-      out.k *= 1 - k * k;
-      if (k >= 1) { out.shown = false; out.labelled = false; }
+      out.k *= 1 - k * k * (th.stays ? 1 - STAYS / th.sc : 1);
+      if (k >= 1 && !th.stays) { out.shown = false; out.labelled = false; }
     } else if (e.do === 'launch') {
       const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : LASTS.rumble);
       if (climb < 0) { out.dx += jitter(1); continue; }
@@ -1532,7 +1555,10 @@ function drawThing(t, px, th, look, index) {
       else if (th.was.k < 0.5) reelie(px, Math.round(th.x) + pz.dx, y + th.h, Math.round(th.was.w / 2) - 1, t, false);
       else whole(0, 0);
     } else if (pz.broken !== null) breaking(px, th, pz.broken, x, y, whole, colours, flip);
-    else if (pz.k !== 1 || pz.angle) {
+    else if (th.stays && !pz.angle && Math.abs(pz.k - STAYS / th.sc) < 1e-6) {
+      // shrunk, and staying: whole letters again, so it is as crisp as it was
+      px.sprite(pz.rows ?? drawing.rows, x + Math.round((th.w * (1 - pz.k)) / 2), y + Math.round((th.h * (1 - pz.k)) / (th.up ? 2 : 1)), STAYS, flip, colours);
+    } else if (pz.k !== 1 || pz.angle) {
       // grows and shrinks from its feet (or its middle, up in the air, or going round something); turns about its middle
       const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up || pz.middle === true;
       warped(px, pz.rows ?? drawing.rows, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
@@ -1796,27 +1822,8 @@ function plateAt(px, th, w, h, rise, things) {
   return { x: px.clamp(Math.round(th.x - w / 2), 2, px.W - w - 2), y: th.feet + 14 };
 }
 
-/** What a count counts: a thing by its id, what it is and what it is called, and the words round the number. */
-const countsWhat = (p, m) => {
-  const th = p.things.find((one) => one.id === m.on);
-  return JSON.stringify([m.on, th?.is, th?.label ?? '', m.before ?? '', m.after ?? '']);
-};
-
-/**
- * The number each count of stage `p` starts from, by its move: what the same thing last showed, on this stage or on one
- * before it (`shown`, by countsWhat), else nothing, so £100 goes on to £110 and never through £37 (programmers F7, 23 Dec
- * 2026). And `shown` with this stage's own numbers, for the next.
- */
-export function countStarts(p, times = moveTimes(p.moves), shown = new Map()) {
-  const starts = new Map(), after = new Map(shown);
-  const counts = p.moves.map((m, i) => i).filter((i) => p.moves[i].do === 'count').sort((i, j) => times[i] - times[j]);
-  for (const i of counts) {
-    const what = countsWhat(p, p.moves[i]);
-    starts.set(p.moves[i], after.get(what) ?? 0);
-    after.set(what, p.moves[i].to);
-  }
-  return { starts, after };
-}
+/** The number a count shows: money to the penny (£14.50), and anything else as it was given (38.5 C). */
+const countSays = ({ before = '', to, after = '' }) => `${before}${!Number.isInteger(to) && /[£$€]|pound|dollar|euro/i.test(before + after) ? to.toFixed(2) : to}${after}`;
 
 /** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
 function flying(t, px, m, a, b, at, wall, drawn) {
@@ -1833,10 +1840,10 @@ function flying(t, px, m, a, b, at, wall, drawn) {
 
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
- * pictures.js), `drawn` the reel's own drawings by name, and `earlier` the numbers its things showed in the scenes before (countStarts).
+ * pictures.js) and `drawn` the reel's own drawings by name.
  * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
  */
-export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefined) {
+export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
@@ -1902,7 +1909,6 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier =
   }
 
   // in front of the things: what flies, rises, piles up and is said
-  const { starts } = countStarts(p, times, earlier);
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
@@ -1926,13 +1932,13 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}, earlier =
     }
     // one number over a thing at a time: the next takes the last one's place
     if (m.do === 'count' && !p.moves.some((o, j) => o.do === 'count' && o.on === m.on && live(j) && (times[j] > at || (times[j] === at && j > i)))) {
-      const from = starts.get(m), v = px.tween(t, at, 1.4, from, m.to, 'out'), whole = Number.isInteger(m.to);
-      const said = (n) => (whole ? String(Math.round(n)) : n.toFixed(2)), shownV = said(v);
-      // on a plate as wide as the longer of the numbers at its ends, so it does not shift as it counts
-      const w = Math.max(...[from, m.to].map((n) => px.textW(`${m.before ?? ''}${said(n)}${m.after ?? ''}`, 20))) + 12;
-      const { x, y } = plateAt(px, th, w, 24, 28, things);
-      px.window(x, y, w, 24, NAVY);
-      px.text(`${m.before ?? ''}${shownV}${m.after ?? ''}`, x + w / 2, y + 2, 20, GOLD, 'center', INK);
+      // whole from the first, never rolled up to: 50 numbers in reels were sums, dates, limits and doses, and one said last was
+      // wrong while Peter said it, right for the last 0.7 seconds (reels-judged F6, 23 Dec 2026)
+      const said = countSays(m), w = px.textW(said, 20) + 12, { x, y } = plateAt(px, th, w, 24, 28, things);
+      px.zoom(px.tween(t, at, 0.3, 0.6, 1, 'back'), x + w / 2, y + 12, () => {
+        px.window(x, y, w, 24, NAVY);
+        px.text(said, x + w / 2, y + 2, 20, GOLD, 'center', INK);
+      });
     }
     if (m.do === 'mark') {
       if (px.tween(t, at, 0.3, 0, 1, 'back') < 0.5) return;

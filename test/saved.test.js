@@ -232,11 +232,12 @@ describe('a reel made from a kept copy', () => {
 
 describe('the things to try, kept ready', () => {
   it('are every one of the make page\'s own, each kept under an address of its own, and the service looks for them all', async () => {
-    const all = [...site.TRY_ONE, ...site.TRY_MORE];
+    const all = [...site.TRY_ONE, ...site.TRY_MORE, ...site.TRY_KEPT];
     assert.equal(new Set(all.map((question) => keyOf(question))).size, all.length);
     const { reels, writer } = service('all');
     const saved = keptReady({ reels, writer });
     assert.deepEqual(saved.examples, all);
+    for (const question of site.TRY_KEPT) assert.ok(saved.givable({ example: true, question }), `ready for whoever asks, though not offered: ${question}`);
     assert.deepEqual((await saved.stale()).map(({ question }) => question), all, 'in their order, though several are looked at at once');
     const looks = [saved.state(), saved.state()];
     assert.equal(looks[0], looks[1], 'those who ask while it is looking share the look');
