@@ -50,7 +50,7 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
   const asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
   const play = await asked.clone().json();
   if (asked.status !== 200 || play.state !== 'ready') throw new Error('this reel is not ready to be kept');
-  const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file))];
+  const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file)), ...(play.logo ? [pathOf(play.logo)] : [])];
   const got = await Promise.all(files.map(async (file) => {
     const res = await get(file);
     if (res.status !== 200) throw new Error(`${file} could not be fetched`);

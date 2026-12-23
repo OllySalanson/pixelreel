@@ -13,7 +13,7 @@ function world({ status = {}, log = [], body = { data: { limit_remaining: 20 } }
       asked.gcloud++;
       if (args[0] === 'secrets') { if (!secrets) throw new Error(`no way in with ${KEY}`); return `${KEY}\n`; }
       if (log instanceof Error) throw log;
-      return JSON.stringify(log.map((textPayload) => ({ textPayload })));
+      return JSON.stringify(log.map((textPayload, i) => ({ textPayload, timestamp: new Date(NOW - (i + 1) * 60_000).toISOString() })));
     },
     fetch: async (url) => {
       asked.urls.push(url);
@@ -37,10 +37,10 @@ describe('npm run keys', () => {
   it('finds in the live log what a good key can still be refused for: no credit, a spending limit', async () => {
     const log = ['critic: abc could not look: 400 Your credit balance is too low to access the Anthropic API', 'try: OpenRouter turned the key away (402), so Claude writes every reel for 15 minutes', 'try: OpenRouter turned the key away (402), so ...', 'try: abc handed from one to another'];
     const all = await look({ ...world({ log }), since, now: NOW });
-    assert.match(all[0].line, /^Claude takes our key, and turned the live site away 1 time since 2026-12-22 13:00 UTC: look at its credit/);
+    assert.match(all[0].line, /^Claude takes our key, and turned the live site away 1 time since 2026-12-22 13:00 UTC, the last at 2026-12-22 13:59: look at its credit/);
     assert.match(all[1].line, /^OpenRouter takes our key, and turned the live site away 2 times/);
     assert.equal(all[2].bad, false);
-    assert.deepEqual(refusals({ since, run: () => JSON.stringify([{ textPayload: 'abc: Speechify could not read it (Speechify answered 402), so Peter reads it' }, { textPayload: 'abc: Speechify could not read it (no answer in 6 s), so Peter reads it' }]) }), { Speechify: 1 }, 'a slow answer is no refusal');
+    assert.deepEqual(refusals({ since, run: () => JSON.stringify([{ textPayload: 'abc: Speechify could not read it (Speechify answered 402), so Peter reads it' }, { textPayload: 'abc: Speechify could not read it (no answer in 6 s), so Peter reads it' }]) }), { Speechify: { times: 1, last: null } }, 'a slow answer is no refusal');
   });
 
   it('asks Google\'s log with nothing it cannot read', () => {
