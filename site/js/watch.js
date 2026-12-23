@@ -585,7 +585,7 @@ export function startWatching() {
       for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
       document.getElementById('watch-kept').hidden = false;
       // and whoever made it can change a line of it, once every line of it is read
-      if (own) startLines({ player, id, key: own.key, raw: play.reel, local, way: new URLSearchParams(location.search).get('way') ?? 'a' });
+      if (own) startLines({ player, id, key: own.key, raw: play.reel, local });
       if (holder.dataset.here === 'on') {
         notes?.ready();
         const again = document.getElementById('watch-again');   // for whoever made it (site.css), in the room it kept

@@ -40,11 +40,19 @@ export function pressedIn(line, word) {
   return { from, to: from + found[2].length };
 }
 
+/** The word of `text` with place `at` in it, or at either end of it: { from, to }, or null between two. */
+export function wordAt(text, at) {
+  const from = text.slice(0, at).search(/[\p{L}\p{N}'\u2019-]+$/u), more = /^[\p{L}\p{N}'\u2019-]+/u.exec(text.slice(at))?.[0].length ?? 0;
+  if (from < 0 && !more) return null;
+  return { from: from < 0 ? at : from, to: at + more };
+}
+
 /** Sends the new line: { reel, clips, scene } as the reel now is, or an Error with words for the page. */
 export async function sendLine({ id, key }, { scene, say, was }, { ask = fetch, online = () => navigator.onLine } = {}) {
   let res, answer;
   try {
-    res = await ask(`/r/${id}/line`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-reel-key': key }, body: JSON.stringify({ scene, say, was }) });
+    // keepalive: it is changed though they shut the page, or put the phone away, as it goes
+    res = await ask(`/r/${id}/line`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', 'x-reel-key': key }, body: JSON.stringify({ scene, say, was }) });
     answer = await res.json();
   } catch {
     throw new Error(unreached(online()));
@@ -80,180 +88,163 @@ function pencil() {
   return svg;
 }
 
+/** What the page says once a line is changed: the first thing anybody who had sent its link asked was whether it had the new words (all nine who tried it, 23 Dec 2026). */
+export const DONE_SAYS = 'Done. Your link plays this now.';
+export const BACK_SAYS = 'Put back, on your link too.';
+
 /**
- * Lets whoever made reel `id` (`key`) change its lines on its page, where `player` plays it. `raw` is the reel as play.json gave it, and
- * `clips` its recordings; `local` gives a recording's address on this page's own.
+ * Lets whoever made reel `id` (`key`) change its lines on its page, where `player` plays it: they press the words, under the picture or on a
+ * scene under the reel (sheet.js), and type over them. `raw` is the reel as play.json gave it; `local` gives a recording's address on this page's own.
  */
-export function startLines({ player, id, key, raw, local, way = 'a' }) {
-  const cap = player.root.querySelector('.reel-cap'), words = player.words;
+export function startLines({ player, id, key, raw, local }) {
+  const { root } = player, cap = root.querySelector('.reel-cap'), list = document.getElementById('sheet-list');
   const was = new Map();   // what each scene said before it was changed here, to put it back
-  let reel = raw, open = null;
-  player.root.classList.add('can-change', `way-${way}`);
+  let reel = raw, open = null, told = null;   // told: the scene whose line was just changed, and the words that say so
+  root.classList.add('can-change');
+
+  const into = el('button', { className: 'reel-change', type: 'button' }, pencil(), el('span', { textContent: 'Change the words' }));
+  const back = el('button', { className: 'reel-putback', type: 'button', textContent: 'Put it back', hidden: true });
+  const says = el('p', { className: 'reel-change-says' });
+  says.setAttribute('role', 'status');
+  const row = el('div', { className: 'reel-change-row' }, into, back, says);
+  cap.append(row);
+
+  const state = () => player.player?.state ?? {};
+  /** The scene on the screen, from 0, or null before the reel has begun. */
+  const shown = () => (state().started && !player.intro ? state().index : null);
+  const mark = () => {
+    const at = shown();
+    row.classList.toggle('is-off', at === null);
+    back.hidden = at === null || !was.has(at);
+    const words = told?.at === at ? told.words : '';
+    if (says.textContent !== words) says.textContent = words;
+  };
 
   /** Sends `say` for scene `at`, and plays it once it is so. Throws an Error with words for the page. */
-  async function change(at, say) {
+  async function change(at, say, words = DONE_SAYS) {
     const before = lineOf(reel.scenes[at]);
     player.unlock();   // in the press itself, or a phone would not let the new line be heard when it comes
     const answer = await sendLine({ id, key }, { scene: at + 1, say, was: before });
     if (!was.has(at)) was.set(at, before);
     if (tidyLine(was.get(at)) === tidyLine(say)) was.delete(at);
     reel = answer.reel;
+    told = { at, words };
     document.getElementById('watch-checked')?.setAttribute('hidden', '');   // the pages it was checked against never said the new words
     player.takeScenes(reelFromData(reel).scenes, local(answer.clips));
     player.hearScene(at);
     // for the scenes under the reel (sheet.js), its copy kept here (kept.js) and its video to send (sendit.js), each of which says every line
-    player.root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
+    root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
   }
 
-  /** The two keys that go to the line before and the one after, where the line meant is not the one opened. */
-  function turner(turn) {
-    const one = (by, words) => { const key_ = el('button', { type: 'button', className: 'line-turn', textContent: words }); key_.addEventListener('click', () => turn(by)); return key_; };
-    return el('div', { className: 'line-turns' }, one(-1, 'The line before'), one(1, 'The line after'));
-  }
+  const close = () => {
+    const here = open?.contains(document.activeElement);
+    open?.remove();
+    open = null;
+    root.classList.remove('is-changing');
+    mark();
+    if (here) into.focus({ preventScroll: true });
+  };
 
-  /** The box a line is typed in, with its two buttons: { form, box }. `done` is told how it went. */
-  function editor(at, { pick = null, done, turn = null }) {
+  /** Opens scene `at` to be changed, with `pick`, the word that was pressed, picked out of its line. */
+  function start(at, pick = null) {
+    if (at === null || open) return;
+    player.pause();
+    if (state().ended || at !== shown()) player.player.goTo(at);
     const said = lineOf(reel.scenes[at]);
     const box = el('textarea', { className: 'line-box', value: said, rows: 1, spellcheck: true, autocapitalize: 'sentences', enterKeyHint: 'done' });
     box.setAttribute('aria-label', `What scene ${at + 1} says`);
     const go = el('button', { className: 'line-go', type: 'submit', textContent: 'Change it' }), leave = el('button', { className: 'line-leave', type: 'button', textContent: 'Leave it' });
-    const says = el('p', { className: 'line-says' });
-    says.setAttribute('role', 'alert');
-    const keys = el('div', { className: 'line-keys' }, go, leave), form = el('form', { className: 'line-form' }, box, says, keys);
-    if (turn) form.prepend(turner(turn));
+    const wrong = el('p', { className: 'line-says' }), form = el('form', { className: 'line-form' });
+    wrong.setAttribute('role', 'alert');
+    // the line meant may not be the one on the screen: by the time a thumb is there, the next has often begun
+    const turn = (by, words) => {
+      const button = el('button', { type: 'button', className: 'line-turn', textContent: words, hidden: !reel.scenes[at + by] });
+      button.addEventListener('click', () => { close(); start(at + by); });
+      return button;
+    };
+    form.append(el('div', { className: 'line-turns' }, turn(-1, 'The line before'), turn(1, 'The line after')), box, wrong, el('div', { className: 'line-keys' }, go, leave));
+
     const fit = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight}px`; };
     const look = () => { const scene = sceneWith(reel, at, box.value || said); if (scene) player.tryScene(at, scene); };
-    box.addEventListener('input', () => { says.textContent = ''; fit(); look(); });
+    box.addEventListener('input', () => { wrong.textContent = ''; fit(); look(); });
+    // a finger's tap on a word picks up all of it, to be typed over; another on the same word puts the caret where it was tapped
+    let touch = false, picked = '';
+    box.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+    box.addEventListener('click', () => {
+      const word = touch && box.selectionStart === box.selectionEnd ? wordAt(box.value, box.selectionStart) : null, now = word ? `${word.from} ${box.value}` : '';
+      if (word && now !== picked) box.setSelectionRange(word.from, word.to);
+      picked = now === picked ? '' : now;
+    });
     // one line, so Enter is done, as the key on a phone's keyboard says; and Escape leaves it as it was
     box.addEventListener('keydown', (e) => {
       e.stopPropagation();   // the player's keys are the page's: Space is a space here
-      if (e.key === 'Enter') { e.preventDefault(); form.requestSubmit(); }
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
       if (e.key === 'Escape') leave.click();
     });
-    leave.addEventListener('click', () => { const scene = sceneWith(reel, at, said); if (scene) player.tryScene(at, scene); done(false); });
+    leave.addEventListener('click', () => { const scene = sceneWith(reel, at, said); if (scene) player.tryScene(at, scene); close(); });
+    const going = (on) => {
+      go.disabled = box.readOnly = on;
+      form.classList.toggle('is-going', on);
+      go.textContent = on ? 'Saving it' : 'Change it';
+    };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (go.disabled) return;
       if (tidyLine(box.value) === tidyLine(said)) { leave.click(); return; }
-      go.disabled = box.readOnly = true;
-      form.classList.add('is-going');
-      go.textContent = 'Reading it';
+      going(true);
       try {
         await change(at, box.value);
-        done(true);
+        close();
       } catch (err) {
-        says.textContent = err.message;
-        go.textContent = 'Change it';
-        go.disabled = box.readOnly = false;
-        form.classList.remove('is-going');
+        wrong.textContent = err.message;
+        going(false);
         box.focus();
       }
     });
-    return { form, begin() { fit(); look(); box.focus({ preventScroll: true }); keepInSight(form); const { from, to } = pick ?? { from: box.value.length, to: box.value.length }; box.setSelectionRange(from, to); } };
+
+    open = form;
+    root.classList.add('is-changing');
+    cap.append(form);
+    fit();
+    look();
+    box.focus({ preventScroll: true });
+    const word = pick && pressedIn(said, pick), { from, to } = word ?? { from: said.length, to: said.length };
+    box.setSelectionRange(from, to);
+    if (word) picked = `${from} ${said}`;
+    keepInSight(form);
   }
 
-  // ---- in the player: the words under the picture, pressed (way a), or its line as words to press one at a time (way c)
-  const into = el('button', { className: 'reel-change', type: 'button' }, pencil(), el('span', { textContent: 'Change the words' }));
-  const back = el('button', { className: 'reel-putback', type: 'button', textContent: 'Put it back', hidden: true });
-  const row = el('div', { className: 'reel-change-row' }, into, back);
-  const shown = () => { const { index, ended, started } = player.player?.state ?? {}; return started && !ended && !player.intro ? index : null; };
-  const mark = () => { const at = shown(); row.classList.toggle('is-off', at === null); back.hidden = at === null || !was.has(at); };
-  const close = () => { open?.remove(); open = null; player.root.classList.remove('is-changing'); mark(); };
-  // Whoever hears a wrong word reaches for it as the next line begins, so in its first moments the line just gone is the one meant
-  const meant = () => { const at = shown(); return at > 0 && player.player.playing && player.player.elapsedMs < LATE_MS ? at - 1 : at; };
-  function start(pick = null, at = pick ? shown() : meant()) {
-    if (at === null || open) return;
-    player.pause();
-    if (at !== shown()) player.player.goTo(at);
-    const said = lineOf(reel.scenes[at]);
-    const made = way === 'c' ? tiles(at) : editor(at, { pick: pick && pressedIn(said, pick), done: close, turn: step });
-    open = made.form;
-    player.root.classList.add('is-changing');
-    cap.append(open);
-    made.begin();
-  }
-  // and the player's Back and Next go to the line before and the one after, box and all
-  const step = (by) => { const at = shown() + by; if (at < 0 || at >= reel.scenes.length) return; close(); player.player.goTo(at); start(null, at); };
-
-  /** The line as its words, each a key: press one, and it alone is typed over (way c). */
-  function tiles(at) {
-    const said = lineOf(reel.scenes[at]), list = wordsOf(said);
-    const line = el('div', { className: 'line-tiles' });
-    const says = el('p', { className: 'line-says' });
-    says.setAttribute('role', 'alert');
-    const go = el('button', { className: 'line-go', type: 'submit', textContent: 'Change it' }), leave = el('button', { className: 'line-leave', type: 'button', textContent: 'Leave it' });
-    const form = el('form', { className: 'line-form' }, line, says, el('div', { className: 'line-keys' }, go, leave));
-    const now = () => list.map(({ before, bare, after }) => (bare.trim() ? before + bare.trim() + after : after.trim())).filter(Boolean).join(' ').replace(/ ([.,!?])/g, '$1');
-    const look = () => { const scene = sceneWith(reel, at, now() || said); if (scene) player.tryScene(at, scene); };
-    const draw = (typing = null) => {
-      line.replaceChildren(...list.map((word, i) => {
-        if (i !== typing) {
-          const key_ = el('button', { type: 'button', className: 'line-word', textContent: word.before + word.bare + word.after });
-          key_.addEventListener('click', () => { draw(i); });
-          return key_;
-        }
-        const box = el('input', { className: 'line-word-box', value: word.bare, enterKeyHint: 'done', autocapitalize: 'off' });
-        box.setAttribute('aria-label', `Instead of ${word.bare}`);
-        const fit = () => { box.style.width = `${Math.max(3, box.value.length + 1.5)}ch`; };
-        fit();
-        box.addEventListener('input', () => { word.bare = box.value; fit(); look(); });
-        box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') leave.click(); });
-        requestAnimationFrame(() => { box.focus(); box.select(); });
-        return box;
-      }));
-    };
-    draw();
-    leave.addEventListener('click', () => { const scene = sceneWith(reel, at, said); if (scene) player.tryScene(at, scene); close(); });
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (tidyLine(now()) === tidyLine(said)) { close(); return; }
-      go.disabled = true;
-      go.textContent = 'Reading it';
-      form.classList.add('is-going');
-      try { await change(at, now()); close(); } catch (err) {
-        says.textContent = err.message;
-        go.disabled = false;
-        go.textContent = 'Change it';
-        form.classList.remove('is-going');
-      }
-    });
-    return { form, begin: look };
-  }
-
-  if (way === 'a' || way === 'c') {
-    cap.append(row);
-    into.addEventListener('click', () => start());
-    words.addEventListener('click', (e) => { start(pressedWord(e)); });
-    back.addEventListener('click', async () => {
-      const at = shown();
-      if (at === null || !was.has(at)) return;
-      back.disabled = true;
-      try { await change(at, was.get(at)); } catch { /* it stays as it is, and the key stays to press again */ }
-      back.disabled = false;
-      mark();
-    });
-    player.onLine = mark;
+  // Whoever hears a wrong word reaches for it as the next line begins, so in its first moments the line just gone is the one meant.
+  // At the reel's end every line is under it, with a pencil each.
+  into.addEventListener('click', () => {
+    if (state().ended && list) { document.getElementById('sheet').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); return; }
+    const at = shown();
+    start(at > 0 && state().playing && player.player.elapsedMs < LATE_MS ? at - 1 : at);
+  });
+  player.words.addEventListener('click', (e) => { if (!root.classList.contains('is-full')) start(shown(), pressedWord(e)); });
+  back.addEventListener('click', async () => {
+    const at = shown();
+    if (at === null || !was.has(at)) return;
+    back.disabled = true;
+    try { await change(at, was.get(at), BACK_SAYS); } catch (err) { told = { at, words: err.message }; }
+    back.disabled = false;
     mark();
-  }
+  });
+  player.onLine = mark;
+  mark();
 
-  // ---- under the reel: every line, in the scenes on one page (way b)
-  if (way === 'b') {
-    const list = document.getElementById('sheet-list');
-    const dress = () => {
-      for (const [at, card] of [...list.children].entries()) {
-        if (card.querySelector('.sheet-line')) continue;
-        const said = el('button', { type: 'button', className: 'sheet-line' }, pencil(), el('span', { textContent: lineOf(reel.scenes[at]) }));
-        card.querySelector('p:last-of-type').replaceWith(said);
-        said.addEventListener('click', () => {
-          const made = editor(at, { done: (changed) => { made.form.remove(); said.hidden = false; said.lastChild.textContent = lineOf(reel.scenes[at]); if (changed) dress(); } });
-          said.hidden = true;
-          card.append(made.form);
-          made.begin();
-        });
-      }
-    };
-    new MutationObserver(dress).observe(list, { childList: true });
-    dress();
-  }
+  // every scene under the reel: its words are pressed there too, and changed in the player, with its picture over them
+  const dress = () => {
+    for (const [at, card] of [...(list?.children ?? [])].entries()) {
+      const words = card.querySelector('p:last-of-type');
+      if (words.querySelector('.sheet-line')) continue;
+      const button = el('button', { type: 'button', className: 'sheet-line' }, pencil(), el('span', { textContent: words.textContent }));
+      button.addEventListener('click', (e) => { if (open) close(); start(at, pressedWord(e)); if (open) root.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); });
+      words.replaceChildren(button);
+    }
+  };
+  if (list) new MutationObserver(dress).observe(list, { childList: true });
+  dress();
 }
 
 /** The word under a press on the words under the picture, or null. */

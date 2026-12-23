@@ -1,7 +1,7 @@
-// A visit to a reel's page as whoever made it, on the stand, to change a line of it (scripts/visit.mjs): each way of doing it, a picture of every
-// step, and what there is to press in each (steps.json), at a phone's width.
+// A visit to a reel's page as whoever made it, on the stand, to change a line of it (scripts/visit.mjs): a picture of every step
+// from each place it is begun, and what there is to press in each (steps.json), at a phone's width.
 //   node scripts/visit.mjs scripts/visit-line.mjs <folder> --stand
-/* global document, innerHeight, innerWidth, getComputedStyle, scrollTo, scrollY */
+/* global document, innerHeight, innerWidth, getComputedStyle, scrollTo, scrollY, NodeFilter, visualViewport */
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
@@ -35,88 +35,148 @@ async function made(page) {
   }
 }
 
-async function walk(way) {
-  const context = await browser.newContext({ ...PHONE, locale: 'en-GB', timezoneId: 'Europe/London' });
+async function open(name, more = {}) {
+  const context = await browser.newContext({ ...PHONE, locale: 'en-GB', timezoneId: 'Europe/London', ...more });
   await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
   const page = await context.newPage();
-  page.on('pageerror', (fault) => console.log(`FAULT ${way}: ${fault.message}`));
-  page.on('console', (line) => { if (line.type() === 'error') console.log(`${way}: ${line.text()}`); });
+  page.on('pageerror', (fault) => console.log(`FAULT ${name}: ${fault.message}`));
+  page.on('console', (line) => { if (line.type() === 'error') console.log(`${name}: ${line.text()}`); });
   const { id } = await made(page);
-  const shot = async (name, more = {}) => {
-    await page.screenshot({ path: `${out}/${way}-${name}.png` });
-    steps[`${way}-${name}`] = { press: await pressables(page), ...more };
+  const shot = async (step) => {
+    await page.screenshot({ path: `${out}/${step}.png` });
+    steps[step] = { press: await pressables(page) };
   };
-  const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 20_000 });
+  const until = (fn, arg) => page.waitForFunction(fn, arg, { timeout: 30_000 });
   const scene = (n) => until((number) => document.querySelector('.reel-title').textContent.startsWith(`${number}.`), n);
-  const words = () => page.evaluate(() => document.querySelector('.reel-words > p.on')?.innerText);
-  await page.goto(`${site}/r/${id}?way=${way}`);
+  const settled = () => page.waitForTimeout(400);
+  await page.goto(`${site}/r/${id}`);
   await until(() => document.querySelector('.reel.can-change'));
-  await page.waitForTimeout(500);
-  await shot('1-before-play');
-  await page.tap('.reel-play');
-  await page.tap('.reel-next'); await page.tap('.reel-next');
+  await settled();
+  return { context, page, id, shot, until, scene, settled };
+}
+
+/** Where a word stands on the screen, inside what `selector` names. */
+const wordIn = (page, selector, word) => page.evaluate(([at, looked]) => {
+  const walker = document.createTreeWalker(document.querySelector(at), NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const from = node.textContent.indexOf(looked);
+    if (from < 0) continue;
+    const range = document.createRange();
+    range.setStart(node, from); range.setEnd(node, from + looked.length);
+    const box = range.getBoundingClientRect();
+    return [box.left + box.width / 2, box.top + box.height / 2];
+  }
+  return null;
+}, [selector, word]);
+const pickedOut = (page) => page.locator('.line-box').evaluate((box) => box.value.slice(box.selectionStart, box.selectionEnd));
+
+// ---- hears the wrong word, and presses it, under the picture
+async function hears() {
+  const { context, page, id, shot, until, scene, settled } = await open('hears');
+  await shot('before-play');
+  await page.tap('.reel-play'); await page.tap('.reel-next'); await page.tap('.reel-next');
   await scene(3);
   await page.waitForTimeout(4500);
-  await shot('2-hears-it');
-  // the scenes under the reel, a screen at a time
-  for (const [n, top] of [[3, 700], [4, 1400], [5, 2100]]) {
-    await page.evaluate((y) => scrollTo(0, y), top);
-    await page.waitForTimeout(250);
-    await shot(`${n}-further-down`);
-  }
+  await shot('hears');
+  for (const [n, top] of [[1, 700], [2, 1400], [3, 2100]]) { await page.evaluate((y) => scrollTo(0, y), top); await page.waitForTimeout(250); await shot(`down-${n}`); }
   await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  await settled();
   if (await page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'))) await page.tap('.reel-play');
   while (!(await page.evaluate(() => document.querySelector('.reel-title').textContent)).startsWith('3.')) await page.tap('.reel-back');
-  if (way === 'b') {
-    await page.locator('#sheet-list > li').nth(2).scrollIntoViewIfNeeded();
-    await page.locator('#sheet-list > li').nth(2).evaluate((li) => scrollTo(0, li.getBoundingClientRect().top + scrollY - 140));
-    await page.waitForTimeout(300);
-    await shot('6-the-line');
-    await page.locator('#sheet-list > li').nth(2).locator('.sheet-line').tap();
-  } else if (way === 'a') {
-    // the word itself, under the picture
-    const at = await page.evaluate(() => {
-      const p = document.querySelector('.reel-words > p.on'), range = document.createRange(), node = [...p.childNodes].flatMap((n) => (n.nodeType === 3 ? [n] : [...n.childNodes])).find((n) => n.textContent.includes('Monday'));
-      range.setStart(node, node.textContent.indexOf('Monday')); range.setEnd(node, node.textContent.indexOf('Monday') + 6);
-      const box = range.getBoundingClientRect();
-      return [box.left + box.width / 2, box.top + box.height / 2];
-    });
-    await page.touchscreen.tap(...at);
-  } else await page.tap('.reel-change');
+  // by the key, with nothing picked out; then a tap on the word in the box, as a phone gives it
+  await page.tap('.reel-change');
   await until(() => document.querySelector('.line-form'));
-  await page.waitForTimeout(400);
-  await shot('7-opened');
-  if (way === 'c') {
-    await page.locator('.line-word', { hasText: 'Monday' }).tap();
-    await page.waitForTimeout(300);
-    await shot('8-one-word');
-    await page.locator('.line-word-box').pressSequentially('Tuesday', { delay: 60 });
-  } else {
-    if (way === 'b') await page.locator('.line-box').evaluate((box) => { const from = box.value.indexOf('Monday'); box.setSelectionRange(from, from + 6); });
-    console.log(`${way}: picked out: ${await page.locator('.line-box').evaluate((box) => box.value.slice(box.selectionStart, box.selectionEnd))}`);
-    await page.keyboard.type('Tuesday', { delay: 60 });
-  }
+  await settled();
+  await shot('opened-by-key');
+  console.log(`by the key, picked out: "${await pickedOut(page)}"`);
+  const spot = await page.evaluate(() => {   // where Monday stands in the box: measured on a copy of it, as a box gives no place of its words
+    const box = document.querySelector('.line-box'), style = getComputedStyle(box), copy = document.createElement('div'), at = box.getBoundingClientRect();
+    for (const name of ['font', 'padding', 'letterSpacing', 'wordSpacing', 'lineHeight', 'boxSizing']) copy.style[name] = style[name];
+    Object.assign(copy.style, { position: 'fixed', left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, whiteSpace: 'pre-wrap' });
+    copy.textContent = box.value; document.body.append(copy);
+    const range = document.createRange(), from = box.value.indexOf('Monday');
+    range.setStart(copy.firstChild, from); range.setEnd(copy.firstChild, from + 6);
+    const word = range.getBoundingClientRect(); copy.remove();
+    return [word.left + word.width / 2, word.top + word.height / 2];
+  });
+  await page.touchscreen.tap(...spot);
+  await settled();
+  console.log(`one tap on it in the box, picked out: "${await pickedOut(page)}"`);
+  await shot('word-tapped');
+  await page.tap('.line-leave');
+  // and by the word itself, under the picture
+  await page.touchscreen.tap(...await wordIn(page, '.reel-words > p.on', 'Monday'));
+  await until(() => document.querySelector('.line-form'));
+  await settled();
+  console.log(`by the word, picked out: "${await pickedOut(page)}"`);
+  await shot('opened-by-word');
+  await page.keyboard.type('Tuesday', { delay: 60 });
   await page.waitForTimeout(300);
-  await shot('9-typed');
+  await shot('typed');
+  // a phone's keyboard, which the page knows only by its view growing smaller
+  await page.evaluate(() => { Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => 500 }); visualViewport.dispatchEvent(new Event('resize')); });
+  await page.waitForTimeout(700);
+  await shot('typed-over-keyboard');
+  console.log(`the foot of the box and its keys, over a keyboard whose top is at 500: ${await page.evaluate(() => Math.round(document.querySelector('.line-form').getBoundingClientRect().bottom))}, and its top ${await page.evaluate(() => Math.round(document.querySelector('.line-form').getBoundingClientRect().top))}`);
+  await page.evaluate(() => { delete visualViewport.height; scrollTo(0, 0); });
+  await settled();
   await page.tap('.line-go');
-  await page.waitForTimeout(500);
-  await shot('10-reading');
+  await page.waitForTimeout(250);
+  await shot('saving');
   const pressed = Date.now();
   await until(() => !document.querySelector('.line-form'));
-  console.log(`${way}: heard ${((Date.now() - pressed + 500) / 1000).toFixed(1)} s after the press`);
+  console.log(`heard ${((Date.now() - pressed + 250) / 1000).toFixed(1)} s after the press`);
   await page.waitForTimeout(1500);
-  await shot('11-heard');
-  console.log(`${way}: now under the picture: ${await words()}`);
+  await shot('heard');
   await page.waitForTimeout(6500);
-  await shot('12-after');
-  console.log(`${way}: still playing: ${await page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'))}, at ${await page.evaluate(() => document.querySelector('.reel-title').textContent)}`);
+  await shot('after');
+  console.log(`still playing: ${await page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'))}, at ${await page.evaluate(() => document.querySelector('.reel-title').textContent)}`);
   const play = await page.evaluate(async (at) => (await fetch(`/r/${at}/play.json`)).json(), id);
-  console.log(`${way}: everybody with the link: ${play.reel.scenes[2].say} / ${play.reel.scenes[2].caption} / ${play.reel.scenes[2].picture.heading}`);
+  console.log(`everybody with the link: ${play.reel.scenes[2].say} / ${play.reel.scenes[2].caption} / ${play.reel.scenes[2].picture.heading}`);
+  await page.tap('.reel-putback');
+  await until(() => /Put back/.test(document.querySelector('.reel-change-says').textContent));
+  await page.waitForTimeout(1200);
+  await shot('put-back');
   await context.close();
 }
 
-const ways = await Promise.allSettled(['a', 'b', 'c'].map(walk));
-for (const [i, one] of ways.entries()) if (one.status === 'rejected') console.log(`FAULT ${'abc'[i]}: ${one.reason.message}`);
+// ---- hears it, and by the time the thumb is there the next line has begun; and remembers it only at the end
+async function late() {
+  const { context, page, shot, until, scene, settled } = await open('late');
+  await page.tap('.reel-play');
+  for (let i = 0; i < 3; i++) await page.tap('.reel-next');
+  await scene(4);
+  await page.waitForTimeout(3000);
+  await shot('late');
+  await page.tap('.reel-change');
+  await until(() => document.querySelector('.line-form'));
+  await settled();
+  await shot('late-opened');
+  await page.locator('.line-turn').first().tap();
+  await settled();
+  console.log(`the line before: ${await page.locator('.line-box').inputValue()}`);
+  await shot('late-line-before');
+  await page.tap('.line-leave');
+  await page.tap('.reel-next'); await page.tap('.reel-next');
+  await page.tap('.reel-play');
+  await until(() => document.querySelector('.reel').pixelreel.player.state.ended);
+  await page.waitForTimeout(1500);
+  await shot('end');
+  await page.tap('.reel-change');
+  await page.waitForTimeout(1200);
+  await shot('end-pressed');
+  await page.locator('#sheet-list > li').nth(2).evaluate((li) => scrollTo({ top: li.getBoundingClientRect().top + scrollY - 140, behavior: 'instant' }));
+  await settled();
+  await shot('end-the-line');
+  await page.touchscreen.tap(...await wordIn(page, '#sheet-list > li:nth-child(3) .sheet-line', 'Monday'));
+  await until(() => document.querySelector('.line-form'));
+  await page.waitForTimeout(1200);
+  console.log(`by the word under the reel, picked out: "${await pickedOut(page)}"`);
+  await shot('end-opened');
+  await context.close();
+}
+
+const ways = await Promise.allSettled([hears(), late()]);
+for (const [i, one] of ways.entries()) if (one.status === 'rejected') console.log(`FAULT ${['hears', 'late'][i]}: ${one.reason.message}`);
 writeFileSync(`${out}/steps.json`, JSON.stringify(steps, null, 1));
 await browser.close();
