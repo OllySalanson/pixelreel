@@ -226,6 +226,14 @@ after 1.1 seconds, a second's wait gave it almost none: 94 (86) and 22, as good 
 second and a half's (`PIXELREEL_HINTS_WAIT_MS=1500`) gave 40 (24) and 6. The bank's pictures in a
 reel went from 3.1 to 5.9, and its writer's request grew by 100 to 200 tokens.
 
+**The board in a reel about a sum shows that sum** (`service/sums.mjs`, 23 Dec 2026). The bank's picture of
+an equation had 0+0=0 drawn on it, and stood so, ticked, in a tutor's reel on 3x + 5 = 20. Now it has signs
+and no numbers, and the code writes the reel's own sum on it in chalk: the one in the board's label, or
+else in its scene's caption, title or line, and for the reel's first board the one in its title. It is
+worked out each time the reel is laid out (`laidOut` in `service/layout.mjs`), so a label the fact check
+mends mends its board, and a reel made before is right the next time it is watched. Never draw a
+picture with a sum in it: it is wrong in every reel but one.
+
 ## Places
 
 The player has sixteen places of its own (`PLACES` in `src/stage.js`): a kitchen, a street,
