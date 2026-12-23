@@ -685,7 +685,7 @@ export function accountPanelHtml(door) {
         <label for="account-address">Email</label>
         <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" required>
         <div class="account-check" id="account-check" hidden></div>
-        <button class="btn btn-teal" type="submit">Send me a link</button>
+        <button class="btn btn-teal" type="submit">Email me a number</button>
       </form>
       <form class="account-form" id="account-number" hidden>
         <label for="account-digits">Number from the email</label>
