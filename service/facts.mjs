@@ -181,10 +181,13 @@ function alike(a, b) {
 /**
  * What a scene says once mended: `mended`, or, where that is only the sentence that was mended and the others were left
  * out of the reply, the whole line with that sentence in the place of the one it is most like. A mend now and then came back so.
+ * One that is only sentences the line had already takes the others out (until 23 Dec 2026 they were put back, and the voice went on saying them).
  */
 export function wholeLine(was, mended) {
   const before = sentences(was), after = sentences(mended);
   if (after.length >= before.length || plain(mended).length >= plain(was).length * 0.75) return mended;
+  const had = before.map((sentence) => plain(sentence).join(' '));
+  if (after.length && after.every((sentence) => had.includes(plain(sentence).join(' ')))) return mended;   // each was there already, word for word, so what it mended is the rest: that is taken out
   if (after.length !== 1) return null;   // neither the whole nor one sentence of it: which it stands for cannot be told
   const likeness = before.map((sentence) => alike(sentence, mended)), best = likeness.indexOf(Math.max(...likeness));
   return before.map((sentence, i) => (i === best ? mended : sentence)).join(' ');

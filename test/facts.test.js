@@ -234,6 +234,9 @@ describe('the fact check', () => {
     assert.equal(wholeLine('One. Two is wrong. Three.', 'Two is right.'), 'One. Two is right. Three.');
     assert.equal(wholeLine('One. Two.', 'One. Two, mended.'), 'One. Two, mended.');
     assert.equal(wholeLine('One is long here. Two is long here. Three is long here.', 'One. Two.'), null, 'neither the whole nor one sentence of it');
+    // a sentence taken out is given back as the ones left, word for word: until 23 Dec 2026 it was put back, unsaid, and the voice went on saying it
+    assert.equal(wholeLine("So be sure you want it before you pay. If it turns out to be faulty, that's different, so ask the shop.", 'So be sure you want it before you pay.'), 'So be sure you want it before you pay.');
+    assert.equal(wholeLine('One is long here. Two is long here. Three is long here.', 'One is long here. Three is long here.'), 'One is long here. Three is long here.');
     const { words, refused } = mendsOf(raw, [
       { scene: 2, say: LINES[1] },                         // no change
       { scene: 3, say: 'The sun warms the sea \u2014 slowly.', title: 'Part 3' },
