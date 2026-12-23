@@ -1718,8 +1718,8 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   ([When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days)).
   (Until 12 Dec 2026 they counted towards the hour, and five of them locked a curious visitor
   out of every reel, these included, for an hour.) As each one's status takes a little room in the store, a
-  visitor may be given at most 60 in an hour (`KEPT_PER_HOUR` in `service/limits.mjs`), far
-  past what anybody watches, so a script cannot fill it.
+  visitor may be given at most 600 in an hour (`KEPT_PER_HOUR` in `service/limits.mjs`),
+  enough for a whole school behind one address, so a script cannot fill it.
 - **Only what a kept reel answers.** One note that is the question, whatever its capitals,
   spaces or last question mark (`tidy`), in English. Another language, a file with it, a second
   note, or a reel that follows another is written afresh, as before. So is one whose kept reel is

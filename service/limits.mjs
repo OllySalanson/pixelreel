@@ -74,10 +74,12 @@ export function slipProblems(raw) {
 /**
  * How many reels each visitor (by address) may be given in an hour from ones kept ready
  * (saved.mjs). They cost nothing, so they are not counted with the reels Claude writes; but
- * each is a copy in the store, so a script may not make them without end. Far past what
- * anybody watches in an hour, even many phones behind one address.
+ * each is a copy in the store, so a script may not make them without end. Enough for a whole
+ * school behind one address: at 60, forty of a hundred children who tapped a ready reel were
+ * turned away (launch day F6, 23 Dec 2026). What costs money, one read afresh in another
+ * voice, has a day's number of its own for everyone together (READ_PER_DAY, saved.mjs).
  */
-export const KEPT_PER_HOUR = 60;
+export const KEPT_PER_HOUR = 600;
 
 /**
  * How many reels Make it right here writes in a day for everyone together, unless PIXELREEL_TRIES_PER_DAY says: 30, which is
