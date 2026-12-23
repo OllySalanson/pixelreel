@@ -7,8 +7,11 @@ const quiet = () => localStorage.setItem('pixelreel-count', 'off');
 const note = (...words) => console.log('NOTE', ...words);
 let reel = '/r/G8a0ZQ94uCg6uGhiqAwxiw';
 if (site.includes('localhost')) {
-  const res = await fetch(`${site}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: site }, body: JSON.stringify({ notes: ['Why do cats knead blankets?'] }) });
-  reel = (await res.json()).watch;
+  const res = await fetch(`${site}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: site, 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: ['How do bees make honey?'] }) });
+  const said = await res.json();
+  note('the stand says', JSON.stringify(said).replace(/"key":"[^"]*"/, '"key":"(kept back)"'));
+  reel = said.watch;
+  for (let i = 0; i < 40 && (await (await fetch(`${site}${reel}/play.json`)).json()).state !== 'ready'; i++) await new Promise((done) => setTimeout(done, 1000));
 }
 const browsers = { webkit: await webkit.launch(), chromium: await chromium.launch() };
 const laptop = (width, height) => ({ viewport: { width, height } });
