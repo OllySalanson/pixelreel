@@ -77,7 +77,8 @@ function nameOf(from, address) {
 
 /**
  * The email to send on: `mail` as Resend keeps it, with `files` ({ filename, content (base64), content_type, content_id }) and `left`, those too
- * big to send ({ filename, size }), from `address` to `to`. `last` is how many they have sent today, where no more will be passed on. A reply goes to whoever wrote, and keeps to the same thread for them.
+ * big to send ({ filename, size }), from `address` to `to`. `last` is how many they have sent today, where no more
+ * will be passed on. A reply goes to whoever wrote, and keeps to the same thread for them.
  */
 export function passedOn(mail, { address, to, files = [], left = [], last = 0 }) {
   const head = mail.headers ?? {}, from = addressIn(mail.from) ?? addressIn(head.from) ?? 'somebody with no address';
@@ -125,8 +126,10 @@ export function createHello({ key, hook, to, address, most = HELLO_MOST, counter
     } catch (err) {
       throw new Error(err?.name === 'TimeoutError' ? 'Resend did not answer in time' : 'Resend could not be reached', { cause: err });
     }
-    if (!res.ok) throw new Error(`Resend answered ${res.status}`);
-    return res.json();
+    if (res.ok) return res.json();
+    // it has had one of this key already, in other words (how many somebody has sent today may be said in one try and not the next): it has gone
+    if (body && res.status === 409 && (await res.json().catch(() => null))?.name === 'invalid_idempotent_request') return null;
+    throw new Error(`Resend answered ${res.status}`);
   }
 
   /** The files of the email `id`: { files, left }, the smallest first until there is no room, so that one great one keeps no other out. */

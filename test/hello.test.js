@@ -29,7 +29,9 @@ describe('email to hello@', () => {
     if (fail && (!sending || init.method === 'POST')) { const status = fail; return Response.json({ message: 'keeper@inbox.example is not allowed' }, { status }); }
     if (init.method === 'POST') {
       const id = init.headers['idempotency-key'];
-      if (!sent.some((one) => one.id === id)) sent.push({ id, ...JSON.parse(init.body) });
+      const before = sent.find((one) => one.id === id), now = { id, ...JSON.parse(init.body) };
+      if (before && JSON.stringify(before) !== JSON.stringify(now)) return Response.json({ name: 'invalid_idempotent_request' }, { status: 409 });
+      if (!before) sent.push(now);
       return Response.json({ id: 'sent' });
     }
     const [, id, files] = /\/emails\/receiving\/([\w-]+)(\/attachments)?/.exec(url), mail = kept.get(id);
@@ -123,6 +125,14 @@ describe('email to hello@', () => {
     await start();   // and by a copy of the service that knows nothing of it
     assert.equal(await arrives({ id: 'later' }), 200);
     assert.equal(sent.length, 3, 'Resend is given the same key for it');
+  });
+
+  it('is not tried for ever where it went the first time, and would be said otherwise now', async () => {
+    await start({ most: { day: 20, each: 2 } });
+    assert.equal(await arrives({ id: 'once' }), 200);
+    await start({ most: { day: 20, each: 1 } });   // another copy of the service, which would now say it is the last from them today
+    assert.equal(await arrives({ id: 'once' }), 200);
+    assert.equal(sent.length, 1);
   });
 
   it('is told of again while a slow one is still on its way, and is not begun twice', async () => {
