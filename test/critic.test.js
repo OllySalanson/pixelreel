@@ -294,14 +294,26 @@ describe('the critic', () => {
     assert.equal(client.asked.length, 1);
   });
 
+  /** A recorder that reads every line at once, six seconds each. */
+  const record = async (dir) => {
+    const r = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+    mkdirSync(join(dir, 'audio'), { recursive: true });
+    const clips = r.scenes.map((s, i) => ({ text: s.say ?? s.caption, file: `c${i}.mp3`, seconds: 6 }));
+    clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+    writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+  };
+
+  // 21 to 23 Dec 2026: a look that crashed was let go without a word, so nobody knew for two days that no reel was looked at
+  it('a look that crashes is always written in the log, and its reel plays as it was written', async () => {
+    const lines = [], critic = async () => { throw new TypeError("Cannot read properties of undefined (reading 'split')"); };
+    const reels = new Reels({ store: new DiskStore(join(tmp, 'crashed')), record, critic, log: (line) => lines.push(line), video: async () => {}, picture: async () => Buffer.from('') });
+    const made = await reels.create(reel);
+    await reels.idle();
+    assert.equal((await reels.status(made.id)).state, 'ready');
+    assert.deepEqual(lines.filter((line) => line.includes('could not be looked at')), [`${made.id}: its pictures could not be looked at: Cannot read properties of undefined (reading 'split')`]);
+  });
+
   it('looks while Peter records, and the reel that plays has its mended pictures, timed to the voice', async () => {
-    const record = async (dir) => {
-      const r = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
-      mkdirSync(join(dir, 'audio'), { recursive: true });
-      const clips = r.scenes.map((s, i) => ({ text: s.say ?? s.caption, file: `c${i}.mp3`, seconds: 6 }));
-      clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
-      writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
-    };
     const looked = [];
     const critic = async (raw) => { looked.push(raw.title); return { raw: { ...raw, scenes: raw.scenes.map((s, i) => ({ ...s, picture: better()[i] })) }, faults: ['one'] }; };
     const reels = new Reels({ store: new DiskStore(join(tmp, 'a')), record, critic, video: async () => {}, picture: async () => Buffer.from('') });
