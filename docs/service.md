@@ -865,7 +865,7 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_WRITER_EFFORT` | `low` | How hard the other writer thinks. |
 | `PIXELREEL_CLAUDE_TOPICS` | none | Topics Claude writes instead of the other writer, with commas, such as `health`: a reel the other files under one is handed to Claude. |
 | `PIXELREEL_TRIES_PER_HOUR` | `5` | How many each visitor (by connection: an IPv4 address, or an IPv6 /64) may make in an hour. |
-| `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost. |
+| `PIXELREEL_TRIES_PER_DAY` | `30` | How many everyone may make in a day. This is the cap on what it can cost, until [the front door](#the-front-door) is on with a safety stop (`PIXELREEL_STOP`): then the day's money is, and there is no count unless one is set here. |
 | `PIXELREEL_CAMPAIGN_DAYS` | none | Days with an advert running, when the day's number is `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` instead: `2026-12-20`, `2026-12-20..2026-12-22`, or several of either with commas. Days in UTC, as the day book's. See [When the day is full, and campaign days](#when-the-day-is-full-and-campaign-days). |
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
 | `PIXELREEL_SEARCHES_PER_DAY` | `100` | How many web searches everyone's reels may make in a day, Claude's and the other writer's together, at about a cent each at most; `0` for none. See [A question about now](#a-question-about-now-web-search). |
@@ -2217,8 +2217,8 @@ email, and attacks it (1 a day without an account, 3 a day with one, 5 a connect
 | Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 300 | 100 | £3.00 | the safety stop: £10.00 (alarm at £7.50) |
 | Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 986 | 0 | £9.86 | the safety stop: £10.00, and what reels under way held then |
 
-A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left out, to
-show what the door holds by itself; it still applies.
+A reel asked in words holds 12p while it is made, so "at the very most" is that many held. `PIXELREEL_TRIES_PER_DAY` was left
+out, as it is with the door on and a stop set (`triesPerDay` in `service/limits.mjs`); set, it still applies.
 
 ## Limits
 

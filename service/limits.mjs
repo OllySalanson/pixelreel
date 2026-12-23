@@ -80,6 +80,14 @@ export function slipProblems(raw) {
 export const KEPT_PER_HOUR = 60;
 
 /**
+ * How many reels Make it right here writes in a day for everyone together, unless PIXELREEL_TRIES_PER_DAY says: 30, which is
+ * all that holds what they cost. Where the front door is on with a safety stop (`stop`, in pence; null for none), that holds
+ * what is spent, whoever asks, so no count does: left on behind it, the 30 turned away the 31st person of the day, a paying
+ * member too, with 98% of the day's money unspent (launch day F5, 23 Dec 2026).
+ */
+export const triesPerDay = (stop) => (stop === null ? 30 : Infinity);
+
+/**
  * How many times a day Claude Haiku may be asked, for each connection, whether a question means the same as one kept
  * (Saved.alike) while its visitor is turned away: their allowance, the free pot or the day used up (server.mjs). Then a kept
  * reel is the one thing that still plays, and "can you tell me why the sky is blue" was told the day was over with "why is the
@@ -365,9 +373,10 @@ export class RateLimit {
    * before the old one stops, at every deploy) could each let in the whole day's reels (crowd hunt, 18 Dec 2026). False
    * means the day is full: the caller takes its count back with undo(). With no `db`, or while it cannot be reached, the
    * tally's count alone decides, as before (a quarter of the day while that is unread too: allowed). undo() takes it back.
+   * With no number for the day (triesPerDay) nothing is claimed, so the record is left to the day's money.
    */
   claim(counted) {
-    if (!this.db || !counted?.day) return Promise.resolve(true);
+    if (!this.db || !counted?.day || !Number.isFinite(this.allowance(counted.day.at))) return Promise.resolve(true);
     // this copy's claims in rounds, as its money holds are (Rounds, db.mjs): those made together are read and written in one,
     // so only another copy's can come between a read and its write, and a crowd waits two rounds, not for each other
     this.claims ??= new Rounds((all) => this.#claimAll(all));

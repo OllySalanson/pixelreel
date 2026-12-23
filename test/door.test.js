@@ -1,6 +1,7 @@
 // The front door (service/door.mjs): the robot check, accounts, allowances and the day's money, behind PIXELREEL_DOOR=1,
 // and that with it off nothing on the website changes.
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -12,7 +13,7 @@ import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, Mai
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
-import { EachDay, RateLimit } from '../service/limits.mjs';
+import { EachDay, RateLimit, triesPerDay } from '../service/limits.mjs';
 import { SEARCH_CENTS } from '../service/daybook.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
 import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '../service/money.mjs';
@@ -1957,10 +1958,57 @@ describe('a new reel through the front door', () => {
     } finally { keeping.close(); keeping.closeAllConnections(); }
   });
 
+  it('lets in the 31st person of the day, as the day\'s money and not a count of reels says when it is full', async () => {
+    // launch day F5, 23 Dec 2026: with the door on, a £10 pot and a £50 stop, the 31st new reel of the day was refused with 98%
+    // of the money unspent, a member's too, as the count of 30 from before the door stayed on behind it
+    const own = new MemoryDb(), purse = new Money({ stop: 5000, pot: 1000, db: own, now: () => now });
+    const entry = new Door({ settings, db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google, now: () => now });
+    const opened = (perDay) => createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 5, perDay, now: () => now, name: 'tries', db: own }) }, writer: async () => { throw new TryError('Not written, for this test.'); }, trustProxy: true, door: entry, money: purse });
+    const crowd = async (service, people) => {
+      await new Promise((ok) => service.listen(0, '127.0.0.1', ok));
+      try {
+        const there = `http://127.0.0.1:${service.address().port}`;
+        const said = await Promise.all(Array.from({ length: people }, async (_, n) => (await fetch(`${there}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-reel-check': token(), 'x-forwarded-for': `198.18.${people}.${n}` }, body: JSON.stringify({ about: `tea ${n}` }) })).status));
+        await service.written();
+        return said.filter((status) => status === 200).length;
+      } finally { service.close(); service.closeAllConnections(); }
+    };
+    assert.equal(triesPerDay(null), 30, 'with no safety stop the count is what holds the money, as on the live site');
+    assert.equal(await crowd(opened(triesPerDay(money.stop)), 31), 31);
+    assert.equal((await own.get('days/2026-12-18')).data.tries, undefined, 'and the day\'s record is not written for a count nobody holds to');
+    assert.equal(await crowd(opened(3), 5), 3, 'a count that is set still holds, for whoever wants to slow it');
+  });
+
   it('says on every page that it is on, and lets Cloudflare\'s check in', async () => {
     const home = await fetch(`${local}/`);
     assert.match(home.headers.get('content-security-policy'), /frame-src https:\/\/challenges\.cloudflare\.com/);
     assert.match(await home.text(), /data-door="1x00000000000000000000AA"/);
   });
 
+});
+
+describe('the service as it starts', () => {
+  /** The real service (service/main.mjs) started with `env` on a store of its own: what its log says by the time it answers. */
+  const starts = (env) => new Promise((ok, fail) => {
+    const kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
+    const service = spawn(process.execPath, ['service/main.mjs'], {
+      cwd: new URL('..', import.meta.url),
+      env: { ...kept, PORT: '0', PIXELREEL_URL: 'http://localhost:1', PIXELREEL_DATA: mkdtempSync(join(tmp, 'started-')), PIXELREEL_WARM_VOICE: '0', PIXELREEL_TRY: '1', ANTHROPIC_API_KEY: 'none', ...env }
+    });
+    let said = '';
+    const hear = (words) => { said += words; if (said.includes('; answering ')) service.kill('SIGKILL'); };
+    service.stdout.on('data', hear);
+    service.stderr.on('data', hear);
+    service.on('error', fail);
+    service.on('exit', () => ok(said));
+  });
+  const DOOR = { PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_FREE_POT: '10' };
+
+  it('holds everybody to 30 reels a day, until the front door is on with a safety stop, and always to a number that is set', async () => {
+    const [live, open, noStop, set] = await Promise.all([{}, { ...DOOR, PIXELREEL_STOP: '50' }, DOOR, { ...DOOR, PIXELREEL_STOP: '50', PIXELREEL_TRIES_PER_DAY: '400' }].map(starts));
+    assert.match(live, /Make it right here is on: at most 30 reels a day, 5 an hour/);
+    assert.match(open, /Make it right here is on: as many reels a day as its safety stop allows, 5 an hour/);
+    assert.match(noStop, /Make it right here is on: at most 30 reels a day, 5 an hour/, 'nothing else would hold what is spent');
+    assert.match(set, /Make it right here is on: at most 400 reels a day, 5 an hour/);
+  });
 });

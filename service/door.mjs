@@ -6,7 +6,8 @@
 //   3. Their allowance, each a setting of how many new reels in a day or a month: a plan's for an account (PLAN_FREE
 //      for a free one), and for nobody in particular, counted on the device (a cookie listing the reels it made) and,
 //      for that day only, on the internet connection (a few, as a home, a school or a phone network share one). Unset,
-//      as live is, there is none, and the hour's and the day's limits that were there before still hold (limits.mjs).
+//      as live is, there is none, and the hour's and the day's limits that were there before still hold (limits.mjs),
+//      the day's until there is a safety stop (triesPerDay).
 //      Past it, somebody without an account is asked to make a free one, never turned away.
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes.

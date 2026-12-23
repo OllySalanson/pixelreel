@@ -17,7 +17,7 @@
 // right here, where the service has Claude write a reel for a visitor (it needs a credential
 // for the Claude API, such as ANTHROPIC_API_KEY, and costs money a reel: docs/service.md);
 // PIXELREEL_TRY_MODEL (default claude-sonnet-5-5), PIXELREEL_TRY_EFFORT, PIXELREEL_TRIES_PER_HOUR
-// (each visitor, default 5) and PIXELREEL_TRIES_PER_DAY (everyone, default 30) set which model,
+// (each visitor, default 5) and PIXELREEL_TRIES_PER_DAY (everyone, default 30, or as many as PIXELREEL_STOP allows) set which model,
 // how hard it thinks, and how many. PIXELREEL_CAMPAIGN_DAYS (2026-12-20, or 2026-12-20..2026-12-22,
 // several with commas; UTC days) and PIXELREEL_CAMPAIGN_TRIES_PER_DAY raise the day's number on
 // days with an advert running; with neither set, every day is PIXELREEL_TRIES_PER_DAY's.
@@ -52,7 +52,7 @@ import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, RateLimit, REFUSED_CHECKS } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, RateLimit, REFUSED_CHECKS, triesPerDay } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -136,7 +136,7 @@ const limits = {
   reels: new RateLimit({ perHour: setting('PIXELREEL_REELS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'reels' }),
   videos: new RateLimit({ perHour: setting('PIXELREEL_VIDEOS_PER_HOUR', 10), perDay: setting('PIXELREEL_REELS_PER_DAY', 300), shared, tally, name: 'videos' }),
   // the day's tries are counted in the front door's database too, where it is on: the day's record every copy shares (claim)
-  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', 30), campaign, tally, name: 'tries', db: doorDb, log }),
+  tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: setting('PIXELREEL_TRIES_PER_DAY', triesPerDay(money?.stop ?? null)), campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
   // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
@@ -146,7 +146,7 @@ const limits = {
 };
 
 // Make it right here: off unless asked for, because each reel it writes is paid for
-if (writer) log(`Make it right here is on: at most ${limits.tries.perDay} reels a day${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor, ${searchesPerDay ? `and ${searchesPerDay} web searches a day` : 'and no web searches'}`);
+if (writer) log(`Make it right here is on: ${Number.isFinite(limits.tries.perDay) ? `at most ${limits.tries.perDay} reels a day` : 'as many reels a day as its safety stop allows'}${campaign ? ` (${campaign.perDay} on ${campaign.days}, campaign days)` : ''}, ${limits.tries.perHour} an hour for each visitor, ${searchesPerDay ? `and ${searchesPerDay} web searches a day` : 'and no web searches'}`);
 
 // The box's microphone where the browser cannot hear (Brave, Firefox): a Whisper model on this
 // machine writes it down, loaded the first time someone speaks. Only where there are notes to
