@@ -175,11 +175,12 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
 
 /**
  * A recorder: records the voice for the reel in folder `dir`, with npm run voices (Pocket TTS,
- * voice peter_yearsley), telling `onLine(done, of, clip)` as each line is recorded: how many
- * are done of how many, and the recording ({ text, file, seconds }), by then in the folder's
- * audio/. Its last argument may name the `language` the words are in, if not English, and the
- * `voice` to read them in, if not the usual one: a NARRATORS value, { engine, voice }. With a
- * `speaker` (a WarmVoice's, service/voice.mjs) the lines are spoken by a voice kept loaded.
+ * voice peter_yearsley), telling `onLine(done, of, clip, characters)` as each line is recorded: how
+ * many are done of how many, the recording ({ text, file, seconds }), by then in the folder's audio/,
+ * and what Speechify billed for it. The recorder's last argument may name the `language` the words
+ * are in, if not English, and the `voice` to read them in, if not the usual one: a NARRATORS value,
+ * { engine, voice }. With a `speaker` (a WarmVoice's, service/voice.mjs) the lines are spoken by a
+ * voice kept loaded.
  *
  * A reel Speechify cannot read (no key, its allowance used up, no answer) is read by Peter
  * instead, every line of it, so a reel is never left silent: it resolves to { peter: true } then,
@@ -188,7 +189,7 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  */
 export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false } = {}) => {
   const { main, SpeechifyError } = await import('../scripts/voices.mjs');
-  const run = (choices) => main([dir, ...choices], { log, onClip: (clip, { done, of }) => onLine(done, of, clip), ...(speaker ? { speaker } : {}) });
+  const run = (choices) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => onLine(done, of, clip, characters), ...(speaker ? { speaker } : {}) });
   const lang = language ? ['--lang', language] : [];
   if (voice?.engine !== 'speechify') return run([...lang, ...(voice ? ['--voice', voice.voice] : [])]);
   try {
@@ -1707,12 +1708,14 @@ export class Reels {
         };
         /** Reads the lines of the folder's reel that have no recording in it yet: `heard` is told of each as onLine is. */
         const read = async (heard) => {
+          let letters = 0;   // what Speechify billed: as each line is read, so that it is counted however the reading ends
           try {
             // deleted since its job began: nothing is read for nobody (read as a reel with no reader, Peter once read the whole of it)
             const now = await this.status(id);
             if (!now) return;
             const reader = now.narrator ?? null;   // Peter, once Speechify could not read a line of it
-            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), heard, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}) });
+            const each = (done, of, clip, billed = 0) => { letters += billed; return heard(done, of, clip); };
+            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
             const recorded = wait && (await Promise.race([recording, wait])) === late ? { unread: true, late: true } : await recording;
             if (recorded?.unread) {   // nobody chose this reader, so nobody waits for Peter instead: it is given as it was kept
@@ -1725,12 +1728,13 @@ export class Reels {
               if (!kept) throw new Error(`the copy kept at ${status.spare} has gone`);
               return GIVEN;
             }
-            if (recorded?.characters > 0) this.spend(recorded.characters * SPEECHIFY_CENTS, { reel: id });   // what Speechify billed
+            letters = Math.max(letters, recorded?.characters ?? 0);
             if (recorded?.peter) {   // Speechify could not read it: Peter did, and will the next until it can
               this.noAway = this.now() + AWAY_MS;
               await this.update(id, { narrator: undefined });
             } else if (NARRATORS[reader]?.engine === 'speechify') this.noAway = 0;
           } finally {
+            if (letters > 0) this.spend(letters * SPEECHIFY_CENTS, { reel: id });
             await progress;
           }
         };

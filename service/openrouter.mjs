@@ -17,6 +17,7 @@
 // The key is a setting (PIXELREEL_OPENROUTER_KEY, a Google secret on the live service), never
 // in the code, and is never written to the log. OpenRouter's own limit on the key is what
 // bounds its spending: once reached, every request is turned away, and Claude writes.
+import { requestTokens } from './costs.mjs';
 
 /** The settings that make another writer: PIXELREEL_WRITER=openrouter:<model>, such as openrouter:meta/muse-ember-1.1. */
 export const WRITER_SETTING = /^openrouter:([a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._:-]*)$/i;
@@ -107,16 +108,21 @@ export function requestOf(params) {
 /** How OpenRouter says a reply ended, as the Claude API says it. */
 const STOPPED = { stop: 'end_turn', length: 'max_tokens', content_filter: 'refusal', error: 'error' };
 
+/** About what a whole reel comes to, in tokens, its thinking with it. */
+const REEL_TOKENS = 2000;
+
 /**
  * A client for the writer (writer.mjs) that asks OpenRouter with `key`: beta.messages.stream(params,
  * { signal }) streams the reply, telling each 'text' handler the text so far, and finalMessage()
  * gives back the whole reply as the Claude API would, with `usage.cost` (US dollars, as OpenRouter
- * billed it) and `host` (which of the hosts answered). Nothing is tried again here: a failure is
+ * billed it) and `host` (which of the hosts answered). `currentMessage` is the reply so far, as the Claude API's client has
+ * it, for what one that breaks off cost (brokenOffCents, costs.mjs): once OpenRouter has taken the request, a whole reel's
+ * worth, as Google goes on writing after nobody listens, and OpenRouter bills it. Nothing is tried again here: a failure is
  * the writer's to hand over to Claude. A request takes no longer than `timeout` ms.
  */
 export function openRouterClient({ key, fetch = globalThis.fetch, timeout = 90_000, title = 'Pixel Reel' }) {
   if (!key) throw new Error('no OpenRouter key: set PIXELREEL_OPENROUTER_KEY');
-  async function run(params, signal, onText) {
+  async function run(params, signal, onText, onTaken) {
     const stop = new AbortController(), timer = setTimeout(() => stop.abort(new OpenRouterError(`no reply in ${timeout / 1000} s`)), timeout);
     const abort = () => stop.abort(signal.reason ?? new OpenRouterError('stopped'));
     signal?.addEventListener('abort', abort, { once: true });
@@ -137,6 +143,10 @@ export function openRouterClient({ key, fetch = globalThis.fetch, timeout = 90_0
         throw new OpenRouterError(`OpenRouter answered ${res.status}: ${why}`, res.status);
       }
       let text = '', usage = null, finish = null, host = null, failed = null, buffer = '';
+      // what it is counted as until its bill comes, which is with its last words
+      const unbilled = { input_tokens: requestTokens(params.system ?? '') + requestTokens(params.messages), output_tokens: REEL_TOKENS };
+      const billed = () => (usage ? { input_tokens: usage.prompt_tokens ?? 0, output_tokens: usage.completion_tokens ?? 0, cost: usage.cost ?? null } : unbilled);
+      onTaken(() => ({ content: [{ type: 'text', text }], usage: billed() }));
       const decoder = new TextDecoder();
       try {
         for await (const chunk of res.body) {
@@ -165,7 +175,7 @@ export function openRouterClient({ key, fetch = globalThis.fetch, timeout = 90_0
       return {
         model: params.model, host, stop_reason: STOPPED[finish] ?? (finish ? finish : 'end_turn'),
         content: [{ type: 'text', text }],
-        usage: { input_tokens: usage?.prompt_tokens ?? 0, output_tokens: usage?.completion_tokens ?? 0, cost: usage?.cost ?? null }
+        usage: billed()
       };
     } finally {
       clearTimeout(timer);
@@ -174,9 +184,11 @@ export function openRouterClient({ key, fetch = globalThis.fetch, timeout = 90_0
   }
   const stream = (params, { signal = null } = {}) => {
     const handlers = [];
+    let soFar = () => undefined;
     const self = {
       on(event, fn) { if (event === 'text') handlers.push(fn); return self; },
-      finalMessage: () => run(params, signal, (more, text) => { for (const fn of handlers) fn(more, text); })
+      get currentMessage() { return soFar(); },
+      finalMessage: () => run(params, signal, (more, text) => { for (const fn of handlers) fn(more, text); }, (now) => { soFar = now; })
     };
     return self;
   };

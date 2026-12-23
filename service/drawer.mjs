@@ -15,7 +15,7 @@ import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
 import { namesIt, pictureFaults, trimmed } from './bank.mjs';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
-import { centsOf } from './costs.mjs';
+import { askWhole, centsOf } from './costs.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 
@@ -128,14 +128,14 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
 
   /** One go at the drawing: the picture, or { no } when Claude will not, or { faults } when it would not do. */
   async function attempt(name, messages, effort) {
-    const response = await client.beta.messages.create({
+    const response = await askWhole({ messages: client.beta.messages, maxRetries: client.maxRetries }, {
       model, max_tokens: 8000, output_config: { effort },
       // a request declined on safety grounds is offered to a fallback model before it is given up on
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
       // the same words for every picture, marked so the API may keep them to hand between pictures
       system: keptToHand(system),
       messages
-    });
+    }, spend);
     // what the model was told is the same every time, so the API keeps it to hand, and reading it back costs a fortieth
     spend(centsOf(response.usage, model));   // for the front door's money (money.mjs)
     log(`drawer: ${name}, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}`);
@@ -151,10 +151,10 @@ export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRet
 
   /** What a second Claude, shown the drawing without its name, says it is; or, told what it is (`what`), whether it is a fair picture of it. */
   async function look(name, picture, what = null) {
-    const response = await client.messages.create({
+    const response = await askWhole(client, {
       model: looker, max_tokens: 200, output_config: { effort: 'low' },
       messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/png', data: (await png(picture)).toString('base64') } }, { type: 'text', text: what ? ASK_FAIR.replace('{what}', what) : ASK_BLIND }] }]
-    });
+    }, spend);
     spend(centsOf(response.usage, looker));
     log(`drawer: a look at ${name}, ${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model})`);
     return text(response).trim().replace(/[.\n]+$/, '').replace(/\s+/g, ' ').slice(0, 80);

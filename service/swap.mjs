@@ -23,7 +23,7 @@ import { ReelError } from '../src/reel.js';
 import { CAST } from '../src/stage.js';
 import { plainCards, saysName } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
-import { centsOf } from './costs.mjs';
+import { askWhole, centsOf } from './costs.mjs';
 import { laidOut } from './layout.mjs';
 import { DayCap } from './limits.mjs';
 import { replyJson } from './try.mjs';
@@ -157,11 +157,11 @@ export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS
       if (!raw.scenes.some((scene) => picturesOf(scene, cards).length)) return { raw, swaps: [] };
       if (!cap.take()) { log(`swap: ${id} not looked at: ${perDay} looks today already`); return { raw, swaps: [] }; }
       const there = names(), started = now();
-      const response = await client.messages.create({
+      const response = await askWhole(client, {
         model, max_tokens: 6000, output_config: { effort },
         system: keptToHand(`${SWAP}${there.map((name) => name.replace(/-/g, ' ')).join('\n')}`, AN_HOUR),
         messages: [{ role: 'user', content: askOf(raw, says) }]
-      });
+      }, (unanswered) => spend(unanswered, { reel: id || null }));
       const cents = centsOf(response.usage, model);
       spend(cents, { reel: id || null });
       const reply = replyJson(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''));

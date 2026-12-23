@@ -34,6 +34,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { centsOf, stem } from './alike.mjs';
+import { askWhole } from './costs.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 
@@ -124,10 +125,10 @@ export function createMatcher({ client = new Anthropic({ timeout: 10000, maxRetr
     if (!things.length) return null;
     if (!cap.take()) { log(`match: no look made: ${perDay} today already`); return null; }
     try {
-      const response = await client.messages.create({
+      const response = await askWhole(client, {
         model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER } },
         system: MATCH, messages: [{ role: 'user', content: askOf(things) }]
-      });
+      }, spend);
       const cents = centsOf(response.usage, model);
       spend(cents);   // for the front door's money (money.mjs)
       const told = `${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model}), ${cents} cents`;

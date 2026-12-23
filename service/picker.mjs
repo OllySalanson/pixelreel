@@ -25,6 +25,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { ICONS } from '../src/icons.js';
 import { THINGS } from '../src/library.js';
 import { centsOf } from './alike.mjs';
+import { askWhole } from './costs.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
@@ -85,10 +86,10 @@ export function createPicker({ client = new Anthropic({ timeout: 10000, maxRetri
     if (!cap.take()) { log(`picker: no pick made: ${perDay} today already`); return null; }
     const there = pictures(), byName = new Map(there.map((picture) => [picture.name, picture]));
     try {
-      const response = await client.messages.create({
+      const response = await askWhole(client, {
         model, max_tokens: 1000, output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER } },
         system: keptToHand(`${PICK}${there.map((picture) => picture.name).join('\n')}`, AN_HOUR), messages: [{ role: 'user', content: askOf(asked) }]
-      });
+      }, spend);
       const cents = centsOf(response.usage, model);
       spend(cents);   // for the front door's money (money.mjs)
       const told = `${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}, ${cents} cents`;

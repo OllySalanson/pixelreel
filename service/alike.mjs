@@ -18,6 +18,7 @@
 // (centsOf), against the 13 cents a reel costs. At most so many are made in a day (perDay),
 // and one that fails or takes too long is no match.
 import Anthropic from '@anthropic-ai/sdk';
+import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
 
 /** Words that say what kind of question it is, or join it up, rather than what it is about. */
@@ -114,10 +115,10 @@ export function createJudge({ client = new Anthropic({ timeout: 8000, maxRetries
     if (!before.length) return null;
     if (!cap.take()) { log(`alike: no check made: ${perDay} today already`); return null; }
     try {
-      const response = await client.messages.create({
+      const response = await askWhole(client, {
         model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER } },
         system: JUDGE, messages: [{ role: 'user', content: askOf(question, before) }]
-      });
+      }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });   // for the front door's money (money.mjs): the free pot's, for somebody without an account
       const told = `${response.usage.input_tokens} tokens in, ${response.usage.output_tokens} out (${response.model}), ${cents} cents`;

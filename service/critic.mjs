@@ -14,7 +14,7 @@ import { ReelError } from '../src/reel.js';
 import { PEOPLE } from '../src/library.js';
 import { CAST, SKY, SPOTS } from '../src/stage.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
-import { centsOf } from './costs.mjs';
+import { askWhole, centsOf } from './costs.mjs';
 import { drawScenes } from './frames.mjs';
 import { laidOut } from './layout.mjs';
 import { formatGuide } from './mcp.mjs';
@@ -278,7 +278,7 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
       for (let round = 1; round <= 2; round++) {
         // the same words for every reel, kept to hand by the API (cached.mjs) for an hour, not five minutes: on the live site a
         // third of the critic's looks came between five minutes and an hour after the one before (its log, 22 Nov to 16 Dec 2026)
-        const response = await client.messages.create({ model, max_tokens: 12000, output_config: { effort }, system: keptToHand(CRITIC, AN_HOUR), messages });
+        const response = await askWhole(client, { model, max_tokens: 12000, output_config: { effort }, system: keptToHand(CRITIC, AN_HOUR), messages }, (cents) => spend(cents, { reel: id || null }));
         took = addedUsage(took, response.usage); answered = response.model;
         spend(centsOf(response.usage, model), { reel: id || null });   // what each look cost, for the front door's money (money.mjs)
         const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
