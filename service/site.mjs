@@ -697,13 +697,15 @@ export function accountPanelHtml(door) {
     <div class="account-ways" id="account-ways">${companiesHtml(door.ways)}
       <form class="account-form" id="account-email">
         <label for="account-address">Your email address</label>
-        <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" required>
+        <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" aria-describedby="account-address-says" required>
+        <p class="account-says" id="account-address-says" role="status"></p>
         <div class="account-check" id="account-check" hidden></div>
         <button class="btn ${door.ways?.length ? 'btn-paper' : 'btn-teal'}" type="submit">Email me a number</button>
       </form>
       <form class="account-form" id="account-number" hidden>
         <label for="account-digits">Number from the email</label>
-        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="account-digits-says" required>
+        <p class="account-says" id="account-digits-says" role="status"></p>
         <div class="account-buttons">
           <button class="btn btn-teal" type="submit">Sign in</button>
           <button class="btn btn-paper" type="button" id="account-other">Another email</button>
@@ -829,8 +831,8 @@ export function doorWords(door) {
 export function tillWords(till) {
   if (!till?.from) {
     return {
-      freepromise: 'Free', freegood: 'Free, private, and yours to delete.', freefact: "It's free", freemore: 'No catch, and nothing to pay later.', freecosts: 'No. It is free.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it stays\n  free for everyone.', payterms: till ? payTerms(till) : ''
+      freepromise: 'Free', freegood: 'Free, private, and yours to delete.', freefact: "It's free", freemore: 'No card needed.', freecosts: 'No. It is free.', freelead: 'It is free.',
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : ''
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;

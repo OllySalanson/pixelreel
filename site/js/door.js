@@ -341,6 +341,8 @@ export function startDoor() {
   const $ = (id) => document.getElementById(id);
   const says = $('account-says');
   const emailForm = $('account-email'), address = $('account-address'), numberForm = $('account-number'), digits = $('account-digits');
+  // what is wrong with an address or a number, beside the box it is typed in: over the whole panel, it was not seen (fresh eyes, 23 Dec 2026)
+  const addressSays = $('account-address-says'), digitsSays = $('account-digits-says');
   const linkButton = $('account-link'), news = $('account-news'), title = $('account-title');
   const openers = [...document.querySelectorAll('[data-open="account"]')];
   const companies = Object.keys(COMPANIES).map((name) => ({ name, button: $(`account-${name}`) })).filter(({ button }) => button);
@@ -352,7 +354,7 @@ export function startDoor() {
   // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
-  let sentTo = null, code = null;
+  let sentTo = null, code = null, questioned = null;
   // a sign-in under way in this tab (SIGN_IN_KEPT), as it stands: null where there is none, or it is older than its email's half hour
   const waiting = () => {
     try {
@@ -427,6 +429,7 @@ export function startDoor() {
     // which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number to type, or a
     // link to use; or signed in ('in'), when the panel goes
     step = state;
+    addressSays.textContent = digitsSays.textContent = '';
     for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
@@ -511,17 +514,26 @@ export function startDoor() {
   emailForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const button = emailForm.querySelector('button[type="submit"]');
+    const words = button.textContent;
     button.disabled = true;
-    says.textContent = '';
+    button.textContent = 'Sending';
+    addressSays.textContent = '';
+    // an address asked about ("Did you mean gmail.com?") and sent again as it was is what they meant
+    const given = () => ({ email: address.value, ...(questioned === address.value ? { sure: true } : {}), ...more() });
     try {
       let token = await emailCheck.token();
-      let sent = await post('/account/email', { email: address.value, check: token, ...more() });
+      let sent = await post('/account/email', { ...given(), check: token });
       if (sent.status === 403 && sent.answer.check) {
         token = await emailCheck.token({ fresh: true });
-        sent = await post('/account/email', { email: address.value, check: token, ...more() });
+        sent = await post('/account/email', { ...given(), check: token });
       }
       // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
-      if (!sent.ok && !sent.answer.sent) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
+      if (!sent.ok && !sent.answer.sent) {
+        addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
+        questioned = sent.answer.meant ? address.value : null;
+        if (sent.answer.meant) address.focus();
+        return;
+      }
       sentTo = sent.answer.to || address.value;
       keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, ...more() });
       says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
@@ -529,9 +541,10 @@ export function startDoor() {
       digits.value = '';
       digits.focus();
     } catch (err) {
-      says.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
+      addressSays.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
     } finally {
       button.disabled = false;
+      button.textContent = words;
     }
   });
   $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
@@ -552,11 +565,12 @@ export function startDoor() {
   };
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    digitsSays.textContent = '';
     const done = await signIn(numberButton, { email: sentTo, number: digits.value, ...more() });
     if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn();
-    else if (!done) says.textContent = lostSays();
-    else if (!(await inAlready())) says.textContent = done.answer.error || ROBOT_SAYS.unreached;
+    else if (!done) digitsSays.textContent = lostSays();
+    else if (!(await inAlready())) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
   linkButton.addEventListener('click', async () => {
     const done = await signIn(linkButton, { code, ...more() });
