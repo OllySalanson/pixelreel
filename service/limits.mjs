@@ -2,6 +2,7 @@
 // and quick to record, and rate limits so one caller (or a runaway agent) cannot use it all
 // up or run up a bill. Local tools have no such limits; these apply only to the service.
 import { isIP } from 'node:net';
+import { sameTwice } from '../src/format.js';
 import { clockTime, countWords, GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
 import { Rounds } from './db.mjs';
 import { allowed, counterOf, DAY, dayStart, HOUR, memoryCounter } from './tally.mjs';
@@ -48,14 +49,14 @@ export function limitProblems(reel, raw) {
 }
 
 /**
- * Slips in a reel's own drawings that are worth sending back before anything is recorded:
+ * Slips in a reel's pictures that are worth sending back before anything is recorded:
  * a sprite whose rows are not all one length, where a stray letter or space has pushed the
- * rest of that row sideways. The player draws such a sprite as it is given, so this is not
- * part of the format: it is asked only where whoever wrote the reel is at hand to mend it
+ * rest of that row sideways, and a compare with one picture on both its cards (sameTwice). The player draws each as it is
+ * given, so this is not part of the format: it is asked only where whoever wrote the reel is at hand to mend it
  * and a second go costs nothing (Claude in a chat, through make_reel).
  */
 export function slipProblems(raw) {
-  const problems = [];
+  const problems = sameTwice(raw);
   (Array.isArray(raw?.scenes) ? raw.scenes : []).forEach((scene, i) => {
     const rows = scene?.picture?.type === 'sprite' && Array.isArray(scene.picture.rows) ? scene.picture.rows.map((row) => [...String(row)].length) : [];
     const counts = new Map();

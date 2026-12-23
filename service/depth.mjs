@@ -29,7 +29,8 @@ const LENGTH = new RegExp(`\\b${NUMBER}[\\s-]+(?:seconds?|secs?|minutes?|mins?|s
  */
 export function wantsDepth(source) {
   // a question about a careful paper's reel (carefulOf in writer.mjs) is answered from the paper, as far as it goes: never padded to a question's length
-  if (source.file || source.language || source.careful) return false;
+  // and nor is a reel of somebody's own words (`own`: writeChecked in writer.mjs), which say all there is to say
+  if (source.file || source.language || source.careful || source.own) return false;
   const asked = source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : [];
   return asked.length > 0 && asked.every((words) => fewWords(words) && !isLink(words) && !/https?:\/\/|\bwww\./i.test(words) && !LENGTH.test(words));
 }

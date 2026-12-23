@@ -15,7 +15,7 @@ import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
-import { RULE_ASKED, RULE_JUDGED } from './rules.mjs';
+import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 import { warningsLost } from './warnings.mjs';
@@ -274,8 +274,8 @@ export function sourceParts(given) {
 }
 
 /**
- * A fact checker: check(raw, { id, asked, given, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
- * question, with when and where it was asked), and resolves to { words, taught, questioned, cents }: the words that put it
+ * A fact checker: check(raw, { id, asked, place, given, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
+ * question, with when and where it was asked) by somebody in `place`, whose rules it is told where they changed lately (rulesJudged), and resolves to { words, taught, questioned, cents }: the words that put it
  * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too, how many lines were
  * questioned, and what it cost in US cents. `given` is what it was made from (sourceParts), if anything; one whose source only
  * its writer could read (`unread`: what Claude's own search found) is not checked. `model` asks and `mender` has the last word,
@@ -285,7 +285,7 @@ export function sourceParts(given) {
  */
 export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
-  async function check(raw, { id = '', asked = '', given = null, language = null, taught = null } = {}) {
+  async function check(raw, { id = '', asked = '', place = null, given = null, language = null, taught = null } = {}) {
     if (given?.unread) { log(`facts: ${id} not checked: only its writer could read what its search found`); return null; }
     if (!cap.take()) { log(`facts: ${id} not checked: ${perDay} checks today already`); return null; }
     const began = now();
@@ -294,7 +294,7 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
       const source = sourceParts(given);
       const opening = source
         ? [{ type: 'text', text: `The source${source.cut ? ', cut short' : ''}, as its writer was given it, with what the visitor asked for and the day it was made, is everything before "The reel to check".\n\n` }, ...source.parts, { type: 'text', text: '\n\nThe reel to check:' }]
-        : [{ type: 'text', text: `The question it answers: ${asked || raw.title}` }];
+        : [{ type: 'text', text: [`The question it answers: ${asked || raw.title}`, rulesJudged(`${asked} ${wordsOf(raw)}`, place)].filter(Boolean).join('\n\n') }];
       const ask = async (by, hard, system, reel, more = '') => {
         const response = await askWhole(client, {
           model: by, max_tokens: 8000, output_config: { effort: hard }, system: keptToHand(system, AN_HOUR),

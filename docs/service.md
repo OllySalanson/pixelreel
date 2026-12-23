@@ -846,7 +846,7 @@ what it was made from, which the service knows without Claude (`fromOf` in
 `service/writer.mjs`): `{ what: 'question' }`, `{ what: 'page', sites }` (the websites only,
 never the address), `document`, `picture` or `writing`, never the visitor's own words. Words in
 the home page's box that are more than a few (`fewWords`: past 600 letters, or on more than one
-line, which only a paste puts there, as Enter makes the reel) are writing, not a question: a
+line, which only a paste puts there, as Enter makes the reel) are writing, not a question, and so are fewer that their writer says are somebody's own (`own`, below): a
 small business's own web page pasted in ended "Your answer: Book online, pay after the clean."
 (flow round 1216f). The page
 says it to whoever is looking ("From your document.", or "From a document." to whoever was
@@ -1119,6 +1119,26 @@ every reel is told). Claude is told this too: until 18 December 2026 it was told
 letter's "pay within 7 days" of a date nine days gone as if there were still time. Tried with four papers that gave orders (a false end and a "note from staff" in a PDF, a
 photo asking for the writer's own instructions, a Word document with a ready-made refusal, a photo with false news to
 pass on), three times each before the rule on health, money and rights and three after: 24 reels, none doing as it was told.
+
+**None of its rules is small print** (`ITS_RULES`, in the same place). Every reel of something to read is told to keep to six or
+seven scenes and leave out the small print, and on 23 December 2026 a firm's fire drill lost "Only use an extinguisher if you have
+been trained" so, a care home's medicines "no more than 8 tablets in 24 hours", and two firms the number to ring, as every reel is
+told to leave out phone numbers too. So whoever writes from a paper is told that what somebody must, must not, never, only or always
+may do, and each limit, condition, price, day, time, place and way to get in touch, is said aloud, with another scene rather than one
+left out, up to ten; and where a paper holds more than that, that the last scene says there is more in it to read.
+
+**Nor is anything put in its mouth** (`NOTHING_ADDED`). A shop's returns policy came back with "That's your choice" and "for hygiene
+reasons", which its customers could hold it to: no reason, cause, choice, promise, example or part is given that the paper does not
+give, not even a likely one, and a notice of a few lines makes a short reel. Nor what time it is now, as whoever watches may do so on
+any day. It must still be told plainly and warmly, a hard word swapped for what it means: told only to add nothing, its writer read a
+boss "503 errors" and "no backoff" as they stood, and people shown both reels, not told which was which, found the older ones livelier.
+
+**A few words may be somebody's own too.** A policy pasted as one paragraph, a shop's offer, "No refunds on sale items.": no rule can
+tell them from a thing to explain ("the water cycle, for year 4"), so of a few words that do not plainly ask (`plainlyAsks`), whoever
+writes the reel is told what each is and says which it was given (`OWN_WORDS`, `"own"`). From there they are a paper in everything
+(`own` in the source: `writeChecked`): held to what they say by the fact check, never sent back to go deeper, from "your writing" at
+the end, Claude's where they are about health, money or rights, and kept for nobody else. What plainly asks is asked for
+word for word as it was. Until 23 December 2026 all of these were taken for questions, answered from what the writer knew.
 
 **A paper about somebody's health, money or rights is Claude's** (`CAREFUL`): a medical letter, a medicine, a bill,
 tax, benefits, a pension, a contract, a penalty. Muse Ember is asked first whether it is one, and answers
@@ -2258,6 +2278,11 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   sideways, and Claude, seeing it afterwards, would make the whole reel a second time. The
   player still draws such a sprite as it is given, and a reel written for a visitor to the
   site (`/try`) is not sent back for it, as a second go there costs money and their time.
+- And it sends back a compare with one picture on both its cards (`sameTwice` in `src/format.js`): "Two folders" beside
+  "One folder", the same sheet of paper on each, compares nothing (23 Dec 2026). A reel written for
+  the website is not sent back for it: the critic is told, with its other free checks, and changes the picture in the look it
+  takes anyway, mostly to a small table of the two sides, as few such pairs have an icon each. Told, it mended 12 of 12; not
+  told, 0 of 6. The skill's `make-page.mjs` sends it back too.
 - Each caller (by connection: an IPv4 address, or an IPv6 address's /64, which a home or a
   phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
   a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
@@ -2720,6 +2745,22 @@ facts ask it of every such line, of each part by itself where it says "the UK" o
 enough where the reader remembered the old rule too: a line that said Wales can still jail somebody over council tax (it ended that in April 2019) was caught 2 times in 7, and 6
 in 6 once told the rule. So the ones a reel got wrong are written down there (`RULES_NOW`), each with the page of
 whoever makes the rule. Where a line gives a newer rule than its reader knows, it stays.
+
+**A rule that changed lately.** Being told that was not enough either: the check still made six months to go to a tribunal three again, twelve weeks after they
+became six, and took smoked salmon off what to cook first in pregnancy. So both looks are told the rules that changed lately (`RULES_WHEN` in `service/rules.mjs`,
+through `rulesJudged`), each read on its official page, and that a line which agrees with one is right. They are told only where the question or the reel touches one, and only
+of a question asked in the UK, as all are its rules; never where the reel is held to a source, which says what is so. They go in the request, so what the check is told of every reel is the same, and
+the reels kept ready are not made again.
+
+Measured on 23 December 2026 on 21 reels that had their rules right, a few times each: before, the check spoiled one in 8 of 58 checks (it told somebody whose time to claim
+had run out that it might not have, and a new father that his statutory pay starts on day one); told the rules, in none of 81, the older cases above (paracetamol with ibuprofen, salami,
+paternity leave) among them. Of 16 reels with a line known to be wrong it put right every one, twice each: a scam sent to Action Fraud, a tribunal at three months, savings at £85,000, council tax,
+overdraft fees, swollen lips. It read 33 ordinary reels that touch a rule only in passing, and no rule was put into one where it did not belong.
+
+- **What goes in.** Only a rule that a reel, or the check, was seen to get wrong, in few words, from the page of whoever makes it; with its dates in it ("on or after 1
+  January 2027"), so that it is still right the day after it changes.
+- **Keeping it true.** `npm run rules` opens the page of every rule in both lists, and says which has gone or no longer has the words its rule was read from. It costs
+  nothing. A rule told after it has changed again is worse than none: run it before changing a list, and now and then.
 
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to

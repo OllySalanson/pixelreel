@@ -391,9 +391,10 @@ describe('a reel whose facts are checked', () => {
     await assert.rejects(reels.write(begun.id, slipped, { asked: 'Why is the sea salty?' }), (err) => err instanceof ReelError && /^scene 2: picture/.test(err.problems.join('\n')));
     await new Promise((ok) => setImmediate(ok));
     assert.equal(asked.length, 0, 'the draft sent back cost no check');
-    await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?' });
+    await reels.write(begun.id, salty(), { asked: 'Why is the sea salty?', place: 'GB-SCT' });
     await reels.idle();
     assert.equal(asked.length, 1, 'only the one put right is checked');
+    assert.equal(asked[0][1].place, 'GB-SCT', 'and is told where it was asked, for the rules that hold there');
     assert.deepEqual(said, [LINES[0], LINES[1], SUN, LINES[3]], 'and what it found is still put right before its line is read');
   });
 

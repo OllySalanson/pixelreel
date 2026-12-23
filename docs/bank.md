@@ -293,6 +293,18 @@ the study of real questions, 2,730 of the places wished for were ones there alre
 name nothing was found by; a place may have 14 other words, not a thing's 8, as they go in no
 prompt.
 
+A scene stands in the weather it is about (`service/weather.mjs`, as the places are filled in).
+The player's own open air is always a fine day, so penguins stood on green hills and a storm
+was counted in sunshine. Where a scene in `outside`, `park` or `street` has snow, cold, a
+storm, rain or night in its title, caption, things or moves, it goes to `snowfield`,
+`snowy-forest`, `snowy-street`, `moorland` (a grey sky) or `night`. One with the sun, somewhere
+hot or a rainbow in it stays, as does any setting chosen for itself; what is only said does
+not count. A scene that names no weather has what its reel's title is about. The bank has no street under a grey sky, so rain on the `street` stays there. In a
+room, rain with nothing to fall from runs from the first thing in it, and snow does not fall.
+Of 9,218 scenes from tests, 127 stood in a fine day with a word of weather in them. This moved
+61 of those, and 6 more by their reel's title; most of the rest are right as they are, such as
+a rainbow (23 Dec 2026).
+
 Places go in as every picture does (below), with a brief of their own (`brief --group
 places`) and one more sheet, `sheet tray.jsonl --staged`, that shows each place as a scene
 with people and things standing in it and their labels, to see that what stands on it still

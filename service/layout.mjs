@@ -255,7 +255,7 @@ const FURNITURE = ['armchair', 'bath', 'bed', 'boiler', 'cooker', 'cupboard', 'f
  * stands beside it are plain to see: the street's own doors and windows crowd a bill. One up in the air is only thought
  * of, and stays, as does a room with its furniture in it.
  */
-const houseIndoors = (p) => p.place === 'home' && p.things.some((th) => th?.is === 'house' && !th.up) && !p.things.some((th) => FURNITURE.includes(th?.is));
+export const houseIndoors = (p) => p.place === 'home' && Array.isArray(p.things) && p.things.some((th) => th?.is === 'house' && !th.up) && !p.things.some((th) => FURNITURE.includes(th?.is));
 
 /** laidOut, for where things stand alone. */
 function placedIn(given) {
