@@ -44,7 +44,9 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       // it swaps for one of the right kind the bank's picture of it, or a plain card (the wrong kind is never kept)
       const filled = async (raw) => (await bank.fill(raw, { chosen: true })).raw;
       const perDay = limitSet(env, 'PIXELREEL_CRITIC_PER_DAY', 100, log);
-      critic = createCritic({ ...asks('critic'), spend, counter: counter('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay, filled, bank, log });
+      // its free checks look a label up in the bank's own pictures (`banked`), whose find answers at once: the kept bank's is a promise, which
+      // was read as a picture with no name, so that nearly every look failed before it began, unsaid (21 to 23 Dec 2026)
+      critic = createCritic({ ...asks('critic'), spend, counter: counter('critic'), model: env.PIXELREEL_CRITIC_MODEL || undefined, perDay, filled, bank: banked, log });
       log(`the critic looks at every reel's pictures, at most ${perDay} a day`);
     } catch (err) {
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely

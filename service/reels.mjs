@@ -1764,7 +1764,7 @@ export class Reels {
             // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
             return this.critic ? { written, looked: await this.critic(raw, { id }) } : righted;
-          }).catch(() => righted)
+          }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;
         const beginning = new Promise((ok) => { begun = ok; });   // its first line

@@ -256,11 +256,17 @@ export async function handedPictures(raw, reply, filled) {
  * each cost. `filled` hands a reel what its pictures name from the picture bank (fill in
  * bank.mjs, which may be async), so the critic may move a stage to one of its places, or swap
  * a thing of the wrong kind for its picture of the right one, or a plain card (handedPictures).
+ * `bank` is createBank's, whose find answers at once, for the free checks.
  */
 export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, bank = null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function look(raw, { id = '' } = {}) {
-    const checks = freeChecks(raw, { bank });
+    let checks = [];
+    try {
+      checks = freeChecks(raw, { bank });
+    } catch (err) {
+      log(`critic: ${id} the free checks failed, so it is looked at without them: ${err.message}`);   // they only help the look, and never stop it
+    }
     if (!cap.take()) { log(`critic: ${id} not looked at: ${perDay} looks today already`); return { raw, faults: checks }; }
     try {
       // one frame a scene, near the end of its line, at its own size: Claude Haiku looking once found as much as
