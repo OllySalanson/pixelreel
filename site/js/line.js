@@ -99,9 +99,12 @@ function pencil() {
   return svg;
 }
 
-/** What the page says once a line is changed: the first thing anybody who had sent its link asked was whether it had the new words (all nine who tried it, 23 Dec 2026). */
-export const DONE_SAYS = 'Done. Your link plays this now.';
-export const BACK_SAYS = 'Put back, on your link too.';
+/**
+ * What the page says once a line is changed. The first thing anybody who had sent its link asked was whether it had the new words, and whether to
+ * send it again. Of four ways of saying so, this left none of twelve wondering; "Done. Your link plays this now." left five (23 Dec 2026).
+ */
+export const DONE_SAYS = 'Done. Your link has it. Nothing to send again.';
+export const BACK_SAYS = 'Back as it was, on your link too.';
 
 /**
  * Lets whoever made reel `id` (`key`) change its lines on its page, where `player` plays it: they press the words, under the picture or on a
@@ -114,7 +117,7 @@ export function startLines({ player, id, key, raw, local }) {
   root.classList.add('can-change');
 
   const into = el('button', { className: 'reel-change', type: 'button' }, pencil(), el('span', { textContent: 'Change the words' }));
-  const back = el('button', { className: 'reel-putback', type: 'button', textContent: 'Put it back', hidden: true });
+  const back = el('button', { className: 'reel-putback', type: 'button', textContent: 'Undo', hidden: true });
   const says = el('p', { className: 'reel-change-says' });
   says.setAttribute('role', 'status');
   const row = el('div', { className: 'reel-change-row' }, into, back, says);

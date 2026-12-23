@@ -130,15 +130,11 @@ async function hears() {
   await shot('heard');
   await page.waitForTimeout(6500);
   await shot('after');
-  for (const [n, words] of [['b', 'Done. The link you sent plays it now.'], ['c', 'Done. No need to send it again.'], ['d', 'Done. Your link has it. Nothing to send again.']]) {
-    await page.evaluate((said) => { document.querySelector('.reel-change-says').textContent = said; }, words);
-    await shot(`after-${n}`);
-  }
   console.log(`still playing: ${await page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'))}, at ${await page.evaluate(() => document.querySelector('.reel-title').textContent)}`);
   const play = await page.evaluate(async (at) => (await fetch(`/r/${at}/play.json`)).json(), id);
   console.log(`everybody with the link: ${play.reel.scenes[2].say} / ${play.reel.scenes[2].caption} / ${JSON.stringify(play.reel.scenes[2].picture.things?.map((thing) => thing.label))}`);
   await page.tap('.reel-putback');
-  await until(() => /Put back/.test(document.querySelector('.reel-change-says').textContent));
+  await until(() => /Back as it was/.test(document.querySelector('.reel-change-says').textContent));
   await page.waitForTimeout(1200);
   await shot('put-back');
   await context.close();
