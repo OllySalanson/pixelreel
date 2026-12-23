@@ -209,6 +209,9 @@ function narratorAdvice(narrators, usual = 'peter') {
     'Do not offer the choice unless they ask about the voice.';
 }
 
+/** How long an answer Claude Code hands Claude whole from reel_format: past 50,000 characters it puts one in a file and shows the start, unless its tool says so. */
+const GUIDE_ROOM = 100_000;
+
 /** The tools, as tools/list shows them. `languages` are the ones besides English that Peter can read here, and `narrators` who else may read. */
 export function toolList(languages = [], narrators = [], { pictures = 'stage', usual = 'peter' } = {}) {
   return [
@@ -217,7 +220,8 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage', u
       title: 'How to write a pixel reel',
       description: 'The full guide to writing a reel for make_reel, with a finished reel to learn from: what makes a good one, every ready-made picture and icon, and how to draw a sprite. Read it before your first reel.',
       inputSchema: { type: 'object', additionalProperties: false, properties: {} },
-      annotations: { title: 'How to write a pixel reel', readOnlyHint: true, openWorldHint: false }
+      annotations: { title: 'How to write a pixel reel', readOnlyHint: true, openWorldHint: false },
+      ...(pictures === 'cards' ? {} : { _meta: { 'anthropic/maxResultSizeChars': GUIDE_ROOM } })
     },
     {
       name: 'make_reel',
