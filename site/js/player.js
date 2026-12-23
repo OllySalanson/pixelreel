@@ -431,7 +431,7 @@ export class ReelPlayer {
    * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
    */
   keyed(e) {
-    if (e.target === this.seek) return;
+    if (e.target === this.seek || this.canvas.inert) return;   // inert: a line of it is being typed (line.js)
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;

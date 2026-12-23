@@ -113,6 +113,18 @@ async function hears() {
   await page.keyboard.type('Tuesday', { delay: 60 });
   await page.waitForTimeout(300);
   await shot('typed');
+  // a careless thumb: on the picture, on the strip, on the space bar with the box left, and on another line under the reel
+  const now = () => page.evaluate(() => `${document.querySelector('.reel').classList.contains('is-playing') ? 'playing' : 'still'}, ${document.querySelector('.reel-title').textContent}, "${document.querySelector('.line-box')?.value.slice(0, 40)}"`);
+  await page.touchscreen.tap(195, 240); await page.waitForTimeout(500);
+  console.log(`typed, then the picture pressed: ${await now()}`);
+  await page.touchscreen.tap(60, 355); await page.waitForTimeout(500);
+  console.log(`then the strip: ${await now()}`);
+  await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('Space'); await page.waitForTimeout(500);
+  console.log(`then Space: ${await now()}`);
+  await page.evaluate(() => document.querySelector('#sheet-list > li:nth-child(1) .sheet-line').scrollIntoView({ block: 'center' }));
+  await page.tap('#sheet-list > li:nth-child(1) .sheet-line'); await page.waitForTimeout(900);
+  console.log(`then another line under the reel: ${await now()}, writing in ${await page.evaluate(() => document.activeElement.className)}`);
+  await shot('gone-back-to');
   // a phone's keyboard, which the page knows only by its view growing smaller
   await page.evaluate(() => { Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => 500 }); visualViewport.dispatchEvent(new Event('resize')); });
   await page.waitForTimeout(700);

@@ -101,7 +101,7 @@ function pencil() {
 
 /**
  * What the page says once a line is changed. The first thing anybody who had sent its link asked was whether it had the new words, and whether to
- * send it again. Of four ways of saying so, this left none of twelve wondering; "Done. Your link plays this now." left five (23 Dec 2026).
+ * send it again. Of four ways of saying so, this left nobody wondering in twelve goes, and each of the others five (23 Dec 2026).
  */
 export const DONE_SAYS = 'Done. Your link has it. Nothing to send again.';
 export const BACK_SAYS = 'Back as it was, on your link too.';
@@ -114,6 +114,7 @@ export function startLines({ player, id, key, raw, local }) {
   const { root } = player, cap = root.querySelector('.reel-cap'), list = document.getElementById('sheet-list');
   const was = new Map();   // what each scene said before it was changed here, to put it back
   let reel = raw, open = null, told = null;   // told: the scene whose line was just changed, and the words that say so
+  let unsent = () => false;   // whether the box holds words of theirs that nobody has been sent, or that are on their way
   root.classList.add('can-change');
 
   const into = el('button', { className: 'reel-change', type: 'button' }, pencil(), el('span', { textContent: 'Change the words' }));
@@ -150,11 +151,16 @@ export function startLines({ player, id, key, raw, local }) {
     root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
   }
 
+  /** Holds the picture, and what is over and under it, still while a line of it is typed: a stray thumb would play the reel on behind the box. */
+  const still = (on) => { for (const part of [player.canvas, player.seek, player.fullKey]) if (part) part.inert = on; };
+
   const close = () => {
     const here = open?.contains(document.activeElement);
     open?.remove();
     open = null;
+    unsent = () => false;
     root.classList.remove('is-changing');
+    still(false);
     mark();
     if (here) into.focus({ preventScroll: true });
   };
@@ -189,7 +195,7 @@ export function startLines({ player, id, key, raw, local }) {
       if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
       if (e.key === 'Escape') leave.click();
     });
-    leave.addEventListener('click', () => { const scene = sceneWith(reel, at, said); if (scene) player.tryScene(at, scene); close(); });
+    leave.addEventListener('click', () => { if (go.disabled) return; const scene = sceneWith(reel, at, said); if (scene) player.tryScene(at, scene); close(); });
     const going = (on) => {
       go.disabled = box.readOnly = on;
       form.classList.toggle('is-going', on);
@@ -211,7 +217,9 @@ export function startLines({ player, id, key, raw, local }) {
     });
 
     open = form;
+    unsent = () => go.disabled || tidyLine(box.value) !== tidyLine(said);
     root.classList.add('is-changing');
+    still(true);
     cap.append(form);
     fit();
     look();
@@ -250,7 +258,12 @@ export function startLines({ player, id, key, raw, local }) {
       const words = card.querySelector('p:last-of-type');
       if (words.querySelector('.sheet-line')) continue;
       const button = el('button', { type: 'button', className: 'sheet-line' }, pencil(), el('span', { textContent: words.textContent }));
-      button.addEventListener('click', (e) => { if (open) close(); start(at, pressedWord(e)); if (open) root.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); });
+      button.addEventListener('click', (e) => {
+        // words typed for another line and not sent yet are kept: they are gone back to, not thrown away for this one
+        if (unsent()) open.querySelector('.line-box').focus({ preventScroll: true });
+        else { close(); start(at, pressedWord(e)); }
+        if (open) root.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+      });
       words.replaceChildren(button);
     }
   };

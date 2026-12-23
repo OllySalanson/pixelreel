@@ -8698,13 +8698,13 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 - **The word pressed is the word picked out**, to be typed straight over: under the picture, in the box, and on the scenes under
   the reel, whose words are pressed too. A second tap on it puts the caret where the finger is. The picture says the new word as it is typed,
   so what everybody will see is seen before anything is sent.
-- **Three ways were built and tried on people who had never seen one**, as somebody whose reel says Monday for Tuesday. The words
+- **Three ways were built and tried on made-up people who had never seen one**, as somebody whose reel says Monday for Tuesday. The words
   under the picture: 3 of 3 pressed Change the words first. The line as a row of words, each its own key: as many found it, and it took
   a press more. Every line in a box of its own under the reel: all three pressed the words under the picture anyway, took 15 wrong turns
   between them, and one never got there. So it is the first, with the best of the second: a tap picks up one whole word.
 - **It says the link has it.** None of the nine could be sure that the link they had sent said Tuesday, and two sent it again to be safe.
-  Now the page says "Done. Your link has it. Nothing to send again.", the one of four ways of saying it that left none of
-  twelve people wondering ("Done. Your link plays this now." left five), and Undo is beside it: "Put it back" was asked "Put what back?".
+  Now the page says "Done. Your link has it. Nothing to send again.", the one of four ways of saying it that left nobody
+  wondering in twelve goes (each of the others left five), and Undo is beside it: "Put it back" was asked "Put what back?".
 - **The line meant.** By the time a thumb is there the next line has often begun, so in its first moments Change the words opens the one just gone,
   unless they went to it by a press. Two keys for the line before and the line after were built, and nobody pressed them: they pressed
   Back. So they are gone.
