@@ -496,13 +496,17 @@ function namesake(id, a, b) {
   return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
 }
 
+/** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
+const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
+
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
  * they are all through: the same label, or the same id where it tells who (tellsWho), is the
  * same person, whatever else a scene calls them. They keep the look they were first seen in,
  * with any skin and hair a scene says, and are not a faceless outline in one scene and a woman
  * in another. A label changes with what is said, and a look chosen from it alone gave "Your son"
- * another face and another shirt when he was "Feels better" (23 December 2026). Clothes a scene
+ * another face and another shirt when he was "Feels better" (23 December 2026). "Your daughter" and "Daughter",
+ * as a crowded scene shortens it, are one too, but not "Your mum" and "His mum". Clothes a scene
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
  */
 export function samePeople(pictures) {
@@ -514,7 +518,9 @@ export function samePeople(pictures) {
     return p.things.map((th, j) => {
       if (!Object.hasOwn(PEOPLE, th.is)) return null;
       const label = labels[j], first = tellsWho(th.id) ? byId.get(th.id) : undefined;
-      let who = byLabel.get(label) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
+      const short = bare(label), whose = short === label ? [...byLabel.keys()].filter((one) => one !== label && bare(one) === label) : [short];
+      const same = whose.length === 1 ? byLabel.get(whose[0]) : undefined;
+      let who = byLabel.get(label) ?? (same && !here.has(same) ? same : undefined) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
       who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
