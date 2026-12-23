@@ -116,6 +116,22 @@ describe('the look that puts a wrong picture right', () => {
     assert.deepEqual(swapsIn({ swaps: [{ scene: 2, picture: 1, use: 'house' }] }, card, new Set(NAMES)), []);
   });
 
+  it('never has a thing that could not go anywhere drive off across the stage, nor stand back to front', async () => {
+    // a van on its way from Sweden became Sweden's map, which drove off down the road (23 Dec 2026)
+    const on = (is, more = {}, moves = undefined) => ({ format: 'pixelreel/1', title: 'North', scenes: [stage('It goes from Sweden to Morocco.', [{ id: 'it', is, spot: 'left', ...more }, { id: 'sun', is: 'sun', spot: 'right', up: true }], moves)] });
+    const goes = [{ do: 'walk', who: 'it', to: 'middle', cue: 'goes' }], front = (name) => (['lorry', 'camel'].includes(name) ? 'left' : null), all = new Set(['lorry', 'camel', 'van', 'map-of-sweden']);
+    const asked = (raw, use) => swapsIn({ swaps: [{ scene: 1, picture: 1, use }] }, raw, all, () => [], front);
+    for (const is of ['van', 'lorry']) assert.deepEqual(asked(on(is, {}, goes), 'map-of-sweden'), [], `a ${is} that drives is no map`);
+    assert.equal(asked(on('van'), 'map-of-sweden').length, 1, 'one that only stands there may be');
+    assert.equal(asked(on('van', {}, goes), 'camel').length, 1, 'and what goes may be another that does');
+    assert.equal(asked(on('letter', {}, goes), 'map-of-sweden').length, 1, 'as may what never went by itself');
+    // the player's own van faces right, and the bank's lorry and camel left
+    const flips = async (from, flip, use) => (await swapped(on(from, flip === undefined ? {} : { flip }), [{ scene: 0, picture: 0, from, to: use }], async (raw) => ({ ...raw, drawings: { [use]: DOT } }), front)).raw.scenes[0].picture.things[0].flip;
+    assert.deepEqual([await flips('lorry', true, 'map-of-sweden'), await flips('lorry', true, 'camel'), await flips('van', true, 'camel'), await flips('lorry', true, 'van')], [undefined, true, undefined, undefined]);
+    assert.equal(createBank([{ ...picture('camel', 'a camel'), group: 'animals-land' }, picture('map-of-sweden', 'a map of Sweden')]).front('camel'), 'left');
+    assert.equal(bank.front('title-belt'), null);
+  });
+
   it('keeps the swaps that play where one would not, and never carries a drawing no scene shows', async () => {
     const raw = boxer(), swaps = swapsIn({ swaps: BELTS }, raw, new Set(NAMES));
     raw.drawings = { 'old-cup': DOT };

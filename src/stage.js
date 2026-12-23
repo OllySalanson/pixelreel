@@ -881,7 +881,7 @@ function whereItIs(th) {
 const isFlipped = (th) => th.turned ?? th.flip === true;
 
 /** The player's own things that go somewhere front first: each is drawn facing right. */
-const GOES = new Set(['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike']);
+export const GOES = new Set(['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike']);
 
 /** Whether the reel brings the picture of thing `th` itself, which then faces left, as every animal and vehicle in the bank does. */
 const isBrought = (th, drawn) => th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is);
