@@ -14,7 +14,7 @@ await Promise.all([['before', `${here}/../before`, 8802], ['after', here, 8804]]
   await page.goto(site);
   // each made as the box makes one, and remembered by the site's own list
   await page.evaluate(async (things) => {
-    const { rememberMine, updateMine } = await import('/js/mine.js');
+    const { rememberMine, updateMine } = await import('/site/js/mine.js');
     for (let n = 1; n <= 31; n++) {
       const res = await fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', 'x-reel-place': 'gb' }, body: JSON.stringify({ notes: [`how do we explain number ${n}`] }) });
       const { id, key } = await res.json();
