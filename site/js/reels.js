@@ -190,7 +190,8 @@ export function waitingFor(play, waited = 0, shown = 0) {
     case 'queued':
       return {
         sign: 'WRITTEN',
-        words: play.ahead > 0 ? `It is written. ${play.ahead === 1 ? `${together('One reel')} gets its voice first.` : `${together(`${play.ahead} reels`)} get their voice first.`}` : `It is written. ${together('Pixel Reel')} adds ${named ?? together('the voice')} next.`,
+        // how long, where the last few reels say: 47 in line, the last for half an hour, were told only how many were before them (23 Dec 2026)
+        words: play.ahead > 0 && play.readyIn > 0 ? `It is written. ${play.ahead === 1 ? `${together('One reel')} goes` : `${together(`${play.ahead} reels`)} go`} first: ${secondsWords(play.readyIn)}.` : play.ahead > 0 ? `It is written. ${play.ahead === 1 ? `${together('One reel')} gets its voice first.` : `${together(`${play.ahead} reels`)} get their voice first.`}` : `It is written. ${together('Pixel Reel')} adds ${named ?? together('the voice')} next.`,
         part: 0.5
       };
     case 'recording': {
@@ -357,7 +358,7 @@ export const LONG_NAME = 'Your pension letter, in plain words';
  */
 export function waitingWords(who = null) {
   const many = 12;
-  return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, { state: 'recording', drawing: many }, {}]
+  return [{ state: 'writing' }, { state: 'writing', written: many }, { state: 'queued' }, { state: 'queued', ahead: many }, { state: 'queued', ahead: many, readyIn: many * 60 }, { state: 'recording', lines: many, recorded: many - 1 }, { state: 'recording' }, { state: 'recording', drawing: many }, {}]
     .map((play) => { const wait = waitingFor({ ...play, narrator: who }); return wait.plain ?? wait.words; });
 }
 

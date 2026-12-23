@@ -1,7 +1,9 @@
 // Counts that outlast the service (service/tally.mjs): a restart goes on where the last copy left off.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after } from 'node:test';
@@ -10,6 +12,7 @@ import { DiskStore } from '../service/store.mjs';
 import { DAY, dayStart, HOUR, Tally, UNSURE_SHARE } from '../service/tally.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
 import { MemoryDb } from '../service/db.mjs';
+import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { Money, penceOf } from '../service/money.mjs';
 
 const T = Date.parse('2026-12-18T09:00:00Z');
@@ -405,5 +408,57 @@ describe('counts that outlast the service', () => {
     assert.equal(Object.values(counts['tries-day']).flat().length, 1);
     assert.equal(Object.values(counts['tries-hour']).flat().length, 1);
     tally.close();
+  });
+});
+
+describe('counts that outlast the real service', () => {
+  /** What is sent nowhere: a port that takes a call and never answers it, as a writer that is still writing. */
+  const quiet = createServer(() => {});
+  after(() => quiet.close());
+  const listening = (server) => new Promise((ok) => { server.listen(0, '127.0.0.1', () => ok(server.address().port)); });
+
+  it('a connection\'s reels for the day, behind the front door, though the service starts again', async () => {
+    // launch day F3, 23 Dec 2026: main.mjs made the front door without the tally, so every restart gave a connection its day afresh
+    const { folder, store } = await disk(), kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
+    const claude = await listening(quiet), spare = createServer(), port = await listening(spare);
+    await new Promise((ok) => { spare.close(ok); });
+    // Cloudflare's yes, said here, so that no test asks it
+    const yes = `const real = globalThis.fetch; globalThis.fetch = (url, how) => (String(url).startsWith('https://challenges.cloudflare.com/') ? Promise.resolve(Response.json({ success: true, hostname: 'example.com' })) : real(url, how));`;
+    const run = () => new Promise((ok, fail) => {
+      const service = spawn(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(yes)}`, 'service/main.mjs'], {
+        cwd: new URL('..', import.meta.url),
+        env: {
+          ...kept, PORT: String(port), PIXELREEL_URL: 'http://localhost:1', PIXELREEL_DATA: folder, PIXELREEL_WARM_VOICE: '0', PIXELREEL_TRY: '1', ANTHROPIC_API_KEY: 'none', ANTHROPIC_BASE_URL: `http://127.0.0.1:${claude}`,
+          PIXELREEL_DOOR: '1', PIXELREEL_DOOR_DB: 'memory', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses,
+          PIXELREEL_REELS_WITHOUT_ACCOUNT: '5/day', PIXELREEL_REELS_PER_CONNECTION: '2', PIXELREEL_STOP: '50'
+        }
+      });
+      let said = '';
+      const hear = (words) => { said += words; if (said.includes('; answering ')) ok(service); };
+      service.stdout.on('data', hear);
+      service.stderr.on('data', hear);
+      service.on('error', fail);
+      service.on('exit', () => fail(new Error(said)));
+    });
+    // each press from another device (no cookie), all on one connection
+    const press = async (check = TURNSTILE_TEST.token) => (await fetch(`http://127.0.0.1:${port}/try`, {
+      method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:1', 'x-reel-place': 'gb', 'x-reel-check': check }, body: '{"notes":["Why is the sky blue?"]}'
+    })).status;
+    const first = await run();
+    // a script with no robot check used up everybody's thirty by night while the door was off (launch day F9): behind it, it uses up nothing
+    assert.deepEqual([await press(''), await press(''), await press('')], [403, 403, 403]);
+    assert.deepEqual([await press(), await press(), await press()], [200, 200, 401], 'two a day from one connection, then asked to sign in');
+    // gone without a word once its counts are kept, as a copy that Cloud Run stops: the two reels' are written together, a moment after
+    const counted = async () => {
+      const files = (await store.list('counts')).filter((key) => key.endsWith('.json')), kept = await Promise.all(files.map(async (file) => JSON.parse(await store.get(file)).counts['tries-day'] ?? {}));
+      return kept.flatMap((names) => Object.values(names).flat()).length;
+    };
+    for (let i = 0; i < 100 && (await counted()) < 2; i++) await new Promise((ok) => { setTimeout(ok, 100); });
+    assert.equal(await counted(), 2, 'and the day has counted those two only');
+    first.kill('SIGKILL');
+    await new Promise((ok) => { first.on('exit', ok); });
+    const second = await run();
+    assert.equal(await press(), 401, 'and still asked to, once it has started again');
+    second.kill('SIGKILL');
   });
 });

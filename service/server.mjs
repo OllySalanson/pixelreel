@@ -466,7 +466,8 @@ async function handleTry(req, res, context) {
     context.door?.release(admitted);
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
     // words, the visitor's used-up hour (`hour`) as the limit says it
-    const day = !limits.tries.check(counted, { daily: false, hourly });   // the visitor's hour is not used up, so it is the day's
+    // the visitor's hour is not used up, or nobody is given any (PIXELREEL_TRIES_PER_HOUR=0), so it is the day's
+    const day = limits.tries.perHour <= 0 || !limits.tries.check(counted, { daily: false, hourly });
     // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
     await away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;

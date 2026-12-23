@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -438,10 +439,11 @@ describe('the day\'s money', () => {
     assert.deepEqual(await fresh.hold(REEL, { free: true }), { refused: 'busy' }, 'the free pot is everyone\'s too');
   });
 
-  /** The database kept in memory, each call taking `ms(n)` ms, n counting the calls: a slow Firestore. */
+  /** The database kept in memory, each call taking `ms(n)` ms, n counting the calls (`db.asked()` says how many so far): a slow Firestore. */
   const slowDb = (ms) => {
     const db = new MemoryDb();
     let n = 0;
+    db.asked = () => n;
     for (const name of ['get', 'create', 'put', 'add']) {
       const was = db[name].bind(db);
       db[name] = async (...args) => { await new Promise((ok) => setTimeout(ok, ms(n++))); return was(...args); };
@@ -452,18 +454,18 @@ describe('the day\'s money', () => {
   it('holds a crowd\'s reels together on a slow database, rather than each waiting for every one before it', async () => {
     // outside services hunt F9, 18 Dec 2026: each hold read and wrote the day's sums one after another, so with the database at 3 s
     // a call six visitors pressing Make it together waited 42 to 102 s
-    const money = new Money({ stop: 100, pot: 50, db: slowDb(() => 100), now: () => DAY });
-    const started = Date.now();
+    // (what it asks of the database is counted, not timed: a busy computer took 636 ms over it, and it said the crowd had queued)
+    const db = slowDb(() => 100), money = new Money({ stop: 100, pot: 50, db, now: () => DAY });
     const held = await Promise.all(Array.from({ length: 5 }, (_, i) => money.hold(REEL, { free: i % 2 === 0 })));
     assert.ok(held.every((one) => one.ticket), 'all five');
-    assert.ok(Date.now() - started < 500, `one read and one write for them all, not five of each (${Date.now() - started} ms)`);
+    assert.ok(db.asked() <= 2, `one read and one write for them all, not five of each (${db.asked()} calls)`);
     assert.equal((await money.sums()).waiting, 5 * REEL);
     // and one asked while they are written waits for the next round only
-    const later = Date.now(), one = money.hold(REEL), two = money.hold(REEL);
+    const later = db.asked(), one = money.hold(REEL), two = money.hold(REEL);
     await new Promise((ok) => setTimeout(ok, 20));
     const three = money.hold(REEL);
     assert.ok((await Promise.all([one, two, three])).every((it) => it.ticket));
-    assert.ok(Date.now() - later < 700, 'two rounds at most');
+    assert.ok(db.asked() - later <= 4, `two rounds at most (${db.asked() - later} calls)`);
   });
 
   it('never lets a crowd at two copies at once hold past the stop or the pot between them', async () => {
@@ -2143,27 +2145,62 @@ describe('a new reel through the front door', () => {
 });
 
 describe('the service as it starts', () => {
-  /** The real service (service/main.mjs) started with `env` on a store of its own: what its log says by the time it answers. */
-  const starts = (env) => new Promise((ok, fail) => {
-    const kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
-    const service = spawn(process.execPath, ['service/main.mjs'], {
-      cwd: new URL('..', import.meta.url),
-      env: { ...kept, PORT: '0', PIXELREEL_URL: 'http://localhost:1', PIXELREEL_DATA: mkdtempSync(join(tmp, 'started-')), PIXELREEL_WARM_VOICE: '0', PIXELREEL_TRY: '1', ANTHROPIC_API_KEY: 'none', ...env }
-    });
-    let said = '';
-    const hear = (words) => { said += words; if (said.includes('; answering ')) service.kill('SIGKILL'); };
-    service.stdout.on('data', hear);
-    service.stderr.on('data', hear);
-    service.on('error', fail);
-    service.on('exit', () => ok(said));
+  /** A port nobody is on: the service says the address it is known by, not the one it listens on. */
+  const freePort = () => new Promise((ok) => {
+    const server = createServer().listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => ok(port)); });
   });
+
+  /**
+   * The real service (service/main.mjs) started with `env` on a store of its own: what its log says by the time it answers,
+   * and, with `press`, what each of two visitors who press Make it is told ({ said, told }).
+   */
+  const starts = async (env, press = false) => {
+    const port = press ? await freePort() : 0, told = [];
+    return new Promise((ok, fail) => {
+      const kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
+      const service = spawn(process.execPath, ['service/main.mjs'], {
+        cwd: new URL('..', import.meta.url),
+        env: { ...kept, PORT: String(port), PIXELREEL_URL: 'http://localhost:1', PIXELREEL_DATA: mkdtempSync(join(tmp, 'started-')), PIXELREEL_WARM_VOICE: '0', PIXELREEL_TRY: '1', ANTHROPIC_API_KEY: 'none', ...env }
+      });
+      let said = '';
+      let heard = false;
+      const hear = async (words) => {
+        said += words;
+        if (heard || !said.includes('; answering ')) return;
+        heard = true;
+        for (let i = 0; press && i < 2; i++) {
+          const res = await fetch(`http://127.0.0.1:${port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://localhost:1', 'x-reel-place': 'gb' }, body: '{"notes":["Why is the sky blue?"]}' });
+          told.push([res.status, (await res.json()).error]);
+        }
+        service.kill('SIGKILL');
+      };
+      service.stdout.on('data', hear);
+      service.stderr.on('data', hear);
+      service.on('error', fail);
+      service.on('exit', () => ok(press ? { said, told } : said));
+    });
+  };
   const DOOR = { PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_FREE_POT: '10' };
 
   it('holds everybody to 30 reels a day, until the front door is on with a safety stop, and always to a number that is set', async () => {
-    const [live, open, noStop, set] = await Promise.all([{}, { ...DOOR, PIXELREEL_STOP: '50' }, DOOR, { ...DOOR, PIXELREEL_STOP: '50', PIXELREEL_TRIES_PER_DAY: '400' }].map(starts));
+    const [live, open, noStop, set] = await Promise.all([{}, { ...DOOR, PIXELREEL_STOP: '50' }, DOOR, { ...DOOR, PIXELREEL_STOP: '50', PIXELREEL_TRIES_PER_DAY: '400' }].map((env) => starts(env)));
     assert.match(live, /Make it right here is on: at most 30 reels a day, 5 an hour/);
     assert.match(open, /Make it right here is on: as many reels a day as its safety stop allows, 5 an hour/);
     assert.match(noStop, /Make it right here is on: at most 30 reels a day, 5 an hour/, 'nothing else would hold what is spent');
     assert.match(set, /Make it right here is on: at most 400 reels a day, 5 an hour/);
+  });
+
+  it('makes no new reel where a limit is set to 0, on a campaign day too, and keeps the usual where what is set is no number', async () => {
+    // launch day F4, 23 Dec 2026: a 0 set to stop new reels in a hurry was read as not set, so 30 a day went on being made, and 200 on a campaign day
+    const none = [[429, 'That is all the new reels for today.'], [429, 'That is all the new reels for today.']], today = new Date().toISOString().slice(0, 10);
+    const [day, hour, campaign, slip] = await Promise.all([{ PIXELREEL_TRIES_PER_DAY: '0' }, { PIXELREEL_TRIES_PER_HOUR: '0' },
+      { PIXELREEL_TRIES_PER_DAY: '0', PIXELREEL_CAMPAIGN_DAYS: `${today}..2099-01-01`, PIXELREEL_CAMPAIGN_TRIES_PER_DAY: '200' }].map((env) => starts(env, true))
+      .concat(starts({ PIXELREEL_TRIES_PER_DAY: 'thirty', PIXELREEL_FACTS_PER_DAY: '0' })));
+    assert.deepEqual([day.told, hour.told, campaign.told], [none, none, none]);
+    assert.match(day.said, /makes no new reels: PIXELREEL_TRIES_PER_DAY is 0/);
+    assert.match(hour.said, /makes no new reels: PIXELREEL_TRIES_PER_HOUR is 0/);
+    assert.match(campaign.said, /no campaign days: PIXELREEL_TRIES_PER_DAY is 0/);
+    assert.match(slip, /PIXELREEL_TRIES_PER_DAY must be a whole number, not "thirty": it stays 30[\s\S]*at most 30 reels a day/);
+    assert.match(slip, /facts of every reel the website writes are checked, at most 0 a day/, 'and so is every other limit that is set');
   });
 });

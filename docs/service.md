@@ -877,6 +877,10 @@ else what it taught, else where it is from, so nothing under the picture moves.
 | `PIXELREEL_CAMPAIGN_TRIES_PER_DAY` | none | How many everyone may make on each of those days. With neither set, every day is `PIXELREEL_TRIES_PER_DAY`'s. |
 | `PIXELREEL_SEARCHES_PER_DAY` | `100` | How many web searches everyone's reels may make in a day, Claude's and the other writer's together, at about a cent each at most; `0` for none. See [A question about now](#a-question-about-now-web-search). |
 
+Any limit here or above set to `0` is none: `PIXELREEL_TRIES_PER_DAY=0` stops new reels for everybody at once, on a campaign
+day too, while the reels kept ready still play. One that is not a number is left as it was, and the log says so (`limitSet` in
+`service/limits.mjs`; read as "not set", a 0 meant to stop new reels let in the usual 30: launch day F4, 23 Dec 2026).
+
 What a visitor may give, and how much of it:
 
 | | The most | |
@@ -1515,7 +1519,9 @@ How it is kept safe:
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
   picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
   put right there too: where the words say 9.99 and a number counts up to 999, which nothing in
-  the scene says, it counts to 9.99 (23 Dec 2026). The reel's format, which is
+  the scene says, it counts to 9.99 (23 Dec 2026). And a whole house stood in a living room, for
+  "your home" in a bill or a tax, goes outdoors, unless the room has its furniture in it:
+  88 of the 535 scenes written with a house in them stood it indoors (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2276,7 +2282,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   phone is given whole) can make 10 reels and 10 videos an hour, and the service 300 reels
   a day in all. Every hourly limit counts a caller so (`RateLimit` in `service/limits.mjs`,
   Message in a Bottle's too). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR` and
-  `PIXELREEL_REELS_PER_DAY`. Only a reel that is made counts: one sent back to Claude to be
+  `PIXELREEL_REELS_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
+  against neither.) Only a reel that is made counts: one sent back to Claude to be
   fixed does not.
 - **Everyone using Claude shares one, bigger, allowance.** Claude calls a connector from
   Anthropic's own addresses, not the person's, so the service cannot tell one person on
@@ -2343,10 +2350,16 @@ Now (`AT_ONCE`, `enqueue`, `mayStart` and `full` in `service/reels.mjs`):
   videos nobody has asked for. The last wait for as long as Peter is reading.
 - **A video gives way.** It is drawn in a program of its own at a low priority
   (`service/video-worker.mjs`), so pages are answered and a voice is read as if it were not
-  there. While Speechify cannot read, reels line up for Peter, as he reads them all then.
+  there. While Speechify cannot read, reels line up for Peter, as he reads them all then: from the moment it
+  fails, for a minute, or for 15 where it turned the account away (its letters used up for the month). Each reel is still
+  asked of it first, so the first it reads again ends that.
 - **Only reels waiting for the same reader** can turn a visitor away: 20 for each it reads at
   once. A typed question's saved copy is handed out as soon as its reel plays, and its video
   is added once made.
+- **The line says how long** (`lineIn`), by how far apart the last five reels were read, once three have been: "It is
+  written. 12 reels go first: about 8 minutes.", and to somebody turned away, "Try again in about 9 minutes." With
+  the month's letters gone, 47 waited behind Peter, the last for half an hour, told only how many were before them
+  (launch day F10, 23 Dec 2026). In a lab of 55 pressing at once then, the real wait was 0.69 to 1.05 of the time said.
 
 `node scripts/rush.mjs` plays a rush on this machine at no cost, with stand-ins that only wait.
 200 new reels in an hour, all read by Speechify unless it says otherwise, writing 15 seconds
