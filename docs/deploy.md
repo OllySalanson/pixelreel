@@ -148,10 +148,9 @@ wrong:
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
-   maker the ones kept before play on, out of date, which is never a failure, until
-   `npm run ready -- make` makes them again on a Claude Code login
-   ([service.md](service.md#things-to-try-kept-ready)). Run it then, from a checkout of the
-   commit deployed. The reels saved for questions people typed are never deleted by a deploy
+   maker the ones kept before play on as they are, which is never a failure and needs nothing
+   done. Never make them again as a part of a deploy: that is a job of its own, hours long, for
+   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
 7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine
@@ -561,8 +560,8 @@ and while they are on the privacy page names Perplexity, whose search it is.
 **To have Claude write first**, and Muse Ember only whatever Claude cannot ([service.md](service.md#claude-first)):
 `--update-env-vars PIXELREEL_FIRST=claude,PIXELREEL_TRY_MODEL=claude-sonnet-5-6`, with `PIXELREEL_WRITER` and its key left as they are. It
 costs about twice as much a reel, so check the credit on the Claude key first; if that runs out, Muse Ember writes
-by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). Then make the things to
-try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
+by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). The things to
+try play on as they are, and are not made again for this. To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
 
 ### Campaign days
 
@@ -786,7 +785,7 @@ $210, against about $115 for this one, or about $7 a day against $4 for a launch
 The home page's things to try are kept ready
 ([service.md](service.md#things-to-try-kept-ready)), made with `npm run ready -- make` on
 a developer machine and a Claude Code login, never the website's Claude key: they cost the key and
-Cloud Run nothing, once after each deploy that changes what Claude is told or a model, and
+Cloud Run nothing. They are made again only when a maintainer asks for it by name, and
 every press of one costs nothing either. (Until 15 Dec 2026 the service made them itself,
 on the key, and that day the key's credit ran out with four of them still to make.)
 
