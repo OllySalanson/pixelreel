@@ -2391,6 +2391,15 @@ begun their last (`Door.told`: when more come), and the device keeps only that t
 good, once the reel can be played, "Make another?" stands beside it where Ask more about it would be, with what an account
 gives and the ways in to press there and then (`askHtml`, `service/joining.mjs`): the box could make nothing until they joined.
 
+**Their reels are on every device they sign in on** (`service/mine.mjs`, `site/js/together.js`, 23 Dec 2026). The list a device
+keeps of the reels somebody made or opened is kept with their account too (the database's `reels/<account>`), each made one with
+the key that deletes it. As a page opens, and a moment after one is made, named or taken off, the device asks `GET /account/reels`,
+puts the two lists together, and posts only what the account has not got; the service puts them together by the same rule, so it
+comes out the same whichever is first. One taken off anywhere is taken off everywhere, unless it is opened again after. Signing out
+takes the reels the account has off that device, and an account signed in on a device where another was never signed out begins
+without that one's. Closing an account forgets its list and leaves the ones on its devices. With no account, the list never leaves
+the device, and the script that does all this is never fetched.
+
 **Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
 reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in
 another tab (`WANTED` in `site/js/notes.js`; Make a simpler one and Make a shorter one the same, in `watch.js`). Its page says

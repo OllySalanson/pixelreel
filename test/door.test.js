@@ -961,6 +961,10 @@ describe('the website with the front door on', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
     for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
+    assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
+    assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
+    assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p>No reels yet\.<\/p>\s*<p class="for-out">Have an account\? <button class="plain-btn" type="button" data-open="account"/);
+    assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /Have an account|\{\{doorreels/);
   });
 
   it('never says, on any page or in any reel a page plays, that there are no accounts, nothing to sign up for, or no cookies', () => {
@@ -1044,7 +1048,7 @@ describe('the website with the front door on', () => {
    * `answer(path)` (which may throw, as a fetch with no signal does) and the browser `online` or not. Each event the page
    * fires is in `fired`; `put()` puts the real globals back.
    */
-  function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '' } = {}) {
+  function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '', reels = [] } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
     const handlers = new Map();
@@ -1087,7 +1091,11 @@ describe('the website with the front door on', () => {
     set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key) });
     set('navigator', { onLine: online });
     const bodies = [];
-    set('fetch', async (path, init) => { asked.push(path); bodies.push([path, init?.body ? JSON.parse(init.body) : null]); return answer(path); });
+    set('fetch', async (path, init) => {
+      if (path === '/account/reels') return Response.json({ of: 'jo', reels, gone: [] });   // kept with the account (together.test.js): asked for whenever somebody is signed in
+      asked.push(path);
+      bodies.push([path, init?.body ? JSON.parse(init.body) : null]); return answer(path);
+    });
     const put = () => {
       for (const [name, was] of Object.entries(kept)) {
         if (was) Object.defineProperty(globalThis, name, was);
@@ -1227,6 +1235,23 @@ describe('the website with the front door on', () => {
       globalThis.document.activeElement = bar;   // the browser had somewhere to put it back: it stays there
       page.elements.get('account').close();
       assert.equal(globalThis.document.activeElement, bar);
+    } finally {
+      page.put();
+    }
+  });
+
+  it('takes the reels their account has off the device as they sign out, and says where they are', async () => {
+    const reel = { id: 'abcdefghijklmnopqrstuv', title: 'Why the sky is blue', name: '', key: 'its-key', made: Date.now(), seen: 0 };
+    const page = accountPage((path) => (path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false })), { seen: 'in', reels: [reel] });
+    const soon = () => new Promise((done) => { setTimeout(done, 50); });
+    try {
+      startDoor();
+      await soon();
+      assert.deepEqual(JSON.parse(page.stored.get('pixelreel-mine')), [reel], 'made on another device, and here now');
+      await page.press('account-out');
+      await soon();
+      assert.deepEqual(JSON.parse(page.stored.get('pixelreel-mine')), []);
+      assert.equal(page.says.textContent, 'Signed out. Your reels are with your account.');
     } finally {
       page.put();
     }
@@ -2205,6 +2230,27 @@ describe('a new reel through the front door', () => {
     const reopened = await signIn();
     assert.equal(await me(reopened), true);
     assert.equal(await me(again), false, 'a cookie from before it was closed stays ended once it is opened again');
+  });
+
+  it('keeps an account\'s reels with it, for whoever is signed in to it alone, from the website only, and forgets them as it closes', async () => {
+    mails.length = 0;
+    const at = { 'x-forwarded-for': '192.0.2.196' }, reel = { id: 'abcdefghijklmnopqrstuv', title: 'Why the sky is blue', name: '', key: 'its-key', made: 1790000000000, seen: 0 };
+    const list = async (cookie) => { const res = await fetch(`${local}/account/reels`, { headers: cookie ? { cookie } : {} }); return [res.status, await res.json(), res.headers.get('cache-control')]; };
+    assert.equal((await list())[0], 401, 'nobody signed in');
+    assert.equal((await post('/account/reels', { reels: [reel], gone: [] }, at)).status, 401);
+    await post('/account/email', { email: 'mina@example.org', check: token('email') }, at);
+    const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
+    const [, none, kept] = await list(cookie);
+    assert.deepEqual([none.reels, none.gone, kept], [[], [], 'no-store']);
+    const told = await post('/account/reels', { reels: [reel, { id: 'not one' }], gone: [] }, { ...at, cookie });
+    assert.deepEqual((await told.json()).reels, [reel]);
+    assert.deepEqual((await list(cookie))[1].reels, [reel]);
+    const elsewhere = await fetch(`${local}/account/reels`, { method: 'POST', headers: { cookie, origin: 'https://elsewhere.example', 'content-type': 'application/json' }, body: JSON.stringify({ reels: [], gone: [{ id: reel.id, at: Date.now() }] }) });
+    assert.equal(elsewhere.status, 403, 'another website cannot take one off');
+    assert.equal((await post('/account/reels', 'x'.repeat(70_000), { ...at, cookie })).status, 400);
+    assert.deepEqual((await list(cookie))[1].reels, [reel]);
+    await post('/account/close', {}, { ...at, cookie });
+    assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes(reel.id)), 'gone with the account');
   });
 
   it('signs out, and closes an account, from the website only', async () => {
