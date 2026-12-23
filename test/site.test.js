@@ -2489,10 +2489,12 @@ describe('a reel that fills the screen', () => {
       const [, base, tall, wide] = /font-size: max\(([\d.]+)rem, min\(([\d.]+)vh, ([\d.]+)vw\)\)/.exec(rule);
       return Math.round(Math.max(base * rem, Math.min(tall * h / 100, wide * w / 100)));
     };
-    const words = /\n\.reel\.is-full \.reel-words \{[^}]*\}/.exec(css)[0], whole = /\n\.reel\.is-full\.all-words \.reel-words \{[^}]*\}/.exec(css)[0];
-    assert.deepEqual([{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 390, h: 844 }, { w: 768, h: 1024 }, { w: 390, h: 844, rem: 20.8 }].map((screen) => px(words, screen)), [48, 32, 22, 22, 29], 'a board, a laptop, a phone, a tablet stood up, and the biggest letters on a phone');
-    assert.ok(px(whole, { w: 1920, h: 1080 }) < 36, 'all of a scene\'s words by less');
-    assert.ok(css.indexOf(words) < css.indexOf('.reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem;'), 'and a phone on its side keeps its own, which comes after');
+    const wide = /@media \(min-width: 60rem\) and \(min-height: 34\.01rem\) \{\n(  \.reel\.is-full[^\n]*\n)+\}/.exec(css)[0];
+    const words = /\.reel\.is-full \.reel-words \{[^}]*\}/.exec(wide)[0], whole = /\.reel\.is-full\.all-words \.reel-words \{[^}]*\}/.exec(wide)[0];
+    assert.deepEqual([{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 1024, h: 768 }, { w: 1024, h: 768, rem: 20.8 }].map((screen) => px(words, screen)), [48, 32, 26, 29], 'a board, a laptop, an old board, and the biggest letters on that');
+    assert.equal(px(whole, { w: 1920, h: 1080 }), 33, 'all of a scene\'s words by less');
+    // a phone's own sizes are its page's, which a rule of the full screen's outside this would outweigh: 19 became 22 while this was being made
+    assert.equal(css.replace(wide, '').match(/\.reel\.is-full[^{]*\.reel-words \{[^}]*font-size/g).length, 1, 'only a phone on its side has another');
   });
 
   it('leaves the words beside the keys, on a phone on its side, at least 30 in every 100 of the width, the keys two by two where four do not fit what is left', () => {
