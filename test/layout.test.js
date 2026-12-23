@@ -241,17 +241,17 @@ describe('the service gives a price its point back', () => {
   });
 });
 
-describe('the service stands a house in the street, not in a room', () => {
+describe('the service stands a house outdoors, not in a room', () => {
   const house = { id: 'home', is: 'house', spot: 'left', label: 'Your home' }, bill = { id: 'bill', is: 'bill', spot: 'right', label: 'Council Tax' };
   const placeOf = (raw) => raw.scenes[0].picture.place;
 
   it('moves a scene with a whole house in it out of the living room (a Council Tax reel on the live site, 23 Dec 2026)', () => {
     const given = reel(stage([house, bill], [{ do: 'send', what: 'bill', from: 'bill', to: 'home' }], 'home')), { raw, steps } = laidOut(given);
-    assert.equal(placeOf(raw), 'street');
+    assert.equal(placeOf(raw), 'outside');
     assert.deepEqual(raw.scenes[0].picture.things, given.scenes[0].picture.things, 'nothing in it moved');
     assert.equal(placeOf(given), 'home', 'the reel given is as it was');
     assert.deepEqual(problemsOf(raw), []);
-    assert.equal(layoutInShort(steps), 'scene 1: a house stands in the street, not in a home');
+    assert.equal(layoutInShort(steps), 'scene 1: a house stands outside, not in a home');
   });
 
   it('leaves a room that is one: with its furniture in it, with no house, or with a house only thought of, up in the air', () => {
