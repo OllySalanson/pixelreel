@@ -3,8 +3,9 @@
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
+import { between, boxesOf, calmed } from './calm.js';
 import { ICONS } from './icons.js';
-import { PEOPLE, personRows, THINGS, WEARS } from './library.js';
+import { LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
 import { PALETTE, thinned } from './palette.js';
 
 const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -87,7 +88,7 @@ export function openingStage(scenes) {
   const things = stage.things.filter((th) => !th.up && !later.has(th.id)), there = (id) => things.some((th) => th.id === id);
   // what the scene puts on something, or joins, is so already: whoever wakes at 3am is in bed from the first, not stood beside it
   const stays = stage.moves.filter((m) => (m.do === 'put' && there(m.on) && (there(m.what) || !stage.things.some((th) => th.id === m.what))) || (m.do === 'join' && there(m.from) && there(m.to)));
-  return { ...stage, things, moves: stays.map((m) => ({ ...m, at: -2 })), opens: true };
+  return { ...stage, things, moves: stays.map((m) => ({ ...m, at: -2 })), opens: true, arrives: true };
 }
 
 /** The spots a thing can stand in, left to right, and their middles. */
@@ -511,77 +512,69 @@ export function stillSo(pictures) {
   });
 }
 
+/**
+ * A reel's pictures, each stage in another place than the picture before it marked as arriving there, so the place shows itself
+ * first (SETTLES). `opens` is the place the reel's title is drawn over (openingStage), if it has one.
+ */
+export function arrivals(pictures, opens) {
+  const places = pictures.map((p, i) => (p?.type === 'stage' ? p.place : i === 0 ? opens : undefined));
+  return pictures.map((p, i) => (p?.type === 'stage' && places[i - 1] !== p.place ? { ...p, arrives: true } : p));
+}
+
 // ---------------------------------------------------------------------------------------
 // The places
 
-/**
- * How far each colour of a place the reel brings is drawn towards the middle colour of the rows it is in, so its sky stays a sky, 0 to 1:
- * its outlines that much more (`ink`), and the `rest` of it by the first of these that leaves it quiet. It is drawn as its things are, as boldly and with the same black outline, and in a bathroom or a
- * street the story could not be told from the furniture: 103 of the bank's 299 places were as loud (`LOUD`, 23 December 2026). What
- * is further off is paler and has no hard edges, so the place still reads as the place, and what stands in it comes first. Twice
- * as far told the two apart no better and was found duller. The
- * player's own places are drawn quietly to begin with.
- */
-const BEHIND = { ink: 0.4, rest: [0.12, 0.2, 0.28] };
-/** A hard edge is a step this big from one pixel to the next, of 255; and a place is loud with this share of them or more, from the ground up to a person's height. */
-const LOUD = { step: 60, share: 0.04, dark: 45 };
-const placeColours = new WeakMap();
-/** The colours place `d` is drawn in, by letter, as #rrggbb (BEHIND), worked out once a drawing. */
-function coloursOf(d) {
-  if (placeColours.has(d)) return placeColours.get(d);
-  const light = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b, mean = (colours) => [0, 1, 2].map((i) => colours.reduce((sum, c) => sum + c[i], 0) / Math.max(1, colours.length));
-  const own = Object.fromEntries([...new Set(d.rows.join(''))].map((ch) => {
-    const hex = String(d.colours?.[ch] || PALETTE[ch] || INK).slice(1), short = hex.length === 3;
-    return [ch, [0, 1, 2].map((i) => parseInt(short ? hex[i] + hex[i] : hex.slice(i * 2, i * 2 + 2), 16))];
-  }));
-  const middles = d.rows.map((row) => { const plain = [...row].filter((ch) => ch !== 'k'); return mean((plain.length ? plain : [...row]).map((ch) => own[ch])); }), middle = mean(middles);
-  const near = Object.fromEntries(Object.keys(own).map((ch) => [ch, mean(d.rows.flatMap((row, j) => Array(row.split(ch).length - 1).fill(middles[j])))]));
-  // its outlines are its black, and any other colour as dark in a place that is not dark itself
-  const outlines = (ch) => ch === 'k' || (light(own[ch]) < LOUD.dark && light(middle) > LOUD.dark * 2);
-  const stands = d.rows.slice(Math.round((GROUND - 48) / PLACE_SIZE.scale), Math.round(GROUND / PLACE_SIZE.scale));
-  let drawn;
-  for (const rest of BEHIND.rest) {
-    drawn = Object.fromEntries(Object.entries(own).map(([ch, colour]) => [ch, colour.map((v, i) => v + (near[ch][i] - v) * (outlines(ch) ? BEHIND.ink + rest : rest))]));
-    const edges = stands.reduce((n, row) => n + [...row].filter((ch, i) => i && Math.abs(light(drawn[ch]) - light(drawn[row[i - 1]])) > LOUD.step).length, 0);
-    if (edges / (stands.length * PLACE_SIZE.cols * PLACE_SIZE.scale) < LOUD.share) break;
-  }
-  const colours = Object.fromEntries(Object.entries(drawn).map(([ch, colour]) => [ch, `#${colour.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`]));
-  placeColours.set(d, colours);
-  return colours;
+/** Each place as it is drawn: clear and calm (calm.js), as boxes, and its calm colours row by row. Worked out once a place. */
+const placesDrawn = new WeakMap(), ownDrawn = new Map();
+
+/** A place the reel brings (isPlaceDrawing), as a grid of colours. */
+function gridOf(d) {
+  const letters = [...new Set(d.rows.join(''))], at = Object.fromEntries(letters.map((ch, i) => [ch, i]));
+  return { w: PLACE_SIZE.cols, h: PLACE_SIZE.rows, cells: Int32Array.from(d.rows.join(''), (ch) => at[ch]), colours: letters.map((ch) => String(d.colours?.[ch] || PALETTE[ch] || INK)) };
 }
 
-/** Each run of one letter along each row of a place the reel brings, as [colour, x, y, w], worked out once a drawing. */
-const placeRuns = new WeakMap();
-
-/**
- * Draws a place the reel brings (isPlaceDrawing) to fill the picture, one rectangle for each
- * run of a colour along a row rather than one a pixel, as it is drawn every frame. Given a
- * `strip` ([from, to] across the picture), only what reaches into that is drawn.
- */
-function ownPlace(px, d, strip = [-Infinity, Infinity]) {
-  if (!placeRuns.has(d)) {
-    const runs = [], colours = coloursOf(d), { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
-    d.rows.forEach((row, j) => {
-      for (let i = 0; i < row.length;) {
-        let end = i + 1;
-        while (end < row.length && row[end] === row[i]) end++;
-        runs.push([colours[row[i]], x0 + i * sc, y0 + j * sc, (end - i) * sc]);
-        i = end;
-      }
-    });
-    placeRuns.set(d, runs);
+/** Place `kind` as it is drawn: { boxes, calm, scale, x, y }, where a cell of its grid is `scale` picture pixels and its first is at x, y. */
+function drawnPlace(px, kind, { moon = true, sun = true, drawn = {} } = {}) {
+  const d = Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind]) ? drawn[kind] : null, cache = d ? placesDrawn : ownDrawn, key = d ?? `${kind} ${moon} ${sun}`;
+  if (!cache.has(key)) {
+    const { scale, x, y } = d ? PLACE_SIZE : { scale: 1, x: 0, y: 0 }, clear = d ? gridOf(d) : px.cells((own) => place(own, kind, { moon, sun }));
+    const calm = calmed(clear, { unit: PLACE_SIZE.scale / scale, ground: (GROUND - y) / scale, worn: LEGS });
+    cache.set(key, { boxes: boxesOf(clear, calm), calm, scale, x, y });
   }
-  for (const [c, x, y, w] of placeRuns.get(d)) if (x < strip[1] && x + w > strip[0]) px.rect(c, x, y, w, PLACE_SIZE.scale);
+  return cache.get(key);
 }
 
 /**
- * Draws the place `kind` behind the things: one of PLACES, or one of the reel's own drawings
- * (`drawn`) that is a place. `moon` or `sun` false leaves the sky's own out, for a reel that brings one (SKY).
+ * How a place shows itself when a reel comes to it: clear at first, and then it settles back (calm.js), from when the first
+ * thing is on, `after` seconds at the soonest, over `takes` seconds. In the scenes after it in the same place it is calm from the start.
  */
-function place(t, px, kind, { moon = true, sun = true, drawn = {}, strip } = {}) {
-  const { W, H } = px;
-  if (Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind])) ownPlace(px, drawn[kind], strip);
-  else if (kind === 'night') {
+const SETTLES = { after: 0.5, takes: 0.9, steps: 12 };
+/** How far place `p` is in is settled at time t: 0 it is clear, 1 it is calm. */
+function settled(t, p, things) {
+  if (!p.arrives) return 1;
+  const on = Math.min(...[...things.values()].map((th) => th.from)), k = clamp01((t - Math.max(SETTLES.after, Number.isFinite(on) ? on : 0)) / SETTLES.takes);
+  return Math.round(k * k * (3 - 2 * k) * SETTLES.steps) / SETTLES.steps;
+}
+
+/** Draws place `kind` behind the things, `calm` 0 to 1 of the way settled. Given a `strip` ([from, to] across the picture), only what reaches into that is drawn. */
+function drawPlace(px, kind, calm, { strip = [-Infinity, Infinity], ...sky }) {
+  const { boxes, scale, x: x0, y: y0 } = drawnPlace(px, kind, sky), mixed = new Map();
+  for (const [clear, quiet, x, y, w, h] of boxes) {
+    const left = x0 + x * scale;
+    if (left >= strip[1] || left + w * scale <= strip[0]) continue;
+    let colour = quiet;
+    if (calm < 1) { const both = clear + quiet; colour = mixed.get(both) ?? between(clear, quiet, calm); mixed.set(both, colour); }
+    px.rect(colour, left, y0 + y * scale, w * scale, h * scale);
+  }
+}
+
+/**
+ * Draws one of PLACES as clear as it was drawn, for drawnPlace to quieten: nothing in it moves, as what moves is what is looked at.
+ * `moon` or `sun` false leaves the sky's own out, for a reel that brings one (SKY).
+ */
+function place(px, kind, { moon, sun }) {
+  const { W, H } = px, t = 0;
+  if (kind === 'night') {
     px.sky('#0b1220', '#2f5d8a'); px.stars(t); if (moon) px.moon(284, 24);
     px.hills('#1f3b5e', GROUND + 4, 22, 0, 2);
     // grass in the dark, green so dark clothes and the hills behind stand apart from it
@@ -1661,16 +1654,6 @@ function flames(t, px, th, k, x, y) {
   }
 }
 
-/**
- * The places where what lies behind a label is pale (a clean floor, a sunny sky, a light
- * wall), so a label there is written in ink with a light shadow, not cream with an ink one:
- * where ink stands out at least twice as well, as test/stage.test.js measures.
- */
-export const PALE_BEHIND = {
-  ground: new Set(['surgery', 'shop', 'kitchen', 'park', 'station', 'street', 'sea']),
-  air: new Set(['office', 'surgery', 'shop', 'school', 'kitchen', 'cafe', 'park', 'station', 'outside', 'street', 'sea'])
-};
-
 /** How light a colour (#rgb or #rrggbb) is, as WCAG measures it, and how far apart two lightnesses are. */
 function lightness(colour) {
   const hex = String(colour).replace('#', ''), full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
@@ -1679,32 +1662,19 @@ function lightness(colour) {
 }
 const apart = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
-/** Where a place the reel brings is pale behind a label (as PALE_BEHIND says of PLACES), worked out once a drawing. */
-const paleOwn = new WeakMap();
-
 /**
- * Whether a label `where` ('ground' or 'air') is written in ink on place `kind`: where what lies
- * behind it is pale. For one of the reel's own places, the middle lightness of the rows a label
- * is written on, right across, decides it, as test/stage.test.js measures PALE_BEHIND: ink where it
- * stands out at least twice as well as the label's light colour does.
+ * Whether a label `where` ('ground' or 'air') is written in ink with a light shadow on place `kind`, not in cream with an ink one:
+ * where what lies behind it is pale (a clean floor, a sunny sky). The middle lightness of the rows a label is written on, right
+ * across, decides it, once the place is calm: ink where it stands out at least twice as well as the label's light colour does.
  */
-function paleBehind(kind, where, drawn) {
-  const d = Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind]) ? drawn[kind] : null;
-  if (!d) return PALE_BEHIND[where].has(kind);
-  if (!paleOwn.has(d)) {
-    const ink = lightness(INK), pale = {};
-    for (const [at, top, light] of [['ground', GROUND + 4, CREAM], ['air', AIR + 3, LIGHT]]) {
-      const behind = [];
-      for (let j = Math.floor((top - PLACE_SIZE.y) / PLACE_SIZE.scale); j <= Math.floor((top + 9 - PLACE_SIZE.y) / PLACE_SIZE.scale); j++) {
-        for (const letter of d.rows[j] ?? '') behind.push(lightness(coloursOf(d)[letter]));
-      }
-      behind.sort((a, b) => a - b);
-      const mid = behind[behind.length >> 1] ?? 0;
-      pale[at] = apart(mid, ink) >= 2 * apart(mid, lightness(light));
-    }
-    paleOwn.set(d, pale);
-  }
-  return paleOwn.get(d)[where];
+function paleBehind(px, kind, where, sky) {
+  const place = drawnPlace(px, kind, sky);
+  place.pale ??= Object.fromEntries([['ground', GROUND + 4, CREAM], ['air', AIR + 3, LIGHT]].map(([at, top, light]) => {
+    const { w, cells, colours } = place.calm, row = (y) => Math.floor((y - place.y) / place.scale), lights = colours.map(lightness);
+    const behind = Array.from(cells.subarray(row(top) * w, (row(top + 9) + 1) * w), (c) => lights[c]).sort((a, b) => a - b), mid = behind[behind.length >> 1];
+    return [at, apart(mid, lightness(INK)) >= 2 * apart(mid, lightness(light))];
+  }));
+  return place.pale[where];
 }
 
 /** The least gap between a label and the picture's edge. */
@@ -2246,8 +2216,9 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   // a moon or a sun of the reel's own takes the sky's place, so there are never two
   const sky = { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide = p.opens && !still ? gliding(t, p.place, things, drawn) : null, by = glide?.place ?? 0;
   // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
-  if (by) { place(t, px, p.place, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => place(t, px, p.place, sky)); }
-  else place(t, px, p.place, sky);
+  const calm = still ? 1 : settled(t, p, things);
+  if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
+  else drawPlace(px, p.place, calm, sky);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
 
   // behind the things: streams and waves
@@ -2303,7 +2274,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
     lines.forEach((line, i) => {
       const half = px.textW(line, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
-      if (paleBehind(p.place, th.up ? 'air' : 'ground', drawn)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
+      if (paleBehind(px, p.place, th.up ? 'air' : 'ground', sky)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
       else px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
     });
   }
