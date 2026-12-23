@@ -169,14 +169,14 @@ export function startWatching() {
   // what the reel's end offers. There whoever made it is offered to send it on, and whoever was sent it to make one of their
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
+  if (maker) document.getElementById('own')?.setAttribute('hidden', '');
+  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another])')) offer.remove();
   // what was asked in this tab sounds like an emergency (urgent.js): 999 over the reel, while it is made and after. What the rules
   // were not sure of is said only once there will be no reel, as its writer judges that better (sayAbove)
   let urgent = null;
   try { urgent = urgentOf(sessionStorage, id); } catch { /* a browser that keeps nothing: the reel says it itself */ }
   const sayAbove = (unmade) => { if (urgent && (unmade || urgent !== 'unsure')) sayUrgent(document.getElementById('watch-urgent'), urgent, currentPlace()); };
   sayAbove(false);
-  if (maker) document.getElementById('own')?.setAttribute('hidden', '');
-  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another])')) offer.remove();
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
   const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
