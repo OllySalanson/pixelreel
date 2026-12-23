@@ -8668,3 +8668,10 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | An example's page on a phone: Play pressed before the reel has come, the internet gone for a moment, and the reel playing. |
 | --- |
 | ![Three phone pictures of the page of How a volcano works. Left, an empty night picture with a gold button saying Starting. Middle, the button says Play again, and under the title it says Pixel Reel could not be reached. Check your internet, then try again. Right, the same page playing, with the moon over hills and the words A mountain with a very hot secret.](log/v416-play-pressed-early.jpg) |
+
+### Version 417
+
+- **Save to Your reels comes before Put it on my website.** Under a made reel the second button was
+  for a website, which few visitors have, and saving came last. Now it is Send it, Save to Your
+  reels, Put it on my website, in the same order on a computer, on a phone and by the keyboard. What
+  Save says keeps its place: beside the buttons on a computer, under them all on a phone.
