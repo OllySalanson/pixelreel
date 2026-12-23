@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
+import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
@@ -141,6 +141,11 @@ describe('an email address for an account', () => {
     for (const address of ['jo@mailinator.com', 'jo@guerrillamail.com', 'jo@any.mailinator.com']) assert.throws(() => emailOf(address), AccountError, address);
     for (const everyday of ['gmail.com', 'outlook.com', 'yahoo.com', 'icloud.com', 'hotmail.co.uk']) assert.ok(!THROWAWAY.has(everyday), everyday);
     for (const bad of ['', 'jo', 'jo@', '@x.com', 'jo@localhost', 'a b@x.com', `${'x'.repeat(250)}@x.com`]) assert.throws(() => emailOf(bad), AccountError, bad);
+  });
+
+  it('knows a mail company with a slip of the finger in it, and leaves the ones of other names alone', () => {
+    for (const [typed, right] of [['gmial.com', 'gmail.com'], ['gmai.com', 'gmail.com'], ['gmaill.com', 'gmail.com'], ['gnail.com', 'gmail.com'], ['gmail.con', 'gmail.com'], ['gmail.co', 'gmail.com'], ['gmail.co.uk', 'gmail.com'], ['hotmial.com', 'hotmail.com'], ['hotmai.co.uk', 'hotmail.co.uk'], ['outlok.com', 'outlook.com'], ['yaho.com', 'yahoo.com'], ['icloud.co', 'icloud.com']]) assert.equal(meantBy(typed), right, typed);
+    for (const own of ['gmail.com', 'googlemail.com', 'hotmail.co.uk', 'yahoo.co.uk', 'yahoo.ca', 'yahoo.fr', 'hotmail.fr', 'outlook.fr', 'mail.com', 'ymail.com', 'email.com', 'gmx.com', 'cloud.com', 'live.co.uk', 'aol.com', 'me.com', 'example.org', 'constructor', 'g', '']) assert.equal(meantBy(own), null, own);
   });
 
   it('must have somewhere to receive email, unless that cannot be told', async () => {
@@ -1352,7 +1357,7 @@ describe('the website with the front door on', () => {
         startDoor();
         page.elements.get('account-address').value = 'jo@example.org';
         await page.press('account-email', 'submit');
-        assert.equal(page.says.textContent, 'You are not online. Check your internet, then try again.');
+        assert.equal(page.elements.get('account-address-says').textContent, 'You are not online. Check your internet, then try again.');
         assert.equal(page.elements.get('account-number').hidden, false, 'and the number is not asked for yet');
       } finally {
         page.put();
@@ -1365,7 +1370,7 @@ describe('the website with the front door on', () => {
     try {
       startDoor();
       await page.press('account-email', 'submit');
-      assert.equal(page.says.textContent, 'Pixel Reel could not be reached. Check your internet, then try again.');
+      assert.equal(page.elements.get('account-address-says').textContent, 'Pixel Reel could not be reached. Check your internet, then try again.');
     } finally {
       page.put();
     }
@@ -1377,7 +1382,7 @@ describe('the website with the front door on', () => {
     try {
       startDoor();
       await page.press('account-number', 'submit');
-      assert.equal(page.says.textContent, 'You are not online. Check your internet, then try again.');
+      assert.equal(page.elements.get('account-digits-says').textContent, 'You are not online. Check your internet, then try again.');
       await page.press('account-link');
       assert.equal(page.says.textContent, 'You are not online. Check your internet, then try again.');
       signal = true;
@@ -1402,7 +1407,7 @@ describe('the website with the front door on', () => {
         await new Promise((done) => { setTimeout(done, 10); });
         signedInHere = true;   // by the email's link, in another tab
         await page.press(id, type);
-        assert.deepEqual([page.shownIn(), page.elements.get('account').open, page.says.textContent], ['in', false, ''], 'signed in, and nothing said to have failed');
+        assert.deepEqual([page.shownIn(), page.elements.get('account').open, page.says.textContent, page.elements.get('account-digits-says').textContent], ['in', false, '', ''], 'signed in, and nothing said to have failed');
         assert.deepEqual(page.fired, [{ signedIn: true }], 'and the box is told');
       } finally {
         page.put();
@@ -1415,7 +1420,8 @@ describe('the website with the front door on', () => {
     try {
       startDoor().signUp();
       await page.press('account-number', 'submit');
-      assert.equal(page.says.textContent, EMAIL_SAYS.used);
+      assert.equal(page.elements.get('account-digits-says').textContent, EMAIL_SAYS.used, 'beside the number');
+      assert.equal(page.says.textContent, '5 free reels every month.', 'and what stood over it stays: where the email went, once one is sent');
       assert.deepEqual([page.shownIn(), page.elements.get('account').open], ['out', true]);
     } finally {
       page.put();
@@ -1508,6 +1514,32 @@ describe('the website with the front door on', () => {
       assert.equal(late.elements.get('account').open, false, 'past its email\'s half hour, it is not kept');
     } finally {
       late.put();
+    }
+  });
+
+  // fresh eyes 2 and 9, 23 Dec 2026: gmial.com was told to use an address of its own, over the panel where it was not seen; and
+  // nothing said an email was being sent
+  it('asks beside the box whether a mistyped mail company was meant, sends it as it is where it was, and says Sending meanwhile', async () => {
+    const answers = [Response.json({ error: 'Did you mean gmail.com?', meant: 'gmail.com' }, { status: 422 }), Response.json({ error: 'Did you mean gmail.com?', meant: 'gmail.com' }, { status: 422 }), Response.json({ sent: true, to: 'jo@gmai.com' })];
+    const button = { textContent: 'Email me a number', disabled: false }, during = [];
+    const page = accountPage(emailAnswer(() => { during.push([button.textContent, button.disabled]); return answers.shift(); }));
+    const address = page.elements.get('account-address'), beside = page.elements.get('account-address-says');
+    page.elements.get('account-email').querySelector = () => button;
+    try {
+      startDoor().signUp();
+      const offer = page.says.textContent;
+      address.value = 'jo@gmial.com';
+      await page.press('account-email', 'submit');
+      assert.deepEqual([beside.textContent, page.says.textContent, globalThis.document.activeElement.id], ['Did you mean gmail.com?', offer, 'account-address'], 'beside the box, the keyboard in it, and the rest as it was');
+      address.value = 'jo@gmai.com';
+      await page.press('account-email', 'submit');
+      await page.press('account-email', 'submit');
+      assert.deepEqual(page.bodies.filter(([path]) => path === '/account/email').map(([, sent]) => [sent.email, sent.sure]), [['jo@gmial.com', undefined], ['jo@gmai.com', undefined], ['jo@gmai.com', true]], 'sure only of the one it was asked about');
+      assert.deepEqual([beside.textContent, page.says.textContent], ['', 'Sent to jo@gmai.com']);
+      assert.deepEqual(during, Array(3).fill(['Sending', true]));
+      assert.deepEqual(button, { textContent: 'Email me a number', disabled: false }, 'and as it was, once it is answered');
+    } finally {
+      page.put();
     }
   });
 
@@ -2013,6 +2045,11 @@ describe('a new reel through the front door', () => {
     const throwaway = await post('/account/email', { email: 'jo@mailinator.com', check: token('email') }, at);
     assert.equal(throwaway.status, 422);
     assert.deepEqual(await throwaway.json(), { error: EMAIL_SAYS.throwaway });
+    // a slip in a mail company's name: asked about, and asked again, however sure, where it is a throwaway one (fresh eyes 2, 23 Dec 2026)
+    for (const sure of [undefined, true]) {
+      const slip = await post('/account/email', { email: 'Jo@Gmial.com', sure, check: token('email') }, at);
+      assert.deepEqual([slip.status, await slip.json()], [422, { error: 'Did you mean gmail.com?', meant: 'gmail.com' }]);
+    }
     assert.equal(mails.length, 0);
     const other = await fetch(`${local}/account/email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: '{}' });
     assert.equal(other.status, 403, 'only from the website');

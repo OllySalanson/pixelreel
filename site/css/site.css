@@ -1955,6 +1955,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
 .account-says:empty { display: none; }
+.account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): what is left in one line, then a card each for their plan, emails,
    reels and way in, two across where there is room for two. The step before paying (/plans) and Your ending are such a card too */
 .section:is(.you, .plans-page) { padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
