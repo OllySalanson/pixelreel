@@ -62,7 +62,7 @@ describe('what is said of an emergency', () => {
   });
 
   it('gives somebody who may hurt themselves somebody to talk to as well, and asks when it is not sure', () => {
-    assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123.');
+    assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123');
     assert.match(said(urgentWords('harm', 'JP')), /You do not have to be alone with this\.$/);
     assert.equal(said(urgentWords('unsure', 'GB-ENG')), 'Very ill, or badly hurt?Call 999 or go to A&E now.');
   });
