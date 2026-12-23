@@ -19,7 +19,7 @@ await Promise.all([
 ].map(async ([name, engine, look, size]) => {
   const context = await browsers[engine].newContext({ ...look, ...british });
   await context.addInitScript(quiet);
-  if (size) await context.addInitScript((said) => localStorage.setItem('pixelreel-size', said), size);
+  if (size) await context.addInitScript((said) => localStorage.setItem('pixelreel-comfort', JSON.stringify({ size: said })), size);
   const page = await context.newPage();
   await page.goto(site + reel);
   await page.locator('#watch .reel-big').click({ timeout: 20000 });
