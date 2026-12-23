@@ -585,8 +585,6 @@ html.reel-filling { overflow: hidden; }
 .line-form { grid-column: 1 / -1; display: grid; gap: 0.75rem; margin-top: 0.6rem; }
 .line-box { display: block; width: calc(100% - 2 * var(--u)); margin: var(--u); padding: 0.6rem 0.7rem; resize: none; overflow: hidden; font: 500 1.1875rem/1.45 var(--font);
   color: #141b2d; background: #fffcf2; border: 0; border-radius: 0; box-shadow: 0 0 0 var(--u) var(--gold); outline: none; }
-.line-turns { display: flex; justify-content: space-between; gap: 1rem; }
-.line-turn { min-height: 2.75rem; padding: 0; font: 700 1rem/1.2 var(--font); color: var(--mist); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
 .line-says { color: var(--gold); font-size: 1.0625rem; }
 .line-says:empty { display: none; }
 .line-keys { display: flex; gap: calc(var(--u) * 3); padding: var(--u); }
@@ -594,7 +592,6 @@ html.reel-filling { overflow: hidden; }
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
 .line-keys .line-go { flex-grow: 2; color: #141b2d; background: var(--gold); }
 .line-form.is-going .line-leave { display: none; }
-.line-form.is-going .line-turns { visibility: hidden; }
 .sheet-line { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.5rem; width: 100%; min-height: 2.75rem; padding: 0.4rem 0 0; font: inherit; letter-spacing: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: text; }
 .sheet-line span { text-decoration: underline dotted var(--ink-soft) 2px; text-underline-offset: 0.3em; }
 .sheet-line .reel-pencil { margin-top: 0.2rem; fill: var(--gold-lip); }

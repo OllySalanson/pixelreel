@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { lineOf, pressedIn, sceneWith, sendLine, wordsOf } from '../site/js/line.js';
+import { LATE_MS, lineOf, meantBy, pressedIn, sceneWith, sendLine, wordAt, wordsOf } from '../site/js/line.js';
 import { createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
@@ -314,6 +314,25 @@ describe('the page a line is changed on', () => {
     assert.equal(at('bleach'), null);
     assert.equal(at('...'), null);
     assert.equal(at('(why?)', 'Nobody says why.'), 'why');
+  });
+
+  it('takes the line just gone for the one meant, in the first moments of the next, and only where the reel went on by itself', () => {
+    const now = { at: 3, playing: true, elapsed: 700, hand: Infinity };
+    assert.equal(meantBy(now), 2);
+    assert.equal(meantBy({ ...now, elapsed: LATE_MS }), 3);
+    assert.equal(meantBy({ ...now, hand: 700 }), 3, 'they pressed Back or Next to it');
+    assert.equal(meantBy({ ...now, hand: 4000 }), 2, 'something pressed in the line before');
+    assert.equal(meantBy({ ...now, playing: false }), 3);
+    assert.equal(meantBy({ ...now, at: 0 }), 0);
+  });
+
+  it('picks up the whole word a finger lands on', () => {
+    const word = (at, line = "It isn't Monday, 9.30 sharp") => { const found = wordAt(line, at); return found && line.slice(found.from, found.to); };
+    assert.equal(word(11), 'Monday');
+    assert.equal(word(9), 'Monday', 'at its start');
+    assert.equal(word(15), 'Monday', 'at its end, before the comma');
+    assert.equal(word(5), "isn't");
+    assert.equal(wordAt('one  two', 4), null, 'between two');
   });
 
   it('knows a word from what stands round it', () => {

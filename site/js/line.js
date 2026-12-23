@@ -11,6 +11,12 @@ import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
 /** For how long into a line a press to change the words is still for the one before it. */
 export const LATE_MS = 1800;
 
+/**
+ * The scene meant by a press to change the words with scene `at` on the screen, `elapsed` ms into it. Whoever hears a wrong word reaches for
+ * it as the next line begins, so in its first moments the one just gone is meant: but not where they went to it themselves, `hand` ms ago (Back).
+ */
+export const meantBy = ({ at, playing, elapsed, hand }) => (at > 0 && playing && elapsed < LATE_MS && hand > elapsed ? at - 1 : at);
+
 /** What a scene says, as it is changed: its words, or its caption where it has none of its own. */
 export const lineOf = (scene) => String(scene?.say ?? scene?.caption ?? '');
 
@@ -61,17 +67,19 @@ export async function sendLine({ id, key }, { scene, say, was }, { ask = fetch, 
   return answer;
 }
 
-/** Keeps `form` in sight as a phone's keyboard comes up over the foot of the page, until it is gone. */
+/** Brings `form` into sight, and keeps it there as a phone's keyboard comes up over the foot of the page, until it is gone. */
 function keepInSight(form) {
   const view = globalThis.visualViewport;
-  const look = () => {
+  const look = ({ opened = false } = {}) => {
     if (!form.isConnected) { view.removeEventListener('resize', look); return; }
-    if (view.height > innerHeight - KEYBOARD_LEAST) return;   // no keyboard came: a browser's own bar, or a window made smaller
+    if (!opened && view.height > innerHeight - KEYBOARD_LEAST) return;   // no keyboard came: a browser's own bar, or a window made smaller
     const { top, bottom } = form.getBoundingClientRect(), bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
     const by = clearOfKeyboard({ boxTop: top, makeBottom: bottom, viewTop: view.offsetTop, viewHeight: view.height, head: Math.max(0, bar - view.offsetTop) });
     if (by) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
   };
-  view?.addEventListener('resize', look);
+  if (!view) return;
+  view.addEventListener('resize', look);
+  look({ opened: true });   // and on a small phone or in a short window, where its keys were under the foot of the screen
 }
 
 const el = (name, props = {}, ...inside) => { const made = Object.assign(document.createElement(name), props); made.append(...inside); return made; };
@@ -156,13 +164,7 @@ export function startLines({ player, id, key, raw, local }) {
     const go = el('button', { className: 'line-go', type: 'submit', textContent: 'Change it' }), leave = el('button', { className: 'line-leave', type: 'button', textContent: 'Leave it' });
     const wrong = el('p', { className: 'line-says' }), form = el('form', { className: 'line-form' });
     wrong.setAttribute('role', 'alert');
-    // the line meant may not be the one on the screen: by the time a thumb is there, the next has often begun
-    const turn = (by, words) => {
-      const button = el('button', { type: 'button', className: 'line-turn', textContent: words, hidden: !reel.scenes[at + by] });
-      button.addEventListener('click', () => { close(); start(at + by); });
-      return button;
-    };
-    form.append(el('div', { className: 'line-turns' }, turn(-1, 'The line before'), turn(1, 'The line after')), box, wrong, el('div', { className: 'line-keys' }, go, leave));
+    form.append(box, wrong, el('div', { className: 'line-keys' }, go, leave));
 
     const fit = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight}px`; };
     const look = () => { const scene = sceneWith(reel, at, box.value || said); if (scene) player.tryScene(at, scene); };
@@ -214,12 +216,15 @@ export function startLines({ player, id, key, raw, local }) {
     keepInSight(form);
   }
 
-  // Whoever hears a wrong word reaches for it as the next line begins, so in its first moments the line just gone is the one meant.
-  // At the reel's end every line is under it, with a pencil each.
+  let hand = -Infinity;   // when the reel was last moved, or anything of the page's pressed, by whoever watches
+  const byHand = (e) => { if (!row.contains(e.target)) hand = performance.now(); };
+  root.addEventListener('pointerdown', byHand, true);
+  document.addEventListener('keydown', byHand, true);
+  // at the reel's end every line is under it, with a pencil each
   into.addEventListener('click', () => {
     if (state().ended && list) { document.getElementById('sheet').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); return; }
     const at = shown();
-    start(at > 0 && state().playing && player.player.elapsedMs < LATE_MS ? at - 1 : at);
+    start(at === null ? null : meantBy({ at, playing: state().playing, elapsed: player.player.elapsedMs, hand: performance.now() - hand }));
   });
   player.words.addEventListener('click', (e) => { if (!root.classList.contains('is-full')) start(shown(), pressedWord(e)); });
   back.addEventListener('click', async () => {

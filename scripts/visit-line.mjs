@@ -130,6 +130,10 @@ async function hears() {
   await shot('heard');
   await page.waitForTimeout(6500);
   await shot('after');
+  for (const [n, words] of [['b', 'Done. The link you sent plays it now.'], ['c', 'Done. No need to send it again.'], ['d', 'Done. Your link has it. Nothing to send again.']]) {
+    await page.evaluate((said) => { document.querySelector('.reel-change-says').textContent = said; }, words);
+    await shot(`after-${n}`);
+  }
   console.log(`still playing: ${await page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'))}, at ${await page.evaluate(() => document.querySelector('.reel-title').textContent)}`);
   const play = await page.evaluate(async (at) => (await fetch(`/r/${at}/play.json`)).json(), id);
   console.log(`everybody with the link: ${play.reel.scenes[2].say} / ${play.reel.scenes[2].caption} / ${play.reel.scenes[2].picture.heading}`);
@@ -152,12 +156,34 @@ async function late() {
   await until(() => document.querySelector('.line-form'));
   await settled();
   await shot('late-opened');
-  await page.locator('.line-turn').first().tap();
-  await settled();
-  await page.waitForTimeout(1000);
-  console.log(`the line before: ${await page.locator('.line-box').inputValue()}`);
-  await shot('late-line-before');
   await page.tap('.line-leave');
+  await page.tap('.reel-back');
+  await page.waitForTimeout(1200);
+  await shot('late-back');
+  await page.tap('.reel-change');   // and at once, as the next line begins: the one meant is the one just gone
+  await until(() => document.querySelector('.line-form'));
+  await page.waitForTimeout(1200);
+  await shot('late-back-opened');
+  await page.tap('.line-leave');
+  // Back while it plays, and at once the words: the line gone back to
+  await page.tap('.reel-next'); await page.tap('.reel-play'); await page.waitForTimeout(2500);
+  await page.tap('.reel-back'); await page.waitForTimeout(150);
+  await page.tap('.reel-change');
+  await until(() => document.querySelector('.line-form'));
+  console.log(`Back, then at once: ${await page.locator('.line-box').inputValue()}`);
+  await page.tap('.line-leave');
+  // and the reel gone on by itself a moment ago: the line just gone
+  await page.waitForTimeout(2200);
+  await page.evaluate(() => { const { player } = document.querySelector('.reel').pixelreel; player.goTo(2, 5600); player.play(); });
+  await scene(4);
+  await page.waitForTimeout(500);
+  await page.tap('.reel-change');
+  await until(() => document.querySelector('.line-form'));
+  await page.waitForTimeout(1200);
+  console.log(`half a second into the bleach: ${await page.locator('.line-box').inputValue()}`);
+  await shot('just-late-opened');
+  await page.tap('.line-leave');
+  await page.tap('.reel-next');
   await page.tap('.reel-next'); await page.tap('.reel-next');
   await page.tap('.reel-play');
   await until(() => document.querySelector('.reel').pixelreel.player.state.ended);
