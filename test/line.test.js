@@ -321,6 +321,7 @@ describe('the page a line is changed on', () => {
     assert.equal(meantBy(now), 2);
     assert.equal(meantBy({ ...now, elapsed: LATE_MS }), 3);
     assert.equal(meantBy({ ...now, hand: 700 }), 3, 'they pressed Back or Next to it');
+    assert.equal(meantBy({ ...now, hand: 830 }), 3, 'and the press began a moment before the reel went');
     assert.equal(meantBy({ ...now, hand: 4000 }), 2, 'something pressed in the line before');
     assert.equal(meantBy({ ...now, playing: false }), 3);
     assert.equal(meantBy({ ...now, at: 0 }), 0);

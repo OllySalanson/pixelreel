@@ -11,11 +11,14 @@ import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
 /** For how long into a line a press to change the words is still for the one before it. */
 export const LATE_MS = 1800;
 
+/** A press comes this long before the reel goes where it asks, at the most: a slow thumb on Back, in ms. */
+const PRESS_MS = 800;
+
 /**
  * The scene meant by a press to change the words with scene `at` on the screen, `elapsed` ms into it. Whoever hears a wrong word reaches for
  * it as the next line begins, so in its first moments the one just gone is meant: but not where they went to it themselves, `hand` ms ago (Back).
  */
-export const meantBy = ({ at, playing, elapsed, hand }) => (at > 0 && playing && elapsed < LATE_MS && hand > elapsed ? at - 1 : at);
+export const meantBy = ({ at, playing, elapsed, hand }) => (at > 0 && playing && elapsed < LATE_MS && hand > elapsed + PRESS_MS ? at - 1 : at);
 
 /** What a scene says, as it is changed: its words, or its caption where it has none of its own. */
 export const lineOf = (scene) => String(scene?.say ?? scene?.caption ?? '');
