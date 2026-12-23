@@ -13,20 +13,17 @@ import { createKit, H, W } from '../../src/kit.js';
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
 
-/** The most reels listed: older ones drop off the end (they are still where they were, until whoever made them deletes them). */
+/** The most reels listed that someone was sent: older ones drop off the end (they are still where they were). */
 export const MOST = 30;
 
 /**
- * The list, newest first, cut to MOST. The oldest reels someone was sent go first: one they
- * made goes only once there are more than MOST of those, as its key, the only way to delete
- * it, goes with it, and opening other people's reels should never take that away.
+ * The list, newest first, with no more than MOST of the reels someone was sent. Every reel they made stays, however many:
+ * its key, the only way to delete it, is kept nowhere else, and the thirty-first once pushed the first off with no word
+ * said (free to paying, 23 Dec 2026).
  */
 function trim(reels) {
-  let over = reels.length - MOST;
-  if (over <= 0) return reels;
-  const dropped = new Set();
-  for (let at = reels.length - 1; at >= 0 && over > 0; at--) if (!reels[at].key) { dropped.add(at); over--; }
-  return reels.filter((_, at) => !dropped.has(at)).slice(0, MOST);
+  let sent = 0;
+  return reels.filter((reel) => reel.key || ++sent <= MOST);
 }
 
 /** From how many reels Your reels has a line to find one by its name: fewer are all in sight (boot.js counts the same). */
@@ -354,6 +351,19 @@ export function startMine() {
   const plays = new Map();
   const playOf = (id) => askPlay(plays, id);
   const picture = (poster, id) => drawPicture(poster, id, plays);
+  // and only as its poster comes near the screen (`looked`): every reel somebody made is listed, and a list of hundreds would
+  // ask of them all, and draw all their pictures, before one was looked at. One it says has gone comes off the list then
+  const looked = new Set();
+  const near = new IntersectionObserver((entries) => {
+    const come = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
+    for (const poster of come) {
+      near.unobserve(poster);
+      looked.add(poster.dataset.mine);
+      picture(poster, poster.dataset.mine);
+    }
+    if (come.length) tidy();
+  }, { rootMargin: '600px' });
+  const tidy = () => dropGone(storage, (id) => (looked.has(id) ? playOf(id) : null), Date.now(), Infinity).then((dropped) => { if (dropped) redraw(); });
 
   // What was last done to a reel is said where it was done, until the list is drawn for
   // something else: under the reel, or in its place once it has gone. (One line under the whole
@@ -403,13 +413,16 @@ export function startMine() {
     if (block.hidden) delete document.documentElement.dataset.mine;
     const none = document.getElementById('mine-none');
     if (none) none.hidden = !block.hidden;
+    near.disconnect();
     const items = reels.map((reel, at) => {
       // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list, and its key
       // says so (round 57: "Remove" under one and "Delete" under the other, with nothing to say why they differ)
       const item = el('li', 'mine-reel');
       item.called = calledMine(reel);   // what it is found by (narrow)
       const poster = minePoster(reel);
-      picture(poster, reel.id);
+      poster.dataset.mine = reel.id;
+      if (looked.has(reel.id)) picture(poster, reel.id);
+      else near.observe(poster);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
       // which reel each is for, to a screen reader, as the narrators' Choose is: "Rename" alone, in a list of buttons, said
       // nothing of which reel (round 139, Lee, with a screen reader)
@@ -494,24 +507,23 @@ export function startMine() {
     list.replaceChildren(...items);
     narrow();
   }
-  // reels the service says have gone come off the list, every one: what it says of each is asked for its picture anyway
-  const tidy = () => dropGone(storage, playOf, Date.now(), Infinity).then((dropped) => { if (dropped) draw(); });
   draw();
-  tidy();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
   const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
-  freshTitles(storage, { get: asked }).then((changed) => { if (changed) draw(); });
+  freshTitles(storage, { get: asked }).then((changed) => { if (changed) redraw(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is
-  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); tell(null, ''); draw(); tidy(); } });
-  // a reel made, renamed or taken off in another tab is in the list as soon as it is (elsewhere), but not while a name is being
-  // changed or a delete asked about here: closing either draws the list as it is by then. The keyboard stays where it was
-  addEventListener('storage', (e) => {
-    if (!elsewhere(e) || list.querySelector('.mine-rename, .mine-sure')) return;
+  addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); looked.clear(); tell(null, ''); draw(); } });
+  // a reel made, renamed or taken off in another tab is in the list as soon as it is (elsewhere)
+  addEventListener('storage', (e) => { if (elsewhere(e)) redraw(); });
+  // the list as it is now, drawn for something nobody pressed here, but not while a name is being changed or a delete asked
+  // about: closing either draws the list as it is by then. The keyboard stays where it was
+  function redraw() {
+    if (list.querySelector('.mine-rename, .mine-sure')) return;
     const was = list.contains(document.activeElement) ? document.activeElement : null, href = was?.closest('li')?.querySelector('a')?.getAttribute('href');
     draw();
     const item = href ? list.querySelector(`a[href="${href}"]`)?.closest('li') : null;
     if (!item) return;
     const again = was.matches('a') ? item.querySelector('a') : [...item.querySelectorAll('.mine-keys button')].find((key) => seen(key) === seen(was));
     again?.focus({ preventScroll: true });
-  });
+  }
 }

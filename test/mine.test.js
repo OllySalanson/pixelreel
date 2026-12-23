@@ -64,28 +64,35 @@ describe('your reels, kept on this device', () => {
     assert.equal(storage.kept[MINE], before);
   });
 
-  it('keeps a reel however old, even one listed when reels went after 30 days, and lets go of one that is forgotten, and the oldest of too many', () => {
+  it('keeps a reel however old, even one listed when reels went after 30 days, and lets go of one that is forgotten', () => {
     const storage = fakeStorage({ [MINE]: JSON.stringify([{ id: id(1), title: 'Old', key: 'k', made: NOW, expires: '2026-11-23T00:00:00.000Z' }]) });
     rememberMine(storage, { id: id(2), title: 'New', key: 'k' }, NOW + 1);
     assert.deepEqual(readMine(storage, Date.parse('2027-11-24T00:00:00Z')).map((reel) => reel.title), ['New', 'Old']);
     assert.equal(readMine(storage)[1].expires, undefined, 'the day it was to go is forgotten');
     assert.deepEqual(forgetMine(storage, id(2), NOW).map((reel) => reel.title), ['Old']);
     assert.deepEqual(forgetMine(storage, id(7), NOW).map((reel) => reel.title), ['Old']);
-    for (let n = 10; n < 10 + MOST + 5; n++) rememberMine(storage, { id: id(n), title: `Reel ${n}`, key: 'k' }, NOW + n);
-    const reels = readMine(storage, NOW + 100);
-    assert.equal(reels.length, MOST);
-    assert.equal(reels[0].title, `Reel ${10 + MOST + 4}`);
   });
 
-  it('lets reels someone was sent drop off before one they made, whose key is the only way to delete it', () => {
+  it('lists every reel somebody made, however many, each with the key that is the only way to delete it', () => {
+    // free to paying F4, 23 Dec 2026: the thirty-first reel made pushed the first off the list with no word said, and its key
+    // with it, so whoever made it could never find it again nor take it down
+    const storage = fakeStorage();
+    openedMine(storage, { id: id(5), title: 'Sent to me' }, NOW);
+    for (let n = 10; n <= 110; n++) rememberMine(storage, { id: id(n), title: `Reel ${n}`, key: `k${n}` }, NOW + n);
+    const reels = readMine(storage, NOW + 200);
+    assert.deepEqual(reels.slice(0, 101).map((reel) => [reel.title, reel.key]), Array.from({ length: 101 }, (_, n) => [`Reel ${110 - n}`, `k${110 - n}`]));
+    assert.deepEqual(reels.slice(101).map((reel) => reel.title), ['Sent to me'], 'and a reel somebody sent them is not pushed off by their own');
+  });
+
+  it('lets the oldest reels someone was sent drop off, but never one they made', () => {
     const storage = fakeStorage();
     rememberMine(storage, { id: id(1), title: 'My gas bill', key: 'mine' }, NOW);
     for (let n = 10; n < 10 + MOST + 5; n++) openedMine(storage, { id: id(n), title: `Sent ${n}` }, NOW + n);
     const reels = readMine(storage, NOW + 100);
-    assert.equal(reels.length, MOST);
+    assert.equal(reels.length, MOST + 1);
     assert.deepEqual(reels.at(-1), { ...reels.at(-1), title: 'My gas bill', key: 'mine' }, 'still listed, last, with its key');
     assert.equal(reels[0].title, `Sent ${10 + MOST + 4}`);
-    assert.ok(!reels.some((reel) => reel.title === 'Sent 10'), 'the oldest reel it was sent went instead');
+    assert.ok(!reels.some((reel) => reel.title === 'Sent 10'), 'the oldest reel it was sent has gone');
   });
 
   it('makes do with a browser that keeps nothing, or keeps nonsense', () => {
@@ -191,11 +198,58 @@ describe('Your reels', () => {
     assert.ok(asked.includes(id(1)));
   });
 
-  it('asks about them as the page opens, and again coming back to it', () => {
+  it('asks about them again coming back to the page with Back', () => {
     const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
     const page = /export function startMine\(\) \{([\s\S]*?)\n\}/.exec(mine)[1];
-    assert.match(page, /const tidy = \(\) => dropGone\(storage, playOf, Date\.now\(\), Infinity\)\.then\(\(dropped\) => \{ if \(dropped\) draw\(\); \}\);\n {2}draw\(\);\n {2}tidy\(\);/);
-    assert.match(page, /if \(e\.persisted\) \{ plays\.clear\(\); tell\(null, ''\); draw\(\); tidy\(\); \}/);
+    assert.match(page, /if \(e\.persisted\) \{ plays\.clear\(\); looked\.clear\(\); tell\(null, ''\); draw\(\); \}/);
+  });
+
+  it('asks the service only of the reels near the screen, and of the rest as they are come to', async () => {
+    // with every reel listed, a page of hundreds would ask of them all and draw each one's picture before one was looked at
+    const asked = [];
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], {
+      answer: (path) => {
+        const reel = path.split('/')[2];
+        asked.push(reel);
+        return { ok: reel !== id(20), status: reel === id(20) ? 404 : 200, json: async () => ({ state: 'failed' }) };
+      }
+    });
+    const settle = () => new Promise((done) => setTimeout(done, 10));
+    try {
+      for (let n = 1; n <= 40; n++) rememberMine(page.stored, { id: id(n), title: `Reel ${n}`, key: `k${n}` }, NOW + n);
+      const list = page.elements.get('mine-list');
+      page.near = (poster) => list.querySelectorAll('a').indexOf(poster) < 6;
+      startMine();
+      await settle();
+      assert.equal(page.shown(list).length, 40, 'every one is listed');
+      assert.deepEqual(asked, [40, 39, 38, 37, 36, 35].map(id), 'and the first few asked about');
+      page.near = () => true;
+      page.scrolled();
+      await settle();
+      assert.deepEqual([asked.length, new Set(asked).size], [40, 40], 'each once, as it is come to');
+      assert.equal(page.shown(list).length, 39);
+      assert.ok(!page.shown(list).includes('Reel 20'), 'and one the service says has gone comes off the list then');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('takes no reel away while a name is being changed, and does once it is', async () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], { answer: (path) => ({ ok: !path.includes(id(1)), status: path.includes(id(1)) ? 404 : 200, json: async () => ({ state: 'failed' }) }) });
+    const settle = () => new Promise((done) => setTimeout(done, 10));
+    try {
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' }, NOW);
+      rememberMine(page.stored, { id: id(2), title: 'Volcanoes', key: 'k2' }, NOW + 1);
+      const list = page.elements.get('mine-list');
+      startMine();
+      page.press(list, 'Rename');
+      await settle();
+      assert.ok(list.querySelector('.mine-rename'), 'the box is still open');
+      page.press(list, 'Cancel');
+      assert.deepEqual(page.shown(list), ['Volcanoes']);
+    } finally {
+      page.put();
+    }
   });
 });
 
@@ -203,7 +257,8 @@ describe('Your reels', () => {
  * A stand-in for the few parts of a page startMine and startMineHere touch: elements made, put together, found by simple selectors
  * (a tag, a class, an attribute, one inside another) and pressed. `stored` is its localStorage, `elsewhere(key)` what the browser
  * tells it when another tab changes `key` there, and `put()` puts the real globals back. The service answers what `answer(path)`
- * gives, or, without it, never, so no picture is drawn.
+ * gives, or, without it, never, so no picture is drawn. `near(element)`, to be set, says what is near the screen (all of it,
+ * unless set), and `scrolled()` has the browser look again.
  */
 function minePage(ids, { answer = null } = {}) {
   const text = (words) => ({ nodeType: 3, textContent: words, parent: null });
@@ -247,14 +302,27 @@ function minePage(ids, { answer = null } = {}) {
   const elements = new Map(ids.map((id) => [id, Object.assign(element(id.endsWith('list') ? 'ul' : 'div'), { id })]));
   elements.get('mine')?.append(elements.get('mine-list'));
   const stored = new Map(), handlers = new Map(), body = element('body');
-  const kept = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'fetch', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  const watching = new Map();   // what is watched for coming near the screen: each element, and who asked
+  const kept = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'fetch', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
   const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-  set('document', { documentElement: { dataset: {} }, getElementById: (id) => elements.get(id) ?? null, createElement: element, body, activeElement: body });
+  set('document', { documentElement: { dataset: {} }, getElementById: (id) => elements.get(id) ?? null, createElement: element, body, activeElement: body, dispatchEvent: () => true });
   set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
   set('addEventListener', (type, handler) => { handlers.set(type, [...(handlers.get(type) ?? []), handler]); });
   set('fetch', answer ? async (path) => answer(path) : () => new Promise(() => {}));
   set('navigator', { onLine: true });
+  const look = () => {
+    const tell = new Map();
+    for (const [target, who] of watching) if (page.near(target)) tell.set(who, [...(tell.get(who) ?? []), { target, isIntersecting: true }]);
+    for (const [who, entries] of tell) who.told(entries);
+  };
+  set('IntersectionObserver', class {
+    constructor(told) { this.told = told; }
+    observe(target) { watching.set(target, this); queueMicrotask(look); }
+    unobserve(target) { watching.delete(target); }
+    disconnect() { for (const [target, who] of watching) if (who === this) watching.delete(target); }
+  });
   const put = () => {
+    watching.clear();
     for (const [name, was] of Object.entries(kept)) {
       if (was) Object.defineProperty(globalThis, name, was);
       else delete globalThis[name];
@@ -264,7 +332,8 @@ function minePage(ids, { answer = null } = {}) {
   // the names of the reels shown, as their posters say them
   const shown = (list) => list.querySelectorAll('.poster-title').map((title) => title.textContent);
   const press = (within, words) => within.querySelectorAll('button').find((one) => one.firstChild?.textContent === words).click();
-  return { elements, stored: globalThis.localStorage, elsewhere, shown, press, put };
+  const page = { elements, stored: globalThis.localStorage, elsewhere, shown, press, put, near: () => true, scrolled: look };
+  return page;
 }
 
 describe('Your reels, open in two tabs', () => {
