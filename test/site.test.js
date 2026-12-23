@@ -453,12 +453,17 @@ describe('the site\'s own pictures', () => {
     assert.match(css, /\n@supports \(width: round\(down, 100%, 1px\)\) \{\n {2}\.cinema::before, \.cinema::after \{ left: round\(down, \(100% - round\(down, 100%, calc\(var\(--u\) \* 10\)\)\) \/ 2, 1px\); right: auto; width: round\(down, 100%, calc\(var\(--u\) \* 10\)\); \}\n\}/);
   });
 
+  it('leaves no sky without its picture, on a screen, for somebody signed in either', () => {
+    const [screen] = readFileSync(root('site/css/site.css'), 'utf8').split('@media print');
+    for (const [rule, which] of screen.matchAll(/([^{}]*)\{[^{}]*display: none[^{}]*\}/g)) assert.doesNotMatch(which, /\.scene\b/, rule.trim());
+  });
+
   it('keeps the stars clear of the players over a sky, and its dawn below the words alone', () => {
     // round 50: a star just over the home page's player, and two dim through its shadow, looked like specks of dust,
     // and so did stars a few pixels from the frame round the player and My notes on a phone, and round the examples'
     // posters, between their frames and the screen's edge (round P1 on a phone)
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
-    assert.match(scenery, /\nexport const FRAMED = '\.reel, \.mynotes, \.poster';/);
+    assert.match(scenery, /\nexport const FRAMED = '\.reel, \.mynotes, \.poster, \.starter';/);
     assert.match(scenery, /scene\.words = quietZones\(scene, box, '\[data-quiet\]'\);\n {4}scene\.quiet = \[\.\.\.scene\.words, \.\.\.quietZones\(scene, box, FRAMED\)\];/);
     assert.match(scenery, /\.filter\(\(r\) => r\.width && r\.height\)/, 'and nothing hidden, which would leave a plain patch where the page\'s top left is');
     // the hero's sky glows below its words: a player lower down than them leaves it as it was
@@ -497,6 +502,15 @@ describe('the site\'s own pictures', () => {
     const open = draw('sky', 420, 160, { day: true, quiet: [], words: [] });
     assert.ok(colours(open).has('#ffd84d'), 'a sun');
     assert.ok(open.filter((r) => r.c === '#ffffff').length >= 8, 'clouds');
+    // beside a member's box, with little sky left, on a laptop and on a phone: some still, none a sliver at the edge, none on another
+    for (const [w, h, words, framed] of [[320, 174, [[3, -3, 167, 30]], [[5, 15, 163, 113], [164, -2, 83, 66], [232, -2, 83, 66], [164, 49, 83, 70], [232, 49, 83, 70]]], [98, 195, [[-5, -5, 107, 26]], [[-4, 6, 105, 61], [-4, 54, 60, 54], [41, 54, 60, 54], [-4, 92, 60, 55], [41, 92, 60, 55]]]]) {
+      const feet = draw('hero', w, h, { day: true, still: true, quiet: [...words, ...framed], words }).filter((r) => r.c === '#ffffff' && r.h === 3).filter((r, i) => i % 3 === 0);   // the foot of each, drawn first
+      assert.ok(feet.length, `a cloud at ${w}`);
+      for (const [i, one] of feet.entries()) {
+        assert.ok(Math.min(w, one.x + one.w) - Math.max(0, one.x) >= one.w / 2, 'half of it at least');
+        assert.ok(feet.slice(i + 1).every((two) => one.x + one.w < two.x || two.x + two.w < one.x || Math.abs(one.y - two.y) >= 6), 'clear of the rest');
+      }
+    }
     assert.ok(colours(draw('hero', 420, 234, { day: true })).has('#c4543c'), 'a cottage with a red roof');
     // without `day`, the night as it was: the hero's dawn and dark hills, and the cinema's stars round a reel
     assert.ok(colours(draw('hero', 420, 234, {})).has('#0b1220') && colours(draw('hero', 420, 234, {})).has('#25385f'));
