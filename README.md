@@ -21,6 +21,7 @@
   <a href="#whats-in-the-box">Features</a> ·
   <a href="#where-it-earns-its-keep">Use cases</a> ·
   <a href="#plug-it-into-things">Integrations</a> ·
+  <a href="#use-it-in-claude">Use it in Claude</a> ·
   <a href="#write-a-scene">Write a scene</a> ·
   <a href="#voices">Voices</a> ·
   <a href="#faq">FAQ</a>
@@ -46,6 +47,8 @@ npm run new my-reel          # then open http://localhost:8000/?reel=my-reel
 Edit `reels/my-reel/reel.js`, reload, and watch. Until you record the voices, your browser reads
 each scene aloud in its own voice, which sounds like a satnav having a moment. When you're happy,
 `npm run voices my-reel` records the real narration ([setup](#voices)).
+
+Got Claude Code? Then it's [one line, and Claude writes the reel](#use-it-in-claude).
 
 ## What's in the box
 
@@ -127,7 +130,34 @@ How-tos for all of it: [docs/sharing.md](docs/sharing.md).
 
 ## Use it in Claude
 
-No install, no code: Claude writes the reel for you and hands you the page.
+No code: Claude writes the reel for you and hands it to you.
+
+### In Claude Code
+
+One line, in your terminal (not inside Claude Code):
+
+```sh
+claude mcp add --transport http --scope user pixelreel https://pixelreel.pro/mcp
+```
+
+Then ask for one: *"Make me a pixel reel of what I changed today, for my boss."* You get a link to
+a reel read by the warm recorded narrator. Its words go to pixelreel.pro, which keeps the reel
+until you delete it, and anyone you send the link to can watch it.
+
+Rather keep it on your own computer? Add the skill as a plugin instead. Claude makes one HTML
+file, which your computer's own voice reads, and nothing is sent to pixelreel.pro:
+
+```sh
+claude plugin marketplace add OllySalanson/pixelreel --sparse .claude-plugin plugins
+claude plugin install pixel-reel@pixelreel
+```
+
+(`--sparse` fetches only the plugin, not all of this project.) To get the newest version later,
+run `claude plugin update pixel-reel@pixelreel`, or turn on auto-update for the `pixelreel`
+marketplace under `/plugin` > Marketplaces. Inside a checkout of this project, Claude can also
+record the narrator for you with `npm run voices`.
+
+### In the Claude app, as a skill
 
 1. Download [`skill/pixel-reel.zip`](skill/pixel-reel.zip).
 2. In Claude, turn on code execution (Settings > Capabilities), then go to Customize > Skills,
@@ -142,19 +172,9 @@ connector to Claude instead ([pixelreel.pro/claude](https://pixelreel.pro/claude
 are added, the skill sends Claude to the connector. Or put the same `reel.json` in
 `reels/<name>/` here, then run `npm run voices <name>` and `npm run page <name>`.
 
-In Claude Code, the same skill comes as a plugin from this repository:
+### In the Claude app, as a connector
 
-```text
-/plugin install pixel-reel --marketplace OllySalanson/pixelreel
-```
-
-(or `/plugin marketplace add OllySalanson/pixelreel`, then `/plugin install pixel-reel@pixelreel`).
-To get the newest version later, run `claude plugin update pixel-reel@pixelreel`, or turn on
-auto-update for the `pixelreel` marketplace under `/plugin` > Marketplaces.
-Inside a checkout of this project, Claude can also record the narrator for you with
-`npm run voices`.
-
-Or add Pixel Reel to Claude as a connector: Claude writes the scenes, the service records the
+Add Pixel Reel to Claude as a connector: Claude writes the scenes, the service records the
 narrator and hands back a link to watch (and plays the reel right there in the chat), and an MP4
 if you ask. The hosted one is free at `https://pixelreel.pro/mcp`: in Claude, Customize >
 Connectors > Add > Add custom connector, or open [pixelreel.pro/add](https://pixelreel.pro/add),

@@ -118,6 +118,20 @@ describe('putting a page together', () => {
     }
   });
 
+  it('tells somebody in Claude Code the one line that adds it, on the page and in the README, and the README\'s plugin fetches only the plugin', () => {
+    // the programmer who read the blog, 23 Dec 2026: the site never said Claude Code, and the README's one line for it fetched
+    // the whole project, 49 MB in 86 seconds, for the reel with no recorded voice
+    const line = (at) => `claude mcp add --transport http --scope user pixelreel ${at}/mcp`;
+    const words = (name) => html[name].replace(/<wbr>/g, '');
+    assert.ok(words('claude').includes(`<code class="address" id="code-line">${line('https://reels.example')}</code>`), 'the service\'s own address');
+    assert.match(html.claude, /<button [^>]*data-copy="#code-line" data-says="#code-said"[^>]*>Copy the line<\/button>/);
+    assert.match(html.claude, /<a href="#claude-code">[^<]+<\/a>[\s\S]*<li id="claude-code"/, 'and the first step says where it is');
+    const readme = readFileSync(root('README.md'), 'utf8');
+    assert.ok(readme.includes(line('https://pixelreel.pro')));
+    for (const [add] of readme.matchAll(/plugin (?:marketplace add|install [^\n]*--marketplace) ?OllySalanson\/pixelreel[^\n]*/g)) assert.match(add, /--sparse \.claude-plugin plugins/, add);
+    assert.ok(readme.includes('claude plugin marketplace add OllySalanson/pixelreel --sparse .claude-plugin plugins\nclaude plugin install pixel-reel@pixelreel'));
+  });
+
   it('offers a plain page as a reel, straight under its heading, when it has one', () => {
     assert.match(html.privacy, /<h1>Privacy<\/h1>\n<p class="doc-reel"><button class="btn btn-reel" type="button" data-reel="site-privacy">Make a pixel reel about this<\/button><button /);
     assert.match(html.terms, /data-reel="site-terms"/);
