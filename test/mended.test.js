@@ -23,10 +23,12 @@ describe('a reel put right while it plays', () => {
     let now = play('recording', FIRST, says(FIRST).slice(0, 3));
     return watching({ id, answer: () => now }, async ({ page, said, pass }) => {
       page.start();
-      await pass(3000);
+      const began = page.show.reel.scenes.map((one) => one.draw);
+      await pass(1000);
       now = play('ready', MENDED, says(MENDED));   // scene 2 had been read as it was, and scene 4 never was
       await pass(20_000);
       assert.deepEqual(heard(said), all(MENDED));
+      assert.deepEqual([said[1].draw === began[1], said[3].draw === began[3]], [false, false], 'and its picture');
       assert.equal(page.player.ended, true);
     });
   });

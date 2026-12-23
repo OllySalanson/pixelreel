@@ -176,8 +176,8 @@ async function facts(raw) {
   if (raw.scenes[0].say !== (await read('first-morning', 'reel.json')).scenes[0].say) return { words: [], questioned: 0, cents: 0 };
   if (!hurry) await new Promise((ok) => { factsBack = ok; });
   return { words: [
-    { scene: 3, caption: 'Clean fridge two every Tuesday.', say: 'Fridge two gets cleaned every Tuesday, before the milk comes. Take everything out, and wipe it down.' },
-    { scene: 5, caption: 'Ask Priya, in the kitchen.', say: 'If you get stuck, ask Priya. He is in the kitchen until three.' }
+    { scene: 3, caption: 'Clean fridge two every Tuesday.', say: 'Fridge two gets cleaned every Tuesday, before the milk comes. Take everything out, and wipe it down.', shows: { Monday: 'Tuesday' } },
+    { scene: 5, caption: 'Ask Priya, in the kitchen.', say: 'If you get stuck, ask Priya. He is in the kitchen until three.', shows: { Dave: 'Priya' } }
   ], questioned: 0, cents: 0 };
 }
 
