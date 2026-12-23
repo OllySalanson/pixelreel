@@ -381,7 +381,9 @@ describe('when new reels come back, said on the visitor\'s own clock', () => {
     assert.equal(periodEnds('month', at), back);
     assert.equal(periodEnds('day', at), dayEnds(at));
     assert.equal(backSays(back, { now: at, zone: 'Europe/London' }), 'More on 1 January.');
-    assert.equal(backSays(back, { now: at, zone: 'America/New_York' }), 'More from 7 pm on 31 December.', 'New York\'s own time');
+    assert.equal(backSays(back, { now: at, zone: 'America/New_York' }), 'More on 31 December.', 'New York\'s own day');
+    assert.equal(backSays(back, { now: Date.parse('2026-12-31T15:00:00Z'), zone: 'America/New_York' }), 'More from 7 pm.', 'and once it is that day, when');
+    assert.equal(backWhen(Date.parse('2027-01-23T22:13:00Z'), { now: Date.parse('2026-12-23T22:14:00Z'), zone: 'Europe/London' }), 'on 23 January', 'a month paid for, to no minute');
     assert.equal(backSays(back, { now: Date.parse('2026-12-31T12:00:00Z'), zone: 'Europe/London' }), 'More from midnight.', 'the last day of the month');
     assert.equal(backSays(back, { now: Date.parse('2026-12-30T12:00:00Z'), zone: 'Europe/London' }), 'More on 1 January.', 'the day before it');
     assert.equal(refusalSays({ error: 'That is all your new reels for this month.', back }, 'Sorry.', { now: at, zone: 'Europe/London' }), 'That is all your new reels for this month. More on 1 January.');

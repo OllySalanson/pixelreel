@@ -2579,16 +2579,19 @@ at its price where its visitor is, for anybody to read; then what is about to be
 Pay. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home
-page, at the box they wanted more reels from, which says so (`#paid=yes`).
+page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
+it (`broughtOn`, `site/js/notes.js`).
 
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
 for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
 gives more than they have, at its price where they are, which comes with their account (`more` in `GET /account`: `Till.offer`) and
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small: 10 more on 23 January, for £1."), and the keys to it. Whoever has stopped is told until when
-their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so. *Start
+their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
+until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
-then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page says so and *Change card* leads to
+then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the page, the plans and an email say so, with
+the reels they still have only where there are any, and *Change card* leads to
 Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added
 successfully", with the month still unpaid), and coming back tries it. A card refused for a dearer plan has *Change card* there too. Closing an account ends what it pays first, and if Stripe cannot be reached the
 account stays open.

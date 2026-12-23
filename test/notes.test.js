@@ -6,7 +6,7 @@ import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } f
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -1097,6 +1097,38 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     assert.equal(handedOver('#make=javascript%3Aalert(1)'), null, 'a link, and nothing else');
   });
 
+  // walked 23 Dec 2026: they paid because they wanted one more, and came back to an empty box: their question was still beside the reel
+  it('has the question they were told no to beside a reel, once they have paid for more, and makes nothing until Make it', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const REEL = 'abcdefghijklmnopqrstuv', ASKED = 'Can a boat have the same name as mine?';
+    const refuses = async () => Response.json({ error: 'That is all your new reels for this month.', account: true, full: true }, { status: 429 });
+    for (const [hash, there] of [['#paid=yes', ASKED], ['', '']]) {
+      const asked = [], kept = storage();
+      const beside = doorHome({ fetch: refuses });
+      try {
+        globalThis.localStorage = kept;
+        writeNotes(kept, REEL, [ASKED]);
+        startNotes(REEL).ready();
+        await beside.press();
+        for (let i = 0; i < 40 && !kept.getItem('pixelreel-short'); i += 1) await new Promise((done) => { setTimeout(done, 5); });   // the refusal comes back
+        assert.deepEqual([readNotes(kept, REEL), JSON.parse(kept.getItem('pixelreel-short'))?.id], [[ASKED], REEL], 'left beside the reel as they go');
+      } finally {
+        beside.put();
+      }
+      const home = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(url); throw new TypeError('Failed to fetch'); } });
+      try {
+        globalThis.localStorage = kept;
+        globalThis.location.hash = hash;
+        startNotes('make', { first: true }).ready();
+        await new Promise((done) => { setTimeout(done, 5); });
+        assert.equal(home.parts['mynotes-box'].value, there, hash || 'come back to without paying, it is still beside the reel');
+        assert.deepEqual(asked, [], 'nothing is made until Make it is pressed');
+      } finally {
+        home.put();
+      }
+    }
+  });
+
   // tabs hunt F8, 18 Dec 2026: a phone reloaded the tab, and the box came back with "what is in this picture" in it, no
   // photo, and nothing said, ready to make a reel about a photo that was not there
   it('says a photo or document given before the tab reloaded was not kept, once, as its words were', async () => {
@@ -1779,6 +1811,27 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\.mynotes-key\.mynotes-mic\.is-finishing:disabled \{ opacity: 1; \}/);
   }));
+});
+
+describe('Make it, pressed beside a reel by somebody whose new reels are all made', () => {
+  const REEL = 'abcdefghijklmnopqrstuv', ASKED = ['Can a boat have the same name as mine?'];
+  const short = (now = 1000) => { const kept = storage(); writeNotes(kept, REEL, ASKED); keepShort(kept, REEL, now); return kept; };
+
+  it('has their question in the box they come back to from paying, once, and not left beside the reel as well', () => {
+    const kept = short();
+    assert.deepEqual(broughtOn(kept, 'make', 2000), { id: REEL, notes: ASKED });
+    assert.deepEqual([readNotes(kept, 'make'), readNotes(kept, REEL)], [ASKED, []]);
+    assert.equal(broughtOn(kept, 'make', 2000), null, 'once');
+  });
+
+  it('leaves what is in that box already, and brings nothing from longer ago', () => {
+    const own = short();
+    writeNotes(own, 'make', ['My own words']);
+    assert.equal(broughtOn(own, 'make', 2000), null);
+    assert.deepEqual([readNotes(own, 'make'), readNotes(own, REEL)], [['My own words'], ASKED]);
+    assert.equal(broughtOn(short(), 'make', 1001 + SIGN_IN_KEEP_MS), null);
+    assert.equal(broughtOn(storage(), 'make'), null, 'nor from nowhere');
+  });
 });
 
 describe('Make it, pressed by somebody who must sign in first', () => {
