@@ -10,7 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
-import { COMPANIES, keepLast, sayJoined, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { COMPANIES, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
@@ -1145,15 +1145,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       lookNow();
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
+      if (err.account) sayPlans(says);
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
       // (but not over an emergency, which on a phone it would cover whole, until the same words are pressed again)
-      const covered = (err.signUp || err.account) && (!kind || kind === 'unsure' || pressedOver === box.value);
+      const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
-      if (covered && err.signUp && door) {
+      if (covered && door) {
         if (notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip) });   // not a page shared from a phone, with something else in the box
         door.signUp(err.message, { from: make });
       }
-      if (covered && err.account) door?.more?.(err.message, { from: make });   // or, where more can be paid for, what that is
       settle();
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
       // press, where the panel did not open to take it (access hunt F2, 18 Dec 2026)

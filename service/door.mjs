@@ -402,7 +402,7 @@ export class Door {
 
   /**
    * The front door's own addresses: GET /account (who is signed in, and what they have left), POST /account/email (send a
-   * sign-in link), POST /account/in (use one, or its number), POST /account/out, and GET /account/google and its way back, and
+   * sign-in link), POST /account/in (use one, or its number), POST /account/out, /emails and /prove, and GET /account/google and its way back, and
    * the same for each other company (ways.mjs). True if `path` was one of them.
    */
   async handle(req, res, path, { caller }) {
@@ -423,7 +423,7 @@ export class Door {
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
-        ? { signedIn: true, email: account.email, plan: account.plan, ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance) } : {}) }
+        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance) } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }
@@ -436,7 +436,7 @@ export class Door {
       res.writeHead(302, { location, 'set-cookie': [cookie, this.pending.done()], 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;
     }
-    if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
+    if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close', '/account/emails', '/account/prove'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
     if (!this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     if (path === '/account/out' || path === '/account/close') {
       req.resume();
@@ -460,6 +460,8 @@ export class Door {
     const body = await this.body(req);
     if (!body || typeof body !== 'object') { json(res, 400, { error: EMAIL_SAYS.bad }); return; }
     if (path === '/account/email') await this.#email(res, body, caller);
+    else if (path === '/account/emails') await this.#mails(req, res, body);
+    else if (path === '/account/prove') await this.#prove(req, res);
     else await this.#in(req, res, body, caller);
   }
 
@@ -493,6 +495,26 @@ export class Door {
       else this.log(`door: a sign-in with ${COMPANIES[company]} could not be finished: ${err.message}`);
     }
     res.writeHead(303, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+  }
+
+  /** POST /account/emails, { used, news }, each true or false: which emails they are sent (Accounts.mails), and none to an address nobody has checked. */
+  async #mails(req, res, body) {
+    const account = await this.who(req), given = Object.fromEntries(['used', 'news'].filter((one) => typeof body[one] === 'boolean').map((one) => [one, body[one]]));
+    if (!account) { json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }); return; }
+    if (account.unchecked || !Object.keys(given).length) { json(res, 422, { error: DOOR_LOST_SAYS }); return; }
+    await this.accounts.mails(account.id, given);
+    json(res, 200, { saved: true });
+  }
+
+  /**
+   * POST /account/prove: somebody signed in by a company that has not checked their address (`unchecked`) is to prove it, or
+   * another of theirs. Answers { company, to } for the panel to go on from, as it does for one come back from that company with
+   * an address to prove (#back's `ask`): the number typed then takes their account into the one that address has (Accounts.prove).
+   */
+  async #prove(req, res) {
+    const account = await this.who(req);
+    if (!account?.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
+    json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
   }
 
   /** What an email that cannot be sent today says to do instead: the first company's button, where there is one. */

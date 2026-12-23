@@ -18,6 +18,7 @@ import { PALETTE } from '../src/palette.js';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml } from './front.mjs';
+import { plansHtml, youHtml } from './member.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
 
@@ -25,7 +26,13 @@ import { readShelf } from './shelf.mjs';
 export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js). */
-const UNLISTED_PAGES = new Set(['/offline']);
+const UNLISTED_PAGES = new Set(['/offline', '/you']);
+
+/** The pages there are only with the front door on, and only with a till behind it (member.mjs): without them their addresses lead nowhere, as before. */
+const DOOR_PAGES = { '/you': 'you' }, TILL_PAGES = { '/plans': 'plans' };
+
+/** Every page of the site by its address, with the front door as it is (`door`, Door.page, or null). */
+export const pagesAt = (door = null) => ({ ...SITE_PAGES, ...(door ? DOOR_PAGES : {}), ...(door?.till ? TILL_PAGES : {}) });
 
 /** The example reels on the home page, in order: the scene each one's poster shows, and what kind of thing it explains. */
 export const EXAMPLES = [
@@ -50,7 +57,7 @@ export const WATCH = [EXPLAINER, ...EXAMPLES].map((reel) => reel.name);
  * ever gives one of the site's own addresses, so a browser can safely be sent there.
  * `isId` says what a reel's id looks like (service/reels.mjs).
  */
-export function addressMeant(path, isId) {
+export function addressMeant(path, isId, door = null) {
   let text;
   try { text = decodeURIComponent(path); } catch { return null; }   // not an address at all
   // A reel. Capitals count in its id, so the id is left as it is: only what was picked up
@@ -60,7 +67,7 @@ export function addressMeant(path, isId) {
   // A page: small letters, nothing on the end, and no "index" or ".html".
   const tidy = (words) => words.replace(/[^a-z0-9]+$/, '');
   const plain = tidy(tidy(text.toLowerCase()).replace(/\.html?$/, '').replace(/\/index$/, '')) || '/';
-  const known = Boolean(SITE_PAGES[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && WATCH.includes(plain.slice('/watch/'.length)));
+  const known = Boolean(pagesAt(door)[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && WATCH.includes(plain.slice('/watch/'.length)));
   return known && plain !== path ? plain : null;
 }
 
@@ -667,12 +674,11 @@ const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete a
 
 /**
  * The account panel (door.js), where the front door is on: a button for each company somebody may sign in with (`door.ways`,
- * joining.mjs), or an email with a link and a number, and what they agree to; once signed in, who and Sign out. One line over
- * them (account-says) says why it opened and what a free account gives (`data-offer`, offerSays, from the plan's allowance as set), or once
- * signed in how many are left. That line describes the panel, so a screen reader says why it opened as it does: written
- * while the panel was still closed, it was never heard (access hunt F3, 18 Dec 2026). `door` is Door.page (door.mjs), and
- * where it has a till (`door.till`, till.mjs) the panel has its parts too, for till.js to fill: what is paid for or may be,
- * and the step before paying.
+ * joining.mjs), or an email with a link and a number, and what they agree to. One line over them (account-says) says why it opened
+ * and what a free account gives (`data-offer`, offerSays, from the plan's allowance as set). That line describes the panel, so a
+ * screen reader says why it opened as it does: written while the panel was still closed, it was never heard (access hunt F3, 18
+ * Dec 2026). Once signed in, everything of theirs is on a page of its own (/you, member.mjs). `door` is Door.page (door.mjs), and
+ * where it has a till (`door.till`, till.mjs) the panel says so (`data-till`), for the page to lead to the plans (sayPlans, door.js).
  */
 export function accountPanelHtml(door) {
   const offer = offerSays(door.free);
@@ -700,80 +706,20 @@ export function accountPanelHtml(door) {
       </form>
       <button class="btn btn-gold" type="button" id="account-link" hidden>Sign in</button>${joiningHtml()}
     </div>
-    <div class="account-in" id="account-in" hidden>
-      <p class="account-who" id="account-who"></p>${door.till ? TILL_IN.replace('{{ownend}}', door.till.own ? OWN_END_KEY : '') : ''}
-      <div class="account-buttons">
-        <button class="btn btn-paper" type="button" id="account-out">Sign out</button>
-        <button class="btn btn-paper" type="button" id="account-close-it">Close account</button>
-      </div>
-    </div>${door.till ? TILL_PAY : ''}${door.till?.own ? OWN_END : ''}
   </div>
 </dialog>`;
 }
 
-/** The till's part of the account panel (site/js/till.js): how what is paid stands, the plans that may be, and the keys to change it. */
-const TILL_IN = `
-      <div class="till" id="till" hidden>
-        <p class="till-says" id="till-says"></p>
-        <div class="till-plans" id="till-plans"></div>
-        <div class="account-buttons">{{ownend}}
-          <button class="btn btn-paper" type="button" id="till-card" hidden>Card and receipts</button>
-          <button class="btn btn-paper" type="button" id="till-stop" hidden>Stop paying</button>
-          <button class="btn btn-paper" type="button" id="till-keep" hidden>Start paying again</button>
-        </div>
-      </div>`;
-
 /**
- * Where a plan gives whoever pays for it an ending of their own (ending.mjs), the key to it, and its step (site/js/ownend.js): how
- * their reels will end, drawn as the video draws it, and what to give for it.
- */
-const OWN_END_KEY = `
-          <button class="btn btn-paper" type="button" id="own-end-key" hidden>Your ending</button>`;
-const OWN_END = `
-    <div class="till-pay own-end" id="own-end" hidden>
-      <h3 id="own-end-title" tabindex="-1">Your ending</h3>
-      <form class="account-form" id="own-end-form">
-        <label for="own-end-name">Name</label>
-        <input class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
-        <label for="own-end-web">Web address</label>
-        <input class="account-field" id="own-end-web" name="web" maxlength="80" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
-        <div class="account-buttons">
-          <button class="btn btn-paper" type="button" id="own-end-pick">Choose a logo</button>
-          <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
-        </div>
-        <input type="file" id="own-end-file" accept="image/*" aria-label="Logo" hidden>
-        <canvas id="own-end-look" role="img" aria-label="How your reels will end" hidden></canvas>
-        <p class="till-seller">For the reels you make from now on. Only use a name and a logo that are yours.</p>
-        <p class="account-says" id="own-end-says" role="status"></p>
-        <div class="account-buttons">
-          <button class="btn btn-gold" type="submit">Save</button>
-          <button class="btn btn-paper" type="button" id="own-end-back">Back</button>
-        </div>
-      </form>
-    </div>`;
-
-/** And its step before paying: what will be taken, when, how to stop it, and who is paid. */
-const TILL_PAY = `
-    <div class="till-pay" id="till-pay" hidden>
-      <h3 id="till-title" tabindex="-1"></h3>
-      <ul id="till-facts" role="list"></ul>
-      <p class="till-seller" id="till-seller"></p>
-      <div class="account-buttons">
-        <button class="btn btn-gold" type="button" id="till-go">Pay</button>
-        <button class="btn btn-paper" type="button" id="till-back">Back</button>
-      </div>
-    </div>`;
-
-/**
- * The ways to the account panel (door.js), where the front door is on: a key in the bar that says Sign in, in words, at every
- * width, and a row in the menu. A phone's bar has no room for the country's key as well, which is in the menu there (site.css).
+ * The ways to an account (/you), where the front door is on, which open the account panel (door.js) for nobody signed in: a key in
+ * the bar that says Sign in, in words, at every width, and a row in the menu. A phone's bar has no room for the country's key as well, which is in the menu there (site.css).
  * There is always one in sight: it was in the menu alone, which a computer never shows, and nobody signed in on one could sign
  * out or close their account (access hunt F1, 18 Dec 2026). Signed in (data-account on <html>, boot.js and door.js), the bar's is
  * a person with a tick on them, and the menu's row says Signed in.
  */
 const ACCOUNT_KEYS = {
-  doorbar: `\n    <button class="top-account" type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in">${PANEL_SAYS.in}: signed in</span></button>`,
-  doormenu: `\n      <button type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 3 })}<span class="account-out">${PANEL_SAYS.out}</span><span class="account-in">${PANEL_SAYS.in}<span class="menu-place">Signed in</span></span></button>`
+  doorbar: `\n    <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in">${PANEL_SAYS.in}: signed in</span></a>`,
+  doormenu: `\n      <a href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 3 })}<span class="account-out">${PANEL_SAYS.out}</span><span class="account-in">${PANEL_SAYS.in}<span class="menu-place">Signed in</span></span></a>`
 };
 
 /**
@@ -894,7 +840,7 @@ export function tillWords(till) {
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
 const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
-  you stop it. Stop any time, in one press, under Account at the top of the page. You keep the month
+  you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
   ${till.seller.email} in the first 14 days, and you get it all back. You pay
   ${till.seller.name}, through [Stripe](https://stripe.com).${till.own ? `
@@ -1126,6 +1072,8 @@ const reelTitle = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/re
 
 /** An everyday icon as the first screen for somebody signed in has it (front.mjs). */
 const picture = (name) => spriteSvg(ICONS[name], { scale: 2 });
+/** And at any size, as the pages of an account do (member.mjs). */
+const iconSvg = (name, scale) => spriteSvg(ICONS[name], { scale });
 
 /** The big words at the top of the home page, but for somebody signed in (frontTitleHtml, front.mjs). */
 const HERO_TITLE = "Watch it. <span>Don't read it.</span>";
@@ -1241,12 +1189,13 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // off, none of it is there, and every page is as it was to the letter
   const doorOn = door && values.here === 'on' ? door : null;
   const { quietly, ...quiet } = quietOf(counting, doorOn);
-  path ??= Object.keys(SITE_PAGES).find((p) => SITE_PAGES[p] === name) ?? '/';
+  const pages = pagesAt(doorOn);
+  path ??= Object.keys(pages).find((p) => pages[p] === name) ?? '/';
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS, herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT }
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS, herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '', herotitle: HERO_TITLE, herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
@@ -1279,7 +1228,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? `<article class="doc">\n${markdownHtml(fill(body, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(doorOn), ...costs })).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links);
   const ahead = [
-    ...siteModules().map((module) => `<link rel="modulepreload" href="${module}">`),
+    ...[...new Set([...siteModules(), ...(facts.module ? siteModules(facts.module) : [])])].map((module) => `<link rel="modulepreload" href="${module}">`),   // and those of the page's own script
     ...(fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`)
   ];
   return fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
@@ -1375,8 +1324,8 @@ export function robotsTxt(baseUrl, listed = false) {
 }
 
 /** The pages a search engine may list, once the site is listed. */
-export function sitemapXml(baseUrl) {
-  const pages = [...Object.keys(SITE_PAGES).filter((path) => !UNLISTED_PAGES.has(path)), ...WATCH.map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
+export function sitemapXml(baseUrl, door = null) {
+  const pages = [...Object.keys(pagesAt(door)).filter((path) => !UNLISTED_PAGES.has(path)), ...WATCH.map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`;
 }
 

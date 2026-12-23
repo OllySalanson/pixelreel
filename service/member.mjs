@@ -1,0 +1,131 @@
+// The pages an account has: its own (/you, site/pages/you.html), where the front door is on, and the plans (/plans,
+// site/pages/plans.html), where there is a till behind it as well (pagesAt, site.mjs). Each is drawn whole here, and its script
+// (site/js/you.js, till.js) puts in what is somebody's own. How many reels are left, and the plan they have, are put in before
+// the page is first drawn, from what this device saw last (leftHere in site/js/door.js, boot.js), so nothing jumps.
+// `picture(name, scale)` is spriteSvg of an everyday icon, and `escape` escapeHtml (site.mjs), which this may not ask for
+// itself, as site.mjs asks for this.
+import { OWN_FACTS } from '../site/js/till.js';
+
+/** The plan somebody signed in has, in one line, `most` new reels every `period`: Free as it is drawn, or as leftHere says. */
+const planNow = ({ most, period }) => `<span data-plan-most>${most}</span> new reels every <span data-plan-period>${period}</span>.`;
+
+const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" id="${id}"><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
+
+/** Where a plan gives whoever pays for it an ending of their own (ending.mjs), the key to it, and its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. */
+const OWN_END_KEY = `
+          <button class="btn btn-paper btn-small" type="button" id="own-end-key" hidden>Your ending</button>`;
+const OWN_END = `
+    <div class="you-card own-end" id="own-end" hidden>
+      <h2 id="own-end-title" tabindex="-1">Your ending</h2>
+      <form class="account-form" id="own-end-form">
+        <label for="own-end-name">Name</label>
+        <input class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
+        <label for="own-end-web">Web address</label>
+        <input class="account-field" id="own-end-web" name="web" maxlength="80" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false">
+        <div class="account-buttons">
+          <button class="btn btn-paper" type="button" id="own-end-pick">Choose a logo</button>
+          <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
+        </div>
+        <input type="file" id="own-end-file" accept="image/*" aria-label="Logo" hidden>
+        <canvas id="own-end-look" role="img" aria-label="How your reels will end" hidden></canvas>
+        <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
+        <p class="account-says" id="own-end-says" role="status"></p>
+        <div class="account-buttons">
+          <button class="btn btn-gold" type="submit">Save</button>
+          <button class="btn btn-paper" type="button" id="own-end-back">Back</button>
+        </div>
+      </form>
+    </div>`;
+
+/** What the account page shows somebody signed in (`door`, Door.page): what is left, then their plan, emails, reels and way in, each a card. */
+export function youHtml({ free, till = null }, { picture }) {
+  return `<p class="you-left"><strong data-left-count></strong> <span data-left-rest></span> <span class="whole" data-left-more></span></p>
+    <p class="account-says" id="you-lost" role="status"></p>
+    <div class="you-cards" id="you-cards">
+      <section class="you-card" aria-labelledby="you-plan-title">
+        <h2 id="you-plan-title">Your plan</h2>
+        <p id="you-plan"><strong><span data-plan-name>Free</span>.</strong> ${free ? planNow(free) : 'As many new reels as you like.'}</p>${till ? `
+        <p class="account-says" id="till-says" role="status"></p>
+        <div class="account-buttons" id="till">
+          <a class="btn btn-paper btn-small" id="till-plans" href="/plans">See the plans</a>${till.own ? OWN_END_KEY : ''}
+          <button class="btn btn-paper btn-small" type="button" id="till-card" hidden>Card and receipts</button>
+          <button class="btn btn-paper btn-small" type="button" id="till-stop" hidden>Stop paying</button>
+          <button class="btn btn-paper btn-small" type="button" id="till-keep" hidden>Start paying again</button>
+        </div>` : ''}
+      </section>
+      <section class="you-card" aria-labelledby="you-emails-title">
+        <h2 id="you-emails-title">Emails</h2>
+        <div id="you-emails">
+          ${tick('mail-used', 'When my reels run out')}
+          ${tick('mail-news', 'New things')}
+        </div>
+        <div id="you-unchecked" hidden>
+          <p>We only email an address we have checked.</p>
+          <button class="btn btn-gold btn-small" type="button" id="you-check">Check mine</button>
+        </div>
+        <p class="account-says" id="mail-says" role="status"></p>
+      </section>
+      <section class="you-card" aria-labelledby="you-reels-title">
+        <h2 id="you-reels-title">Your reels</h2>
+        <ul class="you-reels" id="you-reels" role="list"></ul>
+        <template id="you-reel"><li><a>${picture('book', 2)}<span></span></a></li></template>
+        <p id="you-none" hidden>No reels yet.</p>
+        <a class="btn btn-paper btn-small" id="you-all" href="/yours">See them all</a>
+      </section>
+      <section class="you-card" aria-labelledby="you-in-title">
+        <h2 id="you-in-title">Signed in</h2>
+        <p class="you-who"><strong id="you-email"></strong><span id="you-way"></span></p>
+        <p class="account-says" id="you-says" role="status"></p>
+        <div class="account-buttons">
+          <button class="btn btn-paper btn-small" type="button" id="you-out">Sign out</button>
+          <button class="btn btn-paper btn-small" type="button" id="you-close">Close account</button>
+          <button class="btn btn-paper btn-small" type="button" id="you-keep" hidden>Keep it</button>
+        </div>
+      </section>
+    </div>${till?.own ? OWN_END : ''}`;
+}
+
+/** Reelies stood in a heap under the stars, for a plan of more reels: where each stands, in picture pixels. */
+const HEAP = [[107, 2], [92, 12], [122, 12], [77, 22], [107, 22], [137, 22]];
+function heapSvg(reelie) {
+  const wide = 240, high = 52, inner = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(reelie)[1];
+  const stars = Array.from({ length: 46 }, (_, i) => `M${(i * 73 + 11) % wide} ${(i * 37 + 5) % high}h1v1h-1z`).join('');
+  return `<svg viewBox="0 0 ${wide} ${high}" width="${wide * 2}" height="${high * 2}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7f93b8" d="${stars}"/>${HEAP.map(([x, y]) => `<g transform="translate(${x} ${y})">${inner}</g>`).join('')}</svg>`;
+}
+
+/**
+ * The plans page's own part (`door`, Door.page): what they have now, the plans on sale side by side, and the step before paying.
+ * Each plan is drawn at its first price (Till.page) for the script to put right where its visitor pays another, or may not buy it.
+ * `reelie` is Reelie as an svg.
+ */
+export function plansHtml({ free, till }, { picture, escape, reelie }) {
+  const card = ({ id, name, reels, price, own }) => `
+      <li class="plan" data-plan="${escape(id)}">
+        <div class="plan-picture">${own ? '<div class="plan-ending" aria-hidden="true"><p>Your name</p><p>yourshop.com</p></div>' : heapSvg(reelie)}</div>
+        <div class="plan-top">
+          <h2 class="plan-name">${escape(name)}</h2>
+          <p class="plan-price"><strong data-price>${escape(price)}</strong> a month</p>
+        </div>
+        <p class="plan-count"><strong>${reels}</strong> <span>new reels every month</span></p>
+        <ul class="plan-gives" role="list">${(own ? OWN_FACTS : ['The same reels, just more.']).map((line) => `<li>${picture('tick', 1)}<span>${line}</span></li>`).join('')}</ul>
+        <button class="btn btn-gold" type="button" data-choose>Choose ${escape(name)}</button>
+      </li>`;
+  return `<div id="plans-pick">
+      <p class="plan-now for-out"><strong>Free</strong> is ${free.most} new reels every ${free.period}.</p>
+      <p class="plan-now for-in">You have <strong data-plan-name>Free</strong> now: ${planNow(free)}</p>
+      <p class="account-says" id="plans-says" role="status"></p>
+      <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
+      <ul class="plans" id="plans-list" role="list">${till.plans.map(card).join('')}
+      </ul>
+    </div>
+    <div class="you-card till-pay" id="till-pay" hidden>
+      <h2 id="till-title" tabindex="-1"></h2>
+      <ul id="till-facts" role="list"></ul>
+      <p class="you-small" id="till-seller"></p>
+      <p class="account-says" id="till-says" role="status"></p>
+      <div class="account-buttons">
+        <button class="btn btn-gold" type="button" id="till-go">Pay</button>
+        <button class="btn btn-paper" type="button" id="till-back">Back</button>
+      </div>
+    </div>`;
+}

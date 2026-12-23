@@ -3033,6 +3033,11 @@ describe('before the page is drawn', () => {
     assert.equal(at({ left: kept(0, Date.now() - 1) }).left, undefined, 'more have come since');
     assert.equal(at({ left: kept(0, later), account: 'out' }).left, undefined, 'signed out');
     assert.equal(at({ left: '{' }).left, undefined);
+    // back from paying, what was kept is from before it: nothing is said until the service has (till.js)
+    tag.textContent = '';
+    const paid = at({ left: kept(0, later), places, at: '/you#paid=yes' });
+    assert.deepEqual([paid.left, paid.paying, tag.textContent], [undefined, 'yes', '']);
+    assert.equal(at({ left: kept(2, later), at: '/you' }).paying, undefined);
   });
 
   it('has somebody asked to join, beside a reel of theirs, once their last without an account is made', () => {
@@ -5006,7 +5011,7 @@ describe('the menu, where the bar has no room for its links', () => {
     for (const name of pages.filter((one) => !one.startsWith('watch/'))) {   // a site reel's page is drawn by watchPage, with the same layout
       const page = sitePage(name, 'https://reels.example', { ...(name === 'reel' ? forReel : {}), door, values: { ...(name === 'reel' ? forReel.values : {}), here: 'on' } });
       const bar = /<header class="top">[\s\S]*?<\/header>/.exec(page)[0];
-      assert.match(bar, /<button class="top-account" type="button" data-open="account" aria-haspopup="dialog"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in"><svg class="px"[^>]*>.*?<\/svg><\/span><span class="account-out">Sign in<\/span><span class="sr-only account-in">Your account: signed in<\/span><\/button>\n {2}<\/div>\n<\/header>/, `${name}: last in the bar, beside the country`);
+      assert.match(bar, /<a class="top-account" href="\/you" data-open="account"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in"><svg class="px"[^>]*>.*?<\/svg><\/span><span class="account-out">Sign in<\/span><span class="sr-only account-in">Your account: signed in<\/span><\/a>\n {2}<\/div>\n<\/header>/, `${name}: last in the bar, beside the country`);
       assert.match(menuOf(page), /data-open="account"/, `${name}: and in the menu`);
       assert.doesNotMatch(html[name], /data-open="account"/, `${name}: none where the door is off`);
     }
