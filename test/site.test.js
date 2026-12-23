@@ -932,7 +932,7 @@ describe('making a reel starts on the home page', () => {
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
     assert.match(notes, /if \(to\.origin !== location\.origin \|\| to\.pathname !== location\.pathname \|\| to\.hash !== '#make'\) return;\n {4}e\.preventDefault\(\);\n {4}const back = link\.closest\('\.reel'\)\?\.pixelreel\?\.leaveFull\(\) \?\? Promise\.resolve\(\);\n {4}link\.closest\('dialog'\)\?\.close\(\);\n {4}back\.then\(\(\) => notes\.focus\(\)\);/);
     assert.match(notes, /e\.button !== 0 \|\| e\.metaKey \|\| e\.ctrlKey \|\| e\.shiftKey \|\| e\.altKey\) return;/, 'not one opened in a new tab');
-    assert.match(notes, /\n {4}focus\(\) \{ box\.focus\(\); \},/);
+    assert.match(notes, /\n {4}focus\(\) \{\n {6}box\.focus\(\{ preventScroll: true \}\);[\s\S]*?panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);\n {4}\},/, 'all of it, Make it too, where it is not in sight already (test/notes.test.js)');
   });
 
   it('leaves the home page none of what it had for reading, which How it works holds', () => {
