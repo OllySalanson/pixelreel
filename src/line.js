@@ -90,7 +90,7 @@ function lettersOf(found, to, opens) {
 export function swapped(text, swaps) {
   return swaps.reduce((words, { from, to, parts = [] }) => {
     const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
-    const now = words.replace(new RegExp(`(?<![\\p{L}\\p{N}])${looked}(?![\\p{L}\\p{N}])`, 'giu'), (found, at) => lettersOf(found, to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))));
+    const now = words.replace(new RegExp(`(^|[^\\p{L}\\p{N}])(${looked})(?![\\p{L}\\p{N}])`, 'giu'), (all, before, found, at) => before + lettersOf(found, to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at) + before)));
     return now === words && parts.length ? swapped(words, parts) : now;
   }, String(text ?? ''));
 }

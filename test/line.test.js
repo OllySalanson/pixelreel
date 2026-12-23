@@ -27,6 +27,7 @@ describe('the words that changed', () => {
   it('are found, and only those', () => {
     assert.deepEqual(swapsIn(MONDAY, TUESDAY).map(({ from, to }) => [from, to]), [['Monday', 'Tuesday']]);
     assert.deepEqual(swapsIn(MONDAY, MONDAY), []);
+    assert.equal(swapped('Monday Monday, (Monday) and Mondays', swapsIn(MONDAY, TUESDAY)), 'Tuesday Tuesday, (Tuesday) and Mondays');
     assert.deepEqual(swapsIn(MONDAY, 'It is broken. Use the one in the yard for now.'), [], 'nothing where the line is another line');
   });
 

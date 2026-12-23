@@ -4,7 +4,9 @@
 // so what everybody will see is seen before anything is asked. Only whoever made it has any of this: their device has the key.
 import { reelFromData } from '../../src/format.js';
 import { tidyLine, withLine } from '../../src/line.js';
+import { calm } from './calm.js';
 import { unreached } from './mine.js';
+import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
 
 /** For how long into a line a press to change the words is still for the one before it. */
 export const LATE_MS = 1800;
@@ -32,8 +34,10 @@ export const wordsOf = (line) => tidyLine(line).split(' ').filter(Boolean).map((
 export function pressedIn(line, word) {
   const bare = wordsOf(word)[0]?.bare;
   if (!bare) return null;
-  const found = new RegExp(`(?<![\\p{L}\\p{N}])${bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').exec(line);
-  return found ? { from: found.index, to: found.index + found[0].length } : null;
+  const found = new RegExp(`(^|[^\\p{L}\\p{N}])(${bare.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\p{L}\\p{N}])`, 'iu').exec(line);
+  if (!found) return null;
+  const from = found.index + found[1].length;
+  return { from, to: from + found[2].length };
 }
 
 /** Sends the new line: { reel, clips, scene } as the reel now is, or an Error with words for the page. */
@@ -47,6 +51,19 @@ export async function sendLine({ id, key }, { scene, say, was }, { ask = fetch, 
   }
   if (!res.ok || !answer.reel) throw new Error(answer.error || 'That did not work. Try again.');
   return answer;
+}
+
+/** Keeps `form` in sight as a phone's keyboard comes up over the foot of the page, until it is gone. */
+function keepInSight(form) {
+  const view = globalThis.visualViewport;
+  const look = () => {
+    if (!form.isConnected) { view.removeEventListener('resize', look); return; }
+    if (view.height > innerHeight - KEYBOARD_LEAST) return;   // no keyboard came: a browser's own bar, or a window made smaller
+    const { top, bottom } = form.getBoundingClientRect(), bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+    const by = clearOfKeyboard({ boxTop: top, makeBottom: bottom, viewTop: view.offsetTop, viewHeight: view.height, head: Math.max(0, bar - view.offsetTop) });
+    if (by) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
+  };
+  view?.addEventListener('resize', look);
 }
 
 const el = (name, props = {}, ...inside) => { const made = Object.assign(document.createElement(name), props); made.append(...inside); return made; };
@@ -131,7 +148,7 @@ export function startLines({ player, id, key, raw, local, way = 'a' }) {
         box.focus();
       }
     });
-    return { form, begin() { fit(); look(); box.focus(); const { from, to } = pick ?? { from: box.value.length, to: box.value.length }; box.setSelectionRange(from, to); } };
+    return { form, begin() { fit(); look(); box.focus({ preventScroll: true }); keepInSight(form); const { from, to } = pick ?? { from: box.value.length, to: box.value.length }; box.setSelectionRange(from, to); } };
   }
 
   // ---- in the player: the words under the picture, pressed (way a), or its line as words to press one at a time (way c)
