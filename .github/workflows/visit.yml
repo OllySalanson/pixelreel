@@ -51,6 +51,9 @@ jobs:
         run: |
           npm install --prefix .. --no-save --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
           ../node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      # The site's visitor numbers are for real people. A visit cannot reach Google's counter, whoever wrote it.
+      - name: Keep out of the visitor numbers
+        run: printf '0.0.0.0 %s\n' www.googletagmanager.com www.google-analytics.com region1.google-analytics.com | sudo tee -a /etc/hosts
       - name: Stand the site up
         if: inputs.stand
         run: |

@@ -11,17 +11,23 @@
 //   import { chromium, devices } from 'playwright';
 //   const [site, out] = process.argv.slice(2);
 //   const browser = await chromium.launch();
-//   const phone = await browser.newContext({ ...devices['Pixel 7'], recordVideo: { dir: out } });
+//   const phone = await browser.newContext({ ...devices['Pixel 7'], locale: 'en-GB', timezoneId: 'Europe/London', recordVideo: { dir: out } });
+//   await phone.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
 //   const page = await phone.newPage();
 //   await page.goto(site);
 //   await page.screenshot({ path: `${out}/first-look.png` });
 //   await browser.close();   // the film is written as its browser closes
 //
-// (A .sh visit finds the same two as VISIT_URL and VISIT_OUT.) It visits https://pixelreel.pro
-// unless told otherwise: --stand visits this branch's own site, stood up there with
-// scripts/flow-stand.mjs, where a reel costs nothing; --page= any other address, or a page on
-// the branch by its path, such as a draft. For stills of a page at a phone's width and a
-// laptop's there is one written already: node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
+// (A .sh visit finds the same two as VISIT_URL and VISIT_OUT.) The machine is in America: the
+// locale and time zone are what put a visitor in Britain, or anywhere else. It cannot reach
+// Google's counter, so no visit is ever counted; saying off, as above, also spares some presses
+// the second they would wait for its answer.
+//
+// It visits https://pixelreel.pro unless told otherwise: --stand visits this branch's own site,
+// stood up there with scripts/flow-stand.mjs, where a reel costs nothing; --page= any other
+// address, or a page on the branch by its path, such as a draft. For stills of a page at a
+// phone's width and a laptop's there is one written already:
+// node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
 //
 // It needs nothing but Node and the GitHub command line, signed in. The repository is public:
 // put no key, no real person's name or address and nothing private in a visit, its log or its pictures.

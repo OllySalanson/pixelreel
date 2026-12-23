@@ -9,7 +9,7 @@ for (const [name, look] of Object.entries({
   'phone-390': { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
   'laptop-1366': { viewport: { width: 1366, height: 650 } }
 })) {
-  const context = await browser.newContext(look);
+  const context = await browser.newContext({ ...look, locale: 'en-GB', timezoneId: 'Europe/London' });
   const page = await context.newPage();
   page.on('pageerror', (fault) => console.log(`${name}: ${fault.message}`));
   page.on('console', (said) => said.type() === 'error' && console.log(`${name}: ${said.text()}`));
