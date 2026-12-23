@@ -347,7 +347,7 @@ const ITS_RULES = 'Unless the visitor asks only about part of it, its rules are 
  * "for hygiene reasons", an outage note a cause it never gave, and a bike shop's free check a list of what is checked (versus F1 and
  * free-to-paying F9, 23 Dec 2026).
  */
-const NOTHING_ADDED = 'Whoever watches takes the reel for the word of whoever wrote it, so give no reason, cause, choice, promise, example, part or step that is not in it, however likely or kind, neither aloud nor in the words of a picture: where it says a safety check is free, do not say what is checked, and where it gives no reason, give none. A few plain lines make a short reel: two or three scenes will do, and never fill one.';
+const NOTHING_ADDED = 'Whoever watches takes the reel for the word of whoever wrote it, so give no reason, cause, choice, promise, example, part or step that is not in it, however likely or kind, neither aloud nor in the words of a picture: where it says a safety check is free, do not say what is checked, and where it gives no reason, give none. Nor say which of it matters most, unless it does. A few plain lines make a short reel: two or three scenes will do, and never fill one.';
 
 /** What a paper the visitor gave is called, for the rule about it (materialRule): a careful paper's reel made again, or followed on from, is its reel, or its reels. */
 const givenAs = (source) => (source.file ? called(source.file) : source.kind === 'picture' ? 'picture' : source.kind === 'pdf' || source.word ? 'document'
