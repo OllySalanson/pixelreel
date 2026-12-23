@@ -2099,6 +2099,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the way to Claude in the box's place, a row wide, ends where a frame would (.watch-foot): the frame stands further in
      at its right, for its shadow (round 86, Sam) */
   .make-elsewhere .btn { width: calc(100% - var(--u) * 3); }
+  /* the big words as wide as the screen, on a line each */
+  .hero h1 { font-size: min(2.6rem, 9.4vw); }
   /* and the box at the top of the home page keeps a phone's room for its shadow, as the reel under it does */
   .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
