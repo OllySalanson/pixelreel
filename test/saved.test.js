@@ -454,6 +454,20 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked.length, before + 5);
   });
 
+  it('play for a whole school behind one address, all in one hour', async () => {
+    // launch day F6, 23 Dec 2026: a hundred children each tapped a ready reel, and the 61st on were told "No more reels just now"
+    const limits = { tries: new RateLimit({ perHour: 5, perDay: 100 }), kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }) };
+    const { asked, server, makeReady } = service('school', { limits, trustProxy: 1 });
+    const local = await listening(server);
+    await makeReady();
+    const before = asked.length, answers = [];
+    for (let child = 0; child < 100; child += 10) {
+      answers.push(...await Promise.all(Array.from({ length: 10 }, async () => (await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-forwarded-for': '203.0.113.33' })).status)));
+    }
+    assert.equal(answers.filter((status) => status === 200).length, 100);
+    assert.equal(asked.length, before, 'and none was written');
+  });
+
   it('one not kept yet is written and counted as anything else is, and a script cannot fill the store with copies', async () => {
     const tries = new RateLimit({ perHour: 2, perDay: 100 }), kept = new RateLimit({ perHour: 3, perDay: Infinity });
     const { reels, server, makeReady } = service('copies', { limits: { tries, kept }, trustProxy: 1 });
