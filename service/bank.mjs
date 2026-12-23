@@ -564,6 +564,8 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
     clashes: [...new Set(clashes)],
     named,
     twoMeanings: twoMeaning,
+    /** Which way the picture called `wanted` faces: 'left', as every animal and vehicle in the bank does, or null for what has no front. */
+    front(wanted) { return FACES_LEFT.has(this.find(wanted)?.group) ? 'left' : null; },
     senses: (wanted) => meant.get(keysOf(wanted).find((key) => meant.has(key))) ?? [],
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
     /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already or means two things. True if it was taken. */
@@ -1306,6 +1308,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     named: (wanted) => bank.named?.(wanted) ?? null,
     barredAs: (key) => bank.barredAs?.(key) ?? false,
     senses: (wanted) => bank.senses?.(wanted) ?? [],
+    front: (wanted) => bank.front?.(wanted) ?? null,
     findPlace: (wanted) => bank.findPlace?.(wanted) ?? null,
     get places() { return bank.places ?? []; },
     things: () => [...(bank.things?.() ?? []), ...[...waiting].map((name) => ({ name, says: name.replace(/-/g, ' '), words: [] }))],
