@@ -329,7 +329,17 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .hero-peek .poster { --foot: 0.6rem; --side: 0.6rem; --play: 2.75rem; display: block; padding: 0; }
 .hero-peek .poster > .shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-bottom: 0; }
 .hero-peek .poster > .poster-title { position: absolute; inset: 0 0 auto; margin: 0; padding: 0.3rem 0.6rem; background: color-mix(in srgb, var(--deep) 82%, transparent); }
-.hero-peek .poster > .poster-meta { display: none; }
+.hero-peek .poster > .poster-meta { position: absolute; inset: 0 0 auto auto; margin: 0; padding: 0.45rem 0.6rem 0; font-size: 1.25rem; line-height: 1.1; color: var(--cream); }
+.hero-peek .poster > .poster-meta > .poster-kind { display: none; }
+.hero-peek .poster > .poster-title { padding-right: 6rem; }
+/* on a phone the picture is a little wider than it is tall, its foot kept, and the rows closer, so that Make it and Free are
+   on the first screen under a browser's own bars (390 x 664) */
+@container hero not (min-width: 30rem) {
+  .hero-peek .poster > .shot { aspect-ratio: 21 / 10; object-fit: cover; object-position: 50% 100%; }
+  .hero-peek .poster > .poster-title { font-size: 0.9375rem; padding-right: 5.4rem; }
+  .hero-peek .poster > .poster-meta { font-size: 1.125rem; }
+}
+@media (max-width: 40rem) { .hero-in.hero-in { padding-top: 0.75rem; row-gap: 1.25rem; } .hero .hero-lead { margin-top: 0.6rem; } }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
