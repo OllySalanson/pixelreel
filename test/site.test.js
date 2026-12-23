@@ -27,7 +27,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
-import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, takePictures, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -4640,10 +4640,11 @@ describe("a reel's own QR code", () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8'), kept = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\) && play\.clips/, 'it starts once the service says a player will not catch Peter up');
     assert.match(watch, /player\.takeClips\(local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes');
-    assert.match(watch, /if \(started\) player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
+    assert.match(watch, /if \(started\) \{\s+player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
+    assert.equal(watch.match(/player\.takePictures\(play\.reel\)/g)?.length, 2, 'and with both, any picture put right since it was opened');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
@@ -5024,6 +5025,16 @@ describe('the words for Claude', () => {
     assert.match(ready, /nothingToPlay\(CANNOT_PLAY\.sign, CANNOT_PLAY\.words\);\n {6}return;/, 'and the page stops asking');
     assert.ok(watch.indexOf("!readable(play.reel)") < watch.indexOf('else begin(play, false);'), 'before the player is given it');
     assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\)/, 'nor begun early');
+  });
+
+  it('takes a picture put right since a reel was opened for every scene but the one being shown, and nothing from a reel that is not the same', () => {
+    const reel = (...texts) => ({ format: 'pixelreel/1', title: 'Tea', scenes: texts.map((text) => ({ title: 'Tea', caption: 'Tea.', say: 'Tea.', picture: { type: 'big', text } })) });
+    const { scenes } = showOf('tea', reel('A', 'B', 'C'), null).reel, was = scenes.map((scene) => scene.draw);
+    const kept = () => scenes.map((scene, i) => scene.draw === was[i]);
+    for (const other of [null, { title: 'No scenes' }, reel('A', 'B')]) takePictures(scenes, other, [0]);
+    assert.deepEqual(kept(), [true, true, true]);
+    takePictures(scenes, reel('A', 'B', 'D'), [1, undefined]);
+    assert.deepEqual(kept(), [false, true, false], 'the scene being shown keeps its own');
   });
 
   it('gets a reel ready to play from its data and its recordings', () => {

@@ -167,6 +167,15 @@ A kept reel with a card for somebody shows them as it is read ("Once the bank ha
 `get_reel` hands a reel back without these pictures, as it was written, so a reel that is
 changed and sent again gets them afresh.
 
+### A wrong picture put right, once it is written
+
+A writer is told at most thirty of the bank's pictures, chosen before a word is written (below), so
+a scene may still show the nearest thing its writer knew. Since 23 Dec 2026, while the reel is
+recorded, Claude Haiku reads what it says beside every picture's name, and a picture that shows
+something else than the words mean gives way to the one that shows it: a trophy labelled "IBF belt"
+to `title-belt` (`service/swap.mjs`; docs/service.md, "A wrong picture put right"). So a new picture
+is found by every reel that means it from the moment it is in the bank, whatever its writer was told.
+
 ### Told the pictures that fit, before it writes
 
 A writer that does not know the bank has a thing names one it does know and labels it as the

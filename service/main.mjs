@@ -117,8 +117,8 @@ const money = doorSet && (doorSet.stop !== null || doorSet.pot !== null)
   ? new Money({ stop: doorSet.stop, pot: doorSet.pot, db: doorDb, log, tell: (subject, words) => tellOwner(subject, words) })
   : null;
 const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
-const { pictures, critic, bank, matcher, picker, drawer, writer, facts, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
-const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, facts, bank, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
+const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
+const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, facts, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, fallback) => Number(process.env[name]) || fallback;
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance

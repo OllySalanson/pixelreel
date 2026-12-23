@@ -26,8 +26,8 @@ async function liveService(env = {}) {
   after(() => bucket.close());
   const live = new S3Store(bucket.options);
   const never = () => ({ messages: { create: () => { throw new Error('the service asked Claude') } }, beta: { messages: { create: () => { throw new Error('the service asked Claude') }, stream: () => { throw new Error('the service asked Claude') } } } });
-  const { pictures, critic, facts, bank, matcher, picker, drawer, writer } = await reelMakers({ PIXELREEL_TRY: '1', ...env }, { store: live, client: never });
-  const reels = new Reels({ store: live, record: fakeRecord, video: fakeVideo, picture: fakePicture, pictures, critic, facts, bank, matcher, picker, drawer });
+  const { pictures, critic, facts, bank, swapper, matcher, picker, drawer, writer } = await reelMakers({ PIXELREEL_TRY: '1', ...env }, { store: live, client: never });
+  const reels = new Reels({ store: live, record: fakeRecord, video: fakeVideo, picture: fakePicture, pictures, critic, facts, bank, swapper, matcher, picker, drawer });
   const server = createService({ reels, baseUrl: 'https://reels.example', writer, kept: { typed: true, examples: EIGHT } });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   after(() => { server.close(); server.closeAllConnections(); });
