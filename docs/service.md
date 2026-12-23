@@ -2594,7 +2594,10 @@ Once the reel is written its words say what it shows. So Claude Haiku is given e
 name (about 31,000 tokens, kept to hand for an hour) and the reel: what is said in each scene, and
 each picture in it with its label and what it is a picture of. It names those that show something
 else, each with the picture that shows what is meant, and leaves any that is right, plain or a
-simple symbol. It is asked from words alone, about any reel, whoever wrote it. Each swap changes
+simple symbol. One the narrator names is never swapped, whatever its label says: a reel that explains
+one thing by another shows the thing ("The post office sorts the letters") and labels it with what it
+stands for ("Router"). Only a more exact picture of the same name may take its place, a cricket bat a
+bat's (`named` in `service/swap.mjs`; 23 Dec 2026). It is asked from words alone, about any reel, whoever wrote it. Each swap changes
 which picture a thing (or what a move sends, or turns a thing into) is, and nothing else: never a
 word, a label, a place or a person, and never a plain card, which the matcher has judged. Where all
 of them together would not play, those that do are kept. The look has fifteen seconds
