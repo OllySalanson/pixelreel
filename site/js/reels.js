@@ -323,6 +323,13 @@ export const STILL = `This line is still being recorded. ${together('It plays')}
 export const UNREACHED = 'Waiting for the internet.';
 
 /**
+ * What a button that asks the service for something (a reel, a delete) says when the service could not be reached at
+ * all (fetch threw). `navigator.onLine` is false only with no network: on a train's or a cafe's
+ * wifi with no internet behind it, it is still true, and waiting a minute will not help there.
+ */
+export const unreached = (online) => (online === false ? 'You are not online. Check your internet, then try again.' : 'Pixel Reel could not be reached. Check your internet, then try again.');
+
+/**
  * Never shown: words about as long as the longest a scene is given (writers are told 12 words at
  * most; the longest of the reels here is 68 letters). A reel's page keeps them out of sight under
  * the picture while the reel is made, and after, so the room for its scenes' words is there before

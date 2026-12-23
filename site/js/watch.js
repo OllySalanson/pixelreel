@@ -386,9 +386,6 @@ export function startWatching() {
     });
     player.pairKeys();   // its word is wider or narrower than the last one's
   };
-  // Play pressed on a reel that is made, before it has come, is not lost: it plays as it comes
-  let begun = false, early = false;
-  if (ready) for (const press of [big, root.querySelector('.reel-play'), canvas]) press.addEventListener('click', () => { if (!begun) early = true; });
   const born = performance.now();
   const draw = (at) => {
     clearTimeout(again);   // however often it is asked to draw, one picture follows another, not several at once
@@ -493,9 +490,8 @@ export function startWatching() {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end: endOf(play, maker) }));
     if (coming) player.takeClips(clips, true, play.guesses);
-    begun = true;
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
-    if (early) player.start();
+    if (player.pressed) player.playPressed();   // Play pressed before it had come
     else if (itself) whenSeen(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
     else if (asked) chime();
     else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
@@ -505,6 +501,7 @@ export function startWatching() {
   // nothing to play, for good: Reelie under `sign`, and `words` under the picture. Nothing is offered to pass on, or to come
   const nothingToPlay = (sign, words) => {
     if (started) player.stop();   // the rest of it is not coming
+    player.dropPress();   // nor what a press on Play waits for
     waiting = false;
     sorry = sign;
     big.hidden = true;   // and the big Play over the picture, on a page drawn ready to play
