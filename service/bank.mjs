@@ -12,6 +12,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { ICONS } from '../src/icons.js';
 import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
@@ -827,6 +828,16 @@ export function placesFilled(given, bank) {
   }
   if (found.length) raw.drawings = drawings;
   return { raw, found, unplaced };
+}
+
+/**
+ * Reel `given` (reel.json, parsed), made before a scene stood in the weather it is about (weather.mjs, 23 Dec 2026), with
+ * each scene in it as placesFilled gives one written now: for playing alone (Reels.reel), so what is kept is as it was made.
+ * The reel itself, not a copy, where that changes nothing, or where it would not play so. The reel given is not changed.
+ */
+export function weathered(given, bank) {
+  const { raw } = placesFilled(given, bank);
+  return isDeepStrictEqual(raw, given) || !plays(laidOut(given).raw) || !plays(laidOut(raw).raw) ? given : raw;
 }
 
 /**
