@@ -247,7 +247,7 @@ Why these:
 - `--no-cpu-throttling`: the voice and video are made in the background after the request
   that asked for them has been answered. Without it Cloud Run stops the processor between
   requests and jobs stall. It also means an awake copy is paid for until Cloud Run puts it to
-  sleep, about 15 minutes after the last request.
+  sleep, about 15 minutes after the last request ("Paid for only while it works", below, is the other way).
 - `--max-instances 1`: the queue is in memory, so one copy (see above).
 - `--memory 4Gi`: the voice model needs about 1.3 GB, and a Cloud Run copy's `/tmp`, where
   jobs work, is in memory too.
@@ -257,6 +257,36 @@ Why these:
 Callers' addresses are kept out of the logs: the project's `_Default` log sink excludes Cloud
 Run's request logs (`pixelreel-request-logs`), as the privacy page says. The image repository
 keeps the latest two images.
+
+### Paid for only while it works
+
+With `--no-cpu-throttling`, as above, a copy is paid for from its first request until about 15 minutes after its last, whether or
+not it is doing anything. In the week to 23 December 2026 it was paid for for 123 hours, and had a request open for an hour and
+a quarter of them. With `--cpu-throttling` it is paid for only while a request is open, and stays as ready to answer: but the
+processor stops between requests, so a reel begun by somebody who then shut the page would stay half made.
+
+`PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
+service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
+to ask, the voice loading as it starts, what the copy before left, counts to save. Each such request lasts at most eight seconds, with
+the next begun before it ends, and the last one ends a second after the work does. So:
+
+- **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
+  second at the most whatever happens.
+- **At a release** its next request reaches the copy that takes over, so it knows it has been replaced and lets go, to be told
+  to stop as before, well before the other picks up what it left.
+- **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
+  anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
+- **One copy at most** (`--max-instances 1`): with more, its request might reach another.
+- An email that waits for a quiet ten minutes (word of a new note) goes with the next request after them, not on the minute.
+
+Both are switched on together, never `--cpu-throttling` alone, and go back together:
+
+```sh
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --cpu-throttling --update-env-vars PIXELREEL_KEEP_AWAKE=1
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --no-cpu-throttling --update-env-vars PIXELREEL_KEEP_AWAKE=0
+```
 
 ### The address
 
