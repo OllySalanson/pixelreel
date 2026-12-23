@@ -107,7 +107,9 @@ const SHARED_LEAST = 0.5;
  * at most SHARED_MOST, those whose words and what they show (`says`) share the most with them, by
  * BM25: a word few pictures have counts for more than one many have, and a word of its name or
  * other words for twice one of what it shows, and a word that means two things by itself (`twoMeanings`)
- * for nothing. The player's own things are left out: the writer is told those already. A flag is found
+ * for nothing. And where several words that mean two things are said ("the green light" of a novel), the picture of one
+ * of them (a traffic light) is not named for sharing them: it was a traffic light on a beach for most of a reel on The
+ * Great Gatsby (reels-judged F5, 23 Dec 2026). The player's own things are left out: the writer is told those already. A flag is found
  * only by its name or words: its colours and stars match far too much.
  */
 export function createLookUp(things, { find, senses = () => [], twoMeanings = [] }) {
@@ -123,6 +125,8 @@ export function createLookUp(things, { find, senses = () => [], twoMeanings = []
   // what each picture is about, as words: its name and other words count twice what it shows does, and a word that
   // means two things by itself (twoMeanings, as readTwoMeanings in bank.mjs gives them: "amber", not "amber light") not at all
   const barred = new Set(twoMeanings.map((line) => (typeof line?.words === 'string' ? wordsOf(line.words) : [])).filter((words) => words.length === 1).map(([word]) => word));
+  // and by each several words that mean two things, the picture of one of them ("green light": green-traffic-light)
+  const oneOfTwo = new Map(twoMeanings.filter((line) => typeof line?.words === 'string' && plain(line.words).includes(' ')).map((line) => [plain(line.words), line.picture]));
   const index = new Map(), lengths = [];
   pictures.forEach((thing, i) => {
     if (isFlag(thing.name)) { lengths.push(1); return; }
@@ -142,11 +146,12 @@ export function createLookUp(things, { find, senses = () => [], twoMeanings = []
   return function lookUp(words, most = HINTS_MOST) {
     const text = String(words ?? '').slice(0, WORDS_MOST);
     // each name said, longest first where they overlap: "the courts" is the courthouse, "tea bags" the tea bag
-    const said = new Set(), all = plain(text).split(' ').filter(Boolean), foundBy = new Map();
+    const said = new Set(), either = new Set(), all = plain(text).split(' ').filter(Boolean), foundBy = new Map();
     for (let at = 0; at < all.length; at++) {
       // the phrases starting here, one word, two and three
       const phrases = [all[at]];
       for (let size = 2; size <= PHRASE_MOST && at + size <= all.length; size++) phrases.push(`${phrases[size - 2]} ${all[at + size - 1]}`);
+      for (const phrase of phrases) either.add(oneOfTwo.get(phrase) ?? oneOfTwo.get(one(phrase)));
       for (let size = phrases.length; size >= 1; size--) {
         const phrase = phrases[size - 1], named = calls.get(phrase) ?? calls.get(one(phrase));
         const meant = senses(phrase), sense = meant.length ? senseIn(meant, all.slice(Math.max(0, at - ROUND), at + size + ROUND).join(' ')) : null;
@@ -174,7 +179,7 @@ export function createLookUp(things, { find, senses = () => [], twoMeanings = []
         scores.set(i, (scores.get(i) ?? 0) + weight * fit);
       }
     }
-    const ranked = [...scores].sort((a, b) => b[1] - a[1] || a[0] - b[0]), best = ranked[0]?.[1] ?? 0;
+    const ranked = [...scores].filter(([i]) => !either.has(pictures[i].name)).sort((a, b) => b[1] - a[1] || a[0] - b[0]), best = ranked[0]?.[1] ?? 0;
     const shared = ranked.filter(([, score]) => score >= best * SHARED_LEAST).slice(0, SHARED_MOST).map(([i]) => pictures[i].name);
     return [...new Set([...said, ...shared])].slice(0, most);
   };

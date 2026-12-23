@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createBank } from '../service/bank.mjs';
+import { createBank, readTwoMeanings } from '../service/bank.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
 import { centsOf } from '../service/costs.mjs';
 import { CHOOSE, CHOOSE_WAIT_MS, CHOOSE_WITHIN_MS, chooseAsk, CHOOSER_WORDS, chooserNames, createChooser, createHints, createLookUp, hintLine, HINTS_MOST, wordsGiven, WORDS_MOST } from '../service/hints.mjs';
@@ -20,10 +20,12 @@ const PICTURES = [
   picture('number-ten', 'the number 10 as big bold digits', ['ten', '10']),
   picture('flag-france', 'the flag of France, blue, white and red', ['french flag', 'flag of france']),
   picture('blue-whale', 'a blue whale, the biggest animal there is'),
+  picture('green-traffic-light', 'a traffic light with its green light lit'),
+  picture('lighthouse', 'a lighthouse with its light lit'),
   // one of the player's own things, which the writer is told already
   picture('kettle', 'a kettle')
 ];
-const TWO_MEANINGS = [{ words: 'aerosol', picture: 'spray-can', other: 'tiny bits in the air' }, { words: 'blue whale song', picture: 'blue-whale', other: 'a song' }];
+const TWO_MEANINGS = [{ words: 'aerosol', picture: 'spray-can', other: 'tiny bits in the air' }, { words: 'blue whale song', picture: 'blue-whale', other: 'a song' }, { words: 'green light', picture: 'green-traffic-light', other: 'green light itself, as plants reflect' }];
 const bank = createBank(PICTURES, [], { twoMeanings: TWO_MEANINGS });
 const lookUp = createLookUp(bank.things(), { find: bank.find, twoMeanings: TWO_MEANINGS });
 
@@ -78,6 +80,20 @@ describe('the bank\'s own lookup', () => {
     assert.ok(!lookUp('an aerosol').includes('spray-can'), 'nor for sharing it');
     assert.deepEqual(lookUp('the biggest whale'), ['blue-whale'], 'a word of words that mean two things together still counts by itself');
     assert.deepEqual(lookUp('the 10 rules, 10 times'), []);
+  });
+
+  // reels-judged F5, 23 Dec 2026: a traffic light and a car on a beach, labelled "Green light", for most of a reel on The Great Gatsby
+  it('never names the picture of one meaning for sharing the words that have two, but names it by its own name', () => {
+    const gatsby = lookUp('what does the green light mean in the great gatsby');
+    assert.ok(!gatsby.includes('green-traffic-light'), gatsby.join(', '));
+    assert.ok(gatsby.includes('lighthouse'), 'another picture that shares a word of them is still named');
+    assert.ok(!lookUp('Why do plants reflect green lights?').includes('green-traffic-light'), 'nor for several of them');
+    assert.equal(lookUp('When does the green light come on at a green traffic light?')[0], 'green-traffic-light');
+    assert.ok(lookUp('Who invented the traffic light?').includes('green-traffic-light'), 'nor is it lost where those words are not said');
+    // and the bank's own, as the website's writer is told them
+    const real = createBank(), looking = createLookUp(real.things(), { find: real.find, senses: real.senses, twoMeanings: readTwoMeanings() });
+    assert.ok(!looking('what does the green light mean in the great gatsby').includes('green-traffic-light'));
+    assert.ok(!looking('why is the sea so good at taking in red light').includes('red-traffic-light'));
   });
 
   it('then those whose words and what they show share the most with them, the rarer a word the more it counts', () => {
