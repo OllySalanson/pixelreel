@@ -913,8 +913,9 @@ const DEPLOYED = (() => {
  * `door` (a Door, door.mjs) is the front door, where it is switched on: the robot check, accounts and allowances in front
  * of every new reel the website pays for; `money` (a Money, money.mjs) counts what is spent against the day's safety stop,
  * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was.
+ * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null }) {
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, pages: new Map(), cards: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
@@ -945,6 +946,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/try') { await handleTry(req, res, context); return; }
       if (context.door && (await context.door.handle(req, res, path, { caller: callerOf(req, context.trustProxy) }))) return;
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
+      if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (path === '/version') {
         // and how many of the things to try are kept ready, made by the reel maker as it is now, and its print (saved.mjs):

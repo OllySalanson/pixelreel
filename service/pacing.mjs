@@ -6,7 +6,7 @@
 // picture's `start` and `every` to bring each item in as the narrator names it, and each of a
 // stage's moves its `at`, to start as the narrator says its cue. Pure: no files, no clock.
 import { clipLookup } from '../src/reel.js';
-import { BRINGS, takenBy } from '../src/stage.js';
+import { BRINGS, leftBy, takenBy } from '../src/stage.js';
 
 /** A picture's items never arrive closer together than this, or further apart than SLOWEST, in seconds. */
 const QUICKEST = 0.45, SLOWEST = 4;
@@ -187,8 +187,8 @@ export function fitPace(said, seconds, { every, start, quickest = QUICKEST } = {
 const EMPTY_WAIT = 1.5, WITH_SCENE = 0.6;
 
 /** The things a move happens to, or goes between, by their ids: a walk's `to` is a spot, not a thing, and an eat's `what` is one where its food stands on the stage. */
-const movesOn = (m) => [m.who, m.on, m.from, m.do === 'walk' ? null : m.to, m.do === 'eat' ? m.what : null].filter((id) => typeof id === 'string');
-const placing = (m) => m.do === 'walk' || takenBy(m) !== undefined;
+const movesOn = (m) => [m.who, m.on, m.from, m.do === 'walk' ? null : m.to, ['eat', 'put'].includes(m.do) ? m.what : null].filter((id) => typeof id === 'string');
+const placing = (m) => m.do === 'walk' || leftBy(m) !== undefined;
 
 /**
  * True when move `b`, listed after `a`, has to start after it whenever their cues are said:

@@ -246,7 +246,7 @@ describe('the things to try, kept ready', () => {
     // the log at a start names the first few, not all of them
     const said = [];
     await keptReady({ reels, writer, log: (line) => said.push(line) }).review();
-    assert.match(said.at(-1), new RegExp(`^saved: ${all.length} of the ${all.length} things to try are not made .*, and ${all.length - 10} more\\. npm run ready -- make `));
+    assert.match(said.at(-1), new RegExp(`^saved: ${all.length} of the ${all.length} things to try are not made .*, and ${all.length - 10} more\\. Each kept one plays as it is: nothing need be done$`));
   });
 
   it('are each made once by npm run ready, and a press of one is answered with a reel that is ready', async () => {
@@ -768,7 +768,7 @@ describe('the live service and the things to try', () => {
     assert.ok(line.includes(`(${now.server.saved.print})`));
     assert.ok(line.includes(`"${TRY_ONE[0]}" (made ${old.made.slice(0, 10)} under ${old.print})`));
     assert.ok(line.includes(`"${TRY_MORE[3]}" (none kept)`));
-    assert.match(line, /\. npm run ready -- make makes them on a Claude Code login; until then each kept one plays as it is$/);
+    assert.match(line, /\. Each kept one plays as it is: nothing need be done$/);
     assert.deepEqual((await (await fetch(`${local}/version`)).json()).kept, { ready: 0, of: 8, print: now.server.saved.print });
 
     // a press of one kept under the print before is still a reel that is ready at once, the one kept before

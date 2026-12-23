@@ -148,10 +148,9 @@ wrong:
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
-   maker the ones kept before play on, out of date, which is never a failure, until
-   `npm run ready -- make` makes them again on a Claude Code login
-   ([service.md](service.md#things-to-try-kept-ready)). Run it then, from a checkout of the
-   commit deployed. The reels saved for questions people typed are never deleted by a deploy
+   maker the ones kept before play on as they are, which is never a failure and needs nothing
+   done. Never make them again as a part of a deploy: that is a job of its own, hours long, for
+   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
 7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine
@@ -561,8 +560,8 @@ and while they are on the privacy page names Perplexity, whose search it is.
 **To have Claude write first**, and Muse Ember only whatever Claude cannot ([service.md](service.md#claude-first)):
 `--update-env-vars PIXELREEL_FIRST=claude,PIXELREEL_TRY_MODEL=claude-sonnet-5-6`, with `PIXELREEL_WRITER` and its key left as they are. It
 costs about twice as much a reel, so check the credit on the Claude key first; if that runs out, Muse Ember writes
-by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). Then make the things to
-try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
+by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). The things to
+try play on as they are, and are not made again for this. To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
 
 ### Campaign days
 
@@ -761,6 +760,23 @@ email in its outbox (`npm run bottles -- outbox`); its log says which when it st
    secret `pixelreel-resend-webhook` the same way, given to the service as
    `--update-secrets PIXELREEL_RESEND_WEBHOOK_SECRET=pixelreel-resend-webhook:latest`.
 
+To have what people write to hello@pixelreel.pro passed on to an inbox elsewhere ([service.md](service.md#email-to-hello)):
+
+1. In Resend, open the domain and switch on **Receiving**. Add the MX record it shows, on the domain's bare name, where its DNS
+   is kept. It must be the only MX record there, or the one with the lowest number.
+2. Under API Keys, make a second key, with **Full access**: the one that may only send cannot read what arrives.
+3. Under Webhooks, add `https://pixelreel.pro/hello/resend` for `email.received` only, and copy its signing secret.
+4. Keep the three as secrets, each pasted at the prompt as above: `pixelreel-hello-key`, `pixelreel-hello-hook` and `pixelreel-hello-to`
+   (the address it goes on to), each with `roles/secretmanager.secretAccessor` for the service's account. Then:
+
+   ```sh
+   gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+     --update-secrets PIXELREEL_HELLO_KEY=pixelreel-hello-key:latest,PIXELREEL_HELLO_HOOK=pixelreel-hello-hook:latest,PIXELREEL_HELLO_TO=pixelreel-hello-to:latest
+   ```
+
+5. The log says `what is written to hello@pixelreel.pro is passed on`. Write to it from another address, with a file, and answer
+   what arrives. To stop, `--remove-secrets PIXELREEL_HELLO_KEY,PIXELREEL_HELLO_HOOK,PIXELREEL_HELLO_TO`.
+
 If replies should one day land in an inbox at pixelreel.pro itself (`notes@pixelreel.pro`), that
 needs mail hosting for the domain (its MX records, from a provider such as Fastmail or Google
 Workspace, or Cloudflare Email Routing to forward to your own address); then set
@@ -786,7 +802,7 @@ $210, against about $115 for this one, or about $7 a day against $4 for a launch
 The home page's things to try are kept ready
 ([service.md](service.md#things-to-try-kept-ready)), made with `npm run ready -- make` on
 a developer machine and a Claude Code login, never the website's Claude key: they cost the key and
-Cloud Run nothing, once after each deploy that changes what Claude is told or a model, and
+Cloud Run nothing. They are made again only when a maintainer asks for it by name, and
 every press of one costs nothing either. (Until 15 Dec 2026 the service made them itself,
 on the key, and that day the key's credit ran out with four of them still to make.)
 
