@@ -1610,6 +1610,7 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 code.address { display: inline-block; max-width: 100%; padding: 0.55rem 0.9rem; font: 500 1.125rem/1.4 ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: 0; word-spacing: 0; overflow-wrap: anywhere; color: var(--cream); background: var(--navy); }
 .hand-steps .said { display: block; margin-top: 0.25rem; }
 .notes { display: grid; gap: 1.25rem; margin-top: 2.75rem; max-width: 40rem; }
+.notes .said:empty { min-height: 0; margin: 0; }
 .notes li, .names li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.1rem; align-items: start; }
 
 /* ---------------------------------------------------------------- the press kit */

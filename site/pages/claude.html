@@ -23,6 +23,7 @@ description: How to add Pixel Reel to Claude. You do it once, it takes about a m
           <p>Claude opens in a new tab, with Pixel Reel already filled in.</p>
           <a class="btn btn-gold btn-big" href="{{add}}" target="_blank" rel="noopener">Open Claude and add it</a>
           <p class="walk-small">You may need to sign in to Claude first.</p>
+          <p class="walk-small" data-not-phone>In Claude Code? <a href="#claude-code">It is one line</a>.</p>
           <!-- said to someone on a phone or a tablet before they press, not at the foot of the page: app.js shows it there, and hides the same note at the foot -->
           <div class="walk-note" data-on-phone hidden>
             <div class="walk-note-words">
@@ -101,6 +102,10 @@ description: How to add Pixel Reel to Claude. You do it once, it takes about a m
     </ol>
     <ul class="notes">
       <li data-not-phone>{{icon:phone:3}}<p><strong>On a phone?</strong> It is easiest to add it on a computer. After that, it works in the Claude app on your phone too.</p></li>
+      <li id="claude-code" data-not-phone>{{icon:computer:3}}<div><p><strong>In Claude Code?</strong> Type this in your terminal, not in Claude:</p>
+        <span class="address-row"><code class="address" id="code-line">claude mcp add --transport http --scope user pixelreel {{mcp}}</code>
+        <button class="btn btn-paper btn-small" type="button" data-copy="#code-line" data-says="#code-said" data-copied="Copied. Now paste it into your terminal.">Copy the line</button></span>
+        <p class="said" id="code-said" role="status"></p></div></li>
       <li>{{icon:star:3}}<p><strong>On the free Claude plan?</strong> You can have one custom connector at a time. Make it this one.</p></li>
     </ul>
   </div>
