@@ -10,7 +10,7 @@ import { paceStage } from '../service/pacing.mjs';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { drawPicture, pictureProblems } from '../src/pictures.js';
-import { GROUND, lineOf, LINES, LIQUIDS, openingStage, STAINS, stainOf } from '../src/stage.js';
+import { GROUND, lineOf, LINES, LIQUIDS, openingStage, STAINS, stainOf, stillSo } from '../src/stage.js';
 import { fakeContext } from './fake-canvas.js';
 
 const bank = createBank();
@@ -188,6 +188,30 @@ describe('a stain', () => {
 
   it('is known by whatever it is called', () => {
     for (const [said, kind] of [['red wine', 'wine'], ['Coffee', 'coffee'], ['muddy', 'mud'], ['damp', 'water'], ['blood', 'blood'], ['ketchup', 'wine'], ['zebra', null], [undefined, null]]) assert.equal(stainOf(said), kind, said);
+  });
+});
+
+describe('what one scene leaves for the next', () => {
+  const things = [{ id: 'you', is: 'other', spot: 'left' }, { id: 'bed', is: 'rug', spot: 'middle' }, { id: 'jar', is: 'big', spot: 'right' }];
+  const start = (first, next, between = null) => stillSo([scene(first, things), ...(between ? [between] : []), scene(next, things)]).at(-1).moves.map((m) => m.at);
+  const put = { do: 'put', what: 'you', on: 'bed', at: 0.2 }, wave = { do: 'pulse', on: 'jar', at: 1.4 }, rope = { do: 'join', from: 'bed', to: 'jar', what: 'rope', at: 0.6 };
+
+  it('is so already when it opens: nobody jumps into bed again at the start of every scene', () => {
+    assert.deepEqual(start([put, wave], [put, wave]), [-2, 1.4]);
+    assert.deepEqual(start([rope], [{ ...rope, from: 'jar', to: 'bed' }, wave]), [-2, 1.4], 'whichever end it is joined from');
+    const [, next] = stillSo([scene([put], things), scene([put, wave], things)]);
+    const gap = (p) => middle(at(p, 0.3).of(THREE)) - middle(at(p, 0.3).of(RUG));
+    assert.ok(Math.abs(gap(next)) <= 3 && Math.abs(gap(scene([put, wave], things))) > 6, 'on it from the first, where it had to get there');
+  });
+
+  it('is done afresh when it is not: after something else in the scene, when they had got off, or with nothing else to see', () => {
+    assert.deepEqual(start([put], [wave, { ...put, at: 3 }]), [1.4, 3], 'a cloth goes on again once water is poured');
+    assert.deepEqual(start([put, { do: 'walk', who: 'you', to: 'far-left', at: 2 }], [put, wave]), [0.2, 1.4]);
+    assert.deepEqual(start([wave], [put, wave]), [0.2, 1.4]);
+    const other = (label) => scene([{ ...put, what: 'who' }, wave], [{ id: 'who', is: 'person', spot: 'left', label }, ...things.slice(1)]);
+    assert.deepEqual([other('Mum'), other('Dad')].map((_, i, all) => stillSo([all[0], all[i]])[1].moves[0].at), [-2, 0.2], 'and by whoever was on it');
+    assert.deepEqual(start([put], [put]), [0.2]);
+    assert.deepEqual(start([put], [put, wave], { type: 'list', items: ['a', 'b'] }), [0.2, 1.4]);
   });
 });
 

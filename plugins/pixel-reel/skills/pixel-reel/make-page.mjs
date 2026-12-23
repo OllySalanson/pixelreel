@@ -7346,6 +7346,29 @@ function moveTimes(moves) {
   });
 }
 
+/**
+ * A reel's pictures, with what one stage left on something, or joined, already so when the next opens on it: whoever is in bed
+ * is in bed still, and does not jump into it again at the start of every scene. Only a stage's first moves are asked, before
+ * anything else happens in it (a cloth is put on afresh once water is poured), and only where something else moves after them.
+ */
+function stillSo(pictures) {
+  return pictures.map((p, i) => {
+    const was = pictures[i - 1];
+    if (p?.type !== 'stage' || was?.type !== 'stage') return p;
+    // the same thing in both: by what it is, and by its label too where that alone would not tell (somebody, or one of two cars)
+    const kind = (stage, id) => {
+      const th = stage.things.find((one) => one.id === id), alike = th && (isSomeone(th) || stage.things.filter((one) => one.is === th.is).length > 1);
+      return th ? `${th.is} ${alike ? th.label ?? '' : ''}` : `${id} `;
+    };
+    const said = (stage, m) => (m.do === 'put' ? `put ${kind(stage, m.what)} on ${kind(stage, m.on)}` : m.do === 'join' ? `join ${[m.from, m.to].map((id) => kind(stage, id)).sort().join(' and ')} with ${m.what ?? ''}` : null);
+    const left = new Set(was.moves.filter((m, j) => m.do === 'join' || (m.do === 'put' && !was.moves.some((o, k) => k > j && (o.who === m.what || o.who === m.on || o.what === m.what)))).map((m) => said(was, m)));
+    const times = moveTimes(p.moves), other = p.moves.findIndex((m) => !left.has(said(p, m)));
+    if (other < 0) return p;
+    const so = p.moves.map((m, j) => left.has(said(p, m)) && times[j] <= Math.min(...times.filter((_, k) => !left.has(said(p, p.moves[k])))));
+    return so.includes(true) ? { ...p, moves: p.moves.map((m, j) => ({ ...m, at: so[j] ? -2 : times[j] })) } : p;
+  });
+}
+
 // ---------------------------------------------------------------------------------------
 // The places
 
@@ -9155,7 +9178,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, stainLost, stainOn, countSays, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, PALE_BEHIND, stainLost, stainOn, countSays, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -10174,7 +10197,7 @@ __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
-const { drawingsProblems, openingStage } = __m['stage.js'];
+const { drawingsProblems, openingStage, stillSo } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
 
@@ -10272,7 +10295,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
-  shown.push(...samePeople(raw.scenes.map((s) => s.picture)));
+  shown.push(...stillSo(samePeople(raw.scenes.map((s) => s.picture))));
   const opening = openingOf(raw);
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {

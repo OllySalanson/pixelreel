@@ -488,6 +488,29 @@ export function moveTimes(moves) {
   });
 }
 
+/**
+ * A reel's pictures, with what one stage left on something, or joined, already so when the next opens on it: whoever is in bed
+ * is in bed still, and does not jump into it again at the start of every scene. Only a stage's first moves are asked, before
+ * anything else happens in it (a cloth is put on afresh once water is poured), and only where something else moves after them.
+ */
+export function stillSo(pictures) {
+  return pictures.map((p, i) => {
+    const was = pictures[i - 1];
+    if (p?.type !== 'stage' || was?.type !== 'stage') return p;
+    // the same thing in both: by what it is, and by its label too where that alone would not tell (somebody, or one of two cars)
+    const kind = (stage, id) => {
+      const th = stage.things.find((one) => one.id === id), alike = th && (isSomeone(th) || stage.things.filter((one) => one.is === th.is).length > 1);
+      return th ? `${th.is} ${alike ? th.label ?? '' : ''}` : `${id} `;
+    };
+    const said = (stage, m) => (m.do === 'put' ? `put ${kind(stage, m.what)} on ${kind(stage, m.on)}` : m.do === 'join' ? `join ${[m.from, m.to].map((id) => kind(stage, id)).sort().join(' and ')} with ${m.what ?? ''}` : null);
+    const left = new Set(was.moves.filter((m, j) => m.do === 'join' || (m.do === 'put' && !was.moves.some((o, k) => k > j && (o.who === m.what || o.who === m.on || o.what === m.what)))).map((m) => said(was, m)));
+    const times = moveTimes(p.moves), other = p.moves.findIndex((m) => !left.has(said(p, m)));
+    if (other < 0) return p;
+    const so = p.moves.map((m, j) => left.has(said(p, m)) && times[j] <= Math.min(...times.filter((_, k) => !left.has(said(p, p.moves[k])))));
+    return so.includes(true) ? { ...p, moves: p.moves.map((m, j) => ({ ...m, at: so[j] ? -2 : times[j] })) } : p;
+  });
+}
+
 // ---------------------------------------------------------------------------------------
 // The places
 
