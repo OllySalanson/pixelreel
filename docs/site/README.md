@@ -193,7 +193,8 @@ that was kept.
 
 ## Who reads
 
-Peter, unless someone chooses otherwise. Where the service offers other narrators
+The usual narrator (Peter, or Imogen where Speechify's voices read), unless someone chooses otherwise. The press
+kit's facts say who from the same place as the box does. Where the service offers other narrators
 (`PIXELREEL_NARRATORS`, [service.md](../service.md#other-narrators)), the part of the home
 page about the voice has a card for Peter and one for each of them: a name, whether it is a
 man's voice or a woman's, a button to hear them say hello, and one to choose them.
