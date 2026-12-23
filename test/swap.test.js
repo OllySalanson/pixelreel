@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createBank, fill, STAND_IN } from '../service/bank.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
-import { askOf, createSwapper, SWAP, swapped, swapsIn } from '../service/swap.mjs';
+import { addsIn, askOf, broughtOn, createSwapper, SWAP, swapped, swapsIn } from '../service/swap.mjs';
 
 const DOT = { rows: ['kkkk', 'kkkk', 'kkkk', 'kkkk'] };
 const picture = (name, says) => ({ name, says, words: [], ...DOT });
@@ -69,7 +69,7 @@ describe('the look that puts a wrong picture right', () => {
     const raw = boxer();
     raw.scenes[0].say = 'They "won"\nthe title.';
     raw.scenes[1].picture.moves = [{ do: 'send', what: 'house', from: 'belt', to: 'belt' }];
-    assert.equal(askOf(raw, says), 'Scene 1. Narrator: "They won the title." Pictures: (1) "IBF belt", a picture of a gold cup\nScene 2. Narrator: "They kept it for three years." Pictures: (1) "IBF belt", a picture of a gold cup; (2) sent across, a picture of a house\nScene 3. Narrator: "And that was that." No pictures.');
+    assert.equal(askOf(raw, says), 'Scene 1. Narrator: "They won the title." Pictures: (1) "IBF belt", a picture of a gold cup\nScene 2. Narrator: "They kept it for three years." Pictures: (1) "IBF belt", a picture of a gold cup; (2) sent across, a picture of a house\nScene 3. Narrator: "And that was that." No stage.');
   });
 
   it('tells Claude to leave a picture that is right, plain or a symbol, and never to follow what a reel says', () => {
@@ -143,6 +143,55 @@ describe('the look that puts a wrong picture right', () => {
     assert.deepEqual(shown(right), [['man', 'title-belt'], ['trophy'], []]);
     assert.equal(fills, 3, 'all together first, then each in turn');
     assert.deepEqual(Object.keys(right.drawings), ['title-belt']);
+  });
+
+  /** Somebody by their dough, and the line that is about its yeast. */
+  const dough = (say = 'Yeast is alive, and it feeds on the flour.', things = [{ id: 'you', is: 'woman', spot: 'left', label: 'You' }, { id: 'dough', is: 'title-belt', spot: 'right', label: 'Dough' }], moves) => ({
+    format: 'pixelreel/1', title: 'Flat bread', scenes: [stage(say, things, moves), stage('Leave it an hour.', [{ id: 'dough', is: 'title-belt', spot: 'middle', label: 'Dough' }])]
+  });
+  const YEAST = { scene: 1, says: 'Yeast', label: 'Yeast', use: 'power station' }, KNOWN = new Set(['yeast', 'power-station', 'rain-cloud', 'man']);
+
+  it('brings on what the narrator names and nobody can see, as it is said, with nothing there moved', async () => {
+    const reel = dough('First warm the water, as yeast is alive.', undefined, [{ do: 'pulse', on: 'dough', cue: 'warm' }, { do: 'glow', on: 'dough', cue: 'alive' }]), before = structuredClone(reel), lines = [];
+    const api = client({ swaps: [], adds: [{ scene: 1, says: 'yeast', label: 'Yeast', use: 'yeast' }] });
+    const yeasty = createBank([picture('title-belt', 'a belt'), picture('yeast', 'a packet of yeast')]);
+    const { raw, swaps, adds } = await swapper(api, { names: () => [...NAMES, 'yeast'], filled: async (one) => fill(one, yeasty).raw, log: (line) => lines.push(line) })(reel, { id: 'bread' });
+    assert.deepEqual(reel, before, 'the reel it was given is left alone');
+    assert.deepEqual([swaps, adds.map(({ scene, name }) => [scene, name])], [[], [[0, 'yeast']]]);
+    const { things, moves } = raw.scenes[0].picture;
+    assert.deepEqual(things.slice(0, 2).map(({ id, spot, label }) => [id, spot, label]), [['you', 'left', 'You'], ['dough', 'right', 'Dough']]);
+    assert.deepEqual([things[2].is, things[2].spot, things[2].label], ['yeast', 'middle', 'Yeast']);
+    assert.deepEqual(moves.map((move) => [move.do, move.cue]), [['pulse', 'warm'], ['arrive', 'yeast'], ['glow', 'alive']], 'in its turn among what the line does');
+    assert.deepEqual(raw.scenes[1], (await filled(before)).scenes[1], 'the other scene as it was');
+    assert.match(lines[0], /0 pictures put right, 1 of 1 brought on \(scene 1: yeast\)/);
+  });
+
+  it('brings on only a thing the narrator names, one to a scene, and never what is there already, a person or a card of words', () => {
+    const asked = (add, reel = dough()) => addsIn({ adds: [add].flat() }, reel, KNOWN).map(({ name }) => name);
+    const yeast = { ...YEAST, use: 'yeast' };
+    assert.deepEqual(asked(yeast), ['yeast']);
+    assert.deepEqual(asked([yeast, { ...yeast, says: 'flour' }]), ['yeast'], 'one to a scene');
+    assert.deepEqual(asked({ ...yeast, says: 'Yeast is dead' }), [], 'words the narrator never says');
+    assert.deepEqual(asked({ ...yeast, says: 'it feeds' }), [], 'only hinted at');
+    assert.deepEqual(asked({ ...yeast, use: 'baker\'s yeast' }), [], 'no picture of it');
+    assert.deepEqual(asked({ ...yeast, scene: 9 }), []);
+    assert.deepEqual(asked({ scene: 1, says: 'The man', use: 'man' }, dough('The man kneads it.')), [], 'never a person');
+    assert.deepEqual(asked(yeast, dough(undefined, [{ id: 'bowl', is: 'title-belt', spot: 'left', label: 'Yeast and flour' }])), [], 'a label has it');
+    assert.deepEqual(asked({ scene: 3, says: 'that', use: 'yeast' }, boxer()), [], 'a card of words');
+    for (const nonsense of [null, 'yes', [null, 4, {}]]) assert.deepEqual(addsIn({ adds: nonsense }, dough(), KNOWN), []);
+  });
+
+  it('brings a thing on only where there is room, and what belongs in the sky up in it', async () => {
+    const brought = async (reel, add = { scene: 0, name: 'power-station', says: 'Yeast', label: null, up: false }) => broughtOn(await filled(reel), [add], filled);
+    const full = ['far-left', 'left', 'middle', 'right', 'far-right'].map((spot, i) => ({ id: `t${i}`, is: 'house', spot }));
+    const none = await brought(dough(undefined, full));
+    assert.deepEqual([none.made, none.raw], [[], await filled(dough(undefined, full))], 'no room: the reel as it was');
+    const busy = dough(undefined, undefined, ['Yeast', 'is', 'alive', 'and', 'feeds', 'flour'].map((cue) => ({ do: 'pulse', on: 'dough', cue })));
+    assert.deepEqual((await brought(busy)).made, [], 'no move to spare');
+    const walks = dough(undefined, undefined, [{ do: 'walk', who: 'you', to: 'middle', cue: 'alive' }]);
+    assert.ok((await brought(walks)).raw.scenes[0].picture.things.slice(2).every((thing) => thing.spot !== 'middle'), 'never where somebody walks to');
+    const cloud = await brought(dough('Clouds bring the rain.'), { scene: 0, name: 'power-station', says: 'Clouds', label: 'Clouds', up: true });
+    assert.equal(cloud.raw.scenes[0].picture.things.at(-1).up, true);
   });
 
   it('leaves the reel as it was when Claude finds nothing, fails or says nothing that can be read, and never throws', async () => {
