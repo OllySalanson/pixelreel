@@ -352,6 +352,13 @@ it, and up to six `moves` between them, each landing on the words the narrator s
 - A thing may have a `stain` (`wine`, `coffee`, `mud`, `mould` and so on: `STAINS`): a patch of
   it on the thing from the start. What is poured on something that soaks it up (a rug, a sofa, a
   shirt) stains it as it lands; anything else it runs down and off, as before.
+- One thing at a time, so there is one place to look, and nobody has to do anything to get it. What stood in the scene
+  before, in the same place and at the same spot, is there already and does not drop in again (`arrivals`); what is new
+  lands one thing after another, in time for the first move it is in (`landings`). A move that goes on (`pulse`, `wave`,
+  `flow`, `glow`, `rise`, `spin`, `beat`, `cheer`, and whatever is done `again`) rests when the next one begins, once it has
+  been seen for a moment, and the last of them goes on (`restsAt`); rain, a fire, a fight and an orbit go on as they were.
+  And what the last moves are not about steps back for three seconds: solid, still named, its colours part of the way to the
+  place's (`stepBack`). A move about nobody, such as rain, puts nobody back, and two within a second are taken together.
 - Held still (before Play, or for somebody whose device asks for less motion), a scene shows
   its finished picture. A fight, a meal and a pour are plain only part of the way through, so
   they are held there (`HELD` in `src/stage.js`, `px.still` in `src/kit.js`), whoever leaves or
