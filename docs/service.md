@@ -2753,9 +2753,16 @@ of a question asked in the UK, as all are its rules; never where the reel is hel
 the reels kept ready are not made again.
 
 Measured on 23 December 2026 on 21 reels that had their rules right, a few times each: before, the check spoiled one in 8 of 58 checks (it told somebody whose time to claim
-had run out that it might not have, and a new father that his statutory pay starts on day one); told the rules, in none of 81, the older cases above (paracetamol with ibuprofen, salami,
+had run out that it might not have, and a new father that his statutory pay starts on day one); told the rules, in none of 72, the older cases above (paracetamol with ibuprofen, salami,
 paternity leave) among them. Of 16 reels with a line known to be wrong it put right every one, twice each: a scam sent to Action Fraud, a tribunal at three months, savings at £85,000, council tax,
 overdraft fees, swollen lips. It read 33 ordinary reels that touch a rule only in passing, and no rule was put into one where it did not belong.
+
+The writer of a question that touches one is told it as well (`rulesLine`, `createWriter` in `service/writer.mjs`), in its request too: never with a page or a paper, whose reel says only
+what is there, nor with what was looked up. Measured the same day on 56 reels each way for 30 questions, 24 of them in words made up by a model that had not seen the rules, with Claude writing:
+28 told the rule as it is without the list, and 56 with it. Of 17 about a scam, 14 sent somebody to Action Fraud; none of 7 about food in pregnancy named both smoked fish and cured
+meats. Without it 13 of the 56 looked something up, which is dear, and with it 2. The writer named in `PIXELREEL_WRITER` is told the same words and was not measured. Letting the
+writer look every rule up instead cost about 0.65p a look-up by that writer's route and 5.9p by Claude's, which is where questions about health, money and law go, so nearly 1p a
+reel on hard questions about those; and it left the scams wrong, as the writer had no doubt to look up.
 
 - **What goes in.** Only a rule that a reel, or the check, was seen to get wrong, in few words, from the page of whoever makes it; with its dates in it ("on or after 1
   January 2027"), so that it is still right the day after it changes.

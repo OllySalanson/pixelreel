@@ -9,9 +9,11 @@ const RULES = [...RULES_NOW, ...RULES_WHEN];
 const PATIENCE_MS = 20_000;
 const plain = (words) => words.replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&(nbsp|#160|#xa0);/gi, ' ').replace(/&(rsquo|lsquo|apos|#39|#x27|#8217|#8216);/gi, "'").replace(/&pound;|&#163;/gi, '£').replace(/&[lr]dquo;|[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').toLowerCase();
 
+const read = (page) => fetch(page, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; official page check)', accept: 'text/html,application/xhtml+xml,*/*;q=0.5' }, signal: AbortSignal.timeout(PATIENCE_MS) });
+
 const came = await Promise.all(RULES.map(async ({ id = 'told to every reel', page, shows }) => {
   try {
-    const res = await fetch(page, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; official page check)', accept: 'text/html,application/xhtml+xml,*/*;q=0.5' }, signal: AbortSignal.timeout(PATIENCE_MS) });
+    const res = await read(page).catch(() => read(page));   // one slow answer is no page gone
     if (!res.ok) return `MEND ${id}: ${page} answered ${res.status}`;
     return plain(await res.text()).includes(plain(shows)) ? null : `MEND ${id}: ${page} no longer says "${shows}"`;
   } catch (err) {
