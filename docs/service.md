@@ -245,6 +245,13 @@ from its first sentence again after its second scene is sent back with the rest 
 Ember also hardly used contractions (14 in 25 reels, against 46 "it is" and "does not"), though the guide asks for
 words said aloud: the website's writer is now told to write as people talk, in contractions, in English.
 
+**A question about a thing that changes is shown one changing** (`stillness` in `service/depth.mjs`, 23 Dec 2026). Fingers
+were said to wrinkle and never did, and a chameleon turned into the chameleon it was. The guide now asks for
+the change in the scene that says why, and for a change of colour by each colour ("green banana" into "brown banana", which the
+bank draws from the one picture: [bank.md](bank.md)). A reel that answers such a question (`asksOfChange`: "go brown", "turn into",
+"become a frog", "wrinkly", "rust") and shows no change goes back once with the rest of what wastes time, and never
+for that alone twice. A change into the same thing counts for nothing. Of 1,182 titles and questions 14 are of this kind.
+
 ### Ready-made things to ask for
 
 The connector also offers four prompts (`service/prompts.mjs`), which Claude lists in its own
@@ -870,6 +877,12 @@ was; a kept-ready reel handed out is from a question and says what it taught whe
 was made after this. Each is kept in the reel's status (`taught`, `from`). The end says all of
 it where it fits in the room the reel's words keep, else what it taught with "Your answer:",
 else what it taught, else where it is from, so nothing under the picture moves.
+
+**What it was asked for and cannot do yet is said under the reel**, to whoever made it only (23 Dec 2026). A picture given is read,
+never shown, so a shop that clipped its logo on and typed "Use my logo" had a good reel with no logo and no word of it, and
+pressed again. Where a few words ask for their own logo in the reel (`cannotDo` in `service/try.mjs`, a rule, asking Claude nothing;
+never where they ask about a logo, nor in writing pasted in), its status keeps `cannot: 'logo'`, and its page says "Your logo is not in
+it. Logos cannot go in yet.", the first line under the reel, from the moment it is asked for (`watch.js`).
 
 | Setting | Default | |
 | --- | --- | --- |
@@ -2276,7 +2289,8 @@ emails are `days/<YYYY-MM-DD>`. Sign-in emails go through Resend and come first 
 may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
-line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`).
+line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
+have gone, or a connection's, the panel sends people to Google's button only where there is one, else to come back tomorrow (`noMoreToday`).
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
 as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's

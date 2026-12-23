@@ -371,6 +371,19 @@ export function whereOf(headers = {}) {
   return { place: guessPlace({ zone, languages }), zone };
 }
 
+const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|with|want|like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this|their)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b/i;
+const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|did|should)\b|\bhow\s+to\b/i;
+
+/**
+ * What the notes of `source` ask for that no reel can do yet, for its page to say to whoever made it: 'logo', their own logo in it,
+ * or null. A picture is read and never shown, so a shop's reel came back with no logo and no word of it, and its owner pressed again,
+ * spending another of their reels (free-to-paying F8, 23 Dec 2026). Never of what is said about a logo ("why is the logo an apple"), nor of writing pasted in.
+ */
+export function cannotDo(source) {
+  const asked = (source.notes ?? []).filter((note) => fewWords(note)).flatMap((note) => note.split(/(?<=[.?!])\s+|\n/));
+  return asked.some((words) => LOGO.test(words) && !ASKS_ABOUT.test(words)) ? 'logo' : null;
+}
+
 /** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
 export const oneQuestion = (source) => source.kind === 'notes' && source.notes.length === 1 && !source.file && !source.language;
 

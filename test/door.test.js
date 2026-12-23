@@ -1607,11 +1607,26 @@ describe('sign-in emails while Resend has trouble', () => {
     assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 200);
   });
 
+  // launch hunt F8, 23 Dec 2026: on a day of 110 sign-ups the last ten were sent to "Continue with Google", which was not on the page
+  it('sends nobody to Google\'s button where there is none, once the day\'s emails have gone', async () => {
+    const { take: takes } = budget, ask = async (from) => said(await post('/account/email', { email: 'late@example.org' }, from));
+    budget.take = async () => null;
+    try {
+      assert.ok(!door.google, 'this one offers no Google');
+      assert.deepEqual(await ask('203.0.113.14'), [422, { error: 'No more sign-in emails today. Come back tomorrow.' }]);
+      door.google = {};
+      assert.deepEqual(await ask('203.0.113.15'), [422, { error: 'No more sign-in emails today. Continue with Google.' }]);
+    } finally {
+      door.google = null;
+      budget.take = takes;
+    }
+  });
+
   it('says when a connection has asked for too many, in words that do not blame the address', async () => {
     const from = '203.0.113.13';
     answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
     for (let i = 0; i < 20; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
-    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: EMAIL_SAYS.fromHere }]);
+    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Too many sign-in emails from here today. Come back tomorrow.' }]);
     assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
   });
 });
