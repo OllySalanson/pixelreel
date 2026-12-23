@@ -151,6 +151,10 @@ async function hears() {
   await until(() => /Back as it was/.test(document.querySelector('.reel-change-says').textContent));
   await page.waitForTimeout(1200);
   await shot('put-back');
+  const playing = () => page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'));
+  const first = await playing(); await page.keyboard.press('k'); await page.waitForTimeout(400); const then = await playing();
+  await page.keyboard.press('k'); await page.waitForTimeout(400);
+  console.log(`the reel's own key K, once it is done: ${first} ${then} ${await playing()}, and its picture ${await page.evaluate(() => (document.querySelector('.reel canvas').inert ? 'STILL HELD' : 'let go'))}`);
   await context.close();
 }
 
