@@ -2816,8 +2816,8 @@ reel on hard questions about those; and it left the scams wrong, as the writer h
 **An emergency, before any reel.** A writer judges what somebody typed (below), but only where there is a reel to write. So the browser looks at
 the words too (`urgentIn` in `site/js/urgent.js`), by plain rules for the same NHS signs, as somebody stops typing and at the press: before any
 limit, on a full day, a paused site or with no internet, and free. It says to call 999 or go to A&E in the box, and over the reel on its own page,
-with the visitor's own country's number where that is certain. It never stops a reel or puts one off, and the sign-up panel never opens over it
-until the next press. Nothing typed is kept, sent or counted for it: the reel's page is told only the reel's id and the kind, in the tab's own
+with the visitor's own country's number where that is certain. It never stops a reel or puts one off, and the sign-up panel, which covers
+a phone, opens over it only once the same words are pressed again. Nothing typed is kept, sent or counted for it: the reel's page is told only the reel's id and the kind, in the tab's own
 storage. Where somebody is ill or hurt and the rules cannot tell how badly, a gentler line comes only once no reel can be made, as no writer will
 look. The rules are English only.
 

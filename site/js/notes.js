@@ -613,7 +613,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
   // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
   const urgent = document.getElementById('mynotes-urgent');
-  let unmade = false, looking = null, told = null;
+  let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
   function lookNow() {
     clearTimeout(looking);
     looking = null;
@@ -991,7 +991,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   async function makeFrom(notes, clip = null, how = 'button') {
     busy = true;
     settle();
-    const seen = Boolean(told), kind = lookNow();   // `seen`: the line was up before this press
+    const kind = lookNow();
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     says.textContent = 'One moment.';
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
@@ -1037,8 +1037,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
-      // (but never over an emergency that has only just been said: the next press opens it)
-      const covered = err.signUp && (seen || !told || told === 'unsure');
+      // (but not over an emergency, which on a phone it would cover whole, until the same words are pressed again)
+      const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
+      pressedOver = box.value;
       if (covered) door?.signUp(err.message, { from: make });
       settle();
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
