@@ -7023,8 +7023,8 @@ const CALM = { ink: 0.86, bits: 0.72, flat: 0.25, low: 0.12, pale: 0.12 };
 
 /** A piece this big, in cells, is no detail; how far round a piece counts as round it, in cells; and how unlike its own a colour may be and still count half. */
 const BIG = 140, REACH = 4, ALIKE = 60;
-/** An outline is a line of a colour darker than this, of 255, and this much darker than the place it is in. */
-const DARK = { under: 60, by: 30 };
+/** An outline is a line of a colour darker than this, of 255, and this much darker than the place it is in; and a dark piece smaller than so many cells is a knot in one, where a bigger one, such as a window at night, is a piece like any other. */
+const DARK = { under: 60, by: 30 }, KNOT = 45;
 /** The colour a pale place is paler towards. */
 const PALEST = 244;
 /** What stands in a place and has no outline (somebody's trousers) must not be lost in it: a place with more than this `share` of what is behind it this `near` it, of 255, is made paler, or a dark one darker, all of it alike, by the least of these that will do. */
@@ -7088,7 +7088,7 @@ function calmed({ w, h, cells, colours }, { unit = 1, ground = h, worn = [], how
     const size = starts[i + 1] - starts[i];
     let solids = 0;
     for (let s = starts[i]; s < starts[i + 1]; s++) solids += solid[order[s]];
-    const all = solids < size * 0.4 || size < (BIG / 2) * unit ** 2;
+    const all = solids < size * 0.4 || size < KNOT * unit ** 2;
     for (let s = starts[i]; s < starts[i + 1]; s++) if (all || !drawn[order[s]]) ink[order[s]] = 1;
   }
   const isLine = new Uint8Array(pieces), quiet = new Float32Array(pieces * 3), sum = [0, 0, 0];
