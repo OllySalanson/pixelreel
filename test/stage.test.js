@@ -569,9 +569,28 @@ describe('what happens on a stage: the events', () => {
       assert.ok(seen(reel(move), 1, 4).every((now) => now.length), `${said} is there as soon as it is said`);
     }
 
-    const two = reel(count(100, 1, { before: '£' }), count(110, 3, { before: '£' }));
-    assert.deepEqual([only(two, 1, 3), only(two, 3, 6)], [['£100'], ['£110']], 'the next takes the place of the last');
-    assert.ok(seen(two, 3, 6).every((now) => now.length === 1), 'one number at a time, never the old one under the new');
+  });
+
+  it('goes straight from the number a thing showed to its next, up or down, in the same scene or a later one', () => {
+    // programmers F7, 23 Dec 2026: a balance of £100 going to £110 ran through £0, £37 and £102, "like the bug" the reel was about
+    const balance = { id: 'balance', is: 'bank', label: 'Balance', spot: 'middle' };
+    const scene = (things, moves) => ({ title: 'T', caption: 'C', say: 'It moves.', picture: { type: 'stage', place: 'plain', things, moves } });
+    const to = (n, at, rest = {}) => ({ do: 'count', on: 'balance', to: n, before: '£', at, ...rest });
+    const shown = (reel, i, t) => { const g = fakeContext(); reel.scenes[i].draw(t, createKit(g)); return [...new Set(g.texts.map((tx) => tx.str).filter((s) => /\d/.test(s)))]; };
+    // every number shown in scene `i`, from one moment to another, in order, with how many were there at once at most
+    const run = (reel, i, from, until) => {
+      const all = Array.from({ length: Math.round((until - from) * 20) }, (_, k) => shown(reel, i, from + k / 20));
+      return [all.flat().filter((said, k, list) => said !== list[k - 1]), Math.max(...all.map((said) => said.length)), Math.min(...all.map((said) => said.length))];
+    };
+
+    const one = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(110, 3), to(60, 5)])] });
+    assert.deepEqual(run(one, 0, 1, 8), [['£100', '£110', '£60'], 1, 1], 'one at a time, never the old one under the new, and never none');
+
+    const over = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1)]), scene([balance], [{ do: 'pulse', on: 'balance' }]), scene([balance], [to(110, 1), to(60, 3)])] });
+    for (const i of [2, 0, 2]) assert.deepEqual(run(over, i, 0, 6)[0], i ? ['£110', '£60'] : ['£100'], 'however the scenes are gone through');
+
+    const others = normalizeReel({ title: 'R', scenes: [scene([balance], [to(100, 1), to(30, 3, { before: '', after: ' days' })]), scene([{ ...balance, label: 'Rent' }], [to(110, 1)])] });
+    assert.deepEqual([run(others, 0, 0, 6)[0], run(others, 1, 0, 4)[0]], [['£100', '30 days'], ['£110']], 'as does a number of something else');
   });
 
   it('puts a count or a meter beside a thing up in the sky with no room above it, never over it', () => {
