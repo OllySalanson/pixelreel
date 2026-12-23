@@ -20,7 +20,7 @@ import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
 
@@ -184,6 +184,7 @@ async function handleReel(req, res, id, rest, context) {
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
     // a reel that looked something up on the web: the day, and the pages it took its facts from, for its page to say (watch.js)
     if (status.checked) play.checked = status.checked;
+    if (status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
@@ -495,7 +496,7 @@ async function handleTry(req, res, context) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      owned: true, from, made, language: source.language, narrator: source.narrator, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      owned: true, from, made, language: source.language, narrator: source.narrator, cannot: cannotDo(source), ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     notWritten?.();
@@ -724,7 +725,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
-      onPadded: (padded) => log(`try: ${id} sent back for time it wastes: ${problemsInShort(padded)}`),
+      onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
       onHandOver: ({ model, why, to }) => {
         log(`try: ${id} handed from ${model} to ${to}: ${why}`);

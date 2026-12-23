@@ -574,7 +574,7 @@ export const TRY_ONE = [
  * on a phone). Every ready reel was watched, a picture of each scene, and they stand by what was seen (23 Dec 2026): first
  * those whose pictures show the answer, down to the phone that knows which way is up, mixed so that each four are of
  * different kinds (animals, the body, tech, an everyday mystery, food, space and weather, the home, money or how to do
- * something); then the fair ones; and last the weak. Each is made ready by npm run ready -- make, after a deploy, and its
+ * something); then the fair ones. Each is made ready by npm run ready -- make, after a deploy, and its
  * reel looked over: one whose words are wrong is taken off the list rather than offered (18 Dec 2026, eleven), and its kept
  * reel is then given to nobody. One whose pictures miss its answer goes to TRY_KEPT.
  */
@@ -601,21 +601,21 @@ export const TRY_MORE = [
   'Why do you jolt awake as you fall asleep?', 'Why does the Tower of Pisa lean?', 'How does the Moon move the sea?', 'How do ants all find your picnic?',
   'Why do wheels spin backwards in films?', 'How does a toilet flush with no power?', 'Why do dreams vanish when you wake up?', 'Why do cut apples go brown?',
   'Why do zebras have stripes?', 'Why does time speed up as you get older?', 'Why is February so short?', 'Why does cling film cling?',
-  'How do you stop a door squeaking?', 'Why do cats knead blankets?', 'Why does the Moon follow your car?', 'Why is the other queue always faster?',
-  'How do birds sleep without falling off?', "Why aren't keyboards in ABC order?", "Why don't clouds fall out of the sky?", 'How does a train steer round a bend?',
-  'Why can you see the Moon in the daytime?', 'How does a barcode know the price?', 'Why do golf balls have dimples?', 'Why do cats always land on their feet?',
-  "Why doesn't glue stick to its own bottle?", 'How did sailors steer by the stars?', 'How did they move the pyramid stones?', 'Why is snow white when water is clear?',
-  'Why do sunsets turn red?'
+  'How do you stop a door squeaking?'
 ];
 
 /**
  * Things to try that are not offered on the home page, as the pictures of their reels work against their answers: penguins on
- * ice in sunshine, a chameleon that never changes colour (23 Dec 2026). Their reels are true and stay ready, so whoever asks
- * one is still given it at once and at no cost. One made again and good goes back to TRY_MORE.
+ * ice in sunshine, a chameleon that never changes colour, a barcode reel with no barcode in it (23 Dec 2026). Their reels are
+ * true and stay ready, so whoever asks one is still given it at once and at no cost. One made again and good goes back to TRY_MORE.
  */
 export const TRY_KEPT = [
   'How do chameleons change colour?', 'Why do phones die faster in the cold?', 'Why does toast land butter side down?', "Why don't penguins' feet freeze?",
-  'Why do fingers go wrinkly in the bath?', 'Why do radiators go under the window?', 'How did they keep ice before freezers?', 'Why does thunder come after lightning?'
+  'Why do fingers go wrinkly in the bath?', 'Why do radiators go under the window?', 'How did they keep ice before freezers?', 'Why does thunder come after lightning?',
+  'Why do cats knead blankets?', 'Why does the Moon follow your car?', 'Why is the other queue always faster?', 'How do birds sleep without falling off?',
+  "Why aren't keyboards in ABC order?", "Why don't clouds fall out of the sky?", 'How does a train steer round a bend?', 'Why can you see the Moon in the daytime?',
+  'How does a barcode know the price?', 'Why do golf balls have dimples?', 'Why do cats always land on their feet?', "Why doesn't glue stick to its own bottle?",
+  'How did sailors steer by the stars?', 'How did they move the pyramid stones?', 'Why is snow white when water is clear?', 'Why do sunsets turn red?'
 ];
 
 /**
@@ -845,7 +845,8 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
-  </form>${door ? `
+  </form>
+  <div class="urgent" id="mynotes-urgent" role="alert" hidden></div>${door ? `
   <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `
   <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
