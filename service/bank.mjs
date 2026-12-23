@@ -17,7 +17,7 @@ import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, STAGE_MAX, weatherOf } from '../src/stage.js';
+import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, weatherOf } from '../src/stage.js';
 import { houseIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { movesInRoom, placeInWeather } from './weather.mjs';
@@ -486,7 +486,7 @@ export function bankPlaces(dir = BANK_DIR) {
  * places group, PLACE_GROUP) are looked up apart from its things, each by words of their own:
  * a stage stands in a place, and a thing stands on it.
  *   find(wanted)   the picture for a name as someone wrote it ("Honey jar", "tea bags", "teabag"),
- *                  as { name, says, rows, colours? }, or null. Never a near thing: a bee or nothing.
+ *                  as { name, says, rows, colours?, group? }, or null. Never a near thing: a bee or nothing.
  *                  It is for names the player does not draw itself (builtIn): ask the player first.
  *   filedAs(key)   whether a picture of a thing is filed under one of keysOf's keys, as written
  *   barredAs(key)  whether one of keysOf's keys is, as written, words with two meanings
@@ -539,7 +539,7 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
     }
     return null;
   };
-  const handed = (picture) => ({ name: picture.name, says: picture.says, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) });
+  const handed = (picture) => ({ name: picture.name, says: picture.says, rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}), ...(picture.group ? { group: picture.group } : {}) });
   /** The picture of kind `kind` ('thing' or 'place') that `wanted` names, by its own name or words, or by what the lists call it. */
   const lookUp = (wanted, kind) => {
     const byKey = keys[kind];
@@ -930,9 +930,24 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
         if (says && move.label === undefined && says.split('-').length <= STAGE_MAX.label) move.label = asLabel(says);
       }
     }
+    // the bank's animals and vehicles face left, so one that walks to the right is turned round: a bee flew in backwards
+    for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
   }
   if (found.length || missing.length) raw.drawings = drawings;
   return { raw, found, missing, unplaced, narrowed };
+}
+
+/** The groups of the bank whose pictures have a front, drawn facing left. */
+const FACES_LEFT = new Set(['animals-land', 'animals-air-water', 'vehicles']);
+
+/** Whether any walk of `thing` takes it to the right of where it then is. */
+function goesRight(thing, moves) {
+  let at = SPOTS[thing.spot];
+  return moves.filter((move) => move?.do === 'walk' && move.who === thing.id).some((move) => {
+    const from = at;
+    at = SPOTS[move.to];
+    return at > from;
+  });
 }
 
 /**

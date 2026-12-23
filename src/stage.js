@@ -718,15 +718,20 @@ function whereItIs(th) {
   return { ...th, x, cy, w, h, top: cy - h / 2 };
 }
 
-/** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or walking left. */
-const isFlipped = (th) => th.turned ?? (th.flip === true || th.facing === -1);
+/** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or its walk. */
+const isFlipped = (th) => th.turned ?? th.flip === true;
+
+/** The player's own things that go somewhere front first: each is drawn facing right. */
+const GOES = new Set(['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike']);
+
+/** Whether the reel brings the picture of thing `th` itself, which then faces left, as every animal and vehicle in the bank does. */
+const isBrought = (th, drawn) => th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is);
 
 /**
- * Whether thing `th` is drawn the other way round to face `other`: a picture the reel brings is of
- * something that faces left, as every creature in the bank does, and the player's own (a car, a van)
- * faces right. Nothing for a person, who faces us.
+ * Whether thing `th` is drawn the other way round to face `other`: a picture the reel brings faces
+ * left (isBrought), and the player's own (a car, a van) right. Nothing for a person, who faces us.
  */
-const turnedTo = (th, other, drawn) => (isSomeone(th) || other.x === th.x ? undefined : (th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is)) === other.x > th.x);
+const turnedTo = (th, other, drawn) => (isSomeone(th) || other.x === th.x ? undefined : isBrought(th, drawn) === other.x > th.x);
 
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
 const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
@@ -777,7 +782,9 @@ function layout(t, p, times, drawn, still = false) {
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
-      if (to < th.x && th.walking) th.facing = -1;
+      // on the way left, what has a front of its own turns to face it, and nothing else is turned round: a 2 from the bank
+      // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
+      if (to < th.x && th.walking) th.flip = !isBrought(th, drawn) && (th.flip === true || isSomeone(th) || GOES.has(th.is));
     }
     if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, into: m.to });
     if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
