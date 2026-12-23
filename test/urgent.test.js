@@ -88,3 +88,30 @@ describe('what is said of an emergency', () => {
     assert.equal(kept.size, 0);
   });
 });
+
+// The box and the reel's page wake only in a browser (docs/service.md), so these hold how the line is joined to them
+describe('where the line is said', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const notes = read('site/js/notes.js'), watch = read('site/js/watch.js'), page = read('site/pages/reel.html');
+
+  it('looks at the press before the service is asked for anything, and at words as they are typed', () => {
+    const press = notes.slice(notes.indexOf('async function makeFrom('));
+    assert.ok(press.indexOf('lookNow()') > 0 && press.indexOf('lookNow()') < press.indexOf('await throughDoor('), 'so a full day, a paused site and no internet make no difference');
+    assert.match(notes, /else \{ clearTimeout\(looking\); looking = setTimeout\(lookNow, URGENT_MS\); \}/);
+  });
+
+  it('never has the account panel open over a line only just said', () => {
+    assert.match(notes, /const covered = err\.signUp && \(seen \|\| !told \|\| told === 'unsure'\);\n {6}if \(covered\) door\?\.signUp\(/);
+  });
+
+  it('is over the reel on its own page too, and never stops one', () => {
+    assert.match(page, /<div class="urgent" id="watch-urgent" role="alert" hidden><\/div>\n {4}<div class="watch-pair">/);
+    assert.match(watch, /urgentOf\(sessionStorage, id\)/);
+    assert.doesNotMatch(notes, /if \((?:kind|told)\) return/);
+  });
+
+  it('counts and sends nothing of it', () => {
+    assert.doesNotMatch(read('site/js/urgent.js'), /fetch\(|count\(|console\./);
+    for (const step of notes.match(/\bstep\([^\n]*/g)) assert.doesNotMatch(step, /told|urgent/, step);
+  });
+});
