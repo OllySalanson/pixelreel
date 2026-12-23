@@ -70,21 +70,22 @@ const sizeSays = (bytes) => `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
 
 /** Who wrote, as an inbox shows them, though the email now comes from hello@: "Jo Bloggs (jo@shop.example)". */
 function nameOf(from, address) {
-  const said = /^\s*"?([^"<]*?)"?\s*</.exec(String(from ?? ''))?.[1] ?? '';
+  const said = /^\s*"?([^"<]*?)"?\s*</.exec(String(from ?? '').slice(0, 500))?.[1] ?? '';
   const name = said.includes('=?') ? '' : oneLine(said.replace(/[<>"\\]/g, ''), 80);   // one still written in code is left out
   return name && name.toLowerCase() !== address ? `${name} (${address})` : address;
 }
 
 /**
  * The email to send on: `mail` as Resend keeps it, with `files` ({ filename, content (base64), content_type, content_id }) and `left`, those too
- * big to send ({ filename, size }), from `address` to `to`. A reply goes to whoever wrote, and keeps to the same thread for them.
+ * big to send ({ filename, size }), from `address` to `to`. `last` is how many they have sent today, where no more will be passed on. A reply goes to whoever wrote, and keeps to the same thread for them.
  */
-export function passedOn(mail, { address, to, files = [], left = [] }) {
+export function passedOn(mail, { address, to, files = [], left = [], last = 0 }) {
   const head = mail.headers ?? {}, from = addressIn(mail.from) ?? addressIn(head.from) ?? 'somebody with no address';
   const back = listOf(mail.reply_to).map(addressIn).filter((one) => one && one !== address);
   const notes = [
     mail.authentication?.dmarc === 'fail' ? 'Take care: this may not be from who it says it is.' : null,
-    ...left.map(({ filename, size }) => `Too big to pass on: ${oneLine(filename, 120) || 'a file'} (${sizeSays(size)}). Resend keeps it for 30 days.`)
+    ...left.map(({ filename, size }) => `Too big to pass on: ${oneLine(filename, 120) || 'a file'} (${sizeSays(size)}). It is at Resend, under Emails, Receiving.`),
+    last ? `That is ${last} from them today. Any more will be at Resend, under Emails, Receiving.` : null
   ].filter(Boolean);
   const html = typeof mail.html === 'string' && mail.html.trim() ? mail.html : null, text = typeof mail.text === 'string' ? mail.text : '';
   const above = notes.map((note) => `<p><strong>${escaped(note)}</strong></p>`).join('');
@@ -110,6 +111,7 @@ export function createHello({ key, hook, to, address, most = HELLO_MOST, counter
   const day = new DayCap({ perDay: most.day, counter: counters('hello'), now }), each = new EachDay({ perDay: most.each, counter: counters('hello-each'), now });
   const under = new Map();   // each email told of, by its id at Resend, and what is coming of it: told of again, it is not begun again
   const site = address.slice(address.indexOf('@'));
+  const letIn = new Set();     // those let in by the two counts: one that could not be sent and is tried again is not counted again
   const tellCount = () => counted().catch(() => {});   // the day's budget out of reach stops no email
 
   /** Asks Resend for `path`, or sends it `body`. What it throws says the status and no more, as an answer may repeat an address. */
@@ -160,14 +162,17 @@ export function createHello({ key, hook, to, address, most = HELLO_MOST, counter
     if (from?.endsWith(site)) return no('it says it is from this site, so it would go round');
     const mail = await ask(`/emails/receiving/${id}?html_format=cid`);
     if (Object.keys(mail.headers ?? {}).some((name) => name.toLowerCase() === ROUND)) return no('it has been passed on once already');
-    if (!each.take(from ?? 'nobody')) return no(`${most.each} from the same address today already`);
-    if (!day.take()) {
+    const who = from ?? 'nobody';
+    if (!letIn.has(id) && !each.take(who)) return no(`${most.each} from the same address today already`);
+    if (!letIn.has(id) && !day.take()) {
       // said once a day, so that a flood is known of and is not itself passed on
-      await ask('/emails', { from: `Pixel Reel <${address}>`, to: [to], subject: `More than ${most.day} emails to ${address} today`, text: `${most.day} have been passed on to you today, and no more will be until tomorrow. The rest are at Resend, under Emails, Receiving, for 30 days: https://resend.com/emails/receiving` }, `full-${new Date(now()).toISOString().slice(0, 10)}`);
+      await ask('/emails', { from: `Pixel Reel <${address}>`, to: [to], subject: `More than ${most.day} emails to ${address} today`, text: `${most.day} have been passed on to you today, and no more will be until tomorrow. The rest are at Resend, under Emails, Receiving: https://resend.com/emails/receiving` }, `full-${new Date(now()).toISOString().slice(0, 10)}`);
       return no(`${most.day} passed on today already`);
     }
+    letIn.add(id);
     const { files, left } = listOf(mail.attachments).length ? await filesOf(id) : { files: [], left: [] };
-    await ask('/emails', passedOn(mail, { address, to, files, left }), id);
+    await ask('/emails', passedOn(mail, { address, to, files, left, last: each.room(who) ? 0 : most.each }), id);
+    letIn.delete(id);
     await tellCount();
     log(`hello: an email was passed on${files.length ? `, with ${files.length} file${files.length === 1 ? '' : 's'}` : ''}${left.length ? `, ${left.length} too big to send` : ''}`);
   }

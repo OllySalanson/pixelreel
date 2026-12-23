@@ -245,10 +245,18 @@ export class EachDay {
   }
 
   take(caller) {
-    const at = this.now(), key = isIP(String(caller ?? '')) ? connectionOf(caller) : String(caller ?? '');
-    if (this.counter.since(dayStart(at) - 1, key) >= allowed(this.perDay, this.counter)) return false;
-    this.counter.add(key, at);
+    if (!this.room(caller)) return false;
+    this.counter.add(this.#key(caller), this.now());
     return true;
+  }
+
+  /** Whether take(caller) would be true, counting nothing. */
+  room(caller) {
+    return this.counter.since(dayStart(this.now()) - 1, this.#key(caller)) < allowed(this.perDay, this.counter);
+  }
+
+  #key(caller) {
+    return isIP(String(caller ?? '')) ? connectionOf(caller) : String(caller ?? '');
   }
 }
 

@@ -2434,11 +2434,11 @@ fetches the email, and sends it on whole:
 
 - **From** hello@, in the name of whoever wrote ("Jo Bloggs (jo@shop.example)"). **A reply goes to them**, or where they asked for
   replies, and stays in their thread.
-- **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and Resend keeps it for 30 days.
+- **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
 - **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
 - **Only hello@.** Anything else written to the domain is not even fetched.
 - **It cannot go round.** One already passed on, or that says it is from this site, goes no further.
-- **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more. Resend counts what
+- **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more; the last of the 5 says so too. Resend counts what
   arrives in its free 100 a day as well as what is sent, so each one passed on counts twice, and signing in needs those.
 - **None is lost or sent twice.** Until one has gone, Resend is told so, and tells of it again for a day. Resend is given the same
   key for it each time (`Idempotency-Key`).

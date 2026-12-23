@@ -20,13 +20,13 @@ const signed = (body, { at = NOW / 1000, id = 'msg_1', hook = HOOK } = {}) => ({
 });
 
 describe('email to hello@', () => {
-  let kept, sent, asked, said, fail, server, hello, clock;
+  let kept, sent, asked, said, fail, sending, server, hello, clock;
   /** Resend, as its documentation has it: `kept` is each email it holds, by id, with its files. */
   const fetch = async (url, init = {}) => {
     asked.push(`${init.method ?? 'GET'} ${url}`);
     if (url.startsWith('https://files.example/')) return new Response(Buffer.alloc(Number(url.split('/').pop()), 7));
     assert.equal(init.headers.authorization, 'Bearer re_made_up');
-    if (fail) { const status = fail; return Response.json({ message: 'keeper@inbox.example is not allowed' }, { status }); }
+    if (fail && (!sending || init.method === 'POST')) { const status = fail; return Response.json({ message: 'keeper@inbox.example is not allowed' }, { status }); }
     if (init.method === 'POST') {
       const id = init.headers['idempotency-key'];
       if (!sent.some((one) => one.id === id)) sent.push({ id, ...JSON.parse(init.body) });
@@ -42,7 +42,7 @@ describe('email to hello@', () => {
     server = createService({ reels: new Reels({ store: new DiskStore(folder) }), baseUrl: 'https://reels.example', hello, log: (line) => said.push(line) });
     await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
   };
-  beforeEach(async () => { kept = new Map(); sent = []; asked = []; said = []; fail = 0; clock = NOW; await start(); });
+  beforeEach(async () => { kept = new Map(); sent = []; asked = []; said = []; fail = 0; sending = false; clock = NOW; await start(); });
   after(() => { server?.close(); server?.closeAllConnections(); });
 
   let ids = 0;
@@ -70,7 +70,7 @@ describe('email to hello@', () => {
     const attachments = [{ filename: 'film.mov', size: FILES_MOST + 1, content_type: 'video/quicktime' }, { filename: 'logo.png', size: 1200, content_type: 'image/png', content_id: '<logo>' }, { filename: 'letter.pdf', size: 3000, content_type: 'application/pdf' }];
     assert.equal(await arrives({ html: '<p>Here</p><img src="cid:logo">', attachments }), 200);
     assert.deepEqual(sent[0].attachments.map(({ content, ...rest }) => ({ ...rest, size: Buffer.from(content, 'base64').length })), [{ filename: 'logo.png', content_type: 'image/png', content_id: 'logo', size: 1200 }, { filename: 'letter.pdf', content_type: 'application/pdf', size: 3000 }]);
-    assert.match(sent[0].text, /^Too big to pass on: film\.mov \(25 MB\)\. Resend keeps it for 30 days\./);
+    assert.match(sent[0].text, /^Too big to pass on: film\.mov \(25 MB\)\. It is at Resend, under Emails, Receiving\./);
     assert.match(sent[0].html, /^<p><strong>Too big to pass on: film\.mov/);
     assert.deepEqual(said, ['hello: an email was passed on, with 2 files, 1 too big to send']);
   });
@@ -115,9 +115,14 @@ describe('email to hello@', () => {
     fail = 0;
     assert.equal(await arrives({ id: 'later' }), 200);
     assert.equal(sent.length, 2);
+    [fail, sending] = [503, true];   // it can be fetched, and not sent
+    for (let i = 0; i < 8; i++) assert.equal(await arrives({ id: 'long-trouble', from: 'kim@shop.example' }), 503);
+    fail = 0;
+    assert.equal(await arrives({ id: 'long-trouble', from: 'kim@shop.example' }), 200);
+    assert.equal(sent.length, 3, 'however often it was tried, it is one of the day\'s five');
     await start();   // and by a copy of the service that knows nothing of it
     assert.equal(await arrives({ id: 'later' }), 200);
-    assert.equal(sent.length, 2, 'Resend is given the same key for it');
+    assert.equal(sent.length, 3, 'Resend is given the same key for it');
   });
 
   it('is told of again while a slow one is still on its way, and is not begun twice', async () => {
@@ -136,6 +141,7 @@ describe('email to hello@', () => {
     await start({ most: { day: 4, each: 2 }, counted: async () => { counted++; throw new Error('out of reach'); } });
     for (let i = 0; i < 4; i++) await arrives();
     assert.equal(sent.length, 2);
+    assert.deepEqual(sent.map((one) => one.text.split('\n')[0]), ['Can I use it at school?', 'That is 2 from them today. Any more will be at Resend, under Emails, Receiving.']);
     for (const who of ['a', 'b', 'c', 'd']) await arrives({ from: `${who}@shop.example` });
     assert.deepEqual(sent.map((one) => one.subject), ['A question', 'A question', 'A question', 'A question', 'More than 4 emails to hello@reels.example today']);
     assert.equal(counted, 12, 'the day is told of each that arrived and each sent on, and its being out of reach stops none');
