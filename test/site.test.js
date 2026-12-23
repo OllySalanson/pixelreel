@@ -2483,6 +2483,18 @@ describe('a reel that fills the screen', () => {
     assert.match(side, /\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(30%, 1fr\) auto;/);
   });
 
+  it('has words that grow with the screen, for the back row of a class, never smaller than on the page', () => {
+    // strangers I5, 23 Dec 2026: on a board of 1920 x 1080 the picture filled it and the words under it stayed at 22 pixels
+    const px = (rule, { w, h, rem = 16 }) => {
+      const [, base, tall, wide] = /font-size: max\(([\d.]+)rem, min\(([\d.]+)vh, ([\d.]+)vw\)\)/.exec(rule);
+      return Math.round(Math.max(base * rem, Math.min(tall * h / 100, wide * w / 100)));
+    };
+    const words = /\n\.reel\.is-full \.reel-words \{[^}]*\}/.exec(css)[0], whole = /\n\.reel\.is-full\.all-words \.reel-words \{[^}]*\}/.exec(css)[0];
+    assert.deepEqual([{ w: 1920, h: 1080 }, { w: 1280, h: 720 }, { w: 390, h: 844 }, { w: 768, h: 1024 }, { w: 390, h: 844, rem: 20.8 }].map((screen) => px(words, screen)), [48, 32, 22, 22, 29], 'a board, a laptop, a phone, a tablet stood up, and the biggest letters on a phone');
+    assert.ok(px(whole, { w: 1920, h: 1080 }) < 36, 'all of a scene\'s words by less');
+    assert.ok(css.indexOf(words) < css.indexOf('.reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem;'), 'and a phone on its side keeps its own, which comes after');
+  });
+
   it('leaves the words beside the keys, on a phone on its side, at least 30 in every 100 of the width, the keys two by two where four do not fit what is left', () => {
     // round P11 on a phone, Maureen: in the biggest OpenDyslexic spaced widest, four keys in a row took 593 of 740 pixels, and
     // left the words 106, out of which a word ran into Back (33 at 667 x 375), and the picture 184 x 103
