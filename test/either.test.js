@@ -795,13 +795,13 @@ describe('over HTTP', () => {
     writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
   };
   /** The service with `writer`, and how to ask it for a reel (`body` as the box sends it) and read whether one can be asked for, as the box does as it comes. */
-  const serving = async (writer, name, log) => {
-    const reels = new Reels({ store: new DiskStore(join(tmp, name)), record, video: async () => {} });
+  const serving = async (writer, name, log, { languages = [] } = {}) => {
+    const reels = new Reels({ store: new DiskStore(join(tmp, name)), record, video: async () => {}, languages });
     const server = createService({ reels, baseUrl: 'https://reels.example', writer, log });
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     const local = `http://127.0.0.1:${server.address().port}`;
-    const ask = async (body) => {
-      const res = await globalThis.fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify(body) });
+    const ask = async (body, headers = {}) => {
+      const res = await globalThis.fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', ...headers }, body: JSON.stringify(body) });
       const answer = await res.json();
       await server.written();
       await reels.idle();
@@ -859,6 +859,35 @@ describe('over HTTP', () => {
       assert.deepEqual([second.play.state, second.play.error], ['failed', AWAY_SAYS], 'twice is enough: nobody waits for a third');
       assert.deepEqual([fetch.sent.length, claude.asked.length], [7, 1]);
       assert.doesNotMatch(AWAY_SAYS, /Claude/, 'said without the name of a part of Pixel Reel');
+    } finally {
+      service.close();
+    }
+  });
+
+  it('writes in English for a phone set to another language while Claude is away, and turns away only somebody who chose that language', async () => {
+    // 23 Dec 2026: Claude's key refused, nobody whose phone was in Spanish or German got a single reel, and was told to ask in English when they had
+    const fetch = fakeFetch(streamed(JSON.stringify(tea)), streamed(JSON.stringify(tea)));
+    let clock = Date.parse('2026-12-23T00:24:00Z');
+    const claude = fakeClaude(noCredit(), JSON.stringify(tea)), spanish = { 'accept-language': 'es-ES,es;q=0.9' }, logged = [], log = (line) => logged.push(line);
+    const service = await serving(eitherWriter({ other: ember(fetch), claude: sonnet(claude), log, now: () => clock }), 'phones', log, { languages: ['spanish', 'german'] });
+    try {
+      // the first to find Claude away has asked it in vain, and is written for in English all the same
+      const first = await service.ask({ notes: ['How do I make tea?'] }, spanish);
+      assert.deepEqual([first.play.state, first.play.error, first.play.language], ['ready', undefined, undefined], 'a reel, in English');
+      assert.deepEqual([claude.asked.length, fetch.sent.length], [1, 1]);
+      assert.match(JSON.stringify(fetch.sent[0].body.messages[0]), /Write the reel in English, whatever language/);
+      // from then on Claude is not asked
+      const next = await service.ask({ notes: ['How do I make coffee?'] }, { 'accept-language': 'de-DE,de;q=0.9' });
+      assert.deepEqual([next.play.state, next.play.language], ['ready', undefined]);
+      assert.deepEqual([claude.asked.length, fetch.sent.length], [1, 2]);
+      // one who chose Spanish themselves is told that only English can be made just now, not handed what they did not ask for
+      const chose = await service.ask({ notes: ['How do I make tea?'], language: 'spanish' }, spanish);
+      assert.deepEqual([chose.play.state, chose.play.error], ['failed', AWAY_LANGUAGE_SAYS]);
+      assert.equal(fetch.sent.length, 2);
+      // and with Claude back, a phone in Spanish has its reel in Spanish again
+      clock += AWAY_MS;
+      const back = await service.ask({ notes: ['How do I make tea?'] }, spanish);
+      assert.deepEqual([back.play.state, back.play.language, claude.asked.length], ['ready', 'spanish', 2]);
     } finally {
       service.close();
     }

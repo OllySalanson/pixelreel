@@ -517,6 +517,31 @@ describe('the things to try, kept ready', () => {
     assert.equal((await reels.status((await (await tryWith(local, { notes: [TRY_ONE[0]] }, { 'accept-language': 'en-GB' })).json()).id)).state, 'ready');
   });
 
+  it('are given to a phone set to another language while nobody can write in it, and to nobody who chose that language', async () => {
+    const store = new DiskStore(join(tmp, 'phones'));
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, languages: ['french'] });
+    let away = true;
+    const writer = Object.assign(async (source) => reelOf(source.notes[0]), { away: () => away }), pause = new Pause();
+    const server = createService({ reels, baseUrl: 'https://reels.example', writer, pause, kept: { every: 2 } });
+    const local = await listening(server);
+    assert.equal(await keptReady({ reels, writer, examples: THINGS_TO_TRY, make: true, every: 2 }).prebuild(), 8);
+    const french = { 'accept-language': 'fr-FR,fr;q=0.9' };
+    const state = async (body) => {
+      const res = await tryWith(local, { notes: [TRY_ONE[0]], ...body }, french), answer = await res.json();
+      const now = answer.id ? (await reels.status(answer.id)).state : res.status;
+      await server.written();
+      await reels.idle();
+      return now;
+    };
+    assert.equal(await state(), 'ready', 'the one that is ready plays, in English');
+    assert.equal(await state({ language: 'french' }), 'writing', 'one asked for in French is not answered in English');
+    away = false;
+    assert.equal(await state(), 'writing', 'and with Claude there, it is made in French, as ever');
+    // where Claude writes alone and is out of credit, the box is paused for what must be written, but what is ready plays
+    pause.hold();
+    assert.equal(await state(), 'ready');
+  });
+
   it('are made again by npm run ready when the reel maker changes, and the old ones play until the new are ready', async () => {
     const many = { perDay: 100 };   // three makings of all eight in this one day
     const before = service('changed', { made: { told: 'as it was told before' }, kept: many });
