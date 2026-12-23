@@ -369,12 +369,37 @@ gcloud run services update pixelreel --region europe-west1 --project pixelreel-5
 ```
 
 A new key later is a new version of the same secret (`gcloud secrets versions add
-pixelreel-claude-key --data-file=-`) and a redeploy. The model and the caps have defaults
+pixelreel-claude-key --data-file=-`) and a new revision ("A key that is refused", below). The model and the caps have defaults
 (`claude-sonnet-5-5`, 5 an hour for each visitor, 30 a day for everyone); set
 `PIXELREEL_TRY_MODEL`, `PIXELREEL_TRIES_PER_HOUR` or `PIXELREEL_TRIES_PER_DAY` the same way to
 change them. What each reel took is in the logs: look for lines that start `try:`.
 
 To switch it off again: `--update-env-vars PIXELREEL_TRY=0`.
+
+### A key that is refused
+
+Claude's key stopped working on 22 December 2026, some time after 11:49, and nobody knew until 22:25. No
+reel was made in those hours, so nothing was refused and the log was empty: watching the log is not enough.
+
+`npm run keys` (`scripts/keys.mjs`) asks Claude, OpenRouter and Speechify whether each still takes the live
+service's key, with a question each answers for nothing, and counts the refusals in the live service's log
+over the last day (no credit left, a spending limit reached). It also warns when OpenRouter's key has less than
+$2 left or a week to live. It needs a gcloud signed in to the project, takes two or three minutes with the
+Windows one, and never prints or keeps a key.
+
+`npm run keys -- --watch` is for something that runs it by itself. It prints one line when there is news and
+otherwise nothing, so it can be run every few minutes. Its brakes are its own: it asks once in 55 minutes at
+most (it writes that down before it asks, in `~/.cache/pixelreel/keys.json`), says the same thing once in six
+hours while it lasts, and once more when it is put right. If it has not been able to look for three hours it
+says that too.
+
+To put a new key in, add it as a new version of the same secret, then make a new revision of the build that is
+live, which takes minutes and builds nothing:
+
+```sh
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --update-secrets ANTHROPIC_API_KEY=pixelreel-claude-key:latest
+```
 
 ### Switching on the front door
 
