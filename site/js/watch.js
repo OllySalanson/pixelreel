@@ -11,7 +11,8 @@ import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine
 import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
-import { placeHeaders } from './place.js';
+import { currentPlace, placeHeaders } from './place.js';
+import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
@@ -168,6 +169,12 @@ export function startWatching() {
   // what the reel's end offers. There whoever made it is offered to send it on, and whoever was sent it to make one of their
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
+  // what was asked in this tab sounds like an emergency (urgent.js): 999 over the reel, while it is made and after. What the rules
+  // were not sure of is said only once there will be no reel, as its writer judges that better (sayAbove)
+  let urgent = null;
+  try { urgent = urgentOf(sessionStorage, id); } catch { /* a browser that keeps nothing: the reel says it itself */ }
+  const sayAbove = (unmade) => { if (urgent && (unmade || urgent !== 'unsure')) sayUrgent(document.getElementById('watch-urgent'), urgent, currentPlace()); };
+  sayAbove(false);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another])')) offer.remove();
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
@@ -452,6 +459,7 @@ export function startWatching() {
         const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ again: id, how: button.dataset.remake }) }), { check });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
+        try { noteUrgent(sessionStorage, answer.id, urgent); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
         location.assign(answer.watch);
@@ -567,6 +575,7 @@ export function startWatching() {
       return;
     }
     if (play.state === 'failed' || play.state === 'gone') {
+      sayAbove(true);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
       nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
       if (play.state === 'failed') {

@@ -12,7 +12,8 @@ import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE,
 import { shrinkPicture } from './maker.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
-import { placeHeaders } from './place.js';
+import { currentPlace, placeHeaders } from './place.js';
+import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
 /** Where what is in a reel's box is kept (`make` for the home page's). */
@@ -268,6 +269,9 @@ export const readyHref = ({ paused = false, hour = false, busy = false } = {}) =
  * with when new reels come back on this device's clock (backSays), as the page sent here said it.
  */
 const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), { now })}`, '#paused': () => PAUSED_SAYS, '#hour': () => HOUR_SAYS, '#busy': () => BUSY_SAYS };
+
+/** How long somebody has stopped typing before what is in the box is looked at for an emergency (urgent.js); a press looks at once. */
+const URGENT_MS = 900;
 
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
@@ -605,6 +609,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (check) for (const near of ['pointerenter', 'focus']) make.addEventListener(near, () => check.warm());
   let followable = false, busy = false;
   let clipped = cameWith && { ...cameWith, thumb: null };   // the photo or PDF given with it: { file, type, name, thumb }
+  // An emergency, said over everything else about the reel, and at once: before the service is asked, or whether it can be reached
+  // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
+  // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
+  const urgent = document.getElementById('mynotes-urgent');
+  let unmade = false, looking = null, told = null;
+  function lookNow() {
+    clearTimeout(looking);
+    looking = null;
+    const kind = urgentIn(box.value);
+    told = kind === 'unsure' && !unmade && !paused ? null : kind;
+    sayUrgent(urgent, told, currentPlace(storage));
+    return kind;
+  }
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
   let listening = null;   // the microphone, while it is on
   let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop
@@ -652,6 +669,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && inSight(one)) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
+    if (!words) lookNow();
+    else { clearTimeout(looking); looking = setTimeout(lookNow, URGENT_MS); }
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
@@ -970,6 +989,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   async function makeFrom(notes, clip = null, how = 'button') {
     busy = true;
     settle();
+    const seen = Boolean(told), kind = lookNow();   // `seen`: the line was up before this press
+    if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     says.textContent = 'One moment.';
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
@@ -989,6 +1010,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
       if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, ready: answer.ready });
       rememberMine(mineStorage(), answer);
+      noteUrgent(tab, answer.id, kind);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
@@ -1008,14 +1030,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (err?.name === 'AbortError') { busy = false; settle(); return; }   // its X was pressed, which says so
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
+      unmade = true;
+      lookNow();
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
-      if (err.signUp) door?.signUp(err.message, { from: make });
+      // (but never over an emergency that has only just been said: the next press opens it)
+      const covered = err.signUp && (seen || !told || told === 'unsure');
+      if (covered) door?.signUp(err.message, { from: make });
       settle();
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
       // press, where the panel did not open to take it (access hunt F2, 18 Dec 2026)
-      if (!err.signUp && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
+      if (!covered && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
     } finally {
       if (sending === stop) sending = null;
     }
