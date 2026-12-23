@@ -8,7 +8,7 @@ const walk = async (who, browser, options, note) => {
   const page = await context.newPage(), look = camera(page, out, who);
   try {
     await page.goto(here.site); await wait(900); await page.fill('#mynotes-box', note); await page.click('#mynotes-make'); await page.waitForURL('**/r/**'); await wait(3500); await look('waiting'); console.log(who, 'waiting', JSON.stringify(await said(page)));
-    await page.waitForFunction(() => document.getElementById('watch')?.dataset.state === 'ready', null, { timeout: 90000 }); await wait(1500); await page.locator('.watch-foot').scrollIntoViewIfNeeded(); await wait(600); await look('ready'); console.log(who, 'ready', JSON.stringify(await said(page)));
+    await page.locator('.watch-foot [data-send-it]').waitFor({ state: 'visible', timeout: 90000 }); await wait(1500); await look('ready'); console.log(who, 'ready', JSON.stringify(await said(page)));
     const friend = await browser.newContext(options); await quiet(friend); const theirs = await friend.newPage(); await theirs.goto(page.url()); await wait(2500); console.log(who, 'sent it', JSON.stringify(await said(theirs))); await friend.close();
   } catch (err) { console.log(who, 'FAILED', err.message.split('\n')[0]); await look('failed').catch(() => {}); }
   await context.close();
