@@ -10,7 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
-import { COMPANIES, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { COMPANIES, keepLast, sayJoined, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
@@ -197,13 +197,17 @@ export function saidFor(tab, storage, id) {
  */
 export function waitSide(words, on) {
   const side = document.getElementById('mynotes-wait');
-  if (!side) return;
-  const title = side.querySelector('.mynotes-title'), asked = side.querySelector('.mynotes-wait-asked');
-  if (words) { title.textContent = 'You asked'; asked.textContent = words; }
-  asked.hidden = !words;
-  side.dataset.said = '';
-  side.closest('.mynotes').setAttribute('aria-labelledby', on ? title.id : 'mynotes-title');
+  if (side) {
+    const title = side.querySelector('.mynotes-title'), asked = side.querySelector('.mynotes-wait-asked');
+    if (words) { title.textContent = 'You asked'; asked.textContent = words; }
+    asked.hidden = !words;
+    side.dataset.said = '';
+  }
+  (side?.closest('.mynotes') ?? document.getElementById('mynotes'))?.setAttribute('aria-labelledby', on && side ? 'mynotes-wait-title' : sideTitle());
 }
+
+/** Which of its headings the panel beside a reel is called by: the one that shows, the box's or the ask to join (askHtml, service/joining.mjs). */
+export const sideTitle = () => (document.getElementById('mynotes-ask')?.getClientRects().length ? 'mynotes-ask-title' : 'mynotes-title');
 
 /** Where what came back to the home page's box unmade waits, until that box has said so (cameBack). */
 const UNMADE = 'pixelreel-unmade';
@@ -455,6 +459,33 @@ export function fileBack(tab, id) {
   } catch { return null; }
 }
 
+/**
+ * Where this device keeps which box Make it was pressed in by somebody who must sign in first (its reel's `id`, as readNotes takes
+ * it): { id, at, file }, file that one was clipped on, which only the tab it is in has. Once they are signed in, in this tab or in
+ * the one their email's link opened, takeWanted gives it once and their reel is made: they had asked already, and were left to find
+ * Make it and press it again. Let go of as they change what is in the box, or close the panel, or in half an hour.
+ */
+export const WANTED = 'pixelreel-wanted';
+
+export function keepWanted(storage, id, { file = false, now = Date.now() } = {}) {
+  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file })); } catch { /* they press Make it again */ }
+}
+
+export function takeWanted(storage, id, { file = false, now = Date.now() } = {}) {
+  try {
+    const kept = JSON.parse(storage.getItem(WANTED));
+    if (!kept || kept.id !== id) return false;
+    const late = now - kept.at > SIGN_IN_KEEP_MS;
+    if (kept.file && !file && !late) return false;   // left for the tab that has the photo
+    storage.removeItem(WANTED);
+    return !late;
+  } catch { return false; }
+}
+
+export function dropWanted(storage) {
+  try { storage.removeItem(WANTED); } catch { /* nothing kept */ }
+}
+
 /** What the box says as the page opens without the file that was in it (droppedFile). */
 export const droppedSays = (kind) => `Your ${{ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo'} was not kept. Add it again.`;
 
@@ -630,7 +661,17 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
   if (check) for (const started of ['input', 'change']) panel.addEventListener(started, () => check.warm());
   // signed in after the box asked for it: what it said is done with, and Make it is there for the next press
-  addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn && Object.values(SIGN_UP_SAYS).includes(says.textContent)) says.textContent = ''; });
+  addEventListener('pixelreel-account', (e) => {
+    if (!e.detail?.signedIn) return;
+    if (panel.getAttribute('aria-labelledby') === 'mynotes-ask-title') panel.setAttribute('aria-labelledby', 'mynotes-title');   // the box is there again
+    if (Object.values(SIGN_UP_SAYS).includes(says.textContent)) says.textContent = '';
+    // and where Make it was what sent them to sign in, their reel is made now, with no second press (WANTED)
+    if (busy || !takeWanted(storage, id, { file: Boolean(clipped) })) return;
+    joining = true;
+    form.requestSubmit();
+  });
+  // the panel closed with nobody signed in, and no email on its way: they thought better of it
+  if (door) document.getElementById('account')?.addEventListener('close', () => { if (document.documentElement.dataset.account !== 'in' && !door.waiting()) dropWanted(storage); });
   const most = first ? TEXT_MAX : NOTE_MAX;
   const kept = keptAs(readNotes(storage, id), { first });   // what was left in it last time
   let link = kept.link;   // the link given, shown as one (linkLook)
@@ -646,6 +687,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   else if (check) addEventListener('load', warmIfGiven, { once: true });
   if (check) for (const near of ['pointerenter', 'focus']) make.addEventListener(near, () => check.warm());
   let followable = false, busy = false;
+  let joining = false;   // while the reel being asked for is the one they signed in to make
   let clipped = cameWith && { ...cameWith, thumb: null };   // the photo or PDF given with it: { file, type, name, thumb }
   // An emergency, said over everything else about the reel, and at once: before the service is asked, or whether it can be reached
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
@@ -777,7 +819,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     return item;
   }
 
-  const hint = box.placeholder;   // what the line is for, while nothing is given with it
+  let hint = box.placeholder;   // what the line is for, while nothing is given with it
   // given a link, a photo or a PDF, the line is for what to ask about it, as beside a reel; while the microphone listens,
   // it says so where the words will be written
   const hintNow = () => (listening && !finishing ? LISTENING_HINT : link || clipped ? ABOUT_HINT : hint);
@@ -787,6 +829,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const file = clipped ?? aside?.clipped;   // the visitor's own, while a thing to try is picked over it
     keepFileKind(tab, id, file ? fileKindOf(file.type) : null);
     settle();
+  }
+  // the ways to begin beside the box of somebody signed in (front.mjs): the line asks for that, with the keyboard in it. It never
+  // begins a reel by itself, nor touches what is in the box already
+  for (const start of first ? document.querySelectorAll('[data-starter]') : []) {
+    start.addEventListener('click', () => {
+      hint = start.dataset.starter;
+      box.placeholder = hintNow();
+      box.focus();
+    });
   }
 
   /** Puts `words` in the box as given: a link alone (or with its headline) as a link, if none is there yet and the line is empty; anything else into the line, where the caret is. `how` it got there is counted. */
@@ -865,6 +916,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
   });
   box.addEventListener('input', grown);
+  box.addEventListener('input', () => dropWanted(storage));   // no longer what Make it was pressed for
   // and it is measured again when its width or its letters change (the screen is turned, Easier reading, a font arriving)
   if (typeof ResizeObserver === 'function') new ResizeObserver(grow).observe(form);
   new MutationObserver(grow).observe(document.documentElement, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space'] });
@@ -1049,6 +1101,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify(asked) }), { check, kept: Boolean(picked()) });
       if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
+      keepLast(answer);
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
       noteUrgent(tab, answer.id, kind);
@@ -1065,6 +1118,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       draw();
       grow();
       await step('reel_begun');   // before the page is left, or it is lost
+      if (joining) sayJoined(answer.id);
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       location.assign(answer.watch);
     } catch (err) {
@@ -1072,6 +1126,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
       unmade = true;
+      // what a phone shared is in no box: put in it, where it is empty, or it was gone with the refusal
+      if (how === 'shared' && !clip && !link && !box.value.trim()) {
+        ({ link, words: box.value } = keptAs(notes, { first }));
+        draw();
+        grow();
+      }
       lookNow();
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
@@ -1079,7 +1139,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // (but not over an emergency, which on a phone it would cover whole, until the same words are pressed again)
       const covered = (err.signUp || err.account) && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
-      if (covered && err.signUp) door?.signUp(err.message, { from: make });
+      if (covered && err.signUp && door) {
+        if (notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip) });   // not a page shared from a phone, with something else in the box
+        door.signUp(err.message, { from: make });
+      }
       if (covered && err.account) door?.more?.(err.message, { from: make });   // or, where more can be paid for, what that is
       settle();
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
@@ -1087,6 +1150,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (!covered && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
     } finally {
       if (sending === stop) sending = null;
+      joining = false;
     }
   }
 

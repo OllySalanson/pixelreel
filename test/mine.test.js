@@ -329,10 +329,11 @@ function minePage(ids, { answer = null } = {}) {
     }
   };
   const elsewhere = (key) => { for (const handler of handlers.get('storage') ?? []) handler({ key }); };
+  const tell = (type) => { for (const handler of handlers.get(type) ?? []) handler({ type }); };
   // the names of the reels shown, as their posters say them
   const shown = (list) => list.querySelectorAll('.poster-title').map((title) => title.textContent);
   const press = (within, words) => within.querySelectorAll('button').find((one) => one.firstChild?.textContent === words).click();
-  const page = { elements, stored: globalThis.localStorage, elsewhere, shown, press, put, near: () => true, scrolled: look };
+  const page = { elements, stored: globalThis.localStorage, elsewhere, tell, shown, press, put, near: () => true, scrolled: look };
   return page;
 }
 
@@ -421,6 +422,45 @@ describe('Your reels, open in two tabs', () => {
         await settle();
         assert.deepEqual([times(id(1)), times(id(2))], now);
       }
+    } finally {
+      page.put();
+    }
+  });
+
+  it('puts the newest made here beside the box of somebody signed in, not the one that came to nothing, and the rest under it', async (t) => {
+    const states = new Map([[id(1), 'ready'], [id(2), 'ready'], [id(3), 'failed']]);
+    const page = minePage(['mine-here', 'mine-here-list', 'next-poster', 'next-send'], { answer: (path) => ({ ok: true, status: 200, json: async () => ({ state: states.get(path.split('/')[2]) }) }) });
+    const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((done) => setImmediate(done)); };
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      const { dataset } = globalThis.document.documentElement, list = page.elements.get('mine-here-list'), beside = page.elements.get('next-poster'), send = page.elements.get('next-send');
+      for (const [n, title, key] of [[1, 'Tea', 'k1'], [2, 'Volcanoes', 'k2'], [3, 'Your reel', 'k3'], [4, 'From a friend', '']]) {
+        if (key) rememberMine(page.stored, { id: id(n), title, key }, Date.now() - 1000 + n); else openedMine(page.stored, { id: id(n), title }, Date.now());
+        states.set(id(4), 'ready');
+      }
+      dataset.account = 'in';
+      startMineHere();
+      await settle();
+      assert.deepEqual(page.shown(beside), ['Volcanoes'], 'made here, and there to watch');
+      assert.deepEqual([send.dataset.send, send.dataset.path, send.disabled], ['Volcanoes', `/r/${id(2)}`, false]);
+      assert.equal(dataset.newest, 'yes');
+      assert.ok(!page.shown(list).includes('Volcanoes') && page.shown(list).includes('Tea') && page.shown(list).includes('From a friend'), 'and not twice');
+      // one asked for since, in another tab: nothing to send until it is written, then its link is good, though its voice is still being recorded
+      for (const [n, state, off] of [[5, 'writing', true], [6, 'recording', false]]) {
+        rememberMine(page.stored, { id: id(n), title: 'Tides', key: 'k' });
+        states.set(id(n), state);
+        page.elsewhere(MINE);
+        await settle();
+        assert.deepEqual([page.shown(beside), send.dataset.path, send.disabled], [['Tides'], `/r/${id(n)}`, off], state);
+      }
+      const [poster] = beside.children;
+      states.set(id(6), 'ready');
+      t.mock.timers.tick(5000);
+      await settle();
+      assert.equal(beside.children[0], poster, 'asked for again while it was made, and its picture put in where it stood');
+      dataset.account = 'out';
+      page.tell('pixelreel-account');
+      assert.equal(page.shown(list)[0], 'Tides', 'signed out, back among the rest');
     } finally {
       page.put();
     }
