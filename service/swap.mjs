@@ -20,7 +20,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { ReelError } from '../src/reel.js';
-import { CAST } from '../src/stage.js';
+import { CAST, GOES } from '../src/stage.js';
 import { plainCards, saysName } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, centsOf } from './costs.mjs';
@@ -85,18 +85,32 @@ export function askOf(raw, says) {
  */
 const named = (scene, is, to, senses) => saysName(scene.say ?? scene.caption, is) && !saysName(to, is) && !senses(is).includes(to);
 
+/** Which way picture `is` faces as it is drawn, 'left' or 'right', or null for what has no front: the player's own vehicles face right, and the bank's animals and vehicles left (`front(name)`). */
+const facing = (is, front) => (GOES.has(is) ? 'right' : front(is));
+
+/** Whether `thing` of a scene goes across the stage by itself. */
+const walks = (scene, thing) => (scene.picture.moves ?? []).some((move) => move?.do === 'walk' && move.who !== undefined && move.who === thing.id);
+
+/** Turns `thing`, which was picture `was`, to face as that did; what has no front is not turned at all, or a map or a sign would be back to front. */
+function turned(thing, was, front) {
+  const before = facing(was, front), now = facing(thing.is, front), looked = before && (thing.flip === true ? { left: 'right', right: 'left' }[before] : before);
+  delete thing.flip;
+  if (now && looked && now !== looked) thing.flip = true;
+}
+
 /**
  * The swaps in Claude's `reply` that name a picture of reel `raw` and another there is (`known`, a Set of names): [{ scene, picture, from, to }],
  * both counted from 0. One the narrator names is never swapped (named()): told so, Claude still did it now and then (23 Dec 2026).
- * `senses(name)` is the other pictures a name may mean (readSenses in bank.mjs).
+ * `senses(name)` is the other pictures a name may mean (readSenses in bank.mjs). Nor is what drives, flies or walks across the stage swapped for
+ * what could not: a van on its way from Sweden became Sweden's map, which drove off down the road (23 Dec 2026). `front(name)` is which way a picture faces.
  */
-export function swapsIn(reply, raw, known, senses = () => []) {
+export function swapsIn(reply, raw, known, senses = () => [], front = () => null) {
   const cards = plainCards(raw), swaps = [];
   for (const said of Array.isArray(reply?.swaps) ? reply.swaps : []) {
     const scene = Number(said?.scene) - 1, picture = Number(said?.picture) - 1;
     const there = picturesOf(raw.scenes[scene], cards)[picture];
     const to = typeof said?.use === 'string' ? said.use.trim().toLowerCase().replace(/\s+/g, '-') : '';
-    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there.is, to, senses) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
+    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there.is, to, senses) || (walks(raw.scenes[scene], there.on) && facing(there.is, front) && !facing(to, front)) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
     swaps.push({ scene, picture, from: there.is, to });
   }
   return swaps;
@@ -114,15 +128,16 @@ function tidied(raw) {
 /**
  * Reel `raw` with `swaps` (swapsIn) made: { raw, made }, the swaps that play. Each new name is handed its picture
  * by `filled` (the bank's fill), and a slip in where things stand is mended, as in what a writer writes (laidOut in
- * layout.mjs). Where all of them together would not play, each is tried in turn and kept if it does.
+ * layout.mjs). Where all of them together would not play, each is tried in turn and kept if it does. It faces as the old one did (`front`, as in swapsIn).
  */
-export async function swapped(raw, swaps, filled) {
+export async function swapped(raw, swaps, filled, front = () => null) {
   const cards = plainCards(raw);
   const withThese = async (these) => {
     const next = structuredClone(raw);
     for (const { scene, picture, to } of these) {
-      const { on, key } = picturesOf(next.scenes[scene], cards)[picture];
+      const { on, key, is } = picturesOf(next.scenes[scene], cards)[picture];
       on[key] = to;
+      if (on.flip !== undefined) turned(on, is, front);
     }
     const { raw: laid } = laidOut(await filled(tidied(next)));
     try {
@@ -148,10 +163,10 @@ export async function swapped(raw, swaps, filled) {
  * The look (see above): swap(raw, { id }) resolves to { raw, swaps }, the reel with its wrong pictures put
  * right, or as it was, and what was changed ([{ scene, picture, from, to }]). `names()` is every picture's
  * name (chooserNames in hints.mjs), the same to the byte while the bank is, `says(name)` what one shows, `senses(name)`
- * the other pictures its name may mean, and `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
+ * the other pictures its name may mean, `front(name)` which way it faces, if it has a front (bank.mjs), and `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
  * is told what each cost. Never throws.
  */
-export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
+export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], front = () => null, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function swap(raw, { id = '' } = {}) {
     try {
@@ -167,7 +182,7 @@ export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS
       const cents = centsOf(response.usage, model);
       spend(cents, { reel: id || null });
       const reply = replyJson(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''));
-      const asked = swapsIn(reply, raw, new Set(there), senses), { raw: right, made } = await swapped(raw, asked, filled);
+      const asked = swapsIn(reply, raw, new Set(there), senses, front), { raw: right, made } = await swapped(raw, asked, filled, front);
       log(`swap: ${id} ${made.length} ${made.length === 1 ? 'picture' : 'pictures'} put right${made.length ? ` (${made.map(({ scene, from, to }) => `scene ${scene + 1}: ${from} to ${to}`).join(', ')})` : ''}${made.length < asked.length ? `, ${asked.length - made.length} more would not play` : ''}, ${now() - started} ms, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}, ${cents} cents`);
       return { raw: right, swaps: made };
     } catch (err) {
