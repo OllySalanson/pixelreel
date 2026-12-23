@@ -1,6 +1,6 @@
 // A visit on the branch's own site: one sent reel, given names of three lengths, on a laptop's screen just over the height where the box beside it
 // is drawn (boot.js): before (the room given up put back to none) and after, at the heights where the page then moves the box under the reel.
-/* global document, innerHeight, requestAnimationFrame, PerformanceObserver */
+/* global document, innerHeight, requestAnimationFrame */
 import { chromium } from 'playwright';
 import { namedLong } from '../service/site.mjs';
 const [site, out] = process.argv.slice(2);
