@@ -183,10 +183,15 @@ describe('the service worker', () => {
     assert.deepEqual(caches.paths('pixelreel-pages-1'), []);
   });
 
+  /** A page of version `v` of the site, with the script and styles it runs. */
+  const V = (letter) => letter.repeat(12), OF = (title, v) => `<!doctype html><html data-code="${V(v)}"><title>${title}</title><link href="/v/${V(v)}/site/css/site.css"><script src="/v/${V(v)}/site/js/main.js"></script>`;
+  const code = (...versions) => Object.fromEntries(versions.flatMap((v) => [[`/v/${V(v)}/site/css/site.css`, `styles ${v}`], [`/v/${V(v)}/site/js/main.js`, `main ${v}`]]));
+  const settle = async () => { for (let turn = 0; turn < 40; turn++) await new Promise((soon) => setImmediate(soon)); };
+
   it('shows the kept copy when the service is too slow to wait for, and keeps the fresh one when it comes', async () => {
-    const { world, caches, timers, visit, release } = worker({ '/claude': PAGE('Add it') });
+    const { world, caches, timers, visit, release } = worker({ '/claude': OF('Add it', 'a') });
     await visit('/claude');
-    world.site['/claude'] = PAGE('Add it, new');
+    world.site['/claude'] = OF('Add it, new', 'a');
     world.slow.add('/claude');
     const answer = visit('/claude');
     while (!timers.length) await new Promise((soon) => setImmediate(soon));
@@ -198,10 +203,20 @@ describe('the service worker', () => {
     assert.equal(await titleOf(await (await caches.open('pixelreel-pages-1')).match('/claude')), 'Add it, new');
   });
 
-  /** A page of version `v` of the site, with the script and styles it runs. */
-  const V = (letter) => letter.repeat(12), OF = (title, v) => `<!doctype html><html data-code="${V(v)}"><title>${title}</title><link href="/v/${V(v)}/site/css/site.css"><script src="/v/${V(v)}/site/js/main.js"></script>`;
-  const code = (...versions) => Object.fromEntries(versions.flatMap((v) => [[`/v/${V(v)}/site/css/site.css`, `styles ${v}`], [`/v/${V(v)}/site/js/main.js`, `main ${v}`]]));
-  const settle = async () => { for (let turn = 0; turn < 40; turn++) await new Promise((soon) => setImmediate(soon)); };
+  it('waits, however slow the service, past a page kept from before scripts had a version: it would have those of now', async () => {
+    const { world, timers, visit, release } = worker({ '/claude': PAGE('Add it') });
+    await visit('/claude');
+    world.site['/claude'] = OF('Add it, new', 'a');
+    world.slow.add('/claude');
+    const answer = visit('/claude');
+    await settle();
+    assert.deepEqual(timers, []);
+    release();
+    assert.equal(await titleOf(await answer), 'Add it, new');
+    world.site['/claude'] = { status: 503, body: 'starting up' };
+    world.slow.clear();
+    assert.equal(await titleOf(await visit('/claude')), 'Add it, new', 'and one that says its version stands in as ever');
+  });
 
   it('gives a page the very script it asks for, or none: never an old one because the new could not be fetched', async () => {
     // on 23 Dec 2026 the new page was given the kept door.js of the release before, and its Sign in button did nothing

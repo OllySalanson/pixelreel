@@ -46,10 +46,10 @@ const keepable = (res) => res.status === 200 && !/no-store/.test(res.headers.get
 /**
  * The answer to `asked` (a request already on its way to the service), kept under `key`
  * for later. The kept copy stands in when there is no connection, when the service is in
- * trouble, or when it has not answered in WAIT_MS: then `late` is called once it has. With
+ * trouble, or when it has not answered in `wait` ms: then `late` is called once it has. With
  * no kept copy, it is the service's answer or nothing: this throws if there is no connection.
  */
-async function freshOrKept(event, key, asked, late = null) {
+async function freshOrKept(event, key, asked, { wait = WAIT_MS, late = null } = {}) {
   const cache = await caches.open(PAGES), kept = await cache.match(key);
   const fresh = asked.then(async (res) => {
     if (keepable(res)) await cache.put(key, res.clone());
@@ -58,7 +58,7 @@ async function freshOrKept(event, key, asked, late = null) {
   if (!kept) return fresh;
   event.waitUntil(fresh.catch(() => {}));   // if the kept copy is shown first, the fresh one is still fetched and kept
   let timer;
-  const slow = new Promise((resolve) => { timer = setTimeout(resolve, WAIT_MS, kept); });
+  const slow = new Promise((resolve) => { if (wait !== Infinity) timer = setTimeout(resolve, wait, kept); });
   try {
     const res = await Promise.race([fresh, slow]);
     if (res === kept && late) event.waitUntil(fresh.then(late).catch(() => {}));
@@ -69,6 +69,9 @@ async function freshOrKept(event, key, asked, late = null) {
     clearTimeout(timer);
   }
 }
+
+/** The version of the scripts and styles that a kept page runs, or 'none' for one from before pages said (`data-code`). */
+const versionIn = async (kept) => / data-code="([A-Za-z0-9_-]{12})"/.exec(await kept.clone().text())?.[1] ?? 'none';
 
 /**
  * Lets go of the scripts and styles of all but the last few versions (MOST_VERSIONS), once `version` is new here, and of the pages
@@ -81,7 +84,7 @@ async function fewVersions(version) {
   const cache = await caches.open(PAGES), reels = await caches.open(REELS);
   const all = async (from) => (await from.keys()).map((request) => ({ request, path: new URL(request.url).pathname }));
   const ofCode = (path) => versionOf(path) ?? (/\.(?:css|js)$/.test(path) ? 'none' : null);
-  const ofPage = async (from, request) => / data-code="([A-Za-z0-9_-]{12})"/.exec(await (await from.match(request)).text())?.[1] ?? 'none';
+  const ofPage = async (from, request) => versionIn(await from.match(request));
   const kept = await all(cache), gone = new Set([...new Set(kept.map(({ path }) => ofCode(path)).filter(Boolean))].slice(0, -MOST_VERSIONS));
   gone.delete(version);   // an old page shown from its kept copy runs these now
   if (!gone.size) return;
@@ -118,11 +121,12 @@ async function page(event, path) {
   // the browser may have started asking for the page while this was waking up
   const asked = Promise.resolve(event.preloadResponse).then((early) => early ?? fetch(event.request));
   try {
+    const cache = await caches.open(PAGES), kept = await cache.match(path);
+    // one from before scripts had a version in their address would have those of now from a slow service, so it is waited past, however slow
+    const wait = kept && (await versionIn(kept)) === 'none' ? Infinity : WAIT_MS;
     // shown from its kept copy, the fresh one is kept when it comes: so is all it names, or with no internet it would open with no styles
-    return await freshOrKept(event, path, asked, async () => {
-      const cache = await caches.open(PAGES), now = await cache.match(path);
-      if (now) await keepNamed(cache, await now.text());
-    });
+    const late = async () => { const now = await cache.match(path); if (now) await keepNamed(cache, await now.text()); };
+    return await freshOrKept(event, path, asked, { wait, late });
   } catch {
     const kept = reelFile(path) && (await keptReel(path));   // a reel that was kept still has its page
     return kept ?? (await (await caches.open(PAGES)).match(OFFLINE)) ?? Response.error();
