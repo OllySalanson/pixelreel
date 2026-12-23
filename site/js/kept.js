@@ -56,6 +56,10 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
     if (res.status !== 200) throw new Error(`${file} could not be fetched`);
     return [file, res];
   }));
+  // its page is of the version the site is now, which this page may not be: each script and style it names is asked for, so that the
+  // service worker keeps that one too (site/js/sw.js), or the reel would open with no internet and do nothing when pressed
+  const named = [...(await got[0][1].clone().text()).matchAll(/ (?:href|src)="(\/v\/[^"?#]+)"/g)].map(([, file]) => file);
+  await Promise.all([...new Set(named)].map(async (file) => { if ((await get(file)).status !== 200) throw new Error(`${file} could not be fetched`); }));
   if (!(await opens)) throw new Error('nothing on this device can open it with no internet yet');
   await forgetReel(id, { store });
   const cache = await store.open(KEPT);

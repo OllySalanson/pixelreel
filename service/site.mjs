@@ -21,6 +21,7 @@ import { frontSideHtml, frontTitleHtml, justJoinedHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
+import { codeVersion, ofVersion } from './static.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
 export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
@@ -1235,8 +1236,10 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ...[...new Set([...siteModules(), ...(facts.module ? siteModules(facts.module) : [])])].map((module) => `<link rel="modulepreload" href="${module}">`),   // and those of the page's own script
     ...(fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`)
   ];
-  return fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
+  const code = codeVersion();
+  return ofVersion(fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
     ...links,
+    code,   // the version of its scripts and styles, which each is asked for by (static.mjs); boot.js knows a page without one for an old one
     count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
     opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
@@ -1252,7 +1255,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     canonical: escapeHtml(`${baseUrl}${path}`),
     robots: listed && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
     main
-  });
+  }), code);
 }
 
 /**
@@ -1275,8 +1278,9 @@ const EMBED_FROM = '<p class="embed-from"><a href="{{home}}" target="_blank" rel
  * Its player is drawn with its buttons off, and its script wakes them once it has the reel.
  */
 export function embedPage(baseUrl, { id, title, lang = null, end = null }) {
-  const named = escapeHtml(title), by = reelBy(end, id);
-  return fill(dropComments(readFileSync(siteFile('embed.html'), 'utf8')), {
+  const named = escapeHtml(title), by = reelBy(end, id), code = codeVersion();
+  return ofVersion(fill(dropComments(readFileSync(siteFile('embed.html'), 'utf8')), {
+    code,
     title: `${named} - Pixel Reel`,
     canonical: escapeHtml(`${baseUrl}/r/${id}`),
     // an ending of its maker's own (ending.mjs) is over the last picture, and there is no line of ours under it unless it has ours too
@@ -1285,7 +1289,7 @@ export function embedPage(baseUrl, { id, title, lang = null, end = null }) {
     reelid: escapeHtml(id),
     player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM] }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
     ahead: siteModules('/site/js/embed.js').map((module) => `<link rel="modulepreload" href="${module}">`).join('\n')
-  });
+  }), code);
 }
 
 /**

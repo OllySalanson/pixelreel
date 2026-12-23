@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, keepLast, LAST, leftHere, offerSays, panelSays, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -914,7 +914,7 @@ describe('the website with the front door on', () => {
 
   it('has the account panel, a way to it in the menu, and a place for the check under the box', () => {
     const home = sitePage('home', 'https://reels.example', { door, values: { here: 'on' } });
-    assert.match(home, /<html lang="en-GB" data-door="1x00000000000000000000AA">/);
+    assert.match(home, /<html lang="en-GB" data-code="[\w-]{12}" data-door="1x00000000000000000000AA">/);
     assert.match(home, /<a href="\/you" data-open="account"><svg class="px"[^>]*>.*?<\/svg><span class="account-out">Join or sign in<\/span><span class="account-in">Your account<span class="menu-place">Signed in<\/span><\/span><\/a>/);
     const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
     for (const words of ['Join or sign in', 'Close', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Your email address', 'Email me a number', 'Email me about new things', 'Number from the email', 'Sign in', 'Another email']) assert.ok(panel.includes(`>${words}<`), words);
@@ -1704,6 +1704,22 @@ describe('a page asking through the front door', () => {
       }
     });
   }
+
+  it('waits longer for a slow check once Cloudflare\'s script is here, as then no network blocks it, but not for ever', async () => {
+    // a busy computer took 13 seconds over it, and was told at 10 that its network blocks it (23 Dec 2026)
+    const was = ['turnstile', 'document'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    let settings = null, takes = 80;
+    Object.defineProperty(globalThis, 'turnstile', { value: { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { if (takes) setTimeout(() => settings.callback('slow'), takes); } }, configurable: true, writable: true });
+    Object.defineProperty(globalThis, 'document', { value: { documentElement: { dataset: {} } }, configurable: true, writable: true });
+    try {
+      assert.equal(await new RobotCheck({ hidden: true }, 'key', 'make', { wait: 20, slow: 5000 }).token(), 'slow');
+      takes = 0;
+      await assert.rejects(new RobotCheck({ hidden: true }, 'key', 'make', { wait: 20, slow: 40 }).token(), { message: 'check' }, 'and then it says to try again, never that the network blocks it');
+      assert.ok(CHECK_SLOW_MS > 2 * 13_000 && CHECK_SLOW_MS <= 30_000);
+    } finally {
+      for (const [name, before] of was) { if (before) Object.defineProperty(globalThis, name, before); else delete globalThis[name]; }
+    }
+  });
 
   it('waits for a press Cloudflare asks for, as long as Cloudflare waits, not the limit', async () => {
     const kept = Object.getOwnPropertyDescriptor(globalThis, 'turnstile');

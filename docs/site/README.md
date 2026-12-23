@@ -143,16 +143,16 @@ any other app (an installable web app). Three things make it one:
   own recordings that has been played. With a connection everything still comes from the
   service, as fresh as ever, so a change to the site shows on the next visit: a kept copy
   is only for when there is no connection, when the service is in trouble, or when it has
-  not answered in four seconds. Scripts and styles are the exception to the four seconds:
-  their addresses carry no version, so a kept one may be from any earlier release, and a
-  page given some old and some new stops working. They are waited for however slow the
-  line, and come from the kept copies only with no connection, or for a page that was
-  itself shown from its kept copy, so a page always runs one version of the site. For the
-  same reason the service has a browser check every page, script and styles with it each
-  time (`no-cache`, answered "you have it" while unchanged; `service/static.mjs`), and the
-  worker asks for them past the browser's own copy: kept for an hour, a visitor back within
-  the hour of a deploy got the new page with the old scripts, and the new Your country key
-  did nothing when pressed (16 Dec 2026). A page
+  not answered in four seconds. Scripts and styles
+  have their version in their address, `/v/<version>/site/js/main.js` (`codeVersion` in `service/static.mjs`, one for all of them
+  together), so they are kept for good, a kept one is the very one a page asks for, and no page is ever given another
+  version's. Named the same from one version to the next, they failed twice: the new page ran an old script from the
+  browser's own copy, and the new Your country key did nothing when pressed (16 Dec 2026); and it ran the kept one, given
+  where the new could not be fetched that moment, and the new Sign in button did nothing (23 Dec 2026). The worker keeps the last
+  three versions, and any that a kept reel runs. The first script of a page, `boot.js`, loads the page anew, once, where the page is
+  from before pages said their version, where its version is gone, or where its scripts or styles did not come. So name a script
+  or styles in a page by its plain address, as ever (`ofVersion` puts the version in), and in a script by where it stands beside
+  it (`./door.js`), never from the root. A page
   never kept is answered with `/offline`. It never
   keeps what the service says not to (`no-store`, as a made reel's page is), and leaves
   `/mcp`, `/try` and video alone. Change how it keeps things, and change the number at the

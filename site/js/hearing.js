@@ -182,7 +182,8 @@ export async function recordForService({ onText, endpoint = '/hear' }) {
   const end = () => { for (const track of stream?.getTracks() ?? []) track.stop(); context.close().catch(() => {}); };
   try {
     const opening = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-    const loading = context.audioWorklet.addModule(new URL('./hear-worklet.js', import.meta.url));
+    const worklet = '/site/js/hear-worklet.js';   // as it is now where this page's own has gone since it was opened: it stands alone
+    const loading = context.audioWorklet.addModule(new URL('./hear-worklet.js', import.meta.url)).catch(() => context.audioWorklet.addModule(worklet));
     loading.catch(() => {});   // the microphone may be refused first
     stream = await opening;
     await loading;

@@ -3,10 +3,10 @@
    Pixel art is for pictures; words are always in plain letters. One pixel of the page's
    pixel art is --u wide, everywhere, so the whole page sits on one grid. */
 
-@font-face { font-family: 'Lexend'; src: url('../fonts/lexend.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../fonts/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Lexend'; src: url('/site/fonts/lexend.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('/site/fonts/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
 @font-face { font-family: 'Orange Kid'; src: url('/fonts/orange-kid.woff2') format('woff2'); font-display: swap; }
 
 :root {

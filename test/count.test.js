@@ -71,8 +71,8 @@ describe('a page that counts', () => {
     assert.ok(isMeasurement(ID) && !isMeasurement('G-x"><script>'));
     assert.equal(gtagSource(ID), `https://www.googletagmanager.com/gtag/js?id=${ID}`);
     const plain = sitePage('home', AT), counted = sitePage('home', AT, { counting: ID });
-    assert.match(plain, /<html lang="en-GB">/);
-    assert.match(counted, new RegExp(`<html lang="en-GB" data-count="${ID}">`));
+    assert.match(plain, /<html lang="en-GB" data-code="[\w-]{12}">/);
+    assert.match(counted, new RegExp(`<html lang="en-GB" data-code="[\\w-]{12}" data-count="${ID}">`));
     assert.match(watchPage('blue-sky', AT, { counting: ID }), /data-count=/);
     assert.match(sitePage('reel', AT, { counting: ID, values: { reelid: REEL, reeltitle: 'Tea' } }), /data-count=/);
   });
