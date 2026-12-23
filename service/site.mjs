@@ -334,6 +334,9 @@ export const whoReads = (narrators = [], usual = 'peter') => {
     : "Not here, yet. Peter reads every reel. Pixel Reel cannot copy anybody's voice.";
 };
 
+/** What the press kit says of who reads: whoReads, without the answer it starts with. */
+export const pressVoice = (narrators, usual) => whoReads(narrators, usual).replace(/^(?:Yes|Not here, yet)\. /, '');
+
 /** How Meet Peter on How it works begins: whether he reads unless someone chooses otherwise, or is one of the voices to choose. */
 export const peterReads = (narrators = [], usual = 'peter') => (readers(narrators, usual)[0] ?? 'peter') === 'peter'
   ? 'Peter reads your pixel reel, unless you would rather hear someone else.'
@@ -1097,7 +1100,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...accountKeysHtml() }
     : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '' };
-  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
@@ -1114,10 +1117,11 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // How it works, as its reel says (site-how, or site-how-here where reels are made here), and how a reel is deleted sooner;
   // the whole page as a reel is that reel of its steps, then site-how-more of the rest (12 Dec 2026)
   Object.assign(links, { howsteps: howStepsHtml(links.here === 'on', said, doorOn), howreels: [HOW[links.here === 'on' ? 'on' : 'off'].reel, 'site-how-more'].map((reel) => doorReel(reel, doorOn)).join(' '), deletereel: links.here === 'on' ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.' });
-  // the questions on How it works, answered for a service that makes reels itself or not
+  // the questions on How it works, answered for a service that makes reels itself or not: how long one takes here is what
+  // the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
   Object.assign(links, links.here === 'on'
-    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' }
-    : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.' });
+    ? { needclaude: 'No. You can make one right here. And if you use Claude, you can ask it for one too. The free plan works.', keepreel: 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.', howlong: 'About half a minute.' }
+    : { needclaude: 'Yes. Claude writes the scenes, so you need a Claude account. The free plan works.', keepreel: 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.', howlong: 'About as long as the reel itself. So, a minute or two.' });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
