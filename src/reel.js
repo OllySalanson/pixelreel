@@ -100,7 +100,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
 
   if (problems.length) throw new ReelError(problems);
   const opening = openingOf(raw);
-  shown.push(...arrivals(stillSo(samePeople(raw.scenes.map((s) => s.picture))), opening?.over?.place));
+  shown.push(...arrivals(stillSo(samePeople(raw.scenes.map((s) => s.picture))), opening?.over));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
