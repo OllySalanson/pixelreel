@@ -237,7 +237,7 @@ describe('a thin reel, sent back', () => {
     assert.deepEqual([both.asked.length, both.asked[1].deeper], [2, true], 'one turn, where it is thin too');
     assert.ok(both.asked[1].problems.some((one) => one.startsWith('Scene 1 does not say it')));
     const claude = createWriter({ client: {} });
-    assert.equal(claude.padded, padding);
+    assert.deepEqual(claude.padded(opens, pension), padding(opens, pension), 'and a day told wrong, in test/dates.test.js');
     assert.equal(createWriter({ client: {}, pictures: 'cards' }).padded, undefined, 'the cards are as they were');
   });
 

@@ -305,7 +305,8 @@ take the new one, with its shades; the outline, a stalk or the branch a chameleo
 reel names it so. A picture of its own ("rusty nail") comes first, and nobody is painted. Nothing in the player or
 the format is new, so such a reel plays anywhere.
 
-A scene stands in the weather it is about (`service/weather.mjs`, as the places are filled in).
+A scene stands in the weather it is about (`service/weather.mjs`, as the places are filled in,
+and as a reel made before is played, `weathered`).
 The player's own open air is always a fine day, so penguins stood on green hills and a storm
 was counted in sunshine. Where a scene in `outside`, `park` or `street` has snow, cold, a
 storm, rain or night in its title, caption, things or moves, it goes to `snowfield`,
