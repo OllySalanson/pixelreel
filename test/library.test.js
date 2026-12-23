@@ -79,6 +79,20 @@ describe('the library', () => {
       assert.deepEqual(cast([you('person')], [you('boy')]).map(([x]) => x.is), ['person', 'boy'], 'and a grown-up does not turn into a child');
     });
 
+    it('knows "Your daughter" and "Daughter" for one girl, whatever their ids, as a crowded scene shortens a label', () => {
+      const girl = (id, label, more) => ({ id, is: 'girl', spot: 'left', label, ...more }), looks = (...scenes) => cast(...scenes).map((all) => all.map((x) => x.look));
+      const [[a], [b], [c]] = looks([girl('a', 'Your daughter')], [girl('b', 'Daughter')], [girl('c', 'the daughter')]);
+      assert.notDeepEqual(stageLook(girl('a', 'Your daughter')), stageLook(girl('b', 'Daughter')), 'by their labels alone they would differ');
+      assert.deepEqual([b, c], [a, a]);
+      const [[d], [e]] = looks([girl('a', 'Daughter')], [girl('b', 'Your daughter')]);
+      assert.deepEqual(e, d, 'whichever comes first');
+      const own = (label) => stageLook(girl('z', label));
+      assert.deepEqual(looks([girl('a', 'Your mum')], [girl('b', 'His mum')]).flat(), [own('Your mum'), own('His mum')], 'two mums are two');
+      assert.deepEqual(looks([girl('a', 'Your mum')], [girl('b', 'His mum')], [girl('c', 'Mum')]).flat()[2], own('Mum'), 'and which of them "Mum" is, is not guessed');
+      const [[f, g]] = looks([girl('a', 'Your friend'), girl('b', 'Friend', { spot: 'right' })]);
+      assert.notDeepEqual(f, g, 'stood in one scene they are two');
+    });
+
     it('leaves two people two people', () => {
       const looks = (id, is, first, second) => cast([{ id, is, spot: 'left', label: first }], [{ id, is, spot: 'left', label: second }]).map(([x]) => x.look);
       const own = (is, ...labels) => labels.map((label) => stageLook({ id: 'z', is, label }));
