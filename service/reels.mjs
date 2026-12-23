@@ -367,8 +367,29 @@ export const TAUGHT_MOST = 80;
 /** What the website's writer says a reel taught (`taught`), as its end says it: one line, or null where it gave none that will do. */
 export function taughtOf(taught) {
   if (typeof taught !== 'string') return null;
-  const line = taught.replace(/\s+/g, ' ').trim();
+  const line = dashed(taught.replace(/\s+/g, ' ')).trim();
   return line && line.length <= TAUGHT_MOST ? line : null;
+}
+
+/** `text` with each long dash (an em dash, or an en dash with a space either side) as a plain one with a space either side. The short one in a range, 9 to 5, stays. */
+const dashed = (text) => text.replace(/\s*\u2014\s*|\s+\u2013\s+/g, ' - ');
+
+/** Any part of a picture with its words' long dashes plain, a letter for a letter, as a label or a table's cell has only so much room; but a cue as the line it is in has it. */
+const plainIn = (part, key) => (typeof part === 'string' ? (key === 'cue' ? dashed(part) : part.replace(/\u2014|(?<=\s)\u2013(?=\s)/g, '-')) : Array.isArray(part) ? part.map((one) => plainIn(one)) : part !== null && typeof part === 'object' ? Object.fromEntries(Object.entries(part).map(([name, value]) => [name, plainIn(value, name)])) : part);
+
+/**
+ * Reel `given` (reel.json, parsed) with plain dashes in every word of it that is seen or said: its title, and all its scenes hold. A
+ * long one reads as a computer's writing to many, and the site writes none itself, but a line kept its writer's unless the fact check
+ * had mended it: a bike shop's video said "12 Mill Lane, ring to book" with one for its comma (strangers F4, 23 Dec 2026). Code and a terminal's lines are left as they are typed, and so is a reel with none, which is given back itself.
+ */
+export function plainDashes(given) {
+  if (given === null || typeof given !== 'object' || !Array.isArray(given.scenes) || !/[\u2013\u2014]/.test(JSON.stringify([given.title, given.scenes]))) return given;
+  const plainScene = (scene) => (scene === null || typeof scene !== 'object' || Array.isArray(scene) ? scene : {
+    ...scene,
+    ...Object.fromEntries(['title', 'caption', 'say'].filter((part) => typeof scene[part] === 'string').map((part) => [part, dashed(scene[part])])),
+    ...(scene.picture === undefined || ['code', 'terminal'].includes(scene.picture?.type) ? {} : { picture: plainIn(scene.picture) })
+  });
+  return { ...given, ...(typeof given.title === 'string' ? { title: dashed(given.title) } : {}), scenes: given.scenes.map(plainScene) };
 }
 
 /**
@@ -516,7 +537,7 @@ export class Reels {
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
-    const pictured = await this.pictured(given);
+    const pictured = await this.pictured(plainDashes(given));
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
@@ -856,7 +877,7 @@ export class Reels {
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
     // the website's reels are all one format, the service's to name: one named wrongly ("pixelreel") is not written again for that
-    const named = takes ? rest : given, formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
+    const named = plainDashes(takes ? rest : given), formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
     // a scene that says what another said goes back to its writer before its pictures are found or a line of it read
     const repeated = repeats(formatted);
     if (repeated.length) throw new ReelError(repeated);
@@ -1047,7 +1068,7 @@ export class Reels {
    */
   async sketch(id, title, done) {
     try {
-      const given = { title: title ?? 'A pixel reel', scenes: done };
+      const given = plainDashes({ title: title ?? 'A pixel reel', scenes: done });
       const raw = this.bank && this.pictures !== 'cards' ? (await this.bank.fill(given)).raw : given;
       // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now. Each is laid out as it
       // will play (layout.mjs), so a walk onto something is never seen while it waits and then mended
