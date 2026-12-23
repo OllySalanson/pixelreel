@@ -124,7 +124,10 @@ sure: no Claude is asked, so it works while Claude is away.
 - The look that puts wrong pictures right (`service/swap.mjs`) never takes away a picture the
   narrator names, but for another thing its word means here. What it or the critic chose is
   not asked again (`chosen` in `fill`).
-- The writer's free hints ask it too, of the dozen words either side (`createLookUp`).
+- The writer's free hints ask it too, of the dozen words either side (`createLookUp`). And several words that mean two
+  things (`bank/two-meanings.jsonl`: "green light") bring the writer no picture of one meaning alone, by the lookup or by
+  Claude Haiku's choice, unless the words say that one (`oneMeaning`): the green light in The Great Gatsby is no traffic
+  light, and a police car's blue light is still its own. Telling Claude Haiku so instead made it worse (23 Dec 2026).
 
 23 Dec 2026: a tutor's "Year 8 pupil" was a giant eyeball in four reels out of four, a web
 page's "Get new link" button one off a shirt, and a roundabout's exit a fire door. The first
