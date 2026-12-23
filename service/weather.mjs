@@ -39,12 +39,18 @@ function fromSky(moves, things) {
 
 /**
  * The setting `scene` should stand in, where it stands in `place` (a name the player or the bank has): one with the
- * weather it is about, or `place` itself where that will do.
+ * weather it is about, or `place` itself where that will do. One that names none has the weather its reel, called
+ * `title`, is about: in "Why phones die in the cold", the scene of the phone switching off is as cold as the rest.
  */
-export function placeInWeather(scene, place) {
+export function placeInWeather(scene, place, title = '') {
   const things = isList(scene?.picture?.things), moves = isList(scene?.picture?.moves);
   if (!FINE_DAY.has(place)) return place;
-  const about = plain(scene.title, scene.caption, ...things.flatMap((th) => [th.is, th.label]));
+  const shown = plain(scene.title, scene.caption, ...things.flatMap((th) => [th.is, th.label]));
+  return settingFor(shown, place, things, moves) ?? (HOT.test(shown) ? null : settingFor(plain(title), place, things, moves)) ?? place;
+}
+
+/** The setting for a scene of `things` and `moves` that stands in `place`, going by the words it is `about`: `place` itself where that is right, or null where they name no weather. */
+function settingFor(about, place, things, moves) {
   if (SUN.test(about) || things.some((th) => SKY.sun.is.includes(th.is))) return place;
   const falls = fromSky(moves, things), dark = NIGHT.test(about);
   const cold = !HOT.test(about) && (falls === 'snow' || SNOW.test(about));
@@ -54,7 +60,7 @@ export function placeInWeather(scene, place) {
   if (dark) return 'night';
   // the street by day has no sun in it, and the houses rain falls on: only open country goes under a grey sky
   if (place !== 'street' && (falls === 'rain' || STORM.test(about) || RAIN.test(about))) return 'moorland';
-  return place;
+  return null;
 }
 
 /**

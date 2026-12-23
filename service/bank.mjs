@@ -814,7 +814,7 @@ export function placesFilled(given, bank) {
   };
   /** Where a scene in `place` stands with the weather it is about (weather.mjs), or `place` where there is no such setting, or no room for it. */
   const inWeather = (scene, place) => {
-    const open = houseIndoors({ ...scene.picture, place }) ? 'outside' : place, fit = placeInWeather(scene, open);
+    const open = houseIndoors({ ...scene.picture, place }) ? 'outside' : place, fit = placeInWeather(scene, open, raw.title);
     if (fit === open) return place;
     const lacked = unplaced.length, got = placed(fit);
     unplaced.length = lacked;

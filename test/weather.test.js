@@ -39,6 +39,15 @@ describe('the weather of a scene', () => {
     for (const place of ['farmyard', 'sea', 'plain', 'night']) assert.equal(stands(place, 'It snows.', [you], [snow]), place, 'a setting chosen for itself');
   });
 
+  it('is that of the whole reel where a scene names none', () => {
+    const told = (title, ...args) => placesFilled({ format: 'pixelreel/1', title, scenes: [scene(...args)] }, bank).raw.scenes[0].picture.place;
+    assert.equal(told('Why phones die in the cold', 'outside', 'It switches off to protect itself.', [{ is: 'phone' }]), 'snowy-forest');
+    assert.equal(told('Why thunder follows lightning', 'outside', 'A shout takes time to reach you.', [you]), 'moorland');
+    assert.equal(told('Why thunder follows lightning', 'outside', 'It is a sunny day again.', [you]), 'outside', 'but its own words come first');
+    assert.equal(told('Why rainbows follow rain', 'outside', 'Look up.', [you]), 'outside');
+    assert.equal(told('Why phones die in the cold', 'kitchen', 'Warm it gently.', [{ is: 'phone' }]), 'kitchen');
+  });
+
   it('takes a house out of the living room into its weather', () => {
     assert.equal(stands('home', 'Snow on the roof.', [house]), 'snowy-forest');
     assert.equal(stands('home', 'Your bill comes.', [house]), 'home', 'layout.mjs puts it outdoors');
