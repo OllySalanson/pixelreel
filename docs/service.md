@@ -893,7 +893,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
-| `PIXELREEL_FIRST` | none | `claude` has Claude write first and the writer `PIXELREEL_WRITER` names only questions about now and what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
+| `PIXELREEL_FIRST` | none | `claude` has Claude write first, the news too, and the writer `PIXELREEL_WRITER` names only what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
 | `PIXELREEL_NOW` | none | `claude` gives every question about today or lately back to Claude, which searches for itself. Unset, it is looked up for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A question about now, looked up for another writer](#a-question-about-now-looked-up-for-another-writer). |
@@ -1053,11 +1053,12 @@ with the same writers, the key from that file (the live service's is a secret).
 until somebody sets it, nothing is any different: the same requests, to the byte, to both.
 
 - **Claude Sonnet** writes every reel Muse Ember would have, and those it writes already.
-- **Muse Ember** writes a question about now. Claude is told with the request to answer one with
-  `{"search": true}` (`NOW_FIRST`), for about a third of a US cent, and it is then
-  [looked up for Muse Ember](#a-question-about-now-looked-up-for-another-writer) as ever; where that cannot be done, Claude
-  searches for itself, as before. Two of the 23 December test's three news questions came out better by Claude, but it reads
-  long pages for them at several times the price.
+- **A question about now** is looked up here for Claude, [as it is for Muse Ember](#a-question-about-now-looked-up-for-another-writer).
+  Claude is asked with the request (`NOW_FIRST`, `SEARCH_FOR`) to answer one with what to search for, about half a US cent
+  with the everyday words found kept; it is given the pages and writes the reel. What goes for a reel of the latest is said with that request
+  too, not in what Claude is always told: a second set of those words, wanted so seldom, is never found kept, and cost 7 to 11
+  US cents each time. Where it could not be looked up here, or is about health, money or rights (nothing about those is sent to the search
+  company here, as before), Claude searches for itself.
 - **Muse Ember also takes over whatever goes wrong**: the Claude API too busy, out of reach or slow (no first
   whole scene in 30 seconds), a reply that cannot be read, a reel still wrong once sent back. If Muse Ember cannot
   write it either, Claude is asked once more. The log says each time (`try: ... handed from claude-sonnet-5-5 to
@@ -1082,6 +1083,11 @@ level. Without the judge that is Claude too, 11 to 2. At list prices, with the v
 an ordinary day (4 reels, one in seven of them after more than an hour's quiet) came to 7.9 US cents (6.0p), against 4.1 (3.1p). With its words
 kept for five minutes it would be 9.2 (6.9p). A reel made after the words have lapsed costs about 11 US cents more than one that
 finds them, so many reels each more than an hour from the last would cost far more. The log says which each was (`N newly kept to hand for an hour`).
+
+The news had a test of its own that day: 11 new questions, the same real pages given to both, the same judges and rule. Claude's won 9 and Muse
+Ember's 2 (without the judge that is Claude, 5 to 2, and 4 level), and neither had a wrong fact. A news reel costs about 12 US cents (9.1p) by Claude and 5.6
+(4.2p) by Muse Ember. Of the reels asked for on the live site since 5 December about 3 in 100 were looked up, so 40 reels come to about
+$3.31 (£2.49) with Claude writing the news and $3.23 (£2.43) without.
 
 It is part of the reel maker's print, so once it is set the things to try say they are old, and play as they are until
 `npm run ready -- make` makes them again.

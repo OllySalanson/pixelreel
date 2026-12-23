@@ -28,6 +28,7 @@ test('the bench reads the tokens from the writer\'s log and prices them', () => 
   assert.equal(usageCents(['drawer: bee, 3000 tokens in, 700 out (claude-fable-5-2), 0 of them read back and 2000 newly kept to hand']), 5.6, 'and keeping it costs a quarter more, once');
   // the writer's line has what was kept before the model; the critic's keeps its words for an hour, which costs twice
   assert.equal(usageCents(['try: notes, 10000 tokens in, 1000 out, 8000 of them read back and 0 newly kept to hand (claude-sonnet-5-5)']), 1.5, 'a twentieth on Sonnet');
+  assert.equal(usageCents(['try: notes, 10000 tokens in, 1000 out, 8000 of them read back and 0 newly kept to hand (claude-sonnet-5-6)']), 1.5, 'and on 5.6, which costs the same');
   assert.equal(usageCents(['critic: abc 10000 tokens in, 1000 out (claude-sonnet-5-5), 0 of them read back and 5000 newly kept to hand for an hour; 0 faults']), 4, 'kept for an hour at twice the price');
 });
 
