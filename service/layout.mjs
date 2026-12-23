@@ -12,6 +12,7 @@
 import { W } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
 import { CAST, crowded, DRAWN_MAX, drawingsProblems, SPOTS, takenBy, thingWidth } from '../src/stage.js';
+import { sumsShown } from './sums.mjs';
 
 const SPOT_NAMES = Object.keys(SPOTS);
 const place = (spot) => SPOT_NAMES.indexOf(spot);
@@ -206,10 +207,26 @@ function mended(p, problems, check, drawn, stood) {
  * Reel `given` (reel.json, parsed) with the slips in where the things of its stages stand mended,
  * where they can be: { raw, steps }. `steps` says what changed, scene by scene: a thing that
  * stepped aside { scene, id, from, to }, one drawn smaller { scene, id, size, was }, and a walk
- * sent to another spot { scene, walk (the move's index), id (who walks), from, to }. The reel
- * given is not changed; what comes back may still not play, for the checks to say.
+ * sent to another spot { scene, walk (the move's index), id (who walks), from, to }. A board in it
+ * for a sum shows the sum the reel writes for it (sumsShown), and only signs where the sum, which
+ * is wider, would keep the reel from playing. The reel given is not changed; what comes back may
+ * still not play, for the checks to say.
  */
 export function laidOut(given) {
+  const summed = sumsShown(given), out = placedIn(summed);
+  if (summed === given || !faulty(out.raw)) return out;
+  const plain = placedIn(sumsShown(given, { plain: true }));
+  return faulty(plain.raw) ? out : plain;
+}
+
+/** Whether any picture of reel `raw` would not play. */
+function faulty(raw) {
+  const images = isPlain(raw.images) ? Object.keys(raw.images) : [];
+  return drawingsProblems(raw.drawings).length > 0 || raw.scenes.some((scene) => isPlain(scene?.picture) && pictureProblems(scene.picture, images, raw.drawings).length > 0);
+}
+
+/** laidOut, for where things stand alone. */
+function placedIn(given) {
   if (!isPlain(given) || !Array.isArray(given.scenes)) return { raw: given, steps: [] };
   const drawn = given.drawings !== undefined && !drawingsProblems(given.drawings).length ? given.drawings : {};
   const images = isPlain(given.images) ? Object.keys(given.images) : [];
