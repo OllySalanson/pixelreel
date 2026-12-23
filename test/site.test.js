@@ -5601,6 +5601,12 @@ describe('the keys of a reel', () => {
     assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert, r.held], [['toggle'], false, false, false, []]);
   });
 
+  // 23 Dec 2026: measured with the box in it, the player stood up to 112 pixels too tall for a tenth of a second as the box went, and a small laptop's page was laid out another way
+  it('hold the room round a line still while it is typed, and have it measured once, as the box goes', () => {
+    for (const measures of ['holdCaption', 'fitScreen']) assert.doesNotThrow(() => ReelPlayer.prototype[measures].call({ locked: true }), 'nothing is looked at');
+    assert.match(readFileSync(root('site/js/line.js'), 'utf8'), /\n {4}typing\(false\);\n {4}mark\(\);\n {4}player\.fitScreen\(\);/, 'what it says is there by then');
+  });
+
   it('leave Space to a button it is on, the bar to its own arrows, and a reel that has not come alone', () => {
     const r = keyed();
     const onButton = { closest: (selector) => (/\bbutton\b/.test(selector) ? {} : null) };

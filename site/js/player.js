@@ -1053,6 +1053,7 @@ export class ReelPlayer {
    * again, moved everything under the picture down 37 pixels (round 112, 1280 x 800).
    */
   holdCaption() {
+    if (this.locked) return;   // the box a line is typed in stands in the words' place: measured once it is gone (close, line.js)
     fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
     cap.style.minHeight = '';
@@ -1155,6 +1156,7 @@ export class ReelPlayer {
    * reel too, so all of it is measured, to the foot of that line, and the frame itself is the edge.
    */
   fitScreen() {
+    if (this.locked) return;   // nothing round a line is moved while it is typed
     const holder = this.root.closest?.('.watch-in, .embed-in'), html = document.documentElement;
     if (!holder) return;
     const framed = holder.classList.contains('embed-in');

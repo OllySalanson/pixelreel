@@ -166,6 +166,7 @@ export function startLines({ player, id, key, raw, local }) {
     unsent = () => false;
     typing(false);
     mark();
+    player.fitScreen();   // now, not as the player finds it is another height: it stood too tall for a tenth of a second
     if (here) into.focus({ preventScroll: true });
   };
 
