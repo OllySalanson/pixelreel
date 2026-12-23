@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
+import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { staticFile } from '../service/static.mjs';
@@ -4304,6 +4304,10 @@ describe('the box', () => {
     assert.ok(ones.length >= 100, `over a hundred, so the arrow round keeps bringing up others: ${ones.length}`);
     assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
     assert.equal(TRY_ONE.length, 4, 'the four a computer shows first');
+    // every ready reel was watched on 23 Dec 2026, and eight had pictures against their own answers: penguins on ice in
+    // sunshine, a chameleon that never changes colour. They are offered to nobody, and kept ready for whoever asks (saved.test.js)
+    assert.equal(TRY_KEPT.length, 8);
+    for (const words of TRY_KEPT) assert.equal(ones.some((one) => keyOf(one) === keyOf(words)), false, `not offered: ${words}`);
     for (const words of ones) {
       assert.ok(words.length <= 45 && /^[A-Z].*\?$/.test(words), `a short question: ${words}`);
       assert.ok(timeless(words), `as true next year: ${words}`);
