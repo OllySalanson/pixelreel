@@ -15,7 +15,7 @@ import { Money } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
-import { pagesAt, privacyDoor, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
+import { pagesAt, privacyDoor, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeError } from '../service/stripe.mjs';
 import { payOf, plansOf, priceSays, stoppedMail, Till, tillSettings } from '../service/till.mjs';
@@ -594,6 +594,19 @@ describe('the pages, with the till off and on', () => {
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /href="\/plans">See the plans<\/a>/);
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
+  });
+
+  it('give the seller\'s address on the terms alone, and keep it out of search from the moment it is there', () => {
+    const where = 'A Seller, 1 High Street', sold = { ...on, till: { ...on.till, seller: { name: where, email: 'help@example.org' } } };
+    const robots = (door) => /<meta name="robots" content="([^"]+)"/.exec(sitePage('terms', BASE, { door, listed: true, values: { here: 'on' } }))[1];
+    assert.deepEqual([null, off, sold].map(robots), ['index, follow', 'index, follow', 'noindex, nofollow']);
+    assert.deepEqual([null, off, sold].map((door) => sitemapXml(BASE, door).includes('/terms<')), [true, true, false]);
+    assert.doesNotMatch(robotsTxt(BASE, true), /terms/, 'nor is a robot kept from the page, or it would never read that');
+    const terms = page('terms', sold);
+    assert.ok(terms.includes(`<span data-nosnippet>${where}</span>`));
+    assert.equal(terms.split('High Street').length, 2, 'once, and never in what a link\'s preview is drawn from');
+    assert.doesNotMatch(terms, /\[\[/);
+    for (const name of [...PAGES, 'you', 'plans'].filter((one) => one !== 'terms')) assert.doesNotMatch(page(name, sold), /High Street/, name);
   });
 
   it('have no word of it while it is off', () => {

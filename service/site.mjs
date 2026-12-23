@@ -28,6 +28,9 @@ export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/cla
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js). */
 const UNLISTED_PAGES = new Set(['/offline', '/you']);
 
+/** Whether search engines are kept from the page at `path`: those, and the terms from the moment they give the seller's address (payTerms), which is for whoever buys. */
+const isUnlisted = (path, door) => UNLISTED_PAGES.has(path) || (path === '/terms' && Boolean(door?.till));
+
 /** The pages there are only with the front door on, and only with a till behind it (member.mjs): without them their addresses lead nowhere, as before. */
 const DOOR_PAGES = { '/you': 'you' }, TILL_PAGES = { '/plans': 'plans' };
 
@@ -358,13 +361,14 @@ export const peterReads = (narrators = [], usual = 'peter') => (readers(narrator
   ? 'Peter reads your pixel reel, unless you would rather hear someone else.'
   : 'Peter can read your pixel reel, if you would rather hear him.';
 
-/** Inline Markdown: `code`, **bold**, *emphasis* and [links](address), on escaped text. */
+/** Inline Markdown: `code`, **bold**, *emphasis* and [links](address), and [[words]] no search engine may quote, on escaped text. */
 function inline(text) {
   return escapeHtml(text)
     // a web address gets a line of its own, and breaks after a slash if it must
     .replace(/`([^`]+)`/g, (_, code) => (/^https?:/.test(code) ? `<code class="address">${code.replace(/\//g, '/<wbr>')}</code>` : `<code>${code}</code>`))
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[\[([^\]]+)\]\]/g, '<span data-nosnippet>$1</span>')
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, words, href) => `<a href="${href}">${words}</a>`);
 }
 
@@ -843,7 +847,7 @@ const payTerms = (till) => `
   you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
   ${till.seller.email} in the first 14 days, and you get it all back. You pay
-  ${till.seller.name}, through [Stripe](https://stripe.com).${till.own ? `
+  [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
 - **If your reels end with your own name.** Only give a name and a logo that are yours to use.` : ''}`;
 
 /**
@@ -1246,7 +1250,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
     canonical: escapeHtml(`${baseUrl}${path}`),
-    robots: listed && !UNLISTED_PAGES.has(path) ? 'index, follow' : 'noindex, nofollow',
+    robots: listed && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
     main
   });
 }
@@ -1325,7 +1329,7 @@ export function robotsTxt(baseUrl, listed = false) {
 
 /** The pages a search engine may list, once the site is listed. */
 export function sitemapXml(baseUrl, door = null) {
-  const pages = [...Object.keys(pagesAt(door)).filter((path) => !UNLISTED_PAGES.has(path)), ...WATCH.map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
+  const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...WATCH.map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`;
 }
 
