@@ -265,6 +265,15 @@ describe('the service stands a house outdoors, not in a room', () => {
     for (const [place, is] of [['shop', 'car'], ['home', 'tv'], ['station', 'train'], ['sea', 'town-hall']]) assert.equal(placeOf(laidOut(reel(stage([person, beside(is)], undefined, place))).raw), place, `${is} in ${place}`);
   });
 
+  it('keeps it night outside a bedroom, which is a room at night: somebody awake at 3am was put on a sunny hill (23 Dec 2026)', () => {
+    const you = { id: 'you', is: 'person', spot: 'left', label: 'You' }, car = { id: 'car', is: 'car', spot: 'right', label: 'Car' };
+    const { raw, steps } = laidOut(reel(stage([you, car], undefined, 'bedroom')));
+    assert.equal(placeOf(raw), 'night');
+    assert.deepEqual(steps, [{ scene: 1, place: 'night', was: 'bedroom' }]);
+    assert.deepEqual(problemsOf(raw), []);
+    assert.equal(layoutInShort(steps), 'scene 1: what is too big for a room stands outside at night, not in bedroom');
+  });
+
   it('leaves a room that is one: with its furniture in it, with no house, or with a house only thought of, up in the air', () => {
     const sofa = { id: 'sofa', is: 'sofa', spot: 'right', label: 'Sofa' }, person = { id: 'you', is: 'person', spot: 'left', label: 'You' };
     for (const things of [[house, { ...sofa, id: 'boiler', is: 'boiler', label: 'Boiler' }], [person, bill], [person, { ...house, spot: 'right', up: true }]]) {

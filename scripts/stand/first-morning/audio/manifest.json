@@ -1,0 +1,51 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "Welcome to the cafe. Here is your first morning, in one minute.",
+      "file": "ee179fe0ff3e3b89.mp3",
+      "seconds": 3.76
+    },
+    {
+      "text": "Come in by the side door, at seven. The front stays locked until eight.",
+      "file": "51c9968deeb2e6aa.mp3",
+      "seconds": 4.32
+    },
+    {
+      "text": "Fridge two gets cleaned every Monday, before the milk comes. Take everything out, and wipe it down.",
+      "file": "97bfbec742c7cd47.mp3",
+      "seconds": 5.68
+    },
+    {
+      "text": "Never mix bleach with anything else. Just bleach, and cold water.",
+      "file": "4a3bd78f17bafec7.mp3",
+      "seconds": 4.24
+    },
+    {
+      "text": "If you get stuck, ask Dave. He is in the kitchen until three.",
+      "file": "d9a8d59f1e88752f.mp3",
+      "seconds": 3.92
+    },
+    {
+      "text": "Fridge two gets cleaned every Tuesday, before the milk comes. Take everything out, and wipe it down.",
+      "file": "e62805df6db00700.mp3",
+      "seconds": 5.44
+    },
+    {
+      "text": "Fridge two gets cleaned every Friday, before the milk comes. Take everything out, and wipe it down.",
+      "file": "8672fd6b16950146.mp3",
+      "seconds": 5.6
+    },
+    {
+      "text": "Come in by the side door, at half past six. The front stays locked until eight.",
+      "file": "aed4622b5dbc4709.mp3",
+      "seconds": 4.56
+    },
+    {
+      "text": "If you get stuck, ask Priya. He is in the kitchen until three.",
+      "file": "1e9ce3e7b1f3c03e.mp3",
+      "seconds": 3.76
+    }
+  ]
+}

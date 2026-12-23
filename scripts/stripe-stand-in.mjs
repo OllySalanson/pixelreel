@@ -13,7 +13,7 @@ const TAKES = {
   'POST products': ['id', 'name', 'description', 'metadata*'],
   'POST products/:id': ['name', 'description', 'metadata*'],
   'POST checkout/sessions': [
-    'mode', 'client_reference_id', 'customer', 'customer_email', 'metadata*', 'subscription_data[metadata]*', 'allowed_payment_method_types*', 'success_url', 'cancel_url', 'expires_at', 'locale',
+    'mode', 'client_reference_id', 'customer', 'customer_email', 'metadata*', 'subscription_data[metadata]*', 'allowed_payment_method_types*', 'adaptive_pricing[enabled]', 'wallet_options[link][display]', 'success_url', 'cancel_url', 'expires_at', 'locale',
     ...['quantity', 'price_data[currency]', 'price_data[unit_amount]', 'price_data[tax_behavior]', 'price_data[product]', 'price_data[recurring][interval]'].map((name) => `line_items[0][${name.replace('[', '][').replace(/\]$/, '')}]`)
   ],
   'POST checkout/sessions/:id/expire': [],
@@ -24,7 +24,7 @@ const TAKES = {
     ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]'
   ],
   'DELETE subscriptions/:id': [],
-  'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]'],
+  'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
   'POST invoices/:id/pay': []
 };
 
@@ -35,10 +35,11 @@ const id = (kind) => `${kind}_${randomBytes(9).toString('hex')}`;
  * The pretend Stripe: `fetch`, to give createStripe; what it holds (`sessions`, `subs`, `invoices`, `customers`, `products`); every
  * request it was `asked`; `charges`, each time a card paid, with how much. `hook` is where its messages go: hook(raw, signature),
  * each signed with `secret`. `now` is its clock. `fail(request)` may give an answer to give instead, or 'lost' for none at all
- * though it was done, or 'down' for none and nothing done.
+ * though it was done, or 'down' for none and nothing done. `switches` are the account's own settings at Stripe, which a page to
+ * pay on goes by where it is not told: its prices in the visitor's own currency (`adaptive`), and Onelink (`link`), both on.
  */
 export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now(), hook = null, host = 'http://localhost:0' } = {}) {
-  const it = { sessions: new Map(), subs: new Map(), invoices: new Map(), customers: new Map(), products: new Map(), charges: [], asked: [], sent: [], fail: () => null, hook, host };
+  const it = { switches: { adaptive: true, link: true }, sessions: new Map(), subs: new Map(), invoices: new Map(), customers: new Map(), products: new Map(), charges: [], asked: [], sent: [], fail: () => null, hook, host };
   const kept = new Map();   // what each Idempotency-Key was answered, and what was asked with it
   const seconds = () => Math.floor(now() / 1000);
 
@@ -89,7 +90,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       if (given.customer && given.customer_email) return refusal(400, 'invalid_request_error', null, 'You may only specify one of these parameters: customer, customer_email.');
       if (!it.products.has(given.line_items[0].price_data.product)) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such product');
       const key = id('cs_test');
-      const session = { id: key, object: 'checkout.session', status: 'open', payment_status: 'unpaid', mode: given.mode, url: `${it.host}/pay/${key}`, client_reference_id: given.client_reference_id, customer: given.customer ?? null, customer_email: given.customer_email ?? null, subscription: null, metadata: given.metadata ?? {}, livemode: false, expires_at: seconds() + DAY, given };
+      const session = { id: key, object: 'checkout.session', status: 'open', payment_status: 'unpaid', mode: given.mode, url: `${it.host}/pay/${key}`, client_reference_id: given.client_reference_id, customer: given.customer ?? null, customer_email: given.customer_email ?? null, subscription: null, metadata: given.metadata ?? {}, livemode: false, expires_at: seconds() + DAY, adaptive_pricing: { enabled: given.adaptive_pricing ? given.adaptive_pricing.enabled === 'true' : it.switches.adaptive }, wallet_options: { link: { display: given.wallet_options?.link?.display ?? (it.switches.link ? 'auto' : 'never') } }, given };
       it.sessions.set(key, session);
       return { status: 200, body: session };
     }
@@ -110,7 +111,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (what.startsWith('GET subscriptions')) return { status: 200, body: shown(found, given.expand) };
     if (what.startsWith('DELETE')) {
       if (found.status === 'canceled') return refusal(404, 'invalid_request_error', 'resource_missing', `No such subscription: '${about}'`);
-      Object.assign(found, { status: 'canceled', ended_at: seconds(), canceled_at: seconds() });
+      Object.assign(found, { status: 'canceled', ended_at: seconds(), canceled_at: seconds(), cancellation_details: { reason: 'cancellation_requested' } });
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
     }

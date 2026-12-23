@@ -11,6 +11,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
+import { reworded, shownOn } from '../src/line.js';
 import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
@@ -19,6 +20,8 @@ import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 import { warningsLost } from './warnings.mjs';
+
+export { shownOn };
 
 /** The most of a source a check is given, in characters: what does not fit is said to have been left out. */
 export const SOURCE_MOST = 40_000;
@@ -163,30 +166,6 @@ ${answer()}`;
 const THEIR_OWN = `
 
 The source is somebody's own words, for other people to be told: a notice, an offer, a policy, a note. Whoever watches takes the reel for their word, and they can be held to it. So in this reel a line is wrong as well where it adds what they did not write, however likely, true or kind: a reason, a promise, a condition or an exception, something to do, a reminder to ask somebody, how often a thing happens, which of it matters most, or that something is open or can be done now. Never for saying what they wrote more simply, more warmly, once more or in other words, for saying what a word means, or for a greeting. To mend it, take out only what was added and keep the rest word for word; where nothing would be left of the line, say in it what the source says of that.`;
-
-/** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
-const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns'];
-
-/** Picture `at` with each of its words that are seen as `change(words)` gives them back; one given back as null goes, where it may (a thing's label). */
-function reworded(at, change, seen = false) {
-  if (typeof at === 'string') return seen ? change(at) ?? at : at;
-  if (Array.isArray(at)) return at.map((each) => reworded(each, change, seen));
-  if (!at || typeof at !== 'object') return at;
-  const out = {};
-  for (const [key, value] of Object.entries(at)) {
-    const cells = key === 'rows' && at.type === 'table';
-    if (key === 'label' && typeof value === 'string' && at.id && change(value) === null) continue;
-    out[key] = reworded(value, change, SEEN.includes(key) || cells);
-  }
-  return out;
-}
-
-/** The words seen on `picture`, each once. */
-export function shownOn(picture) {
-  const words = new Set();
-  reworded(picture, (each) => { words.add(each); return each; });
-  return [...words];
-}
 
 /** A reel's words, as a check is given them: a scene a line, with the words on its picture (`shows`) for whoever may mend them. */
 const wordsOf = (raw, { shows = false } = {}) => `The reel, "${raw.title}":\n${raw.scenes.map((s, i) => JSON.stringify({ scene: i + 1, title: s.title, caption: s.caption, say: s.say, ...(shows && s.picture ? { shows: shownOn(s.picture) } : {}) })).join(',\n')}`;

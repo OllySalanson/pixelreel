@@ -76,6 +76,7 @@ const listed = (name, all) => (process.env[name] === undefined ? all : process.e
 
 /** The examples it can hand back, and words that pick each one. */
 const EXAMPLES = [
+  ['first-morning', /first morning|new staff|cafe/i],   // the stand's own (scripts/stand/), for changing a line of a reel: it has a few of its lines changed, read by Peter too
   ['gas-meter', /gas|meter|bill|energy|read/i],
   ['volcano', /volcano|erupt|lava|mountain|earth/i],
   ['cup-of-tea', /tea|kettle|drink|cook|make a/i],
@@ -93,7 +94,8 @@ const TAUGHT = {
 };
 let turn = 0;
 const examplePicked = (asked) => (EXAMPLES.find(([, words]) => words.test(asked)) ?? EXAMPLES[turn++ % EXAMPLES.length])[0];
-const read = async (name, file) => JSON.parse(await readFile(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
+const folderOf = (name) => new URL(name === 'first-morning' ? `./stand/${name}/` : `../reels/${name}/`, import.meta.url);
+const read = async (name, file) => JSON.parse(await readFile(new URL(file, folderOf(name)), 'utf8'));
 const askedIn = (source) => [source.about, source.text, ...(source.notes ?? [])].filter(Boolean).join(' ') || source.kind;
 
 /** Stands in for Claude: the scenes arrive a few at a time, as they do from the real writer. */
@@ -138,6 +140,7 @@ async function sameWords(question, before) {
 /** Stands in for Peter: each line's own recording from reels/<name>/audio, one at a time. */
 async function record(dir, _log, onLine, { voice = null } = {}) {
   const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
+  if (reel.scenes.length === 1) return recordChanged(dir, reel.scenes[0], onLine, voice);
   const name = EXAMPLES.map(([n]) => n).find((n) => n === reel.name) ?? (await whichExample(reel));
   const manifest = await read(name, 'audio/manifest.json');
   await mkdir(join(dir, 'audio'), { recursive: true });
@@ -146,12 +149,33 @@ async function record(dir, _log, onLine, { voice = null } = {}) {
     const text = scene.say ?? scene.caption, clip = manifest.clips.find((c) => c.text === text);
     await wait(clip ? clip.seconds * 500 : 2000);
     if (clip) {
-      await copyFile(new URL(`../reels/${name}/audio/${clip.file}`, import.meta.url), join(dir, 'audio', clip.file));
+      await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
       clips.push(clip);
     }
     onLine(i + 1, reel.scenes.length, clip ?? null);
   }
   await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips }));   // as if whoever was asked for had read it
+}
+
+/**
+ * And for one line changed by whoever made the reel (Reels.change): that very line's recording, where an example has it (first-morning has a
+ * few of its own lines changed), or else the one nearest its length, so that something is heard, and the log says it is not the words typed.
+ */
+async function recordChanged(dir, { say }, onLine, voice) {
+  const all = (await Promise.all(EXAMPLES.map(async ([name]) => (await read(name, 'audio/manifest.json')).clips.map((clip) => ({ ...clip, name }))))).flat();
+  const { name, ...clip } = all.find((one) => one.text === say) ?? all.toSorted((a, b) => Math.abs(a.text.length - say.length) - Math.abs(b.text.length - say.length))[0];
+  if (clip.text !== say) log(`no recording of "${say}": "${clip.text}" is heard in its place`);
+  await wait(clip.seconds * 400);
+  await mkdir(join(dir, 'audio'), { recursive: true });
+  await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
+  onLine(1, 1, { ...clip, text: say });
+  await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips: [{ ...clip, text: say }] }));
+}
+
+/** Stands in for Claude reading a changed line for harm (service/line.mjs): turns away a few plain words, so that being turned away can be seen. */
+async function checkLine(_raw, { scene }) {
+  await wait(1200);
+  return /\b(kill|bomb|drink the bleach|mix bleach with)\b/i.test(scene.say.replace(/never mix/gi, '')) ? { ok: false, kind: 'danger', mend: {}, cents: 0 } : { ok: true, kind: '', mend: {}, cents: 0 };
 }
 
 /** Which example a written reel came from, by its first line. */
@@ -179,7 +203,7 @@ const picture = (raw) => {
 };
 
 const reels = new Reels({
-  store: new DiskStore(data), record, log, picture,
+  store: new DiskStore(data), record, log, picture, lines: checkLine,
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
   languages: listed('PIXELREEL_LANGUAGES', [])
@@ -187,6 +211,7 @@ const reels = new Reels({
 const limits = {
   reels: new RateLimit({ perHour: 1000, perDay: 10000 }),
   videos: new RateLimit({ perHour: 1000, perDay: 10000 }),
+  lines: new RateLimit({ perHour: 1000, perDay: 10000 }),
   tries: new RateLimit({ perHour: limitSet(process.env, 'PIXELREEL_TRIES_PER_HOUR', 1000), perDay: limitSet(process.env, 'PIXELREEL_TRIES_PER_DAY', 10000), campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }),
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
@@ -248,14 +273,14 @@ async function frontDoor() {
     const hidden = (name) => `<input type="hidden" name="${name}" value="${(asked.get(name) ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`;
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><meta name="viewport" content="width=device-width"><title>${COMPANIES[company]} (stand-in)</title><form action="${baseUrl}/account/${company}/back"><h1>${COMPANIES[company]}, standing in</h1>${hidden('back')}${hidden('news')}<p><label>Your email address there, or none <input name="email" type="email" autofocus></label></p>${company === 'facebook' ? '<p>Facebook never says an address is checked.</p>' : '<p><label><input type="checkbox" name="checked" checked> The company has checked it</label></p>'}<button>Continue</button> <button name="cancel" value="1" formnovalidate>Cancel</button></form>`);
   }).listen(waysPort);
-  const mail = async (message) => { log(`door: ${/sign-in/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
-  const made = new Door({ settings, db, money, reels, baseUrl, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
+  const mail = async (message) => { log(`door: ${/^\d{6} is your/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
+  const made = new Door({ settings, db, money, reels, baseUrl, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db }) : null });
   log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google, Facebook and Microsoft stand in at http://localhost:${waysPort}`);
   return made;
 }
 
 /** The till behind it, against a pretend Stripe on the port two up, whose messages come to the stand as Stripe's do (PIXELREEL_FLOW_TILL=1). */
-async function pretendTill({ settings, db, mail }) {
+async function pretendTill({ settings, db }) {
   const { createStripe } = await import('../service/stripe.mjs');
   const { Till, tillSettings } = await import('../service/till.mjs');
   const { pretendStripe, stripePages } = await import('./stripe-stand-in.mjs');
@@ -266,10 +291,10 @@ async function pretendTill({ settings, db, mail }) {
   }, settings);
   if (real) {
     log('the till is on, against Stripe itself with a practice key: no money is taken');
-    return (accounts) => new Till({ settings: set, db, accounts, baseUrl, mail, log });
+    return (accounts, post) => new Till({ settings: set, db, accounts, baseUrl, post, log });
   }
   const stripe = pretendStripe({ secret: set.hook });
   stripe.hook = (raw, signature) => fetch(`${baseUrl}/account/stripe`, { method: 'POST', headers: { 'stripe-signature': signature }, body: raw }).then((res) => res.status, () => 0);
   log(`the till is on, against a pretend Stripe at http://localhost:${port + 2} that takes no money`);
-  return (accounts) => Object.assign(new Till({ settings: set, db, accounts, baseUrl, mail, log, stripe: createStripe({ key: set.key, fetch: stripe.fetch }) }), { pages: stripePages(stripe, port + 2) });
+  return (accounts, post) => Object.assign(new Till({ settings: set, db, accounts, baseUrl, post, log, stripe: createStripe({ key: set.key, fetch: stripe.fetch }) }), { pages: stripePages(stripe, port + 2) });
 }

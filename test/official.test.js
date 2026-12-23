@@ -106,6 +106,7 @@ describe('who to ring', () => {
       assert.deepEqual([help.unchecked, help.page.site], [false, 'NHS'], JSON.stringify(more));
       assert.equal(helpHtml(help), '');
       assert.match(officialHtml(help), /^The official page: <a href="https:\/\/www\.nhs\.uk\//);
+      assert.equal(says(asked, 'GB', { ...more, changed: 1 }).unchecked, true, `nobody has checked a line changed since: ${JSON.stringify(more)}`);
     }
   });
 
@@ -165,7 +166,7 @@ describe('a reel about somebody\'s health', () => {
   };
   const about = (title, say, topic = 'health') => ({ format: 'pixelreel/1', title, topic, scenes: [say, 'And then the rest.'].map((line, i) => ({ title: `Part ${i + 1}`, caption: `Part ${i + 1}.`, say: line, picture: { type: 'big', text: `PART ${i + 1}` } })) });
   const FROM = { from: { what: 'question' }, made: { way: 'typed', place: 'GB' } };
-  const make = (name, facts) => new Reels({ store: new DiskStore(join(tmp, name)), record, video: async (_dir, out) => writeFileSync(out, 'an mp4'), picture: async () => Buffer.from('a png'), facts, videoAfterVoice: false });
+  const make = (name, facts) => new Reels({ store: new DiskStore(join(tmp, name)), record, video: async (_dir, out) => writeFileSync(out, 'an mp4'), picture: async () => Buffer.from('a png'), facts, lines: async () => ({ ok: true, kind: '', mend: {} }), videoAfterVoice: false });
 
   it('says who to ring from the first, while it is written, and once it is ready, where its facts could not be checked', async () => {
     const reels = make('unchecked', async () => { throw new Error('the key is refused'); });
@@ -197,5 +198,17 @@ describe('a reel about somebody\'s health', () => {
     const copy = await reels.adopt('saved/k/1', await reels.lend(id, 'saved/k/1'), { ...FROM, notes: ['can i give my child ibuprofen?'] });
     const second = await reels.status(copy.id);
     assert.deepEqual([second.facts, helpOf(second).unchecked, helpOf(second).page.url], ['passed', false, helpOf(first).page.url]);
+  });
+
+  it('is unchecked again once whoever made it has changed a line of it, and says who to ring', async () => {
+    const reels = make('changed', async () => ({ words: [], questioned: 0, refused: 0, taught: null, cents: 0 }));
+    const { id } = await reels.begin('Your reel', { ...FROM, notes: ['can i give my child ibuprofen'] });
+    await reels.write(id, about('Ibuprofen for a child', 'Ask a pharmacist first.'), { asked: 'can i give my child ibuprofen' });
+    await reels.idle();
+    assert.equal(helpOf(await reels.status(id)).unchecked, false);
+    await reels.change(id, { scene: 1, say: 'Two spoons will do.', was: 'Ask a pharmacist first.' });
+    const status = await reels.status(id);
+    assert.deepEqual([status.state, status.changed, helpOf(status).unchecked], ['ready', 1, true]);
+    assert.match(helpHtml(helpOf(status)), /pharmacist.*Nobody has checked this reel yet/s);
   });
 });

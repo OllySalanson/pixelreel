@@ -101,7 +101,8 @@ describe('where the line is said', () => {
   });
 
   it('has the account panel, which covers a phone, open over an emergency only once the same words are pressed again', () => {
-    assert.match(notes, /const covered = \(err\.signUp \|\| err\.account\) && \(!kind \|\| kind === 'unsure' \|\| pressedOver === box\.value\);\n {6}pressedOver = box\.value;\n {6}if \(covered && err\.signUp\) door\?\.signUp\([^\n]*\n {6}if \(covered && err\.account\) door\?\.more\?\.\(/);
+    assert.match(notes, /const covered = err\.signUp && \(!kind \|\| kind === 'unsure' \|\| pressedOver === box\.value\);\n {6}pressedOver = box\.value;\n {6}if \(covered && door\) \{\n(?: {8}[^\n]*\n)* {8}door\.signUp\(/);
+    assert.equal(notes.match(/\.signUp\(/g).length, 1, 'and nothing else on the box opens it');
   });
 
   it('is over the reel on its own page too, and never stops one', () => {

@@ -111,7 +111,7 @@ describe('the stage', () => {
     for (const move of all) {
       const m = { do: move, ...{ arrive: { who: 'a' }, send: { what: 'letter', from: 'a', to: 'b' }, flow: { from: 'a', to: 'b' }, wave: { from: 'a', to: 'b' }, block: { from: 'a', to: 'b' }, pile: { on: 'a', count: 10 }, meter: { on: 'a', to: 0.5 }, count: { on: 'a', to: 3, after: ' days' }, mark: { on: 'a', with: 'tick' }, pulse: { on: 'a' }, say: { who: 'a', text: 'Hello' }, walk: { who: 'a', to: 'far-right' }, leave: { who: 'a' },
         fall: { what: 'letter' }, rise: { on: 'a' }, grow: { who: 'a' }, shrink: { who: 'a' }, burst: { on: 'a', again: true }, launch: { who: 'a' }, burn: { on: 'a' }, break: { who: 'a' }, shake: { who: 'a', again: true }, crash: { who: 'a', to: 'b' }, glow: { on: 'a' }, spin: { who: 'a' }, beat: { who: 'a' }, cheer: {},
-        fight: { who: 'a', to: 'b' }, change: { who: 'a', what: 'star' }, eat: { who: 'a', what: 'apple' }, pour: { from: 'a', to: 'b' }, orbit: { who: 'a', to: 'b' } }[move] };
+        fight: { who: 'a', to: 'b' }, change: { who: 'a', what: 'star' }, eat: { who: 'a', what: 'apple' }, pour: { from: 'a', to: 'b' }, orbit: { who: 'a', to: 'b' }, put: { what: 'a', on: 'b' }, join: { from: 'a', to: 'b' } }[move] };
       assert.ok(Object.keys(m).length > 1 || move === 'cheer', `${move} is tried`);
       for (const things of [[{ id: 'a', is: 'phone', spot: 'left' }, { id: 'b', is: 'computer', spot: 'right' }, { id: 'c', is: 'reelie', spot: 'far-left' }], [{ id: 'a', is: 'cloud', spot: 'far-left', up: true }, { id: 'b', is: 'woman', spot: 'right', flip: true, label: 'Ana' }]]) {
         const p = stage({ things, moves: [m] });
@@ -314,10 +314,29 @@ describe('a reel\'s own drawings', () => {
     assert.deepEqual(problemsOf(raw), []);
     const g = fakeContext();
     reelFromData(raw).scenes[0].draw(6, createKit(g));
-    const first = g.rects.findIndex((r) => r.c === '#cfe6f2'), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
-    assert.deepEqual(g.rects[first], { x: PLACE_SIZE.x, y: PLACE_SIZE.y, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: PLACE_SIZE.scale, c: '#cfe6f2' }, 'each run of one colour along a row is one rectangle, from just off the top left corner');
+    const whole = { x: PLACE_SIZE.x, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: PLACE_SIZE.scale };
+    const first = g.rects.findIndex((r) => r.w === whole.w), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
+    assert.deepEqual({ ...g.rects[first], c: null }, { ...whole, y: PLACE_SIZE.y, c: null }, 'each run of one colour along a row is one rectangle, from just off the top left corner');
     assert.ok(first < wings, 'behind the bee');
     assert.ok(!g.rects.some((r) => r.c === '#d8c49a'), 'and in place of the park, whose path is not drawn');
+  });
+
+  it('is drawn further off than what stands in it: paler, with no black outline, and the same place still', () => {
+    const colours = { a: '#ffffff', b: '#2040c0', s: '#9fd4f5' };
+    const room = (row) => ({ rows: Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 20 ? 's' : row).repeat(107).slice(0, PLACE_SIZE.cols)), colours });
+    const drawn = (row) => {
+      const g = fakeContext();
+      createKit(g).picture({ type: 'stage', place: 'here', things: [{ id: 'you', is: 'hero', spot: 'middle' }], moves: [] }, 5, { here: room(row), hero: { rows: ['kkk', 'kak', 'kkk'], colours } });
+      return { ...Object.fromEntries([...new Set(row)].map((ch) => [ch, g.rects.filter((r) => r.y === PLACE_SIZE.y + 40 * PLACE_SIZE.scale)[row.replace(/(.)\1+/g, '$1').indexOf(ch)].c])), sky: g.rects[0].c, all: g.rects.map((r) => r.c) };
+    };
+    const light = (c) => [0.3, 0.59, 0.11].reduce((n, by, i) => n + by * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0);
+    const quiet = drawn('kaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'), loud = drawn('kab');
+    assert.ok(light(quiet.k) > 45 && light(quiet.a) > light(quiet.b) + 80, 'its outline is no black one, and pale is pale still');
+    const [r, , b] = [1, 3, 5].map((i) => parseInt(quiet.b.slice(i, i + 2), 16));
+    assert.ok(b > r + 90, `blue is blue still: ${quiet.b}`);
+    assert.ok(light(loud.a) - light(loud.b) < light(quiet.a) - light(quiet.b), 'a room full of hard edges goes further off than a plain one');
+    assert.equal(quiet.sky, colours.s, 'and its sky, with nothing else in those rows, is as it was');
+    assert.ok(quiet.all.includes('#1a1a1a') && quiet.all.includes('#ffffff'), 'what stands in it is as bold as ever');
   });
 
   it('says what is wrong with a place: its size, a see-through pixel, too many, or standing it on a stage', () => {

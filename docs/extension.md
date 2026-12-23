@@ -135,8 +135,7 @@ Nothing here has been done yet: no account, no payment, no upload.
    `extension/store/listing.md`. "Are you using remote code?" No. Data usage: tick "Web
    history" (the address of the page it is pressed on), and tick all three statements (not
    sold, not used for anything unrelated to making the reel, not used for credit). Privacy
-   policy: https://pixelreel.pro/privacy. That page is still marked as a draft with no
-   contact address: finish it first, as reviewers read it.
+   policy: https://pixelreel.pro/privacy.
 8. **Distribution tab.** Public, all regions, free.
 9. **Submit for review.** Then wait for Google's email. Once it passes, press Publish.
 10. **Link to it.** Once it is live, the website could say so (a line on the home page

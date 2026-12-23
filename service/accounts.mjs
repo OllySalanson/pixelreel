@@ -7,7 +7,6 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { resolveMx } from 'node:dns/promises';
 import { readFileSync } from 'node:fs';
-import { resend } from 'message-in-a-bottle/mail';
 
 /** The plan an account starts on. */
 export const FIRST_PLAN = 'free';
@@ -120,7 +119,8 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
  * ask at once (each read and written only if nobody wrote between); `outs` how many times it has signed out (or been
  * closed), which a signed-in cookie must match (Sessions). One that pays by the month has `pay` too, and `buy` while it is
  * paying, which are the till's (till.mjs): the reels of a month paid for (an allowance of period 'paid') are counted there,
- * by the month it paid for, not the calendar's. `news` is the day its owner ticked the box for emails about new things.
+ * by the month it paid for, not the calendar's. `via` is the way it was last signed in to. `news` is the day its owner ticked
+ * the box for emails about new things, and `quiet` that they want none as their reels run out (mails).
  *
  * An account is kept under its address (accountIdOf), so every way of proving that address is the one account. A company that
  * does not say an address is checked (Facebook, and Microsoft at times) proves only who somebody is to that company, so its
@@ -128,8 +128,9 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
  * the company was told; or `{ to }`, once they have typed a number sent to an address, the account that address has (prove).
  */
 export class Accounts {
-  constructor({ db, now = () => Date.now() }) {
-    Object.assign(this, { db, now });
+  /** `lists` is what else is kept with an account and goes with it into another (AccountReels, mine.mjs): { copy(from, to), forget(id) }. */
+  constructor({ db, lists = null, now = () => Date.now() }) {
+    Object.assign(this, { db, lists, now });
   }
 
   /** The account with id `id`, as { id, ...it }, or null (none, closed, or only the way to another). */
@@ -141,7 +142,7 @@ export class Accounts {
 
   /**
    * Signs in the owner of `email` (emailOf), who has proved it is theirs, by `via` (a company of ways.mjs's, or 'email'): their
-   * account, made if it is new ({ ..., new: true } then). `news`, whether they ticked the box for emails about new things.
+   * account, made if it is new ({ ..., new: true } then, and `again` where it was closed before). `news`, whether they ticked the box for emails about new things.
    */
   signIn(email, via, { news = false } = {}) {
     return this.#enter(accountIdOf(email.key), { email: email.to, via, news });
@@ -159,12 +160,12 @@ export class Accounts {
       }
       if (found.data.closed || found.data.to) {
         const again = { ...fresh, made: madeBy(found.data.made, made) ?? none, outs: found.data.outs ?? 0 };
-        if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true };
+        if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true, again: true };
         continue;
       }
-      // there already: kept as it is, but for the day it was last signed in to, and a box ticked since
-      if (found.data.seen === today && (!news || found.data.news)) return { id, ...found.data };
-      const seen = { ...found.data, seen: today, ...(news && !found.data.news ? { news: today } : {}) };
+      // there already: kept as it is, but for the day it was last signed in to, and how, and a box ticked since
+      if (found.data.seen === today && found.data.via === via && (!news || found.data.news)) return { id, ...found.data };
+      const seen = { ...found.data, seen: today, via, ...(news && !found.data.news ? { news: today } : {}) };
       if (await this.db.put(`accounts/${id}`, seen, { version: found.version })) return { id, ...seen };
     }
     throw new Error('the account kept changing while it was signed in to');
@@ -199,16 +200,18 @@ export class Accounts {
   /**
    * The person a company knows by `id` (wayIdOf) has proved that `email` (emailOf) is theirs: signs them in to the account that
    * address has, made if there is none, and that company's button opens it from now on. An account of their own until now
-   * (`unchecked`) goes into it: the reels it made are counted there too, and every browser signed in to it is signed out.
+   * (`unchecked`) goes into it: the reels it made are counted there too, and listed there, and every browser signed in to it is signed out.
    */
   async prove(id, email, company, { news = false } = {}) {
     const account = await this.signIn(email, company, { news });
     for (let tries = 0; tries < 6; tries++) {
       const found = await this.db.get(`accounts/${id}`), was = found?.data, own = was && !was.closed && !was.to ? was : null;
       if (was?.to === account.id) return account;
+      if (own) await this.lists?.copy(id, account.id);   // before it stops being an account, so that stopped here nothing is lost
       const way = { to: account.id, outs: (was?.outs ?? 0) + (own ? 1 : 0) };
       if (!(await (found ? this.db.put(`accounts/${id}`, way, { version: found.version }) : this.db.create(`accounts/${id}`, way)))) continue;
       if (!own) return account;
+      await this.lists?.forget(id);
       await this.#change(account.id, (now) => ({ ...now, made: madeBy(now.made, own.made, true), joined: own.joined < now.joined ? own.joined : now.joined, ...(own.news && !now.news ? { news: own.news } : {}) }));
       return this.find(account.id);
     }
@@ -224,6 +227,15 @@ export class Accounts {
       if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return true;
     }
     throw new Error('the account kept changing while a reel was counted');
+  }
+
+  /** Which emails account `id` is sent, but those it signs in and pays with: about new things (`news`), and as its reels run out (`used`). One not given stays as it is. */
+  mails(id, { news, used }) {
+    return this.#change(id, ({ news: since, quiet, ...account }) => {
+      if (account.closed) return null;
+      const wants = news ?? Boolean(since), told = used ?? !quiet;
+      return { ...account, ...(wants ? { news: since || periodOf(this.now()) } : {}), ...(told ? {} : { quiet: true }) };
+    });
   }
 
   /** Signs account `id` out everywhere: every signed-in cookie made before now ends (Sessions). */
@@ -267,6 +279,24 @@ export class Accounts {
       if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 }, outs: (found.data.outs ?? 0) + 1 }, { version: found.version })) return;
     }
     throw new Error('the account kept changing while it was closed');
+  }
+
+  /**
+   * Whether account `id` is to be told by email that it has made every reel of its `allowance` ({ most, period }): once a month at
+   * most, and never where they want no such email, or nobody has checked the address. Told from then on, so it is asked only to tell them.
+   */
+  usedUp(id, { most, period }) {
+    const month = periodOf(this.now(), 'month');
+    return this.#change(id, (account) => (account.closed || account.quiet || account.unchecked || account.told === month || this.made(account, { period }) < most ? null : { ...account, told: month }));
+  }
+
+  /** Stops every email to account `id` but those to sign in and about money, as the way to in each asks (stopsOf, letters.mjs): of the account it has gone into since, if it has. False where there is none. */
+  async stopMails(id) {
+    const found = (await this.db.get(`accounts/${id}`))?.data;
+    if (found?.to) return this.stopMails(found.to);
+    if (!found || found.closed) return false;
+    await this.mails(id, { news: false, used: false });
+    return true;
   }
 
   /** How many new reels `account` (find's) has made in this `period`. */
@@ -477,15 +507,19 @@ export function cookiesOf(req) {
 /** A Set-Cookie line: only the site's own pages can read or send it (HttpOnly, SameSite=Lax), kept for `days` (0 takes it away). */
 export const cookieLine = (name, value, { days, secure = true, path = '/' }) => `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${Math.round(days * 86400)}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 
+/** How much of a day's emails may have gone before each kind stops: what matters most goes on longest, and signing in to the last. */
+const ROOM = { 'sign-in': 1, money: 0.95, welcome: 0.8, other: 0.6 };
+
 /**
- * The day's emails, everyone's together (sign-in links, Message in a Bottle's, the day's summary), as Resend's free plan
- * counts them: at most `perDay` (100) in a UTC day, of which other emails may take `others` (60), so that sign-in emails,
- * which nobody can do without, always have the rest. take(kind) counts one ('sign-in' or 'other') and says if it may go.
- * Each day's are kept in `db` (days/<day>: mails, otherMails), so a restart does not forget them.
+ * The day's emails, everyone's together (sign-in numbers, those about money, Message in a Bottle's, the day's summary), as
+ * Resend's free plan counts them: at most `perDay` (100) in a UTC day. Each kind may go only while fewer than its part of them
+ * have (ROOM): so on a busy day the news and notes stop first, then welcomes, then those about money, and the last are kept
+ * for signing in, which nobody can do without. take(kind) counts one and says if it may go. Each day's are kept in `db`
+ * (days/<day>: mails), so a restart does not forget them.
  */
 export class MailBudget {
-  constructor({ db = null, perDay = 100, others = 60, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { db, perDay, others, now, log });
+  constructor({ db = null, perDay = 100, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { db, perDay, now, log });
     this.days = new Map();
   }
 
@@ -493,7 +527,7 @@ export class MailBudget {
     const day = periodOf(this.now());
     if (!this.days.has(day)) {
       this.days.clear();
-      this.days.set(day, (this.db ? this.db.get(`days/${day}`) : Promise.resolve(null)).then((found) => ({ mails: Number(found?.data.mails) || 0, otherMails: Number(found?.data.otherMails) || 0 })));
+      this.days.set(day, (this.db ? this.db.get(`days/${day}`) : Promise.resolve(null)).then((found) => ({ mails: Number(found?.data.mails) || 0 })));
     }
     try {
       return { day, counts: await this.days.get(day) };
@@ -506,10 +540,9 @@ export class MailBudget {
   /** Counts one email of `kind`: false if it may not be sent, else what to give giveBack() if it then is not. */
   async take(kind = 'other') {
     const { day, counts } = await this.#today();
-    if (counts.mails >= this.perDay || (kind !== 'sign-in' && counts.otherMails >= this.others)) return false;
+    if (counts.mails >= this.perDay * ROOM[kind]) return false;
     counts.mails++;
-    if (kind !== 'sign-in') counts.otherMails++;
-    await this.db?.add(`days/${day}`, kind === 'sign-in' ? { mails: 1 } : { mails: 1, otherMails: 1 }).catch((err) => this.log(`door: the day's emails could not be counted in the database: ${err.message}`));
+    await this.db?.add(`days/${day}`, { mails: 1 }).catch((err) => this.log(`door: the day's emails could not be counted in the database: ${err.message}`));
     return { day, kind };
   }
 
@@ -519,16 +552,15 @@ export class MailBudget {
    */
   async giveBack(taken) {
     if (!taken) return;
-    const less = taken.kind === 'sign-in' ? { mails: -1 } : { mails: -1, otherMails: -1 };
     const counts = await this.days.get(taken.day)?.catch(() => null);
-    if (counts) for (const [name, by] of Object.entries(less)) counts[name] = Math.max(0, counts[name] + by);
-    await this.db?.add(`days/${taken.day}`, less).catch((err) => this.log(`door: an email not sent could not be taken off the day's in the database: ${err.message}`));
+    if (counts) counts.mails = Math.max(0, counts.mails - 1);
+    await this.db?.add(`days/${taken.day}`, { mails: -1 }).catch((err) => this.log(`door: an email not sent could not be taken off the day's in the database: ${err.message}`));
   }
 
   /** `mail` (as message-in-a-bottle/mail's resend() makes) held to this budget as `kind`: past it, it throws, and nothing is sent. */
   wrap(mail, kind = 'other') {
     return async (message) => {
-      if (!(await this.take(kind))) throw new Error(`no more emails today (Resend's free ${this.perDay} a day${kind === 'sign-in' ? '' : `, ${this.others} of them for anything but sign-in links`})`);
+      if (!(await this.take(kind))) throw new Error(`no more emails today (Resend's free ${this.perDay} a day, the last ${Math.round(this.perDay * (1 - ROOM[kind]))} kept for what matters more)`);
       return mail(message);
     };
   }
@@ -541,46 +573,28 @@ const MAYBE_TAKEN = [502, 504, 522, 524];
 export const MAIL_MS = 10_000;
 
 /**
- * A `mail(message)` for sign-in emails through Resend, with the API `key` of the account whose sending domain `from` is on,
- * as message-in-a-bottle/mail's resend() sends (its own fetch has no time limit): each is given up on after `ms`, and
+ * A `mail(message)` through Resend for the emails of accounts (letters.mjs), { to, subject, text, html, headers }, with the API
+ * `key` of the account whose sending domain `from` is on: each is given up on after `ms`, and
  * carries an Idempotency-Key made from it, so Resend never sends the same email twice. What it throws says whether the
  * email surely did not go (`unsent`: Resend answered, and not with a yes), or may have (no answer, a line that dropped, or
  * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive.
  * Resend's own faults (500) are taken as not sent: an hour of them counted as sent would leave a school no email.
  */
-export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS, log = () => {} }) {
-  return async (message) => {
+export function signInSender({ key, from, fetch = globalThis.fetch, ms = MAIL_MS }) {
+  return async ({ to, subject, text, html, headers }) => {
+    const body = JSON.stringify({ from, to: [to], subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}) });
     let answered = null;
-    const send = resend({
-      key, from, log, ms,
-      fetch: async (url, init = {}) => {
-        const idempotency = createHash('sha256').update(String(init.body ?? '')).digest('base64url');
-        const res = await fetch(url, { ...init, headers: { ...init.headers, 'idempotency-key': idempotency }, signal: AbortSignal.timeout(ms) });
-        answered = res.status;
-        return res;
-      }
-    });
     try {
-      return await send(message);
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST', body, signal: AbortSignal.timeout(ms),
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(body).digest('base64url') }
+      });
+      answered = res.status;
+      if (!res.ok) throw new Error(`Resend would not send it: ${res.status} ${(await res.text().catch(() => '')).slice(0, 300)}`);   // never its subject, which may have the number in it
+      return { id: (await res.json().catch(() => null))?.id ?? null };
     } catch (err) {
       const said = err?.name === 'TimeoutError' || err?.cause?.name === 'TimeoutError' ? `Resend did not answer in ${ms / 1000} s` : err?.message ?? String(err);
       throw Object.assign(new Error(said, { cause: err }), { unsent: answered !== null && !MAYBE_TAKEN.includes(answered) });
     }
-  };
-}
-
-/** The sign-in email: the number to type, and the link. Plain words, no picture. */
-export function signInMail({ to, number, link }) {
-  return {
-    to,
-    subject: `Pixel Reel sign-in: ${number}`,
-    text: `Your Pixel Reel sign-in number is ${number}
-
-Or open this link:
-${link}
-
-It works once, for 30 minutes. If you did not ask to sign in, you can leave this email.
-
-Pixel Reel`
   };
 }

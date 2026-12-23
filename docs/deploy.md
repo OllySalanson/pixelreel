@@ -148,10 +148,9 @@ wrong:
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
-   maker the ones kept before play on, out of date, which is never a failure, until
-   `npm run ready -- make` makes them again on a Claude Code login
-   ([service.md](service.md#things-to-try-kept-ready)). Run it then, from a checkout of the
-   commit deployed. The reels saved for questions people typed are never deleted by a deploy
+   maker the ones kept before play on as they are, which is never a failure and needs nothing
+   done. Never make them again as a part of a deploy: that is a job of its own, hours long, for
+   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
 7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine
@@ -491,10 +490,11 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 2. **A Stripe account**, with the business's details, the bank account money is paid into, and proof of who owns it. Under
    Settings, Business, the public details: the name on a card statement and an address to write to.
 3. **Stripe's settings**, on its practice side and again on its live side, which keep their own:
-   - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan. Press Save:
+   - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan nor cancel (Stripe has
+     cancelling on: *Stop paying* on the account's own page does that, and says until when they have their reels). Press Save:
      until it is saved once, *Card and receipts* cannot open.
-   - Settings, Billing, Subscriptions and emails: send emails about upcoming renewals, and when a card payment fails; and once every
-     try of a failed payment is used up, cancel the subscription.
+   - Settings, Billing, Subscriptions and emails: send emails about upcoming renewals, but not when a card payment fails, as Pixel
+     Reel's own says so (`service/letters.mjs`); and once every try of a failed payment is used up, cancel the subscription.
    - Settings, Business, Customer emails: successful payments, for receipts.
 4. **Practise**, with a restricted practice key (`rk_test_`) that may do just what the live one below may, which takes no money:
 
@@ -502,14 +502,16 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=stripe PIXELREEL_STOP=5 PIXELREEL_STRIPE_KEY=$(cat <file>) node scripts/flow-stand.mjs
    ```
 
-   Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused. Then stop, start
-   again, take the dearer plan, and close the account.
-5. **The live key**: a restricted one (`rk_live_`), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
+   Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused, and 4000 0000 0000 0341
+   is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
+   the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
+5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
    Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
    typed or shown (as above).
 6. **The webhook**: Workbench, Webhooks, Create an event destination, for your own account, with the payload **Snapshot** (not
    Thin), to `https://pixelreel.pro/account/stripe`, for `checkout.session.completed`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Its signing
+   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Any API version
+   of the same name as the till's own (`endive`, in `service/stripe.mjs`) will do: Stripe breaks nothing between them. Its signing
    secret (`whsec_`) goes in Secret Manager as `pixelreel-stripe-hook`.
 7. **Switch it on**, with the plans decided. The setting for the plans has commas in it, so the list is parted by `|`:
 
@@ -561,8 +563,8 @@ and while they are on the privacy page names Perplexity, whose search it is.
 **To have Claude write first**, and Muse Ember only whatever Claude cannot ([service.md](service.md#claude-first)):
 `--update-env-vars PIXELREEL_FIRST=claude,PIXELREEL_TRY_MODEL=claude-sonnet-5-6`, with `PIXELREEL_WRITER` and its key left as they are. It
 costs about twice as much a reel, so check the credit on the Claude key first; if that runs out, Muse Ember writes
-by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). Then make the things to
-try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
+by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). The things to
+try play on as they are, and are not made again for this. To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
 
 ### Campaign days
 
@@ -803,7 +805,7 @@ $210, against about $115 for this one, or about $7 a day against $4 for a launch
 The home page's things to try are kept ready
 ([service.md](service.md#things-to-try-kept-ready)), made with `npm run ready -- make` on
 a developer machine and a Claude Code login, never the website's Claude key: they cost the key and
-Cloud Run nothing, once after each deploy that changes what Claude is told or a model, and
+Cloud Run nothing. They are made again only when a maintainer asks for it by name, and
 every press of one costs nothing either. (Until 15 Dec 2026 the service made them itself,
 on the key, and that day the key's credit ran out with four of them still to make.)
 

@@ -45,7 +45,7 @@ The pictures there are:
 `;
 
 /** The moves that bring a picture of their own on (`what`), not a thing that stands there already. */
-const BRINGS = ['send', 'change', 'fall', 'pour'];
+const BRINGS = ['send', 'change', 'fall', 'pour', 'put'];
 
 /** Whether a name is somebody, or nobody's to change: a person, a group of people, or one of the cast. */
 const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name) || name === 'people' || name === 'children';

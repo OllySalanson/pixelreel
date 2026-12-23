@@ -10,7 +10,7 @@
 // 4. nothing in the service's log since --since (default: ten minutes ago) is an error.
 // It also says how many of the home page's things to try are kept ready (/version): a note,
 // never a failure, as after a deploy that changes the reel maker the ones kept before go on
-// playing until `npm run ready -- make` makes them again on a Claude Code login.
+// playing as they are, and are made again only when a maintainer asks for it by name.
 // Prints what it saw, and ends with "LIVE CHECK PASSED" or "LIVE CHECK FAILED".
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -78,7 +78,7 @@ export function keptNote(version) {
   if (!kept || !Number.isInteger(kept.ready) || !Number.isInteger(kept.of)) return null;
   return kept.ready >= kept.of
     ? `note: all ${kept.of} things to try are kept ready`
-    : `note: ${kept.ready} of the ${kept.of} things to try are kept ready by this reel maker; the rest play as they were until npm run ready -- make makes them on a Claude Code login`;
+    : `note: ${kept.ready} of the ${kept.of} things to try were made by the reel maker as it is now; the rest play as they are, and nothing need be done`;
 }
 
 /** Runs every check; gives back whether all passed. `commit` null skips the version check. */

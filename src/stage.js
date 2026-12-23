@@ -84,7 +84,10 @@ export function openingStage(scenes) {
   const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
   if (!stage) return null;
   const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
-  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [], opens: true };
+  const things = stage.things.filter((th) => !th.up && !later.has(th.id)), there = (id) => things.some((th) => th.id === id);
+  // what the scene puts on something, or joins, is so already: whoever wakes at 3am is in bed from the first, not stood beside it
+  const stays = stage.moves.filter((m) => (m.do === 'put' && there(m.on) && (there(m.what) || !stage.things.some((th) => th.id === m.what))) || (m.do === 'join' && there(m.from) && there(m.to)));
+  return { ...stage, things, moves: stays.map((m) => ({ ...m, at: -2 })), opens: true };
 }
 
 /** The spots a thing can stand in, left to right, and their middles. */
@@ -137,13 +140,17 @@ export const MOVES = {
   change: { says: 'a thing turns into `what` where it stands, so `what` is not one of the things too: a caterpillar into a butterfly, a boy into a man (what: man), one rock into another; with `wears` for a person who becomes somebody else, and `label` for what it is called from then on', needs: ['who', 'what'] },
   eat: { says: '`who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another)', needs: ['who', 'what'] },
   pour: { says: 'a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand', needs: ['from', 'to'] },
-  orbit: { says: 'a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus', needs: ['who', 'to'] }
+  orbit: { says: 'a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus', needs: ['who', 'to'] },
+  put: { says: '`what` is put on another thing and stays there: a cloth on a stain, a plaster on a knee, a lid on a pan, somebody into bed (what: a thing or a person on the stage by its id, or any thing by name)', needs: ['what', 'on'] },
+  join: { says: 'a lead, a rope or a pipe runs from one thing to another and stays: a battery wired to a bulb, a boat tied to a post (what: cable, leads, red-lead, black-lead, rope, chain, pipe or hose)', needs: ['from', 'to'] }
 };
 /** The moves that bring a thing in (it is not there before), and those that take it away (it is not there after). */
 export const BRINGS = new Set(['arrive', 'grow']);
 export const TAKES = new Set(['leave', 'shrink', 'launch']);
 /** The id of the thing that is gone once move `m` is done: the one that leaves, or the one that is eaten. Undefined for a move that takes nothing away. */
 export const takenBy = (m) => (m.do === 'eat' ? m.what : TAKES.has(m.do) ? m.who : undefined);
+/** The id of the thing that leaves its own spot free once move `m` is done, other than by a walk: one that is gone (takenBy), or put on another. */
+export const leftBy = (m) => (m.do === 'put' ? m.what : takenBy(m));
 /** What falls as the weather does, drawn as the weather is rather than as a picture: rain, snow and confetti, by the names a reel may give them. */
 export const WEATHER = {
   rain: ['rain', 'raindrop', 'raindrops', 'rain-drop', 'rain-drops', 'water-drop', 'drop', 'droplet', 'drops'],
@@ -176,6 +183,41 @@ export const liquidOf = (name) => {
   if (typeof name !== 'string') return null;
   for (const word of name.toLowerCase().split(/[^a-z]+/).reverse()) for (const [kind, { words: named }] of Object.entries(LIQUIDS)) if (named.includes(word)) return kind;
   return null;
+};
+/** What a thing can be stained with, as [the patch, its rim]: what is poured (LIQUIDS), and mud, ink and mould. */
+export const STAINS = {
+  ...Object.fromEntries(['wine', 'coffee', 'tea', 'juice', 'oil', 'milk', 'water'].map((name) => [name, [LIQUIDS[name].colours[0], LIQUIDS[name].colours[2]]])),
+  blood: ['#b01e1e', '#4a0808'], mud: ['#7a5230', '#3a2410'], ink: ['#24306e', '#0c1230'], mould: ['#4f6b4a', '#1e2c20']
+};
+/** The stain `name` is, however it is written ("red wine", "muddy"), or null. */
+export const stainOf = (name) => {
+  if (typeof name !== 'string') return null;
+  const said = name.toLowerCase().split(/[^a-z]+/);
+  return Object.keys(STAINS).find((kind) => said.includes(kind)) ?? (said.some((word) => ['mouldy', 'mold', 'mildew'].includes(word)) ? 'mould' : said.includes('muddy') || said.includes('dirt') ? 'mud' : said.includes('damp') || said.includes('wet') ? 'water' : null)
+    ?? (Object.hasOwn(STAINS, liquidOf(name) ?? '') ? liquidOf(name) : null);
+};
+/**
+ * What joins two things, by the words that name it: how thick it is, how far it hangs (0 for a pipe, which is stiff), and
+ * the colours of each line of it, as [colour, the light on it]. Jump leads are two, red and black, and each may be shown
+ * alone (`end`: the terminal it goes to, 0 the red one's and 1 the black one's): the black one goes on bare metal, where the
+ * red one with it would be a short.
+ */
+const RED_LEAD = ['#d63a3a', '#ff9a8a'], BLACK_LEAD = ['#39414d', '#8b95a3'];
+export const LINES = {
+  cable: { thick: 2, hangs: 1, colours: [['#5b6675', '#aab4c0']], words: ['cable', 'cables', 'wire', 'wires', 'cord', 'flex', 'lead', 'plug', 'charger'] },
+  leads: { thick: 2, hangs: 1, colours: [RED_LEAD, BLACK_LEAD], words: ['leads', 'jumper', 'jump'] },
+  'red-lead': { thick: 2, hangs: 1, colours: [RED_LEAD], end: 0, words: [] },
+  'black-lead': { thick: 2, hangs: 1, colours: [BLACK_LEAD], end: 1, words: [] },
+  rope: { thick: 2, hangs: 1, colours: [['#b98a4e', '#ecca92']], words: ['rope', 'string', 'thread', 'ribbon', 'line', 'tape', 'leash', 'cotton'] },
+  chain: { thick: 2, hangs: 1, colours: [['#8b95a3', '#e6ebf0']], links: true, words: ['chain', 'chains', 'links'] },
+  pipe: { thick: 5, hangs: 0, colours: [['#8b95a3', '#dfe5ea']], words: ['pipe', 'pipes', 'tube', 'pipeline', 'duct', 'drain'] },
+  hose: { thick: 3, hangs: 1, colours: [['#3f9a4a', '#a6e08a']], words: ['hose', 'hosepipe', 'tubing'] }
+};
+/** The line (LINES) `name` is, however it is written ("jump leads", "fuel-pipe"), or a cable for anything else. */
+export const lineOf = (name) => {
+  const said = String(name ?? '').toLowerCase().split(/[^a-z]+/), one = ['red', 'black'].filter((colour) => said.includes(colour));
+  if (one.length === 1 && [...LINES.leads.words, ...LINES.cable.words, 'clip', 'clamp'].some((word) => said.includes(word))) return `${one[0]}-lead`;
+  return ['leads', ...Object.keys(LINES)].find((kind) => LINES[kind].words.some((word) => said.includes(word))) ?? 'cable';
 };
 /** The badges a mark can be. */
 export const MARKS = ['tick', 'cross', 'question', 'warning', 'lock', 'clock', 'heart', 'star'];
@@ -266,7 +308,7 @@ export function crowded(things, drawn = {}, moves = []) {
 }
 
 /** The keys a thing and each move may have. */
-const THING_KEYS = ['id', 'is', 'rows', 'colours', 'spot', 'up', 'size', 'label', 'flip', 'skin', 'hair', 'wears'];
+const THING_KEYS = ['id', 'is', 'rows', 'colours', 'spot', 'up', 'size', 'label', 'flip', 'skin', 'hair', 'wears', 'stain'];
 
 /** The most rows, and letters in a row, of a thing a reel draws itself. */
 export const OWN_MAX = { rows: 24, cols: 24 };
@@ -314,6 +356,7 @@ export function stageProblems(p, looks = () => [], drawn = {}) {
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);
     if (th.rows !== undefined && th.is !== undefined) problems.push(`${where}: a thing is one from the library ("is") or drawn by the reel ("rows"), not both`);
     if (th.wears !== undefined && (!Object.hasOwn(PEOPLE, th.is) || !Object.hasOwn(WEARS, th.wears))) problems.push(`${where}.wears: only a person wears anything, and it is one of: ${Object.keys(WEARS).join(', ')}`);
+    if (th.stain !== undefined && (!Object.hasOwn(STAINS, th.stain) || CAST.includes(th.is))) problems.push(`${where}.stain must be one of: ${Object.keys(STAINS).join(', ')}`);
     if (th.size !== undefined && !Object.hasOwn(SIZES, th.size)) problems.push(`${where}.size must be one of: ${Object.keys(SIZES).join(', ')}`);
     if (th.label !== undefined && (!isText(th.label) || words(th.label) > STAGE_MAX.label)) problems.push(`${where}.label must be ${STAGE_MAX.label} words at most`);
     problems.push(...looks(th, where));
@@ -349,7 +392,9 @@ export function stageProblems(p, looks = () => [], drawn = {}) {
     if (m.do === 'fight' && m.who !== undefined && m.who === m.to) problems.push(`${where}: a fight is between two things, not a thing and itself`);
     if (m.do === 'orbit' && m.who !== undefined && m.who === m.to) problems.push(`${where}: an orbit is one thing going round another, not round itself`);
     for (const key of ['wears', 'label']) if (m[key] !== undefined && m.do !== 'change') problems.push(`${where}.${key}: only a change takes ${key}, for what the thing turns into`);
+    if (m.do === 'put' && m.what !== undefined && m.what === m.on) problems.push(`${where}: a thing is put on another, not on itself`);
     if (m.do === 'change') problems.push(...changeProblems(m, where, drawn));
+    else if ((m.do === 'put' && ids.has(m.what)) || (m.do === 'join' && Object.hasOwn(LINES, m.what))) { /* a thing on the stage, or what joins two */ }
     else if (m.do === 'eat' && ids.has(m.what)) {
       if (m.what === m.who) problems.push(`${where}: "${m.who}" cannot eat itself; "what" is what it eats`);
       else if (p.things.some((th) => isPlain(th) && th.id === m.what && isSomeone(th))) problems.push(`${where}: "${m.what}" is somebody, and nobody is eaten; "what" is food, or an animal's prey`);
@@ -385,7 +430,7 @@ function walkProblems(moves, taken) {
   moves.forEach((m, i) => {
     if (!isPlain(m)) return;
     const from = at.get(m.who);
-    at.delete(takenBy(m));
+    at.delete(leftBy(m));
     if (m.do !== 'walk' || !from || !Object.hasOwn(SPOTS, m.to)) return;
     const to = `${from.split(' ')[0]} ${m.to}`, there = [...at].find(([id, key]) => key === to && id !== m.who)?.[0];
     if (there) problems.push(`picture.moves[${i}]: "${m.who}" walks to ${m.to}, where "${there}" stands; walk it to a free spot, or have "${there}" leave first`);
@@ -443,8 +488,67 @@ export function moveTimes(moves) {
   });
 }
 
+/**
+ * A reel's pictures, with what one stage left on something, or joined, already so when the next opens on it: whoever is in bed
+ * is in bed still, and does not jump into it again at the start of every scene. Only a stage's first moves are asked, before
+ * anything else happens in it (a cloth is put on afresh once water is poured), and only where something else moves after them.
+ */
+export function stillSo(pictures) {
+  return pictures.map((p, i) => {
+    const was = pictures[i - 1];
+    if (p?.type !== 'stage' || was?.type !== 'stage') return p;
+    // the same thing in both: by what it is, and by its label too where that alone would not tell (somebody, or one of two cars)
+    const kind = (stage, id) => {
+      const th = stage.things.find((one) => one.id === id), alike = th && (isSomeone(th) || stage.things.filter((one) => one.is === th.is).length > 1);
+      return th ? `${th.is} ${alike ? th.label ?? '' : ''}` : `${id} `;
+    };
+    const said = (stage, m) => (m.do === 'put' ? `put ${kind(stage, m.what)} on ${kind(stage, m.on)}` : m.do === 'join' ? `join ${[m.from, m.to].map((id) => kind(stage, id)).sort().join(' and ')} with ${m.what ?? ''}` : null);
+    const left = new Set(was.moves.filter((m, j) => m.do === 'join' || (m.do === 'put' && !was.moves.some((o, k) => k > j && (o.who === m.what || o.who === m.on || o.what === m.what)))).map((m) => said(was, m)));
+    const times = moveTimes(p.moves), other = p.moves.findIndex((m) => !left.has(said(p, m)));
+    if (other < 0) return p;
+    const so = p.moves.map((m, j) => left.has(said(p, m)) && times[j] <= Math.min(...times.filter((_, k) => !left.has(said(p, p.moves[k])))));
+    return so.includes(true) ? { ...p, moves: p.moves.map((m, j) => ({ ...m, at: so[j] ? -2 : times[j] })) } : p;
+  });
+}
+
 // ---------------------------------------------------------------------------------------
 // The places
+
+/**
+ * How far each colour of a place the reel brings is drawn towards the middle colour of the rows it is in, so its sky stays a sky, 0 to 1:
+ * its outlines that much more (`ink`), and the `rest` of it by the first of these that leaves it quiet. It is drawn as its things are, as boldly and with the same black outline, and in a bathroom or a
+ * street the story could not be told from the furniture: 103 of the bank's 299 places were as loud (`LOUD`, 23 December 2026). What
+ * is further off is paler and has no hard edges, so the place still reads as the place, and what stands in it comes first. Twice
+ * as far told the two apart no better and was found duller. The
+ * player's own places are drawn quietly to begin with.
+ */
+const BEHIND = { ink: 0.4, rest: [0.12, 0.2, 0.28] };
+/** A hard edge is a step this big from one pixel to the next, of 255; and a place is loud with this share of them or more, from the ground up to a person's height. */
+const LOUD = { step: 60, share: 0.04, dark: 45 };
+const placeColours = new WeakMap();
+/** The colours place `d` is drawn in, by letter, as #rrggbb (BEHIND), worked out once a drawing. */
+function coloursOf(d) {
+  if (placeColours.has(d)) return placeColours.get(d);
+  const light = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b, mean = (colours) => [0, 1, 2].map((i) => colours.reduce((sum, c) => sum + c[i], 0) / Math.max(1, colours.length));
+  const own = Object.fromEntries([...new Set(d.rows.join(''))].map((ch) => {
+    const hex = String(d.colours?.[ch] || PALETTE[ch] || INK).slice(1), short = hex.length === 3;
+    return [ch, [0, 1, 2].map((i) => parseInt(short ? hex[i] + hex[i] : hex.slice(i * 2, i * 2 + 2), 16))];
+  }));
+  const middles = d.rows.map((row) => { const plain = [...row].filter((ch) => ch !== 'k'); return mean((plain.length ? plain : [...row]).map((ch) => own[ch])); }), middle = mean(middles);
+  const near = Object.fromEntries(Object.keys(own).map((ch) => [ch, mean(d.rows.flatMap((row, j) => Array(row.split(ch).length - 1).fill(middles[j])))]));
+  // its outlines are its black, and any other colour as dark in a place that is not dark itself
+  const outlines = (ch) => ch === 'k' || (light(own[ch]) < LOUD.dark && light(middle) > LOUD.dark * 2);
+  const stands = d.rows.slice(Math.round((GROUND - 48) / PLACE_SIZE.scale), Math.round(GROUND / PLACE_SIZE.scale));
+  let drawn;
+  for (const rest of BEHIND.rest) {
+    drawn = Object.fromEntries(Object.entries(own).map(([ch, colour]) => [ch, colour.map((v, i) => v + (near[ch][i] - v) * (outlines(ch) ? BEHIND.ink + rest : rest))]));
+    const edges = stands.reduce((n, row) => n + [...row].filter((ch, i) => i && Math.abs(light(drawn[ch]) - light(drawn[row[i - 1]])) > LOUD.step).length, 0);
+    if (edges / (stands.length * PLACE_SIZE.cols * PLACE_SIZE.scale) < LOUD.share) break;
+  }
+  const colours = Object.fromEntries(Object.entries(drawn).map(([ch, colour]) => [ch, `#${colour.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`]));
+  placeColours.set(d, colours);
+  return colours;
+}
 
 /** Each run of one letter along each row of a place the reel brings, as [colour, x, y, w], worked out once a drawing. */
 const placeRuns = new WeakMap();
@@ -456,12 +560,12 @@ const placeRuns = new WeakMap();
  */
 function ownPlace(px, d, strip = [-Infinity, Infinity]) {
   if (!placeRuns.has(d)) {
-    const runs = [], { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
+    const runs = [], colours = coloursOf(d), { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
     d.rows.forEach((row, j) => {
       for (let i = 0; i < row.length;) {
         let end = i + 1;
         while (end < row.length && row[end] === row[i]) end++;
-        runs.push([d.colours?.[row[i]] || PALETTE[row[i]] || row[i], x0 + i * sc, y0 + j * sc, (end - i) * sc]);
+        runs.push([colours[row[i]], x0 + i * sc, y0 + j * sc, (end - i) * sc]);
         i = end;
       }
     });
@@ -748,6 +852,7 @@ const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'f
 
 /** Thing `th`, where a fight, a pour or an orbit has taken it (its pose's `goes`), for what is drawn on it. */
 function whereItIs(th) {
+  if (th?.pose?.laid) { const w = th.w * th.pose.k, h = th.h * th.pose.k; return { ...th, w, h, top: th.feet - h, cy: th.feet - h / 2 }; }
   const goes = th?.pose?.goes;
   if (!goes) return th;
   const x = th.x + goes.dx, cy = th.cy + goes.dy;
@@ -829,15 +934,29 @@ function layout(t, p, times, drawn, still = false) {
     const sc = SIZES[th.size ?? 'medium'], cast = CAST.includes(th.is), drawing = cast ? null : thingDrawing(th, drawn), rows = drawing?.rows;
     const w = cast ? 14 * sc : Math.max(...rows.map((r) => r.length)) * sc, h = cast ? 15 * sc + 2 : rows.length * sc;
     things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? AIR : GROUND, from: opens ? index * ENTERS : 0, breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
+    if (th.stain && drawing) things.get(th.id).drawing = stained(drawing, STAINS[th.stain], 1, isSomeone(th));
+  });
+  // a thing put on another by its name alone drops onto it, and is on the stage from then on
+  p.moves.forEach((m, i) => {
+    const on = m.do === 'put' && !things.has(m.what) ? things.get(m.on) : null, drawing = on && t >= times[i] ? drawingOf(m.what, drawn) : null;
+    if (!drawing) return;
+    const w = Math.max(...drawing.rows.map((r) => r.length)) * SIZES.medium, h = drawing.rows.length * SIZES.medium;
+    things.set(broughtBy(i), { id: broughtBy(i), is: m.what, up: on.up, index: 0, drawing, sc: SIZES.medium, w, h, x: on.x, feet: on.feet, from: times[i], gone: Infinity, walking: false, events: [] });
   });
   p.moves.forEach((m, i) => {
     const at = times[i];
+    if (m.do === 'put') {
+      const put = things.get(m.what) ?? things.get(broughtBy(i)), on = things.get(m.on);
+      if (put && on && put !== on && t >= at) { put.put = { on, at, x: put.x, feet: put.put?.rests ?? put.feet, drops: !things.has(m.what) }; put.x = on.x; }
+      return;
+    }
     if (m.do === 'cheer' && m.who === undefined) { for (const th of things.values()) if (isSomeone(th)) th.events.push({ do: 'cheer', at }); return; }
     const th = things.get(m.who ?? m.on);
     if (!th) return;
     if (m.do === 'arrive') th.from = at;
     if (m.do === 'leave') th.gone = Math.min(th.gone, at);
     if (m.do === 'walk' && t >= at) {
+      delete th.put;   // up out of the chair, or the bed
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
@@ -874,14 +993,16 @@ function layout(t, p, times, drawn, still = false) {
   makeRoom(things);
   for (const th of things.values()) th.pose = pose(t, th, things, drawn, still);
   for (const th of things.values()) if (th.orbits) orbiting(t, th, things, still);
+  for (const th of [...things.values()].filter((one) => one.put).sort((a, b) => a.put.at - b.put.at)) setDown(t, th, still);
   p.moves.forEach((m, i) => {
     if (m.do !== 'pour' || !things.has(m.from) || !things.has(m.to) || m.from === m.to) return;
     const from = things.get(m.from), began = t >= times[i];
     if (!began && from.turned !== undefined) return;
-    const to = things.get(m.to), pours = pouring(from, to, began ? (still ? HELD.pour : t - times[i]) : 0, t >= to.from && to.pose.shown);
+    const to = things.get(m.to), pours = pouring(from, to, began ? pouredFor(t, p, times, i, still) : 0, t >= to.from && to.pose.shown);
     from.turned = pours.flip ?? from.turned;   // its spout is towards what it pours into before it is lifted, and once it is put down
     if (!began) return;
     from.pours = pours;
+    if (soaks(to) && pours.level > 0) { const [colour, , edge] = poured(m.what, from, drawn); to.drawing = to.stain ? washed(to.drawing, pours.level) : stained(to.drawing, [colour, edge], pours.level); }
     if (pours.pose) Object.assign(from.pose, pours.pose, { goes: { dx: pours.pose.dx, dy: pours.pose.dy } });
   });
   return things;
@@ -1169,6 +1290,13 @@ function spoutOf(rows, handled = false) {
   return side;
 }
 
+/** How long pour `i` of stage `p` has run at time t: it is over as soon as anything is put on what it is poured over, which no stream runs on top of. */
+function pouredFor(t, p, times, i, still) {
+  const { to } = p.moves[i], over = Math.min(Infinity, ...p.moves.map((m, j) => (m.do === 'put' && m.on === to && times[j] > times[i] ? times[j] : Infinity)));
+  if (still) return over < Infinity ? POUR_LASTS : HELD.pour;
+  return t < over ? t - times[i] : Math.max(t - times[i], RUNS_TO + t - over);
+}
+
 /**
  * How thing `from` pours into (or over) `to`, `since` seconds after it began: its pose, or the jug
  * a person pours from; where the stream leaves it (`lip`) and lands (`falls`); and how far it has
@@ -1183,7 +1311,7 @@ function pouring(from, to, since, seen = true) {
   const runs = since >= RUNS_FROM && since < RUNS_TO, level = clamp01((since - RUNS_FROM - 0.3) / (POUR.run - 0.6));
   const [rim, floor] = holds ? insideOf(to.drawing.rows) : [0, 0], fills = holds ? floor - Math.round(level * (floor - rim)) : 0, surface = top + fills * to.sc;
   const grown = seen ? Math.min(1, to.pose.k) : 0;   // nothing to pour on until it has grown: it lands on the ground there, and then on as much as there is of it
-  const falls = { x: tx, y: Math.round(holds ? surface : grown < 1 ? to.feet - 3 - to.h * grown * 0.8 : top + Math.min(6, to.h * 0.2)) }, out = { since, runs, level, holds, whole: grown === 1, fills, floor, falls, jug: null, pose: null };
+  const falls = { x: tx, y: Math.round(holds ? surface : grown === 1 && soaks(to) ? top + to.h * 0.45 : grown < 1 ? to.feet - 3 - to.h * grown * 0.8 : top + Math.min(6, to.h * 0.2)) }, out = { since, runs, level, holds, whole: grown === 1, fills, floor, falls, jug: null, pose: null };
   if (!jug && !calledOneOf(from, RUNS) && (cols > 24 || high > 20 || from.size === 'big')) {
     const x = from.x + dir * (from.w / 2 - 3), y = from.top + from.h * 0.4;
     // a thing taller than where it runs from is wetted on its side
@@ -1250,12 +1378,12 @@ function drawPour(t, px, to, pour, [colour, light, edge]) {
       const ch = rows[j][flip ? rows[j].length - 1 - i : i];
       if (ch !== '.' && ch !== ' ' && ch !== 'k') px.rect(j === fills ? light : `${colour}d9`, left + i * sc, top + j * sc, sc, sc);
     }
-  } else if (level > 0 && !to.up) {
+  } else if (level > 0 && !to.up && !soaks(to)) {
     // what runs off it gathers round its feet, wider and wider
     const wide = Math.round((to.w / 2 + 14) * easeOut(level));
     for (const [c, x, y, w, h] of [[edge, wide, 3, 2 * wide, 1], [edge, wide + 2, -2, 2 * wide + 4, 5], [colour, wide, -2, 2 * wide, 4], [light, Math.round(wide * 0.7), -1, Math.round(wide * 0.5), 1]]) px.rect(c, Math.round(to.x) + to.pose.dx - x, feet + y, w, h);
   }
-  if (!holds && whole && runs && to.drawing) {
+  if (!holds && whole && runs && to.drawing && !soaks(to)) {
     // and runs down it as it goes
     const { rows } = to.drawing, { sc } = to, cols = Math.round(to.w / sc);
     for (let n = 0; n < 7; n++) {
@@ -1568,7 +1696,7 @@ function paleBehind(kind, where, drawn) {
     for (const [at, top, light] of [['ground', GROUND + 4, CREAM], ['air', AIR + 3, LIGHT]]) {
       const behind = [];
       for (let j = Math.floor((top - PLACE_SIZE.y) / PLACE_SIZE.scale); j <= Math.floor((top + 9 - PLACE_SIZE.y) / PLACE_SIZE.scale); j++) {
-        for (const letter of d.rows[j] ?? '') behind.push(lightness(d.colours?.[letter] || PALETTE[letter] || '#000000'));
+        for (const letter of d.rows[j] ?? '') behind.push(lightness(coloursOf(d)[letter]));
       }
       behind.sort((a, b) => a - b);
       const mid = behind[behind.length >> 1] ?? 0;
@@ -1598,7 +1726,7 @@ function drawThing(t, px, th, look, index) {
   const x = Math.round(th.x - th.w / 2) + pz.dx, y = th.top + drop + bob + pz.dy;
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
   const shadow = Math.round((th.w - 8) * Math.min(1, pz.k));
-  if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && shadow > 0 && pz.broken === null && fade < 0.5) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
+  if (!th.up && drop === 0 && pz.dy > -6 && !pz.middle && !pz.laid && shadow > 0 && pz.broken === null && fade < 0.5) px.rect('rgba(0,0,0,0.25)', Math.round(th.x - shadow / 2) + pz.dx, th.feet - 1, shadow, 2);
   if (th.is === 'reelie') {
     const r = Math.round(th.w / 2) - 1, at = Math.round(th.x) + pz.dx, feet = th.feet + drop + bob + pz.dy;
     if (pz.k === 1 && !fade) reelie(px, at, feet, r, t, true);
@@ -1619,7 +1747,7 @@ function drawThing(t, px, th, look, index) {
       px.sprite(posed, x + Math.round((th.w * (1 - pz.k)) / 2), y + Math.round((th.h * (1 - pz.k)) / (th.up ? 2 : 1)), STAYS, flip, colours);
     } else if (pz.k !== 1 || pz.angle) {
       // grows and shrinks from its feet (or its middle, up in the air, or going round something); turns about its middle
-      const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up || pz.middle === true;
+      const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || (th.up && !pz.laid) || pz.middle === true;
       warped(px, posed, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
     } else if (pz.lean) {
       // leaning into a fight, or back from one: each row of it a letter or two further over, the higher it is
@@ -1776,6 +1904,196 @@ function drawEvents(t, px, p, times, things, behind, drawn) {
   });
 }
 
+/** The name on the stage of a thing that move `i` puts there by its name alone. */
+const broughtBy = (i) => `put ${i}`;
+/** How long a thing takes to be put on another, in seconds. */
+const HOP = 0.8;
+/** What a thing is put on, by the words of its name: somebody lies in it, or sits on it; it goes in at the top; or it lies flat against it. */
+const BEDS = ['bed', 'beds', 'cot', 'crib', 'mattress', 'bunk', 'stretcher', 'hammock'], SEATS = ['chair', 'armchair', 'sofa', 'couch', 'settee', 'bench', 'stool', 'toilet', 'wheelchair', 'throne', 'seat', 'pew'];
+const INTO = ['bin', 'basket', 'bag', 'suitcase', 'wheelbarrow', 'trolley', 'pram', 'pushchair', 'box', 'bucket', 'pail', 'jug', 'bowl', 'cup', 'mug', 'glass', 'jar', 'pan', 'saucepan', 'pot', 'bath', 'bathtub', 'sink', 'basin', 'tub', 'vase', 'tank', 'barrel', 'pool', 'nest', 'boat', 'crate', 'skip'];
+const FLAT = ['rug', 'carpet', 'mat', 'doormat', 'floor', 'lawn', 'grass', 'path', 'road', 'field', 'map', 'letter', 'document', 'paper', 'form', 'page', 'envelope', 'parcel', 'poster', 'wall', 'door', 'window', 'noticeboard', 'whiteboard', 'screen', 'stain', 'spill', 'puddle', 'patch', 'burn', 'wound', 'cut', 'graze', 'bruise',
+  'knee', 'arm', 'leg', 'foot', 'hand', 'finger', 'thumb', 'skin', 'ear', 'head', 'forehead', 'neck', 'back', 'nose', 'ankle', 'wrist', 'shirt', 'dress', 'jumper', 'trousers', 'tie', 'coat', 'jacket', 'tablecloth'];
+/** What is put flat against a thing, a lid that never goes in, and what goes on somebody's head, or over their face. */
+const STICKS = ['plaster', 'bandage', 'dressing', 'sticker', 'label', 'stamp', 'poster', 'sign', 'notice', 'badge', 'patch', 'tape', 'cloth', 'towel', 'flannel', 'wipe', 'sponge', 'compress', 'blanket', 'padlock', 'lock', 'magnet', 'ticket', 'tag'];
+const LIDS = ['lid', 'cover', 'cork', 'foil', 'film', 'clingfilm'], HATS = ['hat', 'cap', 'helmet', 'crown', 'wig', 'beanie', 'hood', 'headphones', 'headset', 'defenders'], FACE = ['goggles', 'glasses', 'mask', 'sunglasses', 'spectacles', 'blindfold', 'visor', 'respirator'];
+/** What drinks up what is spilt on it, by the words of its name: it is stained, where anything else is run down and off. */
+const SOAKS = ['rug', 'carpet', 'mat', 'sofa', 'couch', 'armchair', 'mattress', 'cushion', 'pillow', 'curtain', 'curtains', 'blanket', 'duvet', 'sheet', 'tablecloth', 'cloth', 'towel', 'shirt', 'blouse', 'dress', 'skirt', 'trousers', 'jeans', 'jumper', 'tie', 'coat', 'jacket', 'uniform', 'sock', 'socks'];
+const soaks = (th) => Boolean(th.drawing) && !isSomeone(th) && calledOneOf(th, SOAKS);
+
+/**
+ * Where thing `th` comes to rest on thing `on`: the middle of it (x), its feet, how big it is drawn there (k), whether it is
+ * `inside`, behind the rim, and its `drawing` there where that is another than it had: somebody in bed, or sat down.
+ */
+function restsOn(th, on) {
+  const sc = th.sc, someone = isSomeone(th) && th.drawing, onSomeone = isSomeone(on), fits = (share) => Math.max(0.35, Math.min(1, (on.w * share) / th.w));
+  if (someone && on.drawing && calledOneOf(on, BEDS)) { const lying = inBed(th.drawing, on.drawing); return { x: on.x, feet: on.top + (lying.deep + 1) * on.sc, k: 1, drawing: lying.drawing }; }
+  if (someone && calledOneOf(on, SEATS)) return { x: on.x, feet: on.feet, k: 1, drawing: seated(th.drawing) };
+  const flat = (at, share) => { const k = fits(share), h = th.h * k; return { x: on.x, feet: Math.round(Math.min(on.feet, on.top + on.h * at + h / 2)), k }; };
+  if (onSomeone && calledOneOf(th, FACE)) return flat(0.27, 0.8);
+  if (onSomeone && calledOneOf(th, HATS)) { const k = fits(0.95); return { x: on.x, feet: Math.round(on.top + on.h * 0.2), k }; }
+  if (onSomeone) return flat(0.58, 0.7);
+  if (!someone && !calledOneOf(th, LIDS) && calledOneOf(on, INTO)) { const k = fits(0.62); return { x: on.x, feet: Math.round(on.top + Math.min(th.h * k * 0.5, on.h * 0.6)), k, inside: true }; }
+  if (!someone && (on.up || calledOneOf(on, FLAT) || calledOneOf(th, STICKS))) return flat(0.5, on.stain ? 0.42 : 0.62);   // with the stain it is on still seen round it
+  const k = someone ? 1 : fits(0.85), feet = Math.round(on.top + Math.min(th.h * k * 0.3, on.h * 0.25) + sc);
+  return feet - th.h * k < 2 && !someone ? flat(0.5, 0.62) : { x: on.x, feet: Math.max(feet, Math.min(on.feet, th.h * k + 2)), k };
+}
+
+/** Puts thing `th` where its `put` says at time t: over to it in a hop, and then on it, going where it goes and away with it. */
+function setDown(t, th, still) {
+  const { on, at, x, feet, drops } = th.put, k = still || drops ? 1 : clamp01((t - at) / HOP), go = k * k * (3 - 2 * k), rest = restsOn(th, on);
+  if (k === 1 && rest.drawing) {
+    th.drawing = rest.drawing;
+    th.w = Math.max(...rest.drawing.rows.map((r) => r.length)) * th.sc; th.h = rest.drawing.rows.length * th.sc;
+  }
+  th.put.rests = rest.feet;
+  th.put.inside = rest.inside === true && (k === 1 && (!drops || t - at > 0.3));
+  th.x = Math.round(x + (rest.x - x) * go);
+  th.feet = Math.round(feet + (rest.feet - feet) * go - Math.sin(k * Math.PI) * Math.max(0, Math.min(24, Math.min(feet, rest.feet) - th.h - 2)));
+  th.top = th.feet - th.h;
+  th.up = on.up; th.base = on.feet;
+  th.gone = Math.min(th.gone, on.gone); th.from = Math.max(th.from, on.from);
+  th.pose.k *= 1 + (rest.k - 1) * go;
+  th.cy = th.feet - (th.h * th.pose.k) / 2;
+  th.pose.laid = true;
+  if (k === 1) { th.pose.dx += on.pose.dx; th.pose.dy += on.pose.dy; }
+  if (!on.pose.shown) th.pose.shown = false;
+  if (k < 1 || on.label) th.pose.labelled = false;
+}
+
+/** The letters a drawing changed here has for the colours it is given: none a drawing's own. */
+const OWN_INK = ['\uE000', '\uE001', '\uE002'];
+const inBeds = new WeakMap(), sat = new WeakMap();
+
+/** Somebody (`drawing`) in bed `bed`: their head on its pillow, which is its paler end, and its covers drawn up over them; and how `deep` the bed's top is, in rows from the bed's own. */
+function inBed(drawing, bed) {
+  if (!inBeds.has(bed.rows)) inBeds.set(bed.rows, new WeakMap());
+  const known = inBeds.get(bed.rows);
+  if (known.has(drawing.rows)) return known.get(drawing.rows);
+  const cols = Math.max(...bed.rows.map((r) => r.length)), at = (i, j) => bed.rows[j]?.[i] ?? '.', drawn = (ch) => ch !== '.' && ch !== ' ' && ch !== 'k';
+  const colour = (ch) => String(bed.colours?.[ch] || PALETTE[ch] || ch), mid = Math.floor(cols * 0.55), top = Math.max(0, bed.rows.findIndex((_, j) => drawn(at(mid, j))));
+  const pale = (from, to) => { let sum = 0, n = 0; for (let j = top; j < top + 3; j++) for (let i = from; i < to; i++) if (drawn(at(i, j))) { sum += lightness(colour(at(i, j))); n++; } return n ? sum / n : 0; };
+  const right = pale(Math.floor(cols * 0.75), cols - 1) > pale(1, Math.floor(cols * 0.25)) + 0.05, cover = colour(at(mid, top));
+  // the head, turned onto its back: each row of it a column, the top of the head to the pillow's end
+  const neck = Math.max(6, Math.round(drawing.rows.length * 0.38)), wide = Math.max(...drawing.rows.map((r) => r.length)), long = cols - 3;
+  const canvas = Array.from({ length: wide }, () => Array(long).fill('.'));
+  for (let j = 0; j < neck; j++) for (let i = 0; i < wide; i++) { const ch = drawing.rows[j][i] ?? '.'; if (ch !== ' ') canvas[wide - 1 - i][j] = ch; }
+  while (canvas.length && canvas.at(-1).every((ch) => ch === '.')) canvas.pop();
+  while (canvas.length && canvas[0].every((ch) => ch === '.')) canvas.shift();
+  // and the covers over the rest of them: up over the shoulders, and lower to the feet
+  const high = canvas.length;
+  for (let i = neck - 1; i < long; i++) {
+    const k = (i - neck + 1) / (long - neck), up = Math.round(high * (0.66 - 0.3 * k) * Math.min(1, (i - neck + 2.5) / 3) * Math.min(1, (long - i + 0.5) / 2.5));
+    for (let j = high - up; j < high; j++) canvas[j][i] = j === high - up || i === long - 1 || i === neck - 1 ? 'k' : j === high - up + 1 ? OWN_INK[1] : OWN_INK[0];
+  }
+  const rows = canvas.map((r) => (right ? [...r].reverse() : r).join(''));
+  const out = { deep: top, drawing: { rows, colours: { ...drawing.colours, [OWN_INK[0]]: cover, [OWN_INK[1]]: shaded(sixOf(cover), 0.3) } } };
+  known.set(drawing.rows, out);
+  return out;
+}
+
+/** Somebody sat down, from in front: as they are, less some of the length of their legs. */
+function seated(drawing) {
+  if (!sat.has(drawing.rows)) { const n = drawing.rows.length, from = Math.round(n * 0.76); sat.set(drawing.rows, { ...drawing, rows: drawing.rows.filter((_, j) => j < from || j >= from + Math.round(n * 0.14)) }); }
+  return sat.get(drawing.rows);
+}
+
+/** A colour (#rgb or #rrggbb) as #rrggbb. */
+const sixOf = (colour) => (colour.length === 4 ? `#${[...colour.slice(1)].map((c) => c + c).join('')}` : colour);
+/** How far apart two colours are, 0 to 441. */
+const farApart = (a, b) => Math.hypot(...[1, 3, 5].map((i) => parseInt(sixOf(a).slice(i, i + 2), 16) - parseInt(sixOf(b).slice(i, i + 2), 16)));
+
+/** Whether a patch of colour `fill` would hardly show on a drawing, it being much the colour of the thing itself: wine on a red rug. */
+const isLost = (drawing, fill) => farApart(mainColour(drawing), fill) < 130;
+/** Whether stain `kind` (STAINS) would hardly show on `drawing`. */
+export const stainLost = (drawing, kind) => isLost(drawing, STAINS[kind][0]);
+/**
+ * What stage `p` has on thing `th` (one of its things) from the start or by its end, of STAINS: its own stain, or what is
+ * poured on it, if it soaks that up. Null for none.
+ */
+export const stainOn = (p, th) => {
+  if (th.stain) return Object.hasOwn(STAINS, th.stain) ? th.stain : null;
+  const poured = calledOneOf(th, SOAKS) && !isSomeone(th) ? p.moves.find((m) => m?.do === 'pour' && m.to === th.id) : null, kind = poured && (stainOf(poured.what) ?? stainOf(p.things.find((one) => one?.id === poured.from)?.is));
+  return kind ?? null;
+};
+
+const stains = new WeakMap();
+/**
+ * A drawing with a stain on it, `[fill, rim]`, spread `level` of the way (0 to 1): a patch with an uneven edge in the middle
+ * of it (on somebody, on their front) and a few drops by it, never over its outline. Where it is much the colour of the thing
+ * itself, as wine is on a red rug, it is drawn in its darker one.
+ */
+function stained(drawing, [fill, rim], level, body = false) {
+  const step = Math.ceil(level * 12), key = `${fill} ${step} ${body}`;
+  if (!stains.has(drawing.rows)) stains.set(drawing.rows, new Map());
+  const known = stains.get(drawing.rows);
+  if (known.has(key)) return known.get(key);
+  const { rows } = drawing, cols = Math.max(...rows.map((r) => r.length)), high = rows.length, size = Math.sqrt(step / 12), lost = isLost(drawing, fill);
+  const cx = cols / 2 - 0.5, cy = high * (body ? 0.55 : 0.5) - 0.5, rx = cols * (body ? 0.24 : 0.3) * size, ry = high * (body ? 0.13 : 0.34) * size;
+  const drops = body || step < 9 ? [] : [[-0.4, -0.2], [0.35, 0.26], [0.32, -0.34]].map(([x, y]) => [Math.round(cx + x * cols), Math.round(cy + y * high)]);
+  const out = rows.map((r, j) => [...r].map((ch, i) => {
+    if (ch === '.' || ch === ' ' || ch === 'k') return ch;
+    if (drops.some(([x, y]) => (i === x || i === x + 1) && j === y)) return OWN_INK[0];
+    const turn = Math.atan2(j - cy, i - cx), far = Math.hypot((i - cx) / rx, (j - cy) / ry) / (1 + 0.2 * Math.sin(turn * 3 + 1) + 0.12 * Math.sin(turn * 5 + 2));
+    return far < 0.76 ? OWN_INK[0] : far < 1.02 ? OWN_INK[1] : ch;
+  }).join(''));
+  const made = { rows: out, colours: { ...drawing.colours, [OWN_INK[0]]: lost ? shaded(fill, -0.3) : fill, [OWN_INK[1]]: rim } };
+  known.set(key, made);
+  return made;
+}
+
+/** A stained drawing with something poured on it, `level` of the way through: the stain it had already, gone paler as it thins. */
+function washed(drawing, level) {
+  const { colours } = drawing, fade = (ch) => `#${[1, 3, 5].map((i) => { const [a, b] = [colours[ch], '#fdf6e3'].map((c) => parseInt(sixOf(c).slice(i, i + 2), 16)); return Math.round(a + (b - a) * 0.5 * level).toString(16).padStart(2, '0'); }).join('')}`;
+  return colours?.[OWN_INK[0]] ? { ...drawing, colours: { ...colours, [OWN_INK[0]]: fade(OWN_INK[0]), [OWN_INK[1]]: fade(OWN_INK[1]) } } : drawing;
+}
+
+/** The join there is already between the two things that flow `m` goes between, for what flows to run along it. */
+const joinOf = (moves, m, live) => moves.find((o, j) => o.do === 'join' && live(j) && [o.from, o.to].includes(m.from) && [o.from, o.to].includes(m.to));
+
+/** What has its engine at the front, by the words of its name, where jump leads go. */
+const BONNETS = ['car', 'taxi', 'van', 'truck', 'lorry', 'jeep', 'ambulance'];
+
+/**
+ * Where line `n` of `many` between two things is fixed to `th`, on the side the other is (`dir`): somebody's hand, the side of
+ * it for a pipe, or else on top of it. A pair of leads goes one to each terminal of a battery, the red to the left as it is
+ * drawn, and side by side under a car's bonnet, at the end it faces.
+ */
+function fixedTo(th, dir, n, many, stiff, drawn) {
+  const x0 = th.x + th.pose.dx, top = th.feet - th.h + th.pose.dy;
+  if (isSomeone(th)) return { x: Math.round(x0 + dir * th.w * 0.38), y: Math.round(top + th.h * (0.6 + n * 0.08)) };
+  if (stiff) return { x: Math.round(x0 + dir * (th.w / 2 - 3)), y: Math.round(top + th.h * 0.72) };
+  const { rows } = th.drawing, cols = Math.max(...rows.map((r) => r.length)), front = isBrought(th, drawn) === isFlipped(th) ? 1 : -1;
+  const i = Math.round(cols / 2 + (many === 1 ? 0.28 * dir : calledOneOf(th, BONNETS) && !calledOneOf(th, ['battery']) ? 0.36 * front + (n ? 0.07 : -0.07) : n ? 0.17 : -0.17) * cols), seen = (j) => (rows[j]?.[isFlipped(th) ? cols - 1 - i : i] ?? '.') !== '.', first = rows.findIndex((_, j) => seen(j));
+  return { x: Math.round(x0 - th.w / 2 + (i + 0.5) * th.sc), y: Math.round(top + (Math.max(0, first) + 1) * th.sc) };
+}
+
+/**
+ * Draws the line (LINES) that joins `a` and `b`, `since` seconds after it began to run from the one to the other: behind
+ * the things (`behind`), and then over the two it is fixed to, so that nothing between them is crossed out. What flows
+ * between the two (`flows`) runs along it.
+ */
+function drawJoin(t, px, a, b, m, since, behind, flows, drawn) {
+  const line = LINES[lineOf(m.what)], dir = Math.sign(b.x - a.x) || 1, reach = clamp01(since / 0.9), over = (x) => [a, b].some((th) => Math.abs(x - th.x - th.pose.dx) < th.w / 2);
+  line.colours.forEach(([colour, light], n) => {
+    const stiff = !line.hangs, end = line.end ?? n, ends = line.end === undefined ? line.colours.length : 2, p0 = fixedTo(a, dir, end, ends, stiff, drawn), p1 = fixedTo(b, -dir, end, ends, stiff, drawn);
+    if (stiff && a.up === b.up) p0.y = p1.y = Math.max(p0.y, p1.y);   // a pipe runs level
+    const span = Math.abs(p1.x - p0.x), middle = (p0.y + p1.y) / 2;
+    const sag = line.hangs ? Math.max(6, Math.min((a.up && b.up ? AIR : GROUND) - 5 - end * 4, Math.max(p0.y, p1.y) + 8 + span * 0.12 - end * 7) - middle) : 0, steps = Math.max(2, Math.ceil(Math.hypot(span, p1.y - p0.y, sag) / 1.5));
+    const at = (k) => [Math.round(p0.x + (p1.x - p0.x) * k), Math.round(p0.y + (p1.y - p0.y) * k + 4 * k * (1 - k) * sag)], points = Array.from({ length: Math.floor(steps * reach) + 1 }, (_, s) => at(s / steps)).filter(([x]) => behind || over(x)), w = line.thick;
+    for (const [x, y] of points) px.rect(INK, x - Math.floor(w / 2) - 1, y - Math.floor(w / 2) - 1, w + 2, w + 2);
+    points.forEach(([x, y], s) => px.rect(line.links && s % 6 < 2 ? INK : colour, x - Math.floor(w / 2), y - Math.floor(w / 2), w, w));
+    points.forEach(([x, y], s) => { if (line.hangs ? s % 5 < 2 : true) px.rect(light, x - Math.floor(w / 2), y - Math.floor(w / 2), 1, 1); });
+    if (n === 0 && reach === 1) {
+      for (const flow of flows) for (let d = 0; d < 6; d++) {
+        const k = ((t * 0.45 + d / 6) % 1), [x, y] = at(flow.from === m.from ? k : 1 - k);
+        if (behind || over(x)) { px.rect(INK, x - 3, y - 3, 6, 6); px.rect(TEAL, x - 2, y - 2, 4, 4); }
+      }
+    }
+    // its ends: a clip, a plug or a knot
+    if (!behind && line.hangs) for (const end of reach === 1 ? [p0, p1] : [p0]) { px.rect(INK, end.x - 4, end.y - 4, 8, 9); px.rect(colour, end.x - 3, end.y - 3, 6, 7); px.rect(light, end.x - 3, end.y - 3, 2, 2); }
+  });
+}
+
 /** The things in the order they are drawn, each over the one before: as they are listed, but one going round another just behind it or just in front, two that fight over what stands between them, and one tipped over another last. */
 function inDepth(things) {
   const others = things.filter((th) => !th.orbits?.path && !th.pours?.pose), order = [...others.filter((th) => !th.pose.goes), ...others.filter((th) => th.pose.goes)];
@@ -1787,7 +2105,13 @@ function inDepth(things) {
     for (const th of ready) { const at = order.findIndex((o) => o.id === th.orbits.to); order.splice(th.orbits.behind ? at : at + 1, 0, th); }
     round = round.filter((th) => !ready.includes(th));
   }
-  return [...order, ...things.filter((th) => !th.orbits?.path && th.pours?.pose)];
+  const all = [...order, ...things.filter((th) => !th.orbits?.path && th.pours?.pose)];
+  // what is put on something is over it, or, once it is in it, behind its rim
+  for (const th of things.filter((one) => one.put).sort((a, b) => a.put.at - b.put.at)) {
+    all.splice(all.indexOf(th), 1);
+    all.splice(all.indexOf(th.put.on) + (th.put.inside ? 0 : 1), 0, th);
+  }
+  return all;
 }
 
 /**
@@ -1800,6 +2124,7 @@ function drawDeeds(t, px, p, times, things, behind, { look, drawn, still }) {
     const th = things.get(m.who ?? m.from), to = things.get(m.to), here = (one) => one && t >= one.from && t < one.gone + 0.3 && (one.pose.shown || one.events.some((e) => e.do === 'eaten'));
     if (!here(th)) return;
     if (m.do === 'orbit' && th.orbits?.at === times[i] && th.orbits.path && here(to)) drawPath(px, th, behind);
+    if (m.do === 'join' && here(to) && m.from !== m.to) drawJoin(t, px, th, to, m, still ? 9 : t - times[i], behind, p.moves.filter((o, j) => o.do === 'flow' && t >= times[j] && [o.from, o.to].includes(m.from) && [o.from, o.to].includes(m.to)), drawn);
     if (m.do === 'change' && th.was) { if (still) { if (!behind && p.moves.findLastIndex((o) => o.do === 'change' && o.who === m.who) === i) drawWas(px, th, look, things); } else drawSparkles(px, th, behind); }
     if (behind) return;
     const since = still ? HELD[m.do] : t - times[i];
@@ -1808,7 +2133,7 @@ function drawDeeds(t, px, p, times, things, behind, { look, drawn, still }) {
       if (at && at.clash !== null) drawClash(px, at.meet, at.clash);
     }
     if (m.do === 'eat') drawMeal(px, th, m, since, eatenOf(m, things), drawn, look);
-    if (m.do === 'pour' && th.pours && to && t < to.gone + 0.3) drawPour(t, px, to, pouring(th, to, since, t >= to.from && to.pose.shown), poured(m.what, th, drawn));
+    if (m.do === 'pour' && th.pours && to && t < to.gone + 0.3) drawPour(t, px, to, pouring(th, to, pouredFor(t, p, times, i, still), t >= to.from && to.pose.shown), poured(m.what, th, drawn));
   });
 }
 
@@ -1937,7 +2262,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
       }
     }
     if (!a || !b) return;
-    if (m.do === 'flow') {
+    if (m.do === 'flow' && !joinOf(p.moves, m, live)) {
       for (let n = 0; n < 6; n++) {
         const k = ((t - times[i]) * 0.45 + n / 6) % 1, x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k);
         px.rect(INK, x - 3, y - 3, 6, 6); px.rect(TEAL, x - 2, y - 2, 4, 4);
@@ -1967,13 +2292,13 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   // the labels, each as big as fits between its neighbours and inside the picture
   const shown = stage.shade ? [] : [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
   for (const th of shown) {
-    const near = shown.filter((o) => o !== th && o.feet === th.feet).map((o) => Math.abs(o.x - th.x));
+    const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
     const room = Math.min(SPOT_WIDTH * 2 - 6, ...near.map((d) => d - 6), ...edges), size = labelSize(px, th.label, room);
     // one too long even at the smallest size goes onto more lines, and a line that still does
     // not fit at either end moves in from the edge
     // the pixel font's letters stand a little shorter than its size, so lines a size apart do not touch
-    const y = th.up ? th.feet + 3 : GROUND + 4, most = Math.max(1, Math.floor((px.H - y) / size));
+    const y = th.up ? (th.base ?? th.feet) + 3 : GROUND + 4, most = Math.max(1, Math.floor((px.H - y) / size));
     const lines = px.textW(th.label, size) > room ? px.wrap(th.label, room, size) : [th.label];
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
     lines.forEach((line, i) => {

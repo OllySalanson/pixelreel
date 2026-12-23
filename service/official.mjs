@@ -256,7 +256,7 @@ function saysFor(entry, now, place) {
  * A reel is one of these where its question was (`help` in its status), or where its writer filed it under somebody's health,
  * money or rights (CAREFUL). One made from something given rather than asked (a letter, a page) names nobody to ring: that has
  * its own number on it. One of the things to try, looked over before it is kept, and a copy of a kept reel, whose facts were
- * checked before it was (factsStand in reels.mjs), have the official page and no more. Nothing for one made by somebody's own
+ * checked before it was (factsStand in reels.mjs), have the official page and no more, until a line of it is changed. Nothing for one made by somebody's own
  * Claude, whose question never came here.
  */
 export function helpOf(status, draft = null) {
@@ -268,9 +268,10 @@ export function helpOf(status, draft = null) {
   const place = status.made?.place && status.made.place !== 'unknown' ? status.made.place : null;
   const own = entry?.page && Object.hasOwn(entry.page, place) ? entry.page[place] : ofPlace(entry?.page, place);
   const page = own ?? ofPlace(GENERAL[entry ? (entry.care || entry.now ? 'health' : entry.of ?? topic) : topic], place);
-  // a copy from before copies said whether their facts stood was only ever kept where they did
-  const stands = status.example || status.facts === 'passed' || status.facts === 'mended' || (status.copy && !status.facts);
-  const unchecked = !stands && !status.checked?.from?.length;
+  // a copy from before copies said whether their facts stood was only ever kept where they did. Once whoever made it has changed
+  // a line of it none of this holds: nobody has checked their words (Reels.change)
+  const stands = status.example || status.facts === 'passed' || status.facts === 'mended' || (status.copy && !status.facts) || status.checked?.from?.length > 0;
+  const unchecked = !stands || Boolean(status.changed);
   return unchecked || page ? { says: entry ? saysFor(entry, help?.now === true, place) : null, page: page ?? null, unchecked } : null;
 }
 

@@ -12,11 +12,13 @@
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
-import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns } from './accounts.mjs';
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
+import { createLetters, Post, stopsWho } from './letters.mjs';
 import { connectionOf } from './limits.mjs';
+import { AccountReels, REELS_BYTES } from './mine.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
@@ -121,7 +123,7 @@ class ByConnection {
   remove(counted) { this.counter.remove(counted); }
 }
 
-const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', ...headers }).end(JSON.stringify(value));
+const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
 /** The reels listed in a device's cookie, for the period `now`: the ids, or none if they are for another day or month. */
 export function madeOn(value, now) {
@@ -132,7 +134,7 @@ export function madeOn(value, now) {
 /**
  * The front door, from doorSettings' `settings`: `db` (db.mjs) keeps the accounts and the day's sums, `money` (money.mjs)
  * counts what is spent, `reels` says how each reel a device made went, `mail(message)` sends a sign-in email (resend(),
- * or a stand-in), `budget` (MailBudget) keeps sign-in emails first. `robot`, `google`, `facebook` and `microsoft` may be
+ * or a stand-in), and `budget` (MailBudget) keeps sign-in emails first: both send the rest of an account's emails too (letters.mjs). `robot`, `google`, `facebook` and `microsoft` may be
  * given, for tests; else they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
  * forget them. `till` (till.mjs), where it is on, is where somebody signed in pays by the month for more, made from this door's
  * own accounts: till(accounts). `secure` sends cookies only over https.
@@ -143,8 +145,13 @@ export class Door {
     Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
     this.origin = new URL(baseUrl).origin;
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
-    this.accounts = new Accounts({ db, now });
-    this.till = till?.(this.accounts) ?? null;
+    this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
+    this.accounts = new Accounts({ db, lists: this.lists, now });
+    // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
+    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, now, log });
+    this.till = till?.(this.accounts, post) ?? null;
+    post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null });
+    this.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
     this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
@@ -178,12 +185,12 @@ export class Door {
     return Boolean(this.till && this.accounts.paid(account)) || account.plan !== 'free' && Object.hasOwn(this.settings.plans, account.plan) && this.settings.plans[account.plan] !== null;
   }
 
-  /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. */
-  async who(req) {
+  /** The account a request is signed in to, or null: none, or its cookie is from before the account last signed out. `buying` is Till.fresh's. */
+  async who(req, { buying = false } = {}) {
     const session = this.sessions.of(req);
     const account = session ? await this.accounts.find(session.id) : null;
     if (!account || (account.outs ?? 0) !== session.outs) return null;
-    return this.till ? this.till.fresh(account) : account;
+    return this.till ? this.till.fresh(account, { buying }) : account;
   }
 
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
@@ -229,9 +236,7 @@ export class Door {
       if (account && allowance) {
         const taken = await this.accounts.take(account.id, allowance).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
         if (taken === false) {
-          // more come with the next month paid for, or the calendar's; a month past its end waits on its card, so there is no day to say
-          const back = allowance.period === 'paid' ? (allowance.until > this.now() ? allowance.until : undefined) : periodEnds(allowance.period, this.now());
-          return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back });
+          return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back: this.#refilled(allowance) });
         }
         if (taken) admitted.taken = allowance; else account = null;
       }
@@ -276,6 +281,16 @@ export class Door {
     return { 'set-cookie': cookieLine(MADE_COOKIE, list, { days: period === 'month' ? 32 : 2, secure: this.secure }) };
   }
 
+  /**
+   * What the page is told of the reel just begun for a visitor without an account: `last`, when more come (as `back` says it), if it
+   * was the last their device may make until then, so that they are asked to join beside it (askHtml, joining.mjs), else null.
+   */
+  told(admitted) {
+    if (!admitted.device) return {};
+    const { counted, period } = admitted.device;
+    return { last: counted + 1 >= this.settings.without.most ? periodEnds(period, this.now()) : null };
+  }
+
   /** Lets go of everything `admitted` counted: its reel was never begun. */
   release(admitted) {
     if (!admitted) return;
@@ -290,6 +305,11 @@ export class Door {
     if (admitted.connection) this.connections.remove(admitted.connection);
     admitted.taken = null;
     admitted.connection = null;
+  }
+
+  /** The reel `admitted` was let in for is written, asked for from `place`: the last of a month's is said by email (Post.used). */
+  written(admitted, place = null) {
+    if (admitted?.taken && admitted.account) this.post.used(admitted.account, admitted.taken, place);
   }
 
   /**
@@ -329,6 +349,20 @@ export class Door {
     }
   }
 
+  /**
+   * The reels kept with an account (AccountReels, mine.mjs; site/js/together.js on its devices): GET /account/reels, and POST
+   * with what a device knows that the account does not, { reels, gone }. Each answers with the list as it then is.
+   */
+  async #reels(req, res) {
+    if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+    const account = await this.who(req);
+    if (!account) { req.resume(); json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }); return; }
+    if (req.method === 'GET') { json(res, 200, await this.lists.of(account.id)); return; }
+    const given = await this.body(req, REELS_BYTES);
+    if (!given || typeof given !== 'object') { json(res, 400, { error: DOOR_LOST_SAYS }); return; }
+    json(res, 200, await this.lists.add(account.id, given));
+  }
+
   /** A POST from the website's own page, as /try takes one: true if it is. */
   own(req) {
     return req.headers.origin === this.origin && (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin');
@@ -337,6 +371,12 @@ export class Door {
   /** What a POST says, as JSON: null for more than `most` bytes, or anything else. */
   async body(req, most = 4096) {
     try { return JSON.parse(await readBody(req, most)); } catch { return null; }
+  }
+
+  /** When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. */
+  #refilled({ period, until }) {
+    if (period !== 'paid') return periodEnds(period, this.now());
+    return until > this.now() ? until : undefined;
   }
 
   /** Whether another account may be made from `caller` today. */
@@ -366,13 +406,14 @@ export class Door {
     if (account.new) {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
+      this.post.welcome(account);   // and nobody waits for it
     }
     return { account, cookies: [this.sessions.cookie(account.id, account.outs ?? 0), this.pending.done()] };
   }
 
   /**
    * The front door's own addresses: GET /account (who is signed in, and what they have left), POST /account/email (send a
-   * sign-in link), POST /account/in (use one, or its number), POST /account/out, and GET /account/google and its way back, and
+   * sign-in link), POST /account/in (use one, or its number), POST /account/out, /emails, /prove and /stop, and GET /account/google and its way back, and
    * the same for each other company (ways.mjs). True if `path` was one of them.
    */
   async handle(req, res, path, { caller }) {
@@ -389,10 +430,11 @@ export class Door {
   async #route(req, res, path, caller) {
     if (this.till && (await this.till.handle(req, res, path, { door: this, place: whereOf(req.headers).place, json }))) return;
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
+    if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
-        ? { signedIn: true, email: account.email, plan: account.plan, ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period } : {}) }
+        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance) } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }
@@ -405,7 +447,17 @@ export class Door {
       res.writeHead(302, { location, 'set-cookie': [cookie, this.pending.done()], 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;
     }
-    if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
+    // an email's way to stop them (letters.mjs): the page it opens asks for it (stop.js), or a mail program's own Unsubscribe, from
+    // wherever it is, so what the link carries is all that is asked for. Only a POST stops them: opening the link here goes to the page
+    if (path === '/account/stop') {
+      const words = new URL(req.url, this.baseUrl).searchParams.get('who') ?? '', id = stopsWho(this.settings.secret, words);
+      req.resume();
+      if (req.method !== 'POST') res.writeHead(303, { location: `/stop#${id ? words : ''}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      else if (id && (await this.accounts.stopMails(id))) json(res, 200, { stopped: true });
+      else json(res, 404, { error: DOOR_LOST_SAYS });
+      return;
+    }
+    if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close', '/account/emails', '/account/prove'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
     if (!this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     if (path === '/account/out' || path === '/account/close') {
       req.resume();
@@ -419,6 +471,7 @@ export class Door {
       if (account && path === '/account/close') {
         await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
+        await this.lists.forget(account.id);
         await this.accounts.close(account.id);
         this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);
@@ -428,6 +481,8 @@ export class Door {
     const body = await this.body(req);
     if (!body || typeof body !== 'object') { json(res, 400, { error: EMAIL_SAYS.bad }); return; }
     if (path === '/account/email') await this.#email(res, body, caller);
+    else if (path === '/account/emails') await this.#mails(req, res, body);
+    else if (path === '/account/prove') await this.#prove(req, res);
     else await this.#in(req, res, body, caller);
   }
 
@@ -463,6 +518,26 @@ export class Door {
     res.writeHead(303, { location: to, 'set-cookie': cookies, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
   }
 
+  /** POST /account/emails, { used, news }, each true or false: which emails they are sent (Accounts.mails), and none to an address nobody has checked. */
+  async #mails(req, res, body) {
+    const account = await this.who(req), given = Object.fromEntries(['used', 'news'].filter((one) => typeof body[one] === 'boolean').map((one) => [one, body[one]]));
+    if (!account) { json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }); return; }
+    if (account.unchecked || !Object.keys(given).length) { json(res, 422, { error: DOOR_LOST_SAYS }); return; }
+    await this.accounts.mails(account.id, given);
+    json(res, 200, { saved: true });
+  }
+
+  /**
+   * POST /account/prove: somebody signed in by a company that has not checked their address (`unchecked`) is to prove it, or
+   * another of theirs. Answers { company, to } for the panel to go on from, as it does for one come back from that company with
+   * an address to prove (#back's `ask`): the number typed then takes their account into the one that address has (Accounts.prove).
+   */
+  async #prove(req, res) {
+    const account = await this.who(req);
+    if (!account?.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
+    json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
+  }
+
   /** What an email that cannot be sent today says to do instead: the first company's button, where there is one. */
   get #instead() {
     return COMPANIES[[...this.ways.keys()][0]] ?? '';
@@ -488,7 +563,7 @@ export class Door {
       try {
         // the box ticked, and the company they came from, go with the link, as it opens a page of its own (door.js)
         const more = new URLSearchParams({ ...(this.ways.has(body.way) ? { by: body.way } : {}), ...(body.news === true ? { news: '1' } : {}) }).toString();
-        await this.mail(signInMail({ to: email.to, number, link: `${this.baseUrl}/#signin=${code}${more && `&${more}`}` }));
+        await this.mail({ to: email.to, ...this.post.letters.signIn({ number, link: `${this.baseUrl}/#signin=${code}${more && `&${more}`}` }) });
       } catch (err) {
         if (!err?.unsent) {
           // No answer, or a line that dropped, does not mean it was not sent: its number and link stay good, and it counts,
