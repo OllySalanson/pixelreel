@@ -18,7 +18,7 @@ import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, weatherOf } from '../src/stage.js';
+import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, lineOf, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stainOf, weatherOf } from '../src/stage.js';
 import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { colourIn, tinted } from './tint.mjs';
@@ -909,7 +909,9 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     const gaveWay = new Map();   // in this stage, a general name a thing gave way to its kind: a move of it sends that kind too
     const was = new Map(things.map((thing) => [thing, thing?.is]));   // and what each thing was called, which is what a move may call it
     for (const thing of things) {
-      if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
+      if (thing === null || typeof thing !== 'object') continue;
+      if (thing.stain !== undefined) { thing.stain = stainOf(thing.stain) ?? undefined; if (thing.stain === undefined || CAST.includes(thing.is)) delete thing.stain; }   // as the player knows it, and none for what it does not
+      if (thing.rows !== undefined) continue;
       const sense = meant(thing.is, thing.label, said);
       if (sense) { gaveWay.set(thing.is, sense); means(thing, noted(thing.is, sense), bank); }
       const who = whoIs(thing.is);
@@ -925,15 +927,17 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
       if (move === null || typeof move !== 'object') continue;
       // somebody who only changes their clothes is who they were
       if (move.do === 'change' && move.what === undefined && move.wears !== undefined) move.what = things.find((thing) => thing?.id === move.who && Object.hasOwn(PEOPLE, thing.is))?.is;
-      if (move.what === undefined) continue;
+      if (move.do === 'join' && move.what !== undefined) move.what = lineOf(move.what);   // drawn by the stage itself
+      if (move.what === undefined || move.do === 'join') continue;
       const sense = move.do === 'change' || move.do === 'send' ? meant(move.what, move.label, said) : null;
       if (sense) { const what = { is: move.what, label: move.label }; means(what, noted(move.what, sense), bank); move.what = what.is; if (move.do === 'change' && what.label !== undefined) move.label = what.label; }
-      const eaten = move.do === 'eat' ? things.find((thing) => thing?.id !== move.who && typeof move.what === 'string' && [thing?.id, thing?.is, was.get(thing)].includes(move.what)) : null;
+      const doer = { eat: move.who, put: move.on }[move.do];
+      const there = doer !== undefined ? things.find((thing) => thing?.id !== doer && typeof move.what === 'string' && [thing?.id, thing?.is, was.get(thing)].includes(move.what)) : null;
       const who = move.do === 'change' ? whoIs(move.what) : null;
       // rain, snow and confetti fall as the weather does, and water, milk or tea is poured in its own colour, drawn by the stage itself: no picture is wanted for them
       if (move.do === 'fall' && weatherOf(move.what)) move.what = weatherOf(move.what);
       else if (move.do === 'pour' && liquidOf(move.what)) move.what = liquidOf(move.what);
-      else if (eaten) move.what = eaten.id;   // food that stands on the stage is that very thing, not another of it
+      else if (there) move.what = there.id;   // food that stands on the stage is that very thing, not another of it, and so is what is put on something
       else if (who) turnsInto(move, who);
       else {
         const kind = gaveWay.get(move.what) ?? kindOf(move.what, move.do === 'change' ? move.label : undefined);

@@ -10,7 +10,7 @@ import { PICTURE_NOTES, REEL_FORMAT, reelSchema } from '../src/format.js';
 import { ICON_GROUPS } from '../src/icons.js';
 import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
 import { ONLY, PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
-import { CAST, LIQUIDS, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX } from '../src/stage.js';
+import { CAST, LINES, LIQUIDS, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX, STAINS } from '../src/stage.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
@@ -154,7 +154,7 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
   if (stage) {
     const thing = stage.properties.things.items.properties, move = stage.properties.moves.items.properties;
     thing.is = { type: 'string', maxLength: NAME_MAX, description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or any other everyday thing by its plain name, one to three words ("bee", "honey jar", "wind turbine").` };
-    move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, falls, rises, bursts out, is eaten or poured, or that a thing changes into, named as "is" names a thing ("letter", "leaf"; rain, snow, confetti, water and milk by those words; for eat, the id of food on the stage too): never a person, but for change.' };
+    move.what = { type: 'string', maxLength: NAME_MAX, description: 'The thing that is sent, falls, rises, bursts out, is eaten or poured, is put on another or joins two, or that a thing changes into, named as "is" names a thing ("letter", "leaf"; rain, snow, confetti, water and milk by those words; for eat and put, the id of a thing on the stage too): never a person, but for change, or by their id for put.' };
     delete thing.rows;
     delete thing.colours;
     // a place by name, the bank's among them: the service hands the reel the bank's picture of it, as it does a thing's
@@ -354,6 +354,7 @@ function STAGE_GUIDE() {
   return [
     'Pictures: show what is happening, not a sign for it. For every scene ask one question: what is happening here? Then show it on a stage: a place, the people and things in it, and what passes between them. Most scenes are a stage.',
     '- Something travels: send it across (a letter flies from the bank to the house; money from you to the shop).',
+    '- Something goes on another thing and stays there: put it on (a cloth on the stain, a plaster on a knee, a helmet on somebody, a lid on a pan), and somebody in bed or in a chair is put there too. Never send it, which flies across and is gone, nor leave it standing beside. Two things are connected by a lead, a rope or a pipe: join them.',
     '- Someone speaks or calls: a wave from one to the other. Someone says a word or two: say, in a bubble.',
     '- Someone waits: a meter fills over them, or a clock is marked.',
     '- Something is stopped: block it, and send the thing anyway, so it bounces back off the barrier.',
@@ -365,18 +366,18 @@ function STAGE_GUIDE() {
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
-    'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and draws any it lacks. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). A label cannot show how a thing is: under a plain grey rock, "Wet stone" reads as a whetstone. Where it matters that a thing is wet, hot, broken, burning or lit, show that with a move too: rain falling from it (fall, what rain, on it), steam rising from it, or it breaks, burns or glows. Never a brand or a character, and never a person that way: people are below.',
+    'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and draws any it lacks. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). A label cannot show how a thing is: under a plain grey rock, "Wet stone" reads as a whetstone, and a clean rug labelled "Wine stain" has no wine on it: give the thing its "stain". Where it matters that a thing is wet, hot, broken, burning or lit, show that with a move too: rain falling from it (fall, what rain, on it), steam rising from it, or it breaks, burns or glows. Never a brand or a character, and never a person that way: people are below.',
     'Give every move a "cue": the words Peter says as it happens, copied from "say". The service times the move to them, so the letter flies as Peter says "sends a letter".',
     '',
     `A stage is { "type": "stage", "place", "things", "moves" }:`,
     `- place: where it happens, one of: ${placesTold().map(([name, says]) => `${name} (${says})`).join('; ')}.`,
-    `- things: 1 to ${STAGE_MAX.things}, each { "id": a short name of its own, "is": what it is, "spot": ${Object.keys(SPOTS).join(', ')} }, one thing to a spot on the ground, and one more in the air above it with "up": true (a cloud, a letter on its way, a plane). Optional: "label" (${STAGE_MAX.label} words at most), "size": "big" (needs the spots either side clear, and not at either end), "flip": true to face the other way.`,
+    `- things: 1 to ${STAGE_MAX.things}, each { "id": a short name of its own, "is": what it is, "spot": ${Object.keys(SPOTS).join(', ')} }, one thing to a spot on the ground, and one more in the air above it with "up": true (a cloud, a letter on its way, a plane). Optional: "label" (${STAGE_MAX.label} words at most), "size": "big" (needs the spots either side clear, and not at either end), "flip": true to face the other way, "stain" (${Object.keys(STAINS).join(', ')}): a patch of it on the thing from the start, in every scene until it is off.`,
     `- People are ${Object.keys(PEOPLE).join(', ')} (person is an outline: anyone at all). A person takes "skin" (${Object.keys(SKINS).join(', ')}), "hair" (${Object.keys(HAIRS).join(', ')}) and "wears", which says what they do: ${Object.entries(WEARS).filter(([, w]) => w).map(([name, w]) => `${name} (${w.says})`).join(', ')}. Show people as who they are: a woman as woman, a man as man, an older person as older-woman or older-man. Set skin and hair only from what you were told; left out, each gets a look of their own, the same in every scene for the same label. When you do not know who someone is, use person, never a man by default.`,
     `- The library, by what things are about: ${Object.entries(THING_GROUPS).map(([group, names]) => `${group}: ${names.map((name) => (ONLY[name] ? `${name} (${ONLY[name]})` : name)).join(', ')}`).join('. ')}. Any icon (below) can stand on a stage too. And reelie. A thing with a note is only that: name any other kind plainly ("computer keyboard", "letter A", "ship's mast", "printing press", "tectonic plate", "greetings card", "river bank").`,
     '- Anything else, by its plain name: "is": "bee", "is": "tea bag", "is": "volcano". One thing a name, not a scene ("bee", not "bees round a hive").',
     `- moves: 1 to ${STAGE_MAX.moves}, in the order they happen, each { "do", "cue", ... }:`,
     ...Object.entries(MOVES).map(([name, m]) => `  - ${name} (${m.needs.join(', ')}): ${m.says}.`),
-    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing, named as "is" names one (or rain, snow or confetti, for fall; ${Object.keys(LIQUIDS).join(', ')}, for pour; the id of food on the stage, for eat; a person, for change alone); "with" is ${MARKS.join(', ')}.`,
+    `  "who", "on" and "from" are a thing's id; "to" is a thing's id (a spot for walk, a number for count, 0 to 1 for meter); "what" is a thing, named as "is" names one (or rain, snow or confetti, for fall; ${Object.keys(LIQUIDS).join(', ')}, for pour; the id of a thing on the stage, for eat and put; ${Object.keys(LINES).join(', ')}, for join; a person, for change alone); "with" is ${MARKS.join(', ')}.`,
     ''
   ];
 }

@@ -322,9 +322,9 @@ have it. Where men and boys, or a baby, wear something else, the outfit says so 
 
 The events a stage can show (rain falling, a tree growing, a volcano erupting, a rocket lifting
 off, a house on fire, a glass breaking, a car crash, a heart beating, people cheering, two sides
-fighting, a caterpillar turning into a butterfly, a cow eating, tea poured, the Moon going round:
+fighting, a caterpillar turning into a butterfly, a cow eating, tea poured, the Moon going round, a hat put on, two batteries joined:
 `fall`, `rise`, `grow`, `shrink`, `burst`, `launch`, `burn`, `break`, `shake`, `crash`, `glow`,
-`spin`, `beat`, `cheer`, `fight`, `change`, `eat`, `pour` and `orbit` in `MOVES`,
+`spin`, `beat`, `cheer`, `fight`, `change`, `eat`, `pour`, `orbit`, `put` and `join` in `MOVES`,
 `src/stage.js`) are moves, not drawings: each is drawn by the
 player on whatever thing it happens to, so the library's and the bank's pictures all burn,
 break and spin, and the writer names them as it names any move ([scenes.md](scenes.md)).

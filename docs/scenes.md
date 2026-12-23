@@ -338,6 +338,19 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   (or anything else, in the colours of its picture). `orbit` (`who`, `to`): it goes round and
   round the other on a dotted path, behind it and then in front, smaller than what it goes
   round; a moon can go round a planet that itself goes round a sun.
+- Two more leave a thing where it goes, where `send` flies across and is gone. `put` (`what`,
+  `on`): `what` (a thing or a person on the stage by its `id`, which hops over, or any thing by
+  name, which drops in) comes to rest on `on` and goes wherever that goes. Where is worked out
+  from what the two are (`restsOn` in `src/stage.js`): somebody lies in a bed with the covers up
+  and sits in a chair, a hat goes on a head and goggles over a face, what is put in a bin or a
+  bowl shows over the rim, a cloth, a plaster or a stamp lies flat, and anything else stands on
+  top, never wider than what it is on. A `walk` afterwards takes it off again. `join` (`from`,
+  `to`, `what?`): a `cable`, or `leads` (jump leads: two, red and black, each to its own
+  terminal, or under a car's bonnet), a `rope`, a `chain`, a `pipe` or a `hose` runs from one to
+  the other and stays, behind anything between them; what flows between the two then runs along it.
+- A thing may have a `stain` (`wine`, `coffee`, `mud`, `mould` and so on: `STAINS`): a patch of
+  it on the thing from the start. What is poured on something that soaks it up (a rug, a sofa, a
+  shirt) stains it as it lands; anything else it runs down and off, as before.
 - Held still (before Play, or for somebody whose device asks for less motion), a scene shows
   its finished picture. A fight, a meal and a pour are plain only part of the way through, so
   they are held there (`HELD` in `src/stage.js`, `px.still` in `src/kit.js`), whoever leaves or
