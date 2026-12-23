@@ -296,6 +296,15 @@ the study of real questions, 2,730 of the places wished for were ones there alre
 name nothing was found by; a place may have 14 other words, not a thing's 8, as they go in no
 prompt.
 
+A thing that changes into itself in another colour is its own drawing with its colours changed
+(`service/tint.mjs`, 23 Dec 2026), made in the reel's own drawings for nothing. Writers name one plainly ("leaf" into
+"yellow leaf", "banana" into "brown banana"), and the bank has no yellow leaf, so the matcher gave the leaf back and it
+turned into what it was: of the 18 reels written for six questions about a thing that changes, 8 asked for one this way. The colour is
+the one in the name, or in the label it has from then on. The letters of the colour there is most of
+take the new one, with its shades; the outline, a stalk or the branch a chameleon is on stay. The thing is that colour wherever else the
+reel names it so. A picture of its own ("rusty nail") comes first, and nobody is painted. Nothing in the player or
+the format is new, so such a reel plays anywhere.
+
 A scene stands in the weather it is about (`service/weather.mjs`, as the places are filled in,
 and as a reel made before is played, `weathered`).
 The player's own open air is always a fine day, so penguins stood on green hills and a storm

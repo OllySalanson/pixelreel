@@ -18,9 +18,10 @@ import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, weatherOf } from '../src/stage.js';
+import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, weatherOf } from '../src/stage.js';
 import { houseIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
+import { colourIn, tinted } from './tint.mjs';
 import { movesInRoom, placeInWeather } from './weather.mjs';
 
 /** The bank kept in this repository: its lists of names, and its pictures. */
@@ -903,6 +904,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
   const worn = new Set(stagesOf(raw).flatMap(({ things }) => things).filter((thing) => CLOTHES.includes(thing?.is) && typeof thing.label === 'string' && somebodyFor(thing.label, bank)).map((thing) => thing.is));
   /** Who a thing is, if it is somebody: by its name, or as the clothes it names have somebody in them somewhere in the reel ("Driver"), so whoever wears them is somebody all through it. */
   const whoIs = (name) => (typeof name !== 'string' || isThingName(name, drawings) ? null : worn.has(name) ? { is: 'person', wears: name } : somebodyFor(name, bank));
+  const coloured = inColours(raw, bank, drawings);
   for (const { things, moves, said } of stagesOf(raw)) {
     const gaveWay = new Map();   // in this stage, a general name a thing gave way to its kind: a move of it sends that kind too
     const was = new Map(things.map((thing) => [thing, thing?.is]));   // and what each thing was called, which is what a move may call it
@@ -944,8 +946,54 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     // the bank's animals and vehicles face left, so one that walks to the right is turned round: a bee flew in backwards
     for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
   }
-  if (found.length || missing.length) raw.drawings = drawings;
+  if (found.length || missing.length || coloured) raw.drawings = drawings;
   return { raw, found, missing, unplaced, narrowed };
+}
+
+/**
+ * Gives a reel (`raw`, which is changed, as `drawings` is) its own drawing of each thing that changes into itself in another colour,
+ * by the colour in its name ("leaf" into "yellow leaf") or in the label it has from then on ("banana" into "banana", "Brown banana"):
+ * the same drawing with its colours changed (tint.mjs). The thing is that colour wherever else the reel names it so, and
+ * one that has a picture of its own ("rusty nail"), or that is somebody, is left as it is. True where it gave any.
+ */
+function inColours(raw, bank, drawings) {
+  const pictureOf = (name) => {
+    const built = typeof name !== 'string' ? null : isThingName(name, drawings) ? name : builtInFor(name, bank), picture = built ? { name: built, ...drawingOf(built, drawings) } : bank.find(name ?? '');
+    return picture?.rows && !Object.hasOwn(PEOPLE, picture.name) ? picture : null;
+  };
+  /** What a thing named with a colour in it is called once it is drawn in it, and the picture it is drawn from: null where that name is a picture already. */
+  const by = (name) => {
+    const so = colourIn(name), picture = so && !pictureOf(name) ? pictureOf(so.rest) : null;
+    return picture && { called: `${so.colour}-${picture.name}`, colour: so.colour, picture };
+  };
+  let gave = false;
+  const drawn = (name) => {
+    const so = by(name);
+    if (!so) return null;
+    if (isThingName(so.called, drawings)) return so.called;
+    const drawing = Object.keys(drawings).length < DRAWN_MAX.count ? tinted(so.picture, so.colour) : null;
+    if (!drawing) return null;
+    drawings[so.called] = drawing;
+    gave = true;
+    return so.called;
+  };
+  const stages = stagesOf(raw), changing = new Set();
+  for (const { things, moves } of stages) for (const move of moves) {
+    const thing = move?.do === 'change' ? things.find((one) => one?.id === move.who) : null;
+    if (!thing || typeof move.what !== 'string') continue;
+    changing.add(thing);
+    const same = pictureOf(move.what)?.name === (pictureOf(thing.is)?.name ?? by(thing.is)?.picture.name), labelled = same ? colourIn(move.label) : null;
+    const into = drawn(move.what) ?? (labelled && drawn(`${labelled.word} ${move.what}`));
+    thing.is = drawn(thing.is) ?? thing.is;   // and what it was: "green banana" into "yellow banana"
+    if (!into) continue;
+    if (thing.label !== undefined && move.label === undefined && wordsIn(move.what).length <= STAGE_MAX.label) move.label = asLabel(move.what);
+    move.what = into;
+  }
+  if (gave) for (const thing of stages.flatMap(({ things }) => things)) {
+    const labelled = !changing.has(thing) && pictureOf(thing?.is) ? colourIn(thing.label) : null, so = by(thing?.is) ?? (labelled && by(`${labelled.word} ${thing.is}`));
+    if (so && Object.hasOwn(drawings, so.called)) thing.is = so.called;
+  }
+  return gave;
 }
 
 /** The groups of the bank whose pictures have a front, drawn facing left. */
