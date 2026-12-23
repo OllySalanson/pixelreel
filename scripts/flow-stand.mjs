@@ -47,7 +47,7 @@
 // set), PIXELREEL_REELS_PLAN_FREE (3/day), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
 // PIXELREEL_FLOW_TILL=1, with it, has the till on too (service/till.mjs), against a pretend Stripe two ports up that takes no
 // money (scripts/stripe-stand-in.mjs), whose page to pay on asks only whether the card pays or is refused. Its plans are made
-// up unless PIXELREEL_PLANS says others. Its /month
+// up unless PIXELREEL_PLANS says others, the big one with an ending of its payer's own, and the day's stop £20. Its /month
 // ends the month of everybody who pays, and asks their cards for the next. PIXELREEL_FLOW_TILL=stripe asks Stripe itself, with
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
@@ -214,7 +214,7 @@ async function frontDoor() {
   const { createServer } = await import('node:http');
   const key = { asks: TURNSTILE_TEST.asks, blocks: TURNSTILE_TEST.blocks }[process.env.PIXELREEL_FLOW_DOOR_KEY] ?? TURNSTILE_TEST.passesUnseen;
   const settings = doorSettings({
-    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...process.env,
+    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...(process.env.PIXELREEL_FLOW_TILL ? { PIXELREEL_STOP: '20' } : {}), ...process.env,
     PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: key, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses,
     PIXELREEL_DOOR_SECRET: 'the flow stand\'s own secret, of more than 32 letters', PIXELREEL_DOOR_DB: 'memory'
   });
@@ -236,7 +236,7 @@ async function frontDoor() {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><title>Google (stand-in)</title><form action="${baseUrl}/account/google/back"><p>Google, standing in</p><input type="hidden" name="state" value="${back.replace(/"/g, '&quot;')}"><label>Google account <input name="code" type="email" required autofocus></label> <button>Continue</button></form>`);
   }).listen(googlePort);
   const mail = async (message) => { log(`door: ${/sign-in/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
-  const made = new Door({ settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log, mail, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
+  const made = new Door({ settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
   log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google stands in at http://localhost:${googlePort}`);
   return made;
 }
@@ -248,7 +248,7 @@ async function pretendTill({ settings, db, mail }) {
   const { pretendStripe, stripePages } = await import('./stripe-stand-in.mjs');
   const real = process.env.PIXELREEL_FLOW_TILL === 'stripe';   // Stripe's own practice side
   const set = tillSettings({
-    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3', PIXELREEL_SELLER: 'The Flow Stand, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
+    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3, own', PIXELREEL_SELLER: 'The Flow Stand, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
     PIXELREEL_TILL: '1', ...(real ? {} : { PIXELREEL_STRIPE_KEY: 'sk_test_stand' }), NODE_ENV: ''
   }, settings);
   if (real) {

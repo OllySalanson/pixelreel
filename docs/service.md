@@ -2381,8 +2381,9 @@ ever loaded on the website: Pay goes to Stripe's own page, which takes the card,
 
 | Setting | What it is |
 | --- | --- |
-| `PIXELREEL_PLANS` | Every plan, in one line: `small: Small, 10, £1, $2; big: Big, 20, £2, $3` is two, each its id, its name, how many new reels a month, and its price a month in each currency. `off` at a plan's end takes it off sale: whoever pays for it keeps it. An id never changes once somebody has paid for it. A plan must give more reels than a free account. |
+| `PIXELREEL_PLANS` | Every plan, in one line: `small: Small, 10, £1, $2; big: Big, 20, £2, $3` is two, each its id, its name, how many new reels a month, and its price a month in each currency. `off` at a plan's end takes it off sale: whoever pays for it keeps it. `own` at its end gives whoever pays for it an ending of their own, and their reels read first ("An ending of their own", below). An id never changes once somebody has paid for it. A plan must give more reels than a free account. |
 | `PIXELREEL_TILL_PLACES` | Where plans are sold, and in what: `GB £, US $` unless set. Anybody elsewhere is told so. Each country has tax rules of its own for what is sold online, so add one only once those are seen to. |
+| `PIXELREEL_OWN_END_ALONE` | On unless `0`: a reel with an ending of its maker's own has Pixel Reel's name nowhere on it. `0` puts "Made with Pixel Reel" small under theirs. |
 | `PIXELREEL_SELLER`, `PIXELREEL_SELLER_EMAIL` | Who is paid, with their address, and where to write to them: shown before Pay and in the terms, as the law asks. |
 | `PIXELREEL_STRIPE_KEY`, `PIXELREEL_STRIPE_HOOK` | Stripe's key and its webhook's signing secret. Live, a practice key (`sk_test_`) is refused, as its cards pay nothing; anywhere else the live key is, as it takes real money. |
 
@@ -2409,6 +2410,29 @@ paying again* takes that back. A dearer plan begins at once, less what is left o
 then joining it. *Card and receipts* is Stripe's page. When a card does not pay, the panel says so and *Change card* leads to
 Stripe's page for a new one, and coming back tries it. Closing an account ends what it pays first, and if Stripe cannot be reached the
 account stays open. An account's reels all made, the box opens the panel on the plans.
+
+**An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your ending* in the account
+panel (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and draws the end of the video as they are
+typed, with the very code that draws the video's (`site/js/ending.js`). Their videos then end with it in place of "Made with
+Pixel Reel", and it is over the last picture on the reel's page and where the reel is on another website. Nothing given, a
+video just ends. The address is words, never a link, as nobody has looked at where it goes. The logo is made a PNG of 640 by
+320 at most in the browser, and drawn afresh by the service, so nothing hidden in the file is kept.
+
+**A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
+whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a
+threat, drugs) is refused in plain words, and so is any that could not be looked at, with nothing changed. An account has
+20 looks a day. The log says that one was looked at and what came of it, never whose it was or what was in it.
+
+A member who asks for their logo in a reel and has not chosen one yet is told where to choose it (`cannotOf`), as everybody
+else is told that logos cannot go in.
+
+Each reel keeps the ending it was made with (`end` in its status, and `end.png`), so a change is for the reels after it. **It is
+never in a reel anybody else is given**: a reel kept for the next to ask (`Reels.lend`) leaves out the logo and the video, and
+the first plain reel handed out from it gives the copy its video (`Saved.handOut`). A video goes to a kept copy only by
+`Reels.lendVideo`, which refuses one with an ending. A member given a kept reel has a video of their own made of it.
+
+Their reels are also read before the others waiting (`first` in a reel's status), never in place of one in hand, and as many
+of them may wait as of everybody else's, so a crowd does not keep them out, nor they the crowd.
 
 What the pages say it costs follows the till (`tillWords`; the reels that say it is free have copies, `reels/*-till`,
 handed out in their place by `tillFile`), as the privacy page does. Stripe is asked through `service/stripe.mjs`, in the one version of its API named there.

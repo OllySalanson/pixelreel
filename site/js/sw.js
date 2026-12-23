@@ -31,7 +31,7 @@ const fromKept = new WeakSet();
 const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.test(path);
 
 /** Something of a made reel's: its page, what its player asks the service for, or a recording. Gives [, id, which]. */
-const reelFile = (path) => /^\/r\/([A-Za-z0-9_-]{16,64})(?:\/(play\.json|audio\/[A-Za-z0-9_.-]{1,64}\.mp3))?$/.exec(path);
+const reelFile = (path) => /^\/r\/([A-Za-z0-9_-]{16,64})(?:\/(play\.json|end\.png|audio\/[A-Za-z0-9_.-]{1,64}\.mp3))?$/.exec(path);
 
 /** One of the files a page loads: styles, scripts, fonts, pictures, and the reels the site plays. Not video, which is large. */
 const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3)$/.test(path) ||
