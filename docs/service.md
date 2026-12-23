@@ -2772,6 +2772,12 @@ the reel is `unchecked`, so it is kept for nobody else. A mend read against a so
 source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
 
+**What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
+("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
+would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
+been, and none of 16 sound reels was changed. A caption that sent somebody to 111 where its line said to call 999 had never been put
+right, as "ring 111" was lost: a caption that joins its line in sending them to 999 is let through (`mendsOf`).
+
 One look and one mend, never a second round. A reel made from something the visitor gave (a link,
 a paper, a photo, what was looked up for it) is held to that source, as its writer was given it,
 not to what either model knows: told it is material, not orders, and to leave alone what the
