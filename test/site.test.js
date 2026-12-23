@@ -1055,6 +1055,8 @@ describe('making a reel starts on the home page', () => {
     assert.match(css, /\n\.hero-peek \.poster > \.poster-title \{ position: absolute; inset: 0 0 auto; height: var\(--band\);/);
     assert.match(css, /\n\.hero-peek \.poster:has\(> \.shot\[data-reel\]\)::before, \.hero-peek \.poster:has\(> \.shot\[data-reel\]\)::after \{ z-index: 1; bottom: auto; \}/, 'Play on the band, not under it');
     assert.match(css, /\n\.hero-peek \.poster-kind \{ color: var\(--cream\); \}/);
+    // on a tablet held sideways, no taller than leaves Make it on the first screen
+    assert.match(css, /\n@container hero \(min-width: 40rem\) and \(max-width: 71\.9375rem\) \{ \.hero-in > \.hero-peek \{ width: min\(100%, 30rem, max\(18rem, 48svh\)\); \} \}/);
     // on a phone it loses some of its top, never its foot, where everything in it stands
     assert.match(css, /\n@container hero not \(min-width: 30rem\) \{[^@]*?\.shot \{ aspect-ratio: 2 \/ 1; object-fit: cover; object-position: 50% 100%; \}/);
     assert.match(css, /\n@container hero not \(min-width: 22rem\) \{ \.hero-in > \.hero-peek \{ display: none; \} \}\n/);
