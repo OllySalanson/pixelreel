@@ -5455,6 +5455,9 @@ describe('the sound switched off, kept for the next reel', () => {
     // (flow round 1216d)
     assert.deepEqual(endOf({ taught, from: { what: 'question' } }, true), { label: 'Your answer:', taught, from: '' });
     assert.deepEqual(endOf({ taught, from: { what: 'question' } }), { label: 'The answer:', taught, from: '' }, 'to whoever was sent it, who did not ask it');
+    // strangers F3, 23 Dec 2026: a shop's spring offer, and "the water cycle, for year 4", both ended "Your answer:"
+    for (const maker of [true, false]) assert.deepEqual(endOf({ taught, from: { what: 'question', asked: false } }, maker), { label: '', taught, from: '' }, 'nobody asked, so it is no answer');
+    assert.equal(endOf({ from: { what: 'question', asked: false } }, true), null);
     assert.deepEqual(endOf({ from: { what: 'question' } }, true), { label: '', taught: '', from: 'From your question.' }, 'one made before it was asked what it taught: no answer to label');
     assert.deepEqual(endOf({ taught: ' Tea  is  leaves. ', from: { what: 'document' } }), { label: '', taught: 'Tea is leaves.', from: 'From a document.' });
     assert.deepEqual(endOf({ from: { what: 'picture' } }, true), { label: '', taught: '', from: 'From your picture.' }, 'a reel kept ready before it was asked what it taught');

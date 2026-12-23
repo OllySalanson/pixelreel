@@ -376,12 +376,13 @@ const ANSWER_WORDS = ['Your answer:', 'The answer:'];
  * web took its facts from. Null where the page knows neither: an example, or a reel made in a chat. Every marker who saw a
  * reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c). A question's reel says what
  * it taught as its answer (`label`), "Your answer:" in front of it, and not "From your question." after it, which read
- * as a label left over (flow round 1216d); it still names the sites a search gave it.
+ * as a label left over (flow round 1216d); it still names the sites a search gave it. One made from a few words that asked
+ * nothing (`asked` false: a subject, a line of an offer) is no answer: what it taught stands by itself.
  */
 export function endOf({ taught = null, from = null, checked = null } = {}, maker = false) {
   const sure = checkedOf(checked), line = typeof taught === 'string' ? taught.replace(/\s+/g, ' ').trim() : '';
   const sites = sure ? sure.from.map((source) => source.site) : from?.what === 'page' && Array.isArray(from.sites) ? from.sites.filter((site) => typeof site === 'string' && site) : [];
-  const answer = line && from?.what === 'question';
-  const said = sites.length ? `From ${listed(sites)}.` : answer ? '' : FROM_WORDS[from?.what]?.[maker ? 0 : 1] ?? '';
+  const short = from?.what === 'question', answer = line && short && from.asked !== false;
+  const said = sites.length ? `From ${listed(sites)}.` : answer || (short && from.asked === false) ? '' : FROM_WORDS[from?.what]?.[maker ? 0 : 1] ?? '';
   return line || said ? { label: answer ? ANSWER_WORDS[maker ? 0 : 1] : '', taught: line, from: said } : null;
 }
