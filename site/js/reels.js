@@ -3,7 +3,7 @@
 import { reelFromData } from '../../src/format.js';
 import { checkedOf } from './checked.js';
 import { sentencesOf } from './follow.js';
-import { clipLookup } from '../../src/reel.js';
+import { clipLookup, openingOf } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
 
 const loading = new Map();
@@ -22,7 +22,7 @@ export function showOf(name, source, manifest, audioBase = '') {
   // the kind of picture the reel opens on, so the Play button can keep off a title's words
   const opens = raw.scenes[0]?.picture?.type ?? 'card';
   // and the title itself, so the player can stand Play under where its words end
-  const opening = opens === 'title' ? raw.scenes[0].picture : null;
+  const opening = openingOf(raw);
   return { name, reel, clipFor, durations, line: timeline(durations), opens, opening };
 }
 

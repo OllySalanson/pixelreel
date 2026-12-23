@@ -6921,6 +6921,18 @@ const SKY = {
 const brings = (p, body) => [...p.things.map((th) => th.is), ...p.moves.filter((m) => m.do === 'change').map((m) => m.what)]
   .some((is) => SKY[body].is.includes(is) || SKY[body].shows.includes(is));
 
+/**
+ * What a reel's opening title is drawn over: its first stage that is set somewhere, just as that scene opens, or null if it has
+ * none. What comes in later is left out, and what hangs in the sky, where the title's words are; its labels are not drawn
+ * (`shade`, drawStage), but kept, as who somebody is goes by theirs. So the words lift and the story starts where it stood.
+ */
+function openingStage(scenes) {
+  const stage = scenes.map((s) => s.picture).find((p) => p?.type === 'stage' && p.place !== 'plain');
+  if (!stage) return null;
+  const later = new Set(stage.moves.filter((m) => BRINGS.has(m.do)).map((m) => m.who));
+  return { ...stage, things: stage.things.filter((th) => !th.up && !later.has(th.id)), moves: [] };
+}
+
 /** The spots a thing can stand in, left to right, and their middles. */
 const SPOTS = { 'far-left': 36, left: 98, middle: 160, right: 222, 'far-right': 284 };
 const SPOT_NAMES = Object.keys(SPOTS);
@@ -8670,6 +8682,7 @@ function flying(t, px, m, a, b, at, wall, drawn) {
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js), `drawn` the reel's own drawings by name, and `earlier` the numbers its things showed in the scenes before (countStarts).
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
  */
 function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefined) {
   const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
@@ -8678,6 +8691,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefi
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
   // a moon or a sun of the reel's own takes the sky's place, so there are never two
   place(t, px, p.place, { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn });
+  if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
 
   // behind the things: streams and waves
   p.moves.forEach((m, i) => {
@@ -8717,7 +8731,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefi
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
+  const shown = stage.shade ? [] : [...things.values()].filter((th) => th.label && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled);
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && o.feet === th.feet).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
@@ -8784,7 +8798,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}, earlier = undefi
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, countStarts, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, countStarts, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -8851,8 +8865,8 @@ function fitLines(px, lines, sizes, maxW, rowsFor, rowsNeeded) {
   return sizes.find((s) => rowsFor(s) >= rowsNeeded && lines.every((l) => px.textW(l, s) <= maxW)) ?? sizes.at(-1);
 }
 
-/** Where a title picture's words come to rest: its title's top, its size, and its second line's rows. */
-const titleAt = (px, p) => ({ y: p.sub ? 44 : 64, size: fit(px, p.text, 36, px.W - 36), subRows: p.sub ? px.wrap(p.sub, px.W - 60, 14).length : 0 });
+/** Where a title picture's words come to rest: its title's top (high up over a place, clear of who stands there), its size, and its second line's rows. */
+const titleAt = (px, p) => ({ y: p.over ? 14 : p.sub ? 44 : 64, size: fit(px, p.text, 36, px.W - 36), subRows: p.sub ? px.wrap(p.sub, px.W - 60, 14).length : 0 });
 
 /**
  * How far down a title picture its words end, at rest, in picture pixels: the foot of its last
@@ -8865,13 +8879,22 @@ function titleFoot(px, p) {
   return subRows ? y + size + 8 + (subRows - 1) * 17 + 14 : y + 2 + size;
 }
 
-function title(t, px, p) {
+/**
+ * A title. The one a reel opens on is drawn `over` its own first place (openingOf, reel.js), so
+ * the reel, and its link's picture, show what it is about: 1,857 of 1,966 opened on these same dark hills, a bike shop's
+ * offer among them (strangers I3, 23 Dec 2026). Any other title, and a reel set nowhere, has the hills.
+ */
+function title(t, px, p, drawn = {}) {
   const { W } = px;
-  px.sky(NIGHT, '#2f5d8a');
-  px.stars(t);
-  px.moon(278, 28);
-  px.hills('#1f3b5e', 152, 26, t * 3, 2);
-  px.hills('#142a45', 170, 14, t * 8, 5);
+  if (p.over) {
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+  } else {
+    px.sky(NIGHT, '#2f5d8a');
+    px.stars(t);
+    px.moon(278, 28);
+    px.hills('#1f3b5e', 152, 26, t * 3, 2);
+    px.hills('#142a45', 170, 14, t * 8, 5);
+  }
   const { y: rest, size } = titleAt(px, p);
   const y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(p.text, W / 2, y + 2, size, INK, 'center');
@@ -9734,7 +9757,7 @@ __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems } = __m['pictures.js'];
-const { countStarts, drawingsProblems } = __m['stage.js'];
+const { countStarts, drawingsProblems, openingStage } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
 
@@ -9837,6 +9860,8 @@ function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
+  const opening = openingOf(raw);
+  if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
     intro: raw.intro ?? INTRO,
@@ -9849,6 +9874,14 @@ function normalizeReel(raw, { base = '' } = {}) {
     // the kind of picture it opens on, so the big Play button can keep off a title's words
     opens: raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };
+}
+
+/** The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js), or null if it opens on something else. */
+function openingOf(raw) {
+  const picture = raw.scenes[0]?.picture;
+  if (picture?.type !== 'title') return null;
+  const over = openingStage(raw.scenes);
+  return over ? { ...picture, over } : picture;
 }
 
 /** What a reel says before Play is pressed, unless it says its own. */
@@ -9877,7 +9910,7 @@ function clipLookup(manifest, base = '') {
   return (scene) => byText.get(scene.say) ?? null;
 }
 
-return { REEL_NAME, ReelError, CAPTION_STYLES, LANGUAGES, normalizeReel, INTRO, QUIET_INTRO, defaultDraw, clipLookup };
+return { REEL_NAME, ReelError, CAPTION_STYLES, LANGUAGES, normalizeReel, openingOf, INTRO, QUIET_INTRO, defaultDraw, clipLookup };
 })();
 
 __m['format.js'] = (() => {
