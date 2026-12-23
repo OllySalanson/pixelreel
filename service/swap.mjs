@@ -80,21 +80,23 @@ export function askOf(raw, says) {
 
 /**
  * Whether the narrator names picture `is` in a scene, so that it is right whatever its label says it stands for: "The post office
- * sorts the letters", with a post office labelled "Router". Never against a more exact picture of the same name: a cricket bat for a bat.
+ * sorts the letters", with a post office labelled "Router". Never against a more exact picture of the same name, a cricket bat for a
+ * bat, nor against another thing its name means (`senses`): a factory for "the plant", said over a leafy one.
  */
-const named = (scene, is, to) => saysName(scene.say ?? scene.caption, is) && !saysName(to, is);
+const named = (scene, is, to, senses) => saysName(scene.say ?? scene.caption, is) && !saysName(to, is) && !senses(is).includes(to);
 
 /**
  * The swaps in Claude's `reply` that name a picture of reel `raw` and another there is (`known`, a Set of names): [{ scene, picture, from, to }],
  * both counted from 0. One the narrator names is never swapped (named()): told so, Claude still did it now and then (23 Dec 2026).
+ * `senses(name)` is the other pictures a name may mean (readSenses in bank.mjs).
  */
-export function swapsIn(reply, raw, known) {
+export function swapsIn(reply, raw, known, senses = () => []) {
   const cards = plainCards(raw), swaps = [];
   for (const said of Array.isArray(reply?.swaps) ? reply.swaps : []) {
     const scene = Number(said?.scene) - 1, picture = Number(said?.picture) - 1;
     const there = picturesOf(raw.scenes[scene], cards)[picture];
     const to = typeof said?.use === 'string' ? said.use.trim().toLowerCase().replace(/\s+/g, '-') : '';
-    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there.is, to) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
+    if (!there || !known.has(to) || to === there.is || named(raw.scenes[scene], there.is, to, senses) || swaps.some((swap) => swap.scene === scene && swap.picture === picture)) continue;
     swaps.push({ scene, picture, from: there.is, to });
   }
   return swaps;
@@ -145,11 +147,11 @@ export async function swapped(raw, swaps, filled) {
 /**
  * The look (see above): swap(raw, { id }) resolves to { raw, swaps }, the reel with its wrong pictures put
  * right, or as it was, and what was changed ([{ scene, picture, from, to }]). `names()` is every picture's
- * name (chooserNames in hints.mjs), the same to the byte while the bank is, `says(name)` what one shows, and
- * `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
+ * name (chooserNames in hints.mjs), the same to the byte while the bank is, `says(name)` what one shows, `senses(name)`
+ * the other pictures its name may mean, and `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
  * is told what each cost. Never throws.
  */
-export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
+export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function swap(raw, { id = '' } = {}) {
     try {
@@ -165,7 +167,7 @@ export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS
       const cents = centsOf(response.usage, model);
       spend(cents, { reel: id || null });
       const reply = replyJson(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''));
-      const asked = swapsIn(reply, raw, new Set(there)), { raw: right, made } = await swapped(raw, asked, filled);
+      const asked = swapsIn(reply, raw, new Set(there), senses), { raw: right, made } = await swapped(raw, asked, filled);
       log(`swap: ${id} ${made.length} ${made.length === 1 ? 'picture' : 'pictures'} put right${made.length ? ` (${made.map(({ scene, from, to }) => `scene ${scene + 1}: ${from} to ${to}`).join(', ')})` : ''}${made.length < asked.length ? `, ${asked.length - made.length} more would not play` : ''}, ${now() - started} ms, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}, ${cents} cents`);
       return { raw: right, swaps: made };
     } catch (err) {

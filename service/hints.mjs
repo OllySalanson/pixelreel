@@ -20,6 +20,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { stem, wordsOf } from './alike.mjs';
+import { senseIn } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
 import { centsOf } from './costs.mjs';
 import { DayCap } from './limits.mjs';
@@ -35,6 +36,9 @@ export const CHOOSER_WORDS = 2000;
 
 /** The longest a name looked for in the visitor's words, in words ("tea bag", "hot air balloon"). */
 const PHRASE_MOST = 3;
+
+/** How many words either side of a word say which of its meanings it has (senseIn in bank.mjs). */
+const ROUND = 12;
 
 /** A flag is named only where its own name or words are said ("the French flag"): what a flag shows (its colours, its stars) matches far too much. */
 const isFlag = (name) => name.startsWith('flag-');
@@ -98,15 +102,16 @@ const SHARED_LEAST = 0.5;
  * as bank.things() gives them) that fit `words` best, at most `most`, best first. First each one
  * named in them by its own name or another word of its, as written or as several ("courts" is the
  * courthouse, "mitochondria" the mitochondrion), in the order they come, where the bank finds it by
- * that name (`find`: createBank's find, which finds nothing by a word that means two things). Then,
+ * that name (`find`: createBank's find, which finds nothing by a word that means two things), or else the one the word
+ * means beside the words round it (`senses`: createBank's; the "mouse" somebody clicks is a computer's). Then,
  * at most SHARED_MOST, those whose words and what they show (`says`) share the most with them, by
  * BM25: a word few pictures have counts for more than one many have, and a word of its name or
  * other words for twice one of what it shows, and a word that means two things by itself (`twoMeanings`)
  * for nothing. The player's own things are left out: the writer is told those already. A flag is found
  * only by its name or words: its colours and stars match far too much.
  */
-export function createLookUp(things, { find, twoMeanings = [] }) {
-  const pictures = things.filter((thing) => !Object.hasOwn(THINGS, thing.name));
+export function createLookUp(things, { find, senses = () => [], twoMeanings = [] }) {
+  const pictures = things.filter((thing) => !Object.hasOwn(THINGS, thing.name)), isPicture = new Set(pictures.map((thing) => thing.name));
   // each picture by its names as said: its own name and its other words, as written and run together ("tea bag", "teabag")
   const calls = new Map();
   for (const thing of pictures) {
@@ -144,6 +149,8 @@ export function createLookUp(things, { find, twoMeanings = [] }) {
       for (let size = 2; size <= PHRASE_MOST && at + size <= all.length; size++) phrases.push(`${phrases[size - 2]} ${all[at + size - 1]}`);
       for (let size = phrases.length; size >= 1; size--) {
         const phrase = phrases[size - 1], named = calls.get(phrase) ?? calls.get(one(phrase));
+        const meant = senses(phrase), sense = meant.length ? senseIn(meant, all.slice(Math.max(0, at - ROUND), at + size + ROUND).join(' ')) : null;
+        if (sense && isPicture.has(sense)) { said.add(sense); at += size - 1; break; }
         // a number, or a word by itself that only joins a question up ("can", "will"), names nothing
         if (!named || /^[\d ]+$/.test(phrase) || (size === 1 && (phrase.length < 3 || !wordsOf(phrase).length))) continue;
         // and the bank finds it by them: a word that means two things finds nothing (asked once a phrase however often it is said)

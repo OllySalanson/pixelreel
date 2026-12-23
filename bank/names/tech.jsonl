@@ -45,7 +45,7 @@
 {"name":"telegraph-pole","says":"a wooden telegraph pole with wires","words":["telephone pole","utility pole","phone pole","telegraph post","telephone post","wooden telegraph pole","wooden utility pole"]}
 {"name":"signal-bars","says":"a set of phone signal bars, short to tall","words":["phone signal","mobile signal","reception bars","signal strength","antenna bars","cell signal","phone signal bars","signal strength bars"]}
 {"name":"browser-window","says":"a web page open in a browser window","words":["web page","website","web browser","browser","browser tab","app window","website page","web browser window"]}
-{"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","application","mobile app","phone app icon","application icon","mobile app icon","computer app icon"]}
+{"name":"app-icon","says":"an app icon: a rounded square","words":["app","phone app","mobile app","phone app icon","application icon","mobile app icon","computer app icon"]}
 {"name":"email","says":"an email: an envelope on a screen","words":["electronic mail","email message","inbox message","email envelope","email icon"]}
 {"name":"phishing-email","says":"a fishing hook through an envelope: a scam email","words":["phishing","scam email","email scam","phishing scam","fake email","email phishing","phishing attack","phishing attempt"]}
 {"name":"address-bar","says":"a web address bar with a small padlock","words":["url bar","web address","browser bar","website address","url","browser address bar","web address bar","url address bar"]}
@@ -68,7 +68,7 @@
 {"name":"toggle-switch","says":"an on-off toggle from a settings screen","words":["toggle","settings switch","on off toggle","slider switch","settings toggle","toggle button","on off slider"]}
 {"name":"error-screen","says":"a computer screen showing an error warning","words":["crash screen","blue screen","computer crash","frozen screen","computer error screen","error warning screen","system error screen"]}
 {"name":"computer-virus","says":"a computer virus: a spiky bug on a screen","words":["malware","virus on a computer","computer infection","trojan","malicious software","pc virus","computer malware"]}
-{"name":"database","says":"a database: a stack of three discs","words":["data store","data cylinder","stored data","data bank","database icon","database symbol","database cylinder"]}
+{"name":"database","says":"a database: a stack of three discs","words":["data store","data cylinder","stored data","database icon","database symbol","database cylinder"]}
 {"name":"neural-network","says":"a neural network: layers of dots joined by lines","words":["neural net","artificial neural network","ai model","machine learning model"]}
 {"name":"chatbot","says":"a chatbot: a little robot face in a speech bubble","words":["ai chatbot","ai assistant","chat assistant","virtual assistant","chatbot icon","chat robot","robot chat bubble"]}
 {"name":"circuit-brain","says":"a brain made of circuit lines: artificial intelligence","words":["artificial intelligence","ai","ai brain","machine brain","electronic brain","machine intelligence","circuit board brain"]}
