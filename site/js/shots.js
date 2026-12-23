@@ -13,6 +13,8 @@ import { createKit, H, W } from '../../src/kit.js';
 const FRAME_MS = 50;
 const HOLD_MS = 1600;   // how long a looping picture rests, finished, before starting again
 const BEAT_MS = 400;    // how long a picture shows its place alone before the first thing in it appears
+const TRAILER_MS = 2400;   // how long each scene of a trailer is on
+const TRAILER_PACE = 1.8; // and how much quicker than it is read
 const LOOK_MS = 3000;   // how far into a scene to look for that
 
 /**
@@ -53,7 +55,7 @@ function leadOf(shot) {
 function makeShot(canvas) {
   const shot = {
     canvas, g: canvas.getContext('2d'), scene: null, span: 0, lead: 0, from: null, visible: false, over: false, rested: false,
-    loop: 'loop' in canvas.dataset, hover: 'hover' in canvas.dataset, whole: 'whole' in canvas.dataset,
+    loop: 'loop' in canvas.dataset, hover: 'hover' in canvas.dataset, whole: 'whole' in canvas.dataset, trailer: 'trailer' in canvas.dataset, leads: null,
     // a whole reel's: its scenes and how long each is read, the one it rests on, and whether it is on its first time through
     scenes: [], spans: [], total: 0, still: 0, first: false
   };
@@ -98,8 +100,8 @@ function clock(shot, now) {
   if (shot.whole) {
     const at = wholeClock(shot, now, calm());
     const { i, ms } = at === null ? { i: shot.still, ms: null } : sceneAt(shot.spans, at);
-    if (shot.scenes.length) { shot.scene = shot.scenes[i]; shot.span = shot.spans[i]; }
-    return ms;
+    if (shot.scenes.length) { shot.scene = shot.scenes[i]; shot.span = shot.leads ? Infinity : shot.spans[i]; }
+    return ms === null || !shot.leads ? ms : shot.leads[i] + ms * TRAILER_PACE;
   }
   if (calm() || shot.from === null) return null;
   const { lead } = shot, at = now - shot.from;
@@ -130,8 +132,8 @@ export function startShots(scope = document) {
       const at = finished ? null : wholeClock(shot, performance.now(), calm());
       const now = at === null ? { i: shot.still, ms: null } : sceneAt(shot.spans, at);
       shot.scene = shot.scenes[now.i];
-      shot.span = shot.spans[now.i];
-      ms = now.ms;
+      shot.span = shot.leads ? 60000 : shot.spans[now.i];
+      ms = now.ms === null || !shot.leads ? now.ms : shot.leads[now.i] + now.ms * TRAILER_PACE;
     }
     fitCanvas(shot.canvas); draw(shot, ms ?? shot.span, ms === null); shot.rested = true; if (shot.scene) shot.canvas.dataset.drawn = '';
   };
@@ -168,6 +170,13 @@ export function startShots(scope = document) {
             // the reel from its start, on the player's clock (each scene as long as it is read, and the pause after it), so
             // it lasts as long as it says it does; no scene of it is passed over
             Object.assign(shot, { scenes: reel.scenes, spans: line.spans, total: line.total, still: i, first: true, from: performance.now() });
+            // as a trailer: each scene from its first movement, a little quicker than it is read, and on to the next, so that
+            // the first few seconds of a page show a cartoon and not one still picture
+            if (shot.trailer) {
+              shot.leads = reel.scenes.map((scene, n) => leadOf({ scene, span: durations[n] }));
+              shot.spans = reel.scenes.map(() => TRAILER_MS);
+              shot.total = TRAILER_MS * reel.scenes.length;
+            }
           } else {
             shot.lead = leadOf(shot);
             if (!shot.hover) shot.from = performance.now();
