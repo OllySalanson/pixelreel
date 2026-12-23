@@ -135,11 +135,11 @@ export function payOf(sub, was = null) {
 
 /**
  * The till, from tillSettings' `settings`: `db` and `accounts` are the front door's (accounts.mjs), `stripe` asks Stripe
- * (createStripe, or a stand-in's), `mail(message)` sends an email, held to `budget`, and `tell(subject, words)` tells the owner.
+ * (createStripe, or a stand-in's), `post` emails whoever pays (Post, letters.mjs), and `tell(subject, words)` tells the owner.
  */
 export class Till {
-  constructor({ settings, db, accounts, baseUrl, mail = null, budget = null, tell = async () => {}, stripe = null, fetch = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { settings, db, accounts, mail, budget, tell, now, log, baseUrl: baseUrl.replace(/\/$/, '') });
+  constructor({ settings, db, accounts, baseUrl, post = null, tell = async () => {}, stripe = null, fetch = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { settings, db, accounts, post, tell, now, log, baseUrl: baseUrl.replace(/\/$/, '') });
     this.stripe = stripe ?? createStripe({ key: settings.key, fetch });
     this.practice = isPractice(settings.key);
     this.products = new Map();   // each plan's product at Stripe, once it is there
@@ -166,6 +166,12 @@ export class Till {
   /** Whether what `account` pays for gives it an ending of its own, and has its reels read first (`own` in its plan): as it was sold, or as the plan is now. */
   ownOf(account) {
     return this.accounts.paid(account) && Boolean(account.pay.own || this.settings.plans.find((plan) => plan.id === account.pay.plan)?.own);
+  }
+
+  /** The cheapest plan `account` could buy for more reels than the `most` it has, as an email says it to somebody in `place`: { reels, price }, or null for none. */
+  more(account, most, place) {
+    const [plan] = this.#offers(account, place).filter((one) => one.reels > most);
+    return plan ? { reels: plan.reels, price: priceSays(plan.amount, plan.currency) } : null;
   }
 
   /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
@@ -248,7 +254,7 @@ export class Till {
       if (!(await this.db.put(`accounts/${id}`, next, { version: found.version }))) continue;
       const before = was?.sub === pay.sub ? was.state : null;
       if (pay.state !== before) this.log(`till: ${pay.plan} is ${pay.state}${before ? `, and was ${before}` : ''}`);
-      if (['on', 'late'].includes(before) && ['ends', 'over'].includes(pay.state)) await this.#stopped(next);
+      this.#tell(next, was, pay, sub);
       return next;
     }
     throw new Error('the account kept changing while what it pays was written');
@@ -282,15 +288,19 @@ export class Till {
     return now && this.#paying(now) ? now : this.#write(id, (kept) => (kept.buy?.session === buy.session ? { ...kept, buy: null } : null));
   }
 
-  /** Emails the owner of `account` that their plan is stopped, once, as it is. */
-  async #stopped({ email, pay }) {
-    if (!this.mail) return;
-    try {
-      if (this.budget && !(await this.budget.take('sign-in'))) throw new Error('no more emails today');
-      await this.mail(stoppedMail({ to: email, pay, seller: this.settings.seller, left: Math.max(0, this.reelsOf({ pay }) - pay.count), now: this.now() }));
-    } catch (err) {
-      this.log(`till: an email that a plan is stopped could not be sent: ${err.message}`);
-    }
+  /**
+   * Emails account `id` about its money, as what it pays goes from `was` to `pay`, by `sub`, Stripe's own: a month paid for, a
+   * card that did not pay, a plan they stopped, or one that ended as its card never paid (late, and nobody asked for it to end:
+   * Stripe is not seen to say why, 23 Dec 2026). Each once, as only the one that wrote it tells of it.
+   */
+  #tell(account, was, pay, sub) {
+    const before = was?.sub === pay.sub ? was : null, price = priceSays(pay.amount, pay.currency), invoice = sub.latest_invoice;
+    const tell = (which, given) => { this.post?.money(account, which, given); };
+    if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
+      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), price, count: pay.reels, next: pay.until, first: !before });
+    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price });
+    else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
+    else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null });
   }
 
   /** Has plan `plan` be a product of Stripe's, by the name it has now: its id there. */
@@ -515,22 +525,4 @@ export class Till {
     }
     return true;
   }
-}
-
-/** The email that says a plan is stopped: what is kept, until when, and that no more is taken. Plain words, no picture. */
-export function stoppedMail({ to, pay, seller, left, now }) {
-  const day = pay.until && new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(pay.until);
-  const kept = pay.until > now && left ? `\nYou can still make ${left} new reel${left === 1 ? '' : 's'} until ${day}.` : '';
-  return {
-    to,
-    subject: 'You have stopped paying for Pixel Reel',
-    text: `Your ${pay.name} plan, ${priceSays(pay.amount, pay.currency)} a month, is stopped. No more will be taken.
-${kept}
-Every reel you made stays as it is.
-
-If you did not stop it, or want to ask anything: ${seller.email}
-
-Pixel Reel
-Sold by ${seller.name}`.replace(/\n{3,}/g, '\n\n')
-  };
 }

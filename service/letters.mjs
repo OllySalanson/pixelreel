@@ -1,0 +1,157 @@
+// The emails an account is sent, and when. The words are createLetters: the number to sign in with, a welcome, a month's reels
+// all made, and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended. Each is
+// { subject, text, html, headers }: a few words, one button, the site's own look, and the same said in plain text. Nothing in them says whether they
+// were opened. Every one but those to sign in and about money has a way to stop them all in one press. Post sends them: what
+// is sent holds up nobody, and one that cannot go is a line in the log.
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { periodEnds } from '../site/js/given.js';
+
+const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
+const kept = (day) => String(day).replace(/ /g, '\u00a0');   // a date never breaks over two lines
+const reels = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
+
+/**
+ * One email. `title` is the big words, `mark` the part of them on gold, `number` one to type, `lines` a line each, `button`
+ * { words, to }, `after` what is said under it, quieter, and `why` why they were sent it. `stops`, on every one but those to
+ * sign in and about money, says whose emails its Stop these emails stops (stopsOf), which their mail program may offer too.
+ */
+function letter(baseUrl, { subject, before, title, mark = '', number = '', lines = [], button = null, after = [], why, stops = null }) {
+  const stop = stops && `${baseUrl}/stop#${stops}`;
+  const p = (words, more = '') => `<p style="margin:0 0 14px;${FONT}font-size:18px;line-height:1.5;color:#141b2d;${more}">${words}</p>`;
+  const html = `<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${escape(subject)}</title></head>
+<body style="margin:0;padding:0;background:#8bcff5;">
+<div style="display:none;max-height:0;overflow:hidden;">${escape(before)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#8bcff5;"><tr><td align="center" style="padding:28px 14px 36px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+<tr><td style="padding:0 4px 16px;"><a href="${baseUrl}/" style="${FONT}font-size:22px;font-weight:800;color:#141b2d;text-decoration:none;"><img src="${baseUrl}/site/art/icon-128.png" width="44" height="44" alt="" style="vertical-align:middle;border:0;margin-right:10px;">Pixel Reel</a></td></tr>
+<tr><td style="background:#fffcf2;border:4px solid #141b2d;padding:26px 24px 14px;">
+<h1 style="margin:0 0 18px;${FONT}font-size:27px;line-height:1.25;font-weight:800;color:#141b2d;">${escape(title)}${mark ? ` <span style="display:inline-block;background:#ffcc4d;padding:0 8px;">${escape(mark)}</span>` : ''}</h1>
+${number ? `<p style="margin:0 0 16px;${FONT}font-size:40px;line-height:1.2;font-weight:800;letter-spacing:8px;color:#141b2d;">${escape(number)}</p>\n` : ''}${lines.map((line) => p(escape(line))).join('\n')}
+${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;"><tr><td style="background:#ffcc4d;border:4px solid #141b2d;border-bottom-width:8px;"><a href="${escape(button.to)}" style="display:inline-block;padding:13px 24px;${FONT}font-size:19px;font-weight:700;color:#141b2d;text-decoration:none;">${escape(button.words)}</a></td></tr></table>` : ''}
+${after.map((line) => p(escape(line), 'font-size:16px;color:#454f68;')).join('\n')}</td></tr>
+<tr><td style="padding:18px 4px 0;"><p style="margin:0;${FONT}font-size:15px;line-height:1.6;color:#141b2d;">${escape(why)}${stop ? ` <a href="${escape(stop)}" style="color:#141b2d;">Stop these emails</a>.` : ''}</p></td></tr>
+</table></td></tr></table></body></html>
+`;
+  const text = [`${title}${mark ? ` ${mark}` : ''}`, number, ...lines, button ? `${button.words}:\n${button.to}` : '', ...after, `${why}${stop ? `\nStop these emails: ${stop}` : ''}`, `Pixel Reel\n${baseUrl}`].filter(Boolean).join('\n\n');
+  // a mail program's own Unsubscribe presses the same, by the standard it goes by (RFC 8058)
+  const headers = stops ? { 'List-Unsubscribe': `<${baseUrl}/account/stop?who=${stops}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : null;
+  return { subject, text: `${text}\n`, html, ...(headers ? { headers } : {}) };
+}
+
+const DAY = 86_400_000;
+const dayOf = (at) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at);
+const every = (allowance) => `every ${allowance.period === 'day' ? 'day' : 'month'}`;
+
+/** What whoever changed their mind has to ask for their money back in, from the day they first paid. */
+export const MIND_DAYS = 14;
+
+/** The emails, from the website at `baseUrl`. `free` is a free account's allowance ({ most, period }, or null for no limit), and `seller` who sells (null with no till). */
+export function createLetters({ baseUrl, free = null, seller = null }) {
+  const make = `${baseUrl}/#make`, account = `${baseUrl}/you`, joined = 'You have a Pixel Reel account.';
+  const pays = `You pay for Pixel Reel by the month.${seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : ''}`;
+  const afterwards = free ? `Then you have ${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Then your account is free again.';
+  return {
+    /** The number to sign in with, and the link that does the same. */
+    signIn: ({ number, link }) => letter(baseUrl, {
+      subject: `${number} is your Pixel Reel number`, before: 'Type it on the page you came from.', title: 'Your number', number,
+      lines: ['Type it on the page you came from.'], button: { words: 'Or sign in here', to: link },
+      after: ['It works once, for 30 minutes.'], why: 'Did you not ask for this? Then do nothing. Nobody can sign in without it.'
+    }),
+    /** Once, as somebody joins. */
+    welcome: ({ stops }) => letter(baseUrl, {
+      subject: "You're in. Make your first reel", before: free ? `${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Ask it anything.', title: "You're in.", ...(free ? { mark: `${free.most} reel${free.most === 1 ? '' : 's'} to make.` } : {}),
+      lines: ['Ask a question, or give it a letter you do not want to read.', ...(free ? [`You get ${free.most} more ${every(free)}, free.`] : [])], button: { words: 'Make a reel', to: make },
+      after: ['Everything you make is kept in Your reels, on every device you sign in on.'], why: joined, stops
+    }),
+    /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). */
+    used: ({ most, back, paying = false, plan = null, stops }) => letter(baseUrl, {
+      subject: `You have made your ${most} for this month`, before: `${most} more come on ${dayOf(back)}.`, title: `All ${most} made.`,
+      lines: [`${most} more come on ${kept(dayOf(back))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
+      button: plan ? { words: 'See the plans', to: `${baseUrl}/plans` } : { words: 'See your reels', to: `${baseUrl}/yours` }, why: joined, stops
+    }),
+    /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. The `first` time, with how to have it back. */
+    paid: ({ plan, taken, price, count, next, first = false, now }) => letter(baseUrl, {
+      subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, title: 'Thank you.', mark: `${taken} paid.`,
+      lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next))}.`] : [])], button: { words: 'Make a reel', to: make },
+      after: ['Stop any time, in one press, in your account.', ...(first ? [`Changed your mind? Email us by ${kept(dayOf(now + MIND_DAYS * DAY))} and you get it all back.`] : [])], why: pays
+    }),
+    /** A card that did not pay for the next month. */
+    failed: ({ plan, price }) => letter(baseUrl, {
+      subject: 'Your card did not pay', before: 'Change it to keep your plan.', title: 'Your card did not pay.',
+      lines: [`We could not take ${price} for ${plan}.`, 'You can still make reels for a few days.'], button: { words: 'Change card', to: account },
+      after: ['If you do nothing, your plan ends and you go back to free.'], why: pays
+    }),
+    /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is. */
+    stopped: ({ until }) => letter(baseUrl, {
+      subject: 'You have stopped paying', before: 'Nothing more will be taken.', title: 'You have stopped.',
+      lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
+      after: ['Changed your mind? Start again there, any time.'], why: pays
+    }),
+    /** Ended, as the card never paid. */
+    ended: ({ plan, price }) => letter(baseUrl, {
+      subject: 'Your plan has ended', before: 'Nothing more will be taken.', title: 'Your plan has ended.',
+      lines: [`Your card did not pay ${price} for ${plan}, so nothing more will be taken.`, afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'See the plans', to: `${baseUrl}/plans` },
+      after: ['Every reel you made is still yours.'], why: pays
+    })
+  };
+}
+
+/** What an email carries to say whose emails it stops: account `id`, signed with `secret`, so that nobody can stop anybody else's. It never runs out. */
+export const stopsOf = (secret, id) => `${id}.${createHmac('sha256', secret).update(`stop ${id}`).digest('base64url').slice(0, 22)}`;
+
+/** The account stopsOf() signed, or null for anything else. */
+export function stopsWho(secret, words) {
+  const id = /^([A-Za-z0-9_-]{32})\.[A-Za-z0-9_-]{22}$/.exec(String(words ?? ''))?.[1];
+  return id && timingSafeEqual(Buffer.from(stopsOf(secret, id)), Buffer.from(words)) ? id : null;
+}
+
+/**
+ * Sends them, by `mail(message)`, each held to `budget` (MailBudget) by how much it matters. `accounts` says who wants which,
+ * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). Each of its own calls is over when the email has gone, or cannot, and none ever throws.
+ */
+export class Post {
+  constructor({ letters, accounts, mail, budget, secret, plan = () => null, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { letters, accounts, mail, budget, secret, plan, now, log });
+  }
+
+  /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. */
+  async #send(to, message, kind, what) {
+    let taken = null;
+    try {
+      taken = await this.budget.take(kind);
+      if (!taken) { this.log(`post: ${what} was not sent: there is no room for it in today's emails`); return false; }
+      await this.mail({ to, ...message });
+      return true;
+    } catch (err) {
+      if (taken && err.unsent) await this.budget.giveBack(taken).catch(() => {});
+      this.log(`post: ${what} could not be sent: ${err.message}`);
+      return false;
+    }
+  }
+
+  /** Somebody new, `account`: told once what they have. One opened again after it was closed (`again`) is not. */
+  async welcome(account) {
+    if (!account.new || account.again) return false;
+    return this.#send(account.email, this.letters.welcome({ stops: stopsOf(this.secret, account.id) }), 'welcome', 'a welcome');
+  }
+
+  /** A reel of account `id`'s is made, asked for from `place`: where it was the last its `allowance` had (Door.allowanceOf), they are told when more come, once a month at most, and never where they said no. */
+  async used(id, allowance, place = null) {
+    try {
+      if (!allowance?.most || allowance.period === 'day' || !(await this.accounts.usedUp(id, allowance))) return false;
+      const account = await this.accounts.find(id), paying = allowance.period === 'paid';
+      const back = paying ? allowance.until : periodEnds(allowance.period, this.now());
+      return this.#send(account.email, this.letters.used({ most: allowance.most, back, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');
+    } catch (err) {
+      this.log(`post: whether a month's reels are all made could not be told: ${err.message}`);
+      return false;
+    }
+  }
+
+  /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. */
+  money(account, which, given) {
+    return this.#send(account.email, this.letters[which]({ now: this.now(), ...given }), 'money', `that a plan was ${which === 'failed' ? 'not paid for' : which}`);
+  }
+}

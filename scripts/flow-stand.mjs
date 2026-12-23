@@ -266,14 +266,14 @@ async function frontDoor() {
     const hidden = (name) => `<input type="hidden" name="${name}" value="${(asked.get(name) ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`;
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><meta name="viewport" content="width=device-width"><title>${COMPANIES[company]} (stand-in)</title><form action="${baseUrl}/account/${company}/back"><h1>${COMPANIES[company]}, standing in</h1>${hidden('back')}${hidden('news')}<p><label>Your email address there, or none <input name="email" type="email" autofocus></label></p>${company === 'facebook' ? '<p>Facebook never says an address is checked.</p>' : '<p><label><input type="checkbox" name="checked" checked> The company has checked it</label></p>'}<button>Continue</button> <button name="cancel" value="1" formnovalidate>Cancel</button></form>`);
   }).listen(waysPort);
-  const mail = async (message) => { log(`door: ${/sign-in/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
-  const made = new Door({ settings, db, money, reels, baseUrl, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
+  const mail = async (message) => { log(`door: ${/^\d{6} is your/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
+  const made = new Door({ settings, db, money, reels, baseUrl, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db }) : null });
   log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google, Facebook and Microsoft stand in at http://localhost:${waysPort}`);
   return made;
 }
 
 /** The till behind it, against a pretend Stripe on the port two up, whose messages come to the stand as Stripe's do (PIXELREEL_FLOW_TILL=1). */
-async function pretendTill({ settings, db, mail }) {
+async function pretendTill({ settings, db }) {
   const { createStripe } = await import('../service/stripe.mjs');
   const { Till, tillSettings } = await import('../service/till.mjs');
   const { pretendStripe, stripePages } = await import('./stripe-stand-in.mjs');
@@ -284,10 +284,10 @@ async function pretendTill({ settings, db, mail }) {
   }, settings);
   if (real) {
     log('the till is on, against Stripe itself with a practice key: no money is taken');
-    return (accounts) => new Till({ settings: set, db, accounts, baseUrl, mail, log });
+    return (accounts, post) => new Till({ settings: set, db, accounts, baseUrl, post, log });
   }
   const stripe = pretendStripe({ secret: set.hook });
   stripe.hook = (raw, signature) => fetch(`${baseUrl}/account/stripe`, { method: 'POST', headers: { 'stripe-signature': signature }, body: raw }).then((res) => res.status, () => 0);
   log(`the till is on, against a pretend Stripe at http://localhost:${port + 2} that takes no money`);
-  return (accounts) => Object.assign(new Till({ settings: set, db, accounts, baseUrl, mail, log, stripe: createStripe({ key: set.key, fetch: stripe.fetch }) }), { pages: stripePages(stripe, port + 2) });
+  return (accounts, post) => Object.assign(new Till({ settings: set, db, accounts, baseUrl, post, log, stripe: createStripe({ key: set.key, fetch: stripe.fetch }) }), { pages: stripePages(stripe, port + 2) });
 }

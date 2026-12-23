@@ -227,7 +227,7 @@ if (doorSet && writer) {
   } catch (err) {
     log(`the till stays off: ${err.message}`);
   }
-  const till = tillSet && ((accounts) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, mail: signInMail, budget: mailBudget, tell: (subject, words) => tellOwner(subject, words), log }));
+  const till = tillSet && ((accounts, post) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, post, tell: (subject, words) => tellOwner(subject, words), log }));
   // a member's logo is looked at as it is added (fit.mjs); where nothing can look, for want of a credential for the Claude API, none is taken
   let fit = null;
   if (tillSet?.plans.some((plan) => plan.own)) {

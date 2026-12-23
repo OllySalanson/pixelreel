@@ -10,13 +10,14 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
+import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { EachDay, RateLimit, triesPerDay } from '../service/limits.mjs';
 import { SEARCH_CENTS } from '../service/daybook.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
+import { createLetters } from '../service/letters.mjs';
 import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '../service/money.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
@@ -360,22 +361,20 @@ describe('a signed-in browser', () => {
 });
 
 describe('Resend\'s free hundred emails a day', () => {
-  it('keep sign-in links first: everything else may use 60 of them', async () => {
-    const budget = new MailBudget({ db: new MemoryDb(), perDay: 100, others: 60, now: () => DAY });
-    let others = 0, signIns = 0;
-    for (let i = 0; i < 80; i++) if (await budget.take('other')) others++;
-    for (let i = 0; i < 80; i++) if (await budget.take('sign-in')) signIns++;
-    assert.deepEqual([others, signIns], [60, 40]);
+  it('go to what matters most: news and notes stop first, then welcomes, then those about money, and the last are to sign in with', async () => {
+    const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY }), went = [];
+    for (const kind of ['other', 'welcome', 'money', 'sign-in']) { let sent = 0; for (let i = 0; i < 101; i++) if (await budget.take(kind)) sent++; went.push(sent); }
+    assert.deepEqual(went, [60, 20, 15, 5]);
+    assert.equal(await budget.take('sign-in'), false, 'and none is ever over the hundred');
     const sent = [];
-    await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today/);
+    await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today \(Resend's free 100 a day, the last 40 kept for what matters more\)/);
     assert.equal(sent.length, 0);
   });
 
-  it('say the sign-in number in the subject, and the link, in plain words', () => {
-    const mail = signInMail({ to: 'jo@example.org', number: '123456', link: 'https://reels.example/#signin=abc' });
-    assert.equal(mail.subject, 'Pixel Reel sign-in: 123456');
-    assert.match(mail.text, /123456/);
-    assert.match(mail.text, /https:\/\/reels\.example\/#signin=abc/);
+  it('leave all of them for signing in on a day nothing else is sent', async () => {
+    const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY });
+    for (let i = 0; i < 100; i++) assert.ok(await budget.take('sign-in'));
+    assert.equal(await budget.take('money'), false);
   });
 });
 
@@ -1728,7 +1727,7 @@ describe('sign-in emails while Resend has trouble', () => {
     assert.equal(url, 'https://api.resend.com/emails');
     return answer({ body: JSON.parse(init.body), headers: init.headers, signal: init.signal });
   };
-  const take = (body) => { delivered.push(body); return /sign-in: (\d{6})/.exec(body.subject)[1]; };
+  const take = (body) => { delivered.push(body); return /^(\d{6}) is your/.exec(body.subject)[1]; };
   const never = ({ signal }) => new Promise((_, failed) => signal.addEventListener('abort', () => failed(signal.reason)));
   const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory' });
   const budget = new MailBudget({ db, now: () => DAY });
@@ -1760,16 +1759,17 @@ describe('sign-in emails while Resend has trouble', () => {
     answer = async ({ body, headers }) => { keys.push(headers['idempotency-key']); take(body); throw new TypeError('fetch failed'); };
     const res = await post('/account/email', { email: 'bo@example.org' }, '203.0.113.11');
     assert.deepEqual(await said(res), [200, { sent: true, to: 'bo@example.org', unsure: true }], 'said with MAYBE_SENT_SAYS on the page');
-    const number = /sign-in: (\d{6})/.exec(delivered.at(-1).subject)[1];
+    const number = /^(\d{6}) is your/.exec(delivered.at(-1).subject)[1];
     const signed = await post('/account/in', { email: 'bo@example.org', number }, '203.0.113.11');
     assert.equal(signed.status, 200, 'the number from the email that came signs in');
     assert.match(keys[0], /^[\w-]{43}$/);
     const again = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async (url, init) => { keys.push(init.headers['idempotency-key']); return Response.json({ id: 'x' }); } });
-    const mail = signInMail({ to: 'cy@example.org', number: '123456', link: `${BASE}/#signin=abc` });
+    const mail = { to: 'cy@example.org', ...createLetters({ baseUrl: BASE }).signIn({ number: '123456', link: `${BASE}/#signin=abc` }) };
     await again(mail);
     await again(mail);
-    assert.equal(keys[1], keys[2], 'the same email, sent twice, is one to Resend');
-    assert.notEqual(keys[0], keys[1]);
+    const [one, two] = keys.slice(-2);
+    assert.equal(one, two, 'the same email, sent twice, is one to Resend');
+    assert.notEqual(keys[0], one);
   });
 
   it('takes back what an email Resend refused counted, so a refusal costs nobody an email', async () => {
@@ -1786,7 +1786,7 @@ describe('sign-in emails while Resend has trouble', () => {
     const res = await post('/account/email', { email: 'school.new@example.org' }, from);
     assert.deepEqual(await said(res), [200, { sent: true, to: 'school.new@example.org' }], 'the 22nd, working, is sent');
     assert.equal(sent, first + 1, 'only the email that went counts against the day\'s');
-    const number = /sign-in: (\d{6})/.exec(delivered.at(-1).subject)[1];
+    const number = /^(\d{6}) is your/.exec(delivered.at(-1).subject)[1];
     assert.equal((await post('/account/in', { email: 'school.new@example.org', number }, from)).status, 200);
     // a refused email to an address can be asked for again at once, as it never went
     answer = async () => Response.json({ message: 'no' }, { status: 422 });
@@ -1996,6 +1996,7 @@ describe('a new reel through the front door', () => {
 
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
     const at = { 'x-forwarded-for': '192.0.2.90' };
+    mails.length = 0;
     assert.equal((await post('/account/email', { email: 'jo@example.org' }, at)).status, 403, 'a robot check first');
     const throwaway = await post('/account/email', { email: 'jo@mailinator.com', check: token('email') }, at);
     assert.equal(throwaway.status, 422);
@@ -2027,7 +2028,7 @@ describe('a new reel through the front door', () => {
     // tabs hunt F2, 18 Dec 2026: the link used in another browser (a phone's mail app), the number typed in this one
     const kim = await post('/account/email', { email: 'kit@example.org', check: token('email') }, at);
     assert.equal(kim.status, 200);
-    const kimMail = mails.at(-1), kimNumber = /\b(\d{6})\b/.exec(kimMail.subject)[1];
+    const kimMail = mails.findLast((one) => one.to === 'kit@example.org'), kimNumber = /\b(\d{6})\b/.exec(kimMail.subject)[1];
     const elsewhere = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(kimMail.text)[1] }, at);
     assert.equal(elsewhere.status, 200);
     const here = await post('/account/in', { email: 'kit@example.org', number: kimNumber }, at);

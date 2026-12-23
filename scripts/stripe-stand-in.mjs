@@ -111,7 +111,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (what.startsWith('GET subscriptions')) return { status: 200, body: shown(found, given.expand) };
     if (what.startsWith('DELETE')) {
       if (found.status === 'canceled') return refusal(404, 'invalid_request_error', 'resource_missing', `No such subscription: '${about}'`);
-      Object.assign(found, { status: 'canceled', ended_at: seconds(), canceled_at: seconds() });
+      Object.assign(found, { status: 'canceled', ended_at: seconds(), canceled_at: seconds(), cancellation_details: { reason: 'cancellation_requested' } });
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
     }

@@ -12,10 +12,11 @@
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
-import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns, signInMail } from './accounts.mjs';
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns } from './accounts.mjs';
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
+import { createLetters, Post, stopsWho } from './letters.mjs';
 import { connectionOf } from './limits.mjs';
 import { AccountReels, REELS_BYTES } from './mine.mjs';
 import { HOLD } from './money.mjs';
@@ -133,7 +134,7 @@ export function madeOn(value, now) {
 /**
  * The front door, from doorSettings' `settings`: `db` (db.mjs) keeps the accounts and the day's sums, `money` (money.mjs)
  * counts what is spent, `reels` says how each reel a device made went, `mail(message)` sends a sign-in email (resend(),
- * or a stand-in), `budget` (MailBudget) keeps sign-in emails first. `robot`, `google`, `facebook` and `microsoft` may be
+ * or a stand-in), and `budget` (MailBudget) keeps sign-in emails first: both send the rest of an account's emails too (letters.mjs). `robot`, `google`, `facebook` and `microsoft` may be
  * given, for tests; else they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
  * forget them. `till` (till.mjs), where it is on, is where somebody signed in pays by the month for more, made from this door's
  * own accounts: till(accounts). `secure` sends cookies only over https.
@@ -146,7 +147,11 @@ export class Door {
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
     this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
     this.accounts = new Accounts({ db, lists: this.lists, now });
-    this.till = till?.(this.accounts) ?? null;
+    // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
+    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, now, log });
+    this.till = till?.(this.accounts, post) ?? null;
+    post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null });
+    this.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
     this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
@@ -302,6 +307,11 @@ export class Door {
     admitted.connection = null;
   }
 
+  /** The reel `admitted` was let in for is written, asked for from `place`: the last of a month's is said by email (Post.used). */
+  written(admitted, place = null) {
+    if (admitted?.taken && admitted.account) this.post.used(admitted.account, admitted.taken, place);
+  }
+
   /**
    * What the plan of whoever asks for a reel (request `req`) gives that reel, for Reels.begin: { first, end }, to be read before
    * the others waiting, and to end with their own name and logo (endFor; `end` is null where it ends as every reel does); or
@@ -396,13 +406,14 @@ export class Door {
     if (account.new) {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
+      this.post.welcome(account);   // and nobody waits for it
     }
     return { account, cookies: [this.sessions.cookie(account.id, account.outs ?? 0), this.pending.done()] };
   }
 
   /**
    * The front door's own addresses: GET /account (who is signed in, and what they have left), POST /account/email (send a
-   * sign-in link), POST /account/in (use one, or its number), POST /account/out, /emails and /prove, and GET /account/google and its way back, and
+   * sign-in link), POST /account/in (use one, or its number), POST /account/out, /emails, /prove and /stop, and GET /account/google and its way back, and
    * the same for each other company (ways.mjs). True if `path` was one of them.
    */
   async handle(req, res, path, { caller }) {
@@ -434,6 +445,16 @@ export class Door {
       const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1' });
       // whoever came from a company before them in this browser is forgotten
       res.writeHead(302, { location, 'set-cookie': [cookie, this.pending.done()], 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      return;
+    }
+    // an email's way to stop them (letters.mjs): the page it opens asks for it (stop.js), or a mail program's own Unsubscribe, from
+    // wherever it is, so what the link carries is all that is asked for. Only a POST stops them: opening the link here goes to the page
+    if (path === '/account/stop') {
+      const words = new URL(req.url, this.baseUrl).searchParams.get('who') ?? '', id = stopsWho(this.settings.secret, words);
+      req.resume();
+      if (req.method !== 'POST') res.writeHead(303, { location: `/stop#${id ? words : ''}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      else if (id && (await this.accounts.stopMails(id))) json(res, 200, { stopped: true });
+      else json(res, 404, { error: DOOR_LOST_SAYS });
       return;
     }
     if (req.method !== 'POST' || !['/account/email', '/account/in', '/account/out', '/account/close', '/account/emails', '/account/prove'].includes(path)) { json(res, 404, { error: 'There is nothing here.' }); return; }
@@ -542,7 +563,7 @@ export class Door {
       try {
         // the box ticked, and the company they came from, go with the link, as it opens a page of its own (door.js)
         const more = new URLSearchParams({ ...(this.ways.has(body.way) ? { by: body.way } : {}), ...(body.news === true ? { news: '1' } : {}) }).toString();
-        await this.mail(signInMail({ to: email.to, number, link: `${this.baseUrl}/#signin=${code}${more && `&${more}`}` }));
+        await this.mail({ to: email.to, ...this.post.letters.signIn({ number, link: `${this.baseUrl}/#signin=${code}${more && `&${more}`}` }) });
       } catch (err) {
         if (!err?.unsent) {
           // No answer, or a line that dropped, does not mean it was not sent: its number and link stay good, and it counts,
