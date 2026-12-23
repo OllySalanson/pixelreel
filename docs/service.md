@@ -2294,7 +2294,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    writer, its searches, Speechify's letters, the critic, the fact check, the look for wrong pictures, the matcher, the picker, the drawer and the
    judge of alike questions.
 
-The account record (Firestore's default database, europe-west1, `accounts/<id>`) is the email address, the plan
+The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
 emails are `days/<YYYY-MM-DD>`. Sign-in emails go through Resend and come first on its free 100 a day: other email
 may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
