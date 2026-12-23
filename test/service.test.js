@@ -12,7 +12,7 @@ import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
-import { PLACE_SIZE, PLACES } from '../src/stage.js';
+import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
 import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
 import { bareCss, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
@@ -314,6 +314,38 @@ describe('the reels service', () => {
     assert.equal((await reels.status(id)).video, 'ready');
     assert.doesNotThrow(() => reelFromData(videos[0]), 'and its video is drawn from the mended reel');
     assert.deepEqual(JSON.parse(await store.get(`reels/${id}/reel.json`)), bees, 'nothing is written: it is mended as it is read');
+  });
+
+  it('plays a reel made before 23 Dec 2026 in the weather it is about, and leaves the one kept as it was made', async () => {
+    const stage = (place, things, moves = [{ do: 'pulse', on: 't0' }]) => ({ type: 'stage', place, things: things.map((th, i) => ({ id: `t${i}`, spot: ['left', 'right'][i], ...th })), moves });
+    const scene = (caption, picture) => ({ title: 'Now', caption, say: `${caption} So it is.`, picture });
+    const old = {
+      format: 'pixelreel/1', title: 'Penguin feet', scenes: [
+        { title: 'Penguin feet', caption: 'They stay warm.', say: 'Their feet stay warm.', picture: stage('plain', [{ is: 'person' }]) },
+        scene('Happy on ice.', stage('outside', [{ is: 'person', label: 'Penguin' }])),
+        scene('A drip from the ice box.', stage('home', [{ is: 'person', label: 'You' }, { is: 'phone', label: 'Ice box' }], [{ do: 'fall', what: 'rain' }])),
+        scene('A sunny day.', stage('outside', [{ is: 'person', label: 'You' }]))
+      ]
+    };
+    assert.doesNotThrow(() => reelFromData(old));
+    const store = freshStore(), id = newId(), key = `reels/${id}/reel.json`;
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: old.title, scenes: old.scenes.length, state: 'ready', created: '2026-12-18T10:00:00.000Z' }));
+    await store.put(key, JSON.stringify(old));
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank()) }), raw = await reels.reel(id);
+    assert.deepEqual(raw.scenes.map((one) => one.picture.place), ['plain', 'snowfield', 'home', 'outside'], 'the ice has snow, and a sunny day its sun');
+    assert.equal(raw.scenes[2].picture.moves[0].on, 't1', 'it drips from the box, not from the ceiling');
+    assert.doesNotThrow(() => reelFromData(raw), 'with the snow it stands in, so it plays');
+    assert.deepEqual(raw.scenes.map((one) => one.say), old.scenes.map((one) => one.say), 'every word as it was, so each line finds its recording');
+    assert.deepEqual(JSON.parse(await store.get(key)), old, 'nothing is written: the reel kept is as it was made');
+    await store.put(key, JSON.stringify(raw));
+    assert.deepEqual(await reels.reel(id), raw, 'one put right already is left alone');
+    // a reel that lets no more drawings in, one that would not play, or a bank that breaks: played as it is
+    const own = Object.fromEntries(Array.from({ length: DRAWN_MAX.count }, (_, i) => [`thing-${i}`, { rows: ['kkk', 'kwk', 'kkk'] }]));
+    await store.put(key, JSON.stringify({ ...old, drawings: own }));
+    assert.equal((await reels.reel(id)).scenes[1].picture.place, 'outside');
+    const broken = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: { findPlace: () => { throw new Error('gone'); } } });
+    await store.put(key, JSON.stringify(old));
+    assert.deepEqual(await broken.reel(id), old);
   });
 
   it('says how far the recording has got, line by line, and that a reel behind another is waiting', async () => {
