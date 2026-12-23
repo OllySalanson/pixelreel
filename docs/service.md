@@ -1511,7 +1511,9 @@ How it is kept safe:
   apart in the order they stood, and a big one is drawn at the usual size only if no step
   will do; a walk to where something stands ends at a free spot beside it instead, clear of
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
-  picture's edge; a slip that cannot be mended so is sent back. The reel's format, which is
+  picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
+  put right there too: where the words say 9.99 and a number counts up to 999, which nothing in
+  the scene says, it counts to 9.99 (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2042,7 +2044,7 @@ export const MARKS = [
   change to how deep a new reel goes is made in `service/depth.mjs`, so the saved ones are held to the same.
 - **One whose question may no longer be shared** by the rules above (`impersonal`, `timeless`), as they
   are now, is faulty.
-- **One with a slip in where things stand** is mended as it is handed out, as a reel written now is
+- **One with a slip in where things stand**, or a price that lost its point, is mended as it is handed out, as a reel written now is
   (`laidOut` in `service/layout.mjs`), and the mended reel is kept in its place, so the log says so once.
 - **One that no longer plays** even then (`wontPlay`: the player turns it away, a scene has no recording, or it has a picture
   from another website) is not handed out. It is left in its place until the reel
@@ -2184,12 +2186,14 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    them (`HOLD`): a website reel asked in words 12p, one made from anything given to read, or a careful paper, 30p
    (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what
    Speechify charges to read them and 1p (`voiceHold`). That holds on any copy of the service: holds are counted with
-   what was spent in the day's record, which every copy reads and writes (`days/<day>`, a hold written only if nobody
-   wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
+   what was spent in the day's record, which every copy reads and writes (`days/<day>`: the database adds a hold itself and
+   says what the sums came to with it, and one past the stop by then is given back), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
    asked together are decided together (`Rounds` in `service/db.mjs`): one read, each decided in the order asked against
-   what those before it hold, one write, and those asked meanwhile in the next round, so a crowd waits two rounds of the
+   what those before it hold, one added sum, and those asked meanwhile in the next round, so a crowd waits two rounds of the
    database, not one for each visitor before it (with the database at 3 s a call, six visitors pressing Make it together
-   waited 42 to 102 s before 18 Dec 2026). A reel
+   waited 42 to 102 s before 18 Dec 2026). Nothing is written back on condition that the record has not changed: every
+   reel under way writes its spending there, and of 200 pressing within 20 seconds that race alone, with no line for the voice, turned over half away as busy
+   (23 Dec 2026; on the whole site that line turns them away first, `full` in `service/reels.mjs`). A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
@@ -2206,7 +2210,8 @@ line) keeps its number and link, and the panel says to send another if no email 
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
 as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
-money that cannot be read is counted from nought against a quarter of the stop and the pot, read again every 30 seconds,
+money that cannot be read is counted from nought against a quarter of the stop and the pot, and with what was last read
+today never past the whole of them (a stop that was reached stays reached), read again every 30 seconds,
 and what could not be added is added once it can; Cloudflare out of reach from the service asks the visitor to try again
 in a moment, and out of reach from the page (a filter that blocks it) still gives a kept reel, and offers the ready ones
 for a new reel (`ROBOT_SAYS.blocked`).
@@ -2309,7 +2314,8 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
   holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds
-  as its holds are, written only if nobody wrote since they were read), and given back there by `undo`. Without it, the copy's own count decides.
+  as its holds are), and given back there by `undo`. The database adds them itself and says what the count came to, so the money written
+  to the same record cannot get in the way: only a full day is said to be one (launch day F7, 23 Dec 2026). Without it, the copy's own count decides.
 - A visitor's address is never written. What is written is a number of 20 bits it falls in with about 4,000 other IPv4
   addresses, keyed with `counts/key` so that nobody can aim an address at somebody else's number: what is written
   cannot say whose it was, and the privacy page's "never written down" holds. Anything older than a day is dropped.
@@ -2449,7 +2455,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Topics.** Whoever writes a reel (the website's writer, and Claude through `make_reel`)
   names what it is about as one of `TOPICS` in `service/daybook.mjs` ("bills", "health",
@@ -2670,8 +2676,23 @@ the website's writer writes is read by other models before it is kept (`service/
    and mends only what says something that is not so: never a thing made simple for a beginner,
    a figure of speech, or the explanation most experts give. It swaps the few wrong words and keeps
    the rest word for word, as sure of itself as it was, and puts right the scene's title, caption
-   and the words on its picture (`shows`) where they say the same wrong thing. A reel Sonnet wrote
-   has Haiku in its place: whoever wrote a reel never has the last word on it.
+   and the words on its picture (`shows`) where they say the same wrong thing.
+
+Haiku may ask and never has the last word, on a reel Sonnet wrote too. Until 23 Dec 2026 it had it
+there, so that nobody marked their own work, and made true lines false: "not always at once", of
+Calpol and ibuprofen, became "at the same time"; salami in pregnancy became "fine to eat"; paternity
+leave from the first day in a job became 26 weeks' work first. Given ten of Haiku's own readings of each
+of those three reels, Sonnet kept every line, 30 times out of 30. Claude Opus, at twice the price, took Haiku's word for it
+in 4 of the 20 on salami and paternity leave. It costs a reel Claude writes about 0.56p more; one Muse Ember writes costs what it did.
+
+**A warning stays.** A mend of a reel held to what is so may not take a warning away or turn it round
+(`service/warnings.mjs`): every clause that says what not to do or holds it to a condition (not, never,
+only, unless, leave out), that says a thing does harm, or that sends somebody for help (999, 111, a
+pharmacist) has to be there still, word for word, with no new "unless" after it. It is judged by the
+words alone, and in doubt the writer's words stay. The scene then stands as it was written, and
+the reel is `unchecked`, so it is kept for nobody else. A mend read against a source may change one, as the
+source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
+three, one of them the only mend that made its reel worse.
 
 One look and one mend, never a second round. A reel made from something the visitor gave (a link,
 a paper, a photo, what was looked up for it) is held to that source, as its writer was given it,
@@ -2689,6 +2710,31 @@ if it promises nothing. On 18 Dec 2026 "is this legal??" of a landlord's letter 
 on the street next week", and "will I lose my job?" of an expired residence card on "Your job is
 not lost", and the check passed both: it judged facts, not promises. A lodger can be asked to
 leave with no court.
+
+**A line with a word missing.** Both looks also question and mend a line that is broken as English, whatever
+the facts (`BROKEN` in `service/facts.mjs`, 23 Dec 2026): "a rushed, defensive reply stays visible and does harm
+than the review" was read aloud, and nothing read a reel for sense. About one scene in a hundred of the reels kept
+ready had one (10 of 1,032, by one read). The check mended none of 11 broken lines before; told of them, and asked
+three times each, it mended 20 times in 33, that first one every time, and in 22 sound reels it changed no line for its
+English. A warning may have a small word put back that it had dropped ("does more harm than"), and no other
+(`wholeAgain` in `service/warnings.mjs`).
+
+**A rule that has ended.** A rule, a right, a punishment, a fee or a limit is told as it is today, and only of the
+places it is so in: England, Wales, Scotland and Northern Ireland each make their own law on councils, homes, health and schools. Both writers are told so, and both looks at the
+facts ask it of every such line, of each part by itself where it says "the UK" or "England and Wales" (`service/rules.mjs`). Asking was not
+enough where the reader remembered the old rule too: a line that said Wales can still jail somebody over council tax (it ended that in April 2019) was caught 2 times in 7, and 6
+in 6 once told the rule. So the ones a reel got wrong are written down there (`RULES_NOW`), each with the page of
+whoever makes the rule. Where a line gives a newer rule than its reader knows, it stays.
+
+**An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
+them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to
+memory: `CALL_999` in `service/emergency.mjs`, each with the page it came from. A sign goes in only from an NHS page, and one the NHS sends to 111
+(a small baby's temperature by itself, a little too much paracetamol) never does. Both writers, and Claude in a chat, are told them (`EMERGENCY`, in
+`formatGuide`; not the cards), and that a reel which only says when to get help gives the 999 signs first. Whoever has the last word
+on the facts judges the question by itself first, and gives the sentence scene 1 should open on (`emergency` in its reply): the
+service puts that sentence there itself where no line of the reel's first scene sends anybody there (`openingOn`), and a mend may take the place of "ring 111" where it sends them to 999.
+Until 23 Dec 2026 "my lips are swelling up after eating nuts" was called mild and offered 111 or a GP, and "stiff neck and headache and light
+hurts my eyes" was told "today", in three reels out of three each, and a sick child who was very sleepy was sent to 111.
 
 **What waits for it.** Nothing at first. The check begins as the reel's words are written and pass the
 checks (a draft sent back to its writer is never checked, so is never paid for), and takes about 12 seconds (9 in 10 within 17, the longest 21: 90 reels on 18 Dec 2026). Until it

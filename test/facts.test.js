@@ -7,6 +7,7 @@ import { after, describe, it } from 'node:test';
 import { createFactCheck, mendsOf, shownOn, sourceParts, SOURCE_MOST, wholeLine, withWords } from '../service/facts.mjs';
 import { FACTS_WAIT, factsStand, Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { warningsIn, warningsLost } from '../service/warnings.mjs';
 import { ReelError } from '../src/reel.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-facts-'));
@@ -80,6 +81,43 @@ describe('the fact check', () => {
     assert.match(sourceMender, /Mend a line that promises how the reader's own case will turn out \("you won't lose the flat"\), which no source can/);
   });
 
+  // versus F4, 23 Dec 2026: "A rushed, defensive reply stays visible and does harm than the review" was read aloud, and kept
+  it('questions and mends a line with a word missing, whatever the facts, from what everybody knows or from a source', async () => {
+    const broken = salty();
+    broken.scenes[1].say = 'Pause before you type. A rushed reply stays visible and does harm than the review.';
+    const mended = 'Pause before you type. A rushed reply stays visible and does more harm than the review.';
+    for (const given of [null, { content: 'How to answer a bad review.' }]) {
+      const client = fakeClient([
+        reply({ lines: [{ scene: 2, kind: 'broken', claim: 'does harm than the review', truth: 'does more harm than the review' }] }),
+        reply({ lines: [{ scene: 2, wrong: true, why: 'a word is missing', say: mended }] })
+      ]);
+      const found = await createFactCheck({ client })(broken, { id: 'r1', given });
+      assert.deepEqual([found.questioned, found.words], [1, [{ scene: 2, say: mended }]]);
+      const [finder, mender] = client.asked.map((params) => params.system[0].text);
+      assert.match(finder, /question a line that is broken as English too: a word missing, doubled or out of place/);
+      assert.match(finder, /that sounds natural read aloud \("Not so\.", "The fix\? Wait a day\."\) is not broken/);
+      assert.match(mender, /mend a line, title or caption that is broken as English/);
+      assert.match(client.asked[1].messages[0].content.map((part) => part.text).join(''), /- scene 2: "does harm than the review"\. The checker says: does more harm than the review/);
+    }
+  });
+
+  it('puts back a small word a warning had dropped, and never one that would turn it round', () => {
+    const lost = (was, now) => warningsLost(was, now).length > 0;
+    for (const [was, now] of [
+      ['A rushed reply stays visible and does harm than the review.', 'A rushed reply stays visible and does more harm than the review.'],
+      ['Never leave pan on its own.', 'Never leave the pan on its own.'],
+      ['If it is swollen, go hospital.', 'If it is swollen, go to the hospital.'],
+      ['No than two in a day.', 'No more than two in a day.']
+    ]) assert.equal(lost(was, now), false, now);
+    for (const [was, now] of [
+      ['Do not take it at night.', 'Do not always take it at night.'],
+      ['Do not take tablets.', 'Do not take more tablets.'],
+      ['Do not take tablets.', 'Do not take many tablets.'],
+      ['Never leave the pan on its own.', 'Leave the pan on its own.'],
+      ['Not for children under 16.', 'Not for the children of the under 16.']
+    ]) assert.equal(lost(was, now), true, now);
+  });
+
   it('counts what it cost against the day\'s money, for its reel, a reply nobody could read too', async () => {
     const spent = [];
     const spend = (cents, about) => { spent.push({ cents, ...about }); };
@@ -95,10 +133,57 @@ describe('the fact check', () => {
     assert.equal(spent[1].reel, 'r2');
   });
 
-  it('never has the writer of a reel have the last word on it', async () => {
+  // until 23 Dec 2026 a reel Claude Sonnet wrote was mended by Claude Haiku, so that nobody marked their own work
+  it('has the stronger reader have the last word on every reel, whoever wrote it', async () => {
     const client = fakeClient([reply({ lines: [] }), reply({ lines: [] })]);
     await createFactCheck({ client })(salty(), { writer: 'claude-sonnet-5-5' });
-    assert.deepEqual(client.asked.map((params) => params.model), ['claude-haiku-5-5', 'claude-haiku-5-5']);
+    assert.deepEqual(client.asked.map((params) => params.model), ['claude-haiku-5-5', 'claude-sonnet-5-5']);
+  });
+
+  // 23 Dec 2026: three checks out of three of this reel came back "Many children can have both, at the same time or one after the
+  // other", where the NHS says never to give them together
+  it('never takes a warning away or turns it round: the writer\'s words stay, and the reel is kept for nobody else', async () => {
+    const calpol = () => {
+      const raw = salty();
+      Object.assign(raw.scenes[0], { title: 'Calpol and ibuprofen', caption: 'Usually yes, but only if your child needs both.', say: 'Many children can have both, but not always at once. Check the age and the dose on the bottles first.' });
+      return raw;
+    };
+    const mended = async (line, options) => {
+      const client = fakeClient([reply({ lines: [{ scene: 1, kind: 'misleading', claim: 'not always at once', truth: 'They can be given together.' }] }), reply({ lines: [{ scene: 1, wrong: true, ...line }] })]);
+      const said = [], found = await createFactCheck({ client, log: (one) => said.push(one) })(calpol(), { id: 'r1', ...options });
+      return { words: found.words, refused: found.refused, said: said[0] };
+    };
+    const turned = 'Many children can have both, at the same time or one after the other. Check the age and the dose on the bottles first.';
+    const { words, refused, said } = await mended({ say: turned });
+    assert.deepEqual([words, refused], [[], 1]);
+    assert.match(said, /1 questioned, 0 mended, and the mend of 1 would not do, as a warning would have gone, so it is not taken as checked/);
+    assert.doesNotMatch(said, /at once/, 'what a reel says is never logged');
+    assert.equal((await mended({ caption: 'Usually yes.' })).refused, 1, 'nor from its caption');
+    const round = 'Most children over three months can have both, but not always at once. Check the age and the dose on the bottles first.';
+    assert.deepEqual((await mended({ say: round })).words, [{ scene: 1, say: round }], 'what is round a warning is still mended');
+    assert.deepEqual((await mended({ say: turned }, { given: { content: 'The leaflet: both may be given at the same time.' } })).words, [{ scene: 1, say: turned }], 'and one read against a source is held to that');
+  });
+
+  it('knows a warning by its words, and when it has gone', () => {
+    const lost = (was, now) => warningsLost(was, now).length > 0;
+    assert.deepEqual(warningsIn('Turn it off first. Don\u2019t touch the wires, and ring nine nine nine. Bread is baked at 1,000 bakeries.'), ['do not touch the wires', 'and ring 999']);
+    for (const [was, now] of [
+      ['Never give it to a baby.', 'Give it to a baby.'],
+      ['Children under 16 should not take aspirin.', 'Children under 6 should not take aspirin.'],
+      ['Only use it if you have been trained.', 'Use it if you have been trained.'],
+      ['Ring nine nine nine now.', 'Ring nine nine nine now if they seem ill, or one one one if they seem well.'],
+      ['If you\'re not sure, ask a pharmacist.', 'If you\'re not sure, read the label.'],
+      ['Ring 999.', 'You don\'t need to ring 999.'],
+      ['Don\'t give both.', 'It\'s a myth that you shouldn\'t give both.'],
+      ['Salami isn\'t cooked, so leave that out too.', 'Salami is fine to eat, because curing makes it safe.'],
+      ['Salami isn\'t cooked, so leave that out too.', 'Salami isn\'t cooked, so leave that out too, unless the pack says it is ready to eat.'],
+      ['The fumes are dangerous.', 'The fumes smell.']
+    ]) assert.ok(lost(was, now), `${was} => ${now}`);
+    for (const [was, now] of [
+      ['Don\'t mix them. It makes chlorine water.', 'Do not mix them: it makes chlorine gas.'],
+      ['Call 111 if you\'re worried.', 'If they\'re hard to wake, call 999. Call one one one if you\u2019re worried.'],
+      ['The sun boils the sea away.', 'The sun warms the sea.']
+    ]) assert.ok(!lost(was, now), `${was} => ${now}`);
   });
 
   it('holds a reel made from something given to what that says, and tells it no orders it holds are for it', async () => {

@@ -217,7 +217,8 @@ function linksIn(source) {
  * in the home page's box that are more than a few (fewWords: longer than a question runs to, or on more than one line,
  * which only a paste puts there, as Enter makes the reel) are writing, as a pasted letter or a web page's words are:
  * taken for a question, a business's own words pasted in ended "Your answer: Book online, pay after the clean." (flow
- * round 1216f, Rachel).
+ * round 1216f, Rachel). A few words that ask nothing, a subject or a line of an offer, are { what: 'question', asked: false }:
+ * it costs what a question does, and its end shows the line it taught by itself, as "Your answer:" answers nobody (23 Dec 2026).
  */
 export function fromOf(source) {
   if (source.file) return { what: called(source.file) };
@@ -226,7 +227,22 @@ export function fromOf(source) {
   if (source.kind === 'text') return { what: source.word ? 'document' : 'writing' };
   const sites = [...new Set(linksIn(source).map(siteOf).filter(Boolean))];
   if (sites.length) return { what: 'page', sites: sites.slice(0, PAGES_MOST) };
-  return source.own === true || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note))) ? { what: 'writing' } : { what: 'question' };
+  return source.own === true || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note))) ? { what: 'writing' } : { what: 'question', ...(source.kind === 'notes' && !source.notes.some(asks) ? { asked: false } : {}) };
+}
+
+/** A word a question starts with. "May" is left out: it is a month in more offers than it is a question. */
+const ASKING = "(?:why|how|what|when|where|who|whom|whose|which|can|could|do|does|did|is|are|am|was|were|will|would|should|shall|must|has|have|had|isn|aren|wasn|weren|don|doesn|didn|couldn|won|wouldn|shouldn)(?:['’]?(?:s|re|d|ll|t))?";
+const STARTS_ASKING = new RegExp(`^\\W*(?:(?:please|so|and|but|ok|okay|hi|hello)\\W+)*${ASKING}(?![\\p{L}\\d])`, 'iu'), SAYS_ASKING = new RegExp(`(?<![\\p{L}\\d])${ASKING}(?![\\p{L}\\d])`, 'iu');
+
+/**
+ * Whether a note asks something: all one question ("Tea or coffee?"), one that starts as a question does and is not a sentence that only
+ * tells ("why is tea brown", but not "When you visit, bring your bike."), or a question among other words ("I am 8. Does the Moon follow
+ * us?"), where the word that asks is there too: an offer's "Need a new bike?" is nobody's question.
+ */
+export function asks(note) {
+  const text = note.trim(), sentences = text.split(/(?<=[.!?？؟])\s+/), marked = (line) => /[?？؟]["'”’)]*$/.test(line);
+  if (sentences.length === 1 && marked(text)) return true;
+  return (STARTS_ASKING.test(text) && !/[.!]$/.test(text)) || sentences.some((line) => marked(line) && SAYS_ASKING.test(line));
 }
 
 /** A web address's website, as people say it: "which.co.uk", with no "www.". Null if it is not one. */
@@ -349,9 +365,10 @@ const ITS_RULES = 'Unless the visitor asks only about part of it, its rules are 
  * And of what it does not say, which people are as easily held to as what it does: a shop's returns policy gained "That's your choice" and
  * "for hygiene reasons", an outage note a cause it never gave, and a bike shop's free check a list of what is checked (versus F1 and
  * free-to-paying F9, 23 Dec 2026). Told only to add nothing, its writer read a boss "503s" and "no backoff" as they stood, where it had
- * explained them before, and both readers shown the two reels chose the older: hence the plain words.
+ * explained them before, and both readers shown the two reels chose the older; a cake sale's second scene said its first again. Hence the plain
+ * words, the warmth, and a second scene that goes on.
  */
-const NOTHING_ADDED = 'Whoever watches takes the reel for the word of whoever wrote it, so give no reason, cause, choice, promise, example, part, step or sum that is not in it, however likely or kind, neither aloud, nor in the words of a picture, nor in "taught": where it says a safety check is free, do not say what is checked, and where it gives no reason, give none. Nor say which of it matters most, unless it does. Saying it in plain words is no addition: where it uses a word that whoever it is for may not know, say what that means instead ("retries without backoff": the system tried again at once, with no pause), and tell it warmly, as one person tells another, never as a list read out. A few plain lines make a short reel: two or three scenes will do, and never fill one.';
+const NOTHING_ADDED = 'Whoever watches takes the reel for the word of whoever wrote it, so give no reason, cause, choice, promise, example, part, step or sum that is not in it, however likely or kind, neither aloud, nor in the words of a picture, nor in "taught": where it says a safety check is free, do not say what is checked, and where it gives no reason, give none. Nor say which of it matters most, unless it does. Plain and warm is no addition, though, and it must be both. Where it uses a word that whoever it is for may not know, say what it means in that word\'s place, and leave the word out: not "503 errors" but that the checkout could not answer, not "pods" but copies of it, not "retries without backoff" but trying again at once, with no pause. Talk to whoever it is for, as "you", and put what belongs together in one scene and one breath, each following from the last, as one person tells another: never a list read out. A few plain lines make a short reel: two or three scenes will do. Never fill one, and never say again what an earlier scene has said: the second goes on from the first.';
 
 /** What a paper the visitor gave is called, for the rule about it (materialRule): a careful paper's reel made again, or followed on from, is its reel, or its reels. */
 const givenAs = (source) => (source.file ? called(source.file) : source.kind === 'picture' ? 'picture' : source.kind === 'pdf' || source.word ? 'document'
@@ -360,17 +377,20 @@ const givenAs = (source) => (source.file ? called(source.file) : source.kind ===
 /** What every writer is told after it is asked about a paper (paperIn): that it is only material to explain (ONLY_MATERIAL), that none of its rules is left out (ITS_RULES), and of its days (ITS_DAYS). */
 const materialRule = (source) => `Of the ${givenAs(source)}: ${ONLY_MATERIAL} ${source.file || !['reel', 'next'].includes(source.kind) ? `${NOTHING_ADDED} ${ITS_RULES} ` : ''}${ITS_DAYS}`;
 
-/** How a question begins, or what is asked as one with no question mark: "why is the sky blue", "how to tie a tie". */
-const ASKS = /^(?:why|how|what(?:'s|\s+(?:is|are|was|were|does|do|did|happens|makes|causes))|who(?:'s|\s+(?:is|are|was|were|made|invented)))\s/i;
+/**
+ * How a question begins, or what is asked as one with no question mark: "why is the sky blue", "how to tie a tie". Fewer words than `asks` takes,
+ * as a notice is held to what it says only where it is not taken for a question: "Do not use the lift" and "Must be over 18" start as questions do.
+ */
+const PLAINLY = /^(?:why|how|what(?:'s|\s+(?:is|are|was|were|does|do|did|happens|makes|causes))|who(?:'s|\s+(?:is|are|was|were|made|invented)))\s/i;
 
 /**
  * True for a few words that plainly ask, and are nobody's notice: one question and nothing else (one sentence with a question mark, or one that
- * begins as a question does: ASKS), or the bare name of a thing, four words at most ("my gas bill", "black holes").
+ * begins as a question does: PLAINLY), or the bare name of a thing, four words at most ("my gas bill", "black holes").
  */
 export function plainlyAsks(words) {
   const said = String(words ?? '').trim().replace(/[\u2018\u2019]/g, "'");
   if (!fewWords(said) || /[.!?:;]["')\]]*\s+\S/.test(said)) return false;
-  return said.endsWith('?') || (ASKS.test(said) && said.length <= 120) || (said.split(/\s+/).length <= 4 && !/\d|[.!]$/.test(said));
+  return said.endsWith('?') || (PLAINLY.test(said) && said.length <= 120) || (said.split(/\s+/).length <= 4 && !/\d|[.!]$/.test(said));
 }
 
 /**

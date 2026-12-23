@@ -186,7 +186,7 @@ export const PLAIN = Object.freeze({
   'older-woman': ['grandmother', 'grandma', 'granny', 'old woman', 'old lady', 'elderly woman'],
   'older-man': ['grandfather', 'grandad', 'granddad', 'grandpa', 'old man', 'elderly man'],
   people: ['family', 'couple', 'crowd', 'audience', 'team', 'public', 'villager', 'crowd of people', 'group of people'],
-  children: ['child', 'kid', 'schoolchild', 'school child', 'schoolkid']
+  children: ['child', 'kid', 'schoolchild', 'school child', 'schoolkid', 'pupil', 'school pupil']
 });
 
 /** Who the outfits' names and words say somebody is, where the word itself says it: anybody else is the outline, who may be anyone. One that ends in "man" or "woman" says it by that. */

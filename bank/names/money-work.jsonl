@@ -5,7 +5,7 @@
 {"name":"safe","says":"a safe with a dial on its door","words":["strongbox","money safe","combination safe","steel safe","office safe"]}
 {"name":"till","says":"a shop till with its cash drawer open","words":["cash register","checkout till","cash till","cash drawer","shop till","checkout register","shop register"]}
 {"name":"card-machine","says":"a card machine for paying by card","words":["card reader","chip and pin machine","payment terminal","card terminal","contactless reader","card payment machine","credit card machine","card payment terminal"]}
-{"name":"shopping-trolley","says":"a supermarket shopping trolley","words":["shopping cart","supermarket trolley","grocery cart","full shopping trolley","grocery trolley","supermarket cart","supermarket shopping cart","grocery shopping cart"]}
+{"name":"shopping-trolley","says":"a supermarket shopping trolley","words":["shopping cart","supermarket trolley","grocery cart","grocery trolley","supermarket cart","supermarket shopping cart","grocery shopping cart","trolley"]}
 {"name":"carrier-bag","says":"a carrier bag full of shopping","words":["shopping bag","plastic bag","bag for life","grocery bag","bag of shopping","bag of groceries","bag full of shopping","full shopping bag"]}
 {"name":"shopping-list","says":"a shopping list on a torn-off sheet","words":["grocery list","list of shopping","food shopping list","grocery shopping list","list of groceries","supermarket list"]}
 {"name":"price-tag","says":"a price tag on a string","words":["price label","swing tag","sale tag","tag","price ticket","sale price tag","product price tag"]}

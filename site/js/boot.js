@@ -169,6 +169,33 @@
   document.fonts?.addEventListener('loadingdone', fit);
   new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-place'] });
 
+  // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
+  // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,
+  // player.js), and its big Play says so meanwhile (PRESSED, player.js). The sound is started here, silently, in the press
+  // itself: an iPhone lets the reel talk later only so. A player that is awake keeps its own presses.
+  let early = null;
+  const startsSoon = (reel, on) => {
+    reel.classList.toggle('is-pressed', on);
+    reel.querySelector('.reel-big').lastElementChild.textContent = on ? 'Starting' : 'Play';
+    reel.querySelector('.reel-live').textContent = on ? 'Starting. It plays as soon as it is here.' : '';
+  };
+  const forget = () => {
+    if (early && !early.pixelreel) { startsSoon(early, false); delete early.pixelreelPressed; }
+    early = null;
+  };
+  addEventListener('click', (e) => {
+    const reel = e.target?.closest?.('.reel-big, .reel-play, .reel-screen canvas')?.closest('main .reel');
+    if (!reel || reel === early || reel.pixelreel || reel.matches('.is-waiting, .is-sorry')) return;
+    forget();   // another reel on the page, pressed before: only one of them talks
+    early = reel;
+    const audio = new Audio('/site/art/silence.mp3');
+    audio.play()?.catch(() => {});
+    reel.pixelreelPressed = audio;
+    startsSoon(reel, true);
+  });
+  // the scripts did not come: nothing is starting
+  addEventListener('error', (e) => { if (e.target?.type === 'module') forget(); }, true);
+
   // Things to try on the home page (Try one, with the box) that this device has made a reel of
   // go to the end of the list, oldest first, which notes.js keeps: so someone coming back is
   // offered ones they have not had, as soon as the list has been read and so before it is drawn.

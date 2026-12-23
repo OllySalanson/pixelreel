@@ -554,7 +554,7 @@ const NOTE_KEYS = {
  * most on a 360 phone (about 40 letters), as each place is as tall as the longest question it may hold (site.css). The main thing each
  * shows has a picture in the library or the bank (npm run bank -- find), and none hangs on just where things stand, such as a game's
  * board: made as reels, such ones were plain cards, or books for a board (17 Dec 2026).
- * They are offered with the box while nothing of the visitor's own is in it, where one press puts it in the box.
+ * They are offered with the box while nothing of the visitor's own is in it, where one press puts it in the box and plays it.
  */
 export const TRY_ONE = [
   'Why do cats knead blankets?', 'Why do songs get stuck in your head?', 'How does noise-cancelling work?', 'Why do traffic jams come from nowhere?'
@@ -796,8 +796,8 @@ export function doorWords(door) {
  * service writes reels itself (`here`): there the script always wakes it, and sent showing it holds its room from the
  * start, so nothing under it (the page's foot, on a phone) jumps down when it does.
  * On the home page, while there is nothing of the visitor's own in it, it has things to try (TRY_ONE) with it: a
- * first-timer sees at once what can go in, and one press puts it in the box, ticked where it is, for Make it to make
- * (nothing a visitor picks makes a reel by itself: 26 Nov 2026). TRY_MORE wait under them, out of sight, for
+ * first-timer sees at once what can go in, and one press puts it in the box, ticked where it is, and plays its reel, which is
+ * kept ready (one that is not waits for Make it: nothing a visitor picks makes a reel by itself, 26 Nov 2026). TRY_MORE wait under them, out of sight, for
  * someone who has made a reel of one already, or who presses the arrow round at the end of Try one's row: that shows the
  * next ones instead, and makes nothing (12 Dec 2026). What it shows is said, out of sight, to a screen reader.
  * How much is drawn is chosen by nobody: Drawing (Low, Medium, High) under the box beside a reel had all five visitors of a

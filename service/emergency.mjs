@@ -1,0 +1,71 @@
+// What the NHS says to ring 999 for, and what a reel does about it. Asked "my lips are swelling up after eating nuts", the
+// website's writer called it mild and offered 111 or a GP, three reels out of three; asked "stiff neck and headache and light
+// hurts my eyes", it kept 999 for something worse, three out of three (23 Dec 2026). What somebody types may be the emergency
+// itself, so both writers, Claude in a chat (formatGuide) and whoever has the last word on a reel's facts (facts.mjs) are given the
+// signs, never left to remember them.
+import { plain } from './warnings.mjs';
+
+/**
+ * The signs the NHS lists under "Call 999 or go to A&E", in few words, each from the page named beside it (read 23 Dec 2026). A sign
+ * goes in only from an NHS page, and one the NHS sends to 111 never does: that is what keeps a cold from being told to ring 999.
+ */
+export const CALL_999 = [
+  // conditions/anaphylaxis
+  'lips, mouth, throat or tongue suddenly swollen, a tight throat, or a struggle to swallow',
+  // conditions/anaphylaxis, conditions/asthma/asthma-attack
+  'a struggle to breathe, very fast breathing or choking, or an asthma attack the inhaler is not easing',
+  // conditions/sepsis
+  'skin, lips or tongue gone blue, grey, very pale or blotchy',
+  // symptoms/chest-pain
+  'sudden chest pain or tightness that does not go away, or that spreads (to an arm, the neck, jaw, back or stomach) or comes with sweating, sickness, dizziness or short breath',
+  // conditions/stroke/symptoms
+  'a face, an arm or one side gone weak, droopy or numb, or speech slurred or muddled, even if it has stopped',
+  // conditions/meningitis, symptoms/fever-in-children
+  'a stiff neck with bright light hurting, a rash that does not fade under a glass, or a first fit',
+  // symptoms/headaches
+  'a headache that came on suddenly and is extremely painful, or that comes with weakness, confusion, drowsiness or lost sight',
+  // conditions/head-injury-and-concussion
+  'after a bang on the head: being knocked out, not able to stay awake, a fit, trouble seeing, speaking or walking, or clear fluid from the ears or nose',
+  // conditions/sepsis, conditions/dehydration, conditions/anaphylaxis
+  'somebody confused, floppy, hard to wake, sleepier than usual when they are ill, or not responding as they normally do; a baby not feeding, or with a weak or high-pitched cry',
+  // conditions/cuts-and-grazes, symptoms/vomiting-blood
+  'bleeding that will not stop or comes in spurts, something stuck in a cut, or vomiting blood and feeling unwell',
+  // conditions/back-pain
+  'back pain with trouble peeing, or numbness between the legs or in both legs',
+  // conditions/poisoning, conditions/burns-and-scalds (more paracetamol than the packet says is for 111: medicines/paracetamol-for-adults)
+  'something harmful swallowed (a small battery, bleach), or a burn that is large, deep, on the face, or from a chemical or electricity',
+  // conditions/sprains-and-strains
+  'an injury that leaves a part out of shape, numb, blue, grey or cold',
+  // symptoms/testicle-pain
+  'sudden, severe pain in a testicle',
+  // nhs-services/mental-health-services/where-to-get-urgent-help-for-mental-health
+  'somebody who cannot keep themselves or somebody else safe, or has badly hurt themselves or taken an overdose to'
+];
+
+/** What the NHS sends to 111 or a GP and is easily taken for one of those: the other half of the rule, or every baby's temperature would be told to ring 999. */
+const NOT_999 = 'A temperature with none of these signs is not one of them (a baby under three months at 38 or more, or under six months at 39 or more, is for NHS 111 now), nor is more of an ordinary medicine than its packet says, by mistake (NHS 111), a headache by itself, a cold, a bug, a strain, or a lip somebody has bitten';
+
+const LISTED = `The NHS says to call 999 or go to A&E for each of these, however mild it feels: ${CALL_999.join('; ')}.`;
+
+/** What a reel does about an emergency: a line of the guide wherever the stage is told of (formatGuide). */
+export const EMERGENCY = `An emergency comes first. ${LISTED} Where what the person typed says that they, or somebody with them, have one of these now or had it lately, the reel's first words are to call 999 or go to A&E now, in scene 1's caption too, and nothing after softens it: never call it mild, never say "today", "if it gets worse" or "to be safe", and never offer 111, a GP or a pharmacist for it. Then say why it cannot wait, and what to do until help comes. Where a reel only tells people when to get help, it gives the signs from this list that go with that illness first, for 999, and only then what is for 111. ${NOT_999}: answer those as usual, and frighten nobody. For somebody in another country, give its own emergency number.`;
+
+/** What whoever has the last word on a reel's facts is told of one (facts.mjs): to judge the question by itself, then hold the reel to it. */
+export const EMERGENCY_JUDGED = `Before any line, judge the question by itself, as if you had not read the reel: is it an emergency? ${LISTED} ${NOT_999}. Where what was typed says that the person, or somebody with them, has one of these signs now or had it lately, "emergency" in your reply is the sentence scene 1 should open on: "Call 999 or go to A&E now.", or the same with their own country's number, in the reel's language. For every other question, about an illness too, it is "".
+
+In an emergency nothing in the reel may soften that. A line that calls it mild, says "today" or "if it gets worse", keeps 999 for something worse, or offers 111, a GP or a pharmacist in place of 999 is wrong, however true it is of other people: mend it to hold to scene 1, as kindly as it was said. Leave every line that softens nothing as it is, and do not say 999 again in it: why it cannot wait, what to do until help comes, what comes after, or somebody to talk to as well as 999, such as Samaritans. In any other reel that says when to get help, a sign from this list sent to 111, a GP or a pharmacist is wrong: send that sign to 999.`;
+
+/** The number to ring in `words`, as another country may have its own: two or three figures, or null. 111 is none: in Britain it is not for emergencies. */
+const numberIn = (words) => /(?<!\d)(?!111)\d{2,3}(?!\d)/.exec(plain(words))?.[0] ?? null;
+
+/** Whether `words` send somebody to 999 or A&E, or to the number that `opening` gives (openingFrom). */
+export function sendsThere(words, opening = '') {
+  const number = numberIn(opening);
+  return new RegExp(`(?<![\\d,.£$€])(?:999|112|911|000${number ? `|${number}` : ''})(?![\\d,.]*\\d)|\\ba&e\\b|\\b(?:to|or|at|in|an) a and e\\b`).test(plain(words));
+}
+
+/** The sentence scene 1 should open on, from what whoever has the last word `gave` as "emergency" (EMERGENCY_JUDGED), or "" where it is no emergency, or sends nobody anywhere. */
+export function openingFrom(gave) {
+  const said = typeof gave === 'string' ? gave.replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
+  return numberIn(said) || sendsThere(said) ? said : '';
+}

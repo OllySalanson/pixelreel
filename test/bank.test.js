@@ -349,9 +349,10 @@ describe('a reel and the bank', () => {
     assert.deepEqual(fill(drew, bank()).raw, drew, 'the reel\'s own drawing');
     const real = createBank(), who = (text) => somebodyFor(text, real);
     assert.deepEqual(who('boxer'), { is: 'person', wears: 'boxer' });
+    assert.deepEqual(who('pupil'), { is: 'children' }, 'at school; an eye\'s is its bank picture where the reel says so (test/senses.test.js)');
     assert.equal(who('boxers'), null, 'the bank\'s underpants, by their own word');
     assert.deepEqual([who('mechanic'), who('mechanics')], [{ is: 'person', wears: 'overalls' }, null], 'mechanics may be physics');
-    for (const name of ['conductor', 'pilgrim', 'habit', 'camouflage', 'queen', 'monarch', 'coach', 'trainer', 'pupil', 'scarecrow', 'prophet', 'god', 'Japanese', 'police car', 'woman']) assert.equal(who(name), null, name);
+    for (const name of ['conductor', 'pilgrim', 'habit', 'camouflage', 'queen', 'monarch', 'coach', 'trainer', 'scarecrow', 'prophet', 'god', 'Japanese', 'police car', 'woman']) assert.equal(who(name), null, name);
   });
 
   it('knows every name of somebody, each once, as a person the player draws, in clothes there are', () => {

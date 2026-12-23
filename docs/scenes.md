@@ -110,7 +110,8 @@ No drawing needed: give a scene a `picture` and it animates in time by itself. T
 plain data, so a script or an AI agent can write a whole reel of them. A kit helper,
 `px.picture(spec, t)`, draws one inside your own `draw` too.
 
-**title**: a big title dropping in over a night sky, with a line typed underneath.
+**title**: a big title dropping in over a night sky, with a line typed underneath. The one a reel opens on is drawn over the
+reel's own first place instead, with who and what stands there, so a reel and its link show what it is about.
 
 ```js
 picture: { type: 'title', text: 'TEA', sub: 'From the bush to the cup' }

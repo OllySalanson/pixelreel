@@ -61,8 +61,8 @@ function fitLines(px, lines, sizes, maxW, rowsFor, rowsNeeded) {
   return sizes.find((s) => rowsFor(s) >= rowsNeeded && lines.every((l) => px.textW(l, s) <= maxW)) ?? sizes.at(-1);
 }
 
-/** Where a title picture's words come to rest: its title's top, its size, and its second line's rows. */
-const titleAt = (px, p) => ({ y: p.sub ? 44 : 64, size: fit(px, p.text, 36, px.W - 36), subRows: p.sub ? px.wrap(p.sub, px.W - 60, 14).length : 0 });
+/** Where a title picture's words come to rest: its title's top (high up over a place, clear of who stands there), its size, and its second line's rows. */
+const titleAt = (px, p) => ({ y: p.over ? 14 : p.sub ? 44 : 64, size: fit(px, p.text, 36, px.W - 36), subRows: p.sub ? px.wrap(p.sub, px.W - 60, 14).length : 0 });
 
 /**
  * How far down a title picture its words end, at rest, in picture pixels: the foot of its last
@@ -75,13 +75,22 @@ export function titleFoot(px, p) {
   return subRows ? y + size + 8 + (subRows - 1) * 17 + 14 : y + 2 + size;
 }
 
-function title(t, px, p) {
+/**
+ * A title. The one a reel opens on is drawn `over` its own first place (openingOf, reel.js), so
+ * the reel, and its link's picture, show what it is about: 1,857 of 1,966 opened on these same dark hills, a bike shop's
+ * offer among them (strangers I3, 23 Dec 2026). Any other title, and a reel set nowhere, has the hills.
+ */
+function title(t, px, p, drawn = {}) {
   const { W } = px;
-  px.sky(NIGHT, '#2f5d8a');
-  px.stars(t);
-  px.moon(278, 28);
-  px.hills('#1f3b5e', 152, 26, t * 3, 2);
-  px.hills('#142a45', 170, 14, t * 8, 5);
+  if (p.over) {
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+  } else {
+    px.sky(NIGHT, '#2f5d8a');
+    px.stars(t);
+    px.moon(278, 28);
+    px.hills('#1f3b5e', 152, 26, t * 3, 2);
+    px.hills('#142a45', 170, 14, t * 8, 5);
+  }
   const { y: rest, size } = titleAt(px, p);
   const y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(p.text, W / 2, y + 2, size, INK, 'center');

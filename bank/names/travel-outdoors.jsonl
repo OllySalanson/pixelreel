@@ -67,7 +67,7 @@
 {"name":"mooring-post","says":"a mooring post with a rope","words":["mooring bollard","mooring post with rope","dock bollard","harbour bollard","quayside bollard"]}
 {"name":"lobster-pot","says":"a lobster pot","words":["crab pot","creel","lobster trap","crab trap","lobster creel","crab creel"]}
 {"name":"distress-flare","says":"a distress flare","words":["signal flare","distress signal","marine flare","sos flare","marine distress flare"]}
-{"name":"groyne","says":"a wooden groyne on a beach","words":["groin","beach groyne","wooden groyne","sea groyne","beach groin","wooden beach groyne"]}
+{"name":"groyne","says":"a wooden groyne on a beach","words":["beach groyne","wooden groyne","sea groyne","beach groin","wooden beach groyne"]}
 {"name":"tent-peg","says":"a tent peg","words":["tent stake","camping peg","camping stake"]}
 {"name":"water-canteen","says":"a water canteen on a strap","words":["canteen","canteen on a strap","canteen bottle","water canteen on a strap"]}
 {"name":"water-carrier","says":"a water carrier with a tap","words":["water container","water jerrycan","water gallon","water container with tap","water carrier with tap","camping water carrier"]}

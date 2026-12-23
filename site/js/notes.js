@@ -779,7 +779,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   document.fonts?.ready.then(grow);
 
   // Enter makes the reel, as it sends in every chat box; Shift and Enter starts a new line, and so does Enter after a colon or a comma
-  let pressedBy = 'button';   // how Make it was pressed, counted: the button, or Enter
+  let pressedBy = 'button';   // how Make it was pressed, counted: the button, Enter, or a thing to try whose reel is ready (tried)
   const pressWithKeys = () => { pressedBy = 'enter'; make.click(); pressedBy = 'button'; };   // the press is taken at once, so it is told how
   box.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.isComposing) return;
@@ -1158,9 +1158,16 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     put(pasted.words);
   });
   // things to try, under the box on the home page while nothing of the visitor's own is in it: one press puts its words
-  // in the box, and it stays where it is, ticked; Make it, now gold, makes the reel. Nothing is made until it is pressed
-  // (26 Nov 2026). Another press puts that one in instead; the same one again takes it out. Offered over something
-  // of the visitor's own (offerReady), a press puts that aside, link, words and all, and taking it out puts it back.
+  // in the box, and it stays where it is, ticked, and its reel, which is made already, plays. With only the words in the box
+  // and Make it to press, three of six who had never seen the site tapped a question and waited, and nothing came (23 Dec
+  // 2026). One whose reel is not kept ready waits for Make it, as nothing is made until it is pressed (26 Nov 2026): the
+  // service is asked which are, once, as the mouse, a finger or the keyboard comes to the list. Another press puts that one in instead;
+  // the same one again takes it out. Offered over something of the visitor's own (offerReady), a press puts that aside, link,
+  // words and all, and taking it out puts it back.
+  let readyTries = null;
+  const readyNow = () => (readyTries ??= fetch('/try?ready', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null))
+    .then((now) => (Array.isArray(now?.ready) ? now.ready : [])).catch(() => { readyTries = null; return []; }));
+  for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
   for (const one of tries) {
     one.addEventListener('click', () => {
       if (busy || trying.hidden) return;   // out of sight, given way to something of the visitor's own
@@ -1185,6 +1192,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // some 320 pixels a moment after the press, the player out of sight with it
       make.focus({ preventScroll: true });
       make.scrollIntoView({ block: 'nearest' });
+      // after this press is over, as another who hears it takes the tick off Ask more about it: this one is a reel of its own
+      setTimeout(async () => {
+        const ready = await readyNow();
+        if (busy || picked() !== one || !ready.includes(one.textContent.trim())) return;   // taken out again, or another put in, while it was asked
+        pressedBy = 'tried';
+        make.click();
+        pressedBy = 'button';
+      });
     });
   }
   // the arrow round at the end of Try one's row: the ones on the screen go to the end of the list, and the next come up in

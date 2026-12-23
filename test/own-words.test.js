@@ -27,7 +27,7 @@ const requestOf = (client, i = 0) => client.asked[i].messages[0].content;
 describe('a few words that may be somebody\'s own', () => {
   it('knows what plainly asks, and leaves the rest to whoever writes the reel', () => {
     for (const asks of ['Why is the sky blue?', 'why is the sky blue', 'How to tie a tie', 'What’s inflation', 'who invented the zip', 'my gas bill', 'black holes', 'Explain black holes', 'Can I give my dog grapes?']) assert.ok(plainlyAsks(asks), asks);
-    for (const may of [RETURNS, BIKES, 'No refunds on sale items.', 'Closed Monday for staff training. Back Tuesday at 9.', 'What to do in a fire: leave by the nearest exit.', 'the water cycle, for year 4 (age 8 and 9)',
+    for (const may of [RETURNS, BIKES, 'No refunds on sale items.', 'Do not use the lift during a fire', 'Must be over 18 to come in', 'Closed Monday for staff training. Back Tuesday at 9.', 'What to do in a fire: leave by the nearest exit.', 'the water cycle, for year 4 (age 8 and 9)',
       'Boiler on the blink? Fast, friendly repairs.', 'Dear Sam,\nWhy?']) assert.ok(!plainlyAsks(may), may);
   });
 
@@ -37,7 +37,7 @@ describe('a few words that may be somebody\'s own', () => {
     await write(notes(RETURNS));
     await write(notes('Why is the sky blue?'));
     await write(notes(`${RETURNS}\n${BIKES}`));
-    assert.match(requestOf(client), /Decide first which of two things the visitor gave\..*Of words of their own: It is material to explain: .*add no facts of your own.*give no reason, cause, choice, promise, example, part, step or sum that is not in it.*Saying it in plain words is no addition.*its rules are never small print.*never say what day or time it is now.*Add "own" to the reel/s);
+    assert.match(requestOf(client), /Decide first which of two things the visitor gave\..*Of words of their own: It is material to explain: .*add no facts of your own.*give no reason, cause, choice, promise, example, part, step or sum that is not in it.*Plain and warm is no addition.*its rules are never small print.*never say what day or time it is now.*Add "own" to the reel/s);
     assert.doesNotMatch(requestOf(client, 1), /Decide first which|add no facts|"own"/, 'a question is asked for exactly as it was');
     assert.match(requestOf(client, 2), /Of the writing: It is material to explain: .*give no reason, cause, choice/s, 'what runs to more than a line is somebody\'s writing for certain');
     assert.doesNotMatch(requestOf(client, 2), /Decide first which/, 'so nobody is asked which it is');

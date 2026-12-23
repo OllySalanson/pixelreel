@@ -3,7 +3,7 @@
 import { reelFromData } from '../../src/format.js';
 import { checkedOf } from './checked.js';
 import { sentencesOf } from './follow.js';
-import { clipLookup } from '../../src/reel.js';
+import { clipLookup, openingOf } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
 
 const loading = new Map();
@@ -22,7 +22,7 @@ export function showOf(name, source, manifest, audioBase = '') {
   // the kind of picture the reel opens on, so the Play button can keep off a title's words
   const opens = raw.scenes[0]?.picture?.type ?? 'card';
   // and the title itself, so the player can stand Play under where its words end
-  const opening = opens === 'title' ? raw.scenes[0].picture : null;
+  const opening = openingOf(raw);
   return { name, reel, clipFor, durations, line: timeline(durations), opens, opening };
 }
 
@@ -323,6 +323,13 @@ export const STILL = `This line is still being recorded. ${together('It plays')}
 export const UNREACHED = 'Waiting for the internet.';
 
 /**
+ * What a button that asks the service for something (a reel, a delete) says when the service could not be reached at
+ * all (fetch threw). `navigator.onLine` is false only with no network: on a train's or a cafe's
+ * wifi with no internet behind it, it is still true, and waiting a minute will not help there.
+ */
+export const unreached = (online) => (online === false ? 'You are not online. Check your internet, then try again.' : 'Pixel Reel could not be reached. Check your internet, then try again.');
+
+/**
  * Never shown: words about as long as the longest a scene is given (writers are told 12 words at
  * most; the longest of the reels here is 68 letters). A reel's page keeps them out of sight under
  * the picture while the reel is made, and after, so the room for its scenes' words is there before
@@ -376,12 +383,13 @@ const ANSWER_WORDS = ['Your answer:', 'The answer:'];
  * web took its facts from. Null where the page knows neither: an example, or a reel made in a chat. Every marker who saw a
  * reel's end called it plain, and one wanted "a one-line answer to keep" (flow round 1216c). A question's reel says what
  * it taught as its answer (`label`), "Your answer:" in front of it, and not "From your question." after it, which read
- * as a label left over (flow round 1216d); it still names the sites a search gave it.
+ * as a label left over (flow round 1216d); it still names the sites a search gave it. One made from a few words that asked
+ * nothing (`asked` false: a subject, a line of an offer) is no answer: what it taught stands by itself.
  */
 export function endOf({ taught = null, from = null, checked = null } = {}, maker = false) {
   const sure = checkedOf(checked), line = typeof taught === 'string' ? taught.replace(/\s+/g, ' ').trim() : '';
   const sites = sure ? sure.from.map((source) => source.site) : from?.what === 'page' && Array.isArray(from.sites) ? from.sites.filter((site) => typeof site === 'string' && site) : [];
-  const answer = line && from?.what === 'question';
-  const said = sites.length ? `From ${listed(sites)}.` : answer ? '' : FROM_WORDS[from?.what]?.[maker ? 0 : 1] ?? '';
+  const short = from?.what === 'question', answer = line && short && from.asked !== false;
+  const said = sites.length ? `From ${listed(sites)}.` : answer || (short && from.asked === false) ? '' : FROM_WORDS[from?.what]?.[maker ? 0 : 1] ?? '';
   return line || said ? { label: answer ? ANSWER_WORDS[maker ? 0 : 1] : '', taught: line, from: said } : null;
 }

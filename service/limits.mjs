@@ -365,7 +365,7 @@ export class RateLimit {
     if (!daily || !counted.day) return;
     this.days.remove(counted.day);
     counted.day = null;
-    if (counted.claimed) this.db.add(`days/${counted.claimed}`, { [this.name]: -1 }).catch((err) => this.log(`limits: a reel could not be given back to the day's count in the database: ${err.message}`));
+    if (counted.claimed) this.#giveBack(counted.claimed, 1);
     counted.claimed = null;
   }
 
@@ -381,7 +381,7 @@ export class RateLimit {
   claim(counted) {
     if (!this.db || !counted?.day || !Number.isFinite(this.allowance(counted.day.at))) return Promise.resolve(true);
     // this copy's claims in rounds, as its money holds are (Rounds, db.mjs): those made together are read and written in one,
-    // so only another copy's can come between a read and its write, and a crowd waits two rounds, not for each other
+    // so a crowd waits two rounds, not for each other
     this.claims ??= new Rounds((all) => this.#claimAll(all));
     return this.claims.ask(counted);
   }
@@ -399,25 +399,34 @@ export class RateLimit {
     return all.map((counted) => came.get(counted));
   }
 
+  /**
+   * The database adds them itself and says what the count came to, so nothing written to the record meanwhile can stand in
+   * the way: it also holds the day's money, which every reel under way writes to, and a claim that read it and wrote it back
+   * only if nobody else had was beaten eight times running in a rush, and people were told the day's reels were all made
+   * with 63 of 9,000 made (launch day F7, 23 Dec 2026). So false is only ever a full day.
+   */
   async #claimDay(day, those) {
     const doc = `days/${day}`, most = this.allowance(those[0].day.at);
     try {
-      for (let tries = 0; tries < 8; tries++) {
-        const found = await this.db.get(doc);
-        let made = Number(found?.data?.[this.name]) || 0;
-        const came = those.map(() => (made < most ? (made++, true) : false));
-        if (!came.some(Boolean)) return came;
-        const next = { ...(found?.data ?? {}), [this.name]: made };
-        if (await (found ? this.db.put(doc, next, { version: found.version }) : this.db.create(doc, next))) {
-          those.forEach((counted, i) => { if (came[i]) counted.claimed = day; });
-          return came;
-        }
-      }
-      this.log(`limits: the day's count in the database kept changing, so ${those.length === 1 ? 'a reel was' : `${those.length} reels were`} not let in`);
-      return those.map(() => false);
+      const room = most - (Number((await this.db.get(doc))?.data?.[this.name]) || 0), asked = Math.min(those.length, room);
+      if (!(asked > 0)) return those.map(() => false);   // full: nothing to write
+      const { [this.name]: made } = await this.db.add(doc, { [this.name]: asked });
+      if (!Number.isFinite(made)) throw new Error('it did not say what the count came to');
+      // another copy's may have come between: only those the day still had room for are in, and the rest are given back
+      const over = Math.min(asked, Math.max(0, made - most)), letIn = asked - over;
+      if (over) this.#giveBack(day, over);
+      return those.map((counted, i) => {
+        if (i < letIn) counted.claimed = day;
+        return i < letIn;
+      });
     } catch (err) {
       this.log(`limits: the day's count could not be read from the database, so this copy's count decides: ${err.message}`);
       return those.map(() => true);
     }
+  }
+
+  /** Takes `count` back off a day's record: reels counted there that were not made, or that it had no room for. */
+  #giveBack(day, count) {
+    this.db.add(`days/${day}`, { [this.name]: -count }).catch((err) => this.log(`limits: ${count === 1 ? 'a reel' : `${count} reels`} could not be given back to the day's count in the database: ${err.message}`));
   }
 }

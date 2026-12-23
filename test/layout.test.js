@@ -199,3 +199,44 @@ describe('the room a new drawing has', () => {
     assert.deepEqual(roomFor({ title: 'Not a reel' }, ['planimeter']), {});
   });
 });
+
+describe('the service gives a price its point back', () => {
+  /** What the number over the note comes to once the service has read a scene that says `say`, counting to `to`. */
+  const counted = (say, to, { after, label = 'Almost 10', caption = 'Look.' } = {}) => {
+    const given = reel(stage([{ id: 'note', is: 'banknote', spot: 'middle', label }], [{ do: 'count', on: 'note', to, before: '', ...(after === undefined ? {} : { after }), cue: 'look' }], 'shop'));
+    Object.assign(given.scenes[0], { say, caption });
+    const was = structuredClone(given), { raw, steps } = laidOut(given);
+    assert.deepEqual(given, was, 'the reel given is not changed');
+    assert.deepEqual(problemsOf(raw), []);
+    assert.equal(steps.length, raw.scenes[0].picture.moves[0].to === to ? 0 : 1);
+    return raw.scenes[0].picture.moves[0].to;
+  };
+
+  it('counts to 9.99, not 999, where the words say 9.99 (versus F2, as it was written and kept)', () => {
+    const given = reel(stage(
+      [{ id: 'you', is: 'woman', spot: 'left', label: 'You' }, { id: 'coins', is: 'banknote', spot: 'middle', label: 'Almost 10' }, { id: 'ten', is: 'banknote', spot: 'right', label: '10' }],
+      [{ do: 'count', on: 'coins', to: 999, before: '', cue: 'almost ten' }, { do: 'mark', on: 'ten', with: 'clock', cue: 'just a penny or two short' }], 'shop'));
+    Object.assign(given.scenes[0], { caption: '9.99 is almost 10, not far below it.', say: "It isn't a real saving, mind you. 9.99 is almost ten, just a penny or two short of the round number." });
+    const { raw, steps } = laidOut(given);
+    assert.equal(raw.scenes[0].picture.moves[0].to, 9.99);
+    assert.deepEqual(steps, [{ scene: 1, count: 0, id: 'coins', from: 999, to: 9.99 }]);
+    assert.equal(stepInWords(steps[0]), 'counted coins to 9.99, not 999');
+    assert.equal(layoutInShort(steps), 'scene 1: a number has its point back', 'the log quotes nothing of the visitor\'s');
+    assert.deepEqual(problemsOf(raw), []);
+    assert.deepEqual(laidOut(raw).steps, [], 'and it is mended once');
+  });
+  it('reads a price in the thousands, one in the caption only, and one with a comma for its point', () => {
+    assert.equal(counted('That bill was £1,299.99 in all.', 129999), 1299.99);
+    assert.equal(counted('Look at the price.', 1250, { caption: 'It costs £12.50.' }), 12.5);
+    assert.equal(counted('Le pain coûte 1,25 € ici.', 125, { after: ' €' }), 1.25);
+  });
+  it('leaves a number that is right, or may be', () => {
+    assert.equal(counted('Call 999, not the 9.99 line.', 999), 999, 'said as it is');
+    assert.equal(counted('It is £0.99 a day.', 99, { after: 'p' }), 99, 'the same price in pence');
+    assert.equal(counted('It is 1.25 m tall.', 125, { after: ' cm' }), 125, 'the same height in centimetres');
+    assert.equal(counted('It takes 1.5 hours to walk fifteen miles.', 15), 15, 'only money has two places');
+    assert.equal(counted('The price of bread went up.', 4), 4, 'an example nobody says');
+    assert.equal(counted('9.99 is almost ten.', 10), 10);
+    assert.equal(counted('9.99 is almost ten.', 999, { label: '999 of them' }), 999, 'a label says it');
+  });
+});

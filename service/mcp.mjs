@@ -18,8 +18,10 @@ import { bankPlaces } from './bank.mjs';
 import { AIM, USUAL } from './depth.mjs';
 import { dayFullSays, LIMITS } from './limits.mjs';
 import { voiceHold } from './money.mjs';
+import { EMERGENCY } from './emergency.mjs';
 import { OWN_CASE, promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
 import { BusyError, byAccent, languageName } from './reels.mjs';
+import { STILL_SO } from './rules.mjs';
 import { TOPICS } from './daybook.mjs';
 import { WATCH } from './site.mjs';
 
@@ -446,7 +448,8 @@ export function formatGuide(languages = [], narrators = [], { pictures: mode = '
     ] : ['- It is short: 5 to 7 scenes, about 40 seconds in all. If the person asks for a number of scenes or a length ("three scenes", "under half a minute"), give them that, not more. One idea a scene, in the order a person needs them. Leave out whatever does not change what they understand or do.']),
     '- It sounds like Peter, the narrator: warm, plain, British, a little dry. Short everyday words, written to be said aloud ("It isn\'t." "That\'s it."). No jargon unless the scene explains it.' + (staged ? ' Whole sentences with every small word left in ("the", "a", "and"), as one person tells another over a cup of tea: never clipped notes, and nothing a friend would not say. Each must make sense heard once, by somebody who cannot go back.' : ''),
     '- It opens on a title picture, and ends on what to do next, or the one thing to remember.',
-    `- It is honest: every claim is true to what the person gave you. For money, health or the law, say to check with whoever sent the original.${staged ? ` ${OWN_CASE}` : ''}`,
+    `- It is honest: every claim is true to what the person gave you. For money, health or the law, say to check with whoever sent the original.${staged ? ` ${STILL_SO} ${OWN_CASE}` : ''}`,
+    ...(staged ? [`- ${EMERGENCY}`] : []),
     '- It keeps private things private. Anyone with the link can watch, so when you explain someone\'s letter, bill or chat, leave out names, addresses and account or reference numbers unless they ask for them.',
     '- Plain dashes, no emoji.',
     `- ${languageAdvice(languages)}`,
