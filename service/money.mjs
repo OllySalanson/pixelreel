@@ -52,11 +52,11 @@ const READ_AGAIN_MS = 30_000;
 /** Pence as words: "£1.50", "40p". */
 export const moneySaid = (pence) => (pence >= 100 ? `£${(pence / 100).toFixed(2)}` : `${Math.round(pence * 10) / 10}p`);
 
-/** How many times a hold reads the day's sums again when they changed between its read and its write (another copy, or spending). */
-const HOLD_TRIES = 8;
-
 const nothing = () => ({ spent: 0, free: 0, held: 0, heldFree: 0 });
 const sumOf = (data, name) => Number(data?.[name]) || 0;
+const unitsOf = (asks) => asks.reduce((sum, { want }) => sum + want, 0);
+/** How far below nought a day's sum is, with what could not be written of it. */
+const below = (data, missed, name) => Math.max(0, -(sumOf(data, name) + missed[name]));
 
 /**
  * The day's money: `stop` and `pot` in pence (null for none), `db` where each day's sums are kept, `alarm` the share of
@@ -65,10 +65,13 @@ const sumOf = (data, name) => Number(data?.[name]) || 0;
  * The day's sums in `db` (days/<day>) are the one place every copy of the service counts against, so that two running at
  * once (a new one starts before the old one stops, at every deploy) cannot each go up to the stop: `spent` and `free`,
  * what was spent, all of it and on reels for people without an account, and `held` and `heldFree`, what reels under way
- * hold and have not spent yet. A hold reads them and adds itself only if nobody wrote between (else it reads again), and
- * one copy decides its own holds in rounds (Rounds, db.mjs): those asked together are decided in the order asked against one
- * read, each counting those let in before it, and written in one, so a crowd waits for two rounds, not for each other; what
- * is spent and what a reel ends without spending are added to them.
+ * hold and have not spent yet. A hold reads them, and where there is room has the database add it and say what the sums came
+ * to with it: past the stop by then (another copy's came between), it is given back and turned away. One copy decides its own
+ * holds in rounds (Rounds, db.mjs): those asked together are decided in the order asked against one read, each counting those
+ * let in before it, and added in one, so a crowd waits for two rounds, not for each other; what is spent and what a reel ends
+ * without spending are added to them. Nothing is ever read and written back on condition that nobody wrote between: every reel
+ * under way writes its spending here, and in a rush that turned over half of 200 away as busy, with money and room for them
+ * all (23 Dec 2026).
  * A copy that stops without ending its reels leaves what they held counted for the rest of the day: fail safe.
  *
  * While the database cannot be read, what this copy spends and holds is counted from nought against a quarter of the
@@ -99,7 +102,7 @@ export class Money {
     return this.days.get(day);
   }
 
-  /** The day's sums as `db` has them, { data, version }, with version null where there are none yet; null while it cannot be read. */
+  /** The day's sums as `db` has them, {} where there are none yet; null while it cannot be read. */
   async #read(today) {
     if (this.now() < today.again) return null;
     let found;
@@ -113,7 +116,7 @@ export class Money {
     const data = found?.data ?? {};
     Object.assign(today, { unsure: false, again: 0, seen: { spent: sumOf(data, 'spent'), free: sumOf(data, 'free') }, since: { spent: 0, free: 0 } });
     for (const flag of ['alarmed', 'stopped']) if (sumOf(data, flag) > 0) today.told.add(flag);
-    return { data, version: found?.version ?? null };
+    return data;
   }
 
   #lost(today, err) {
@@ -150,7 +153,7 @@ export class Money {
   /**
    * Holds `pence` (the most a reel could cost) for a reel about to be begun: { ticket }, or { refused } with 'stop'
    * (what was spent today leaves too little of the safety stop for it), 'pot' (`free`, and the same of the free pot) or
-   * 'busy' (there is room, but reels under way hold it until they end; or the day's sums kept changing under it).
+   * 'busy' (there is room, but reels under way hold it until they end).
    */
   hold(pence, { free = false } = {}) {
     return this.rounds.ask({ want: units(pence), free });
@@ -159,46 +162,56 @@ export class Money {
   /** Decides `asks` ([{ want, free }], in UNITs) together, in the order asked, as hold() says of each: a list of what each comes to. */
   async #holdAll(asks) {
     this.#sweep();
-    const today = this.#today(), doc = `days/${today.day}`;
-    for (let tries = 0; tries < HOLD_TRIES; tries++) {
-      const found = await this.#read(today);
-      if (!found) return asks.map(({ want, free }) => this.#holdUnsure(today, want, free));
-      // what could not be added before is counted now, and written with these holds
-      const { data } = found, missed = today.unwritten;
-      const sums = {
-        spent: sumOf(data, 'spent') + missed.spent, free: sumOf(data, 'free') + missed.free,
-        held: Math.max(0, sumOf(data, 'held') + missed.held), heldFree: Math.max(0, sumOf(data, 'heldFree') + missed.heldFree)
-      };
-      if (this.stop !== null && !today.told.has('alarmed') && sums.spent >= units(this.stop * this.alarm)) await this.#flag(today, 'alarmed');
-      // each is decided against what was read and what those before it hold. Past the stop or the pot with what was spent alone, it
-      // is reached; past it only with what reels under way hold, there is room again once they end, so the reel is asked for again
-      // shortly and nobody is told the stop is reached
-      let { held, heldFree } = sums;
-      const came = asks.map(({ want, free }) => {
-        if (this.stop !== null && sums.spent + want > units(this.stop)) return { refused: 'stop' };
-        if (free && this.pot !== null && sums.free + want > units(this.pot)) return { refused: 'pot' };
-        if (this.stop !== null && sums.spent + held + want > units(this.stop)) return { refused: 'busy' };
-        if (free && this.pot !== null && sums.free + heldFree + want > units(this.pot)) return { refused: 'busy' };
-        held += want;
-        if (free) heldFree += want;
-        return null;   // let in, once written
+    const today = this.#today(), data = await this.#read(today);
+    if (!data) return asks.map(({ want, free }) => this.#holdUnsure(today, want, free));
+    // what could not be added before is counted now, and added with these holds
+    const sums = { spent: sumOf(data, 'spent') + today.unwritten.spent, free: sumOf(data, 'free') + today.unwritten.free };
+    let held = Math.max(0, sumOf(data, 'held') + today.unwritten.held), heldFree = Math.max(0, sumOf(data, 'heldFree') + today.unwritten.heldFree);
+    if (this.stop !== null && !today.told.has('alarmed') && sums.spent >= units(this.stop * this.alarm)) await this.#flag(today, 'alarmed');
+    // each is decided against what was read and what those before it hold. Past the stop or the pot with what was spent alone, it
+    // is reached; past it only with what reels under way hold, there is room again once they end, so the reel is asked for again
+    // shortly and nobody is told the stop is reached
+    const came = asks.map(({ want, free }) => {
+      if (this.stop !== null && sums.spent + want > units(this.stop)) return { refused: 'stop' };
+      if (free && this.pot !== null && sums.free + want > units(this.pot)) return { refused: 'pot' };
+      if (this.stop !== null && sums.spent + held + want > units(this.stop)) return { refused: 'busy' };
+      if (free && this.pot !== null && sums.free + heldFree + want > units(this.pot)) return { refused: 'busy' };
+      held += want;
+      if (free) heldFree += want;
+      return null;   // let in, once added
+    });
+    if (came.some((one) => one?.refused === 'stop')) await this.#flag(today, 'stopped');
+    if (came.every(Boolean)) return came;   // nobody let in: nothing to add
+    // taken as it is added, so that what cannot be written meanwhile is kept for the next
+    const missed = today.unwritten, letIn = asks.filter((_, i) => !came[i]);
+    today.unwritten = nothing();
+    let now;
+    try {
+      now = await this.db.add(`days/${today.day}`, {
+        spent: missed.spent, free: missed.free,
+        // a sum below nought (a write that was said to fail and had not) is put back to it, or it would make room past the stop
+        held: missed.held + unitsOf(letIn) + below(data, missed, 'held'), heldFree: missed.heldFree + unitsOf(letIn.filter(({ free }) => free)) + below(data, missed, 'heldFree')
       });
-      if (came.some((one) => one?.refused === 'stop')) await this.#flag(today, 'stopped');
-      if (came.every(Boolean)) return came;   // nobody let in: nothing to write
-      const next = { ...data, ...sums, held, heldFree };
-      let written;
-      try {
-        written = found.version ? await this.db.put(doc, next, { version: found.version }) : await this.db.create(doc, next);
-      } catch (err) {
-        this.#lost(today, err);
-        return asks.map(({ want, free }, i) => came[i] ?? this.#holdUnsure(today, want, free));
-      }
-      if (!written) continue;   // changed since it was read: read again, and decide them all again
-      today.unwritten = nothing();
-      return asks.map(({ want, free }, i) => came[i] ?? { ticket: this.#keep(want, free, today.day, true) });
+      if (!Object.values(now).every(Number.isFinite)) throw new Error('it did not say what the sums came to');
+    } catch (err) {
+      for (const [name, by] of Object.entries(missed)) today.unwritten[name] += by;
+      this.#lost(today, err);
+      return asks.map(({ want, free }, i) => came[i] ?? this.#holdUnsure(today, want, free));
     }
-    this.log(`money: ${asks.length === 1 ? 'a reel was' : `${asks.length} reels were`} not begun, as the day's sums kept changing while ${asks.length === 1 ? 'it was' : 'they were'} held`);
-    return asks.map(() => ({ refused: 'busy' }));
+    // another copy's holds, or spending, may have come between the read and that: past the stop or the pot as the sums now are,
+    // the last asked are turned away, and what was added for them is given back
+    let over = this.stop === null ? 0 : now.spent + now.held - units(this.stop), overFree = this.pot === null ? 0 : now.free + now.heldFree - units(this.pot);
+    const back = { held: 0, heldFree: 0 };
+    for (let i = asks.length - 1; i >= 0; i--) {
+      const { want, free } = asks[i];
+      if (came[i] || !(over > 0 || (free && overFree > 0))) continue;
+      came[i] = { refused: 'busy' };
+      over -= want;
+      back.held -= want;
+      if (free) { overFree -= want; back.heldFree -= want; }
+    }
+    if (back.held) await this.#add(today.day, back);
+    return asks.map(({ want, free }, i) => came[i] ?? { ticket: this.#keep(want, free, today.day, true) });
   }
 
   /** A hold while the day's sums cannot be read: against a quarter of the stop and the pot, counting only this copy's own. */
@@ -269,22 +282,17 @@ export class Money {
     if (today.told.has(flag) || today.unsure) return;
     const doc = `days/${today.day}`;
     try {
-      for (let tries = 0; tries < HOLD_TRIES; tries++) {
-        const found = await this.db.get(doc), data = found?.data ?? {}, spent = sumOf(data, 'spent') + today.unwritten.spent;
-        if (sumOf(data, flag) > 0) {
-          today.told.add(flag);
-          return;
-        }
-        if (flag === 'alarmed' && spent < units(this.stop * this.alarm)) return;
-        if (!(found ? await this.db.put(doc, { ...data, [flag]: 1 }, { version: found.version }) : await this.db.create(doc, { [flag]: 1 }))) continue;
-        today.told.add(flag);
-        const [subject, words] = flag === 'alarmed'
-          ? ['Pixel Reel: three quarters of the day\'s money is spent', `${moneySaid(spent / UNIT)} of the day's ${moneySaid(this.stop)} safety stop is spent (${today.day}, UTC). New reels stop once the rest is.`]
-          : ['Pixel Reel: the day\'s safety stop is reached', `The day's ${moneySaid(this.stop)} safety stop is reached (${today.day}, UTC): ${moneySaid(spent / UNIT)} spent, too little left for another reel. No new reel is begun until tomorrow but one small enough for the rest; reels kept ready are still given.`];
-        this.log(`money: ${flag === 'alarmed' ? 'ALARM' : 'STOP'}: ${words}`);
-        this.tell(subject, words).catch((err) => this.log(`money: the ${flag === 'alarmed' ? 'alarm' : 'stop'} could not be told: ${err.message}`));
-        return;
-      }
+      const data = (await this.db.get(doc))?.data ?? {}, spent = sumOf(data, 'spent') + today.unwritten.spent;
+      if (flag === 'alarmed' && !(sumOf(data, flag) > 0) && spent < units(this.stop * this.alarm)) return;
+      // marked by adding one, so of any that mark it at once only one is told it came to one, and tells the owner
+      const first = !(sumOf(data, flag) > 0) && !((await this.db.add(doc, { [flag]: 1 }))[flag] > 1);
+      today.told.add(flag);
+      if (!first) return;
+      const [subject, words] = flag === 'alarmed'
+        ? ['Pixel Reel: three quarters of the day\'s money is spent', `${moneySaid(spent / UNIT)} of the day's ${moneySaid(this.stop)} safety stop is spent (${today.day}, UTC). New reels stop once the rest is.`]
+        : ['Pixel Reel: the day\'s safety stop is reached', `The day's ${moneySaid(this.stop)} safety stop is reached (${today.day}, UTC): ${moneySaid(spent / UNIT)} spent, too little left for another reel. No new reel is begun until tomorrow but one small enough for the rest; reels kept ready are still given.`];
+      this.log(`money: ${flag === 'alarmed' ? 'ALARM' : 'STOP'}: ${words}`);
+      this.tell(subject, words).catch((err) => this.log(`money: the ${flag === 'alarmed' ? 'alarm' : 'stop'} could not be told: ${err.message}`));
     } catch (err) {
       this.log(`money: the day's sums could not be marked ${flag}: ${err.message}`);
     }
@@ -302,9 +310,8 @@ export class Money {
       today.unwritten = nothing();
       this.#add(today.day, missed);
     }
-    const data = found?.data ?? {};
-    const spent = (found ? sumOf(data, 'spent') : today.since.spent) + missed.spent, free = (found ? sumOf(data, 'free') : today.since.free) + missed.free;
-    const waiting = found ? Math.max(0, sumOf(data, 'held') + missed.held) : this.#waiting();
+    const spent = (found ? sumOf(found, 'spent') : today.since.spent) + missed.spent, free = (found ? sumOf(found, 'free') : today.since.free) + missed.free;
+    const waiting = found ? Math.max(0, sumOf(found, 'held') + missed.held) : this.#waiting();
     return { spent: spent / UNIT, free: free / UNIT, waiting: waiting / UNIT, stop: this.stop, pot: this.pot, unsure: today.unsure };
   }
 }

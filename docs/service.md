@@ -2168,12 +2168,13 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    them (`HOLD`): a website reel asked in words 12p, one made from anything given to read, or a careful paper, 30p
    (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what
    Speechify charges to read them and 1p (`voiceHold`). That holds on any copy of the service: holds are counted with
-   what was spent in the day's record, which every copy reads and writes (`days/<day>`, a hold written only if nobody
-   wrote since it was read), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
+   what was spent in the day's record, which every copy reads and writes (`days/<day>`: the database adds a hold itself and
+   says what the sums came to with it, and one past the stop by then is given back), so the two copies that run at once during a deploy cannot each go up to the stop. Holds
    asked together are decided together (`Rounds` in `service/db.mjs`): one read, each decided in the order asked against
-   what those before it hold, one write, and those asked meanwhile in the next round, so a crowd waits two rounds of the
+   what those before it hold, one added sum, and those asked meanwhile in the next round, so a crowd waits two rounds of the
    database, not one for each visitor before it (with the database at 3 s a call, six visitors pressing Make it together
-   waited 42 to 102 s before 18 Dec 2026). A reel
+   waited 42 to 102 s before 18 Dec 2026). Nothing is written back on condition that the record has not changed: every
+   reel under way writes its spending there, and in a rush of 200 that turned over half away as busy (23 Dec 2026). A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
