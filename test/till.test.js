@@ -1,0 +1,598 @@
+// The till (service/till.mjs): paying by the month for more reels, behind PIXELREEL_TILL=1, against a pretend Stripe that
+// answers as Stripe's documentation says (scripts/stripe-stand-in.mjs). Every price and name here is made up. With the till
+// off, no page has a word of it.
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, beforeEach, describe, it } from 'node:test';
+import { emailOf, LATE_MS, MailBudget } from '../service/accounts.mjs';
+import { MemoryDb } from '../service/db.mjs';
+import { Door, doorSettings } from '../service/door.mjs';
+import { RateLimit } from '../service/limits.mjs';
+import { Money } from '../service/money.mjs';
+import { Reels } from '../service/reels.mjs';
+import { createRobotCheck, TURNSTILE_TEST } from '../service/robot.mjs';
+import { createService } from '../service/server.mjs';
+import { privacyDoor, SITE_PAGES, sitePage, sitePolicy, tillFile, tillWords } from '../service/site.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeError } from '../service/stripe.mjs';
+import { payOf, plansOf, priceSays, stoppedMail, Till, tillSettings } from '../service/till.mjs';
+import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
+import { FULL_SAYS } from '../site/js/given.js';
+import { daySays, factsOf, monthOn, paySays, TILL_SAYS } from '../site/js/till.js';
+
+const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
+const START = Date.parse('2026-12-18T12:00:00Z');
+const DOOR = {
+  PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory',
+  PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '2/month', PIXELREEL_STOP: '10'
+};
+const TILL = { PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller, 1 High Street', PIXELREEL_SELLER_EMAIL: 'help@example.org' };
+const settingsOf = (more = {}, door = {}) => tillSettings({ ...DOOR, ...door, ...TILL, ...more }, doorSettings({ ...DOOR, ...door }));
+
+const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-till-'));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+
+describe('the till\'s settings', () => {
+  it('are off unless switched on, and stand behind the front door and its safety stop', () => {
+    assert.equal(tillSettings({ ...TILL, PIXELREEL_TILL: '' }, null), null);
+    assert.throws(() => tillSettings(TILL, null), /PIXELREEL_DOOR/);
+    assert.throws(() => settingsOf({}, { PIXELREEL_STOP: '' }), /PIXELREEL_STOP/);
+    assert.throws(() => settingsOf({}, { PIXELREEL_REELS_PLAN_FREE: '' }), /PIXELREEL_REELS_PLAN_FREE/);
+    for (const name of ['PIXELREEL_STRIPE_KEY', 'PIXELREEL_STRIPE_HOOK', 'PIXELREEL_PLANS', 'PIXELREEL_SELLER', 'PIXELREEL_SELLER_EMAIL']) assert.throws(() => settingsOf({ [name]: ' ' }), new RegExp(`${name} is not set`));
+  });
+
+  it('keep the plans, their prices and their reels in one place, and any of them can be taken off sale', () => {
+    const { plans, places } = settingsOf({ PIXELREEL_PLANS: 'small: Small, 3, £1.50, $2; big: Big one, 9, £4, $6, off' });
+    assert.deepEqual(plans, [{ id: 'small', name: 'Small', reels: 3, sale: true, prices: { gbp: 150, usd: 200 } }, { id: 'big', name: 'Big one', reels: 9, sale: false, prices: { gbp: 400, usd: 600 } }]);
+    assert.deepEqual(places, { GB: 'gbp', US: 'usd' });
+    for (const [bad, says] of [['small', /is not a plan/], ['small: Small, 3', /is not a plan/], ['small: Small, 3, 4 pounds', /is not a price/], ['small: Small, 3, £0', /is not a price/], ['', /names no plan/], ['a: A, 3, £1; a: B, 4, £2', /twice/]]) assert.throws(() => plansOf(bad), says, bad);
+    assert.throws(() => settingsOf({ PIXELREEL_PLANS: 'small: Small, 3, £1' }), /no price in \$/);
+    assert.throws(() => settingsOf({ PIXELREEL_TILL_PLACES: 'Britain' }), /is not a country/);
+    assert.throws(() => settingsOf({}, { PIXELREEL_REELS_PLAN_FREE: '3/month' }), /no more than the 3 a free account has/);
+    assert.throws(() => settingsOf({}, { PIXELREEL_REELS_PLAN_FREE: '1/day' }), /no more than the 28/);
+  });
+
+  it('take a practice key only where nothing is live, and the live key only there', () => {
+    assert.ok(isPractice('rk_test_x') && !isPractice('sk_live_x'));
+    assert.throws(() => settingsOf({ PIXELREEL_STRIPE_KEY: 'sk_live_x' }), /takes real money/);
+    const door = { ...doorSettings(DOOR) };
+    assert.throws(() => tillSettings({ ...TILL, NODE_ENV: 'production' }, door), /practice key/);
+    assert.ok(tillSettings({ ...TILL, NODE_ENV: 'production', PIXELREEL_STRIPE_KEY: 'rk_live_x' }, door));
+    assert.throws(() => settingsOf({ PIXELREEL_STRIPE_KEY: 'pk_test_x' }), /secret or restricted/);
+    assert.throws(() => settingsOf({ PIXELREEL_STRIPE_HOOK: 'hook' }), /whsec_/);
+  });
+
+  it('say a price as it is written', () => {
+    assert.deepEqual([[100, 'gbp'], [250, 'usd'], [1000, 'gbp']].map(([amount, currency]) => priceSays(amount, currency)), ['£1', '$2.50', '£10']);
+  });
+});
+
+describe('Stripe, asked', () => {
+  it('is sent its form as it reads one, in one version, with the key only in a header', async () => {
+    assert.equal(decodeURIComponent(String(formOf({ a: { b: 1 }, c: [{ d: true }], e: null }))), 'a[b]=1&c[0][d]=true');
+    const asked = [];
+    const ask = createStripe({ key: 'sk_test_x', fetch: async (url, init) => { asked.push([url, init]); return Response.json({ id: 'it' }); } });
+    assert.deepEqual(await ask('POST', 'things', { a: 1 }, { once: 'k' }), { id: 'it' });
+    const [url, { headers, body }] = asked[0];
+    assert.equal(url, 'https://api.stripe.com/v1/things');
+    assert.deepEqual([headers.authorization, headers['idempotency-key'], headers['stripe-version'], body], ['Bearer sk_test_x', 'k', '2026-09-30.endive', 'a=1']);
+  });
+
+  it('is asked once more, with the same key, where no answer came, and not where it said no', async () => {
+    const keys = [];
+    let answers = [() => { throw new Error('reset'); }, () => Response.json({ id: 'it' })];
+    const ask = createStripe({ key: 'k', wait: async () => {}, fetch: async (url, { headers }) => { keys.push(headers['idempotency-key']); return answers.shift()(); } });
+    assert.deepEqual(await ask('POST', 'things'), { id: 'it' });
+    assert.equal(keys.length, 2);
+    assert.equal(keys[0], keys[1]);
+    answers = [() => Response.json({ error: { type: 'card_error', code: 'card_declined', message: 'No.' } }, { status: 402 })];
+    await assert.rejects(ask('POST', 'things'), (err) => err instanceof StripeError && err.refused && !err.unanswered && err.code === 'card_declined');
+    answers = [() => Response.json({}, { status: 500 }), () => new Response('bad gateway', { status: 502 })];
+    await assert.rejects(ask('POST', 'things'), (err) => err.unanswered === true);
+  });
+
+  it('is believed only when it signed the message, a moment ago', () => {
+    const raw = Buffer.from('{"id":"evt_1"}'), at = START / 1000, sign = (secret, t = at) => createHmac('sha256', secret).update(`${t}.${raw}`).digest('hex');
+    assert.deepEqual(signedByStripe(raw, `t=${at},v1=${sign('whsec_a')}`, 'whsec_a', START), { id: 'evt_1' });
+    assert.ok(signedByStripe(raw, `t=${at},v1=${sign('whsec_old')},v1=${sign('whsec_a')}`, 'whsec_a', START), 'either of two, as its secret is changed');
+    for (const header of [undefined, '', `t=${at}`, `t=${at},v1=${sign('whsec_b')}`, `t=${at},v0=${sign('whsec_a')}`, `t=${at + 1},v1=${sign('whsec_a')}`, `t=${at},v1=zz`]) assert.equal(signedByStripe(raw, header, 'whsec_a', START), null, header);
+    assert.equal(signedByStripe(raw, `t=${at},v1=${sign('whsec_a')}`, 'whsec_a', START + (HOOK_SECONDS + 1) * 1000), null, 'an old one, sent again');
+    assert.equal(signedByStripe(Buffer.from('{"id":"evt_2"}'), `t=${at},v1=${sign('whsec_a')}`, 'whsec_a', START), null, 'another message under its signature');
+  });
+});
+
+/** Stands in for npm run voices. */
+async function fakeRecord(dir) {
+  const reel = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8'));
+  mkdirSync(join(dir, 'audio'), { recursive: true });
+  const clips = reel.scenes.map((s, i) => ({ text: s.say ?? s.caption, file: `clip${i}.mp3`, seconds: 6 }));
+  clips.forEach((c) => writeFileSync(join(dir, 'audio', c.file), 'ID3'));
+  writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
+  return { characters: 1000 };
+}
+const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.', say: 'Boil the kettle.', picture: { type: 'big', text: 'BOIL' } }] };
+
+describe('the till, as a visitor pays at it', () => {
+  let now = START, cents = 1, failing = false, people = 0, stores = 0;
+  let stripe, db, money, door, reels, server, local, mails, told, logged;
+  /** Opens a whole service with the till on, its own database and its own pretend Stripe. */
+  async function open(more = {}) {
+    now = START; cents = 1; failing = false;
+    mails = []; told = []; logged = [];
+    db = new MemoryDb();
+    stripe = pretendStripe({ now: () => now });
+    money = new Money({ stop: 1000, pot: null, db, now: () => now });
+    const settings = settingsOf(more), log = (line) => logged.push(line);
+    reels = new Reels({ store: new DiskStore(join(tmp, `store${++stores}`)), record: fakeRecord, video: async () => {}, spend: (spent, about) => money.spend(spent, about), ended: (id) => money.end(id), now: () => now });
+    const mail = async (message) => { mails.push(message); return { id: 'm' }; }, budget = new MailBudget({ db, now: () => now });
+    door = new Door({
+      settings: doorSettings(DOOR), db, money, reels, baseUrl: BASE, mail, budget, google: null, now: () => now, log, robot: createRobotCheck({ secret: 's', hostname: 'reels.example', fetch: async (url, { body }) => Response.json({ success: true, hostname: 'reels.example', action: new URLSearchParams(body).get('response').split(':')[1] }), now: () => now }),
+      till: (accounts) => new Till({ settings, db, accounts, baseUrl: BASE, mail, budget, tell: async (...words) => { told.push(words); }, stripe: createStripe({ key: 'sk_test_pretend', fetch: stripe.fetch, wait: async () => {} }), now: () => now, log })
+    });
+    const writer = async (source, { onCost } = {}) => { onCost?.(cents); return failing ? { ...tea, scenes: [] } : tea; };
+    server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer, trustProxy: true, door, money, log });
+    await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
+    local = `http://127.0.0.1:${server.address().port}`;
+    stripe.hook = (raw, signature) => fetch(`${local}/account/stripe`, { method: 'POST', headers: { 'stripe-signature': signature, 'content-type': 'application/json' }, body: raw }).then((res) => res.status, () => 0);   // 0: the service is shut, and Stripe would try again
+  }
+  const shut = () => { server.close(); server.closeAllConnections(); };
+  beforeEach(() => open());
+  before(() => {});
+  // each test has a service of its own, shut when the next opens or all are done
+  const opened = [];
+  beforeEach(() => { opened.splice(0).forEach((stop) => stop()); opened.push(((one) => () => { one.close(); one.closeAllConnections(); })(server)); });
+  after(() => { opened.splice(0).forEach((stop) => stop()); shut(); });
+
+  /** Somebody signed in: { id, post(path, body), get(path), make(), account() }. */
+  async function person(place = 'GB', email = `jo${++people}@example.org`) {
+    const { id } = await door.accounts.signIn(emailOf(email), 'email'), cookie = door.sessions.cookie(id, 0).split(';')[0];
+    const headers = { origin: BASE, cookie, 'content-type': 'application/json', 'x-reel-place': place, 'x-forwarded-for': '203.0.113.1' };
+    const post = (path, body = {}, over = {}) => fetch(`${local}/account/plan/${path}`, { method: 'POST', headers: { ...headers, ...over }, body: JSON.stringify(body) }).then(async (res) => ({ status: res.status, ...(await res.json()) }));
+    const get = (path) => fetch(`${local}${path}`, { headers, redirect: 'manual' });
+    return {
+      id, email, post,
+      plans: () => get('/account/plans').then((res) => res.json()),
+      back: (query) => get(`/account/plan/back?${query}`).then((res) => { assert.equal(res.status, 303); return res.headers.get('location'); }),
+      small: () => post('start', { plan: 'small', amount: place === 'US' ? 200 : 100, currency: place === 'US' ? 'usd' : 'gbp' }),
+      big: () => post('start', { plan: 'big', amount: 400, currency: 'gbp' }),
+      left: () => get('/account').then((res) => res.json()).then((one) => one.left),
+      make: () => fetch(`${local}/try`, { method: 'POST', headers: { ...headers, 'x-reel-check': `good:make:${Math.random()}` }, body: JSON.stringify({ about: 'tea' }) }).then(async (res) => ({ status: res.status, ...(await res.json()) })),
+      close: () => fetch(`${local}/account/close`, { method: 'POST', headers }).then((res) => res.status),
+      account: () => door.accounts.find(id)
+    };
+  }
+  const sessionOf = (go) => go.split('/').at(-1);
+  const settled = async () => { for (let i = 0; i < 4; i++) { await new Promise((ok) => { setImmediate(ok); }); await stripe.telling; } };
+  const written = async () => { await server.written(); await reels.idle(); };
+  /** Somebody who has paid for the small plan, and what Stripe has of it. */
+  async function member(place) {
+    const jo = await person(place), sub = await stripe.pay(sessionOf((await jo.small()).go));
+    await settled();
+    return { jo, sub };
+  }
+
+  it('shows each plan at its price where they are, and says where it is sold to anybody elsewhere', async () => {
+    const here = await (await person('GB-SCT')).plans(), there = await (await person('US')).plans(), away = await (await person('FR')).plans(), anywhere = await (await person('anywhere')).plans();
+    assert.deepEqual(here.plans.map(({ name, reels: n, price }) => [name, n, price]), [['Small', 3, '£1'], ['Big', 9, '£4']]);
+    assert.deepEqual(there.plans.map(({ price }) => price), ['$2', '$6']);
+    assert.deepEqual([away.plans, away.sold, anywhere.plans], [[], ['United Kingdom', 'United States'], []]);
+    assert.equal(here.seller.name, 'A Seller, 1 High Street');
+    assert.equal(here.pay, undefined);
+    assert.equal((await fetch(`${local}/account/plans`)).status, 401, 'and nothing to nobody');
+  });
+
+  it('is paid on Stripe\'s own page, and is unlocked as they come back, before any message from Stripe', async () => {
+    const jo = await person(), hook = stripe.hook;
+    stripe.hook = null;
+    const { go } = await jo.small();
+    assert.match(go, /\/pay\/cs_test_/);
+    const { given } = stripe.asked.find(({ what }) => what === 'POST checkout/sessions');
+    assert.deepEqual([given.mode, given.customer_email, given.allowed_payment_method_types[0], given.line_items[0].price_data.unit_amount, given.line_items[0].price_data.currency, given.line_items[0].price_data.recurring.interval], ['subscription', jo.email, 'card', '100', 'gbp', 'month']);
+    assert.equal(given.success_url, `${BASE}/account/plan/back?session={CHECKOUT_SESSION_ID}`);
+    assert.equal(await jo.left(), 2, 'nothing yet');
+    await stripe.pay(sessionOf(go));
+    assert.equal(await jo.back(`session=${sessionOf(go)}`), '/#paid=yes');
+    assert.equal(await jo.left(), 3);
+    const { pay, plans } = await jo.plans();
+    assert.deepEqual([pay.name, pay.price, pay.state, pay.left, new Date(pay.until).toISOString()], ['Small', '£1', 'on', 3, '2027-01-18T12:00:00.000Z']);
+    assert.deepEqual(plans.map(({ id }) => id), ['big'], 'only a dearer one is offered');
+    stripe.hook = hook;
+    await settled();
+    assert.equal(stripe.charges.length, 1);
+  });
+
+  it('or by Stripe\'s message, if they never come back; a message that comes twice, or late, changes nothing', async () => {
+    const jo = await person(), sub = await stripe.pay(sessionOf((await jo.small()).go));
+    await settled();
+    assert.equal(await jo.left(), 3);
+    assert.equal((await jo.make()).status, 200);
+    await written();
+    for (const { raw, signature } of [...stripe.sent, ...stripe.sent].reverse()) assert.equal(await stripe.hook(raw, signature), 200);
+    assert.equal(await jo.left(), 2, 'the reel made still counts');
+    assert.equal((await jo.account()).pay.sub, sub.id);
+    assert.equal((await jo.account()).buy, null);
+  });
+
+  it('takes no message Stripe did not sign, nor one from its other side, nor one without what it is about', async () => {
+    const { jo, sub } = await member(), raw = Buffer.from(JSON.stringify({ livemode: false, data: { object: { object: 'subscription', id: sub.id } } }));
+    const sign = (bytes, secret = 'whsec_pretend') => `t=${now / 1000},v1=${createHmac('sha256', secret).update(`${now / 1000}.`).update(bytes).digest('hex')}`;
+    const before = stripe.asked.length;
+    assert.equal(await stripe.hook(raw, sign(raw, 'whsec_other')), 400);
+    assert.equal(await stripe.hook(raw, 'none'), 400);
+    const live = Buffer.from(String(raw).replace('false', 'true')), thin = Buffer.from('{"object":"v2.core.event","related_object":{"id":"sub_1"}}');
+    assert.equal(await stripe.hook(live, sign(live)), 200);
+    assert.equal(await stripe.hook(thin, sign(thin)), 400);
+    assert.ok(logged.some((line) => /Snapshot, not Thin/.test(line)));
+    assert.equal(stripe.asked.length, before, 'and asks Stripe nothing for any of them');
+    assert.equal(await stripe.hook(raw, sign(raw)), 200);
+    assert.equal(await stripe.hook(Buffer.alloc(600_000), 'x'), 413);
+    assert.equal((await jo.account()).pay.state, 'on');
+  });
+
+  it('asks Stripe to send a message again when it could not be taken', async () => {
+    const jo = await person(), { go } = await jo.small(), hook = stripe.hook;
+    stripe.hook = null;
+    await stripe.pay(sessionOf(go));
+    await settled();
+    stripe.hook = hook;
+    const { raw, signature } = stripe.sent.find(({ type }) => type === 'checkout.session.completed');
+    stripe.fail = () => 'down';
+    assert.equal(await stripe.hook(raw, signature), 500);
+    stripe.fail = () => null;
+    assert.equal(await stripe.hook(raw, signature), 200);
+    assert.equal(await jo.left(), 3);
+  });
+
+  it('never has them pay twice: one page to pay on, however often Pay is pressed, in however many tabs', async () => {
+    const jo = await person(), all = await Promise.all(Array.from({ length: 5 }, () => jo.small()));
+    assert.equal(new Set(all.map(({ go }) => go)).size, 1, 'pressed five times at once');
+    assert.equal((await jo.small()).go, all[0].go, 'and again later');
+    assert.equal(stripe.sessions.size, 1);
+    await stripe.pay(sessionOf(all[0].go));
+    assert.deepEqual(await jo.small(), { status: 200, paid: true }, 'paid in another tab a moment ago');
+    await settled();
+    assert.deepEqual(await jo.small(), { status: 409, error: TILL_SAYS.have, have: true });
+    assert.equal(stripe.charges.length, 1);
+  });
+
+  it('nor where Stripe\'s answer never came: the same page is asked for again', async () => {
+    const jo = await person();
+    stripe.fail = ({ what }) => (what === 'POST checkout/sessions' ? 'lost' : null);
+    assert.deepEqual(await jo.small(), { status: 503, error: TILL_SAYS.lost });
+    assert.equal(stripe.sessions.size, 1, 'it was made all the same');
+    stripe.fail = () => null;
+    const { go } = await jo.small();
+    assert.equal(stripe.sessions.size, 1);
+    assert.ok(stripe.sessions.has(sessionOf(go)));
+    // and one lost for a plan they then change their mind about is found, and closed, before the other's opens
+    const flo = await person();
+    stripe.fail = ({ what }) => (what === 'POST checkout/sessions' ? 'lost' : null);
+    await flo.small();
+    stripe.fail = () => null;
+    await flo.big();
+    assert.deepEqual([...stripe.sessions.values()].filter(({ client_reference_id: of }) => of === flo.id).map(({ status }) => status), ['expired', 'open']);
+  });
+
+  it('closes the page for one plan before it opens the other\'s, so both can never be paid', async () => {
+    const jo = await person(), small = await jo.small(), big = await jo.big();
+    assert.notEqual(small.go, big.go);
+    await assert.rejects(stripe.pay(sessionOf(small.go)), /expired/);
+    await stripe.pay(sessionOf(big.go));
+    await settled();
+    assert.equal(await jo.left(), 9);
+  });
+
+  it('charges what was shown, or shows the new price first', async () => {
+    const jo = await person();
+    assert.deepEqual(await jo.post('start', { plan: 'small', amount: 50, currency: 'gbp' }), { status: 409, error: TILL_SAYS.changed, changed: true });
+    assert.equal((await jo.post('start', { plan: 'none', amount: 100, currency: 'gbp' })).status, 409);
+    assert.equal((await jo.post('start', { plan: 'small', amount: 200, currency: 'usd' })).status, 409, 'nor the price of somewhere they are not');
+    assert.equal((await jo.post('start', {}, { origin: 'https://elsewhere.example' })).status, 403, 'nor for another website');
+    assert.equal(stripe.sessions.size, 0);
+  });
+
+  it('opens a new page once the old one is out of time, or was left by a card refused', async () => {
+    const jo = await person(), first = await jo.small();
+    assert.equal(await stripe.pay(sessionOf(first.go), 'refused'), null, 'they are still on the page, and may try another card');
+    assert.equal(await jo.back('no=1'), '/#paid=no');
+    assert.equal((await jo.small()).go, first.go);
+    now += 25 * 3_600_000;
+    const second = await jo.small();
+    assert.notEqual(second.go, first.go);
+    await stripe.pay(sessionOf(second.go));
+    await settled();
+    assert.deepEqual([stripe.charges.length, await jo.left()], [1, 3]);
+  });
+
+  it('gives the plan\'s reels for the month, says when more come, and gives back one that broke', async () => {
+    const { jo } = await member();
+    for (let i = 0; i < 2; i++) assert.equal((await jo.make()).status, 200);
+    failing = true;
+    assert.equal((await jo.make()).status, 200);
+    await written();
+    failing = false;
+    assert.equal(await jo.left(), 1, 'the one that broke is given back');
+    assert.equal((await jo.make()).status, 200);
+    await written();
+    const full = await jo.make();
+    assert.deepEqual([full.status, full.error, full.account, full.back], [429, ACCOUNT_FULL_SAYS.paid, true, Date.parse('2027-01-18T12:00:00Z')]);
+  });
+
+  it('never passes the day\'s safety stop, whoever has paid', async () => {
+    const { jo } = await member();
+    await money.spend(1000 * 1.35 * 2, { reel: null });   // the day's money, gone
+    const said = await jo.make();
+    assert.deepEqual([said.status, said.error, said.account], [503, FULL_SAYS, undefined], 'the day\'s, not the account\'s');
+    assert.equal(await jo.left(), 3, 'and none of theirs is used');
+  });
+
+  it('begins a new month\'s reels when that month is paid, not before', async () => {
+    const { jo, sub } = await member();
+    await jo.make(); await jo.make(); await written();
+    now = Date.parse('2027-01-18T12:00:30Z');
+    await stripe.monthEnds(sub);
+    assert.equal(await jo.left(), 1, 'its invoice is a draft for an hour: what was left still is');
+    now += 3_600_000;
+    await stripe.monthPaid(sub);
+    assert.equal(await jo.left(), 3);
+    assert.equal(new Date((await jo.account()).pay.until).toISOString(), '2027-02-18T12:00:00.000Z');
+  });
+
+  it('finds out for itself that a month is paid, though no message from Stripe ever comes', async () => {
+    const { jo, sub } = await member();
+    await jo.make(); await written();
+    stripe.hook = null;
+    now = Date.parse('2027-01-18T13:30:00Z');
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub);
+    stripe.fail = () => 'down';
+    assert.equal(await jo.left(), 2, 'not reached: as it was, and still theirs');
+    stripe.fail = () => null;
+    assert.equal(await jo.left(), 2, 'nor asked again for ten minutes');
+    now += 11 * 60_000;
+    assert.equal(await jo.left(), 3);
+    const asked = stripe.asked.length;
+    await jo.left();
+    assert.equal(stripe.asked.length, asked, 'and no more is asked until the month is over');
+  });
+
+  it('keeps what was paid for when a card fails, says so, and tries the new card once they come back', async () => {
+    const { jo, sub } = await member(), customer = stripe.customers.get(sub.customer);
+    await jo.make(); await written();
+    customer.card = 'refused';
+    now = Date.parse('2027-01-18T12:00:30Z');
+    await stripe.monthEnds(sub);
+    now += 3_600_000;
+    await stripe.monthPaid(sub);
+    assert.equal(await jo.left(), 2, 'two still to make, for a few days');
+    const { pay, plans } = await jo.plans();
+    assert.deepEqual([pay.state, plans.length > 0], ['late', true]);
+    assert.equal((await jo.big()).error, TILL_SAYS.late);
+    // they look at Stripe's page and change nothing: still late, and nothing taken
+    const page = await jo.post('card', { back: '/how' });
+    assert.match(page.go, /\/portal\//);
+    assert.equal(stripe.asked.at(-1).given.flow_data.type, 'payment_method_update');
+    assert.equal(await jo.back('card=1'), '/how#paid=card');
+    await jo.post('card', { back: '/how' });
+    customer.card = 'pays';
+    await stripe.tell('customer.subscription.updated', sub);   // Stripe tells of the new card before they are back
+    assert.equal(await jo.back('card=1'), '/how#paid=yes');
+    assert.equal(await jo.left(), 3, 'the new month\'s');
+    assert.deepEqual(stripe.charges.map(({ amount }) => amount), [100, 100]);
+    assert.equal(await jo.back('card=1'), '/how#paid=seen', 'and a page kept open does nothing more');
+  });
+
+  it('comes to an end a week after a card that never paid, with what a free account has', async () => {
+    const { jo, sub } = await member();
+    stripe.customers.get(sub.customer).card = 'refused';
+    now = Date.parse('2027-01-18T13:00:30Z');
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub);
+    now = Date.parse('2027-01-18T12:00:00Z') + LATE_MS;
+    assert.equal(await jo.left(), 2);
+    assert.deepEqual(await jo.post('stop').then(({ status, pay }) => [status, pay]), [200, undefined], 'stopped, it ends there and then');
+    assert.equal(sub.status, 'canceled');
+  });
+
+  it('is stopped in one press, keeps the month paid for, says so by email, and can be taken back', async () => {
+    const { jo, sub } = await member();
+    const { pay } = await jo.post('stop');
+    assert.deepEqual([pay.state, pay.left, sub.cancel_at_period_end], ['ends', 3, true]);
+    await settled();
+    assert.equal(mails.length, 1, 'once, though Stripe says so too');
+    assert.deepEqual([mails[0].to, /No more will be taken/.test(mails[0].text), /3 new reels until 18 January 2027/.test(mails[0].text)], [jo.email, true, true]);
+    assert.equal((await jo.post('keep')).pay.state, 'on');
+    assert.equal(sub.cancel_at_period_end, false);
+    await jo.post('stop');
+    now = Date.parse('2027-01-18T12:00:01Z');
+    await stripe.monthEnds(sub);
+    assert.equal(await jo.left(), 2, 'a free account\'s, for this month');
+    const after = await jo.plans();
+    assert.deepEqual([after.pay, after.plans.length], [undefined, 2], 'and both plans are there to have again');
+    const again = await jo.small();
+    assert.equal(stripe.sessions.get(sessionOf(again.go)).customer, sub.customer, 'as the same customer');
+    await stripe.pay(sessionOf(again.go));
+    await settled();
+    assert.equal(await jo.left(), 3);
+  });
+
+  it('ends at once if its seller gives the money back in Stripe', async () => {
+    const { jo, sub } = await member();
+    now += 2 * DAY;
+    Object.assign(sub, { status: 'canceled', ended_at: now / 1000 });
+    await stripe.tell('customer.subscription.deleted', sub);
+    assert.equal(await jo.left(), 2);
+    assert.equal(await door.accounts.paid(await jo.account()), false);
+  });
+
+  it('moves up to a dearer plan at once, less what is left of the month, and a card refused changes nothing', async () => {
+    const { jo, sub } = await member();
+    await jo.make(); await written();
+    stripe.customers.get(sub.customer).card = 'refused';
+    assert.deepEqual(await jo.big(), { status: 402, error: TILL_SAYS.refused, card: true });
+    assert.deepEqual([await jo.left(), sub.metadata.plan, (await jo.account()).pay.tries], [2, 'small', 1]);
+    stripe.customers.get(sub.customer).card = 'pays';
+    now += 15.5 * DAY;
+    const both = await Promise.all([jo.big(), jo.big()]);
+    assert.ok(both.every(({ status, paid }) => (status === 200 && paid) || status === 409), JSON.stringify(both));
+    assert.deepEqual(stripe.charges.map(({ amount }) => amount), [100, 350], 'half a month of the £1 is taken off the £4, once');
+    await settled();
+    assert.equal(await jo.left(), 9);
+    assert.equal(new Date((await jo.account()).pay.from).toISOString(), new Date(now).toISOString(), 'its month begins now');
+    assert.equal((await jo.post('start', { plan: 'small', amount: 100, currency: 'gbp' })).status, 409, 'and never down: they stop it, and join the other');
+  });
+
+  it('keeps for whoever pays a plan taken off sale, at the reels they bought or more', async () => {
+    const { jo } = await member();
+    door.till.settings = settingsOf({ PIXELREEL_PLANS: 'small: Small, 5, £2, $3, off; big: Big, 9, £4, $6' });
+    assert.equal(await jo.left(), 5);
+    door.till.settings = settingsOf({ PIXELREEL_PLANS: 'big: Big, 9, £4, $6' });
+    assert.equal(await jo.left(), 3);
+    assert.deepEqual((await (await person()).plans()).plans.map(({ id }) => id), ['big']);
+    // every plan off sale: nothing for anybody new, and whoever pays can still stop
+    door.till.settings = settingsOf({ PIXELREEL_PLANS: 'small: Small, 3, £1, $2, off' });
+    assert.deepEqual(await (await person()).plans(), { plans: [], seller: door.till.settings.seller });
+    assert.equal(tillWords(door.page.till).freepromise, 'Free');
+    assert.match(tillWords(door.page.till).payterms, /If you pay/);
+    assert.equal((await jo.post('stop')).pay.state, 'ends');
+  });
+
+  it('stops what they pay as they close their account, and does not close it if it cannot', async () => {
+    const { jo, sub } = await member();
+    stripe.fail = () => 'down';
+    assert.equal(await jo.close(), 503);
+    assert.ok(await jo.account(), 'still theirs, still paid for');
+    stripe.fail = () => null;
+    assert.equal(await jo.close(), 200);
+    assert.equal(sub.status, 'canceled');
+    await settled();
+    assert.equal(await jo.account(), null);
+    const kept = (await db.get(`accounts/${jo.id}`)).data;
+    assert.deepEqual([kept.pay, kept.buy, kept.email], [undefined, undefined, undefined], 'and nothing of it is kept');
+    // one whose page to pay on was open: it is closed too
+    const flo = await person(), { go } = await flo.small();
+    await flo.close();
+    await assert.rejects(stripe.pay(sessionOf(go)), /expired/);
+  });
+
+  it('ends a second plan paid for by the same account, and tells its owner, whatever way it came', async () => {
+    const { jo, sub } = await member();
+    // as if two pages had been open after all
+    const other = await person(), page = await other.small(), session = stripe.sessions.get(sessionOf(page.go));
+    session.given.subscription_data.metadata.account = jo.id;
+    const second = await stripe.pay(session.id);
+    await settled();
+    assert.deepEqual([sub.status, second.status], ['active', 'canceled']);
+    assert.equal((await jo.account()).pay.sub, sub.id);
+    assert.equal(told.length, 1);
+    assert.match(told[0][1], new RegExp(second.id));
+  });
+
+  it('leaves alone what Stripe has that is not this website\'s', async () => {
+    const { jo } = await member(), page = await (await person()).small(), session = stripe.sessions.get(sessionOf(page.go));
+    delete session.given.subscription_data;
+    const sub = await stripe.pay(session.id);
+    await settled();
+    assert.equal(sub.status, 'active');
+    assert.equal(await jo.left(), 3);
+  });
+
+  it('puts no key, no email and no card in the log', async () => {
+    const { jo } = await member();
+    await jo.post('stop');
+    stripe.fail = () => 'down';
+    await jo.post('keep');
+    assert.ok(logged.some((line) => line.startsWith('till:')));
+    for (const line of logged) assert.doesNotMatch(line, /sk_test|whsec|@example\.org/);
+  });
+});
+
+describe('what an account paid for', () => {
+  const sub = (over = {}) => ({ id: 'sub_1', status: 'active', customer: 'cus_1', currency: 'gbp', metadata: { plan: 'small', name: 'Small', reels: '3' }, items: { data: [{ price: { unit_amount: 100 }, current_period_start: START / 1000, current_period_end: START / 1000 + 100 }] }, latest_invoice: { status: 'paid' }, ...over });
+
+  it('is as Stripe has it, and its count is the paid month\'s', () => {
+    const first = payOf(sub());
+    assert.deepEqual([first.state, first.from, first.until, first.count, first.reels], ['on', START, START + 100_000, 0, 3]);
+    assert.equal(payOf(sub(), { ...first, count: 2 }).count, 2);
+    assert.equal(payOf(sub({ cancel_at: 5 }), first).state, 'ends', 'stopped as Stripe\'s newer billing marks it too');
+    assert.equal(payOf(sub({ status: 'past_due', latest_invoice: { status: 'open' } }), { ...first, count: 2 }).count, 2);
+    assert.equal(payOf(sub({ id: 'sub_2' }), { ...first, count: 2 }).count, 0, 'another subscription is another count');
+    assert.equal(payOf(sub({ status: 'incomplete', latest_invoice: { status: 'open' } })).until, null, 'never paid, so nothing');
+  });
+});
+
+describe('the till\'s words', () => {
+  const plan = { reels: 3, price: '£1' }, at = Date.parse('2027-01-31T12:00:00Z'), when = { now: at, zone: 'UTC' };
+
+  it('say all of it before Pay is pressed: what, how much, when again, and how to stop', () => {
+    assert.deepEqual(factsOf(plan, null, when).slice(0, 2), ['3 new reels every month.', '£1 today. Then £1 a month, from 28 February.']);
+    assert.match(factsOf(plan, { price: '£1' }, when)[1], /less what is left/);
+    assert.equal(factsOf(plan, null, when).length, 5);
+    assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
+  });
+
+  it('say kindly how it stands', () => {
+    const pay = { name: 'Small', price: '£1', until: at + DAY, left: 1 };
+    assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small: £1 a month. Next payment on 1 February.');
+    assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
+    assert.equal(paySays({ ...pay, state: 'late' }, when), 'Your card did not pay this month\'s £1. You can still make 1 new reel, for a few days.');
+    assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small: £1 a month. This month\'s payment is on its way.');
+    assert.equal(paySays(null), '');
+    const mail = stoppedMail({ to: 'jo@example.org', pay: { name: 'Small', amount: 100, currency: 'gbp', until: at - 1 }, seller: { name: 'A Seller', email: 'help@example.org' }, left: 2, now: at });
+    assert.doesNotMatch(mail.text, /You can still/);
+    assert.match(mail.text, /help@example\.org/);
+  });
+});
+
+describe('the pages, with the till off and on', () => {
+  const off = { sitekey: 'k', google: true, signUp: true, free: { most: 2, period: 'month' } }, on = { ...off, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1', '$2'] } };
+  const page = (name, door) => sitePage(name, BASE, { door, values: { here: 'on' } });
+  const PAGES = [...new Set(Object.values(SITE_PAGES))];
+
+  it('have no word of it while it is off', () => {
+    for (const name of PAGES) for (const door of [null, off]) assert.doesNotMatch(page(name, door), /\bstripe\b|data-till|id="till|\{\{(?:free|pay)/i, name);
+    assert.deepEqual([tillWords(null).freepromise, tillWords(null).payterms], ['Free', '']);
+  });
+
+  it('load nothing of Stripe\'s, on or off: a visitor goes to its page, and it never comes to theirs', () => {
+    assert.equal(sitePolicy(null, on), sitePolicy(null, off));
+    for (const name of PAGES) {
+      const html = page(name, on);
+      assert.doesNotMatch(html, /<(?:script|iframe|link)[^>]*stripe/i, name);
+      assert.doesNotMatch(html, /modulepreload" href="[^"]*till/, name);
+    }
+  });
+
+  it('never say it is simply free while it is on, and say who is paid, how to stop and how to have it back', () => {
+    for (const name of PAGES.filter((one) => one !== 'claude' && one !== 'credits' && one !== 'open')) {
+      const words = page(name, on).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      assert.doesNotMatch(words, /It is free\.|It's free(?! to try)|nothing to pay later|stays free|Free account/, name);
+    }
+    const terms = page('terms', on);
+    for (const said of ['A Seller', 'help@example.org', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
+    assert.match(privacyDoor(on).doorwho, /Stripe/);
+    assert.match(page('how', on), /from £1 or \$2 a month/);
+    assert.ok(page('home', on).includes('data-till'));
+  });
+
+  it('name one free number, the free account\'s own, wherever they name one, and the price of the cheapest plan', () => {
+    assert.equal(offerSays({ most: 7, period: 'month' }), '7 new reels a month, free.');
+    for (const name of PAGES) {
+      const words = page(name, { ...on, free: { most: 7, period: 'month' } }).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      for (const [said, many] of words.matchAll(/\b(\d+|one|two|three|four|five|ten) (?:free |new |more )*reels? (?:a|each|every|per) (?:day|week|month)/gi)) assert.equal(many, '7', `${name}: ${said}`);
+      for (const [said] of words.matchAll(/[£$]\d+(?:\.\d+)?(?= (?:or \$[\d.]+ )?a month)/g)) assert.ok(on.till.from.includes(said), `${name}: ${said}`);
+    }
+  });
+
+  it('play the copies of the reels that say it is free', () => {
+    assert.equal(tillFile('/reels/pixel-reel/reel.json'), '/reels/pixel-reel-till/reel.json');
+    assert.equal(tillFile('/reels/volcano/reel.json'), '/reels/volcano/reel.json');
+    for (const [name, copy] of [['pixel-reel', 'pixel-reel-till'], ['site-how-more', 'site-how-more-till'], ['site-how-more-door', 'site-how-more-till'], ['site-terms', 'site-terms-till']]) {
+      const read = (one) => JSON.parse(readFileSync(new URL(`../reels/${one}/reel.json`, import.meta.url), 'utf8')), changed = read(copy).scenes.filter((scene, i) => JSON.stringify(scene) !== JSON.stringify(read(name).scenes[i]));
+      assert.ok(changed.length >= 1 && changed.length <= 3, `${name}: ${changed.length} scenes differ`);
+      assert.doesNotMatch(JSON.stringify(read(copy)), /It's free(?! to try)|stays free/, copy);
+    }
+  });
+});
