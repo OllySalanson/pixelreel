@@ -5,6 +5,7 @@
 // sign in with, or a link sent by email with a number to type; signing out and closing the account. The words here are the service's too.
 
 import { backWhen } from './given.js';
+import { forgetReel } from './kept.js';
 import { unreached } from './mine.js';
 
 /**
@@ -108,7 +109,7 @@ export const ACCOUNT_SEEN = 'pixelreel-account';
  * What the account panel says once signing out, or closing the account, is done. It stays open to say it, with the ways to sign
  * in under it: it closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
  */
-export const OUT_SAYS = { out: 'Signed out.', close: 'Account closed. Your email address is deleted.' };
+export const OUT_SAYS = { out: 'Signed out.', reels: 'Signed out. Your reels are with your account.', close: 'Account closed. Your email address is deleted.' };
 
 /**
  * Where this tab keeps a sign-in under way (sessionStorage): { to, code, at, open }, the address an email went to, the
@@ -361,7 +362,9 @@ export function startDoor() {
     if (last === 'out') return Promise.resolve({ signedIn: false });
     return asked();
   };
-  const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); } return now; });
+  const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); if (now.signedIn) together(); } return now; });
+  // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)
+  const together = () => import('./together.js').then(({ startTogether }) => startTogether()).catch(() => { /* asked again on the next page */ });
   // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
@@ -409,6 +412,7 @@ export function startDoor() {
     show('in');
     mark(true);
     keep(null);
+    together();
     if (known) showLeft(known);
     else asked().then((now) => { if (now?.signedIn && dialog.open && step === 'in') says.textContent = leftSays(now); });
     // the number's field, which had the keyboard, is gone: it goes to the panel's Close, or with the panel gone to what opened it, or
@@ -548,6 +552,8 @@ export function startDoor() {
     else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   const out = async (path) => {
+    const reels = await import('./together.js').catch(() => null);
+    if (path === '/account/out') await reels?.lastWord();
     const done = await post(path).catch(() => null);
     if (done?.status === 401 && done.answer.signedIn === false) {
       // nobody signed in here, as they signed out elsewhere: said, with the ways to sign in, and the account is left as it is
@@ -566,7 +572,10 @@ export function startDoor() {
     }
     show('email');
     mark(false);
-    says.textContent = OUT_SAYS[path === '/account/close' ? 'close' : 'out'];
+    // the reels their account has leave this device with them, and any copy of one kept here to play with no internet
+    const left = reels?.endTogether({ closed: path === '/account/close' }) ?? [];
+    for (const id of left) forgetReel(id).catch(() => {});
+    says.textContent = OUT_SAYS[path === '/account/close' ? 'close' : left.length ? 'reels' : 'out'];
     // the button pressed is gone with the account's part of the panel: the keyboard goes to Close, beside what was said
     $('account-close').focus();
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
