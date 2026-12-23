@@ -593,13 +593,9 @@ async function handleForget(req, res, id, { reels, baseUrl, log }) {
   sendJson(res, 200, { deleted: true });
 }
 
-/**
- * POST /r/<id>/video: the reel's page asks for its MP4, to share as a file (site/js/video.js). Every reel's is made once
- * its voice is and nobody waits for anything else: asked for, it goes before every one that nobody has (requestVideo). For a
- * reel made before that, or one whose video could not be made, it is made once, and counted against the caller as a video
- * asked for through Claude is. Only the website's own page may ask.
- * Answers { videoState }, or { video } if it is made.
- */
+/** The most a line sent to be changed may weigh, with the line it was: far more than a scene has room to say, in any alphabet. */
+const LINE_MAX_BYTES = 16 * 1024;
+
 /**
  * One line of a reel changed by whoever made it (Reels.change): `{ scene, say, was }`, scenes from 1, with the reel's key. Answers with the
  * reel and its recordings as play.json gives them, or { error } in words for the page. Its words are read for harm and it is read aloud
@@ -607,9 +603,10 @@ async function handleForget(req, res, id, { reels, baseUrl, log }) {
  */
 async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustProxy, log }) {
   if (req.headers.origin !== new URL(baseUrl).origin) { req.resume(); sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
-  const text = await readBody(req);
+  const text = await readBody(req, LINE_MAX_BYTES);
+  if (text === null) { sendJson(res, 413, { error: 'That is too much for one line. Make it shorter.' }); return; }
   let asked = null;
-  try { asked = JSON.parse(text ?? ''); } catch { /* not an answer from the page */ }
+  try { asked = JSON.parse(text); } catch { /* not an answer from the page */ }
   if (!asked || typeof asked.say !== 'string' || !Number.isInteger(asked.scene)) { sendJson(res, 400, { error: 'That did not come through. Try again.' }); return; }
   if (!(await reels.status(id))) { sendJson(res, 404, { error: 'This reel has gone.' }); return; }
   if (!(await reels.owns(id, req.headers['x-reel-key']))) { sendJson(res, 403, { error: 'Only whoever made a reel can change it.' }); return; }
@@ -629,6 +626,13 @@ async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustPr
   }
 }
 
+/**
+ * POST /r/<id>/video: the reel's page asks for its MP4, to share as a file (site/js/video.js). Every reel's is made once
+ * its voice is and nobody waits for anything else: asked for, it goes before every one that nobody has (requestVideo). For a
+ * reel made before that, or one whose video could not be made, it is made once, and counted against the caller as a video
+ * asked for through Claude is. Only the website's own page may ask.
+ * Answers { videoState }, or { video } if it is made.
+ */
 async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy }) {
   if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   const before = await reels.status(id);

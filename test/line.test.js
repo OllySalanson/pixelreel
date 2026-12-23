@@ -257,6 +257,13 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.deepEqual([spoken, asked], [[], []], 'and none of those is read or paid for');
   });
 
+  it('is not read at all where what is sent is far too long for a line', async () => {
+    const { id, key } = await made();
+    const res = await change(id, key, { scene: 2, say: 'Tuesday '.repeat(4000), was: MONDAY });
+    assert.equal(res.status, 413);
+    assert.equal((await play(id)).reel.scenes[1].say, MONDAY);
+  });
+
   it('is changed one line after another where two are asked for at once, and both are kept', async () => {
     const { id, key } = await made();
     const got = await Promise.all([change(id, key, { scene: 2, say: TUESDAY, was: MONDAY }), change(id, key, { scene: 3, say: 'If you get stuck, ask Priya.', was: CAFE.scenes[2].say })]);
