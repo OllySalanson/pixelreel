@@ -2537,6 +2537,7 @@ describe('a reel that fills the screen', () => {
       globalThis.matchMedia = was;
     }
     assert.match(code, /this\.fullKey\.onclick = \(e\) => this\.pressedFull\(e\);/);
+    assert.match(css, /\n\.reel:focus \{ outline: none; \}/, 'and no ring is drawn round the whole player');
   });
 
   it('is left with a promise kept only once the browser has left its full screen, for what comes after to be done on the page', async () => {
