@@ -9447,23 +9447,83 @@ function sprite(t, px, p) {
   if (p.label && t >= 0.9) px.sign(p.label, W / 2, H - 30, fit(px, p.label, 16, W - 40), GOLD);
 }
 
+/** What a person's look is chosen from when nothing else is known of them: their label, or their id. */
+const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
+
+const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
+/** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
+const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
+/** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
+const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
+const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
+
+/** The words of a label that start with a capital, as a name's do, in small letters. */
+const namesIn = (label) => new Set((String(label ?? '').match(/\p{Lu}[\p{L}'-]*/gu) ?? []).map((word) => word.toLowerCase()));
+
+/** Whether labels `a` and `b` name two people who share the name their id is: Anne Boleyn and Anne of Cleves, both `anne`. */
+function namesake(id, a, b) {
+  const shared = lettersOf(id), [x, y] = [namesIn(a), namesIn(b)];
+  return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
+}
+
+/**
+ * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
+ * they are all through: the same label, or the same id where it tells who (tellsWho), is the
+ * same person, whatever else a scene calls them. They keep the look they were first seen in,
+ * with any skin and hair a scene says, and are not a faceless outline in one scene and a woman
+ * in another. A label changes with what is said, and a look chosen from it alone gave "Your son"
+ * another face and another shirt when he was "Feels better" (23 December 2026). Clothes a scene
+ * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
+ */
+function samePeople(pictures) {
+  const byLabel = new Map(), byId = new Map();
+  const cast = pictures.map((p) => {
+    if (p?.type !== 'stage') return [];
+    const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
+    const here = new Set(labels.map((label) => byLabel.get(label)));   // whoever is here by their label is them, before anybody is by their id
+    return p.things.map((th, j) => {
+      if (!Object.hasOwn(PEOPLE, th.is)) return null;
+      const label = labels[j], first = tellsWho(th.id) ? byId.get(th.id) : undefined;
+      let who = byLabel.get(label) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
+      who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
+      here.add(who);
+      if (label && !byLabel.has(label)) byLabel.set(label, who);
+      if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
+      who.skin ??= th.skin;
+      who.hair ??= th.hair;
+      if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
+      return who;
+    });
+  });
+  return pictures.map((p, i) => (!cast[i].some(Boolean) ? p : {
+    ...p,
+    things: p.things.map((th, j) => {
+      const who = cast[i][j];
+      if (!who) return th;
+      const [kind] = who.kinds, seen = PEOPLE[th.is].outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : th.is;
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
+    })
+  }));
+}
+
 /**
  * The colours a person on a stage is drawn in: the skin and hair the reel says, or a look of
- * their own chosen from their label (or their id), so the same person looks the same in every
- * scene and nobody is one colour by default; an older person has grey hair unless told. Their
+ * their own chosen from what they are known by (`known`, from samePeople), or else their label (or
+ * their id), so the same person looks the same in every scene and nobody is one colour by
+ * default; an older person has grey hair unless told. Their
  * top and trousers say what they wear, or are their own everyday ones. Null for a thing that is
  * not a person.
  */
 function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
-  const h = hash(String(th.label ?? th.id ?? th.is).trim().toLowerCase()), wears = outfitOn(th.is, th.wears);
+  const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const skin = th.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
-  return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
+  const skin = th.skin ?? th.known?.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
+  return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
 /** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
@@ -9607,7 +9667,7 @@ function noSignal(t, px) {
   px.sign('Have you tried turning it off and on again?', W / 2, 82, 12, NIGHT, CREAM);
 }
 
-return { titleFoot, highlight, PERSON_ICONS, SKINS, HAIRS, personLook, TABLE_MAX, stageLook, PICTURES, ICON_NAMES, SPRITE_MAX, pictureProblems, drawPicture, noSignal };
+return { titleFoot, highlight, PERSON_ICONS, SKINS, HAIRS, personLook, TABLE_MAX, samePeople, stageLook, PICTURES, ICON_NAMES, SPRITE_MAX, pictureProblems, drawPicture, noSignal };
 })();
 
 __m['transitions.js'] = (() => {
@@ -10322,7 +10382,7 @@ return { WORDS, APP_WORDS, LANG_CODES, languageNamed, wordsFor, filled };
 __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-const { drawPicture, pictureProblems } = __m['pictures.js'];
+const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
 const { drawingsProblems, openingStage } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
@@ -10390,7 +10450,7 @@ function normalizeReel(raw, { base = '' } = {}) {
     if (!wrong.length) Object.assign(drawn, raw.drawings);
   }
 
-  const scenes = [];
+  const scenes = [], shown = [];   // each scene's picture as it is drawn, once the whole reel is known to be right
   if (!Array.isArray(raw.scenes) || raw.scenes.length === 0) {
     problems.push('scenes: give the reel at least one scene');
   } else {
@@ -10407,7 +10467,7 @@ function normalizeReel(raw, { base = '' } = {}) {
       if (s.picture !== undefined) {
         const wrong = s.draw !== undefined ? ['give it draw or picture, not both'] : pictureProblems(s.picture, Object.keys(images), drawn);
         for (const p of wrong) problems.push(`${where}: ${p}`);
-        if (!wrong.length) draw = (t, px) => drawPicture(s.picture, t, px, drawn);
+        if (!wrong.length) draw = (t, px) => drawPicture(shown[i], t, px, drawn);
       }
       scenes.push({
         title: s.title,
@@ -10421,6 +10481,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
+  shown.push(...samePeople(raw.scenes.map((s) => s.picture)));
   const opening = openingOf(raw);
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
