@@ -5506,6 +5506,19 @@ describe('the keys of a reel', () => {
     assert.equal(press(r, 'x').prevented, false, 'any other key is left as it was');
   });
 
+  it('are left alone, as its picture and strip are, while a line of the reel is typed', () => {
+    const r = keyed();
+    r.canvas = {};
+    r.hold = ReelPlayer.prototype.hold;
+    r.hold(true);
+    assert.equal(press(r, ' ').prevented, false);
+    press(r, 'ArrowRight');
+    assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert], [[], true, true, true]);
+    r.hold(false);
+    press(r, 'k');
+    assert.deepEqual([r.did, r.canvas.inert, r.seek.inert, r.fullKey.inert], [['toggle'], false, false, false]);
+  });
+
   it('leave Space to a button it is on, the bar to its own arrows, and a reel that has not come alone', () => {
     const r = keyed();
     const onButton = { closest: (selector) => (/\bbutton\b/.test(selector) ? {} : null) };

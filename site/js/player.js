@@ -431,7 +431,7 @@ export class ReelPlayer {
    * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
    */
   keyed(e) {
-    if (e.target === this.seek || this.canvas.inert) return;   // inert: a line of it is being typed (line.js)
+    if (e.target === this.seek || this.held) return;
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
@@ -635,6 +635,12 @@ export class ReelPlayer {
   /** Takes the pictures of the reel that is playing as it is now (`raw`, play.json's `reel`), for every scene but the one being shown (takePictures in reels.js). */
   takePictures(raw) {
     if (this.player) takePictures(this.show.reel.scenes, raw, [this.player.index, this.fade?.from]);
+  }
+
+  /** Holds the reel still while a line of it is typed (line.js), or lets it go: a stray thumb on the picture or the strip, or a key, played it on behind the box. */
+  hold(on) {
+    this.held = on;
+    for (const part of [this.canvas, this.seek, this.fullKey]) if (part) part.inert = on;
   }
 
   /** Shows scene `at` as `scene` (one of reelFromData's), as whoever made the reel types another line for it (line.js), standing as it does once it is said. */

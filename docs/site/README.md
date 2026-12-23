@@ -8710,3 +8710,9 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   Back. So they are gone.
 - **A phone's keyboard** covers the foot of the page, and the page moves just enough to keep the box and its keys over it, as the box a question
   is typed in does. On paper, the scenes' words print as they did.
+- **While a line is typed the picture holds still**, and so do the strip under it and the player's keys: a stray thumb played the reel on behind
+  the box. Words typed and not sent are never thrown away for another line: a press on one goes back to them.
+
+| A reel's page for whoever made it, on a phone: before, then now, then with a word pressed, then once it is changed. |
+| --- |
+| ![Four phone pictures of the same moment of a reel for a cafe's new staff, a fridge and a calendar in a kitchen. Before: under the picture, Clean fridge two every Monday, and the player's keys. Now: the same words with a dotted line under them, and a pencil with Change the words. With Monday pressed: the whole line in a white box, Monday picked out in blue, and two keys, Change it and Leave it. Changed: the calendar and the words say Tuesday, and under them Undo, and Done. Your link has it. Nothing to send again.](log/v419-change-a-line.jpg) |

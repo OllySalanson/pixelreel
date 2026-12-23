@@ -151,16 +151,13 @@ export function startLines({ player, id, key, raw, local }) {
     root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
   }
 
-  /** Holds the picture, and what is over and under it, still while a line of it is typed: a stray thumb would play the reel on behind the box. */
-  const still = (on) => { for (const part of [player.canvas, player.seek, player.fullKey]) if (part) part.inert = on; };
-
   const close = () => {
     const here = open?.contains(document.activeElement);
     open?.remove();
     open = null;
     unsent = () => false;
     root.classList.remove('is-changing');
-    still(false);
+    player.hold(false);
     mark();
     if (here) into.focus({ preventScroll: true });
   };
@@ -219,7 +216,7 @@ export function startLines({ player, id, key, raw, local }) {
     open = form;
     unsent = () => go.disabled || tidyLine(box.value) !== tidyLine(said);
     root.classList.add('is-changing');
-    still(true);
+    player.hold(true);
     cap.append(form);
     fit();
     look();
