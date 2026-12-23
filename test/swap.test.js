@@ -153,7 +153,7 @@ describe('the look that puts a wrong picture right', () => {
 
   it('brings on what the narrator names and nobody can see, as it is said, with nothing there moved', async () => {
     const reel = dough('First warm the water, as yeast is alive.', undefined, [{ do: 'pulse', on: 'dough', cue: 'warm' }, { do: 'glow', on: 'dough', cue: 'alive' }]), before = structuredClone(reel), lines = [];
-    const api = client({ swaps: [], adds: [{ scene: 1, says: 'yeast', label: 'Yeast', use: 'yeast' }] });
+    const api = client({ swaps: [], lines: [{ scene: 1, says: 'yeast', shown: false, label: 'yeast', use: 'yeast' }, { scene: 2, says: 'an hour', shown: true }] });
     const yeasty = createBank([picture('title-belt', 'a belt'), picture('yeast', 'a packet of yeast')]);
     const { raw, swaps, adds } = await swapper(api, { names: () => [...NAMES, 'yeast'], filled: async (one) => fill(one, yeasty).raw, log: (line) => lines.push(line) })(reel, { id: 'bread' });
     assert.deepEqual(reel, before, 'the reel it was given is left alone');
@@ -167,10 +167,11 @@ describe('the look that puts a wrong picture right', () => {
   });
 
   it('brings on only a thing the narrator names, one to a scene, and never what is there already, a person or a card of words', () => {
-    const asked = (add, reel = dough()) => addsIn({ adds: [add].flat() }, reel, KNOWN).map(({ name }) => name);
+    const asked = (add, reel = dough()) => addsIn({ lines: [add].flat().map((line) => ({ shown: false, ...line })) }, reel, KNOWN).map(({ name }) => name);
     const yeast = { ...YEAST, use: 'yeast' };
     assert.deepEqual(asked(yeast), ['yeast']);
     assert.deepEqual(asked([yeast, { ...yeast, says: 'flour' }]), ['yeast'], 'one to a scene');
+    assert.deepEqual(asked({ ...yeast, shown: true }), [], 'shown already');
     assert.deepEqual(asked({ ...yeast, says: 'Yeast is dead' }), [], 'words the narrator never says');
     assert.deepEqual(asked({ ...yeast, says: 'it feeds' }), [], 'only hinted at');
     assert.deepEqual(asked({ ...yeast, use: 'baker\'s yeast' }), [], 'no picture of it');
@@ -178,7 +179,7 @@ describe('the look that puts a wrong picture right', () => {
     assert.deepEqual(asked({ scene: 1, says: 'The man', use: 'man' }, dough('The man kneads it.')), [], 'never a person');
     assert.deepEqual(asked(yeast, dough(undefined, [{ id: 'bowl', is: 'title-belt', spot: 'left', label: 'Yeast and flour' }])), [], 'a label has it');
     assert.deepEqual(asked({ scene: 3, says: 'that', use: 'yeast' }, boxer()), [], 'a card of words');
-    for (const nonsense of [null, 'yes', [null, 4, {}]]) assert.deepEqual(addsIn({ adds: nonsense }, dough(), KNOWN), []);
+    for (const nonsense of [null, 'yes', [null, 4, {}]]) assert.deepEqual(addsIn({ lines: nonsense }, dough(), KNOWN), []);
   });
 
   it('brings a thing on only where there is room, and what belongs in the sky up in it', async () => {
