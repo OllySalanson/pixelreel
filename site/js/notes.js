@@ -669,8 +669,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && inSight(one)) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
-    if (!words) lookNow();
-    else { clearTimeout(looking); looking = setTimeout(lookNow, URGENT_MS); }
+    // (not while a reel is asked for: the box empties as its page comes, which says the line itself, and it would blink)
+    clearTimeout(looking);
+    if (!words && !busy) lookNow();
+    else looking = setTimeout(() => { if (!busy) lookNow(); }, URGENT_MS);
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);

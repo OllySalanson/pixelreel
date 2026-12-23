@@ -97,7 +97,7 @@ describe('where the line is said', () => {
   it('looks at the press before the service is asked for anything, and at words as they are typed', () => {
     const press = notes.slice(notes.indexOf('async function makeFrom('));
     assert.ok(press.indexOf('lookNow()') > 0 && press.indexOf('lookNow()') < press.indexOf('await throughDoor('), 'so a full day, a paused site and no internet make no difference');
-    assert.match(notes, /else \{ clearTimeout\(looking\); looking = setTimeout\(lookNow, URGENT_MS\); \}/);
+    assert.match(notes, /if \(!words && !busy\) lookNow\(\);\n {4}else looking = setTimeout\(\(\) => \{ if \(!busy\) lookNow\(\); \}, URGENT_MS\);/, 'and holds it still while the reel is asked for');
   });
 
   it('never has the account panel open over a line only just said', () => {
