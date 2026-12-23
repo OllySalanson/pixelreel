@@ -390,7 +390,8 @@ Windows one, and never prints or keeps a key.
 `npm run keys -- --watch` is for something that runs it by itself. It prints one line when there is news and
 otherwise nothing, so it can be run every few minutes. Its brakes are its own: it asks once in 55 minutes at
 most (it writes that down before it asks, in `~/.cache/pixelreel/keys.json`), says the same thing once in six
-hours while it lasts, and once more when it is put right. If it has not been able to look for three hours it
+hours while it lasts, and once more when a refused key is taken again. Of credit that ran out it never says
+that all is well, as nothing it can ask for nothing would tell it so. If it has not been able to look for three hours it
 says that too.
 
 To put a new key in, add it as a new version of the same secret, then make a new revision of the build that is
