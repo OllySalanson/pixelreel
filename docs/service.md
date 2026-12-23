@@ -859,6 +859,12 @@ was made after this. Each is kept in the reel's status (`taught`, `from`). The e
 it where it fits in the room the reel's words keep, else what it taught with "Your answer:",
 else what it taught, else where it is from, so nothing under the picture moves.
 
+**What it was asked for and cannot do yet is said under the reel**, to whoever made it only (23 Dec 2026). A picture given is read,
+never shown, so a shop that clipped its logo on and typed "Use my logo" had a good reel with no logo and no word of it, and
+pressed again. Where a few words ask for their own logo in the reel (`cannotDo` in `service/try.mjs`, a rule, asking Claude nothing;
+never where they ask about a logo, nor in writing pasted in), its status keeps `cannot: 'logo'`, and its page says "Your logo is not in
+it. Logos cannot go in yet." from the moment it is asked for (`watch.js`).
+
 | Setting | Default | |
 | --- | --- | --- |
 | `PIXELREEL_TRY` | off | `1` switches it on. It also needs a credential for the Claude API, such as `ANTHROPIC_API_KEY`. |

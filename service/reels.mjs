@@ -699,7 +699,7 @@ export class Reels {
    * With `beside`, the id of a reel being written for the same question this moment, it is not written: it is given that
    * one's scenes once they are (took()), and its reading as it comes, so it costs nothing and keeps nobody out.
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null } = {}) {
+  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null } = {}) {
     const reader = this.reader(narrator, language);
     if (!beside) this.mayWait(reader);
     const status = this.blank(title, 'writing');
@@ -710,6 +710,8 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
+    // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
+    if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
     if (follows) status.follows = follows;
     // a reel made again, simpler or shorter: the one it was made from, for its page to lead back to (never part of a chain)
