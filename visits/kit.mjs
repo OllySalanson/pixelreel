@@ -57,7 +57,8 @@ export async function visitor(out, name, { kind = 'chromium', look, locale = 'en
     },
     /** Presses what somebody would, found by its words, the first one that can be seen. */
     async press(what, { exact = false, within } = {}) {
-      const root = within ? page.locator(within) : page;
+      const open = page.locator('dialog[open]');
+      const root = within ? page.locator(within) : (await open.count()) ? open.last() : page;
       const kinds = typeof what === 'string' && /^[.#[]/.test(what) ? [root.locator(what)] : ['button', 'link', 'radio', 'checkbox', 'menuitem'].map((role) => root.getByRole(role, { name: what, exact })).concat(root.getByText(what, { exact }));
       for (const found of kinds) {
         for (const one of (await found.all()).slice(0, 40)) {
@@ -94,7 +95,7 @@ export async function visitor(out, name, { kind = 'chromium', look, locale = 'en
     async scroll(by) { if (!look.hasTouch) await page.mouse.wheel(0, by).catch(() => {}); else await page.evaluate((y) => scrollBy({ top: y, behavior: 'instant' }), by); await page.waitForTimeout(700); },
     /** Watches a reel being made and played, until its end is on the screen. */
     async reel(ms = 110_000, pictures = 14) {
-      const from = Date.now(); let begun = false, before = '', kept = 0;
+      const from = Date.now(); let begun = false, before = '', kept = 0, changed = 0;
       while (Date.now() - from < ms) {
         const now = await page.evaluate(() => {
           const seen = (e) => e && e.offsetParent !== null && getComputedStyle(e).visibility === 'visible';
@@ -103,7 +104,8 @@ export async function visitor(out, name, { kind = 'chromium', look, locale = 'en
         }).catch(() => null);
         if (now) {
           const line = `${now.state} ${now.words}`;
-          if (line !== before) { say(`reel: (${now.state}) ${now.clock} ${now.words.slice(0, 260)}`); before = line; if (kept < pictures) { kept++; await me.see('reel', { read: false }); } }
+          if (line !== before) { say(`reel: (${now.state}) ${now.clock} ${now.words.slice(0, 260)}`); before = line; changed = Date.now(); }
+          else if (changed && Date.now() - changed > 3200 && kept < pictures) { changed = 0; kept++; await me.see('reel', { read: false }); }
           if (now.end) { say(`the reel ends, ${((Date.now() - from) / 1000).toFixed(1)} s after it was asked for`); await me.see('end'); return true; }
           begun = true;
         }
