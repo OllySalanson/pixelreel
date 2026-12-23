@@ -826,7 +826,7 @@ describe('a question somebody typed', () => {
     for (const fine of ['Why is the sky blue?', 'how do volcanoes erupt', 'What happened in 1066?', 'Why does a year have 365 days?', 'How do you make bread?']) assert.equal(impersonal(fine), true, fine);
     for (const own of [
       'Why does my boiler keep losing pressure?', 'How do I bleed a radiator?', 'what should we do about our damp wall', "I'm scared of the dentist, why?", 'Is this safe for me?',
-      'What is at example.com?', 'Read https://example.org/page', 'Who is jo@example.org?', 'Whose number is 07700 900123?', 'What is 0770090012 for?', 'What is near BN43 5ZA?',
+      'What is at example.com?', 'Read https://example.org/page', 'Who is jo@example.org?', 'Whose number is 07700 900123?', 'What is 0770090012 for?', 'What is near SW1A 1AA?',
       'sky?', `Why is the sky ${'very '.repeat(30)}blue?`, 'Why is the sky blue?\nAsking for Sam'
     ]) assert.equal(impersonal(own), false, own);
   });
