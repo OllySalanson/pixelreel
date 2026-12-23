@@ -385,6 +385,34 @@ export function keepFileKind(tab, id, kind) {
   } catch { /* nowhere to keep it: a reload says nothing of it */ }
 }
 
+/**
+ * Where this tab keeps the file itself, and only while its visitor is away signing in with Google, which leaves the page: the
+ * photo of a letter was gone when they came back, with the words about it still in the box and Make it lit (free-to-paying F11,
+ * 23 Dec 2026). On their own device, in this tab alone, and taken out as the page opens again (fileBack).
+ */
+const awayKey = (id) => `pixelreel-file-away:${id}`;
+
+/** Keeps what is clipped on in reel `id`'s box, { file, type, name }, in this tab until fileBack takes it out. False where it cannot be: a tab holds about 5 MB, which a photo fits and a long PDF does not. */
+export async function keepFileAway(tab, id, { file, type, name = '' }) {
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let letters = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) letters += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    tab.setItem(awayKey(id), JSON.stringify({ type, name, data: btoa(letters) }));
+    return true;
+  } catch { return false; }   // no room, or nowhere to keep it: the page says it was not kept, as it opens again
+}
+
+/** What keepFileAway kept, as it was given, or null; taken out of the tab as it is read. */
+export function fileBack(tab, id) {
+  try {
+    const kept = JSON.parse(tab.getItem(awayKey(id)));
+    tab.removeItem(awayKey(id));
+    if (!kept) return null;
+    return { file: new File([Uint8Array.from(atob(kept.data), (letter) => letter.charCodeAt(0))], kept.name, { type: kept.type }), type: kept.type, name: kept.name };
+  } catch { return null; }
+}
+
 /** What the box says as the page opens without the file that was in it (droppedFile). */
 export const droppedSays = (kind) => `Your ${{ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo'} was not kept. Add it again.`;
 
@@ -553,7 +581,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const storage = deviceStorage();
   let tab = null;   // this tab's own storage (sessionStorage): what kind of file is in the box (droppedFile)
   try { tab = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
-  const dropped = droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
+  const cameWith = fileBack(tab, id);   // back from Google, with the photo that was in the box
+  const dropped = cameWith ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
   // on the box, so it is ready by the press, and shown, under the box, only if Cloudflare wants a press of its own
   const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
@@ -575,7 +604,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   else if (check) addEventListener('load', warmIfGiven, { once: true });
   if (check) for (const near of ['pointerenter', 'focus']) make.addEventListener(near, () => check.warm());
   let followable = false, busy = false;
-  let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
+  let clipped = cameWith && { ...cameWith, thumb: null };   // the photo or PDF given with it: { file, type, name, thumb }
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
   let listening = null;   // the microphone, while it is on
   let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop
@@ -615,6 +644,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * are in the line, for Make it to make. Not one this screen shows no longer (a phone shows two, a wider screen four).
    */
   // whether one of the things to try is on the screen: those waiting keep their places out of sight (site.css), and all go with the list
+  // the words that came back without their file (dropped), as they were: Make it is not lit for them, and the first press says
+  // so again, for nothing, as a letter's question with no letter spent one of the visitor's reels. The next press is theirs.
+  let bereft = null;
+  const lacksFile = () => bereft !== null && !link && !clipped && box.value === bereft;
   const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && inSight(one)) ?? null : null);
   function settle() {
@@ -628,7 +661,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
-    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked()))));
+    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
     make.classList.toggle('is-empty', !words && !link && !clipped && !paused);
@@ -1052,6 +1085,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     await clipping;
     // pressed while it is being said: the last words are written down first, then the reel is made
     if (listening) { stopListening({ thenMake: true }); return; }
+    if (lacksFile()) { says.textContent = droppedSays(dropped); bereft = null; settle(); filer.focus(); return; }
     const notes = given();
     // a link that cannot be read is said so at once, and stays in the line, rather than cost a reel that cannot be made
     const refused = cannotRead(box.value);
@@ -1233,7 +1267,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // a phone turned, or a window made narrower, may put a ticked one out of sight: it is then words in the line like any other
   if (trying && typeof ResizeObserver === 'function') new ResizeObserver(settle).observe(trying);
   // coming back to this page with Back finds the button ready again
-  addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; settle(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; fileBack(tab, id); settle(); } });   // as it was left, the photo in it too
 
   /**
    * Puts `words` in the box, as if they had been pasted; with `andMake` (something shared from
@@ -1270,7 +1304,24 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   draw();
   grow();
   // the page opened again without the photo or document given here before it reloaded: said, once (dropped)
-  if (dropped) says.textContent = droppedSays(dropped);
+  if (dropped) {
+    says.textContent = droppedSays(dropped);
+    bereft = box.value;
+    settle();
+  }
+  // or with it, back from Google: said as one just added is, for somebody who cannot see it there
+  if (cameWith) {
+    says.textContent = addedSays(fileKindOf(cameWith.type), cameWith.name);
+    if (fileKindOf(cameWith.type) === 'picture') thumbOf(cameWith.file).then((thumb) => { if (clipped?.file === cameWith.file) { clipped.thumb = thumb; draw(); } });
+  }
+  // Google's sign-in leaves the page: what is clipped on waits in this tab until it is back (awayKey)
+  document.getElementById('account-google')?.addEventListener('click', async (e) => {
+    const { href } = e.currentTarget;
+    if (!clipped || e.ctrlKey || e.metaKey || e.shiftKey) return;   // opened in another tab, this one stays as it is
+    e.preventDefault();
+    await keepFileAway(tab, id, clipped);
+    location.assign(href);
+  });
   // While no reel can be made for anyone (the Claude API turned the service away a moment ago: Pause, limits.mjs), the box
   // says so as it comes, before anything is written in it, with Make it not gold: said only once Make it was pressed, it let
   // Mark type and Aisha paste her shop's page for nothing (flow round of 16 Dec 2026). The first to ask after a quiet spell
