@@ -134,7 +134,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
     }
   }
   // The fact check reads every reel that writer writes before it is kept for anybody else, and puts right what is not so
-  // (facts.mjs): Claude Haiku questions the lines, and Claude Sonnet has the last word, but on a reel Sonnet wrote. It needs
+  // (facts.mjs): Claude Haiku questions the lines, and Claude Sonnet has the last word. It needs
   // a credential for the Claude API; PIXELREEL_FACTS=0 turns it off, and PIXELREEL_FACTS_PER_DAY (default 1000) bounds what
   // it costs, about 1 US cent a reel. A reel it could not check is never kept for anybody else.
   let facts = null;

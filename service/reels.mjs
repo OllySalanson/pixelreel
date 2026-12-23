@@ -874,7 +874,7 @@ export class Reels {
       return null;
     }
     // only a draft that will be read has its facts checked: one the checks send back costs no check (its pictures took a moment)
-    this.checkFacts(id, formatted, { asked, given: from, writer: writer?.model ?? null, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
+    this.checkFacts(id, formatted, { asked, given: from, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     this.notes.delete(id);
     this.drafts.delete(id);
     const written = { ...status, ...this.measure(reel), state: 'queued' };
