@@ -245,6 +245,13 @@ from its first sentence again after its second scene is sent back with the rest 
 Ember also hardly used contractions (14 in 25 reels, against 46 "it is" and "does not"), though the guide asks for
 words said aloud: the website's writer is now told to write as people talk, in contractions, in English.
 
+**A question about a thing that changes is shown one changing** (`stillness` in `service/depth.mjs`, 23 Dec 2026). Fingers
+were said to wrinkle and never did, and a chameleon turned into the chameleon it was. The guide now asks for
+the change in the scene that says why, and for a change of colour by each colour ("green banana" into "brown banana", which the
+bank draws from the one picture: [bank.md](bank.md)). A reel that answers such a question (`asksOfChange`: "go brown", "turn into",
+"become a frog", "wrinkly", "rust") and shows no change goes back once with the rest of what wastes time, and never
+for that alone twice. A change into the same thing counts for nothing. Of 1,182 titles and questions 14 are of this kind.
+
 ### Ready-made things to ask for
 
 The connector also offers four prompts (`service/prompts.mjs`), which Claude lists in its own
