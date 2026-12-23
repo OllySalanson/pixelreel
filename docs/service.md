@@ -2443,6 +2443,9 @@ Paying by the month for more new reels (`service/till.mjs`), with Stripe, for so
 a switch of its own, `PIXELREEL_TILL=1`, off unless set, and off too (the log says why) unless all it needs is set. Off,
 every page is as it was to the letter (`test/till.test.js`), and no page loads its script. On or off, nothing of Stripe's is
 ever loaded on the website: Pay goes to Stripe's own page, which takes the card, so no card number reaches this service.
+That page is asked for with Stripe's Adaptive Pricing off (`adaptive_pricing`: it offers the price in the visitor's own currency
+with 2 to 4% added) and with no Onelink (`wallet_options`: it was called Link), each said outright every time, so the price on
+our page is the price paid and no switch in Stripe's settings can undo either.
 
 | Setting | What it is |
 | --- | --- |
