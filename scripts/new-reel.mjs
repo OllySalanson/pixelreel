@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Starts a new reel: npm run new my-reel [-- --title "My reel"] [-- --from notes.md]
+// Starts a new reel: npm run new my-reel [-- --title "My reel"] [-- --from notes.md [--long]]
 // Creates reels/<name>/reel.js from the template, or from a Markdown script (see
 // scripts/from-script.mjs), ready to edit and play.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { normalizeReel, REEL_NAME } from '../src/reel.js';
+import { estimateSpeechMs } from '../src/timing.js';
 import { parseScript, reelSource } from './from-script.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,12 +18,22 @@ export function titleFromName(name) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** The longest reel a script makes unasked: a big release's notes, read out whole, came to sixteen minutes. */
+const SCRIPT_MOST_MS = 3 * 60_000;
+
+/** Says so, in place of a reel, when a script is too long to sit through. */
+function checkLength(reel) {
+  const ms = reel.scenes.reduce((sum, scene) => sum + estimateSpeechMs(scene.say), 0);
+  if (ms <= SCRIPT_MOST_MS) return;
+  throw new Error(`Read out, this script is about ${Math.round(ms / 60_000)} minutes long, and nobody watches a reel past three. Cut it to what matters most, or add --long to make it as it is.`);
+}
+
 /**
  * Writes reels/<name>/reel.js under `reelsDir` and returns { file, warnings }. With `script`
  * (the text of a Markdown script, from the file named `from`) the scenes come from it;
- * otherwise from the template. Throws on a bad or taken name.
+ * otherwise from the template. Throws on a bad or taken name, and on a script over three minutes long unless `long`.
  */
-export function createReel(name, { title, reelsDir = join(ROOT, 'reels'), script, from = 'a script' } = {}) {
+export function createReel(name, { title, reelsDir = join(ROOT, 'reels'), script, from = 'a script', long = false } = {}) {
   if (!name) throw new Error('Which reel? Give it a name of lowercase letters, digits and dashes, for example: npm run new my-reel');
   if (!REEL_NAME.test(name)) {
     throw new Error(`"${name}" is not a usable reel name. Use lowercase letters, digits and dashes, for example: npm run new my-reel`);
@@ -33,6 +44,7 @@ export function createReel(name, { title, reelsDir = join(ROOT, 'reels'), script
   if (script !== undefined) {
     const made = parseScript(script, { title });
     normalizeReel(made.reel);   // a script that makes a broken reel says so now, not in the browser
+    if (!long) checkLength(made.reel);
     body = reelSource(made.reel, { from });
     warnings = made.warnings;
   } else {
@@ -66,12 +78,12 @@ export function readScript(from) {
 }
 
 function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { title: { type: 'string' }, from: { type: 'string' } } });
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { title: { type: 'string' }, from: { type: 'string' }, long: { type: 'boolean' } } });
   const name = positionals[0];
   try {
     const script = readScript(values.from);
     const from = values.from === '-' ? 'standard input' : values.from && basename(values.from);
-    const { file, warnings } = createReel(name, { title: values.title, script, from });
+    const { file, warnings } = createReel(name, { title: values.title, script, from, long: values.long });
     for (const w of warnings) console.warn(`Note: ${w}.`);
     const rel = relative(process.cwd(), file);
     console.log(`Made ${rel}

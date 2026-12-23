@@ -2,6 +2,9 @@
 # records the narration with Pocket TTS, checks it, commits it to the default branch, and runs
 # the Pages workflow so the new reel goes live at ?reel=release-<tag>.
 #
+# Notes that would take over three minutes to read out stop it, with an error that says so, and no
+# reel is published: shorten the notes, or add --long to "npm run new" below.
+#
 # To use it, copy this file to .github/workflows/release-reel.yml in your copy of pixelreel
 # (with GitHub Pages turned on, see docs/sharing.md).
 name: Release reel

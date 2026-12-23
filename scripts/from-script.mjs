@@ -2,7 +2,7 @@
 //
 //   # Reel title                the reel's title, and an opening title scene
 //   A line or two of intro.     said over the opening title
-//   ## Scene title              starts a scene (### does too)
+//   ## Scene title              starts a scene (### does too, and so does a line all in **bold**, or one underlined with ---)
 //   The caption, on screen.     the first paragraph is the caption
 //   > What the narrator says.   optional: otherwise the paragraphs are read out
 //   - a bullet list             a list picture (1. 2. 3. for a numbered one)
@@ -10,17 +10,25 @@
 //   ```chat  Name: words ```    a chat picture
 //   ![alt](images/x.png)        an image picture (put the file in the reel's folder)
 //
-// A scene with none of those gets a big title card. Release notes work as they are.
+// A scene with none of those gets a big title card. Release notes work as they are: a list with no heading over it is a
+// scene of its own, and issue numbers, credits and web addresses are left out of the words.
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'shell', 'console', 'terminal', 'powershell', 'ps', 'cmd']);
 
-/** Plain words for the screen and the narrator: no link syntax, URLs, emphasis or "by @someone in" credits. */
+/** What stands in brackets after a change in release notes and says nothing aloud: "(#7441)", "(fix #24526)", "(#20716 by @sam, #20719 by @kim)", a commit or a GHSA number. */
+const REFERENCES = /\s*\((?:(?:fix(?:es)?|closes|by|and|#\d+|[\w.-]+\/[\w.-]+#\d+|GHSA(?:-\w{4}){3}|(?=[a-f]*\d)[0-9a-f]{7,40}|@[\w-]+)(?![\w-])[\s,]*)+\)/gi;
+/** A heading that is only a version, or one with its date: "2.34.2 (2026-05-14)", "v3.1". */
+const VERSION = /^v?\d+(?:\.\d+)+[\s\d()./,-]*$/i;
+
+/** Plain words for the screen and the narrator: no link syntax, URLs, emphasis, issue numbers in brackets, or "by @someone in" credits. */
 export function plainWords(text) {
   return String(text)
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(REFERENCES, '')
     .replace(/\s+by @[\w-]+(?:\s+in\s+\S+)?/g, '')
     .replace(/\s+(?:in|at|see)\s+https?:\/\/\S+/gi, '')
     .replace(/https?:\/\/\S+/g, '')
+    .replace(/(?:\s+(?:PR\s+)?(?:#\d+|GHSA(?:-\w{4}){3}))+\.?$/i, '')   // "... for routers. PR #16990."
     .replace(/(^|\s)@([\w-]+)/g, '$1$2')
     .replace(/(\*\*|__|`)/g, '')
     .replace(/(^|\s)[*_]([^*_]+)[*_](?=\s|[.,!?;:]|$)/g, '$1$2')
@@ -39,16 +47,29 @@ export function parseScript(markdown, { title: given } = {}) {
   const warn = (w) => { if (!warnings.includes(w)) warnings.push(w); };
   const intro = { paras: [], say: [] };
   const scenes = [];
-  let title = null, scene = null, fence = null, para = [];
+  let title = null, scene = null, fence = null, para = [], item = null;   // `item`: the list's last, while the lines under it may still be its own
   const images = {};
 
   const flush = () => {
-    const words = plainWords(para.join(' '));
-    // a label whose link was taken out ("Full Changelog:") says nothing on its own
+    const words = /^[^\w[]*\[[^\]]*\]\([^)]*\)\W*$/.test(para.join(' ')) ? '' : plainWords(para.join(' '));
+    // a label whose link was taken out ("Full Changelog:"), or a line that is only a link, says nothing on its own
     if (words && !words.endsWith(':')) (scene ?? intro).paras.push(words);
     para = [];
   };
+  const start = (words) => {
+    const version = VERSION.test(words);   // numbers say nothing aloud, and nor does a scene of nothing else
+    scene = { title: version ? 'What changed' : words, version, paras: [], say: [], picture: null };
+    scenes.push(scene);
+  };
+  // the first words of a list's item end where the item does: its lines are one, however they were wrapped
+  const endItem = () => {
+    if (item) item.list.items[item.at] = plainWords(item.words);
+    item = null;
+  };
   const picture = (p) => {
+    // a list is never left out: one with no heading over it, or under another picture, is a scene of its own
+    if (p.type === 'list' && !scene) start('What changed');
+    else if (p.type === 'list' && scene.picture && scene.picture !== p) start(scene.title);
     if (!scene) { warn(`a ${p.type} before the first scene was left out`); return false; }
     if (scene.picture && scene.picture !== p) { warn(`scene "${scene.title}" has more than one picture; it shows the first`); return false; }
     scene.picture = p;
@@ -76,15 +97,28 @@ export function parseScript(markdown, { title: given } = {}) {
     }
     const line = raw.trim();
     let m;
+    // a list's item wrapped over lines goes on, further in than its bullet
+    if (item && line && /^\s{2,}/.test(raw) && !/^(?:[-*+>#]|\d+[.)]|```)/.test(line)) { item.words += ` ${line}`; continue; }
+    if (item && line) endItem();
+    // a line underlined is a heading, and a rule by itself says nothing
+    if (/^(?:-{3,}|={3,}|\*{3,}|_{3,})$/.test(line)) {
+      const words = para.length === 1 && /^[-=]/.test(line) ? plainWords(para[0]) : '';
+      if (words) { para = []; start(words); } else flush();
+      continue;
+    }
+    // nor does a line that is only a tag ("<details>")
+    if (/^(?:<\/?[a-z][^>]*>\s*)+$/i.test(line)) { flush(); continue; }
     if ((m = /^```\s*([\w-]*)\s*(.*)$/.exec(line))) { flush(); fence = { lang: m[1].toLowerCase(), info: m[2].trim(), lines: [] }; }
     else if ((m = /^#\s+(.+)$/.exec(line)) && title === null && !scene) { flush(); title = plainWords(m[1]); }
-    else if ((m = /^#{1,3}\s+(.+)$/.exec(line))) { flush(); scene = { title: plainWords(m[1]), paras: [], say: [], picture: null }; scenes.push(scene); }
+    else if ((m = /^#{1,3}\s+(.+)$/.exec(line))) { flush(); start(plainWords(m[1])); }
+    else if (!para.length && (m = /^(?:\*\*|__)([^*_]+)(?:\*\*|__):?$/.exec(line)) && plainWords(m[1])) { flush(); start(plainWords(m[1]).replace(/:$/, '')); }
     else if ((m = /^>\s?(.*)$/.exec(line))) { flush(); (scene ?? intro).say.push(plainWords(m[1])); }
     else if ((m = /^(?:[-*+]|(\d+)[.)])\s+(.+)$/.exec(line))) {
       flush();
       const list = scene?.picture?.type === 'list' ? scene.picture : { type: 'list', items: [] };
       if (picture(list)) {
-        list.items.push(plainWords(m[2]));
+        list.items.push('');
+        item = { list, at: list.items.length - 1, words: m[2] };
         if (m[1]) list.numbered = true;
       }
     } else if ((m = /^!\[([^\]]*)\]\(([^)\s]+)[^)]*\)$/.exec(line))) {
@@ -96,6 +130,7 @@ export function parseScript(markdown, { title: given } = {}) {
     else para.push(line);
   }
   flush();
+  endItem();
   if (fence) endFence(fence);
 
   const out = [];
@@ -110,11 +145,12 @@ export function parseScript(markdown, { title: given } = {}) {
     });
   }
   for (const s of scenes) {
+    if (s.version && !s.picture && !s.paras.length && !s.say.length) continue;
     const told = s.paras.join(' '), items = s.picture?.type === 'list' ? s.picture.items : [];
     out.push({
       title: s.title,
       caption: s.paras[0] || s.title,
-      say: s.say.join(' ') || told || [s.title, ...items].map(sentence).join(' '),
+      say: s.say.join(' ') || [told || s.title, ...items].map(sentence).join(' '),
       picture: s.picture ?? { type: 'big', text: s.title }
     });
   }
