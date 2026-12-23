@@ -295,7 +295,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   10) coins; `meter` (`on`, `to` 0 to 1) a bar that fills; `count` (`on`, `to`, `before?`,
   `after?`) a number that counts up; `mark` (`on`, `with`: `tick`, `cross`, `question`,
   `warning`, `lock`, `clock`, `heart` or `star`) a badge; `pulse` (`on`) rings; `say`
-  (`who`, `text` of four words at most) a speech bubble; `walk` (`who`, `to` a spot); and
+  (`who`, `text` of four words at most) a speech bubble; `walk` (`who`, `to` a spot; what has a front faces the way it goes, and a digit, a sign or
+  money is never turned round); and
   `leave` (`who`).
 - The rest of the moves are events: something happening to a thing, or across the stage, which
   a sign could only stand for. `fall` (`what`, `on?`): many of it fall from the top of the

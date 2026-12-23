@@ -592,6 +592,29 @@ describe('what happens on a stage: the events', () => {
     assert.ok(free.x >= beside.right - 6, `on the side with nothing else up there: ${free.x} from ${beside.right}`);
   });
 
+  it('turns round on the way left only what has a front, and never a digit, a sign or money', () => {
+    // reels-judged F7, 23 Dec 2026: "bring down the last digit", and a 2 from the bank slid across back to front, then flipped
+    const pictures = Object.fromEntries(['number-two', 'sheep', 'letter-e'].map((name) => [name, { rows: bank.get(name).rows, ...(bank.get(name).colours ? { colours: bank.get(name).colours } : {}) }]));
+    const tree = { id: 'tree', is: 'tree', spot: 'far-left' };
+    // what is drawn of the thing itself at time t, wherever it is by then
+    const shape = (thing, moves, t) => {
+      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length > 1 ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
+      const without = new Set(drawnBy([tree]).map((r) => JSON.stringify(r))), its = drawnBy([tree, thing]).filter((r) => !without.has(JSON.stringify(r)));
+      const x = Math.min(...its.map((r) => r.x)), y = Math.min(...its.map((r) => r.y));
+      return JSON.stringify(its.map((r) => ({ ...r, x: r.x - x, y: r.y - y })));
+    };
+    // part of the way there, at a moment when its step has it on the ground
+    const facing = (is, spot, to, more = {}) => {
+      const at = (rest, moves = []) => shape({ id: 'a', is, spot, ...rest }, moves, (6 * Math.PI) / 14), mid = at(more, [{ do: 'walk', who: 'a', to, at: 0.8 }]);
+      assert.notEqual(at({}), at({ flip: true }), `${is} is not the same both ways round`);
+      return mid === at({}) ? 'as drawn' : mid === at({ flip: true }) ? 'turned' : 'neither';
+    };
+    for (const is of ['number-two', 'letter-e', 'money', 'question']) for (const [spot, to] of [['far-right', 'middle'], ['left', 'right']]) assert.equal(facing(is, spot, to), 'as drawn', `${is} to the ${to}`);
+    assert.deepEqual([facing('car', 'far-right', 'middle'), facing('car', 'left', 'right')], ['turned', 'as drawn'], 'the player\'s own car faces right');
+    assert.deepEqual([facing('sheep', 'far-right', 'middle'), facing('sheep', 'left', 'right', { flip: true })], ['as drawn', 'turned'], 'and the bank\'s sheep left, turned round by whoever hands it over to walk right (service/bank.mjs)');
+    assert.equal(facing('sheep', 'far-right', 'middle', { flip: true }), 'as drawn', 'even one that had come from the left');
+  });
+
   it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {
     const p = { type: 'stage', place: 'outside', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'man', spot: 'right' }, { id: 'c', is: 'tall', spot: 'middle' }], moves: [{ do: 'cheer', at: 1 }] };
     const feet = (t, colour) => { const g = fakeContext(); createKit(g).picture(p, t, drawn); return Math.max(...g.rects.filter((r) => r.c === colour).map((r) => r.y + r.h)); };
