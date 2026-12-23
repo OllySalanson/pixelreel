@@ -903,8 +903,11 @@ describe('the website with the front door on', () => {
     assert.match(home, /<html lang="en-GB" data-door="1x00000000000000000000AA">/);
     assert.match(home, /<button type="button" data-open="account" aria-haspopup="dialog"><svg class="px"[^>]*>.*?<\/svg><span>Free account<span class="menu-place account-in">Signed in<\/span><\/span><\/button>/);
     const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
-    for (const words of ['Free account', 'Close', 'Continue with Google', 'Email', 'Send me a link', 'Number from the email', 'Sign in', 'Another email', 'Sign out', 'Close account']) assert.ok(panel.includes(`>${words}<`), words);
+    for (const words of ['Free account', 'Close', 'Continue with Google', 'Email', 'Email me a number', 'Number from the email', 'Sign in', 'Another email', 'Sign out', 'Close account']) assert.ok(panel.includes(`>${words}<`), words);
     assert.doesNotMatch(panel, /<p(?! class="account-(who|says)")/, 'no sentences: labels and buttons only');
+    // free-to-paying F10, 23 Dec 2026: "Send me a link" opened a box for a number, and 10 readers of 12 stopped at it
+    const [asks] = /(?<=<form class="account-form" id="account-email">[\s\S]*?type="submit">)[^<]+/.exec(panel), [next] = /(?<=<label for="account-digits">)[^<]+/.exec(panel);
+    assert.ok(asks.includes('number') && next.startsWith('Number') && !/link/i.test(panel.replace(/ (?:id|class)="[^"]*"/g, '')), `${asks}, then ${next}`);
     assert.match(home, /<div class="mynotes-check" id="mynotes-check" hidden><\/div>/);
     assert.match(home, /<span>No sign-up to start<\/span>/);
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, google: false }, values: { here: 'on' } }), /Continue with Google/);
@@ -1209,11 +1212,11 @@ describe('the website with the front door on', () => {
     }
   });
 
-  // phones hunt F5, 18 Dec 2026: Send me a link pressed with no signal said "That did not work. Try again.", and the
+  // phones hunt F5, 18 Dec 2026: the email's button pressed with no signal said "That did not work. Try again.", and the
   // number "Try again in a minute", where the rest of the site says the visitor is not online
   const offline = () => { throw new TypeError('Failed to fetch'); };
   for (const [why, cloudflare] of [['before the robot check has loaded', false], ['once the robot check has loaded', true]]) {
-    it(`says Send me a link pressed with no signal is for want of a signal, ${why}`, async () => {
+    it(`says Email me a number pressed with no signal is for want of a signal, ${why}`, async () => {
       const page = accountPage(offline, { online: false, cloudflare });
       try {
         startDoor();
@@ -1227,7 +1230,7 @@ describe('the website with the front door on', () => {
     });
   }
 
-  it('says Send me a link is for want of Pixel Reel where the browser has a network but the service cannot be reached', async () => {
+  it('says Email me a number is for want of Pixel Reel where the browser has a network but the service cannot be reached', async () => {
     const page = accountPage(offline, { online: true });
     try {
       startDoor();
@@ -1604,11 +1607,26 @@ describe('sign-in emails while Resend has trouble', () => {
     assert.equal((await post('/account/email', { email: 'dee@example.org' }, from)).status, 200);
   });
 
+  // launch hunt F8, 23 Dec 2026: on a day of 110 sign-ups the last ten were sent to "Continue with Google", which was not on the page
+  it('sends nobody to Google\'s button where there is none, once the day\'s emails have gone', async () => {
+    const { take: takes } = budget, ask = async (from) => said(await post('/account/email', { email: 'late@example.org' }, from));
+    budget.take = async () => null;
+    try {
+      assert.ok(!door.google, 'this one offers no Google');
+      assert.deepEqual(await ask('203.0.113.14'), [422, { error: 'No more sign-in emails today. Come back tomorrow.' }]);
+      door.google = {};
+      assert.deepEqual(await ask('203.0.113.15'), [422, { error: 'No more sign-in emails today. Continue with Google.' }]);
+    } finally {
+      door.google = null;
+      budget.take = takes;
+    }
+  });
+
   it('says when a connection has asked for too many, in words that do not blame the address', async () => {
     const from = '203.0.113.13';
     answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
     for (let i = 0; i < 20; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
-    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: EMAIL_SAYS.fromHere }]);
+    assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Too many sign-in emails from here today. Come back tomorrow.' }]);
     assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
   });
 });

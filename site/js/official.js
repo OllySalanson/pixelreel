@@ -12,6 +12,12 @@ export const OFFICIAL_SAYS = 'The official page:';
 /** What the link to the official page says: "Chest pain, NHS". */
 export const officialName = (page) => `${page.name}, ${page.site}`;
 
+/**
+ * Whether the red line over the reel (`urgent`, as urgentIn in urgent.js gives it) already says to call 999 now, so that who to ring is left out
+ * under it: "Ask a pharmacist, ring 111" beside it would tell somebody there was time. Not where it is only 'unsure', which 111 is right for.
+ */
+export const callsNow = (urgent) => urgent === 'sign' || urgent === 'harm';
+
 /** A number as a phone rings it: "tel:08001111". */
 export const ringHref = (number) => `tel:${number.replace(/\D/g, '')}`;
 

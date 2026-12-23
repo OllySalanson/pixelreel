@@ -491,6 +491,12 @@ Questions about today or lately alone go back to Claude with `--update-env-vars 
 "A question about now, looked up for another writer"), in the same way. Each takes about a cent off the OpenRouter key's limit,
 and while they are on the privacy page names Perplexity, whose search it is.
 
+**To have Claude write first**, and Muse Ember only questions about now and whatever Claude cannot ([service.md](service.md#claude-first)):
+one setting, `--update-env-vars PIXELREEL_FIRST=claude`, with `PIXELREEL_WRITER` and its key left as they are. It
+costs about twice as much a reel, so check the credit on the Claude key first; if that runs out, Muse Ember writes
+by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). Then make the things to
+try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST`.
+
 ### Campaign days
 
 For the days an advert runs, the day's 30 may be raised (docs/service.md, "When the day is

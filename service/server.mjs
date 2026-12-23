@@ -20,7 +20,7 @@ import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
-import { againTitle, called, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
 import { helpOf } from './official.mjs';
@@ -189,6 +189,7 @@ async function handleReel(req, res, id, rest, context) {
     // and one about somebody's health, money, rights or safety: who to ring, the official page, and whether its facts are checked yet
     const help = helpOf(status, reels.draftOf(id));
     if (help) play.help = help;
+    if (status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
@@ -500,7 +501,7 @@ async function handleTry(req, res, context) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      owned: true, from, made, language: source.language, narrator: source.narrator, ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      owned: true, from, made, language: source.language, narrator: source.narrator, cannot: cannotDo(source), ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     notWritten?.();
@@ -716,7 +717,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
   // the web searches it made, for the day book, and whether it is about the day it was made: one that looked up the latest,
   // or could not because the day's searches were used up, is never kept for the next to ask, whatever Claude says of it
-  let searches = 0, dated = false;
+  let searches = 0, dated = false, chosen = null;   // `chosen`: whether Claude chose the pictures its writer was told of (hints.mjs)
   // what a search cost is counted once: Claude's at a cent each, as its reply's cost leaves them out; those looked up here are in the cost told already (`billed`)
   const onSearch = (searched) => { searches += searched.searches; dated ||= searched.searches > 0 || searched.spent; if (!searched.billed) money?.spend(searched.searches * SEARCH_CENTS, { reel: id }); };
   // whoever reads it, the usual narrator unless another was chosen (Reels.reader): Claude is told who, so the narrator never says they are someone else
@@ -726,9 +727,10 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
-      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
+      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
+      onChosen: (so) => { chosen = so; },
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
-      onPadded: (padded) => log(`try: ${id} sent back for time it wastes: ${problemsInShort(padded)}`),
+      onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),
       onAgain: (problems) => log(`try: ${id} written again: ${problemsInShort(problems)}`),   // which checks the writer keeps failing, so what it is told can be mended
       onHandOver: ({ model, why, to }) => {
         log(`try: ${id} handed from ${model} to ${to}: ${why}`);

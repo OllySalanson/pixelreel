@@ -7,7 +7,8 @@ import { everyAddress, helpAsked, helpFor, helpOf, helpWritten, LIST } from '../
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { callsNow, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -133,6 +134,23 @@ describe('who to ring', () => {
     assert.equal(officialName(help.page), `${help.page.name}, NHS`);
     // with nobody to ring, the page is first, where the number would be
     assert.match(helpHtml({ says: null, page: { name: 'A <b>', site: 'GOV.UK', url: 'https://www.gov.uk/a?b=1&c=2' }, unchecked: true }), /^<p class="watch-ring">The official page: <a href="https:\/\/www\.gov\.uk\/a\?b=1&amp;c=2" rel="noopener noreferrer">A &lt;b&gt;, GOV\.UK<\/a>\.<\/p><p class="watch-unchecked">/);
+  });
+});
+
+describe('who to ring, beside the red line that says to call 999 now (urgent.js)', () => {
+  const { known, held } = JSON.parse(readFileSync(new URL('./fixtures/urgent.json', import.meta.url), 'utf8'));
+  const asked = [...Object.values(known), ...Object.values(held)].flat(2);
+
+  it('is left out, so that nothing under "Call 999" sends anybody to a pharmacist', () => {
+    const milder = asked.filter((words) => callsNow(urgentIn(words)) && /pharmacist|\{111\}/.test(says(words)?.says ?? ''));
+    assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
+    const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(page, /if \(callsNow\(urgent\)\) helpBox\?\.querySelector\('\.watch-ring'\)\?\.remove\(\);/, 'taken off the page as it was drawn');
+    assert.match(page, /first = callsNow\(urgent\) \? \[\] : help\.says/, 'and not put back as its reel is written');
+  });
+
+  it('stays where the rules only wonder, or nothing was typed here', () => {
+    assert.deepEqual(['sign', 'harm', 'unsure', null].map(callsNow), [true, true, false, false]);
   });
 });
 

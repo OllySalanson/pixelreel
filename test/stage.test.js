@@ -459,6 +459,16 @@ describe('what happens on a stage: the events', () => {
     assert.ok(!labelled(drawnAt(scene(moves), 3)));
   });
 
+  it('leaves the last thing on the stage there, small, with its label, never an empty place', () => {
+    const a = { id: 'a', is: 'tall', spot: 'middle', label: 'Rocket' }, shrunk = drawnAt(scene([{ do: 'shrink', who: 'a', at: 1 }], [a]), 6);
+    assert.equal(shrunk.n, 6 * 10 * 2 * 2, 'whole letters, each two pixels where it was three');
+    assert.equal(shrunk.box.bottom, still.box.bottom, 'standing where it stood');
+    assert.ok(labelled(shrunk));
+    const both = (first, last) => drawnAt(scene([{ do: first, who: 'b', at: 1 }, { do: last, who: 'a', at: 2 }]), 8).n;
+    assert.ok(both('leave', 'shrink') > 0, 'the last of two that go stays');
+    assert.equal(both('shrink', 'leave'), 0, 'but one that walks off is gone, as its words say');
+  });
+
   it('launches a tall thing straight up on its fire, and a wide one away like a plane, until it is gone', () => {
     const up = [{ do: 'launch', who: 'a', at: 1 }];
     const climbing = drawnAt(scene(up), 2.3);
@@ -607,6 +617,29 @@ describe('what happens on a stage: the events', () => {
     assert.ok(bar.x >= metered.right && bar.y >= 0, `a meter right of a thing at the left: ${bar.x} from ${metered.right}`);
     const beside = drawnOf([{ do: 'meter', on: 'a', to: 0.5, at: 0.5 }], 'middle', [{ id: 'f', is: 'other', spot: 'left', up: true }]), free = beside.g.rects.find((r) => r.c === '#fdf6e3' && r.h === 7 && r.w >= 44);
     assert.ok(free.x >= beside.right - 6, `on the side with nothing else up there: ${free.x} from ${beside.right}`);
+  });
+
+  it('turns round on the way left only what has a front, and never a digit, a sign or money', () => {
+    // reels-judged F7, 23 Dec 2026: "bring down the last digit", and a 2 from the bank slid across back to front, then flipped
+    const pictures = Object.fromEntries(['number-two', 'sheep', 'letter-e'].map((name) => [name, { rows: bank.get(name).rows, ...(bank.get(name).colours ? { colours: bank.get(name).colours } : {}) }]));
+    const tree = { id: 'tree', is: 'tree', spot: 'far-left' };
+    // what is drawn of the thing itself at time t, wherever it is by then
+    const shape = (thing, moves, t) => {
+      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length > 1 ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
+      const without = new Set(drawnBy([tree]).map((r) => JSON.stringify(r))), its = drawnBy([tree, thing]).filter((r) => !without.has(JSON.stringify(r)));
+      const x = Math.min(...its.map((r) => r.x)), y = Math.min(...its.map((r) => r.y));
+      return JSON.stringify(its.map((r) => ({ ...r, x: r.x - x, y: r.y - y })));
+    };
+    // part of the way there, at a moment when its step has it on the ground
+    const facing = (is, spot, to, more = {}) => {
+      const at = (rest, moves = []) => shape({ id: 'a', is, spot, ...rest }, moves, (6 * Math.PI) / 14), mid = at(more, [{ do: 'walk', who: 'a', to, at: 0.8 }]);
+      assert.notEqual(at({}), at({ flip: true }), `${is} is not the same both ways round`);
+      return mid === at({}) ? 'as drawn' : mid === at({ flip: true }) ? 'turned' : 'neither';
+    };
+    for (const is of ['number-two', 'letter-e', 'money', 'question']) for (const [spot, to] of [['far-right', 'middle'], ['left', 'right']]) assert.equal(facing(is, spot, to), 'as drawn', `${is} to the ${to}`);
+    assert.deepEqual([facing('car', 'far-right', 'middle'), facing('car', 'left', 'right')], ['turned', 'as drawn'], 'the player\'s own car faces right');
+    assert.deepEqual([facing('sheep', 'far-right', 'middle'), facing('sheep', 'left', 'right', { flip: true })], ['as drawn', 'turned'], 'and the bank\'s sheep left, turned round by whoever hands it over to walk right (service/bank.mjs)');
+    assert.equal(facing('sheep', 'far-right', 'middle', { flip: true }), 'as drawn', 'even one that had come from the left');
   });
 
   it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {

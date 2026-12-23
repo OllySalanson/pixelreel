@@ -5,14 +5,15 @@
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
-import { OFFICIAL_SAYS, officialName, ringHref, ringParts, UNCHECKED_SAYS } from './official.js';
+import { callsNow, OFFICIAL_SAYS, officialName, ringHref, ringParts, UNCHECKED_SAYS } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
-import { placeHeaders } from './place.js';
+import { currentPlace, placeHeaders } from './place.js';
+import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
@@ -171,6 +172,12 @@ export function startWatching() {
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another])')) offer.remove();
+  // what was asked in this tab sounds like an emergency (urgent.js): 999 over the reel, while it is made and after. What the rules
+  // were not sure of is said only once there will be no reel, as its writer judges that better (sayAbove)
+  let urgent = null;
+  try { urgent = urgentOf(sessionStorage, id); } catch { /* a browser that keeps nothing: the reel says it itself */ }
+  const sayAbove = (unmade) => { if (urgent && (unmade || urgent !== 'unsure')) sayUrgent(document.getElementById('watch-urgent'), urgent, currentPlace()); };
+  sayAbove(false);
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
   const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
@@ -248,6 +255,7 @@ export function startWatching() {
   // its first scene, written, may say it is more urgent than that. Once its facts are checked that line goes, and keeps its
   // room, so nothing under it moves
   const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
+  if (callsNow(urgent)) helpBox?.querySelector('.watch-ring')?.remove();   // the red line says who to ring, and nothing milder is said beside it
   const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
   const officialParts = (page) => {
     const link = linkTo(page.url, officialName(page));
@@ -266,7 +274,7 @@ export function startWatching() {
     }
     const unchecked = helpBox.querySelector('.watch-unchecked');
     if (!help.unchecked) { unchecked?.classList.add('is-done'); return; }
-    const lines = [], first = help.says ? ringParts(help.says).map(({ ring, stop, text }) => (ring ? linkTo(ringHref(ring), ring) : stop ? Object.assign(document.createElement('span'), { className: 'sr-only', textContent: stop }) : text)) : help.page ? officialParts(help.page) : [];
+    const lines = [], first = callsNow(urgent) ? [] : help.says ? ringParts(help.says).map(({ ring, stop, text }) => (ring ? linkTo(ringHref(ring), ring) : stop ? Object.assign(document.createElement('span'), { className: 'sr-only', textContent: stop }) : text)) : help.page ? officialParts(help.page) : [];
     for (const [name, words] of [['watch-ring', first], ['watch-unchecked', [UNCHECKED_SAYS]]]) {
       if (!words.length) continue;
       const line = document.createElement('p');
@@ -492,6 +500,7 @@ export function startWatching() {
         const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ again: id, how: button.dataset.remake }) }), { check });
         if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
+        try { noteUrgent(sessionStorage, answer.id, urgent); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
         location.assign(answer.watch);
@@ -570,6 +579,7 @@ export function startWatching() {
     leadBack(play.follows);
     sayChecked(play.checked);
     sayHelp(play.help);
+    if (maker && play.cannot === 'logo') document.getElementById('watch-logo')?.removeAttribute('hidden');
     speaks(play.language ?? play.reel?.language);
     // if whoever is watching made this reel, their list of reels learns its name; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
@@ -608,6 +618,7 @@ export function startWatching() {
       return;
     }
     if (play.state === 'failed' || play.state === 'gone') {
+      sayAbove(true);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
       nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0 }));
       if (play.state === 'failed') {

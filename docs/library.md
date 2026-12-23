@@ -329,6 +329,10 @@ fighting, a caterpillar turning into a butterfly, a cow eating, tea poured, the 
 player on whatever thing it happens to, so the library's and the bank's pictures all burn,
 break and spin, and the writer names them as it names any move ([scenes.md](scenes.md)).
 
+A thing that shrinks goes away to nothing, unless it is the last on the stage: that one stays, at two pixels to a letter
+as what falls is, with its label (`lastLeft`, 23 Dec 2026). Of 2,120 stages written in tests, 7 were left an empty place
+for the rest of their line, each by its only thing shrinking: a battery losing a little, meat drying, a throat narrowing.
+
 A blind look at one still cannot tell what is happening, so `npm run library -- moves` draws
 each in the uses the bank coverage study found most (`MOVE_LOOKS` in `scripts/library.mjs`: rain,
 snow and leaves falling, a kettle steaming, a firework and a volcano bursting, a plane and a

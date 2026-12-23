@@ -269,6 +269,18 @@ describe('a reel and the bank', () => {
     assert.ok(reelFromData(raw), 'the reel plays, with no bank to hand');
   });
 
+  it('turns an animal or a vehicle that walks to the right to face the way it goes, as the bank draws them facing left', () => {
+    const farm = createBank([{ ...bee(), group: 'animals-air-water' }, { ...jar(), group: 'food-made' }]);
+    const turned = (is, spot, walks, more = {}) => fill(reel(stage([{ id: 'a', is, spot, ...more }], walks.map((to) => ({ do: 'walk', who: 'a', to })))), farm).raw.scenes[0].picture.things[0].flip;
+    assert.equal(turned('bee', 'left', ['right']), true);
+    assert.equal(turned('bee', 'right', ['left']), undefined, 'it faces left already');
+    assert.equal(turned('bee', 'right', ['far-left', 'middle']), true, 'there and back');
+    assert.equal(turned('bee', 'left', []), undefined);
+    assert.equal(turned('bee', 'left', ['right'], { flip: false }), false, 'a reel that says for itself is left alone');
+    assert.equal(turned('honey jar', 'left', ['right']), undefined, 'a jar has no front');
+    assert.equal(turned('car', 'left', ['right']), undefined, 'and the player\'s own car faces right');
+  });
+
   it('gives a thing nobody has a picture of a plain card that says what it is', () => {
     const { raw, found, missing } = fill(reel(stage(
       [{ id: 't', is: 'Tea bags', spot: 'left' }, { id: 'r', is: 'radiator bleed key', spot: 'right', label: 'The key' }, { id: 'w', is: 'north atlantic right whale', spot: 'middle' }],

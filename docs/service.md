@@ -222,7 +222,19 @@ come. Here's what it says..."), and now opens on what the bill says. Where the f
 website writes says what the reel will do ("Here's...", "You want to know", "Let's"), or a question's first sentence is
 a question, its writer is told so and asked once to put it right, whether or not it was looked up: it only needs
 rewording, not pages. Where it is thin too it is put right as it goes deeper, in the same turn. The one mended is taken
-only if it wastes less. The log says `try: <id> sent back for time it wastes`.
+only if it wastes less. The log says `try: <id> sent back for time it wastes, or a day it tells wrong`.
+
+**A date with no year is the next one to come** (`service/dates.mjs`, 23 Dec 2026). A school's note given in December, with
+World Book Day on "Thursday 4th March", came back from Muse Ember ending "But remember, those March and February dates have
+already passed": every writer is told to say plainly which of a paper's days have gone, and was not told what a date with no
+year means. Now it is (`NO_YEAR`), beside what day it is today: with any paper, a photo of one too, and with a question or a
+page that names such a date. It has gone only if it was in the last few weeks, as a bill's has that was due on 3 December,
+or if the paper shows so: it says so itself, or has a full date of its own, which its other dates go by.
+
+And a reel that still says so goes back to its writer once, in the turn above (`goneTooSoon`). It asks nothing of anybody: it
+reads the dates the reel names, and the words it was made from where there are any, and works out the next of each. A weekday
+settles the year, as 4 March is a Thursday in 2027 only. It speaks up only where every day meant is nearer ahead than behind, and
+no year is named anywhere. Of 890 reels made that day, it questioned that one.
 
 **Nor does a question's answer come round again**, and the comparison is not a scene of its own (18 Dec 2026). Of 25
 reels Muse Ember wrote, 15 had a scene starting "It is like..." or "Think of...", nearly always scene 5 or 6, and the
@@ -232,6 +244,13 @@ told inside the step it explains, in words of its own, the example does so, and 
 from its first sentence again after its second scene is sent back with the rest of what wastes time (`padding`).
 Ember also hardly used contractions (14 in 25 reels, against 46 "it is" and "does not"), though the guide asks for
 words said aloud: the website's writer is now told to write as people talk, in contractions, in English.
+
+**A question about a thing that changes is shown one changing** (`stillness` in `service/depth.mjs`, 23 Dec 2026). Fingers
+were said to wrinkle and never did, and a chameleon turned into the chameleon it was. The guide now asks for
+the change in the scene that says why, and for a change of colour by each colour ("green banana" into "brown banana", which the
+bank draws from the one picture: [bank.md](bank.md)). A reel that answers such a question (`asksOfChange`: "go brown", "turn into",
+"become a frog", "wrinkly", "rust") and shows no change goes back once with the rest of what wastes time, and never
+for that alone twice. A change into the same thing counts for nothing. Of 1,182 titles and questions 14 are of this kind.
 
 ### Ready-made things to ask for
 
@@ -859,12 +878,19 @@ was made after this. Each is kept in the reel's status (`taught`, `from`). The e
 it where it fits in the room the reel's words keep, else what it taught with "Your answer:",
 else what it taught, else where it is from, so nothing under the picture moves.
 
+**What it was asked for and cannot do yet is said under the reel**, to whoever made it only (23 Dec 2026). A picture given is read,
+never shown, so a shop that clipped its logo on and typed "Use my logo" had a good reel with no logo and no word of it, and
+pressed again. Where a few words ask for their own logo in the reel (`cannotDo` in `service/try.mjs`, a rule, asking Claude nothing;
+never where they ask about a logo, nor in writing pasted in), its status keeps `cannot: 'logo'`, and its page says "Your logo is not in
+it. Logos cannot go in yet.", the first line under the reel, from the moment it is asked for (`watch.js`).
+
 | Setting | Default | |
 | --- | --- | --- |
 | `PIXELREEL_TRY` | off | `1` switches it on. It also needs a credential for the Claude API, such as `ANTHROPIC_API_KEY`. |
 | `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
+| `PIXELREEL_FIRST` | none | `claude` has Claude write first and the writer `PIXELREEL_WRITER` names only questions about now and what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
 | `PIXELREEL_NOW` | none | `claude` gives every question about today or lately back to Claude, which searches for itself. Unset, it is looked up for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A question about now, looked up for another writer](#a-question-about-now-looked-up-for-another-writer). |
@@ -1017,6 +1043,45 @@ for what it gives up, and keeps who wrote each, its first-scene wait and its cos
 <dir>` takes another folder of topics. The key comes from `PIXELREEL_OPENROUTER_KEY`, or
 `~/.config/openrouter/key` on the machine running it. `npm run ready -- make` makes the things to try
 with the same writers, the key from that file (the live service's is a secret).
+
+### Claude first
+
+`PIXELREEL_FIRST=claude` turns the two round (`first` in `eitherWriter`, `service/writer.mjs`). Unset, as it is
+until somebody sets it, nothing is any different: the same requests, to the byte, to both.
+
+- **Claude Sonnet** writes every reel Muse Ember would have, and those it writes already.
+- **Muse Ember** writes a question about now. Claude is told with the request to answer one with
+  `{"search": true}` (`NOW_FIRST`), for about a third of a US cent, and it is then
+  [looked up for Muse Ember](#a-question-about-now-looked-up-for-another-writer) as ever; where that cannot be done, Claude
+  searches for itself, as before. Two of the 23 December test's three news questions came out better by Claude, but it reads
+  long pages for them at several times the price.
+- **Muse Ember also takes over whatever goes wrong**: the Claude API too busy, out of reach or slow (no first
+  whole scene in 30 seconds), a reply that cannot be read, a reel still wrong once sent back. If Muse Ember cannot
+  write it either, Claude is asked once more. The log says each time (`try: ... handed from claude-sonnet-5-5 to
+  meta/muse-ember-1.1: ...`).
+- **While the Claude API turns the service itself away** (its key refused, no credit left) Muse Ember writes
+  first for ten minutes at a time (`AWAY_MS`), as if this were unset, and the log says so (`try: Claude is away for 10
+  minutes`). The visitor who finds it out has their reel all the same. What only Claude may write, a paper about
+  somebody's health, money or rights and a reel in another language, is turned away then, as it is without this setting.
+- **What Claude read and would not write** is never offered to Muse Ember (`wont` in `TryError`).
+- **A link** is read here for Claude too, and it is given the page's words. Its own page reader costs several times as much, and is
+  used only for a page that cannot be read here.
+- **A paper about health, money or rights**: nobody has said which it is by the time Claude writes it, so Claude says so with the
+  reel (`"careful"`, `CAREFUL_SAID`), and what is made from that reel is held to it as before.
+
+**Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what
+makes it affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's
+own gaps, kept afresh one time in seven, not one in two.
+
+**Why, and what it costs** (23 December 2026). 24 questions were each made into a reel by the site as it was and with Claude writing all but
+the news, and judged without names by models from three makers, by a rule written first: Claude's won 15, the site's 4, and 5 were
+level. Without the judge that is Claude too, 11 to 2. At list prices, with the voice, the fact check and the picture check in it, a reel on
+an ordinary day (4 reels, one in seven of them after more than an hour's quiet) came to 7.9 US cents (6.0p), against 4.1 (3.1p). With its words
+kept for five minutes it would be 9.2 (6.9p). A reel made after the words have lapsed costs about 11 US cents more than one that
+finds them, so many reels each more than an hour from the last would cost far more. The log says which each was (`N newly kept to hand for an hour`).
+
+It is part of the reel maker's print, so once it is set the things to try say they are old, and play as they are until
+`npm run ready -- make` makes them again.
 
 ### A link, read by the service
 
@@ -1529,6 +1594,9 @@ How it is kept safe:
   mended the same way as it is read (`Reels.reel`), for its page, its picture and its video,
   with nothing written: three made on 11 Dec 2026, by a service from before a walk could not end
   where something stands, were ready but would not play once the player held them to that.
+  A scene in it about snow, a storm, rain or night is played in that weather too (`weathered` in
+  `service/bank.mjs`, 23 Dec 2026), and the reel kept stays as it was made. A picture or a video
+  drawn before then keeps the weather it was drawn with.
   Two such mends, as the writer wrote each scene and as the service mended it:
 
   ![Two scenes as the writer wrote them, and as the service mended them](laid-out.png)
@@ -1720,10 +1788,10 @@ allows that).
 
 ## Things to try, kept ready
 
-The home page offers 109 things to try under the box (`TRY_ONE` and `TRY_MORE` in
+The home page offers 93 things to try under the box (`TRY_ONE` and `TRY_MORE` in
 `service/site.mjs`, which says what makes a good one), four at a time, or two on a phone: the
-reels whose pictures show the answer first, the weak last. Eight more are kept ready and not
-offered (`TRY_KEPT`), as their pictures work against their answers.
+reels whose pictures show the answer first, the fair after them. Twenty-four more are kept ready
+and not offered (`TRY_KEPT`), as their pictures work against their answers.
 Pressing one used to cost what anything typed costs: Claude wrote it and Peter recorded it,
 half a minute's wait and a few cents, the same reel for every visitor. Now
 (`service/saved.mjs`):
@@ -1792,8 +1860,8 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   stays in the store but is given to nobody (`Saved.givable`), so the same words typed are written
   afresh, as anything typed is. One whose words are right and whose pictures work against its answer
   goes to `TRY_KEPT`: not offered, but still given to whoever asks it, at no cost. All 117 were
-  watched on 23 Dec 2026, a picture of each scene: 52 good, 41 fair and 24 weak, of which eight went
-  there and the rest are offered last.
+  watched on 23 Dec 2026, a picture of each scene: 52 good, 41 fair and 24 weak, and
+  the weak went there.
 - **Never over and over.** Each run of `npm run ready -- make` makes each thing to try at most
   once, and stops once a call takes the login's week past 90%, or the share `--weekly` names. A day's makings are counted in
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
@@ -2164,7 +2232,10 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
    a sign-in under way for its half hour (`SIGN_IN_KEPT` in `site/js/door.js`, sessionStorage), so a phone that reloads the
    tab left for its mail app opens the panel on the number, or the link's Sign in, again, and "Sent already" asks for the
-   number too. Throwaway addresses
+   number too. Google's sign-in leaves the page, so a photo or document in the box waits in the tab too while its visitor
+   is there, on their own device, and is back in the box, and out of the tab, as the page opens (`keepFileAway`, `fileBack`
+   in `site/js/notes.js`). Where one could not be kept, Make it is not lit for the words that came back without it, and the
+   first press says so again and spends nothing. Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
    domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
    at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the
@@ -2218,7 +2289,8 @@ emails are `days/<YYYY-MM-DD>`. Sign-in emails go through Resend and come first 
 may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails and make 20 accounts a day. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
-line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`).
+line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
+have gone, or a connection's, the panel sends people to Google's button only where there is one, else to come back tomorrow (`noMoreToday`).
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
 as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
@@ -2518,6 +2590,28 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 A job copies its reel out of the store into a folder of its own, runs the same
 `npm run voices` and `npm run video` code as on your machine, and puts the results back.
 
+### What each check did, in the log
+
+Every new reel leaves one line in the service's log as it becomes ready, or its recording fails:
+`checks: <id> pictures=yes facts=no chosen=off voice=yes` (`sayChecks` in `service/reels.mjs`).
+
+| Word | The check |
+| --- | --- |
+| `pictures` | [The critic](#the-critic) looked at its pictures, in time to mend them. |
+| `facts` | [The fact check](#the-fact-check) read its words. |
+| `chosen` | Claude Haiku chose, for its writer, the pictures the bank has that fit it (`service/hints.mjs`). |
+| `voice` | The narrator who was to read it did, not Peter in their place. |
+
+`yes` is worked on this reel. `no` is should have and did not, whatever the reason: refused, late, crashed or out
+of looks for the day. `off` is no such check here, or not for a reel made this way: one made through the connector
+is not fact checked, and Claude chose its pictures itself. A reel whose recording failed says `voice=no` and no
+more. A kept reel read afresh for somebody else says nothing, as it was checked when it was made.
+
+The job that records a reel writes it, not the checks, so a check that fails without a word is seen all the same.
+On 23 December 2026 the critic crashed before it began on most of the day's new reels and left nothing in the log,
+which looked the same as a kept reel being read. Count the noes to know that a check still works: silence is no
+sign that it does.
+
 ## The stage, and switching back
 
 Most pictures Claude makes here are a **stage** (`src/stage.js`): a place, the people and
@@ -2558,7 +2652,9 @@ keep them for an hour; each read starts the time again.
   within five minutes, 35 within the hour, 15 later), which makes the hour the cheaper keep:
   priced over those 103 looks, its words cost 50 cents kept for an hour, 92 kept for five
   minutes, and 143 not kept at all. The writer's 97 calls cost about the same either way (81
-  cents), so it keeps the cheaper default.
+  cents), so it keeps the cheaper default. Where [Claude writes first](#claude-first) it keeps them for an hour:
+  a question then needs no words of its own for searching, so all but a few reels are told the same ones. Those told others
+  (another language, a narrator chosen by name, a search or a page of Claude's own) keep them for five minutes still.
 - **The drawer** has kept them for five minutes since it began (it draws only where
   `PIXELREEL_DRAW=1`).
 - **The picker** keeps for an hour its words and the name of every picture there is, about
@@ -2774,6 +2870,19 @@ reel on hard questions about those; and it left the scams wrong, as the writer h
 - **Keeping it true.** `npm run rules` opens the page of every rule in both lists, and says which has gone or no longer has the words its rule was read from. It costs
   nothing. A rule told after it has changed again is worse than none: run it before changing a list, and now and then.
 
+**An emergency, before any reel.** A writer judges what somebody typed (below), but only where there is a reel to write. So the browser looks at
+the words too (`urgentIn` in `site/js/urgent.js`), by plain rules for the same NHS signs, as somebody stops typing and at the press: before any
+limit, on a full day, a paused site or with no internet, and free. It says to call 999 or go to A&E in the box, and over the reel on its own page,
+with the visitor's own country's number where that is certain. It never stops a reel or puts one off, and the sign-up panel, which covers
+a phone, opens over it only once the same words are pressed again. Nothing typed is kept, sent or counted for it: the reel's page is told only the reel's id and the kind, in the tab's own
+storage. Where somebody is ill or hurt and the rules cannot tell how badly, a gentler line comes only once no reel can be made, as no writer will
+look. The rules are English only.
+
+Words are endless and rules are not. On questions written to be hard and never looked at while the rules were made (`held` in
+`test/fixtures/urgent.json`), they miss about one emergency in four, and one in fifteen counting the gentler line; about 2 harmless questions in
+100 are shown the 999 line. `test/urgent.test.js` holds them to that. To add words, take a sign only from `CALL_999`, and tune on `known`, never
+on `held`.
+
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to
 memory: `CALL_999` in `service/emergency.mjs`, each with the page it came from. A sign goes in only from an NHS page, and one the NHS sends to 111
@@ -2821,6 +2930,10 @@ who to ring over the player, in the place of the line that says what a reel is, 
 "Nobody has checked this reel yet.": there from the first second of the wait, and nothing to press
 before Play. Under the reel is a link to the official page, checked or not. An ordinary question's
 page has neither.
+
+**Under the red line.** Where the words typed already have "Call 999 now" over the reel ("An emergency",
+above), who to ring is left out (`callsNow` in `site/js/official.js`): it may say to ask a pharmacist or
+ring 111, which beside 999 would tell somebody there was time. That nobody has checked the reel stays.
 
 **Where the numbers and pages come from.** A short list kept by hand in `service/official.mjs`, for the
 nations of the United Kingdom, Ireland and the United States, with the emergency number of the other

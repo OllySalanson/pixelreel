@@ -12,7 +12,8 @@ import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE,
 import { shrinkPicture } from './maker.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
-import { placeHeaders } from './place.js';
+import { currentPlace, placeHeaders } from './place.js';
+import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
 /** Where what is in a reel's box is kept (`make` for the home page's). */
@@ -269,6 +270,9 @@ export const readyHref = ({ paused = false, hour = false, busy = false } = {}) =
  */
 const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), { now })}`, '#paused': () => PAUSED_SAYS, '#hour': () => HOUR_SAYS, '#busy': () => BUSY_SAYS };
 
+/** How long somebody has stopped typing before what is in the box is looked at for an emergency (urgent.js); a press looks at once. */
+const URGENT_MS = 900;
+
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
 
@@ -383,6 +387,34 @@ export function keepFileKind(tab, id, kind) {
     if (kind) tab?.setItem(fileKey(id), kind);
     else tab?.removeItem(fileKey(id));
   } catch { /* nowhere to keep it: a reload says nothing of it */ }
+}
+
+/**
+ * Where this tab keeps the file itself, and only while its visitor is away signing in with Google, which leaves the page: the
+ * photo of a letter was gone when they came back, with the words about it still in the box and Make it lit (free-to-paying F11,
+ * 23 Dec 2026). On their own device, in this tab alone, and taken out as the page opens again (fileBack).
+ */
+const awayKey = (id) => `pixelreel-file-away:${id}`;
+
+/** Keeps what is clipped on in reel `id`'s box, { file, type, name }, in this tab until fileBack takes it out. False where it cannot be: a tab holds about 5 MB, which a photo fits and a long PDF does not. */
+export async function keepFileAway(tab, id, { file, type, name = '' }) {
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let letters = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) letters += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    tab.setItem(awayKey(id), JSON.stringify({ type, name, data: btoa(letters) }));
+    return true;
+  } catch { return false; }   // no room, or nowhere to keep it: the page says it was not kept, as it opens again
+}
+
+/** What keepFileAway kept, as it was given, or null; taken out of the tab as it is read. */
+export function fileBack(tab, id) {
+  try {
+    const kept = JSON.parse(tab.getItem(awayKey(id)));
+    tab.removeItem(awayKey(id));
+    if (!kept) return null;
+    return { file: new File([Uint8Array.from(atob(kept.data), (letter) => letter.charCodeAt(0))], kept.name, { type: kept.type }), type: kept.type, name: kept.name };
+  } catch { return null; }
 }
 
 /** What the box says as the page opens without the file that was in it (droppedFile). */
@@ -553,7 +585,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const storage = deviceStorage();
   let tab = null;   // this tab's own storage (sessionStorage): what kind of file is in the box (droppedFile)
   try { tab = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
-  const dropped = droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
+  const cameWith = fileBack(tab, id);   // back from Google, with the photo that was in the box
+  const dropped = cameWith ? null : droppedFile(tab, id);   // read before the box is first drawn, which keeps what it has now
   // where the service has the front door on, a reel made here carries a robot check (door.js): fetched as somebody starts
   // on the box, so it is ready by the press, and shown, under the box, only if Cloudflare wants a press of its own
   const door = startDoor(), check = door?.check(document.getElementById('mynotes-check')) ?? null;
@@ -575,7 +608,20 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   else if (check) addEventListener('load', warmIfGiven, { once: true });
   if (check) for (const near of ['pointerenter', 'focus']) make.addEventListener(near, () => check.warm());
   let followable = false, busy = false;
-  let clipped = null;     // the photo or PDF given with it: { file, type, name, thumb }
+  let clipped = cameWith && { ...cameWith, thumb: null };   // the photo or PDF given with it: { file, type, name, thumb }
+  // An emergency, said over everything else about the reel, and at once: before the service is asked, or whether it can be reached
+  // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
+  // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
+  const urgent = document.getElementById('mynotes-urgent');
+  let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
+  function lookNow() {
+    clearTimeout(looking);
+    looking = null;
+    const kind = urgentIn(box.value);
+    told = kind === 'unsure' && !unmade && !paused ? null : kind;
+    sayUrgent(urgent, told, currentPlace(storage));
+    return kind;
+  }
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
   let listening = null;   // the microphone, while it is on
   let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop
@@ -615,10 +661,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * are in the line, for Make it to make. Not one this screen shows no longer (a phone shows two, a wider screen four).
    */
   // whether one of the things to try is on the screen: those waiting keep their places out of sight (site.css), and all go with the list
+  // the words that came back without their file (dropped), as they were: Make it is not lit for them, and the first press says
+  // so again, for nothing, as a letter's question with no letter spent one of the visitor's reels. The next press is theirs.
+  let bereft = null;
+  const lacksFile = () => bereft !== null && !link && !clipped && box.value === bereft;
   const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && one.textContent.trim() === box.value.trim() && inSight(one)) ?? null : null);
   function settle() {
     const words = Boolean(box.value.trim());
+    // (not while a reel is asked for: the box empties as its page comes, which says the line itself, and it would blink)
+    clearTimeout(looking);
+    if (!words && !busy) lookNow();
+    else looking = setTimeout(() => { if (!busy) lookNow(); }, URGENT_MS);
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
@@ -628,7 +682,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
-    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked()))));
+    make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
     make.classList.toggle('is-empty', !words && !link && !clipped && !paused);
@@ -937,6 +991,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   async function makeFrom(notes, clip = null, how = 'button') {
     busy = true;
     settle();
+    const kind = lookNow();
+    if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     says.textContent = 'One moment.';
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
@@ -957,6 +1013,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, ready: answer.ready });
       rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map((one) => one.textContent));
+      noteUrgent(tab, answer.id, kind);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
       // to one side until its reel is made, to come back if it is not (settleAsked)
       // (and what was put aside for a thing to try, which is the visitor's own: it is in the box when they come back)
@@ -975,14 +1032,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (err?.name === 'AbortError') { busy = false; settle(); return; }   // its X was pressed, which says so
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
+      unmade = true;
+      lookNow();
       if (err.full) offerReady(err.message, err);
       else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
-      if (err.signUp) door?.signUp(err.message, { from: make });
+      // (but not over an emergency, which on a phone it would cover whole, until the same words are pressed again)
+      const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
+      pressedOver = box.value;
+      if (covered) door?.signUp(err.message, { from: make });
       settle();
       // Make it was off while it was busy, so the page itself had the keyboard: it is put back on Make it, ready for the next
       // press, where the panel did not open to take it (access hunt F2, 18 Dec 2026)
-      if (!err.signUp && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
+      if (!covered && (!document.activeElement || document.activeElement === document.body)) make.focus({ preventScroll: true });
     } finally {
       if (sending === stop) sending = null;
     }
@@ -1052,6 +1114,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     await clipping;
     // pressed while it is being said: the last words are written down first, then the reel is made
     if (listening) { stopListening({ thenMake: true }); return; }
+    if (lacksFile()) { says.textContent = droppedSays(dropped); bereft = null; settle(); filer.focus(); return; }
     const notes = given();
     // a link that cannot be read is said so at once, and stays in the line, rather than cost a reel that cannot be made
     const refused = cannotRead(box.value);
@@ -1233,7 +1296,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // a phone turned, or a window made narrower, may put a ticked one out of sight: it is then words in the line like any other
   if (trying && typeof ResizeObserver === 'function') new ResizeObserver(settle).observe(trying);
   // coming back to this page with Back finds the button ready again
-  addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; settle(); } });
+  addEventListener('pageshow', (e) => { if (e.persisted) { busy = false; says.textContent = ''; fileBack(tab, id); settle(); } });   // as it was left, the photo in it too
 
   /**
    * Puts `words` in the box, as if they had been pasted; with `andMake` (something shared from
@@ -1270,7 +1333,24 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   draw();
   grow();
   // the page opened again without the photo or document given here before it reloaded: said, once (dropped)
-  if (dropped) says.textContent = droppedSays(dropped);
+  if (dropped) {
+    says.textContent = droppedSays(dropped);
+    bereft = box.value;
+    settle();
+  }
+  // or with it, back from Google: said as one just added is, for somebody who cannot see it there
+  if (cameWith) {
+    says.textContent = addedSays(fileKindOf(cameWith.type), cameWith.name);
+    if (fileKindOf(cameWith.type) === 'picture') thumbOf(cameWith.file).then((thumb) => { if (clipped?.file === cameWith.file) { clipped.thumb = thumb; draw(); } });
+  }
+  // Google's sign-in leaves the page: what is clipped on waits in this tab until it is back (awayKey)
+  document.getElementById('account-google')?.addEventListener('click', async (e) => {
+    const { href } = e.currentTarget;
+    if (!clipped || e.ctrlKey || e.metaKey || e.shiftKey) return;   // opened in another tab, this one stays as it is
+    e.preventDefault();
+    await keepFileAway(tab, id, clipped);
+    location.assign(href);
+  });
   // While no reel can be made for anyone (the Claude API turned the service away a moment ago: Pause, limits.mjs), the box
   // says so as it comes, before anything is written in it, with Make it not gold: said only once Make it was pressed, it let
   // Mark type and Aisha paste her shop's page for nothing (flow round of 16 Dec 2026). The first to ask after a quiet spell
@@ -1320,6 +1400,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
     offer: offerReady,
     gone() { stopListening(); panel.hidden = true; },
+    /** Puts the link `page` in the box, in place of any link there: the one just asked for. Nothing is made of it until Make it is pressed. */
+    hand(page) { link = page; stepOnce('note_added', { how: 'link' }); draw(); keep(); },
     /** Gives the box the keyboard, in sight. */
     focus() { box.focus(); },
     add,
@@ -1327,6 +1409,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     file: clipOn
   };
 }
+
+/**
+ * The page the browser button hands over, from the address it opened, "#make=<the page's address>" (boxWith in
+ * extension/ask.js), or null: only a link, as anybody can write such an address.
+ */
+export const handedOver = (hash) => (hash.startsWith('#make=') ? loneLink(new URLSearchParams(hash.slice(1)).get('make') ?? '') : null);
 
 /**
  * The box on the home page, for a first reel. Where the service cannot write a reel itself,
@@ -1345,7 +1433,11 @@ export function startMaking() {
   // Said once, as the visitor is sent here: the way to it leaves the address, as a sign-in link's does (door.js). Kept there,
   // the page said "That is all the new reels for today" again whenever it was opened again, from a bookmark, from history or
   // as a browser reopened its tabs the next day, whatever that day held (tabs hunt F7, 18 Dec 2026)
-  const sentHere = location.hash;
+  const sentHere = location.hash, page = handedOver(sentHere);
+  if (page) {
+    try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* the same page is put in the box again if this is opened again */ }
+    notes.hand(page);
+  }
   if (Object.hasOwn(READY_SAYS, sentHere)) {
     try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* it is said again if the page is opened again */ }
     notes.offer(READY_SAYS[sentHere](Date.now()), { paused: sentHere === PAUSED_HREF.slice(1), hour: sentHere === HOUR_HREF.slice(1) });

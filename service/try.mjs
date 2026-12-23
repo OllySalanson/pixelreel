@@ -27,15 +27,17 @@ export class TryError extends Error {
    * through Pixel Reel's own doing, not the visitor's (today's web searches used up), so it is given back to the visitor as `free`
    * is, but the day's limit keeps it, as what it cost was paid. `unread`: a page they gave would not open, or had nothing in it, so
    * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
-   * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it.
+   * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it. `wont`: its writer read what was asked, and
+   * would not, or could not, make a reel of it: its answer, not a slip.
    */
-  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false } = {}) {
+  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false } = {}) {
     super(message);
     this.free = free;
     this.ours = ours;
     this.unread = unread;
     this.paused = paused;
     this.final = final;
+    this.wont = wont;
   }
 }
 
@@ -367,6 +369,19 @@ export function whereOf(headers = {}) {
   if (isPlace(asked)) return { place: asked, zone };
   const languages = String(headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean).slice(0, 8);
   return { place: guessPlace({ zone, languages }), zone };
+}
+
+const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|with|want|like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this|their)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b/i;
+const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|did|should)\b|\bhow\s+to\b/i;
+
+/**
+ * What the notes of `source` ask for that no reel can do yet, for its page to say to whoever made it: 'logo', their own logo in it,
+ * or null. A picture is read and never shown, so a shop's reel came back with no logo and no word of it, and its owner pressed again,
+ * spending another of their reels (free-to-paying F8, 23 Dec 2026). Never of what is said about a logo ("why is the logo an apple"), nor of writing pasted in.
+ */
+export function cannotDo(source) {
+  const asked = (source.notes ?? []).filter((note) => fewWords(note)).flatMap((note) => note.split(/(?<=[.?!])\s+|\n/));
+  return asked.some((words) => LOGO.test(words) && !ASKS_ABOUT.test(words)) ? 'logo' : null;
 }
 
 /** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
