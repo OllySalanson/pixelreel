@@ -4,7 +4,8 @@
 // the pointer or the keyboard to reach the button it sits in. With data-whole it is the whole
 // reel, a scene after another, each as long as it is read (with no sound: there is none here),
 // played once through when first seen, once the page has loaded, and again while the pointer or
-// the keyboard is on it; at rest it holds the finished picture of data-scene. When calm, all hold still.
+// the keyboard is on it; at rest it holds the finished picture of data-scene. With data-trailer too, it is a couple of
+// seconds of every scene rather than the whole of each. When calm, all hold still.
 import { calm, onComfortChange } from './calm.js';
 import { fitCanvas } from './player.js';
 import { lengthWords, loadReel, posterName } from './reels.js';
@@ -14,6 +15,8 @@ const FRAME_MS = 50;
 const HOLD_MS = 1600;   // how long a looping picture rests, finished, before starting again
 const BEAT_MS = 400;    // how long a picture shows its place alone before the first thing in it appears
 const LOOK_MS = 3000;   // how far into a scene to look for that
+const TRAILER_MS = 2400;    // how long a trailer shows each scene
+const TRAILER_PACE = 1.8;   // and how much quicker it moves than when it is read
 
 /**
  * How long a scene opens on its place alone, in ms, before the first thing in it appears. A scene
@@ -53,9 +56,10 @@ function leadOf(shot) {
 function makeShot(canvas) {
   const shot = {
     canvas, g: canvas.getContext('2d'), scene: null, span: 0, lead: 0, from: null, visible: false, over: false, rested: false,
-    loop: 'loop' in canvas.dataset, hover: 'hover' in canvas.dataset, whole: 'whole' in canvas.dataset,
+    loop: 'loop' in canvas.dataset, hover: 'hover' in canvas.dataset, whole: 'whole' in canvas.dataset, trailer: 'trailer' in canvas.dataset,
     // a whole reel's: its scenes and how long each is read, the one it rests on, and whether it is on its first time through
-    scenes: [], spans: [], total: 0, still: 0, first: false
+    scenes: [], spans: [], total: 0, still: 0, first: false,
+    durations: [], leads: null   // a trailer's: how long each scene is when read, and how far into each it starts
   };
   shot.px = createKit(shot.g);
   return shot;
@@ -93,14 +97,33 @@ export function sceneAt(spans, ms) {
   return { i: 0, ms: 0 };
 }
 
+/**
+ * A whole reel's trailer, as what makeShot keeps of it: every scene for a couple of seconds, from the first thing in it to
+ * move (`leadOf({ scene, span })`), a little quicker than it is read, so that the first seconds of a page show a cartoon
+ * and not one still picture. A reel that opens on a title of words alone starts after it, as the poster's name says it.
+ */
+export function trailerOf({ scenes, durations, still, opens }, leadOf) {
+  const from = opens === 'title' && scenes.length > 1 ? 1 : 0;
+  const shown = scenes.slice(from), lengths = durations.slice(from);
+  return {
+    scenes: shown, durations: lengths, still: Math.max(0, still - from),
+    leads: shown.map((scene, i) => leadOf({ scene, span: lengths[i] })),
+    spans: shown.map(() => TRAILER_MS), total: TRAILER_MS * shown.length
+  };
+}
+
+/** Turns a whole reel's shot to the scene it is on `at` ms into it, and says how far into that scene it is; null, `at` rest. */
+function turnTo(shot, at) {
+  const { i, ms } = at === null ? { i: shot.still, ms: null } : sceneAt(shot.spans, at);
+  if (!shot.scenes.length) return ms;
+  shot.scene = shot.scenes[i];
+  shot.span = shot.leads ? shot.durations[i] : shot.spans[i];
+  return ms === null || !shot.leads ? ms : Math.min(shot.span, shot.leads[i] + ms * TRAILER_PACE);
+}
+
 /** Where the shot is in its scene now, in ms, or null if it is holding its finished picture. */
 function clock(shot, now) {
-  if (shot.whole) {
-    const at = wholeClock(shot, now, calm());
-    const { i, ms } = at === null ? { i: shot.still, ms: null } : sceneAt(shot.spans, at);
-    if (shot.scenes.length) { shot.scene = shot.scenes[i]; shot.span = shot.spans[i]; }
-    return ms;
-  }
+  if (shot.whole) return turnTo(shot, wholeClock(shot, now, calm()));
   if (calm() || shot.from === null) return null;
   const { lead } = shot, at = now - shot.from;
   if (shot.loop) return Math.min(shot.span, lead + at % (shot.span - lead + HOLD_MS));
@@ -125,14 +148,7 @@ export function startShots(scope = document) {
   // picture in it, which a sheet of paper should not be given an empty frame for). A whole reel's, drawn again while it
   // plays (its size changed), is where it has got to, and otherwise, or `finished` (on paper), the scene it rests on
   const rest = (shot, finished = false) => {
-    let ms = null;
-    if (shot.whole && shot.scenes.length) {
-      const at = finished ? null : wholeClock(shot, performance.now(), calm());
-      const now = at === null ? { i: shot.still, ms: null } : sceneAt(shot.spans, at);
-      shot.scene = shot.scenes[now.i];
-      shot.span = shot.spans[now.i];
-      ms = now.ms;
-    }
+    const ms = shot.whole ? turnTo(shot, finished ? null : wholeClock(shot, performance.now(), calm())) : null;
     fitCanvas(shot.canvas); draw(shot, ms ?? shot.span, ms === null); shot.rested = true; if (shot.scene) shot.canvas.dataset.drawn = '';
   };
   const tick = () => {
@@ -160,14 +176,15 @@ export function startShots(scope = document) {
       if (!shot.visible) continue;
       if (!shot.scene && !shot.asked) {
         shot.asked = true;
-        (shot.whole ? loaded() : Promise.resolve()).then(() => loadReel(shot.canvas.dataset.reel)).then(({ reel, durations, line }) => {
+        (shot.whole ? loaded() : Promise.resolve()).then(() => loadReel(shot.canvas.dataset.reel)).then(({ reel, durations, line, opens }) => {
           const i = Math.max(0, Math.min(reel.scenes.length - 1, (Number(shot.canvas.dataset.scene) || 1) - 1));
           shot.scene = reel.scenes[i];
           shot.span = durations[i];
           if (shot.whole) {
             // the reel from its start, on the player's clock (each scene as long as it is read, and the pause after it), so
-            // it lasts as long as it says it does; no scene of it is passed over
+            // it lasts as long as it says it does; no scene of it is passed over, unless as a trailer (trailerOf)
             Object.assign(shot, { scenes: reel.scenes, spans: line.spans, total: line.total, still: i, first: true, from: performance.now() });
+            if (shot.trailer) Object.assign(shot, trailerOf({ scenes: reel.scenes, durations, still: i, opens }, leadOf));
           } else {
             shot.lead = leadOf(shot);
             if (!shot.hover) shot.from = performance.now();

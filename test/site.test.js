@@ -31,7 +31,7 @@ import { unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
-import { leadIn, sceneAt, wholeClock } from '../site/js/shots.js';
+import { leadIn, sceneAt, trailerOf, wholeClock } from '../site/js/shots.js';
 import { keptSays } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
@@ -103,7 +103,7 @@ describe('putting a page together', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
     for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="${path}">`), path);
-    assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
+    assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/supermarkets\/reel\.json">/, 'the reel on the first screen');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
 
@@ -611,8 +611,8 @@ describe('the site\'s own pictures', () => {
 describe('a page for each example reel', () => {
   const title = (name) => JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).title;
 
-  it('shows the six examples on the home page, each named by its reel and opening it over the page', () => {
-    assert.equal(EXAMPLES.length, 6);
+  it('shows the seven examples on the home page, each named by its reel and opening it over the page', () => {
+    assert.equal(EXAMPLES.length, 7);
     for (const { name, scene, kind } of EXAMPLES) {
       const poster = new RegExp(`<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing" aria-label="([^"]*)">\\s*<canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover [^>]*></canvas>\\s*<span class="poster-title">([^<]*)</span>\\s*<span class="poster-meta"><span class="poster-kind">${kind}</span>`);
       const [, called, words] = poster.exec(html.home) ?? [];
@@ -687,7 +687,7 @@ describe('making a reel starts on the home page', () => {
 
   it('is the box, alone at the top of the home page under its words, as in a chat', () => {
     // the site flow report's Direction A, chosen on 11 December 2026: the box is the first screen
-    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Watch it\. <span>Don't read it\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
+    assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Ask anything\. <span>Watch the answer\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
@@ -1026,16 +1026,18 @@ describe('making a reel starts on the home page', () => {
   it('has a reel playing quietly beside the box on a computer, and over it on a phone, which plays with its sound when pressed', () => {
     // the first screen was the box alone, and all three markers of the flow round said it showed no reel (15 Dec 2026); a
     // small example was chosen beside it on a computer, playing with no sound, and the box alone on a phone; then, as a fresh
-    // marker gave a phone's first screen 3 of 5, the same example over the box on a phone too, smaller (16 Dec 2026)
+    // marker gave a phone's first screen 3 of 5, the same example over the box on a phone too, smaller (16 Dec 2026); then as wide as the box on both, moving as a
+    // trailer, and one about everybody's shopping in place of the pension letter, which strangers took for old people's
+    // (23 Dec 2026)
     const peek = /<div class="hero-peek">([\s\S]*?)<\/div>/.exec(html.home)?.[1] ?? '';
-    assert.match(peek, /^\s*<button class="poster" type="button" data-reel="pension-letter" aria-label="Your pension letter, in plain words\. An example, About a minute">/, 'a button the theatre plays with its sound, named as any poster is');
+    assert.match(peek, /^\s*<button class="poster" type="button" data-reel="supermarkets" aria-label="How supermarkets sell more\. An example, About a minute">/, 'a button the theatre plays with its sound, named as any poster is');
     // saying it is an example where a poster says its kind, in the title's cream: a fresh marker took Your pension letter for
     // their own, and the kind, A letter, in teal, for a link (16 Dec 2026)
-    assert.match(peek, /<span class="poster-meta"><span class="poster-kind">An example<\/span><span data-length="pension-letter">About a minute<\/span><\/span>/);
-    assert.match(peek, /<canvas class="shot" data-reel="pension-letter" data-scene="\d+" data-whole data-hover width="960" height="540" aria-hidden="true"><\/canvas>/, 'its picture the whole reel, once through, and again under the pointer');
+    assert.match(peek, /<span class="poster-meta"><span class="poster-kind">An example<\/span><span data-length="supermarkets">About a minute<\/span><\/span>/);
+    assert.match(peek, /<canvas class="shot" data-reel="supermarkets" data-scene="\d+" data-whole data-trailer data-hover width="960" height="540" aria-hidden="true"><\/canvas>/, 'its picture a trailer of the whole reel, once through, and again under the pointer');
     assert.ok(html.home.indexOf('class="hero-peek"') > html.home.indexOf('<aside class="mynotes"') && html.home.indexOf('class="hero-peek"') < html.home.indexOf('</section>'), 'in the first screen, after the box for a screen reader and the keyboard');
-    assert.ok(EXAMPLES.some((reel) => reel.name === 'pension-letter'), 'an example the site has, so it costs nothing and its reel is already asked for');
-    assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/);
+    assert.ok(EXAMPLES.some((reel) => reel.name === 'supermarkets'), 'an example the site has, so it costs nothing and its reel is already asked for');
+    assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/supermarkets\/reel\.json">/);
     for (const name of pages.filter((page) => page !== 'home')) assert.doesNotMatch(html[name], /hero-peek/, name);
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     // measured in the reader's letters, as a container's rem is Easier reading's size: at 1280 with the biggest, the box lost
@@ -1043,13 +1045,17 @@ describe('making a reel starts on the home page', () => {
     assert.match(css, /\n\.hero \{ container: hero \/ inline-size; \}\n\.hero-peek \{ display: none; \}\n@container hero \(min-width: 72rem\) \{\n {2}\.hero-in:has\(> \.hero-peek\) \{ grid-template-columns: minmax\(0, 46rem\) minmax\(15rem, 1fr\);/, 'beside the box only where the box keeps its own width');
     assert.match(css, /\n {2}\.hero-in > \.hero-peek \{ display: block; grid-column: 2; grid-row: 2; align-self: start;/, 'at the box\'s top');
     assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ grid-row: 3; \}/, 'beside the box when the way to someone\'s newest reel is over it');
-    // its Play a button's height, bigger than a poster's in a grid: a fresh marker found it small (16 Dec 2026)
-    assert.match(css, /\n {2}\.hero-peek \.poster:has\(> \.shot\[data-reel\]\) \{ --play: 2\.75rem; \}\n {2}\.hero-peek \.poster-kind \{ color: var\(--cream\); \}/);
-    // where the box is alone in its column, over it: after the words, before the box, a low card with its picture at the left,
-    // so the box and Make it stay on a phone's first screen; not over the way to someone's newest reel, nor on a phone 320
-    // wide or with bigger letters on one, where it pushed Make it under the first screen
+    // where the box is alone in its column, over it: after the words, before the box; not over the way to someone's newest
+    // reel, nor on a phone 320 wide or with bigger letters on one, where it pushed Make it under the first screen
     assert.match(css, /\n@container hero not \(min-width: 72rem\) \{\n {2}\.hero-in > :first-child \{ order: -2; \}[^\n]*\n {2}\.hero-in > \.hero-peek \{ display: block; order: -1;/);
-    assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ display: none; \}\n {2}\.hero-peek \.poster \{ [^}]*display: grid; grid-template-columns: minmax\(0, 40%\) minmax\(0, 1fr\);/);
+    assert.match(css, /\n {2}\.hero-in:has\(> \.make-newest\) > \.hero-peek \{ display: none; \}\n\}/);
+    // the picture is the whole poster, its name, An example, its length and Play on a band across its top: with Play in the
+    // picture's corner it covered the last thing in every row, and under it the name fell off a laptop's first screen
+    assert.match(css, /\n\.hero-peek \.poster > \.poster-title \{ position: absolute; inset: 0 0 auto; height: var\(--band\);/);
+    assert.match(css, /\n\.hero-peek \.poster:has\(> \.shot\[data-reel\]\)::before, \.hero-peek \.poster:has\(> \.shot\[data-reel\]\)::after \{ z-index: 1; bottom: auto; \}/, 'Play on the band, not under it');
+    assert.match(css, /\n\.hero-peek \.poster-kind \{ color: var\(--cream\); \}/);
+    // on a phone it loses some of its top, never its foot, where everything in it stands
+    assert.match(css, /\n@container hero not \(min-width: 30rem\) \{[^@]*?\.shot \{ aspect-ratio: 2 \/ 1; object-fit: cover; object-position: 50% 100%; \}/);
     assert.match(css, /\n@container hero not \(min-width: 22rem\) \{ \.hero-in > \.hero-peek \{ display: none; \} \}\n/);
   });
 });
@@ -1905,7 +1911,7 @@ describe('a heading of two sentences', () => {
     const two = headings.filter(([, inner]) => /[.?!] [A-Z]/.test(inner.replace(/<[^>]+>/g, '')));
     assert.ok(two.length >= 4, two.map(([file, inner]) => `${file}: ${inner}`).join('\n'));
     for (const [file, inner] of two) {
-      if (file === 'home.html' && inner.startsWith('Watch it. <span>')) continue;   // the top's, whose second sentence has a line of its own
+      if (file === 'home.html' && inner.startsWith('Ask anything. <span>')) continue;   // the top's, whose second sentence has a line of its own
       assert.match(inner, /^<span class="whole">[^<]+<\/span> <span class="whole">[^<]+<\/span>$/, `${file}: ${inner}`);
     }
     // and the questions and the short words on the cards are set as two halves, not "Can someone else read / it?"
@@ -3583,8 +3589,32 @@ describe('a picture on a page', () => {
     assert.deepEqual(sceneAt([5000, 7000, 6000], 99000), { i: 2, ms: 6000 }, 'past its end, the last at its end');
     const shots = readFileSync(root('site/js/shots.js'), 'utf8');
     assert.match(shots, /Object\.assign\(shot, \{ scenes: reel\.scenes, spans: line\.spans, total: line\.total, still: i, first: true, from: performance\.now\(\) \}\);/, 'each scene as long as the player gives it');
+    assert.match(shots, /if \(shot\.trailer\) Object\.assign\(shot, trailerOf\(\{ scenes: reel\.scenes, durations, still: i, opens \}, leadOf\)\);/);
     assert.match(shots, /\(shot\.whole \? loaded\(\) : Promise\.resolve\(\)\)\.then\(\(\) => loadReel/, 'not until the page has loaded, so the first screen comes no later');
     assert.doesNotMatch(shots, /Audio|\.play\(\)/, 'and never a sound');
+  });
+});
+
+describe('the trailer on the first screen', () => {
+  // the picture on the home page's first screen hardly moved in the eight seconds somebody gives it: an empty night, a
+  // letter for six seconds, an empty night again (23 Dec 2026)
+  const scenes = ['title', 'door', 'milk', 'eye'], durations = [3000, 6000, 7000, 8000], leadOf = ({ scene, span }) => (scene === 'milk' ? 900 : span / 100);
+
+  it('shows every scene for the same couple of seconds, from the first thing in it to move', () => {
+    const it = trailerOf({ scenes, durations, still: 1, opens: 'card' }, leadOf);
+    assert.deepEqual(it.scenes, scenes);
+    assert.deepEqual(it.leads, [30, 60, 900, 80]);
+    assert.equal(new Set(it.spans).size, 1);
+    assert.equal(it.total, it.spans.reduce((sum, ms) => sum + ms, 0));
+    assert.ok(it.total / scenes.length * 3 <= 8000, 'three pictures in the first eight seconds');
+    assert.equal(it.still, 1, 'and it rests on the scene the poster names');
+  });
+
+  it('passes over a title of words alone, which the poster\'s own name says', () => {
+    const it = trailerOf({ scenes, durations, still: 1, opens: 'title' }, leadOf);
+    assert.deepEqual([it.scenes, it.durations, it.still], [scenes.slice(1), durations.slice(1), 0]);
+    assert.equal(trailerOf({ scenes, durations, still: 0, opens: 'title' }, leadOf).still, 0, 'never before its first');
+    assert.deepEqual(trailerOf({ scenes: ['title'], durations: [3000], still: 0, opens: 'title' }, leadOf).scenes, ['title'], 'unless that is all there is');
   });
 });
 

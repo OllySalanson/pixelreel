@@ -28,6 +28,7 @@ const UNLISTED_PAGES = new Set(['/offline']);
 /** The example reels on the home page, in order: the scene each one's poster shows, and what kind of thing it explains. */
 export const EXAMPLES = [
   { name: 'gas-meter', scene: 3, kind: 'A chore' },
+  { name: 'supermarkets', scene: 2, kind: 'A secret' },
   { name: 'pension-letter', scene: 2, kind: 'A letter' },
   { name: 'volcano', scene: 4, kind: 'Homework' },
   { name: 'cup-of-tea', scene: 2, kind: 'Important' },
@@ -1033,11 +1034,11 @@ export function postersHtml({ links = false, except = null } = {}) {
 
 /**
  * {{peek:name}}: on a computer, beside the box at the top of the home page, example `name` as a poster whose picture plays
- * the whole reel through once, with no sound, so that the first screen shows what comes back (all three markers of the
+ * the reel through once as a trailer (a couple of seconds of every scene, shots.js), with no sound, so that the first screen
+ * shows what comes back (all three markers of the
  * flow round marked the first screen down for showing no reel, 15 Dec 2026). Pressed, it plays over the page with its
- * sound, as any poster does (theatre.js). It is a reel made already, so playing it costs nothing, and the reel to watch
- * first, which the page asks for anyway. Where the box is alone in its column (a phone), it is over the box, smaller, as
- * chosen (16 Dec 2026), but for a phone 320 wide or bigger letters on one, which keep the box alone and never draw it (site.css).
+ * sound, as any poster does (theatre.js). It is a reel made already, so playing it costs nothing. Where the
+ * box is alone in its column (a phone), it is over the box, as wide as the box is (23 Dec 2026), but for a phone 320 wide or bigger letters on one, which keep the box alone and never draw it (site.css).
  */
 export function peekHtml(name) {
   // it says it is an example where a poster says what kind of reel it is: a fresh marker took "Your pension letter" for
@@ -1045,7 +1046,7 @@ export function peekHtml(name) {
   const { scene } = EXAMPLES.find((reel) => reel.name === name), title = reelTitle(name), kind = 'An example';
   return `<div class="hero-peek">
       <button class="poster" type="button" data-reel="${name}" aria-label="${escapeHtml(posterName(title, kind, 'About a minute'))}">
-        <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-whole data-hover width="960" height="540" aria-hidden="true"></canvas>
+        <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-whole data-trailer data-hover width="960" height="540" aria-hidden="true"></canvas>
         <span class="poster-title">${escapeHtml(title)}</span>
         <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
       </button>
