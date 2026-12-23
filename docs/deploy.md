@@ -31,9 +31,18 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   `after the copy before stopped:` in the log). Picked up at once, a reel the old copy was still
   writing failed under it, its visitor's go kept, and one it was recording was recorded twice
   (bug hunt, 18 Dec 2026). The old copy starts no more jobs, finishes the one in hand, and waits up
-  to 8 seconds for the reels being written; any still not written fail, with their visitors told
-  to make them again and given their go back (`stopping: ... still being written failed`). After a
-  crash, with no old copy, what it was making waits those 30 seconds too. It finds what was left
+  to 4 seconds for the reels being written.
+- **A reel still being written then goes to the new copy**, which writes it from the start under the
+  same id (`service/handover.mjs`, 23 Dec 2026): the page waiting on it still says "Writing it", and is
+  told nothing. In the log, the old copy says `stopping: ... handed to the copy that takes over`, and
+  the new one `try: <id> taken over from the copy that is stopping`. What was asked goes in one request to the
+  site's own address (`PIXELREEL_URL`), signed with the reel store's secret (`PIXELREEL_S3_SECRET`), and is
+  never put in the store or the log, as it may be somebody's photo or letter. It costs the writing begun
+  by the old copy, a few pence at most. The visitor's go is counted once.
+- One that nobody takes within 4.5 seconds fails, with its visitor told to make it again and given their go
+  back (`stopping: ... still being written failed`). So do those where the store is a folder, not a bucket;
+  where that release changes `PIXELREEL_S3_SECRET`; or where the new copy is of a build from before 23 Dec 2026.
+- After a crash, with no old copy, what it was making waits those 30 seconds too. It finds what was left
   by the marks under `making/` in the store, one for each reel not finished (`MAKING` in
   `service/reels.mjs`), never by reading every reel: that took 43 ms a reel kept, 21 minutes at
   30,000 (scale hunt, 18 Dec 2026). The first start of a build with the marks reads every reel

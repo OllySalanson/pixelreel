@@ -52,9 +52,12 @@
 // up unless PIXELREEL_PLANS says others, the big one with an ending of its payer's own, and the day's stop £20. Its /month
 // ends the month of everybody who pays, and asks their cards for the next. PIXELREEL_FLOW_TILL=stripe asks Stripe itself, with
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
+// `kill -USR2 <its pid>` (said as it opens) is a release, as Cloud Run makes one: a new copy of the service answers from then on,
+// and the old one is told to stop, with whatever it was writing to hand over (service/handover.mjs).
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
@@ -63,6 +66,7 @@ import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit, UNHEARD_PER_HOUR } fr
 import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
+import { Handover } from '../service/handover.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Hearing } from '../service/hear.mjs';
 
@@ -211,12 +215,13 @@ const picture = (raw) => {
   return drawn.get(key);
 };
 
-const reels = new Reels({
+const reelsHere = () => new Reels({
   store: new DiskStore(data), record, log, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
   languages: listed('PIXELREEL_LANGUAGES', [])
 });
+const reels = reelsHere();
 const limits = {
   reels: new RateLimit({ perHour: 1000, perDay: 10000 }),
   videos: new RateLimit({ perHour: 1000, perDay: 10000 }),
@@ -231,7 +236,19 @@ const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } :
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
 let companies = null;   // the page the companies to sign in with stand in on (frontDoor)
 const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
-const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
+const handover = new Handover({ secret: 'the flow stand\'s own', url: baseUrl });
+const serviceOf = (made) => createService({ reels: made, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, handover, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
+let copy = { reels, service: serviceOf(reels) };   // the one that answers
+const server = createServer((req, res) => copy.service.emit('request', req, res));
+process.on('SIGUSR2', async () => {
+  const old = copy, next = reelsHere();
+  copy = { reels: next, service: serviceOf(next) };
+  log('a release: a new copy answers, and the old one is told to stop');
+  next.wake().catch((err) => log(`what the old copy left could not be picked up: ${err.stack ?? err}`));
+  const jobs = old.reels.stop(), cut = await old.service.finish(4_000, 4_500);
+  await jobs;
+  log(`the old copy has stopped${cut ? `, and ${cut} still being written failed` : ''}`);
+});
 // the things to try, made before the stand opens (about 20 seconds, for all of them) and without its waits, so that a press of one plays at once: by the
 // stand-in writer, as npm run ready makes live's on a Claude Code login (keptReady), never by the service itself
 const readied = process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1');
@@ -242,7 +259,7 @@ if (readied !== '0') {
   hurry = false;
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }
-server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
+server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data}; pid ${process.pid})`));
 const stop = async () => { server.close(); companies?.close(); door?.till?.pages?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
@@ -256,7 +273,6 @@ async function frontDoor() {
   const { TURNSTILE_TEST } = await import('../service/robot.mjs');
   const { GOOGLE_UNCHECKED } = await import('../service/google.mjs');
   const { COMPANIES, WayError } = await import('../service/ways.mjs');
-  const { createServer } = await import('node:http');
   const key = { asks: TURNSTILE_TEST.asks, blocks: TURNSTILE_TEST.blocks }[process.env.PIXELREEL_FLOW_DOOR_KEY] ?? TURNSTILE_TEST.passesUnseen;
   const settings = doorSettings({
     PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...(process.env.PIXELREEL_FLOW_TILL ? { PIXELREEL_STOP: '20', PIXELREEL_REELS_PLAN_FREE: '2/month' } : {}), ...process.env,
