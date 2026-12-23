@@ -1926,6 +1926,45 @@ describe('a new reel through the front door', () => {
     assert.ok(logged.some((line) => line.startsWith('money: STOP:')));
   });
 
+  it('lets a paying member make every reel their plan promises in one sitting', async () => {
+    // free to paying F1, 23 Dec 2026: signed in with 95 of the month's 100 left, told "No more reels just now" after five in an hour
+    const own = new MemoryDb(), purse = new Money({ stop: 5000, pot: 1000, db: own, now: () => now });
+    const plans = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_REELS_PLAN_FREE: '40/month', PIXELREEL_REELS_PLAN_MORE: '7/month' });
+    const entry = new Door({ settings: plans, db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google, now: () => now });
+    const tries = new RateLimit({ perHour: 5, perDay: 20, now: () => now });
+    const till = createService({ reels, baseUrl: BASE, limits: { tries }, writer: async () => tea, trustProxy: true, door: entry, money: purse });
+    await new Promise((ok) => till.listen(0, '127.0.0.1', ok));
+    try {
+      const signedIn = async (name, plan) => {
+        const { id } = await entry.accounts.signIn(emailOf(`${name}@example.org`), 'email');
+        const found = await own.get(`accounts/${id}`);
+        await own.put(`accounts/${id}`, { ...found.data, plan }, { version: found.version });
+        return { cookie: entry.sessions.cookie(id, 0).split(';')[0] };
+      };
+      const make = async (headers) => {
+        const res = await fetch(`http://127.0.0.1:${till.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-reel-check': token(), 'x-forwarded-for': '203.0.113.9', ...headers }, body: JSON.stringify({ about: 'tea' }) });
+        return [res.status, (await res.json()).error];
+      };
+      const several = async (times, headers) => {
+        const said = [];
+        for (let i = 0; i < times; i++) said.push(await make(headers));
+        return said;
+      };
+      const made = [200, undefined];
+      const sam = await signedIn('sam', 'more');
+      assert.deepEqual(await several(8, sam), [...Array(7).fill(made), [429, ACCOUNT_FULL_SAYS.month]], 'the plan\'s seven, and then the plan says so');
+      const kim = await several(6, await signedIn('kim', 'free'));
+      assert.deepEqual(kim.slice(0, 5), Array(5).fill(made));
+      assert.match(kim[5][1], /^No more reels just now\. That is 5 in the last hour/, 'a free account has the hour, as before');
+      assert.match((await several(6))[5][1], /That is 5 in the last hour/, 'and so has somebody without one');
+      const lee = await several(4, await signedIn('lee', 'more'));
+      assert.deepEqual(lee, [...Array(3).fill(made), [429, FULL_SAYS]], 'and a number set for the day holds a member too, said as the day\'s, not the hour\'s');
+      const pat = await several(6, await signedIn('pat', 'gone'));
+      assert.ok(pat.every(([status]) => status === 429), 'a plan with no number of its own is no member\'s');
+      await till.written();
+    } finally { till.close(); till.closeAllConnections(); }
+  });
+
   it('asks nobody whether a typed question means a kept one\'s until the robot check has passed', async () => {
     const judged = [], hows = [];
     const judge = async (question, before, how) => { judged.push(question); hows.push(how); return { same: before.indexOf('how do bees make honey'), cents: 0.02 }; };
