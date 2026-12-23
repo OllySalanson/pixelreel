@@ -323,15 +323,13 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where its
    name took four lines over a picture a fifth its height, and pushed the box and Make it under the first screen */
 @container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
-/* the picture is the thing to see: as wide as there is room for, its name over the top of it on a phone, so that it takes no
-   more height than a picture does */
+/* the picture is the thing to see: as wide as there is room for, its name and its Play on it, as a video's are, so that
+   both are on the first screen of a short laptop as of a phone */
 @container hero (min-width: 72rem) { .hero-in > .hero-peek { width: min(100%, 34rem); } }
-@container hero not (min-width: 72rem) {
-  .hero-peek .poster { display: block; }
-  .hero-peek .poster > .shot { width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .hero-peek .poster-title { position: absolute; inset: 0 0 auto; margin: 0; padding: 0.3rem 0.6rem; background: color-mix(in srgb, var(--deep) 82%, transparent); }
-  .hero-peek .poster > .poster-meta { display: none; }
-}
+.hero-peek .poster { --foot: 0.6rem; --side: 0.6rem; --play: 2.75rem; display: block; padding: 0; }
+.hero-peek .poster > .shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-bottom: 0; }
+.hero-peek .poster > .poster-title { position: absolute; inset: 0 0 auto; margin: 0; padding: 0.3rem 0.6rem; background: color-mix(in srgb, var(--deep) 82%, transparent); }
+.hero-peek .poster > .poster-meta { display: none; }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
