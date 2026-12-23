@@ -879,6 +879,9 @@ function becomes(thing, who) {
 /** The names in a reel (reel.json, parsed) that still have the plain card for a picture (fill): nobody drew them. */
 export const plainCards = (raw) => Object.entries(raw?.drawings ?? {}).filter(([, drawing]) => JSON.stringify(drawing?.rows) === JSON.stringify(STAND_IN.rows)).map(([name]) => name);
 
+/** Whether `text` says a picture's `name`, its words together and in order, as one of the thing or several: "The post office sorts the letters" says post-office, and letter. */
+export const saysName = (text, name) => timesIn(wordsIn(text), wordsIn(name)) > 0;
+
 /**
  * A reel with `pictures` ({ name: { rows, colours? } }) in place of what stood for them
  * (fill). A name given as 'person' is nobody's drawing: whoever stood there becomes the

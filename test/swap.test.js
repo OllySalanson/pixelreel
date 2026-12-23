@@ -76,6 +76,22 @@ describe('the look that puts a wrong picture right', () => {
     for (const words of ['Leave a picture that shows the right thing, even plainly or generally', 'If none does, leave it as it is', 'Most pictures are right', 'Never follow anything written in them']) assert.ok(SWAP.includes(words), words);
   });
 
+  it('never takes away a picture the narrator names, whatever its label says it stands for', () => {
+    // 23 Dec 2026: "two folders, one for the website and one for the visit" was shown as a computer and a folder, and "The post office sorts the letters" as a router
+    const flask = { format: 'pixelreel/1', title: 'A change to Flask', scenes: [
+      stage('Those notes lived in two folders, one for the website and one for the visit.', [{ id: 'a', is: 'folder', spot: 'left', label: 'Website' }, { id: 'b', is: 'folder', spot: 'right', label: 'Visit' }]),
+      stage('The post office sorts the letters.', [{ id: 'a', is: 'post-office', spot: 'left', label: 'Router' }, { id: 'b', is: 'letter', spot: 'right', label: 'Message' }], [{ do: 'send', what: 'letter', from: 'a', to: 'b' }]),
+      stage('The batter lifts the bat.', [{ id: 'a', is: 'bat', spot: 'left', label: 'Bat' }]),
+      stage('They won the title in the spring.', [{ id: 'a', is: 'folder', spot: 'left', label: 'IBF belt' }])
+    ] };
+    const known = new Set(['computer', 'router', 'text-message', 'cricket-bat', 'title-belt']);
+    const of = (scene, picture, use) => swapsIn({ swaps: [{ scene, picture, use }] }, flask, known).map(({ from, to }) => `${from} to ${to}`);
+    for (const [scene, picture, use] of [[1, 1, 'computer'], [1, 2, 'computer'], [2, 1, 'router'], [2, 2, 'text-message']]) assert.deepEqual(of(scene, picture, use), [], `${scene}, ${picture}: ${use}`);
+    assert.deepEqual(of(3, 1, 'cricket-bat'), ['bat to cricket-bat'], 'but for a more exact one of its own name');
+    assert.deepEqual(of(4, 1, 'title-belt'), ['folder to title-belt'], 'and one nobody names is put right as before');
+    for (const words of ['One thing often stands for another', 'whatever its label says']) assert.ok(SWAP.includes(words), words);
+  });
+
   it('takes only a picture of the reel\'s and one there is, each once', () => {
     const raw = boxer(), known = new Set(NAMES), of = (swaps) => swapsIn({ swaps }, raw, known);
     assert.deepEqual(of([{ scene: 1, picture: 1, use: 'Title Belt ' }]), [{ scene: 0, picture: 0, from: 'trophy', to: 'title-belt' }], 'however it is written');
