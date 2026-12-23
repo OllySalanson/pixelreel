@@ -683,6 +683,15 @@ describe('a web search in the day\'s money', () => {
       assert.deepEqual(await refused.json(), { error: FULL_SAYS, full: true, back: Date.parse('2026-12-19T00:00:00Z'), ready: [] });
       assert.equal(tries.made(), 0, 'and this copy\'s own count is taken back');
       assert.equal((await db.get('days/2026-12-18')).data.tries, 2);
+      // with room, let in however often the record changes under it, as it does while reels under way spend (launch day F7)
+      tries.perDay = 9000;
+      const read = db.get.bind(db);
+      db.get = async (doc) => { const found = await read(doc); await db.add('days/2026-12-18', { spent: 1 }); return found; };
+      const letIn = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere', 'x-forwarded-for': '203.0.113.10' }, body: JSON.stringify({ notes: ['Why is the sea salty?'] }) });
+      assert.equal(letIn.status, 200);
+      assert.equal((await read('days/2026-12-18')).data.tries, 3);
+      await server.written();
+      await reels.idle();
     } finally {
       server.close();
       server.closeAllConnections();
@@ -743,11 +752,14 @@ describe('Firestore, by its web address', () => {
 
   it('adds to sums in one write that makes the record if it is not there', async () => {
     answers.push(new Response('{}', { status: 200 }));
-    await db.add('days/2026-12-18', { spent: 75, free: 75 });
+    assert.deepEqual(await db.add('days/2026-12-18', { spent: 75, free: 75 }), { spent: undefined, free: undefined }, 'added all the same where it does not say what they came to');
     const { url, body } = calls.at(-1);
     assert.equal(url, 'https://firestore.googleapis.com/v1/projects/pixelreel-515501/databases/(default)/documents:commit');
     assert.deepEqual(body.writes[0].updateMask, { fieldPaths: [] });
     assert.deepEqual(body.writes[0].updateTransforms, [{ fieldPath: 'spent', increment: { integerValue: '75' } }, { fieldPath: 'free', increment: { integerValue: '75' } }]);
+    // and is told what each came to, in the order asked, so a count needs no reading back (RateLimit.claim)
+    answers.push(Response.json({ writeResults: [{ updateTime: 't2', transformResults: [{ integerValue: '150' }, { integerValue: '90' }] }], commitTime: 't2' }));
+    assert.deepEqual(await db.add('days/2026-12-18', { spent: 75, free: 15 }), { spent: 150, free: 90 });
   });
 
   it('reads back what it wrote, and refuses any other kind of record name', async () => {
