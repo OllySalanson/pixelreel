@@ -29,12 +29,12 @@ const cardHtml = (attributes, reel, scene, words) => `
 export const frontSideHtml = (watch, { till = false, picture }) => `<div class="next-reel" id="next-reel">
       <div id="next-poster"></div>
       <button class="btn btn-paper" type="button" id="next-send" data-send="" data-path="" data-says="#next-says" disabled>${picture('letter')}<span>Send it</span></button>
-      <p class="next-says" id="next-says" role="status"></p>
+      <p class="next-says" id="next-says" role="status" data-quiet></p>
     </div>
     <ul class="starters front-start" role="list" aria-label="Start with">${STARTERS.map(([words, asks], i) => cardHtml(`data-starter="${asks}"`, 'starters', i + 1, words)).join('')}
     </ul>
     <div class="used-now">
-      <p data-used></p>${till ? `
+      <p data-used data-quiet></p>${till ? `
       <a class="btn btn-gold btn-big" href="/plans">Get more now</a>` : ''}
     </div>
     <ul class="starters front-watch" role="list" aria-label="Watch one">${watch.map(({ name, scene, title }) => cardHtml(`data-reel="${name}"`, name, scene, title)).join('')}

@@ -693,7 +693,7 @@ describe('the pages, with the till off and on', () => {
   });
 
   it('have a way to more, on the home page of somebody whose reels are all made, only while it is on', () => {
-    assert.match(page('home', on), /<div class="used-now">\s*<p data-used><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
+    assert.match(page('home', on), /<div class="used-now">\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more now<\/a>/);
     assert.doesNotMatch(page('home', off), /Get more now/);
   });
 
