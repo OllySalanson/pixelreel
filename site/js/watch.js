@@ -537,6 +537,7 @@ export function startWatching() {
     called(play.title);
     leadBack(play.follows);
     sayChecked(play.checked);
+    if (maker && play.cannot === 'logo') document.getElementById('watch-logo')?.removeAttribute('hidden');
     speaks(play.language ?? play.reel?.language);
     // if whoever is watching made this reel, their list of reels learns its name; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);

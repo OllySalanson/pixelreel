@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ReelError } from '../src/reel.js';
-import { AIM, DEEPER, padding, repeats, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
+import { AIM, asksOfChange, DEEPER, padding, repeats, spokenWords, THIN_WORDS, thinness, wantsDepth } from '../service/depth.mjs';
 import { weakness } from '../service/older.mjs';
 import { EXAMPLE_ANSWER, EXAMPLE_STAGE_REEL, formatGuide } from '../service/mcp.mjs';
 import { OWN_CASE, QUESTION } from '../service/prompts.mjs';
@@ -89,8 +89,23 @@ describe('a reel that wastes its viewer\'s time', () => {
     assert.deepEqual(padding(MOON, { kind: 'text', text: 'a page' }), [], 'a paper\'s numbers may be said as often as it needs');
   });
 
+  it('is one about a thing that changes, and shows nothing changing', () => {
+    const changes = ['Why do fingers go wrinkly in water?', 'How do chameleons change colour?', 'Why do bananas go brown?', 'How do you stop apples turning brown?', 'How does a tadpole become a frog?', 'What makes a caterpillar turn into a butterfly?', 'Why does iron rust?', 'Why do leaves turn colour?', 'Why does bread go mouldy?'];
+    const not = ['Why is the sky blue?', 'How do I become a nurse?', 'Why do we go red when we blush?', 'How do I change a tyre?', 'Why do prices go up?', 'How do I turn off my boiler?', 'What does it take to become a pilot?', 'How do magnets work?'];
+    assert.deepEqual([changes.filter((words) => !asksOfChange(words)), not.filter(asksOfChange)], [[], []]);
+    const shown = (is, ...moves) => ({ scenes: DEEP.scenes.map((scene, i) => ({ ...scene, picture: { type: 'stage', place: 'home', things: [{ id: 'a', is, spot: 'middle' }], moves: i === 3 ? moves : [{ do: 'pulse', on: 'a' }] } })) });
+    const lacks = (reel, words = 'Why do bananas go brown?') => padding(reel, notes(words)).length, change = (more) => ({ do: 'change', who: 'a', ...more });
+    assert.match(padding(shown('banana', { do: 'shake', who: 'a' }), notes('Why do bananas go brown?'))[0], /nothing in the pictures is seen to change\. .*give it a change move into what it becomes/);
+    assert.equal(lacks(DEEP), 1, 'nor one with no pictures yet');
+    assert.equal(lacks(shown('banana', change({ what: 'Banana' }))), 1, 'nor a banana that turns into a banana');
+    assert.deepEqual([shown('banana', change({ what: 'brown banana' })), shown('banana', change({ what: 'banana', label: 'Brown banana' })), shown('finger', change({ what: 'wrinkly fingers' })), shown('man', change({ wears: 'superhero' }))].map((reel) => lacks(reel)), [0, 0, 0, 0]);
+    assert.equal(lacks(shown('finger', { do: 'shrink', who: 'a' }, change({ what: 'wrinkly finger' }))), 1, 'nor a finger that has shrunk away first');
+    assert.equal(lacks(shown('banana', { do: 'shake', who: 'a' }), 'Why do we eat bananas?'), 0, 'and no other question is asked for one');
+    assert.match(formatGuide(), /Where the question is about a thing that changes, show it change/);
+  });
+
   it('is never the guide\'s own examples, nor a reel in another language', () => {
-    assert.deepEqual(padding(DEEP, question), []);
+    assert.deepEqual(padding(DEEP, notes('Why does metal feel colder than wood?')), []);
     assert.deepEqual(padding(EXAMPLE_STAGE_REEL, { kind: 'text', text: 'my gas bill' }), []);
     assert.deepEqual(padding(PENSION, { ...notes('How much is the state pension?'), language: 'french' }), []);
     assert.doesNotMatch(formatGuide(), /It's like|It is like\.\.\./, 'nor shows one shape of comparison to copy');

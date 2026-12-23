@@ -7552,6 +7552,8 @@ const RUNS_FROM = POUR.lift + POUR.tip * 0.7, RUNS_TO = POUR.lift + POUR.tip + P
  */
 const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7 };
 /** The moves held at their moment, and what takes a thing away from one (heldStill). */
+/** The pixel size of the last thing on the stage once it has shrunk, as what falls has: it stays, small, as an empty place shows nothing for the rest of its line (lastLeft). */
+const STAYS = 2;
 const DEEDS = ['fight', 'change', 'eat', 'pour', 'orbit'], OVER = ['walk', 'leave', 'shrink', 'launch', 'break', 'burst', 'crash', 'cheer'];
 /** The moves that end a fight, or an orbit, for the thing that makes them: it does something else with itself from then on. */
 const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'fight', 'orbit', 'cheer', 'eat', 'pour'], orbit: ['walk', 'launch', 'break', 'crash', 'fight', 'orbit', 'pour'] };
@@ -7648,6 +7650,8 @@ function layout(t, p, times, drawn, still = false) {
       if (food && t >= at) th.turned = turnedTo(th, food, drawn);
     }
   });
+  const last = lastLeft(p, times, things);
+  if (last) last.stays = true;
   // what has turned into something else is that from then on, or part of the way there
   p.moves.map((m, i) => ({ m, at: times[i] })).filter(({ m, at }) => m.do === 'change' && t >= at).sort((a, b) => a.at - b.at)
     .forEach(({ m, at }) => { const th = things.get(m.who); if (th) turnInto(th, m, still ? 1 : clamp01((t - at - LASTS.tremble) / LASTS.turn), t - at, things, drawn); });
@@ -7672,6 +7676,18 @@ function layout(t, p, times, drawn, still = false) {
     if (pours.pose) Object.assign(from.pose, pours.pose, { goes: { dx: pours.pose.dx, dy: pours.pose.dy } });
   });
   return things;
+}
+
+/** The last thing to go, where every one on the stage goes and this one shrinks: null where anything is left, or where the last walks off, flies off or is eaten. */
+function lastLeft(p, times, things) {
+  const goes = new Map();
+  p.moves.forEach((m, i) => {
+    const id = m.do === 'burst' && things.get(m.who)?.up && !m.again ? m.who : takenBy(m);
+    if (things.has(id) && !(goes.get(id)?.at <= times[i])) goes.set(id, { at: times[i], by: m.do });
+  });
+  if (!goes.size || goes.size < things.size) return null;
+  const [id, { by }] = [...goes].reduce((a, b) => (b[1].at >= a[1].at ? b : a));
+  return by === 'shrink' ? things.get(id) : null;
 }
 
 /** How wide a thing may be drawn where `th` stands before it runs into another there, or off the picture, or `least` if that is more. */
@@ -7721,8 +7737,8 @@ function pose(t, th, things, still = false) {
     if (since < 0) continue;
     if (e.do === 'shrink') {
       const k = clamp01(since / LASTS.shrink);
-      out.k *= 1 - k * k;
-      if (k >= 1) { out.shown = false; out.labelled = false; }
+      out.k *= 1 - k * k * (th.stays ? 1 - STAYS / th.sc : 1);
+      if (k >= 1 && !th.stays) { out.shown = false; out.labelled = false; }
     } else if (e.do === 'launch') {
       const plane = th.w > th.h * 1.3, climb = since - (plane ? 0.2 : LASTS.rumble);
       if (climb < 0) { out.dx += jitter(1); continue; }
@@ -8387,7 +8403,10 @@ function drawThing(t, px, th, look, index) {
       else if (th.was.k < 0.5) reelie(px, Math.round(th.x) + pz.dx, y + th.h, Math.round(th.was.w / 2) - 1, t, false);
       else whole(0, 0);
     } else if (pz.broken !== null) breaking(px, th, pz.broken, x, y, whole, colours, flip);
-    else if (pz.k !== 1 || pz.angle) {
+    else if (th.stays && !pz.angle && Math.abs(pz.k - STAYS / th.sc) < 1e-6) {
+      // shrunk, and staying: whole letters again, so it is as crisp as it was
+      px.sprite(pz.rows ?? drawing.rows, x + Math.round((th.w * (1 - pz.k)) / 2), y + Math.round((th.h * (1 - pz.k)) / (th.up ? 2 : 1)), STAYS, flip, colours);
+    } else if (pz.k !== 1 || pz.angle) {
       // grows and shrinks from its feet (or its middle, up in the air, or going round something); turns about its middle
       const cols = Math.round(th.w / th.sc), rows = Math.round(th.h / th.sc), round = pz.angle !== 0 || th.up || pz.middle === true;
       warped(px, pz.rows ?? drawing.rows, x, y, th.sc, flip, colours, pz.k, pz.angle, Math.floor(cols / 2), round ? Math.floor(rows / 2) : rows);
