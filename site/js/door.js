@@ -7,6 +7,7 @@
 
 import { backWhen } from './given.js';
 import { forgetReel } from './kept.js';
+import { startPerson } from './menu.js';
 import { unreached } from './mine.js';
 import { placeHeaders } from './place.js';
 
@@ -96,6 +97,12 @@ export function keepLast(told, storage = globalThis.localStorage) {
 
 /** Where a tab says, once, that the reel it is going to was made straight after signing in (its `id`): boot.js has its page say "You're in." */
 export const JOINED = 'pixelreel-joined';
+
+/**
+ * The number from the email in what was typed or pasted: its digits alone, six at most. The box took six letters of whatever was
+ * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026).
+ */
+export const numberIn = (words) => String(words).replace(/\D/g, '').slice(0, 6);
 export function sayJoined(id, tab = globalThis.sessionStorage) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
@@ -387,20 +394,22 @@ export function startDoor() {
   // was busy and off, so the page itself had the keyboard when the panel opened, and closing it left it at the top of the page
   let back = null;
 
-  // the keys to the panel, in the bar and the menu (accountKeysHtml in service/site.mjs), say whether this device is signed in
+  // the keys to the panel, the bar's (personHtml in service/site.mjs) and a page's own, say whether this device is signed in
   // (data-account on <html>, which boot.js sets first, and fits the bar to), as it was last seen here; the service is asked as
   // the page opens unless it was signed out here last, so an account whose sign-in has run out, or one signed in by a company,
   // is shown as it is
-  const root = document.documentElement;
+  const root = document.documentElement, person = startPerson({ leave: (how) => leave(how) });
   const mark = (signedIn) => {
     root.dataset.account = signedIn ? 'in' : 'out';
     name();
     if (!signedIn) showLeft({ signedIn });
     try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
   };
-  // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so
+  // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so. The
+  // bar's opens the menu under it then (startPerson, menu.js)
   const name = () => {
-    for (const key of openers.filter((one) => one.href)) for (const [what, how] of [['role', 'button'], ['aria-haspopup', 'dialog']]) if (root.dataset.account === 'in') key.removeAttribute(what); else key.setAttribute(what, how);
+    person?.name();
+    for (const key of openers.filter((one) => one.href && one !== person?.key)) for (const [what, how] of [['role', 'button'], ['aria-haspopup', 'dialog']]) if (root.dataset.account === 'in') key.removeAttribute(what); else key.setAttribute(what, how);
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
@@ -514,14 +523,17 @@ export function startDoor() {
   };
 
   for (const opener of openers) {
+    const mine = opener === person?.key, link = () => root.dataset.account === 'in' && opener.href && !mine;
     const press = (e) => {
-      if (root.dataset.account === 'in' && opener.href) return;   // the link it is
+      if (link()) return;   // the link it is
+      if (mine && root.dataset.account === 'in') { e.preventDefault(); person.press(); return; }
+      if (mine) person.close();
       e.preventDefault();
       if (!resume()) open();   // at once, however slow the line; where they are signed in after all, on to their account
       asked().then((now) => { if (now?.signedIn) location.assign('/you'); });
     };
     opener.addEventListener('click', press);
-    if (opener.href) opener.addEventListener('keydown', (e) => { if (e.key === ' ' && root.dataset.account !== 'in') press(e); });   // a button answers to Space, which a link does not
+    if (opener.href) opener.addEventListener('keydown', (e) => { if (e.key === ' ' && !link()) press(e); });   // a button answers to Space, which a link does not
   }
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   $('account-close').addEventListener('click', () => dialog.close());
@@ -578,6 +590,7 @@ export function startDoor() {
       button.disabled = false;
     }
   };
+  digits.addEventListener('input', () => { const number = numberIn(digits.value); if (number !== digits.value) digits.value = number; });
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     digitsSays.textContent = '';

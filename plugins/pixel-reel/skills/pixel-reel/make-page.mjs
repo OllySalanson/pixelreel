@@ -8025,7 +8025,8 @@ const BACK = { far: 0.45, takes: 0.4, lasts: 3, returns: 2.5, steps: 12, togethe
 /**
  * Sets how far each thing has stepped `back` at time t: its colours go towards the place's (px.toned), so whoever watches is led to
  * what is being spoken of, which is what the last moves to begin are about, and then it all comes forward again. It can be seen
- * all the while, and nothing steps back before the first move, nor once what was spoken of has gone.
+ * all the while, and nothing steps back before the first move, nor once what was spoken of has gone. A thing the voice names
+ * (withNames, said.js) comes forward as its name is said, or stays there if that was a moment before, and nothing else moves for it.
  */
 function stepBack(t, p, times, things) {
   const turns = [];
@@ -8043,8 +8044,14 @@ function stepBack(t, p, times, things) {
   };
   const [before, last] = [turns.at(-2), turns.at(-1)], now = spoken(last), was = spoken(before), k = last ? clamp01((t - last.at) / BACK.takes) : 0;
   const left = (turn, at) => 1 - clamp01((at - turn.ends - BACK.lasts) / BACK.returns);   // of how far that turn put them back
+  // how far back a turn has a thing at a time: not at all once the voice has named it, since that turn or a moment before
+  const away = (turn, ids, id, at) => {
+    if (!ids || ids.has(id)) return 0;
+    const said = (p.named ?? []).filter((n) => n.id === id && n.at >= turn.at - BACK.together).map((n) => clamp01((at - n.at) / BACK.takes));
+    return left(turn, at) * (1 - Math.max(0, ...said));
+  };
   for (const th of things.values()) {
-    const from = was && !was.has(th.id) ? left(before, last.at) : 0, to = now && !now.has(th.id) ? left(last, t) : 0;
+    const from = away(before, was, th.id, last?.at), to = away(last, now, th.id, t);
     th.back = (Math.round((from + (to - from) * k) * BACK.steps) / BACK.steps) * BACK.far;
   }
 }
@@ -9464,7 +9471,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, stainLost, stainOn, countSays, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, isSomeone, stainLost, stainOn, countSays, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
@@ -10176,6 +10183,162 @@ function noSignal(t, px) {
 return { titleFoot, highlight, PERSON_ICONS, SKINS, HAIRS, personLook, TABLE_MAX, samePeople, stageLook, PICTURES, ICON_NAMES, SPRITE_MAX, pictureProblems, drawPicture, noSignal };
 })();
 
+__m['said.js'] = (() => {
+// Where in a line of narration each word is said, worked out from the words themselves: the service times a reel's
+// pictures by it (service/pacing.mjs), and the player knows by it when the voice names a thing on a stage. Pure: no clock.
+const { isSomeone } = __m['stage.js'];
+
+/** The silence at the start of a recording. */
+const CLIP_LEAD = 0.12;
+/** An item lands this long before its word is said: the eye is there when the ear arrives. */
+const LEAD = 0.25;
+
+/** Words too common to tell where in a line a label is spoken. */
+const SMALL_WORDS = new Set(('a an and are as at be but by can do for from get go has have how if in into is it its just no not of ' +
+  'off on one or our out so than that the their them then there they this to too up was we what when who will with you your').split(' '));
+
+const NUMBER_WORDS = { 0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
+  11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen',
+  20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety' };
+
+/**
+ * A number as it is compared: the word it starts with when it is said (30 is "thirty", 75
+ * "seventy", 142 "one"), or its digits for one too big to guess, which find the same digits in a line.
+ */
+function numberWord(digits) {
+  const n = Number(digits);
+  if (n >= 1000) return digits;   // "two thousand", or "twenty twenty-six": it depends what it is
+  return NUMBER_WORDS[n >= 100 ? Math.floor(n / 100) : n > 20 ? n - (n % 10) : n];
+}
+
+/**
+ * A word as it is compared: lower case, and without the endings that differ between a label
+ * and speech; and a number, "1,863" or "30th", as numberWord has it, so "30" finds "thirty".
+ */
+function plain(word) {
+  const number = /^\d[\d,]*/.exec(word);
+  if (number) return numberWord(number[0].replace(/,/g, ''));
+  const w = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  return w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w;
+}
+
+/** The words of a label that tell where in a line it is said: its numbers as they are spoken, and its words that are not small ones. */
+function tellingWords(label) {
+  const words = String(label).split(/\s+/).map((word) => {
+    const number = /^\D*(\d[\d,]*)/.exec(word);
+    if (number) return numberWord(number[1].replace(/,/g, ''));
+    const w = plain(word);
+    return w.length > 2 && !SMALL_WORDS.has(w) ? w : null;
+  });
+  return [...new Set(words.filter(Boolean))];
+}
+
+/**
+ * The words of a line of narration as they are written, each with the share of the line (0 to 1) said before it.
+ * A letter takes one beat, the gap between words a little, and a comma or a full stop a
+ * pause, which is close to how a steady narrator spends the time.
+ */
+function wordsOf(say) {
+  const words = [];
+  let beats = 0;
+  // letters of any alphabet: a word with an accent in it is one word, and so is a number with commas in it
+  for (const [, word, after] of String(say ?? '').matchAll(/(\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’]*)/gu)) {
+    words.push({ word, at: beats });
+    beats += word.length + 0.6;
+    if (/[.!?]/.test(after)) beats += 7;
+    else if (/[,;:]|\s-\s/.test(after)) beats += 3.5;
+  }
+  return words.map((w) => ({ word: w.word, at: beats ? w.at / beats : 0 }));
+}
+
+/** The words of a line of narration as they are compared (plain), each with the share of the line said before it. */
+const spokenWords = (say) => wordsOf(say).map(({ word, at }) => ({ word: plain(word), at }));
+
+/**
+ * Where in a line each label is said, as the share of it (0 to 1) said before, or null for one the
+ * narrator never names: where as many of its telling words together as can be found are
+ * said, and where that leaves a choice, the earliest. A picture's items are said in the order
+ * they arrive, so their places run forwards through the line. A stage's moves (`inOrder`
+ * false) are each where their own words are, and the order they are listed in only settles
+ * a choice between places as good as each other.
+ */
+function placesSaid(labels, say, inOrder) {
+  const words = spokenWords(say);
+  // a word that several labels share ("Red numbers", "Black numbers") tells less about where each one is said
+  const wanted = labels.map(tellingWords), shared = new Map();
+  for (const word of wanted.flat()) shared.set(word, (shared.get(word) ?? 0) + 1);
+  // for each label, every place it could be: [index of the word, how much of the label is said there]
+  const places = wanted.map((mine) => {
+    const found = [];
+    words.forEach(({ word }, i) => {
+      if (!mine.includes(word)) return;
+      const near = new Set(words.slice(i, i + mine.length + 2).map((w) => w.word));
+      found.push([i, mine.filter((w) => near.has(w)).reduce((sum, w) => sum + 1 / shared.get(w), 0)]);
+    });
+    return found;
+  });
+  // the best way through: each state is the last word used, with its score, how many labels are
+  // placed at or before the one before them, how early it is, and the places chosen
+  const better = (a, b) => (a.score !== b.score ? a.score > b.score : a.back !== b.back ? a.back < b.back : a.early < b.early);
+  let ways = [{ last: -1, score: 0, back: 0, early: 0, picks: [] }];
+  for (const found of places) {
+    const next = new Map();
+    const keep = (way) => {
+      const held = next.get(way.last);
+      if (!held || better(way, held)) next.set(way.last, way);
+    };
+    for (const way of ways) {
+      keep({ ...way, picks: [...way.picks, null] });
+      for (const [i, weight] of found) {
+        if (inOrder && i <= way.last) continue;
+        keep({ last: i, score: way.score + weight, back: way.back + (i > way.last ? 0 : 1), early: way.early + i, picks: [...way.picks, i] });
+      }
+    }
+    ways = [...next.values()];
+  }
+  const best = ways.reduce((a, b) => (better(b, a) ? b : a));
+  return best.picks.map((i) => (i === null ? null : words[i].at));
+}
+
+/** When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names. */
+function spokenAt(labels, say, seconds, { inOrder = true } = {}) {
+  const speech = Math.max(0, seconds - CLIP_LEAD - 0.3);
+  return placesSaid(labels, say, inOrder).map((share) => (share === null ? null : CLIP_LEAD + share * speech));
+}
+
+/** Whether `one` is the same word as `other`, or that and one more of them: a house and houses, a firefly and fireflies. */
+const manyOf = (one, other) => [`${one}s`, `${one}es`, one.replace(/y$/, 'ies')].includes(other);
+const sameWord = (a, b) => plain(a) === plain(b) || manyOf(a, b) || manyOf(b, a);
+/** The words that name a thing called `name`, as they are written: not the small ones, nor what is too short to tell. */
+const namesIn = (name) => (String(name ?? '').toLowerCase().match(/[\p{L}\p{N}'’]+/gu) ?? []).filter((w) => w.length > 2 && !SMALL_WORDS.has(w));
+
+/** How long a steady narrator takes over a letter, in seconds, for a line none of whose moves tells how fast it is read. */
+const LETTER = 0.053;
+/** The share of a line a move's cue must come after to tell how fast the line is read. */
+const TELLS = 0.15;
+
+/**
+ * Stage `p` with when the voice names each thing on it while it says `say`: [{ id, at }], in seconds, a moment before the word
+ * as a move is. By its label or what it is; somebody by their label alone; and by what a move turns it into. A word that two
+ * things on the stage share names neither ("outer pane", "inner pane"). How fast the line is read is taken from its moves,
+ * each of which starts as its cue is said.
+ */
+function withNames(p, say) {
+  if (p?.type !== 'stage' || !say) return p;
+  const names = p.things.map((th) => [th.label, isSomeone(th) ? null : th.is, ...p.moves.filter((m) => m.do === 'change' && m.who === th.id).map((m) => m.what)].flatMap(namesIn));
+  const cues = placesSaid(p.moves.map((m) => m.cue ?? ''), say, false);
+  const speeches = p.moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
+  const speech = speeches[speeches.length >> 1] ?? say.length * LETTER;
+  const named = wordsOf(say).flatMap(({ word, at }) => {
+    const whose = p.things.filter((_, i) => names[i].some((name) => sameWord(name, word.toLowerCase())));
+    return whose.length === 1 ? [{ id: whose[0].id, at: Math.max(0, CLIP_LEAD + at * speech - LEAD) }] : [];
+  });
+  return named.length ? { ...p, named } : p;
+}
+
+return { LEAD, spokenWords, spokenAt, withNames };
+})();
+
 __m['transitions.js'] = (() => {
 // Transitions: how one picture gives way to the next. Pure geometry on the grid of
 // logical pixels, so the tests can check any frame without a canvas. px.transition() in
@@ -10489,6 +10652,7 @@ __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
+const { withNames } = __m['said.js'];
 const { arrivals, drawingsProblems, openingStage, stillSo } = __m['stage.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 const { LANG_CODES, languageNamed } = __m['words.js'];
@@ -10590,7 +10754,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture));
-  shown.push(...arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over));
+  shown.push(...arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say)));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),

@@ -25,7 +25,7 @@ People who find reading hard work. Every choice follows from that:
 - **Paper.** Dark ink on cream rather than black on white, which dazzles some readers.
   Words never sit on a pattern or a picture: even the stars keep clear of them.
 - **Buttons.** Every main thing to do is a big button that says what it does.
-- **Make it comfy.** A panel on every page, opened by Easier reading at the foot (and in the menu), changes the letters (Lexend, Atkinson
+- **Make it comfy.** A panel on every page, opened by Easier reading at the foot (and by the box on the home page, and in the account's menu), changes the letters (Lexend, Atkinson
   Hyperlegible Next or OpenDyslexic), their size and spacing, the colour of the paper (cream,
   five tints or dark),
   whether pictures move, how fast a reel is read, whether every word he says is written
@@ -82,7 +82,7 @@ narrator ([Who reads](#who-reads)).
 | `site/pages/*.html`, `*.md` | A page each. The comment at the top holds its `title` and `description`. Plain pages are Markdown. `reel.html` is the page every shared reel is watched on (`/r/<id>`), and `watch.html` the page each of the site's own reels has to be sent by (`/watch/<name>`: the examples in `EXAMPLES`, in `service/site.mjs`, which also writes their posters). |
 | `site/css/site.css` | The whole look. |
 | `site/js/` | `main.js` wakes the page up; `player.js` is the player; `theatre.js` plays a reel over the page; `shots.js` draws reel pictures as illustrations; `scenery.js` and `landscape.js` draw the scenes behind the bands of sky and night (a morning on every paper but Dark); `comfort.js` is Make it comfy; `boot.js` runs before the page is drawn, to put its settings back, to say whether this device has reels of its own (for the home page's greeting), and to keep the bar across the top on one row; `signal.js` is the test card on a page that is not there; `maker.js` writes what to say to Claude; `watch.js` is the page a shared reel is watched on; `send.js` copies words and passes a reel on; `count.js` counts visits with Google Analytics, where the service says to; `ruler.js` is the reading ruler; `pace.js` is the clock that lets Peter read slower or quicker; `sprites.js` is the site's own pixel art. |
-| `site/js/menu.js` | The menu a Menu button opens, where the bar across the top has no room for its links (`boot.js` decides): the same links as big rows, with Make it comfy and the way to add Pixel Reel to Claude. A link added to the bar goes in the menu too (a test says so). |
+| `site/js/menu.js` | The bar across the top: the one menu, under the little person of somebody signed in, and Make a reel, which joins the bar once nothing on the screen says so. Four things at most are in the bar, each a way to make, watch, send or buy; anything else goes in that menu or at the foot (`test/bar.test.js`). `boot.js` keeps it on one row. |
 | `site/js/aloud.js` | Press words to hear them: works out what a press reads (never a button, a link or a player), and says it with the browser's own voice a sentence at a time, at the pace chosen. It takes its turn with the players, so only one thing talks. |
 | `site/js/bank.js`, `service/shelf.mjs` | The picture bank's page (`/bank`): every picture drawn so far, searched, each group's pictures fetched as the page comes near it ([bank.md](../bank.md#on-the-website)). |
 | `site/js/qr.js` | Makes a QR code from an address, with nothing loaded from anywhere else. The service draws it into a page where the page says `{{scan}}`: the code that opens the page about the phone. |
@@ -252,11 +252,11 @@ scenes (the morning's clouds and sun, the night's stars), where the page is wide
 screen, and where a part held to a size (`contain: size`, as the box beside a player is held to
 the player's height) runs its words out past its foot. On a reel's page, fill the box with
 2,000 letters first, or the box beside it is never full. It opens each panel that lies
-over the page (the menu, Make it comfy, a reel over the page) and checks those the same way. Fix a layout it complains about by letting it reflow (a `flex-basis` or a column
+over the page (Make it comfy, Your country, a reel over the page), and the account's menu under the bar, and checks those the same way. Fix a layout it complains about by letting it reflow (a `flex-basis` or a column
 width in `ch`, which grows with the letters), not by a rule for one size of screen.
 
 It only looks. [`scripts/site-press.js`](../../scripts/site-press.js) presses: run the same
-way on any page, it works whatever that page has (the menu, Make it comfy through its key
+way on any page, it works whatever that page has (Make a reel coming and going in the bar, the account's menu by mouse and by keyboard, Make it comfy through its key
 at the foot, Your country, pressing words to hear them, "Read this page to me", a reel over the page, the big
 Play button) and says what did not do what it should. It makes no sound, and puts back what it changed. Run it after changing
 any of the site's scripts, since no test runs a page.
@@ -8751,6 +8751,26 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 422
 
+- **The bar holds four things at most, each a way to make, watch, send or buy.** It held seven: How it works, Examples, Questions, Your reels,
+  Make a pixel reel now, the country, and a person. None of them was the way to more reels, and on a phone all of them but three were behind
+  Menu, beside a second button for the account.
+- **What it holds is by who is looking.** Somebody new has Examples, Prices and Sign in. Somebody signed in has Your reels, and Get more reels,
+  the one gold thing in it. Somebody who pays has Your reels and nothing to buy. A phone has the same, and lets go of one thing at a time where
+  there is no room, each of which is somewhere else too.
+- **Make a reel is never said twice on a screen.** It joins the bar as the box goes off the top, and goes as the box comes back.
+- **One menu, under the little person**: how many reels are left, Your reels, Your plan, How it works and questions, Easier reading, Sign out. There
+  is no Menu button.
+- **How it works and the questions are one page**, with a way straight to the questions at its top. The old addresses still work.
+- **Easier reading is by the box** on the home page, with its words, for somebody who has just met all of them, and first at the foot of every
+  page. **The country** is beside it there, and with the voices, as who reads is somebody near there.
+- **A phone held sideways** scrolls the menu to its last row.
+
+| The bar for somebody signed in, on a laptop and a phone: before, then now with the menu open. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: How it works, Examples, Questions, Your reels, a globe with UK, and a person; on the phone Menu, the globe and the person. Now: Your reels, a gold Get more reels, and the person with a menu open under it: 3 free reels left this month, 3 more on 1 January, then Your reels, Your plan, How it works and questions, Easier reading and Sign out.](log/v422-one-bar.jpg) |
+
+### Version 423
+
 - **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or
   safety, in the place of the line that says what a reel is: who to ring, and "Nobody has checked this reel
   yet." It is there from the first second of the wait. Once the reel's facts are known to stand, the second line
@@ -8767,10 +8787,10 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | Before and after on a phone. The stand-in's reels are of tea and the sky whatever is asked. |
 | --- |
-| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v422-who-to-ring-phone.jpg) |
+| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v423-who-to-ring-phone.jpg) |
 
 | Before and after on a laptop. |
 | --- |
-| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v422-who-to-ring-laptop.jpg) |
+| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v423-who-to-ring-laptop.jpg) |
 
 The pictures were taken before Versions 417 and 419 moved the buttons under a reel; nothing else in them has changed.

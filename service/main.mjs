@@ -128,7 +128,7 @@ const money = doorSet && (doorSet.stop !== null || doorSet.pot !== null)
   ? new Money({ stop: doorSet.stop, pot: doorSet.pot, db: doorDb, log, tell: (subject, words) => tellOwner(subject, words) })
   : null;
 const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
-const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
+const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
 const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
@@ -262,7 +262,7 @@ try {
 }
 // a reel being written as a release stops this copy goes to the next one, signed with the store's secret, which every copy has (handover.mjs)
 const handover = process.env.PIXELREEL_S3_SECRET ? new Handover({ secret: process.env.PIXELREEL_S3_SECRET, url: baseUrl }) : null;
-const server = createService({ reels, baseUrl, log, limits, writer, hello, door, handover, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+const server = createService({ reels, baseUrl, log, limits, writer, refresh, hello, door, handover, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes later, and the
 // voice loads while it answers (voice.mjs).

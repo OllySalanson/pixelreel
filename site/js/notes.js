@@ -1147,10 +1147,16 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       aside = null;
       if (first) sentFirst(storage, answer.id, notes, left);
       else writeNotes(storage, id, left);
-      ({ link, words: box.value } = keptAs(left, { first }));
-      if (clip) clipped = null;
-      draw();
-      grow();
+      // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
+      // question had been lost, straight after signing in to ask it (fresh eyes 10, 23 Dec 2026)
+      box.readOnly = true;
+      addEventListener('pagehide', () => {
+        ({ link, words: box.value } = keptAs(left, { first }));
+        if (clip) clipped = null;
+        box.readOnly = false;
+        draw();
+        grow();
+      }, { once: true });
       await step('reel_begun');   // before the page is left, or it is lost
       if (joining) sayJoined(answer.id);
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)

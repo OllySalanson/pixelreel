@@ -1,11 +1,10 @@
-// The menu: where the bar across the top has no room for its links (a phone, or big letters),
-// boot.js lets go of them and a Menu button takes their place. It opens them as a list of big
-// rows, with Easier reading and, last, the way to add Pixel Reel to Claude.
+// The bar across the top: the account's menu, under the little person in it, and Make a reel, which joins it
+// once nothing on the screen says so. boot.js keeps the bar on one row, and site.css says who sees what in it.
 /**
  * Whether a link leads to the page someone is on: the same page, and not to a part of it (a
  * link to "/#examples" or to the box, "/#make", leads somewhere on the home page, which is not
- * where they are: in the menu, Home says You are here, once). The service marks such links where
- * it draws the page (markHere in service/site.mjs), the menu's rows among them.
+ * where they are). The service marks such links where it draws the page (markHere in service/site.mjs), the
+ * account's menu's rows among them.
  */
 export const leadsHere = (href, path) => !href.includes('#') && href.replace(/\/$/, '') === path.replace(/\/$/, '');
 
@@ -28,7 +27,7 @@ export function holdPart(page = document) {
 }
 
 /**
- * Lines up the menu's rows, measured as they are now: where any row's words cannot sit beside
+ * Lines up the rows of ways to send a reel (sendit.js), measured as they are now: where any row's words cannot sit beside
  * its picture (a long word, in big letters made for dyslexia), every row puts its words under
  * its picture, rather than some beside and some under.
  */
@@ -44,7 +43,7 @@ export function lineUpRows(list) {
 
 /**
  * A line under a panel's head once anything has gone under it: the head stays at the top as the panel scrolls (site.css,
- * .comfort-head), Easier reading's and the menu's. Said by this rather than by the scroll itself in the styles, as less
+ * .comfort-head), such as Easier reading's. Said by this rather than by the scroll itself in the styles, as less
  * motion, when asked, stops every animation there, and this is not one.
  */
 export function lineUnderHead(dialog) {
@@ -52,26 +51,72 @@ export function lineUnderHead(dialog) {
   if (head) dialog.addEventListener('scroll', () => head.toggleAttribute('data-under', dialog.scrollTop > 0), { passive: true });
 }
 
-export function startMenu(page = document) {
-  const dialog = page.getElementById('menu');
-  if (!dialog) return;
-  // its rows are measured once they are drawn, as it opens, and again if the window changes while it is open
-  const list = dialog.querySelector?.('.menu-list');
-  const lineUp = () => { if (list && dialog.open) lineUpRows(list); };
-  globalThis.addEventListener?.('resize', lineUp);
-  for (const opener of page.querySelectorAll('[data-open="menu"]')) {
-    // Written as a link to the links at the foot, which is where it leads if this script
-    // never runs. With it, it is a button that opens the menu, and says so.
-    opener.setAttribute('role', 'button');
-    opener.setAttribute('aria-haspopup', 'dialog');
-    const open = (e) => { e.preventDefault(); dialog.showModal(); lineUp(); };
-    opener.addEventListener('click', open);
-    opener.addEventListener('keydown', (e) => { if (e.key === ' ') open(e); });   // a button answers to Space, which a link does not
-  }
-  // Anything pressed in it closes it, and so does a press on the dimmed page beside it. A
-  // link to a part of this page would otherwise scroll there behind it. It listens on the
-  // way down, so that it has closed before Easier reading opens.
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog || e.target.closest('a, button')) dialog.close();
+/**
+ * Make a reel, in the bar, there only while nothing on the screen says it already (`data-make` on <html>: site.css): not
+ * while the page's box is in sight, nor a button of the page's own that leads to it. It joins as they go off the screen, and
+ * goes as they come back. Until this has looked, the pages that begin with one (home and Your reels) have it out of sight.
+ */
+export function startMakeKey(page = document) {
+  const root = page.documentElement, ways = page.querySelectorAll('main .mynotes, main .used-now, main a.btn[href="/#make"]');
+  if (!ways.length || !globalThis.IntersectionObserver) { root.dataset.make = 'bar'; return; }
+  const seen = new Set(), bar = Math.round(page.querySelector('header.top')?.getBoundingClientRect().height ?? 0);
+  const look = new IntersectionObserver((all) => {
+    for (const { target, isIntersecting } of all) if (isIntersecting) seen.add(target); else seen.delete(target);
+    root.dataset.make = seen.size ? 'page' : 'bar';
+  }, { rootMargin: `-${bar}px 0px 0px` });
+  for (const way of ways) look.observe(way);
+}
+
+/**
+ * The menu under the little person in the bar, for somebody signed in (personHtml in service/site.mjs). The person is written as a
+ * link to the account's page, which it is without this script; with it, it is a button that opens the menu, and says whether it
+ * is open. Escape closes it, and a press anywhere else, and the keyboard going on past it. `leave` signs out (door.js); once
+ * they are, the menu says so, under the bar's Sign in. Gives { key, press(), name() }: the button; opens or closes; says what it is now.
+ */
+export function startPerson({ leave }, page = document) {
+  const menu = page.getElementById('person-menu');
+  if (!menu) return null;
+  const person = menu.parentElement, key = person.querySelector('.top-account'), says = page.getElementById('person-says'), out = page.getElementById('person-out');
+  const parts = [menu.querySelector('.person-left'), menu.querySelector('ul')], root = page.documentElement;
+  const name = () => {
+    const inside = root.dataset.account === 'in';
+    if (!inside && !out.disabled && !parts[1].hidden) menu.hidden = true;   // signed out in another tab, with it open here
+    key.setAttribute('role', 'button');
+    for (const [what, how] of [['aria-haspopup', inside ? null : 'dialog'], ['aria-controls', inside ? menu.id : null], ['aria-expanded', inside ? String(!menu.hidden) : null]]) {
+      if (how) key.setAttribute(what, how); else key.removeAttribute(what);
+    }
+  };
+  const show = (open) => {
+    menu.hidden = !open;
+    if (open) { says.textContent = ''; for (const part of parts) part.hidden = false; }
+    name();
+  };
+  page.addEventListener('pointerdown', (e) => { if (!menu.hidden && !person.contains(e.target)) show(false); });
+  person.addEventListener('focusout', (e) => { if (!menu.hidden && e.relatedTarget && !person.contains(e.relatedTarget)) show(false); });
+  person.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || menu.hidden) return;
+    show(false);
+    key.focus();
+  });
+  // a way pressed closes it, on the way down: so it has closed before Easier reading opens, which gives the keyboard back to the
+  // person as it closes, and not to a row out of sight
+  menu.addEventListener('click', (e) => {
+    const way = e.target.closest('li')?.firstElementChild;
+    if (!way || way === out) return;
+    show(false);
+    key.focus({ preventScroll: true });
   }, true);
+  globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted) show(false); });
+  out.addEventListener('click', async () => {
+    out.disabled = true;
+    says.textContent = 'One moment.';
+    const { out: gone, said } = await leave();
+    out.disabled = false;
+    says.textContent = said;
+    if (!gone) { out.focus(); return; }
+    for (const part of parts) part.hidden = true;   // nothing in it is theirs to press now: it says so, and the keyboard is on Sign in
+    name();
+    key.focus();
+  });
+  return { key, press: () => show(menu.hidden), close: () => show(false), name };
 }

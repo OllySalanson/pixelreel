@@ -477,7 +477,7 @@ Peter's.
   Zealand, Elijah in Nigeria, Ghana, Sierra Leone, Liberia and the Gambia, and Mayumi in the
   Philippines: only where English is a main language, so nobody is read to in English with a French
   accent for being in France (`NEARER` in `site/js/nearer.js`, which the page and the service
-  share). Their country is the one in the bar, or the one guessed from their time zone
+  share). Their country is the one chosen in Your country, or the one guessed from their time zone
   (`site/js/place.js`). Anybody's own choice wins,
   and is kept on their device, Imogen too. A kept reel is read afresh in that voice only where it can
   be at once ([Things to try](#things-to-try-kept-ready)).
@@ -609,7 +609,7 @@ and its link in the words with it.
   reel ends. Until the page has it, Send it hands over the link alone, as it does on a phone
   that can share a link but not a file.
 - **On a computer**, which has no such way, Send it copies the link at once and opens its
-  panel (`#send`, the menu's from the same side), headed "Link copied", with the other ways
+  panel (`#send`, from the right of the screen), headed "Link copied", with the other ways
   on: WhatsApp (`wa.me`, in a tab of its own) and Email, each with the same words and link,
   Download video, a code for a phone's camera (where there is a mouse, as every code on the
   site), Print the pictures (the page's printed sheet, once it is drawn), and Put it on my
@@ -674,7 +674,7 @@ and a visitor who made her reel for her business's website looked for it there (
 pixelreel.pro.)
 
 Someone without Claude cannot use the connector. With this on, the box at the top of the
-home page ([/](../site/pages/home.html), `#make`; "Make a pixel reel" in the bar and the menu
+home page ([/](../site/pages/home.html), `#make`; "Make a reel" in the bar and at the foot
 of every page leads to it) makes the reel itself. It is not a form: it is
 [the box](#the-box) every reel's page has beside it, alone under the page's big words, as a
 chat's is (the site flow report's Direction A, chosen on 11 December 2026). The old
@@ -808,7 +808,7 @@ question about now searches the web from their country, and nation, and time zon
 search's `user_location`; none where nothing is known).
 
 Where they are comes from the page, at no cost and with no question to Claude
-(`site/js/place.js`): the country they chose in Your country, at the top of every page
+(`site/js/place.js`): the country they chose in Your country, at the foot of every page and with the voices
 (kept on the device as `pixelreel-place`: a country's two letters, `GB-ENG`, `GB-SCT`,
 `GB-WLS` or `GB-NIR` for one of the UK's nations, or `anywhere`), else a guess from the
 browser's time zone (`site/js/zones.js`, made from the time zone database by `npm run zones`)
@@ -913,6 +913,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
 | `PIXELREEL_FIRST` | none | `claude` has Claude write first, the news too, and the writer `PIXELREEL_WRITER` names only what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
+| `PIXELREEL_REFRESH_HOURS` | `4` | Where Claude writes first, how many hours after a reel its words are kept to hand while the site is in use. `0` turns it off. See [Kept through a quiet hour](#kept-through-a-quiet-hour). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
 | `PIXELREEL_NOW` | none | `claude` gives every question about today or lately back to Claude, which searches for itself. Unset, it is looked up for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A question about now, looked up for another writer](#a-question-about-now-looked-up-for-another-writer). |
@@ -2474,8 +2475,21 @@ and its accounts. It never shows an address.
 Cloudflare's test keys, stand-ins for all three companies (each gives any address, or none, checked or not, or says no) and the sign-in emails in its log, for walking it in a browser.
 
 The way in is always in the bar, in words ("Sign in"), and once signed in a person with a tick, its name read aloud "Your
-account" (`ACCOUNT_KEYS` in `service/site.mjs`). `boot.js` sets which before the page is drawn (`data-account`), so nothing
-moves. On a phone it takes the place of the country's key, which is in the menu too (23 Dec 2026), and only where the door is on.
+account" (`personHtml` in `service/site.mjs`). `boot.js` sets which before the page is drawn (`data-account`), so nothing
+moves. Signed in, it opens the site's one menu (`startPerson`, `site/js/menu.js`): how many reels are left, Your reels, Your plan, How it
+works and questions, Easier reading, and Sign out. Without a script it is a link to `/you`.
+
+**What else is in the bar is by who is looking** (Version 422 in `docs/site/README.md`), told by what is on `<html>`, before the page is drawn:
+
+| Who | In the bar, after the name | Told by |
+| --- | --- | --- |
+| Somebody new | Examples, Prices, Sign in | nothing |
+| Somebody with reels on this device | Your reels, Prices, Sign in | `data-mine` |
+| Signed in, free | Your reels, Get more reels, the person | `data-account="in"`, `data-more` |
+| Paying | Your reels, the person | `data-account="in"`, `data-paid` |
+
+Prices and Get more reels are there only where there is a till (`barTill`), and lead to `/plans`. Make a reel joins once neither the box nor a
+button to it is on the screen (`data-make`, `startMakeKey`), and never with no new reels left.
 
 **Asked to join beside the last reel they may make without an account.** `/try` says when a visitor without an account has just
 begun their last (`Door.told`: when more come), and the device keeps only that time (`LAST`, `site/js/door.js`). While it holds
@@ -2970,6 +2984,7 @@ keep them for an hour; each read starts the time again.
   cents), so it keeps the cheaper default. Where [Claude writes first](#claude-first) it keeps them for an hour:
   a question then needs no words of its own for searching, so all but a few reels are told the same ones. Those told others
   (another language, a search or a page of Claude's own) keep them for five minutes still.
+  Through a quieter hour they are [kept a while longer](#kept-through-a-quiet-hour).
 - **The drawer** has kept them for five minutes since it began (it draws only where
   `PIXELREEL_DRAW=1`).
 - **The picker** keeps for an hour its words and the name of every picture there is, about
@@ -2994,6 +3009,27 @@ the words), and only what is the same to the byte is read back: so put nothing t
 reel to reel (the day, the visitor's words, an id, a list in a changing order) into what a stage
 is told. The day goes in the request (`whenAndWhere`), after the words kept. The test bench
 prices what was kept from these log lines (`usageCents` in `scripts/bench.mjs`).
+
+### Kept through a quiet hour
+
+Where Claude writes first, a reel that comes more than an hour after the last pays for the
+writer's words to be kept anew: 28,785 tokens, 11.5 US cents, more than all the rest of the reel.
+So they are read again before the hour is out (`service/refresh.mjs`), by a request that asks for
+no reply (`max_tokens: 0`), which costs 0.3 of a cent and starts the hour again.
+
+- It is sent only as somebody asks the site for something anyway, when the words have gone unread for
+  40 to 57 minutes, and only within 4 hours of the last reel. It has no timer, so it never wakes the
+  service or keeps it awake.
+- Nobody waits for it, and a reel is written the same whether it was sent, failed or was never tried.
+- When the words were last read is kept with the counts (`service/tally.mjs`), so a copy that has just
+  begun knows. A release that changes the words sends nothing until a reel has been told the new ones.
+- The log says each time what it read: `refresh: 28786 tokens in, 28785 of them read back and 0 newly
+  kept to hand, so the next reel finds them`. If the words had gone after all, it has paid to keep them
+  anew; it says so, and none is sent again for a day.
+
+`PIXELREEL_REFRESH_HOURS=0` turns it off. Worked out on the live site's own reels and requests from 16
+to 23 December 2026 (about 45 reels by the website): the writer's words would have cost £1.08 kept for
+an hour as they are, and 65p with this.
 
 ## The critic
 

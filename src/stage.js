@@ -914,7 +914,7 @@ function liftOff(th, drawn) {
 }
 
 /** Whether thing `th` is a person or one of the cast, who cheer when a cheer names nobody. */
-const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
+export const isSomeone = (th) => CAST.includes(th.is) || Object.hasOwn(PEOPLE, th.is);
 
 /**
  * Stage `p` and its moves' times, as it is held still: whoever fights, changes, eats, pours or goes
@@ -969,7 +969,8 @@ const BACK = { far: 0.45, takes: 0.4, lasts: 3, returns: 2.5, steps: 12, togethe
 /**
  * Sets how far each thing has stepped `back` at time t: its colours go towards the place's (px.toned), so whoever watches is led to
  * what is being spoken of, which is what the last moves to begin are about, and then it all comes forward again. It can be seen
- * all the while, and nothing steps back before the first move, nor once what was spoken of has gone.
+ * all the while, and nothing steps back before the first move, nor once what was spoken of has gone. A thing the voice names
+ * (withNames, said.js) comes forward as its name is said, or stays there if that was a moment before, and nothing else moves for it.
  */
 function stepBack(t, p, times, things) {
   const turns = [];
@@ -987,8 +988,14 @@ function stepBack(t, p, times, things) {
   };
   const [before, last] = [turns.at(-2), turns.at(-1)], now = spoken(last), was = spoken(before), k = last ? clamp01((t - last.at) / BACK.takes) : 0;
   const left = (turn, at) => 1 - clamp01((at - turn.ends - BACK.lasts) / BACK.returns);   // of how far that turn put them back
+  // how far back a turn has a thing at a time: not at all once the voice has named it, since that turn or a moment before
+  const away = (turn, ids, id, at) => {
+    if (!ids || ids.has(id)) return 0;
+    const said = (p.named ?? []).filter((n) => n.id === id && n.at >= turn.at - BACK.together).map((n) => clamp01((at - n.at) / BACK.takes));
+    return left(turn, at) * (1 - Math.max(0, ...said));
+  };
   for (const th of things.values()) {
-    const from = was && !was.has(th.id) ? left(before, last.at) : 0, to = now && !now.has(th.id) ? left(last, t) : 0;
+    const from = away(before, was, th.id, last?.at), to = away(last, now, th.id, t);
     th.back = (Math.round((from + (to - from) * k) * BACK.steps) / BACK.steps) * BACK.far;
   }
 }

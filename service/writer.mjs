@@ -621,8 +621,9 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * Each reply's first whole scene is waited for `firstWithin` ms (CLAUDE_FIRST_SCENE_MS), and each after it `gapWithin` ms from the
  * one before (CLAUDE_SCENE_GAP_MS): a reply that keeps whoever waits longer is given up, asked nothing again, and the reel fails with a
  * TryError that gives the visitor's reel back (`free` with no scene yet, `ours` once it was writing and so may have been paid for).
+ * `onKept(told)` is told what a reply was told, each time that was kept to hand for an hour (refresh.mjs).
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
   client ??= new Anthropic({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -694,6 +695,11 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     const reader = source.narrator ?? null;
     const told = () => instructions(source.language ?? null, first ? null : reader, { pictures, search: first && search === 'found' ? null : search });
     let system = told();
+    // how long what it is told is kept to hand, which is the same words for every reel of its kind (cached.mjs): reels come minutes
+    // apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after; and where Claude writes first,
+    // those most reels are told are kept for an hour (`keep`, eitherWriter), whoever reads them: another language's, a search's or a
+    // page's own (their tools go before the words) are too seldom wanted twice in one to be worth what that costs
+    const keeps = () => ((search && !(first && search === 'found')) || pages || source.language ? FIVE_MINUTES : keep);
     // a GitHub repository is read here, before Claude is asked: its own pages turn Claude's page reader away.
     // Mending a reel needs no page: what was wrong was its shape, not what it said.
     const repos = before ? [] : reposIn(source), read = [];
@@ -763,11 +769,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         output_config: { effort },
-        // the same words for every reel of its kind, kept to hand by the API between reels (cached.mjs): reels come
-        // minutes apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after
-        // and where Claude writes first, those most reels are told are kept for an hour (`keep`, eitherWriter), whoever reads them: another language's,
-        // a search's or a page's own (their tools go before the words) are too seldom wanted twice in one to be worth what that costs
-        system: keptToHand(system, (search && !(first && search === 'found')) || pages || source.language ? FIVE_MINUTES : keep),
+        system: keptToHand(system, keeps()),
         ...(offered.length ? { tools: offered } : {}),
         messages
       }, { signal: stop.signal });
@@ -809,6 +811,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
           }
         });
         onCost(centsOf(response.usage, model));
+        if (keeps() === AN_HOUR) onKept(system);
         made += searchesIn(response.usage);
         fetches += fetchesIn(response.usage);
         log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${given.length ? `, ${given.length} ${given.length === 1 ? 'page' : 'pages'} read here` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}${looked ? ', from what was looked up here' : ''}, ${took(response.usage)} (${response.model}${response.host ? ` at ${response.host}` : ''})`);
@@ -921,6 +924,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
   write.looksUp = Boolean(lookUp && searches);
   /** What looks it up, for Claude to be given the same where it writes first (eitherWriter). */
   write.looks = write.looksUp ? lookedUp : null;
+  /** What it is told for all but a few reels where Claude writes first, for them to be kept to hand (refresh.mjs). */
+  write.standing = () => instructions(null, null, { pictures });
   // what decides how a reel it writes comes out, for whoever keeps reels ready and must know when to make them again (saved.mjs)
   write.made = { told: instructions(null, null, { pictures, search: handsOver ? 'elsewhere' : searches ? 'on' : null }), ...(thin ? { deeper: DEEPER } : {}), model, effort, ...(leaves.length ? { leaves } : {}), ...(hints && pictures !== 'cards' ? { hints: hints.made } : {}) };
   return write;
