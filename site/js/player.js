@@ -302,7 +302,7 @@ export class ReelPlayer {
     // and on a reel's own page, the picture as big as leaves the whole player on the screen (fitScreen), measured again in the
     // frame after any change of its size: done as it is told of one, the change it makes would be told of in the same frame
     let fitting = 0;
-    const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => this.fitScreen()); };
+    const fitSoon = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(() => { if (!this.locked) this.fitScreen(); }); };   // locked: the box a line is typed in is there, and is measured as it goes (close, line.js), so nothing round it moves
     new ResizeObserver(() => { fitCanvas(this.canvas); this.paint(performance.now()); this.pairKeys(); this.holdCaption(); this.markEndOver(); this.placeThen(); fitSoon(); }).observe(this.canvas);
     new ResizeObserver(fitSoon).observe(root);   // a name or words under the picture that take another line
     // letters changed, the words over the end may reach further, or less far, though the picture is as it was
@@ -660,7 +660,7 @@ export class ReelPlayer {
     this.takeClips(clips, false);
     this.allWords = null;   // the words under the picture are written again, with the new ones
     this.changed(this.player.state);
-    this.holdCaption();
+    if (!this.locked) this.holdCaption();   // or once the box the line was typed in has gone
     this.wake();
   }
 
@@ -1053,9 +1053,9 @@ export class ReelPlayer {
    * again, moved everything under the picture down 37 pixels (round 112, 1280 x 800).
    */
   holdCaption() {
-    if (this.locked) return;   // the box a line is typed in stands in the words' place: measured once it is gone (close, line.js)
     fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
+    const kept = this.locked ? parseFloat(cap.style.minHeight) || 0 : 0;   // no less while a line is typed: the box's own letters come as it opens
     cap.style.minHeight = '';
     cap.classList.remove('time-under');
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
@@ -1099,7 +1099,7 @@ export class ReelPlayer {
     }
     this.time.textContent = time;
     this.title.textContent = now;
-    cap.style.minHeight = `${most}px`;
+    cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 
   /**
@@ -1156,7 +1156,6 @@ export class ReelPlayer {
    * reel too, so all of it is measured, to the foot of that line, and the frame itself is the edge.
    */
   fitScreen() {
-    if (this.locked) return;   // nothing round a line is moved while it is typed
     const holder = this.root.closest?.('.watch-in, .embed-in'), html = document.documentElement;
     if (!holder) return;
     const framed = holder.classList.contains('embed-in');

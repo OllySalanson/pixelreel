@@ -385,7 +385,7 @@ describe('the room Change the words takes', () => {
   });
 
   it('is no more on a computer once a line is changed: what it says is on the line of its keys', () => {
-    const [, told] = /@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n( {2}html:not\(\[data-short\]\) \.reel-change-row\.is-told[\s\S]*?)\n\}/.exec(css);
+    const [, told] = /@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n( {2}html:not\(\[data-short\]\) \.reel:not\(\.is-changing\) \.reel-change-row\.is-told[\s\S]*?)\n\}/.exec(css);
     assert.match(told, /\.is-told > \.reel-change-says \{ grid-area: 1 \/ 2;/);
     assert.match(told, /\.is-told > \.reel-putback \{ grid-area: 1 \/ 3; \}/);
     assert.doesNotMatch(told, /display: none/, 'the pencil keeps its name for whoever has the page read to them');
