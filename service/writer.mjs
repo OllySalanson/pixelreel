@@ -620,8 +620,8 @@ export const turnedAway = (err) => err instanceof Anthropic.APIError && (err.sta
  * whose words cannot all be read throws its PdfError, for Claude, which is shown its pages;
  * a paper about somebody's health, money or rights it gives up to Claude as a HandOver, asked first whether it is one (CAREFUL);
  * and a reel it files under one of `leaves` (TOPICS, such as "health") it gives up to Claude the same way.
- * Claude writing first of two (`first`, eitherWriter) searches for nothing and answers a question about now the same way, for the other to
- * write; it is given the words of the pages a request names as `opens` reads them, and keeps what it is told for `keep` (cached.mjs).
+ * Claude writing first of two (`first`, eitherWriter) searches for nothing and answers a question about now the same way, to be given what
+ * `looks` finds, told what goes for that with the request; it is given the words of the pages a request names as `opens` reads them, and keeps what it is told for `keep` (cached.mjs).
  * Each reply's first whole scene is waited for `firstWithin` ms (CLAUDE_FIRST_SCENE_MS), and each after it `gapWithin` ms from the
  * one before (CLAUDE_SCENE_GAP_MS): a reply that keeps whoever waits longer is given up, asked nothing again, and the reel fails with a
  * TryError that gives the visitor's reel back (`free` with no scene yet, `ours` once it was writing and so may have been paid for).
@@ -685,7 +685,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     if (before && typeof before === 'object' && Object.hasOwn(before, 'checked')) ({ checked: carried, ...before } = before);
     // a question about now may be looked up, while the day's searches last: those it may make are held for it until it is written.
     // Mending a reel needs no search: what was wrong was its shape, not what it said.
-    // Claude writing first searches for nothing: a question about now is the other writer's, which it is looked up for (`first`, eitherWriter)
+    // Claude writing first searches for nothing itself: a question about now is looked up for it (`looks`), as for the other writer (`first`, eitherWriter)
     const asking = Boolean(searches) && !handsOver && !first && !before && searchable(source);
     const taken = asking ? searches.take(SEARCHES_PER_REEL) : 0;
     let made = 0;
@@ -1014,8 +1014,8 @@ export function otherMay(source, { reads = false, files = false } = {}) {
  * could write fails by itself (AWAY_SAYS), asking Claude nothing, so the box is paused for everyone (Pause, server.mjs) only while the other cannot write either (logs hunt F1,
  * 18 Dec 2026). `made` is both writers' (saved.mjs).
  *
- * With `first` "claude" (PIXELREEL_FIRST) it is the other way round: Claude writes first whatever the other might have, and the other
- * writes what Claude gives up, which is a question about now, looked up for the other (NOW_FIRST), and anything that goes wrong: Claude
+ * With `first` "claude" (PIXELREEL_FIRST) it is the other way round: Claude writes first whatever the other might have, a question about now
+ * too, which is looked up for it as for the other (`looks`), and the other writes what Claude gives up, which is anything that goes wrong: Claude
  * too slow, too busy or cut off, or a reel still wrong once mended. While Claude is away the other writes first, as above, so nobody goes
  * without a reel for want of it. What Claude read and would not make a reel of is nobody else's to write (`wont`). What most reels are told is
  * then kept to hand for an hour after each (cached.mjs), not five minutes, as it must be for Claude to write every reel at a price that can be paid:
