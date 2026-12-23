@@ -267,7 +267,7 @@ processor stops between requests, so a reel begun by somebody who then shut the 
 
 `PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
 service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
-to ask, the voice loading as it starts, what the copy before left, counts to save. Each such request lasts at most eight seconds, with
+to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most eight seconds, with
 the next begun before it ends, and the last one ends a second after the work does. So:
 
 - **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
@@ -277,7 +277,13 @@ the next begun before it ends, and the last one ends a second after the work doe
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
   anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
 - **One copy at most** (`--max-instances 1`): with more, its request might reach another.
-- An email that waits for a quiet ten minutes (word of a new note) goes with the next request after them, not on the minute.
+- **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
+  is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
+  finished all the same (`Till.fresh`).
+- **An email that goes by a clock is waited for**: word of new notes, ten quiet minutes after the last (`service/notes-told.mjs`),
+  which keeps the service up for about 11 minutes for each lot of notes. The evening summary goes as a copy starts too, once a day.
+- Nothing that has to be right waits until after an answer: the number to sign in with has gone before the page says so, and a reel
+  is counted against somebody's plan before it is begun.
 
 Both are switched on together, never `--cpu-throttling` alone, and go back together:
 

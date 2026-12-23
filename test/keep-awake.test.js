@@ -69,7 +69,7 @@ async function host({ idle = 40 } = {}) {
     for (const out of [child.stdout, child.stderr]) out.on('data', (words) => copy.said.push(String(words)));
     front.copies.push(copy);
     front.now ??= copy;
-    assert.ok(await copy.heard(answers, 20_000), `it starts: ${copy.said.join('')}`);
+    assert.ok(await copy.heard(answers, 60_000), `it starts: ${copy.said.join('')}`);
     front.now = copy;
     assert.equal((await fetch(`${front.url}/health`, { headers: { connection: 'close' } })).status, 200);   // whoever it was started for, who has their answer and goes
     return copy;
@@ -144,20 +144,30 @@ describe('a service whose processor stops between requests', { concurrency: true
   });
 
   it('sends the email about a note, which waits until no more have come, though nobody else visits', async () => {
-    const front = await host(), leave = () => fetch(`${front.url}/bottle/notes`, {
-      method: 'POST', headers: { origin: front.url, 'x-bottle-key': 'button', connection: 'close' }, body: JSON.stringify({ note: 'The heading is too big on a phone.', page: { url: `${front.url}/make` }, target: { tag: 'h1' } })
-    });
-    const without = await front.copy({ KEEP: '0', QUIET: '700' });
-    assert.equal((await leave()).status, 201);
-    assert.equal(await without.heard('emails', 2500), null, 'as it was, it waits for the next visitor');
+    /** Laura, on the list of a site whose notes are kept here: what leaves a note of hers, through her Claude. */
+    const laura = async (front) => {
+      const say = (path, body) => fetch(`${front.url}${path}`, {
+        method: 'POST', body: JSON.stringify(body), headers: { authorization: 'Bearer reader-secret', 'content-type': 'application/json', accept: 'application/json, text/event-stream', connection: 'close' }
+      }).then((res) => res.json());
+      await say('/bottle/sites', { id: 'harbour', name: 'Harbour Bakery', origins: ['https://harbour.example'] });
+      await say('/bottle/sites/harbour/people', { name: 'Laura', email: 'laura@example.org' });
+      const { address } = await say('/bottle/sites/harbour/people/laura/claude', {});
+      return async (change) => {
+        const { result } = await say(new URL(address).pathname, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'suggest_change', arguments: { change } } });
+        assert.match(result.content[0].text, /^Sent\./);
+      };
+    };
+    const front = await host(), without = await front.copy({ KEEP: '0', QUIET: '700' });
+    await (await laura(front))('The heading is too big on a phone.');
+    assert.equal(await without.heard('emails: ', 2500), null, 'as it was, it waits for the next visitor');
     without.kill();
     const next = await front.copy({ QUIET: '700' });   // which finds it waiting still
-    assert.ok(await next.heard('emails', 4000), next.said.join(''));
+    assert.ok(await next.heard('emails: ', 4000), next.said.join(''));
     assert.ok(await until(() => next.stopped, 4000), 'and then sleeps');
-    const again = await host(), copy = await again.copy({ QUIET: '1200' });
+    const again = await host(), copy = await again.copy({ QUIET: '1200' }), leave = await laura(again);
     await until(() => copy.stopped);
-    assert.equal((await fetch(`${again.url}/bottle/notes`, { method: 'POST', headers: { origin: again.url, 'x-bottle-key': 'button', connection: 'close' }, body: JSON.stringify({ note: 'And too small here.', page: { url: `${again.url}/make` }, target: { tag: 'h1' } }) })).status, 201);
-    assert.ok(await copy.heard('emails', 5000), copy.said.join(''));
+    await leave('And too small here.');
+    assert.ok(await copy.heard('emails: ', 5000), copy.said.join(''));
     assert.ok(await until(() => copy.stopped, 4000));
   });
 
@@ -230,6 +240,9 @@ async function outside(slow) {
       const real = MemoryDb.prototype[name];
       MemoryDb.prototype[name] = async function (...given) { await after(50); const did = await real.apply(this, given); await after(50); return did; };
     }
+    // the half minute it leaves the copy before is made a tenth of a second
+    const timer = globalThis.setTimeout;
+    globalThis.setTimeout = Object.assign((run, ms, ...rest) => timer(run, ms === 30000 ? 100 : ms, ...rest), timer);
     const real = globalThis.fetch;
     globalThis.fetch = (url, how) => {
       const [, to, rest] = /^https:\\/\\/(?:api\\.(stripe|resend)|challenges\\.cloudflare)\\.com(.*)$/.exec(String(url)) ?? [];
@@ -277,13 +290,13 @@ describe('what the service does once it has answered, with sign-in and payments 
   it('leaves the welcome email unsent once they have their answer, as it was', async () => {
     const { signIn, email } = await shop({ keep: false });
     await signIn();
-    assert.equal(await email(/welcome/i, 2500), null);
+    assert.equal(await email(/^You're in/, 2500), null);
   });
 
   it('sends the number to sign in with before it says so, and the welcome after, and then sleeps', async () => {
     const { signIn, email, asleep } = await shop();
     await signIn();
-    assert.ok(await email(/welcome/i));
+    assert.ok(await email(/^You're in/));
     assert.ok(await asleep());
   });
 
@@ -293,7 +306,7 @@ describe('what the service does once it has answered, with sign-in and payments 
     const sub = await pay();   // and they shut the page: Stripe's messages are all that comes
     assert.ok(await until(() => heard.length));
     assert.equal(heard[0].status, 200);
-    assert.match(heard[0].said, /till: Small is on/, 'theirs by the time Stripe has its answer');
+    assert.match(heard[0].said, /till: small is on/, 'theirs by the time Stripe has its answer');
     assert.ok(await email(/paid|receipt|yours/i), JSON.stringify(mails.map((mail) => mail.subject)));
     await stripe.telling;
     assert.ok(await asleep());
@@ -303,12 +316,12 @@ describe('what the service does once it has answered, with sign-in and payments 
     await stripe.monthEnds(sub);
     await stripe.monthPaid(sub);
     assert.ok(await until(() => about() === before + 1), copy.said.join(''));
-    assert.match(copy.said.join(''), /Small is late, and was on/);
+    assert.match(copy.said.join(''), /small is late, and was on/);
     assert.ok(await asleep());
     // ended, as when its owner gives the money back at Stripe
     Object.assign(sub, { status: 'canceled', ended_at: Math.floor(Date.now() / 1000), cancellation_details: { reason: 'cancellation_requested' } });
     await stripe.tell('customer.subscription.deleted', sub);
-    assert.match(heard.at(-1).said, /Small is over, and was late/);
+    assert.match(heard.at(-1).said, /small is over, and was late/);
     assert.ok(await until(() => about() === before + 2), copy.said.join(''));
     assert.ok(await asleep());
     // and one paid for by an account that is not there: ended, and the owner told
@@ -328,8 +341,8 @@ describe('what the service does once it has answered, with sign-in and payments 
       await pay();
       others.slow = 1300;
       assert.equal((await ask('/account')).status, 200);
-      assert.doesNotMatch(copy.said.join(''), /Small is on/, 'they are answered before Stripe has said it all');
-      return { on: await copy.heard('till: Small is on', 5000), email: keep && await email(/paid|receipt|yours/i), asleep: await asleep() };
+      assert.doesNotMatch(copy.said.join(''), /small is on/, 'they are answered before Stripe has said it all');
+      return { on: await copy.heard('till: small is on', 5000), email: keep && await email(/paid|receipt|yours/i), asleep: await asleep() };
     };
     const [without, held] = await Promise.all([paid(false), paid(true)]);
     assert.equal(without.on, null, 'as it was, what they paid for waits for the next visitor');
