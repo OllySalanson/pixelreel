@@ -131,7 +131,11 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       // PIXELREEL_WRITER=openrouter:<model> has another writer, through OpenRouter, write what it may, and Claude the rest
       // and whatever it gives up (eitherWriter): only with PIXELREEL_OPENROUTER_KEY. Unset (or "claude"), Claude writes all.
       const other = await otherWriter(env, { createWriter, pictures, log, fetch, searches, hints });
-      if (other) writer = eitherWriter({ other, claude: writer, log });
+      // PIXELREEL_FIRST=claude turns that round: Claude writes first, and the other what Claude gives up, a question about now or a reel gone wrong
+      const first = env.PIXELREEL_FIRST || null;
+      if (first && first !== 'claude') log(`PIXELREEL_FIRST: "${first}" is not claude, so it does nothing`);
+      if (first === 'claude') log(other ? `Claude writes first (PIXELREEL_FIRST), told words kept to hand for an hour: ${other.made.model} writes questions about now, and whatever Claude cannot, all of it while the Claude API turns the service away` : 'PIXELREEL_FIRST does nothing: Claude writes every reel already');
+      if (other) writer = eitherWriter({ other, claude: writer, first: first === 'claude' ? first : null, log });
     } catch (err) {
       log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
