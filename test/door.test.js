@@ -812,6 +812,18 @@ describe('Firestore, by its web address', () => {
     assert.equal(calls.at(-1).method, 'PATCH');
   });
 
+  it('finds every record that has something, and reads no more of each than it is asked for', async () => {
+    answers.push(Response.json([{ document: { name: `${root.slice(32)}/accounts/abc`, fields: toFields({ news: '2026-12-18', email: 'jo@example.org' }) } }, { readTime: 't1' }]));
+    assert.deepEqual(await db.having('accounts', 'news', ['email']), [{ id: 'abc', data: { news: '2026-12-18', email: 'jo@example.org' } }]);
+    const { url, body: { structuredQuery: query } } = calls.at(-1), news = { fieldPath: 'news' };
+    assert.equal(url, `${root}:runQuery`);
+    assert.deepEqual(query, { select: { fields: [news, { fieldPath: 'email' }] }, from: [{ collectionId: 'accounts' }], where: { unaryFilter: { field: news, op: 'IS_NOT_NULL' } }, orderBy: [{ field: news }] });
+    const kept = new MemoryDb();
+    await kept.create('accounts/abc', { news: '2026-12-18', email: 'jo@example.org', plan: 'free' });
+    await kept.create('accounts/def', { email: 'kim@example.org', news: null });
+    assert.deepEqual(await kept.having('accounts', 'news', ['email']), [{ id: 'abc', data: { news: '2026-12-18', email: 'jo@example.org' } }], 'as the one in memory does');
+  });
+
   it('adds to sums in one write that makes the record if it is not there', async () => {
     answers.push(new Response('{}', { status: 200 }));
     assert.deepEqual(await db.add('days/2026-12-18', { spent: 75, free: 75 }), { spent: undefined, free: undefined }, 'added all the same where it does not say what they came to');
@@ -2050,6 +2062,12 @@ describe('a new reel through the front door', () => {
 
   it('asks search engines to keep nothing an account address answers', async () => {
     assert.equal((await fetch(`${local}/account`)).headers.get('x-robots-tag'), 'noindex, nofollow');
+  });
+
+  it('has the page that says how to delete an account among its own addresses, for whoever asks', async () => {
+    const res = await fetch(`${local}/account/delete`);
+    assert.equal(res.status, 200);
+    assert.match(await res.text(), /<h1[^>]*>Delete your account<\/h1>/);
   });
 
   it('takes account POSTs only from its own page, and only small ones', async () => {

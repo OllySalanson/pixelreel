@@ -417,7 +417,7 @@ export class Door {
    * the same for each other company (ways.mjs). True if `path` was one of them.
    */
   async handle(req, res, path, { caller }) {
-    if (!/^\/account(\/|$)/.test(path)) return false;
+    if (!/^\/account(\/|$)/.test(path) || path === '/account/delete') return false;   // a page of words, as any other (DOOR_PAGES, site.mjs)
     try {
       await this.#route(req, res, path, caller);
     } catch (err) {

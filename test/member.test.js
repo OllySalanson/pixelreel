@@ -2,7 +2,7 @@
 // in site/js/till.js), each on the page as the service sends it. Every price and name is made up.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { sitePage } from '../service/site.mjs';
+import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { SIGNED_SAYS } from '../site/js/door.js';
 import { PAID_SAYS, startPlan, startPlans, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
@@ -274,5 +274,18 @@ describe('the page of plans', () => {
       await settle();
       assert.equal($('plans-says').textContent, PAID_SAYS.no);
     }, { address: '/plans#paid=no' });
+  });
+});
+
+describe('the page that says how to delete an account', () => {
+  it('is at the address the companies people sign in with are given, only with accounts, in the words the account page uses', () => {
+    assert.deepEqual([pagesAt(null)['/account/delete'], pagesAt(OFF)['/account/delete']], [undefined, 'delete']);
+    assert.ok(sitemapXml('https://reels.example', OFF).includes('/account/delete<'), 'for anybody to find');
+    const html = page('delete', OFF), you = page('you', OFF);
+    assert.doesNotMatch(html, /\{\{|undefined/);
+    assert.match(html, /<strong>Close account<\/strong>/);
+    assert.match(you, />Close account<\/button>/);
+    assert.match(html, /<strong>Yes, close it<\/strong>/);
+    assert.match(page('privacy', OFF), /<a href="\/account\/delete">Close it any time<\/a>/, 'and the privacy page leads to it');
   });
 });
