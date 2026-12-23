@@ -724,7 +724,11 @@ few words.
 ([Other languages](#other-languages)), a reel made in the box is in the language the
 browser says its reader prefers, if Peter reads it here, unless one was chosen on the device
 before. Claude is told to write every word of it in that language, whatever language the
-notes are in; the reel is recorded with that language's model. A reel made simpler or
+notes are in; the reel is recorded with that language's model. Nobody chose a language that was
+only read off their browser, so while nothing but English can be written (Claude is away, or the box
+is paused) it is let go: they are given the reel that is ready, or one written in English
+(`guessed` in `service/server.mjs`; 23 December 2026: every phone set to Spanish or German was
+refused, a ready reel too). A reel made simpler or
 shorter, or made from the notes on another, stays in the language it is in. With no other
 language switched on, every reel is in English. (The old make page asked "Read it to me
 in"; the box asks nothing.)
@@ -1251,7 +1255,7 @@ four plain questions asked failed that way). Only a reel that needs Claude (a ca
 page or file Ember cannot read, another language) fails, by itself, costing the visitor nothing, its page
 saying "Sorry, this reel could not be made. That is our fault, not yours: part of Pixel Reel is not
 working. Please try again later." (`AWAY_SAYS`), or, for another language, that the same can be made in
-English just now (`AWAY_LANGUAGE_SAYS`), with **Try something else** under it. Claude is not asked again until the ten minutes are up, and
+English just now (`AWAY_LANGUAGE_SAYS`; only somebody who chose the language is told so), with **Try something else** under it. Claude is not asked again until the ten minutes are up, and
 the log says `try: Claude is away for 10 minutes: ...` once. Only while Ember rests too (its key
 turned away) does the box pause for everyone, as above.
 The critic and the drawer, turned away the same way, let a reel go on as written, with plain
