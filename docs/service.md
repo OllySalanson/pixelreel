@@ -2652,8 +2652,23 @@ the website's writer writes is read by other models before it is kept (`service/
    and mends only what says something that is not so: never a thing made simple for a beginner,
    a figure of speech, or the explanation most experts give. It swaps the few wrong words and keeps
    the rest word for word, as sure of itself as it was, and puts right the scene's title, caption
-   and the words on its picture (`shows`) where they say the same wrong thing. A reel Sonnet wrote
-   has Haiku in its place: whoever wrote a reel never has the last word on it.
+   and the words on its picture (`shows`) where they say the same wrong thing.
+
+Haiku may ask and never has the last word, on a reel Sonnet wrote too. Until 23 Dec 2026 it had it
+there, so that nobody marked their own work, and made true lines false: "not always at once", of
+Calpol and ibuprofen, became "at the same time"; salami in pregnancy became "fine to eat"; paternity
+leave from the first day in a job became 26 weeks' work first. Given ten of Haiku's own readings of each
+of those three reels, Sonnet kept every line, 30 times out of 30. Claude Opus, at twice the price, took Haiku's word for it
+in 4 of the 20 on salami and paternity leave. It costs a reel Claude writes about 0.56p more; one Muse Ember writes costs what it did.
+
+**A warning stays.** A mend of a reel held to what is so may not take a warning away or turn it round
+(`service/warnings.mjs`): every clause that says what not to do or holds it to a condition (not, never,
+only, unless, leave out), that says a thing does harm, or that sends somebody for help (999, 111, a
+pharmacist) has to be there still, word for word, with no new "unless" after it. It is judged by the
+words alone, and in doubt the writer's words stay. The scene then stands as it was written, and
+the reel is `unchecked`, so it is kept for nobody else. A mend read against a source may change one, as the
+source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
+three, one of them the only mend that made its reel worse.
 
 One look and one mend, never a second round. A reel made from something the visitor gave (a link,
 a paper, a photo, what was looked up for it) is held to that source, as its writer was given it,

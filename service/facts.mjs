@@ -4,7 +4,9 @@
 // what is wrong with the least change (docs/service.md, "The fact check"). A reel of what
 // everybody can know is held to what is so; one made from something the visitor gave, or from
 // what was looked up, is held to that and nothing else. One look and one mend, never a second
-// round. Whoever wrote the reel never has the last word on it. Each check costs money, so there
+// round. The quick look only asks: until 23 Dec 2026 it had the last word on what Claude Sonnet wrote, so that nobody marked
+// their own work, and made true lines false. No mend takes a warning away or turns it round unless it was read against a source
+// (warnings.mjs): in doubt the writer's words stay. Each check costs money, so there
 // are at most so many a day, and a reel that could not be checked is never kept for the next to ask.
 import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
@@ -13,6 +15,7 @@ import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mj
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
+import { warningsLost } from './warnings.mjs';
 
 /** The most of a source a check is given, in characters: what does not fit is said to have been left out. */
 export const SOURCE_MOST = 40_000;
@@ -62,6 +65,8 @@ A true line changed is as bad as a false one left.
 But where a line is about the viewer's own case (their job, home, health, money or right to stay), mend any promise of how it will turn out ("your job is not lost"), and any rule told as true for everybody where it depends on their kind of case: nobody who asks can be promised it, and somebody it is not true for may act on it. Say instead what usually happens and what it depends on, as calmly and kindly as before.
 
 Then read every other line yourself the same way, each claim in it by itself, small ones too: what does what to what, who did it first, causes, comparisons, numbers, popular myths, scenes that contradict each other. The checker misses some. Mend any that says something that is not so, by the same rule.
+
+Somebody may act on a line that warns them (not, never, don't, only, unless, without) or sends them for help (999, 111, a doctor, a pharmacist): never take a warning away, soften it or turn it round. Keep its words exactly as they are and mend what is round them, or leave the line alone.
 
 ${LEAST}
 
@@ -153,10 +158,11 @@ export function wholeLine(was, mended) {
 /**
  * The words that put reel `raw` right, from the wrong `lines` of a reply ({ scene, say, title, caption }): { words, refused }. `words` is one
  * { scene, title, caption, say, shows } for each scene that changes, with only what changes in it (`shows` by the words seen on its picture); `refused` the scenes whose mend
- * would not do (empty, too long for the player, or not to be placed), which still have a line known to be wrong.
+ * would not do (empty, too long for the player, or not to be placed), which still have a line said to be wrong. Unless the reel was `held` to a
+ * source, neither will one do that loses a warning (warningsLost), and `warnings` has each it would have lost.
  */
-export function mendsOf(raw, lines) {
-  const words = [], refused = [];
+export function mendsOf(raw, lines, { held = false } = {}) {
+  const words = [], refused = [], warnings = [];
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], mend = {};
     for (const part of ['title', 'caption', 'say']) {
@@ -165,13 +171,15 @@ export function mendsOf(raw, lines) {
       const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given) : given;
       if (whole && whole !== was[part]) mend[part] = whole;
     }
-    if (!Object.keys(mend).length || words.some((one) => one.scene === line.scene) || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
+    const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
+    const lost = held ? [] : [...Object.keys(mend).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
+    warnings.push(...lost);
+    if (lost.length || !Object.keys(mend).length || words.some((one) => one.scene === line.scene) || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
     else {
-      const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
       words.push({ scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) });
     }
   }
-  return { words, refused };
+  return { words, refused, warnings };
 }
 
 /** Whether the player takes a scene of these words: its picture is none of the fact check's business. */
@@ -222,18 +230,18 @@ export function sourceParts(given) {
 }
 
 /**
- * A fact checker: check(raw, { id, asked, given, writer, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
+ * A fact checker: check(raw, { id, asked, given, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
  * question, with when and where it was asked), and resolves to { words, taught, questioned, cents }: the words that put it
  * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too, how many lines were
  * questioned, and what it cost in US cents. `given` is what it was made from (sourceParts), if anything; one whose source only
- * its writer could read (`unread`: what Claude's own search found) is not checked. `writer` is the model that wrote it, which never has the last word on its
- * own reel: one by the mender is mended by the finder. `language` is the one its words are in, if not English. Null where it
+ * its writer could read (`unread`: what Claude's own search found) is not checked. `model` asks and `mender` has the last word,
+ * whoever wrote the reel. `language` is the one its words are in, if not English. Null where it
  * could not be checked: the reel goes on as it was, and is kept for nobody else. It never throws. `perDay` bounds how many
  * checks there are a day.
  */
 export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
-  async function check(raw, { id = '', asked = '', given = null, writer = null, language = null, taught = null } = {}) {
+  async function check(raw, { id = '', asked = '', given = null, language = null, taught = null } = {}) {
     if (given?.unread) { log(`facts: ${id} not checked: only its writer could read what its search found`); return null; }
     if (!cap.take()) { log(`facts: ${id} not checked: ${perDay} checks today already`); return null; }
     const began = now();
@@ -262,13 +270,11 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         return { ...reply, lines: reply.lines.filter((line) => Number.isInteger(line?.scene) && line.scene >= 1 && line.scene <= raw.scenes.length) };
       };
       const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw))).lines.filter((line) => line.kind !== 'loose');
-      // the model that wrote it is not the one to say it is right
-      const [last, hard] = writer === mender ? [model, effort] : [mender, menderEffort];
-      const reply = await ask(last, hard, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
+      const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`).join('\n')}`
         : 'The checker questioned nothing.'}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
-      const { words, refused } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true));
-      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${last})${keptSays(took)}, ${cents.toFixed(2)} cents`);
+      const { words, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source) });
+      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);
