@@ -150,9 +150,26 @@ describe('putting a page together', () => {
       'https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Pixel%20Reel&connectorUrl=https%3A%2F%2Fpixelreel.pro%2Fmcp');
   });
 
-  it('keeps robots out until the site is listed', () => {
-    assert.equal(robotsTxt('https://reels.example'), 'User-agent: *\nDisallow: /\n');
-    assert.match(robotsTxt('https://reels.example', true), /^User-agent: \*\nDisallow: \/r\/\n/);
+  it('keeps search engines out until the site is listed, and always lets a link be drawn with its picture where it is posted', () => {
+    // what a robot called `name` may read, as they read the file: the group that names it, or else the one for all
+    const may = (txt, name, path) => {
+      const groups = txt.trim().split(/\n\n+/).map((group) => group.split('\n').map((line) => line.split(/:\s*/, 2)));
+      const group = groups.find((lines) => lines.some(([key, value]) => key === 'User-agent' && value.toLowerCase() === name.toLowerCase())) ?? groups.find((lines) => lines.some(([key, value]) => key === 'User-agent' && value === '*'));
+      return !group.some(([key, value]) => key === 'Disallow' && value && path.startsWith(value));
+    };
+    const reel = '/r/abcdefghijklmnopqrstuv', address = 'https://reels.example';
+    for (const listed of [false, true]) {
+      const txt = robotsTxt(address, listed);
+      // X, LinkedIn and the rest read a link's page and its picture as somebody posts it: turned away, X shows a bare address
+      for (const robot of ['Twitterbot', 'LinkedInBot', 'facebookexternalhit', 'Slackbot-LinkExpanding', 'Discordbot', 'TelegramBot', 'WhatsApp']) {
+        for (const path of ['/', reel, `${reel}/card.png`, '/watch/volcano', '/card.png']) assert.ok(may(txt, robot, path), `${robot} may read ${path}`);
+      }
+      for (const robot of ['Googlebot', 'bingbot', 'GPTBot']) {
+        assert.equal(may(txt, robot, '/'), listed, `${robot}, the home page`);
+        assert.equal(may(txt, robot, reel), false, `${robot} never looks at people's reels`);
+      }
+      assert.equal(txt.includes(`Sitemap: ${address}/sitemap.xml`), listed);
+    }
   });
 });
 

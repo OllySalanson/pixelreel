@@ -1193,9 +1193,17 @@ export function ogVideo(video) {
  */
 const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>]*)>/g, (tag, before, href, after) => (leadsHere(href, path) || (path === '/' && /\btop-make\b/.test(before + after)) ? `<a ${before}href="${href}"${after} aria-current="page">` : tag));
 
-/** What the site tells search engines' robots: keep out, until it is listed; and never look at people's reels. */
+/**
+ * The robots that read a link's page and its picture once, as somebody posts the link, to draw it there: X, LinkedIn,
+ * Facebook, Slack, Discord, Telegram and WhatsApp. They list nothing. X's obeys robots.txt, and draws no picture for a
+ * page it may not read (its guide to cards says to name it so): every reel posted there was a bare address (23 Dec 2026).
+ */
+const PREVIEW_ROBOTS = ['Twitterbot', 'LinkedInBot', 'facebookexternalhit', 'Slackbot-LinkExpanding', 'Discordbot', 'TelegramBot', 'WhatsApp'];
+
+/** What the site tells robots: search engines keep out, until it is listed, and never look at people's reels; a link's picture may always be drawn where it is posted. */
 export function robotsTxt(baseUrl, listed = false) {
-  return listed ? `User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n';
+  const previews = PREVIEW_ROBOTS.map((name) => `User-agent: ${name}\nDisallow:\n\n`).join('');
+  return `${previews}${listed ? `User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'}`;
 }
 
 /** The pages a search engine may list, once the site is listed. */

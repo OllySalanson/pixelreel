@@ -123,7 +123,9 @@ and anything else under `/r/` gets "No reel here", which says the link may not b
 
 Search engines are asked to keep out (`noindex`, and `/robots.txt`) until it is chosen to
 have the website listed. Pixel Reel is open to everyone; `PIXELREEL_LISTED=1` lets them list it. Reels are never
-listed: every `/r/` answer says `noindex`.
+listed: every `/r/` answer says `noindex`. The robots that draw a link's picture where somebody
+posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
+by name, listed or not, as X shows a bare address for a page its robot may not read.
 
 ## On a phone's home screen
 
