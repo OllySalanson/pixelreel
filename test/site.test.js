@@ -3384,7 +3384,7 @@ describe('before the page is drawn', () => {
   // as its reel came, that it does not, and the box dropped from beside the reel to a screen further down
   it('has the player fit wherever that rule says it does, so the page is not drawn one way and then another', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), boots = readFileSync(root('site/js/boot.js'), 'utf8');
-    const rule = /\n@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n {2}\.watch-in \{ --need: ([\d.]+)rem; --snug: clamp\(0px, var\(--need\) \+ var\(--name, 0rem\) - 100svh, ([\d.]+)rem\); --less: clamp\(0rem, \(var\(--need\) \+ 2\.4rem - 100svh\) \* 100, 0\.625rem\); \}\n([\s\S]*?)\n\}/.exec(css);
+    const rule = /\n@media \(min-width: 62rem\) and \(orientation: landscape\) \{\n {2}\.watch-in \{ --need: ([\d.]+)rem; --snug: clamp\(0px, var\(--need\) \+ var\(--name, 0rem\) - 100svh, ([\d.]+)rem\); --less: clamp\(0rem, \(var\(--need\) \+ 3\.1rem - 100svh\) \* 100, 0\.625rem\); \}\n([\s\S]*?)\n\}/.exec(css);
     const [, usual, gives, others] = rule;
     const said = Object.fromEntries([...others.matchAll(/^ {2}html(\S+) \.watch-in \{ --need: ([\d.]+)rem; \}$/gm)].map(([, letters, rem]) => [letters, Number(rem)]));
     assert.equal(Object.keys(said).length, 5);
@@ -3400,7 +3400,7 @@ describe('before the page is drawn', () => {
         assert.ok(short >= 0 && short <= Number(gives), `${font || 'the usual letters'}, spacing ${space || 1}: ${short}rem short, of the ${gives} it can give`);
       }
     }
-    assert.deepEqual([needs('', ''), needs('', '2'), needs('opendyslexic', '2')], [40.75, 41.5, 47], 'measured: the player ends 651.5 pixels down, its frame and all, with 16 pixel letters');
+    assert.deepEqual([needs('', ''), needs('', '2'), needs('opendyslexic', '2')], [40.1, 40.85, 46.35], 'measured: the player ends 641 pixels down, its frame and all, with 16 pixel letters and its names on one line');
     assert.match(others, /html\[data-short\] \.watch-in \{ --snug: 0px; --less: 0rem; \}/, 'nothing to give where its words are beside its picture');
     // a longer name, or a scene's, took a second line, and moved the page at up to 688 tall: names are on one line there in
     // smaller letters, or, too long for that, given the room of two from the first
@@ -3411,7 +3411,7 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.reel-title \{ font: calc\(2\.125rem - var\(--less, 0rem\)\)\/1\.1 var\(--pixel\);/);
     const [, line] = /NAME_REM = ([\d.]+)/.exec(boots);
     assert.match(others, new RegExp(`html\\[data-named="long"\\] \\.watch-in \\{ --name: ${line}rem; \\}`), 'as much as boot.js asks for it');
-    assert.ok(Number(line) >= 2.125 * 1.1);
+    assert.ok(Number(line) + 1e-9 >= 1.5 * 1.1, 'a line of the smaller letters');
     // the parts it comes from add up to all of it
     assert.match(css, /\n\.reel-cap \{ [^\n]*padding: calc\(0\.9rem - var\(--snug, 0px\) \/ 6\) 1\.25rem calc\(1\.1rem - var\(--snug, 0px\) \/ 3\); \}/);
     assert.match(css, /\n\.reel-keys \{ [^\n]*calc\(1\.25rem \+ var\(--u\) - var\(--snug, 0px\) \/ 2\); \}/);

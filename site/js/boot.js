@@ -161,7 +161,7 @@
   // were 26 pixels under the foot, and Back, Pause and Next 2 as it played, the frame under them cut (flow round 1216c,
   // Priti). Measured at all 27 settings at 1366 x 650, 0.2 to 4.9rem more than the room a page opened once made is given.
   // A name of two lines even in a small laptop's smaller letters (namedLong in service/site.mjs) needs a line more (NAME_REM).
-  const SHORT_REM = 40, WAIT_REM = 5, NAME_REM = 2.4;
+  const SHORT_REM = 40, WAIT_REM = 5, NAME_REM = 1.65;
   const short = () => {
     const rem = parseFloat(globalThis.getComputedStyle?.(root).fontSize) || 16;
     const room = SHORT_REM + (root.dataset.opened === 'making' ? WAIT_REM : 0) + (root.dataset.named === 'long' ? NAME_REM : 0) + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);

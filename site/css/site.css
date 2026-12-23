@@ -1136,23 +1136,22 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 @media (max-height: 60rem) { .watch { padding-top: 1.75rem; } }
 @media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
-/* On a computer's screen with only just the height for the player, up to a rem and a half of the room over and under its words
-   and under its buttons is given up (--snug), as much as the screen is short of what the player needs in the letters chosen
-   (--need, and --name for a very long name). Without it, from 640 to 652 tall with the usual letters, the page was drawn with the box beside the reel, as
-   boot.js says of a screen that tall, and as the reel came the player was measured (fitScreen, player.js), found 12 pixels
-   too tall, and put its words beside its picture and the box a screen further down: a 1366 x 768 laptop's page is about 650
-   tall (23 Dec 2026). The rule in boot.js and --need are never further apart than this can give (test/site.test.js). A
-   longer name, the reel's or a scene's, took a second line, 37 pixels more, and moved it at up to 688 tall: with less than
-   the height for that, names are in letters as big as the time's beside them, and on one line (--less, all of it or none).
-   Said here, before anything is drawn, so nothing moves */
+/* On a computer's screen with only just the height for the player, the names under its picture, the reel's and its scenes', are
+   in letters as big as the time's beside them (--less, all of it or none), and what it is still short of what the player needs
+   in the letters chosen (--need, and --name more for a very long name) is taken from the room over and under its words and
+   under its buttons (--snug). Without it the page was drawn with the box beside the reel, as boot.js says from 640 tall with
+   the usual letters, and as the reel came the player was measured (fitScreen, player.js), found 12 pixels too tall, or 49
+   with a name on two lines, and put its words beside its picture and the box a screen further down: at up to 652 tall, or
+   688, where a 1366 x 768 laptop's page is about 650 (23 Dec 2026). The rule in boot.js and --need are never further apart
+   than the room can give (test/site.test.js). Said here, before anything is drawn, so nothing moves */
 @media (min-width: 62rem) and (orientation: landscape) {
-  .watch-in { --need: 40.75rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) - 100svh, 1.5rem); --less: clamp(0rem, (var(--need) + 2.4rem - 100svh) * 100, 0.625rem); }
-  html[data-space="2"] .watch-in { --need: 41.5rem; }
-  html[data-space="3"] .watch-in { --need: 44rem; }
+  .watch-in { --need: 40.1rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) - 100svh, 1rem); --less: clamp(0rem, (var(--need) + 3.1rem - 100svh) * 100, 0.625rem); }
+  html[data-space="2"] .watch-in { --need: 40.85rem; }
+  html[data-space="3"] .watch-in { --need: 43.35rem; }
   html[data-font="opendyslexic"] .watch-in { --need: 45.5rem; }
-  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 47rem; }
+  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 46.35rem; }
   html[data-font="opendyslexic"][data-space="3"] .watch-in { --need: 48rem; }
-  html[data-named="long"] .watch-in { --name: 2.4rem; }
+  html[data-named="long"] .watch-in { --name: 1.65rem; }
   html[data-short] .watch-in { --snug: 0px; --less: 0rem; }   /* with its words beside its picture it has the room */
 }
 /* On a computer's screen too short for a reel's player one part under another, its buttons under the screen's foot in the
