@@ -25,7 +25,10 @@ export function sendLinks(title, url) {
 export const panelWords = (how) => (how === 'copied' ? { title: 'Link copied', says: '' } : { title: 'Send it', says: 'That did not copy. The link is:' });
 
 /** The link shown in the panel, in two parts, the address and the reel's own name, so where it cannot be one line it breaks between them. */
-export const linkParts = (url) => url.split(/(?<=\/)(?=[^/]+$)/);
+export function linkParts(url) {
+  const name = url.lastIndexOf('/') + 1;
+  return name > 0 && name < url.length ? [url.slice(0, name), url.slice(name)] : [url];
+}
 
 /**
  * Passes a reel on with a phone's own way of sending things (`share`): the video `file`, with the reel's words and link,

@@ -41,4 +41,14 @@ describe('house style', () => {
     const offenders = [...textFiles(ROOT)].filter((f) => readFileSync(f, 'utf8').includes(EM_DASH));
     assert.deepEqual(offenders.map((f) => f.slice(ROOT.length)), []);
   });
+
+  it('asks nothing of a browser that an older iPhone cannot read, in any script a page loads', () => {
+    // An iPhone 7 can never go past iOS 15, and Safari there cannot read a file with one of these in it at all, nor start whatever
+    // asks for that file: one line in a panel left every page of the site dead, Play and Make it with it (23 Dec 2026).
+    const TOO_NEW = [[/\(\?<[=!]/, 'a look-behind, (?<= or (?<!, which came in Safari 16.4'], [/\bstatic\s*\{/, 'a class\'s static block, from Safari 16.4'], [/\/[dgimsuy]*v[dgimsuy]*[.,;)]\s*$|\/[dgimsuy]*v[dgimsuy]*\.(?:test|exec)\(/m, 'a pattern\'s v flag, from Safari 17']];
+    const loaded = ['site/js', 'src', 'extension'].flatMap((dir) => [...textFiles(join(ROOT, dir))].filter((f) => /[.](?:js|mjs|html)$/.test(f)));
+    assert.ok(loaded.length > 60 && loaded.some((f) => f.endsWith('site/js/main.js')) && loaded.some((f) => f.endsWith('src/pictures.js')), 'it reads the site and the player');
+    const offenders = loaded.flatMap((f) => { const words = readFileSync(f, 'utf8'); return TOO_NEW.filter(([sign]) => sign.test(words)).map(([, what]) => `${f.slice(ROOT.length)}: ${what}`); });
+    assert.deepEqual(offenders, []);
+  });
 });
