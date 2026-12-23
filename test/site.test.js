@@ -2512,6 +2512,33 @@ describe('a reel that fills the screen', () => {
     assert.match(code, /if \(key === 'Escape'\) return filling \? 'leave' : null;/);
   });
 
+  it('takes the keyboard from its button when that is pressed with a mouse, so Space stops the reel, still full', () => {
+    // who-pays F4, 23 Dec 2026: a teacher filled the class's board with a press, and Space to stop it shrank it back, talking on
+    const was = globalThis.matchMedia, did = [];
+    const button = { closest: (selector) => (/\bbutton\b/.test(selector) ? {} : null) }, picture = { closest: () => null, focus(options) { did.push('the reel has the keyboard'); assert.deepEqual(options, { preventScroll: true }); on = picture; } };
+    let on = button;
+    Object.assign(picture, { classList: { contains: () => false } });
+    const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: picture, seek: {}, player: {}, toggleFull: () => did.push('full'), toggleShown: () => did.push('stopped') });
+    const space = () => reel.keyed({ key: ' ', target: on, preventDefault() {} });
+    try {
+      globalThis.matchMedia = () => ({ matches: true });
+      reel.pressedFull({ detail: 1 });
+      space();
+      assert.deepEqual(did.splice(0), ['full', 'the reel has the keyboard', 'stopped']);
+      assert.equal(picture.tabIndex, -1, 'and Tab never stops on it');
+      on = button;
+      reel.pressedFull({ detail: 0 });
+      space();
+      assert.deepEqual(did.splice(0), ['full'], 'pressed with a key, it is still that key\'s: Space presses it again');
+      globalThis.matchMedia = () => ({ matches: false });
+      reel.pressedFull({ detail: 1 });
+      assert.deepEqual(did, ['full'], 'under a finger the keyboard stays where it was');
+    } finally {
+      globalThis.matchMedia = was;
+    }
+    assert.match(code, /this\.fullKey\.onclick = \(e\) => this\.pressedFull\(e\);/);
+  });
+
   it('is left with a promise kept only once the browser has left its full screen, for what comes after to be done on the page', async () => {
     // the bug hunt of 12 December 2026: Make your own now, pressed at the end of a shared reel that filled the screen,
     // came out of it with the keyboard still on itself, as the box was given it before the browser had left

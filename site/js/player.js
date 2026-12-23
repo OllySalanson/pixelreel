@@ -384,7 +384,7 @@ export class ReelPlayer {
     this.soundKey.onclick = () => this.toggleSound();
     if (this.fullKey) {
       this.fullKey.hidden = false;   // it needs this script, so it is not seen without it (site.css), nor on a page kept from before that said so itself
-      this.fullKey.onclick = () => this.toggleFull();
+      this.fullKey.onclick = (e) => this.pressedFull(e);
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
     }
     this.root.addEventListener('keydown', (e) => this.keyed(e));
@@ -453,6 +453,19 @@ export class ReelPlayer {
       if (e.defaultPrevented || this.root.contains(e.target) || e.target?.closest?.(KEYS_ITS_OWN)) return;
       this.keyed(e);
     });
+  }
+
+  /**
+   * The button in the corner, pressed. Pressed with a mouse, it does not keep the keyboard: Space, pressed next
+   * to stop the reel, pressed the button again instead, so the reel shrank back into the page and talked on (23 Dec
+   * 2026, a teacher at a class's board). The reel has it. Pressed with a key it stays where it was, for that key to
+   * press it again, and so it does under a finger, where a screen reader would lose its place.
+   */
+  pressedFull({ detail = 0 } = {}) {
+    this.toggleFull();
+    if (!detail || !matchMedia('(pointer: fine)').matches) return;
+    this.root.tabIndex = -1;   // it can be given the keyboard, and Tab never stops on it
+    this.root.focus({ preventScroll: true });
   }
 
   /**
