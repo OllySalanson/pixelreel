@@ -876,6 +876,7 @@ describe('the writer', () => {
     const failed = (code) => reply(couldNot, { content: [...turnedAway('https://example.com/members-only', code), { type: 'text', text: couldNot }] });
     await assert.rejects(write(failed('url_not_accessible')), (err) => err instanceof TryError && !err.free && err.message === PAGE_FAILED.url_not_accessible);
     assert.match(PAGE_FAILED.url_not_accessible, /private, or need signing in/);
+    await assert.rejects(write(failed('url_not_accessible')), (err) => err.unread === true, 'nor is it one of the visitor\'s reels');
     await assert.rejects(write(failed('too_many_requests')), (err) => err.message === PAGE_FAILED.too_many_requests);
     await assert.rejects(write(failed('something_new')), (err) => err.message === PAGE_FAILED.other);
     // a fetch that paused the turn, then failed, is still the page that failed
@@ -883,7 +884,7 @@ describe('the writer', () => {
     await assert.rejects(write(paused, reply(couldNot)), (err) => err.message === PAGE_FAILED.url_not_allowed);
     // a page that was read, but had nothing to explain, is Claude's to say
     const read = { type: 'web_fetch_tool_result', tool_use_id: 'srvtoolu_1', content: { type: 'web_fetch_result', url: 'https://example.com/members-only', content: {} } };
-    await assert.rejects(write(reply('{"cannot": "That page is empty."}', { content: [read, { type: 'text', text: '{"cannot": "That page is empty."}' }] })), (err) => err.message === 'That page is empty.');
+    await assert.rejects(write(reply('{"cannot": "That page is empty."}', { content: [read, { type: 'text', text: '{"cannot": "That page is empty."}' }] })), (err) => err.message === 'That page is empty.' && err.unread === true);
   });
 
   it('logs what the API said when the fault is the service\'s own, and tells the visitor no reel can be made just now', async () => {

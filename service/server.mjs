@@ -734,8 +734,10 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
     if (ours) limits?.tries.undo(tried, { daily: false });
     if (err instanceof ReelError) log(`try: ${id} written wrongly twice: ${problemsInShort(err.problems)}`);
     if (err instanceof TryError && err.ours) log(`try: ${id} could not be written with today's web searches used up, so it is given back`);
-    // and either way, it is not one of their allowance's reels (door.mjs): what it cost stays counted in the day's money
-    const givenBack = (err instanceof TryError && err.free) || ours;
+    // and either way, it is not one of their allowance's reels (door.mjs): what it cost stays counted in the day's money. Nor is a link
+    // whose page would not open, or had nothing in it: a stranger's one free reel went on one, and they were asked to sign in (23 Dec 2026).
+    // Their hour keeps that, so that nobody can have links tried all day.
+    const givenBack = (err instanceof TryError && (err.free || err.unread)) || ours;
     if (givenBack) door?.giveBack(admitted);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);

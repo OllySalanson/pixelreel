@@ -25,13 +25,15 @@ export class TryError extends Error {
   /**
    * `free`: it never reached a paid writer, so it is none of the visitor's goes. `ours`: a paid writer was asked, but it failed
    * through Pixel Reel's own doing, not the visitor's (today's web searches used up), so it is given back to the visitor as `free`
-   * is, but the day's limit keeps it, as what it cost was paid. `paused`: the box is paused for everyone. `final`: no other writer
-   * is to try it.
+   * is, but the day's limit keeps it, as what it cost was paid. `unread`: a page they gave would not open, or had nothing in it, so
+   * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
+   * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it.
    */
-  constructor(message, { free = false, ours = false, paused = false, final = false } = {}) {
+  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false } = {}) {
     super(message);
     this.free = free;
     this.ours = ours;
+    this.unread = unread;
     this.paused = paused;
     this.final = final;
   }
