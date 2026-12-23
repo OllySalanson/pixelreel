@@ -2517,6 +2517,28 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 A job copies its reel out of the store into a folder of its own, runs the same
 `npm run voices` and `npm run video` code as on your machine, and puts the results back.
 
+### What each check did, in the log
+
+Every new reel leaves one line in the service's log as it becomes ready, or its recording fails:
+`checks: <id> pictures=yes facts=no chosen=off voice=yes` (`sayChecks` in `service/reels.mjs`).
+
+| Word | The check |
+| --- | --- |
+| `pictures` | [The critic](#the-critic) looked at its pictures, in time to mend them. |
+| `facts` | [The fact check](#the-fact-check) read its words. |
+| `chosen` | Claude Haiku chose, for its writer, the pictures the bank has that fit it (`service/hints.mjs`). |
+| `voice` | The narrator who was to read it did, not Peter in their place. |
+
+`yes` is worked on this reel. `no` is should have and did not, whatever the reason: refused, late, crashed or out
+of looks for the day. `off` is no such check here, or not for a reel made this way: one made through the connector
+is not fact checked, and Claude chose its pictures itself. A reel whose recording failed says `voice=no` and no
+more. A kept reel read afresh for somebody else says nothing, as it was checked when it was made.
+
+The job that records a reel writes it, not the checks, so a check that fails without a word is seen all the same.
+On 23 December 2026 the critic crashed before it began on most of the day's new reels and left nothing in the log,
+which looked the same as a kept reel being read. Count the noes to know that a check still works: silence is no
+sign that it does.
+
 ## The stage, and switching back
 
 Most pictures Claude makes here are a **stage** (`src/stage.js`): a place, the people and

@@ -165,6 +165,14 @@ describe('the free checks', () => {
 });
 
 describe('the critic', () => {
+  it('says what it wishes for only where it looked, which is how the log knows that it did (sayChecks in service/reels.mjs)', async () => {
+    const looks = standIn([{ faults: [], pictures: [] }]), refused = standIn([new Error('401 no such key')]);
+    assert.deepEqual((await createCritic({ client: looks })(reel)).wishes, []);
+    assert.equal((await createCritic({ client: refused })(reel)).wishes, undefined);
+    assert.equal((await createCritic({ client: looks, perDay: 0 })(reel)).wishes, undefined, 'none left today');
+    assert.deepEqual([looks.asked.length, refused.asked.length], [1, 1]);
+  });
+
   it('mends pictures, never words', async () => {
     const client = standIn([{ faults: ['scene 2: Reelie should not stand by the gas company'], pictures: better() }]);
     const look = createCritic({ client });
