@@ -201,6 +201,9 @@ export function fitCanvas(canvas) {
 /** Whether a press is the second (or third) of a double-click, as the browser counts it; never a key's, which counts 0. */
 export const secondOfTwo = (e) => e.detail > 1;
 
+/** How long the pointer rests over a reel that plays before the button in its picture's corner goes (stir), in ms. */
+export const RESTS_MS = 2500;
+
 // what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
 export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
@@ -346,6 +349,17 @@ export class ReelPlayer {
   }
 
   /**
+   * The button in the picture's corner lies over whatever stands last there, often a name ("Cold store" read "Cold s"). So while
+   * the reel plays it goes, once the pointer has rested, as in any video player, and is back as soon as the pointer moves, the
+   * reel is paused or ends, or the keyboard comes to it (is-rested, site.css). Beside the bar, on a phone, it is over nothing and stays.
+   */
+  stir() {
+    clearTimeout(this.resting);
+    this.root.classList.remove('is-rested');
+    if (this.goes) this.resting = setTimeout(() => this.root.classList.add('is-rested'), RESTS_MS);
+  }
+
+  /**
    * Back: the scene before. From the end, the last scene: the end names the reel, not that
    * scene, and Back from there went past it, to the one before (round 65).
    */
@@ -389,6 +403,7 @@ export class ReelPlayer {
     if (this.fullKey) {
       this.fullKey.hidden = false;   // it needs this script, so it is not seen without it (site.css), nor on a page kept from before that said so itself
       this.fullKey.onclick = (e) => this.pressedFull(e);
+      this.root.addEventListener('pointermove', () => this.stir());
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
     }
     this.root.addEventListener('keydown', (e) => this.keyed(e));
@@ -971,6 +986,7 @@ export class ReelPlayer {
     this.markEndOver();
     this.placeThen();
     this.root.classList.toggle('is-playing', state.playing);
+    if (this.fullKey && this.goes !== state.playing) { this.goes = state.playing; this.stir(); }
     const scene = scenes[state.index];
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
     this.title.textContent = this.intro || state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
