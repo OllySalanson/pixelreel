@@ -20,7 +20,18 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - name: Install ffmpeg, for the narration tests
-        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+        # The runner's own mirror (Azure's) sometimes sends a few KB a second, which held three runs on 23 Dec 2026: a first try that
+        # is not done in 100 seconds is stopped, and the next go to Ubuntu's own archive, keeping what has come
+        timeout-minutes: 8
+        run: |
+          command -v ffmpeg && exit 0
+          for most in 100 150 150; do
+            sudo timeout --kill-after=10 $most sh -c 'dpkg --configure -a && apt-get update && apt-get install -y --no-install-recommends ffmpeg' && exit 0
+            echo "ffmpeg was not installed in $most seconds: trying again without Azure's mirror"
+            sudo sed -i '/azure\.archive/d' /etc/apt/apt-mirrors.txt || true
+            sudo sed -i 's/azure\.archive\.ubuntu/archive.ubuntu/g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list || true
+          done
+          exit 1
       - run: npm test
       - name: Check every reel is valid and fully recorded
         run: npm run check -- --recorded

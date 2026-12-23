@@ -8692,6 +8692,20 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 419
 
+- **Under a reel somebody made, on a phone, Send it is the big button and the other two are small, side
+  by side.** Save to Your reels and Put it on my website each took a row as big as Send it, which put
+  the box that makes another reel off the screen. With the biggest letters they go one under the
+  other, as before.
+- **The line that says what a reel is is gone from over a reel, for whoever made it.** They have seen
+  it on the way. Whoever was sent the reel still has it. On a laptop at 1280 x 720 the three buttons
+  now stand whole on the first screen.
+
+| Under a reel somebody made, on a phone: before, then now. |
+| --- |
+| ![Two phone pictures of a made reel's page. Before: under the player, Send it, Save to Your reels and Put it on my website, three buttons each a row wide, down to the foot of the screen. Now: Send it a row wide, the other two side by side under it, and the box that makes another coming in under them.](log/v419-small-buttons.jpg) |
+
+### Version 420
+
 - **Whoever made a reel can change a line of it.** They press the words under the picture, type the right ones and press Change
   it, and hear that one line again in the same voice. Everything else stays as it was, and the link they sent plays the new line.
   Nobody else's page has any of this: their device has the reel's key ([service.md](../service.md#a-line-changed)).
@@ -8716,4 +8730,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | A reel's page for whoever made it, on a phone: before, then now, then with a word pressed, then once it is changed. |
 | --- |
-| ![Four phone pictures of the same moment of a reel for a cafe's new staff, a fridge and a calendar in a kitchen. Before: under the picture, Clean fridge two every Monday, and the player's keys. Now: the same words with a dotted line under them, and a pencil with Change the words. With Monday pressed: the whole line in a white box, Monday picked out in blue, and two keys, Change it and Leave it. Changed: the calendar and the words say Tuesday, and under them Undo, and Done. Your link has it. Nothing to send again.](log/v419-change-a-line.jpg) |
+| ![Four phone pictures of the same moment of a reel for a cafe's new staff, a fridge and a calendar in a kitchen. Before: under the picture, Clean fridge two every Monday, and the player's keys. Now: the same words with a dotted line under them, and a pencil with Change the words. With Monday pressed: the whole line in a white box, Monday picked out in blue, and two keys, Change it and Leave it. Changed: the calendar and the words say Tuesday, and under them Undo, and Done. Your link has it. Nothing to send again.](log/v420-change-a-line.jpg) |

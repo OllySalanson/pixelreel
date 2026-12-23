@@ -1104,7 +1104,7 @@ judges, no wrong facts, and each right first time. Asked 14 questions about now 
 wrote the 10.
 
 It is part of the reel maker's print, so once it is set the things to try say they are old, and play as they are until
-`npm run ready -- make` makes them again.
+a maintainer asks for them to be made again.
 
 ### A link, read by the service
 
@@ -1924,7 +1924,9 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
   for tomorrow (16 Dec 2026).
 
-**Making them: `npm run ready`.** Run it on a developer machine, from a checkout of the commit live
+**Making them: `npm run ready`.** Only when a maintainer asks for it by name, never as a part of a deploy (23 Dec 2026): the kept
+ones play as they are however old. `/version` counts only those made by the reel maker as it is, so "0 of 117" there is no fault, and
+`GET /try?ready` lists what visitors are offered. It is run on a developer machine, from a checkout of the commit live
 serves, after a deploy that changed the reel maker (the live check says so: "3 of the 128
 things to try are kept ready by this reel maker"):
 
@@ -2495,6 +2497,35 @@ handed out in their place by `tillFile`), as the privacy page does. Stripe is as
 `scripts/stripe-stand-in.mjs` is a pretend Stripe that answers as Stripe's documentation says, and refuses a field Stripe does not
 take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
 to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
+
+## Email to hello@
+
+What people write to `hello@pixelreel.pro` is passed on to the inbox of whoever looks after the site (`service/hello.mjs`;
+`test/hello.test.js`), so the site needs no mailbox of its own. It is off unless all three of these are set, each of them a
+secret, and the log says which is missing:
+
+| Setting | What it is |
+| --- | --- |
+| `PIXELREEL_HELLO_KEY` | A Resend key with **Full access**: one that may only send cannot read what arrives. |
+| `PIXELREEL_HELLO_HOOK` | The signing secret (`whsec_...`) of the Resend webhook for `email.received`, which asks for `/hello/resend`. |
+| `PIXELREEL_HELLO_TO` | The address it goes on to. It is in no page, no log and no error, and never in this repository. |
+
+Resend takes the email in, and tells the service of it. The service checks that Resend signed that, in the last five minutes,
+fetches the email, and sends it on whole:
+
+- **In the name of whoever wrote** ("Jo Bloggs (jo@shop.example)"), from `passed-on@`, never hello@ itself: whoever gets them may answer as hello@
+  from Gmail, which is said to take no notice of who a reply is for on an email from one's own address. **A reply goes to them**, or where they asked for
+  replies, and stays in their thread.
+- **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
+- **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
+- **Only hello@.** Anything else written to the domain is not even fetched.
+- **It cannot go round.** One already passed on, or that says it is from this site, goes no further.
+- **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more; the last of the 5 says so too. Resend counts what
+  arrives in its free 100 a day as well as what is sent, so each one passed on counts twice, and signing in needs those.
+- **None is lost or sent twice.** Until one has gone, Resend is told so, and tells of it again for a day. Resend is given the same
+  key for it each time (`Idempotency-Key`).
+
+The log says that an email was passed on, how many files it had, or why it was not: never who wrote, what they said or where it went.
 
 ## Limits
 

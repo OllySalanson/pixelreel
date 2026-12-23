@@ -1,7 +1,7 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 import { drawPicture, pictureProblems, samePeople } from './pictures.js';
-import { drawingsProblems, openingStage } from './stage.js';
+import { drawingsProblems, openingStage, stillSo } from './stage.js';
 import { TRANSITIONS } from './transitions.js';
 import { LANG_CODES, languageNamed } from './words.js';
 
@@ -99,7 +99,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
   }
 
   if (problems.length) throw new ReelError(problems);
-  shown.push(...samePeople(raw.scenes.map((s) => s.picture)));
+  shown.push(...stillSo(samePeople(raw.scenes.map((s) => s.picture))));
   const opening = openingOf(raw);
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {

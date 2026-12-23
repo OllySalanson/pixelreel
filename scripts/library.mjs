@@ -34,7 +34,7 @@ import { createKit, H, W } from '../src/kit.js';
 import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { drawPicture, SKINS } from '../src/pictures.js';
 import { GROUND, PLACES, SPOTS } from '../src/stage.js';
-import { createBank, namesIt } from '../service/bank.mjs';
+import { createBank, fill, namesIt } from '../service/bank.mjs';
 import { checkLogin, loginAsker, loginSettings, newMeter, WEEKLY_MOST } from './claude-login.mjs';
 import { addToLibrary, blindLook, drawingProblems, drawThing, libraryHas, libraryName } from './drawer.mjs';
 
@@ -279,8 +279,18 @@ export const MOVE_LOOKS = [
     stage: { place: 'kitchen', things: [{ id: 'a', is: 'teapot', spot: 'left' }, { id: 'b', is: 'cup', spot: 'middle' }], moves: [{ do: 'pour', from: 'a', to: 'b', what: 'tea', at: 1.2 }] } },
   { move: 'pour', use: 'a watering can', pictures: ['watering-can', 'plant'], times: [1, 2.1, 3, 4.4], words: ['pour', 'pours', 'pouring', 'poured', 'fill', 'fills', 'filling', 'filled', 'water', 'watering', 'waters'],
     stage: { place: 'park', things: [{ id: 'a', is: 'watering-can', spot: 'left' }, { id: 'b', is: 'plant', spot: 'middle' }], moves: [{ do: 'pour', from: 'a', to: 'b', at: 1.2 }] } },
+  { move: 'pour', use: 'wine on a rug', pictures: ['glass-of-wine', 'rug'], times: [1, 2.1, 3, 5.4], words: ['spill', 'spills', 'spilling', 'spilled', 'spilt', 'stain', 'stains', 'staining', 'stained'],
+    stage: { place: 'home', things: [{ id: 'a', is: 'glass-of-wine', spot: 'left' }, { id: 'b', is: 'rug', spot: 'middle' }], moves: [{ do: 'pour', from: 'a', to: 'b', what: 'wine', at: 1.2 }] } },
   { move: 'orbit', use: 'the Moon', pictures: ['earth'], times: [1.2, 2.6, 4, 5.4], words: ['orbit', 'orbits', 'orbiting', 'revolve', 'revolves', 'revolving', 'circle', 'circles', 'circling', 'go around', 'goes around', 'going around', 'moves around', 'moving around', 'travels around', 'rotates around', 'rotating around', 'spins around', 'round'],
-    stage: { place: 'night', things: [{ id: 'a', is: 'moon', spot: 'right' }, { id: 'b', is: 'earth', spot: 'middle' }], moves: [{ do: 'orbit', who: 'a', to: 'b', at: 1.2 }] } }
+    stage: { place: 'night', things: [{ id: 'a', is: 'moon', spot: 'right' }, { id: 'b', is: 'earth', spot: 'middle' }], moves: [{ do: 'orbit', who: 'a', to: 'b', at: 1.2 }] } },
+  { move: 'put', use: 'somebody into bed', pictures: [], times: [1, 1.6, 2.2, 3.4], words: ['bed', 'sleep', 'sleeps', 'sleeping', 'asleep', 'lies', 'lying', 'nap', 'napping'],
+    stage: { place: 'bedroom', things: [{ id: 'a', is: 'woman', spot: 'left' }, { id: 'b', is: 'bed', spot: 'middle' }], moves: [{ do: 'put', what: 'a', on: 'b', at: 1.2 }] } },
+  { move: 'put', use: 'a cloth on a stain', pictures: ['cleaning-cloth', 'rug'], times: [1, 1.6, 2.2, 3.4], words: ['onto', 'cover', 'covers', 'covering', 'covered', 'clean', 'cleans', 'cleaning', 'put on', 'placed on', 'laid', 'lays', 'on stain', 'stain', 'stained', 'spill', 'blot', 'blotting', 'wipe', 'wipes', 'wiping'],
+    stage: { place: 'home', things: [{ id: 'a', is: 'cleaning-cloth', spot: 'left' }, { id: 'b', is: 'rug', spot: 'middle', stain: 'wine' }], moves: [{ do: 'put', what: 'a', on: 'b', at: 1.2 }] } },
+  { move: 'join', use: 'jump leads', pictures: ['car-battery'], times: [1, 1.7, 2.3, 3.4], words: ['jump', 'jumper', 'leads', 'cable', 'cables', 'wire', 'wires', 'wired', 'connect', 'connects', 'connected', 'connecting', 'linked', 'linking', 'joined'],
+    stage: { place: 'street', things: [{ id: 'a', is: 'car-battery', spot: 'left' }, { id: 'b', is: 'car-battery', spot: 'right' }], moves: [{ do: 'join', from: 'a', to: 'b', what: 'leads', at: 1.2 }] } },
+  { move: 'join', use: 'a boat and a rope', pictures: ['boat', 'mooring-post'], times: [1, 1.7, 2.3, 3.4], words: ['tied', 'tie', 'ties', 'tying', 'rope', 'roped', 'moor', 'moored', 'mooring', 'anchor', 'anchored', 'attached', 'tether', 'tethered', 'towed', 'towing', 'pulled', 'connected'],
+    stage: { place: 'sea', things: [{ id: 'a', is: 'boat', spot: 'left' }, { id: 'b', is: 'mooring-post', spot: 'right' }], moves: [{ do: 'join', from: 'a', to: 'b', what: 'rope', at: 1.2 }] } }
 ];
 
 /** What a reader shown the moves without their names is asked. */
@@ -309,11 +319,9 @@ export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOK
     for (const [k, look] of these.entries()) {
       const n = start + k + 1, y = k * (frameH + gap);
       key[n] = look;
-      const drawn = Object.fromEntries(look.pictures.map((name) => {
-        const picture = bank.find(name);
-        if (!picture) throw new Error(`the bank has no picture of ${name}`);
-        return [name, { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}) }];
-      }));
+      // handed its pictures as a reel is
+      for (const name of look.pictures) if (!bank.find(name)) throw new Error(`the bank has no picture of ${name}`);
+      const { raw } = fill({ scenes: [{ picture: { type: 'stage', ...structuredClone(look.stage) } }] }, bank), stage = raw.scenes[0].picture, drawn = raw.drawings ?? {};
       (still ? [8] : look.times).forEach((t, f) => {
         const x = band + f * (frameW + gap);
         g.save();
@@ -321,7 +329,7 @@ export async function movePages(bank, { moves = null, per = 3, looks = MOVE_LOOK
         g.rect(x, y, frameW, frameH);
         g.clip();
         g.setTransform(scale, 0, 0, scale, x, y);
-        drawPicture({ type: 'stage', ...look.stage }, t, Object.assign(createKit(g), { still }), drawn);
+        drawPicture(stage, t, Object.assign(createKit(g), { still }), drawn);
         g.restore();
       });
       g.fillStyle = '#ffcc4d';

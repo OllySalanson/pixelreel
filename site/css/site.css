@@ -1207,6 +1207,13 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    the frame at its right (round 131, Lee, at 768 x 730) */
 .watch-foot { container-type: inline-size; --frame-room: calc(var(--u) * 4); }   /* the room the frame keeps at its right: a computer's 4, a phone's 3 */
 @container (width < 40rem) { .watch-foot .btn { width: calc(100% - var(--frame-room)); } }
+/* but under a reel somebody made, Send it is the big one, and the two few people want at once are smaller, side by side under it, where
+   the reader's letters let them be: one under another, the three put the box to make another off a phone's screen (23 Dec 2026) */
+@container (width < 40rem) {
+  .watch-foot > .row:has(> [data-website]) { margin-right: calc(var(--frame-room) - var(--u) * 2); }   /* and each keeps its own room for its edge */
+  .watch-foot > .row:has(> [data-website]) > .btn { width: 100%; }
+  .watch-foot > .row > :is(#watch-keep, [data-website]) { flex: 1 1 7rem; align-self: stretch; width: auto; min-width: min-content; min-height: 3rem; padding: 0.35rem 0.6rem; font-size: 1.0625rem; line-height: 1.2; }
+}
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
 .watch-foot :is(button[data-send], button[data-website])[hidden] { display: inline-flex !important; visibility: hidden; }
 /* a button with two things to say, one at a time (Save, kept.js): both in one place, the one not said unseen, so it is
@@ -1275,14 +1282,12 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 @media (max-width: 40rem) and (orientation: portrait) and (max-height: 42.5rem) {
   html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch:has(.watch-what) { padding-top: 1.25rem; }
 }
-/* and on a short phone held upright, for whoever made the reel: Send it under the reel, which stands for the end's own on
-   a phone where it is on the screen as the reel ends (watch.js), ended 14 pixels under the foot of a 320 x 700 screen and
-   40 under a 360 x 640 one (flow round 1216e). Whoever made it has seen the site say what a reel is, as whoever chose
-   bigger letters has; whoever was sent it keeps the line */
-@media (max-width: 40rem) and (orientation: portrait) and (max-height: 45rem) {
-  html[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
-}
+/* and for whoever made the reel, on any screen: they have seen the site say what a reel is, as whoever chose bigger letters has,
+   and it took the room of what they can do with it. On a short phone Send it, which stands for the end's own on a phone where it is on
+   the screen as the reel ends (watch.js), ended 14 pixels under the foot of a 320 x 700 screen and 40 under a 360 x 640 one (flow
+   round 1216e), and on a laptop all three buttons did at 1280 x 720 (23 Dec 2026). Whoever was sent it keeps the line */
+html[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 /* and the same on a short screen wider than it is tall, a laptop's (a 1366 x 768 one leaves a page about 650 tall): there
    the player is as narrow as it goes, and the line over it pushed the line under the reel's name (Claude is writing it,
    then Your reel is ready. Press Play to watch it.) half under the screen's foot with the biggest letters, its letters cut
