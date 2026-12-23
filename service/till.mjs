@@ -13,6 +13,7 @@
 import { randomUUID } from 'node:crypto';
 import { countryOf, placeName } from '../site/js/place.js';
 import { TILL_SAYS } from '../site/js/till.js';
+import { asItIs } from './keep-awake.mjs';
 import { MIND_DAYS } from './letters.mjs';
 import { createStripe, isPractice, signedByStripe, StripeError } from './stripe.mjs';
 
@@ -136,11 +137,12 @@ export function payOf(sub, was = null) {
 
 /**
  * The till, from tillSettings' `settings`: `db` and `accounts` are the front door's (accounts.mjs), `stripe` asks Stripe
- * (createStripe, or a stand-in's), `post` emails whoever pays (Post, letters.mjs), and `tell(subject, words)` tells the owner.
+ * (createStripe, or a stand-in's), `post` emails whoever pays (Post, letters.mjs), and `tell(subject, words)` tells the owner. `during(what, promise)` is told of
+ * what it does after answering, so that the service stays awake until it is done (keep-awake.mjs).
  */
 export class Till {
-  constructor({ settings, db, accounts, baseUrl, post = null, tell = async () => {}, stripe = null, fetch = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { settings, db, accounts, post, tell, now, log, baseUrl: baseUrl.replace(/\/$/, '') });
+  constructor({ settings, db, accounts, baseUrl, post = null, tell = async () => {}, stripe = null, during = asItIs, fetch = globalThis.fetch, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { settings, db, accounts, post, tell, during, now, log, baseUrl: baseUrl.replace(/\/$/, '') });
     this.stripe = stripe ?? createStripe({ key: settings.key, fetch });
     this.practice = isPractice(settings.key);
     this.products = new Map();   // each plan's product at Stripe, once it is there
@@ -292,7 +294,9 @@ export class Till {
     this.looked.set(account.id, this.now());
     let timer;
     const late = new Promise((done) => { timer = setTimeout(done, LOOK_MS, null); });
-    const now = await Promise.race([late, (bought ? this.#bought(account) : this.apply(account.pay.sub)).catch((err) => { this.log(`till: whether a month is paid could not be asked: ${err.message}`); return null; })]);
+    // not answered in time, it is finished all the same, and the service stays awake for it (keep-awake.mjs)
+    const asked = this.during('what somebody paid being asked', bought ? this.#bought(account) : this.apply(account.pay.sub));
+    const now = await Promise.race([late, asked.catch((err) => { this.log(`till: whether a month is paid could not be asked: ${err.message}`); return null; })]);
     clearTimeout(timer);
     return now ? { id: account.id, ...now } : account;
   }

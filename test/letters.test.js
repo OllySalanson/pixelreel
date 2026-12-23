@@ -110,6 +110,18 @@ describe('who is sent which', () => {
     assert.equal(sent.length, 1);
   });
 
+  it('is work that the service stays awake for, from the moment it is asked for until it has gone', async () => {
+    const work = [], jo = await enter();
+    post.during = (what, promise) => { work.push(what); promise.then(() => work.pop()); return promise; };
+    await make(jo.id, 2);
+    for (const send of [() => post.welcome(jo), () => post.used(jo.id, FREE), () => post.money(jo, 'ended', { plan: 'Small', price: '£1' })]) {
+      const before = sent.length, going = send();
+      assert.equal(work[0], 'an email being sent', 'before anything has been waited for');
+      assert.ok(await going);
+      assert.equal(sent.length, before + 1);
+    }
+  });
+
   it('is word of a month\'s reels all made, once in that month, with when more come and what more would cost', async () => {
     const { id } = await enter();
     await make(id);

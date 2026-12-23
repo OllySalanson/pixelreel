@@ -16,6 +16,7 @@ import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean,
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
+import { asItIs } from './keep-awake.mjs';
 import { createLetters, Post, stopsWho } from './letters.mjs';
 import { connectionOf } from './limits.mjs';
 import { AccountReels, REELS_BYTES } from './mine.mjs';
@@ -137,10 +138,11 @@ export function madeOn(value, now) {
  * or a stand-in), and `budget` (MailBudget) keeps sign-in emails first: both send the rest of an account's emails too (letters.mjs). `robot`, `google`, `facebook` and `microsoft` may be
  * given, for tests; else they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
  * forget them. `till` (till.mjs), where it is on, is where somebody signed in pays by the month for more, made from this door's
- * own accounts: till(accounts). `secure` sends cookies only over https.
+ * own accounts: till(accounts). `during(what, promise)` is told of the emails nobody waits for, so that the service stays awake until
+ * they have gone (keep-awake.mjs). `secure` sends cookies only over https.
  */
 export class Door {
-  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, facebook = undefined, microsoft = undefined, till = null, fit = null, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
+  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, facebook = undefined, microsoft = undefined, till = null, fit = null, during = asItIs, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
     const secure = baseUrl.startsWith('https:');
     Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
     this.origin = new URL(baseUrl).origin;
@@ -148,7 +150,7 @@ export class Door {
     this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
     this.accounts = new Accounts({ db, lists: this.lists, now });
     // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
-    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, now, log });
+    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null });
     this.post = post;

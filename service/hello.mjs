@@ -5,6 +5,7 @@
 // no error. Nor is who wrote, or a word of what they said.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readBody } from './body.mjs';
+import { asItIs } from './keep-awake.mjs';
 import { DayCap, EachDay } from './limits.mjs';
 
 const RESEND = 'https://api.resend.com';
@@ -112,9 +113,9 @@ export function passedOn(mail, { address, to, files = [], left = [], last = 0 })
  * Passes on what is written to `address`: { path, handle(req, res), settled() }, `handle` for a POST to HELLO_PATH. It answers 200 once
  * the email has gone, or was never to go; anything else has Resend tell of it again, for a day. An email is sent on once however
  * often it is told of. `counters` gives each count a place that outlasts a restart (tally.mjs), and `counted` is told of each email Resend
- * counts, for the day's budget.
+ * counts, for the day's budget, and `during` of each being passed on, so that the service stays awake until it has gone (keep-awake.mjs).
  */
-export function createHello({ key, hook, to, address, most = HELLO_MOST, counters = () => null, counted = async () => {}, fetch = globalThis.fetch, now = () => Date.now(), answerMs = ANSWER_MS, log = () => {} }) {
+export function createHello({ key, hook, to, address, most = HELLO_MOST, counters = () => null, counted = async () => {}, fetch = globalThis.fetch, now = () => Date.now(), answerMs = ANSWER_MS, during = asItIs, log = () => {} }) {
   const day = new DayCap({ perDay: most.day, counter: counters('hello'), now }), each = new EachDay({ perDay: most.each, counter: counters('hello-each'), now });
   const under = new Map();   // each email told of, by its id at Resend, and what is coming of it: told of again, it is not begun again
   const site = address.slice(address.indexOf('@'));
@@ -190,11 +191,11 @@ export function createHello({ key, hook, to, address, most = HELLO_MOST, counter
     const id = about.email_id;
     if (!under.has(id)) {
       if (under.size > 500) under.delete(under.keys().next().value);
-      under.set(id, pass(about).then(() => true, (err) => {
+      under.set(id, during('an email being passed on', pass(about).then(() => true, (err) => {
         under.delete(id);   // told of again, it is tried again
         log(`hello: an email could not be passed on yet: ${err.message}`);
         return false;
-      }));
+      })));
     }
     return under.get(id);
   }
