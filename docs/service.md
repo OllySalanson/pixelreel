@@ -913,6 +913,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
 | `PIXELREEL_FIRST` | none | `claude` has Claude write first, the news too, and the writer `PIXELREEL_WRITER` names only what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
+| `PIXELREEL_REFRESH_HOURS` | `4` | Where Claude writes first, how many hours after a reel its words are kept to hand while the site is in use. `0` turns it off. See [Kept through a quiet hour](#kept-through-a-quiet-hour). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
 | `PIXELREEL_NOW` | none | `claude` gives every question about today or lately back to Claude, which searches for itself. Unset, it is looked up for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A question about now, looked up for another writer](#a-question-about-now-looked-up-for-another-writer). |
@@ -2982,6 +2983,7 @@ keep them for an hour; each read starts the time again.
   cents), so it keeps the cheaper default. Where [Claude writes first](#claude-first) it keeps them for an hour:
   a question then needs no words of its own for searching, so all but a few reels are told the same ones. Those told others
   (another language, a search or a page of Claude's own) keep them for five minutes still.
+  Through a quieter hour they are [kept a while longer](#kept-through-a-quiet-hour).
 - **The drawer** has kept them for five minutes since it began (it draws only where
   `PIXELREEL_DRAW=1`).
 - **The picker** keeps for an hour its words and the name of every picture there is, about
@@ -3006,6 +3008,27 @@ the words), and only what is the same to the byte is read back: so put nothing t
 reel to reel (the day, the visitor's words, an id, a list in a changing order) into what a stage
 is told. The day goes in the request (`whenAndWhere`), after the words kept. The test bench
 prices what was kept from these log lines (`usageCents` in `scripts/bench.mjs`).
+
+### Kept through a quiet hour
+
+Where Claude writes first, a reel that comes more than an hour after the last pays for the
+writer's words to be kept anew: 28,785 tokens, 11.5 US cents, more than all the rest of the reel.
+So they are read again before the hour is out (`service/refresh.mjs`), by a request that asks for
+no reply (`max_tokens: 0`), which costs 0.3 of a cent and starts the hour again.
+
+- It is sent only as somebody asks the site for something anyway, when the words have gone unread for
+  40 to 57 minutes, and only within 4 hours of the last reel. It has no timer, so it never wakes the
+  service or keeps it awake.
+- Nobody waits for it, and a reel is written the same whether it was sent, failed or was never tried.
+- When the words were last read is kept with the counts (`service/tally.mjs`), so a copy that has just
+  begun knows. A release that changes the words sends nothing until a reel has been told the new ones.
+- The log says each time what it read: `refresh: 28786 tokens in, 28785 of them read back and 0 newly
+  kept to hand, so the next reel finds them`. If the words had gone after all, it has paid to keep them
+  anew; it says so, and none is sent again for a day.
+
+`PIXELREEL_REFRESH_HOURS=0` turns it off. Worked out on the live site's own reels and requests from 16
+to 23 December 2026 (about 45 reels by the website): the writer's words would have cost £1.08 kept for
+an hour as they are, and 65p with this.
 
 ## The critic
 
