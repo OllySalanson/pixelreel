@@ -1162,6 +1162,16 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
   : '');
 
 /**
+ * What <html> says of a reel's name (`title`, as HTML) that may take two lines beside its time in the narrowest player on a
+ * computer, so a small laptop's page is laid out for it before anything is drawn (--less in site.css, boot.js): `long`, one
+ * line there in smaller letters, or `longest`, two whatever is done. Some 31 letters fit in the usual ones, and 45 in the smaller.
+ */
+export function namedLong(title = '') {
+  const letters = String(title).replace(/&#?\w+;/g, "'").length;
+  return letters > 44 ? ' data-named="longest"' : letters > 28 ? ' data-named="long"' : '';
+}
+
+/**
  * One of the site's pages, for a service at `baseUrl`. `listed` says whether search engines
  * may list it: until Pixel Reel is open to everyone, every page asks them not to. `values`
  * fills names of the page's own (already safe to put in HTML), such as `here` ("on" when the
@@ -1221,7 +1231,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ...links,
     count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
-    opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : '',
+    opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     description: escapeHtml(description ?? (facts.description && fill(facts.description, costs)) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
