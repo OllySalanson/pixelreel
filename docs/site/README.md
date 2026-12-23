@@ -8675,3 +8675,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   for a website, which few visitors have, and saving came last. Now it is Send it, Save to Your
   reels, Put it on my website, in the same order on a computer, on a phone and by the keyboard. What
   Save says keeps its place: beside the buttons on a computer, under them all on a phone.
+
+### Version 418
+
+- **While a reel is made, the panel beside it says what was asked.** It held only Ask more about it,
+  with nothing yet to ask about, over an empty cream card. Now it says You asked, the whole question,
+  and what the reel will do: it plays here when it is ready, it can be sent to anybody, and it stays
+  in Your reels. The box takes its place as the reel starts to play, and nothing moves.
+- **On a phone it stands straight under the player.** The room kept there for Send it was empty until
+  the reel played, and the box was off the screen.
+
+| A reel being made, on a laptop and on a phone: before, then now. |
+| --- |
+| ![Four pictures of a reel's page while the reel is made. A laptop before: beside the player, Ask more about it with an empty box, and nothing under it. Now: You asked, Why does the sky look blue in the daytime?, then a star with It plays here when it is ready, a letter with Then send it to anybody, and a book with It stays in Your reels. A phone before: empty sky under the player. Now: the same card straight under it.](log/v418-you-asked.jpg) |

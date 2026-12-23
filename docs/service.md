@@ -714,7 +714,9 @@ box is there already: for whoever made it, it asks more about it ("Ask more abou
 Make a simpler one and Make a shorter one under it); for whoever was sent it, it makes one of
 their own ("Make your own", as the home page's box does), and the reel's end leads to it. Which
 is which, only the device knows (it has the reel's key), so `boot.js` says before the page is
-drawn and `site.css` shows the one. With it off, "Want one of your own?" is under every reel
+drawn and `site.css` shows the one. Until the reel can be played there is nothing to ask more about, and whoever asked
+for it sees their question in the box's place, with what the reel will do (`waitSide` in `site/js/notes.js`): their words
+stay in the browser, and the service never puts them in the page, as anybody with the link can open it. With it off, "Want one of your own?" is under every reel
 too, and leads to adding Pixel Reel to Claude, which is then the only way to make one
 (`ownhref` and `owndo` in `service/site.mjs`).
 

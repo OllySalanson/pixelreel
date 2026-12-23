@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
+import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, waitSide } from './notes.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -260,6 +260,8 @@ export function startWatching() {
     spoken = code;
     for (const words of [heading, name, document.getElementById('sheet-title'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
+  let said = '';   // what it was asked, for the panel beside it while there is nothing to play
+  try { said = saidFor(sessionStorage, mine, id); } catch { /* a browser that keeps nothing: the panel says what the reel will do */ }
   const keys = root.querySelectorAll('.reel-keys button, .reel-full');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
   // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines. The page comes
   // so from the service (playerHtml), for a reel being made; a reel the page says is made looks ready to play from the first,
@@ -268,6 +270,7 @@ export function startWatching() {
     big.hidden = true;
     root.classList.toggle('is-waiting', !on);
     for (const key of keys) key.disabled = !on;
+    if (maker) waitSide(said, !on);
   };
   const ready = holder.dataset.state === 'ready';
   if (!ready) playable(false);
