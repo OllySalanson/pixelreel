@@ -100,11 +100,11 @@ export async function keptReels({ store = caches } = {}) {
 export const keptWords = (ms) => lengthWords(ms);
 
 /**
- * What a reel's page says once Save has kept it on `here` ("this computer"): where it went. Keep it on this computer was a
- * puzzle, so it is Save to Your reels (KEEP_WORDS), and this says where to find it again (11 December 2026). Reels are no longer deleted after
- * 30 days (13 December 2026), so it names no day: the copy stays until it is taken off.
+ * What a reel's page says once Save has kept it: what that did. Whoever made the reel has it in Your reels already, and was
+ * told only that it was saved there (fresh eyes 12, 23 December 2026). It names no day, as the copy stays until it is taken
+ * off, and fits a phone's one line.
  */
-export const keptSays = (here) => `Saved in Your reels on ${here}.`;
+export const KEPT_HERE_SAYS = 'Saved. It plays here with no internet.';
 
 /**
  * What the button that keeps a reel says: where it goes. Save alone had fresh markers ask where to, and whether it was
@@ -130,12 +130,12 @@ function startKeeping(holder) {
   }
   const [keepIt, takeIt] = button.children;
   keepIt.textContent = KEEP_WORDS;
-  takeIt.textContent = 'Take it off';   // beside the line that says where: Saved in Your reels on this computer
+  takeIt.textContent = 'Take it off';   // beside the line that says what it does here (KEPT_HERE_SAYS)
   const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {
     await keepReel(id, { opens: opensOffline() });   // Saved only once it opens with no internet
     kept = true;
-    sayInRow(says, keptSays(here));
+    sayInRow(says, KEPT_HERE_SAYS);
   };
   holder.addEventListener('reelready', async () => {   // once Peter has recorded every line: a reel can play before
     try {
@@ -145,7 +145,7 @@ function startKeeping(holder) {
     } catch {
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
-    if (kept) sayInRow(says, keptSays(here));
+    if (kept) sayInRow(says, KEPT_HERE_SAYS);
     show();
     button.hidden = false;
     delete button.dataset.coming;   // on the page of a reel that was being made, it was there out of sight, keeping its room

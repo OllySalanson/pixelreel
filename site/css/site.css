@@ -344,17 +344,19 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero-lead { margin-top: 0.75rem; }
 }
 /* Somebody signed in (front.mjs): the same box asks what to make next, wide, and beside it stands their newest reel, or four ways to
-   begin where none was made here; with no new reels left, when more come and some to watch, in place of the box. boot.js says
+   begin where none was made here; with no new reels left, when more come in place of the box, and beside it that same reel (four of ours stood there, as if theirs
+   had gone: fresh eyes 10, 23 Dec 2026), or, where none was made here, some to watch. boot.js says
    which before the page is drawn (data-account, data-newest and data-left on <html>). What Pixel Reel is, its promises and the
    example are for somebody new to it */
 #hero-title > :is(.for-out, .for-in, .for-used) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Don't read it. has the gold mark */
 :root:not([data-account="in"]) .for-in, #hero-title > .for-used, .next-reel, .starters, .used-now, .watch-joined { display: none; }
 :root[data-account="in"] :is(.for-out, #make > .hero-peek, #make > .make-newest, #make .hero-lead, #make .promises, #make .mynotes-title, #make .mynotes-head) { display: none; }
-:root[data-account="in"][data-left="none"] :is(#hero-title > .for-in, #make > .mynotes, #make > .next-reel, #make > .front-start) { display: none; }
+:root[data-account="in"][data-left="none"] :is(#hero-title > .for-in, #make > .mynotes, #make > .front-start) { display: none; }
 :root[data-account="in"][data-left="none"] #hero-title > .for-used { display: block; }
-:root[data-account="in"][data-newest]:not([data-left="none"]) #make > .next-reel,
+:root[data-account="in"][data-newest] #make > .next-reel,
 :root[data-account="in"]:not([data-newest]):not([data-left="none"]) #make > .front-start,
-:root[data-account="in"][data-left="none"] #make > :is(.used-now, .front-watch) { display: grid; }
+:root[data-account="in"][data-left="none"] #make > .used-now,
+:root[data-account="in"][data-left="none"]:not([data-newest]) #make > .front-watch { display: grid; }
 /* how many new reels are left, beside Make it */
 .left-tag { align-self: center; margin-inline: auto 0.6rem; padding: 0.2rem 0.6rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; background: var(--box-chip); box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); }
 .left-tag:empty { display: none; }
@@ -1351,7 +1353,7 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 /* and under a made reel its place is the same whatever is said in it: as wide as its words, a short one sat beside the
    last button where it fitted, and a long one under them, so the room moved. In OpenDyslexic at 1280 x 800 Kept on this
    computer (Save's words then) pushed Too much to take in? 35 pixels down; spaced widest, Taken off this computer sat on Make another reel's
-   row and pulled it 57 pixels up (round 149, Maureen). A row of its own, though, put Saved in Your reels under the foot of a
+   row and pulled it 57 pixels up (round 149, Maureen). A row of its own, though, put what Save says under the foot of a
    laptop's screen, Save turned to Take it off and nothing seemed to say why (round U5, Dev and Maureen at 1280 x 800):
    so it is beside the buttons wherever the rest of their row has room for it at its own width, its words breaking inside
    it, and under them where it has not, which the window decides, never the words. Not an example's, Send alone, where its

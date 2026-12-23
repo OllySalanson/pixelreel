@@ -1129,6 +1129,27 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // fresh eyes 10, 23 Dec 2026: back from signing in, the box was empty and said "One moment.", as if the question had been lost
+  it('shows the question sent until its reel\'s page is here, for nobody to type over, and has none of it to come back to', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const ASKED = 'Why do bees dance?', went = [];
+    const page = doorHome({ words: ASKED, fetch: async (url, init) => { if (init?.method === 'POST') return Response.json({ id: 'abcdefghijklmnopqrstuv', watch: '/r/abcdefghijklmnopqrstuv' }); throw new TypeError('Failed to fetch'); } });
+    try {
+      Object.assign(globalThis.location, { assign: (to) => went.push(to) });
+      const box = page.parts['mynotes-box'];
+      startNotes('make', { first: true }).ready();
+      await page.press();
+      for (let i = 0; i < 40 && !went.length; i += 1) await new Promise((done) => { setTimeout(done, 5); });
+      assert.deepEqual(went, ['/r/abcdefghijklmnopqrstuv']);
+      assert.deepEqual([box.value, box.readOnly, page.parts['mynotes-make'].disabled], [ASKED, true, true], 'still in sight, and not to be sent twice');
+      assert.deepEqual(readNotes(globalThis.localStorage, 'make'), [], 'though it is kept there no longer');
+      for (const fn of page.heard['window:pagehide']) fn();
+      assert.deepEqual([box.value, box.readOnly], ['', false], 'come back to with Back, the box is ready for the next');
+    } finally {
+      page.put();
+    }
+  });
+
   // tabs hunt F8, 18 Dec 2026: a phone reloaded the tab, and the box came back with "what is in this picture" in it, no
   // photo, and nothing said, ready to make a reel about a photo that was not there
   it('says a photo or document given before the tab reloaded was not kept, once, as its words were', async () => {

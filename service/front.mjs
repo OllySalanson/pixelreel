@@ -23,20 +23,21 @@ const cardHtml = (attributes, reel, scene, words) => `
       <li><button class="starter" type="button" ${attributes}><canvas class="shot" data-reel="${reel}" data-scene="${scene}" data-loop width="960" height="540" aria-hidden="true"></canvas><span>${words}</span></button></li>`;
 
 /**
- * What stands beside the box, one at a time: the newest reel made on this device (startNewest, mine.js, puts it in), the ways to
- * begin, or, with no new reels left, a way to more where there is a till (`till`), and `watch` ({ name, scene, title }) to play.
+ * What stands beside the box: the newest reel made on this device (startNext, mine.js, puts it in), or the ways to begin. With no
+ * new reels left, in the box's place, a way to more where there is a till (`till`), before that reel, or `watch` ({ name, scene,
+ * title }) to play where none was made here.
  */
-export const frontSideHtml = (watch, { till = false, picture }) => `<div class="next-reel" id="next-reel">
+export const frontSideHtml = (watch, { till = false, picture }) => `<div class="used-now">
+      <p data-used data-quiet></p>${till ? `
+      <a class="btn btn-gold btn-big" href="/plans">Get more now</a>` : ''}
+    </div>
+    <div class="next-reel" id="next-reel">
       <div id="next-poster"></div>
       <button class="btn btn-paper" type="button" id="next-send" data-send="" data-path="" data-says="#next-says" disabled>${picture('letter')}<span>Send it</span></button>
       <p class="next-says" id="next-says" role="status" data-quiet></p>
     </div>
     <ul class="starters front-start" role="list" aria-label="Start with">${STARTERS.map(([words, asks], i) => cardHtml(`data-starter="${asks}"`, 'starters', i + 1, words)).join('')}
     </ul>
-    <div class="used-now">
-      <p data-used data-quiet></p>${till ? `
-      <a class="btn btn-gold btn-big" href="/plans">Get more now</a>` : ''}
-    </div>
     <ul class="starters front-watch" role="list" aria-label="Watch one">${watch.map(({ name, scene, title }) => cardHtml(`data-reel="${name}"`, name, scene, title)).join('')}
     </ul>`;
 

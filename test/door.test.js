@@ -974,6 +974,7 @@ describe('the website with the front door on', () => {
     // free-to-paying F10, 23 Dec 2026: "Send me a link" opened a box for a number, and 10 readers of 12 stopped at it
     const [asks] = /(?<=<form class="account-form" id="account-email">[\s\S]*?type="submit">)[^<]+/.exec(panel), [next] = /(?<=<label for="account-digits">)[^<]+/.exec(panel);
     assert.ok(asks.includes('number') && next.startsWith('Number') && !/link/i.test(panel.replace(/ (?:id|class)="[^"]*"/g, '')), `${asks}, then ${next}`);
+    assert.match(home, /<input class="account-field account-digits" id="account-digits"(?![^>]*maxlength)/, 'room for a number pasted with a space before it');
     assert.match(home, /<div class="mynotes-check" id="mynotes-check" hidden><\/div>/);
     // fresh eyes 11, 23 Dec 2026: it was still under the box when that had asked them to sign in
     assert.match(home, /<li class="promise-start"><svg[\s\S]{0,4000}?<span>No sign-up to start<\/span>/);
@@ -990,6 +991,11 @@ describe('the website with the front door on', () => {
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));
     assert.equal(JSON.parse(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8')).scenes.length, STARTERS.length);
+    assert.ok(home.indexOf('class="used-now"') < home.indexOf('id="next-reel"'), 'with none left, that is said before their newest reel, to a screen reader and the keyboard too');
+    // with none left, their own newest reel beside it, where there is one: four of ours there looked as if theirs had gone (fresh eyes 10, 23 Dec 2026)
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n:root\[data-account="in"\]\[data-newest\] #make > \.next-reel,\n/);
+    assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\]:not\(\[data-newest\]\) #make > \.front-watch \{ display: grid; \}/);
     const watch = /<ul class="starters front-watch"[\s\S]*?<\/ul>/.exec(home)[0];
     assert.deepEqual([...watch.matchAll(/<button class="starter" type="button" data-reel="([a-z-]+)">/g)].map(([, name]) => name), ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'], 'each plays over the page, and costs nothing');
     assert.doesNotMatch(home, /Get more now/, 'nothing to buy without the till');
@@ -1525,7 +1531,9 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.elements.get('account').open, true, 'the panel is open again');
       assert.equal(reloaded.elements.get('account-number').hidden, false, 'on the number');
       assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
-      reloaded.elements.get('account-digits').value = '123456';
+      reloaded.elements.get('account-digits').value = ' 123 456\n';   // as an email's number is pasted: in a box of six letters it lost its last digit, and was called wrong (fresh eyes 8, 23 Dec 2026)
+      await reloaded.press('account-digits', 'input');
+      assert.equal(reloaded.elements.get('account-digits').value, '123456');
       await reloaded.press('account-number', 'submit');
       assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
       assert.deepEqual([reloaded.fired, reloaded.elements.get('account').open], [[{ signedIn: true }], false], 'signed in');
