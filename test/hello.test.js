@@ -58,11 +58,11 @@ describe('email to hello@', () => {
     return got.length === 1 ? got[0] : got;
   }
 
-  it('is passed on, from hello@ and in the name of whoever wrote, and a reply goes to them', async () => {
+  it('is passed on, in the name of whoever wrote and never from hello@ itself, and a reply goes to them', async () => {
     assert.equal(await arrives({ html: '<html><body class="x"><p>Can I <b>use it</b>?</p></body></html>' }), 200);
     assert.equal(sent.length, 1);
     const { from, to, reply_to: reply, subject, text, html, headers } = sent[0];
-    assert.deepEqual({ from, to, reply, subject, text }, { from: '"Jo Bloggs (jo@shop.example)" <hello@reels.example>', to: ['keeper@inbox.example'], reply: ['jo@shop.example'], subject: 'A question', text: 'Can I use it at school?' });
+    assert.deepEqual({ from, to, reply, subject, text }, { from: '"Jo Bloggs (jo@shop.example)" <passed-on@reels.example>', to: ['keeper@inbox.example'], reply: ['jo@shop.example'], subject: 'A question', text: 'Can I use it at school?' });
     assert.equal(html, '<html><body class="x"><p>Can I <b>use it</b>?</p></body></html>');
     assert.equal(headers.References, '<one@shop.example>', 'so that an answer keeps to its thread');
     assert.deepEqual(said, ['hello: an email was passed on']);
@@ -172,8 +172,8 @@ describe('email to hello@', () => {
   it('cannot be made to say more than an email does by what is in its lines', () => {
     const made = (mail) => passedOn({ headers: {}, ...mail }, SET);
     assert.equal(made({ from: '"Boss" <x>" <evil@far.example>', subject: 'Hi\r\nBcc: all@far.example' }).subject, 'Hi Bcc: all@far.example');
-    assert.equal(made({ from: 'a@b.example', headers: { from: '"Pixel\r\n Reel" <a@b.example>' } }).from, '"Pixel Reel (a@b.example)" <hello@reels.example>');
-    assert.equal(made({ from: 'a@b.example', headers: { from: '=?utf-8?B?Sm8=?= <a@b.example>' } }).from, '"a@b.example" <hello@reels.example>');
+    assert.equal(made({ from: 'a@b.example', headers: { from: '"Pixel\r\n Reel" <a@b.example>' } }).from, '"Pixel Reel (a@b.example)" <passed-on@reels.example>');
+    assert.equal(made({ from: 'a@b.example', headers: { from: '=?utf-8?B?Sm8=?= <a@b.example>' } }).from, '"a@b.example" <passed-on@reels.example>');
     assert.deepEqual(made({ from: 'a@b.example', reply_to: ['Help <help@b.example>', 'hello@reels.example'] }).reply_to, ['help@b.example'], 'where they asked for answers, and never back here');
     const odd = made({ from: 'nobody', subject: '', text: '' });
     assert.deepEqual([odd.reply_to, odd.subject, odd.text], [undefined, '(no subject)', '(There were no words in this email.)']);

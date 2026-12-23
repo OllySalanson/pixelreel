@@ -68,7 +68,13 @@ const oneLine = (words, most) => String(words ?? '').replace(/[\p{Cc}\s]+/gu, ' 
 const escaped = (words) => words.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const sizeSays = (bytes) => `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
 
-/** Who wrote, as an inbox shows them, though the email now comes from hello@: "Jo Bloggs (jo@shop.example)". */
+/**
+ * The address emails are passed on from, at the site's own name as `address` is. Never hello@ itself: whoever they go to may have hello@ set up in
+ * Gmail to answer as, and Gmail is said to take no notice of who a reply is for where an email comes from one of its own reader's addresses.
+ */
+const sender = (address) => `passed-on${address.slice(address.indexOf('@'))}`;
+
+/** Who wrote, as an inbox shows them, though the email now comes from the site: "Jo Bloggs (jo@shop.example)". */
 function nameOf(from, address) {
   const said = /^\s*"?([^"<]*?)"?\s*</.exec(String(from ?? '').slice(0, 500))?.[1] ?? '';
   const name = said.includes('=?') ? '' : oneLine(said.replace(/[<>"\\]/g, ''), 80);   // one still written in code is left out
@@ -92,7 +98,7 @@ export function passedOn(mail, { address, to, files = [], left = [], last = 0 })
   const above = notes.map((note) => `<p><strong>${escaped(note)}</strong></p>`).join('');
   const thread = [head.references, mail.message_id ?? head['message-id']].map((one) => oneLine(one, 2000)).filter(Boolean).join(' ').slice(-2000);
   return {
-    from: `"${nameOf(head.from ?? mail.from, from)}" <${address}>`, to: [to],
+    from: `"${nameOf(head.from ?? mail.from, from)}" <${sender(address)}>`, to: [to],
     ...(back.length ? { reply_to: back.slice(0, 5) } : from.includes('@') ? { reply_to: [from] } : {}),
     subject: oneLine(mail.subject, 900) || '(no subject)',
     ...(html ? { html: /<body[^>]{0,2000}>/i.test(html) ? html.replace(/<body[^>]{0,2000}>/i, (body) => `${body}${above}`) : `${above}${html}` } : {}),
@@ -169,7 +175,7 @@ export function createHello({ key, hook, to, address, most = HELLO_MOST, counter
     if (!letIn.has(id) && !each.take(who)) return no(`${most.each} from the same address today already`);
     if (!letIn.has(id) && !day.take()) {
       // said once a day, so that a flood is known of and is not itself passed on
-      await ask('/emails', { from: `Pixel Reel <${address}>`, to: [to], subject: `More than ${most.day} emails to ${address} today`, text: `${most.day} have been passed on to you today, and no more will be until tomorrow. The rest are at Resend, under Emails, Receiving: https://resend.com/emails/receiving` }, `full-${new Date(now()).toISOString().slice(0, 10)}`);
+      await ask('/emails', { from: `Pixel Reel <${sender(address)}>`, to: [to], subject: `More than ${most.day} emails to ${address} today`, text: `${most.day} have been passed on to you today, and no more will be until tomorrow. The rest are at Resend, under Emails, Receiving: https://resend.com/emails/receiving` }, `full-${new Date(now()).toISOString().slice(0, 10)}`);
       return no(`${most.day} passed on today already`);
     }
     letIn.add(id);

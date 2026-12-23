@@ -2432,7 +2432,8 @@ secret, and the log says which is missing:
 Resend takes the email in, and tells the service of it. The service checks that Resend signed that, in the last five minutes,
 fetches the email, and sends it on whole:
 
-- **From** hello@, in the name of whoever wrote ("Jo Bloggs (jo@shop.example)"). **A reply goes to them**, or where they asked for
+- **In the name of whoever wrote** ("Jo Bloggs (jo@shop.example)"), from `passed-on@`, never hello@ itself: whoever gets them may answer as hello@
+  from Gmail, which is said to take no notice of who a reply is for on an email from one's own address. **A reply goes to them**, or where they asked for
   replies, and stays in their thread.
 - **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
 - **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
