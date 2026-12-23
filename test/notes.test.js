@@ -435,8 +435,8 @@ describe('the box', () => {
     const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const make = sitePage('home', 'https://reels.example');
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
-    // the place for the robot check is there only where the front door is on (door.mjs)
-    const door = ['mynotes-check'], on = { sitekey: '1x00000000000000000000AA', google: false };
+    // the place for the robot check, and the key to sign in with Google, are there only where the front door is on (door.mjs)
+    const door = ['mynotes-check', 'account-google'], on = { sitekey: '1x00000000000000000000AA', google: true };
     const doorPage = sitePage('reel', 'https://reels.example', { door: on, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const doorMake = sitePage('home', 'https://reels.example', { door: on, values: { here: 'on' } });
     for (const id of lookedIn('watch.js')) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
@@ -787,7 +787,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) says\.textContent = refused;\n {4}else if \(UNREAD_SAYS\.includes\(says\.textContent\) \|\| \(says\.textContent === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
-    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\)\)\);/);
+    assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ says\.textContent = refused; box\.select\(\); return; \}/, 'and pressed, it makes nothing');
     assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');
@@ -1097,6 +1097,61 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       delete globalThis.createImageBitmap;
       if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
       page?.put();
+    }
+  });
+
+  // free-to-paying F11, 23 Dec 2026: somebody with a photo of a letter in the box pressed Continue with Google, which leaves the
+  // page, and came back to their words without it, Make it lit, and one of their five reels spent on a question with no letter
+  it('has the photo still in the box after a sign-in with Google, and makes nothing at the first press where it is gone', async () => {
+    const { droppedSays, startNotes } = await import('../site/js/notes.js');
+    const tab = storage(), asked = [], sent = [], went = [], were = ['sessionStorage', 'createImageBitmap', 'XMLHttpRequest'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    set('sessionStorage', tab);
+    set('createImageBitmap', async () => ({ width: 40, height: 30, close() {} }));
+    set('XMLHttpRequest', class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} abort() {} send(body) { sent.push(body); this.onerror?.(); } });
+    const open = (words) => {
+      const page = doorHome({ words, fetch: async (url, given) => { if (url === '/try' && given?.method === 'POST') asked.push(given.body); throw new TypeError('Failed to fetch'); } });
+      Object.assign(globalThis.location, { assign: (to) => went.push(to) });
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      return { page, notes, says: () => page.parts['mynotes-says'].textContent };
+    };
+    const google = async (page, more = {}) => {
+      let held = false;
+      for (const fn of page.heard['account-google:click']) await fn({ currentTarget: { href: '/account/google?back=%2F%23make' }, preventDefault() { held = true; }, ...more });
+      return held;
+    };
+    const words = 'what does this letter want me to do', letter = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, ...Array.from({ length: 70_000 }, (_, i) => i % 256)]);
+    let now = null;
+    const press = async () => { await now.page.press(); await new Promise((then) => { setTimeout(then, 40); }); };   // and what it sends has come back refused
+    try {
+      now = open(words);
+      assert.equal(await google(now.page), false, 'with nothing clipped on, the link is left to itself');
+      await now.notes.file(new File([letter], 'IMG_0412.jpg', { type: 'image/jpeg' }));
+      assert.equal(await google(now.page, { ctrlKey: true }), false, 'as is one opened in another tab');
+      assert.deepEqual(went, []);
+      assert.equal(await google(now.page), true);
+      assert.deepEqual(went, ['/account/google?back=%2F%23make'], 'gone to Google once the photo is kept');
+      now.page.put();
+
+      now = open(words);   // back from Google
+      assert.equal(now.says(), 'Photo added.');
+      assert.equal(tab.getItem('pixelreel-file-away:make'), null, 'and kept nowhere once it is back in the box');
+      await press();
+      assert.deepEqual([sent.length, asked.length], [1, 0], 'and it goes with the words');
+      assert.deepEqual(Buffer.from(JSON.parse(sent[0]).file.data, 'base64'), Buffer.from(letter), 'the same photo, every byte of it');
+      now.page.put();
+
+      now = open(words);   // and where the tab was only reloaded, the photo is gone
+      assert.equal(now.says(), droppedSays('picture'));
+      now.page.parts['mynotes-says'].textContent = '';
+      await press();
+      assert.deepEqual([sent.length, asked.length, now.says()], [1, 0, droppedSays('picture')], 'the first press spends nothing, and says why');
+      await press();
+      assert.deepEqual([sent.length, asked.length], [1, 1], 'the next is theirs to make');
+    } finally {
+      now?.page.put();
+      for (const [name, had] of were) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; }
     }
   });
 
