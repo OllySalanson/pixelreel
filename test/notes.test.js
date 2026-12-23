@@ -179,11 +179,13 @@ describe('the box', () => {
     // plays it then and there, as a thing to try does; if that cannot be had, the press goes to the home page as before
     // (flow round, 16 Dec 2026: Tia went back to the home page, to things to try about nothing she asked)
     const instead = watch.slice(watch.indexOf('const playInstead = '), watch.indexOf('// The tab says how the making goes'));
+    const given = watch.slice(watch.indexOf('async function givenReady(question)'), watch.indexOf('// At the end of a reel somebody was sent'));   // as a tap on a question at a sent reel's end is
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(instead, /body: JSON\.stringify\(\{ notes: \[question\] \}\)/);
-    assert.match(instead, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+location\.assign\(answer\.watch\);/);
+    assert.match(given, /body: JSON\.stringify\(\{ notes: \[question\] \}\)/);
+    assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
+    assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
   });
 

@@ -424,6 +424,40 @@ describe('the things to try, kept ready', () => {
     assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-reel-place': 'ES' })).status, 200);
   });
 
+  it('are offered at the end of a reel somebody was sent, where ready, and play at a tap while no reel can be made', async () => {
+    const tries = new RateLimit({ perHour: 1000, perDay: 1 });
+    const { reels, asked, server, maker } = service('next', { limits: { tries }, general: () => false });
+    const local = await listening(server), next = async (id, headers = {}) => (await (await fetch(`${local}/r/${id}/next.json`, { headers: { 'x-reel-place': 'GB', ...headers } })).json()).next;
+    const sent = await (await tryWith(local, { notes: ['how do trams work'] })).json();
+    assert.deepEqual(await next(sent.id), [], 'nothing while it is made');
+    await server.written();
+    await reels.idle();
+    await maker().build({ only: [TRY_ONE[0], TRY_ONE[1], TRY_ONE[2]] });
+    server.saved.offers.clear();   // read afresh, as a minute later
+    const places = await next(sent.id);
+    assert.deepEqual(places.map(({ on }) => on), ['other', 'other']);
+    const offered = new Set(places.flatMap(({ questions }) => questions));
+    assert.ok(site.TRY_KEPT.includes(TRY_ONE[0]));
+    assert.deepEqual([...offered].sort(), [TRY_ONE[1], TRY_ONE[2]].sort(), 'those that are ready and the home page offers, not the cat, whose pictures work against its answer');
+    // the day's reels are all made: a tap still plays, at once and for nothing
+    assert.equal((await tryWith(local, { notes: ['how do canals work'] })).status, 429);
+    const before = asked.length;
+    for (const question of offered) {
+      const res = await tryWith(local, { notes: [question] });
+      assert.equal(res.status, 200, question);
+      const tapped = await res.json();
+      assert.equal((await reels.status(tapped.id)).state, 'ready');
+      for (const { questions } of await next(tapped.id)) assert.ok(!questions.includes(question), 'and its own end does not offer it again');
+    }
+    assert.equal(asked.length, before, 'nothing written');
+    // none in a language they are not in; and nothing for a reel that is not there
+    const spoken = reels.status;
+    reels.status = async (id) => ({ ...await spoken.call(reels, id), language: 'french' });
+    assert.deepEqual(await next(sent.id), []);
+    reels.status = spoken;
+    assert.equal((await fetch(`${local}/r/AAAAAAAAAAAAAAAAAAAAAA/next.json`)).status, 404);
+  });
+
   it('never count towards the visitor\'s hour, which is for reels Claude writes, and still play once it is used up', async () => {
     // live's number: five free ones locked a curious visitor out of every reel for an hour, these included (bug hunt, 12 Dec 2026)
     const tries = new RateLimit({ perHour: 5, perDay: 100 }), kept = new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity });
