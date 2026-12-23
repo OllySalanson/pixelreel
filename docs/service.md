@@ -1529,6 +1529,9 @@ How it is kept safe:
   mended the same way as it is read (`Reels.reel`), for its page, its picture and its video,
   with nothing written: three made on 11 Dec 2026, by a service from before a walk could not end
   where something stands, were ready but would not play once the player held them to that.
+  A scene in it about snow, a storm, rain or night is played in that weather too (`weathered` in
+  `service/bank.mjs`, 23 Dec 2026), and the reel kept stays as it was made. A picture or a video
+  drawn before then keeps the weather it was drawn with.
   Two such mends, as the writer wrote each scene and as the service mended it:
 
   ![Two scenes as the writer wrote them, and as the service mended them](laid-out.png)
