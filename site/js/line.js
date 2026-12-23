@@ -78,8 +78,11 @@ export function startLines({ player, id, key, raw, local, way = 'a' }) {
     if (!was.has(at)) was.set(at, before);
     if (tidyLine(was.get(at)) === tidyLine(say)) was.delete(at);
     reel = answer.reel;
-    player.takeLine(at, reelFromData(reel).scenes[at], local(answer.clips));
-    document.dispatchEvent(new CustomEvent('reelline', { detail: { at } }));   // for the scenes under the reel (sheet.js)
+    document.getElementById('watch-checked')?.setAttribute('hidden', '');   // the pages it was checked against never said the new words
+    player.takeScenes(reelFromData(reel).scenes, local(answer.clips));
+    player.hearScene(at);
+    // for the scenes under the reel (sheet.js), its copy kept here (kept.js) and its video to send (sendit.js), each of which says every line
+    player.root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
   }
 
   /** The box a line is typed in, with its two buttons: { form, box }. `done` is told how it went. */

@@ -27,6 +27,7 @@ import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mj
 import { repeats } from './depth.mjs';
 import { countWords, narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
+import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX } from '../site/js/given.js';
 import { frameLayout } from '../scripts/video.mjs';
 
@@ -382,6 +383,17 @@ function withChecked(raw, checked, language) {
   if (!last || typeof last !== 'object') return raw;
   const said = last.say === undefined && typeof last.caption === 'string' ? { say: last.caption } : {};
   return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, ...said, caption: checkedLine(checked, language) }] };
+}
+
+/**
+ * And that reel once whoever made it changes a line of it (Reels.change): the pages it was checked against never said its new words, so its
+ * last caption no longer says it was checked, and says the first of that scene's own words instead.
+ */
+function unchecked(raw, checked, language) {
+  const last = raw.scenes.at(-1);
+  if (!checked || last.caption !== checkedLine(checked, language)) return raw;
+  const first = sentencesOf(last.say ?? '')[0]?.trim();
+  return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, caption: first && first.length <= LIMITS.captionChars ? first : last.title }] };
 }
 
 /** The most letters the line a reel's end says it taught may have: one short sentence (the website writer is asked for six short words). */
@@ -1346,7 +1358,7 @@ export class Reels {
     const status = await this.status(id);
     if (!status) throw new LineError('This reel has gone.', { status: 404 });
     if (status.state !== 'ready') throw new LineError('It can be changed once it is made.', { status: 409 });
-    const raw = JSON.parse(await this.file(id, 'reel.json', status)), at = number - 1, before = raw.scenes[at];
+    const raw = unchecked(JSON.parse(await this.file(id, 'reel.json', status)), status.checked, status.language ?? 'english'), at = number - 1, before = raw.scenes[at];
     if (!Number.isInteger(number) || !before) throw new LineError('There is no such line.', { status: 400 });
     const said = String(before.say ?? before.caption ?? ''), say = tidyLine(given);
     if (!say) throw new LineError('Write what it should say.', { status: 400 });
@@ -1379,7 +1391,7 @@ export class Reels {
     const reel = reelFromData(next), clipFor = clipLookup({ clips }), swaps = swapsIn(said, say);
     const changed = (status.changed ?? 0) + 1;
     await this.update(id, {
-      changed, seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
+      changed, checked: undefined, seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
       ...(status.copy ? { copy: { ...status.copy, changed: true } } : {}),
       // what its end says it taught, where that says what the line did
       ...(status.taught ? { taught: swapped(status.taught, swaps) } : {}),

@@ -647,15 +647,19 @@ export class ReelPlayer {
     this.paint(performance.now());
   }
 
-  /** Takes a line of the reel changed by whoever made it: scene `at` is `scene` from now on, with `clips` the reel's recordings, and is played by itself. */
-  takeLine(at, scene, clips) {
-    if (!this.player) return;
-    this.show.reel.scenes[at] = scene;
+  /** Takes the reel as it is now (`scenes`, reelFromData's, and `clips`, its recordings), a line of it changed by whoever made it. What is on the screen stays as it is, but for what the line changed. */
+  takeScenes(scenes, clips) {
+    if (!this.player || scenes.length !== this.show.reel.scenes.length) return;
+    this.show.reel.scenes.splice(0, scenes.length, ...scenes);
     this.takeClips(clips, false);
     this.allWords = null;   // the words under the picture are written again, with the new ones
+    this.changed(this.player.state);
     this.holdCaption();
-    this.player.playOne(at);
+    this.wake();
   }
+
+  /** Plays scene `at` by itself, for a line to be heard as it is now. */
+  hearScene(at) { this.player?.playOne(at); }
 
   /**
    * Takes the lines recorded so far, of a reel opened while Peter was still recording it

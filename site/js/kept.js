@@ -146,6 +146,8 @@ function startKeeping(holder) {
     button.hidden = false;
     delete button.dataset.coming;   // on the page of a reel that was being made, it was there out of sight, keeping its room
   }, { once: true });
+  // a line of it changed here (line.js): the copy kept says the old one, so it is kept again
+  holder.addEventListener('reelline', () => { if (kept) keep().catch(() => { /* no internet just now: kept again the next time its page is opened */ }); });
   button.addEventListener('click', async () => {
     if (busy) return;
     busy = true;

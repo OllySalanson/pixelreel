@@ -165,7 +165,35 @@ describe('a line of a reel changed by whoever made it', () => {
     await reels.idle();
     assert.equal(videos.length, 1);
     assert.equal(videos[0].scenes[1].say, TUESDAY);
-    assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4`);
+    assert.equal((await play(id)).video, `https://reels.example/r/${id}/video.mp4?changed=1`, 'at another address, as a phone keeps what it had at the old one');
+    const page = await (await fetch(`${local}/r/${id}`)).text();
+    assert.match(page, new RegExp(`/r/${id}/card\\.png\\?changed=1"`));
+    assert.equal((await fetch(`${local}/r/${id}/video.mp4?changed=1`)).status, 200);
+  });
+
+  it('throws away a video that was being drawn as the line was changed, and draws it again', async () => {
+    let let_go;
+    const slow = new Promise((ok) => { let_go = ok; }), drawn = [];
+    const one = new Reels({ store, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push(said); if (drawn.length === 1) await slow; writeFileSync(out, said); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    while (!drawn.length) await new Promise((ok) => { setTimeout(ok, 5); });
+    await one.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    let_go();
+    await one.idle();
+    assert.deepEqual(drawn, [MONDAY, TUESDAY]);
+    assert.equal((await one.file(id, 'video.mp4')).toString(), TUESDAY);
+  });
+
+  it('no longer says it was checked, where it was: the pages it was checked on never said the new words', async () => {
+    const { id } = await reels.begin('Your reel', { notes: ['when is it'] });
+    await reels.write(id, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
+    await reels.idle();
+    assert.match((await play(id)).reel.scenes[2].caption, /^Checked on 12 December\. From: nhs\.uk/);
+    await reels.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    const now = await play(id);
+    assert.equal(now.checked, undefined);
+    assert.equal(now.reel.scenes[2].caption, 'If you get stuck, ask Dave.');
   });
 
   it('is put back as it was without a word being read or paid for', async () => {

@@ -36,6 +36,12 @@ export function videoWords(state, part = 0) {
 /** Asks the service for reel `id`'s MP4, before those that nobody has asked for. */
 export const askForVideo = (id, { get = fetch } = {}) => get(`/r/${id}/video`, { method: 'POST' });
 
+/** `address` of a reel's video from this page's own address, wherever the service says it lives, and as it says it has changed (asChanged in service/server.mjs). */
+export function onThisPage(address, here = location.href) {
+  const { pathname, search } = new URL(address, here);
+  return pathname + search;
+}
+
 /**
  * The address of reel `id`'s MP4, once it is made: asks for it if it has not been, and waits, telling `onState` how far it
  * has got. Throws a TypeError if the service cannot be reached, or an Error with words to say if it cannot be made.
@@ -44,7 +50,7 @@ export async function madeVideo(id, { get = fetch, onState = () => {}, wait = (m
   let asked = false;
   for (;;) {
     const play = await (await get(`/r/${id}/play.json`, { cache: 'no-store' })).json();
-    if (play.video) return new URL(play.video, location.href).pathname;   // from this address, wherever the service says it lives
+    if (play.video) return onThisPage(play.video);
     if (play.state !== 'ready') throw new Error(play.state === 'gone' ? 'This reel has gone.' : 'The reel is not made yet.');
     let state = play.videoState;
     if (!asked && ['none', 'queued', 'failed'].includes(state)) {
@@ -52,7 +58,7 @@ export async function madeVideo(id, { get = fetch, onState = () => {}, wait = (m
       const res = await askForVideo(id, { get });
       const answer = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(answer.error || videoWords('failed'));
-      if (answer.video) return new URL(answer.video, location.href).pathname;
+      if (answer.video) return onThisPage(answer.video);
       state = answer.videoState;
     }
     if (state === 'failed') throw new Error(videoWords('failed'));

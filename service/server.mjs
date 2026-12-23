@@ -159,10 +159,10 @@ async function handleReel(req, res, id, rest, context) {
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
       values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
-      image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
+      image: `${baseUrl}/r/${id}/card.png${asChanged(status)}`, imagealt: reelPictureAlt(status.title),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
-      ...(status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4`, ...VIDEO_SIZE } } : {}),
+      ...(status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`, ...VIDEO_SIZE } } : {}),
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
     });
@@ -213,7 +213,7 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state === 'ready') {
       play.reel = await reels.reel(id);
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
-      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4`;
+      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`;
       // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
       else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
     }
@@ -234,6 +234,12 @@ async function handleReel(req, res, id, rest, context) {
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context, UNLISTED); return; }
   sendBytes(req, res, bytes, { ...SAFE, ...UNLISTED, 'content-type': name.endsWith('.mp4') ? 'video/mp4' : 'audio/mpeg', 'cache-control': 'private, max-age=3600' });
 }
+
+/**
+ * After the address of what says every line of a reel (its video, its picture for a link): a new one each time a line of it is changed, as a
+ * browser, or an app that drew a link's preview, keeps what it had at the old one, which says the old line.
+ */
+const asChanged = (status) => (status.changed ? `?changed=${status.changed}` : '');
 
 /** How a page is given a recording of reel `id`: { text, file, seconds }, `file` its whole address. */
 const clipsOf = (baseUrl, id) => (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
@@ -640,7 +646,7 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
     if (refused) { sendJson(res, 429, { error: `No more videos for now. ${refused}` }); return; }
   }
   const status = await reels.requestVideo(id);
-  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4` } : { videoState: status.video });
+  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}` } : { videoState: status.video });
 }
 
 /** What a reel is called on its page until Claude has given it a title. */
