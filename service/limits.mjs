@@ -403,7 +403,7 @@ export class RateLimit {
    * The database adds them itself and says what the count came to, so nothing written to the record meanwhile can stand in
    * the way: it also holds the day's money, which every reel under way writes to, and a claim that read it and wrote it back
    * only if nobody else had was beaten eight times running in a rush, and people were told the day's reels were all made
-   * with 49 of 9,000 made (launch day F7, 23 Dec 2026). So false is only ever a full day.
+   * with 63 of 9,000 made (launch day F7, 23 Dec 2026). So false is only ever a full day.
    */
   async #claimDay(day, those) {
     const doc = `days/${day}`, most = this.allowance(those[0].day.at);

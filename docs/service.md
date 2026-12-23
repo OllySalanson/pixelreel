@@ -2174,7 +2174,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    what those before it hold, one added sum, and those asked meanwhile in the next round, so a crowd waits two rounds of the
    database, not one for each visitor before it (with the database at 3 s a call, six visitors pressing Make it together
    waited 42 to 102 s before 18 Dec 2026). Nothing is written back on condition that the record has not changed: every
-   reel under way writes its spending there, and in a rush of 200 that turned over half away as busy (23 Dec 2026). A reel
+   reel under way writes its spending there, and of 200 pressing within 20 seconds that race alone, with no line for the voice, turned over half away as busy
+   (23 Dec 2026; on the whole site that line turns them away first, `full` in `service/reels.mjs`). A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
@@ -2191,7 +2192,8 @@ line) keeps its number and link, and the panel says to send another if no email 
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
 as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
-money that cannot be read is counted from nought against a quarter of the stop and the pot, read again every 30 seconds,
+money that cannot be read is counted from nought against a quarter of the stop and the pot, and with what was last read
+today never past the whole of them (a stop that was reached stays reached), read again every 30 seconds,
 and what could not be added is added once it can; Cloudflare out of reach from the service asks the visitor to try again
 in a moment, and out of reach from the page (a filter that blocks it) still gives a kept reel, and offers the ready ones
 for a new reel (`ROBOT_SAYS.blocked`).
