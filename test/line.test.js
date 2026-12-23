@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
+import { lineOf, pressedIn, sceneWith, sendLine, wordsOf } from '../site/js/line.js';
 import { createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
@@ -271,6 +272,14 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal(await reels.lend(id, 'kept/one'), null);
   });
 
+  it('goes whole when the reel is deleted, the line it was too', async () => {
+    const { id, key } = await made();
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    await reels.idle();
+    await reels.remove(id);
+    assert.deepEqual(await store.list(`reels/${id}`), []);
+  });
+
   it('changes only their own copy of a reel that was kept ready', async () => {
     const kept = await made();
     const entry = await reels.lend(kept.id, 'saved/tea');
@@ -285,5 +294,49 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await play(kept.id)).reel.scenes[1].say, MONDAY);
     await reels.idle();
     assert.equal(videos.at(-1).scenes[1].say, TUESDAY);
+  });
+});
+
+describe('the page a line is changed on', () => {
+  it('says what a scene says, or its caption where nothing is said', () => {
+    assert.equal(lineOf(CAFE.scenes[1]), MONDAY);
+    assert.equal(lineOf({ caption: 'Only this.' }), 'Only this.');
+    assert.equal(lineOf(undefined), '');
+  });
+
+  it('finds the word that was pressed in what is said, however it is written there', () => {
+    const at = (word, line = MONDAY) => { const found = pressedIn(line, word); return found && line.slice(found.from, found.to); };
+    assert.equal(at('Monday.'), 'Monday');
+    assert.equal(at('monday'), 'Monday');
+    assert.equal(at('on', 'Monday, on the dot.'), 'on', 'a word, and never a part of one');
+    assert.equal(at('\u00a33.50', 'It costs \u00a33.50 each.'), '3.50');
+    assert.equal(at('bleach'), null);
+    assert.equal(at('...'), null);
+    assert.equal(at('(why?)', 'Nobody says why.'), 'why');
+  });
+
+  it('knows a word from what stands round it', () => {
+    assert.deepEqual(wordsOf('"Monday," she said.'), [{ before: '"', bare: 'Monday', after: ',"' }, { before: '', bare: 'she', after: '' }, { before: '', bare: 'said', after: '.' }]);
+    assert.deepEqual(wordsOf('  '), []);
+  });
+
+  it('draws the picture with the words as they are typed, and leaves the reel it was given alone', () => {
+    const scene = sceneWith(CAFE, 1, TUESDAY);
+    assert.equal(scene.caption, 'Clean fridge two every Tuesday.');
+    assert.equal(CAFE.scenes[1].say, MONDAY);
+    assert.equal(CAFE.scenes[1].picture.heading, 'EVERY MONDAY');
+  });
+
+  it('sends one line with its key, and says what went wrong in words', async () => {
+    const sent = [], reel = { ...CAFE };
+    const says = (status, body) => async (url, init) => { sent.push([url, init]); return { ok: status < 400, status, json: async () => body }; };
+    const line = { scene: 2, say: TUESDAY, was: MONDAY }, mine = { id: 'abc', key: 'k' };
+    assert.deepEqual((await sendLine(mine, line, { ask: says(200, { reel, clips: [] }) })).reel, reel);
+    assert.equal(sent[0][0], '/r/abc/line');
+    assert.equal(sent[0][1].headers['x-reel-key'], 'k');
+    assert.deepEqual(JSON.parse(sent[0][1].body), line);
+    await assert.rejects(sendLine(mine, line, { ask: says(422, { error: TURNED_AWAY.danger }) }), { message: TURNED_AWAY.danger });
+    await assert.rejects(sendLine(mine, line, { ask: says(500, {}) }), /did not work/);
+    await assert.rejects(sendLine(mine, line, { ask: async () => { throw new TypeError('offline'); }, online: () => false }), (err) => err.message.length > 10 && !/offline'/.test(err.message));
   });
 });
