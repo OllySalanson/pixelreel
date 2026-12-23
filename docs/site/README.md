@@ -8679,6 +8679,19 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 418
 
+- **While a reel is made, the panel beside it says what was asked.** It held only Ask more about it,
+  with nothing yet to ask about, over an empty cream card. Now it says You asked, the whole question,
+  and what the reel will do: it plays here when it is ready, it can be sent to anybody, and it stays
+  in Your reels. The box takes its place as the reel starts to play, and nothing moves.
+- **On a phone it stands straight under the player.** The room kept there for Send it was empty until
+  the reel played, and the box was off the screen.
+
+| A reel being made, on a laptop and on a phone: before, then now. |
+| --- |
+| ![Four pictures of a reel's page while the reel is made. A laptop before: beside the player, Ask more about it with an empty box, and nothing under it. Now: You asked, Why does the sky look blue in the daytime?, then a star with It plays here when it is ready, a letter with Then send it to anybody, and a book with It stays in Your reels. A phone before: empty sky under the player. Now: the same card straight under it.](log/v418-you-asked.jpg) |
+
+### Version 419
+
 - **Whoever made a reel can change a line of it.** They press the words under the picture, type the right ones and press Change
   it, and hear that one line again in the same voice. Everything else stays as it was, and the link they sent plays the new line.
   Nobody else's page has any of this: their device has the reel's key ([service.md](../service.md#a-line-changed)).
@@ -8688,7 +8701,7 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 - **Three ways were built and tried on people who had never seen one**, as somebody whose reel says Monday for Tuesday. The words
   under the picture: 3 of 3 pressed Change the words first. The line as a row of words, each its own key: as many found it, and it took
   a press more. Every line in a box of its own under the reel: all three pressed the words under the picture anyway, took 15 wrong turns
-  between them, and one never got there. So it is the first, with the best of the third: a tap picks up one whole word.
+  between them, and one never got there. So it is the first, with the best of the second: a tap picks up one whole word.
 - **It says the link has it.** None of the nine could be sure that the link they had sent said Tuesday, and two sent it again to be safe.
   Now the page says "Done. Your link has it. Nothing to send again.", the one of four ways of saying it that left none of
   twelve people wondering ("Done. Your link plays this now." left five), and Undo is beside it: "Put it back" was asked "Put what back?".

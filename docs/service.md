@@ -718,7 +718,9 @@ box is there already: for whoever made it, it asks more about it ("Ask more abou
 Make a simpler one and Make a shorter one under it); for whoever was sent it, it makes one of
 their own ("Make your own", as the home page's box does), and the reel's end leads to it. Which
 is which, only the device knows (it has the reel's key), so `boot.js` says before the page is
-drawn and `site.css` shows the one. With it off, "Want one of your own?" is under every reel
+drawn and `site.css` shows the one. Until the reel can be played there is nothing to ask more about, and whoever asked
+for it sees their question in the box's place, with what the reel will do (`waitSide` in `site/js/notes.js`): their words
+stay in the browser, and the service never puts them in the page, as anybody with the link can open it. With it off, "Want one of your own?" is under every reel
 too, and leads to adding Pixel Reel to Claude, which is then the only way to make one
 (`ownhref` and `owndo` in `service/site.mjs`).
 
@@ -894,7 +896,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | Setting | Default | |
 | --- | --- | --- |
 | `PIXELREEL_TRY` | off | `1` switches it on. It also needs a credential for the Claude API, such as `ANTHROPIC_API_KEY`. |
-| `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
+| `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-sonnet-5-6` costs the same a token and is [the one to use with Claude first](#claude-first). `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
 | `PIXELREEL_FIRST` | none | `claude` has Claude write first, the news too, and the writer `PIXELREEL_WRITER` names only what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
@@ -1077,9 +1079,10 @@ until somebody sets it, nothing is any different: the same requests, to the byte
 - **A paper about health, money or rights**: nobody has said which it is by the time Claude writes it, so Claude says so with the
   reel (`"careful"`, `CAREFUL_SAID`), and what is made from that reel is held to it as before.
 
-**Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what
-makes it affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's
-own gaps, kept afresh one time in seven, not one in two.
+**Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what makes it
+affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's own gaps, kept afresh one
+time in seven, not one in two. Each reel starts the hour again, which was tried on 23 December 2026: words used once at 40 minutes were
+still read back at 80 (28,438 tokens), and the same words left alone had to be kept anew.
 
 **Why, and what it costs** (23 December 2026). 24 questions were each made into a reel by the site as it was and with Claude writing all but
 the news, and judged without names by models from three makers, by a rule written first: Claude's won 15, the site's 4, and 5 were
@@ -1092,6 +1095,13 @@ The news had a test of its own that day: 11 new questions, the same real pages g
 Ember's 2 (without the judge that is Claude, 5 to 2, and 4 level), and neither had a wrong fact. A news reel costs about 12 US cents (9.1p) by Claude and 5.6
 (4.2p) by Muse Ember. Of the reels asked for on the live site since 5 December about 3 in 100 were looked up, so 40 reels come to about
 $3.31 (£2.49) with Claude writing the news and $3.23 (£2.43) without.
+
+**Which Claude.** All of that was Claude Sonnet 5.5. Sonnet 5.6 came out on 21 December at the same price in every column, and wrote 12 of
+the 24 again with the same words and settings (`PIXELREEL_TRY_MODEL=claude-sonnet-5-6`; the matcher and the drawer have settings of their
+own). Three Claude judges, told no names, put 5.6 ahead 9 to 2, with 1 level. Neither had a wrong fact, and 5.6's writing cost no more (16
+requests to 18, 2685 tokens out a reel to 3183). It then wrote the 11 news questions as well: 10 to 1 against Muse Ember by three such
+judges, no wrong facts, and each right first time. Asked 14 questions about now and 10 that only sound like it, it had the 14 looked up and
+wrote the 10.
 
 It is part of the reel maker's print, so once it is set the things to try say they are old, and play as they are until
 `npm run ready -- make` makes them again.

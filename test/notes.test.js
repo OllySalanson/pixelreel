@@ -443,7 +443,10 @@ describe('the box', () => {
     for (const id of lookedIn('watch.js')) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
     // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty (and their arrow round), are the home page's own
     const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says', 'mynotes-more', 'mynotes-more-on', 'mynotes-more-name'];   // and Ask more about, as beside a reel it asks more already
+    // what a reel was asked is beside it only while it is made (waitSide)
+    const making = sitePage('reel', 'https://reels.example', { values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea', reelstate: 'writing' } });
     for (const id of lookedIn('notes.js')) {
+      if (id === 'mynotes-wait') { assert.ok(making.includes(` id="${id}"`) && !page.includes(` id="${id}"`) && !make.includes(` id="${id}"`), 'only while a reel is made'); continue; }
       assert.ok((door.includes(id) ? doorMake : make).includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
       if (door.includes(id)) assert.ok(!make.includes(` id="${id}"`) && !page.includes(` id="${id}"`), `${id} only where the front door is on`);
@@ -1387,6 +1390,46 @@ describe('the box beside a reel still being made', () => {
   }
 
   const enter = () => { let stopped = false; return { key: 'Enter', preventDefault() { stopped = true; }, get stopped() { return stopped; } }; };
+
+  it('says what a reel was asked beside it while it is made: from this tab, or as the home page kept it, and never a letter pasted in', async () => {
+    const { askedFor, keepSaid, SAID_MAX, saidFor, sentFirst } = await import('../site/js/notes.js');
+    const kept = () => { const has = new Map(); return { getItem: (key) => has.get(key) ?? null, setItem: (key, value) => has.set(key, value), removeItem: (key) => has.delete(key) }; };
+    const tab = kept(), storage = kept(), long = 'Why is the sky blue in the day but red when the sun goes down, and what colour is it on Mars?';
+    keepSaid(tab, 'r2', [long]);   // the next reel, asked beside another, which the home page's box never held
+    assert.equal(saidFor(tab, storage, 'r2'), long, 'the whole question');
+    assert.equal(saidFor(tab, storage, 'r3'), '', 'not another reel\'s');
+    sentFirst(storage, 'r3', [long]);
+    assert.equal(saidFor(tab, storage, 'r3'), long, 'its page opened again in another tab');
+    assert.ok(askedFor(storage, 'r3').length < long.length, 'where its name is cut to the room a name has');
+    keepSaid(tab, 'r4', [`${'why '.repeat(60)}?`]);
+    assert.ok(saidFor(tab, storage, 'r4').length <= SAID_MAX + 1, 'cut at a word when it is very long');
+    keepSaid(tab, 'r5', ['Dear Customer,\nAccount number 1234']);
+    assert.equal(saidFor(tab, storage, 'r5'), '', 'a letter is not a question');
+    keepSaid(tab, 'r6', ['https://www.gov.uk/check-if-you-need-tax-return']);
+    assert.equal(saidFor(tab, storage, 'r6'), 'Check if you need tax return, on gov.uk', 'a link by its page, never its address');
+    assert.equal(saidFor(null, null, 'r1'), '', 'a browser that keeps nothing');
+  });
+
+  it('puts the question in the panel beside a reel being made, which is called by it until the reel plays', async () => {
+    const { waitSide } = await import('../site/js/notes.js');
+    const was = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    const panel = { setAttribute(name, value) { this[name] = value; } }, title = { id: 'mynotes-wait-title', textContent: 'On its way' }, asked = { textContent: '', hidden: true };
+    const side = { dataset: {}, querySelector: (one) => (one === '.mynotes-title' ? title : asked), closest: () => panel };
+    globalThis.document = { getElementById: (id) => (id === 'mynotes-wait' ? side : null) };
+    try {
+      waitSide('', true);
+      assert.deepEqual([title.textContent, asked.hidden, panel['aria-labelledby'], side.dataset.said], ['On its way', true, 'mynotes-wait-title', ''], 'a photo alone, say: nothing to repeat');
+      waitSide('Why is the sky blue?', true);
+      assert.deepEqual([title.textContent, asked.textContent, asked.hidden], ['You asked', 'Why is the sky blue?', false]);
+      waitSide('Why is the sky blue?', false);
+      assert.equal(panel['aria-labelledby'], 'mynotes-title', 'the box is the panel\'s own again');
+      globalThis.document = { getElementById: () => null };
+      waitSide('Why is the sky blue?', true);   // a page of a reel already made has no such part
+    } finally {
+      if (was) Object.defineProperty(globalThis, 'document', was);
+      else delete globalThis.document;
+    }
+  });
 
   // whole-jobs bug hunt, 12 Dec 2026 (Sam): Enter in Ask more about it while the reel was still being made pressed a
   // Make it that was out of sight (site.css), and nothing happened or was said. The words stay in the box for later.
