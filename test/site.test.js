@@ -2157,6 +2157,15 @@ describe('the names under a reel\'s picture', () => {
   };
   const hold = (r) => (ReelPlayer.prototype.holdCaption.call(r), r);
 
+  it('keep at least the room they had while a line of the reel is typed, and only what they need after', () => {
+    const r = caption('1. A proper cup of tea', ['A proper cup of tea']);
+    r.cap.style.minHeight = '200px';
+    r.locked = true;
+    assert.equal(hold(r).cap.style.minHeight, '200px', 'the letters of the box came as it opened');
+    r.locked = false;
+    assert.equal(hold(r).cap.style.minHeight, '162px');
+  });
+
   it('measure each name beside the time it is shown with, so leaving a full screen, or a reel ending, moves nothing', () => {
     // round 112, 1280 x 800: what was asked for, on one line beside no time while the reel was made, took two beside 0:05 / 0:47
     // once it played; leaving full screen measured it there, and everything under the picture moved down 37 pixels
@@ -3473,7 +3482,7 @@ describe('before the page is drawn', () => {
     assert.match(fit, /settle\(fit \?\? least\(keysOver\) \?\? 0\);/, 'and where nothing fits the frame, its buttons in sight');
     // again after any change of its size, in the next frame (told of a change it made itself in the same frame, it would be
     // told of it again), and at once when the letters change
-    assert.match(player, /const fitSoon = \(\) => \{ cancelAnimationFrame\(fitting\); fitting = requestAnimationFrame\(\(\) => this\.fitScreen\(\)\); \};/);
+    assert.match(player, /const fitSoon = \(\) => \{ cancelAnimationFrame\(fitting\); fitting = requestAnimationFrame\(\(\) => \{ if \(!this\.locked\) this\.fitScreen\(\); \}\); \};/, 'but not round a line that is being typed');
     assert.match(player, /this\.placeThen\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);\n {4}new ResizeObserver\(fitSoon\)\.observe\(root\);/);
     assert.match(player, /this\.placeThen\(\); this\.fitScreen\(\); \}\)\.observe\(document\.documentElement, \{ attributes: true, attributeFilter: \['data-font', 'data-size', 'data-space'\] \}\);/);
   });
@@ -5603,7 +5612,13 @@ describe('the keys of a reel', () => {
 
   // 23 Dec 2026: measured with the box in it, the player stood up to 112 pixels too tall for a tenth of a second as the box went, and a small laptop's page was laid out another way
   it('hold the room round a line still while it is typed, and have it measured once, as the box goes', () => {
-    for (const measures of ['holdCaption', 'fitScreen']) assert.doesNotThrow(() => ReelPlayer.prototype[measures].call({ locked: true }), 'nothing is looked at');
+    const held = [];
+    const r = { locked: true, player: { state: {} }, show: { reel: { scenes: [{}] } }, takeClips() {}, changed() {}, wake() {}, holdCaption: () => held.push('held') };
+    ReelPlayer.prototype.takeScenes.call(r, [{ say: 'Tuesday' }], []);
+    assert.deepEqual([held, r.show.reel.scenes], [[], [{ say: 'Tuesday' }]]);
+    r.locked = false;
+    ReelPlayer.prototype.takeScenes.call(r, [{ say: 'Monday' }], []);
+    assert.deepEqual(held, ['held']);
     assert.match(readFileSync(root('site/js/line.js'), 'utf8'), /\n {4}typing\(false\);\n {4}mark\(\);\n {4}player\.fitScreen\(\);/, 'what it says is there by then');
   });
 
