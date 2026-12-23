@@ -238,6 +238,14 @@ export const SPEECHIFY_LINE_MS = 6_000, SPEECHIFY_REEL_MS = 30_000;
  */
 const SPEECHIFY_WAIT = 10_000, SPEECHIFY_WAITING = 20_000, SPEECHIFY_SPREAD = 1_500;
 
+/**
+ * How long, in ms, before a line is asked for again each time something in front of Speechify's voices stumbles over it: a 5xx, a
+ * 403 that is a web server's own page (its real refusals are words of its own), or a line that dropped. On 23 Dec 2026 it was about
+ * one line in twelve, at random, whichever the voice, each read when asked for again; given up on at the first, two reels in a row asked for in
+ * Harper's voice were read by Peter.
+ */
+export const SPEECHIFY_AGAIN = [250, 750, 1_500];
+
 /** How many lines are asked of Speechify at once, and how far apart, in ms, once it has said it will take no more for now: its plan's rate. */
 export const SPEECHIFY_AT_ONCE = 2, SPEECHIFY_GAP = 1_000;
 
@@ -299,7 +307,7 @@ const SPEECHIFY_TURNS = new SpeechifyTurns();
  * Speechify counted to bill for it. The key is PIXELREEL_SPEECHIFY_KEY. Its limits are for a whole account, and several
  * reels are read side by side, so each line waits its turn (SpeechifyTurns); told that too much was asked of it at once
  * all the same (by another program on the same account, say), it waits as long as it is told and a little more, at random,
- * and asks again, as a rush is no reason for somebody else's voice. Throws a SpeechifyError if a line cannot be read,
+ * and asks again, as a rush is no reason for somebody else's voice; nor is one stumble (SPEECHIFY_AGAIN). Throws a SpeechifyError if a line cannot be read,
  * having told onDone of the lines before it, and if the whole reel takes longer than `perLine` ms a line (SPEECHIFY_LINE_MS),
  * and `least` ms at the least (SPEECHIFY_REEL_MS): Speechify slow but answering.
  */
@@ -331,25 +339,31 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       headers = res.headers;
       if (!res.ok) {
         // its error says why (an allowance used up, a voice it does not have) in a word or two: never the key
-        const said = await res.json().then((body) => body?.error?.code ?? body?.error?.message ?? body?.message, () => null);
+        const body = await res.json().catch(() => null), said = body?.error?.code ?? body?.error?.message ?? body?.message;
+        const stumbled = res.status >= 500 || (res.status === 403 && (!body || /^\s*<html/i.test(body.error?.message ?? '')));
         const after = Number(res.headers?.get?.('retry-after')) * 1000;   // only with one, and soon, is it the moment, not the month's allowance, that is full
         if (res.status === 429 && after > 0 && after <= SPEECHIFY_WAIT) wait = after + Math.round(random() * SPEECHIFY_SPREAD);
-        throw Object.assign(new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`), { status: res.status, ...(wait ? { wait } : {}) });
+        throw Object.assign(new SpeechifyError(`Speechify said ${res.status}${typeof said === 'string' ? ` (${said.slice(0, 80)})` : ''}`), { status: res.status, stumbled, ...(wait ? { wait } : {}) });
       }
       return await res.json();
     } catch (err) {
-      throw err instanceof SpeechifyError ? err : new SpeechifyError(`Speechify did not answer (${err.name === 'TimeoutError' ? `nothing in ${patience / 1000} seconds` : err.message})`);
+      const slow = err.name === 'TimeoutError';
+      throw err instanceof SpeechifyError ? err : Object.assign(new SpeechifyError(`Speechify did not answer (${slow ? `nothing in ${patience / 1000} seconds` : err.message})`), { stumbled: !slow });
     } finally {
       clearTimeout(timer);
       done(wait ? null : headers, wait);
     }
   };
   for (const { text, wav } of lines) {
-    let answer;
+    let answer, stumbles = 0;
     for (let waited = 0; answer === undefined;) {
       try {
         answer = await ask(text);
       } catch (err) {
+        if (err.stumbled && stumbles < SPEECHIFY_AGAIN.length) {
+          await turns.sleep(SPEECHIFY_AGAIN[stumbles++]);
+          continue;
+        }
         if (!err.wait || (waited += err.wait) > SPEECHIFY_WAITING) throw err;   // its turn waits as long as it was told
       }
     }
