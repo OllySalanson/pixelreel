@@ -89,8 +89,8 @@ describe('Send it', () => {
 
   it('is the menu\'s panel, from the same side, its rows the menu\'s, its words never in gold on its paper', () => {
     const css = read('site/css/site.css');
-    assert.match(css, /\n:is\(\.menu, \.send\) \{ position: fixed;/);
-    assert.match(css, /\n:is\(\.menu-in, \.send-in\) \{ --pad: 1\.5rem;/);
+    assert.match(css, /\n\.send \{ position: fixed;/);
+    assert.match(css, /\n\.send-in \{ --pad: 1\.5rem;/);
     assert.match(panel, /<div class="menu-list send-list">/);
     assert.match(css, /\n\.send-says \{ max-width: none; font-weight: 700; overflow-wrap: anywhere; \}/, 'a link it could not copy breaks where it must');
     assert.match(css, /\n\.send-says:empty \{ display: none; \}/);

@@ -477,7 +477,7 @@ Peter's.
   Zealand, Elijah in Nigeria, Ghana, Sierra Leone, Liberia and the Gambia, and Mayumi in the
   Philippines: only where English is a main language, so nobody is read to in English with a French
   accent for being in France (`NEARER` in `site/js/nearer.js`, which the page and the service
-  share). Their country is the one in the bar, or the one guessed from their time zone
+  share). Their country is the one chosen in Your country, or the one guessed from their time zone
   (`site/js/place.js`). Anybody's own choice wins,
   and is kept on their device, Imogen too. A kept reel is read afresh in that voice only where it can
   be at once ([Things to try](#things-to-try-kept-ready)).
@@ -609,7 +609,7 @@ and its link in the words with it.
   reel ends. Until the page has it, Send it hands over the link alone, as it does on a phone
   that can share a link but not a file.
 - **On a computer**, which has no such way, Send it copies the link at once and opens its
-  panel (`#send`, the menu's from the same side), headed "Link copied", with the other ways
+  panel (`#send`, from the right of the screen), headed "Link copied", with the other ways
   on: WhatsApp (`wa.me`, in a tab of its own) and Email, each with the same words and link,
   Download video, a code for a phone's camera (where there is a mouse, as every code on the
   site), Print the pictures (the page's printed sheet, once it is drawn), and Put it on my
@@ -674,7 +674,7 @@ and a visitor who made her reel for her business's website looked for it there (
 pixelreel.pro.)
 
 Someone without Claude cannot use the connector. With this on, the box at the top of the
-home page ([/](../site/pages/home.html), `#make`; "Make a pixel reel" in the bar and the menu
+home page ([/](../site/pages/home.html), `#make`; "Make a reel" in the bar and at the foot
 of every page leads to it) makes the reel itself. It is not a form: it is
 [the box](#the-box) every reel's page has beside it, alone under the page's big words, as a
 chat's is (the site flow report's Direction A, chosen on 11 December 2026). The old
@@ -808,7 +808,7 @@ question about now searches the web from their country, and nation, and time zon
 search's `user_location`; none where nothing is known).
 
 Where they are comes from the page, at no cost and with no question to Claude
-(`site/js/place.js`): the country they chose in Your country, at the top of every page
+(`site/js/place.js`): the country they chose in Your country, at the foot of every page and with the voices
 (kept on the device as `pixelreel-place`: a country's two letters, `GB-ENG`, `GB-SCT`,
 `GB-WLS` or `GB-NIR` for one of the UK's nations, or `anywhere`), else a guess from the
 browser's time zone (`site/js/zones.js`, made from the time zone database by `npm run zones`)
@@ -2474,8 +2474,21 @@ and its accounts. It never shows an address.
 Cloudflare's test keys, stand-ins for all three companies (each gives any address, or none, checked or not, or says no) and the sign-in emails in its log, for walking it in a browser.
 
 The way in is always in the bar, in words ("Sign in"), and once signed in a person with a tick, its name read aloud "Your
-account" (`ACCOUNT_KEYS` in `service/site.mjs`). `boot.js` sets which before the page is drawn (`data-account`), so nothing
-moves. On a phone it takes the place of the country's key, which is in the menu too (23 Dec 2026), and only where the door is on.
+account" (`personHtml` in `service/site.mjs`). `boot.js` sets which before the page is drawn (`data-account`), so nothing
+moves. Signed in, it opens the site's one menu (`startPerson`, `site/js/menu.js`): how many reels are left, Your reels, Your plan, How it
+works and questions, Easier reading, and Sign out. Without a script it is a link to `/you`.
+
+**What else is in the bar is by who is looking** (Version 422 in `docs/site/README.md`), told by what is on `<html>`, before the page is drawn:
+
+| Who | In the bar, after the name | Told by |
+| --- | --- | --- |
+| Somebody new | Examples, Prices, Sign in | nothing |
+| Somebody with reels on this device | Your reels, Prices, Sign in | `data-mine` |
+| Signed in, free | Your reels, Get more reels, the person | `data-account="in"`, `data-more` |
+| Paying | Your reels, the person | `data-account="in"`, `data-paid` |
+
+Prices and Get more reels are there only where there is a till (`barTill`), and lead to `/plans`. Make a reel joins once neither the box nor a
+button to it is on the screen (`data-make`, `startMakeKey`), and never with no new reels left.
 
 **Asked to join beside the last reel they may make without an account.** `/try` says when a visitor without an account has just
 begun their last (`Door.told`: when more come), and the device keeps only that time (`LAST`, `site/js/door.js`). While it holds
