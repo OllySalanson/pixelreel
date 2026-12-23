@@ -5,6 +5,7 @@
 
 import { placeHeaders } from './place.js';
 import { unreached } from './mine.js';
+import { startOwnEnd } from './ownend.js';
 
 /** What the panel says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
 export const TILL_SAYS = {
@@ -45,10 +46,14 @@ export function paySays(pay, { now = Date.now(), zone = undefined } = {}) {
   return `${pay.name}: ${pay.price} a month. ${pay.until > now ? `Next payment on ${day}.` : "This month's payment is on its way."}`;
 }
 
+/** What a plan with an ending of its payer's own gives besides its reels (Door.ownOf). */
+export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'When it is busy, yours are made first.'];
+
 /** What a press of Pay for `plan` will do, line by line, before it is pressed: `pay` is what they pay already, if anything. */
 export function factsOf(plan, pay = null, { now = Date.now(), zone = undefined } = {}) {
   return [
     `${reelsSay(plan.reels)} every month.`,
+    ...(plan.own ? OWN_FACTS : []),
     pay ? `${plan.price} today, less what is left of this month's ${pay.price}. Then ${plan.price} a month.` : `${plan.price} today. Then ${plan.price} a month, from ${daySays(monthOn(now), zone)}.`,
     pay ? 'It is taken from the card you pay with now.' : 'You pay on the next page, with Stripe.',
     'Stop any time, in one press. You keep the month you paid for.',
@@ -65,6 +70,8 @@ export function startTill({ dialog, says, open }) {
   const plans = $('till-plans'), how = $('till-says'), keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') };
   const go = $('till-go'), title = $('till-title');
   let shown = null, chosen = null, busy = false;
+  // the ending of their own a plan may give whoever pays for it (ownend.js), where the panel has its step
+  const ending = $('own-end') && startOwnEnd({ says, opened: (is) => { inside.hidden = is; } });
 
   const post = (what, body = {}) => fetch(`/account/plan/${what}`, { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify(body) })
     .then(async (res) => ({ ok: res.ok, answer: await res.json().catch(() => ({})) }));
@@ -75,7 +82,7 @@ export function startTill({ dialog, says, open }) {
     how.textContent = paySays(pay) || (now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.` : '');
     plans.replaceChildren(...(pay?.state === 'late' ? [] : now.plans).map((plan) => {
       const key = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-paper till-plan' });
-      key.append(...[['strong', plan.name], ['span', `${reelsSay(plan.reels)} a month`], ['strong', `${plan.price} a month`]].map(([kind, words]) => Object.assign(document.createElement(kind), { textContent: words })));
+      key.append(...[['strong', plan.name], ...(plan.own ? [['span', 'Your own name and logo at the end', 'till-whole']] : []), ['span', `${reelsSay(plan.reels)} a month`], ['strong', `${plan.price} a month`]].map(([kind, words, className = '']) => Object.assign(document.createElement(kind), { textContent: words, className })));
       key.addEventListener('click', () => choose(plan));
       return key;
     }));
@@ -85,6 +92,7 @@ export function startTill({ dialog, says, open }) {
     keys.card.classList.toggle('btn-paper', pay?.state !== 'late');
     keys.stop.hidden = !['on', 'late'].includes(pay?.state);
     keys.keep.hidden = pay?.state !== 'ends';
+    if (ending) ending.key.hidden = !pay?.own;
     till.hidden = false;
   };
 
@@ -134,7 +142,7 @@ export function startTill({ dialog, says, open }) {
   $('till-back').addEventListener('click', () => { choose(null); plans.querySelector('button')?.focus(); });
   keys.card.addEventListener('click', () => press('card', { back: back() }, (answer) => location.assign(answer.go)));
   for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => press(what, {}, (now) => { paint(now); $('account-close').focus(); }));
-  dialog.addEventListener('close', () => { if (chosen) choose(null); });
+  dialog.addEventListener('close', () => { if (chosen) choose(null); ending?.close(); });
   // Close account asks twice (door.js), and says first what it ends. A month paid for goes with the account
   $('account-close-it').addEventListener('click', (e) => { if (shown?.pay && e.currentTarget.dataset.sure) says.textContent = CLOSING_SAYS; });
   // come back to with the browser's Back from Stripe's page, a page kept as it was has its keys off still
@@ -153,6 +161,7 @@ export function startTill({ dialog, says, open }) {
   return {
     show(signedIn) {
       step.hidden = true;
+      ending?.close();
       chosen = null;
       if (signedIn) load(); else till.hidden = true;
     }

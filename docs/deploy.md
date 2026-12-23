@@ -435,11 +435,24 @@ each step changing nothing a visitor sees until the last:
    consent screen (External, app name Pixel Reel, scopes `openid` and `email` only, the privacy page's address), then
    an OAuth client of type Web application with the redirect URI `https://pixelreel.pro/account/google/back`. Keep its
    client ID and secret.
+
+   **Facebook sign-in** (optional): at developers.facebook.com, an app with the use case "Authenticate and request data
+   from users with Facebook Login", asking for `email` and nothing else (`public_profile` comes with it). Under Facebook
+   Login's settings, the redirect URI `https://pixelreel.pro/account/facebook/back`, and Client OAuth, Web OAuth and
+   strict redirect URIs on. In its basic settings, the privacy page's address, an icon and a category, then set it Live:
+   until then only the app's own people can use it. Keep its app ID and app secret.
+
+   **Microsoft sign-in** (optional): at entra.microsoft.com, an app registration for accounts in any organisation and
+   personal Microsoft accounts, with the web redirect URI `https://pixelreel.pro/account/microsoft/back`. Under Token
+   configuration add the optional ID token claims `email` and `xms_edov` (the second says the address was checked; where the
+   list does not offer it, add it to the manifest's `optionalClaims.idToken`). Without `xms_edov` it still works, with every
+   address taken as unchecked. Keep its client ID and a client secret, which runs out: write down when.
 4. **Resend**: verify the sending domain (its DNS records) and choose the sign-in address, such as
    `Pixel Reel <signin@pixelreel.pro>`. The key is Message in a Bottle's `PIXELREEL_RESEND_KEY`, already a secret
    where it is set; sign-in emails come first on its free 100 a day.
 5. **Secrets**, each from a file so that it is never typed or shown (as above): `pixelreel-turnstile-secret`,
-   `pixelreel-google-secret`, and `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
+   `pixelreel-google-secret`, `pixelreel-facebook-secret` and `pixelreel-microsoft-secret` where those are used, and
+   `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
    links (`openssl rand -base64 36 | tr -d '\n' > <file>`), each with `roles/secretmanager.secretAccessor` for the
    service's account.
 6. **The privacy page's reel**: the pages and reels that said there are no accounts, or nothing to sign up for, say
@@ -455,13 +468,18 @@ each step changing nothing a visitor sees until the last:
      --update-secrets PIXELREEL_TURNSTILE_SECRET=pixelreel-turnstile-secret:latest,PIXELREEL_GOOGLE_SECRET=pixelreel-google-secret:latest,PIXELREEL_DOOR_SECRET=pixelreel-door-secret:latest
    ```
 
+   For Facebook and Microsoft add `PIXELREEL_FACEBOOK_APP_ID` and `PIXELREEL_MICROSOFT_CLIENT_ID` to the first, and
+   `PIXELREEL_FACEBOOK_SECRET=pixelreel-facebook-secret:latest` and
+   `PIXELREEL_MICROSOFT_SECRET=pixelreel-microsoft-secret:latest` to the second. A company set up only in part keeps the
+   whole door off, and the log says what is missing.
+
    Add `PIXELREEL_REELS_WITHOUT_ACCOUNT`, `PIXELREEL_REELS_PLAN_FREE` (`3/day`, `40/month`) and
    `PIXELREEL_REELS_PER_CONNECTION` (5 unless set) once their numbers are chosen; unset, nobody has an allowance of
    their own, as today. With `PIXELREEL_STOP` set, the day's money says when the day is full and the count of 30 reels
    goes, unless `PIXELREEL_TRIES_PER_DAY` is set. The log says at the start what is on (`the front door is on: ...`), or what is missing or
    wrong: live, the door stays off rather than take Cloudflare's test keys (they pass everyone) or
    `PIXELREEL_DOOR_DB=memory` (`doorSettings`).
-   Then make a reel on the website from a phone and a computer, sign in both ways, and check `npm run live-check`.
+   Then make a reel on the website from a phone and a computer, sign in each way, and check `npm run live-check`.
 
 To switch it off again: `--update-env-vars PIXELREEL_DOOR=0`. Accounts and sums stay in Firestore for when it is on.
 
@@ -541,10 +559,10 @@ Questions about today or lately alone go back to Claude with `--update-env-vars 
 and while they are on the privacy page names Perplexity, whose search it is.
 
 **To have Claude write first**, and Muse Ember only whatever Claude cannot ([service.md](service.md#claude-first)):
-one setting, `--update-env-vars PIXELREEL_FIRST=claude`, with `PIXELREEL_WRITER` and its key left as they are. It
+`--update-env-vars PIXELREEL_FIRST=claude,PIXELREEL_TRY_MODEL=claude-sonnet-5-6`, with `PIXELREEL_WRITER` and its key left as they are. It
 costs about twice as much a reel, so check the credit on the Claude key first; if that runs out, Muse Ember writes
 by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). Then make the things to
-try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST`.
+try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
 
 ### Campaign days
 
