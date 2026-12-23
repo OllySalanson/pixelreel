@@ -343,6 +343,16 @@ brown blocks, or something the name says that was not there (a swimming pool's l
 classroom's stove). They went in with `take --again`, passed by eye, each still under whoever
 first drew it. Look at a new place that way before it goes in: does everything stand on
 something, is anything cut off or broken, and is all that its list says in it?
+The same day 27 of them were drawn again by Claude Opus 5.6, as Olly said yes to drawing: twelve
+that no mending by hand would save (a moor that was brown and purple dots, a hospital corridor
+with a floating bed), and fifteen still muddled to a fresh eye (an exam hall, a museum's
+skeleton, a cricket ground's stumps). Each is a small program in a kit of boxes, lines and ovals,
+its drawer shown its own picture twice, big and as a scene, and asked what in it was broken or
+could go. They are plainer than the rest on purpose: what says the place stands high and at the
+two sides, and the middle, from about a fifth of the way across to four fifths, is quiet, flat
+colour, as people and things stand there. Two fresh Claudes, Sonnet and Opus, named every one
+without its name (the Durga Puja pandal as a shrine to Shiva), and what they called hard to make
+out was finished by hand in five.
 
 ## When the bank has no picture
 
