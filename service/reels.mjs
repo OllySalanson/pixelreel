@@ -12,7 +12,7 @@ import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
-import { reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
@@ -21,7 +21,7 @@ import { REACHES } from './reach.mjs';
 import { wantedList } from './wanted.mjs';
 import { LIMITS, limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { SPEECHIFY_CENTS } from './money.mjs';
-import { LineError, NOT_NOW, TURNED_AWAY } from './line.mjs';
+import { captionOf, LineError, NOT_NOW, TURNED_AWAY } from './line.mjs';
 import { pacePicture, paceReel, unpacedPicture } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
 import { repeats } from './depth.mjs';
@@ -1447,8 +1447,11 @@ export class Reels {
     if (!found) throw new LineError(NOT_NOW, { status: 503 });
     if (!found.ok) throw new LineError(TURNED_AWAY[found.kind] ?? TURNED_AWAY.other, { kind: found.kind });
     const { shows = null, ...mend } = found.mend;
+    // the words under the picture are never the old line's, whatever the check made of them
+    const old = (caption) => leftBehind(caption, said, say), own = old(start.caption) ? { ...start, caption: captionOf(say) } : start;
+    if (old(mend.caption)) delete mend.caption;
     const picture = shows && start.picture ? { picture: reworded(start.picture, (words) => (Object.hasOwn(shows, words) ? shows[words] : words)) } : {};
-    return [{ ...start, ...mend, ...picture }, { ...start, ...mend }, start].find(fits);
+    return [{ ...own, ...mend, ...picture }, { ...own, ...mend }, own, start].find(fits);
   }
 
   /** The recording of the one line `scene` says ({ text, file, seconds }), by whoever reads reel `id`, put with the reel's others: or a LineError where they cannot read it now. */

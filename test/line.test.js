@@ -6,12 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { LATE_MS, lineOf, meantBy, pressedIn, sceneWith, sendLine, wordAt, wordsOf } from '../site/js/line.js';
-import { createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
+import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { leftBehind, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 
 const CAFE = {
   format: 'pixelreel/1', title: 'Your first morning',
@@ -69,6 +69,19 @@ describe('the check of a changed line', () => {
     assert.equal(found.ok, true);
     assert.deepEqual(found.mend, { shows: { '7:00': '8:00' } });
     assert.match(client.asked[0].messages[0].content, /at eight/);
+  });
+
+  // 23 Dec 2026: "Come in at the side door at half past six" was said over "Here is your first morning, in one minute."
+  it('is told which of the words shown are the old line\'s, where a line is written anew', async () => {
+    const told = async (say) => {
+      const client = answering(reply({ ok: true })), at = 1, was = CAFE.scenes[at].say;
+      await createLineCheck({ client })(CAFE, { id: 'x', at, was, scene: withLine(CAFE.scenes[at], say).scene });
+      return client.asked[0].messages[0].content;
+    };
+    const anew = await told('The bins go out on Thursday night.');
+    assert.match(anew, /\nIts caption says what the line said before, not what it is to say: give its new caption\./);
+    assert.match(anew, /\nAlso shown, and no longer said: "Fridge two"/);
+    assert.doesNotMatch(await told(CAFE.scenes[1].say.replace('Monday', 'Tuesday')), /said before, not|no longer said/, 'a word put right is followed already');
   });
 
   it('turns a harmful one away only once a second reader has said so too', async () => {
@@ -243,6 +256,15 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await play(id)).reel.scenes[2].caption, 'Stuck? Ask Priya.', 'and one with no room is left out');
   });
 
+  it('never leaves the old line\'s words under the picture, whatever the check says of them', async () => {
+    const { id, key } = await made(), shown = async () => (await play(id)).reel.scenes[1].caption;
+    let was = MONDAY;
+    const says = async (say, mend) => { verdict = { ok: true, kind: '', mend }; await change(id, key, { scene: 2, say, was }); was = say; return shown(); };
+    assert.equal(await says('The bins go out on Thursday night.', {}), 'The bins go out on Thursday night.');
+    assert.equal(await says('Mop under the counter once we shut.', { caption: 'Bins out on Thursday night.' }), 'Mop under the counter once we shut.', 'nor the check\'s own, where they are the old line\'s still');
+    assert.equal(await says('Priya has the spare key, so ring her if you are locked out.', { caption: 'Locked out? Ring Priya.' }), 'Locked out? Ring Priya.', 'the check\'s, where they are the new line\'s: shorter, and as good');
+  });
+
   it('is only for whoever made it, from the website, and for the line they see', async () => {
     const { id, key } = await made(), line = { scene: 2, say: TUESDAY, was: MONDAY };
     assert.equal((await change(id, null, line)).status, 403);
@@ -366,6 +388,25 @@ describe('the page a line is changed on', () => {
     await assert.rejects(sendLine(mine, line, { ask: says(422, { error: TURNED_AWAY.danger }) }), { message: TURNED_AWAY.danger });
     await assert.rejects(sendLine(mine, line, { ask: says(500, {}) }), /did not work/);
     await assert.rejects(sendLine(mine, line, { ask: async () => { throw new TypeError('offline'); }, online: () => false }), (err) => err.message.length > 10 && !/offline'/.test(err.message));
+  });
+});
+
+describe('the words shown while a line is heard', () => {
+  it('are the old line\'s where half or more of what they had from it is gone', () => {
+    const was = 'Fridge two gets cleaned every Monday, before the milk comes.';
+    assert.equal(leftBehind('Clean fridge two every Monday.', was, 'The bins go out on Thursday night.'), true);
+    assert.equal(leftBehind('Clean fridge two every Monday.', was, 'Fridge two is broken. Use the one in the yard.'), true, 'half of them');
+    assert.equal(leftBehind('Clean fridge two every Tuesday.', was, was.replace('Monday', 'Tuesday')), false);
+    assert.equal(leftBehind('Clean fridge two every Monday.', was, `${was} Wipe it down.`), false, 'something added');
+    assert.equal(leftBehind('Colette', was, 'The bins go out on Thursday night.'), false, 'what the line never said');
+    assert.equal(leftBehind(undefined, was, 'Bins.'), false);
+  });
+
+  it('are the new line\'s own, as much of it as is short', () => {
+    assert.equal(captionOf('Ring Priya on the shop phone, she is in until four.'), 'Ring Priya on the shop phone, she is in until four.');
+    assert.equal(captionOf('Morning. Come in by the side door at eight. The front stays locked until nine.'), 'Morning. Come in by the side door at eight.');
+    const long = captionOf(`Take ${'every last thing '.repeat(12)}out.`);
+    assert.ok(long.length <= 160 && long.endsWith('thing\u2026') , long);
   });
 });
 
