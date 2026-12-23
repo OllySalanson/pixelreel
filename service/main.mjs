@@ -55,8 +55,9 @@ import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
 import { Door, doorSettings } from './door.mjs';
+import { Handover } from './handover.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -69,8 +70,12 @@ import { POCKET_LANGUAGES } from '../scripts/voices.mjs';
 import { WarmVoice } from './voice.mjs';
 import { COMPANIES } from './ways.mjs';
 
-/** How long a stopping copy waits for the reels being written: Cloud Run gives it ten seconds after SIGTERM. */
-const STOP_WRITING_MS = 8_000;
+/**
+ * How long a stopping copy waits for the reels being written, and then how long it tries to hand those that are not to the
+ * copy that takes over (handover.mjs): Cloud Run gives it ten seconds after SIGTERM, for this and all else it finishes.
+ */
+const STOP_WRITING_MS = 4_000;
+const HAND_OVER_MS = 4_500;
 
 const port = Number(process.env.PORT) || 8787;
 const baseUrl = process.env.PIXELREEL_URL || `http://localhost:${port}`;
@@ -151,6 +156,7 @@ const limits = {
   tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: triesADay, campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
+  unheard: new RateLimit({ perHour: UNHEARD_PER_HOUR, perDay: 2000, tally, name: 'unheard' }),
   // lines changed by whoever made the reel: each is checked and read aloud, about a fifth of a US cent together as a rule (Reels.change)
   lines: new RateLimit({ perHour: setting('PIXELREEL_LINES_PER_HOUR', 60), perDay: setting('PIXELREEL_LINES_PER_DAY', 2000), tally, name: 'lines' }),
   // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
@@ -254,7 +260,9 @@ try {
 } catch (err) {
   log(`what is written to hello@ is not passed on: ${err.message}`);
 }
-const server = createService({ reels, baseUrl, log, limits, writer, hello, door, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+// a reel being written as a release stops this copy goes to the next one, signed with the store's secret, which every copy has (handover.mjs)
+const handover = process.env.PIXELREEL_S3_SECRET ? new Handover({ secret: process.env.PIXELREEL_S3_SECRET, url: baseUrl }) : null;
+const server = createService({ reels, baseUrl, log, limits, writer, hello, door, handover, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes later, and the
 // voice loads while it answers (voice.mjs).
@@ -291,10 +299,10 @@ reels.wake().then((again) => { if (again) log(`after the copy before stopped: ${
 const stop = () => {
   log('stopping: finishing the job in hand first');
   server.close();
-  // no job is started, and the reels being written are waited for a moment, as no other copy can pick those up: whoever
-  // waits on one still not written by then is told to make it again (server.finish), not left watching "Writing it"
+  // no job is started, and the reels being written are waited for a moment, then handed to the copy that takes over, which writes them
+  // from the start. Only where none takes one is whoever waits on it told to make it again (server.finish), not left watching "Writing it"
   const jobs = reels.stop();
-  server.finish(STOP_WRITING_MS)
+  server.finish(STOP_WRITING_MS, HAND_OVER_MS)
     .then((cut) => { if (cut) log(`stopping: ${cut} reel${cut === 1 ? '' : 's'} still being written failed, and ${cut === 1 ? 'its visitor was' : 'their visitors were'} told to make it again`); })
     .then(() => jobs).then(() => tally.stop()).then(() => { voice?.stop(); hearing?.stop(); process.exit(0); });
 };

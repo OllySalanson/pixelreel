@@ -41,6 +41,26 @@ export const LATE_MS = 7 * 86_400_000;
 /** Something wrong with what somebody gave, in words for the box. */
 export class AccountError extends Error {}
 
+/** The mail companies most people are with: what an address one slip of the finger from one of them was meant to be (meantBy). */
+const EVERYDAY = ['gmail.com', 'hotmail.com', 'hotmail.co.uk', 'outlook.com', 'yahoo.com', 'yahoo.co.uk', 'icloud.com'];
+const NEVER_THERE = new Map([['gmail.co.uk', 'gmail.com'], ['icloud.co.uk', 'icloud.com']]);
+
+/** Whether `typed` is `right` with one letter more, one less, one wrong, or two the wrong way round, its first letter right. */
+function oneSlip(typed, right) {
+  const least = Math.min(typed.length, right.length);
+  let head = 0, tail = 0;
+  while (head < least && typed[head] === right[head]) head++;
+  while (tail < least - head && typed.at(-1 - tail) === right.at(-1 - tail)) tail++;
+  const [a, b] = [typed, right].map((one) => one.slice(head, one.length - tail));
+  return head > 0 && ((a.length <= 1 && b.length <= 1) || (a.length === 2 && b.length === 2 && a === b[1] + b[0]));
+}
+
+/** The mail company a mistyped `domain` was meant to be (gmial.com: gmail.com), or null. mail.com and ymail.com are companies of their own: a slip has the first letter right. */
+export const meantBy = (domain) => (EVERYDAY.includes(domain) ? null : NEVER_THERE.get(domain) ?? EVERYDAY.find((right) => oneSlip(domain, right)) ?? null);
+
+/** What the box asks of one. "Use your own email address." baffled somebody who had: gmial.com is on the list of throwaway ones (fresh eyes, 23 Dec 2026). */
+export const didYouMean = (right) => `Did you mean ${right}?`;
+
 /**
  * What follows EMAIL_SAYS.fromHere and .full, where no email will be sent today: to Google's button, only where there is one
  * (launch hunt F8, 23 Dec 2026: the 101st to sign up on a day was sent to a button that was not there), else to the next day.
@@ -227,6 +247,17 @@ export class Accounts {
       if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return true;
     }
     throw new Error('the account kept changing while a reel was counted');
+  }
+
+  /** Everybody who asked for emails about new things, at an address that is checked, and has not had the one called `name` yet: { id, email } each. */
+  async wanting(name) {
+    const all = await this.db.having('accounts', 'news', ['email', 'unchecked', 'closed', 'to', 'told']);
+    return all.filter(({ data }) => data.news && data.email && !data.unchecked && !data.closed && !data.to && data.told !== name).map(({ id, data }) => ({ id, email: data.email }));
+  }
+
+  /** Account `id` has had the email about something new called `name` (its `told`). */
+  hasHad(id, name) {
+    return this.#change(id, (account) => (account.closed ? null : { ...account, told: name }));
   }
 
   /** Which emails account `id` is sent, but those it signs in and pays with: about new things (`news`), and as its reels run out (`used`). One not given stays as it is. */

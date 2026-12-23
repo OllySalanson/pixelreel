@@ -8,6 +8,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
+import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
@@ -435,7 +436,7 @@ async function handleTry(req, res, context) {
       const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader, own });
       sendJson(res, 200, { id: beside.id, watch: `/r/${beside.id}`, title: beside.title, key: beside.key });
       const job = writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job));
-      context.writing.set(job, () => reels.fail(beside.id, RESTARTED_SAYS));
+      context.writing.set(job, cutBeside(context, beside.id, leader, joins));
       return;
     }
     if (context.saved.leading(...joins) === lead) break;   // that one has failed or gone since: this one is written in its place
@@ -542,12 +543,58 @@ async function handleTry(req, res, context) {
   led?.(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
   const job = writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job));
-  // what is done if the service stops before it is written (server.finish): its visitor is told, and has their go back
-  context.writing.set(job, async () => {
+  context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
+}
+
+/**
+ * What is done with reel `id` if the service stops before it is written (server.finish): `given` is what the copy that takes over needs to
+ * write it (takeOver); where none does, its visitor is told, and has their go (`tried`) back.
+ */
+const cutOff = ({ limits, door, reels }, id, { source, matched, joins, admitted }, tried) => ({
+  id,
+  given: { source, matched, joins, admitted: admitted && { account: admitted.account, member: admitted.member, taken: admitted.taken, counted: admitted.counted } },
+  async fail() {
     limits?.tries.undo(tried, { daily: false });
-    if (admitted) context.door.giveBack(admitted);
-    await reels.fail(begun.id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
-  });
+    if (admitted) door.giveBack(admitted);
+    await reels.fail(id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
+  }
+});
+
+/** The same of reel `id`, begun beside reel `leader`, or whichever it has been begun beside since (writeBeside). */
+const cutBeside = ({ reels }, id, leader, joins) => ({
+  id,
+  get given() { return { beside: reels.beside.get(id) ?? leader, joins }; },
+  fail: () => reels.fail(id, RESTARTED_SAYS)
+});
+
+/**
+ * POST /handed-over: a reel the copy before was writing as a release stopped it (handover.mjs), written here from the start, under the same id, so
+ * the page waiting on it goes on waiting, and is told nothing. It was let in, and counted, by that copy. Only a copy of this service
+ * can sign for one; to anybody else there is nothing here.
+ */
+async function takeOver(req, res, context) {
+  const { reels, writer, handover, money, saved, log } = context;
+  if (context.stopping) { req.resume(); res.writeHead(503, SAFE).end(); return; }   // stopping too: asked again, the next copy answers
+  const given = writer ? await handover.take(req) : (req.resume(), null);
+  if (!given || !isId(given.id)) { res.writeHead(404, SAFE).end(); return; }
+  const { id, source = null, matched = 0, admitted = null, joins = null, beside = null } = given;
+  const status = await reels.takeOn(id, { beside, reader: reels.reader(source?.narrator ?? null, source?.language ?? null) });
+  res.writeHead(200, SAFE).end();
+  if (!status) return;   // deleted since, or in hand here already: the asking copy did not hear the first answer
+  log(`try: ${id} taken over from the copy that is stopping${beside ? '' : ', and written from the start'}`);
+  if (beside) {
+    const job = writeBeside(context, id, beside, joins).finally(() => context.writing.delete(job));
+    context.writing.set(job, cutBeside(context, id, beside, joins));
+    return;
+  }
+  if (joins && saved && !saved.leading(...joins)) saved.lead(...joins)(id);   // whoever asks the same now is given it too
+  if (admitted && money) {
+    // what it may cost is held again here, as the other copy lets its own go; written all the same if it cannot be, as it was let in
+    const held = await money.hold(websiteHold(source.kind === 'reel' ? null : status.from ?? null, { careful: source.careful === true }), { free: !admitted.account }).catch(() => null);
+    if (held?.ticket) money.bind(held.ticket, id);
+  }
+  const job = writeReel(context, id, source, null, matched, admitted).finally(() => context.writing.delete(job));
+  context.writing.set(job, cutOff(context, id, { source, matched, joins, admitted }, null));
 }
 
 /**
@@ -644,6 +691,26 @@ async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustPr
   } finally {
     if (held) money.end(held.ticket);
   }
+}
+
+/** What a reel's page says became of a line with no recording to play (src/narrator.js), as the log has it: `how` it went. */
+const UNHEARD = { found: 'had no recording to play until it was asked for again', unsaid: 'went unsaid, with its words on the screen: its recording could not be had', device: 'was read in the device\'s own voice' };
+
+/**
+ * POST /r/<id>/unheard: the page playing a reel had no recording of one of its lines to play. One line of the log, `unheard: <id> scene 5 of 6 ...`,
+ * so that whoever runs the service hears of it before somebody watching has to say so (Olly did, 23 December 2026). The reel's id, the
+ * scene's number and how it went, never a word of it, nor who was watching. A chat's page says it from an origin of its own, so any may, a
+ * few times an hour each; nothing is answered.
+ */
+async function handleUnheard(req, res, id, { reels, limits, trustProxy, log }) {
+  const text = await readBody(req, 200);
+  let said = null;
+  try { said = JSON.parse(text); } catch { /* not from a page of ours */ }
+  if (Object.hasOwn(UNHEARD, said?.how ?? '') && Number.isInteger(said.scene) && said.scene > 0 && !limits?.unheard?.hit(callerOf(req, trustProxy))) {
+    const scenes = (await reels.status(id))?.scenes;
+    if (scenes >= said.scene) log(`unheard: ${id} scene ${said.scene} of ${scenes} ${UNHEARD[said.how]}`);
+  }
+  res.writeHead(204, SAFE).end();
 }
 
 /**
@@ -799,6 +866,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       log(`try: ${id} is written in English, as Claude is away and nobody chose ${source.language}`);
       return writeReel(context, id, { ...source, language: null, guessed: undefined }, tried, matched, admitted);
     }
+    if (reels.handed?.has(id)) return;   // another copy is writing it now
     saved?.unlead?.(id);
     if (err instanceof TryError && err.free) limits?.tries.undo(tried);   // what never reached Claude is not one of the visitor's goes
     // Claude wrote it wrongly twice, or could not answer a question about now as today's web searches were used up (time hunt F3,
@@ -966,9 +1034,9 @@ const DEPLOYED = (() => {
  * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was.
  * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null }) {
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, pages: new Map(), cards: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, stopping: false, pages: new Map(), cards: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
@@ -996,6 +1064,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (await bottles.handle(req, res)) return;
       if (path === '/try') { await handleTry(req, res, context); return; }
       if (context.door && (await context.door.handle(req, res, path, { caller: callerOf(req, context.trustProxy) }))) return;
+      if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await takeOver(req, res, context); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
@@ -1061,6 +1130,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reel && isId(reel[1]) && reading) { await handleReel(req, res, reel[1], reel[2] ?? '', context); return; }
       if (reel && isId(reel[1]) && !reel[2] && req.method === 'DELETE') { await handleForget(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'line' && req.method === 'POST') { await handleLine(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && reel[2] === 'unheard' && req.method === 'POST') { await handleUnheard(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'video' && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], context); return; }
       // anything else that was meant for a reel is told so: its link is not quite right
       if (reading && /^\/r(?:\/|$)/i.test(path)) { sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED); return; }
@@ -1073,17 +1143,36 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing.keys()); };
   /**
-   * As the service stops (main.mjs): waits at most `ms` for the reels being written, then fails those that are not, as no
-   * other copy can pick up a reel part written, and gives their visitors their go back. Cloud Run's new copy is awake before the
-   * old one is told to stop, and leaves these to it until it has gone (Reels.wake). Resolves with how many it failed.
+   * As the service stops (main.mjs): waits at most `ms` for the reels being written, then hands those that are not to the copy
+   * that takes over, for at most `handing` ms (handover.mjs). Cloud Run's new copy is awake before the old one is told to stop,
+   * and leaves these to it until it has gone (Reels.wake). One that nobody takes is failed, as no other copy can pick up a
+   * reel part written, and its visitor has their go back. Resolves with how many it failed.
    */
-  server.finish = async (ms) => {
-    let timer;
-    await Promise.race([server.written(), new Promise((ok) => { timer = setTimeout(ok, ms); })]);
-    clearTimeout(timer);
-    const cut = [...context.writing.values()];
-    await Promise.all(cut.map((fail) => fail().catch((err) => log(`stopping: a reel being written could not be marked as failed: ${err.stack ?? err}`))));
-    return cut.length;
+  server.finish = async (ms, handing = 0) => {
+    context.stopping = true;
+    const within = async (what, most) => {
+      let timer;
+      await Promise.race([what, new Promise((ok) => { timer = setTimeout(ok, most); })]);
+      clearTimeout(timer);
+    };
+    await within(server.written(), ms);
+    const until = Date.now() + handing;
+    /** True if reel `one`, being written by `job`, is not lost: it was written after all, or another copy has it. */
+    const handOver = async (one, job) => {
+      if (!context.handover) return false;
+      if (!reels.handOn(one.id)) { await within(job, until - Date.now()); return !context.writing.has(job); }
+      if (!(await context.handover.give({ id: one.id, ...one.given }, until))) { reels.handOn(one.id, true); return false; }
+      context.money?.end(one.id);   // the other holds what it may cost now
+      return true;
+    };
+    const kept = await Promise.all([...context.writing].map(async ([job, one]) => {
+      if (await handOver(one, job).catch((err) => { reels.handOn(one.id, true); log(`stopping: ${one.id} could not be handed over: ${err.stack ?? err}`); return false; })) return reels.handed.has(one.id) ? 'handed' : 'written';
+      await one.fail().catch((err) => log(`stopping: a reel being written could not be marked as failed: ${err.stack ?? err}`));
+      return 'failed';
+    }));
+    const handed = kept.filter((how) => how === 'handed').length;
+    if (handed) log(`stopping: ${handed} reel${handed === 1 ? '' : 's'} still being written handed to the copy that takes over`);
+    return kept.filter((how) => how === 'failed').length;
   };
   /** Resolves once every typed question's reel that is to be kept is kept, or not (Saved.later). */
   server.kept = async () => { await server.written(); await context.saved?.settled(); };

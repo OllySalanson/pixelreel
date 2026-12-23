@@ -39,6 +39,7 @@
     "rules": "node scripts/rules.mjs",
     "ready": "node scripts/ready.mjs",
     "reels": "node scripts/reels.mjs",
+    "news": "node scripts/news.mjs",
     "zones": "node scripts/zones.mjs",
     "flags": "node scripts/flags.mjs",
     "official": "node scripts/official.mjs",

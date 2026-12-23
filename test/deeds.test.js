@@ -39,12 +39,12 @@ const middle = ({ box }) => (box.left + box.right) / 2;
 const reel = (picture, say = 'Look at this.') => ({ format: 'pixelreel/1', title: 'Deeds', scenes: [{ title: 'One', caption: 'Look.', say, picture }] });
 
 describe('a reel written before fight, change, eat, pour and orbit', () => {
-  const before = JSON.parse(readFileSync(new URL('./fixtures/stage-drawn.json', import.meta.url), 'utf8'));
+  const [before, still] = ['drawn', 'still'].map((name) => JSON.parse(readFileSync(new URL(`./fixtures/stage-${name}.json`, import.meta.url), 'utf8')));
 
   it('is drawn exactly as it was, every move of it, moving or held still', () => {
     assert.ok(Object.keys(before).length > 80, 'every move there was, three ways');
     assert.deepEqual(stagesDrawn(), before);
-    assert.deepEqual(stagesDrawn({ still: true }), before);
+    assert.deepEqual(stagesDrawn({ still: true }), still);
   });
 });
 
@@ -66,7 +66,7 @@ describe('a fight', () => {
 
   it('is over once one of them does something else, and both stand where they stood', () => {
     const won = [...moves, { do: 'cheer', who: 'a', at: 4 }], stood = at(scene(moves), 0.9);
-    for (const t of [5.5, 6.1, 7.3]) assert.deepEqual(at(scene(won), t).of(TWO).box, stood.of(TWO).box);
+    for (const t of [9.6, 10.2, 11.4]) assert.deepEqual(at(scene(won), t).of(TWO).box, stood.of(TWO).box);   // once it has come forward again, in its own colours
   });
 
   it('turns creatures to face each other, however the writer has them, and keeps both inside the picture', () => {
@@ -82,7 +82,7 @@ describe('a fight', () => {
 
 describe('a fight with somebody between', () => {
   it('meets clear of them, and in front of them on the way', () => {
-    const things = [{ id: 'a', is: 'one', spot: 'left' }, { id: 'c', is: 'three', spot: 'middle' }, { id: 'b', is: 'two', spot: 'far-right' }], p = scene([{ do: 'fight', who: 'a', to: 'b', at: 1 }], things);
+    const things = [{ id: 'a', is: 'one', spot: 'left' }, { id: 'c', is: 'three', spot: 'middle' }, { id: 'b', is: 'two', spot: 'far-right' }], p = scene([{ do: 'fight', who: 'a', to: 'b', at: 1 }, { do: 'mark', on: 'c', with: 'star', at: 1 }], things);   // spoken of too, so it is in its own colours
     const clash = at(p, 1.6), between = clash.of(THREE).box;
     assert.ok(clash.of(TWO).box.left > between.right && middle(clash.of(ONE)) > between.right, 'in the wider gap, beyond them');
     assert.ok(clash.of(ONE).first > clash.of(THREE).last, 'drawn over them');

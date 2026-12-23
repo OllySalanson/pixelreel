@@ -3,6 +3,28 @@
 // shows the place reels were made for last (place.js), and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
+  // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
+  // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
+  // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
+  // service that has not got them yet. As it was, the new page ran an old script, and its Sign in button did nothing when pressed
+  // (23 Dec 2026). Once for each version, and never where that cannot be remembered, so none goes round and round.
+  const loadAnew = () => {
+    if (navigator.onLine === false) return;   // there is no newer one to be had
+    try {
+      const code = root.dataset.code ?? 'none';
+      if (sessionStorage.getItem('pixelreel-anew') === code) return;
+      sessionStorage.setItem('pixelreel-anew', code);
+      location.reload();
+    } catch {
+      // nowhere to remember it
+    }
+  };
+  if (!root.dataset.code || globalThis.pixelreelGone) loadAnew();
+  // a script that did not come, or one it imports, says so here and nowhere else; so does one the page fetches as it opens
+  addEventListener('error', ({ target }) => {
+    if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) loadAnew();
+  }, true);
+  addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) loadAnew(); });
   let left = null;   // how many new reels the account signed in here had left, as last seen (below)
   try {
     const saved = JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}');
@@ -105,6 +127,8 @@
       const kept = JSON.parse(localStorage.getItem('pixelreel-left') || 'null');
       if (!root.dataset.paying && root.dataset.account === 'in' && kept?.until > Date.now()) left = kept;
       if (left?.none) root.dataset.left = 'none';
+      if (left?.paid) root.dataset.paid = 'yes';
+      if (left?.more) root.dataset.more = 'yes';   // there is more to buy, and they pay for nothing (markLeft, door.js)
       // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
       if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
     } catch {

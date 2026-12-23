@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { createNarrator } from '../src/narrator.js';
 import { Player } from '../src/player.js';
-import { estimateSpeechMs, speechWatchdogMs } from '../src/timing.js';
+import { estimateSpeechMs, narrationMs, speechWatchdogMs } from '../src/timing.js';
 
 const scenes = [{ say: 'Recorded line.' }, { say: 'A line with no recording at all.' }];
 const clipFor = (s) => (s === scenes[0] ? { url: 'audio/a.mp3', seconds: 6 } : null);
@@ -321,7 +321,55 @@ describe('createNarrator', () => {
     assert.equal(audio.plays, 42);
   });
 
-  it('still reads a recording that is truly missing in the browser\'s voice', () => {
+  it('never reads a line in the device\'s voice where only recordings may: it asks again, then leaves it unsaid for as long as it would take', () => {
+    const audio = fakeAudio(), speech = fakeSpeech(), heard = [];
+    let done = 0, there = null;
+    const n = createNarrator({
+      scenes, clipFor: (s) => clipFor(s) ?? there, audio, speech, Utterance, only: () => true,
+      onMissing: (index, how) => heard.push([index, how]), onWait: () => heard.push('wait'), onSound: (ms) => heard.push(ms)
+    });
+    n.speak(1, { muted: false }, () => done++);
+    assert.deepEqual([n.lastSource, heard], ['missing', ['wait', [1, 'asked']]], 'the pictures wait, and the page asks for the reel again');
+    for (const ms of [1000, 1000, 999]) mock.timers.tick(ms);
+    assert.deepEqual(heard.filter((one) => one !== 'wait'), [[1, 'asked']], 'once');
+    mock.timers.tick(1);
+    assert.deepEqual([n.lastSource, heard.slice(-2)], ['unsaid', [[1, 'unsaid'], 0]], 'three seconds is all it waits');
+    mock.timers.tick(narrationMs(scenes[1], null) - 1);
+    assert.equal(done, 0);
+    mock.timers.tick(1);
+    assert.deepEqual([done, speech.spoken.length], [1, 0]);
+
+    heard.length = 0;
+    const said = n.speak(1, { muted: false }, () => done++);
+    there = { url: 'audio/b.mp3', seconds: 5 };
+    mock.timers.tick(1000);
+    assert.deepEqual([n.lastSource, audio.src], ['clip', 'audio/b.mp3']);
+    audio.onplaying();
+    audio.onplaying();
+    assert.deepEqual(heard, ['wait', [1, 'asked'], [1, 'found'], 0, 0], 'there after all: said from the top, and told once');
+    said.stop();
+
+    there = null;
+    n.speak(1, { muted: false }, () => done++).stop();
+    mock.timers.tick(20_000);
+    assert.deepEqual([done, n.lastSource], [1, 'missing'], 'stopped, it asks for nothing');
+  });
+
+  it('waits at Play, in a reel only recordings may say, where the browser lets no sound start without a press', async () => {
+    const audio = fakeAudio(), speech = fakeSpeech(), halted = [];
+    audio.play = () => Promise.reject(Object.assign(new Error('press first'), { name: 'NotAllowedError' }));
+    createNarrator({ scenes, clipFor, audio, speech, Utterance, only: () => true, onHalt: (ms) => halted.push(ms) }).speak(0, { muted: false, from: 1500 }, () => {});
+    await Promise.resolve(); await Promise.resolve();
+    assert.deepEqual([halted, speech.spoken.length], [[1500], 0]);
+  });
+
+  it('tells the page when the device\'s own voice reads a line, in a reel with no recordings', () => {
+    const heard = [];
+    createNarrator({ scenes, clipFor, audio: fakeAudio(), speech: fakeSpeech(), Utterance, onMissing: (index, how) => heard.push([index, how]) }).speak(1, { muted: false }, () => {});
+    assert.deepEqual(heard, [[1, 'device']]);
+  });
+
+  it('still reads a recording that is truly missing in the browser\'s voice, in a reel that may have one', () => {
     const audio = fakeAudio(), speech = fakeSpeech();
     const n = createNarrator({ scenes, clipFor, audio, speech, Utterance, online: () => true, whenOnline: () => () => {} });
     n.speak(0, { muted: false }, () => {});

@@ -174,6 +174,11 @@ export class Till {
     return plan ? { reels: plan.reels, price: priceSays(plan.amount, plan.currency) } : null;
   }
 
+  /** What the pages put before `account` where it pays for nothing (GET /account): the cheapest plan it could buy, as more() has it; null for one that pays, however that stands. */
+  offer(account, most, place) {
+    return this.accounts.paid(account) || this.#paying(account) ? null : this.more(account, most, place);
+  }
+
   /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
   #offers(account, place) {
     const pay = this.#paying(account) ? account.pay : null;
@@ -198,7 +203,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, left: paid ? Math.max(0, this.reelsOf(account) - pay.count) : 0, ...(this.ownOf(account) ? { own: true } : {}) } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, reels: this.reelsOf(account), left: paid ? Math.max(0, this.reelsOf(account) - pay.count) : 0, ...(this.ownOf(account) ? { own: true } : {}) } } : {})
     };
   }
 
@@ -498,15 +503,17 @@ export class Till {
     const press = /^\/account\/plan\/(start|stop|keep|card)$/.exec(path)?.[1];
     if (!(req.method === 'POST' && press) && !(req.method === 'GET' && ['/account/plans', '/account/plan/back'].includes(path))) return false;
     if (path === '/account/plan/back') {
+      const query = new URL(req.url, this.baseUrl).searchParams, card = query.has('card');   // back from changing a card, not from paying for a plan
       let how = 'wait';
       try {
         const account = await door.who(req);
-        if (account) how = await this.back(account, new URL(req.url, this.baseUrl).searchParams);
+        if (account) how = await this.back(account, query);
       } catch (err) {
         this.log(`till: a way back from Stripe could not be finished: ${err.message}`);   // its message will finish it
       }
-      // to their account, which shows what they have now; or, having pressed Stripe's own way back, to the plans again
-      res.writeHead(303, { location: `${how === 'no' ? '/plans' : '/you'}#paid=${how}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
+      // paid, to the box they wanted more reels from; else to their account, which shows how it stands; or, having pressed Stripe's own way back, to the plans again
+      const to = how === 'no' ? '/plans' : how === 'yes' && !card ? '/' : '/you';
+      res.writeHead(303, { location: `${to}#paid=${how}`, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return true;
     }
     if (press && !door.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }

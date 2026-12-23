@@ -37,22 +37,37 @@ const OWN_END = `
       </form>
     </div>`;
 
-/** What the account page shows somebody signed in (`door`, Door.page): what is left, then their plan, emails, reels and way in, each a card. */
-export function youHtml({ free, till = null }, { picture }) {
-  return `<p class="you-left"><strong data-left-count></strong> <span data-left-rest></span> <span class="whole" data-left-more></span></p>
-    <p class="account-says" id="you-lost" role="status"></p>
-    <div class="you-cards" id="you-cards">
-      <section class="you-card" aria-labelledby="you-plan-title">
-        <h2 id="you-plan-title">Your plan</h2>
-        <p id="you-plan"><strong><span data-plan-name>Free</span>.</strong> ${free ? planNow(free) : 'As many new reels as you like.'}</p>${till ? `
-        <p class="account-says" id="till-says" role="status"></p>
-        <div class="account-buttons" id="till">
-          <a class="btn btn-paper btn-small" id="till-plans" href="/plans">See the plans</a>${till.own ? OWN_END_KEY : ''}
-          <button class="btn btn-paper btn-small" type="button" id="till-card" hidden>Card and receipts</button>
-          <button class="btn btn-paper btn-small" type="button" id="till-stop" hidden>Stop paying</button>
-          <button class="btn btn-paper btn-small" type="button" id="till-keep" hidden>Start paying again</button>
-        </div>` : ''}
-      </section>
+/**
+ * Their plan, first on the account page: how many new reels are left, when more come, and, for somebody who pays for nothing, what
+ * more would cost and the way to it, shown only where they could buy it (`data-more` on the root: leftHere in site/js/door.js).
+ * Whoever pays has how that stands and the keys to it instead (`data-plan`; startPlan in till.js), and is offered nothing.
+ */
+const bandHtml = ({ free, till }, { reelie }) => `<section class="you-band" aria-labelledby="you-band-title">
+        <div class="you-band-words">
+          <h2 id="you-band-title"${free ? ' data-left-says></h2>' : '>As many new reels as you like</h2>'}
+          <p id="you-when" data-left-more></p>${till ? `
+          <p id="you-plan" hidden></p>
+          <p class="account-says" id="till-says" role="status"></p>
+          <div class="you-offer" id="you-offer">
+            <p><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p>
+            <a class="btn btn-gold btn-big" href="/plans">Get more reels</a>
+          </div>
+          <div class="account-buttons you-pays" id="till">${till.own ? OWN_END_KEY : ''}
+            <button class="btn btn-paper btn-small" type="button" id="till-card">Card and receipts</button>
+            <a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>
+            <button class="btn btn-paper btn-small" type="button" id="till-stop">Stop paying</button>
+            <button class="btn btn-paper btn-small" type="button" id="till-keep" hidden>Start paying again</button>
+          </div>` : ''}
+        </div>
+        ${heapSvg(reelie, { from: 60, to: 180 })}
+      </section>`;
+
+/** What the account page shows somebody signed in (`door`, Door.page): their plan, then their emails, reels and way in, each a card. `reelie` is Reelie as an svg. */
+export function youHtml(door, { picture, reelie }) {
+  return `<p class="account-says" id="you-lost" role="status"></p>
+    <div id="you-cards">
+      ${bandHtml(door, { reelie })}
+      <div class="you-cards">
       <section class="you-card" aria-labelledby="you-emails-title">
         <h2 id="you-emails-title">Emails</h2>
         <div id="you-emails">
@@ -82,15 +97,16 @@ export function youHtml({ free, till = null }, { picture }) {
           <button class="btn btn-paper btn-small" type="button" id="you-keep" hidden>Keep it</button>
         </div>
       </section>
-    </div>${till?.own ? OWN_END : ''}`;
+      </div>
+    </div>${door.till?.own ? OWN_END : ''}`;
 }
 
-/** Reelies stood in a heap under the stars, for a plan of more reels: where each stands, in picture pixels. */
+/** Reelies stood in a heap under the stars, for more reels: where each stands, in picture pixels, and how much of the sky beside them is shown (`from` one side `to` the other). */
 const HEAP = [[107, 2], [92, 12], [122, 12], [77, 22], [107, 22], [137, 22]];
-function heapSvg(reelie) {
+function heapSvg(reelie, { from = 0, to = 240 } = {}) {
   const wide = 240, high = 52, inner = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(reelie)[1];
   const stars = Array.from({ length: 46 }, (_, i) => `M${(i * 73 + 11) % wide} ${(i * 37 + 5) % high}h1v1h-1z`).join('');
-  return `<svg viewBox="0 0 ${wide} ${high}" width="${wide * 2}" height="${high * 2}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7f93b8" d="${stars}"/>${HEAP.map(([x, y]) => `<g transform="translate(${x} ${y})">${inner}</g>`).join('')}</svg>`;
+  return `<svg viewBox="${from} 0 ${to - from} ${high}" width="${(to - from) * 2}" height="${high * 2}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#7f93b8" d="${stars}"/>${HEAP.map(([x, y]) => `<g transform="translate(${x} ${y})">${inner}</g>`).join('')}</svg>`;
 }
 
 /**
@@ -107,6 +123,7 @@ export function plansHtml({ free, till }, { picture, escape, reelie }) {
           <p class="plan-price"><strong data-price>${escape(price)}</strong> a month</p>
         </div>
         <p class="plan-count"><strong>${reels}</strong> <span>new reels every month</span></p>
+        <p class="plan-instead">In place of your <span data-plan-most>${free.most}</span> a <span data-plan-period>${free.period}</span>.</p>
         <ul class="plan-gives" role="list">${(own ? OWN_FACTS : ['The same reels, just more.']).map((line) => `<li>${picture('tick', 1)}<span>${line}</span></li>`).join('')}</ul>
         <button class="btn btn-gold" type="button" data-choose>Choose ${escape(name)}</button>
       </li>`;

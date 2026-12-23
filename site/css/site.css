@@ -3,10 +3,10 @@
    Pixel art is for pictures; words are always in plain letters. One pixel of the page's
    pixel art is --u wide, everywhere, so the whole page sits on one grid. */
 
-@font-face { font-family: 'Lexend'; src: url('../fonts/lexend.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../fonts/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Lexend'; src: url('/site/fonts/lexend.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('/site/fonts/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
 @font-face { font-family: 'Orange Kid'; src: url('/fonts/orange-kid.woff2') format('woff2'); font-display: swap; }
 
 :root {
@@ -351,9 +351,6 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 :root[data-account="in"][data-newest]:not([data-left="none"]) #make > .next-reel,
 :root[data-account="in"]:not([data-newest]):not([data-left="none"]) #make > .front-start,
 :root[data-account="in"][data-left="none"] #make > :is(.used-now, .front-watch) { display: grid; }
-:root[data-account="in"] .hero:has(#make) { background: var(--sky); }
-:root[data-account="in"][data-paper="night"] .hero:has(#make) { background: var(--night); }
-:root[data-account="in"] .hero:has(#make) > .scene { display: none; }
 /* how many new reels are left, beside Make it */
 .left-tag { align-self: center; margin-inline: auto 0.6rem; padding: 0.2rem 0.6rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; background: var(--box-chip); box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); }
 .left-tag:empty { display: none; }
@@ -374,7 +371,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .starter span { display: grid; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.8rem; }
 .used-now { gap: 1rem; justify-items: start; align-content: start; }
 .used-now p { margin: 0; font-size: 1.375rem; }
-:root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem 3rem; row-gap: 1rem; }
+:root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has: their own reels come next */
 :root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
 :root[data-account="in"] #make > .mynotes { gap: 0.6rem; padding: 0.9rem 1rem 1rem; }
 @container hero (min-width: 60rem) {
@@ -388,7 +385,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* the ways to begin are instead of the things to try, but for the reels that are ready once none can be made (offerReady, notes.js) */
 :root[data-account="in"]:not([data-newest]) #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
 @container hero not (min-width: 60rem) {
-  :root[data-account="in"] #make { padding-block: 0.75rem 1.5rem; row-gap: 0.5rem; }
+  :root[data-account="in"] #make { padding-block: 0.75rem calc(15rem + var(--u) * 2); row-gap: 0.5rem; }
   :root[data-account="in"] #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
   :root[data-account="in"] #make > .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 3); padding: 0.4rem; }
   :root[data-account="in"] #make .mynotes-box { min-height: 4.25rem; font-size: 1.25rem; }
@@ -1758,6 +1755,7 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 /* what is good to know at the moment of making, in a word or three each with its picture, one line straight under the box
    (usability test, 12 Dec 2026: they were three to six screens down the home page, and Sam, Jo and Maureen looked for them here) */
 .promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+:root[data-last]:not([data-account="in"]) .promise-start, .promises li[hidden] { display: none; }   /* No sign-up to start: not once it has asked for one (LAST, door.js) */
 .promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
 .promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */
 /* What the box says is under it, beside the player as under it: the panel grows downwards from its name,
@@ -1970,14 +1968,24 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
 .account-says:empty { display: none; }
-/* The account's own page (/you: youHtml, service/member.mjs): what is left in one line, then a card each for their plan, emails,
-   reels and way in, two across where there is room for two. The step before paying (/plans) and Your ending are such a card too */
+.account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
+/* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
+   more to buy, then a card each for their emails, reels and way in, side by side where there is room. The step before paying
+   (/plans) and Your ending are such a card too */
 .section:is(.you, .plans-page) { padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
 .you-out { display: grid; gap: 1rem; justify-items: start; margin-top: 1rem; font-size: 1.25rem; }
-.you-left { margin-top: 0.5rem; min-height: 2.25rem; max-width: none; font-size: 1.25rem; }   /* its line is there before its number is */
-.you-left strong { font-size: 1.5em; line-height: 1.2; }
-:root[data-paying] #you-plan { visibility: hidden; }   /* back from paying: the plan from before is never shown (boot.js) */
-.you-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; margin-top: 1rem; }
+.you-band { --focus: #ffffff; --box-mark: var(--gold); display: flex; align-items: stretch; justify-content: space-between; gap: 1rem 2rem; margin: 1.25rem calc(var(--u) * 2) 0; padding-left: clamp(1.25rem, 3vw, 2rem); overflow: hidden; background: var(--night); color: var(--cream);
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
+.you-band-words { display: grid; align-content: center; justify-items: start; gap: 0.4rem; min-width: 0; padding-block: clamp(1.1rem, 2.5vw, 1.75rem); }
+.you-band h2 { min-height: 1.25em; font-size: 1.875rem; line-height: 1.25; }   /* its line is there before its number is */
+.you-band p { max-width: none; font-size: 1.1875rem; text-wrap: balance; }
+.you-band p:empty { display: none; }
+.you-offer { display: grid; justify-items: start; gap: 1rem; }
+.you-band .account-buttons { gap: 0.25rem 0.5rem; margin: 0.6rem var(--u) 0; }
+:root:not([data-more]) .you-offer, :root:not([data-paid]) .you-pays { display: none; }
+.you-band svg { flex: none; align-self: end; width: 22.5rem; height: auto; }
+.you-cards { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.75rem; }
+.you-cards > .you-card { flex: 1 1 min(100% - 2 * var(--u), 19rem); }   /* the last alone fills its row */
 .you-card { display: grid; align-content: start; justify-items: start; gap: 0.75rem; min-width: 0; margin: var(--u); padding: 1.1rem 1.25rem 1.25rem; background: var(--card);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .you-card h2 { font-size: 1.5rem; }
@@ -2001,7 +2009,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 #plans-says { margin-top: 0.75rem; font-size: 1.125rem; }
 #plans-you { margin-top: 0.75rem; }
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.75rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
-.plan { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; gap: 0.35rem; margin: calc(var(--u) * 2); padding: 0 1.25rem 1rem; background: var(--card); color: var(--ink);
+.plan { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr auto; gap: 0.35rem; margin: calc(var(--u) * 2); padding: 0 1.25rem 1rem; background: var(--card); color: var(--ink);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
 .plan-picture { display: flex; justify-content: center; align-items: center; height: 104px; margin-inline: -1.25rem; overflow: hidden; background: var(--night); }
 .plan-picture svg { flex: none; }
@@ -2015,6 +2023,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plan-count { display: flex; align-items: center; gap: 0.75rem; max-width: none; font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
 .plan-count strong { font-size: 3.25rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
 .plan-count span { max-width: 7em; }
+.plan-instead { max-width: none; font-size: 1.125rem; line-height: 1.4; color: var(--ink-soft); }
 .plan-gives { display: grid; align-content: start; gap: 0.5rem; margin: 0.25rem 0 0.75rem; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.4; }
 .plan-gives li { display: flex; gap: 0.6rem; text-wrap: balance; }
 .plan-gives .px { flex: none; width: 1.25rem; height: auto; margin-top: 0.3rem; }
@@ -2025,7 +2034,12 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plans-facts .px { flex: none; width: 2.5rem; height: auto; }
 @media (width < 40rem) {
   .section:is(.you, .plans-page) { padding-top: 1rem; }
-  .you-cards { gap: 0.75rem; }
+  .you-band { margin-top: calc(0.75rem + var(--u) * 2); padding-inline: 1.1rem; }   /* its frame is outside it: clear of it, the title and the cards each have what two cards have between them */
+  .you-band h2 { font-size: 1.5rem; }
+  .you-band svg { display: none; }
+  .you-band-words, .you-offer { justify-items: stretch; }
+  .you-pays { display: grid; }
+  .you-cards { gap: 0.75rem; margin-top: calc(0.75rem + var(--u) * 2); }
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
   .plans { gap: 0.9rem; margin-top: 0.75rem; }
   .plan-picture { display: none; }

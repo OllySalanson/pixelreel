@@ -1,5 +1,6 @@
 // The pixel kit: the drawing helpers every scene's draw(t, px) receives.
 // Scenes draw on a 320x180 grid of logical pixels; the player scales it up crisply.
+import { between } from './calm.js';
 import { BAYER, PALETTE as SPRITE_PALETTE } from './palette.js';
 import { drawPicture } from './pictures.js';
 import { transitionFrame } from './transitions.js';
@@ -43,7 +44,15 @@ const CONFETTI = ['#ffcc4d', '#55d6be', '#d63a3a', '#8e5bd6', '#ff8c2a', '#fdf6e
  * @param {Record<string, HTMLImageElement>} images   the reel's pictures, by name
  */
 export function createKit(g, images = {}) {
-  const patterns = new Map();
+  const patterns = new Map(), toned = new Map();
+  let tone = null;   // while px.toned draws: the colour everything goes towards, and how far
+  /** Plain colour `c` as it is painted: itself, or part of the way to the tone. */
+  const paint = (c) => {
+    if (!tone || typeof c !== 'string' || c[0] !== '#') return c;
+    const key = `${c}${tone.to}${tone.k}`;
+    if (!toned.has(key)) toned.set(key, between(c, tone.to, tone.k));
+    return toned.get(key);
+  };
 
   /** A repeating 4x4 dither tile at the canvas's real resolution, so it stays crisp when scaled. */
   function ditherPattern(colour, steps) {
@@ -74,7 +83,14 @@ export function createKit(g, images = {}) {
     still: false,
 
     /** A filled rectangle. */
-    rect(c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); },
+    rect(c, x, y, w, h) { g.fillStyle = paint(c); g.fillRect(Math.round(x), Math.round(y), w, h); },
+
+    /** Runs `draw` with every plain colour it paints `k` (0 to 1) of the way to colour `to`: how something steps back without being seen through. */
+    toned(to, k, draw) {
+      const was = tone;
+      tone = k > 0 ? { to, k } : null;
+      try { draw(); } finally { tone = was; }
+    },
 
     /**
      * Draws rows of palette letters ('.' or ' ' is see-through), each letter `sc` pixels big.
@@ -85,7 +101,7 @@ export function createKit(g, images = {}) {
         for (let i = 0; i < rows[j].length; i++) {
           const ch = rows[j][flip ? rows[j].length - 1 - i : i];
           if (ch === '.' || ch === ' ') continue;
-          g.fillStyle = colours?.[ch] || PALETTE[ch] || ch;
+          g.fillStyle = paint(colours?.[ch] || PALETTE[ch] || ch);
           g.fillRect(Math.round(x + i * sc), Math.round(y + j * sc), sc, sc);
         }
       }
@@ -216,6 +232,23 @@ export function createKit(g, images = {}) {
     parallax(t, speed, width, draw) {
       const from = -Math.round(mod(t * speed, width));
       for (let x = from; x < W; x += width) draw(x);
+    },
+
+    /**
+     * What draw(kit) draws, as a grid of colours and not on the picture: { w, h, cells, colours }, each cell a number in
+     * `colours`, one a picture pixel. For what is made of plain boxes, as a stage's place is: no words, and nothing see-through.
+     */
+    cells(draw) {
+      const cells = new Int32Array(W * H), colours = ['#000000'], at = new Map([['#000000', 0]]);
+      draw(createKit({
+        fillStyle: '#000000',
+        fillRect(x, y, w, h) {
+          if (!at.has(this.fillStyle)) { at.set(this.fillStyle, colours.length); colours.push(this.fillStyle); }
+          const from = Math.max(0, Math.round(x)), to = Math.min(W, Math.round(x + w));
+          if (to > from) for (let j = Math.max(0, Math.round(y)); j < Math.min(H, Math.round(y + h)); j++) cells.fill(at.get(this.fillStyle), j * W + from, j * W + to);
+        }
+      }));
+      return { w: W, h: H, cells, colours };
     },
 
     /** A filled circle. */

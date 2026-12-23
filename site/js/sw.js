@@ -2,10 +2,9 @@
 // with no internet. It keeps a copy, on this device only, of each page the site has shown,
 // the files those pages load, and each of the site's own recordings that has been played.
 // With a connection everything still comes from the service, as fresh as ever: a kept copy
-// is for when there is none, or when it is too slow to wait for. Scripts and styles are
-// always waited for, however slow, as a page must run one version of the site, never a mix
-// of old files and new (so they are checked with the service past the browser's own copy
-// too): only a page shown from its kept copy has kept ones. A page the service says
+// is for when there is none, or when it is too slow to wait for. Scripts and styles have
+// their version in their address (service/static.mjs), so one that is kept is the very one
+// a page asks for, and a page, kept or new, never runs another version's. A page the service says
 // not to keep (no-store, as a made reel's is) is never kept by this. A made reel is kept
 // only when someone asks for it to be (site/js/kept.js puts it in REELS): then this answers
 // from that copy when the service cannot be reached, until the day the reel is deleted.
@@ -20,12 +19,10 @@ const OFFLINE = '/offline';          // the page shown in place of one that was 
 const WAIT_MS = 4000;                // how long a slow connection is given before a kept copy of a page, picture or letters is shown instead
 const MOST_SOUND = 400;              // how many recordings are kept before the oldest are let go
 const MOST_PAGES = 40;               // how many pages one message may ask to have kept
-const MOST_OLD = 50;                 // how many open pages shown from a kept copy are remembered as such
+const MOST_VERSIONS = 3;             // how many versions of the scripts and styles are kept, for the pages kept that run them
 
-/** The open pages (by client id) shown from a kept copy, oldest first: their scripts and styles come from kept copies too. */
-const oldPages = new Set();
-/** The answers that were a kept copy, not the service's. */
-const fromKept = new WeakSet();
+/** The versions of the scripts and styles kept while this has been awake: each new one lets the oldest go (fewVersions). */
+const versionsSeen = new Set();
 
 /** One of the site's own recordings: named after its words, so it never changes. */
 const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.test(path);
@@ -34,11 +31,11 @@ const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.te
 const reelFile = (path) => /^\/r\/([A-Za-z0-9_-]{16,64})(?:\/(play\.json|end\.png|audio\/[A-Za-z0-9_.-]{1,64}\.mp3))?$/.exec(path);
 
 /** One of the files a page loads: styles, scripts, fonts, pictures, and the reels the site plays. Not video, which is large. */
-const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3)$/.test(path) ||
+const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3)$/.test(path) || versionOf(path) ||
   /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || path === '/favicon.ico';
 
-/** A script or styles, which have to be of one version with the page and with each other. */
-const isCode = (path) => /\.(?:js|css)$/.test(path);
+/** The version in the address of a script or styles, `/v/<version>/site/js/main.js`, or null: what is there never changes. */
+const versionOf = (path) => /^\/v\/([A-Za-z0-9_-]{12})\/[A-Za-z0-9._/-]+\.(?:css|js)$/.exec(path)?.[1] ?? null;
 
 /** An address that is a page: not a file, and not one of the service's own doors. */
 const isPage = (path) => path.startsWith('/') && !path.startsWith('//') && !/\.[a-z0-9]+$/i.test(path) && !/^\/(?:mcp|try|health|version)(?:\/|$)/.test(path);
@@ -49,24 +46,22 @@ const keepable = (res) => res.status === 200 && !/no-store/.test(res.headers.get
 /**
  * The answer to `asked` (a request already on its way to the service), kept under `key`
  * for later. The kept copy stands in when there is no connection, when the service is in
- * trouble, or when it has not answered in `wait` milliseconds: at once with 0, and never
- * for slowness alone with Infinity. With no kept copy, it is the service's answer or
- * nothing: this throws if there is no connection.
+ * trouble, or when it has not answered in `wait` ms: then `late` is called once it has. With
+ * no kept copy, it is the service's answer or nothing: this throws if there is no connection.
  */
-async function freshOrKept(event, key, asked, wait = WAIT_MS) {
+async function freshOrKept(event, key, asked, { wait = WAIT_MS, late = null } = {}) {
   const cache = await caches.open(PAGES), kept = await cache.match(key);
   const fresh = asked.then(async (res) => {
     if (keepable(res)) await cache.put(key, res.clone());
     return res;
   });
   if (!kept) return fresh;
-  fromKept.add(kept);
   event.waitUntil(fresh.catch(() => {}));   // if the kept copy is shown first, the fresh one is still fetched and kept
-  if (wait === 0) return kept;
   let timer;
   const slow = new Promise((resolve) => { if (wait !== Infinity) timer = setTimeout(resolve, wait, kept); });
   try {
     const res = await Promise.race([fresh, slow]);
+    if (res === kept && late) event.waitUntil(fresh.then(late).catch(() => {}));
     return res.status >= 500 ? kept : res;
   } catch {
     return kept;
@@ -75,22 +70,50 @@ async function freshOrKept(event, key, asked, wait = WAIT_MS) {
   }
 }
 
-/** Remembers that the page opening as `client` is not the service's own of now, so it gets the files it was kept with. */
-function shownOld(client) {
-  if (!client) return;
-  oldPages.add(client);
-  for (const old of oldPages) if (oldPages.size > MOST_OLD) oldPages.delete(old);
+/** The version of the scripts and styles that a kept page runs, or 'none' for one from before pages said (`data-code`). */
+const versionIn = async (kept) => / data-code="([A-Za-z0-9_-]{12})"/.exec(await kept.clone().text())?.[1] ?? 'none';
+
+/**
+ * Lets go of the scripts and styles of all but the last few versions (MOST_VERSIONS), once `version` is new here, and of the pages
+ * kept that run them, which would be dead without. Not of any that a made reel kept here runs, as it has to open with no internet
+ * for as long as it is kept. Those from before scripts had a version in their address are one version among them, 'none'.
+ */
+async function fewVersions(version) {
+  if (versionsSeen.has(version)) return;
+  versionsSeen.add(version);
+  const cache = await caches.open(PAGES), reels = await caches.open(REELS);
+  const all = async (from) => (await from.keys()).map((request) => ({ request, path: new URL(request.url).pathname }));
+  const ofCode = (path) => versionOf(path) ?? (/\.(?:css|js)$/.test(path) ? 'none' : null);
+  const ofPage = async (from, request) => versionIn(await from.match(request));
+  const kept = await all(cache), gone = new Set([...new Set(kept.map(({ path }) => ofCode(path)).filter(Boolean))].slice(0, -MOST_VERSIONS));
+  gone.delete(version);   // an old page shown from its kept copy runs these now
+  if (!gone.size) return;
+  for (const { request, path } of await all(reels)) if (reelFile(path) && !reelFile(path)[2]) gone.delete(await ofPage(reels, request));
+  const offline = kept.find(({ path }) => path === OFFLINE);
+  if (offline && gone.has(await ofPage(cache, offline.request))) {
+    await keepPage(OFFLINE, true);   // never without this one: kept afresh first, or none goes
+    gone.delete(await ofPage(cache, offline.request));   // as old as it was, from a copy of the service that is about to stop
+  }
+  for (const { request, path } of kept) {
+    const its = path === OFFLINE ? null : ofCode(path) ?? (isFile(path) ? null : await ofPage(cache, request));
+    if (its && gone.has(its)) await cache.delete(request);
+  }
 }
 
 /**
- * A file a page loads: a script or styles is waited for, unless its page is a kept copy (see
- * isCode), and is checked with the service past any copy the browser itself holds, which an
- * older version of the service may have said to keep for an hour: the new page with an old
- * script once left the Your country key in the bar doing nothing when pressed (16 Dec 2026).
+ * A file a page loads. A script or styles at an address with its version in it never changes, so a kept one is used at once,
+ * and only the very one asked for ever is: a new page was once given an old script that stood in for one that could
+ * not be fetched, and its new Sign in button did nothing when pressed (23 Dec 2026).
  */
-function file(event, path) {
-  const code = isCode(path), wait = !code ? WAIT_MS : oldPages.has(event.clientId) ? 0 : Infinity;
-  return freshOrKept(event, path, code ? fetch(event.request, { cache: 'no-cache' }) : fetch(event.request), wait);
+async function file(event, path) {
+  const version = versionOf(path);
+  if (!version) return freshOrKept(event, path, fetch(event.request));
+  event.waitUntil(fewVersions(version).catch(() => versionsSeen.delete(version)));   // tried again with the next file
+  const cache = await caches.open(PAGES), kept = await cache.match(path);
+  if (kept) return kept;
+  const res = await fetch(event.request);
+  if (keepable(res)) await cache.put(path, res.clone());
+  return res;
 }
 
 /** A page: fresh if it can be, the kept copy if not, and the "not online" page if it was never kept. */
@@ -98,11 +121,13 @@ async function page(event, path) {
   // the browser may have started asking for the page while this was waking up
   const asked = Promise.resolve(event.preloadResponse).then((early) => early ?? fetch(event.request));
   try {
-    const res = await freshOrKept(event, path, asked);
-    if (fromKept.has(res)) shownOld(event.resultingClientId);
-    return res;
+    const cache = await caches.open(PAGES), kept = await cache.match(path);
+    // one from before scripts had a version in their address would have those of now from a slow service, so it is waited past, however slow
+    const wait = kept && (await versionIn(kept)) === 'none' ? Infinity : WAIT_MS;
+    // shown from its kept copy, the fresh one is kept when it comes: so is all it names, or with no internet it would open with no styles
+    const late = async () => { const now = await cache.match(path); if (now) await keepNamed(cache, await now.text()); };
+    return await freshOrKept(event, path, asked, { wait, late });
   } catch {
-    shownOld(event.resultingClientId);
     const kept = reelFile(path) && (await keptReel(path));   // a reel that was kept still has its page
     return kept ?? (await (await caches.open(PAGES)).match(OFFLINE)) ?? Response.error();
   }
@@ -185,6 +210,12 @@ async function sound(request, path) {
   return part(whole, request.headers.get('range'));
 }
 
+/** Keeps every file of the site's that a page, `html`, names, but for those kept already: how each went. */
+function keepNamed(cache, html) {
+  const named = new Set([...html.matchAll(/(?:href|src)="(\/[^"?#]+)"/g)].map(([, file]) => file).filter(isFile));
+  return Promise.allSettled([...named].map(async (file) => { if (!(await cache.match(file))) await cache.add(file); }));
+}
+
 /**
  * Keeps the page at `path` and every file of the site's that it names, so that it can be
  * shown with no connection. With `must`, it throws if any of that cannot be had; without,
@@ -199,8 +230,7 @@ async function keepPage(path, must = false) {
     return;
   }
   await cache.put(path, res.clone());
-  const named = new Set([...(await res.text()).matchAll(/(?:href|src)="(\/[^"?#]+)"/g)].map(([, file]) => file).filter(isFile));
-  const got = await Promise.allSettled([...named].map(async (file) => { if (!(await cache.match(file))) await cache.add(file); }));
+  const got = await keepNamed(cache, await res.text());
   if (must && got.some((one) => one.status === 'rejected')) throw new Error(`a file ${path} needs could not be kept`);
 }
 

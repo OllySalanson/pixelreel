@@ -22,6 +22,7 @@ import { frontSideHtml, frontTitleHtml, justJoinedHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
+import { codeVersion, ofVersion } from './static.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
 export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
@@ -33,7 +34,7 @@ const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop']);
 const isUnlisted = (path, door) => UNLISTED_PAGES.has(path) || (path === '/terms' && Boolean(door?.till));
 
 /** The pages there are only with the front door on, and only with a till behind it (member.mjs): without them their addresses lead nowhere, as before. */
-const DOOR_PAGES = { '/you': 'you', '/stop': 'stop' }, TILL_PAGES = { '/plans': 'plans' };
+const DOOR_PAGES = { '/you': 'you', '/stop': 'stop', '/account/delete': 'delete' }, TILL_PAGES = { '/plans': 'plans' };
 
 /** Every page of the site by its address, with the front door as it is (`door`, Door.page, or null). */
 export const pagesAt = (door = null) => ({ ...SITE_PAGES, ...(door ? DOOR_PAGES : {}), ...(door?.till ? TILL_PAGES : {}) });
@@ -697,13 +698,15 @@ export function accountPanelHtml(door) {
     <div class="account-ways" id="account-ways">${companiesHtml(door.ways)}
       <form class="account-form" id="account-email">
         <label for="account-address">Your email address</label>
-        <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" required>
+        <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" aria-describedby="account-address-says" required>
+        <p class="account-says" id="account-address-says" role="status"></p>
         <div class="account-check" id="account-check" hidden></div>
         <button class="btn ${door.ways?.length ? 'btn-paper' : 'btn-teal'}" type="submit">Email me a number</button>
       </form>
       <form class="account-form" id="account-number" hidden>
         <label for="account-digits">Number from the email</label>
-        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" aria-describedby="account-digits-says" required>
+        <p class="account-says" id="account-digits-says" role="status"></p>
         <div class="account-buttons">
           <button class="btn btn-teal" type="submit">Sign in</button>
           <button class="btn btn-paper" type="button" id="account-other">Another email</button>
@@ -758,7 +761,7 @@ export function privacyDoor(door) {
     };
   }
   return {
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want, and\n  a list of your reels, so they are on every device you sign in on. Close it any\n  time, under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, and until when.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want, and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, and until when.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your card number.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : ''),
@@ -821,6 +824,9 @@ export function doorWords(door) {
       };
 }
 
+/** What the foot of every page has as well where there is a till: the prices, for whoever asks what it costs, signed in or not (fresh eyes 5, 23 Dec 2026), and enough beside them to keep its rows whole. */
+const footTill = (door, path) => (door?.till ? markHere(['/plans">Prices', '/you">Your account', 'mailto:hello@pixelreel.pro">Email us'].map((link) => `\n      <a href="${link}</a>`).join(''), path) : '');
+
 /**
  * What the pages say it costs, which the till changes (till.mjs): off, that it is free, exactly as they said before there was
  * one; on, that it is free to try, and what more costs, from the cheapest plan on sale. With none on sale it is free again to
@@ -829,14 +835,14 @@ export function doorWords(door) {
 export function tillWords(till) {
   if (!till?.from) {
     return {
-      freepromise: 'Free', freegood: 'Free, private, and yours to delete.', freefact: "It's free", freemore: 'No catch, and nothing to pay later.', freecosts: 'No. It is free.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it stays\n  free for everyone.', payterms: till ? payTerms(till) : ''
+      freepromise: 'Free', freegood: 'Free, private, and yours to delete.', freefact: "It's free", freemore: 'No card needed.', freecosts: 'No. It is free.', freelead: 'It is free.',
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : ''
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;
   return {
     freepromise: 'Free to try', freegood: 'Free to try, private, and yours to delete.', freefact: 'Free to try', freemore: `You only pay if you want more new reels: ${from}.`,
-    freecosts: `Not to try it. You only pay if you want more new reels: ${from}. Stop any time, in one press.`, freelead: 'It is free to try.',
+    freecosts: `Not to try it. You only pay if you want more new reels: ${from}. Stop any time, in one press. <a href="/plans">See the prices</a>`, freelead: 'It is free to try.',
     freepress: `Nothing to try it. More new reels are ${from}.`, freeabout: 'Pixel Reel is free to try.', freehome: 'Free to try, and made for', freeterms: 'Pixel Reel is free to try, and offered as it is.',
     freefair: 'so it\n  works for everyone.', payterms: payTerms(till)
   };
@@ -902,7 +908,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}
   <p class="mynotes-says" id="mynotes-says" role="status"></p>
   <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know">
-    ${PROMISES.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${icon === 'person' && signUp ? NO_SIGN_UP_YET : icon === 'money' ? free : words}</span></li>`).join('\n    ')}
+    ${PROMISES.map(([icon, words]) => `<li${icon === 'person' && signUp ? ' class="promise-start"' : ''}>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${icon === 'person' && signUp ? NO_SIGN_UP_YET : icon === 'money' ? free : words}</span></li>`).join('\n    ')}
   </ul>${first ? '' : `
   <div class="mynotes-again" id="watch-again"${again}>
     <button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one</button>
@@ -1216,7 +1222,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS, herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS, herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '', herotitle: HERO_TITLE, herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
@@ -1252,8 +1258,11 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ...[...new Set([...siteModules(), ...(facts.module ? siteModules(facts.module) : [])])].map((module) => `<link rel="modulepreload" href="${module}">`),   // and those of the page's own script
     ...(fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`)
   ];
-  return fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
+  const code = codeVersion();
+  return ofVersion(fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')), path), {
     ...links,
+    code,   // the version of its scripts and styles, which each is asked for by (static.mjs); boot.js knows a page without one for an old one
+    foottill: footTill(doorOn, path),
     count: counting ? ` data-count="${escapeHtml(counting)}"` : '',   // count.js counts the page's visits with Google Analytics
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
     opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
@@ -1269,7 +1278,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     canonical: escapeHtml(`${baseUrl}${path}`),
     robots: listed && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
     main
-  });
+  }), code);
 }
 
 /**
@@ -1292,8 +1301,9 @@ const EMBED_FROM = '<p class="embed-from"><a href="{{home}}" target="_blank" rel
  * Its player is drawn with its buttons off, and its script wakes them once it has the reel.
  */
 export function embedPage(baseUrl, { id, title, lang = null, end = null }) {
-  const named = escapeHtml(title), by = reelBy(end, id);
-  return fill(dropComments(readFileSync(siteFile('embed.html'), 'utf8')), {
+  const named = escapeHtml(title), by = reelBy(end, id), code = codeVersion();
+  return ofVersion(fill(dropComments(readFileSync(siteFile('embed.html'), 'utf8')), {
+    code,
     title: `${named} - Pixel Reel`,
     canonical: escapeHtml(`${baseUrl}/r/${id}`),
     // an ending of its maker's own (ending.mjs) is over the last picture, and there is no line of ours under it unless it has ours too
@@ -1302,7 +1312,7 @@ export function embedPage(baseUrl, { id, title, lang = null, end = null }) {
     reelid: escapeHtml(id),
     player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM] }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
     ahead: siteModules('/site/js/embed.js').map((module) => `<link rel="modulepreload" href="${module}">`).join('\n')
-  });
+  }), code);
 }
 
 /**

@@ -8,6 +8,7 @@
 import { backWhen } from './given.js';
 import { forgetReel } from './kept.js';
 import { unreached } from './mine.js';
+import { placeHeaders } from './place.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -47,28 +48,38 @@ export function panelSays(why = '', offer = '') {
 /**
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
  * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
- * others on the account page and the plans, member.mjs); with `none`, and `until` when it holds good no longer; null for an account
- * with no allowance.
+ * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, `more` where they could buy more
+ * (what the cheapest plan gives and costs where they are, Till.offer), and `until` when it holds good no longer; null for an account
+ * with no allowance. One who has stopped paying is told when what they paid for ends, and then (`then`) what a free account gets
+ * (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
  */
 export function leftHere(now, at = {}) {
   if (!Number.isInteger(now?.left)) return null;
-  const { left, most, back, period, called = 'Free' } = now, when = backWhen(back, at), today = period === 'day';
+  const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, at), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
+  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
   return {
-    none: left === 0,
+    none: left === 0, paid: period === 'paid', more: Boolean(more),
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
     says: {
-      'reels-left': `${left} left`, refilled: when ? `${most} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
-      'left-count': String(left), 'left-rest': `reel${left === 1 ? '' : 's'} left ${today ? 'today' : 'this month'}.`, 'left-more': when ? `${most} more ${when}.` : '',
+      'reels-left': `${left} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
+      // "free" only where there are others to pay for
+      'left-says': `${left || 'No'} ${more ? 'free ' : ''}reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today' : ' this month')}`, 'left-more': when && !lasts ? `${next} more ${when}.` : '',
+      'plan-more': more ? `Get ${more.reels} a month for ${more.price}.` : '',
       'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
     }
   };
 }
 
 /** And with nothing to say, signed out or with no allowance: no number anywhere, and the plan as the page itself has it. */
-const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-count': '', 'left-rest': '', 'left-more': '' };
+const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '', 'left-more': '', 'plan-more': '' };
 
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
+
+/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, and `data-more` where they pay for nothing and could buy more. */
+export function markLeft(root, here) {
+  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
+}
 
 /** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
 export const REELS_LEFT = 'pixelreel-left';
@@ -154,6 +165,12 @@ export const TOKEN_KEEP_MS = 240_000;
  */
 export const CHECK_WAIT_MS = 10_000;
 
+/**
+ * And how long once Cloudflare's script is here: then no network blocks it, it is only slow. A busy computer took 13 seconds
+ * over the check, and was told at 10 that its network blocks it (23 Dec 2026), as somebody on an old phone would have been.
+ */
+export const CHECK_SLOW_MS = 30_000;
+
 /** The front door on this page: its robot check's site key, or null where it is off. */
 export const doorKey = (doc = globalThis.document) => doc?.documentElement?.dataset?.door || null;
 
@@ -176,12 +193,13 @@ function turnstile() {
 
 /**
  * A robot check in `container` (hidden until Cloudflare wants a press), for `action` ('make' or 'email'). warm() fetches
- * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once. One not had in `wait` ms
- * (CHECK_WAIT_MS), with no press asked for, is given up on as 'unreached'; should it come later, it is kept for the next.
+ * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once. Cloudflare's script not had in `wait`
+ * ms (CHECK_WAIT_MS) is given up on as 'unreached', and a token not had in `slow` more (CHECK_SLOW_MS), with no press asked
+ * for, as 'check'; should it come later, it is kept for the next.
  */
 export class RobotCheck {
-  constructor(container, sitekey, action, { now = () => Date.now(), wait = CHECK_WAIT_MS } = {}) {
-    Object.assign(this, { container, sitekey, action, now, wait });
+  constructor(container, sitekey, action, { now = () => Date.now(), wait = CHECK_WAIT_MS, slow = CHECK_SLOW_MS } = {}) {
+    Object.assign(this, { container, sitekey, action, now, wait, slow });
     this.widget = null;
     this.kept = null;       // { token, at }
     this.waiting = null;    // { done, failed } while a token is on its way
@@ -215,15 +233,24 @@ export class RobotCheck {
 
   #ask() {
     this.kept = null;
+    let waiting = null, giveUp = null;
     this.asked = new Promise((done, failed) => {
-      const waiting = {
+      giveUp = (why, wait) => setTimeout(() => { if (this.waiting === waiting) this.waiting = null; failed(new Error(why)); }, wait);
+      waiting = {
         done: (token) => { clearTimeout(waiting.timer); done(token); },
         failed: (err) => { clearTimeout(waiting.timer); failed(err); },
-        timer: setTimeout(() => { if (this.waiting === waiting) this.waiting = null; failed(new Error('unreached')); }, this.wait)
+        timer: giveUp('unreached', this.wait)
       };
       this.waiting = waiting;
     });
-    this.#render().then((api) => { api.reset(this.widget); api.execute(this.container); }, (err) => { this.waiting?.failed(err); this.waiting = null; });
+    this.#render().then((api) => {
+      if (this.waiting === waiting) {
+        clearTimeout(waiting.timer);
+        waiting.timer = giveUp('check', this.slow);
+      }
+      api.reset(this.widget);
+      api.execute(this.container);
+    }, (err) => { this.waiting?.failed(err); this.waiting = null; });
     const asked = this.asked;
     asked.finally(() => { if (this.asked === asked) this.asked = null; }).catch(() => {});
     return asked;
@@ -275,7 +302,7 @@ export async function throughDoor(send, { check = null, kept = false } = {}) {
 /** What GET /account says: { signedIn, email, via, called, emails, left, most, period, back }, or null where it could not be asked. */
 export async function accountNow(ask = globalThis.fetch) {
   try {
-    const res = await ask('/account', { cache: 'no-store' });
+    const res = await ask('/account', { cache: 'no-store', headers: placeHeaders() });   // what more costs is said for where they are
     return res.ok ? await res.json() : null;
   } catch {
     return null;
@@ -325,6 +352,8 @@ export function startDoor() {
   const $ = (id) => document.getElementById(id);
   const says = $('account-says');
   const emailForm = $('account-email'), address = $('account-address'), numberForm = $('account-number'), digits = $('account-digits');
+  // what is wrong with an address or a number, beside the box it is typed in: over the whole panel, it was not seen (fresh eyes, 23 Dec 2026)
+  const addressSays = $('account-address-says'), digitsSays = $('account-digits-says');
   const linkButton = $('account-link'), news = $('account-news'), title = $('account-title');
   const openers = [...document.querySelectorAll('[data-open="account"]')];
   const companies = Object.keys(COMPANIES).map((name) => ({ name, button: $(`account-${name}`) })).filter(({ button }) => button);
@@ -336,7 +365,7 @@ export function startDoor() {
   // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
-  let sentTo = null, code = null;
+  let sentTo = null, code = null, questioned = null;
   // a sign-in under way in this tab (SIGN_IN_KEPT), as it stands: null where there is none, or it is older than its email's half hour
   const waiting = () => {
     try {
@@ -388,10 +417,14 @@ export function startDoor() {
   // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
-    if (here?.none) root.dataset.left = 'none'; else delete root.dataset.left;
+    markLeft(root, here);
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
+  // back from paying, at the box they wanted more reels from (Till.handle): said there, where there is a till
+  if (dialog.dataset.till !== undefined && location.pathname === '/' && /^#paid=/.test(location.hash)) import('./till.js').then(({ paidNow }) => { $('mynotes-says').textContent = paidNow(); });
+  // another country chosen: what more costs is said for there
+  addEventListener('place', () => { if (root.dataset.account === 'in') asked(); });
   // back from a company, signed in there: said to the page, as signing in here is (signedIn), for what it was in the middle of
   const before = seen();
   const first = look();
@@ -411,6 +444,7 @@ export function startDoor() {
     // which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number to type, or a
     // link to use; or signed in ('in'), when the panel goes
     step = state;
+    addressSays.textContent = digitsSays.textContent = '';
     for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
@@ -495,17 +529,26 @@ export function startDoor() {
   emailForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const button = emailForm.querySelector('button[type="submit"]');
+    const words = button.textContent;
     button.disabled = true;
-    says.textContent = '';
+    button.textContent = 'Sending';
+    addressSays.textContent = '';
+    // an address asked about ("Did you mean gmail.com?") and sent again as it was is what they meant
+    const given = () => ({ email: address.value, ...(questioned === address.value ? { sure: true } : {}), ...more() });
     try {
       let token = await emailCheck.token();
-      let sent = await post('/account/email', { email: address.value, check: token, ...more() });
+      let sent = await post('/account/email', { ...given(), check: token });
       if (sent.status === 403 && sent.answer.check) {
         token = await emailCheck.token({ fresh: true });
-        sent = await post('/account/email', { email: address.value, check: token, ...more() });
+        sent = await post('/account/email', { ...given(), check: token });
       }
       // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
-      if (!sent.ok && !sent.answer.sent) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
+      if (!sent.ok && !sent.answer.sent) {
+        addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
+        questioned = sent.answer.meant ? address.value : null;
+        if (sent.answer.meant) address.focus();
+        return;
+      }
       sentTo = sent.answer.to || address.value;
       keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, ...more() });
       says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
@@ -513,9 +556,10 @@ export function startDoor() {
       digits.value = '';
       digits.focus();
     } catch (err) {
-      says.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
+      addressSays.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
     } finally {
       button.disabled = false;
+      button.textContent = words;
     }
   });
   $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
@@ -536,11 +580,12 @@ export function startDoor() {
   };
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    digitsSays.textContent = '';
     const done = await signIn(numberButton, { email: sentTo, number: digits.value, ...more() });
     if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn();
-    else if (!done) says.textContent = lostSays();
-    else if (!(await inAlready())) says.textContent = done.answer.error || ROBOT_SAYS.unreached;
+    else if (!done) digitsSays.textContent = lostSays();
+    else if (!(await inAlready())) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
   linkButton.addEventListener('click', async () => {
     const done = await signIn(linkButton, { code, ...more() });
@@ -615,7 +660,10 @@ export function startDoor() {
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
      * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both.
      */
-    signUp(why = '', { from: opener = null, said = panelSays(why, offer) } = {}) { if (!resume(opener)) open({ said, opener }); },
+    signUp(why = '', { from: opener = null, said = panelSays(why, offer) } = {}) {
+      if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
+      if (!resume(opener)) open({ said, opener });
+    },
     /** Opens the panel for somebody signed in to prove the address a company gave but has not checked (Door.#prove, service/door.mjs), or says why not. */
     async prove({ from: opener = null } = {}) {
       const done = await post('/account/prove').catch(() => null);

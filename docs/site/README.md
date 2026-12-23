@@ -143,16 +143,16 @@ any other app (an installable web app). Three things make it one:
   own recordings that has been played. With a connection everything still comes from the
   service, as fresh as ever, so a change to the site shows on the next visit: a kept copy
   is only for when there is no connection, when the service is in trouble, or when it has
-  not answered in four seconds. Scripts and styles are the exception to the four seconds:
-  their addresses carry no version, so a kept one may be from any earlier release, and a
-  page given some old and some new stops working. They are waited for however slow the
-  line, and come from the kept copies only with no connection, or for a page that was
-  itself shown from its kept copy, so a page always runs one version of the site. For the
-  same reason the service has a browser check every page, script and styles with it each
-  time (`no-cache`, answered "you have it" while unchanged; `service/static.mjs`), and the
-  worker asks for them past the browser's own copy: kept for an hour, a visitor back within
-  the hour of a deploy got the new page with the old scripts, and the new Your country key
-  did nothing when pressed (16 Dec 2026). A page
+  not answered in four seconds. Scripts and styles
+  have their version in their address, `/v/<version>/site/js/main.js` (`codeVersion` in `service/static.mjs`, one for all of them
+  together), so they are kept for good, a kept one is the very one a page asks for, and no page is ever given another
+  version's. Named the same from one version to the next, they failed twice: the new page ran an old script from the
+  browser's own copy, and the new Your country key did nothing when pressed (16 Dec 2026); and it ran the kept one, given
+  where the new could not be fetched that moment, and the new Sign in button did nothing (23 Dec 2026). The worker keeps the last
+  three versions, and any that a kept reel runs. The first script of a page, `boot.js`, loads the page anew, once, where the page is
+  from before pages said their version, where its version is gone, or where its scripts or styles did not come. So name a script
+  or styles in a page by its plain address, as ever (`ofVersion` puts the version in), and in a script by where it stands beside
+  it (`./door.js`), never from the root. A page
   never kept is answered with `/offline`. It never
   keeps what the service says not to (`no-store`, as a made reel's page is), and leaves
   `/mcp`, `/try` and video alone. Change how it keeps things, and change the number at the
@@ -8735,6 +8735,22 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 421
 
+- **The account's page begins with the plan, and the way to more.** With paying switched on, the only way to it was a small white key, See the
+  plans, in the first of four cards, with no price by it: somebody signed in for the first time looked for it and could not find it. Now the
+  first thing under Your account is a band of night: how many reels are left, when more come, what more costs,
+  and one gold key, Get more reels. It is the only gold key in the page itself.
+- **Nobody who pays is sold to.** The same band says what they have, when the next reels come and for how much, with Card and receipts,
+  Change plan and Stop paying beside each other.
+- **With paying switched off there is no price and no such key**, only how many are left and when more come. The price is never written in the
+  page: it comes with the account, from the plans as they are set, in the money of where they are.
+- **Three cards, not four**, as what is left and Your plan are one thing: side by side on a laptop, and the last fills its row on a tablet.
+
+| The account page of somebody with 2 free reels left: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Your account, 2 reels left this month, 3 more on 1 January, and four cards, the first Your plan with a small white key, See the plans. Now: a dark band first, with 2 free reels left this month, 3 more on 1 January, Get 10 a month for £1 (the plans of a made-up shop), Stop any time, in one press, a gold key, Get more reels, and a heap of six smiling Reelies; then three cards, Emails, Your reels and Signed in.](log/v421-account-page.jpg) |
+
+### Version 422
+
 - **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or
   safety, in the place of the line that says what a reel is: who to ring, and "Nobody has checked this reel
   yet." It is there from the first second of the wait. Once the reel's facts are known to stand, the second line
@@ -8751,10 +8767,10 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | Before and after on a phone. The stand-in's reels are of tea and the sky whatever is asked. |
 | --- |
-| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v421-who-to-ring-phone.jpg) |
+| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v422-who-to-ring-phone.jpg) |
 
 | Before and after on a laptop. |
 | --- |
-| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v421-who-to-ring-laptop.jpg) |
+| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v422-who-to-ring-laptop.jpg) |
 
 The pictures were taken before Versions 417 and 419 moved the buttons under a reel; nothing else in them has changed.

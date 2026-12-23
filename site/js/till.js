@@ -44,7 +44,7 @@ export function paySays(pay, { now = Date.now(), zone = undefined } = {}) {
   if (pay.state === 'ends') return `You have stopped. No more will be taken. What you paid for lasts until ${day}.`;
   if (pay.state === 'over') return `You have stopped. No more will be taken.${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
   if (pay.state === 'late') return `Your card did not pay this month's ${pay.price}.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
-  return `${pay.name}: ${pay.price} a month. ${pay.until > now ? `Next payment on ${day}.` : "This month's payment is on its way."}`;
+  return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
 }
 
 /** What a plan with an ending of its payer's own gives besides its reels (Door.ownOf). */
@@ -66,7 +66,7 @@ export function factsOf(plan, pay = null, { now = Date.now(), zone = undefined }
 const tillNow = () => fetch('/account/plans', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null), () => null);
 
 /** What came of a visit to Stripe's page (#paid=, Till.handle), taken out of the address: '' for none. */
-function paidNow() {
+export function paidNow() {
   const paid = new URLSearchParams(location.hash.slice(1)).get('paid') ?? '';
   if (!Object.hasOwn(PAID_SAYS, paid)) return '';
   history.replaceState(null, '', location.pathname + location.search);
@@ -113,7 +113,7 @@ function tillKeys(area, says, stale = () => {}) {
 
 /** Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(), closing() }: asks how it stands, and what closing the account ends of it ('' for nothing). */
 export function startPlan() {
-  const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says'), free = [...$('you-plan').childNodes];
+  const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') }, press = tillKeys(area, says);
   let shown = null;
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
@@ -121,11 +121,11 @@ export function startPlan() {
 
   const paint = (now) => {
     shown = now;
-    const { pay = null } = now, line = $('you-plan'), said = paySays(pay), first = said.indexOf('. ') + 1;
-    if (pay?.state === 'on') line.replaceChildren(Object.assign(document.createElement('strong'), { textContent: said.slice(0, first) }), said.slice(first));   // the plan and its price stand out
-    else if (pay) line.textContent = paySays(pay);
-    else line.replaceChildren(...free);   // as the page itself had it
-    $('till-plans').hidden = Boolean(pay) && (pay.state === 'late' || !now.plans.length);
+    const { pay = null } = now;
+    $('you-plan').textContent = paySays(pay);
+    $('you-plan').hidden = !pay;
+    $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
+    $('till-plans').hidden = !pay || pay.state === 'late' || !now.plans.length;
     keys.card.hidden = !pay;
     keys.card.textContent = pay?.state === 'late' ? 'Change card' : 'Card and receipts';
     keys.card.classList.toggle('btn-gold', pay?.state === 'late');   // the one thing to press, then
@@ -137,6 +137,7 @@ export function startPlan() {
   keys.card.addEventListener('click', () => press('card', {}, (answer) => location.assign(answer.go)));
   for (const [what, then] of [['stop', 'keep'], ['keep', 'stop']]) keys[what].addEventListener('click', () => press(what, {}, (now) => { paint(now); keys[then].focus(); }));
   says.textContent = paidNow();
+  $('you-offer').hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
   return {
     show: () => tillNow().then((now) => { if (now?.signedIn) paint(now); }).finally(() => { delete document.documentElement.dataset.paying; }),   // boot.js
     closing: () => (shown?.pay ? CLOSING_SAYS : '')
@@ -224,7 +225,7 @@ export function startPlans(door) {
     choose(plan ?? null);
     (plan ? $('till-says') : says).textContent = answer.error;
   });
-  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => location.assign(answer.go ?? '/you#paid=yes')));
+  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => location.assign(answer.go ?? '/#paid=yes')));
   change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
   $('till-back').addEventListener('click', () => choose(null));
   const back = paidNow();

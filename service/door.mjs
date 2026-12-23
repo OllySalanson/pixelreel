@@ -12,7 +12,7 @@
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
-import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, EMAIL_SAYS, emailOf, mailable, MailBudget, noMoreToday, periodOf, Sessions, SignIns } from './accounts.mjs';
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, noMoreToday, periodOf, Sessions, SignIns } from './accounts.mjs';
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
@@ -174,9 +174,12 @@ export class Door {
     return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.till ? { till: this.till.page } : {}) };
   }
 
-  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which). */
+  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`). */
   allowanceOf(account) {
-    if (this.till && this.accounts.paid(account)) return { most: this.till.reelsOf(account), period: 'paid', until: account.pay.until, from: account.pay.from };
+    if (this.till && this.accounts.paid(account)) {
+      const { until, from, state } = account.pay, free = this.settings.plans.free?.most;
+      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
+    }
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
 
@@ -417,7 +420,7 @@ export class Door {
    * the same for each other company (ways.mjs). True if `path` was one of them.
    */
   async handle(req, res, path, { caller }) {
-    if (!/^\/account(\/|$)/.test(path)) return false;
+    if (!/^\/account(\/|$)/.test(path) || path === '/account/delete') return false;   // a page of words, as any other (DOOR_PAGES, site.mjs)
     try {
       await this.#route(req, res, path, caller);
     } catch (err) {
@@ -433,8 +436,9 @@ export class Door {
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
+      const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
-        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance) } : {}) }
+        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }
@@ -547,8 +551,11 @@ export class Door {
   async #email(res, body, caller) {
     const checked = await this.robot(body.check, { address: caller, action: 'email' });
     if (!checked.ok) { json(res, 403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true }); return; }
+    const meant = meantBy(String(body.email ?? '').trim().toLowerCase().split('@')[1] ?? '');
     let email;
     try {
+      // a slip in a mail company's name is asked about; sent again just as it was (`sure`), it is that, if email can reach it
+      if (meant && body.sure !== true) throw new AccountError(didYouMean(meant));
       email = emailOf(body.email);
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
@@ -584,6 +591,7 @@ export class Door {
       if (!(err instanceof AccountError)) throw err;
       // sent a moment ago: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
       // while the visitor read the email had nowhere to type it, and asking again only said to wait)
+      if (meant && [didYouMean(meant), EMAIL_SAYS.throwaway, EMAIL_SAYS.nowhere].includes(err.message)) { json(res, 422, { error: didYouMean(meant), meant }); return; }
       json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}) });
       return;
     }

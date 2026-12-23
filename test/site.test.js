@@ -6,7 +6,7 @@ import { textArt } from '../scripts/site-art.mjs';
 import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
-import { staticFile } from '../service/static.mjs';
+import { codeVersion, staticFile } from '../service/static.mjs';
 import { hopHeight, lookAt, REELIE, ROOM as ROOM_ROUND, SAYINGS, SCENES, SKY } from '../site/js/landscape.js';
 import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
@@ -28,7 +28,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
-import { unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, takePictures, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -103,7 +103,7 @@ describe('putting a page together', () => {
   it('asks for every script at once, and the first reel with them', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
-    for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="${path}">`), path);
+    for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="/v/${codeVersion()}${path}">`), path);
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
@@ -453,12 +453,17 @@ describe('the site\'s own pictures', () => {
     assert.match(css, /\n@supports \(width: round\(down, 100%, 1px\)\) \{\n {2}\.cinema::before, \.cinema::after \{ left: round\(down, \(100% - round\(down, 100%, calc\(var\(--u\) \* 10\)\)\) \/ 2, 1px\); right: auto; width: round\(down, 100%, calc\(var\(--u\) \* 10\)\); \}\n\}/);
   });
 
+  it('leaves no sky without its picture, on a screen, for somebody signed in either', () => {
+    const [screen] = readFileSync(root('site/css/site.css'), 'utf8').split('@media print');
+    for (const [rule, which] of screen.matchAll(/([^{}]*)\{[^{}]*display: none[^{}]*\}/g)) assert.doesNotMatch(which, /\.scene\b/, rule.trim());
+  });
+
   it('keeps the stars clear of the players over a sky, and its dawn below the words alone', () => {
     // round 50: a star just over the home page's player, and two dim through its shadow, looked like specks of dust,
     // and so did stars a few pixels from the frame round the player and My notes on a phone, and round the examples'
     // posters, between their frames and the screen's edge (round P1 on a phone)
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
-    assert.match(scenery, /\nexport const FRAMED = '\.reel, \.mynotes, \.poster';/);
+    assert.match(scenery, /\nexport const FRAMED = '\.reel, \.mynotes, \.poster, \.starter, \.next-reel, \.used-now';/);
     assert.match(scenery, /scene\.words = quietZones\(scene, box, '\[data-quiet\]'\);\n {4}scene\.quiet = \[\.\.\.scene\.words, \.\.\.quietZones\(scene, box, FRAMED\)\];/);
     assert.match(scenery, /\.filter\(\(r\) => r\.width && r\.height\)/, 'and nothing hidden, which would leave a plain patch where the page\'s top left is');
     // the hero's sky glows below its words: a player lower down than them leaves it as it was
@@ -497,6 +502,15 @@ describe('the site\'s own pictures', () => {
     const open = draw('sky', 420, 160, { day: true, quiet: [], words: [] });
     assert.ok(colours(open).has('#ffd84d'), 'a sun');
     assert.ok(open.filter((r) => r.c === '#ffffff').length >= 8, 'clouds');
+    // beside a member's box, with little sky left, on a laptop and on a phone: some still, none a sliver at the edge, none on another
+    for (const [w, h, words, framed] of [[320, 174, [[3, -3, 167, 30]], [[5, 15, 163, 113], [164, -2, 83, 66], [232, -2, 83, 66], [164, 49, 83, 70], [232, 49, 83, 70]]], [98, 195, [[-5, -5, 107, 26]], [[-4, 6, 105, 61], [-4, 54, 60, 54], [41, 54, 60, 54], [-4, 92, 60, 55], [41, 92, 60, 55]]]]) {
+      const feet = draw('hero', w, h, { day: true, still: true, quiet: [...words, ...framed], words }).filter((r) => r.c === '#ffffff' && r.h === 3).filter((r, i) => i % 3 === 0);   // the foot of each, drawn first
+      assert.ok(feet.length, `a cloud at ${w}`);
+      for (const [i, one] of feet.entries()) {
+        assert.ok(Math.min(w, one.x + one.w) - Math.max(0, one.x) >= one.w / 2, 'half of it at least');
+        assert.ok(feet.slice(i + 1).every((two) => one.x + one.w < two.x || two.x + two.w < one.x || Math.abs(one.y - two.y) >= 6), 'clear of the rest');
+      }
+    }
     assert.ok(colours(draw('hero', 420, 234, { day: true })).has('#c4543c'), 'a cottage with a red roof');
     // without `day`, the night as it was: the hero's dawn and dark hills, and the cinema's stars round a reel
     assert.ok(colours(draw('hero', 420, 234, {})).has('#0b1220') && colours(draw('hero', 420, 234, {})).has('#25385f'));
@@ -1187,7 +1201,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
@@ -1324,7 +1338,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(kept, /get lines\(\) \{ return \[\.\.\.this\.words\.children\]\.filter\(\(p\) => !p\.hasAttribute\('data-hush'\) && !p\.hasAttribute\('data-wait'\)\); \}/, 'never a line of the reel\'s: the one still being recorded is still the last');
     assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s\) => \(all \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
+    assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s, i\) => \(all \|\| this\.unsaid\.has\(i\) \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
     assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited, end: endOf\(play, maker\) \}\)\);/);
     for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
   });
@@ -2997,7 +3011,7 @@ describe('before the page is drawn', () => {
       }
     };
     const page = {
-      watchers: [], heard: {}, html: { dataset: { ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
+      watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
@@ -3018,9 +3032,42 @@ describe('before the page is drawn', () => {
       fonts: { addEventListener: (name, run) => { page.heard[name] = run; }, ...(letters ? { load: (face) => (letters.asked.push(face), letters.here) } : {}) }
     };
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
+    delete page.html.dataset.code;   // the service's, not boot.js's
     page.watchers[0].run();   // the page has been read as far as the bar
     return { bar, page };
   };
+
+  it('loads anew, once, a page kept from another version than its scripts, and never one that is as it should be', () => {
+    // on 23 Dec 2026 a page and the script of another release ran together, and its Sign in button did nothing when pressed
+    const opens = ({ code, gone = false, kept = {}, online = true, forgets = false, then = () => {} } = {}) => {
+      const heard = {}, page = { loads: 0, html: { dataset: code ? { code } : {}, style: { setProperty() {} } } };
+      Object.assign(page, {
+        location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online },
+        localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
+        sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
+        document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+      });
+      if (gone) page.pixelreelGone = true;
+      runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
+      then(heard);
+      return page.loads;
+    };
+    assert.equal(opens({ code: 'now' }), 0, 'as it should be');
+    const kept = {};
+    assert.equal(opens({ kept }), 1, 'a page from before pages said their version');
+    assert.equal(opens({ kept }), 0, 'still so, loaded anew: once is enough');
+    const lost = (target) => (heard) => heard.error({ target }), script = { localName: 'script', src: 'https://reels.example/v/abcdefghijkl/site/js/main.js' };
+    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 1, 'one whose script, or one it imports, did not come');
+    assert.equal(opens({ code: 'now', kept, then: lost(script) }), 0, 'still so: something keeps it back, and once is enough for each version');
+    assert.equal(opens({ code: 'now', then: lost({ localName: 'link', rel: 'stylesheet', href: 'https://reels.example/v/abcdefghijkl/site/css/site.css' }) }), 1, 'or its styles');
+    assert.equal(opens({ code: 'now', then: (heard) => heard.unhandledrejection({ reason: new TypeError('Failed to fetch dynamically imported module: x') }) }), 1, 'or what it fetches as it opens');
+    for (const target of [{ localName: 'img', src: '/site/art/logo.png' }, { localName: 'script', src: 'https://elsewhere.example/count.js' }, null]) {
+      assert.equal(opens({ code: 'now', then: lost(target) }), 0, 'never for a picture, or a script that is not the site\'s');
+    }
+    assert.equal(opens({ code: 'before', gone: true }), 1, 'a page of a version that is gone');
+    assert.equal(opens({ online: false }), 0, 'never with no internet: there is no newer one to be had');
+    assert.equal(opens({ forgets: true }), 0, 'nor where it could go round for ever');
+  });
 
   it('says when the sound was left switched off, so a reel\'s Sound key and its words before Play are right from the first moment', () => {
     assert.equal(boot({ sound: 'off' }).page.html.dataset.sound, 'off');
@@ -3426,7 +3473,7 @@ describe('before the page is drawn', () => {
     assert.equal(making(1280, 800, bigger), '', 'but bigger, the steps there 14 pixels under its foot');
     assert.equal(making(390, 844), undefined, 'a phone');
     assert.equal(short(1366, 657), undefined, 'where one opened once made keeps the box beside it');
-    const opened = (reelstate) => /<html lang="en-GB"( data-opened="making")?>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reelstate, reeltitle: 'Tea' } }))?.[1] ?? 'not';
+    const opened = (reelstate) => /<html lang="en-GB" data-code="[\w-]{12}"( data-opened="making")?>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reelstate, reeltitle: 'Tea' } }))?.[1] ?? 'not';
     assert.deepEqual(['queued', 'writing', 'recording', 'ready', 'failed', ''].map(opened), [' data-opened="making"', ' data-opened="making"', ' data-opened="making"', 'not', 'not', 'not'], 'as the service says from the first');
     // and again when the window or the letters change
     const { page } = boot({ screen: { width: 1366, height: 800 } });
@@ -3469,7 +3516,7 @@ describe('before the page is drawn', () => {
     assert.match(others, /html\[data-short\] \.watch-in \{ --snug: 0px; --less: 0rem; \}/, 'nothing to give where its words are beside its picture');
     // a longer name, or a scene's, took a second line, and moved the page at up to 688 tall: names are on one line there in
     // smaller letters, or, too long for that, given the room of two from the first
-    const named = (reeltitle, reelstate = 'ready') => /<html lang="en-GB"([^>]*)>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate, reeltitle } }))[1];
+    const named = (reeltitle, reelstate = 'ready') => /<html lang="en-GB" data-code="[\w-]{12}"([^>]*)>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate, reeltitle } }))[1];
     assert.deepEqual(['Tea', 'Why your phone gets hot', 'Why we forget what we came in for', 'Why do songs get stuck in your head all day long?'].map((title) => named(title)), ['', '', '', ' data-named="long"']);
     assert.equal(named('Bees&#39; honey &amp; what&#39;s in it'), '', 'letters are counted, not how they are written in a page');
     assert.equal(named('Why do songs get stuck in your head all day long?', 'writing'), ' data-opened="making"', 'what it is called while it is made is not its name yet, and its page has more room than either');
@@ -4931,12 +4978,11 @@ describe("a reel's own QR code", () => {
   it('plays a made reel while Peter is still recording it, as the player in a chat does', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8'), kept = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\) && play\.clips/, 'it starts once the service says a player will not catch Peter up');
-    assert.match(watch, /player\.takeClips\(local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes');
-    assert.match(watch, /if \(started\) \{\s+player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
-    assert.equal(watch.match(/player\.takePictures\(play\.reel\)/g)?.length, 2, 'and with both, any picture put right since it was opened');
+    assert.match(watch, /player\.takeReel\(play\.reel, local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes, with the reel as it is by then (mended.test.js)');
+    assert.match(watch, /if \(started\) \{\s+player\.takeReel\(play\.reel, local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, unreached, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
@@ -5316,16 +5362,6 @@ describe('the words for Claude', () => {
     assert.match(ready, /nothingToPlay\(CANNOT_PLAY\.sign, CANNOT_PLAY\.words\);\n {6}return;/, 'and the page stops asking');
     assert.ok(watch.indexOf("!readable(play.reel)") < watch.indexOf('else begin(play, false);'), 'before the player is given it');
     assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\)/, 'nor begun early');
-  });
-
-  it('takes a picture put right since a reel was opened for every scene but the one being shown, and nothing from a reel that is not the same', () => {
-    const reel = (...texts) => ({ format: 'pixelreel/1', title: 'Tea', scenes: texts.map((text) => ({ title: 'Tea', caption: 'Tea.', say: 'Tea.', picture: { type: 'big', text } })) });
-    const { scenes } = showOf('tea', reel('A', 'B', 'C'), null).reel, was = scenes.map((scene) => scene.draw);
-    const kept = () => scenes.map((scene, i) => scene.draw === was[i]);
-    for (const other of [null, { title: 'No scenes' }, reel('A', 'B')]) takePictures(scenes, other, [0]);
-    assert.deepEqual(kept(), [true, true, true]);
-    takePictures(scenes, reel('A', 'B', 'D'), [1, undefined]);
-    assert.deepEqual(kept(), [false, true, false], 'the scene being shown keeps its own');
   });
 
   it('gets a reel ready to play from its data and its recordings', () => {

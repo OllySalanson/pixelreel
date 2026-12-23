@@ -5,7 +5,7 @@ import { createKit } from '../src/kit.js';
 import { LEGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
-import { AIR, countSays, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { AIR, countSays, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
 import { readPictures } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -161,20 +161,18 @@ describe('the stage', () => {
   });
 
   it('leaves a sky\'s own moon or sun out when the reel brings one, whichever of the bank\'s it is, so there are never two', () => {
-    // what the sky draws of its own: the night's moon, the bedroom window's and the day's sun, by where each is
+    // what the sky draws of its own: the night's moon, the bedroom window's and the day's sun, by a pixel of it and one of the sky beside it
+    const SEEN = { night: [[278, 26], [300, 26]], bedroom: [[71, 28], [90, 28]], outside: [[284, 30], [305, 30]] };
     const own = (place, things, moves = [{ do: 'glow', on: 'h', at: 0.5 }]) => {
-      const px = createKit(fakeContext()), { moon, circle } = px;
-      let drawn = 0;
-      px.moon = (...at) => { drawn++; return moon.apply(px, at); };
-      px.circle = (c, x, y, r) => { if ((place === 'outside' && x === 284 && y === 26) || (place === 'bedroom' && x === 76 && y === 26)) drawn++; return circle.apply(px, [c, x, y, r]); };
       const drawings = Object.fromEntries(things.filter((th) => bank.has(th.is)).map((th) => [th.is, bank.get(th.is)]));
-      px.picture(stage({ place, things: [{ id: 'h', is: 'house', spot: 'middle' }, ...things], moves }), 1, drawings);
-      return drawn;
+      const { w, cells, colours } = createKit(fakeContext()).cells((px) => px.picture(stage({ place, things: [{ id: 'h', is: 'house', spot: 'middle' }, ...things.map((th) => ({ ...th, label: undefined }))], moves }), 1, drawings));
+      const [it, sky] = SEEN[place].map(([x, y]) => [1, 3, 5].map((i) => parseInt(colours[cells[y * w + x]].slice(i, i + 2), 16)));
+      return Math.hypot(...it.map((v, i) => v - sky[i])) > 20 ? 1 : 0;
     };
-    const up = (is) => [{ id: 'm', is, spot: 'left', up: true, label: is }];
+    const up = (is, spot = 'left') => [{ id: 'm', is, spot, up: true, label: is }];
     for (const [place, body] of [['night', 'moon'], ['bedroom', 'moon'], ['outside', 'sun']]) {
       assert.equal(own(place, []), 1, `${place} has a ${body} of its own`);
-      for (const is of [...SKY[body].is, ...SKY[body].shows]) assert.equal(own(place, up(is)), 0, `${place} lets the reel's ${is} be the only ${body}`);
+      for (const is of [...SKY[body].is, ...SKY[body].shows]) assert.equal(own(place, up(is, place === 'bedroom' ? 'right' : 'left')), 0, `${place} lets the reel's ${is} be the only ${body}`);
     }
     // one that turns up part of the way through takes the sky's place from the start, so nothing jumps
     assert.equal(own('night', up('cloud'), [{ do: 'change', who: 'm', what: 'moon', at: 3 }]), 0);
@@ -314,29 +312,11 @@ describe('a reel\'s own drawings', () => {
     assert.deepEqual(problemsOf(raw), []);
     const g = fakeContext();
     reelFromData(raw).scenes[0].draw(6, createKit(g));
-    const whole = { x: PLACE_SIZE.x, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: PLACE_SIZE.scale };
-    const first = g.rects.findIndex((r) => r.w === whole.w), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
-    assert.deepEqual({ ...g.rects[first], c: null }, { ...whole, y: PLACE_SIZE.y, c: null }, 'each run of one colour along a row is one rectangle, from just off the top left corner');
+    const sky = { x: PLACE_SIZE.x, y: PLACE_SIZE.y, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: 49 * PLACE_SIZE.scale };
+    const first = g.rects.findIndex((r) => r.w === sky.w), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
+    assert.deepEqual({ ...g.rects[first], c: null }, { ...sky, c: null }, 'each plain stretch of it is one rectangle, from just off the top left corner');
     assert.ok(first < wings, 'behind the bee');
     assert.ok(!g.rects.some((r) => r.c === '#d8c49a'), 'and in place of the park, whose path is not drawn');
-  });
-
-  it('is drawn further off than what stands in it: paler, with no black outline, and the same place still', () => {
-    const colours = { a: '#ffffff', b: '#2040c0', s: '#9fd4f5' };
-    const room = (row) => ({ rows: Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 20 ? 's' : row).repeat(107).slice(0, PLACE_SIZE.cols)), colours });
-    const drawn = (row) => {
-      const g = fakeContext();
-      createKit(g).picture({ type: 'stage', place: 'here', things: [{ id: 'you', is: 'hero', spot: 'middle' }], moves: [] }, 5, { here: room(row), hero: { rows: ['kkk', 'kak', 'kkk'], colours } });
-      return { ...Object.fromEntries([...new Set(row)].map((ch) => [ch, g.rects.filter((r) => r.y === PLACE_SIZE.y + 40 * PLACE_SIZE.scale)[row.replace(/(.)\1+/g, '$1').indexOf(ch)].c])), sky: g.rects[0].c, all: g.rects.map((r) => r.c) };
-    };
-    const light = (c) => [0.3, 0.59, 0.11].reduce((n, by, i) => n + by * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0);
-    const quiet = drawn('kaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'), loud = drawn('kab');
-    assert.ok(light(quiet.k) > 45 && light(quiet.a) > light(quiet.b) + 80, 'its outline is no black one, and pale is pale still');
-    const [r, , b] = [1, 3, 5].map((i) => parseInt(quiet.b.slice(i, i + 2), 16));
-    assert.ok(b > r + 90, `blue is blue still: ${quiet.b}`);
-    assert.ok(light(loud.a) - light(loud.b) < light(quiet.a) - light(quiet.b), 'a room full of hard edges goes further off than a plain one');
-    assert.equal(quiet.sky, colours.s, 'and its sky, with nothing else in those rows, is as it was');
-    assert.ok(quiet.all.includes('#1a1a1a') && quiet.all.includes('#ffffff'), 'what stands in it is as bold as ever');
   });
 
   it('says what is wrong with a place: its size, a see-through pixel, too many, or standing it on a stage', () => {
@@ -417,18 +397,21 @@ describe('a stage label on its place', () => {
   const apart = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
   it('is in ink where the place is pale behind it, and cream where it is dark, where ink stands out at least twice as well', { skip: !realCanvas && 'needs @napi-rs/canvas (npm install)' }, () => {
-    const ink = lum(hex('#1a1a1a'));
+    const ink = lum(hex('#1a1a1a')), inks = [];
     for (const place of Object.keys(PLACES)) {
-      const c = realCanvas.createCanvas(320, 180), g = c.getContext('2d');
-      createKit(g).picture({ type: 'stage', place, things: [{ id: 'a', is: 'phone', spot: 'far-left' }], moves: [{ do: 'pulse', on: 'a' }] }, 5);
-      for (const [where, top, light] of [['ground', GROUND + 4, '#ebeac5'], ['air', AIR + 3, '#fdf6e3']]) {
+      const c = realCanvas.createCanvas(320, 180), g = c.getContext('2d'), said = fakeContext(), things = [{ id: 'a', is: 'phone', spot: 'far-left', label: 'Low' }, { id: 'b', is: 'cloud', spot: 'far-right', up: true, label: 'High' }];
+      createKit(g).picture({ type: 'stage', place, things: [], moves: [] }, 5);
+      createKit(said).picture({ type: 'stage', place, things, moves: [] }, 5);
+      for (const [where, label, top, light] of [['on the ground', 'Low', GROUND + 4, '#ebeac5'], ['in the air', 'High', AIR + 3, '#fdf6e3']]) {
         const behind = [];   // the middle lightness of the rows a label is written on, right across
         for (let x = 0; x < 320; x += 2) for (let y = top; y < top + 10; y += 2) behind.push(lum(g.getImageData(x, y, 1, 1).data));
         behind.sort((a, b) => a - b);
         const mid = behind[behind.length >> 1], inInk = apart(mid, ink) >= 2 * apart(mid, lum(hex(light)));
-        assert.equal(PALE_BEHIND[where].has(place), inInk, `a label ${where === 'air' ? 'in the air' : 'on the ground'} in the ${place} reads ${inInk ? 'better in ink' : 'as well in cream'}`);
+        assert.equal(said.texts.filter((t) => t.str === label).at(-1).c, inInk ? '#1a1a1a' : light, `a label ${where} in the ${place} reads ${inInk ? 'better in ink' : 'as well in cream'}`);
+        inks.push(inInk);
       }
     }
+    assert.ok(inks.includes(true) && inks.includes(false), 'some are pale and some are dark');
   });
 
   it('is in ink or cream on a place the reel brings by the same measure, read from its own pixels', () => {
@@ -707,11 +690,10 @@ describe('what happens on a stage: the events', () => {
   it('turns round on the way left only what has a front, and never a digit, a sign or money', () => {
     // reels-judged F7, 23 Dec 2026: "bring down the last digit", and a 2 from the bank slid across back to front, then flipped
     const pictures = Object.fromEntries(['number-two', 'sheep', 'letter-e'].map((name) => [name, { rows: bank.get(name).rows, ...(bank.get(name).colours ? { colours: bank.get(name).colours } : {}) }]));
-    const tree = { id: 'tree', is: 'tree', spot: 'far-left' };
     // what is drawn of the thing itself at time t, wherever it is by then
     const shape = (thing, moves, t) => {
-      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length > 1 ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
-      const without = new Set(drawnBy([tree]).map((r) => JSON.stringify(r))), its = drawnBy([tree, thing]).filter((r) => !without.has(JSON.stringify(r)));
+      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
+      const without = new Set(drawnBy([]).map((r) => JSON.stringify(r))), its = drawnBy([thing]).filter((r) => !without.has(JSON.stringify(r)));
       const x = Math.min(...its.map((r) => r.x)), y = Math.min(...its.map((r) => r.y));
       return JSON.stringify(its.map((r) => ({ ...r, x: r.x - x, y: r.y - y })));
     };
