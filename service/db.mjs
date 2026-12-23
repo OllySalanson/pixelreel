@@ -1,6 +1,6 @@
 // The front door's small database (door.mjs): the accounts, the sign-in links waiting to be used, and each day's
-// figures (what was spent, how many emails went). Live, it is Google's Firestore, the default database in
-// europe-west1, which is free at this size (50,000 reads and 20,000 writes a day), read and written through its
+// figures (what was spent, how many emails went). Live, it is Google's Firestore, a database of Pixel Reel's own in
+// europe-west1 (`pixelreel`), which costs pennies at this size, read and written through its
 // web address with the token the server is given by Google (FirestoreDb); on this machine and in the tests, a
 // stand-in kept in memory (MemoryDb). Both do the same five things:
 //   get(doc)                        { data, version } or null
@@ -166,12 +166,13 @@ export function metadataToken(fetch = globalThis.fetch, now = () => Date.now()) 
 
 /**
  * Google's Firestore, through its web address (firestore.googleapis.com): `project` is the Google project
- * (pixelreel-515501), `database` the one in it, (default) unless named, as only the default one has the free amount.
+ * (pixelreel-515501), `database` the one in it: Pixel Reel's own, never the project's default one, which anything else in the
+ * project may use, and people's email addresses are in this one (23 Dec 2026).
  * `token()` gives what to sign each request with (metadataToken, on Cloud Run). `host` is another address for the
  * same, such as Firestore's emulator on this machine (http://localhost:8080), which takes any token.
  */
 export class FirestoreDb {
-  constructor({ project, database = '(default)', token, host = 'https://firestore.googleapis.com', fetch = globalThis.fetch, timeout = 8000 }) {
+  constructor({ project, database = 'pixelreel', token, host = 'https://firestore.googleapis.com', fetch = globalThis.fetch, timeout = 8000 }) {
     if (!/^[a-z][a-z0-9-]{4,61}[a-z0-9]$/.test(String(project ?? ''))) throw new Error(`"${project}" is not a Google project's id`);
     Object.assign(this, { project, database, token, host: host.replace(/\/$/, ''), fetch, timeout });
     this.root = `projects/${project}/databases/${database}/documents`;

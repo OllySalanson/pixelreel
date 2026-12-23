@@ -6,14 +6,14 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 /** The list prices, US dollars for a million tokens in and out: Claude's, and Muse Ember's at OpenRouter (for one that broke off: its bill says otherwise). */
-export const PRICES = { 'meta/muse-ember-1.1': [0.07, 0.35], 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5], 'claude-fable-5-2': [8, 40] };
+export const PRICES = { 'meta/muse-ember-1.1': [0.07, 0.35], 'claude-sonnet-5-6': [2, 10], 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5], 'claude-fable-5-2': [8, 40] };
 
 /**
  * What a token the API kept to hand costs to read back, beside a token read afresh, on each model
- * (a fortieth on Claude Fable 5.2, a twentieth on Claude Sonnet 5.5 and Claude Opus 5.5, a tenth
+ * (a fortieth on Claude Fable 5.2, a twentieth on Claude Sonnet 5.6 and 5.5 and Claude Opus 5.5, a tenth
  * elsewhere), and to keep: a quarter more for five minutes, twice for an hour (cached.mjs).
  */
-export const READ_BACK = { 'claude-fable-5-2': 0.025, 'claude-sonnet-5-5': 0.05, 'claude-opus-5-5': 0.05 };
+export const READ_BACK = { 'claude-fable-5-2': 0.025, 'claude-sonnet-5-6': 0.05, 'claude-sonnet-5-5': 0.05, 'claude-opus-5-5': 0.05 };
 export const KEEP = { minutes: 1.25, hour: 2 };
 
 /**

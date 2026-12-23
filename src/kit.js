@@ -1,6 +1,6 @@
 // The pixel kit: the drawing helpers every scene's draw(t, px) receives.
 // Scenes draw on a 320x180 grid of logical pixels; the player scales it up crisply.
-import { PALETTE as SPRITE_PALETTE } from './palette.js';
+import { BAYER, PALETTE as SPRITE_PALETTE } from './palette.js';
 import { drawPicture } from './pictures.js';
 import { transitionFrame } from './transitions.js';
 
@@ -37,8 +37,6 @@ export function rand(n) {
 
 const mod = (a, n) => ((a % n) + n) % n;
 const CONFETTI = ['#ffcc4d', '#55d6be', '#d63a3a', '#8e5bd6', '#ff8c2a', '#fdf6e3', '#3fa34d'];
-// thresholds of a 4x4 ordered dither, for px.dither()
-const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 
 /**
  * @param {CanvasRenderingContext2D} g   a context already scaled so 1 unit = 1 logical pixel
