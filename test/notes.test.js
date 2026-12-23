@@ -436,8 +436,8 @@ describe('the box', () => {
     const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const make = sitePage('home', 'https://reels.example');
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
-    // the place for the robot check, and the key to sign in with Google, are there only where the front door is on (door.mjs)
-    const door = ['mynotes-check', 'account-google'], on = { sitekey: '1x00000000000000000000AA', google: true };
+    // the place for the robot check is there only where the front door is on (door.mjs)
+    const door = ['mynotes-check'], on = { sitekey: '1x00000000000000000000AA', ways: ['google'] };
     const doorPage = sitePage('reel', 'https://reels.example', { door: on, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const doorMake = sitePage('home', 'https://reels.example', { door: on, values: { here: 'on' } });
     for (const id of lookedIn('watch.js')) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);

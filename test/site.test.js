@@ -21,6 +21,7 @@ import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, p
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
+import { ACCOUNT_SEEN } from '../site/js/door.js';
 import { speechHere, noteRequest } from '../site/js/notes.js';
 import { lineUpMeta } from '../site/js/posters.js';
 import { qrSvg } from '../site/js/qr.js';
@@ -2964,7 +2965,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null, door = null, account = null } = {}) => {
     const bar = {
       dataset: {},
       parentElement: { getBoundingClientRect: () => ({ height: Number(bar.dataset.tight ?? 0) < fitsFrom ? 116.5 : 72.25 }) },   // the whole bar, its own row or two
@@ -2974,8 +2975,8 @@ describe('before the page is drawn', () => {
       }
     };
     const page = {
-      watchers: [], heard: {}, html: { dataset: opened ? { opened } : {}, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
-      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : saved) },
+      watchers: [], heard: {}, html: { dataset: { ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
+      localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; },
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
@@ -3323,12 +3324,17 @@ describe('before the page is drawn', () => {
     const { bar, page } = boot({ fitsFrom: 2 });
     // round P9 on a phone: Roomy in Easier reading left Aa on a second row until the page was opened again; and the country's
     // name on its button (place.js) is only known once the scripts run, the first time
-    assert.deepEqual([...page.watchers[1].options.attributeFilter], ['data-font', 'data-size', 'data-space', 'data-place']);
+    assert.deepEqual([...page.watchers[1].options.attributeFilter], ['data-font', 'data-size', 'data-space', 'data-place', 'data-account'], 'and a sign-in or out, whose key says so in more letters or fewer');
     for (const again of [page.heard.resize, page.heard.loadingdone, page.watchers[1].run]) {
       bar.dataset.tight = '4';
       again();
       assert.equal(bar.dataset.tight, '2');
     }
+  });
+
+  it('shows somebody signed in here last so from the first moment, where the front door is on', () => {
+    const shown = (seen, door) => boot({ account: seen, door }).page.html.dataset.account;
+    assert.deepEqual([shown('in', 'key'), shown('out', 'key'), shown(null, 'key'), shown('in', null)], ['in', 'out', 'out', undefined]);
   });
 
   it('says when a computer\'s screen is too short for a reel\'s player one part under another, in the letters chosen', () => {
@@ -4907,23 +4913,22 @@ describe('the menu, where the bar has no room for its links', () => {
 
   // access hunt F1, 18 Dec 2026: the way to the account was in the menu alone, which a computer at 1280 or wider never shows,
   // so nobody signed in there could sign out or close their account, as the privacy page promises
-  it('has a way to the free account in sight at every width, where the front door is on: in the bar wherever Menu is not', () => {
-    const door = { sitekey: '1x00000000000000000000AA', google: false, signUp: true, free: { most: 5, period: 'month' } };
+  // and Sign in says so, in words, at every width (23 Dec 2026): it was a person with no words, and on a phone in the menu alone
+  it('has Sign in in the bar at every width, where the front door is on, in the country\'s place on a phone', () => {
+    const door = { sitekey: '1x00000000000000000000AA', ways: [], signUp: true, free: { most: 5, period: 'month' } };
     for (const name of pages.filter((one) => !one.startsWith('watch/'))) {   // a site reel's page is drawn by watchPage, with the same layout
       const page = sitePage(name, 'https://reels.example', { ...(name === 'reel' ? forReel : {}), door, values: { ...(name === 'reel' ? forReel.values : {}), here: 'on' } });
       const bar = /<header class="top">[\s\S]*?<\/header>/.exec(page)[0];
-      assert.match(bar, /<button class="top-account" type="button" data-open="account" aria-haspopup="dialog" title="Free account"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in"><svg class="px"[^>]*>.*?<\/svg><\/span><span class="sr-only account-out">Free account<\/span><span class="sr-only account-in">Free account: signed in<\/span><\/button>\n {2}<\/div>\n<\/header>/, `${name}: last in the bar, beside the country`);
+      assert.match(bar, /<button class="top-account" type="button" data-open="account" aria-haspopup="dialog"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in"><svg class="px"[^>]*>.*?<\/svg><\/span><span class="account-out">Sign in<\/span><span class="sr-only account-in">Your account: signed in<\/span><\/button>\n {2}<\/div>\n<\/header>/, `${name}: last in the bar, beside the country`);
       assert.match(menuOf(page), /data-open="account"/, `${name}: and in the menu`);
       assert.doesNotMatch(html[name], /data-open="account"/, `${name}: none where the door is off`);
     }
-    // it goes exactly where Menu comes, at each step boot.js takes and on a narrower screen, and never otherwise
-    const tight = (key) => new RegExp(`\\n\\.top-in:is\\((\\[data-tight="\\d"\\](?:, )?)+\\) \\.${key} \\{ display: ([a-z-]+); \\}`).exec(css);
-    assert.equal(tight('top-account')[0].replace(/\.top-account \{ display: none/, ''), tight('top-menu')[0].replace(/\.top-menu \{ display: inline-flex/, ''));
-    assert.match(css, /\n {2}\.top-nav \{ display: none; \}\n {2}\.top-menu \{ display: inline-flex; \}\n {2}\.top-account \{ display: none; \}/);
-    assert.equal([...css.matchAll(/\.top-account \{ display: none; \}/g)].length, 2, 'hidden nowhere else');
+    // hidden nowhere; and the country's key goes exactly where Menu, which has it too, comes, and only where the front door is on
+    assert.doesNotMatch(css, /\.top-account \{ display: none/);
+    const tight = (before, key) => new RegExp(`\\n${before}\\.top-in:is\\(((?:\\[data-tight="\\d"\\](?:, )?)+)\\) \\.${key} \\{ display: (none|inline-flex); \\}`).exec(css);
+    assert.deepEqual(tight(':root\\[data-door\\] ', 'top-place').slice(1), [tight('', 'top-menu')[1], 'none']);
     assert.match(css, /\n\.top-account \{ position: relative; display: inline-flex;/);
-    assert.match(css, /\n\.top-account \.account-tick \{ position: absolute;/, 'its tick on the person, so it is as wide signed in, and the bar still fits');
-    assert.match(css, /\n\[data-open="account"\]:not\(\[data-in\]\) \.account-in, \[data-open="account"\]\[data-in\] \.account-out \{ display: none; \}/, 'the tick, and Signed in, only once signed in');
+    assert.match(css, /\n:root:not\(\[data-account="in"\]\) \[data-open="account"\] \.account-in, :root\[data-account="in"\] \[data-open="account"\] \.account-out \{ display: none; \}/, 'Sign in, or once signed in the tick and Signed in, never both');
   });
 
   it('holds every link the bar has, and more, each with a picture and its words', () => {

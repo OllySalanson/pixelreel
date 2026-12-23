@@ -10,7 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
-import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { COMPANIES, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
@@ -1383,8 +1383,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     says.textContent = addedSays(fileKindOf(cameWith.type), cameWith.name);
     if (fileKindOf(cameWith.type) === 'picture') thumbOf(cameWith.file).then((thumb) => { if (clipped?.file === cameWith.file) { clipped.thumb = thumb; draw(); } });
   }
-  // Google's sign-in leaves the page: what is clipped on waits in this tab until it is back (awayKey)
-  document.getElementById('account-google')?.addEventListener('click', async (e) => {
+  // signing in with a company leaves the page: what is clipped on waits in this tab until it is back (awayKey)
+  for (const name of Object.keys(COMPANIES)) document.getElementById(`account-${name}`)?.addEventListener('click', async (e) => {
     const { href } = e.currentTarget;
     if (!clipped || e.ctrlKey || e.metaKey || e.shiftKey) return;   // opened in another tab, this one stays as it is
     e.preventDefault();

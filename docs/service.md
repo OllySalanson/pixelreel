@@ -2243,8 +2243,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    ran, or kept from last time: then once the page has loaded, as Cloudflare's script would hold its load back). With no
    signal at all (`navigator.onLine` false), or the service out of reach, every press of the box and the account panel says
    so (`unreached` in `site/js/mine.js`), never "try again in a minute" (phones hunt, 18 Dec 2026).
-2. **Who is asking:** a free account, or nobody in particular. Accounts have no passwords: Continue with Google
-   (`service/google.mjs`, the server's own sign-in with PKCE, asking Google for the email address only), or an emailed
+2. **Who is asking:** a free account, or nobody in particular. Accounts have no passwords: Continue with Google,
+   Facebook or Microsoft, each only where it is set up (below, "Signing in with a company"), or an emailed
    link with a six-figure number beside it (`SignIns` in `service/accounts.mjs`: 30 minutes, once, five wrong numbers and
    it is spent; every email of the last 30 minutes works until one is used, which spends them all, so a slow email
    asked for again still works when it comes; the link only shows a Sign in button, so a mail scanner opening it signs nobody in).
@@ -2253,7 +2253,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
    a sign-in under way for its half hour (`SIGN_IN_KEPT` in `site/js/door.js`, sessionStorage), so a phone that reloads the
    tab left for its mail app opens the panel on the number, or the link's Sign in, again, and "Sent already" asks for the
-   number too. Google's sign-in leaves the page, so a photo or document in the box waits in the tab too while its visitor
+   number too. A company's sign-in leaves the page, so a photo or document in the box waits in the tab too while its visitor
    is there, on their own device, and is back in the box, and out of the tab, as the page opens (`keepFileAway`, `fileBack`
    in `site/js/notes.js`). Where one could not be kept, Make it is not lit for the words that came back without it, and the
    first press says so again and spends nothing. Throwaway addresses
@@ -2311,13 +2311,17 @@ may use 60 of them (`MailBudget`). A connection may ask for 20 sign-in emails an
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
 line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
-have gone, or a connection's, the panel sends people to Google's button only where there is one, else to come back tomorrow (`noMoreToday`).
+have gone, or a connection's, the panel sends people to a company's button only where there is one, else to come back tomorrow (`noMoreToday`).
 
-**Signing in with a company** (`service/ways.mjs`, with Google's own part in `service/google.mjs`; Facebook and Microsoft
-are built and not yet on the page, 23 Dec 2026). Each is a trip to the company and back in a signed cookie, finished only in
+**Signing in with a company** (`service/ways.mjs`, with Google's own part in `service/google.mjs`; its button is on the panel
+only where its settings are, `Door.page`'s `ways`). Each is a trip to the company and back in a signed cookie, finished only in
 the browser that began it, within ten minutes, and the service swaps the code itself, so none of a company's scripts run
 here. Each is asked for the email address and nothing else. One that is down, slow or turned down lands back on the page they
-left, in plain words, with the other ways under them (`WayError`).
+left, in plain words, with the other ways under them (`WayError`; `#signed=<how>&by=<company>`, whose words are
+`SIGNED_SAYS` in `site/js/door.js`: turned down, it says only that they are not signed in, as somebody who changed their mind
+did nothing wrong). The panel (`companiesHtml` and `joiningHtml` in `service/joining.mjs`) has the companies first, then the
+email, then one unticked box for emails about new things, kept as the day it was ticked (`news`). Each company's button keeps
+its own name and mark, as their rules ask.
 
 One address is one account, whichever way its owner proves it is theirs, but only where it is proved. Google says so of every
 address (`email_verified`), and Microsoft of some (`xms_edov`, a claim its app registration must ask for: whoever runs a
@@ -2334,23 +2338,28 @@ Proving the address later (`Accounts.prove`) moves an `unchecked` account into t
 month counted there, so two ways in never make two allowances of one person who has proved both.
 
 When something cannot be reached, it fails safe without stopping every reel: an account that cannot be read is counted
-as somebody without one, and a Google sign-in that cannot be finished lands back on the box (`#signed=no`); the day's
+as somebody without one, and a company's sign-in that cannot be finished lands back on the page it left (`#signed=no`); the day's
 money that cannot be read is counted from nought against a quarter of the stop and the pot, and with what was last read
 today never past the whole of them (a stop that was reached stays reached), read again every 30 seconds,
 and what could not be added is added once it can; Cloudflare out of reach from the service asks the visitor to try again
 in a moment, and out of reach from the page (a filter that blocks it) still gives a kept reel, and offers the ready ones
 for a new reel (`ROBOT_SAYS.blocked`).
 
-The privacy page says what is new (Cloudflare, Google, Resend, the accounts, the counting on the device) only while it
+The privacy page says what is new (Cloudflare, each company somebody can sign in with, Resend, the accounts, the counting on the device) only while it
 is on (`privacyDoor` in `service/site.mjs`), and no page or reel says there are no accounts, or nothing to sign up for
 where somebody may be asked to (`doorWords`, and `doorReel`, which plays a copy of each such reel, `reels/*-door`), nor
 that it keeps no cookies or loads nothing from anywhere else (`quietOf`). The words are labels and buttons only, and none of them differs between
-British and American spelling, but for one line in the account panel (`account-says`, `site/js/door.js`): opened by
+British and American spelling, but for one line in the account panel (`account-says`, `site/js/door.js`): opened by its own key, it says what an account
+gives ("5 free reels every month."); opened by
 the box, it says why and what a free account gives ("Sign in to make more: 5 new reels a month, free.", the number
 always `PIXELREEL_REELS_PLAN_FREE` as set, `Door.page`), as on a phone the panel covers the box's own line; signed in,
 how many are left ("4 new reels left this month.", from `GET /account`). An account's full month says when more come,
 as a full day does (`periodEnds` in `site/js/given.js`). `node scripts/flow-stand.mjs` with `PIXELREEL_FLOW_DOOR=1` is the website with the door on,
-Cloudflare's test keys, a stand-in Google and the sign-in emails in its log, for walking it in a browser.
+Cloudflare's test keys, stand-ins for all three companies (each gives any address, or none, checked or not, or says no) and the sign-in emails in its log, for walking it in a browser.
+
+The way in is always in the bar, in words ("Sign in"), and once signed in a person with a tick, its name read aloud "Your
+account" (`ACCOUNT_KEYS` in `service/site.mjs`). `boot.js` sets which before the page is drawn (`data-account`), so nothing
+moves. On a phone it takes the place of the country's key, which is in the menu too (23 Dec 2026), and only where the door is on.
 
 **Claude's connector and the browser button keep their own doors.** The connector (`/mcp`) is Claude's: Claude writes
 its reels, so only their voice and pictures are paid for (about a third of a website reel), each caller may make 10 an
