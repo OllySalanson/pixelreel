@@ -131,6 +131,16 @@ ${BROKEN.mend}
 
 ${answer()}`;
 
+/**
+ * What both looks are told as well of a reel made from a few words that are somebody's own (`own` in what it was given: writeChecked in
+ * writer.mjs). What is left alone as a help in any other reel is, in theirs, something they never said and can be held to: "No refunds on
+ * sale items." gained "if it turns out to be faulty, that's different, so ask the shop" (23 Dec 2026). Said with the reel, not in what each
+ * is always told, which is kept to hand.
+ */
+const THEIR_OWN = `
+
+The source is somebody's own words, for other people to be told: a notice, an offer, a policy, a note. Whoever watches takes the reel for their word, and they can be held to it. So in this reel a line is wrong as well where it adds what they did not write, however likely, true or kind: a reason, a promise, a condition or an exception, something to do, a reminder to ask somebody, how often a thing happens, which of it matters most, or that something is open or can be done now. Never for saying what they wrote more simply, more warmly, once more or in other words, for saying what a word means, or for a greeting. To mend it, take out only what was added and keep the rest word for word; where nothing would be left of the line, say in it what the source says of that.`;
+
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
 const SEEN = ['label', 'text', 'sub', 'heading', 'title', 'items', 'lines', 'columns'];
 
@@ -313,10 +323,10 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         if (!Array.isArray(reply.lines)) throw new Error('its reply had no lines');
         return { ...reply, lines: reply.lines.filter((line) => Number.isInteger(line?.scene) && line.scene >= 1 && line.scene <= raw.scenes.length) };
       };
-      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw))).lines.filter((line) => line.kind !== 'loose');
+      const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source && given.own ? THEIR_OWN : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`).join('\n')}`
-        : 'The checker questioned nothing.'}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+        : 'The checker questioned nothing.'}${source && given.own ? THEIR_OWN : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;

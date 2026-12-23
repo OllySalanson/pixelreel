@@ -81,6 +81,19 @@ describe('the fact check', () => {
     assert.match(sourceMender, /Mend a line that promises how the reader's own case will turn out \("you won't lose the flat"\), which no source can/);
   });
 
+  // "No refunds on sale items." gained "if it turns out to be faulty, that's different, so ask the shop" (own words, 23 Dec 2026)
+  it('takes out what a reel of somebody\'s own few words adds to them, and leaves a letter\'s reel its reminders', async () => {
+    const told = async (given) => {
+      const client = fakeClient([reply({ lines: [] }), reply({ lines: [] })]);
+      await createFactCheck({ client })(salty(), { id: 'r1', given });
+      return client.asked.map((params) => ({ always: params.system[0].text, words: params.messages[0].content.map((part) => part.text).join('') }));
+    };
+    const own = await told({ content: 'No refunds on sale items.', own: true }), letter = await told({ content: 'A letter from the council.' }), question = await told(null);
+    for (const { words } of own) assert.match(words, /The source is somebody's own words, for other people to be told: .*a line is wrong as well where it adds what they did not write, however likely, true or kind: .*take out only what was added/s);
+    for (const { words } of [...letter, ...question]) assert.doesNotMatch(words, /somebody's own words/, 'a letter may be explained, and a question answered');
+    assert.deepEqual(own.map((one) => one.always), letter.map((one) => one.always), 'said with the reel, so what each is always told is still kept to hand');
+  });
+
   // versus F4, 23 Dec 2026: "A rushed, defensive reply stays visible and does harm than the review" was read aloud, and kept
   it('questions and mends a line with a word missing, whatever the facts, from what everybody knows or from a source', async () => {
     const broken = salty();
