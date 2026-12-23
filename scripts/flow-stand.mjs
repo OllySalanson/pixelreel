@@ -97,7 +97,7 @@ async function writer(source, { onProgress = () => {} } = {}) {
   }
   if (/\.invalid\b/i.test(askedIn(source))) {
     await wait(4000);
-    throw new TryError('That page would not load, so there is nothing to explain.');   // as Claude says it, in its "cannot"
+    throw new TryError('That page would not load, so there is nothing to explain.', { unread: true });   // as Claude says it, in its "cannot"
   }
   const name = examplePicked(askedIn(source));
   const reel = await read(name, 'reel.json');

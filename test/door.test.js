@@ -1672,6 +1672,46 @@ describe('a new reel through the front door', () => {
     assert.equal((await reels.status((await refused.json()).id)).givenBack, undefined);
   });
 
+  it('gives back a link whose page would not open, to the device, the connection and the account, but not the hour', async () => {
+    // 23 Dec 2026: a stranger whose first try was such a link was told "Sign in to make more." for their second, having had none
+    const at = { 'x-forwarded-for': '192.0.2.81' }, shut = () => new TryError('That page could not be read. Paste its words here instead.', { unread: true });
+    answers = [shut()];
+    const failed = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/members-only' });
+    await written();
+    const { id } = await failed.json();
+    assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack], ['failed', true]);
+    const device = cookieOf(failed, MADE_COOKIE), spent = (await money.sums()).spent;
+    assert.ok(spent > 0, 'what trying it cost stays counted');
+    for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
+    await written();
+    // and somebody signed in has as many left as before
+    assert.equal((await post('/account/email', { email: 'link@example.org', check: token('email') }, at)).status, 200);
+    const signed = await post('/account/in', { email: 'link@example.org', number: /\b(\d{6})\b/.exec(mails.pop().subject)[1] }, at);
+    const mine = { ...at, cookie: cookieOf(signed, 'pixelreel_account') }, left = async () => (await (await fetch(`${local}/account`, { headers: mine })).json()).left;
+    const had = await left();
+    assert.ok(had > 0);
+    answers = [shut()];
+    assert.equal((await ask({ ...mine, 'x-reel-check': token() }, { about: 'https://example.com/members-only' })).status, 200);
+    await written();
+    assert.equal(await left(), had);
+    // the hour keeps it, whoever they are: each try is paid for, so one visitor cannot have links tried all day
+    const tries = new RateLimit({ perHour: 1, perDay: 1000 });
+    const hourly = createService({ reels, baseUrl: BASE, limits: { tries }, writer, trustProxy: true, log: () => {} });
+    await new Promise((ok) => hourly.listen(0, '127.0.0.1', ok));
+    try {
+      const link = () => fetch(`http://127.0.0.1:${hourly.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-forwarded-for': '192.0.2.82' }, body: JSON.stringify({ about: 'https://example.com/shut' }) });
+      answers = [shut()];
+      assert.equal((await link()).status, 200);
+      await hourly.written();
+      assert.equal((await link()).status, 429);
+      assert.equal(tries.made(), 1, 'and so does the day');
+    } finally {
+      hourly.close();
+      hourly.closeAllConnections();
+      answers = [];
+    }
+  });
+
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
     const at = { 'x-forwarded-for': '192.0.2.90' };
     assert.equal((await post('/account/email', { email: 'jo@example.org' }, at)).status, 403, 'a robot check first');

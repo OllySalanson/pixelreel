@@ -757,10 +757,11 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       if (failed.length && failed.length === fetched.length) {
         const why = failed[0].content.error_code;
         log(`try: the page could not be read: ${why}`);
-        throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other);
+        throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other, { unread: true });
       }
-      // with today's web searches used up, a question about now it could not answer is Pixel Reel's doing, not the visitor's: given back (server.mjs)
-      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || 'Claude could not make a reel about that. Try something else.', { ours: search === 'spent' });
+      // with today's web searches used up, a question about now it could not answer is Pixel Reel's doing, not the visitor's: given back (server.mjs),
+      // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty)
+      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || 'Claude could not make a reel about that. Try something else.', { ours: search === 'spent', unread: pagesIn(source).length > 0 });
     }
     // not part of the reel: the language it is in is the one that was asked for, which the service knows
     const reel = { ...reply };
