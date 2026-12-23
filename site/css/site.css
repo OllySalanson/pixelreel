@@ -584,7 +584,7 @@ html.reel-filling { overflow: hidden; }
 .reel-change-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.5rem; }
 .reel-change-row.is-off { visibility: hidden; }
 .reel.is-full .reel-change-row { display: none; }
-.reel-change-says { flex: 1 0 100%; font-size: 1.0625rem; line-height: 1.4; font-weight: 700; color: var(--gold); }
+.reel-change-says { flex: 1 0 100%; text-wrap: balance; font-size: 1.0625rem; line-height: 1.4; font-weight: 700; color: var(--gold); }
 .reel-change-says:empty { display: none; }
 .reel-change, .reel-putback { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0; font: 700 1.0625rem/1.2 var(--font); color: var(--mist); background: none; border: 0; cursor: pointer; }
 .reel-pencil { width: 1.25rem; height: 1.25rem; flex: none; fill: var(--gold); shape-rendering: crispEdges; }
