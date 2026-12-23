@@ -47,6 +47,7 @@ describe('Send it', () => {
     assert.match(panel, /<p class="send-says" id="send-says" role="status"><\/p>\s*<p class="send-link" id="send-link"><\/p>/);
     assert.match(read('site/js/sendit.js'), /if \(link\) link\.replaceChildren\(\.\.\.linkParts\(url\(\)\)\.map\(/, 'the reel\'s own address, never its key');
     assert.deepEqual(linkParts('https://pixelreel.pro/r/AbCd'), ['https://pixelreel.pro/r/', 'AbCd'], 'broken, if at all, before its name');
+    for (const whole of ['https://pixelreel.pro/r/', 'AbCd', '']) assert.deepEqual(linkParts(whole), [whole], 'one with no name after its last slash, or no slash, is one part');
     const css = read('site/css/site.css');
     assert.match(css, /\n\.send-link \{[^}]*overflow-wrap: anywhere;[^}]*user-select: all; \}/, 'whole, and selected whole with one press');
   });
