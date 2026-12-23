@@ -436,8 +436,8 @@ describe('the box', () => {
     const page = sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const make = sitePage('home', 'https://reels.example');
     const lookedIn = (script) => [...readFileSync(new URL(`../site/js/${script}`, import.meta.url), 'utf8').matchAll(/getElementById\('([a-z-]+)'\)/g)].map(([, id]) => id);
-    // the place for the robot check, and the key to sign in with Google, are there only where the front door is on (door.mjs)
-    const door = ['mynotes-check', 'account-google'], on = { sitekey: '1x00000000000000000000AA', google: true };
+    // the place for the robot check is there only where the front door is on (door.mjs)
+    const door = ['mynotes-check'], on = { sitekey: '1x00000000000000000000AA', ways: ['google'] };
     const doorPage = sitePage('reel', 'https://reels.example', { door: on, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const doorMake = sitePage('home', 'https://reels.example', { door: on, values: { here: 'on' } });
     for (const id of lookedIn('watch.js')) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
@@ -1457,6 +1457,40 @@ describe('the box beside a reel still being made', () => {
       assert.equal(says.textContent, '', 'once it can be followed, the line has said what it had to');
       heard.get('mynotes-box:keydown')(enter());
       assert.equal(make.pressed, true, 'and Enter presses Make it');
+    } finally {
+      for (const [name, had] of was) {
+        if (had) Object.defineProperty(globalThis, name, had);
+        else delete globalThis[name];
+      }
+    }
+  });
+
+  // 23 Dec 2026: at the end of a reel they were sent, Make your own now left Make it under the foot of every iPhone tried, as
+  // the browser brought only the line into sight
+  it('given the keyboard, comes up whole, with Make it and the promises, where they are not all on the screen', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const { parts, document } = page();
+    const names = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'innerHeight', 'matchMedia'];
+    const was = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    let bar = 64, top = 0;   // where the bar ends and the box begins, from the top of the screen
+    const at = (from, to) => () => ({ top: top + from, bottom: top + to });
+    const moved = [];
+    Object.assign(parts.mynotes, { getBoundingClientRect: at(0, 260), querySelector: () => ({ getBoundingClientRect: at(200, 240) }), scrollIntoView: (how) => moved.push(how) });
+    parts['mynotes-make'].getBoundingClientRect = at(120, 170);
+    parts['mynotes-box'].focus = (how) => moved.push(how);
+    document.querySelector = () => ({ getBoundingClientRect: () => ({ bottom: bar }) });
+    document.documentElement.dataset.motion = 'off';
+    Object.assign(globalThis, { document, getComputedStyle: () => ({ visibility: 'visible' }), addEventListener() {}, MutationObserver: class { observe() {} }, innerHeight: 664, matchMedia: () => ({ matches: false, addEventListener() {} }) });
+    try {
+      const notes = startNotes('r1'), kept = { preventScroll: true }, up = { block: 'start', behavior: 'auto' };
+      const pressed = (from) => { top = from; moved.length = 0; notes.focus(); return [...moved]; };
+      assert.deepEqual(pressed(560), [kept, up], 'Make it under the foot of an iPhone 13, 664 tall');
+      assert.deepEqual(pressed(430), [kept, up], 'Make it on the screen, the promises under it not');
+      assert.deepEqual(pressed(-300), [kept, up], 'gone up past the top');
+      assert.deepEqual(pressed(40), [kept, up], 'its name under the bar');
+      assert.deepEqual(pressed(136), [kept], 'all in sight, as beside a reel on a laptop: nothing moves');
+      bar = -200;
+      assert.deepEqual(pressed(-20), [kept, up], 'on a phone on its side the bar has gone up, and the box after it');
     } finally {
       for (const [name, had] of was) {
         if (had) Object.defineProperty(globalThis, name, had);

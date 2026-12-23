@@ -547,7 +547,7 @@ describe('the till\'s words', () => {
 });
 
 describe('the pages, with the till off and on', () => {
-  const off = { sitekey: 'k', google: true, signUp: true, free: { most: 2, period: 'month' } }, on = { ...off, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1', '$2'] } };
+  const off = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 2, period: 'month' } }, on = { ...off, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1', '$2'] } };
   const page = (name, door) => sitePage(name, BASE, { door, values: { here: 'on' } });
   const PAGES = [...new Set(Object.values(SITE_PAGES))];
 
@@ -578,7 +578,7 @@ describe('the pages, with the till off and on', () => {
   });
 
   it('name one free number, the free account\'s own, wherever they name one, and the price of the cheapest plan', () => {
-    assert.equal(offerSays({ most: 7, period: 'month' }), '7 new reels a month, free.');
+    assert.equal(offerSays({ most: 7, period: 'month' }), '7 free reels every month.');
     for (const name of PAGES) {
       const words = page(name, { ...on, free: { most: 7, period: 'month' } }).replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
       for (const [said, many] of words.matchAll(/\b(\d+|one|two|three|four|five|ten) (?:free |new |more )*reels? (?:a|each|every|per) (?:day|week|month)/gi)) assert.equal(many, '7', `${name}: ${said}`);

@@ -10,7 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, deviceStorage, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
-import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { COMPANIES, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
@@ -1383,8 +1383,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     says.textContent = addedSays(fileKindOf(cameWith.type), cameWith.name);
     if (fileKindOf(cameWith.type) === 'picture') thumbOf(cameWith.file).then((thumb) => { if (clipped?.file === cameWith.file) { clipped.thumb = thumb; draw(); } });
   }
-  // Google's sign-in leaves the page: what is clipped on waits in this tab until it is back (awayKey)
-  document.getElementById('account-google')?.addEventListener('click', async (e) => {
+  // signing in with a company leaves the page: what is clipped on waits in this tab until it is back (awayKey)
+  for (const name of Object.keys(COMPANIES)) document.getElementById(`account-${name}`)?.addEventListener('click', async (e) => {
     const { href } = e.currentTarget;
     if (!clipped || e.ctrlKey || e.metaKey || e.shiftKey) return;   // opened in another tab, this one stays as it is
     e.preventDefault();
@@ -1442,8 +1442,20 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     gone() { stopListening(); panel.hidden = true; },
     /** Puts the link `page` in the box, in place of any link there: the one just asked for. Nothing is made of it until Make it is pressed. */
     hand(page) { link = page; stepOnce('note_added', { how: 'link' }); draw(); keep(); },
-    /** Gives the box the keyboard, in sight. */
-    focus() { box.focus(); },
+    /**
+     * Gives the box the keyboard, in sight with what goes with it: its name, Make it and the promises under it. Where they
+     * are not all on the screen, the box is brought up until it starts under the bar, clear of the keyboard that comes on a
+     * phone. Left to the browser, an iPhone moved the page only until the line itself was just on the screen: after Make
+     * your own now, at the end of a reel somebody was sent, Make it was under the screen's foot on every iPhone tried
+     * (23 Dec 2026).
+     */
+    focus() {
+      box.focus({ preventScroll: true });
+      const bar = Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);   // on a phone on its side it goes up with the page
+      const foot = Math.max(make.getBoundingClientRect().bottom, panel.querySelector('.promises')?.getBoundingClientRect().bottom ?? 0);
+      if (panel.getBoundingClientRect().top >= bar && foot <= innerHeight) return;   // all in sight already, as beside a reel on a computer: nothing moves
+      panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+    },
     add,
     /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone). */
     file: clipOn
