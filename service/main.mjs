@@ -46,6 +46,7 @@
 // PIXELREEL_RESEND_WEBHOOK_SECRET is the signing secret of the Resend webhook that says when
 // an email bounced (docs/deploy.md).
 // PIXELREEL_DOOR=1 switches on the front door (docs/service.md, "The front door"; its settings in door.mjs, doorSettings).
+// PIXELREEL_TILL=1 switches on the till behind it (docs/service.md, "The till"; its settings in till.mjs, tillSettings).
 // Every limit above is counted in the store under counts/ (tally.mjs), so a restart keeps the day's counts.
 import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
@@ -61,6 +62,7 @@ import { createService } from './server.mjs';
 import { Money, moneySaid } from './money.mjs';
 import { measurementOf } from './site.mjs';
 import { DiskStore, S3Store } from './store.mjs';
+import { Till, tillSettings } from './till.mjs';
 import { POCKET_LANGUAGES } from '../scripts/voices.mjs';
 import { WarmVoice } from './voice.mjs';
 
@@ -212,7 +214,17 @@ if (doorSet && writer) {
     : /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
       ? async (message) => { log(`door: the sign-in email to ${message.to} (no email is set up here):\n${message.text}`); return { id: 'log' }; }
       : async () => { throw Object.assign(new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'), { unsent: true }); };
-  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, tally, log });
+  // the till (till.mjs, docs/service.md "The till"): off unless PIXELREEL_TILL=1, and then only if all it needs is set; else it
+  // says what is missing, and nothing is sold
+  let tillSet = null;
+  try {
+    tillSet = tillSettings(process.env, doorSet);
+  } catch (err) {
+    log(`the till stays off: ${err.message}`);
+  }
+  const till = tillSet && ((accounts) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, mail: signInMail, budget: mailBudget, tell: (subject, words) => tellOwner(subject, words), log }));
+  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, till, tally, log });
+  if (tillSet) log(`the till is on: ${tillSet.plans.filter((plan) => plan.sale).map((plan) => `${plan.name}, ${plan.reels} reels a month`).join('; ')}; sold in ${Object.keys(tillSet.places).join(', ')}`);
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
   log(`the front door is on: a robot check on every new reel, ${door.google ? 'Google and ' : ''}email sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);
 } else if (doorSet) {

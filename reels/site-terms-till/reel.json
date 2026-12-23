@@ -1,0 +1,124 @@
+{
+  "format": "pixelreel/1",
+  "title": "The terms, in plain words",
+  "transition": "slide",
+  "scenes": [
+    {
+      "title": "The terms",
+      "caption": "Six short rules.",
+      "say": "These are the terms. There are six, and they are short.",
+      "picture": {
+        "type": "big",
+        "text": "6 RULES",
+        "sub": "and they are short"
+      }
+    },
+    {
+      "title": "Use it for good",
+      "caption": "Nothing against the law. No tricking or bullying people.",
+      "say": "One. Use it for good. No reels that break the law, trick people, or bully anyone. And no pretending to be a real person or organisation.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "heart",
+            "label": "Use it for good"
+          }
+        ],
+        "start": 0.8
+      }
+    },
+    {
+      "title": "Your reels are yours",
+      "caption": "Pixel Reel does not claim them. What is in them is down to you.",
+      "say": "Two. Your reels are yours. Pixel Reel does not claim them. But what is in them is down to you.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "person",
+            "label": "Yours"
+          }
+        ],
+        "start": 1.2
+      }
+    },
+    {
+      "title": "Check what matters",
+      "caption": "For money, health or the law, check with whoever sent it.",
+      "say": "Three. Check what matters. A reel keeps things simple. For money, health, legal or safety matters, check the details with whoever sent you the original.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "warning",
+            "label": "Check what matters"
+          }
+        ],
+        "start": 1
+      }
+    },
+    {
+      "title": "No promises",
+      "caption": "It may be slow, or down.",
+      "say": "Four. No promises. Pixel Reel may be slow, or down. And it may delete a reel if it breaks these terms.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "clock",
+            "label": "Slow, sometimes"
+          },
+          {
+            "icon": "bin",
+            "label": "Breaks the terms"
+          }
+        ],
+        "heading": "NO PROMISES",
+        "start": 3.3,
+        "every": 2.3
+      }
+    },
+    {
+      "title": "Fair use",
+      "caption": "There are limits, so it works for everyone.",
+      "say": "Five. Fair use. There is a limit on how many reels anyone can make in an hour. That way, it works for everyone.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "people",
+            "label": "Works for everyone"
+          }
+        ],
+        "heading": "FAIR USE",
+        "start": 2.2
+      }
+    },
+    {
+      "title": "If you pay",
+      "caption": "Stop any time. You keep the month you paid for.",
+      "say": "Six. If you pay. You pay by the month, and you can stop any time, in one press. You keep the month you paid for. And if you change your mind in the first fourteen days, you get it all back.",
+      "picture": {
+        "type": "icons",
+        "items": [
+          {
+            "icon": "money",
+            "label": "By the month"
+          },
+          {
+            "icon": "tick",
+            "label": "Stop any time"
+          },
+          {
+            "icon": "clock",
+            "label": "14 days to change your mind"
+          }
+        ],
+        "heading": "IF YOU PAY",
+        "start": 1.6,
+        "every": 3.2
+      }
+    }
+  ]
+}
