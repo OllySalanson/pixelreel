@@ -1720,10 +1720,10 @@ allows that).
 
 ## Things to try, kept ready
 
-The home page offers 109 things to try under the box (`TRY_ONE` and `TRY_MORE` in
+The home page offers 93 things to try under the box (`TRY_ONE` and `TRY_MORE` in
 `service/site.mjs`, which says what makes a good one), four at a time, or two on a phone: the
-reels whose pictures show the answer first, the weak last. Eight more are kept ready and not
-offered (`TRY_KEPT`), as their pictures work against their answers.
+reels whose pictures show the answer first, the fair after them. Twenty-four more are kept ready
+and not offered (`TRY_KEPT`), as their pictures work against their answers.
 Pressing one used to cost what anything typed costs: Claude wrote it and Peter recorded it,
 half a minute's wait and a few cents, the same reel for every visitor. Now
 (`service/saved.mjs`):
@@ -1792,8 +1792,8 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   stays in the store but is given to nobody (`Saved.givable`), so the same words typed are written
   afresh, as anything typed is. One whose words are right and whose pictures work against its answer
   goes to `TRY_KEPT`: not offered, but still given to whoever asks it, at no cost. All 117 were
-  watched on 23 Dec 2026, a picture of each scene: 52 good, 41 fair and 24 weak, of which eight went
-  there and the rest are offered last.
+  watched on 23 Dec 2026, a picture of each scene: 52 good, 41 fair and 24 weak, and
+  the weak went there.
 - **Never over and over.** Each run of `npm run ready -- make` makes each thing to try at most
   once, and stops once a call takes the login's week past 90%, or the share `--weekly` names. A day's makings are counted in
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
