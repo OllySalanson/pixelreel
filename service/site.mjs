@@ -1162,14 +1162,10 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
   : '');
 
 /**
- * What <html> says of a reel's name (`title`, as HTML) that may take two lines beside its time in the narrowest player on a
- * computer, so a small laptop's page is laid out for it before anything is drawn (--less in site.css, boot.js): `long`, one
- * line there in smaller letters, or `longest`, two whatever is done. Some 31 letters fit in the usual ones, and 45 in the smaller.
+ * What <html> says of a reel's name (`title`, as HTML) that takes two lines on a small laptop even in the smaller letters names
+ * have there (--less in site.css), some 45 to a line: its page is laid out for two before anything is drawn (boot.js).
  */
-export function namedLong(title = '') {
-  const letters = String(title).replace(/&#?\w+;/g, "'").length;
-  return letters > 44 ? ' data-named="longest"' : letters > 28 ? ' data-named="long"' : '';
-}
+export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'").length > 44 ? ' data-named="long"' : '');
 
 /**
  * One of the site's pages, for a service at `baseUrl`. `listed` says whether search engines
