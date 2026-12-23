@@ -2689,6 +2689,14 @@ on the street next week", and "will I lose my job?" of an expired residence card
 not lost", and the check passed both: it judged facts, not promises. A lodger can be asked to
 leave with no court.
 
+**A line with a word missing.** Both looks also question and mend a line that is broken as English, whatever
+the facts (`BROKEN` in `service/facts.mjs`, 23 Dec 2026): "a rushed, defensive reply stays visible and does harm
+than the review" was read aloud, and nothing read a reel for sense. About one scene in a hundred of the reels kept
+ready had one (10 of 1,032, by one read). The check mended none of 11 broken lines before; told of them, and asked
+three times each, it mended 20 times in 33, that first one every time, and in 22 sound reels it changed no line for its
+English. A warning may have a small word put back that it had dropped ("does more harm than"), and no other
+(`wholeAgain` in `service/warnings.mjs`).
+
 **What waits for it.** Nothing at first. The check begins as the reel's words are written and pass the
 checks (a draft sent back to its writer is never checked, so is never paid for), and takes about 12 seconds (9 in 10 within 17, the longest 21: 90 reels on 18 Dec 2026). Until it
 answers, the voice reads the lines one at a time, so a line it finds wrong that is not read yet
