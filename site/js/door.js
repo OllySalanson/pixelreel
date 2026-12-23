@@ -1,8 +1,8 @@
 // The front door on the page (service/door.mjs), where the service has it on: its page says so on <html> (data-door,
 // the robot check's site key). Asking for a new reel carries a token from Cloudflare's robot check (Turnstile), which
 // most people never see: it is fetched as soon as somebody starts on the box, and shown only if Cloudflare wants a press.
-// A reel kept ready needs none. And the free account panel (#account): Continue with Google, or a link sent by email
-// with a number to type, signing out and closing the account. Labels and buttons only. The words here are the service's too.
+// A reel kept ready needs none. And the account panel (#account): what somebody joins, a button for each company they may
+// sign in with, or a link sent by email with a number to type; signing out and closing the account. The words here are the service's too.
 
 import { unreached } from './mine.js';
 
@@ -16,13 +16,19 @@ export const ROBOT_SAYS = { check: 'That did not work. Try again.', unreached: '
 /** What the box says as it opens the account panel: more reels need an account, or the day's free ones are gone. */
 export const SIGN_UP_SAYS = { more: 'Sign in to make more.', one: 'Sign in to make one.' };
 
+/** What each company somebody may sign in with is called (service/ways.mjs), in the order of their buttons. */
+export const COMPANIES = { google: 'Google', facebook: 'Facebook', microsoft: 'Microsoft' };
+
+/** What the account panel is called: with the ways to join in it, and once signed in. */
+export const PANEL_SAYS = { out: 'Join or sign in', in: 'Your account' };
+
 /**
- * What a free account gives, in words for its panel: "5 new reels a month, free." `free` is its plan's allowance as the
+ * What a free account gives, in words for its panel: "5 free reels every month." `free` is its plan's allowance as the
  * service is set (Door.page, service/door.mjs), never a number of the page's own; empty where it has none.
  */
 export function offerSays(free) {
   if (!free || !Number.isInteger(free.most) || !['day', 'month'].includes(free.period)) return '';
-  return `${free.most} new reel${free.most === 1 ? '' : 's'} a ${free.period}, free.`;
+  return `${free.most} free reel${free.most === 1 ? '' : 's'} every ${free.period}.`;
 }
 
 /**
@@ -231,14 +237,31 @@ async function post(path, body = {}) {
   return { ok: res.ok, status: res.status, answer: await res.json().catch(() => ({})) };
 }
 
-/** What the panel says for the page it was come back to from Google with (#signed=...). */
-export const SIGNED_SAYS = { no: 'Google did not sign you in. Try again.', many: 'Too many new accounts from here today.' };
+/**
+ * What the panel says on the page somebody comes back to from a company that did not sign them in (#signed=, Door.#back in
+ * service/door.mjs), {company} its name: never a dead end, as the other ways are under it. `off`, they pressed Cancel there;
+ * `no`, it did not work; `unchecked`, it does not know the address is theirs; `own`, an address no account may have; `many`, too
+ * many accounts made on this connection today. And the two that go on by email: `ask`, it gave no address, and `prove`, it gave
+ * one it has not checked, which an account has already.
+ */
+export const SIGNED_SAYS = {
+  off: 'You are not signed in. Pick any way you like.',
+  no: '{company} did not sign you in. Try again, or use another way.',
+  many: 'Too many new accounts from here today.',
+  unchecked: '{company} has not checked that email address. Use your email instead.',
+  own: 'Use an email address of your own.',
+  ask: '{company} gave no email address. Type yours, and we will send you a number.',
+  prove: 'One more step: we email you a number, to check this address is yours.'
+};
+
+/** What the panel says of `how` a sign-in with `company` went (SIGNED_SAYS): `no` for anything it does not know. */
+export const signedSays = (how, company) => (Object.hasOwn(SIGNED_SAYS, how) ? SIGNED_SAYS[how] : SIGNED_SAYS.no).replace('{company}', Object.hasOwn(COMPANIES, company) ? COMPANIES[company] : 'That');
 
 let door = null, doorOf = null;
 
 /**
  * Wakes the front door on this page, if it is on: the account panel and anything that opens it ([data-open="account"]),
- * a sign-in link opened from its email (#signin=), and the way back from Google (#signed=). Gives back
+ * a sign-in link opened from its email (#signin=), and the way back from a company (#signed=). Gives back
  * { check(container, action), signUp() }, the same each time it is asked on the same page; null where the door is off.
  */
 export function startDoor() {
@@ -250,7 +273,12 @@ export function startDoor() {
   const $ = (id) => document.getElementById(id);
   const says = $('account-says'), ways = $('account-ways'), inside = $('account-in'), who = $('account-who');
   const emailForm = $('account-email'), address = $('account-address'), numberForm = $('account-number'), digits = $('account-digits');
-  const linkButton = $('account-link'), google = $('account-google');
+  const linkButton = $('account-link'), news = $('account-news'), title = $('account-title');
+  const companies = Object.keys(COMPANIES).map((name) => ({ name, button: $(`account-${name}`) })).filter(({ button }) => button);
+  // the company somebody came back from with an address to prove (#signed=ask): the service puts the two together (Door.#asked)
+  let cameBy = null;
+  // what goes with a sign-in: the box ticked for emails about new things, and that company
+  const more = () => ({ ...(news?.checked ? { news: true } : {}), ...(cameBy ? { way: cameBy } : {}) });
   const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
   // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
@@ -278,35 +306,45 @@ export function startDoor() {
   let back = null;
 
   // the keys to the panel, in the bar and the menu (accountKeysHtml in service/site.mjs), say whether this device is signed in
-  // (data-in, site.css), as it was last seen here; the service is asked as the page opens unless it was signed out here last,
-  // so an account whose sign-in has run out, or one signed in by Google, is shown as it is
+  // (data-account on <html>, which boot.js sets first, and fits the bar to), as it was last seen here; the service is asked as
+  // the page opens unless it was signed out here last, so an account whose sign-in has run out, or one signed in by a company,
+  // is shown as it is
+  const root = document.documentElement;
   const mark = (signedIn) => {
-    for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', signedIn);
+    root.dataset.account = signedIn ? 'in' : 'out';
     try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
     const last = seen();
-    for (const opener of document.querySelectorAll('[data-open="account"]')) opener.toggleAttribute('data-in', last === 'in');
+    root.dataset.account = last === 'in' ? 'in' : 'out';
     if (last === 'out') return Promise.resolve({ signedIn: false });
     return accountNow().then((now) => { if (now) mark(now.signedIn); return now; });
   };
   look();
   // the till (till.js), where there is one (data-till, accountPanelHtml in service/site.mjs): brought in only then
   const till = 'till' in dialog.dataset ? import('./till.js').then(({ startTill }) => startTill({ dialog, says, open: (said) => openIn(said, { left: true }) })) : null;
-  google?.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
+  // to a company, and back to this page, at the box on the home page, with the box ticked or not
+  const aim = () => {
+    const back = encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''));
+    for (const { name, button } of companies) button.href = `/account/${name}?back=${back}${news?.checked ? '&news=1' : ''}`;
+  };
+  news?.addEventListener('change', aim);
+  for (const { button } of companies) button.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
   let step = null;
   const show = (state) => {
-    // signed in, or which way in: an email to send, a number to type, or a link to use
+    // signed in, or which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number
+    // to type, or a link to use
     step = state;
+    title.textContent = PANEL_SAYS[state === 'in' ? 'in' : 'out'];
     inside.hidden = state !== 'in';
     ways.hidden = state === 'in';
-    emailForm.hidden = state === 'number' || state === 'link';
+    for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
+    emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
-    if (google) google.hidden = state === 'link';
     till?.then((one) => one.show(state === 'in'));
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
@@ -340,33 +378,38 @@ export function startDoor() {
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
     });
   });
-  const open = ({ state = 'email', said = state === 'email' ? offer : '', from = null } = {}) => {
+  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
     says.textContent = said;
-    back = from;
-    // back from Google to this page, at the box on the home page
-    if (google) google.href = `/account/google?back=${encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''))}`;
+    back = opener;
+    if (state === 'email') cameBy = null;
+    aim();
     show(state);
     if (!dialog.open) dialog.showModal();
-    if (state === 'email') { emailCheck.warm(); address.focus(); }
+    if (['email', 'ask'].includes(state)) emailCheck.warm();
+    // with buttons to press first, never in the line under them: on a phone that brought up the keyboard, over the buttons
+    if (state === 'email') (companies.length ? title : address).focus();
+    if (state === 'ask') (address.value ? emailForm.querySelector('button[type="submit"]') : address).focus();
     if (state === 'number') digits.focus();
   };
 
   // opens the panel on the account, saying `said` and, with `left`, how many new reels are left; on the ways in for nobody signed in
-  const openIn = async (said, { from = null, left = false } = {}) => {
+  const openIn = async (said, { opener = null, left = false } = {}) => {
     const now = await accountNow();
     if (now) mark(now.signedIn);
-    if (!now?.signedIn) { open({ said, from }); return; }
+    if (!now?.signedIn) { open({ said, opener }); return; }
     who.textContent = now.email;
-    open({ state: 'in', said: [said, left ? leftSays(now) : ''].filter(Boolean).join(' '), from });
+    open({ state: 'in', said: [said, left ? leftSays(now) : ''].filter(Boolean).join(' '), opener });
   };
 
   // opens the panel on the step of a sign-in under way in this tab, the link's or the number's: true if there is one
-  const resume = (from = null) => {
+  const resume = (opener = null) => {
     const kept = waiting();
     if (kept?.code) code = kept.code;
     else if (kept?.to) { sentTo = kept.to; address.value = kept.to; }
     else return false;
-    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : `Sent to ${kept.to}`, from });
+    if (news && kept.news) news.checked = true;
+    cameBy = kept.way ?? null;
+    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : `Sent to ${kept.to}`, opener });
     keep({ open: true });
     return true;
   };
@@ -390,15 +433,15 @@ export function startDoor() {
     says.textContent = '';
     try {
       let token = await emailCheck.token();
-      let sent = await post('/account/email', { email: address.value, check: token });
+      let sent = await post('/account/email', { email: address.value, check: token, ...more() });
       if (sent.status === 403 && sent.answer.check) {
         token = await emailCheck.token({ fresh: true });
-        sent = await post('/account/email', { email: address.value, check: token });
+        sent = await post('/account/email', { email: address.value, check: token, ...more() });
       }
       // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
       sentTo = sent.answer.to || address.value;
-      keep(sent.ok ? { to: sentTo, at: Date.now(), open: true } : { to: sentTo, open: true });
+      keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, ...more() });
       says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
       show('number');
       digits.value = '';
@@ -409,7 +452,7 @@ export function startDoor() {
       button.disabled = false;
     }
   });
-  $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show('email'); address.select(); });
+  $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
   // one sign-in asked at a time, its button off meanwhile: on a slow line a second press of Sign in sent the link again, and
   // its "That link has run out" was put over the panel the first had signed in (tabs hunt F1, 18 Dec 2026)
   const numberButton = numberForm.querySelector('button[type="submit"]');
@@ -427,14 +470,14 @@ export function startDoor() {
   };
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const done = await signIn(numberButton, { email: sentTo, number: digits.value });
+    const done = await signIn(numberButton, { email: sentTo, number: digits.value, ...more() });
     if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn(done.answer.email);
     else if (!done) says.textContent = lostSays();
     else if (!(await inAlready())) says.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
   linkButton.addEventListener('click', async () => {
-    const done = await signIn(linkButton, { code });
+    const done = await signIn(linkButton, { code, ...more() });
     if (done === undefined || step === 'in') return;
     // not reached, the link is kept, for a press once the signal is back
     if (!done) { says.textContent = lostSays(); return; }
@@ -484,14 +527,22 @@ export function startDoor() {
     back = null;
   });
 
-  // opened from the email's link (#signin=<code>), or back from Google: the code is taken out of the address at once, and used only by a press, so a mail scanner that opens the link uses nothing
+  // opened from the email's link (#signin=<code>), or back from a company: the code is taken out of the address at once, and used only by a press, so a mail scanner that opens the link uses nothing
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.has('signin') || hash.has('signed')) {
     code = hash.get('signin');
-    const failed = hash.get('signed');
+    const how = hash.get('signed'), by = Object.hasOwn(COMPANIES, hash.get('by') ?? '') ? hash.get('by') : null;
     history.replaceState(null, '', location.pathname + location.search + (location.pathname === '/' ? '#make' : ''));
-    if (code) { keep({ code, at: Date.now(), open: true }); open({ state: 'link' }); }
-    else if (failed) open({ said: SIGNED_SAYS[failed] ?? SIGNED_SAYS.no });
+    if (code) {
+      if (news && hash.get('news') === '1') news.checked = true;
+      cameBy = by;
+      keep({ code, at: Date.now(), open: true, ...more() });
+      open({ state: 'link' });
+    } else if (how === 'ask' && by) {
+      cameBy = by;
+      address.value = hash.get('to') ?? '';
+      open({ state: 'ask', said: signedSays(address.value ? 'prove' : 'ask', by) });
+    } else open({ said: signedSays(how, by) });
   } else if (waiting()?.open) {
     // reloaded with the panel open on a sign-in under way: it opens again on that step, unless signed in meanwhile
     accountNow().then((now) => {
@@ -512,9 +563,9 @@ export function startDoor() {
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
      * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed.
      */
-    signUp(why = '', { from = null } = {}) { if (!resume(from)) open({ said: panelSays(why, offer), from }); },
+    signUp(why = '', { from: opener = null } = {}) { if (!resume(opener)) open({ said: panelSays(why, offer), opener }); },
     /** Where there is a till, opens the panel on the account and what it may pay for, saying `why` (an account's reels are all made): null where there is none. */
-    more: till && ((why = '', { from = null } = {}) => openIn(why, { from }))
+    more: till && ((why = '', { from: opener = null } = {}) => openIn(why, { opener }))
   };
   return door;
 }

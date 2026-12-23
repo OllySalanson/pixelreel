@@ -45,6 +45,7 @@
 // PIXELREEL_BOTTLE_REPLY_TO is the owner's own address: replies to its emails go there, and so does word of new notes.
 // PIXELREEL_RESEND_WEBHOOK_SECRET is the signing secret of the Resend webhook that says when
 // an email bounced (docs/deploy.md).
+// PIXELREEL_HELLO_KEY, PIXELREEL_HELLO_HOOK and PIXELREEL_HELLO_TO have what is written to hello@ passed on (docs/service.md, "Email to hello@").
 // PIXELREEL_DOOR=1 switches on the front door (docs/service.md, "The front door"; its settings in door.mjs, doorSettings).
 // PIXELREEL_TILL=1 switches on the till behind it (docs/service.md, "The till"; its settings in till.mjs, tillSettings).
 // Every limit above is counted in the store under counts/ (tally.mjs), so a restart keeps the day's counts.
@@ -52,6 +53,7 @@ import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
 import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
+import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Hearing } from './hear.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay } from './limits.mjs';
@@ -65,6 +67,7 @@ import { DiskStore, S3Store } from './store.mjs';
 import { Till, tillSettings } from './till.mjs';
 import { POCKET_LANGUAGES } from '../scripts/voices.mjs';
 import { WarmVoice } from './voice.mjs';
+import { COMPANIES } from './ways.mjs';
 
 /** How long a stopping copy waits for the reels being written: Cloud Run gives it ten seconds after SIGTERM. */
 const STOP_WRITING_MS = 8_000;
@@ -235,11 +238,21 @@ if (doorSet && writer) {
   door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, till, fit, tally, log });
   if (tillSet) log(`the till is on: ${tillSet.plans.filter((plan) => plan.sale).map((plan) => `${plan.name}, ${plan.reels} reels a month`).join('; ')}; sold in ${Object.keys(tillSet.places).join(', ')}`);
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
-  log(`the front door is on: a robot check on every new reel, ${door.google ? 'Google and ' : ''}email sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);
+  log(`the front door is on: a robot check on every new reel, ${[...[...door.ways.keys()].map((way) => COMPANIES[way]), 'email'].join(', ')} sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);
 } else if (doorSet) {
   log('the front door stays off: Make it right here is off (PIXELREEL_TRY)');
 }
-const server = createService({ reels, baseUrl, log, limits, writer, door, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+// What people write to hello@ is passed on to whoever looks after the site (hello.mjs), where all three of its settings are there: else it
+// is off, and says what is missing.
+let hello = null;
+try {
+  const set = helloSettings(process.env, baseUrl);
+  if (set) hello = createHello({ ...set, counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.take('other'); }, log });
+  if (hello) log(`what is written to ${set.address} is passed on, at most ${HELLO_MOST.day} a day`);
+} catch (err) {
+  log(`what is written to hello@ is not passed on: ${err.message}`);
+}
+const server = createService({ reels, baseUrl, log, limits, writer, hello, door, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes later, and the
 // voice loads while it answers (voice.mjs).

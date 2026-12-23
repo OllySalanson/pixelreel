@@ -155,7 +155,7 @@ describe('the plan that gives it', () => {
   });
 
   it('is on no page unless a plan has it', () => {
-    const on = { sitekey: 'k', google: false, signUp: true, free: null, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'] } }, own = { ...on, till: { ...on.till, own: true } };
+    const on = { sitekey: 'k', ways: [], signUp: true, free: null, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'] } }, own = { ...on, till: { ...on.till, own: true } };
     const home = (door) => sitePage('home', BASE, { values: { here: 'on' }, door });
     for (const door of [null, on]) assert.doesNotMatch(home(door), /own-end|Your ending|\{\{/);
     assert.match(home(own), /id="own-end-key"/);

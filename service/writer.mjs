@@ -10,7 +10,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
 import { fewWords, isLink, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
-import { AN_HOUR, FIVE_MINUTES, keptSays, keptToHand, tokensIn } from './cached.mjs';
+import { AN_HOUR, FIVE_MINUTES, keptFor, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { brokenOffCents, cents4, centsOf } from './costs.mjs';
 import { CAREFUL, TOPICS, topicOf } from './daybook.mjs';
 import { datesIn, goneTooSoon, NO_YEAR } from './dates.mjs';
@@ -690,6 +690,11 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // a second set of it, wanted by so few reels, never would be (7 to 11 US cents a reel, 23 Dec 2026)
     const told = () => instructions(source.language ?? null, source.narrator ?? null, { pictures, search: first && search === 'found' ? null : search });
     let system = told();
+    // the same words for every reel of its kind, kept to hand by the API between reels (cached.mjs): reels come
+    // minutes apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after
+    // and where Claude writes first, those most reels are told are kept for an hour (`keep`, eitherWriter): a narrator's, another language's,
+    // a search's or a page's own (their tools go before the words) are too seldom wanted twice in one to be worth what that costs
+    const keeps = () => ((search && !(first && search === 'found')) || pages || source.language || source.narrator ? FIVE_MINUTES : keep);
     // a GitHub repository is read here, before Claude is asked: its own pages turn Claude's page reader away.
     // Mending a reel needs no page: what was wrong was its shape, not what it said.
     const repos = before ? [] : reposIn(source), read = [];
@@ -759,11 +764,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         betas: ['server-side-fallback-2026-07-01'],
         fallbacks: 'default',
         output_config: { effort },
-        // the same words for every reel of its kind, kept to hand by the API between reels (cached.mjs): reels come
-        // minutes apart, and a reel sent back to be mended, or a turn carried on after a pause, comes seconds after
-        // and where Claude writes first, those most reels are told are kept for an hour (`keep`, eitherWriter): a narrator's, another language's,
-        // a search's or a page's own (their tools go before the words) are too seldom wanted twice in one to be worth what that costs
-        system: keptToHand(system, (search && !(first && search === 'found')) || pages || source.language || source.narrator ? FIVE_MINUTES : keep),
+        system: keptToHand(system, keeps()),
         ...(offered.length ? { tools: offered } : {}),
         messages
       }, { signal: stop.signal });
@@ -776,7 +777,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       reply.catch(() => {});   // one that fails after it was stopped
       return Promise.race([reply, stopped]).catch((err) => {
         // one that broke off is paid for as far as it got (launch day F1, 23 Dec 2026), and so are its searches
-        const cents = brokenOffCents(live?.currentMessage, model);
+        const cents = brokenOffCents(live?.currentMessage && { ...live.currentMessage, usage: keptFor(live.currentMessage.usage, keeps()) }, model);
         if (cents > 0) onCost(cents);
         made += (live?.currentMessage?.content ?? []).filter((block) => block.type === 'server_tool_use' && block.name === 'web_search').length;
         // cut off as it was written, which the client says with an error of no kind of its own: no more the visitor's doing than one that goes quiet
@@ -804,10 +805,11 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
             return stream();
           }
         });
-        onCost(centsOf(response.usage, model));
+        const usage = keptFor(response.usage, keeps());
+        onCost(centsOf(usage, model));
         made += searchesIn(response.usage);
         fetches += fetchesIn(response.usage);
-        log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${given.length ? `, ${given.length} ${given.length === 1 ? 'page' : 'pages'} read here` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}${looked ? ', from what was looked up here' : ''}, ${took(response.usage)} (${response.model}${response.host ? ` at ${response.host}` : ''})`);
+        log(`try: ${source.kind}${source.file ? ` with a ${source.file.kind}` : ''}${source.language ? ` in ${source.language}` : ''}${read.length ? `, ${read.length} GitHub ${read.length === 1 ? 'repository' : 'repositories'} read` : ''}${given.length ? `, ${given.length} ${given.length === 1 ? 'page' : 'pages'} read here` : ''}${search === 'spent' ? ", with today's web searches used up" : ''}${looked ? ', from what was looked up here' : ''}, ${took(usage)} (${response.model}${response.host ? ` at ${response.host}` : ''})`);
         fetched = [...fetched, ...response.content.filter((block) => block.type === 'web_fetch_tool_result')];
         found = [...found, ...foundIn(response.content)];
         // the page fetch or a search can pause a turn part of the way through: send it back and it carries on

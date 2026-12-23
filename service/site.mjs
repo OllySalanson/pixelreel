@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
 import { OFFICIAL_SAYS, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
-import { offerSays } from '../site/js/door.js';
+import { COMPANIES, offerSays, PANEL_SAYS } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
@@ -18,6 +18,7 @@ import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
+import { companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
 
 /** Each address the site answers, and the page in site/pages/ it shows. */
@@ -665,9 +666,9 @@ export function howStepsHtml(here = false, said = doorWords(null), door = null) 
 const PROMISES = [['money', 'Free'], ['person', 'No sign-up'], ['bin', 'Delete any time']];
 
 /**
- * The free account panel (door.js), where the front door is on: Continue with Google (where it is offered), or an email
- * with a link and a number; once signed in, who and Sign out. Labels and buttons, and one line (account-says) that says
- * why it opened and what a free account gives (`data-offer`, offerSays, from the plan's allowance as set), or once
+ * The account panel (door.js), where the front door is on: a button for each company somebody may sign in with (`door.ways`,
+ * joining.mjs), or an email with a link and a number, and what they agree to; once signed in, who and Sign out. One line over
+ * them (account-says) says why it opened and what a free account gives (`data-offer`, offerSays, from the plan's allowance as set), or once
  * signed in how many are left. That line describes the panel, so a screen reader says why it opened as it does: written
  * while the panel was still closed, it was never heard (access hunt F3, 18 Dec 2026). `door` is Door.page (door.mjs), and
  * where it has a till (`door.till`, till.mjs) the panel has its parts too, for till.js to fill: what is paid for or may be,
@@ -678,17 +679,16 @@ export function accountPanelHtml(door) {
   return `<dialog class="comfort account" id="account" aria-labelledby="account-title" aria-describedby="account-says"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}${door.till ? ' data-till' : ''}>
   <div class="comfort-in">
     <div class="comfort-head">
-      <h2 id="account-title"><span>${accountName(door)}</span></h2>
+      <h2><span id="account-title" tabindex="-1">${PANEL_SAYS.out}</span></h2>
       <button class="btn btn-paper btn-small" type="button" id="account-close">Close</button>
     </div>
     <p class="account-says" id="account-says" role="status"></p>
-    <div class="account-ways" id="account-ways">${door.google ? `
-      <a class="btn btn-gold account-google" id="account-google" href="/account/google">Continue with Google</a>` : ''}
+    <div class="account-ways" id="account-ways">${companiesHtml(door.ways)}
       <form class="account-form" id="account-email">
-        <label for="account-address">Email</label>
+        <label for="account-address">Your email address</label>
         <input class="account-field" id="account-address" type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" required>
         <div class="account-check" id="account-check" hidden></div>
-        <button class="btn btn-teal" type="submit">Email me a number</button>
+        <button class="btn ${door.ways?.length ? 'btn-paper' : 'btn-teal'}" type="submit">Email me a number</button>
       </form>
       <form class="account-form" id="account-number" hidden>
         <label for="account-digits">Number from the email</label>
@@ -698,7 +698,7 @@ export function accountPanelHtml(door) {
           <button class="btn btn-paper" type="button" id="account-other">Another email</button>
         </div>
       </form>
-      <button class="btn btn-gold" type="button" id="account-link" hidden>Sign in</button>
+      <button class="btn btn-gold" type="button" id="account-link" hidden>Sign in</button>${joiningHtml()}
     </div>
     <div class="account-in" id="account-in" hidden>
       <p class="account-who" id="account-who"></p>${door.till ? TILL_IN.replace('{{ownend}}', door.till.own ? OWN_END_KEY : '') : ''}
@@ -710,9 +710,6 @@ export function accountPanelHtml(door) {
   </div>
 </dialog>`;
 }
-
-/** What the account panel and the ways to it are called: an account may be paid for where there is a till. */
-const accountName = (door) => (door.till ? 'Account' : 'Free account');
 
 /** The till's part of the account panel (site/js/till.js): how what is paid stands, the plans that may be, and the keys to change it. */
 const TILL_IN = `
@@ -768,19 +765,16 @@ const TILL_PAY = `
     </div>`;
 
 /**
- * The ways to the account panel (door.js), where the front door is on: a key with a person on it in the bar, beside the country,
- * and a row in the menu. The bar's goes when its links do, as the Menu key comes in their place (site.css), so there is always
- * one in sight: it was in the menu alone, which a computer never shows, and nobody signed in on one could sign out or close
- * their account (access hunt F1, 18 Dec 2026). Signed in (door.js sets data-in on both), each says so: a tick on the person, which
- * keeps the key as wide as before, so the bar fitted to it (boot.js) still fits, and Signed in.
+ * The ways to the account panel (door.js), where the front door is on: a key in the bar that says Sign in, in words, at every
+ * width, and a row in the menu. A phone's bar has no room for the country's key as well, which is in the menu there (site.css).
+ * There is always one in sight: it was in the menu alone, which a computer never shows, and nobody signed in on one could sign
+ * out or close their account (access hunt F1, 18 Dec 2026). Signed in (data-account on <html>, boot.js and door.js), the bar's is
+ * a person with a tick on them, and the menu's row says Signed in.
  */
-function accountKeysHtml(door) {
-  const called = accountName(door);
-  return {
-    doorbar: `\n    <button class="top-account" type="button" data-open="account" aria-haspopup="dialog" title="${called}">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="sr-only account-out">${called}</span><span class="sr-only account-in">${called}: signed in</span></button>`,
-    doormenu: `\n      <button type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 3 })}<span>${called}<span class="menu-place account-in">Signed in</span></span></button>`
-  };
-}
+const ACCOUNT_KEYS = {
+  doorbar: `\n    <button class="top-account" type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in">${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in">${PANEL_SAYS.in}: signed in</span></button>`,
+  doormenu: `\n      <button type="button" data-open="account" aria-haspopup="dialog">${spriteSvg(ICONS.person, { scale: 3 })}<span class="account-out">${PANEL_SAYS.out}</span><span class="account-in">${PANEL_SAYS.in}<span class="menu-place">Signed in</span></span></button>`
+};
 
 /**
  * What the site says of itself (QUIET) as visits are counted (`counting`) and as the front door is (`door`, Door.page or
@@ -812,12 +806,16 @@ export function privacyDoor(door) {
     };
   }
   return {
-    nobody: `**An account, only if you make one:** your email address, the day you joined, and how many\n  reels you made in the day or month. Close it any time, under ${accountName(door)} at the top of the page:\n  the address goes at once.${door.till ? ' If you pay: which plan, and until when.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, and whether you want emails about\n  new things. Close it any time, under Your account at the top of the page:\n  the address goes at once.${door.till ? ' If you pay: which plan, and until when.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
-    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${door.google ? '- **[Google](https://policies.google.com/privacy)**, if you continue with Google, tells Pixel Reel\n  your email address and nothing else.\n' : ''}- **[Resend](https://resend.com/legal/privacy-policy)** sends the email to sign in, if you ask for\n  one. It sees your email address.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your card number.\n' : ''}`,
-    cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n'
+    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends the email to sign in, if you ask for\n  one. It sees your email address.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your card number.\n' : ''}`,
+    cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : '')
   };
 }
+
+/** What the privacy page says of a company somebody may sign in with: its own page, and all it tells Pixel Reel. */
+const companySaid = (way) => `- **[${COMPANIES[way]}](${COMPANY_PRIVACY[way]})**, if you continue with it, tells Pixel Reel your email\n  address and a number of its own for you, and nothing else.\n`;
+const COMPANY_PRIVACY = { google: 'https://policies.google.com/privacy', facebook: 'https://www.facebook.com/privacy/policy/', microsoft: 'https://www.microsoft.com/privacy/privacystatement' };
 
 /** The second promise where the front door may ask somebody to sign in (door.mjs): a first reel still needs none. */
 const NO_SIGN_UP_YET = 'No sign-up to start';
@@ -1243,7 +1241,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...accountKeysHtml(door) }
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, ...ACCOUNT_KEYS }
     : { door: '', doorsignup: 'off', doorpanel: '', doormenu: '', doorbar: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,

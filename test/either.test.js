@@ -810,6 +810,34 @@ describe('Claude writing first (PIXELREEL_FIRST)', () => {
     return out;
   }
 
+  it('counts words kept for an hour as such, though a streamed reply leaves out how long they are kept for', async () => {
+    // as the live site was answered on 23 Dec 2026: the total alone, so its log said no hour and its day's money counted 4 US cents too little
+    const answered = async (more, first = 'claude') => {
+      const usage = { input_tokens: 1397, output_tokens: 2033, cache_read_input_tokens: 0, cache_creation_input_tokens: 28318, ...more };
+      const claude = { beta: { messages: { stream: () => ({ on() { return this; }, finalMessage: async () => ({ model: SONNET, stop_reason: 'end_turn', content: [{ type: 'text', text: TEA }], usage }) }) } } };
+      const costs = [], { writer, logged } = pair(fakeFetch(streamed(TEA)), claude, { first });
+      const asks = notes('How do I make tea?');
+      await writer.writers(asks)[first ? 0 : 1](asks, { onCost: (cents) => costs.push(cents) });
+      return { cents: Number(costs.reduce((sum, c) => sum + c, 0).toFixed(2)), said: logged.find((line) => line.includes('tokens in')) };
+    };
+    const HOUR = 13.64, FIVE = 9.39;
+    for (const [what, more, cents] of [
+      ['nothing said of it', {}, HOUR],
+      ['said as nothing', { cache_creation: null }, HOUR],
+      ['said as none of either', { cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 0 } }, HOUR],
+      ['said', { cache_creation: { ephemeral_5m_input_tokens: 0, ephemeral_1h_input_tokens: 28318 } }, HOUR],
+      ['kept for five minutes all the same', { cache_creation: { ephemeral_5m_input_tokens: 28318, ephemeral_1h_input_tokens: 0 } }, FIVE],
+      ['said only of each turn', { iterations: [{ type: 'message', cache_creation: { ephemeral_5m_input_tokens: 28318, ephemeral_1h_input_tokens: 0 } }] }, FIVE]
+    ]) {
+      const got = await answered(more);
+      assert.equal(got.cents, cents, what);
+      assert.equal(/28318 newly kept to hand for an hour/.test(got.said), cents === HOUR, `${what}: ${got.said}`);
+    }
+    const unset = await answered({}, null);
+    assert.equal(unset.cents, FIVE, 'and five minutes, as was asked, while Claude does not write first');
+    assert.doesNotMatch(unset.said, /for an hour/);
+  });
+
   it('is one setting: unset, the other writes first as before, and nothing either is sent, nor the print of the reel maker, is any different', async () => {
     const env = { PIXELREEL_TRY: '1', PIXELREEL_CRITIC: '0', PIXELREEL_MATCH: '0', PIXELREEL_HINTS: 'lookup', PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY };
     const made = async (more = {}) => {
