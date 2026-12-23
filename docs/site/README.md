@@ -8688,3 +8688,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel being made, on a laptop and on a phone: before, then now. |
 | --- |
 | ![Four pictures of a reel's page while the reel is made. A laptop before: beside the player, Ask more about it with an empty box, and nothing under it. Now: You asked, Why does the sky look blue in the daytime?, then a star with It plays here when it is ready, a letter with Then send it to anybody, and a book with It stays in Your reels. A phone before: empty sky under the player. Now: the same card straight under it.](log/v418-you-asked.jpg) |
+
+### Version 419
+
+- **Under a reel somebody made, on a phone, Send it is the big button and the other two are small, side
+  by side.** Save to Your reels and Put it on my website each took a row as big as Send it, which put
+  the box that makes another reel off the screen. With the biggest letters they go one under the
+  other, as before.
+- **The line that says what a reel is is gone from over a reel, for whoever made it.** They have seen
+  it on the way. Whoever was sent the reel still has it. On a laptop at 1280 x 720 the three buttons
+  now stand whole on the first screen.
+
+| Under a reel somebody made, on a phone: before, then now. |
+| --- |
+| ![Two phone pictures of a made reel's page. Before: under the player, Send it, Save to Your reels and Put it on my website, three buttons each a row wide, down to the foot of the screen. Now: Send it a row wide, the other two side by side under it, and the box that makes another coming in under them.](log/v419-small-buttons.jpg) |
