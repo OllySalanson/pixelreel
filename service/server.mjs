@@ -17,7 +17,7 @@ import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called w
 import { createMcpServer } from './mcp.mjs';
 import { BusyError, isId, languageName, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
@@ -987,7 +987,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
         res.writeHead(301, { ...SAFE, location: `/${new URL(req.url, 'http://localhost').search}#make`, 'cache-control': 'public, max-age=86400' }).end();
         return;
       }
-      if (reading && sendStatic(req, res, path, SAFE, fresh)) return;
+      if (reading && sendStatic(req, res, context.door?.till ? tillFile(path) : path, SAFE, fresh)) return;
       // An address that is nearly right goes to the one that was meant: a link is often copied
       // with the full stop after it, or typed with a capital, or with a slash on the end.
       const meant = reading ? addressMeant(path, isId) : null;
