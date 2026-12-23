@@ -1421,6 +1421,40 @@ describe('the box beside a reel still being made', () => {
       }
     }
   });
+
+  // 23 Dec 2026: at the end of a reel they were sent, Make your own now left Make it 20 pixels under the foot of every iPhone
+  // tried, as the browser brought only the line into sight
+  it('given the keyboard, comes up whole, with Make it and the promises, where they are not all on the screen', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const { parts, document } = page();
+    const names = ['document', 'getComputedStyle', 'addEventListener', 'MutationObserver', 'innerHeight', 'matchMedia'];
+    const was = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    let bar = 64, top = 0;   // where the bar ends and the box begins, from the top of the screen
+    const at = (from, to) => () => ({ top: top + from, bottom: top + to });
+    const moved = [];
+    Object.assign(parts.mynotes, { getBoundingClientRect: at(0, 260), querySelector: () => ({ getBoundingClientRect: at(200, 240) }), scrollIntoView: (how) => moved.push(how) });
+    parts['mynotes-make'].getBoundingClientRect = at(120, 170);
+    parts['mynotes-box'].focus = (how) => moved.push(how);
+    document.querySelector = () => ({ getBoundingClientRect: () => ({ bottom: bar }) });
+    document.documentElement.dataset.motion = 'off';
+    Object.assign(globalThis, { document, getComputedStyle: () => ({ visibility: 'visible' }), addEventListener() {}, MutationObserver: class { observe() {} }, innerHeight: 664, matchMedia: () => ({ matches: false, addEventListener() {} }) });
+    try {
+      const notes = startNotes('r1'), kept = { preventScroll: true }, up = { block: 'start', behavior: 'auto' };
+      const pressed = (from) => { top = from; moved.length = 0; notes.focus(); return [...moved]; };
+      assert.deepEqual(pressed(560), [kept, up], 'Make it under the foot of an iPhone 13, 664 tall');
+      assert.deepEqual(pressed(430), [kept, up], 'Make it on the screen, the promises under it not');
+      assert.deepEqual(pressed(-300), [kept, up], 'gone up past the top');
+      assert.deepEqual(pressed(40), [kept, up], 'its name under the bar');
+      assert.deepEqual(pressed(136), [kept], 'all in sight, as beside a reel on a laptop: nothing moves');
+      bar = -200;
+      assert.deepEqual(pressed(-20), [kept, up], 'on a phone on its side the bar has gone up, and the box after it');
+    } finally {
+      for (const [name, had] of was) {
+        if (had) Object.defineProperty(globalThis, name, had);
+        else delete globalThis[name];
+      }
+    }
+  });
 });
 
 describe('putting right a word the microphone heard wrong', () => {
