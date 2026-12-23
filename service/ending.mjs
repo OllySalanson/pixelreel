@@ -4,7 +4,8 @@
 // they begin takes a copy (Reels.begin), so one changed or taken off later changes no reel made before.
 //
 // A logo is a stranger's file. The page makes it a small PNG before it is sent, and it is opened here only if its own first
-// bytes say it is one, and no bigger; then it is drawn afresh, so that nothing hidden in it is kept.
+// bytes say it is one, and no bigger; then it is drawn afresh, so that nothing hidden in it is kept, and looked at once
+// (fit.mjs), so that nothing unfit to show is ever at the end of a reel.
 import { ENDING_MOST, ENDING_SAYS, EndingError, lightOf, nameOf, webOf } from '../site/js/ending.js';
 import { sizeOf } from './picture.mjs';
 
@@ -36,8 +37,9 @@ export async function logoOf(given) {
 
 /** The endings members gave, in the front door's database (db.mjs). */
 export class Endings {
-  constructor({ db }) {
-    this.db = db;
+  /** `fit` looks at a logo as it is added, and says whether it is fit to show (createFitLook); with none, no logo is taken. */
+  constructor({ db, fit = null, log = () => {} }) {
+    Object.assign(this, { db, fit, log });
   }
 
   /** Account `id`'s ending, as the account panel shows it: { name, web, logo (base64) or null, light }. */
@@ -51,7 +53,7 @@ export class Endings {
    * the one there is. Gives it as it then is. Throws an EndingError with words for whoever gave it.
    */
   async set(id, given) {
-    const name = nameOf(given.name), web = webOf(given.web), fresh = given.logo ? await logoOf(given.logo) : null;
+    const name = nameOf(given.name), web = webOf(given.web), fresh = given.logo ? await this.#looked(await logoOf(given.logo), id) : null;
     for (let tries = 0; tries < 5; tries++) {
       const found = await this.db.get(`endings/${id}`), kept = found?.data ?? {};
       const { logo, light } = given.logo === undefined ? { logo: kept.logo ?? null, light: kept.light ?? false } : fresh ?? { logo: null, light: false };
@@ -59,6 +61,20 @@ export class Endings {
       if (found ? await this.db.put(`endings/${id}`, next, { version: found.version }) : await this.db.create(`endings/${id}`, next)) return next;
     }
     throw new Error('the ending kept changing while it was written');
+  }
+
+  /** `fresh`, the logo account `id` gives, once it has been looked at. Throws an EndingError for one that is not fit to show, or that could not be looked at. */
+  async #looked(fresh, id) {
+    let fit;
+    try {
+      if (!this.fit) throw new Error('nothing here can look at one');
+      fit = await this.fit(fresh, id);
+    } catch (err) {
+      this.log(`logo: not taken, as it could not be looked at: ${err.message}`);
+      throw new EndingError(ENDING_SAYS.unseen, { cause: err });
+    }
+    if (!fit) throw new EndingError(ENDING_SAYS.unfit);
+    return fresh;
   }
 
   /** Forgets account `id`'s ending, as it closes. */
@@ -77,3 +93,10 @@ export function endFor({ name, web, logo, light }, { alone = true } = {}) {
   if (!some && !alone) return null;
   return { ...(name ? { name } : {}), ...(web ? { web } : {}), ...(logo ? { logo: Buffer.from(logo, 'base64'), ...(light ? { light: true } : {}) } : {}), ...(alone ? {} : { ours: true }) };
 }
+
+/**
+ * What a reel's page says of a logo that was asked for (`cannot`, as cannotDo in try.mjs gives it) where its maker's plan gives them an
+ * ending of their own (`own`, as Door.ownOf gives it): nothing where their logo is at its end, 'addlogo' where they have not chosen one yet,
+ * and as it was for everybody else.
+ */
+export const cannotOf = (cannot, own) => (cannot === 'logo' && own?.end ? (own.end.logo ? null : 'addlogo') : cannot);

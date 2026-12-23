@@ -23,6 +23,8 @@ export const ENDING_SAYS = {
   oddName: 'Use plain letters, numbers and marks in the name.',
   web: 'Write the web address like yourshop.com.',
   logo: 'That logo could not be read. Try a PNG or a JPEG.',
+  unfit: 'We cannot show that picture, as children watch reels too. Choose another.',
+  unseen: 'We could not check that logo just now, so nothing is saved yet. Try again in a minute.',
   plan: 'Your plan does not have this.'
 };
 

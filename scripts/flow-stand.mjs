@@ -236,7 +236,7 @@ async function frontDoor() {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><title>Google (stand-in)</title><form action="${baseUrl}/account/google/back"><p>Google, standing in</p><input type="hidden" name="state" value="${back.replace(/"/g, '&quot;')}"><label>Google account <input name="code" type="email" required autofocus></label> <button>Continue</button></form>`);
   }).listen(googlePort);
   const mail = async (message) => { log(`door: ${/sign-in/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
-  const made = new Door({ settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log, mail, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
+  const made = new Door({ settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
   log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google stands in at http://localhost:${googlePort}`);
   return made;
 }

@@ -10,7 +10,8 @@ import { after, beforeEach, describe, it } from 'node:test';
 import { emailOf } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
-import { endFor, Endings, logoOf } from '../service/ending.mjs';
+import { cannotOf, endFor, Endings, logoOf } from '../service/ending.mjs';
+import { createFitLook, FIT } from '../service/fit.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { BusyError, Reels } from '../service/reels.mjs';
 import { createRobotCheck, TURNSTILE_TEST } from '../service/robot.mjs';
@@ -69,8 +70,51 @@ describe('what an ending may be', () => {
     for (const bad of [bomb.toString('base64'), png(641, 10, '#000'), png(10, 321, '#000'), png(10, 10, '#000', 1), 'not a picture', '', 7, null, Buffer.from('<svg/>').toString('base64'), sent.subarray(0, 40).toString('base64')]) await assert.rejects(logoOf(bad), { message: ENDING_SAYS.logo });
   });
 
+  it('has its logo looked at once, as it is added, and none is kept that is not fit to show or that nobody could look at', async () => {
+    let fit = async () => true;
+    const looks = [], said = [], endings = new Endings({ db: new MemoryDb(), fit: (one, whose) => { looks.push([Object.keys(one).join(), whose]); return fit(); }, log: (line) => said.push(line) });
+    const { logo } = await endings.set('a', { name: 'Mill Lane', logo: LOGO });
+    await endings.set('a', { name: 'Mill Lane Bikes' });
+    assert.deepEqual(looks, [['logo,light', 'a']], 'not again for a new name');
+    for (const [look, says] of [[async () => false, ENDING_SAYS.unfit], [async () => { throw new Error('no answer'); }, ENDING_SAYS.unseen]]) {
+      fit = look;
+      await assert.rejects(endings.set('a', { name: 'New', logo: png(20, 20, '#00f') }), { message: says });
+      assert.deepEqual(await endings.of('a'), { name: 'Mill Lane Bikes', web: null, logo, light: false }, 'nothing changed');
+    }
+    await assert.rejects(new Endings({ db: new MemoryDb() }).set('a', { logo: LOGO }), { message: ENDING_SAYS.unseen }, 'with nothing to look, none is taken');
+    assert.deepEqual(said, ['logo: not taken, as it could not be looked at: no answer']);
+  });
+
+  it('is shown to Claude as it would be seen, and only a plain yes or no is taken', async () => {
+    const asked = [], spent = [], said = [];
+    let reply = '{"fit": true}';
+    const client = { messages: { create: async (request) => { asked.push(request); return { model: 'claude-haiku-5-5', content: [{ type: 'text', text: reply }], usage: { input_tokens: 1000, output_tokens: 10 } }; } } };
+    const look = createFitLook({ client, perDay: 4, spend: (cents) => spent.push(cents), log: (line) => said.push(line) });
+    const white = png(40, 20, '#fff');
+    assert.equal(await look({ logo: white, light: true }, 'a'), true);
+    const shown = await loadImage(Buffer.from(asked[0].messages[0].content[0].source.data, 'base64'));
+    assert.deepEqual([shown.width, shown.height], [40, 20]);
+    assert.equal(asked[0].system, FIT);
+    reply = 'It swears.\n{"fit": false}';
+    assert.equal(await look({ logo: LOGO }, 'a'), false);
+    for (const odd of ['{"fit": "yes"}', 'Yes.']) {
+      reply = odd;
+      await assert.rejects(look({ logo: LOGO }, 'a'));
+    }
+    reply = '{"fit": true}';
+    await assert.rejects(look({ logo: LOGO }, 'a'), /4 logos looked at today for one account already/);
+    assert.equal(await look({ logo: LOGO }, 'b'), true, 'and one account uses up nobody else\'s');
+    assert.equal(spent.length, 5);
+    assert.equal(said[1], 'logo: looked at, not fit to show, so not taken; 1000 tokens in, 10 out (claude-haiku-5-5)');
+  });
+
+  it('is what a reel\'s page says of a logo that was asked for', () => {
+    assert.deepEqual([[null, null], ['logo', null], ['logo', { first: true, end: null }], ['logo', { end: { name: 'x' } }], ['logo', { end: { logo: Buffer.alloc(1) } }], [null, { end: {} }]].map(([cannot, own]) => cannotOf(cannot, own)),
+      [null, 'logo', 'logo', 'addlogo', null, null]);
+  });
+
   it('is kept by itself, changed a part at a time, and forgotten whole', async () => {
-    const endings = new Endings({ db: new MemoryDb() });
+    const endings = new Endings({ db: new MemoryDb(), fit: async () => true });
     assert.deepEqual(await endings.of('a'), { name: null, web: null, logo: null, light: false });
     const { logo } = await endings.set('a', { name: 'Mill Lane Bikes', web: '', logo: LOGO });
     assert.ok(logo);
@@ -160,7 +204,7 @@ describe('first in the queue', () => {
 });
 
 describe('a member\'s reels, on the website', () => {
-  let reels, server, local, door, members, films, people = 0;
+  let reels, server, local, door, members, films, fits = true, people = 0;
   /** A service with a till that says who pays for a plan with an ending of their own (`members`); `films` is every video asked for. */
   async function open({ alone = true } = {}) {
     films = []; members = new Set();
@@ -173,7 +217,7 @@ describe('a member\'s reels, on the website', () => {
     };
     reels = new Reels({ store: freshStore(), record: fakeRecord, video, videoAfterVoice: true });
     const till = () => ({ settings: { alone, plans: [] }, page: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'], own: true }, ownOf: (account) => members.has(account.id), fresh: async (account) => account, handle: async () => false, close: async () => {} });
-    door = new Door({ settings: doorSettings(DOOR), db, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), google: null, log, till, robot: createRobotCheck({ secret: 's', hostname: 'reels.example', fetch: async () => Response.json({ success: true, action: 'make', hostname: 'reels.example' }) }) });
+    door = new Door({ settings: doorSettings(DOOR), db, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), google: null, log, till, fit: async () => fits, robot: createRobotCheck({ secret: 's', hostname: 'reels.example', fetch: async () => Response.json({ success: true, action: 'make', hostname: 'reels.example' }) }) });
     server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => ({ ...tea, general: true }), trustProxy: true, door, log, kept: { typed: true, examples: [] } });
     await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
     local = `http://127.0.0.1:${server.address().port}`;
@@ -214,6 +258,10 @@ describe('a member\'s reels, on the website', () => {
     const jo = await person({ member: true });
     assert.equal((await fetch(`${local}/account/end`, { method: 'POST', headers: { ...jo.headers, origin: 'https://elsewhere.example' }, body: '{}' })).status, 403, 'and never for another website\'s page');
     assert.deepEqual([(await jo.end({ ...MINE, web: 'nowhere' })).error, (await jo.end({ ...MINE, logo: 'x' })).error], [ENDING_SAYS.web, ENDING_SAYS.logo]);
+    fits = false;
+    const refused = await jo.end(MINE);
+    fits = true;
+    assert.deepEqual([refused.status, refused.error, (await jo.end()).name], [422, ENDING_SAYS.unfit, null]);
     assert.equal((await jo.end({ name: 'x', logo: 'A'.repeat(1_100_000) })).status, 413);
   });
 

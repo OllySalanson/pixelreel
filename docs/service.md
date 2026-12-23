@@ -2384,9 +2384,16 @@ account stays open. An account's reels all made, the box opens the panel on the 
 panel (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and draws the end of the video as they are
 typed, with the very code that draws the video's (`site/js/ending.js`). Their videos then end with it in place of "Made with
 Pixel Reel", and it is over the last picture on the reel's page and where the reel is on another website. Nothing given, a
-video just ends. The address is words, never a link, as nobody has looked at where it goes, and nobody looks at the logo
-either: it is only checked to be a picture. It is made a PNG of 640 by 320 at most in the browser, and drawn afresh by the
-service, so nothing hidden in the file is kept.
+video just ends. The address is words, never a link, as nobody has looked at where it goes. The logo is made a PNG of 640 by
+320 at most in the browser, and drawn afresh by the service, so nothing hidden in the file is kept.
+
+**A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
+whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a
+threat, drugs) is refused in plain words, and so is any that could not be looked at, with nothing changed. An account has
+20 looks a day. The log says that one was looked at and what came of it, never whose it was or what was in it.
+
+A member who asks for their logo in a reel and has not chosen one yet is told where to choose it (`cannotOf`), as everybody
+else is told that logos cannot go in.
 
 Each reel keeps the ending it was made with (`end` in its status, and `end.png`), so a change is for the reels after it. **It is
 never in a reel anybody else is given**: a reel kept for the next to ask (`Reels.lend`) leaves out the logo and the video, and
