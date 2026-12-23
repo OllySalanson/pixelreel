@@ -264,8 +264,8 @@ src/                        the player: main.js (the page), player.js (timing), 
                             (clip, browser voice or timer), reel.js (checks a reel), kit.js
                             (the pixel kit), pictures.js (ready-made pictures), stage.js and
                             calm.js (things that happen in a place, and the place kept quiet
-                            behind them), icons.js and
-                            palette.js (their icons and colours), transitions.js,
+                            behind them), said.js (when each word of a line is said),
+                            icons.js and palette.js (their icons and colours), transitions.js,
                             timing.js, load.js, format.js (reel.json), and png.js and
                             flipbook.js for banners
 reels/showreel/             the showreel, and its recorded narration

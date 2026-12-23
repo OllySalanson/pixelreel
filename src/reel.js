@@ -1,6 +1,7 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
 import { drawPicture, pictureProblems, samePeople } from './pictures.js';
+import { withNames } from './said.js';
 import { arrivals, drawingsProblems, openingStage, stillSo } from './stage.js';
 import { TRANSITIONS } from './transitions.js';
 import { LANG_CODES, languageNamed } from './words.js';
@@ -102,7 +103,7 @@ export function normalizeReel(raw, { base = '' } = {}) {
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture));
-  shown.push(...arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over));
+  shown.push(...arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say)));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),

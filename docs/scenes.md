@@ -359,6 +359,9 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   been seen for a moment, and the last of them goes on (`restsAt`); rain, a fire, a fight and an orbit go on as they were.
   And what the last moves are not about steps back for three seconds, and then slowly comes forward again: solid, still named,
   its colours part of the way to the place's (`stepBack`). A move about nobody, such as rain, puts nobody back, and two within a second are taken together.
+  A thing comes forward again as the voice says its name (its label, what it is, or what it turns into; a word that two of them share
+  names neither), or stays there if it was named within a second before the move. When each word is said is worked out from the
+  line and its moves' cues (`withNames` in `src/said.js`), so nothing is written for it.
 - Held still (before Play, or for somebody whose device asks for less motion), a scene shows
   its finished picture. A fight, a meal and a pour are plain only part of the way through, so
   they are held there (`HELD` in `src/stage.js`, `px.still` in `src/kit.js`), whoever leaves or
