@@ -479,20 +479,21 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
 
   it('gives up a reel Speechify reads far slower than it does, though no one line takes too long, for another narrator to read', async () => {
     // outside services hunt F8, 18 Dec 2026: at 20 s a line, under the 30 s a line may take, a 5-line reel took 100 s and never went to Peter.
-    // Here, as 20 ms a line for a reel given 6 ms a line and 50 ms at the least: five lines may take 50 ms
+    // Here, as 200 ms a line for a reel given 60 ms a line and 500 ms at the least: five lines may take 500 ms. (A tenth of
+    // that was too little for a busy machine, which took longer to write ten quick lines than their reel was given.)
     const slow = (ms) => (url, request) => new Promise((ok, fail) => {
       const timer = setTimeout(() => ok(speechify()(url, request)), ms);
       request.signal.addEventListener('abort', () => { clearTimeout(timer); fail(request.signal.reason); });
     });
     const five = Array.from({ length: 5 }, (_, i) => ({ text: `Line ${i + 1}.`, wav: join(dir, `slow${i}.wav`) })), done = [];
     const started = Date.now();
-    await assert.rejects(speakSpeechify(five, ENGINES.speechify, (wav) => done.push(wav), { key: 'k3y', perLine: 6, least: 50, fetch: slow(20) }),
-      (err) => err instanceof SpeechifyError && /^Speechify was too slow: [1-3] of 5 lines in 0\.05 seconds$/.test(err.message));
-    assert.ok(Date.now() - started < 400, `given up within its time (${Date.now() - started} ms)`);
+    await assert.rejects(speakSpeechify(five, ENGINES.speechify, (wav) => done.push(wav), { key: 'k3y', perLine: 60, least: 500, fetch: slow(200) }),
+      (err) => err instanceof SpeechifyError && /^Speechify was too slow: [1-3] of 5 lines in 0\.5 seconds$/.test(err.message));
+    assert.ok(Date.now() - started < 950, `given up within its time (${Date.now() - started} ms)`);
     assert.ok(done.length >= 1 && done.length <= 3, 'the lines read before it are told of');
-    // a reel read as quickly as it usually is, or a long one, has its time: here 10 lines at 2 ms are well within 60 ms
+    // a reel read as quickly as it usually is, or a long one, has its time: here 10 lines at 2 ms are well within 600 ms
     const ten = Array.from({ length: 10 }, (_, i) => ({ text: `Quick ${i + 1}.`, wav: join(dir, `quick${i}.wav`) }));
-    await speakSpeechify(ten, ENGINES.speechify, () => {}, { key: 'k3y', perLine: 6, least: 50, fetch: slow(2) });
+    await speakSpeechify(ten, ENGINES.speechify, () => {}, { key: 'k3y', perLine: 60, least: 500, fetch: slow(2) });
     // and the reel's time is long enough for what Speechify really takes, and the one line's own limit stands
     assert.deepEqual([SPEECHIFY_LINE_MS, SPEECHIFY_REEL_MS], [6_000, 30_000]);
   });
