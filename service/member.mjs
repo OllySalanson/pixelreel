@@ -4,7 +4,7 @@
 // the page is first drawn, from what this device saw last (leftHere in site/js/door.js, boot.js), so nothing jumps.
 // `picture(name, scale)` is spriteSvg of an everyday icon, and `escape` escapeHtml (site.mjs), which this may not ask for
 // itself, as site.mjs asks for this.
-import { OWN_FACTS } from '../site/js/till.js';
+import { OWN_FACTS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 
 /** The plan somebody signed in has, in one line, `most` new reels every `period`: Free as it is drawn, or as leftHere says. */
 const planNow = ({ most, period }) => `<span data-plan-most>${most}</span> new reels every <span data-plan-period>${period}</span>.`;
@@ -97,9 +97,12 @@ export function youHtml(door, { picture, reelie }) {
           <button class="btn btn-paper btn-small" type="button" id="you-keep" hidden>Keep it</button>
         </div>
       </section>
-      </div>
+      </div>${whoHtml(door.till)}
     </div>${door.till?.own ? OWN_END : ''}`;
 }
+
+/** The quiet way to who sells, at the end of the terms, where those say (`who`, Till.page): never the name and address themselves. */
+const whoHtml = (till) => (till?.who ? `\n      <p class="who-from"><a href="${WHO_AT}">${WHO_SAYS}</a></p>` : '');
 
 /** Reelies stood in a heap under the stars, for more reels: where each stands, in picture pixels, and how much of the sky beside them is shown (`from` one side `to` the other). */
 const HEAP = [[107, 2], [92, 12], [122, 12], [77, 22], [107, 22], [137, 22]];
@@ -136,12 +139,11 @@ export function plansHtml({ free, till }, { picture, escape, reelie }) {
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
       <ul class="plans" id="plans-list" role="list">${till.plans.map(card).join('')}
-      </ul>
+      </ul>${whoHtml(till)}
     </div>
     <div class="you-card till-pay" id="till-pay" hidden>
       <h2 id="till-title" tabindex="-1"></h2>
-      <ul id="till-facts" role="list"></ul>
-      <p class="you-small" id="till-seller" data-nosnippet></p>
+      <ul id="till-facts" role="list"></ul>${whoHtml(till) || '\n      <p class="you-small" id="till-seller" data-nosnippet></p>'}
       <p class="account-says" id="till-says" role="status"></p>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="till-go">Pay</button>
