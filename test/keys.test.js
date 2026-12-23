@@ -91,6 +91,20 @@ describe('npm run keys -- --watch', () => {
     assert.equal(SAY_AGAIN, 6 * HOUR);
   });
 
+  it('never calls it put right that the live site has gone quiet, after a refusal only the log knew of', async () => {
+    const spent = world({ log: ['critic: abc could not look: 400 Your credit balance is too low to access the Anthropic API'] });
+    const first = await watch(null, { ...spent, now: NOW });
+    let { kept } = first;
+    assert.match(first.lines[0], /^Claude takes our key, and turned the live site away 1 time/);
+    // nobody makes a reel for the next hours: the key is taken, the log is empty, and the credit is still spent
+    for (let hour = 1; hour <= 7; hour++) {
+      const so = await watch(kept, { ...world(), now: NOW + hour * HOUR });
+      assert.deepEqual(so.lines, [], `hour ${hour}`);
+      kept = so.kept;
+    }
+    assert.match((await watch(kept, { ...spent, now: NOW + 8 * HOUR })).lines[0], /turned the live site away/, 'and it is said again when it is seen again');
+  });
+
   it('says nothing of an hour with no internet, nor calls a silence well, and speaks up once it has been blind for three', async () => {
     let { kept } = await watch(null, { ...world({ status: { Claude: 401 } }), now: NOW });
     const dark = world({ secrets: false, log: new Error('no internet') });

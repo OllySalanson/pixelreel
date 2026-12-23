@@ -77,7 +77,7 @@ export function refusals({ since, run = gcloud }) {
   return Object.fromEntries(PAID.map((paid) => [paid.name, lines.filter((line) => paid.logged.test(line)).length]).filter(([, n]) => n));
 }
 
-/** Looks at everything: [{ name, line, bad, unasked }], a line for each service in plain words, `bad` where somebody should see to it. */
+/** Looks at everything: [{ name, line, bad, refused, unasked }], a line for each service in plain words, `bad` where somebody should see to it, and `refused` where the key itself is. */
 export async function look({ since, run = gcloud, fetch = globalThis.fetch, now = Date.now() }) {
   let logged = {}, unread = false;
   try { logged = refusals({ since, run }); } catch { unread = true; }
@@ -85,7 +85,7 @@ export async function look({ since, run = gcloud, fetch = globalThis.fetch, now 
   for (const paid of PAID) {
     const so = await ask(paid, { run, fetch, now }), times = logged[paid.name] ?? 0;
     const seen = times ? `, and turned the live site away ${times === 200 ? 'at least ' : ''}${times} ${times === 1 ? 'time' : 'times'} since ${since.slice(0, 16).replace('T', ' ')} UTC` : '';
-    if (so.refused) all.push({ name: paid.name, bad: true, line: `${paid.name} REFUSES our key (${so.refused})${seen}: ${paid.without}. It wants a new key` });
+    if (so.refused) all.push({ name: paid.name, bad: true, refused: true, line: `${paid.name} REFUSES our key (${so.refused})${seen}: ${paid.without}. It wants a new key` });
     else if (times) all.push({ name: paid.name, bad: true, line: `${paid.name} ${so.unasked ? 'could not be asked' : 'takes our key'}${seen}: look at its credit and its spending limit. Meanwhile ${paid.without}` });
     else if (so.warning) all.push({ name: paid.name, bad: true, line: `${paid.name} takes our key, but ${so.warning}` });
     else all.push({ name: paid.name, bad: false, unasked: Boolean(so.unasked), line: so.unasked ? `${paid.name} could not be asked: ${so.unasked}` : `${paid.name} takes our key` });
@@ -100,10 +100,13 @@ export async function watch(kept, { run = gcloud, fetch = globalThis.fetch, now 
   if (now - looked < LOOK_AGAIN) return { lines: [], kept };
   // the log from a little before the last look that saw it, so nothing falls between two; a day at most
   const all = await look({ since: new Date(Math.max(now - DAY, (saw || now - HOUR) - 5 * MINUTE)).toISOString(), run, fetch, now });
-  const lines = [], next = { ...told }, say = (name, line) => { if (now - (told[name] ?? 0) >= SAY_AGAIN) { lines.push(line); next[name] = now; } };
+  const lines = [], next = { ...told }, say = (name, line, refused = false) => { if (now - (told[name]?.at ?? 0) >= SAY_AGAIN) { lines.push(line); next[name] = { at: now, ...(refused ? { refused } : {}) }; } };
   for (const one of all) {
-    if (one.bad) say(one.name, one.line);
-    else if (!one.unasked && told[one.name]) { lines.push(`${one.name} takes our key again`); delete next[one.name]; }
+    if (one.bad) say(one.name, one.line, one.refused);
+    // only a key that was refused when asked is known to be put right by being taken. One with no credit left is taken all the
+    // same, and an hour in which nobody made a reel has nothing in the log: that said all was well when nothing was mended (23 Dec 2026)
+    else if (!one.unasked && told[one.name]?.refused) { lines.push(`${one.name} takes our key again`); delete next[one.name]; }
+    else if (!one.unasked && now - (told[one.name]?.at ?? now) >= SAY_AGAIN) delete next[one.name];
   }
   const blind = all.some((one) => one.unasked), since = blind ? (saw || now) : now;
   if (blind && now - since >= BLIND) say('blind', `this check has not been able to look since ${new Date(since).toISOString().slice(0, 16).replace('T', ' ')} UTC: ${all.filter((one) => one.unasked).map((one) => one.line).join('; ')}`);
