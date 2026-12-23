@@ -164,6 +164,22 @@ describe('the fact check', () => {
     assert.deepEqual((await mended({ say: turned }, { given: { content: 'The leaflet: both may be given at the same time.' } })).words, [{ scene: 1, say: turned }], 'and one read against a source is held to that');
   });
 
+  // 23 Dec 2026: a caption said "ring 111" while its line said to call 999, and its mend was refused each time, as "ring 111" was lost
+  it('puts right a caption that sends somebody to 111 where its own line sends them to 999, and never the other way', async () => {
+    const mended = async (caption, say, right) => {
+      const raw = salty(), one = { scene: 1, title: 'Danger signs', ...right };
+      Object.assign(raw.scenes[0], { title: 'Danger signs', caption, say });
+      const client = fakeClient([reply({ lines: [{ scene: 1, kind: 'false', claim: caption, truth: 'These are signs to call 999.' }] }), reply({ lines: [{ wrong: true, ...one }] })]);
+      const { words, refused } = await createFactCheck({ client })(raw, { id: 'r1' });
+      return refused ? 'refused' : words;
+    };
+    const line = 'Call 999 if they are floppy or hard to wake.', right = 'Floppy, hard to wake: call 999.', wrong = 'Floppy, hard to wake: ring 111.';
+    assert.deepEqual(await mended(wrong, line, { caption: right }), [{ scene: 1, caption: right }]);
+    assert.equal(await mended(right, line, { caption: wrong }), 'refused', 'a caption that sends them to 999 goes on doing so');
+    assert.equal(await mended('Never give it twice. Ring 111.', 'Ring 111 if they are worse.', { caption: 'You can give it twice.' }), 'refused', 'and any other warning in one stays');
+    assert.equal(await mended('Ring 111 first.', 'Ring 111 if they are worse.', { caption: 'No need for 999.' }), 'refused', 'as its line sends nobody there');
+  });
+
   it('knows a warning by its words, and when it has gone', () => {
     const lost = (was, now) => warningsLost(was, now).length > 0;
     assert.deepEqual(warningsIn('Turn it off first. Don\u2019t touch the wires, and ring nine nine nine. Bread is baked at 1,000 bakeries.'), ['do not touch the wires', 'and ring 999']);
