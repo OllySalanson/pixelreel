@@ -337,6 +337,12 @@ On 22 Dec 2026 came the places the study of real questions still wanted most, dr
 Opus 5.6: a rooftop at night, a Mexican courtyard, a street parade, a Durga Puja pandal, the
 White House. Near twins share one: a South Indian village yard is found as a "village house"
 and a "house courtyard" too.
+On 23 Dec 2026 all 299 were looked at again, one by one at full size, and 156 were mended by
+hand: things left hanging in the air, a strip of sky under a street, a crowd that was only
+brown blocks, or something the name says that was not there (a swimming pool's lanes, a
+classroom's stove). They went in with `take --again`, passed by eye, each still under whoever
+first drew it. Look at a new place that way before it goes in: does everything stand on
+something, is anything cut off or broken, and is all that its list says in it?
 
 ## When the bank has no picture
 

@@ -4,13 +4,15 @@ A reel speaks in one of three ways, best first:
 
 1. **A recorded clip** for the scene, made by `npm run voices` (or by you).
 2. **The browser's own voice**, when a scene has no recording yet, so a brand new reel plays
-   straight away. It sounds like a satnav having a moment, so record before you share.
+   straight away. It sounds like a satnav having a moment, so record before you share. On the
+   website it reads only a reel with no recordings at all, never one scene between two that have
+   them: a missing one is asked for again, three times in three seconds, and then the scene goes
+   by unsaid with every word of its line on the screen.
 3. **Silence**, timed as if someone were speaking, with Sound off or no voice at all.
 
 A clip the internet takes away part way (a train in a tunnel) is not the browser's voice's to
 read: the pictures wait with "Waiting for the internet." under them, and the clip carries on
-from where it stopped once the internet comes back (`src/narrator.js`). The browser's voice is
-only for a scene with no recording. And when the phone stops a clip itself (a call, headphones
+from where it stopped once the internet comes back (`src/narrator.js`). And when the phone stops a clip itself (a call, headphones
 out, the screen locked), the reel pauses at that word and Play carries on from it.
 
 Clips are matched to scenes by their exact words, not their position, so you can reorder

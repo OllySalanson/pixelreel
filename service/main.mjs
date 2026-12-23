@@ -56,7 +56,7 @@ import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
 import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -151,6 +151,7 @@ const limits = {
   tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: triesADay, campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
+  unheard: new RateLimit({ perHour: UNHEARD_PER_HOUR, perDay: 2000, tally, name: 'unheard' }),
   // lines changed by whoever made the reel: each is checked and read aloud, about a fifth of a US cent together as a rule (Reels.change)
   lines: new RateLimit({ perHour: setting('PIXELREEL_LINES_PER_HOUR', 60), perDay: setting('PIXELREEL_LINES_PER_DAY', 2000), tally, name: 'lines' }),
   // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
