@@ -209,6 +209,8 @@ export function wholeLine(was, mended) {
  * would not do (empty, too long for the player, or not to be placed), which still have a line said to be wrong. Unless the reel was `held` to a
  * source, neither will one do that loses a warning (warningsLost), and `warnings` has each it would have lost: but for one that sends somebody to
  * 999 or A&E where its line did not, or that still does in an `emergency` (its opening sentence: emergency.mjs), as all else gives way to that.
+ * So does a caption or a title that now sends somebody there as its line does: one said "ring 111" where its line said to call 999, and could
+ * not be put right, as "ring 111" was lost (23 Dec 2026).
  */
 export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
   const words = [], refused = [], warnings = [];
@@ -222,7 +224,8 @@ export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
     }
     const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
     const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
-    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
+    const joins = (part) => part !== 'say' && sends(after) && sends(mend[part]) && !sends(was[part]);
+    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
     const one = { scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) };
     const had = words.find(({ scene }) => scene === line.scene);
