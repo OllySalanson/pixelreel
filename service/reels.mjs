@@ -56,6 +56,16 @@ export const videosAtOnce = (cores = availableParallelism()) => Math.min(2, Math
 const AWAY_MS = 60_000;
 
 /**
+ * And for how long once it turned the account itself away (no letters left this month, say), as the next reel's would be too:
+ * as long as the writer rests from a key turned away (REST_MS, writer.mjs). Each reel still asks Speechify first, so the first
+ * it reads again ends it.
+ */
+const ACCOUNT_AWAY_MS = 15 * 60_000;
+
+/** How many reels must have been read before the line says how long it will take (lineIn): the last this many to five say it. */
+const READINGS = 3;
+
+/**
  * How long a kept reel read afresh for somebody who chose no voice may take to its first line, in seconds, before they are
  * given it in the voice it has: less than a new reel's first scene takes, and some ten times what Speechify takes for a line.
  */
@@ -155,8 +165,10 @@ export const unfinished = (status) => Boolean(status) && (status.quiet === true 
 
 /** Too many jobs are waiting: the reel is not made, and the person should try again soon. */
 export class BusyError extends Error {
-  constructor() {
-    super('Pixel Reel is busy recording other reels. Try again in a few minutes.');
+  /** `seconds`: how long until one more may wait, where the last few reels say (Reels.lineIn). */
+  constructor(seconds = null) {
+    const minutes = Math.ceil((seconds ?? 0) / 60);
+    super(`Pixel Reel is busy recording other reels. Try again in ${minutes > 3 ? `about ${minutes} minutes` : 'a few minutes'}.`);
     this.name = 'BusyError';
   }
 }
@@ -185,9 +197,10 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  * A reel Speechify cannot read (no key, its allowance used up, no answer) is read by Peter
  * instead, every line of it, so a reel is never left silent: it resolves to { peter: true } then,
  * and { characters } with what Speechify billed otherwise. With `spare`, whoever waits has another recording to be given,
- * so Peter reads nothing: it resolves to { unread: true }.
+ * so Peter reads nothing: it resolves to { unread: true }. `onAway({ account })` is told the moment Speechify could not read it,
+ * before Peter begins: `account` where it turned the account itself away (no letters left this month, or its key refused).
  */
-export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false } = {}) => {
+export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false, onAway = () => {} } = {}) => {
   const { main, SpeechifyError } = await import('../scripts/voices.mjs');
   const run = (choices) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => onLine(done, of, clip, characters), ...(speaker ? { speaker } : {}) });
   const lang = language ? ['--lang', language] : [];
@@ -196,6 +209,7 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
     return await run(['--engine', 'speechify', '--voice', voice.voice]);
   } catch (err) {
     if (!(err instanceof SpeechifyError)) throw err;
+    onAway({ account: [401, 402, 403].includes(err.status) });
     if (spare) {
       log(`Speechify could not read it (${err.message}), so it is given as it was`);
       return { unread: true };
@@ -464,6 +478,15 @@ export class Reels {
     // how many seconds each of the last few reels waited for its first line once its voice began: what the wait says
     // before a reel has a line of its own to go by (firstLineIn)
     this.firstLines = [];
+    // how many seconds apart the last few reels were read, by where (slotOf), while there was one to read: what the line's
+    // length is reckoned by (lineIn); and when the last of each was done
+    this.readings = { here: [], away: [] };
+    this.readAt = { here: 0, away: 0 };
+  }
+
+  /** How many seconds a reel waits for its first line once its voice begins: the middle of the last few, or null. */
+  usualFirstLine() {
+    return [...this.firstLines].sort((a, b) => a - b)[Math.floor(this.firstLines.length / 2)] ?? null;
   }
 
   /**
@@ -474,8 +497,7 @@ export class Reels {
    */
   firstLineIn(status) {
     if (!this.firstLines.length || !(status?.since > 0) || status.recorded > 0) return null;
-    const took = [...this.firstLines].sort((a, b) => a - b)[Math.floor(this.firstLines.length / 2)];
-    const left = took - (this.now() - status.since) / 1000;
+    const left = this.usualFirstLine() - (this.now() - status.since) / 1000;
     return left > 0 ? Math.ceil(left) : null;
   }
 
@@ -548,7 +570,7 @@ export class Reels {
     if (spoken && !this.languages.includes(spoken)) {
       throw new ReelError([`language: Peter reads ${['English', ...this.languages.map(languageName)].join(', ')} here, not ${JSON.stringify(language)}. Write the reel in English, and tell the person so.`]);
     }
-    if (this.full(reader)) throw new BusyError();
+    this.mayWait(reader);
     const status = { ...this.blank(reel.title, 'queued'), ...this.measure(reel) };
     await this.put(status.id, 'reel.json', JSON.stringify(raw));
     const kept = await this.shared(improves, reel, { language: spoken, narrator: who });
@@ -678,7 +700,7 @@ export class Reels {
    */
   async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null } = {}) {
     const reader = this.reader(narrator, language);
-    if (!beside && this.full(reader)) throw new BusyError();
+    if (!beside) this.mayWait(reader);
     const status = this.blank(title, 'writing');
     if (quiet) status.quiet = true;
     else if (beside) this.beside.set(status.id, beside);
@@ -760,7 +782,7 @@ export class Reels {
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    */
   async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false } = {}) {
-    if (reader && !alongside && this.full(reader)) throw new BusyError();
+    if (reader && !alongside) this.mayWait(reader);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
     const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready'), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
@@ -1097,9 +1119,20 @@ export class Reels {
   }
 
   /**
+   * In how many seconds `many` reels waiting for the voice at `kind` (slotOf) will have had theirs, by how far apart the last few were
+   * done; null until enough have been. With the voice's letters gone for the month, 47 waited behind Peter, the last for
+   * half an hour, told only how many were before them (launch day F10, 23 Dec 2026).
+   */
+  lineIn(kind, many) {
+    const last = this.readings[kind];
+    return last.length < READINGS ? null : many * last.reduce((sum, each) => sum + each, 0) / last.length;
+  }
+
+  /**
    * How far a reel that is not ready has got, for its page to show: { written, title } (how
    * many scenes Claude has written so far, and the reel's name once it has one) while it is
-   * being written; { ahead } (how many reels have their voice before it) while it waits to be recorded;
+   * being written; { ahead, readyIn } (how many reels have their voice before it, and in how many seconds it may be played, where
+   * the last few say: lineIn) while it waits to be recorded;
    * or nothing. How far the recording itself has got is kept in the reel's status
    * (`recorded`, of `lines`).
    */
@@ -1110,7 +1143,8 @@ export class Reels {
     const job = this.queue.find((each) => each.id === id && each.kind === 'voice');
     if (!job) return {};
     const kind = this.slotOf(job), line = this.queue.filter((each) => this.slotOf(each) === kind);
-    return { ahead: line.indexOf(job) + (this.busy(kind) >= this.atOnce[kind] ? 1 : 0) };   // one of those in hand, to be done first
+    const ahead = line.indexOf(job) + (this.busy(kind) >= this.atOnce[kind] ? 1 : 0), wait = ahead ? this.lineIn(kind, ahead) : null;   // one of those in hand, to be done first
+    return { ahead, ...(wait ? { readyIn: Math.ceil(wait + (this.usualFirstLine() ?? 0)) } : {}) };
   }
 
   /**
@@ -1430,6 +1464,11 @@ export class Reels {
     return NARRATORS[job.narrator]?.engine === 'speechify' && this.now() >= this.noAway ? 'away' : 'here';
   }
 
+  /** Speechify could not read a reel: they are lined up for this machine's voice for a while, longer where it turned the `account` away. */
+  cannotAway({ account = false } = {}) {
+    this.noAway = Math.max(this.noAway, this.now() + (account ? ACCOUNT_AWAY_MS : AWAY_MS));
+  }
+
   /** How many jobs of one kind (slotOf) are keeping its place busy now. */
   busy(kind) {
     return [...this.active].filter((job) => job.slot === kind).length;
@@ -1505,10 +1544,20 @@ export class Reels {
    * everybody's, so neither keeps anybody out: 20 videos nobody had asked for once shut the door on the next visitor.
    */
   full(narrator) {
+    return this.over(narrator) >= 0;
+  }
+
+  /** How many more reels wait for `narrator` than may: 0 with the line just full, below it with room. */
+  over(narrator) {
     const kind = this.slotOf({ kind: 'voice', narrator });
     const waiting = this.queue.filter((job) => job.kind === 'voice' && !job.quiet && this.slotOf(job) === kind).length;
     const written = [...this.writing.values()].filter((reader) => this.slotOf({ kind: 'voice', narrator: reader }) === kind).length;
-    return waiting + written >= this.maxQueue * this.atOnce[kind];
+    return waiting + written - this.maxQueue * this.atOnce[kind];
+  }
+
+  /** Throws a BusyError if too many reels are waiting for `narrator`, saying when there may be room for one more. */
+  mayWait(narrator) {
+    if (this.full(narrator)) throw new BusyError(this.lineIn(this.slotOf({ kind: 'voice', narrator }), this.over(narrator) + 1));
   }
 
   /**
@@ -1520,6 +1569,7 @@ export class Reels {
     // one waiting or in hand already is never done twice at once
     if (this.stopped || [...this.queue, ...this.active].some((j) => j.id === job.id && j.kind === job.kind)) return;
     const rank = (j) => (j.kind === 'voice' ? (j.quiet ? 2 : 0) : j.asked ? 1 : 3);
+    job.lined ??= this.now();
     job.over ??= new Promise((ok) => { job.end = ok; });   // once it is done, or will not be
     const before = this.queue.findIndex((j) => rank(j) > rank(job));
     if (before < 0) this.queue.push(job);
@@ -1556,8 +1606,11 @@ export class Reels {
     });
   }
 
-  /** Lets the next in line begin while `job` is finished off with nothing but waiting left to do. */
+  /** Lets the next in line begin while `job`, whose lines are read, is finished off with nothing but waiting left to do. */
   giveWay(job) {
+    const at = this.now(), kind = job.slot;
+    this.readings[kind] = [...this.readings[kind], (at - Math.max(job.lined, this.readAt[kind])) / 1000].slice(-5);
+    this.readAt[kind] = at;
     job.slot = null;
     this.next();
   }
@@ -1736,14 +1789,20 @@ export class Reels {
             if (!now) return;
             const reader = now.narrator ?? null;   // Peter, once Speechify could not read a line of it
             const each = (done, of, clip, billed = 0) => { letters += billed; return heard(done, of, clip); };
-            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}) });
+            // told at once, not when Peter has read it all: until then the reels after it were lined up for Speechify too, three more
+            // of them begun, and twice as many again let in to wait as Peter's line takes. From here on it is one of Peter's
+            const onAway = (why) => {
+              this.cannotAway(why);
+              if (job.slot === 'away' && !status.spare) job.slot = 'here';
+            };
+            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
             const recorded = wait && (await Promise.race([recording, wait])) === late ? { unread: true, late: true } : await recording;
             if (recorded?.unread) {   // nobody chose this reader, so nobody waits for Peter instead: it is given as it was kept
               given = true;
               await progress;
               if (recorded.late) this.log(`${id}: ${languageName(reader)} had read nothing in ${SPARE_WAIT}s, so it is given as it was kept`);
-              else this.noAway = this.now() + AWAY_MS;
+              else this.cannotAway();
               const kept = !(await this.status(id)) || (await this.asKept(id, status.spare));
               if (recorded.late) await recording.catch(() => {});   // it writes in this job's folder until it is done
               if (!kept) throw new Error(`the copy kept at ${status.spare} has gone`);
@@ -1751,7 +1810,7 @@ export class Reels {
             }
             letters = Math.max(letters, recorded?.characters ?? 0);
             if (recorded?.peter) {   // Speechify could not read it: Peter did, and will the next until it can
-              this.noAway = this.now() + AWAY_MS;
+              this.cannotAway();
               await this.update(id, { narrator: undefined });
             } else if (NARRATORS[reader]?.engine === 'speechify') this.noAway = 0;
           } finally {

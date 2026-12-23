@@ -2323,10 +2323,16 @@ Now (`AT_ONCE`, `enqueue`, `mayStart` and `full` in `service/reels.mjs`):
   videos nobody has asked for. The last wait for as long as Peter is reading.
 - **A video gives way.** It is drawn in a program of its own at a low priority
   (`service/video-worker.mjs`), so pages are answered and a voice is read as if it were not
-  there. While Speechify cannot read, reels line up for Peter, as he reads them all then.
+  there. While Speechify cannot read, reels line up for Peter, as he reads them all then: from the moment it
+  fails, for a minute, or for 15 where it turned the account away (its letters used up for the month). Each reel is still
+  asked of it first, so the first it reads again ends that.
 - **Only reels waiting for the same reader** can turn a visitor away: 20 for each it reads at
   once. A typed question's saved copy is handed out as soon as its reel plays, and its video
   is added once made.
+- **The line says how long** (`lineIn`), by how far apart the last five reels were read, once three have been: "It is
+  written. 12 reels go first: about 8 minutes.", and to somebody turned away, "Try again in about 9 minutes." With
+  the month's letters gone, 47 waited behind Peter, the last for half an hour, told only how many were before them
+  (launch day F10, 23 Dec 2026). In a lab of 55 pressing at once then, the real wait was 0.69 to 1.05 of the time said.
 
 `node scripts/rush.mjs` plays a rush on this machine at no cost, with stand-ins that only wait.
 200 new reels in an hour, all read by Speechify unless it says otherwise, writing 15 seconds
