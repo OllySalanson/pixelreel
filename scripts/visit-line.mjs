@@ -136,7 +136,7 @@ async function hears() {
   }
   console.log(`still playing: ${await page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'))}, at ${await page.evaluate(() => document.querySelector('.reel-title').textContent)}`);
   const play = await page.evaluate(async (at) => (await fetch(`/r/${at}/play.json`)).json(), id);
-  console.log(`everybody with the link: ${play.reel.scenes[2].say} / ${play.reel.scenes[2].caption} / ${play.reel.scenes[2].picture.heading}`);
+  console.log(`everybody with the link: ${play.reel.scenes[2].say} / ${play.reel.scenes[2].caption} / ${JSON.stringify(play.reel.scenes[2].picture.things?.map((thing) => thing.label))}`);
   await page.tap('.reel-putback');
   await until(() => /Put back/.test(document.querySelector('.reel-change-says').textContent));
   await page.waitForTimeout(1200);

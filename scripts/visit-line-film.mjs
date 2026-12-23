@@ -18,9 +18,10 @@ const marks = {};
 async function film(page, name) {
   const cdp = await page.context().newCDPSession(page), frames = [], dir = join(out, `frames-${name}`);
   mkdirSync(dir);
-  let from = null;
+  let from = null, over = false;   // over: a last frame may come after it is stopped
   marks[name] = {};
   cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    if (over) return;
     const file = `${String(frames.length).padStart(5, '0')}.jpg`;
     writeFileSync(join(dir, file), Buffer.from(data, 'base64'));
     from ??= metadata.timestamp;
@@ -31,6 +32,7 @@ async function film(page, name) {
   return {
     mark(what) { marks[name][what] = Number((Date.now() / 1000 - (from ?? Date.now() / 1000)).toFixed(2)); },
     async stop() {
+      over = true;
       await cdp.send('Page.stopScreencast');
       const end = Date.now() / 1000;
       const list = frames.flatMap(({ file, at }, i) => [`file '${file}'`, `duration ${Math.max(0.001, (frames[i + 1]?.at ?? end) - at).toFixed(4)}`]);

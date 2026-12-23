@@ -4,14 +4,14 @@
   "transition": "wipe",
   "scenes": [
     { "title": "Welcome", "caption": "Here is your first morning, in one minute.", "say": "Welcome to the cafe. Here is your first morning, in one minute.",
-      "picture": { "type": "title", "text": "DAY ONE", "sub": "Your first morning at the cafe" } },
+      "picture": {"type": "stage", "place": "cafe", "things": [{"id": "colette", "is": "woman", "wears": "apron", "spot": "left", "label": "Colette"}, {"id": "you", "is": "boy", "spot": "right", "label": "You"}], "moves": [{"do": "say", "who": "colette", "text": "Morning!", "cue": "Welcome"}, {"do": "cheer", "who": "you", "cue": "first morning"}]} },
     { "title": "Come in", "caption": "Use the side door, at seven.", "say": "Come in by the side door, at seven. The front stays locked until eight.",
-      "picture": { "type": "big", "text": "7:00", "sub": "the side door" } },
+      "picture": {"type": "stage", "place": "street", "things": [{"id": "door", "is": "door", "spot": "left", "label": "Side door"}, {"id": "you", "is": "boy", "spot": "middle"}, {"id": "seven", "is": "clock", "spot": "right", "label": "At seven"}], "moves": [{"do": "glow", "on": "door", "cue": "side door"}, {"do": "pulse", "on": "seven", "cue": "seven"}]} },
     { "title": "Fridge two", "caption": "Clean fridge two every Monday.", "say": "Fridge two gets cleaned every Monday, before the milk comes. Take everything out, and wipe it down.",
-      "picture": { "type": "list", "heading": "EVERY MONDAY", "items": ["Take it all out", "Wipe it down"], "every": 1.4, "start": 3.4 } },
+      "picture": {"type": "stage", "place": "kitchen", "things": [{"id": "fridge", "is": "fridge", "spot": "left", "label": "Fridge two"}, {"id": "day", "is": "calendar", "spot": "right", "label": "Monday"}], "moves": [{"do": "glow", "on": "fridge", "cue": "Fridge two"}, {"do": "mark", "on": "fridge", "with": "star", "cue": "wipe it down"}]} },
     { "title": "Bleach", "caption": "Never mix bleach with anything else.", "say": "Never mix bleach with anything else. Just bleach, and cold water.",
-      "picture": { "type": "compare", "good": { "icon": "tick", "label": "Cold water" }, "bad": { "icon": "cross", "label": "Anything else" }, "every": 1.6, "start": 0.8 } },
+      "picture": {"type": "compare", "good": {"icon": "tick", "label": "Cold water"}, "bad": {"icon": "cross", "label": "Anything else"}, "every": 1.6, "start": 0.8} },
     { "title": "Stuck?", "caption": "Ask Dave. He is in the kitchen.", "say": "If you get stuck, ask Dave. He is in the kitchen until three.",
-      "picture": { "type": "icons", "items": [{ "icon": "person", "label": "Dave" }, { "icon": "clock", "label": "Until three" }], "every": 1.4, "start": 1.2 } }
+      "picture": {"type": "stage", "place": "kitchen", "things": [{"id": "dave", "is": "man", "wears": "chef", "spot": "left", "label": "Dave"}, {"id": "until", "is": "clock", "spot": "right", "label": "Until three"}], "moves": [{"do": "say", "who": "dave", "text": "Here to help", "cue": "ask Dave"}]} }
   ]
 }
