@@ -107,7 +107,8 @@ const SHARED_LEAST = 0.5;
  * at most SHARED_MOST, those whose words and what they show (`says`) share the most with them, by
  * BM25: a word few pictures have counts for more than one many have, and a word of its name or
  * other words for twice one of what it shows, and a word that means two things by itself (`twoMeanings`)
- * for nothing. The player's own things are left out: the writer is told those already. A flag is found
+ * for nothing. lookUp.oneMeaning(words) is the pictures of one meaning only of what is said in them (below), which are not
+ * named for sharing those words. The player's own things are left out: the writer is told those already. A flag is found
  * only by its name or words: its colours and stars match far too much.
  */
 export function createLookUp(things, { find, senses = () => [], twoMeanings = [] }) {
@@ -137,10 +138,35 @@ export function createLookUp(things, { find, senses = () => [], twoMeanings = []
       index.get(word).push([i, weight]);
     }
   });
+  // several words that mean two things ("green light"): the pictures of one of them alone, a traffic light on green and the
+  // other traffic lights, and the words that say it is meant ("traffic", "signal"), which are the bank's for that picture.
+  // The Great Gatsby's green light was a traffic light on a beach for most of a reel (reels-judged F5, 23 Dec 2026)
+  const oneOfTwo = new Map(), byName = new Map(things.map((thing) => [thing.name, thing]));
+  for (const { words, picture } of twoMeanings) {
+    const phrase = plain(words), parts = phrase.split(' '), thing = byName.get(picture), more = String(picture).split('-').filter((word) => !parts.includes(word));
+    if (parts.length < 2 || !thing || !more.length) continue;
+    const wrong = [...byName.keys()].filter((name) => { const own = name.split('-'); return own.some((word) => parts.includes(word)) && own.some((word) => more.includes(word)); });
+    const itself = wordsOf(phrase), says = wordsOf([picture.replace(/-/g, ' '), ...(thing.words ?? []), thing.says ?? ''].join(' ')).filter((word) => !itself.includes(word));
+    oneOfTwo.set(phrase, { says: new Set(says), wrong: new Set([picture, ...wrong]) });
+  }
+  /** The pictures of one meaning alone of words said in `text` that have two, unless its words say that one: "the police car's blue light". */
+  const oneMeaning = (text) => {
+    const read = String(text ?? '').slice(0, WORDS_MOST), all = plain(read).split(' '), names = new Set();
+    let about = null;
+    for (let at = 0; at < all.length; at++) {
+      for (let size = 2; size <= PHRASE_MOST && at + size <= all.length; size++) {
+        const phrase = all.slice(at, at + size).join(' '), two = oneOfTwo.get(phrase) ?? oneOfTwo.get(one(phrase));
+        if (two && !(about ??= wordsOf(read)).some((word) => two.says.has(word))) for (const name of two.wrong) names.add(name);
+      }
+    }
+    return names;
+  };
   const average = lengths.reduce((sum, n) => sum + n, 0) / Math.max(1, lengths.length);
   const rarity = (word) => { const n = index.get(word)?.length ?? 0; return Math.log(1 + (pictures.length - n + 0.5) / (n + 0.5)); };
-  return function lookUp(words, most = HINTS_MOST) {
-    const text = String(words ?? '').slice(0, WORDS_MOST);
+  lookUp.oneMeaning = oneMeaning;
+  return lookUp;
+  function lookUp(words, most = HINTS_MOST) {
+    const text = String(words ?? '').slice(0, WORDS_MOST), wrong = oneMeaning(text);
     // each name said, longest first where they overlap: "the courts" is the courthouse, "tea bags" the tea bag
     const said = new Set(), all = plain(text).split(' ').filter(Boolean), foundBy = new Map();
     for (let at = 0; at < all.length; at++) {
@@ -174,10 +200,10 @@ export function createLookUp(things, { find, senses = () => [], twoMeanings = []
         scores.set(i, (scores.get(i) ?? 0) + weight * fit);
       }
     }
-    const ranked = [...scores].sort((a, b) => b[1] - a[1] || a[0] - b[0]), best = ranked[0]?.[1] ?? 0;
+    const ranked = [...scores].filter(([i]) => !wrong.has(pictures[i].name)).sort((a, b) => b[1] - a[1] || a[0] - b[0]), best = ranked[0]?.[1] ?? 0;
     const shared = ranked.filter(([, score]) => score >= best * SHARED_LEAST).slice(0, SHARED_MOST).map(([i]) => pictures[i].name);
     return [...new Set([...said, ...shared])].slice(0, most);
-  };
+  }
 }
 
 /** What Claude Haiku is told, before the names of every picture there is (the same for every reel, so it is kept to hand). */
@@ -334,7 +360,9 @@ export function createHints({ lookUp = null, choose = null, most = HINTS_MOST, w
             choosing.stop?.();
           } else picked = answer?.names ?? [];
         }
-        return [...new Set([...picked, ...found])].slice(0, most);
+        // Claude Haiku too gave the traffic light for The Great Gatsby's green light, 6 times in 10, and 10 in 10 told not to
+        const wrong = lookUp?.oneMeaning?.(words);
+        return [...new Set([...picked.filter((name) => !wrong?.has(name) || found.includes(name)), ...found])].slice(0, most);
       })().catch(() => []));
     }
     return given.get(source);

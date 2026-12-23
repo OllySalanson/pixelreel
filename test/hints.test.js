@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createBank } from '../service/bank.mjs';
+import { createBank, readTwoMeanings } from '../service/bank.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
 import { centsOf } from '../service/costs.mjs';
 import { CHOOSE, CHOOSE_WAIT_MS, CHOOSE_WITHIN_MS, chooseAsk, CHOOSER_WORDS, chooserNames, createChooser, createHints, createLookUp, hintLine, HINTS_MOST, wordsGiven, WORDS_MOST } from '../service/hints.mjs';
@@ -20,10 +20,14 @@ const PICTURES = [
   picture('number-ten', 'the number 10 as big bold digits', ['ten', '10']),
   picture('flag-france', 'the flag of France, blue, white and red', ['french flag', 'flag of france']),
   picture('blue-whale', 'a blue whale, the biggest animal there is'),
+  picture('green-traffic-light', 'a traffic light with its green light lit', ['green signal']),
+  picture('traffic-light', 'a traffic light'),
+  picture('light-bulb', 'a light bulb'),
+  picture('lighthouse', 'a lighthouse with its light lit'),
   // one of the player's own things, which the writer is told already
   picture('kettle', 'a kettle')
 ];
-const TWO_MEANINGS = [{ words: 'aerosol', picture: 'spray-can', other: 'tiny bits in the air' }, { words: 'blue whale song', picture: 'blue-whale', other: 'a song' }];
+const TWO_MEANINGS = [{ words: 'aerosol', picture: 'spray-can', other: 'tiny bits in the air' }, { words: 'blue whale song', picture: 'blue-whale', other: 'a song' }, { words: 'green light', picture: 'green-traffic-light', other: 'green light itself, as plants reflect' }];
 const bank = createBank(PICTURES, [], { twoMeanings: TWO_MEANINGS });
 const lookUp = createLookUp(bank.things(), { find: bank.find, twoMeanings: TWO_MEANINGS });
 
@@ -78,6 +82,29 @@ describe('the bank\'s own lookup', () => {
     assert.ok(!lookUp('an aerosol').includes('spray-can'), 'nor for sharing it');
     assert.deepEqual(lookUp('the biggest whale'), ['blue-whale'], 'a word of words that mean two things together still counts by itself');
     assert.deepEqual(lookUp('the 10 rules, 10 times'), []);
+  });
+
+  // reels-judged F5, 23 Dec 2026: a traffic light and a car on a beach, labelled "Green light", for most of a reel on The Great Gatsby
+  it('never offers the picture of one meaning alone of words that have two, nor does Claude Haiku\'s choice, unless the words say which', async () => {
+    const gatsby = 'what does the green light mean in the great gatsby', road = 'when does the green light come on at a traffic light';
+    assert.deepEqual([...lookUp.oneMeaning(gatsby)].sort(), ['green-traffic-light', 'traffic-light'], 'and the others of its kind');
+    for (const words of [road, 'the green light on the signal', 'What is a green lighthouse?', 'why are plants green', '', null]) assert.deepEqual([...lookUp.oneMeaning(words)], [], String(words));
+    assert.deepEqual(lookUp(gatsby).sort(), ['light-bulb', 'lighthouse'], 'others that share a word of them are still named');
+    assert.ok(!lookUp('Why do plants reflect green lights?').includes('green-traffic-light'), 'nor for several of them');
+    assert.ok(lookUp(road).includes('green-traffic-light'));
+
+    const choose = () => Promise.resolve({ names: ['green-traffic-light', 'church', 'traffic-light'], cents: 0.1, ms: 10 });
+    const hinted = (about) => createHints({ lookUp, choose })({ kind: 'words', about });
+    assert.deepEqual((await hinted(gatsby)).sort(), ['church', 'light-bulb', 'lighthouse']);
+    assert.deepEqual((await hinted(road)).slice(0, 3), ['green-traffic-light', 'church', 'traffic-light']);
+
+    // and the bank's own, as the website's writer is told them, where a driver's blue lights are still a police car's
+    const real = createBank(), looking = createLookUp(real.things(), { find: real.find, senses: real.senses, twoMeanings: readTwoMeanings() });
+    for (const words of [gatsby, 'why is the sea so good at taking in red light', 'is blue light from my phone bad for sleep']) {
+      assert.deepEqual(looking(words).filter((name) => /traffic|emergency/.test(name)), [], words);
+      assert.ok(looking.oneMeaning(words).size, words);
+    }
+    assert.ok(looking('what do I do when a police car with blue lights is behind me').includes('emergency-blue-light'));
   });
 
   it('then those whose words and what they show share the most with them, the rarer a word the more it counts', () => {
