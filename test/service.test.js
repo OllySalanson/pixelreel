@@ -1357,6 +1357,18 @@ describe('a reel\'s pictures from the picture bank', () => {
     }
   });
 
+  it('notes in the day book only what the critic itself mended', async () => {
+    const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
+    for (const mends of [false, true]) {
+      const critic = async (raw) => ({ raw: mends ? structuredClone(raw) : raw, faults: ['scene 1: a kettle in a park'], wishes: [] });
+      const { reels, store } = service({}, { swapper, critic });
+      const { id } = await reels.create(bees([{ id: 'b', is: 'bee', spot: 'left' }]));
+      await reels.idle();
+      const day = (await reels.status(id)).created.slice(0, 10);
+      assert.deepEqual(JSON.parse(await store.get(`daybook/${day}/${id}.json`)).critic, { faults: 1, mended: mends, wishes: [] });
+    }
+  });
+
   it('shows a picture put right as soon as it is, to whoever plays the reel while it is still being recorded', async () => {
     const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
     let answer = null;

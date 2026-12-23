@@ -1775,7 +1775,7 @@ export class Reels {
           const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
           if (looked && looked.raw !== written) await keepPictures(looked.raw);
-          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== written, wishes: looked.wishes });
+          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
           // what the fact check found wrong once every line was read is put right now, and only those lines are read again,
           // before the reel is ready: so before it is kept for anybody, or made a video of. Whoever watched it as it was
           // recorded heard them as they were written.
