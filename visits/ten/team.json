@@ -1,0 +1,312 @@
+{
+ "format": "pixelreel/1",
+ "title": "Release 4.2",
+ "transition": "wipe",
+ "scenes": [
+  {
+   "title": "Release 4.2",
+   "caption": "Version 4.2 changes what customers see.",
+   "say": "Version four point two makes reset links last thirty minutes. It also emails big exports and warns about clashing invoice edits.",
+   "picture": {
+    "type": "title",
+    "text": "RELEASE 4.2",
+    "sub": "What support should know"
+   }
+  },
+  {
+   "title": "Reset links",
+   "caption": "Password reset links now last 30 minutes.",
+   "say": "Password reset links now last thirty minutes. Before, they lasted twenty-four hours, so they run out much faster now.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "link",
+      "is": "web-link",
+      "spot": "middle",
+      "label": "Reset link"
+     },
+     {
+      "id": "you",
+      "is": "woman",
+      "spot": "left",
+      "label": "Customer"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "link",
+      "to": 30,
+      "after": " minutes",
+      "cue": "thirty minutes"
+     },
+     {
+      "do": "shrink",
+      "who": "link",
+      "cue": "run out much faster"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Old links",
+   "caption": "An old link shows a message and a new-link button.",
+   "say": "If a customer presses an old link, they see a message saying the link has run out. Beside it is a button to get a new one.",
+   "picture": {
+    "type": "stage",
+    "place": "office",
+    "things": [
+     {
+      "id": "page",
+      "is": "browser-window",
+      "spot": "left",
+      "label": "Link expired"
+     },
+     {
+      "id": "btn",
+      "is": "button",
+      "spot": "middle",
+      "label": "Get new link"
+     },
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "right",
+      "label": "Customer"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "page",
+      "with": "clock",
+      "cue": "link has run out"
+     },
+     {
+      "do": "pulse",
+      "on": "btn",
+      "cue": "a button to get a new one"
+     },
+     {
+      "do": "mark",
+      "on": "btn",
+      "with": "tick",
+      "cue": "get a new one"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Big exports",
+   "caption": "Exports over 10,000 rows are now emailed.",
+   "say": "Exports over ten thousand rows no longer download in the page. They're emailed instead.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "page",
+      "is": "browser-window",
+      "spot": "left",
+      "label": "Big export"
+     },
+     {
+      "id": "you",
+      "is": "woman",
+      "spot": "right",
+      "label": "Customer"
+     }
+    ],
+    "moves": [
+     {
+      "do": "block",
+      "from": "page",
+      "to": "you",
+      "cue": "no longer download in the page"
+     },
+     {
+      "do": "send",
+      "what": "letter",
+      "from": "page",
+      "to": "you",
+      "cue": "emailed to the customer"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Invoice fix",
+   "caption": "Two people editing one invoice now get a warning.",
+   "say": "Before, if two people edited the same invoice, the first person could lose their changes. Now the second person sees a warning.",
+   "picture": {
+    "type": "stage",
+    "place": "office",
+    "things": [
+     {
+      "id": "a",
+      "is": "man",
+      "spot": "left",
+      "label": "First editor"
+     },
+     {
+      "id": "inv",
+      "is": "document",
+      "spot": "middle",
+      "label": "Invoice"
+     },
+     {
+      "id": "b",
+      "is": "woman",
+      "spot": "right",
+      "label": "Second editor"
+     }
+    ],
+    "moves": [
+     {
+      "do": "shrink",
+      "who": "inv",
+      "cue": "could lose their changes"
+     },
+     {
+      "do": "mark",
+      "on": "b",
+      "with": "warning",
+      "cue": "sees a warning"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Known problem",
+   "caption": "The warning isn't on the mobile app yet.",
+   "say": "There's one known problem. The warning doesn't show on the mobile app yet, and that's planned for version four point three.",
+   "picture": {
+    "type": "stage",
+    "place": "office",
+    "things": [
+     {
+      "id": "app",
+      "is": "app-icon",
+      "spot": "middle",
+      "label": "Mobile app"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "app",
+      "with": "warning",
+      "cue": "doesn't show on the mobile app"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Coming in 4.3",
+      "cue": "planned for version four point three"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Remember",
+   "caption": "Short reset links, emailed exports, and one mobile gap.",
+   "say": "So, reset links are short, big exports come by email, and mobile has no invoice warning yet. That's what to tell customers.",
+   "picture": {
+    "type": "list",
+    "heading": "Tell customers",
+    "items": [
+     "Reset links last 30 minutes",
+     "Big exports are emailed",
+     "Mobile warning comes in 4.3"
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "web-link": {
+   "rows": [
+    "..kkkkkkkkkk........",
+    ".keeeeeeeeeek.......",
+    "kewweeeeeeeeek......",
+    "keekkkkkkkkeek......",
+    "keek....kkkkkkkkkk..",
+    "keek...keeeeeeeeeek.",
+    "keekkkkkkkeeeeeeeeek",
+    "keeeeeeeeekkkkkkkeek",
+    ".keeeeeeeeeek...keek",
+    "..kkkkkkkkkk....keek",
+    "......keekkkkkkkkeek",
+    "......keeeeeeeeeeeek",
+    ".......keeeeeeeeeek.",
+    "........kkkkkkkkkk.."
+   ]
+  },
+  "browser-window": {
+   "rows": [
+    "kkkkkkkkkkkkkkkkkkkkkk",
+    "keeeeeeeeeeeeeeeeeeeek",
+    "kerekyekgeeeeeeeeeeeek",
+    "kkkkkkkkkkkkkkkkkkkkkk",
+    "kewwwwwwwwwwwwwwwwwwek",
+    "kkkkkkkkkkkkkkkkkkkkkk",
+    "kwwwwwwwwwwwwwwwwwwwwk",
+    "kwbbbbbbbbbbwwwwwwwwwk",
+    "kwwwwwwwwwwwwwwwwwwwwk",
+    "kwkkkkkkkkwwkkkkkkkkwk",
+    "kwkttttttkwwkkkkkkwwwk",
+    "kwktgtttgkwwwwwwwwwwwk",
+    "kwkggggggkwwkkkkkkkkwk",
+    "kwkkkkkkkkwwkkkkkwwwwk",
+    "kwwwwwwwwwwwwwwwwwwwwk",
+    "kkkkkkkkkkkkkkkkkkkkkk"
+   ]
+  },
+  "button": {
+   "rows": [
+    "....kkkkkk....",
+    "..kkbbbbbbkk..",
+    ".kbbbbbbbbbbk.",
+    ".kbbbbbbbbbbk.",
+    "kbbbkkbbkkbbbk",
+    "kbbbkkbbkkbbbk",
+    "kbbbbbbbbbbbbk",
+    "kbbbbbbbbbbbbk",
+    "kbbbkkbbkkbbbk",
+    "kbbbkkbbkkbbbk",
+    ".kbbbbbbbbbbk.",
+    ".kbbbbbbbbbbk.",
+    "..kkbbbbbbkk..",
+    "....kkkkkk...."
+   ]
+  },
+  "app-icon": {
+   "rows": [
+    ".............kkkk.",
+    "............krrrrk",
+    "..kkkkkkkkkkkrwrrk",
+    ".kbbbbbbbbbbkrrrRk",
+    "kbbbbbbbbbbbbkkkk.",
+    "kbbbbbbbbbbbbbbk..",
+    "kbbbwwwwwwwwbbbk..",
+    "kbbwwwwwwwwwwbbk..",
+    "kbbwwwwwwwwwwbbk..",
+    "kbbwwwwwwwwwwbbk..",
+    "kbbbwwwwwwwwbbbk..",
+    "kbbbwwbbbbbbbbbk..",
+    "kbbbwbbbbbbbbbbk..",
+    "kbbbbbbbbbbbbbbk..",
+    "kbbbbbbbbbbbbbbk..",
+    "kbbbbbbbbbbbbbbk..",
+    ".kBBBBBBBBBBBBk...",
+    "..kkkkkkkkkkkk...."
+   ]
+  }
+ }
+}

@@ -1,0 +1,540 @@
+{
+ "format": "pixelreel/1",
+ "title": "Foster a hedgehog",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "Foster gardens",
+   "caption": "Marlwater Hedgehog Rescue needs foster gardens.",
+   "say": "Marlwater Hedgehog Rescue is full until April, so it needs people with gardens to foster hedgehogs.",
+   "picture": {
+    "type": "title",
+    "text": "FOSTER A HEDGEHOG",
+    "sub": "Marlwater Hedgehog Rescue"
+   }
+  },
+  {
+   "title": "Last year",
+   "caption": "212 hedgehogs cared for, 158 returned to the wild.",
+   "say": "Last year the rescue looked after two hundred and twelve hedgehogs. A hundred and fifty eight of them went back to the wild.",
+   "picture": {
+    "type": "stage",
+    "place": "back-garden",
+    "things": [
+     {
+      "id": "rescue",
+      "is": "house",
+      "spot": "left",
+      "label": "Rescue"
+     },
+     {
+      "id": "hog",
+      "is": "hedgehog",
+      "spot": "right",
+      "label": "Hedgehog"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-left"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "rescue",
+      "to": 212,
+      "cue": "two hundred and twelve hedgehogs"
+     },
+     {
+      "do": "walk",
+      "who": "hog",
+      "to": "far-right",
+      "cue": "went back to the wild"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Feeding",
+   "caption": "£5 feeds one hedgehog for a week.",
+   "say": "Money helps too. Five pounds feeds one hedgehog for a week.",
+   "picture": {
+    "type": "stage",
+    "place": "back-garden",
+    "things": [
+     {
+      "id": "hog",
+      "is": "hedgehog",
+      "spot": "middle",
+      "label": "Hungry hedgehog"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pile",
+      "on": "hog",
+      "count": 2,
+      "cue": "Five pounds"
+     },
+     {
+      "do": "eat",
+      "who": "hog",
+      "what": "pet-food-tin",
+      "cue": "feeds one hedgehog"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Medicine",
+   "caption": "£20 pays for one hedgehog's medicine.",
+   "say": "Twenty pounds pays for a hedgehog's medicine.",
+   "picture": {
+    "type": "stage",
+    "place": "health-clinic",
+    "things": [
+     {
+      "id": "med",
+      "is": "medicine-bottle",
+      "spot": "left",
+      "label": "Medicine"
+     },
+     {
+      "id": "hog",
+      "is": "curled-hedgehog",
+      "spot": "right",
+      "label": "Poorly hedgehog"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pile",
+      "on": "med",
+      "count": 6,
+      "cue": "Twenty pounds"
+     },
+     {
+      "do": "mark",
+      "on": "hog",
+      "with": "heart",
+      "cue": "get well"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Your garden",
+   "caption": "A fenced garden with no badgers.",
+   "say": "To foster, you need a fenced garden. It also needs to be one where there are no badgers.",
+   "picture": {
+    "type": "stage",
+    "place": "back-garden",
+    "things": [
+     {
+      "id": "fence",
+      "is": "fence",
+      "spot": "left",
+      "label": "Fenced garden"
+     },
+     {
+      "id": "badger",
+      "is": "badger",
+      "spot": "right",
+      "label": "Badgers"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "fence",
+      "with": "tick",
+      "cue": "fenced garden"
+     },
+     {
+      "do": "mark",
+      "on": "badger",
+      "with": "cross",
+      "cue": "no badgers"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Your time",
+   "caption": "Ten minutes each evening.",
+   "say": "Fostering takes about ten minutes each evening. That's all the rescue asks for.",
+   "picture": {
+    "type": "stage",
+    "place": "back-garden",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "hog",
+      "is": "hedgehog",
+      "spot": "middle",
+      "label": "Hedgehog"
+     },
+     {
+      "id": "clock",
+      "is": "clock",
+      "spot": "right",
+      "up": true,
+      "label": "10 minutes"
+     }
+    ],
+    "moves": [
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "right",
+      "cue": "ten minutes"
+     },
+     {
+      "do": "meter",
+      "on": "clock",
+      "to": 0.3,
+      "cue": "each evening"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Get in touch",
+   "caption": "Email foster@marlwater.example to help.",
+   "say": "If you can help, email foster at marlwater dot example. Your garden could give a hedgehog a second chance.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "mail",
+      "is": "email",
+      "spot": "right",
+      "up": true,
+      "label": "Rescue"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "letter",
+      "from": "you",
+      "to": "mail",
+      "cue": "email foster"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Thank you!",
+      "cue": "second chance"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "back-garden": {
+   "rows": [
+    "aaaaaaaaaaaaaaawaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaawwwaawwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaawwwwwawwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaawwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaakkaaaaaakiikaaaaaaaaaaaaaaaaaaaaaakkaaaaaakiikaaaaaaaaaaakkkkkkaaaaaa",
+    "aaaaaawwwwwwwwwwwwaaaaaaaaaaaaaaaaakkkxxkkkaaakiikaaaaaaaaaaaaaaaaaaakkkxxkkkaaakiikaaaaaaaaakkkgggggkkkaaa",
+    "aaaaaawwwwwwwwwwwwaaaaaaaaaaaaaaakkxxxxxxxxkkakiikaaaaaaaaaaaaaaaaakkxxxxxxxxkkakiikaaaaaaaakggggGggGGggkaa",
+    "aaaaaawwwwwwwwwwwwaaaaaaaaaaaakkkxxxxxxxxxxxxkkiikaaaaaaaaaaaaaakkkxxxxxxxxxxxxkkiikaaaaaaakgggggggggggggka",
+    "aaaaaaaccccccccccaaaaaaaaaaakkxxxxxxxxxxxxxxxxkkkkaaaaaaaaaaaakkxxxxxxxxxxxxxxxxkkkkaaaaaakggGgggggggGgggGk",
+    "aaaaaaaawwwaaaaaaaaaaaaaaakkxxxxxxxxxxxxxxxxxxxxxxkkaaaaaaaakkxxxxxxxxxxxxxxxxxxxxxxkkaaakggGgggggggggggrrk",
+    "aaaaaaaaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkaakkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkGgggrrggGggGgGRrk",
+    "mmmmmmmmmmmmmmmmmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmkGgGGRrggggggggggk",
+    "kkkkkkmmmmmmmmmmmmmmmmmmkiiiiiiiiiiiiiiiiiiiiiiiiiiiikmmmmkiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkggggggGggGGgggk",
+    "NNNNNNkkkkkkmmmmmmmmmmmmkiikkkkkkkkkiiiiiikkkkkkkkkiikmmmmkiikkkkkkkkkiiiiiikkkkkkkkkiikkgggkkgggggGgrrkkkk",
+    "NNNNNNNNNNNNkkkkkkmmmmmmkiikwwwwwwwkiiiiiikwwwwwwwkiikmmmmkiikwwwwwwwkiiiiiikwwwwwwwkikgggGgGGkgggGggRrGgGk",
+    "NNNNNNNNNNNNNNNNNNkkkkmmkiikwbbwbbwkiiiiiikwbbwbbwkiikmmmmkiikwbbwbbwkiiiiiikwbbwbbwkkgrrgGggggkGGggkgggggk",
+    "NNNNNNNNNNNNNNNNNNNNNNmmkiikwwwwwwwkiiiiiikwwwwwwwkiikmmmmkiikwwwwwwwkiiiiiikwwwwwwwkkgRrgggggGkgggkggggggk",
+    "kkkkkkkkkkkkkkkkkkkkkmmmkiikwbbwbbwkiiiiiikwbbwbbwkiikmmmmkiikwbbwbbwkiiiiiikwbbwbbwkggggGggggGgkggkggggggk",
+    "GGGGGGGGGGGGGGGGGGGGkmmmkiikwbbwbbwkiiiiiikwbbwbbwkiikmmmmkiikwbbwbbwkiiiiiikwbbwbbwkggGGgGrrgggkgkggggGGgk",
+    "vGGvGGvGGvGGvGGvGGvGkmmmkiikwwwwwwwkiiiiiikwwwwwwwkiikmmmmkiikwwwwwwwkiiiiiikwwwwwwwkggggggRrgggkGkGgggGgGk",
+    "vGGvGGvGGvGGvGGvGGvGkmmmkiikkkkkkkkkiiiiiikkkkkkkkkiikmmmmkiikkkkkkkkkiiiiiikkkkkkkkkkgggGGggggkggkrrgggggk",
+    "vGGvGGvGGvGGvGGvGGvGkmmmkiiiiiiiiiiiiiiiiiiiiiiiiiiiikmmmmkiiiiiiiiiiiiiiiiiiiiiiiiiikgggGGggGgkgggRrgggggk",
+    "vGGkkkkkkkkGvGGvGGvGkmmmkiiiiiiiiiiiiiiiiiiiiiiiiiiiikmmmmkiiiiiiiiiiiiiiiiiiiiiiiiiiikgggGgggkgGGgkGggggGk",
+    "vGGkmmmkmmkGvGGvGGvGkkkkkkkNNNkkkkkkkkkkkkkkkNNNkkkkkkkkkkkkkkkNNNkkkkkkkkkkkkkkkNNNkkkkkggGkkkkgGggkgggggk",
+    "vGGkmmmkmmkGvGGvGGvGkhhhhhkNNNkhhhhhhhhhhhhhkNNNkhhhhhhhhhhhhhkNNNkhhhhhhhhhhhhhkNNNkhhhhkkkhhhhkkkkkkkgggk",
+    "vGGkkkkkkkkGvGGvGGvGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkkkkf",
+    "vGGkmmmkmmkGvGGvGGvGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGkmmmkmmkGvGGvGGvGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGkkkkkkkkGvGGvGGvGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGvGGvGGvGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGkkkkkkkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkhhhhhkNNNkhhhhhhhhhhhhhkNNNkhhhhhhhhhhhhhkNNNkhhhhhhhhhhhhhkNNNkhhhhhhhhhhhknnnnnkhhhh",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGkynnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vGGvGGvGGvGGknnnnnkGkfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffhfkNNNkfhfffhfffhfffkNNNkfffhfffhfffknnnnnkfhff",
+    "vrGvpGvGGvGGknnnnnkGkfffhykNNNkfhfffhfffpffwkNoNkfffhffohfpfhokNyNkfhfffhfffwffpkNNNkoffoffrhfffknnnnnkwhfy",
+    "gGGgGGvwGvGGknnnynkokfffgGkNrNkfhfffhofgGfgGkgGNkwffpfgGhgGfgGkgGNkrhfyfhofgGfgGkNNNgGfgGfgGhfyfkonnnngGhgG",
+    "vGgvGggGGvpGkongGngGkhyhhGggGNkohhrhgGhhGghGgNGggGhgGhhGghGghGgNGggGhgGhgGhhGghGgNrNkGghGghGggGhgGnnynkGghG",
+    "vGGvGGvGggGGgGnnGgkGggGfhGkNGggGhgGfhGgfGffGkNGNkGgfGgfGhfGfhGkNGNkGgfGghGgfGffGkgGNkGffGffGhfGgkGggGnkGhfG",
+    "vGGvGGvGGvGgkGgnGnkGkfGghGkNGNkGgfGghGffGffGkNGNkGffGffGhfGfhGkNGNkGhfGfhGffGffGkNGgkGffGffGhfGfkGnnGgkGhfG",
+    "NGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNGNNG",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu",
+    "uuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuuuvvvvvvvvvvvvuuuuuuuuuuu"
+   ],
+   "colours": {
+    "a": "#a9d3ef",
+    "m": "#cfe6f5",
+    "f": "#a5764a",
+    "h": "#835a35",
+    "u": "#79b862",
+    "v": "#6aa854",
+    "x": "#8c5a4a",
+    "i": "#bf7a62"
+   }
+  },
+  "health-clinic": {
+   "rows": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaavvvvvvvvvvvvvvaaaavvuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaavuuuuuuuuuuuuvaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaavuuuugggguuuuvaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaavuuuugggguuuuvaaaavvuaaaaaaakkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvvvvvvvvvvvvaaaaaaaaaaaaaaaaaaaaa",
+    "aaaavuuuugggguuuuvaaaauuuaaaaaakuuuuukaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmmmmmmmmmmmmvaaaaaaaaaaaaaaaaaaaaa",
+    "aaaavugggggggggguvaaaauuuaaaaakuuukuuukaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmmmmmmmmmmmuvaaaarrrrrrrraaaaaaaaa",
+    "aaaavugggggggggguvaaaavvuaaaaakuuukuuukaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmmmmmmmmmuumvaaaarrrrrrrraaabbbaaa",
+    "aaaavugggggggggguvaaaauuuaaaaakuuukkkukaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmmmmmmmuummmvaaaakiiiiiikaakkkkkaa",
+    "aaaavugggggggggguvaaaauuuaaaaakuuuuuuukaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmmmmmmummmmmvaaaakiiiiiikaakxxxkaa",
+    "aaaavuuuugggguuuuvaaaavvuaaaaaakuuuuukaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmmmmuummmmmmvaaaakiiiiiikaakxxxkaa",
+    "aaaavuuuugggguuuuvaaaauuuaaaaaaakkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmmuummmmmmmmvaaaakiiiiiikaakxxxkaa",
+    "aaaavuuuugggguuuuvaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavmummmmmmmmmmvaaaakiiiiiikaakxxxkaa",
+    "aaaavuuuuuuuurrruvaaaavvuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvvvvvvvvvvvvaaaakiiiiiikaakkkkkaa",
+    "aaaavuuuuuuuurrruvaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkkkaaaaaaaaa",
+    "aaaavuuuuuuuurrruvaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaavvvvvvvvvvvvvvaaaavvuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakxkaaaaaaaaaaaaaaaaaaaaaa",
+    "ffffffffffffffffffffffuuufffffffffffffffffffffffffffffffffffffffffffffffffffffffffkxkffffffffffffffffffffff",
+    "ffffffffffffffffffffffvvufffffffffffffffffffffffffffffffffffffffffffffffffffffffffkkkffffffffffffffffffffff",
+    "aaaaaaaaaaaaaaaaaaaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhh",
+    "aaaaaaaaaaaaaaaaaaaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaavvuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaauuuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaavvuaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvvvvvvvvvvvvvvaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhvvvhaaaaaaaaaaaaaaaaaaaaaaaaaaaavuuuuuuuuuuuuuuvaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahvuuuvaaaaaaaaaaaaaaaaaaaaaaaaaaaavuuuuuuuuuuuuuuvaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahvuuuvaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvvvvvvvvvvvvvvaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahvuuuvuuuuuuuuuuuuuuuuuuuuuuuuuuaaaaaaaaaavaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahfvvvhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaavaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahffffhfffffffffffffffffffffffffhaaaaaaaaaavaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahffffhfffffffffffffffffffffffffhaaaaaaaaaavaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahffffhfffffffffffffffffffffffffhaaaaaaaaaaaaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaahfffhhfffhhfffhhfff",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaaaaahhhhhhhhhhhhhhhhhhh",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaaavaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaaavaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaaavaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaavvaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaaavaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavaaaaaaaaaavaaaaa",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm",
+    "ummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmmmummmmmmm"
+   ],
+   "colours": {
+    "a": "#e4eef0",
+    "m": "#cddde2",
+    "f": "#5ab4a8",
+    "h": "#3e8e84",
+    "u": "#f4f6f8",
+    "v": "#8a9aa4",
+    "x": "#2a7ac0",
+    "i": "#e8c84a"
+   }
+  },
+  "hedgehog": {
+   "rows": [
+    ".......k..k..k..k...",
+    "....k.knkknkknkknk..",
+    "...knkknnnnnnnnnnnk.",
+    "..kkknnnNnnnNnnnNnnk",
+    ".kSSSknnnnNnnnNnnnNk",
+    "kSSkSSknNnnnNnnnNnnk",
+    "kkSSSSSknnnNnnnNnnnk",
+    "kSSSSSSSknnnnNnnnNnk",
+    ".kkSSSSSSknNnnnNnnk.",
+    "...kkSSSSSSSSSSSSk..",
+    "....kSkSkkkkkSkSk...",
+    "....kkkkk...kkkkk..."
+   ]
+  },
+  "pet-food-tin": {
+   "rows": [
+    "....kkkkkkkkkk....",
+    "..kkewweeeeeeekk..",
+    ".keeeeekkkeeeeeek.",
+    "keeeeeekekeeeeeeek",
+    "kkeeeeekkkeeeeeekk",
+    "krkkkkkkkkkkkkkkrk",
+    "krrrrrrrrrrrrrrrRk",
+    "krrrrrrwrrwrrrrrRk",
+    "krrrrrwrrrrwrrrrRk",
+    "krrrrrrrwwrrrrrrRk",
+    "krrrrrrwwwwrrrrrRk",
+    "krrrrrrwwwwrrrrrRk",
+    "krrrrrrrrrrrrrrrRk",
+    "keeeeeeeeeeeeeeeek",
+    ".kkeeeeeeeeeeeekk.",
+    "...kkkkkkkkkkkk..."
+   ]
+  },
+  "medicine-bottle": {
+   "rows": [
+    "...kkkkkk...",
+    "...kwwwwk...",
+    "...kcccck...",
+    "...kkkkkk...",
+    "....kddk....",
+    "..kkkddkkk..",
+    ".kddddddddk.",
+    "kdwddddddddk",
+    "kdwddddddddk",
+    "kwwwwwwwwwwk",
+    "kwwwwggwwwwk",
+    "kwwwggggwwwk",
+    "kwwwggggwwwk",
+    "kwwwwggwwwwk",
+    "kwwwwwwwwwwk",
+    "kddddddddddk",
+    "kddddddddddk",
+    "kNNNNNNNNNNk",
+    ".kkkkkkkkkk."
+   ]
+  },
+  "curled-hedgehog": {
+   "rows": [
+    ".......k..k.......",
+    "....k.kkkkkk.k....",
+    "....kkNcnNcnkk....",
+    "..kknNcnNcnNcnkk..",
+    "..knNcnNcnNcnNck..",
+    "kknNcnNcnNcnNcnNkk",
+    ".kNcnNcnNcnNcnNck.",
+    "kkcnNcnNcnNcnNcnkk",
+    ".knNcnNcnNcnNcnNk.",
+    "kkNcnNcnNcnNcnNckk",
+    "..kSSkSNcnNcnNck..",
+    "..kkSSSSnNcnNckk..",
+    "....kkSSNcnNkk....",
+    "......kkkkkk......"
+   ]
+  },
+  "badger": {
+   "rows": [
+    ".....kk...kkkkkkkkkk....",
+    "...kkwwkkkhhhhhhhhhhkk..",
+    ".kkwwwwwwkhhhhhhhhhhhhk.",
+    "kwwHHHHHHHhhhhhhhhhhhhhk",
+    "kkwwwHHHHwhhhhhhhhhhhhhk",
+    ".kwwwwwwwwhhhhhhhhhhhhhk",
+    "..kkkwwwwHHHHHHHHHHHHHHk",
+    ".....kkkkHHHkkkkkkkHHHkk",
+    ".......kHHHHk....kHHHHk.",
+    ".......kkkkkk....kkkkkk."
+   ],
+   "colours": {
+    "h": "#8a8f98",
+    "H": "#2e3036"
+   }
+  },
+  "email": {
+   "rows": [
+    "kkkkkkkkkkkkkkkkkkkkkk",
+    "keeeeeeeeeeeeeeeeeeeek",
+    "kebbbbbbbbbbbbbbbbbbek",
+    "kebbkkkkkkkkkkkkkkbbek",
+    "kebbkkwwwwwwwwwwkkbbek",
+    "kebbkwkwwwwwwwwkwkbbek",
+    "kebbkwwkwwwwwwkwwkbbek",
+    "kebbkwwwkkkkkkwwwkbbek",
+    "kebbkwwwwwwwwwwwwkbbek",
+    "kebbkwwwwwwwwwwwwkbbek",
+    "kebbkkkkkkkkkkkkkkbbek",
+    "kebbbbbbbbbbbbbbbbbbek",
+    "keeeeeeeeeeeeeeeeeeeek",
+    "kkkkkkkkkkkkkkkkkkkkkk",
+    "........keeeek........",
+    "........keeeek........",
+    "....kkkkkkkkkkkkkk....",
+    "....keeeeeeeeeeeek....",
+    "....kkkkkkkkkkkkkk...."
+   ]
+  },
+  "fence": {
+   "rows": [
+    ".kk....kk....kk....kk....kk.",
+    "kSdk..kSdk..kSdk..kSdk..kSdk",
+    "kSdk..kSdk..kSdk..kSdk..kSdk",
+    "kSdkkkkSdkkkkSdkkkkSdkkkkSdk",
+    "kSdknnkSdknnkSdknnkSdknnkSdk",
+    "kSdkkkkSdkkkkSdkkkkSdkkkkSdk",
+    "kSdk..kSdk..kSdk..kSdk..kSdk",
+    "kSdk..kSdk..kSdk..kSdk..kSdk",
+    "kSdk..kSdk..kSdk..kSdk..kSdk",
+    "kSdkkkkSdkkkkSdkkkkSdkkkkSdk",
+    "kSdknnkSdknnkSdknnkSdknnkSdk",
+    "kSdkkkkSdkkkkSdkkkkSdkkkkSdk",
+    "kSdk..kSdk..kSdk..kSdk..kSdk",
+    "kkkk..kkkk..kkkk..kkkk..kkkk"
+   ]
+  }
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "format": "pixelreel/1",
+ "title": "Solving 3x + 5 = 20",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "The answer",
+   "caption": "x is 5, found in two small steps.",
+   "say": "X is five. Two small steps get you there, and each one just undoes something.",
+   "picture": {
+    "type": "title",
+    "text": "x = 5",
+    "sub": "3x + 5 = 20"
+   }
+  },
+  {
+   "title": "The puzzle",
+   "caption": "A mystery number, times 3, plus 5, makes 20.",
+   "say": "The sum says a mystery number, times three, plus five, makes twenty. Your job is to find that number.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "pupil",
+      "is": "pupil",
+      "spot": "left"
+     },
+     {
+      "id": "sum",
+      "is": "maths-equation",
+      "spot": "right",
+      "label": "The sum"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "sum",
+      "with": "question",
+      "cue": "mystery number"
+     },
+     {
+      "do": "say",
+      "who": "pupil",
+      "text": "Find x",
+      "cue": "find that number"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Keep it fair",
+   "caption": "Do the same to both sides.",
+   "say": "Picture a see-saw. Whatever you do to one side, do to the other, or it tips.",
+   "picture": {
+    "type": "stage",
+    "place": "park",
+    "things": [
+     {
+      "id": "saw",
+      "is": "seesaw",
+      "spot": "middle",
+      "label": "Both sides"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "shake",
+      "who": "saw",
+      "cue": "or it tips"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Step one",
+   "caption": "Take 5 from both sides: 3x = 15.",
+   "say": "First, take five away from both sides. That leaves three x on one side, and fifteen on the other.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "pupil",
+      "is": "pupil",
+      "spot": "left"
+     },
+     {
+      "id": "sum",
+      "is": "maths-equation",
+      "spot": "right",
+      "label": "The sum"
+     }
+    ],
+    "moves": [
+     {
+      "do": "say",
+      "who": "pupil",
+      "text": "Take away 5",
+      "cue": "take five away"
+     },
+     {
+      "do": "mark",
+      "on": "sum",
+      "with": "tick",
+      "cue": "fifteen on the other"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Step two",
+   "caption": "Divide both sides by 3.",
+   "say": "Three x means three lots of x, so divide both sides by three. Fifteen split three ways leaves x alone.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "pupil",
+      "is": "pupil",
+      "spot": "left"
+     },
+     {
+      "id": "sum",
+      "is": "maths-equation",
+      "spot": "right",
+      "label": "3x = 15"
+     }
+    ],
+    "moves": [
+     {
+      "do": "say",
+      "who": "pupil",
+      "text": "Divide by 3",
+      "cue": "divide both sides"
+     },
+     {
+      "do": "glow",
+      "on": "sum",
+      "cue": "leaves x alone"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Check it",
+   "caption": "Put your answer back in the sum.",
+   "say": "Now check it. Put your answer back into the sum, and if you get twenty, you're right.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "pupil",
+      "is": "pupil",
+      "spot": "left"
+     },
+     {
+      "id": "sum",
+      "is": "maths-equation",
+      "spot": "right",
+      "label": "The sum"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "document",
+      "from": "pupil",
+      "to": "sum",
+      "cue": "Put your answer back"
+     },
+     {
+      "do": "mark",
+      "on": "sum",
+      "with": "tick",
+      "cue": "you're right"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Remember",
+   "caption": "Undo one thing at a time. Keep both sides fair.",
+   "say": "So undo one thing at a time, and keep both sides fair. Nothing to panic about, really.",
+   "picture": {
+    "type": "stage",
+    "place": "school",
+    "things": [
+     {
+      "id": "pupil",
+      "is": "pupil",
+      "spot": "left"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "cheer",
+      "cue": "Nothing to panic about"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "You can do it",
+      "cue": "keep both sides fair"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "pupil": {
+   "rows": [
+    "...........k..........",
+    ".......kkkkbkkkk......",
+    ".....kkbbbbtbbbbkk....",
+    "....kbtbbbbtbbbbtbk...",
+    "...kbbbtbbbtbbbtbbbk..",
+    "..kbbbbtbkkkkkbtbbbbk.",
+    "..ktbbbkkkkkkkkkbbbtk.",
+    ".kbbtbkkkkkkkkkkkttbbk",
+    ".kbbbtkkwwkkkkkkkbbbbk",
+    ".kbbbkkkwkkkkkkkkkbbbk",
+    ".kbbbkkkkkkkkkkkkkbbbk",
+    "kbtttkkkkkkkkkkkkktttb",
+    ".kbbbkkkkkkkkkkkkkbbbk",
+    ".kbbbkkkkkkkkkkkkkbbbk",
+    ".kbbbbkkkkkkkkkkkbbbbk",
+    ".kbbttkkkkkkkkkkkttbbk",
+    "..ktbbbkkkkkkkkkbbbtk.",
+    "..kBbbbbtkkkkkbtbbbBk.",
+    "...kBbbtbbbtbbbtbbBk..",
+    "....kBtbbbbtbbbbtBk...",
+    ".....kkBBBBtBBBBkk....",
+    ".......kkkkBkkkk......"
+   ]
+  },
+  "maths-equation": {
+   "rows": [
+    "kkkkkkkkkkkkkkkkkkkkkkkk",
+    "knnnnnnnnnnnnnnnnnnnnnnk",
+    "knDDDDDDDDDDDDDDDDDDDDnk",
+    "knDwwwDDDDDwwwDDDDwwwDnk",
+    "knDwDwDDwDDwDwDwwDwDwDnk",
+    "knDwDwDwwwDwDwDDDDwDwDnk",
+    "knDwDwDDwDDwDwDwwDwDwDnk",
+    "knDwwwDDDDDwwwDDDDwwwDnk",
+    "knDDDDDDDDDDDDDDDDDDDDnk",
+    "kNNNNNNNNNNNNNNNNNNNNNNk",
+    "kkkkkkkkkkkkkkkkkkkkkkkk"
+   ],
+   "colours": {
+    "D": "#2f4a3a"
+   }
+  },
+  "seesaw": {
+   "rows": [
+    ".kk.........................",
+    "kk..........................",
+    "yykkkk......................",
+    "kkyyyykkk...................",
+    "..kkkkyyykkk................",
+    "......kkkyyykkkk............",
+    ".........kkkyyyykkk.........",
+    "............kkkkyyykkk......",
+    ".............kk.kkkyyykkkk..",
+    "............keek...kkkyyyykk",
+    "...........keeeek.....kkkkyy",
+    "..........keeeeeek........kk",
+    ".........keeeeeeeek.........",
+    ".........kkkkkkkkkk........."
+   ]
+  }
+ }
+}

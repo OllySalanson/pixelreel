@@ -1,0 +1,329 @@
+{
+ "format": "pixelreel/1",
+ "title": "Turning right at a roundabout",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "Turning right",
+   "caption": "Right lane, signal right, then signal left to exit.",
+   "say": "To turn right, you approach in the right-hand lane, signal right, and then signal left just before your exit.",
+   "picture": {
+    "type": "title",
+    "text": "GOING RIGHT",
+    "sub": "Roundabouts, lesson four"
+   }
+  },
+  {
+   "title": "Look early",
+   "caption": "Mirror first, well before the roundabout.",
+   "say": "Check your mirrors early, well before the roundabout. You want to know what's behind you before you do anything else.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "you",
+      "is": "car",
+      "spot": "left",
+      "label": "Your car"
+     },
+     {
+      "id": "mirror",
+      "is": "hand-mirror",
+      "spot": "middle",
+      "up": true
+     },
+     {
+      "id": "behind",
+      "is": "car",
+      "spot": "far-right",
+      "label": "Car behind",
+      "flip": true
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-left"
+     }
+    ],
+    "moves": [
+     {
+      "do": "glow",
+      "on": "mirror",
+      "cue": "Check your mirrors"
+     },
+     {
+      "do": "pulse",
+      "on": "behind",
+      "cue": "what's behind you"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Signal right",
+   "caption": "Signal right, and move into the right-hand lane.",
+   "say": "Signal right, then move into the right-hand lane. If the road has no lane markings, keep over to the right.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "you",
+      "is": "car",
+      "spot": "left",
+      "label": "Your car"
+     },
+     {
+      "id": "round",
+      "is": "roundabout",
+      "spot": "right",
+      "size": "big"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "you",
+      "cue": "Signal right"
+     },
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "middle",
+      "cue": "right-hand lane"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Give way",
+   "caption": "Give way to traffic coming from your right.",
+   "say": "At the line, give way to anything coming from your right. Go only when there's a safe gap.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "you",
+      "is": "car",
+      "spot": "far-left",
+      "label": "You"
+     },
+     {
+      "id": "round",
+      "is": "roundabout",
+      "spot": "middle",
+      "size": "big"
+     },
+     {
+      "id": "other",
+      "is": "car",
+      "spot": "far-right",
+      "label": "From right",
+      "flip": true
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "car",
+      "from": "other",
+      "to": "round",
+      "cue": "coming from your right"
+     },
+     {
+      "do": "block",
+      "from": "you",
+      "to": "round",
+      "cue": "give way"
+     },
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "tick",
+      "cue": "safe gap"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Go round",
+   "caption": "Keep right, and signal nothing yet.",
+   "say": "Once you're on, keep to the right-hand lane and go clockwise round. Don't signal left yet, because you're passing exits.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "round",
+      "is": "roundabout",
+      "spot": "middle",
+      "size": "big"
+     },
+     {
+      "id": "you",
+      "is": "car",
+      "spot": "far-left",
+      "label": "Your car"
+     }
+    ],
+    "moves": [
+     {
+      "do": "orbit",
+      "who": "you",
+      "to": "round",
+      "cue": "go clockwise round"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Signal off",
+   "caption": "Mirror, then signal left after passing the exit before yours.",
+   "say": "After you pass the exit before yours, check your mirror and signal left. That tells everyone you're leaving.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "mirror",
+      "is": "hand-mirror",
+      "spot": "left",
+      "up": true
+     },
+     {
+      "id": "you",
+      "is": "car",
+      "spot": "left",
+      "label": "Your car"
+     },
+     {
+      "id": "exit",
+      "is": "exit-door",
+      "spot": "right",
+      "label": "Your exit"
+     }
+    ],
+    "moves": [
+     {
+      "do": "glow",
+      "on": "mirror",
+      "cue": "check your mirror"
+     },
+     {
+      "do": "pulse",
+      "on": "you",
+      "cue": "signal left"
+     },
+     {
+      "do": "send",
+      "what": "car",
+      "from": "you",
+      "to": "exit",
+      "cue": "you're leaving"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Remember",
+   "caption": "Right lane, signal right, then left to leave.",
+   "say": "So it's right lane, right signal, and then left to get off. Your instructor can show you on the real thing.",
+   "picture": {
+    "type": "list",
+    "heading": "Right turn",
+    "numbered": true,
+    "items": [
+     "Mirrors early",
+     "Signal right, right lane",
+     "Give way, go round",
+     "Signal left to exit"
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "hand-mirror": {
+   "rows": [
+    "....kkkkkk....",
+    "..kkyyyyyykk..",
+    ".kyyeeeeeeyyk.",
+    ".kyeewweeeeyk.",
+    "kyeewweeeeeeyk",
+    "kyeweeeeeeeeyk",
+    "kyeeeeeeeeeeyk",
+    "kyeeeeeeeeeeyk",
+    "kyeeeeeeeeeeyk",
+    ".kyeeeeeeeeyk.",
+    ".kyyeeeeeeyyk.",
+    "..kkyyyyyykk..",
+    "....kkkkkk....",
+    ".....kyyk.....",
+    ".....kyyk.....",
+    ".....kyyk.....",
+    ".....kyyk.....",
+    ".....kyyk.....",
+    "....kyyyyk....",
+    "....kyyyyk....",
+    "....kkkkkk...."
+   ]
+  },
+  "roundabout": {
+   "rows": [
+    "kkkkkkkkkhhhhhhkkkkkkkkk",
+    "kgggggkkhhhhhkkkkkkggggk",
+    "kggggkhhhhhwhkrrwwkggggk",
+    "kggGkhhhhhhwhkRRRRkkgggk",
+    "kggwhhhhhhhwhkkkkkkhkggk",
+    "kgwwwhhhhhhhhhhhhhhhhkgk",
+    "kgkwhhhhhhhhhhhhhhhhhkgk",
+    "kkhwhhhhhhkkkkhhhhhhhhkk",
+    "hhhhhhhhhkggggkhhhhhhhhh",
+    "hhhhhhhhkggGgggkhhhhhhhh",
+    "hhhhhhhhkggggGgkhhhwwwhh",
+    "hhwwwhhhkgGggggkhhhhhhhh",
+    "hhhhhhhhkgggGggkhhhhhhhh",
+    "hhhhhhhhhkggggkhhhhhhhhh",
+    "kkhhhhhhhhkkkkhhhhhhwhkk",
+    "kgkhhhhhhhhhhhhhhhhhwkgk",
+    "kgkhhhhhhhhhhhhhhhhwwwgk",
+    "kggkhkkkkkkhwhhhhhhhwggk",
+    "kggGkkwwyykhwhhhhhhkgggk",
+    "kggggkooooohwhhhhhkggggk",
+    "kggggkkkkkkhhhhhkkgggggk",
+    "kkkkkkkkkhhhhhhkkkkkkkkk"
+   ],
+   "colours": {
+    "h": "#6f7c8a"
+   }
+  },
+  "exit-door": {
+   "rows": [
+    "...kkkkkkkkkkkk...",
+    "...kgwwwgggwggk...",
+    "...kgwgwgwwwwgk...",
+    "...kgwgwgwwwwgk...",
+    "...kgwwwgggwggk...",
+    "...kGGGGGGGGGGk...",
+    "...kkkkkkkkkkkk...",
+    ".kkkkkkkkkkkkkkkk.",
+    ".keeeeeeeeeeeeeek.",
+    ".kekkkkkkkkkkkkek.",
+    ".keknnkkkkkknNkek.",
+    ".keknnkweeeknNkek.",
+    ".keknnkeeeeknNkek.",
+    ".keknnkkkkkknNkek.",
+    ".keknkkkkkkkkNkek.",
+    ".keknkeeeeeekNkek.",
+    ".keknkkkkkkkkNkek.",
+    ".keknnnnnnnnnNkek.",
+    ".keknnnnnnnnnNkek.",
+    ".kekNNNNNNNNNNkek.",
+    ".kekkkkkkkkkkkkek.",
+    "keeeeeeeeeeeeeeeek",
+    "kkkkkkkkkkkkkkkkkk"
+   ]
+  }
+ }
+}

@@ -1,0 +1,627 @@
+{
+ "format": "pixelreel/1",
+ "title": "If the fire alarm sounds",
+ "transition": "wipe",
+ "intro": "A short guide for new warehouse staff on what to do when the fire alarm sounds.",
+ "scenes": [
+  {
+   "title": "Fire alarm",
+   "caption": "When the alarm sounds, stop and leave safely.",
+   "say": "When the fire alarm sounds, stop what you're doing and get out. Don't go back until the marshal says so.",
+   "picture": {
+    "type": "title",
+    "text": "FIRE ALARM",
+    "sub": "What to do in the warehouse"
+   }
+  },
+  {
+   "title": "Stop work",
+   "caption": "Stop at once and switch off your truck.",
+   "say": "Stop work at once. If you're driving a truck, switch it off as well.",
+   "picture": {
+    "type": "stage",
+    "place": "warehouse-aisles",
+    "things": [
+     {
+      "id": "driver",
+      "is": "man",
+      "wears": "hi-vis",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "truck",
+      "is": "forklift",
+      "spot": "middle"
+     },
+     {
+      "id": "bell",
+      "is": "alarm-bell",
+      "spot": "right",
+      "up": true
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "bell",
+      "cue": "fire alarm sounds"
+     },
+     {
+      "do": "mark",
+      "on": "truck",
+      "with": "cross",
+      "cue": "switch it off"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Green exit",
+   "caption": "Use the nearest green exit, never the shutters.",
+   "say": "Leave by the nearest green exit. Never use the loading bay shutters, and don't take the goods lift.",
+   "picture": {
+    "type": "stage",
+    "place": "warehouse-aisles",
+    "things": [
+     {
+      "id": "shutter",
+      "is": "shutter",
+      "spot": "far-left",
+      "label": "Loading bay"
+     },
+     {
+      "id": "you",
+      "is": "man",
+      "wears": "hi-vis",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "lift",
+      "is": "lift",
+      "spot": "middle",
+      "label": "Goods lift"
+     },
+     {
+      "id": "exit",
+      "is": "exit-door",
+      "spot": "far-right",
+      "label": "Green exit"
+     }
+    ],
+    "moves": [
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "right",
+      "cue": "nearest green exit"
+     },
+     {
+      "do": "mark",
+      "on": "shutter",
+      "with": "cross",
+      "cue": "loading bay shutters"
+     },
+     {
+      "do": "mark",
+      "on": "lift",
+      "with": "cross",
+      "cue": "goods lift"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Leave it",
+   "caption": "Do not collect your belongings.",
+   "say": "Don't stop to collect your belongings. Leave them behind.",
+   "picture": {
+    "type": "stage",
+    "place": "warehouse-aisles",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "wears": "hi-vis",
+      "spot": "middle",
+      "label": "You"
+     },
+     {
+      "id": "bag",
+      "is": "backpack",
+      "spot": "right",
+      "label": "Your bag"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "bag",
+      "with": "cross",
+      "cue": "Don't stop to collect"
+     },
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "far-left",
+      "cue": "can wait"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Assembly point",
+   "caption": "Walk to assembly point B, by the bike shed.",
+   "say": "Walk to assembly point B, by the bike shed. Then report to your shift marshal, who has the register.",
+   "picture": {
+    "type": "stage",
+    "place": "outside",
+    "things": [
+     {
+      "id": "you",
+      "is": "man",
+      "wears": "hi-vis",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "shed",
+      "is": "garden-shed",
+      "spot": "middle",
+      "label": "Point B"
+     },
+     {
+      "id": "marshal",
+      "is": "woman",
+      "wears": "hi-vis",
+      "spot": "right",
+      "label": "Shift marshal"
+     },
+     {
+      "id": "reg",
+      "is": "register",
+      "spot": "far-right",
+      "up": true
+     }
+    ],
+    "moves": [
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "far-right",
+      "cue": "assembly point B"
+     },
+     {
+      "do": "say",
+      "who": "you",
+      "text": "I'm here",
+      "cue": "report to your shift marshal"
+     },
+     {
+      "do": "mark",
+      "on": "marshal",
+      "with": "tick",
+      "cue": "has the register"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Wait outside",
+   "caption": "Don't go back in until the marshal says so.",
+   "say": "Don't go back in until the marshal says so. Nobody else's word counts, however quiet it looks.",
+   "picture": {
+    "type": "stage",
+    "place": "outside",
+    "things": [
+     {
+      "id": "you",
+      "is": "man",
+      "wears": "hi-vis",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "marshal",
+      "is": "woman",
+      "wears": "hi-vis",
+      "spot": "middle",
+      "label": "Marshal"
+     },
+     {
+      "id": "wh",
+      "is": "warehouse",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "wh",
+      "with": "lock",
+      "cue": "Don't go back in"
+     },
+     {
+      "do": "say",
+      "who": "marshal",
+      "text": "Not yet",
+      "cue": "until the marshal says so"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Tests and fires",
+   "caption": "Wednesday 10am is a test. Found a fire? Press red.",
+   "say": "The alarm is tested every Wednesday at 10am, and you needn't leave for that. If you find a fire, press the nearest red call point first.",
+   "picture": {
+    "type": "stage",
+    "place": "warehouse-aisles",
+    "things": [
+     {
+      "id": "clock",
+      "is": "alarm-clock",
+      "spot": "left",
+      "up": true,
+      "label": "Wed 10am"
+     },
+     {
+      "id": "you",
+      "is": "woman",
+      "wears": "hi-vis",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "point",
+      "is": "alarm-bell",
+      "spot": "right",
+      "label": "Red call point"
+     },
+     {
+      "id": "ext",
+      "is": "fire-extinguisher",
+      "spot": "far-right",
+      "label": "Trained only"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "clock",
+      "with": "tick",
+      "cue": "needn't leave"
+     },
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "middle",
+      "cue": "press the nearest red call point"
+     },
+     {
+      "do": "mark",
+      "on": "ext",
+      "with": "warning",
+      "cue": "Only use an extinguisher if you've been trained"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "warehouse-aisles": {
+   "rows": [
+    "aaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaa",
+    "aaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaaaaaaaaaaaaaaakaa",
+    "aaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkk",
+    "aaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkkkkaaaaaaakkkkkkk",
+    "aaaaayyyyyyyaaaaaaaaayyyyyyyaaaaaaaaayyyyyyyaaaaaaaaayyyyyyyaaaaaaaaayyyyyyyaaaaaaaaayyyyyyyaaaaaaaaayyyyyy",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "uuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuu",
+    "uuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuu",
+    "uuaaaaaakkkkkakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuu",
+    "uuaaaaaakfffkakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuukkkkkkkaaaaakuuaaaaaaaaaaaakuuakkkkkkkkkaakuu",
+    "uuaaaaaakhhhkakuuaaaakkkkkkakkkkkkkkkaaaaaaakuummxxxxxxxxxmmuukfffffkakkkkkkkkaaaaaaakkkkkkkakfffffffkaakuu",
+    "uuaaaaaakfffkakkkkkkakffffkakfffffffkaaaaaaakuummmmmmmmmmmmmuukhhhhhkakffffffkakkkkkakfffffkakhhhhhhhkaakuu",
+    "uukkkkkakfffkakffffkakhhhhkakhhhhhhhkaaaaaaakuummmmmmmmmmmmmuukfffffkakhhhhhhkakfffkakhhhhhkakfffffffkaakuu",
+    "uukfffkakfffkakhhhhkakffffkakfffffffkaaaaaaakuummmmmmmmmmmmmuukfffffkakffffffkakhhhkakfffffkakfffffffkaakuu",
+    "uukhhhkakfffkakffffkakffffkakfffffffkaaaaaaakuummmmmmmmmmmmmuukfffffkakffffffkakfffkakfffffkakfffffffkaakuu",
+    "uukfffkakfffkakffffkakffffkakfffffffkaaaaaaakuummmmmmmmmmmmmuukfffffkakffffffkakfffkakfffffkakfffffffkaakuu",
+    "uukkkkkakkkkkakkkkkkakkkkkkakkkkkkkkkaaaaaaakuummxxxxxxxxxmmuukkkkkkkakkkkkkkkakkkkkakkkkkkkakkkkkkkkkaakuu",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmmmmmmmmmmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmmmmmmmmmmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmmmmmmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "uuaaaaaaaakkkkkkkkkaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaakkkkkuu",
+    "uuaaaaaaaakfffffffkaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaakffffuu",
+    "uuaaaaaaaakhhhhhhhkaaaaaaaaaakuuaaaaaakkkkkakuummxxxxxxxxxmmuuaaaaaaaaaaaakuuaaaaaakkkkkakuuaaaaaaaakhhhhuu",
+    "uukkkkkkkakfffffffkaaaaaaaaaakuuaaaaaakfffkakuummmmmmmmmmmmmuukkkkkakkkkkkkuuaaaaaakfffkakuukkkkkkkakffffuu",
+    "uukfffffkakfffffffkakkkkkkkkkkkkkkkkkakhhhkakuummmmmmmmmmmmmuukfffkakffffffkkkkkkkakhhhkakuukfffffkakffffuu",
+    "uukhhhhhkakfffffffkakfffffffkkkfffffkakfffkakuummmmmmmmmmmmmuukhhhkakhhhhhhkfffffkakfffkakuukhhhhhkakffffuu",
+    "uukfffffkakfffffffkakhhhhhhhkkkhhhhhkakfffkakuummmmmmmmmmmmmuukfffkakffffffkhhhhhkakfffkakuukfffffkakffffuu",
+    "uukfffffkakfffffffkakfffffffkkkfffffkakfffkakuummmmmmmmmmmmmuukfffkakffffffkfffffkakfffkakuukfffffkakffffuu",
+    "uukkkkkkkakkkkkkkkkakkkkkkkkkkkkkkkkkakkkkkakuummxxxxxxxxxmmuukkkkkakkkkkkkkkkkkkkakkkkkakuukkkkkkkakkkkkuu",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmmmmmmmmmmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmmmmmmmmmmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmmmmmmmmmmmmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "uukkkkkkaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuukkkkkkaaaaaakuu",
+    "uukffffkakkkkkkkkkaaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuukkkkkkkkkaaakuuaaaaaaaaaaaakuukffffkakkkkkkuu",
+    "uukhhhhkakfffffffkaaaaaaaakkkkkkakkkkkkkkkaakuummxxxxxxxxxmmuukfffffffkaaakkkakkkkkkkkkaakuukhhhhkakfffffuu",
+    "uukffffkakhhhhhhhkakkkkkkakffffkakfffffffkaakuummmmmmmmmmmmmuukhhhhhhhkaaakfkakfffffffkaakuukffffkakhhhhhuu",
+    "uukffffkakfffffffkakffffkakhhhhkakhhhhhhhkaakuummmmaaaaammmmuukfffffffkakkkhkakhhhhhhhkaakuukffffkakfffffuu",
+    "uukffffkakfffffffkakhhhhkakffffkakfffffffkaakuummmmaaaaammmmuukfffffffkakfffkakfffffffkaakuukffffkakfffffuu",
+    "uukffffkakfffffffkakffffkakffffkakfffffffkaakuummmmaaaaammmmuukfffffffkakhhfkakfffffffkaakuukffffkakfffffuu",
+    "uukffffkakfffffffkakffffkakffffkakfffffffkaakuummmmaaaaammmmuukfffffffkakfffkakfffffffkaakuukffffkakfffffuu",
+    "uukkkkkkakkkkkkkkkakkkkkkakkkkkkakkkkkkkkkaakuummxxaaaaaxxmmuukkkkkkkkkakkkkkakkkkkkkkkaakuukkkkkkakkkkkkuu",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmmaaaaammmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmmaaaaammmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkmmmmaaaaammmmkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "uuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmaaaaammmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuu",
+    "uuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmaaaaammmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuu",
+    "uuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmaaaaammmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuu",
+    "uuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuummmmmmmmmmmmmuuaaaaaaaaaaaakuuaaaaaaaaaaaakuuaaaaaaaaaaaakuu",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+   ],
+   "colours": {
+    "a": "#c9ccd0",
+    "m": "#b3b7bc",
+    "f": "#c19256",
+    "h": "#9c7040",
+    "u": "#2f6db0",
+    "v": "#e07a2e",
+    "x": "#8f949a",
+    "i": "#a8a9a3"
+   }
+  },
+  "forklift": {
+   "rows": [
+    "...kek.kkkkkkkkkk.....",
+    "...kek.k........k.....",
+    "...kek.k........k.....",
+    "...kek.k....kk..k.....",
+    "...kek.k.....k..k.....",
+    "...kek.k.....k..kkkkkk",
+    "...kek.kyyyyyyyyyyyyyk",
+    "...kekkkyyyyyyyyyyyyyk",
+    "...kek.kyyyyyyyyyooook",
+    "...kek.koooooooooooook",
+    "...kek.kkkkkkkkkkkkkkk",
+    "...kek..kkkk....kkkk..",
+    "kkkkkk.keNNek..keNNek.",
+    "........kkkk....kkkk.."
+   ]
+  },
+  "alarm-bell": {
+   "rows": [
+    "......k.................",
+    ".k....k...k.............",
+    "..k......k..............",
+    "........................",
+    "....kkkkk......kk.......",
+    "...kwRRRRk...k..k.......",
+    "..kwRrrrRRk...k.k..y....",
+    ".kwrrrrrrrRk..k..k.y....",
+    "kRwrrRRRrrRRk.ky.k....y.",
+    "kRrrRReRRrrRk..kyk.kky..",
+    "kRrrReeeRrrRk..k.kkrrk..",
+    "kRrrRReRRrrRk..k.kwwrrk.",
+    "kRRrrRRRrrRRk.k.kkrrrryy",
+    ".kRrrrrrrrRk..k.kkrrrrrk",
+    "..kRRrrrRNkNk.k.kkrrrrk.",
+    "...kRRRRRNNNkk..keerreek",
+    "...keeeeeeeek..kkewwwwek",
+    "...keweeekeeek..keeeeeek",
+    "...keeeeekkeeek.kekkkkek",
+    "....kkkkk..kkk..keeeeeek",
+    ".................kkkkkk."
+   ]
+  },
+  "shutter": {
+   "rows": [
+    "kkkkkkkkkkkkkkkkkkkkkkkk",
+    "kcccccccccccccccccccccck",
+    "kkkkkkkkkkkkkkkkkkkkkkkk",
+    "kkggggkkwwwwwwwwkkggggkk",
+    "kkGGGGkkwwbwwbbwkkGGGGkk",
+    "kkggggkkwbwwwbbwkkggggkk",
+    "kkGGGGkkwwbwwbbwkkGGGGkk",
+    "kkggggkkwbbrwbbwkkggggkk",
+    "kkGGGGkkwwrrrwwwkkGGGGkk",
+    "kkggggkkwbgywbbwkkggggkk",
+    "kkGGGGkkwbbggbbwkkGGGGkk",
+    "kkggggkkwkRRRkbwkkggggkk",
+    "kkGGGGkkwkoookbwkkGGGGkk",
+    "kkggggkkwkoookwwkkggggkk",
+    "kkkkkkkkkkoookkkkkkkkkkk",
+    "kcccckeeeeeeeeeeeekcccck",
+    "kcccckkkkkkkkkkkkkkcccck",
+    "kcccccccccccccccccccccck",
+    "kcccccccccccccccccccccck",
+    "kkkkkkkkkkkkkkkkkkkkkkkk"
+   ]
+  },
+  "lift": {
+   "rows": [
+    "....kkkkkkkkkk..........",
+    "...khhhhhhhhhhk.........",
+    "...khhyhhhyyyhk.........",
+    "...khyyyhhhyhhk.........",
+    "...khhhhhhhhhhk.........",
+    ".kkkkkkkkkkkkkkkk.......",
+    "khhhhhhhhhhhhhhhhk......",
+    "khhhhhhhhhhhhhhhhkkkkkk.",
+    "khheeeeekkeeeeehhkeeeehk",
+    "khheweeekkeweeehhkeeeehk",
+    "khheweeekkeweeehhkeeyehk",
+    "khheweeekkeweeehhkeyyyhk",
+    "khheweeekkeweeehhkeeeehk",
+    "khheweeekkeweeehhkeeeehk",
+    "khheweeekkeweeehhkeyyyhk",
+    "khheweeekkeweeehhkeeyehk",
+    "khheweeekkeweeehhkeeeehk",
+    "khheweeekkeweeehhkeeeehk",
+    "khheweeekkeweeehhkkkkkk.",
+    "khheeeeeSSeeeeehhk......",
+    "khhSSSSSSSSSSSShhk......",
+    ".kkkkkkkkkkkkkkkk......."
+   ],
+   "colours": {
+    "h": "#6f7c8a"
+   }
+  },
+  "exit-door": {
+   "rows": [
+    "...kkkkkkkkkkkk...",
+    "...kgwwwgggwggk...",
+    "...kgwgwgwwwwgk...",
+    "...kgwgwgwwwwgk...",
+    "...kgwwwgggwggk...",
+    "...kGGGGGGGGGGk...",
+    "...kkkkkkkkkkkk...",
+    ".kkkkkkkkkkkkkkkk.",
+    ".keeeeeeeeeeeeeek.",
+    ".kekkkkkkkkkkkkek.",
+    ".keknnkkkkkknNkek.",
+    ".keknnkweeeknNkek.",
+    ".keknnkeeeeknNkek.",
+    ".keknnkkkkkknNkek.",
+    ".keknkkkkkkkkNkek.",
+    ".keknkeeeeeekNkek.",
+    ".keknkkkkkkkkNkek.",
+    ".keknnnnnnnnnNkek.",
+    ".keknnnnnnnnnNkek.",
+    ".kekNNNNNNNNNNkek.",
+    ".kekkkkkkkkkkkkek.",
+    "keeeeeeeeeeeeeeeek",
+    "kkkkkkkkkkkkkkkkkk"
+   ]
+  },
+  "garden-shed": {
+   "rows": [
+    "........kk........",
+    "......kkNNkk......",
+    "....kkNNNNNNkk....",
+    "..kkNNNNNNNNNNkk..",
+    "kkNNNNNNNNNNNNNNkk",
+    "kkkkkkkkkkkkkkkkkk",
+    "..knnnnnnnnnnnnk..",
+    "..knkkkkknkkkkkk..",
+    "..knkeekknkNNNkk..",
+    "..knkwekknkNNNkk..",
+    "..knkkkkknkNNNkk..",
+    "..knnnnnnnkNNykk..",
+    "..knnnnnnnkNNNkk..",
+    "g.knnnnnnnkNNNkk.g",
+    "ggknnnnnnnkNNNkkgg",
+    "kkkkkkkkkkkkkkkkkk"
+   ]
+  },
+  "register": {
+   "rows": [
+    "kkkkkkkkkk....kkkkkkkkkk",
+    "kwwwwwwwwwkkkkwwwwwwwwwk",
+    "kwwwwwwwwwckcwwwgwwwwgwk",
+    "kwbbbwbbbwckcwgwgwwgwgwk",
+    "kwwwwwwwwwckcwwgwwwwgwwk",
+    "keeeeeeeeeckceeeeeeeeeek",
+    "kwwwwwwwwwckcwwwgwwrwrwk",
+    "kwbbbbwbbwckcwgwgwwwrwwk",
+    "kwwwwwwwwwckcwwgwwwrwrwk",
+    "keeeeeeeeeckceeeeeeeeeek",
+    "kwwwwwwwwwckcwrwrwwwwgwk",
+    "kwbbwbbbbwckcwwrwwwgwgwk",
+    "kwwwwwwwwwckcwrwrwwwgwwk",
+    "keeeeeeeeeckceeeeeeeeeek",
+    "kwwwwwwwwwckcwwwgwwwwgwk",
+    "kwbbbbwbwwckcwgwgwwgwgwk",
+    "kwwwwwwwwwckcwwgwwwwgwwk",
+    "kwwwwwwwwwckcwwwwwwwwwwk",
+    "kcccccccccckccccccccccck",
+    "kRRRRRRRRRRRRRRRRRRRRRRk",
+    "kkkkkkkkkkkkkkkkkkkkkkkk"
+   ]
+  },
+  "warehouse": {
+   "rows": [
+    "....kkkkkkkkkkkkkkkkkk....",
+    "..kkkeeeeeeeeeeeeeeeekkk..",
+    ".kkeeeeeeeeeeeeeeeeeeeekk.",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "keeeeeeeeeeeeeeeeeeeeeeeek",
+    "keeeeeeeeeeeeeeeeeeeeeeeek",
+    "keekkkkkkkkeeeekkkkkkkkeek",
+    "keekBBBBBBkeeeekBBBBBBkeek",
+    "keekbbbbbbkeeeekbbbbbbkeek",
+    "keekBBBBBBkeeeekBBBBBBkeek",
+    "keekbbbbbbkeeeekbbbbbbkeek",
+    "keekBBBBBBkeeeekBBBBBBkeek",
+    "keekbbbbbbkeeeekbbbbbbkeek",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkk"
+   ]
+  },
+  "alarm-clock": {
+   "rows": [
+    "..kkk......kkk..",
+    ".krrrk....krrrk.",
+    "kkrrrkkkkkkrrrkk",
+    "...kkrrrrrrkk...",
+    "..krrwwwwwwrrk..",
+    ".krwwwwkwwwwwrk.",
+    ".krwwwwkwwwwwrk.",
+    "krwwwwwkwwwwwwrk",
+    "krwwwwwkkkkwwwrk",
+    "krwwwwwwwwwwwwrk",
+    ".krwwwwwwwwwwrk.",
+    ".krrwwwwwwwwrrk.",
+    "..kkrrrrrrrrkk..",
+    "..kk........kk.."
+   ]
+  },
+  "fire-extinguisher": {
+   "rows": [
+    ".kkkkkkkk........",
+    "khhhhhhhhkkk.....",
+    ".kkhhhhhhhhhk....",
+    "..khhhhhhhhhk....",
+    "..krrrrrrkkjjk...",
+    ".krrrrrrrrRjjk...",
+    ".krrrrrrrrRjjk...",
+    "kRRRRRRRRRRjjk...",
+    "krrrwrrrrrRjjk...",
+    "krrrwrrrrrRjjk...",
+    "krrwwwwwwrRjjk...",
+    "krrwwowwwrRjjkk..",
+    "krrwwoowwrRjjjjk.",
+    "krrwoyoowrRjhhhhk",
+    "krrwwoywwrRkhhhhk",
+    "krrwwwwwwrRkkkkk.",
+    "krrrrrrrrrRk.....",
+    "krrrrrrrrrRk.....",
+    "krrrrrrrrrRk.....",
+    ".kRRRRRRRRk......",
+    "..kkkkkkkk......."
+   ],
+   "colours": {
+    "h": "#4a4f57",
+    "j": "#2e323a"
+   }
+  }
+ }
+}
