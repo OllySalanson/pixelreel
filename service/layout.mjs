@@ -207,12 +207,12 @@ function mended(p, problems, check, drawn, stood) {
  * Reel `given` (reel.json, parsed) with the slips in where the things of its stages stand mended,
  * where they can be: { raw, steps }. `steps` says what changed, scene by scene: a thing that
  * stepped aside { scene, id, from, to }, one drawn smaller { scene, id, size, was }, and a walk
- * sent to another spot { scene, walk (the move's index), id (who walks), from, to }. A board in it
- * for a sum shows the sum the reel writes for it (sumsShown), and only signs where the sum, which
- * is wider, would keep the reel from playing. The reel given is not changed; what comes back may
- * still not play, for the checks to say.
+ * sent to another spot { scene, walk (the move's index), id (who walks), from, to }. The reel
+ * given is not changed; what comes back may still not play, for the checks to say.
  */
 export function laidOut(given) {
+  // a board in it for a sum shows the sum the reel writes for it (sumsShown), and only signs where the sum, which is wider,
+  // would keep the reel from playing
   const summed = sumsShown(given), out = placedIn(summed);
   if (summed === given || !faulty(out.raw)) return out;
   const plain = placedIn(sumsShown(given, { plain: true }));
