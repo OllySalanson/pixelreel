@@ -2164,7 +2164,10 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    page asks `GET /account` before saying anything and shows the visitor signed in (tabs hunt, 18 Dec 2026). A tab keeps
    a sign-in under way for its half hour (`SIGN_IN_KEPT` in `site/js/door.js`, sessionStorage), so a phone that reloads the
    tab left for its mail app opens the panel on the number, or the link's Sign in, again, and "Sent already" asks for the
-   number too. Throwaway addresses
+   number too. Google's sign-in leaves the page, so a photo or document in the box waits in the tab too while its visitor
+   is there, on their own device, and is back in the box, and out of the tab, as the page opens (`keepFileAway`, `fileBack`
+   in `site/js/notes.js`). Where one could not be kept, Make it is not lit for the words that came back without it, and the
+   first press says so again and spends nothing. Throwaway addresses
    are refused (`service/throwaway.txt`, a public domain list, remade by `npm run throwaway`), and so is an address whose
    domain takes no email. A signed-in visitor holds a signed cookie for 180 days since their last visit (each page renews it,
    at most once a day: `Sessions.renewed`, `Door.renewal`), which carries how many times the
