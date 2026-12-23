@@ -212,11 +212,11 @@ export function backWhen(back, { now = Date.now(), zone = undefined } = {}) {
   const midnight = hour === 0 && minute === 0;
   const time = midnight ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
   // midnight is the start of the day after the one it ends, and needs no word for it tonight; any other time on the
-  // visitor's next day says tomorrow; past that (a month's end) the date, from its very start only the date
+  // visitor's next day says tomorrow; past that (a month's end) the date alone, its hour said once it is near: a month paid for
+  // at 10:13 pm said "from 10:13 pm on 23 January" for all of that month
   const ends = midnight ? day(back - 60_000) : day(back);
   if (ends === day(now) || (!midnight && ends === day(now + DAY_MS))) return `from ${time}${ends === day(now) ? '' : ' tomorrow'}`;
-  const date = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'long' }).format(back);
-  return midnight ? `on ${date}` : `from ${time} on ${date}`;
+  return `on ${new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'long' }).format(back)}`;
 }
 
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */

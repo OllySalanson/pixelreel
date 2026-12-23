@@ -19,7 +19,7 @@ export function startYou(door) {
   const lost = $('you-lost'), cards = $('you-cards'), says = $('you-says'), mailSays = $('mail-says');
   const out = $('you-out'), close = $('you-close'), keep = $('you-keep'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
-  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan()) : null;
+  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: () => door.now({ fresh: true }) })) : null;
 
   /** Their newest reels, each a way to its own page, as this device has them (together.js brings in the account's). */
   const reels = () => {
