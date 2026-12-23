@@ -11,7 +11,7 @@ export const TINTS = {
 /** Other words for them, as a writer names a thing. */
 const ALSO = { gray: 'grey', silver: 'grey', golden: 'yellow', gold: 'yellow', violet: 'purple', scarlet: 'red', crimson: 'red', reddish: 'red', rusty: 'brown', rusted: 'brown', browned: 'brown', blackened: 'black', ...Object.fromEntries(Object.keys(TINTS).map((name) => [`${name}ish`, name])) };
 /** Words that only say how much of a colour. */
-const SHADED = new Set(['dark', 'light', 'pale', 'bright', 'deep']);
+const SHADED = new Set(['dark', 'light', 'pale', 'bright', 'deep', 'dull']);
 
 /** A thing's name by its colour: { colour (one of TINTS), word (as it was written), rest (its name without it) }, or null for a name with no colour in it, or nothing else. */
 export function colourIn(name) {
