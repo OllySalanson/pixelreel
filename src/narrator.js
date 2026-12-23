@@ -13,6 +13,13 @@ const WAIT_MS = 250;
 const AGAIN_MS = 3000;
 const AGAIN_TIMES = 40;
 
+/**
+ * How often a narrator that has no voice but the recordings' (`only`) looks again for one that is not there, or will not play, in ms, and how many
+ * times: then its line goes unsaid, for as long as it would take.
+ */
+const MISSING_MS = 1000;
+const MISSING_TIMES = 3;
+
 /** MediaError.MEDIA_ERR_NETWORK: a recording that stopped coming, not one that is not there. */
 const NETWORK_ERROR = 2;
 
@@ -28,6 +35,11 @@ const NETWORK_ERROR = 2;
  * @param {() => number} [o.now]              a clock in milliseconds
  * @param {(scene: object) => boolean} [o.expecting]  true while a scene's recording is still on its way (a reel
  *   that plays while it is being recorded): the narrator waits for it rather than read the line in another voice
+ * @param {() => boolean} [o.only]            true where a scene is said in its recording or not at all, as in a reel that has
+ *   recordings on the website: a scene whose own was missing was read by the phone, between two in the voice somebody had
+ *   chosen (Olly, 23 December 2026). It is asked for again, and only then left unsaid, with its words on the screen
+ * @param {(index: number, how: 'asked' | 'found' | 'unsaid' | 'device') => void} [o.onMissing]  called, with `only`, as a scene's recording is
+ *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
  * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
@@ -40,7 +52,7 @@ const NETWORK_ERROR = 2;
  *   returns how to stop
  * @returns {import('./player.js').Narrator & { lastSource: string }}
  */
-export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {}, online, whenOnline }) {
+export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-GB', timer, now = () => Date.now(), expecting = () => false, only = () => false, onMissing = () => {}, onArrive = () => {}, onWait = () => {}, onSound = () => {}, onHalt = () => {}, online, whenOnline }) {
   timer ??= { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
   online ??= () => globalThis.navigator?.onLine !== false;
   whenOnline ??= (fn) => {
@@ -90,8 +102,9 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     return () => { over = true; timer.clear(watchdog); timer.clear(hold); u.onend = u.onerror = null; speech.cancel(); };
   }
 
-  function unrecorded(scene, from, done) {
-    if (speech && Utterance) return { stop: aloud(scene, done), from: 0 };
+  function unrecorded(index, from, done) {
+    const scene = scenes[index];
+    if (speech && Utterance) { onMissing(index, 'device'); return { stop: aloud(scene, done), from: 0 }; }
     narrator.lastSource = 'timer';
     return { stop: quietly(narrationMs(scene, null) - from, done), from };
   }
@@ -111,12 +124,29 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     return { from: 0, stop() { stopped = true; timer.clear(id); saying?.stop(); } };
   }
 
-  function speak(index, { muted, from = 0 }, done) {
+  /** Looks again for a scene's recording that is not there or would not play, the `tries`th time, and then leaves its line unsaid, for as long as it would take. */
+  function missed(index, tries, done) {
+    if (tries >= MISSING_TIMES) {
+      narrator.lastSource = 'unsaid';
+      onMissing(index, 'unsaid');
+      onSound(0);
+      return { from: 0, stop: quietly(narrationMs(scenes[index], null), done) };
+    }
+    narrator.lastSource = 'missing';
+    onWait();
+    if (tries === 0) onMissing(index, 'asked');
+    let saying = null;
+    const id = timer.set(() => { saying = speak(index, { muted: false, from: 0, tries: tries + 1 }, done); }, MISSING_MS);
+    return { from: 0, stop() { timer.clear(id); saying?.stop(); } };
+  }
+
+  function speak(index, { muted, from = 0, tries: missing = 0 }, done) {
     const scene = scenes[index];
     const clip = clipFor(scene);
     if (muted) { narrator.lastSource = 'muted'; return { stop: quietly(narrationMs(scene, clip) - from, done), from }; }
     if (!clip && audio && expecting(scene)) return awaited(index, done);
-    if (!clip || !audio) return unrecorded(scene, from, done);
+    if (!clip && audio && only()) return missed(index, missing, done);
+    if (!clip || !audio) return unrecorded(index, from, done);
 
     narrator.lastSource = 'clip';
     let stopped = false, fallback = null, cut = null, at = from, tries = 0;
@@ -128,7 +158,8 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
       // for a recording that is not there.
       if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
-      fallback = unrecorded(scene, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
+      if (only()) { fallback = missed(index, missing, done).stop; return; }
+      fallback = unrecorded(index, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
     };
     /** Waits for the internet, then asks for the recording again, from where it stopped. */
@@ -153,7 +184,11 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     audio.onended = () => { if (heard()) done(); };
     audio.onerror = fail;
     audio.onwaiting = () => { if (heard()) onWait(); };
-    audio.onplaying = () => { if (heard()) onSound(Math.round(audio.currentTime * 1000)); };
+    audio.onplaying = () => {
+      if (!heard()) return;
+      if (missing) { onMissing(index, 'found'); missing = 0; }
+      onSound(Math.round(audio.currentTime * 1000));
+    };
     // stopped by the device, not by stop() (which lets go of it first), nor at its end (which pauses it too), nor a pause
     // from before it was asked to play again (an event is heard only after what set it off has finished)
     audio.onpause = () => { if (heard() && !audio.ended && audio.paused) onHalt(Math.round(audio.currentTime * 1000)); };
@@ -163,7 +198,13 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
       audio.currentTime = ms / 1000;
       const playing = audio.play();
-      if (playing?.catch) playing.catch((err) => { if (err?.name !== 'AbortError' && ask === asked) fail(); });
+      if (playing?.catch) {
+        playing.catch((err) => {
+          if (err?.name === 'AbortError' || ask !== asked) return;
+          if (err?.name === 'NotAllowedError' && only()) { if (heard()) onHalt(ms); return; }   // the browser wants a press first: it waits at Play
+          fail();
+        });
+      }
     };
     begin(from);
     return {

@@ -60,8 +60,8 @@
    * read it in the browser's own voice. `guesses` say about how long each line still to
    * come will last, so the reel's length on screen is nearly right from the start.
    */
-  function hand(clips, more, guesses = []) {
-    window.pixelreelClips = { clips, more, guesses };
+  function hand(clips, more, guesses = [], reel = null) {
+    window.pixelreelClips = { clips, more, guesses, reel };
     document.dispatchEvent(new CustomEvent('pixelreel:clips'));
   }
 
@@ -115,14 +115,14 @@
       }
       if (shown !== id) return;
       if (state.state === 'ready') {
-        if (started) hand(state.clips, false); else play(state);
+        if (started) hand(state.clips, false, [], state.reel); else play(state);
         return;
       }
       speaks(state.language);
       if (state.state === 'failed') { say(state.title, [t('failed'), state.error]); return; }
       if (state.state === 'gone') { say(t('gone'), [t('goneWords')]); return; }
       if (started) {
-        if (state.clips) hand(state.clips, true, state.guesses);
+        if (state.clips) hand(state.clips, true, state.guesses, state.reel);
       } else if (state.playable && state.reel && state.clips) {
         started = true;
         play(state, true);
@@ -132,6 +132,17 @@
       await new Promise((ok) => setTimeout(ok, wait));
     }
   }
+
+  // A line with no recording to play (src/narrator.js): the reel is asked for again, as on its own page (site/js/watch.js), and how it went is told to the service
+  document.addEventListener('pixelreel:missing', async ({ detail: { scene, how } }) => {
+    const id = shown;
+    if (!id || id.startsWith('watch/')) return;
+    try {
+      if (how !== 'asked') { await fetch(`${service}/r/${id}/unheard`, { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ scene, how }) }); return; }
+      const state = await (await fetch(`${service}/r/${id}/play.json`, { cache: 'no-store' })).json();
+      if (shown === id && state.reel && state.clips) hand(state.clips, state.state === 'recording', state.guesses, state.reel);
+    } catch { /* the narrator looks again for what it had */ }
+  });
 
   function toolResult(result) {
     const example = result?.structuredContent?.example;

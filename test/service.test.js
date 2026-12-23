@@ -2512,11 +2512,35 @@ describe('the service over HTTP', async () => {
     }
   });
 
+  it('writes a line in the log when a page had no recording to play, by the scene\'s number, and nothing for anything else', async () => {
+    const log = [], mine = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, picture: fakePicture });
+    const limits = { unheard: new RateLimit({ perHour: 3, perDay: 100 }) };
+    const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits, log: (line) => log.push(line) });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    try {
+      const { id } = await mine.create(tea);
+      await mine.idle();
+      const tell = async (body, of = id) => (await fetch(`http://127.0.0.1:${other.address().port}/r/${of}/unheard`, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })).status;
+      const lines = () => log.filter((line) => line.startsWith('unheard:'));
+      for (const wrong of ['', 'null', '{', 'x'.repeat(5000), { scene: 1 }, { scene: 1, how: 'constructor' }, { scene: 1, how: 'asked' }, { scene: '1', how: 'device' }, { scene: 0, how: 'device' }]) assert.equal(await tell(wrong), 204);
+      assert.deepEqual(lines(), []);
+      await tell({ scene: 2, how: 'device', words: 'Pour it.' });
+      await tell({ scene: 1, how: 'unsaid' });
+      await tell({ scene: 3, how: 'found' });   // it has two
+      assert.deepEqual(lines(), [`unheard: ${id} scene 2 of 2 was read in the device's own voice`, `unheard: ${id} scene 1 of 2 went unsaid, with its words on the screen: its recording could not be had`]);
+      await tell({ scene: 1, how: 'found' });
+      assert.equal(lines().length, 2, 'no more than the hour allows');
+    } finally {
+      other.close();
+      other.closeAllConnections();
+    }
+  });
+
   it('starts the player in the chat as soon as it may, and hands it the later lines as they come', async () => {
     const bridge = readFileSync(new URL('../service/app-bridge.js', import.meta.url), 'utf8');
     assert.match(bridge, /state\.playable && state\.reel && state\.clips/, 'it starts when the service says a player would stay behind the recorder');
-    assert.match(bridge, /if \(started\) hand\(state\.clips, false\); else play\(state\);/, 'and when the last line is in, says there are no more to wait for');
-    assert.match(bridge, /window\.pixelreelClips = \{ clips, more, guesses \};/);
+    assert.match(bridge, /if \(started\) hand\(state\.clips, false, \[\], state\.reel\); else play\(state\);/, 'and when the last line is in, says there are no more to wait for');
+    assert.match(bridge, /window\.pixelreelClips = \{ clips, more, guesses, reel \};/, 'each time with the reel as it is by then, as its words may have been put right');
     const page = playerHtml('https://reels.example');
     assert.match(page, /document\.addEventListener\('pixelreel:clips', takeClips\);/, 'which the player takes');
     assert.match(page, /expecting: \(scene\) => coming && !clipNow\(scene\)/, 'waiting for a line that is on its way, rather than reading it in another voice');

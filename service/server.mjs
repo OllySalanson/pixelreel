@@ -641,6 +641,26 @@ async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustPr
   }
 }
 
+/** What a reel's page says became of a line with no recording to play (src/narrator.js), as the log has it: `how` it went. */
+const UNHEARD = { found: 'had no recording to play until it was asked for again', unsaid: 'went unsaid, with its words on the screen: its recording could not be had', device: 'was read in the device\'s own voice' };
+
+/**
+ * POST /r/<id>/unheard: the page playing a reel had no recording of one of its lines to play. One line of the log, `unheard: <id> scene 5 of 6 ...`,
+ * so that whoever runs the service hears of it before somebody watching has to say so (Olly did, 23 December 2026). The reel's id, the
+ * scene's number and how it went, never a word of it, nor who was watching. A chat's page says it from an origin of its own, so any may, a
+ * few times an hour each; nothing is answered.
+ */
+async function handleUnheard(req, res, id, { reels, limits, trustProxy, log }) {
+  const text = await readBody(req, 200);
+  let said = null;
+  try { said = JSON.parse(text); } catch { /* not from a page of ours */ }
+  if (Object.hasOwn(UNHEARD, said?.how ?? '') && Number.isInteger(said.scene) && said.scene > 0 && !limits?.unheard?.hit(callerOf(req, trustProxy))) {
+    const scenes = (await reels.status(id))?.scenes;
+    if (scenes >= said.scene) log(`unheard: ${id} scene ${said.scene} of ${scenes} ${UNHEARD[said.how]}`);
+  }
+  res.writeHead(204, SAFE).end();
+}
+
 /**
  * POST /r/<id>/video: the reel's page asks for its MP4, to share as a file (site/js/video.js). Every reel's is made once
  * its voice is and nobody waits for anything else: asked for, it goes before every one that nobody has (requestVideo). For a
@@ -1056,6 +1076,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reel && isId(reel[1]) && reading) { await handleReel(req, res, reel[1], reel[2] ?? '', context); return; }
       if (reel && isId(reel[1]) && !reel[2] && req.method === 'DELETE') { await handleForget(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'line' && req.method === 'POST') { await handleLine(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && reel[2] === 'unheard' && req.method === 'POST') { await handleUnheard(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'video' && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], context); return; }
       // anything else that was meant for a reel is told so: its link is not quite right
       if (reading && /^\/r(?:\/|$)/i.test(path)) { sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED); return; }
