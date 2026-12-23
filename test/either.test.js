@@ -21,7 +21,7 @@ import { DiskStore } from '../service/store.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { LOCKED, PdfError } from '../service/pdf.mjs';
 import { LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
-import { AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
+import { AWAY_LANGUAGE_SAYS, AWAY_MS, AWAY_SAYS, CAREFUL, carefulOf, CLAUDE_FIRST_SCENE_MS, CLAUDE_SCENE_GAP_MS, createWriter, eitherWriter, FIRST_SCENE_MS, HandOver, instructions, LOOKED_UP_MS, otherMay, PAGE_FAILED, SCENE_GAP_MS, writeChecked } from '../service/writer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-either-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
@@ -842,6 +842,40 @@ describe('over HTTP', () => {
     } finally {
       service.close();
     }
+  });
+
+  it('asks the other once more, afresh, for a plain reel it gave up by a slip while Claude is away, and says whose fault it is where that fails too', async () => {
+    // 23 Dec 2026, Claude's key refused: "Why do we get pins and needles in our feet?" got two replies that could not be read, and failed
+    const slip = () => streamed('Here is a reel about tea, but not one that can be read.');
+    const fetch = fakeFetch(slip(), slip(), streamed(JSON.stringify(tea)), ...Array.from({ length: 4 }, slip), slip(), slip(), streamed(JSON.stringify(tea)));
+    const claude = fakeClaude(noCredit(), JSON.stringify(tea)), logged = [], log = (line) => logged.push(line), clock = Date.parse('2026-12-23T00:24:00Z');
+    const service = await serving(eitherWriter({ other: ember(fetch), claude: sonnet(claude), log, now: () => clock }), 'afresh', log);
+    try {
+      const first = await service.ask({ notes: ['Why do we get pins and needles in our feet?'] });
+      assert.equal(first.play.state, 'ready', 'the visitor has their reel');
+      assert.deepEqual([fetch.sent.length, claude.asked.length], [3, 1]);
+      assert.match(logged.join('\n'), /Claude is away, so meta\/muse-ember-1\.1 is asked once more, afresh/);
+      const second = await service.ask({ notes: ['Why do cats purr?'] });
+      assert.deepEqual([second.play.state, second.play.error], ['failed', AWAY_SAYS], 'twice is enough: nobody waits for a third');
+      assert.deepEqual([fetch.sent.length, claude.asked.length], [7, 1]);
+      assert.doesNotMatch(AWAY_SAYS, /Claude/, 'said without the name of a part of Pixel Reel');
+    } finally {
+      service.close();
+    }
+  });
+
+  it('says who wrote a reel asked for afresh, and never asks afresh what was left to Claude on purpose', async () => {
+    const away = () => eitherWriter({ other: ember(fetch), claude: sonnet(fakeClaude(noCredit())) });
+    let fetch = fakeFetch(streamed('not a reel'), streamed('nor this'), streamed(JSON.stringify(tea)));
+    const by = await writeChecked(away(), notes('Why do bees buzz?'), { check: async (reel, who) => who });
+    assert.equal(by.model, EMBER, 'the day book says who wrote it');
+    assert.equal(by.from.model, EMBER);
+    fetch = fakeFetch(streamed('{"careful": true}'), streamed(JSON.stringify(tea)));
+    await assert.rejects(writeChecked(away(), { kind: 'text', ...letter }, { check: async () => 'made' }), (err) => err.message === AWAY_SAYS);
+    assert.equal(fetch.sent.length, 1, 'a hospital letter is Claude\'s, away or not');
+    fetch = fakeFetch(streamed(JSON.stringify(tea)));
+    await assert.rejects(writeChecked(away(), { ...notes('¿Por qué el cielo es azul?'), language: 'spanish' }, { check: async () => 'made' }), (err) => err.message === AWAY_LANGUAGE_SAYS);
+    assert.equal(fetch.sent.length, 0);
   });
 
   it('has Claude write Make a simpler one and Ask more about it from a careful paper\'s reel, as carefully as the first, down the chain (18 Dec 2026)', async () => {
