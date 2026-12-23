@@ -123,7 +123,7 @@ export const MOVES = {
   leave: { says: 'a thing fades away', needs: ['who'] },
   // what happens to a thing, or across the whole stage: the events
   fall: { says: 'many of `what` fall from the sky, or from `on` (a cloud, a tree), until the scene ends: rain, snow or confetti (what: rain, snow, confetti), leaves (leaf), money (banknote)', needs: ['what'] },
-  rise: { says: 'puffs of steam or smoke rise from a thing until the scene ends: a kettle boils, a chimney smokes, water evaporates; with `what`, that rises instead (bubble, music note)', needs: ['on'] },
+  rise: { says: 'puffs of steam or smoke rise from a thing until something else happens: a kettle boils, a chimney smokes, water evaporates; with `what`, that rises instead (bubble, music note)', needs: ['on'] },
   grow: { says: 'a thing grows up from nothing to its full size: a plant, a tree, a new building (it is not there until now)', needs: ['who'] },
   shrink: { says: 'a thing shrinks away to nothing: ice melting, a candle burning down, savings running out', needs: ['who'] },
   burst: { says: 'a thing bursts with a flash and a bang: a firework, a volcano erupting, an explosion; with `what`, it throws that out (water drops for a splash); again: true for one burst after another', needs: ['on'] },
@@ -133,9 +133,9 @@ export const MOVES = {
   shake: { says: 'a thing shakes hard: an earthquake, a sneeze, a cough, a phone buzzing; again: true shakes it again and again', needs: ['who'] },
   crash: { says: 'a thing rushes into another with a bang, and both shake: a car crash, a collision, a tackle', needs: ['who', 'to'] },
   glow: { says: 'a thing lights up and shines until the scene ends: a bulb coming on, a lamp, a bright idea', needs: ['on'] },
-  spin: { says: 'a thing turns round and round until the scene ends: a wheel, a gear, a fan, the Earth', needs: ['who'] },
-  beat: { says: 'a thing throbs, bigger and smaller, until the scene ends: a heart beating', needs: ['who'] },
-  cheer: { says: 'a thing jumps for joy, with stars over it, until the scene ends: someone winning, a crowd cheering (leave out who and every person on the stage cheers)', needs: [] },
+  spin: { says: 'a thing turns round and round until something else happens: a wheel, a gear, a fan, the Earth', needs: ['who'] },
+  beat: { says: 'a thing throbs, bigger and smaller, until something else happens: a heart beating', needs: ['who'] },
+  cheer: { says: 'a thing jumps for joy, with stars over it, until something else happens: someone winning, a crowd cheering (leave out who and every person on the stage cheers)', needs: [] },
   // what one thing does to another, or becomes
   fight: { says: 'two things rush at each other, clash and spring back, again and again until the scene ends or one of them does something else (cheers, leaves): a battle, a war, a boxing match, two rivals', needs: ['who', 'to'] },
   change: { says: 'a thing turns into `what` where it stands, so `what` is not one of the things too: a caterpillar into a butterfly, a boy into a man (what: man), one rock into another; with `wears` for a person who becomes somebody else, and `label` for what it is called from then on', needs: ['who', 'what'] },
@@ -964,12 +964,12 @@ function restsAt(p, times, i) {
   if (!GOES_ON.has(m.do) && !(m.again && AGAIN.has(m.do))) return Infinity;
   return Math.max(SEEN, Math.min(Infinity, ...times.filter((at) => at > times[i])) - times[i]);
 }
-/** How far what is not being spoken of steps back, 0 to 1, how long it takes to, in seconds, and how close together moves are that are spoken of together. */
-const BACK = { far: 0.45, takes: 0.4, steps: 6, together: 1 };
+/** How far what is not being spoken of steps back, 0 to 1; how long it takes to, in seconds; how long after the move it comes forward again, and how slowly; and how close together moves are that are spoken of together. */
+const BACK = { far: 0.45, takes: 0.4, lasts: 3, returns: 0.8, steps: 6, together: 1 };
 /**
  * Sets how far each thing has stepped `back` at time t: its colours go towards the place's (px.toned), so whoever watches is led to
- * what is being spoken of, which is what the last moves to begin are about. All of it is there to be seen, and nothing steps back
- * before the first move, nor once what was spoken of has gone.
+ * what is being spoken of, which is what the last moves to begin are about, and then it all comes forward again. It can be seen
+ * all the while, and nothing steps back before the first move, nor once what was spoken of has gone.
  */
 function stepBack(t, p, times, things) {
   const turns = [];
@@ -985,9 +985,10 @@ function stepBack(t, p, times, things) {
     for (const th of things.values()) if (th.put && (ids.has(th.id) || ids.has(th.put.on.id))) ids.add(th.id).add(th.put.on.id);
     return [...ids].some((id) => things.get(id).pose.shown && things.get(id).gone === Infinity) ? ids : null;
   };
-  const now = spoken(turns.at(-1)), was = spoken(turns.at(-2)), k = clamp01((t - (turns.at(-1)?.at ?? 0)) / BACK.takes);
+  const [before, last] = [turns.at(-2), turns.at(-1)], now = spoken(last), was = spoken(before), k = last ? clamp01((t - last.at) / BACK.takes) : 0;
+  const left = (turn, at) => 1 - clamp01((at - turn.ends - BACK.lasts) / BACK.returns);   // of how far that turn put them back
   for (const th of things.values()) {
-    const from = was && !was.has(th.id) ? 1 : 0, to = now && !now.has(th.id) ? 1 : 0;
+    const from = was && !was.has(th.id) ? left(before, last.at) : 0, to = now && !now.has(th.id) ? left(last, t) : 0;
     th.back = (Math.round((from + (to - from) * k) * BACK.steps) / BACK.steps) * BACK.far;
   }
 }
