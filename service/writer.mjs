@@ -978,6 +978,7 @@ export function eitherWriter({ other, claude, firstWithin = FIRST_SCENE_MS, gapW
   write.looksUp = Boolean(other.looksUp);
   // both are told the same pictures that fit a reel (makers.mjs), so they are chosen once, whoever writes it
   if (claude.ahead ?? other.ahead) write.ahead = claude.ahead ?? other.ahead;
+  write.away = () => now() < awayUntil;   // whether only what the other may write can be written just now (server.mjs, a language guessed)
   write.writers = (source) => (otherMay(source, { reads: other.reads, files: other.files }) && now() >= restUntil ? [timed, afterOther()] : [byClaude]);
   write.made = { ...claude.made, other: other.made };
   return write;

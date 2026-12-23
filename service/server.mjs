@@ -303,10 +303,13 @@ async function handleTry(req, res, context) {
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
     source.narrator = narratorOf(source.narrator ?? req.headers['x-reel-narrator'], reels.narrators);   // who reads it, chosen on the home page, or null
 
-    // a first reel from the box on the home page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here
-    if (source.kind === 'notes' && !source.language) {
+    // a first reel from the box on the home page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here.
+    // Nobody chose it (`guessed`), so while only English can be written (Claude is away, or the box is paused) it is let go: the reel that is
+    // ready, or one in English, rather than none (23 Dec 2026: every phone set to Spanish or German was told to ask in English, and had).
+    if (source.kind === 'notes' && !source.language && !writer.away?.() && !context.pause.held()) {
       const preferred = String(req.headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean);
       source.language = languageOf(languageFor(preferred, reels.languages), reels.languages);
+      source.guessed = Boolean(source.language);
     }
   } catch (err) {
     if (!(err instanceof TryError)) throw err;
@@ -694,9 +697,11 @@ export function problemsInShort(problems, most = 6) {
  * the reel, saying why in words for whoever is waiting on its page. `tried` is what the day's
  * limit counted for it (RateLimit.count), given back where it fails through no doing of its
  * visitor's. `matched` is what checking for a reel kept for a question that meant the same
- * cost, in cents, for the day book. Never throws.
+ * cost, in cents, for the day book. A reel in a language only guessed from the visitor's browser (`source.guessed`), which finds
+ * Claude away, is written in English by the other writer instead. Never throws.
  */
-async function writeReel({ reels, writer, limits, log, pause, saved = null, door = null, money = null }, id, source, tried, matched = 0, admitted = null) {
+async function writeReel(context, id, source, tried, matched = 0, admitted = null) {
+  const { reels, writer, limits, log, pause, saved = null, door = null, money = null } = context;
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
   const onProgress = (so) => reels.note(id, source.kind === 'reel' ? { ...so, title: source.title } : so);   // for the reel's page to show while it waits
@@ -725,6 +730,10 @@ async function writeReel({ reels, writer, limits, log, pause, saved = null, door
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)
   } catch (err) {
+    if (err?.away && source.guessed) {
+      log(`try: ${id} is written in English, as Claude is away and nobody chose ${source.language}`);
+      return writeReel(context, id, { ...source, language: null, guessed: false }, tried, matched, admitted);
+    }
     saved?.unlead?.(id);
     if (err instanceof TryError && err.free) limits?.tries.undo(tried);   // what never reached Claude is not one of the visitor's goes
     // Claude wrote it wrongly twice, or could not answer a question about now as today's web searches were used up (time hunt F3,
