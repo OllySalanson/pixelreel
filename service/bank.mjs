@@ -19,7 +19,7 @@ import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, weatherOf } from '../src/stage.js';
-import { houseIndoors, laidOut } from './layout.mjs';
+import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { colourIn, tinted } from './tint.mjs';
 import { movesInRoom, placeInWeather } from './weather.mjs';
@@ -816,7 +816,7 @@ export function placesFilled(given, bank) {
   };
   /** Where a scene in `place` stands with the weather it is about (weather.mjs), or `place` where there is no such setting, or no room for it. */
   const inWeather = (scene, place) => {
-    const open = houseIndoors({ ...scene.picture, place }) ? 'outside' : place, fit = placeInWeather(scene, open, raw.title);
+    const open = buildingIndoors({ ...scene.picture, place }) ? 'outside' : place, fit = placeInWeather(scene, open, raw.title);
     if (fit === open) return place;
     const lacked = unplaced.length, got = placed(fit);
     unplaced.length = lacked;

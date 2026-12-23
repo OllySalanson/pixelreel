@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
+import { LEGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
-import { AIR, DRAWN_MAX, drawingsProblems, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { AIR, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
 import { readPictures } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -346,6 +347,23 @@ describe('a reel\'s own drawings', () => {
     assert.ok(new RegExp(place.anyOf[1].pattern).test('sports-stadium'));
     const rows = schema.properties.drawings.additionalProperties.properties.rows;
     assert.deepEqual(rows.anyOf.map((shape) => [shape.minItems, shape.maxItems, shape.items.maxLength]), [[1, DRAWN_MAX.rows, DRAWN_MAX.cols], [PLACE_SIZE.rows, PLACE_SIZE.rows, PLACE_SIZE.cols]]);
+  });
+});
+
+describe('the people on a stage', () => {
+  it('have legs that are seen in every built-in place, as they have no outline (a skirt the colour of the living room wall, 23 Dec 2026)', { skip: !realCanvas && 'needs @napi-rs/canvas (npm install)' }, () => {
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    for (const place of Object.keys(PLACES)) {
+      const g = realCanvas.createCanvas(320, 180).getContext('2d');
+      drawStage(1, createKit(g), { place, things: [], moves: [] });
+      const behind = g.getImageData(0, GROUND - 24, 320, 23).data;   // where legs are, right across
+      for (const legs of LEGS) {
+        const c = hex(legs);
+        let near = 0;
+        for (let i = 0; i < behind.length; i += 4) if (Math.hypot(...c.map((v, k) => v - behind[i + k])) < 40) near++;
+        assert.ok(near < behind.length / 4 / 3, `${legs} trousers stand out in the ${place}`);
+      }
+    }
   });
 });
 

@@ -204,6 +204,18 @@ describe("timing a stage's moves to the voice", () => {
     assert.deepEqual(asSaid.moves.map((m) => m.at), [count, arrive, pulse], 'the same times as when they are listed in the order they are said');
   });
 
+  it('never leaves a stage empty for a word said late (a leaves reel, 23 Dec 2026)', () => {
+    const say = 'Underneath, the leaf has yellow and orange colours that were there all summer. Now, with the green gone, you can finally see them.';
+    const things = [{ id: 'tree', is: 'tree', spot: 'middle' }], moves = [{ do: 'arrive', who: 'tree', cue: 'finally see them' }, { do: 'glow', on: 'tree', cue: 'yellow and orange' }];
+    const [arrive, glow] = paceStage({ type: 'stage', place: 'outside', things, moves }, say, 8).moves.map((m) => m.at);
+    assert.ok(arrive < 1, `the tree comes in with the scene, not at its end: ${arrive}`);
+    near(glow, 1.7, 0.7, 'and glows on its own words, not after they are gone');
+    const [late] = paceStage({ type: 'stage', place: 'outside', things: [...things, { id: 'sun', is: 'sun', spot: 'left', up: true }], moves }, say, 8).moves.map((m) => m.at);
+    assert.ok(late > 5, `with the sun there already, the tree waits for its word: ${late}`);
+    const [soon] = paceStage({ type: 'stage', place: 'outside', things, moves: [{ do: 'arrive', who: 'tree', cue: 'the leaf has' }] }, say, 8).moves.map((m) => m.at);
+    near(soon, 1.1, 0.4, 'and one named early comes on its word');
+  });
+
   it('keeps a move listed after another it depends on waiting for it', () => {
     const say = 'A tick for the clock, then the train pulls in, and the clock strikes noon.';
     // the train must be there before anything happens to it, whatever is said first

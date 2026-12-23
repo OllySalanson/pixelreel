@@ -298,7 +298,10 @@ words of its line, waited for them, though Peter says "1863" first. The order th
 in is kept only where the stage draws what is seen from it (`mustFollow` in
 `service/pacing.mjs`): nothing happens to a thing before it arrives or after it leaves, walks
 and leaves go in turn, a thing's bubbles follow one another, and a wave back follows the one
-it answers. Moves that would start within a beat of each other go a beat apart.
+it answers. Moves that would start within a beat of each other go a beat apart. And where
+everything on a stage has still to come, the first of it comes in with the scene if its word
+is more than a second and a half away: a reel about autumn leaves showed an empty field for
+five of its eight seconds (23 Dec 2026).
 
 The timed reel replaces the one that was sent, so the page, the player in the chat, the
 video and the picture for link previews all play the same thing.
@@ -1584,9 +1587,11 @@ How it is kept safe:
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
   picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
   put right there too: where the words say 9.99 and a number over a thing is 999, which nothing in
-  the scene says, it is 9.99 (23 Dec 2026). And a whole house stood in a living room, for
-  "your home" in a bill or a tax, goes outdoors, unless the room has its furniture in it:
-  88 of the 535 scenes written with a house in them stood it indoors (23 Dec 2026). The reel's format, which is
+  the scene says, it is 9.99 (23 Dec 2026). And a building or a vehicle stood in a room,
+  such as "your home" in a bill, the bank in a living room or an ambulance beside the bed, goes
+  outdoors, unless the room has its furniture in it (`buildingIndoors`): 88 of the 535 scenes
+  written with a house in them stood it indoors, and 8 of 25 reels Claude wrote for a test had
+  something so (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
   service: scene 3: a walk ends left, not middle`), and the critic's pictures and drawings
   that come in wider than their cards are mended the same way (a drawing with no step to
@@ -2882,6 +2887,12 @@ words alone, and in doubt the writer's words stay. The scene then stands as it w
 the reel is `unchecked`, so it is kept for nobody else. A mend read against a source may change one, as the
 source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
+
+**What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
+("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
+would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
+been, and none of 16 sound reels was changed. A caption that sent somebody to 111 where its line said to call 999 had never been put
+right, as "ring 111" was lost: a caption that joins its line in sending them to 999 is let through (`mendsOf`).
 
 One look and one mend, never a second round. A reel made from something the visitor gave (a link,
 a paper, a photo, what was looked up for it) is held to that source, as its writer was given it,
