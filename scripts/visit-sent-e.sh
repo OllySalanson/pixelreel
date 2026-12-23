@@ -1,5 +1,5 @@
 # Older iPhones once more: the live site again, and this branch's own with the one line in site/js/sendit.js changed
-ask() { curl -fsS -X POST "http://localhost:8790/try" -H 'content-type: application/json' -H 'origin: http://localhost:8790' -d '{"notes":["Why is the sky blue?"]}'; }
+ask() { curl -fsS -X POST "http://localhost:8790/try" -H 'content-type: application/json' -H 'origin: http://localhost:8790' -H 'x-reel-place: GB' -d '{"notes":["Why is the sky blue?"]}'; }
 MADE=$(ask); echo "NOTE made: $MADE"; REEL=/r/$(echo "$MADE" | grep -oE '"id":"[A-Za-z0-9_-]{22}' | cut -c7-); echo "NOTE the stand's reel: $REEL"; sleep 60
 for v in 1.22.2 1.27.1; do for where in live mended; do
   O="$VISIT_OUT/$where-$v"; W="/tmp/$where-$v"; mkdir -p "$O" "$W"; cp scripts/visit-sent-d.mjs "$W/visit.mjs"; chmod -R 777 "$O" "$W"
