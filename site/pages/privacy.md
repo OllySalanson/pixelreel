@@ -29,7 +29,7 @@ A photo, a file or a recording of you speaking is never kept. Nor is a page you 
 ## How long, and how to delete
 
 A reel is kept until whoever made it deletes it. Delete it under Your reels, on the device it
-was made on, or ask Claude in the chat where it was made. It is gone at once, with its
+{{deletehere}}, or ask Claude in the chat where it was made. It is gone at once, with its
 recordings and video. A copy kept to share stays.
 
 If you change a line of your reel, the line as it was is kept with it, so you can put it
