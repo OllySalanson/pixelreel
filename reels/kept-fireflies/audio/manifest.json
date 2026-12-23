@@ -1,0 +1,41 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "Fireflies glow because a chemical reaction in their bellies makes light. Almost no heat comes out with it.",
+      "file": "550a7d3bff92560c.mp3",
+      "seconds": 6
+    },
+    {
+      "text": "Inside the firefly, a chemical called luciferin meets oxygen. Energy from food, stored as ATP, helps it along too.",
+      "file": "a3a21ff7cb73e41b.mp3",
+      "seconds": 8.4
+    },
+    {
+      "text": "A helper enzyme called luciferase joins them, like a cook putting ingredients in one pan. That meeting sets light free.",
+      "file": "b3ce663471317ecf.mp3",
+      "seconds": 7.28
+    },
+    {
+      "text": "The glow grows in tiny organs in the rear of the body. Nerves tell those organs when to flash.",
+      "file": "6c40dd8ba6ae6613.mp3",
+      "seconds": 5.76
+    },
+    {
+      "text": "Most energy becomes light, not heat, so the belly glows without getting hot. People call it cold light.",
+      "file": "9b8f1f4f65b42492.mp3",
+      "seconds": 6.24
+    },
+    {
+      "text": "Each species flashes a pattern of its own in light. Fireflies answer matching flashes, so they can find mates.",
+      "file": "808abadb3b1dbeb1.mp3",
+      "seconds": 7.28
+    },
+    {
+      "text": "So on a warm night, those brief sparks are chemical messages. The firefly is talking, without making a sound.",
+      "file": "18bbd9f03efde722.mp3",
+      "seconds": 6.8
+    }
+  ]
+}

@@ -69,6 +69,10 @@ const listed = (name, all) => (process.env[name] === undefined ? all : process.e
 
 /** The examples it can hand back, and words that pick each one. */
 const EXAMPLES = [
+  ['kept-popcorn', /popcorn/i],
+  ['kept-songs', /songs? get stuck/i],
+  ['kept-fireflies', /firefl/i],
+  ['kept-jams', /traffic jam/i],
   ['gas-meter', /gas|meter|bill|energy|read/i],
   ['volcano', /volcano|erupt|lava|mountain|earth/i],
   ['cup-of-tea', /tea|kettle|drink|cook|make a/i],
@@ -78,6 +82,10 @@ const EXAMPLES = [
 ];
 /** The one thing each example teaches, as the real writer adds it beside its topic for the reel's end to say (taughtOf, service/reels.mjs). */
 const TAUGHT = {
+  'kept-popcorn': 'Steam turns the kernel inside out.',
+  'kept-songs': 'Brain loops unfinished songs.',
+  'kept-fireflies': 'A cold light, made in the belly.',
+  'kept-jams': 'One tap on the brakes can start it.',
   volcano: 'Melted rock pushes up and out.',
   'cup-of-tea': 'Water on the bag, milk last.',
   'offside-rule': 'It counts when the ball is played.',

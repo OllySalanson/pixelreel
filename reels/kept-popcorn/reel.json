@@ -1,0 +1,339 @@
+{
+  "format": "pixelreel/1",
+  "title": "Why popcorn pops",
+  "transition": "wipe",
+  "scenes": [
+    {
+      "title": "The answer",
+      "caption": "Steam bursts the hard kernel open.",
+      "say": "Popcorn pops because steam bursts the kernel open. Its soft inside turns out when the hard shell gives way.",
+      "picture": {
+        "type": "title",
+        "text": "POPCORN",
+        "sub": "Steam does the bursting"
+      }
+    },
+    {
+      "title": "Inside a kernel",
+      "caption": "Starch, water and a tough shell.",
+      "say": "Each kernel holds starchy flesh and a little water, wrapped in a tough outer shell. That shell holds everything in.",
+      "picture": {
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {
+            "id": "kernel",
+            "is": "corn-kernel",
+            "spot": "middle",
+            "size": "big",
+            "label": "Kernel"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "kernel",
+            "cue": "tough outer shell",
+            "at": 3.1
+          }
+        ]
+      }
+    },
+    {
+      "title": "Heat makes steam",
+      "caption": "Heating makes steam inside.",
+      "say": "Heat the kernel, and the water inside warms first. It begins turning to steam, but it has nowhere to go.",
+      "picture": {
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {
+            "id": "pan",
+            "is": "pan",
+            "spot": "left",
+            "label": "Hot pan"
+          },
+          {
+            "id": "kernel",
+            "is": "corn-kernel",
+            "spot": "middle",
+            "label": "Kernel"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "walk",
+            "who": "kernel",
+            "to": "far-left",
+            "cue": "Heat the kernel",
+            "at": 0.3
+          },
+          {
+            "do": "rise",
+            "on": "kernel",
+            "cue": "turning to steam",
+            "at": 3.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Pressure builds",
+      "caption": "Pressure builds like a tight balloon.",
+      "say": "More steam means more pressure pushing out on every side, like air filling a balloon until the skin stretches tight.",
+      "picture": {
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {
+            "id": "kernel",
+            "is": "corn-kernel",
+            "spot": "middle",
+            "size": "big",
+            "label": "Kernel"
+          }
+        ],
+        "moves": [
+          {
+            "do": "meter",
+            "on": "kernel",
+            "to": 1,
+            "cue": "more pressure pushing out",
+            "at": 0.6
+          },
+          {
+            "do": "pulse",
+            "on": "kernel",
+            "cue": "stretches tight",
+            "at": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "The burst",
+      "caption": "The shell cracks and steam rushes out.",
+      "say": "The shell cracks at its weakest point and all that steam rushes out. The pressure drops in a flash.",
+      "picture": {
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {
+            "id": "kernel",
+            "is": "corn-kernel",
+            "spot": "middle",
+            "size": "big",
+            "label": "Kernel"
+          }
+        ],
+        "moves": [
+          {
+            "do": "burst",
+            "on": "kernel",
+            "what": "steam",
+            "cue": "shell cracks",
+            "at": 0.3
+          },
+          {
+            "do": "rise",
+            "on": "kernel",
+            "cue": "steam rushes out",
+            "at": 2.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "Inside out",
+      "caption": "Soft starch puffs out white.",
+      "say": "As the steam escapes, the soft starch puffs out, flipping the kernel inside out. That white puff is popcorn.",
+      "picture": {
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {
+            "id": "kernel",
+            "is": "corn-kernel",
+            "spot": "left",
+            "label": "Kernel"
+          },
+          {
+            "id": "popcorn",
+            "is": "popcorn",
+            "spot": "middle",
+            "label": "Popcorn"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "grow",
+            "who": "popcorn",
+            "cue": "soft starch puffs out",
+            "at": 1.2
+          },
+          {
+            "do": "leave",
+            "who": "kernel",
+            "cue": "flipping the kernel inside out",
+            "at": 2.4
+          },
+          {
+            "do": "cheer",
+            "cue": "white puff is popcorn",
+            "at": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "No pop",
+      "caption": "A cracked shell means no pop.",
+      "say": "Some kernels stay hard because a tiny crack lets steam leak out early. No pressure, no pop, no popcorn.",
+      "picture": {
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {
+            "id": "good",
+            "is": "popcorn",
+            "spot": "left",
+            "label": "Popped"
+          },
+          {
+            "id": "bad",
+            "is": "corn-kernel",
+            "spot": "middle",
+            "label": "Hard kernel"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "break",
+            "who": "bad",
+            "cue": "tiny crack",
+            "at": 1.5
+          },
+          {
+            "do": "mark",
+            "on": "bad",
+            "with": "cross",
+            "cue": "no popcorn",
+            "at": 5.3
+          },
+          {
+            "do": "say",
+            "who": "reelie",
+            "text": "No pop!",
+            "cue": "no pop",
+            "at": 4.8
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "corn-kernel": {
+      "rows": [
+        "..kkkkkkkkkk..",
+        ".kywwyyyyyyyk.",
+        "kyywyyyyyyyyYk",
+        "kyyyyyyyyyyyYk",
+        "kyyyyyyyyyyyYk",
+        "kyyyyyccyyyyYk",
+        ".kyyyccccyyYk.",
+        ".kyyyccccyyYk.",
+        "..kyyccccyYk..",
+        "..kyyyccyyYk..",
+        "...kyyyyyYk...",
+        "...kyyyyyYk...",
+        "....kyyyYk....",
+        "....kSSSSk....",
+        ".....kSSk.....",
+        "......kk......"
+      ],
+      "colours": {
+        "Y": "#e0a526"
+      }
+    },
+    "steam": {
+      "rows": [
+        ".....kkk....kkkk....kkk...",
+        "...kkwwwk..kwwwwk.kkwwwk..",
+        "..kwwwwwk.kwwwwwkkwwwwwk..",
+        "..kwwwwk.kwwwwwk.kwwwwk...",
+        ".kwwwwwk.kwwwwwk.kwwwwk...",
+        "..kwwwwk.kwwwwwk.kwwwwk...",
+        "..kwwwwwk.kwwwwk.kwwwwwk..",
+        "...kwwwwwk.kwwwwk.kwwwwwk.",
+        "....kwwwwk..kwwwwk.kwwwwk.",
+        ".....kwwwwk..kwwwk..kwwwwk",
+        ".....kwwwwk..kwwwwk.kwwwwk",
+        ".....kwwwwk..kwwwk..kwwwwk",
+        ".....kwwwk..kwwwwk..kwwwk.",
+        "....kwwwk..kwwwwk..kwwwk..",
+        "....kkkkkkkkeekkkkkkkkk...",
+        "...keeeeeeeeeeeeeeeeeek...",
+        ".kkrrrrrrrrrrrrrrrRRRRRkk.",
+        "kkkrrrwrrrrrrrrrrrRRRRRkkk",
+        "kkkrrrwrrrrrrrrrrrRRRRRkkk",
+        ".kkkrrrrrrrrrrrrrrRRRRkkk.",
+        "....kRRRRRRRRRRRRRRRRk....",
+        ".....kRRRRRRRRRRRRRRk.....",
+        "......kkookookookook......",
+        "....kkkkyykyykyykyykkk....",
+        "...keeeeeeeeeeeeeeeeeek...",
+        "....kkkkkkkkkkkkkkkkkk...."
+      ]
+    },
+    "popcorn": {
+      "rows": [
+        ".....kkkk.kcckkcck....",
+        "....kcccckcccccccck...",
+        "....kcccccccwccccwk...",
+        "...kkccwcycccccccck...",
+        "..kcccccccccccyccck...",
+        ".kcccccccwcccccwcckk..",
+        "kcccwccccccccccccccck.",
+        "kccccccccccycccccyccck",
+        "kcccccycccckkcycccccck",
+        "kcccyrwwwrrrwwwrccccwk",
+        "kccccrwwwrrrwwwrrrwwwk",
+        "kwwrrrwwwrrrwwwrrrwwwk",
+        ".kwrrrwwwrrrwwwrrrwwk.",
+        ".kwrrrwwwrrrwwwrrrwwk.",
+        ".kwrrrwwwrrrwwwrrrwwk.",
+        ".kwrrrwwwrrrwwwrrrwwk.",
+        ".kwrrrwwwrrrwwwrrrwwk.",
+        ".kwrrrwwwrrrwwwrrrwwk.",
+        "..krrrwwwrrrwwwrrrwk..",
+        "..krrrwwwrrrwwwrrrwk..",
+        "..krrrwwwrrrwwwrrrwk..",
+        "..krrrwwwrrrwwwrrrwk..",
+        "..krrrwwwrrrwwwrrrwk..",
+        "...krrwwwrrrwwwrrrk...",
+        "...krrwwwrrrwwwrrrk...",
+        "....kkkkkkkkkkkkkk...."
+      ]
+    }
+  }
+}

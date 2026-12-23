@@ -1,0 +1,369 @@
+{
+  "format": "pixelreel/1",
+  "title": "How fireflies glow",
+  "scenes": [
+    {
+      "title": "Cold light",
+      "caption": "Fireflies make light chemically, almost without heat.",
+      "say": "Fireflies glow because a chemical reaction in their bellies makes light. Almost no heat comes out with it.",
+      "picture": {
+        "type": "title",
+        "text": "FIREFLY GLOW",
+        "sub": "Light without heat"
+      }
+    },
+    {
+      "title": "The ingredients",
+      "caption": "Luciferin meets oxygen, helped by food energy.",
+      "say": "Inside the firefly, a chemical called luciferin meets oxygen. Energy from food, stored as ATP, helps it along too.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "fly",
+            "is": "firefly",
+            "spot": "middle",
+            "label": "Firefly"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "fly",
+            "cue": "luciferin meets oxygen",
+            "at": 2.3
+          },
+          {
+            "do": "pulse",
+            "on": "fly",
+            "cue": "helps it along",
+            "at": 6.3
+          }
+        ]
+      }
+    },
+    {
+      "title": "The helper",
+      "caption": "Luciferase joins the chemicals together.",
+      "say": "A helper enzyme called luciferase joins them, like a cook putting ingredients in one pan. That meeting sets light free.",
+      "picture": {
+        "type": "stage",
+        "place": "forest-path",
+        "things": [
+          {
+            "id": "fly",
+            "is": "firefly",
+            "spot": "middle",
+            "label": "Firefly"
+          },
+          {
+            "id": "luciferin",
+            "is": "conical-flask",
+            "spot": "right",
+            "label": "Luciferin"
+          }
+        ],
+        "moves": [
+          {
+            "do": "send",
+            "what": "conical-flask",
+            "from": "luciferin",
+            "to": "fly",
+            "cue": "joins them",
+            "at": 1.6
+          },
+          {
+            "do": "glow",
+            "on": "fly",
+            "cue": "sets light free",
+            "at": 5.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "The lantern",
+      "caption": "Tiny organs at the rear make the glow.",
+      "say": "The glow grows in tiny organs in the rear of the body. Nerves tell those organs when to flash.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "fly",
+            "is": "firefly",
+            "spot": "middle",
+            "label": "Firefly"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-right"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "fly",
+            "cue": "glow grows",
+            "at": 0.3
+          },
+          {
+            "do": "pulse",
+            "on": "fly",
+            "cue": "when to flash",
+            "at": 4.5
+          }
+        ]
+      }
+    },
+    {
+      "title": "Cold light",
+      "caption": "Most energy becomes light, not heat.",
+      "say": "Most energy becomes light, not heat, so the belly glows without getting hot. People call it cold light.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "fly",
+            "is": "firefly",
+            "spot": "middle",
+            "label": "Firefly"
+          },
+          {
+            "id": "lamp",
+            "is": "lamp",
+            "spot": "right",
+            "label": "Warm lamp"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "fly",
+            "cue": "becomes light, not heat",
+            "at": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "title": "Flashing patterns",
+      "caption": "Each species flashes a pattern of its own.",
+      "say": "Each species flashes a pattern of its own in light. Fireflies answer matching flashes, so they can find mates.",
+      "picture": {
+        "type": "stage",
+        "place": "forest-path",
+        "things": [
+          {
+            "id": "first",
+            "is": "firefly",
+            "spot": "left",
+            "label": "Firefly"
+          },
+          {
+            "id": "second",
+            "is": "firefly",
+            "spot": "right",
+            "label": "Mate"
+          }
+        ],
+        "moves": [
+          {
+            "do": "pulse",
+            "on": "first",
+            "cue": "flashes a pattern",
+            "at": 0.6
+          },
+          {
+            "do": "pulse",
+            "on": "second",
+            "cue": "answer matching flashes",
+            "at": 3.6
+          }
+        ]
+      }
+    },
+    {
+      "title": "Light messages",
+      "caption": "Those sparks are chemical messages in the dark.",
+      "say": "So on a warm night, those brief sparks are chemical messages. The firefly is talking, without making a sound.",
+      "picture": {
+        "type": "stage",
+        "place": "night",
+        "things": [
+          {
+            "id": "fly",
+            "is": "firefly",
+            "spot": "middle",
+            "up": true,
+            "label": "Firefly"
+          },
+          {
+            "id": "reelie",
+            "is": "reelie",
+            "spot": "far-left"
+          }
+        ],
+        "moves": [
+          {
+            "do": "glow",
+            "on": "fly",
+            "cue": "brief sparks",
+            "at": 1.3
+          },
+          {
+            "do": "wave",
+            "from": "fly",
+            "to": "reelie",
+            "cue": "talking",
+            "at": 4.1
+          }
+        ]
+      }
+    }
+  ],
+  "drawings": {
+    "forest-path": {
+      "rows": [
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+        "iiiiiiiiiiiigmiiiiiiiiiiiimiiiiiiiiiiiiimiiiiiiiiiiiiimmiiiiiiiiiiiimiiiiiiiiiiiiimiiiiiiiiiiiiimmiiiiiiiii",
+        "iiiiigiiiimgmiiiiiiiiiiimmgiiiiiimiiiimgiiiiiiigiiiimmgiiiiiiiiiiimmmiiiiiimiiiimgiiiiiiimiiiimggiiiiiiiiii",
+        "iiimmiiiiigmmiiiimmiiiiimmiiiiigmmiiiigmiiiiimmiiiiimgmiiiimgiiiiimgiiiiimmmiiiimmiiiiimmiiiiimgmiiiimmiiii",
+        "iiigmiiiimmmiiiiimgiiiimmgiiiiimmiiiimmgiiiiigmiiiimmmiiiiigmiiiimmgiiiiimmiiiimmgiiiiimmiiiigmmiiiiimmiiii",
+        "iiggmiiiigmmiiiimgmgiiimmmiiiigggiiiigmmmiiimmmiiiimmgiiiimmggiiigmmiiiimmmiiiigmmmiiimmmiiiimmmiiiimmgmiii",
+        "iimmmgiiimmmiiiimmmmiiimmmgiiigmmiiiimmmmiiimmmgiiiggmiiiimgmmiiimmmmiiimmmiiiimmmmiiimmmmiiimggiiiigmgmiii",
+        "iimmmmiiiimmmiiimmmmmiiimmmiiigmgmiiiimmgmiimmmmiiiimmmiiimgmmmiiimmgiiimmmgiiiimmmmiimmgmiiiimmmiiigmmggii",
+        "gmimmgmiiimmmiiiimmmgmmimmmmiiimmmiiiimmmmmkigmggiiimmmiiiimmkgmmimmmmiiigmmiiiigmmmmkigmmgiiigmmiiiimmmmmm",
+        "mkkkkmmmmiiimkiiikmkmmmmkkkmmkimmkkiiiiimmkfkmmmmmmiiimmiiimmgmmmmkkmmmkimmmmiiiiimkmhkmmkmkmiiimmiiimmmmmm",
+        "kavkfmmmkkkkkvkkiiimmmkkfhkkkvkkkmmmkiiikkfffkkmmmkkkkkkkkiiimmmkkkvkkkakkkmmmkiiikfkhkkkmmmkkkkkkkkiiimmmk",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkhhffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkhhhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkhhfhkvvvaaaaaavvvaaakhhhkvaaaaaavvvaaakhhffhkaaaaavvvaaakhhfhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "vvvkffffhkvvvvvvvvvvvvkffhkvvvvvvvvvvvvvvkfffhkvvvvvvvvvvvvvvvkffhkvvvvvvvvvvvvvkffffhkvvvvvvvvvvvkfffhkvvv",
+        "vvvkffffhkvvvvvvvvvvvvkffhkvvvvvvvvvvvvvvkfffhkvvvvvvvvvvvvvvvkffhkvvvvvvvvvvvvvkffffhkvvvvvvvvvvvkfffhkvvv",
+        "vvvkhhffhkvvvvvvvvvvvvkffhkvvvvvvvvvvvvvvkfffhkvvvvvvvvvvvvvvvkffhkvvvvvvvvvvvvvkffffhkvvvvvvvvvvvkfffhkvvv",
+        "vvvkffffhkvvvvvvvvvvvvkhhhkvvvvvvvvvvvvvvkfffhkvvvvvvvvvvvvvvvkffhkvvvvvvvvvvvvvkffffhkvvvvvvvvvvvkfffhkvvv",
+        "vvvkffffhkvvvvvvvvvvvvkffhkvvvvvvvvvvvvvvkhhfhkvvvvvvvvvvvvvvvkhhhkvvvvvvvvvvvvvkhhffhkvvvvvvvvvvvkhhfhkvvv",
+        "vvvkffffhkvvvvvvvvvvvvkffhkvvvvvvvvvvvvvvkfffhkvvvvvvvvvvvvvvvkffhkvvvvvvvvvvvvvkffffhkvvvvvvvvvvvkfffhkvvv",
+        "vvvkffffhkvvvvvvvvvvvvkffhkvvvvvvvvvvvvvvkfffhkvvvvvvvvvvvvvvvkffhkvvvvvvvvvvvvvkffffhkvvvvvvvvvvvkfffhkvvv",
+        "vvvkffffhkvvvvvvvvvvvvkffhkvvvvvvvvvvvvvvkfffhkvvvvvvvvvvvvvvvkffhkvvvvvvvvvvvvvkffffhkvvvvvvvvvvvkfffhkvvv",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkhhffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkhhhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkhhfhkvvvaaaaaavvvaaakhhhkvaaaaaavvvaaakhhffhkaaaaavvvaaakhhfhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkhhffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkhhhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkhhfhkvvvaaaaaavvvaaakhhhkvaaaaaavvvaaakhhffhkaaaaavvvaaakhhfhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aavkffffhkavvvaaaaaavvkffhkaavvvaaaaaavvvkfffhkvvvaaaaaavvvaaakffhkvaaaaaavvvaaakffffhkaaaaavvvaaakfffhkaaa",
+        "aGvkfGffhkavvvaaGaaaGvkffhkaavvvaaaGaavGvkfffhkvvvaaaaaGvvvGaakffhkvaaaaaGvvvGaakffffhkaaaaaGvvaGakfffhkaaa",
+        "aaGgfGfghkavvvaaaGgaGvgffhkaavvvaaaaGgvGvgfffhkvvvaaaaaaGgvGagkffhkvaaaaaaGgvGagkffffhkaaaaavGgaGagfffhkaaa",
+        "aaGghGgfhkavvvaaaGgaGgkffhkaavvvaaaaGgvGgkfffhkvvvaaaaaaGgvGgakffhkvaaaaaaGgvGgakffffhkaaaaavGgaGgkfffhkaaa",
+        "aavgGfgfhkavvvaaaagGvgkhhhkaavvvaaaaagGvgkfffhkvvvaaaaaavgGagakffhkvaaaaaavgGagakffffhkaaaaavvgGagkfffhkaaa",
+        "aakGGgffffkvvvaaaaGGgkfffffkavvvaaaaaGGgkffffffkvvaaaaaavGGgakfffffkaaaaaavGGgakfffffffkaaaavvGGgkffffffkaa",
+        "aaffgffffffvvvaaaaagvfffffffavvvaaaaaagvffffffffvvaaaaaavvgaafffffffaaaaaavvgaafffffffffaaaavvvgaffffffffaa",
+        "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGSdSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSdGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuSdSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSddSSSSSSSdduuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuudSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuuuuuuuuuuuuuruuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuuuuuSdSSSSSSSSSSSSSSddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuuuuuuuuuuuucuuuuuu",
+        "uuuuuruuuuuuuuuuuuuuuuuSdSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuucuuuuuuuuuuuuuuuuddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSdduuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuudSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSddSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuSdSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuuuruuuuuuuuuu",
+        "uuuuuuuuuuruuuuuuuSdSSSSSSSSSSddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuucuuuuuuuuuu",
+        "uuuuuuuuuucuuuuuuddSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSdduuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuudSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSduuuuuuuuuuuuuuu"
+      ],
+      "colours": {
+        "a": "#b6d3a3",
+        "m": "#3f7a3c",
+        "i": "#2f5f2e",
+        "f": "#6b4a30",
+        "h": "#553a25",
+        "u": "#4f7d3a",
+        "v": "#8aa77a"
+      }
+    },
+    "firefly": {
+      "rows": [
+        "........kkkkkkkkk.......",
+        ".......kwwwwwwwwwk......",
+        "......kwwwewwewwewk.....",
+        ".k...kkwwwwwwwwwwwwk....",
+        "kNk.kNkkwwwwwwwwwwwkk...",
+        ".kNkNkooookkkkkYYYYYYk..",
+        ".kNNNNNoooNNNNYYyyyyYYk.",
+        "kNNwNNNoooNNNNYyyyyyyYk.",
+        "kNNkNNNoooNNNYYyywwyyYYk",
+        "kNNNNNNoooNNNYYywwwwyYYk",
+        ".kNNNNNkkkNNNYYyywwyyYYk",
+        "..kkNkkkNkkkNkYyyyyyyYk.",
+        "...kNk.kNk.kNkYYyyyyYYk.",
+        "...kNk.kNk.kNkkYYYYYYk..",
+        "....k...k...k..kkkkkk..."
+      ],
+      "colours": {
+        "Y": "#fff1a8"
+      }
+    },
+    "conical-flask": {
+      "rows": [
+        ".....kkkkkk.....",
+        "......kwek......",
+        "......kwek......",
+        "......kwek......",
+        ".....kweeek.....",
+        "....kweeeeek....",
+        "...kweeeeeeek...",
+        "..kpppppppppPk..",
+        "..kpwppppppppk..",
+        ".kpwppppppppPPk.",
+        ".kppppppppppPPk.",
+        "kppppppppppppPPk",
+        "kkkkkkkkkkkkkkkk"
+      ],
+      "colours": {
+        "P": "#6a3fb0"
+      }
+    },
+    "lamp": {
+      "rows": [
+        "....kkkkkk....",
+        "...kyyyyyyk...",
+        "...kywyyyyk...",
+        "..kyywyyyyyk..",
+        "..kyyyyyyyyk..",
+        ".kyyyyyyyyyyk.",
+        ".kyyyyyyyyyyk.",
+        "kyyyyyyyyyyyyk",
+        "kkkkkkkkkkkkkk",
+        "......kk......",
+        "......kk......",
+        ".....kbbk.....",
+        "....kbbbbk....",
+        "....kbwbbk....",
+        "....kbbbBk....",
+        ".....kbBk.....",
+        "...kkkkkkkk...",
+        "...kBBBBBBk...",
+        "...kkkkkkkk..."
+      ]
+    }
+  }
+}

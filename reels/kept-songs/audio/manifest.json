@@ -1,0 +1,41 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "Songs seem to get stuck because your brain keeps trying to finish them. A simple, repeated pattern feels unfinished, so it loops.",
+      "file": "51a9fc4b60fe88e2.mp3",
+      "seconds": 6.96
+    },
+    {
+      "text": "Your brain loves predicting what comes next, and tunes are neat patterns to predict. If one note won't settle, it tries again.",
+      "file": "78e5c9a81e3096fd.mp3",
+      "seconds": 7.6
+    },
+    {
+      "text": "Think of a doorway left ajar your brain keeps peeking through. An unfinished chorus is much the same, nagging for its last line.",
+      "file": "56b2ce0a78f68882.mp3",
+      "seconds": 7.52
+    },
+    {
+      "text": "Repetition helps it stick, especially if the tune is catchy, emotional, or you've just heard it loads. That makes the loop stronger.",
+      "file": "dfc894989560e0d6.mp3",
+      "seconds": 7.84
+    },
+    {
+      "text": "Quiet moments give it room, because there's nothing else competing for your attention. Tiredness and stress can make the loop harder to drop.",
+      "file": "3edffc9e58c47455.mp3",
+      "seconds": 7.52
+    },
+    {
+      "text": "Listening to the whole song can help, because your brain finally gets its ending. Doing something absorbing also gives the loop a rival.",
+      "file": "6ea6f67fc44ddd87.mp3",
+      "seconds": 6.96
+    },
+    {
+      "text": "Mostly it's harmless, just a half-finished tune on repeat. So enjoy the encore, then give your mind something else to finish.",
+      "file": "19404a1fa8445566.mp3",
+      "seconds": 6.72
+    }
+  ]
+}

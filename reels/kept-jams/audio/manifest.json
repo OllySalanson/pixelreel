@@ -1,0 +1,41 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "They don't come from nowhere. One driver taps the brakes, and each driver behind brakes a little harder still.",
+      "file": "d9802306af6360a2.mp3",
+      "seconds": 6.56
+    },
+    {
+      "text": "Drivers follow too closely and react late. By the time you brake, the car ahead is already slowing even more.",
+      "file": "09b12ede1ce49ab4.mp3",
+      "seconds": 7.04
+    },
+    {
+      "text": "That delay travels backwards through the stream. It's like a wave through a crowd, where everyone flinches after their neighbour.",
+      "file": "50826450933a8818.mp3",
+      "seconds": 6.4
+    },
+    {
+      "text": "Soon someone must stop completely, though the road ahead is clear. Cars bunch up, then release, then bunch again back.",
+      "file": "f55f08e996212718.mp3",
+      "seconds": 7.12
+    },
+    {
+      "text": "A truck pulling out, a lane ending, or eyes on the next exit can start it. No crash or roadworks.",
+      "file": "c49307838e03fff5.mp3",
+      "seconds": 6.4
+    },
+    {
+      "text": "Because the ripple passes on, the jam seems to move backwards while cars move forwards. Eventually it thins and vanishes.",
+      "file": "639197b267cf2ff5.mp3",
+      "seconds": 7.04
+    },
+    {
+      "text": "Easing off and leaving a bigger gap helps stop it growing. Your driving can stop a jam forming behind you.",
+      "file": "0f83ab1d71e6a225.mp3",
+      "seconds": 6.08
+    }
+  ]
+}

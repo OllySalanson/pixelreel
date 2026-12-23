@@ -1,0 +1,41 @@
+{
+  "engine": "pocket",
+  "voice": "peter_yearsley",
+  "clips": [
+    {
+      "text": "Popcorn pops because steam bursts the kernel open. Its soft inside turns out when the hard shell gives way.",
+      "file": "585a2706fa89fb61.mp3",
+      "seconds": 6.88
+    },
+    {
+      "text": "Each kernel holds starchy flesh and a little water, wrapped in a tough outer shell. That shell holds everything in.",
+      "file": "b4b2b61fb47a12e1.mp3",
+      "seconds": 6.72
+    },
+    {
+      "text": "Heat the kernel, and the water inside warms first. It begins turning to steam, but it has nowhere to go.",
+      "file": "8f2131834a116db9.mp3",
+      "seconds": 6.8
+    },
+    {
+      "text": "More steam means more pressure pushing out on every side, like air filling a balloon until the skin stretches tight.",
+      "file": "c44752c0f4b4257b.mp3",
+      "seconds": 6.16
+    },
+    {
+      "text": "The shell cracks at its weakest point and all that steam rushes out. The pressure drops in a flash.",
+      "file": "76c5b49375578613.mp3",
+      "seconds": 5.76
+    },
+    {
+      "text": "As the steam escapes, the soft starch puffs out, flipping the kernel inside out. That white puff is popcorn.",
+      "file": "218a00cb026f1eb1.mp3",
+      "seconds": 6.48
+    },
+    {
+      "text": "Some kernels stay hard because a tiny crack lets steam leak out early. No pressure, no pop, no popcorn.",
+      "file": "fd2dd14cf6782542.mp3",
+      "seconds": 6.64
+    }
+  ]
+}
