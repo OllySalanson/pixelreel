@@ -1081,7 +1081,9 @@ until somebody sets it, nothing is any different: the same requests, to the byte
 **Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what makes it
 affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's own gaps, kept afresh one
 time in seven, not one in two. Each reel starts the hour again, which was tried on 23 December 2026: words used once at 40 minutes were
-still read back at 80 (28,438 tokens), and the same words left alone had to be kept anew.
+still read back at 80 (28,438 tokens), and the same words left alone had to be kept anew. Whoever reads the reel, the words are the same: who
+that is, where it is not Peter, is said with the request (`readBy`). It was among the kept words until late that day, and only Peter's had the
+hour; the live site's usual narrator is Imogen, so none of its first reels by Claude did.
 
 **Why, and what it costs** (23 December 2026). 24 questions were each made into a reel by the site as it was and with Claude writing all but
 the news, and judged without names by models from three makers, by a rule written first: Claude's won 15, the site's 4, and 5 were
@@ -1093,7 +1095,9 @@ finds them, so many reels each more than an hour from the last would cost far mo
 The news had a test of its own that day: 11 new questions, the same real pages given to both, the same judges and rule. Claude's won 9 and Muse
 Ember's 2 (without the judge that is Claude, 5 to 2, and 4 level), and neither had a wrong fact. A news reel costs about 12 US cents (9.1p) by Claude and 5.6
 (4.2p) by Muse Ember. Of the reels asked for on the live site since 5 December about 3 in 100 were looked up, so 40 reels come to about
-$3.31 (£2.49) with Claude writing the news and $3.23 (£2.43) without.
+$3.31 (£2.49) with Claude writing the news and $3.23 (£2.43) without. Worked out again that evening for the site as it is set (Sonnet 5.6, Imogen's voice, 28,785
+tokens kept), 40 reels come to £2.37 by the tokens 5.6 used in its test and £2.54 by those 5.5 did, and 100 to £5.92 and £6.36. With the words kept
+for five minutes, 40 were £2.89 to £3.06.
 
 **Which Claude.** All of that was Claude Sonnet 5.5. Sonnet 5.6 came out on 21 December at the same price in every column, and wrote 12 of
 the 24 again with the same words and settings (`PIXELREEL_TRY_MODEL=claude-sonnet-5-6`; the matcher and the drawer have settings of their
@@ -2913,7 +2917,7 @@ keep them for an hour; each read starts the time again.
   minutes, and 143 not kept at all. The writer's 97 calls cost about the same either way (81
   cents), so it keeps the cheaper default. Where [Claude writes first](#claude-first) it keeps them for an hour:
   a question then needs no words of its own for searching, so all but a few reels are told the same ones. Those told others
-  (another language, a narrator chosen by name, a search or a page of Claude's own) keep them for five minutes still.
+  (another language, a search or a page of Claude's own) keep them for five minutes still.
 - **The drawer** has kept them for five minutes since it began (it draws only where
   `PIXELREEL_DRAW=1`).
 - **The picker** keeps for an hour its words and the name of every picture there is, about
