@@ -2174,7 +2174,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    what those before it hold, one added sum, and those asked meanwhile in the next round, so a crowd waits two rounds of the
    database, not one for each visitor before it (with the database at 3 s a call, six visitors pressing Make it together
    waited 42 to 102 s before 18 Dec 2026). Nothing is written back on condition that the record has not changed: every
-   reel under way writes its spending there, and in a rush of 200 that turned over half away as busy (23 Dec 2026). A reel
+   reel under way writes its spending there, and of 200 pressing within 20 seconds that race alone, with no line for the voice, turned over half away as busy
+   (23 Dec 2026; on the whole site that line turns them away first, `full` in `service/reels.mjs`). A reel
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the

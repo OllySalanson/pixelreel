@@ -482,8 +482,8 @@ describe('the day\'s money', () => {
   });
 
   it('turns nobody away as busy because reels under way are spending, however often the day\'s record changes', async () => {
-    // every reel under way writes what it spends to the same record: of 200 pressing within 20 seconds, over half were told
-    // Pixel Reel was busy, with money and room for them all (23 Dec 2026)
+    // every reel under way writes what it spends to the same record: that race alone, with no line for the voice, told over half of
+    // 200 pressing within 20 seconds that Pixel Reel was busy (23 Dec 2026)
     const db = new MemoryDb(), logged = [], read = db.get.bind(db), doc = `days/${new Date(DAY).toISOString().slice(0, 10)}`;
     db.get = async (of) => { const found = await read(of); await db.add(doc, { spent: 1 }); return found; };
     const money = new Money({ stop: 5000, pot: 5000, db, now: () => DAY, log: (line) => logged.push(line) });

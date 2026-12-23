@@ -219,8 +219,8 @@ describe('counts that outlast the service', () => {
   });
 
   it('never says the day is full because the record it is counted in keeps changing', async () => {
-    // the day's money is in the same record: with reels under way spending, 69 of 200 pressing within 20 seconds were told the
-    // day's reels were all made, with 49 of 9,000 made (launch day F7, 23 Dec 2026)
+    // the day's money is in the same record: with reels under way spending, up to 10 of 200 pressing within 20 seconds were told
+    // the day's reels were all made, with 63 of 9,000 made (launch day F7, 23 Dec 2026)
     const db = new MemoryDb(), logs = [], doc = `days/${new Date(T).toISOString().slice(0, 10)}`, read = db.get.bind(db);
     db.get = async (of) => { const found = await read(of); await db.add(doc, { spent: 1 }); return found; };
     const limit = new RateLimit({ perHour: 1000, perDay: 9000, name: 'tries', db, now: () => T, log: (line) => logs.push(line) });

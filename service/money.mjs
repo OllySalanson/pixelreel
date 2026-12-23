@@ -70,8 +70,8 @@ const below = (data, missed, name) => Math.max(0, -(sumOf(data, name) + missed[n
  * holds in rounds (Rounds, db.mjs): those asked together are decided in the order asked against one read, each counting those
  * let in before it, and added in one, so a crowd waits for two rounds, not for each other; what is spent and what a reel ends
  * without spending are added to them. Nothing is ever read and written back on condition that nobody wrote between: every reel
- * under way writes its spending here, and in a rush that turned over half of 200 away as busy, with money and room for them
- * all (23 Dec 2026).
+ * under way writes its spending here, and that race alone, with no line for the voice, turned over half of 200 pressing within
+ * 20 seconds away as busy (23 Dec 2026).
  * A copy that stops without ending its reels leaves what they held counted for the rest of the day: fail safe.
  *
  * While the database cannot be read, what this copy spends and holds is counted from nought against a quarter of the
