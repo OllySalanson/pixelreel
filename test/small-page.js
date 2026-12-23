@@ -14,7 +14,11 @@ class Part {
     Object.assign(this, { tag, attributes, doc, parent: null, nodes: [], heard: {}, disabled: 'disabled' in attributes, hidden: 'hidden' in attributes, checked: 'checked' in attributes, value: attributes.value ?? '', open: false });
     this.dataset = Object.fromEntries(Object.entries(attributes).filter(([name]) => name.startsWith('data-')).map(([name, value]) => [camel(name.slice(5)), value]));
     this.classes = new Set((attributes.class ?? '').split(' ').filter(Boolean));
-    this.classList = { toggle: (name, on) => { if (on) this.classes.add(name); else this.classes.delete(name); }, contains: (name) => this.classes.has(name) };
+    this.classList = {
+      toggle: (name, on = !this.classes.has(name)) => { if (on) this.classes.add(name); else this.classes.delete(name); return on; }, contains: (name) => this.classes.has(name),
+      add: (...names) => { for (const name of names) this.classes.add(name); }, remove: (...names) => { for (const name of names) this.classes.delete(name); }
+    };
+    this.style = { setProperty(name, value) { this[name] = value; }, removeProperty(name) { delete this[name]; } };
   }
 
   get id() { return this.attributes.id ?? ''; }
@@ -25,6 +29,10 @@ class Part {
   get childNodes() { return this.nodes; }
   get children() { return this.nodes.filter((node) => node instanceof Part); }
   get firstElementChild() { return this.children[0] ?? null; }
+  get ownerDocument() { return this.doc; }
+  get parentElement() { return this.parent; }
+  get lastElementChild() { return this.children.at(-1) ?? null; }
+  get nextElementSibling() { const beside = this.parent?.children ?? []; return beside[beside.indexOf(this) + 1] ?? null; }
   get previousElementSibling() { const beside = this.parent.children; return beside[beside.indexOf(this) - 1] ?? null; }
   get textContent() { return this.nodes.map((node) => (node instanceof Part ? node.textContent : node)).join(''); }
   set textContent(words) { this.nodes = words === '' ? [] : [String(words)]; }
@@ -34,8 +42,20 @@ class Part {
 
   append(...nodes) { for (const node of nodes) { if (node instanceof Part) node.parent = this; this.nodes.push(node); } }
   replaceChildren(...nodes) { this.nodes = []; this.append(...nodes); }
+  appendChild(node) { this.append(node); return node; }
+  after(...nodes) { const beside = this.parent.nodes; for (const node of nodes) node.parent = this.parent; beside.splice(beside.indexOf(this) + 1, 0, ...nodes); }
+  remove() { if (this.parent) this.parent.nodes = this.parent.nodes.filter((node) => node !== this); this.parent = null; }
+  toggleAttribute(name, on = !this.hasAttribute(name)) { if (on) this.attributes[name] = ''; else delete this.attributes[name]; return on; }
+  hasAttribute(name) { return name in this.attributes; }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  matches(selector) { return this.is(selector); }
+  closest(selector) { for (let one = this; one instanceof Part; one = one.parent) if (one.is(selector)) return one; return null; }
+  contains(other) { for (let one = other; one; one = one.parent) if (one === this) return true; return false; }
+  /** An event it sends itself, as a script does: heard by it and by all it is in. */
+  dispatchEvent(event) { for (let one = this; one; one = one.parent) for (const handler of one.heard[event.type] ?? []) handler(event); return true; }
   setAttribute(name, value) { this.attributes[name] = value; }
   removeAttribute(name) { delete this.attributes[name]; }
+  getBoundingClientRect() { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; }   // nothing is laid out here
   getClientRects() { return this.hidden ? [] : [{}]; }
   addEventListener(type, handler) { (this.heard[type] ??= []).push(handler); }
   focus() { this.doc.activeElement = this; }

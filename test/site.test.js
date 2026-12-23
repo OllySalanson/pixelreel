@@ -28,7 +28,7 @@ import { qrSvg } from '../site/js/qr.js';
 import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
-import { unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, takePictures, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -1187,7 +1187,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
@@ -1324,7 +1324,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(kept, /get lines\(\) \{ return \[\.\.\.this\.words\.children\]\.filter\(\(p\) => !p\.hasAttribute\('data-hush'\) && !p\.hasAttribute\('data-wait'\)\); \}/, 'never a line of the reel\'s: the one still being recorded is still the last');
     assert.ok(ROOM.length >= 66 && ROOM.split(' ').length > 12, 'as long as the longest a scene is given (12 words at most; the longest of the reels here, 68 letters)');
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s\) => \(all \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
+    assert.match(player, /const kept = this\.show\.waited \? \[ROOM, STILL\] : this\.show\.coming \? \[STILL\] : \[\];\n {6}const own = \[reel\.intro, \.\.\.scenes\.map\(\(s, i\) => \(all \|\| this\.unsaid\.has\(i\) \? s\.say \?\? s\.caption : s\.caption\)\)\];\n[^\n]*\n {6}const ending = this\.show\.end \? \[''\] : \[\];\n {6}this\.setWords\(\[\.\.\.own, \.\.\.ending, \.\.\.this\.held, UNREACHED, \.\.\.kept\], 0, all\);/, 'and a reel it waited for keeps that room once it opens, even if Peter has finished; STILL last, where showWords looks for it');
     assert.match(watch, /player\.open\(Object\.assign\(show, \{ about: play\.about \?\? \{\}, lang: spoken, coming, waited, end: endOf\(play, maker\) \}\)\);/);
     for (const kept of [/name\.textContent = heading\.textContent;\n {2}player\.keepNameRoom\(name\.textContent\);/, /name\.textContent = player\.fitName\(asked\);[^\n]*\n {4}player\.keepNameRoom\(name\.textContent\);/, /heading\.textContent = name\.textContent = title;\n {4}player\.keepNameRoom\(title\);/]) assert.match(watch, kept, 'every name it is given while it is made');
   });
@@ -4964,12 +4964,11 @@ describe("a reel's own QR code", () => {
   it('plays a made reel while Peter is still recording it, as the player in a chat does', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8'), kept = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\) && play\.clips/, 'it starts once the service says a player will not catch Peter up');
-    assert.match(watch, /player\.takeClips\(local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes');
-    assert.match(watch, /if \(started\) \{\s+player\.takeClips\(local\(play\.clips\), false\)/, 'and the last');
-    assert.equal(watch.match(/player\.takePictures\(play\.reel\)/g)?.length, 2, 'and with both, any picture put right since it was opened');
+    assert.match(watch, /player\.takeReel\(play\.reel, local\(play\.clips\), true, play\.guesses\)/, 'and hands over each line as it comes, with the reel as it is by then (mended.test.js)');
+    assert.match(watch, /if \(started\) \{\s+player\.takeReel\(play\.reel, local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, unreached, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
@@ -5349,16 +5348,6 @@ describe('the words for Claude', () => {
     assert.match(ready, /nothingToPlay\(CANNOT_PLAY\.sign, CANNOT_PLAY\.words\);\n {6}return;/, 'and the page stops asking');
     assert.ok(watch.indexOf("!readable(play.reel)") < watch.indexOf('else begin(play, false);'), 'before the player is given it');
     assert.match(watch, /play\.state === 'recording' && play\.playable && readable\(play\.reel\)/, 'nor begun early');
-  });
-
-  it('takes a picture put right since a reel was opened for every scene but the one being shown, and nothing from a reel that is not the same', () => {
-    const reel = (...texts) => ({ format: 'pixelreel/1', title: 'Tea', scenes: texts.map((text) => ({ title: 'Tea', caption: 'Tea.', say: 'Tea.', picture: { type: 'big', text } })) });
-    const { scenes } = showOf('tea', reel('A', 'B', 'C'), null).reel, was = scenes.map((scene) => scene.draw);
-    const kept = () => scenes.map((scene, i) => scene.draw === was[i]);
-    for (const other of [null, { title: 'No scenes' }, reel('A', 'B')]) takePictures(scenes, other, [0]);
-    assert.deepEqual(kept(), [true, true, true]);
-    takePictures(scenes, reel('A', 'B', 'D'), [1, undefined]);
-    assert.deepEqual(kept(), [false, true, false], 'the scene being shown keeps its own');
   });
 
   it('gets a reel ready to play from its data and its recordings', () => {

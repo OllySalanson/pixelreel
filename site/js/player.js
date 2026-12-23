@@ -6,9 +6,10 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, unreached, UNREACHED } from './reels.js';
+import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
+import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
 import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
@@ -584,6 +585,9 @@ export class ReelPlayer {
     const late = new Map(), clipFor = (scene) => late.get(scene.say) ?? show.clipFor(scene);
     this.late = late;
     this.coming = Boolean(show.coming);
+    this.now = null;   // its scenes as they are by now, once they have changed since it was opened (takeReel)
+    this.guessed = new Map();   // how long the lines still to come are likely to last, by their words (takeClips)
+    this.unsaid = new Set();   // the scenes whose recording could not be had, by number: every word of theirs is shown
     this.show = { ...show, clipFor };
     const { reel, durations } = show;
     this.root.dataset.reel = show.name;
@@ -596,6 +600,8 @@ export class ReelPlayer {
     this.narrator = createNarrator({
       scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
       expecting: (scene) => this.coming && !clipFor(scene),   // still being recorded: waited for, not read in the browser's voice
+      only: () => reel.scenes.some((scene) => clipFor(scene)),   // a reel that has recordings is never read by the device between them
+      onMissing: (index, how) => this.unheard(index, how),
       onArrive: () => this.player?.resync(),
       onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
@@ -632,9 +638,35 @@ export class ReelPlayer {
     }
   }
 
-  /** Takes the pictures of the reel that is playing as it is now (`raw`, play.json's `reel`), for every scene but the one being shown (takePictures in reels.js). */
-  takePictures(raw) {
-    if (this.player) takePictures(this.show.reel.scenes, raw, [this.player.index, this.fade?.from]);
+  /**
+   * Takes the reel that is playing as it is by now, while it is still being made or as it is ready: `raw` (play.json's `reel`),
+   * and with it its recordings so far (takeClips). What each scene says, shows and is heard in changes together (late.js), but
+   * for the scene being said, which is taken once it has gone (changed).
+   */
+  takeReel(raw, clips, more, guesses) {
+    if (!this.player) return;
+    this.now = scenesOf(raw, this.show.reel.scenes.length) ?? this.now;
+    this.catchUp({ held: [saidNow(this.player, this.narrator), this.fade?.from], shown: this.player.index });
+    this.takeClips(clips, more, guesses);
+  }
+
+  /** Gives every scene but those `held` what it is by now (takeReel); the words under the picture are written again where they are others. True if any are. */
+  catchUp(but) {
+    const other = takeScenes(this.show.reel.scenes, this.now, but);
+    if (other) this.allWords = null;
+    return other;
+  }
+
+  /**
+   * Hears that scene `index` has no recording to play (the narrator's onMissing), and tells the page ('reelmissing'), which asks for the
+   * reel again where it can (watch.js). Where its line goes `unsaid`, every word of it is put under the picture.
+   */
+  unheard(index, how) {
+    this.root.dispatchEvent(new CustomEvent('reelmissing', { bubbles: true, detail: { scene: index + 1, how } }));
+    if (how === 'asked' || this.unsaid.has(index) === (how === 'unsaid')) return;
+    if (how === 'unsaid') this.unsaid.add(index); else this.unsaid.delete(index);
+    this.allWords = null;
+    this.changed(this.player.state);
   }
 
   /** Holds the reel still while a line of it is typed (line.js), or lets it go: a stray thumb on the picture or the strip, or a key, played it on behind the box. */
@@ -656,6 +688,7 @@ export class ReelPlayer {
   /** Takes the reel as it is now (`scenes`, reelFromData's, and `clips`, its recordings), a line of it changed by whoever made it. What is on the screen stays as it is, but for what the line changed. */
   takeScenes(scenes, clips) {
     if (!this.player || scenes.length !== this.show.reel.scenes.length) return;
+    this.now = null;   // what it was as it was made is behind it
     this.show.reel.scenes.splice(0, scenes.length, ...scenes);
     this.takeClips(clips, false);
     this.allWords = null;   // the words under the picture are written again, with the new ones
@@ -678,16 +711,21 @@ export class ReelPlayer {
     for (const clip of clips ?? []) {
       if (typeof clip?.text === 'string' && typeof clip.file === 'string') this.late.set(clip.text.trim(), { url: clip.file, seconds: Number(clip.seconds) || 0 });
     }
-    const guessed = new Map((guesses ?? []).filter((guess) => typeof guess?.text === 'string' && guess.seconds > 0).map((guess) => [guess.text.trim(), { seconds: Number(guess.seconds) }]));
+    this.guessed = new Map((guesses ?? []).filter((guess) => typeof guess?.text === 'string' && guess.seconds > 0).map((guess) => [guess.text.trim(), { seconds: Number(guess.seconds) }]));
     const was = this.coming;
     this.coming = Boolean(more);
-    const durations = this.show.reel.scenes.map((scene) => narrationMs(scene, this.show.clipFor(scene) ?? guessed.get(scene.say) ?? null));
+    this.retime();
+    if (was && !this.coming) this.root.dispatchEvent(new CustomEvent('reelready', { bubbles: true }));
+  }
+
+  /** Makes each scene as long as its line is now, or as it is guessed to be; what is playing carries on. */
+  retime() {
+    const durations = this.show.reel.scenes.map((scene) => narrationMs(scene, this.show.clipFor(scene) ?? this.guessed.get(scene.say) ?? null));
     this.player.retime(durations);
     Object.assign(this.show, { durations, line: this.player.timeline });
     this.markScenes();
     this.second = -1;   // the time shown is out of date
     this.paintProgress();
-    if (was && !this.coming) this.root.dispatchEvent(new CustomEvent('reelready', { bubbles: true }));
   }
 
   /**
@@ -899,7 +937,9 @@ export class ReelPlayer {
 
   changed(state) {
     const now = performance.now(), { reel, clipFor } = this.show, scenes = reel.scenes;
+    let other = false;   // whether any scene has other words from now on, and so another length
     if (state.index !== this.shown) {
+      other = this.catchUp({ held: [this.shown] });   // the scene that was being said is only drawn on its way out now, and taken after that
       const kind = calm() || this.scrubbing || this.shown < 0 ? 'cut' : scenes[state.index].transition;
       this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT, still: this.lastStill } : null;
       this.shown = state.index;
@@ -947,7 +987,7 @@ export class ReelPlayer {
       // as the wait kept the room of both (playerHtml, service/site.mjs), so nothing under them moves as it opens
       // (and the wait's own words, setWords)
       const kept = this.show.waited ? [ROOM, STILL] : this.show.coming ? [STILL] : [];
-      const own = [reel.intro, ...scenes.map((s) => (all ? s.say ?? s.caption : s.caption))];
+      const own = [reel.intro, ...scenes.map((s, i) => (all || this.unsaid.has(i) ? s.say ?? s.caption : s.caption))];
       // and what the reel's end says, where the page knows it (show.end: endOf in reels.js), after the last scene's words
       const ending = this.show.end ? [''] : [];
       this.setWords([...own, ...ending, ...this.held, UNREACHED, ...kept], 0, all);
@@ -970,6 +1010,7 @@ export class ReelPlayer {
     this.keepAwake(state);
     this.paintProgress();
     this.wake();
+    if (other) this.retime();
   }
 
   /**

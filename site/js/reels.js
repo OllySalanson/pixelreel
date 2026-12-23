@@ -27,6 +27,14 @@ export function showOf(name, source, manifest, audioBase = '') {
 }
 
 /**
+ * Tells the service that a line of reel `id` had no recording to play, by its `scene`'s number, and `how` it went (the narrator's
+ * onMissing), for its log: so whoever runs it hears of it before anybody watching has to say so (handleUnheard, service/server.mjs).
+ */
+export function tellUnheard(id, { scene, how }, post = fetch) {
+  post(`/r/${encodeURIComponent(id)}/unheard`, { method: 'POST', keepalive: true, body: JSON.stringify({ scene, how }) }).catch(() => {});
+}
+
+/**
  * True if the player can read reel `raw` (play.json's `reel`). A reel the service has ready may not be: one made by rules the
  * player has since left behind, or one not all there. Its page and a frame of it on another website then say so in words
  * (CANNOT_PLAY), in the player's place, and offer nothing to pass on; before, Play did nothing and nothing said why.
@@ -38,23 +46,6 @@ export function readable(raw) {
   } catch {
     return false;
   }
-}
-
-/**
- * Gives `scenes`, of a reel that is playing while it is still being made, the pictures of that reel as it is now (`raw`,
- * play.json's `reel`): one that showed something else than its words mean may have been put right since (service/swap.mjs and
- * service/critic.mjs), and each is timed to its line as it was read. The scenes in `showing` (by number, from 0) keep theirs,
- * so nothing changes while anybody looks at it. One that cannot be read changes nothing.
- */
-export function takePictures(scenes, raw, showing = []) {
-  let now;
-  try {
-    now = reelFromData(raw).scenes;
-  } catch {
-    return;
-  }
-  if (now.length !== scenes.length) return;
-  scenes.forEach((scene, i) => { if (!showing.includes(i)) scene.draw = now[i].draw; });
 }
 
 /** What is said over Reelie and under the picture of a reel that is ready but cannot be read (readable()). */
