@@ -8678,6 +8678,19 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 418
 
+- **While a reel is made, the panel beside it says what was asked.** It held only Ask more about it,
+  with nothing yet to ask about, over an empty cream card. Now it says You asked, the whole question,
+  and what the reel will do: it plays here when it is ready, it can be sent to anybody, and it stays
+  in Your reels. The box takes its place as the reel starts to play, and nothing moves.
+- **On a phone it stands straight under the player.** The room kept there for Send it was empty until
+  the reel played, and the box was off the screen.
+
+| A reel being made, on a laptop and on a phone: before, then now. |
+| --- |
+| ![Four pictures of a reel's page while the reel is made. A laptop before: beside the player, Ask more about it with an empty box, and nothing under it. Now: You asked, Why does the sky look blue in the daytime?, then a star with It plays here when it is ready, a letter with Then send it to anybody, and a book with It stays in Your reels. A phone before: empty sky under the player. Now: the same card straight under it.](log/v418-you-asked.jpg) |
+
+### Version 419
+
 - **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or
   safety, in the place of the line that says what a reel is: who to ring, and "Nobody has checked this reel
   yet." It is there from the first second of the wait. Once the reel's facts are known to stand, the second line
@@ -8692,10 +8705,10 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | Before and after on a phone. The stand-in's reels are of tea and the sky whatever is asked. |
 | --- |
-| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v418-who-to-ring-phone.jpg) |
+| ![Five phone pictures. Before: a reel for my dad has chest pain, with a big Play and nothing over it. After: over it, Happening now? Ring 999, the number on a white key, and Nobody has checked this reel yet. Then the same while it is written, over calpol and ibuprofen Ask a pharmacist, ring 111 or, in danger, 999, and over debt Ring National Debtline, free: 0808 808 4000.](log/v419-who-to-ring-phone.jpg) |
 
 | Before and after on a laptop. |
 | --- |
-| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v418-who-to-ring-laptop.jpg) |
+| ![Four laptop pictures. Before: over the player, A pixel reel: a short cartoon, read aloud. After: Ask a pharmacist, ring 111 or, in danger, 999. Nobody has checked this reel yet. Then, under a reel, The official page: Options for dealing with your debts, GOV.UK. Last, an ordinary question's page, as it was.](log/v419-who-to-ring-laptop.jpg) |
 
 The pictures were taken before Version 417 put Save to Your reels ahead of Put it on my website; nothing else in them has changed.
