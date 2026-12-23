@@ -25,10 +25,11 @@ export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/cla
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js). */
 const UNLISTED_PAGES = new Set(['/offline']);
 
+/** The reel that plays as a trailer on the home page's first screen (peekHtml): not one of the examples further down, whose grid six fill. */
+export const FRONT = { name: 'supermarkets', scene: 2 };
 /** The example reels on the home page, in order: the scene each one's poster shows, and what kind of thing it explains. */
 export const EXAMPLES = [
   { name: 'gas-meter', scene: 3, kind: 'A chore' },
-  { name: 'supermarkets', scene: 2, kind: 'A secret' },
   { name: 'pension-letter', scene: 2, kind: 'A letter' },
   { name: 'volcano', scene: 4, kind: 'Homework' },
   { name: 'cup-of-tea', scene: 2, kind: 'Important' },
@@ -39,8 +40,8 @@ export const EXAMPLES = [
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
 const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 
-/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, and the examples. */
-export const WATCH = [EXPLAINER, ...EXAMPLES].map((reel) => reel.name);
+/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples, and the front page's. */
+export const WATCH = [EXPLAINER, ...EXAMPLES, FRONT].map((reel) => reel.name);
 
 /**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
@@ -1085,7 +1086,8 @@ export const FIRST_EXAMPLE = 'pension-letter';
  * the reel that explains Pixel Reel is among them, and `except` (the page they are on) is not.
  */
 export function postersHtml({ links = false, except = null } = {}) {
-  return (links ? [EXPLAINER, ...EXAMPLES] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
+  // six of them, two rows of three: the front page's reel is not among them, so on its own page the explainer gives way
+  return (links && except !== FRONT.name ? [EXPLAINER, ...EXAMPLES] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
     const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
     return `      <li${!links && name === FIRST_EXAMPLE ? ' class="poster-first"' : ''}>
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
@@ -1108,7 +1110,7 @@ export function postersHtml({ links = false, except = null } = {}) {
 export function peekHtml(name) {
   // it says it is an example where a poster says what kind of reel it is: a fresh marker took "Your pension letter" for
   // their own, and its kind, A letter, in the kind's teal, for a link (16 Dec 2026)
-  const { scene } = EXAMPLES.find((reel) => reel.name === name), title = reelTitle(name), kind = 'An example';
+  const { scene } = [FRONT, ...EXAMPLES].find((reel) => reel.name === name), title = reelTitle(name), kind = 'An example';
   return `<div class="hero-peek">
       <button class="poster" type="button" data-reel="${name}" aria-label="${escapeHtml(posterName(title, kind, 'About a minute'))}">
         <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-whole data-trailer data-hover width="960" height="540" aria-hidden="true"></canvas>
