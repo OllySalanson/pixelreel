@@ -4,7 +4,7 @@
 // (NO_YEAR), and a reel that says so of days still to come goes back to it once (goneTooSoon, writeChecked in writer.mjs).
 
 /** What a writer is told of a date with no year, where what it was given has one: after what day it is today, in the request. */
-export const NO_YEAR = 'A day or a month given with no year is the next one to come: in December, "4 March" is the March that follows. It has gone only if it was in the last few weeks, or if what was given shows that it has: it says so itself ("was due", "we called on"), or it has a full date of its own, which its other dates go by.';
+export const NO_YEAR = 'A day or a month given with no year is the next one to come: in December, "4 March" is the March that follows. It has gone only if it was in the last few weeks, or if what was given shows that it has: it says so itself ("was due", "we called on"), or it has a full date of its own, which its other dates go by. Say it as it is given, with no year.';
 
 const NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const FIRST_TO_19TH = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth'];
