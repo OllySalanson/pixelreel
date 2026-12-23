@@ -66,6 +66,8 @@ async function walk(way) {
   }
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForTimeout(300);
+  if (await page.evaluate(() => document.querySelector('.reel').classList.contains('is-playing'))) await page.tap('.reel-play');
+  while (!(await page.evaluate(() => document.querySelector('.reel-title').textContent)).startsWith('3.')) await page.tap('.reel-back');
   if (way === 'b') {
     await page.locator('#sheet-list > li').nth(2).scrollIntoViewIfNeeded();
     await page.locator('#sheet-list > li').nth(2).evaluate((li) => scrollTo(0, li.getBoundingClientRect().top + scrollY - 140));

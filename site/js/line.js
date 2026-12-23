@@ -6,6 +6,9 @@ import { reelFromData } from '../../src/format.js';
 import { tidyLine, withLine } from '../../src/line.js';
 import { unreached } from './mine.js';
 
+/** For how long into a line a press to change the words is still for the one before it. */
+export const LATE_MS = 1800;
+
 /** What a scene says, as it is changed: its words, or its caption where it has none of its own. */
 export const lineOf = (scene) => String(scene?.say ?? scene?.caption ?? '');
 
@@ -85,15 +88,22 @@ export function startLines({ player, id, key, raw, local, way = 'a' }) {
     player.root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));
   }
 
+  /** The two keys that go to the line before and the one after, where the line meant is not the one opened. */
+  function turner(turn) {
+    const one = (by, words) => { const key_ = el('button', { type: 'button', className: 'line-turn', textContent: words }); key_.addEventListener('click', () => turn(by)); return key_; };
+    return el('div', { className: 'line-turns' }, one(-1, 'The line before'), one(1, 'The line after'));
+  }
+
   /** The box a line is typed in, with its two buttons: { form, box }. `done` is told how it went. */
-  function editor(at, { pick = null, done }) {
+  function editor(at, { pick = null, done, turn = null }) {
     const said = lineOf(reel.scenes[at]);
     const box = el('textarea', { className: 'line-box', value: said, rows: 1, spellcheck: true, autocapitalize: 'sentences', enterKeyHint: 'done' });
     box.setAttribute('aria-label', `What scene ${at + 1} says`);
     const go = el('button', { className: 'line-go', type: 'submit', textContent: 'Change it' }), leave = el('button', { className: 'line-leave', type: 'button', textContent: 'Leave it' });
     const says = el('p', { className: 'line-says' });
     says.setAttribute('role', 'alert');
-    const form = el('form', { className: 'line-form' }, box, says, el('div', { className: 'line-keys' }, go, leave));
+    const keys = el('div', { className: 'line-keys' }, go, leave), form = el('form', { className: 'line-form' }, box, says, keys);
+    if (turn) form.prepend(turner(turn));
     const fit = () => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight}px`; };
     const look = () => { const scene = sceneWith(reel, at, box.value || said); if (scene) player.tryScene(at, scene); };
     box.addEventListener('input', () => { says.textContent = ''; fit(); look(); });
@@ -131,17 +141,21 @@ export function startLines({ player, id, key, raw, local, way = 'a' }) {
   const shown = () => { const { index, ended, started } = player.player?.state ?? {}; return started && !ended && !player.intro ? index : null; };
   const mark = () => { const at = shown(); row.classList.toggle('is-off', at === null); back.hidden = at === null || !was.has(at); };
   const close = () => { open?.remove(); open = null; player.root.classList.remove('is-changing'); mark(); };
-  function start(pick = null) {
-    const at = shown();
+  // Whoever hears a wrong word reaches for it as the next line begins, so in its first moments the line just gone is the one meant
+  const meant = () => { const at = shown(); return at > 0 && player.player.playing && player.player.elapsedMs < LATE_MS ? at - 1 : at; };
+  function start(pick = null, at = pick ? shown() : meant()) {
     if (at === null || open) return;
     player.pause();
+    if (at !== shown()) player.player.goTo(at);
     const said = lineOf(reel.scenes[at]);
-    const made = way === 'c' ? tiles(at) : editor(at, { pick: pick && pressedIn(said, pick), done: close });
+    const made = way === 'c' ? tiles(at) : editor(at, { pick: pick && pressedIn(said, pick), done: close, turn: step });
     open = made.form;
     player.root.classList.add('is-changing');
     cap.append(open);
     made.begin();
   }
+  // and the player's Back and Next go to the line before and the one after, box and all
+  const step = (by) => { const at = shown() + by; if (at < 0 || at >= reel.scenes.length) return; close(); player.player.goTo(at); start(null, at); };
 
   /** The line as its words, each a key: press one, and it alone is typed over (way c). */
   function tiles(at) {
