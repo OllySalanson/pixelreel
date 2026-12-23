@@ -8,7 +8,7 @@ const ask = async (name, locale, timezoneId, words) => {
   await v.page.waitForTimeout(600); await v.press('#mynotes-make');
   for (let i = 0; i < 40; i++) {
     await v.page.waitForTimeout(700);
-    const said = await v.page.evaluate(() => `${document.querySelector('[data-watch]')?.dataset.state ?? 'home'} ${document.querySelector('.reel-words')?.innerText ?? document.querySelector('#mynotes-says')?.innerText ?? ''}`.replace(/\s+/g, ' '));
+    const said = await v.page.evaluate(() => `${document.querySelector('[data-watch]')?.dataset.state ?? 'home'} ${document.querySelector('.reel-words')?.innerText ?? document.querySelector('#mynotes-says')?.innerText ?? ''}`.replace(/\s+/g, ' ')).catch(() => '');
     if (/Sorry|0:0[1-9]|only make|not make/.test(said) || (/^ready|^failed/.test(said) && i > 8)) break;
   }
   await v.see('what-came'); await v.leave();
