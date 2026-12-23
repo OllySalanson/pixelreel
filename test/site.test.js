@@ -17,7 +17,7 @@ import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
 import { startOnePress } from '../site/js/onepress.js';
-import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -2523,6 +2523,37 @@ describe('a reel that fills the screen', () => {
     assert.match(player, /<button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"><svg class="ico on"[^>]*>.*?<\/svg><svg class="ico"[^>]*>.*?<\/svg><\/button>\s*<\/div>\s*<div class="reel-seek"/s);
     assert.match(code, /this\.fullKey\.hidden = false;/);
     for (const name of pages) if (/class="reel[ "]/.test(html[name])) assert.match(html[name], /class="reel-full"/, `${name}: every player has it`);
+  });
+
+  it('is not left lying on the last thing\'s name: over the picture its button goes while the reel plays and the pointer rests', () => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      const classes = new Set(['is-playing']), r = Object.assign(Object.create(ReelPlayer.prototype), { goes: true, root: { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } } });
+      const gone = () => classes.has('is-rested');
+      r.stir();
+      mock.timers.tick(RESTS_MS - 1);
+      assert.ok(!gone(), 'seen for a moment as the reel begins');
+      mock.timers.tick(1);
+      assert.ok(gone());
+      r.stir();
+      assert.ok(!gone(), 'back at once as the pointer moves');
+      mock.timers.tick(RESTS_MS - 1);
+      r.stir();
+      mock.timers.tick(RESTS_MS - 1);
+      assert.ok(!gone(), 'and there for as long as it keeps moving');
+      mock.timers.tick(1);
+      assert.ok(gone());
+      r.goes = false;
+      r.stir();
+      mock.timers.tick(60_000);
+      assert.ok(!gone(), 'and there all the while it is paused, or over');
+    } finally { mock.timers.reset(); }
+    assert.match(code, /this\.root\.addEventListener\('pointermove', \(\) => this\.stir\(\)\);/);
+    assert.match(code, /if \(this\.fullKey && this\.goes !== state\.playing\) \{ this\.goes = state\.playing; this\.stir\(\); \}/);
+    // the keyboard finds it all the same, and a press where it was is the picture's, which pauses the reel
+    assert.match(css, /\n\.reel\.is-rested \.reel-full:not\(:focus-visible\) \{ opacity: 0; pointer-events: none; \}/);
+    const small = css.slice(css.indexOf('@container reel (max-width: 31rem)'), css.indexOf('/* A reel that fills the screen:'));
+    assert.match(small, /\n {2}\.reel\.is-rested:not\(\.is-full\) \.reel-full:not\(:focus-visible\) \{ opacity: 1; pointer-events: auto; \}/, 'beside the bar it is over nothing, and stays');
   });
 
   it('is laid over the whole page where the browser will not make it the whole screen, as on an iPhone', () => {
