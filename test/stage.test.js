@@ -3,9 +3,13 @@ import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { AIR, DRAWN_MAX, drawingsProblems, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { AIR, DRAWN_MAX, drawingsProblems, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { readPictures } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
+
+/** The bank's pictures, by name. */
+const bank = new Map(readPictures().map((d) => [d.name, d]));
 
 const realCanvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -154,16 +158,33 @@ describe('the stage', () => {
     }
   });
 
-  it('leaves the night sky\'s own moon out when the reel brings a moon, so there are never two', () => {
-    const moons = (things) => {
-      const px = createKit(fakeContext()), sky = px.moon;
+  it('leaves a sky\'s own moon or sun out when the reel brings one, whichever of the bank\'s it is, so there are never two', () => {
+    // what the sky draws of its own: the night's moon, the bedroom window's and the day's sun, by where each is
+    const own = (place, things, moves = [{ do: 'glow', on: 'h', at: 0.5 }]) => {
+      const px = createKit(fakeContext()), { moon, circle } = px;
       let drawn = 0;
-      px.moon = (...at) => { drawn++; return sky.apply(px, at); };
-      px.picture(stage({ place: 'night', things, moves: [] }), 1);
+      px.moon = (...at) => { drawn++; return moon.apply(px, at); };
+      px.circle = (c, x, y, r) => { if ((place === 'outside' && x === 284 && y === 26) || (place === 'bedroom' && x === 76 && y === 26)) drawn++; return circle.apply(px, [c, x, y, r]); };
+      const drawings = Object.fromEntries(things.filter((th) => bank.has(th.is)).map((th) => [th.is, bank.get(th.is)]));
+      px.picture(stage({ place, things: [{ id: 'h', is: 'house', spot: 'middle' }, ...things], moves }), 1, drawings);
       return drawn;
     };
-    assert.equal(moons([{ id: 'h', is: 'house', spot: 'middle' }]), 1, 'the sky has its moon');
-    assert.equal(moons([{ id: 'm', is: 'moon', spot: 'right', up: true, label: 'Moon' }, { id: 'h', is: 'house', spot: 'middle' }]), 0, 'the sky lets the reel\'s moon be the only one');
+    const up = (is) => [{ id: 'm', is, spot: 'left', up: true, label: is }];
+    for (const [place, body] of [['night', 'moon'], ['bedroom', 'moon'], ['outside', 'sun']]) {
+      assert.equal(own(place, []), 1, `${place} has a ${body} of its own`);
+      for (const is of [...SKY[body].is, ...SKY[body].shows]) assert.equal(own(place, up(is)), 0, `${place} lets the reel's ${is} be the only ${body}`);
+    }
+    // one that turns up part of the way through takes the sky's place from the start, so nothing jumps
+    assert.equal(own('night', up('cloud'), [{ do: 'change', who: 'm', what: 'moon', at: 3 }]), 0);
+    // a sun at night leaves the moon where it is, and so does what is only named after the moon
+    for (const is of ['sun', 'moon-buggy']) assert.equal(own('night', up(is)), 1, is);
+  });
+
+  it('knows every moon and sun the bank has', () => {
+    const known = Object.values(SKY).flatMap(({ is, shows }) => [...is, ...shows]);
+    for (const name of known) assert.ok(isThingName(name) || bank.has(name), `${name} is in the library or the bank`);
+    // a new phase of the moon, or a new kind of eclipse, is a moon or a sun too, or the sky would draw a second
+    for (const name of bank.keys()) if (/-moon$|^moon-(behind|phase)|-eclipse$/.test(name)) assert.ok(known.includes(name), `${name} is in SKY (src/stage.js)`);
   });
 
   it('stands things on the ground in their spots', () => {

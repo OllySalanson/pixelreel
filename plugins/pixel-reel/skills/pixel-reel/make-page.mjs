@@ -6902,6 +6902,25 @@ const thingsOf = (drawn) => Object.fromEntries(Object.entries(drawn).filter(([, 
 /** True for a place a stage can be: one of PLACES, or one of the reel's own drawings that is a place. */
 const isPlaceName = (name, drawn = {}) => typeof name === 'string' && (Object.hasOwn(PLACES, name) || (Object.hasOwn(drawn, name) && isPlaceDrawing(drawn[name])));
 
+/**
+ * The library's and the bank's pictures of the moon and the sun: those that are it (`is`), and those that have it in
+ * them (`shows`). A sky drawn here leaves its own out for a reel that brings one, so there are never two.
+ */
+const SKY = {
+  moon: {
+    is: ['moon', 'full-moon', 'gibbous-moon', 'half-moon', 'crescent-moon', 'lunar-eclipse'],
+    shows: ['moon-behind-cloud', 'moon-phases', 'earth-and-moon', 'tides', 'night-sky', 'rainy-night', 'crescent-and-star']
+  },
+  sun: {
+    is: ['sun', 'solar-eclipse', 'solar-flare', 'sunspot', 'sun-layers'],
+    shows: ['sun-behind-cloud', 'sun-and-showers', 'sunbeams', 'sunrise', 'sunset', 'sun-path', 'heatwave', 'desert', 'water-cycle', 'day-and-night', 'blue-light-ray', 'red-light-ray', 'earth-orbiting-sun', 'solar-system']
+  }
+};
+
+/** True if stage `p` brings a moon or a sun (`body`) of its own, or one of its things turns into it. */
+const brings = (p, body) => [...p.things.map((th) => th.is), ...p.moves.filter((m) => m.do === 'change').map((m) => m.what)]
+  .some((is) => SKY[body].is.includes(is) || SKY[body].shows.includes(is));
+
 /** The spots a thing can stand in, left to right, and their middles. */
 const SPOTS = { 'far-left': 36, left: 98, middle: 160, right: 222, 'far-right': 284 };
 const SPOT_NAMES = Object.keys(SPOTS);
@@ -7286,9 +7305,9 @@ function ownPlace(px, d) {
 
 /**
  * Draws the place `kind` behind the things: one of PLACES, or one of the reel's own drawings
- * (`drawn`) that is a place. `moon` false leaves the night sky's own moon out, for a reel that brings one.
+ * (`drawn`) that is a place. `moon` or `sun` false leaves the sky's own out, for a reel that brings one (SKY).
  */
-function place(t, px, kind, { moon = true, drawn = {} } = {}) {
+function place(t, px, kind, { moon = true, sun = true, drawn = {} } = {}) {
   const { W, H } = px;
   if (Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind])) ownPlace(px, drawn[kind]);
   else if (kind === 'night') {
@@ -7392,7 +7411,7 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     for (let x = 0; x < W; x += 16) for (let y = GROUND; y < H; y += 16) if ((x + y - GROUND) / 16 % 2) px.rect('#cbc1a6', x, y, 16, 16);
   } else if (kind === 'bedroom') {
     px.rect('#3c4a7a', 0, 0, W, GROUND); px.rect('#34406b', 0, GROUND - 20, W, 20);
-    px.window(36, 10, 60, 46, '#13203a'); px.circle('#fdf6e3', 76, 26, 7); px.circle('#13203a', 79, 24, 6);
+    px.window(36, 10, 60, 46, '#13203a'); if (moon) { px.circle('#fdf6e3', 76, 26, 7); px.circle('#13203a', 79, 24, 6); }
     for (const [x, y] of [[46, 18], [58, 40], [88, 46], [50, 32]]) px.rect(LIGHT, x, y, 1, 1);
     px.rect(INK, 65, 10, 2, 46); px.rect(INK, 36, 32, 60, 2);
     px.rect(INK, 230, 12, 40, 30); px.rect('#ffcc4d', 231, 13, 38, 28); px.rect('#3fa34d', 236, 28, 28, 10); px.circle('#d63a3a', 250, 22, 4);
@@ -7457,7 +7476,7 @@ function place(t, px, kind, { moon = true, drawn = {} } = {}) {
     // a floor a little lighter than the wall, its edge plain, so feet are seen to stand on something
     px.rect('#1d2c4a', 0, GROUND, W, H - GROUND); px.rect('#3a5f8f', 0, GROUND, W, 2);
   } else {
-    px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 12, 4); px.circle(GOLD, 284, 26, 11); px.circle('#ffe08a', 282, 24, 5);
+    px.sky('#4a90c2', '#a8d4ef'); px.clouds(t, 12, 4); if (sun) { px.circle(GOLD, 284, 26, 11); px.circle('#ffe08a', 282, 24, 5); }
     px.hills('#3fa34d', GROUND + 4, 18, 0, 3);
     px.rect('#2a7a35', 0, GROUND, W, H - GROUND); px.rect('#4cb55a', 0, GROUND, W, 2);
   }
@@ -8635,8 +8654,8 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const live = (i) => t >= times[i];
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
-  // a moon of the reel's own takes the sky's place, so there are never two
-  place(t, px, p.place, { moon: !p.things.some((th) => th.is === 'moon'), drawn });
+  // a moon or a sun of the reel's own takes the sky's place, so there are never two
+  place(t, px, p.place, { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn });
 
   // behind the things: streams and waves
   p.moves.forEach((m, i) => {
@@ -8741,7 +8760,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, WEATHER, weatherOf, LIQUIDS, liquidOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, PALE_BEHIND, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
