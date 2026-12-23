@@ -408,6 +408,16 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
 /* what to do next side by side, the first gold, where they fit; Play again under them */
 .reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
+/* over them, for whoever was sent it, two questions whose reels are ready, one under the other and as wide as each other, each
+   whole and on two lines at most; and under them all what is free, in plain letters, or why one could not be had (startNext, watch.js) */
+.reel-end-next { display: grid; width: min(100%, 25rem); margin: 0; padding: 0; list-style: none; }
+.reel-end-next[hidden] { display: none; }
+.reel-end .reel-end-next .btn { width: calc(100% - var(--u) * 2); }
+.reel-end .reel-end-says { margin: 0; font: 500 1rem/1.4 var(--font); color: var(--cream); text-wrap: balance; }
+/* all of it over a small laptop's picture, 32rem wide, with both questions on two lines: taller, it covered the bar and the words under it */
+.reel-end:has(> .reel-end-next:not([hidden])) { gap: 0; padding: 0.5rem 0.75rem; }
+.reel-end:has(> .reel-end-next:not([hidden])) > p:first-child { margin-bottom: 0.15rem; font-size: 1.75rem; }
+.reel-end:has(> .reel-end-next:not([hidden])) .btn { min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1.0625rem; line-height: 1.25; }
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
