@@ -323,6 +323,10 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where its
    name took four lines over a picture a fifth its height, and pushed the box and Make it under the first screen */
 @container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
+/* the long line: as tall as the two short ones were, so nothing under it moves */
+.hero.hero h1 { font-size: clamp(1.82rem, 7.7vw, 2.55rem); letter-spacing: -0.02em; line-height: 1.12; }
+.hero h1 i { font-style: normal; white-space: nowrap; }
+@media (min-width: 60rem) { .hero.hero h1 span { display: inline; margin: 0; padding: 0 var(--u) 0; box-decoration-break: clone; } .hero h1 { white-space: normal; } }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
