@@ -417,6 +417,9 @@ Peter's.
   live, a line takes 0.8 seconds, and a whole reel at most 1.9 a line), and Peter reads the whole reel
   again, every line, so no reel is silent or in two voices (`recordWith`). The log says
   "Speechify could not read it (...), so Peter reads it", and the reel no longer names Imogen.
+  A line something in front of its voices stumbled over (a 5xx, a web server's own 403 page, a dropped line) is asked for
+  again first, three times within 2.5 seconds (`SPEECHIFY_AGAIN` in `scripts/voices.mjs`): on 23 December 2026 that was about one line in
+  twelve, at random, and each was read when asked for again.
 - **Lines take turns.** Speechify's limits are for the whole account: on its plan (measured 18
   Dec 2026) it takes ten lines at once and then one a second, and each answer says how many more
   it will take now (`ratelimit-remaining`). So every reel the service reads asks for its lines in

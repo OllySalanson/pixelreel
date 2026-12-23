@@ -2335,7 +2335,9 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       const question = () => fetch(`${old.local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' }, body: JSON.stringify({ notes: ['why is the sky blue'] }) }).then((res) => res.json());
       const [one, other] = await Promise.all([question(), question()]);
       assert.notEqual(one.id, other.id);
-      assert.deepEqual([...old.reels.beside.values()], [one.id].filter((id) => old.reels.beside.has(other.id) || id === other.id), 'one is begun beside the other');
+      // whichever reached the service first leads, and that is not always the first asked
+      const [lead, joined] = old.reels.beside.has(other.id) ? [one, other] : [other, one];
+      assert.deepEqual([...old.reels.beside], [[joined.id, lead.id]], 'one is begun beside the other');
       old.reels.stop();
       assert.equal(await old.server.finish(50, 4000), 0);
       await fresh.server.written();

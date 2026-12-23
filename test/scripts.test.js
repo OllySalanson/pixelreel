@@ -498,6 +498,26 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual([SPEECHIFY_LINE_MS, SPEECHIFY_REEL_MS], [6_000, 30_000]);
   });
 
+  it('asks again for a line that something in front of the voices stumbled over, rather than change the voice', async () => {
+    // on 23 Dec 2026 about one line in twelve was turned away at random, and both reels asked for in Harper's voice were read by Peter
+    const waited = [], done = [], speech = speechify(), lines = ['One.', 'Two.', 'Three.'].map((text, i) => ({ text, wav: join(dir, `stumble${i}.wav`) }));
+    const turns = () => { let clock = 0; return new SpeechifyTurns({ now: () => clock, sleep: async (ms) => { waited.push(ms); clock += ms; } }); };
+    const page = () => new Response(JSON.stringify({ error: { code: 'forbidden', message: '<html>\r\n<head><title>403 Forbidden</title></head></html>' } }), { status: 403 });
+    const down = () => new Response(JSON.stringify({ error: { code: 'upstream_failure' } }), { status: 502 });
+    const answers = [speech, page, speech, down, () => { throw new Error('socket hang up'); }, page, speech];
+    await speakSpeechify(lines, ENGINES.speechify, (wav) => done.push(wav), { key: 'k3y', turns: turns(), fetch: async (...asked) => answers.shift()(...asked) });
+    assert.deepEqual([done.length, answers.length, waited], [3, 0, [250, 250, 750, 1500]], 'every line in the voice asked for, each stumble a little longer apart');
+    // but never for ever, and never where it is Speechify itself that says no, or takes too long
+    let asks = 0;
+    const always = (answer) => ({ key: 'k3y', turns: turns(), fetch: async () => { asks++; return answer(); } });
+    await assert.rejects(speakSpeechify(lines, ENGINES.speechify, () => {}, always(down)), { name: 'SpeechifyError', message: 'Speechify said 502 (upstream_failure)' });
+    assert.equal(asks, 4);
+    asks = 0;
+    const no = () => new Response(JSON.stringify({ error: { code: 'forbidden', message: 'Your key may not use this voice.' } }), { status: 403 });
+    await assert.rejects(speakSpeechify(lines, ENGINES.speechify, () => {}, always(no)), { message: 'Speechify said 403 (forbidden)' });
+    assert.equal(asks, 1);
+  });
+
   it('waits and asks again when Speechify says too much was asked of it at once, rather than change the voice', async () => {
     const waited = [], done = [], line = () => [{ text: 'Hello there.', wav: join(dir, 'again.wav') }];
     let turned = 2;
