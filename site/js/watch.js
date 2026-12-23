@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, waitSide } from './notes.js';
+import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, triedHere, waitSide } from './notes.js';
 import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -17,7 +17,7 @@ import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
-import { fitCanvas, ReelPlayer } from './player.js';
+import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences } from './reels.js';
 import { reelFromData } from '../../src/format.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -87,6 +87,22 @@ export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your ending
  * ready" over How does a plane stay up?, having asked how planes land in fog (flow round, 16 Dec 2026).
  */
 export const INSTEAD_LINK = 'Watch this one instead';
+
+/**
+ * The questions the end of a reel somebody was sent offers to tap, one for each of the service's places (`next`, nextQuestions in
+ * service/next.mjs): the first of each this device has had no reel of (`tried`), and never the same one twice. [{ on, question }].
+ */
+export function nextOf(next, tried = []) {
+  const picked = [];
+  for (const place of Array.isArray(next) ? next : []) {
+    const question = (Array.isArray(place?.questions) ? place.questions : []).find((one) => typeof one === 'string' && !tried.includes(one) && !picked.some((had) => had.question === one));
+    if (question) picked.push({ on: place.on === 'same' ? 'same' : 'other', question });
+  }
+  return picked;
+}
+
+/** What the end of a reel somebody was sent says over its questions to tap, and its way to the box under them. */
+export const NEXT_SAYS = { title: 'Your turn.', own: 'Ask my own' };
 
 /**
  * Whether the end of a reel may leave Send it to the one under the reel (`box`, where it is on a screen `width` by `height`):
@@ -198,6 +214,7 @@ export function startWatching() {
       e.preventDefault();
       player.leaveFull().then(() => notes.focus());
     });
+    startNext();
   }
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
   startSendIt(holder, { leaveFull: () => player.leaveFull() });
@@ -316,6 +333,84 @@ export function startWatching() {
     say(stopSays);
   });
 
+  // Gives the visitor a reel of their own from the one kept ready for `question`, as a thing to try does, and its page plays it
+  // as it comes. Kept ready, it costs nothing, and is given while new ones are limited; no longer kept, it is made from their
+  // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
+  async function givenReady(question) {
+    // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
+    const door = startDoor();
+    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ notes: [question] }) }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true });
+    if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
+    rememberMine(mine, answer);
+    try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
+    return answer;
+  }
+
+  // At the end of a reel somebody was sent, two questions to tap, each with its reel ready: one on the same subject, one not
+  // (service/next.mjs). Ending on "The end." and Make your own now, none of ten made-up friends watched another, having nothing
+  // they wanted to make; with two to tap 6 and then 7 of them did (23 Dec 2026). They are asked for once it plays, so a link
+  // opens as fast as it did, and put in while the end is out of sight, so nothing on it moves under a finger. With none to
+  // offer, or none that could be asked for, it ends as it did
+  function startNext() {
+    const end = holder.querySelector('.reel-end'), list = document.getElementById('watch-next'), free = document.getElementById('watch-next-says');
+    const own = end?.querySelector('[data-own]');
+    if (!list || !free || !own || end.querySelector('.reel-by')) return;   // nor under its maker's own name or logo (reelBy, service/site.mjs): that end is theirs
+    const freeSaid = free.textContent;
+    let asking = false, offers = null, going = null;
+    const starting = (button, on) => { for (const [i, words] of [...button.children].entries()) words.classList.toggle('on', i === (on ? 1 : 0)); };
+    // why one could not be had may take a line more, and the end then reaches further over what is under the picture
+    const sayFree = (words) => { free.textContent = words; player.markEndOver(); };
+    const put = () => {
+      if (!offers || !end.hidden) return;
+      root.removeEventListener('reelplay', ask);
+      if (!offers.length) return;
+      list.replaceChildren(...offers.map(({ on, question }) => {
+        const button = Object.assign(document.createElement('button'), { className: 'btn btn-paper btn-two', type: 'button' });
+        button.append(Object.assign(document.createElement('span'), { className: 'on', textContent: question }), Object.assign(document.createElement('span'), { textContent: PRESSED.button }));
+        button.addEventListener('click', () => press(button, on, question));
+        const item = document.createElement('li');
+        item.append(button);
+        return item;
+      }));
+      end.querySelector('p').textContent = NEXT_SAYS.title;
+      own.textContent = NEXT_SAYS.own;
+      list.hidden = free.hidden = false;
+    };
+    const press = async (button, on, question) => {
+      if (going) return;
+      going = button;
+      starting(button, true);
+      sayFree(freeSaid);
+      count('make_step', { step: 'next_pressed', how: on });
+      try {
+        const answer = await givenReady(question);
+        rememberTried(mine, [question], [...triedHere(mine), question]);
+        location.assign(answer.watch);
+      } catch (err) {
+        going = null;
+        starting(button, false);
+        // no longer ready, and their free ones used up, or the day's: to the ones that are ready, on the home page, with why
+        if (err.answer?.full) location.assign(readyHref(err.answer));
+        else sayFree(err instanceof TypeError ? unreached(navigator.onLine) : err.message);
+        if (err.answer?.signup) startDoor()?.signUp(err.message, { from: button });
+      }
+    };
+    async function ask() {
+      if (offers) queueMicrotask(put);   // once the player has put the end away
+      if (asking || offers) return;
+      asking = true;
+      try {
+        const res = await fetch(`/r/${id}/next.json`, { cache: 'no-store', headers: placeHeaders() });
+        if (res.ok) offers = nextOf((await res.json()).next, triedHere(mine));
+      } catch { /* not reached: asked for again the next time it plays */ }
+      asking = false;
+      put();
+    }
+    root.addEventListener('reelplay', ask);
+    // come back to with Back, each is a question again
+    addEventListener('pageshow', (e) => { if (e.persisted && going) { starting(going, false); going = null; } });
+  }
+
   // Watch one that is ready, once no reel could be made for anyone (no credit left): it named nothing and went back to the
   // home page, where the things to try had nothing to do with what was asked, and a second press was needed there (flow
   // round, 16 Dec 2026, Tia). Now it names the reel kept ready nearest to what was asked (`instead`, from the service), and
@@ -331,13 +426,7 @@ export function startWatching() {
       going = true;
       count('make_step', { step: 'instead_pressed' });
       try {
-        // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
-        const door = startDoor();
-        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ notes: [question] }) }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true });
-        if (!res.ok || !answer.watch) throw new Error(answer.error || 'none');
-        rememberMine(mine, answer);
-        try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
-        location.assign(answer.watch);
+        location.assign((await givenReady(question)).watch);
       } catch {
         location.assign(PAUSED_HREF);
       }
