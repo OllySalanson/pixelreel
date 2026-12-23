@@ -43,16 +43,17 @@ function priceOf(said, name) {
  * The plans, from their one setting: "small: Small, 10, £1, $2; big: Big, 20, £2, $3, off" is two, each its id (which never
  * changes once somebody has paid for it), its name, how many new reels a month, and its price a month in each currency. "off"
  * at its end takes it off sale: nobody new can have it, and whoever pays for it already keeps it. With every plan off, the
- * till sells nothing and still lets whoever pays see to their card, or stop.
+ * till sells nothing and still lets whoever pays see to their card, or stop. "own" there gives whoever pays for it an ending of
+ * their own on their reels, and has them read first (Door.ownOf).
  */
 export function plansOf(value, name = 'PIXELREEL_PLANS') {
   const plans = String(value ?? '').split(';').map((one) => one.trim()).filter(Boolean).map((one) => {
     const [, id, rest] = /^([a-z][a-z0-9-]{0,29})\s*:\s*(.+)$/.exec(one) ?? [];
     const [called, reels, ...prices] = (rest ?? '').split(',').map((part) => part.trim());
-    const sale = prices.at(-1)?.toLowerCase() !== 'off';
-    if (!sale) prices.pop();
+    const words = [];
+    while (['off', 'own'].includes(prices.at(-1)?.toLowerCase())) words.push(prices.pop().toLowerCase());
     if (!id || !called || !/^[1-9]\d{0,4}$/.test(reels ?? '') || !prices.length) throw new Error(`${name}: "${one}" is not a plan, such as small: Small, 10, £1, $2`);
-    return { id, name: called, reels: Number(reels), sale, prices: Object.fromEntries(prices.map((price) => priceOf(price, name)).map(({ currency, amount }) => [currency, amount])) };
+    return { id, name: called, reels: Number(reels), sale: !words.includes('off'), ...(words.includes('own') ? { own: true } : {}), prices: Object.fromEntries(prices.map((price) => priceOf(price, name)).map(({ currency, amount }) => [currency, amount])) };
   });
   if (new Set(plans.map((plan) => plan.id)).size !== plans.length) throw new Error(`${name} names a plan twice`);
   if (!plans.length) throw new Error(`${name} names no plan`);
@@ -93,7 +94,8 @@ export function tillSettings(env, door) {
   const least = free.most * (free.period === 'day' ? 28 : 1), less = plans.find((plan) => plan.reels <= least);
   if (less) throw new Error(`PIXELREEL_PLANS: ${less.id} gives ${less.reels} reels a month, no more than the ${least} a free account has`);
   for (const plan of plans.filter((one) => one.sale)) for (const currency of Object.values(places)) if (!plan.prices[currency]) throw new Error(`PIXELREEL_PLANS: ${plan.id} has no price in ${signOf(currency)}, which PIXELREEL_TILL_PLACES sells in`);
-  return { key, hook, plans, places, seller: { name: need('PIXELREEL_SELLER'), email: need('PIXELREEL_SELLER_EMAIL') } };
+  // an ending of a member's own has Pixel Reel's name nowhere on it, unless this is 0: then "Made with Pixel Reel" is small under it
+  return { key, hook, plans, places, alone: env.PIXELREEL_OWN_END_ALONE?.trim() !== '0', seller: { name: need('PIXELREEL_SELLER'), email: need('PIXELREEL_SELLER_EMAIL') } };
 }
 
 /** An answer for the page that is not a yes: its status and words. */
@@ -122,7 +124,7 @@ export function payOf(sub, was = null) {
   if (!isLive(sub) && until && sub.ended_at) until = Math.min(until, sub.ended_at * 1000);   // ended at once, as by its seller giving the money back
   const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : sub.cancel_at_period_end || sub.cancel_at ? 'ends' : 'on';
   return {
-    customer: idOf(sub.customer), sub: sub.id, plan: sub.metadata.plan ?? null, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0,
+    customer: idOf(sub.customer), sub: sub.id, plan: sub.metadata.plan ?? null, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0, ...(sub.metadata.own ? { own: true } : {}),
     amount: item.price.unit_amount, currency: sub.currency, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
     // where its owner went to Stripe's page from, and when, to see to their card (Till.card): a message about that same card may come before they are back
     ...(kept?.back ? { back: kept.back, fixing: kept.fixing } : {})
@@ -142,10 +144,10 @@ export class Till {
     this.looked = new Map();     // when each account past its month was last looked up (fresh)
   }
 
-  /** What the pages say of it (Door.page): who sells, and what the cheapest plan on sale costs in each currency sold in (null for none on sale). */
+  /** What the pages say of it (Door.page): who sells, what the cheapest plan on sale costs in each currency sold in (null for none on sale), and whether any plan gives an ending of its payer's own (`own`). */
   get page() {
     const currencies = [...new Set(Object.values(this.settings.places))], sale = this.settings.plans.filter((plan) => plan.sale);
-    return { seller: this.settings.seller, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null };
+    return { seller: this.settings.seller, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null, ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
   }
 
   /** How many new reels a month what `account` pays for gives: what it was sold as, or what the plan gives now if that is more. */
@@ -153,13 +155,18 @@ export class Till {
     return Math.max(account.pay.reels, this.settings.plans.find((plan) => plan.id === account.pay.plan)?.reels ?? 0);
   }
 
-  /** The plans `account` may buy from `place`, cheapest first: [{ id, name, reels, amount, currency }]. One who pays already, only a dearer one, in the currency they pay in. */
+  /** Whether what `account` pays for gives it an ending of its own, and has its reels read first (`own` in its plan): as it was sold, or as the plan is now. */
+  ownOf(account) {
+    return this.accounts.paid(account) && Boolean(account.pay.own || this.settings.plans.find((plan) => plan.id === account.pay.plan)?.own);
+  }
+
+  /** The plans `account` may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
   #offers(account, place) {
     const pay = this.#paying(account) ? account.pay : null;
     const currency = pay ? pay.currency : this.settings.places[place ? countryOf(place) : ''];
     return this.settings.plans
       .filter((plan) => plan.sale && plan.prices[currency] && (!pay || (plan.id !== pay.plan && plan.prices[currency] > pay.amount)))
-      .map((plan) => ({ id: plan.id, name: plan.name, reels: plan.reels, amount: plan.prices[currency], currency }))
+      .map((plan) => ({ id: plan.id, name: plan.name, reels: plan.reels, amount: plan.prices[currency], currency, ...(plan.own ? { own: true } : {}) }))
       .sort((a, b) => a.amount - b.amount);
   }
 
@@ -176,7 +183,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, left: paid ? Math.max(0, this.reelsOf(account) - pay.count) : 0 } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), state: pay.state, until: pay.until, left: paid ? Math.max(0, this.reelsOf(account) - pay.count) : 0, ...(this.ownOf(account) ? { own: true } : {}) } } : {})
     };
   }
 
@@ -283,7 +290,7 @@ export class Till {
 
   /** The page of Stripe's to pay on for what `buy` says: the same one however often it is asked for (`buy.once`). */
   async #page(id, buy) {
-    const metadata = { account: id, plan: buy.id, name: buy.name, reels: buy.reels }, back = `${this.baseUrl}/account/plan/back`;
+    const metadata = { account: id, plan: buy.id, name: buy.name, reels: buy.reels, ...(buy.own ? { own: '1' } : {}) }, back = `${this.baseUrl}/account/plan/back`;
     return this.stripe('POST', 'checkout/sessions', {
       mode: 'subscription', line_items: [await this.#item(buy)], client_reference_id: id, metadata, subscription_data: { metadata },
       ...(buy.customer ? { customer: buy.customer } : { customer_email: buy.email }),
@@ -310,7 +317,7 @@ export class Till {
       // what was shown is what is paid: a price changed since is shown first
       if (!offer || offer.amount !== asked.amount || offer.currency !== asked.currency) throw new Refused(409, TILL_SAYS.changed, { changed: true });
       if (this.#paying(account)) return this.#dearer(id, account.pay, offer);
-      const same = buy && ['id', 'name', 'reels', 'amount', 'currency'].every((part) => buy[part] === offer[part]);
+      const same = buy && ['id', 'name', 'reels', 'amount', 'currency', 'own'].every((part) => buy[part] === offer[part]);
       if (buy?.session) {
         const page = await this.stripe('GET', `checkout/sessions/${buy.session}`);
         if (page.status === 'complete') {
@@ -350,7 +357,7 @@ export class Till {
     try {
       await this.stripe('POST', `subscriptions/${pay.sub}`, {
         items: [{ id: sub.items.data[0].id, ...(await this.#item(offer)) }], proration_behavior: 'always_invoice', payment_behavior: 'error_if_incomplete', billing_cycle_anchor: { type: 'now' },
-        cancel_at_period_end: false, metadata: { account: id, plan: offer.id, name: offer.name, reels: offer.reels }
+        cancel_at_period_end: false, metadata: { account: id, plan: offer.id, name: offer.name, reels: offer.reels, own: offer.own ? '1' : '' }
       }, { once: `dearer-${pay.sub}-${idOf(sub.latest_invoice)}-${offer.id}-${offer.amount}-${pay.tries}` });
     } catch (err) {
       if (!err.refused) throw err;

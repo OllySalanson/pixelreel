@@ -360,6 +360,16 @@ describe('a reel kept on the device', () => {
     assert.ok(!(await isKept(OTHER, hands)));
   });
 
+  it('is kept with the logo its maker has at its end, which its page shows with no internet too', async () => {
+    const service = reelOnService(ID), asked = service[`/r/${ID}/play.json`], play = JSON.parse(asked.body);
+    const { caches, hands } = withReel({
+      [`/r/${ID}/play.json`]: { ...asked, body: JSON.stringify({ ...play, logo: `https://reels.example/r/${ID}/end.png` }) },
+      [`/r/${ID}/end.png`]: { body: 'A LOGO', headers: { 'content-type': 'image/png' } }
+    });
+    await keepReel(ID, hands);
+    assert.ok(caches.paths(KEPT).includes(`/r/${ID}/end.png`));
+  });
+
   it('is kept, and said to be, only once this device can open it with no internet', async () => {
     // a first visit on a slow phone: Saved showed 9 seconds before the service worker was ready, and a reel opened in
     // them came up as the browser's own page for no internet (bug hunt on phones, 18 Dec 2026)

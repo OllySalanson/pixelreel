@@ -406,6 +406,13 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel:not(.keys-under) .reel-end [data-again] { display: none; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
+/* where its maker has an ending of their own (ending.mjs): their logo, on a white card but for one made for the dark, their name
+   and their address, as at the end of the video, smaller on a phone, so that the buttons under them still show */
+.reel-by { display: grid; justify-items: center; gap: 0.25rem; max-width: 100%; margin-bottom: 0.4rem; color: var(--cream); overflow-wrap: anywhere; }
+.reel-by img { max-width: min(14rem, 60vw); max-height: 5.5rem; padding: 0.4rem; background: #ffffff; }
+.reel-by img.is-light { padding: 0; background: none; }
+.reel-by strong { font: 1.75rem/1.1 var(--pixel); }
+.reel-by span { font-size: 1.0625rem; }
 /* what to do next side by side, the first gold, where they fit; Play again under them */
 .reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
@@ -1764,6 +1771,13 @@ dialog { color: var(--ink); }
 .till-pay h3:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; }
 .till-seller { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+/* a line of its own on a plan's key */
+.till-plan > .till-whole { flex-basis: 100%; }
+/* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
+   typed, so that the line being typed in stays where it is as the picture comes */
+.own-end .account-field + .account-buttons { margin-top: 0.5rem; }
+.own-end canvas { display: block; width: 100%; max-width: 24rem; height: auto; }
+.own-end canvas[hidden] { display: none; }
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
 .mynotes-check[hidden] { display: none; }
@@ -2117,6 +2131,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-end { padding: 0.5rem 0.75rem; }
   .reel-end p { margin-bottom: 0.15rem; font-size: 1.625rem; }
   .reel-end .btn { width: auto; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
+  .reel-by { gap: 0.1rem; margin-bottom: 0.15rem; }
+  .reel-by img { max-height: 3.25rem; padding: 0.25rem; }
+  .reel-by strong { font-size: 1.375rem; }
+  .reel-by span { font-size: 1rem; }
   .reel-then { width: max-content; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .specimen-cap { padding-inline: 0.9rem; }
