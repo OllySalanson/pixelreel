@@ -9491,7 +9491,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, isSomeone, stainLost, stainOn, countSays, drawStage };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage };
 })();
 
 __m['pictures.js'] = (() => {
