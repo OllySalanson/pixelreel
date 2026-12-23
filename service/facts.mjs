@@ -179,7 +179,7 @@ export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
     const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
     const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
-    if (lost.length || !Object.keys(mend).length || words.some((one) => one.scene === line.scene) || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
+    if (lost.length || !(Object.keys(mend).length || shows.length) || words.some((one) => one.scene === line.scene) || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
     else {
       words.push({ scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) });
     }

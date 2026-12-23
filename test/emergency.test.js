@@ -77,6 +77,12 @@ describe('a question that is itself an emergency', () => {
     assert.deepEqual(say(4, 'If your lips swell, call 999. Don\'t eat any more nuts.'), [], 'sent to 999 where it was 111');
   });
 
+  it('is put right on the picture alone, where only that said "today"', () => {
+    const raw = lips();
+    raw.scenes[3].picture.text = 'TODAY';
+    assert.deepEqual(mendsOf(raw, [{ scene: 4, say: raw.scenes[3].say, shows: { TODAY: 'NOW' } }], { emergency: NOW }), { words: [{ scene: 4, shows: { TODAY: 'NOW' } }], refused: [], warnings: [] });
+  });
+
   it('opens with as much of what scene 1 said as the player takes, and in another country on its own number', () => {
     const long = lips();
     long.scenes[0].say = Array.from({ length: 12 }, (_, i) => `This is sentence number ${i + 1} of a very long scene that goes on and on for a while.`).join(' ');
