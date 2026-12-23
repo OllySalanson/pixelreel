@@ -272,7 +272,7 @@ html[data-paper="night"] .hero { background: linear-gradient(var(--night) 75%, #
   padding-block: clamp(1.5rem, 3vw, 3rem) calc(14rem + var(--u) * 4); }   /* the hills, and Reelie on the nearest, under the box's shadow */
 h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; max-width: min(14em, 100%); }
 .hero h1 { font-size: clamp(2.6rem, 3.6vw + 1rem, 4.75rem); line-height: 1.04; letter-spacing: -0.03em; color: inherit; max-width: none; }
-/* Don't read it. is gold: on the morning, marked in gold with the ink's words, its words on the column and the gold out
+/* Watch the answer. is gold: on the morning, marked in gold with the ink's words, its words on the column and the gold out
    past it, as a button's face is; at night, the words themselves */
 .hero h1 span { display: block; width: fit-content; max-width: calc(100% + var(--u) * 2); margin: calc(var(--u) * 2) 0 var(--u) calc(var(--u) * -2); padding: 0 calc(var(--u) * 2) var(--u);
   color: var(--ink); background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
@@ -283,11 +283,11 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* where the service cannot write a reel itself, the way to make one is through Claude, in the box's place, from the start */
 .make-elsewhere { max-width: none; }
 #make[data-here="on"] .make-elsewhere { display: none; }
-/* On a computer, beside the box: the reel to watch first, as a poster playing once with no sound (shots.js, data-whole),
-   so that the first screen shows what comes back; all three markers of the flow round marked it down for showing no reel
-   (15 Dec 2026). The words and the box take the first column, as wide as they were alone where there is room, the box
-   starting on the page's line, under the name in the bar; the poster has the rest, up to a small one's width, at the
-   box's top and ending on the page's line, under Aa. Where the box would have to narrow for it, the box is alone, as
+/* On a computer, beside the box: a reel, as a poster that plays through once as a trailer with no sound (shots.js,
+   data-trailer), so that the first screen shows what comes back; all three markers of the flow round marked it down for
+   showing no reel (15 Dec 2026). The words and the box take the first column, as wide as they were alone where there is
+   room, the box starting on the page's line, under the name in the bar; the poster has the rest, at the box's top and
+   ending on the page's line, under Aa. Where the box would have to narrow for it, the box is alone, as
    chosen for a phone, and the poster is never drawn: hidden, it is never seen, so its reel is not drawn. That is measured
    in the reader's own letters (a container's rem is Easier reading's size, a media query's the browser's): 1152 pixels
    at the usual size, where at 1024 its things to try broke onto two lines each and the poster's name onto three, and
@@ -297,33 +297,42 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 @container hero (min-width: 72rem) {
   .hero-in:has(> .hero-peek) { grid-template-columns: minmax(0, 46rem) minmax(15rem, 1fr); column-gap: clamp(2rem, 3vw, 3.5rem); width: min(100% - 2 * var(--gutter), var(--page)); }
   .hero-in:has(> .hero-peek) > * { grid-column: 1; }
-  .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
+  .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 34rem); }
   .hero-in:has(> .make-newest) > .hero-peek { grid-row: 3; }   /* beside the box, not the way to the newest reel over it */
-  .hero-peek .poster { --cast: inherit; }   /* the sky's shadow, as the box casts: the night's, cast on the morning, was a black slab */
-  /* its Play bigger than a poster's in a grid, a button's height: a fresh marker found it small and would have pressed
-     the whole poster and hoped (16 Dec 2026) */
-  .hero-peek .poster:has(> .shot[data-reel]) { --play: 2.75rem; }
-  .hero-peek .poster-kind { color: var(--cream); }   /* An example, in the title's cream: the kind's teal was a link */
 }
 /* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), the same example plays
-   over it, smaller: its picture at the left of a low card, its name and An example at the right, so the box and Make it
-   stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3 of 5 for showing
+   over it, as wide as the box, so that a phone's first screen is a picture that moves and the box under it. With the box alone, a fresh marker gave a phone's first screen 3 of 5 for showing
    nothing of what comes back (flow round, 16 Dec 2026), and it was chosen to have it there too (16 Dec 2026). Not where
    the way back to the visitor's own newest reel stands over the box, which shows what comes back already */
 @container hero not (min-width: 72rem) {
   .hero-in > :first-child { order: -2; }   /* the big words, then it, then the box */
   .hero-in > .hero-peek { display: block; order: -1; width: min(100%, 30rem); margin-block: -0.5rem; }   /* closer to the words and the box than they are to each other, as they go together */
   .hero-in:has(> .make-newest) > .hero-peek { display: none; }
-  .hero-peek .poster { --foot: 0.5rem; --side: 0.6rem; --play: 2.25rem; --cast: inherit; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 0.75rem; padding: 0; }
-  .hero-peek .poster > .shot { grid-row: 1 / 3; align-self: stretch; height: 100%; aspect-ratio: auto; object-fit: cover; border-bottom: 0; }   /* as tall as the card, its sides a little cut */
-  .hero-peek .poster-title { grid-column: 2; margin: 0.45rem var(--side) 0 0; font-size: 1rem; line-height: 1.25; }
-  .hero-peek .poster > .poster-meta { grid-column: 2; margin: 0 calc(var(--side) + var(--play) + var(--u) * 3) var(--foot) 0; padding-top: 0.25rem; min-height: calc(var(--play) + var(--u) * 3); align-content: center; font-size: 1.1875rem; }
-  .hero-peek .poster:has(> .shot[data-reel]) > .poster-meta > [data-length] { display: none; }   /* An example alone beside its Play: its length took a line of its own */
-  .hero-peek .poster-kind { color: var(--cream); }
 }
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where its
    name took four lines over a picture a fifth its height, and pushed the box and Make it under the first screen */
 @container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
+/* Its picture is the thing to see: the whole of the poster, with a band across its top, where a reel's place has only its
+   wall or its sky, for its name, An example, how long it lasts and its Play. So nothing in the picture is covered, and all
+   of it is on the first screen of a short laptop as of a phone. In the corner of the picture itself, Play covered the last
+   thing in every row; under it, the name and Play fell off the foot of a laptop's first screen (23 Dec 2026) */
+.hero-peek .poster { --band: 3.25rem; --in: 0.75rem; --cast: inherit; display: block; padding: 0; }   /* the sky's shadow, as the box casts: the night's, cast on the morning, was a black slab */
+.hero-peek .poster:has(> .shot[data-reel]) { --play: 2.25rem; }
+.hero-peek .poster > .shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-bottom: 0; }
+.hero-peek .poster > .poster-title { position: absolute; inset: 0 0 auto; height: var(--band); margin: 0; padding: 0.3rem calc(var(--in) * 2 + var(--play)) 0 var(--in); font-size: 1.0625rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--navy); border-bottom: var(--u) solid var(--frame); }
+.hero-peek .poster:has(> .shot[data-reel]) > .poster-meta { position: absolute; inset: 1.65rem auto auto var(--in); display: flex; gap: 0.75rem; min-height: 0; margin: 0; padding: 0; font-size: 1.1875rem; line-height: 1.1; }
+.hero-peek .poster:has(> .shot[data-reel]) > .poster-meta > [data-length] { display: inline; min-height: 0; margin: 0; }
+.hero-peek .poster-kind { color: var(--cream); }   /* An example, in the title's cream: the kind's teal was a link */
+.hero-peek .poster:has(> .shot[data-reel])::before, .hero-peek .poster:has(> .shot[data-reel])::after { z-index: 1; bottom: auto; }   /* on the band, not under it */
+.hero-peek .poster:has(> .shot[data-reel])::before { top: calc((var(--band) - var(--play) - var(--u)) / 2); right: var(--in); }
+.hero-peek .poster:has(> .shot[data-reel])::after { top: calc((var(--band) - var(--h) - var(--u)) / 2); right: calc(var(--in) + (var(--play) - var(--w)) / 2 - var(--play) * 0.03); }
+/* on a phone it loses a little of its top and keeps its foot, where everything in it stands, so that the box, Make it and
+   Free are on the first screen under a browser's own bars (390 x 664) */
+@container hero not (min-width: 30rem) {
+  .hero-peek .poster { --in: 0.6rem; }
+  .hero-peek .poster > .shot { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 100%; }
+  .hero-peek .poster > .poster-title { padding-top: 0.35rem; font-size: 0.9375rem; }
+}
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
@@ -1920,7 +1929,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .section { padding-block: 1.25rem; }
   .night, .sky { background: #fff; color: #000; }
   .night h1, .night h1 span, .night h2, .night h3, .night p, .night .lead, .sky h1, .sky h1 span, .sky p { color: #000; }
-  .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Don't read it. */
+  .hero h1 span { margin-inline-start: 0; padding-inline: 0; background: none; box-shadow: none; }   /* the morning's gold mark round Watch the answer. */
   /* the top of the home page: no screen's height to fill, no night sky under it and no reel beside
      it, so no room kept for any of them, and it lines up with the sections under it */
   .hero-in { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.25rem; }
@@ -2099,6 +2108,11 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the way to Claude in the box's place, a row wide, ends where a frame would (.watch-foot): the frame stands further in
      at its right, for its shadow (round 86, Sam) */
   .make-elsewhere .btn { width: calc(100% - var(--u) * 3); }
+  /* the big words as wide as the screen, on a line each, and less room round them, so that Make it and Free are on the
+     first screen of a phone, with a reel playing over the box */
+  .hero h1 { font-size: min(2.6rem, 9.4vw); }
+  .hero-in { padding-top: 0.75rem; row-gap: 1.25rem; }
+  .hero-lead { margin-top: 0.6rem; }
   /* and the box at the top of the home page keeps a phone's room for its shadow, as the reel under it does */
   .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
@@ -2142,7 +2156,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .ask { padding-inline: 0.75rem; }
   .ask-words { font-size: 1.125rem; }
   h1 { font-size: 2.25rem; }   /* so "Credits" fits the page at the biggest, widest letters */
-  .hero h1 { font-size: 2.5rem; }   /* and "Watch" the top of the home page */
   .menu-in, .comfort-in, .send-in { --pad: 1.125rem; }
   .doc h2 { font-size: 1.5rem; }   /* so "Questions" fits the privacy page at the biggest, widest letters */
   .brief h2, .press-h { font-size: 1.5rem; }   /* and "paragraph" the press kit */
