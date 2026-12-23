@@ -7454,6 +7454,41 @@ function moveTimes(moves) {
 // ---------------------------------------------------------------------------------------
 // The places
 
+/**
+ * How far each colour of a place the reel brings is drawn towards the middle colour of the rows it is in, so its sky stays a sky, 0 to 1:
+ * its outlines that much more (`ink`), and the `rest` of it by the first of these that leaves it quiet. It is drawn as its things are, as boldly and with the same black outline, and in a bathroom or a
+ * street the story could not be told from the furniture: 103 of the bank's 299 places were as loud (`LOUD`, 23 December 2026). What
+ * is further off is paler and has no hard edges, so the place still reads as the place, and what stands in it comes first. The
+ * player's own places are drawn quietly to begin with.
+ */
+const BEHIND = { ink: 0.33, rest: [0.22, 0.3, 0.38, 0.46] };
+/** A hard edge is a step this big from one pixel to the next, of 255; and a place is loud with this share of them or more, from the ground up to a person's height. */
+const LOUD = { step: 60, share: 0.04, dark: 45 };
+const placeColours = new WeakMap();
+/** The colours place `d` is drawn in, by letter, as #rrggbb (BEHIND), worked out once a drawing. */
+function coloursOf(d) {
+  if (placeColours.has(d)) return placeColours.get(d);
+  const light = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b, mean = (colours) => [0, 1, 2].map((i) => colours.reduce((sum, c) => sum + c[i], 0) / Math.max(1, colours.length));
+  const own = Object.fromEntries([...new Set(d.rows.join(''))].map((ch) => {
+    const hex = String(d.colours?.[ch] || PALETTE[ch] || INK).slice(1), short = hex.length === 3;
+    return [ch, [0, 1, 2].map((i) => parseInt(short ? hex[i] + hex[i] : hex.slice(i * 2, i * 2 + 2), 16))];
+  }));
+  const middles = d.rows.map((row) => { const plain = [...row].filter((ch) => ch !== 'k'); return mean((plain.length ? plain : [...row]).map((ch) => own[ch])); }), middle = mean(middles);
+  const near = Object.fromEntries(Object.keys(own).map((ch) => [ch, mean(d.rows.flatMap((row, j) => Array(row.split(ch).length - 1).fill(middles[j])))]));
+  // its outlines are its black, and any other colour as dark in a place that is not dark itself
+  const outlines = (ch) => ch === 'k' || (light(own[ch]) < LOUD.dark && light(middle) > LOUD.dark * 2);
+  const stands = d.rows.slice(Math.round((GROUND - 48) / PLACE_SIZE.scale), Math.round(GROUND / PLACE_SIZE.scale));
+  let drawn;
+  for (const rest of BEHIND.rest) {
+    drawn = Object.fromEntries(Object.entries(own).map(([ch, colour]) => [ch, colour.map((v, i) => v + (near[ch][i] - v) * (outlines(ch) ? BEHIND.ink + rest : rest))]));
+    const edges = stands.reduce((n, row) => n + [...row].filter((ch, i) => i && Math.abs(light(drawn[ch]) - light(drawn[row[i - 1]])) > LOUD.step).length, 0);
+    if (edges / (stands.length * PLACE_SIZE.cols * PLACE_SIZE.scale) < LOUD.share) break;
+  }
+  const colours = Object.fromEntries(Object.entries(drawn).map(([ch, colour]) => [ch, `#${colour.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`]));
+  placeColours.set(d, colours);
+  return colours;
+}
+
 /** Each run of one letter along each row of a place the reel brings, as [colour, x, y, w], worked out once a drawing. */
 const placeRuns = new WeakMap();
 
@@ -7464,12 +7499,12 @@ const placeRuns = new WeakMap();
  */
 function ownPlace(px, d, strip = [-Infinity, Infinity]) {
   if (!placeRuns.has(d)) {
-    const runs = [], { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
+    const runs = [], colours = coloursOf(d), { scale: sc, x: x0, y: y0 } = PLACE_SIZE;
     d.rows.forEach((row, j) => {
       for (let i = 0; i < row.length;) {
         let end = i + 1;
         while (end < row.length && row[end] === row[i]) end++;
-        runs.push([d.colours?.[row[i]] || PALETTE[row[i]] || row[i], x0 + i * sc, y0 + j * sc, (end - i) * sc]);
+        runs.push([colours[row[i]], x0 + i * sc, y0 + j * sc, (end - i) * sc]);
         i = end;
       }
     });
@@ -8576,7 +8611,7 @@ function paleBehind(kind, where, drawn) {
     for (const [at, top, light] of [['ground', GROUND + 4, CREAM], ['air', AIR + 3, LIGHT]]) {
       const behind = [];
       for (let j = Math.floor((top - PLACE_SIZE.y) / PLACE_SIZE.scale); j <= Math.floor((top + 9 - PLACE_SIZE.y) / PLACE_SIZE.scale); j++) {
-        for (const letter of d.rows[j] ?? '') behind.push(lightness(d.colours?.[letter] || PALETTE[letter] || '#000000'));
+        for (const letter of d.rows[j] ?? '') behind.push(lightness(coloursOf(d)[letter]));
       }
       behind.sort((a, b) => a - b);
       const mid = behind[behind.length >> 1] ?? 0;
