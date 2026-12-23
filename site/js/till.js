@@ -148,7 +148,7 @@ const CHOSEN = 'pixelreel-plan', CHOSEN_MS = 30 * 60_000;
 
 /** Wakes the plans page (plansHtml, service/member.mjs). `door` is the front door (startDoor, door.js), for somebody who has to sign in first. */
 export function startPlans(door) {
-  const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), account = $('plans-you');
+  const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you');
   const cards = [...pick.querySelectorAll('[data-plan]')];
   let shown = null, chosen = null, from = null;
 
@@ -176,9 +176,13 @@ export function startPlans(door) {
     } catch { return undefined; }
   };
 
+  /** Has the step's gold key be Pay, or, where the card they pay with was `refused`, Change card. */
+  const payable = (refused = false) => { go.classList.toggle('btn-gold', !refused); go.classList.toggle('btn-paper', refused); change.hidden = !refused; };
+
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
   const choose = (plan) => {
     chosen = plan;
+    payable();
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
     $('till-says').textContent = '';
@@ -213,6 +217,7 @@ export function startPlans(door) {
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
 
   const press = tillKeys(step, $('till-says'), async (answer) => {
+    if (answer.card) payable(true);
     if (!answer.changed && !answer.have) return;
     // the plan as it is now, with why, on the step it was pressed on; one they pay for already is on their account's page
     const now = await load(), plan = now?.plans.find((one) => one.id === chosen?.id);
@@ -220,6 +225,7 @@ export function startPlans(door) {
     (plan ? $('till-says') : says).textContent = answer.error;
   });
   go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => location.assign(answer.go ?? '/you#paid=yes')));
+  change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
   $('till-back').addEventListener('click', () => choose(null));
   const back = paidNow();
   if (back) loaded.then(() => { says.textContent = back; });

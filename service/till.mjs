@@ -22,6 +22,9 @@ const signOf = (currency) => Object.keys(SIGNS).find((sign) => SIGNS[sign] === c
 /** How often an account past the end of the month it paid for is looked up at Stripe, and how long whoever asked waits for that. */
 const LOOK_EVERY_MS = 10 * 60_000, LOOK_MS = 3000;
 
+/** The same, for an account sent to pay on a page nobody has said the end of: "Look again in a minute" has to be true. */
+const BOUGHT_EVERY_MS = 20_000;
+
 /** How long after its card was seen to on Stripe's page an unpaid month is tried again, once, as its owner comes back. */
 const FIXING_MS = 60 * 60_000;
 
@@ -253,17 +256,30 @@ export class Till {
 
   /**
    * `account` (find's) as it stands now: where the month it paid for is over and no message from Stripe has said more, Stripe is
-   * asked, so that whoever paid for the next has it though no message ever comes. Not reached in time, it is as it was.
+   * asked, so that whoever paid for the next has it though no message ever comes. So it is where they were sent to a page to pay
+   * on and nobody has said what came of it, as when they paid on another device, or shut it before they were sent back: they saw
+   * the plans again, and not a word of what they had paid (23 Dec 2026). Not where they are `buying`, which asks that itself
+   * (start). Not reached in time, it is as it was.
    */
-  async fresh(account) {
-    if (!this.#paying(account) || account.pay.until > this.now() || this.looked.get(account.id) > this.now() - LOOK_EVERY_MS) return account;
+  async fresh(account, { buying = false } = {}) {
+    const paying = this.#paying(account), bought = !paying && !buying && Boolean(account.buy?.session);
+    if (!bought && (!paying || account.pay.until > this.now())) return account;
+    if (this.looked.get(account.id) > this.now() - (bought ? BOUGHT_EVERY_MS : LOOK_EVERY_MS)) return account;
     if (this.looked.size > 10_000) this.looked.clear();
     this.looked.set(account.id, this.now());
     let timer;
     const late = new Promise((done) => { timer = setTimeout(done, LOOK_MS, null); });
-    const now = await Promise.race([late, this.apply(account.pay.sub).catch((err) => { this.log(`till: whether a month is paid could not be asked: ${err.message}`); return null; })]);
+    const now = await Promise.race([late, (bought ? this.#bought(account) : this.apply(account.pay.sub)).catch((err) => { this.log(`till: whether a month is paid could not be asked: ${err.message}`); return null; })]);
     clearTimeout(timer);
     return now ? { id: account.id, ...now } : account;
+  }
+
+  /** What came of the page an account was sent to pay on (`buy`): the account as it then is, or null while the page is open still. One paid for, or out of time, is asked about no more. */
+  async #bought({ id, buy }) {
+    const page = await this.stripe('GET', `checkout/sessions/${buy.session}`);
+    if (page.status === 'open') return null;
+    const now = page.status === 'complete' ? await this.apply(idOf(page.subscription)) : null;
+    return now && this.#paying(now) ? now : this.#write(id, (kept) => (kept.buy?.session === buy.session ? { ...kept, buy: null } : null));
   }
 
   /** Emails the owner of `account` that their plan is stopped, once, as it is. */
@@ -396,12 +412,17 @@ export class Till {
     return this.apply(account.pay.sub);
   }
 
-  /** Stripe's own page of `account`'s card and receipts, or straight to a new card where the last was refused: { go }. */
-  async card(account) {
-    const { pay } = account;
+  /**
+   * Stripe's own page of `account`'s card and receipts, or straight to a new card where the last was refused (as a month's was, or,
+   * `asked.change`, as they pressed Pay for a dearer plan): { go }. From a new card they are sent back as it is in. Left to itself
+   * Stripe stops there, on "added successfully", and the month was not tried again unless they pressed its Return (23 Dec 2026).
+   */
+  async card(account, asked = {}) {
+    const { pay } = account, back = `${this.baseUrl}/account/plan/back?card=1`;
     if (!pay?.customer) throw new Refused(409, TILL_SAYS.none);
     const page = await this.stripe('POST', 'billing_portal/sessions', {
-      customer: pay.customer, return_url: `${this.baseUrl}/account/plan/back?card=1`, ...(pay.state === 'late' ? { flow_data: { type: 'payment_method_update' } } : {})
+      customer: pay.customer, return_url: back,
+      ...(pay.state === 'late' || asked.change ? { flow_data: { type: 'payment_method_update', after_completion: { type: 'redirect', redirect: { return_url: back } } } } : {})
     });
     await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, fixing: this.now() } } : null));
     return { go: page.url };
@@ -481,10 +502,10 @@ export class Till {
     if (press && !door.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }
     const asked = press ? await door.body(req) ?? {} : {};
     try {
-      let account = await door.who(req);
+      let account = await door.who(req, { buying: press === 'start' });
       if (!account && press) throw new Refused(401, TILL_SAYS.out);
       if (press === 'start') { json(res, 200, await this.start(account.id, asked, { place })); return true; }
-      if (press === 'card') { json(res, 200, await this.card(account)); return true; }
+      if (press === 'card') { json(res, 200, await this.card(account, asked)); return true; }
       if (press) account = await this[press](account);
       json(res, 200, this.shown(account, place));
     } catch (err) {

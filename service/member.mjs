@@ -125,6 +125,7 @@ export function plansHtml({ free, till }, { picture, escape, reelie }) {
       <p class="account-says" id="till-says" role="status"></p>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="till-go">Pay</button>
+        <button class="btn btn-gold" type="button" id="till-change" hidden>Change card</button>
         <button class="btn btn-paper" type="button" id="till-back">Back</button>
       </div>
     </div>`;

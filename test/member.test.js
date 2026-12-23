@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { sitePage } from '../service/site.mjs';
 import { SIGNED_SAYS } from '../site/js/door.js';
 import { PAID_SAYS, startPlan, startPlans, TILL_SAYS } from '../site/js/till.js';
+import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, settle } from './small-page.js';
 
@@ -170,6 +171,26 @@ describe('the page of plans', () => {
       await choose(document, 'big').press();
       await $('till-go').press();
       assert.deepEqual([asked.at(-1), went, $('till-go').disabled], [['/account/plan/start', { plan: 'big', amount: 400, currency: 'gbp' }], ['https://stripe.example/pay'], true]);
+    });
+  });
+
+  it('has whoever\'s card is refused for a dearer plan change it there and then', async () => {
+    await onPage(page('plans'), { address: '/plans', answer: (path) => {
+      if (path === '/account/plans') return Response.json({ ...paying('on'), plans: [big] });
+      return path.endsWith('/card') ? Response.json({ go: 'https://stripe.example/card' }) : Response.json({ error: TILL_SAYS.refused, card: true }, { status: 402 });
+    } }, async ({ $, document, asked, went }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      await choose(document, 'big').press();
+      assert.equal($('till-change').hidden, true);
+      await $('till-go').press();
+      assert.deepEqual([$('till-says').textContent, $('till-change').hidden, $('till-go').hidden], [TILL_SAYS.refused, false, false]);
+      await $('till-back').press();
+      await choose(document, 'big').press();
+      assert.equal($('till-change').hidden, true, 'chosen again, it is Pay first');
+      await $('till-go').press();
+      await $('till-change').press();
+      assert.deepEqual([asked.at(-1), went], [['/account/plan/card', { change: true }], ['https://stripe.example/card']]);
     });
   });
 

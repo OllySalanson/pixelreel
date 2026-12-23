@@ -490,7 +490,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 2. **A Stripe account**, with the business's details, the bank account money is paid into, and proof of who owns it. Under
    Settings, Business, the public details: the name on a card statement and an address to write to.
 3. **Stripe's settings**, on its practice side and again on its live side, which keep their own:
-   - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan. Press Save:
+   - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan nor cancel (Stripe has
+     cancelling on: *Stop paying* on the account's own page does that, and says until when they have their reels). Press Save:
      until it is saved once, *Card and receipts* cannot open.
    - Settings, Billing, Subscriptions and emails: send emails about upcoming renewals, and when a card payment fails; and once every
      try of a failed payment is used up, cancel the subscription.
@@ -501,14 +502,16 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=stripe PIXELREEL_STOP=5 PIXELREEL_STRIPE_KEY=$(cat <file>) node scripts/flow-stand.mjs
    ```
 
-   Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused. Then stop, start
-   again, take the dearer plan, and close the account.
-5. **The live key**: a restricted one (`rk_live_`), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
+   Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused, and 4000 0000 0000 0341
+   is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
+   the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
+5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
    Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
    typed or shown (as above).
 6. **The webhook**: Workbench, Webhooks, Create an event destination, for your own account, with the payload **Snapshot** (not
    Thin), to `https://pixelreel.pro/account/stripe`, for `checkout.session.completed`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Its signing
+   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Any API version
+   of the same name as the till's own (`endive`, in `service/stripe.mjs`) will do: Stripe breaks nothing between them. Its signing
    secret (`whsec_`) goes in Secret Manager as `pixelreel-stripe-hook`.
 7. **Switch it on**, with the plans decided. The setting for the plans has commas in it, so the list is parted by `|`:
 
