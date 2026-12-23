@@ -14,6 +14,7 @@ import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, Mai
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
+import { Handover } from '../service/handover.mjs';
 import { EachDay, RateLimit, triesPerDay } from '../service/limits.mjs';
 import { SEARCH_CENTS } from '../service/daybook.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
@@ -757,6 +758,50 @@ describe('a web search in the day\'s money', () => {
     } finally {
       server.close();
       server.closeAllConnections();
+    }
+  });
+});
+
+describe('an account\'s reel, handed to the next copy as a release stops the one writing it', () => {
+  const BASE = 'https://reels.example', db = new MemoryDb(), mails = [];
+  const settings = doorSettings({ PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_REELS_PLAN_FREE: '3/day' });
+  const store = new DiskStore(join(tmp, 'handed-store'));
+  let write = async () => tea;
+  const copyOf = (writer) => {
+    const money = new Money({ stop: 5000, db, now: () => DAY });
+    const reels = new Reels({ store, record: fakeRecord, video: async () => {}, ended: (id) => money.end(id), now: () => DAY });
+    const door = new Door({ settings, db, money, reels, baseUrl: BASE, mail: async (message) => { mails.push(message); return { id: 'm' }; }, budget: new MailBudget({ db, now: () => DAY }),
+      robot: async () => ({ ok: true }), resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => DAY, log: () => {} });
+    const copy = { money, reels };
+    const handover = new Handover({ secret: 'the store\'s', url: BASE, fetch: (url, init) => fetch(url.replace(BASE, fresh.local), init) });
+    copy.server = createService({ reels, baseUrl: BASE, writer, trustProxy: true, door, money, handover, log: () => {} });
+    return copy;
+  };
+  const old = copyOf(() => new Promise(() => {})), fresh = copyOf((...given) => write(...given));
+  before(() => Promise.all([old, fresh].map((copy) => new Promise((ok) => copy.server.listen(0, '127.0.0.1', () => { copy.local = `http://127.0.0.1:${copy.server.address().port}`; ok(); })))));
+  after(() => { for (const { server } of [old, fresh]) { server.close(); server.closeAllConnections(); } });
+  const post = (path, body, cookie) => fetch(`${old.local}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-reel-check': 'token', 'x-forwarded-for': '203.0.113.9', ...(cookie ? { cookie } : {}) }, body: JSON.stringify({ check: 'token', ...body }) });
+
+  it('counts one of the account\'s, holds what it may cost once, and gives it back only if it cannot be written there', async () => {
+    await post('/account/email', { email: 'ada@example.org' });
+    const signed = await post('/account/in', { email: 'ada@example.org', number: /^(\d{6}) is your/.exec(mails.at(-1).subject)[1] });
+    const cookie = signed.headers.getSetCookie().map((line) => line.split(';')[0]).join('; ');
+    const made = async () => (await db.get(`accounts/${accountIdOf('ada@example.org')}`)).data.made?.count ?? 0;
+    const bad = { format: 'pixelreel/1', title: 'Broken', scenes: [] };
+    for (const [writes, state, count] of [[tea, 'ready', 1], [bad, 'failed', 1]]) {
+      let go;
+      const held = new Promise((ok) => { go = ok; });
+      write = async () => { await held; return writes; };
+      const { id } = await (await post('/try', { about: 'tea' }, cookie)).json();
+      assert.equal(await made(), count + (state === 'failed' ? 1 : 0));
+      assert.equal(await old.server.finish(20, 4000), 0);
+      assert.deepEqual([old.money.reels.has(id), fresh.money.reels.has(id)], [false, true], 'the copy that writes it holds what it may cost');
+      go();
+      await fresh.server.written();
+      await fresh.reels.idle();
+      const status = await fresh.reels.status(id);
+      assert.deepEqual([status.state, status.givenBack === true, await made()], [state, state === 'failed', count]);
+      assert.equal(fresh.money.holds.size, 0);
     }
   });
 });

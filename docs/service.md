@@ -90,7 +90,8 @@ npm run service
 
 It records a few reels side by side ([A rush of visitors](#a-rush-of-visitors)), and carries on
 with any waiting after a restart, 30 seconds after it starts, as a deploy wakes it while the copy
-before is still making them ([deploy.md](deploy.md)). Stopping it (Ctrl+C) finishes the jobs in hand first. To put it online, see [deploy.md](deploy.md).
+before is still making them ([deploy.md](deploy.md)). A reel still being written as a deploy stops that copy is
+handed to this one at once, and nobody waiting on it is told (`service/handover.mjs`). Stopping it (Ctrl+C) finishes the jobs in hand first. To put it online, see [deploy.md](deploy.md).
 
 **Peter is kept ready.** Starting Python and loading the voice model takes longer than
 speaking several lines, so the service does it once, as soon as it starts
@@ -2867,6 +2868,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `service/video-worker.mjs` | Draws one video, in a program of its own that gives way to everything else. |
 | `service/pacing.mjs` | Times a recorded reel's pictures to its voice. |
 | `service/ahead.mjs` | Says when a reel still being recorded can start playing without catching the recorder up. |
+| `service/handover.mjs` | A reel being written as a release stops the service, handed to the copy that takes over: signed, and never kept on the way. |
 | `service/voice.mjs` | Keeps the voice model loaded between reels, so a reel starts being spoken at once. |
 | `service/limits.mjs` | How big a reel may be, and how many each caller may make. |
 | `service/try.mjs`, `service/writer.mjs`, `service/docx.mjs` | Make it right here: what a visitor gives (words, a link, writing, a PDF, a Word document or a picture), and Claude asked to write it. Off by default. |

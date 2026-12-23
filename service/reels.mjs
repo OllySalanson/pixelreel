@@ -492,6 +492,8 @@ export class Reels {
     this.checks = new Map();  // and what the fact check says of each whose words are written: checkFacts()
     this.website = new Map(); // and, of each the website wrote, what its line in the log says of what came before its voice: sayChecks()
     this.made = new Set();    // the reels begun since this service started, which resume() leaves alone
+    this.landing = new Set(); // those written, whose scenes are being saved here this moment: too late to hand on (handOn())
+    this.handed = new Set();  // those handed on, as this copy stops, to the one that takes over: nothing is done to them here any more
     this.marked = new Map();  // the reels whose mark in MAKING is put, or being put, by this copy: as it is put (mark())
     this.waking = null;       // ends the wait before what a copy before left is picked up: wake()
     // the visitors' reels begun here and still being written, with who is to read each: each will want a voice, so they count
@@ -761,12 +763,14 @@ export class Reels {
   async took(id, leader) {
     const theirs = await this.status(leader), raw = theirs && !theirs.changed && ['queued', 'recording', 'ready'].includes(theirs.state) ? await this.file(leader, 'reel.json', theirs) : null;
     const mine = raw ? await this.status(id) : null;
-    if (mine?.state !== 'writing') return null;
+    if (mine?.state !== 'writing' || this.handed.has(id)) return null;
+    this.landing.add(id);
     await this.put(id, 'reel.json', raw);
     const changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), state: 'queued' };
     const noted = this.noted({ ...mine, ...changes }, JSON.parse(raw), { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
     const status = await this.update(id, changes);
     if (status) await this.book(id, noted);
+    this.landing.delete(id);
     return status;
   }
 
@@ -970,10 +974,11 @@ export class Reels {
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
     const status = await this.status(id);
-    if (status?.state !== 'writing') {
+    if (status?.state !== 'writing' || this.handed.has(id)) {
       this.writing.delete(id);
       return null;
     }
+    this.landing.add(id);
     // only a draft that will be read has its facts checked: one the checks send back costs no check (its pictures took a moment)
     this.checkFacts(id, formatted, { asked, place, given: from, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     this.notes.delete(id);
@@ -1000,8 +1005,31 @@ export class Reels {
     await this.save(written);
     await this.book(id, noted);
     this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
+    this.landing.delete(id);
     this.enqueue(this.voiceJob(written));
     return written;
+  }
+
+  /**
+   * As this copy stops (server.finish): lets go of reel `id`, still being written, for the copy that takes over to write (takeOn()).
+   * False where it is too late, as it is written and being saved. `back` has it be this copy's again, where nobody took it.
+   */
+  handOn(id, back = false) {
+    if (back) return this.handed.delete(id);
+    if (this.landing.has(id)) return false;
+    this.handed.add(id);
+    return true;
+  }
+
+  /** Takes on reel `id`, which the copy before was writing as it stopped (handOn()), to be written here from the start: its status, or null where it is not waiting for that. `beside` as in begin(). */
+  async takeOn(id, { reader, beside = null }) {
+    const status = await this.status(id);
+    if (status?.state !== 'writing' || this.made.has(id)) return null;
+    this.made.add(id);   // this copy's now, which resume() leaves alone
+    this.marked.set(id, Promise.resolve());   // its mark is there, put as it was begun: taken away once it is done
+    if (beside) this.beside.set(id, beside);
+    else this.writing.set(id, { reader, first: status.first === true });
+    return status;
   }
 
   /**
@@ -1137,6 +1165,7 @@ export class Reels {
     this.drafts.delete(id);
     this.checks.delete(id);
     this.website.delete(id);
+    if (this.handed.has(id)) return;
     if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
   }
 
