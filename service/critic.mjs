@@ -12,7 +12,7 @@ import { reelFromData } from '../src/format.js';
 import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
 import { PEOPLE } from '../src/library.js';
-import { CAST, SPOTS } from '../src/stage.js';
+import { CAST, SKY, SPOTS } from '../src/stage.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { centsOf } from './costs.mjs';
 import { drawScenes } from './frames.mjs';
@@ -25,8 +25,17 @@ import { DayCap } from './limits.mjs';
 /** The smallest a label is drawn at, and roughly how wide a letter of it is, in picture pixels. */
 const LABEL_SIZE = 10, LETTER = 0.48;
 const SPOT_GAP = SPOTS.left - SPOTS['far-left'];
-/** What a place draws in its sky of its own (src/stage.js, place): a reel's own moon takes the night's place, but nothing takes the sun's. */
-const SKY_HAS = { outside: 'sun' };
+/**
+ * The bank's places with a sun, a moon or the Earth painted in them, which cannot give way to a reel's own as the
+ * skies the player draws do (SKY in src/stage.js): the Earth beside outer space's own Earth makes two.
+ */
+export const PAINTED_IN = {
+  sun: ['above-the-clouds', 'campsite', 'desert-dunes', 'heaven', 'kerala-backwaters', 'mars-surface', 'nile-river', 'oil-field', 'open-ocean', 'pyramid-site', 'rio-street', 'savanna-plain', 'snowy-forest', 'tropical-beach', 'tundra', 'waterhole', 'wildflower-meadow'],
+  moon: ['dark-forest', 'haunted-mansion', 'night-beach', 'outer-space', 'rooftop', 'starry-night-sky'],
+  Earth: ['moon-surface', 'outer-space']
+};
+/** The pictures that are each of them. */
+const BODIES = { sun: SKY.sun.is, moon: SKY.moon.is, Earth: ['earth', 'world'] };
 
 /** The words of `cue` that Peter must say, in order, for its move to be timed to them. */
 const plainWords = (text) => spokenWords(text).map((w) => w.word);
@@ -111,9 +120,11 @@ export function freeChecks(raw, { widthOf = (text, size) => text.length * size *
       const room = Math.min(SPOT_GAP * 2 - 6, ...near.map((d) => d - 6));
       if (widthOf(th.label, LABEL_SIZE) > room) found.push(`${where}: the label "${th.label}" is too long to sit under "${th.id}" beside its neighbours; shorten it, or leave a spot between them`);
     }
-    // the places that draw something of their own: a second one of it puzzles (two suns, one on the grass)
+    // a place with a sun, a moon or the Earth painted in it: a second one of it puzzles
     for (const th of p.things) {
-      if (SKY_HAS[p.place] === th.is) found.push(`${where}: the place "${p.place}" has a ${th.is} in its sky already, so "${th.id}" makes two; choose a place without one (plain), or leave out "${th.id}"`);
+      const body = Object.keys(BODIES).find((one) => BODIES[one].includes(th.is) && PAINTED_IN[one].includes(p.place));
+      if (body) found.push(`${where}: the place "${p.place}" has ${body === 'Earth' ? 'the' : 'a'} ${body} in it already, so "${th.id}" makes two; choose a place without one (plain), or leave out "${th.id}"`);
+      if (p.place === 'outside' && SKY.sun.is.includes(th.is) && !th.up) found.push(`${where}: "${th.id}" is a sun stood on the grass; put it up in the sky ("up": true), or choose a place with no grass (plain)`);
     }
     // a thing up on the wall or in the air has its label close under it, where its rings run through it
     for (const m of p.moves) {

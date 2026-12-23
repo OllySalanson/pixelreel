@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { createBank, fill, placesFilled, STAND_IN } from '../service/bank.mjs';
-import { createCritic, freeChecks, mendedReel } from '../service/critic.mjs';
-import { PLACE_SIZE } from '../src/stage.js';
+import { createBank, fill, placesFilled, readPictures, STAND_IN } from '../service/bank.mjs';
+import { createCritic, freeChecks, mendedReel, PAINTED_IN } from '../service/critic.mjs';
+import { isPlaceDrawing, PLACE_SIZE } from '../src/stage.js';
 import { EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -54,22 +54,34 @@ describe('the free checks', () => {
     assert.ok(freeChecks(raw).some((f) => f.includes('too long to sit under')));
   });
 
-  it('find the faults that puzzled people in two live reels (bench/runs/puzzled): a second sun, and an alarm\'s rings through its label', async () => {
+  it('find the faults that puzzled people in two live reels (bench/runs/puzzled): a sun on the grass, and an alarm\'s rings through its label', async () => {
     const puzzled = (name) => JSON.parse(readFileSync(new URL(`../bench/runs/puzzled/${name}.json`, import.meta.url), 'utf8')).reel;
     const leap = freeChecks(puzzled('leap-years')), landlord = freeChecks(puzzled('landlord-safety'));
-    assert.ok(leap.some((f) => f.startsWith('scene 2: the place "outside" has a sun in its sky already')), leap.join(' | '));
+    assert.ok(leap.some((f) => f.startsWith('scene 2: "sun" is a sun stood on the grass')), leap.join(' | '));
     for (const id of ['alarm', 'co']) assert.ok(landlord.some((f) => f.startsWith(`scene 6: the rings of the pulse on "${id}" run through its label`)), landlord.join(' | '));
-    // on the ground, a thing's rings stop above its label, and where the sky has no sun, a sun is the only one
+    // on the ground, a thing's rings stop above its label, and a sun stands anywhere there is no grass
     const grounded = structuredClone(puzzled('landlord-safety'));
     for (const th of grounded.scenes[5].picture.things) delete th.up;
     assert.ok(!freeChecks(grounded).some((f) => f.includes('rings')));
     // and the critic is shown what they found, beside the frames
     const client = standIn([{ faults: [], pictures: [] }]);
     await createCritic({ client })(puzzled('leap-years'));
-    assert.match(client.asked[0].messages[0].content.at(-1).text, /The free checks found:\n- scene 2: the place "outside" has a sun in its sky already/);
+    assert.match(client.asked[0].messages[0].content.at(-1).text, /The free checks found:\n- scene 2: "sun" is a sun stood on the grass/);
     const plain = structuredClone(puzzled('leap-years'));
     plain.scenes[1].picture = { ...plain.scenes[1].picture, place: 'plain' };
-    assert.ok(!freeChecks(plain).some((f) => f.includes('in its sky')));
+    assert.ok(!freeChecks(plain).some((f) => f.includes('stood on the grass')));
+  });
+
+  it('find a second Earth, moon or sun beside the one a place from the bank has painted in it', () => {
+    const at = (place, ...is) => freeChecks({ scenes: [{ say: 'The Moon goes round.', picture: { type: 'stage', place, things: is.map((one, i) => ({ id: `t${i}`, is: one, spot: ['left', 'right'][i], up: true })), moves: [] } }] });
+    assert.deepEqual(at('outer-space', 'earth', 'moon').map((f) => f.slice(0, f.indexOf(';'))), [
+      'scene 1: the place "outer-space" has the Earth in it already, so "t0" makes two', 'scene 1: the place "outer-space" has a moon in it already, so "t1" makes two']);
+    assert.match(at('desert-dunes', 'sun')[0], /has a sun in it already, so "t0" makes two; choose a place without one \(plain\)/);
+    assert.match(at('rooftop', 'full-moon')[0], /has a moon in it already/);
+    // where the sky gives way, or has none, one of the reel's own is the only one
+    for (const place of ['outside', 'night', 'bedroom', 'plain', 'farmyard']) assert.deepEqual(at(place, 'sun', 'full-moon'), [], place);
+    const places = new Set(readPictures().filter((d) => isPlaceDrawing(d)).map((d) => d.name));
+    for (const place of Object.values(PAINTED_IN).flat()) assert.ok(places.has(place), `${place} is a place in the bank`);
   });
 
   it('find a label that says how a thing is when nothing shows it: the "Wet stone" read as a whetstone (bench/runs/puzzled)', async () => {
