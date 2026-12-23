@@ -1,8 +1,9 @@
 // How a stage whose moves are those there were on 22 Dec 2026 is drawn, each picture in a few
-// letters: test/stage.test.js holds it to test/fixtures/stage-drawn.json, made that day, before
-// fight, change, eat, pour and orbit went in, so that a reel written before a new move plays
-// exactly as it did. Meant to draw an old move another way? Remake the fixture, and say so in the
-// pull request: node test/drawn.js > test/fixtures/stage-drawn.json
+// letters: test/deeds.test.js holds it to test/fixtures/stage-drawn.json as it moves, and to
+// test/fixtures/stage-still.json as a player that holds its pictures still draws it, so that a
+// reel written before a new move plays exactly as it did. Meant to draw an old move another way?
+// Remake them, and say so in the pull request: node test/drawn.js > test/fixtures/stage-drawn.json
+// and node test/drawn.js still > test/fixtures/stage-still.json
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createKit } from '../src/kit.js';
@@ -49,4 +50,4 @@ export function stagesDrawn({ still = false } = {}) {
   }));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(stagesDrawn(), null, 1));
+if (process.argv[1] === fileURLToPath(import.meta.url)) console.log(JSON.stringify(stagesDrawn({ still: process.argv[2] === 'still' }), null, 1));

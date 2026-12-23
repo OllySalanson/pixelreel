@@ -126,7 +126,7 @@ describe('two things joined', () => {
   });
 
   it('hang behind what stands between them, and never lower than the ground', () => {
-    const p = scene(join('rope'), [...pair('big', 'tall'), { id: 'c', is: 'other', spot: 'middle' }]), got = at(p, 4), rope = got.rects.map((r, i) => ({ ...r, i })).filter((r) => r.c === LINES.rope.colours[0][0]), box = got.of(THREE);
+    const p = scene([...join('rope'), { do: 'mark', on: 'c', with: 'star', at: 1 }], [...pair('big', 'tall'), { id: 'c', is: 'other', spot: 'middle' }]), got = at(p, 4), rope = got.rects.map((r, i) => ({ ...r, i })).filter((r) => r.c === LINES.rope.colours[0][0]), box = got.of(THREE);
     assert.ok(rope.length > 20 && rope.every((r) => r.y + r.h < GROUND));
     assert.ok(rope.filter((r) => r.x > box.left && r.x < box.right).every((r) => r.i < box.first));
   });

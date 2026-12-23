@@ -964,8 +964,8 @@ function restsAt(p, times, i) {
   if (!GOES_ON.has(m.do) && !(m.again && AGAIN.has(m.do))) return Infinity;
   return Math.max(SEEN, Math.min(Infinity, ...times.filter((at) => at > times[i])) - times[i]);
 }
-/** How far what is not being spoken of steps back, 0 to 1; how long it takes to, in seconds; how long after the move it comes forward again, and how slowly; and how close together moves are that are spoken of together. */
-const BACK = { far: 0.45, takes: 0.4, lasts: 3, returns: 0.8, steps: 6, together: 1 };
+/** How far what is not being spoken of steps back, 0 to 1; how long it takes to, in seconds; how long after the move it comes forward again, so slowly that nobody is made to look; and how close together moves are that are spoken of together. */
+const BACK = { far: 0.45, takes: 0.4, lasts: 3, returns: 2.5, steps: 12, together: 1 };
 /**
  * Sets how far each thing has stepped `back` at time t: its colours go towards the place's (px.toned), so whoever watches is led to
  * what is being spoken of, which is what the last moves to begin are about, and then it all comes forward again. It can be seen

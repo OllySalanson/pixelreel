@@ -2,6 +2,7 @@
 // after another, a move that goes on rests once something else happens, and what is not being spoken of steps back.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { reelFromData } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { drawPicture, pictureProblems } from '../src/pictures.js';
 import { arrivals, GROUND } from '../src/stage.js';
@@ -46,6 +47,17 @@ describe('who stood there a moment ago', () => {
   });
 });
 
+describe('what the title is drawn over', () => {
+  it('is how the scene after it opens: nobody in bed there gets up to go to bed again', () => {
+    const things = [{ id: 'you', is: 'person', spot: 'left', label: 'You' }, { id: 'bed', is: 'bed', spot: 'middle' }, { id: 'clock', is: 'clock', spot: 'right' }];
+    const night = { type: 'stage', place: 'bedroom', things, moves: [{ do: 'put', what: 'you', on: 'bed', at: 0.5 }, { do: 'mark', on: 'clock', with: 'star', at: 3 }] };
+    const scenes = [{ type: 'title', text: 'NIGHT' }, night].map((picture, i) => ({ title: `S${i}`, say: 'You sleep.', caption: 'Sleep.', picture }));
+    const { draw } = reelFromData({ format: 'pixelreel/1', title: 'Night', scenes }).scenes[1];
+    const seen = [0, 0.6, 1, 2.5].map((t) => { const g = fakeContext(); draw(t, createKit(g)); return JSON.stringify(g.rects); });
+    assert.equal(new Set(seen).size, 1, 'nothing moves until something new is said');
+  });
+});
+
 describe('what is new to a stage', () => {
   it('lands one thing after another, and in time for the first move it is in', () => {
     const down = (p, t) => [ONE, TWO, THREE].filter((colour) => landed(at(p, t).of(colour))).length;
@@ -86,12 +98,15 @@ describe('what is not being spoken of', () => {
     assert.equal(whole(at(p, 1.9)), '111', 'all of them, before anything is said of one');
     assert.equal(whole(at(p, 3)), '010');
     assert.deepEqual(new Set(at(p, 3).words), new Set(['First', 'Second', 'Third']));
-    assert.equal(whole(at(p, 7)), '111');
+    assert.equal(whole(at(p, 8)), '111');
+    // so slowly that it is no new thing to look at: no colour goes far in a tenth of a second
+    const reds = (t) => { const g = fakeContext(); drawPicture(p, t, createKit(g), drawn); return g.rects.map((r) => (/^#[0-9a-f]{6}$/i.test(r.c) ? parseInt(r.c.slice(1, 3), 16) : 0)); };
+    for (let t = 5; t < 8; t += 0.1) { const next = reds(t + 0.1); assert.ok(reds(t).every((red, i) => Math.abs(red - next[i]) <= 12), `at ${t.toFixed(1)}`); }
   });
 
   it('is only ever quieter, never gone or seen through: as much is painted, in colours between its own and the place\'s', () => {
     const count = (t) => { const g = fakeContext(); drawPicture(p, t, createKit(g), drawn); return { n: g.rects.length, alpha: g.globalAlpha }; };
-    const before = count(6.99), after = count(4);
+    const before = count(8), after = count(4);
     assert.deepEqual(after, before);
   });
 
