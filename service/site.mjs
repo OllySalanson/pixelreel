@@ -1025,7 +1025,7 @@ export function peekHtml(name) {
   const { scene } = EXAMPLES.find((reel) => reel.name === name), title = reelTitle(name), kind = 'An example';
   return `<div class="hero-peek">
       <button class="poster" type="button" data-reel="${name}" aria-label="${escapeHtml(posterName(title, kind, 'About a minute'))}">
-        <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-whole data-hover width="960" height="540" aria-hidden="true"></canvas>
+        <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-whole data-trailer data-hover width="960" height="540" aria-hidden="true"></canvas>
         <span class="poster-title">${escapeHtml(title)}</span>
         <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
       </button>
