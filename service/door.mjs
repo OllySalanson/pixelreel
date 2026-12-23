@@ -17,6 +17,7 @@ import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
 import { connectionOf } from './limits.mjs';
+import { AccountReels, REELS_BYTES } from './mine.mjs';
 import { HOLD } from './money.mjs';
 import { createRobotCheck, isTestSecret, isTestSiteKey } from './robot.mjs';
 import { counterOf, DAY, dayStart } from './tally.mjs';
@@ -143,7 +144,8 @@ export class Door {
     Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
     this.origin = new URL(baseUrl).origin;
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
-    this.accounts = new Accounts({ db, now });
+    this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
+    this.accounts = new Accounts({ db, lists: this.lists, now });
     this.till = till?.(this.accounts) ?? null;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
@@ -337,6 +339,20 @@ export class Door {
     }
   }
 
+  /**
+   * The reels kept with an account (AccountReels, mine.mjs; site/js/together.js on its devices): GET /account/reels, and POST
+   * with what a device knows that the account does not, { reels, gone }. Each answers with the list as it then is.
+   */
+  async #reels(req, res) {
+    if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+    const account = await this.who(req);
+    if (!account) { req.resume(); json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }); return; }
+    if (req.method === 'GET') { json(res, 200, await this.lists.of(account.id)); return; }
+    const given = await this.body(req, REELS_BYTES);
+    if (!given || typeof given !== 'object') { json(res, 400, { error: DOOR_LOST_SAYS }); return; }
+    json(res, 200, await this.lists.add(account.id, given));
+  }
+
   /** A POST from the website's own page, as /try takes one: true if it is. */
   own(req) {
     return req.headers.origin === this.origin && (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin');
@@ -403,6 +419,7 @@ export class Door {
   async #route(req, res, path, caller) {
     if (this.till && (await this.till.handle(req, res, path, { door: this, place: whereOf(req.headers).place, json }))) return;
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
+    if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       json(res, 200, account
@@ -433,6 +450,7 @@ export class Door {
       if (account && path === '/account/close') {
         await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
+        await this.lists.forget(account.id);
         await this.accounts.close(account.id);
         this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);

@@ -1,7 +1,7 @@
 // Your reels: the reels someone has made or opened on this website, listed on their own
 // device, the latest first, so that they can find them again, call them what they like, and
 // delete the ones they made for good (or take one they were sent off the list). The list is
-// kept in the browser and never sent anywhere. A reel they made has the key the service gave
+// kept in the browser and never sent anywhere, but to the account of somebody who signs in (together.js). A reel they made has the key the service gave
 // when it was begun, which is what lets its maker, and nobody else, delete it.
 // The top half touches no page, so Node can test it.
 import { forgetReel, reelPoster } from './kept.js';
@@ -23,7 +23,7 @@ export const MOST = 30;
  * its key, the only way to delete it, is kept nowhere else, and the thirty-first once pushed the first off with no word
  * said (free to paying, 23 Dec 2026).
  */
-function trim(reels) {
+export function trimMine(reels) {
   let sent = 0;
   return reels.filter((reel) => reel.key || ++sent <= MOST);
 }
@@ -50,8 +50,8 @@ export const foundWords = (found) => (found === 0 ? 'None of your reels is calle
 const isId = (id) => typeof id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(id);
 const words = (value, most) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, most) : '');
 
-/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen }. `seen` is when it was last opened. */
-function tidy(reel) {
+/** One reel of the list, tidied, or null if it is not one: { id, title, name, key, made, seen }. `seen` is when it was last opened, and `named`, for one its maker has named, when they last did. */
+export function tidyMine(reel) {
   if (!reel || !isId(reel.id)) return null;
   return {
     id: reel.id,
@@ -59,7 +59,8 @@ function tidy(reel) {
     name: words(reel.name, 80),   // what its maker calls it, if they have named it
     key: typeof reel.key === 'string' ? reel.key.slice(0, 200) : '',
     made: Number.isFinite(reel.made) ? reel.made : 0,
-    seen: Number.isFinite(reel.seen) ? reel.seen : 0
+    seen: Number.isFinite(reel.seen) ? reel.seen : 0,
+    ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {})
   };
 }
 
@@ -71,16 +72,23 @@ export function readMine(storage) {
   let kept;
   try { kept = JSON.parse(storage.getItem(MINE) ?? '[]'); } catch { kept = []; }
   const seen = new Set();
-  const reels = (Array.isArray(kept) ? kept : []).map(tidy)
+  const reels = (Array.isArray(kept) ? kept : []).map(tidyMine)
     .filter((reel) => reel && !seen.has(reel.id) && seen.add(reel.id))
     .sort((a, b) => Math.max(b.made, b.seen) - Math.max(a.made, a.seen));
-  return trim(reels);
+  return trimMine(reels);
 }
 
+/** What the page hears as the list on this device changes, whatever changed it: an account signed in to is told (together.js). */
+export const MINE_KEPT = 'pixelreel-mine-kept';
+
+/** What the page hears when somebody's account has brought reels to the list here, or taken some off it, or they went as it was signed out of. */
+export const MINE_TOGETHER = 'pixelreel-mine-together';
+
 /** Keeps `reels` as the list. Says whether it could. */
-function writeMine(storage, reels) {
+export function writeMine(storage, reels) {
   try {
-    storage.setItem(MINE, JSON.stringify(trim(reels)));
+    storage.setItem(MINE, JSON.stringify(trimMine(reels)));
+    globalThis.document?.dispatchEvent?.(new Event(MINE_KEPT));
     return true;
   } catch {
     return false;   // private browsing, or no room: the reel is still made, just not listed
@@ -89,11 +97,11 @@ function writeMine(storage, reels) {
 
 /** Adds a reel that has just been begun to the top of the list: { id, title, key }. Gives back the list. */
 export function rememberMine(storage, reel, now = Date.now()) {
-  const added = tidy({ ...reel, made: now });
+  const added = tidyMine({ ...reel, made: now });
   if (!added) return readMine(storage, now);
   const reels = [added, ...readMine(storage, now).filter((each) => each.id !== added.id)];
   writeMine(storage, reels);
-  return trim(reels);
+  return trimMine(reels);
 }
 
 /**
@@ -104,7 +112,7 @@ export function rememberMine(storage, reel, now = Date.now()) {
 export function updateMine(storage, id, changes, now = Date.now()) {
   const reels = readMine(storage, now), at = reels.findIndex((reel) => reel.id === id);
   if (at < 0) return reels;
-  const changed = tidy({ ...reels[at], ...changes });
+  const changed = tidyMine({ ...reels[at], ...changes, ...(typeof changes.name === 'string' && changes.name !== reels[at].name ? { named: now } : {}) });
   // nothing is written when nothing has changed: a page that is waiting asks every two seconds
   if (JSON.stringify(changed) !== JSON.stringify(reels[at])) { reels[at] = changed; writeMine(storage, reels); }
   return reels;
@@ -117,7 +125,7 @@ export function updateMine(storage, id, changes, now = Date.now()) {
  */
 export function openedMine(storage, reel, now = Date.now()) {
   const reels = readMine(storage, now), at = reels.findIndex((each) => each.id === reel.id);
-  const opened = tidy(at < 0 ? { ...reel, key: '', made: 0, seen: now } : { ...reels[at], ...(reel.title ? { title: reel.title } : {}), seen: now });
+  const opened = tidyMine(at < 0 ? { ...reel, key: '', made: 0, seen: now } : { ...reels[at], ...(reel.title ? { title: reel.title } : {}), seen: now });
   if (!opened) return reels;
   writeMine(storage, [opened, ...reels.filter((each) => each.id !== opened.id)]);
   return readMine(storage, now);
@@ -136,10 +144,40 @@ export function takeKey(storage, reel, hash, now = Date.now()) {
   return rememberMine(storage, { ...reel, key }, now).some((each) => each.id === reel.id && each.key === key.slice(0, 200));
 }
 
+/**
+ * Where a device that somebody has signed in on keeps what it knows of the list kept with their account (together.js, which
+ * keeps the two the same): { of, ids, gone, at }, a mark for whose it is, the reels it has, those taken off here since, and when
+ * it was last asked. None of it is there for a visitor without an account.
+ */
+export const MINE_WITH = 'pixelreel-mine-with';
+
+/** What the device keeps of it, or nothing known. */
+export function readWith(storage) {
+  let kept = null;
+  try { kept = JSON.parse(storage.getItem(MINE_WITH) ?? 'null'); } catch { /* as if nothing were kept */ }
+  const list = (value) => (Array.isArray(value) ? value : []);
+  return { of: typeof kept?.of === 'string' ? kept.of : '', ids: list(kept?.ids).filter(isId), gone: tidyGone(kept?.gone), at: Number.isFinite(kept?.at) ? kept.at : 0 };
+}
+
+/** Which reels were taken off a list, and when, tidied: [{ id, at }]. */
+export const tidyGone = (gone) => (Array.isArray(gone) ? gone : []).filter((one) => isId(one?.id) && Number.isFinite(one.at)).map(({ id, at }) => ({ id, at }));
+
+/** Notes that `reel` was taken off here, for the account that has it to be told: never earlier than it was last opened, by a clock that is ahead of this one. */
+function goneMine(storage, reel, now) {
+  const kept = readWith(storage);
+  if (!kept.ids.includes(reel.id)) return;
+  try {
+    storage.setItem(MINE_WITH, JSON.stringify({ ...kept, ids: kept.ids.filter((id) => id !== reel.id), gone: [...kept.gone, { id: reel.id, at: Math.max(now, reel.made, reel.seen) }] }));
+  } catch { /* it comes back from the account, to be taken off again */ }
+}
+
 /** Takes a reel off the list. Gives back the list. */
 export function forgetMine(storage, id, now = Date.now()) {
   const before = readMine(storage, now), reels = before.filter((reel) => reel.id !== id);
-  if (reels.length !== before.length) writeMine(storage, reels);
+  if (reels.length !== before.length) {
+    writeMine(storage, reels);
+    goneMine(storage, before.find((reel) => reel.id === id), now);
+  }
   return reels;
 }
 
@@ -328,6 +366,7 @@ export function startMineHere() {
   addEventListener('storage', (e) => { if (elsewhere(e)) draw(); });
   // signed in or out: the newest goes beside the box, or back among the rest
   addEventListener('pixelreel-account', draw);
+  addEventListener(MINE_TOGETHER, () => { draw(); tidy(); names(); });
 }
 
 /**
@@ -552,7 +591,9 @@ export function startMine() {
   draw();
   // reels whose page was left before Claude named them, from what the service said of them for their pictures
   const asked = (url) => playOf(url.split('/')[2]).then((play) => ({ ok: Boolean(play), json: async () => play }));
-  freshTitles(storage, { get: asked }).then((changed) => { if (changed) redraw(); });
+  const names = () => freshTitles(storage, { get: asked }).then((changed) => { if (changed) redraw(); });
+  names();
+  addEventListener(MINE_TOGETHER, () => { redraw(); names(); });
   // coming back to this page with Back finds the reel just made in the list, and asks afresh how each one is
   addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); looked.clear(); tell(null, ''); draw(); } });
   // a reel made, renamed or taken off in another tab is in the list as soon as it is (elsewhere)

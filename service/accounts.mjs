@@ -128,8 +128,9 @@ const madeBy = (a, b, both = false) => (!a?.period || !b?.period || a.period !==
  * the company was told; or `{ to }`, once they have typed a number sent to an address, the account that address has (prove).
  */
 export class Accounts {
-  constructor({ db, now = () => Date.now() }) {
-    Object.assign(this, { db, now });
+  /** `lists` is what else is kept with an account and goes with it into another (AccountReels, mine.mjs): { copy(from, to), forget(id) }. */
+  constructor({ db, lists = null, now = () => Date.now() }) {
+    Object.assign(this, { db, lists, now });
   }
 
   /** The account with id `id`, as { id, ...it }, or null (none, closed, or only the way to another). */
@@ -199,16 +200,18 @@ export class Accounts {
   /**
    * The person a company knows by `id` (wayIdOf) has proved that `email` (emailOf) is theirs: signs them in to the account that
    * address has, made if there is none, and that company's button opens it from now on. An account of their own until now
-   * (`unchecked`) goes into it: the reels it made are counted there too, and every browser signed in to it is signed out.
+   * (`unchecked`) goes into it: the reels it made are counted there too, and listed there, and every browser signed in to it is signed out.
    */
   async prove(id, email, company, { news = false } = {}) {
     const account = await this.signIn(email, company, { news });
     for (let tries = 0; tries < 6; tries++) {
       const found = await this.db.get(`accounts/${id}`), was = found?.data, own = was && !was.closed && !was.to ? was : null;
       if (was?.to === account.id) return account;
+      if (own) await this.lists?.copy(id, account.id);   // before it stops being an account, so that stopped here nothing is lost
       const way = { to: account.id, outs: (was?.outs ?? 0) + (own ? 1 : 0) };
       if (!(await (found ? this.db.put(`accounts/${id}`, way, { version: found.version }) : this.db.create(`accounts/${id}`, way)))) continue;
       if (!own) return account;
+      await this.lists?.forget(id);
       await this.#change(account.id, (now) => ({ ...now, made: madeBy(now.made, own.made, true), joined: own.joined < now.joined ? own.joined : now.joined, ...(own.news && !now.news ? { news: own.news } : {}) }));
       return this.find(account.id);
     }
