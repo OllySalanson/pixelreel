@@ -588,12 +588,14 @@ html.reel-filling { overflow: hidden; }
 /* the words changed by whoever made it (line.js): a dotted line under them says they can be pressed, and the pencil's key says
    so in words. The box stands in the words' place, on paper, with its two keys where the player's own were */
 .reel.can-change:not(.is-full) .reel-words > p.on { text-decoration: underline dotted var(--mist) 2px; text-underline-offset: 0.3em; cursor: text; }
-.reel-change-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.5rem; }
+/* it lies over the room under the words, and is no taller for a mouse than its words are, so that Send it and what is beside it stay on the first screen of a laptop, 1280 x 720, and of a short phone */
+.reel-change-row { --under: 1.1rem; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: calc(var(--under) * -1); }
+@media (hover: hover) and (pointer: fine) { :is(.reel-change, .reel-putback) { --tall: 2rem; } }
 .reel-change-row.is-off { visibility: hidden; }
 .reel.is-full .reel-change-row { display: none; }
-.reel-change-says { flex: 1 0 100%; text-wrap: balance; font-size: 1.0625rem; line-height: 1.4; font-weight: 700; color: var(--gold); }
+.reel-change-says { flex: 1 0 100%; margin-bottom: var(--under); text-wrap: balance; font-size: 1.0625rem; line-height: 1.4; font-weight: 700; color: var(--gold); }
 .reel-change-says:empty { display: none; }
-.reel-change, .reel-putback { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0; font: 700 1.0625rem/1.2 var(--font); color: var(--mist); background: none; border: 0; cursor: pointer; }
+.reel-change, .reel-putback { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tall, 2.75rem); padding: 0.25rem 0; font: 700 1.0625rem/1.2 var(--font); color: var(--mist); background: none; border: 0; cursor: pointer; }
 .reel-pencil { width: 1.25rem; height: 1.25rem; flex: none; fill: var(--gold); shape-rendering: crispEdges; }
 .reel.is-changing .reel-change-row, .reel.is-changing .reel-keys, .reel.is-changing .reel-words { display: none; }
 .watch-in.is-typing > .watch-foot > .row { visibility: hidden; }   /* Send it, Save to Your reels: gone, their room kept, until the line is changed or left */
@@ -2174,6 +2176,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .tile { flex: none; width: 4rem; height: 4rem; margin: var(--u); }
   .tile .px { width: 3rem; height: auto; }
   .reel-cap { padding: 0.7rem 0.9rem 0.8rem; }
+  .reel-change-row { --under: 0.8rem; }
   .reel-title { font-size: 1.75rem; }
   .reel-time { font-size: 1.25rem; }
   .reel-words { font-size: 1.1875rem; }
