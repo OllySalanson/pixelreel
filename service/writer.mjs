@@ -11,7 +11,7 @@ import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
 import { fewWords, isLink, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
-import { cents4, centsOf } from './costs.mjs';
+import { brokenOffCents, cents4, centsOf } from './costs.mjs';
 import { TOPICS, topicOf } from './daybook.mjs';
 import { DEEPER, padding, spokenWords, thinness } from './depth.mjs';
 import { readRepo, repoOf, repoText } from './github.mjs';
@@ -649,14 +649,15 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       let timer, whole = 0, late = null;
       const within = (ms, what) => {
         clearTimeout(timer);
-        timer = setTimeout(() => { late = { what, ms, whole }; stop.abort(); }, ms);
+        timer = setTimeout(() => { late = { what, ms }; stop.abort(); }, ms);
       };
       within(firstWithin, 'first scene');
       // stopped is stopped, even by a client that does not end its reply when told to
       const stopped = new Promise((_ok, fail) => { stop.signal.addEventListener('abort', () => fail(stop.signal.reason), { once: true }); });
       stopped.catch(() => {});
       // (a client that throws at once fails as one that fails later does: its timer is let go of below)
-      const reply = new Promise((ok) => { ok(client.beta.messages.stream({
+      let live = null;   // the reply so far, by the client's own count
+      const reply = new Promise((ok) => { live = client.beta.messages.stream({
         model,
         max_tokens: 16000,
         // a request Claude declines on safety grounds is offered to a fallback model before it is given up on
@@ -668,7 +669,8 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         system: keptToHand(system),
         ...(offered.length ? { tools: offered } : {}),
         messages
-      }, { signal: stop.signal }).on('text', (_more, text) => {
+      }, { signal: stop.signal });
+      ok(live.on('text', (_more, text) => {
         const so = writtenSoFar(text), news = `${so.scenes} ${so.done.length} ${so.title}`;
         // each whole scene starts the wait for the next afresh
         if (so.done.length !== whole) { whole = so.done.length; within(gapWithin, 'new scene'); }
@@ -676,10 +678,16 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       }).finalMessage()); });
       reply.catch(() => {});   // one that fails after it was stopped
       return Promise.race([reply, stopped]).catch((err) => {
-        if (!late) throw err;
-        log(`try: ${model} sent no ${late.what} in ${late.ms / 1000} s, so the reel is given up`);
-        // the visitor's reel is given back either way: before its first scene nothing was written to pay for, after it something may have been
-        throw new TryError('Claude could not be reached. Try again in a minute.', late.whole ? { ours: true } : { free: true });
+        // one that broke off is paid for as far as it got (launch day F1, 23 Dec 2026), and so are its searches
+        const cents = brokenOffCents(live?.currentMessage, model);
+        if (cents > 0) onCost(cents);
+        made += (live?.currentMessage?.content ?? []).filter((block) => block.type === 'server_tool_use' && block.name === 'web_search').length;
+        // cut off as it was written, which the client says with an error of no kind of its own: no more the visitor's doing than one that goes quiet
+        const cut = !late && live?.currentMessage && err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError);
+        if (!late && !cut) throw err;
+        log(late ? `try: ${model} sent no ${late.what} in ${late.ms / 1000} s, so the reel is given up` : `try: ${model}'s reply was cut off (${err.message}), so the reel is given up`);
+        // the visitor's reel is given back either way: before its first scene little was written to pay for, after it something was, so the day keeps it
+        throw new TryError('Claude could not be reached. Try again in a minute.', whole ? { ours: true } : { free: true });
       }).finally(() => {
         clearTimeout(timer);
         signal?.removeEventListener('abort', onStop);

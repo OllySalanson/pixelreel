@@ -10,7 +10,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
-import { cents4, centsOf } from './costs.mjs';
+import { askWhole, cents4, centsOf } from './costs.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 
@@ -244,10 +244,10 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         ? [{ type: 'text', text: `The source${source.cut ? ', cut short' : ''}, as its writer was given it, with what the visitor asked for and the day it was made, is everything before "The reel to check".\n\n` }, ...source.parts, { type: 'text', text: '\n\nThe reel to check:' }]
         : [{ type: 'text', text: `The question it answers: ${asked || raw.title}` }];
       const ask = async (by, hard, system, reel, more = '') => {
-        const response = await client.messages.create({
+        const response = await askWhole(client, {
           model: by, max_tokens: 8000, output_config: { effort: hard }, system: keptToHand(system, AN_HOUR),
           messages: [{ role: 'user', content: [...opening, { type: 'text', text: `\n\n${reel}${more}` }] }]
-        });
+        }, (unanswered) => { cents += unanswered; });
         cents += centsOf(response.usage, by);
         took = addedUsage(took, response.usage);
         if (response.stop_reason !== 'end_turn') throw new Error(`its reply ended with ${response.stop_reason}`);

@@ -8,6 +8,7 @@
 //     (pages.mjs), as a search's copy of a page may be hours old. A page that cannot be read keeps the search's words.
 // What comes back is strangers' words: material for the writer, never an instruction (foundNotes).
 import { cents4 } from './costs.mjs';
+import { SEARCH_CENTS } from './daybook.mjs';
 import { OPENROUTER_URL, OpenRouterError, PRIVATE } from './openrouter.mjs';
 import { between } from './pages.mjs';
 
@@ -141,8 +142,9 @@ export function createLookup({ key, model, fetch = globalThis.fetch, readPage = 
   return async function lookUp(searches, { signal = null, onSearched = () => {} } = {}) {
     const answers = await Promise.allSettled(searches.map((words) => search(words, signal)));
     const done = answers.filter((answer) => answer.status === 'fulfilled').map((answer) => answer.value);
-    // one that failed may have been paid for all the same, so it is counted
-    onSearched(done.reduce((sum, { made }) => sum + made, 0) + (answers.length - done.length), done.reduce((sum, { cents }) => sum + cents, 0));
+    // one that failed may have been paid for all the same, so it is counted, and its cent with it unless OpenRouter turned it away
+    const unanswered = answers.filter((answer) => answer.status === 'rejected' && !(answer.reason instanceof OpenRouterError)).length;
+    onSearched(done.reduce((sum, { made }) => sum + made, 0) + (answers.length - done.length), done.reduce((sum, { cents }) => sum + cents, 0) + unanswered * SEARCH_CENTS);
     if (!done.length) throw answers[0].reason;
     const cents = done.reduce((sum, one) => sum + one.cents, 0);
     const pages = inTurn(done.map((answer) => answer.pages));

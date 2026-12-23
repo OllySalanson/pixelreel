@@ -2159,6 +2159,9 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    means the same: past it, a kept reel is given in the voice it has), and past it they are asked to sign in; and
    `PIXELREEL_STOP`, pounds a day that nothing passes (past it the box says the day's reels are made; kept reels still
    play), with the owner emailed at three quarters and at the stop.
+   What is paid for is counted however a reel ends: a writer's reply that breaks off part of the way, a search or a
+   question given up on unanswered, and the lines Speechify read before it failed, each as near as can be worked out and
+   sooner over than under (`brokenOffCents` and `unansweredCents` in `service/costs.mjs`).
    Each new reel holds the most it could cost while it is made, so reels made at once cannot pass the stop between
    them (`HOLD`): a website reel asked in words 12p, one made from anything given to read, or a careful paper, 30p
    (`websiteHold`), and a connector reel or a kept reel read afresh, whose words are known before it begins, what
