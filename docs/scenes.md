@@ -111,7 +111,8 @@ plain data, so a script or an AI agent can write a whole reel of them. A kit hel
 `px.picture(spec, t)`, draws one inside your own `draw` too.
 
 **title**: a big title dropping in over a night sky, with a line typed underneath. The one a reel opens on is drawn over the
-reel's own first place instead, with who and what stands there, so a reel and its link show what it is about.
+reel's own first place instead, with who and what stands there, so a reel and its link show what it is about. They come on
+one after another and the place goes slowly by behind them, so it never looks stuck; it holds still for whoever asks for less motion.
 
 ```js
 picture: { type: 'title', text: 'TEA', sub: 'From the bush to the cup' }

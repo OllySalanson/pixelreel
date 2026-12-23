@@ -46,7 +46,7 @@ export class AccountError extends Error {}
  * What follows EMAIL_SAYS.fromHere and .full, where no email will be sent today: to Google's button, only where there is one
  * (launch hunt F8, 23 Dec 2026: the 101st to sign up on a day was sent to a button that was not there), else to the next day.
  */
-export const noMoreToday = (said, google) => `${said} ${google ? 'Continue with Google.' : 'Come back tomorrow.'}`;
+export const noMoreToday = (said, company) => `${said} ${company ? `Continue with ${company}.` : 'Come back tomorrow.'}`;
 
 /** What the box says when an address cannot be used: one label each (door.js shows them). */
 export const EMAIL_SAYS = {
@@ -174,19 +174,25 @@ export class Accounts {
    * Signs in somebody a company has named (a way's finish(), ways.mjs): { account }, or { ask: { id, address, to } } where they
    * must first type a number sent to an address: `to`, which has an account already, whose id is `address`, so nobody walks
    * into it by writing that address in a profile; or, where the company gave none to use, '' and '', for one they are to type.
-   * prove(id, ...) then signs them in, and from then on the company's button is enough.
+   * prove(id, ...) then signs them in, and from then on the company's button is enough. An account is made only where `room()`
+   * says there is room for one more: { full: true } where there is not.
    */
-  async signInBy({ company, sub, email: given, checked, news = false }) {
+  async signInBy({ company, sub, email: given, checked, news = false }, room = () => true) {
     const id = wayIdOf(company, sub), way = (await this.db.get(`accounts/${id}`))?.data ?? null, own = way && !way.closed && !way.to ? way : null;
     const there = way?.to ? await this.find(way.to) : null;
     if (there) return { account: await this.#enter(there.id, { email: there.email, via: company, news }) };
-    if (checked) return { account: own ? await this.prove(id, emailOf(given), company, { news }) : await this.signIn(emailOf(given), company, { news }) };
+    if (checked) {
+      const email = emailOf(given);
+      if (own) return { account: await this.prove(id, email, company, { news }) };
+      return (await this.find(accountIdOf(email.key))) || room() ? { account: await this.signIn(email, company, { news }) } : { full: true };
+    }
     if (own) return { account: await this.#enter(id, { email: own.email, via: company, news }) };
     let email = null;
     try { email = emailOf(given); } catch { /* none, or not one to write to */ }
     if (!email) return { ask: { id, address: '', to: '' } };
     const address = accountIdOf(email.key), has = (await this.db.get(`accounts/${address}`))?.data;
     if (has && !has.closed) return { ask: { id, address, to: email.to } };
+    if (!room()) return { full: true };
     return { account: await this.#enter(id, { email: email.to, via: company, news, unchecked: true, made: has?.made }) };
   }
 

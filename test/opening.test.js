@@ -43,6 +43,41 @@ describe('what a reel opens on', () => {
     assert.equal(showOf('spring', raw, null).opening.over.place, 'street', 'and the player stands Play under where they end');
   });
 
+  it('never stands still for long while its line is said, and holds still for whoever asks for less motion', () => {
+    // a mum on a phone took it for stuck: 4 to 6 seconds of nothing in ten reels of twelve (23 Dec 2026)
+    const alone = reelOf({ ...street, place: 'home', things: [{ id: 'cup', is: 'mug', spot: 'middle' }], moves: [{ do: 'pulse', on: 'cup' }] });
+    const crowd = reelOf({ ...street, place: 'home', things: [{ id: 'mum', is: 'woman', spot: 'left' }, { id: 'cup', is: 'mug', spot: 'middle' }, { id: 'lad', is: 'boy', spot: 'right' }], moves: [{ do: 'pulse', on: 'cup' }] });
+    for (const raw of [alone, crowd]) {
+      const all = (t) => { const g = drawn(raw, t); return JSON.stringify([g.rects, g.texts, g.transforms]); };
+      let since = 0, longest = 0;
+      for (let t = 0.1; t < 8; t += 0.1) { if (all(t) !== all(t - 0.1)) since = t; longest = Math.max(longest, t - since); }
+      assert.ok(longest < 2, `nothing moves for ${longest.toFixed(1)} seconds`);
+      const held = (t) => { const g = fakeContext(); normalizeReel(raw).scenes[0].draw(t, Object.assign(createKit(g, {}), { still: true })); return paint(g); };
+      assert.equal(held(4), held(6.3), 'and with less motion asked for, it does stand still');
+    }
+  });
+
+  it('brings its people and things on one after another, and all of them are there when it is held still', () => {
+    const raw = reelOf({ ...street, place: 'home', things: ['far-left', 'left', 'right'].map((spot, i) => ({ id: `t${i}`, is: ['woman', 'mug', 'boy'][i], spot })), moves: [{ do: 'pulse', on: 't1' }] });
+    const at = (t, still) => { const g = fakeContext(); normalizeReel(raw).scenes[0].draw(t, Object.assign(createKit(g, {}), { still })); return new Set([36, 98, 222].filter((x) => g.rects.some((r) => r.c === 'rgba(0,0,0,0.25)' && r.h === 2 && Math.abs(r.x + r.w / 2 - x) < 3))); };
+    assert.deepEqual([...at(0.8)], [36], 'the first at once');
+    assert.deepEqual([...at(1.7)], [36, 98], 'then the next');
+    assert.deepEqual([...at(3)], [36, 98, 222], 'and all of them well inside its line');
+    assert.equal(at(4, true).size, 3);
+  });
+
+  it('goes slowly by, the place behind less than who stands in front, who stay inside the picture', () => {
+    const things = [{ id: 'mum', is: 'woman', spot: 'far-left' }, { id: 'lad', is: 'boy', spot: 'right' }], raw = reelOf({ ...street, things, moves: [{ do: 'pulse', on: 'lad' }] });
+    const moved = (t) => drawn(raw, t).transforms.filter(([what, , y]) => what === 'translate' && y === 0).map(([, x]) => x);
+    const [place, people] = moved(9.9);
+    assert.ok(people > place && place > 5, `the people ${people} along, the place ${place}: they are nearer`);
+    const boy = 222 + 25 + people;
+    assert.ok(boy < 320, `the boy on the right is still in the picture (${boy})`);
+    for (let t = 1; t < 10; t += 1) assert.ok(moved(t).at(-1) - moved(t - 1).at(-1) <= 5, 'slowly, with no jump');
+    const scene2 = fakeContext(); normalizeReel(raw).scenes[1].draw(9.9, createKit(scene2, {}));
+    assert.ok(!scene2.transforms.some(([what]) => what === 'translate'), 'and only in the picture it opens on');
+  });
+
   it('leaves every other title as it was, and cannot be asked for by a reel', () => {
     const later = { title: 'A', scenes: [scene({ type: 'big', text: '£45' }), title, scene(street)] };
     const g = fakeContext(); normalizeReel(later).scenes[1].draw(10, createKit(g, {}));

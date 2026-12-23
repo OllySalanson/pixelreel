@@ -197,7 +197,7 @@ describe('what a reel opens on', () => {
     const moves = [{ do: 'arrive', who: 'late' }, { do: 'put', what: 'you', on: 'floor' }, { do: 'join', from: 'floor', to: 'jar', what: 'rope' }, { do: 'put', what: 'small', on: 'late' }, { do: 'pulse', on: 'jar' }];
     const opens = openingStage([{ picture: { type: 'title' } }, { picture: scene(moves, things, 'home') }]);
     assert.deepEqual(opens.moves.map((m) => m.do), ['put', 'join'], 'and nothing of what comes later');
-    const got = at(opens, 1.5);
+    const got = at(opens, 5);   // each has come on, one after another
     assert.ok(Math.abs(middle(got.of(THREE)) - middle(got.of(RUG))) <= 3 && got.of(LINES.rope.colours[0][0]) && !got.of(ONE));
   });
 });
