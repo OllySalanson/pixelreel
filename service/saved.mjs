@@ -833,8 +833,8 @@ export class Saved {
    * What the service does at each start: takes away the kept reels that are faulty (sweep()), and no
    * others, and says in the log which things to try were made by the reel maker as it was, or are
    * not kept at all. It makes none of them: each one kept goes on being handed out as it is, and
-   * one not kept is written as anything typed is, until `npm run ready -- make` keeps them
-   * (scripts/ready.mjs). The things to try it found so; never throws.
+   * one not kept is written as anything typed is. They are made again only when a maintainer asks
+   * for it by name (scripts/ready.mjs), never because this says so. The things to try it found so; never throws.
    */
   async review() {
     await this.sweep();
@@ -843,7 +843,7 @@ export class Saved {
       if (stale.length) {
         const each = stale.slice(0, NAMED).map((one) => `"${one.question}" (${Saved.why(one)})`);
         if (stale.length > NAMED) each.push(`and ${stale.length - NAMED} more`);
-        this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. npm run ready -- make makes them on a Claude Code login; until then each kept one plays as it is`);
+        this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. Each kept one plays as it is: nothing need be done`);
       }
       return stale;
     } catch (err) {
