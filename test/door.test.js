@@ -481,6 +481,41 @@ describe('the day\'s money', () => {
     assert.equal((await db.get(`days/${new Date(DAY).toISOString().slice(0, 10)}`)).data.held, 0, 'and all of it goes back as they end');
   });
 
+  it('turns nobody away as busy because reels under way are spending, however often the day\'s record changes', async () => {
+    // every reel under way writes what it spends to the same record: of 200 pressing within 20 seconds, over half were told
+    // Pixel Reel was busy, with money and room for them all (23 Dec 2026)
+    const db = new MemoryDb(), logged = [], read = db.get.bind(db), doc = `days/${new Date(DAY).toISOString().slice(0, 10)}`;
+    db.get = async (of) => { const found = await read(of); await db.add(doc, { spent: 1 }); return found; };
+    const money = new Money({ stop: 5000, pot: 5000, db, now: () => DAY, log: (line) => logged.push(line) });
+    const held = await Promise.all(Array.from({ length: 50 }, () => money.hold(REEL, { free: true })));
+    assert.ok(held.every((one) => one.ticket), 'all fifty');
+    assert.deepEqual(logged, []);
+    const day = (await read(doc)).data;
+    assert.deepEqual([day.held, day.heldFree, day.spent > 0], [50 * REEL * 100, 50 * REEL * 100, true], 'each hold counted, and nothing spent is lost');
+  });
+
+  it('gives back what another copy\'s holds, come between, left no room for, and a sum below nought makes no room', async () => {
+    const db = new MemoryDb(), read = db.get.bind(db), doc = `days/${new Date(DAY).toISOString().slice(0, 10)}`;
+    let others = { held: 1000 };   // the other copy's 10p, held after this one has read
+    db.get = async (of) => { const found = await read(of), theirs = others; others = null; if (theirs) await db.add(doc, theirs); return found; };
+    const money = new Money({ stop: 20, pot: 20, db, now: () => DAY });
+    const held = await Promise.all([money.hold(6), money.hold(6), money.hold(3, { free: true })]);
+    assert.deepEqual(held.map((one) => one.refused ?? 'in'), ['in', 'busy', 'busy'], '10p of the 20p was left, the first asked has it');
+    assert.deepEqual([(await read(doc)).data.held, (await read(doc)).data.heldFree], [1600, 0], 'and what the others would have held is given back');
+    await db.add(doc, { held: -2600 });   // 10p below nought, from a write said to have failed that had not
+    assert.ok((await money.hold(12)).ticket);
+    assert.equal((await read(doc)).data.held, 1200);
+    assert.deepEqual(await money.hold(9), { refused: 'busy' }, '12p of the 20p is held, not 2p');
+  });
+
+  it('tells the owner once, however many reels reach the alarm together', async () => {
+    const told = [], db = slowDb((n) => [9, 1, 5, 3][n % 4]);
+    const copies = [0, 1].map(() => new Money({ stop: 10, db, now: () => DAY, tell: async (subject) => { told.push(subject); } }));
+    await Promise.all(Array.from({ length: 8 }, (_, i) => copies[i % 2].spend(8 / penceOf(1))));
+    await Promise.all(copies.map((money) => money.hold(REEL)));
+    assert.deepEqual(told.sort(), ['Pixel Reel: the day\'s safety stop is reached', 'Pixel Reel: three quarters of the day\'s money is spent']);
+  });
+
   it('asks a reel turned away only by reels under way to try again shortly, and says the stop is reached only once it is spent', async () => {
     const told = [], db = new MemoryDb();
     const money = new Money({ stop: 25, pot: 10, db, now: () => DAY, tell: async (subject) => { told.push(subject); } });
