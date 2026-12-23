@@ -4,6 +4,7 @@
 // A reel kept ready needs none. And the account panel (#account): what somebody joins, a button for each company they may
 // sign in with, or a link sent by email with a number to type; signing out and closing the account. The words here are the service's too.
 
+import { backWhen } from './given.js';
 import { unreached } from './mine.js';
 
 /**
@@ -45,6 +46,43 @@ export function panelSays(why = '', offer = '') {
 export function leftSays(now) {
   if (!Number.isInteger(now?.left)) return '';
   return `${now.left} new reel${now.left === 1 ? '' : 's'} left ${now.period === 'day' ? 'today' : 'this month'}.`;
+}
+
+/**
+ * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
+ * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left);
+ * with `none`, and `until` when it holds good no longer; null for an account with no allowance.
+ */
+export function leftHere(now, at = {}) {
+  if (!Number.isInteger(now?.left)) return null;
+  const { left, most, back, period } = now, when = backWhen(back, at);
+  return {
+    none: left === 0,
+    until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
+    says: { 'reels-left': `${left} left`, refilled: when ? `${most} more ${when}` : 'No new reels left', used: `You made all ${most} ${period === 'day' ? 'today' : 'this month'}.` }
+  };
+}
+
+/** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
+const LEFT_KEEP_MS = 24 * 60 * 60_000;
+
+/** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
+export const REELS_LEFT = 'pixelreel-left';
+
+/**
+ * Where a device keeps when more new reels come to it without an account (a time), once its last until then is made: boot.js has
+ * the page of a reel made here ask them to join beside it (`data-last`). `told` is what the service said as one was begun (Door.told).
+ */
+export const LAST = 'pixelreel-last';
+export function keepLast(told, storage = globalThis.localStorage) {
+  if (!('last' in told)) return;
+  try { if (told.last) storage.setItem(LAST, String(told.last)); else storage.removeItem(LAST); } catch { /* not asked, until they press Make it */ }
+}
+
+/** Where a tab says, once, that the reel it is going to was made straight after signing in (its `id`): boot.js has its page say "You're in." */
+export const JOINED = 'pixelreel-joined';
+export function sayJoined(id, tab = globalThis.sessionStorage) {
+  try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
 
 /** What the box says when an account has made all its new reels. */
@@ -262,7 +300,7 @@ let door = null, doorOf = null;
 /**
  * Wakes the front door on this page, if it is on: the account panel and anything that opens it ([data-open="account"]),
  * a sign-in link opened from its email (#signin=), and the way back from a company (#signed=). Gives back
- * { check(container, action), signUp() }, the same each time it is asked on the same page; null where the door is off.
+ * { check(container, action), signUp(), waiting() }, the same each time it is asked on the same page; null where the door is off.
  */
 export function startDoor() {
   if (doorOf === document) return door || null;
@@ -312,6 +350,7 @@ export function startDoor() {
   const root = document.documentElement;
   const mark = (signedIn) => {
     root.dataset.account = signedIn ? 'in' : 'out';
+    if (!signedIn) showLeft({ signedIn });
     try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
@@ -320,18 +359,30 @@ export function startDoor() {
     const last = seen();
     root.dataset.account = last === 'in' ? 'in' : 'out';
     if (last === 'out') return Promise.resolve({ signedIn: false });
-    return accountNow().then((now) => { if (now) mark(now.signedIn); return now; });
+    return asked();
   };
-  look();
+  const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); } return now; });
+  // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
+  const showLeft = (now) => {
+    const here = now.signedIn ? leftHere(now) : null;
+    if (here?.none) root.dataset.left = 'none'; else delete root.dataset.left;
+    for (const name of ['reels-left', 'refilled', 'used']) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = here?.says[name] ?? '';
+    try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
+  };
+  // back from a company, signed in there: said to the page, as signing in here is (signedIn), for what it was in the middle of
+  const before = seen();
+  look().then((now) => { if (now?.signedIn && before !== 'in') dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
   // the till (till.js), where there is one (data-till, accountPanelHtml in service/site.mjs): brought in only then
   const till = 'till' in dialog.dataset ? import('./till.js').then(({ startTill }) => startTill({ dialog, says, open: (said) => openIn(said, { left: true }) })) : null;
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
+  const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
   const aim = () => {
     const back = encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''));
-    for (const { name, button } of companies) button.href = `/account/${name}?back=${back}${news?.checked ? '&news=1' : ''}`;
+    for (const key of companyKeys) key.href = `/account/${key.dataset.way}?back=${back}${news?.checked ? '&news=1' : ''}`;
   };
+  aim();
   news?.addEventListener('change', aim);
-  for (const { button } of companies) button.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
+  for (const key of companyKeys) key.addEventListener('click', () => { try { localStorage.removeItem(ACCOUNT_SEEN); } catch { /* asked as the page comes back all the same */ } });
 
   let step = null;
   const show = (state) => {
@@ -349,16 +400,26 @@ export function startDoor() {
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
+  // Signed in: the panel goes, and they are back where they were, with a tick on the person in the bar, and the home page theirs
+  // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026). Opened
+  // for what may be paid for (`stays`), it stays, on that
   const signedIn = (email, known = null) => {
     who.textContent = email;
     says.textContent = known ? leftSays(known) : '';
     show('in');
     mark(true);
-    // the number's field, which had the keyboard, is gone: it goes to the panel's Close, never to the page (access hunt F2, 18 Dec 2026)
-    $('account-close').focus();
     keep(null);
+    if (known) showLeft(known);
+    else asked().then((now) => { if (now?.signedIn && dialog.open && step === 'in') says.textContent = leftSays(now); });
+    // the number's field, which had the keyboard, is gone: it goes to the panel's Close, or with the panel gone to what opened it, or
+    // the bar's key, which says they are signed in, never to the page (access hunt F2, 18 Dec 2026)
+    if (stays) $('account-close').focus();
+    else {
+      const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel
+      if (!there(back)) back = [...document.querySelectorAll('.top-account')].find(there) ?? null;
+      dialog.close();
+    }
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
-    if (!known) accountNow().then((now) => { if (now?.signedIn && !inside.hidden) says.textContent = leftSays(now); });
   };
   // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
   // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is.
@@ -378,9 +439,11 @@ export function startDoor() {
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
     });
   });
-  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
+  let stays = false;
+  const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, stay = false } = {}) => {
     says.textContent = said;
     back = opener;
+    stays = stay;
     if (state === 'email') cameBy = null;
     aim();
     show(state);
@@ -394,9 +457,8 @@ export function startDoor() {
 
   // opens the panel on the account, saying `said` and, with `left`, how many new reels are left; on the ways in for nobody signed in
   const openIn = async (said, { opener = null, left = false } = {}) => {
-    const now = await accountNow();
-    if (now) mark(now.signedIn);
-    if (!now?.signedIn) { open({ said, opener }); return; }
+    const now = await asked();
+    if (!now?.signedIn) { open({ said, opener, stay: true }); return; }
     who.textContent = now.email;
     open({ state: 'in', said: [said, left ? leftSays(now) : ''].filter(Boolean).join(' '), opener });
   };
@@ -417,8 +479,7 @@ export function startDoor() {
   for (const opener of document.querySelectorAll('[data-open="account"]')) {
     opener.addEventListener('click', (e) => {
       e.preventDefault();
-      accountNow().then((now) => {
-        if (now) mark(now.signedIn);
+      asked().then((now) => {
         if (now?.signedIn) { who.textContent = now.email; open({ state: 'in', said: leftSays(now) }); } else if (!resume()) open();
       });
     });
@@ -564,6 +625,8 @@ export function startDoor() {
      * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed.
      */
     signUp(why = '', { from: opener = null } = {}) { if (!resume(opener)) open({ said: panelSays(why, offer), opener }); },
+    /** Whether a sign-in by email is under way in this tab, its number or link not used yet. */
+    waiting: () => Boolean(waiting()),
     /** Where there is a till, opens the panel on the account and what it may pay for, saying `why` (an account's reels are all made): null where there is none. */
     more: till && ((why = '', { from: opener = null } = {}) => openIn(why, { opener }))
   };

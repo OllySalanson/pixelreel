@@ -556,6 +556,11 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([tillWords(null).freepromise, tillWords(null).payterms], ['Free', '']);
   });
 
+  it('have a way to more, on the home page of somebody whose reels are all made, only while it is on', () => {
+    assert.match(page('home', on), /<div class="used-now">\s*<p data-used><\/p>\s*<button class="btn btn-gold btn-big" type="button" data-open="account" aria-haspopup="dialog">Get more now<\/button>/);
+    assert.doesNotMatch(page('home', off), /Get more now/);
+  });
+
   it('load nothing of Stripe\'s, on or off: a visitor goes to its page, and it never comes to theirs', () => {
     assert.equal(sitePolicy(null, on), sitePolicy(null, off));
     for (const name of PAGES) {

@@ -535,7 +535,7 @@ async function handleTry(req, res, context) {
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   led?.(begun.id);
-  sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key }, admitted ? context.door.begun(admitted, begun.id) : {});
+  sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
   const job = writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job));
   // what is done if the service stops before it is written (server.finish): its visitor is told, and has their go back
   context.writing.set(job, async () => {
