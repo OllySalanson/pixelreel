@@ -261,7 +261,7 @@ if (doorSet && writer) {
 let hello = null;
 try {
   const set = helloSettings(process.env, baseUrl);
-  if (set) hello = createHello({ ...set, counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.take('other'); }, log });
+  if (set) hello = createHello({ ...set, counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.take('other'); }, during, log });
   if (hello) log(`what is written to ${set.address} is passed on, at most ${HELLO_MOST.day} a day`);
 } catch (err) {
   log(`what is written to hello@ is not passed on: ${err.message}`);
