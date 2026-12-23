@@ -1,0 +1,250 @@
+{
+ "format": "pixelreel/1",
+ "title": "Half Term Wheels",
+ "transition": "wipe",
+ "scenes": [
+  {
+   "title": "Half Term Wheels",
+   "caption": "Up to £60 off the next size up.",
+   "say": "Swap your child's outgrown bike for up to sixty pounds off the next size up. Half Term Wheels is offering it.",
+   "picture": {
+    "type": "title",
+    "text": "HALF TERM WHEELS",
+    "sub": "Up to £60 off"
+   }
+  },
+  {
+   "title": "Outgrown bike",
+   "caption": "Bring in the bike your child has outgrown.",
+   "say": "Bring in the bike your child has outgrown. We'll take that money off a bigger one.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "kid",
+      "is": "girl",
+      "spot": "far-left",
+      "label": "Your child"
+     },
+     {
+      "id": "old",
+      "is": "bike",
+      "spot": "left",
+      "label": "Old bike"
+     },
+     {
+      "id": "new",
+      "is": "bike",
+      "spot": "right",
+      "label": "Next size"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "walk",
+      "who": "old",
+      "to": "middle",
+      "cue": "Bring in the bike"
+     },
+     {
+      "do": "pile",
+      "on": "new",
+      "count": 6,
+      "cue": "take that money off"
+     },
+     {
+      "do": "mark",
+      "on": "new",
+      "with": "tick",
+      "cue": "a bigger one"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Second life",
+   "caption": "We check it, mend it and pass it on.",
+   "say": "We check the old bike and mend it. Then we pass it on to a family who needs it.",
+   "picture": {
+    "type": "flow",
+    "items": [
+     {
+      "icon": "search",
+      "label": "Check it"
+     },
+     {
+      "icon": "cog",
+      "label": "Mend it"
+     },
+     {
+      "icon": "gift",
+      "label": "Pass it on"
+     },
+     {
+      "icon": "heart",
+      "label": "Family"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Free check",
+   "caption": "Every new kids' bike gets a free six week check.",
+   "say": "Every new kids' bike comes with a free six week check. So we'll have a look at it again for you.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "bike",
+      "is": "bike",
+      "spot": "left",
+      "label": "New bike"
+     },
+     {
+      "id": "cal",
+      "is": "calendar",
+      "spot": "middle",
+      "label": "Six weeks"
+     },
+     {
+      "id": "man",
+      "is": "man",
+      "wears": "apron",
+      "spot": "right",
+      "label": "Free check"
+     }
+    ],
+    "moves": [
+     {
+      "do": "arrive",
+      "who": "bike",
+      "cue": "new kids' bike"
+     },
+     {
+      "do": "mark",
+      "on": "cal",
+      "with": "clock",
+      "cue": "six week"
+     },
+     {
+      "do": "mark",
+      "on": "man",
+      "with": "tick",
+      "cue": "free"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Deadline",
+   "caption": "Offer runs until Saturday 27 February.",
+   "say": "The offer runs until Saturday the twenty seventh of February. So don't leave it too late.",
+   "picture": {
+    "type": "stage",
+    "place": "shop",
+    "things": [
+     {
+      "id": "cal",
+      "is": "calendar",
+      "spot": "middle",
+      "label": "27 February"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "cal",
+      "cue": "twenty seventh"
+     },
+     {
+      "do": "mark",
+      "on": "cal",
+      "with": "clock",
+      "cue": "too late"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Find us",
+   "caption": "Ring 01632 960211 or just wheel it in.",
+   "say": "Ring us, or just wheel it in to Half Term Wheels, at four Station Parade.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "middle",
+      "up": true
+     },
+     {
+      "id": "shop",
+      "is": "bike-shop",
+      "spot": "right",
+      "label": "4 Station Parade"
+     }
+    ],
+    "moves": [
+     {
+      "do": "wave",
+      "from": "you",
+      "to": "shop",
+      "cue": "Ring us"
+     },
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "far-right",
+      "cue": "wheel it in"
+     },
+     {
+      "do": "pulse",
+      "on": "shop",
+      "cue": "Half Term Wheels"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "bike-shop": {
+   "rows": [
+    "kkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "krrwwrrwwrrwwrrwwrrwwrrwwk",
+    "krrwwrrwwrrwwrrwwrrwwrrwwk",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "kSSSSSSSSSSSSSSSSSSSSSSSSk",
+    "kSkkkkkkkkkkkkkkkkkkkkkkSk",
+    "kSkeeeeeeeeeeeeeeeknnnnkSk",
+    "kSkeeeekkkeeekkeeeknnnnkSk",
+    "kSkeeeeereeeeereeeknnnnkSk",
+    "kSkeeeeerrrrrrreeeknnnnkSk",
+    "kSkeekkkreeeerkkkeknnnnkSk",
+    "kSkekeeekeeerkreekknnnnkSk",
+    "kSkekekrrrrrekekekkynnnkSk",
+    "kSkekeeekeeeekeeekknnnnkSk",
+    "kSkeekkkeeeeeekkkeknnnnkSk",
+    "kSkeeeeeeeeeeeeeeeknnnnkSk",
+    "kSkkkkkkkkkkkkkkkkknnnnkSk",
+    "kSSSSSSSSSSSSSSSSSknnnnkSk",
+    "kSSSSSSSSSSSSSSSSSkNNNNkSk",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkk"
+   ]
+  }
+ }
+}

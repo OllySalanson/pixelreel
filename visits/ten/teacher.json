@@ -1,0 +1,290 @@
+{
+ "format": "pixelreel/1",
+ "title": "The Great Fire of London",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "Great Fire",
+   "caption": "A small fire in a bakery grew into a huge one.",
+   "say": "The Great Fire of London began in a baker's shop, in the night, in the year sixteen sixty six.",
+   "picture": {
+    "type": "title",
+    "text": "GREAT FIRE",
+    "sub": "London, 1666"
+   }
+  },
+  {
+   "title": "The bakery",
+   "caption": "It began in Pudding Lane, in the early hours of Sunday.",
+   "say": "It started in Thomas Farriner's bakery, on Pudding Lane. A spark from his oven is thought to have caught something nearby.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "baker",
+      "is": "man",
+      "spot": "left",
+      "label": "Baker",
+      "wears": "apron"
+     },
+     {
+      "id": "shop",
+      "is": "bakery",
+      "spot": "middle",
+      "label": "Bakery"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "arrive",
+      "who": "shop",
+      "cue": "baker's bakery"
+     },
+     {
+      "do": "burn",
+      "on": "shop",
+      "cue": "caught something nearby"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Close houses",
+   "caption": "The houses were wood, and built very close together.",
+   "say": "The streets were narrow, and most houses were made of timber. So flames jumped easily from one to the next.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "h1",
+      "is": "wooden-house",
+      "spot": "far-left",
+      "label": "Wooden house"
+     },
+     {
+      "id": "h2",
+      "is": "wooden-house",
+      "spot": "middle",
+      "label": "Wooden house"
+     },
+     {
+      "id": "h3",
+      "is": "wooden-house",
+      "spot": "far-right",
+      "label": "Wooden house"
+     }
+    ],
+    "moves": [
+     {
+      "do": "burn",
+      "on": "h1",
+      "cue": "covered in tar"
+     },
+     {
+      "do": "burn",
+      "on": "h2",
+      "cue": "jumped easily"
+     },
+     {
+      "do": "burn",
+      "on": "h3",
+      "cue": "to the next"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Strong wind",
+   "caption": "A strong wind blew the flames across the city.",
+   "say": "It had been a dry summer, and a strong wind was blowing. The wind pushed the fire along, and it spread faster than people could stop it.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "h1",
+      "is": "house",
+      "spot": "far-left"
+     },
+     {
+      "id": "h2",
+      "is": "house",
+      "spot": "middle"
+     },
+     {
+      "id": "h3",
+      "is": "house",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "burn",
+      "on": "h1",
+      "cue": "strong wind"
+     },
+     {
+      "do": "shake",
+      "who": "h2",
+      "again": true,
+      "cue": "pushed the fire along"
+     },
+     {
+      "do": "burn",
+      "on": "h3",
+      "cue": "faster than people"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Water buckets",
+   "caption": "People fought it with buckets, and pulled houses down.",
+   "say": "The fire engines were weak, so people mostly used leather buckets of water. They also pulled houses down, to leave gaps the fire couldn't cross.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "w1",
+      "is": "woman",
+      "spot": "left",
+      "label": "Neighbour"
+     },
+     {
+      "id": "h1",
+      "is": "house",
+      "spot": "middle"
+     },
+     {
+      "id": "m1",
+      "is": "man",
+      "spot": "right",
+      "label": "Neighbour"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pour",
+      "from": "w1",
+      "to": "h1",
+      "cue": "buckets of water"
+     },
+     {
+      "do": "break",
+      "who": "h1",
+      "cue": "pulled houses down"
+     }
+    ]
+   }
+  },
+  {
+   "title": "The end",
+   "caption": "After four days the fire died out, and London was rebuilt.",
+   "say": "After four days the fire finally died down. Much of the old city had gone, and London was rebuilt, this time with brick and stone.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "h1",
+      "is": "house",
+      "spot": "left",
+      "label": "Brick house"
+     },
+     {
+      "id": "h2",
+      "is": "house",
+      "spot": "right",
+      "label": "Stone house"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "grow",
+      "who": "h1",
+      "cue": "rebuilt"
+     },
+     {
+      "do": "grow",
+      "who": "h2",
+      "cue": "brick and stone"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Safer streets",
+      "cue": "brick and stone"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "bakery": {
+   "rows": [
+    "...kkkkkkkkkkkkkkkkkk...",
+    "..kRRRRRRRRRRRRRRRRRRk..",
+    ".kRRRRRRRRRRRRRRRRRRRRk.",
+    "knnnnnnnnyyyyyynnnnnnnnk",
+    "knnnnnnnnnyyyynnnnnnnnnk",
+    "krrwwrrwwrrwwrrwwrrwwrrk",
+    "krrwwrrwwrrwwrrwwrrwwrrk",
+    "krrwwrrwwrrwwrrwwrrwwrrk",
+    "krrwkrrwkrrwkrrwkrrwkrrk",
+    ".kcnnnnnnnnnnncnnnnnnnk.",
+    ".kcnYYYYYYYYYncnlllllnk.",
+    ".kcnYSSYYSSYYncnlllllnk.",
+    ".kcnSNSSSNSSYncnlllllnk.",
+    ".kcnnnnnnnnnnncnlllllnk.",
+    ".kcnYYrYYYYYYncnNNNNNnk.",
+    ".kcnYwwwYPPPYncnyNNNNnk.",
+    ".kcnYnnnYnnnYncnNNNNNnk.",
+    ".kcnnnnnnnnnnncnnnnnnnk.",
+    ".kcnnnnnnnnnnncnnnnnnnk.",
+    "keeeeeeeeeeeeeeeeeeeeeek",
+    ".kkkkkkkkkkkkkkkkkkkkkk."
+   ],
+   "colours": {
+    "Y": "#fff0b8",
+    "l": "#bfe3ee",
+    "P": "#f29ac0"
+   }
+  },
+  "wooden-house": {
+   "rows": [
+    "...........kk...........",
+    "..........knNk..........",
+    ".........knNnNk.........",
+    "........knNnNnNk........",
+    "...k...knNnNnNnNk...k...",
+    "..kgk.knNnNnNnNnNk.kgk..",
+    ".kggGknNnNnNnNnNnNkggGk.",
+    ".kgkknNnNnNnNnNnNnNkgGk.",
+    "kgkkkkkkkkkNNNNNNNNkgGGk",
+    "kgNNNNNNNNNSNNNNNSSkgGGk",
+    ".kkNdkkkdNddNwNbNddknkk.",
+    "..kNSnnnSNSSNbNbNSSknk..",
+    "..kNdnnndNddNbNbNddknk..",
+    "..kNSnnySNSSNNNNNnSkk...",
+    "..kNdnnndNdddddddddk....",
+    "..kNSnnnnNSSSSSnSSSk....",
+    ".SSSSSSSSSSSNkkkkkk.....",
+    ".NNNNNNNNNNNNk..........",
+    "..kkkkkkkkkkk..........."
+   ]
+  }
+ }
+}

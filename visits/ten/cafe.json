@@ -1,0 +1,460 @@
+{
+ "format": "pixelreel/1",
+ "title": "The Copper Kettle spring menu",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "Spring menu",
+   "caption": "The Copper Kettle, from Monday 1 March.",
+   "say": "The Copper Kettle has a new spring menu, and it starts on Monday the first of March.",
+   "picture": {
+    "type": "title",
+    "text": "THE COPPER KETTLE",
+    "sub": "Spring menu"
+   }
+  },
+  {
+   "title": "What's on",
+   "caption": "Soup, toasties and a crumble.",
+   "say": "There's a soup, a crab toastie, a rhubarb crumble, and a toastie for the children.",
+   "picture": {
+    "type": "stage",
+    "place": "cafe",
+    "things": [
+     {
+      "id": "menu",
+      "is": "menu",
+      "spot": "middle",
+      "label": "Spring menu"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "glow",
+      "on": "menu",
+      "cue": "a new spring menu"
+     },
+     {
+      "do": "say",
+      "who": "reelie",
+      "text": "Fresh for spring!",
+      "cue": "a toastie for the children"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Garlic soup",
+   "caption": "Wild garlic soup with sourdough, £6.50.",
+   "say": "The wild garlic soup comes with sourdough and costs six pounds fifty. It's vegan, so long as you skip the bread's butter.",
+   "picture": {
+    "type": "stage",
+    "place": "cafe",
+    "things": [
+     {
+      "id": "soup",
+      "is": "soup",
+      "spot": "left",
+      "label": "Wild garlic soup"
+     },
+     {
+      "id": "toast",
+      "is": "toast",
+      "spot": "middle",
+      "label": "Sourdough"
+     },
+     {
+      "id": "butter",
+      "is": "pat-of-butter",
+      "spot": "right",
+      "label": "Butter"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "soup",
+      "to": 6.5,
+      "before": "£",
+      "cue": "six pounds fifty"
+     },
+     {
+      "do": "mark",
+      "on": "butter",
+      "with": "cross",
+      "cue": "skip the bread's butter"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Crab toastie",
+   "caption": "Crab toastie, £9.",
+   "say": "If you'd like something hot and filling, there's a crab toastie. It's nine pounds.",
+   "picture": {
+    "type": "stage",
+    "place": "cafe",
+    "things": [
+     {
+      "id": "crab",
+      "is": "crab",
+      "spot": "left",
+      "label": "Crab"
+     },
+     {
+      "id": "toast",
+      "is": "toast",
+      "spot": "middle",
+      "label": "Toastie"
+     }
+    ],
+    "moves": [
+     {
+      "do": "arrive",
+      "who": "toast",
+      "cue": "crab toastie"
+     },
+     {
+      "do": "count",
+      "on": "toast",
+      "to": 9,
+      "before": "£",
+      "cue": "nine pounds"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Crumble",
+   "caption": "Rhubarb and ginger crumble, £5.50. Contains nuts.",
+   "say": "For pudding there's rhubarb and ginger crumble at five pounds fifty. Be careful, because it contains nuts.",
+   "picture": {
+    "type": "stage",
+    "place": "cafe",
+    "things": [
+     {
+      "id": "rhubarb",
+      "is": "rhubarb",
+      "spot": "left",
+      "label": "Rhubarb"
+     },
+     {
+      "id": "ginger",
+      "is": "ginger",
+      "spot": "middle",
+      "label": "Ginger"
+     },
+     {
+      "id": "nuts",
+      "is": "nuts",
+      "spot": "right",
+      "label": "Contains nuts"
+     }
+    ],
+    "moves": [
+     {
+      "do": "count",
+      "on": "rhubarb",
+      "to": 5.5,
+      "before": "£",
+      "cue": "five pounds fifty"
+     },
+     {
+      "do": "mark",
+      "on": "nuts",
+      "with": "warning",
+      "cue": "it contains nuts"
+     }
+    ]
+   }
+  },
+  {
+   "title": "For kids",
+   "caption": "Kids' cheese toastie and a drink, £5.",
+   "say": "Children get a cheese toastie and a drink together, for five pounds.",
+   "picture": {
+    "type": "stage",
+    "place": "cafe",
+    "things": [
+     {
+      "id": "kid",
+      "is": "girl",
+      "spot": "left",
+      "label": "Child"
+     },
+     {
+      "id": "cheese",
+      "is": "block-of-cheese",
+      "spot": "middle",
+      "label": "Cheese toastie"
+     },
+     {
+      "id": "drink",
+      "is": "drink",
+      "spot": "right",
+      "label": "Drink"
+     }
+    ],
+    "moves": [
+     {
+      "do": "arrive",
+      "who": "cheese",
+      "cue": "cheese toastie"
+     },
+     {
+      "do": "arrive",
+      "who": "drink",
+      "cue": "a drink"
+     },
+     {
+      "do": "count",
+      "on": "cheese",
+      "to": 5,
+      "before": "£",
+      "cue": "five pounds"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Good to know",
+   "caption": "Open 9 to 3, closed Tuesdays. Just turn up.",
+   "say": "The kitchen's open from nine to three, and closed on Tuesdays. You don't need to book, and dogs are welcome.",
+   "picture": {
+    "type": "table",
+    "heading": "Visiting",
+    "columns": [
+     "Thing",
+     "Answer"
+    ],
+    "rows": [
+     [
+      "Kitchen open",
+      "9 to 3"
+     ],
+     [
+      "Tuesdays",
+      "Closed"
+     ],
+     [
+      "Booking",
+      "Not needed"
+     ],
+     [
+      "Dogs",
+      "Welcome"
+     ]
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "menu": {
+   "rows": [
+    "..kkkkkkkkkkkkkk........",
+    ".kwrrrrrecrrrrrwk.......",
+    ".kwwwwwwecwwwwwwk.......",
+    ".kwooweeecrrweewkkkkkk..",
+    ".kwoowewecrrwewwkweeeek.",
+    ".kwwwwwwecwwwwwwkwRRRRk.",
+    ".kwggweeecyyweewkRRRRRk.",
+    ".kwkgwewecyywkkwkkRRRk..",
+    "kekekwwwecwwkwekk.kRk...",
+    "kekekeeeeceekwekk.kek...",
+    "keeekwwkkkkwkwekk.kek...",
+    ".kekwwkwwwwkkwekkkkekk..",
+    ".kekkkwwccwwkNNkkeeeeek.",
+    "kkekSSkeeeekkNNkSkkkkkSk",
+    "kSkSSSSkkkkSSkkSSSSSSSSk",
+    "knnnnnnnnnnnnnnnnnnnnnnk",
+    "kNNNNNNNNNNNNNNNNNNNNNNk",
+    ".kkkkkkkkkkkkkkkkkkkkkk."
+   ]
+  },
+  "soup": {
+   "rows": [
+    "...e....e....e......",
+    "....e....e....e.....",
+    "kkkkkkkkkkkkkkkkkkkk",
+    "kooooooooooooooooook",
+    "kbbbbbbbbbbbbbbbbbbk",
+    ".kbbwbbbbbbbbbbbbbk.",
+    "..kbbbbbbbbbbbbbbk..",
+    "...kkBBBBBBBBBBkk...",
+    ".....kkkkkkkkkk....."
+   ]
+  },
+  "toast": {
+   "rows": [
+    "..kkkkk..kkkkk..",
+    ".kdddddkkdddddk.",
+    "kddSSSSSSSSSSddk",
+    "kdSSSSSSSSSSSSdk",
+    "kdSSSSSSSSSSSSdk",
+    ".kdSSSyyyySSSdk.",
+    ".kdSSSyyyySSSdk.",
+    ".kdSSSSSSSSSSdk.",
+    ".kdSSSSSSSSSSdk.",
+    ".kdSSSSSSSSSSdk.",
+    ".kddddddddddddk.",
+    ".kkkkkkkkkkkkkk."
+   ]
+  },
+  "pat-of-butter": {
+   "rows": [
+    "......kkkkkkkkkkkkkk..",
+    ".....kcccccccccccckk..",
+    "....kcccccccccccckyk..",
+    "...kkkkkkkkkkkkkkyyk..",
+    "...kuuuuuuuuuuuukyyk..",
+    "...kuuuuuuuuuuuukyyk..",
+    "...kuuuuuuuuuuuukyk...",
+    "kkkkuuuuuuuuuuuukkkkkk",
+    "keekkkkkkkkkkkkkkeeeek",
+    ".keeeeeeeeeeeeeeeeeek.",
+    "..kkkkkkkkkkkkkkkkkk.."
+   ],
+   "colours": {
+    "u": "#ffe680"
+   }
+  },
+  "crab": {
+   "rows": [
+    ".kk.k.............k.kk.",
+    "krrkrk...........krkrrk",
+    "krrrrk..k.....k..krrrrk",
+    ".krrk..kwk...kwk..krrk.",
+    "..krk...k.....k...krk..",
+    "..krk.kkkkkkkkkkk.krk..",
+    "..krkkrrrrrrrrrrrkkrk..",
+    "...kkrrwrrrrrrrrrrkk...",
+    ".kkkrrrrrrrrrrrrrrrkkk.",
+    "k..krrrrrrkkkrrrrrrk..k",
+    ".kkkrrrrrrrrrrrrrrrkkk.",
+    "k..kkrrRRRRRRRRRrrkk..k",
+    "..kk.kkkkkkkkkkkkk.kk..",
+    ".k...................k."
+   ]
+  },
+  "rhubarb": {
+   "rows": [
+    "....kkkkk....",
+    "..kkgggggkk..",
+    ".kgggGgGgggk.",
+    ".kkggkgkggkk.",
+    "kkgkkPQPkkgkk",
+    "kgggkPQPkgggk",
+    "kPQPkPQPkPQPk",
+    "kPQPkPQPkPQPk",
+    "kPQPkPQPkPQPk",
+    "kPQPkPQPkPQPk",
+    "kPQPkPQPkPQPk",
+    "knnnnnnnnnnnk",
+    "kNNNNNNNNNNNk",
+    "kPQPkPQPkPQPk",
+    "kPQPkPQPkPQPk",
+    "kPQPkPQPkPQPk",
+    "kPQPkPQPkPQPk",
+    "kPPPkPPPkPPPk",
+    "kkkkkkkkkkkkk"
+   ],
+   "colours": {
+    "P": "#e8707a",
+    "Q": "#b23a4a"
+   }
+  },
+  "ginger": {
+   "rows": [
+    "..kkk........kkk.........",
+    ".kAAdk......kAAdk........",
+    "kAAAAdk....kAAAAdk.......",
+    "kAAAAAdk..kAAAAAdk....kk.",
+    "kAAAAAdk..kAAAAAdk...kAdk",
+    "kAAAAAdkkkkAAAAAdk..kAAdk",
+    "kdAAAAAAAAAAAAAAdk.kAAAdk",
+    ".kdAAAAAdAAAAAAdkkkkAAAdk",
+    "..kAAAAAAAAAAAdkkAAAAAdk.",
+    ".kAAAAAAAAAAAAAAAAAAAdk..",
+    ".kdAAdAAAAAAAAAAAAAAAAdk.",
+    "..kdAAAAAAAAdAddAAAAAAdk.",
+    "...kddAAAAAAddkkdAAdAdk..",
+    "....kkddddddkk..kddddk...",
+    "......kkkkkk.....kkkk...."
+   ],
+   "colours": {
+    "A": "#d9b27a"
+   }
+  },
+  "nuts": {
+   "rows": [
+    ".......kkkkk......",
+    "......kSSdSSk.....",
+    ".....kSdSdSdSk....",
+    ".....kSSSdSSSk....",
+    ".....kSdSdSdSk....",
+    ".....kSSSdSSSkkk..",
+    ".....kSdSdSdkSSSk.",
+    "...kkkkkkdSkSSSSSk",
+    ".kkddddddkkknnnnnk",
+    "kddNddNddk.knwnnnk",
+    ".kkddddddk..knnnk.",
+    "...kkkkkk....kkk.."
+   ]
+  },
+  "block-of-cheese": {
+   "rows": [
+    "....kkkkkkkkkkkkkkkkk",
+    "...kAAAAAAAAAAyAAAAAk",
+    "..kAAAAAAyyAAAAAAAAok",
+    ".kAAAAAAAAAAAAAAAAook",
+    "kyyyyyyyyyyyyyyyyyook",
+    "kyyyyyyyyyyyyyyyyyook",
+    "kyyyyyyyyyyyyoyyyyook",
+    "kyyyooyyyyyyyyyyyyook",
+    "kyyyooyyyyyyyyyoyyook",
+    "kyyyyyyyyyyooyyyyyook",
+    "kyyyyyyyoyyyyyyyyyok.",
+    "kyyyyyyyyyyyyyyyyyk..",
+    "kkkkkkkkkkkkkkkkkk..."
+   ],
+   "colours": {
+    "A": "#ffe58a"
+   }
+  },
+  "drink": {
+   "rows": [
+    "............k...",
+    "...........krk..",
+    "...........kwk..",
+    ".kkkkk....krk...",
+    "koooook...kwk...",
+    "koyyyok...krk...",
+    ".koookkkkkkwkkk.",
+    "..kkkoooooroooek",
+    "..kewooooowoooek",
+    "..kewowwLoroooek",
+    "..kewowLLowwLoek",
+    "..keooLLLorLLoek",
+    "..keooooooLLLoek",
+    "...kePPPPPPPPek.",
+    "...kePPPPPPPPek.",
+    "...kePPPPPPPPek.",
+    "...kePPPPPPPPek.",
+    "...kePPPPPPPPek.",
+    "...kePPPPPPPPek.",
+    "...kewwwwwwwwek.",
+    "...keeeeeeeeeek.",
+    "....kkkkkkkkkk.."
+   ],
+   "colours": {
+    "P": "#ff6fa8",
+    "L": "#bfe3f5"
+   }
+  }
+ }
+}

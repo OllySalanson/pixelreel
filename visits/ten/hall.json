@@ -1,0 +1,447 @@
+{
+ "format": "pixelreel/1",
+ "title": "Lower Marl hall roof",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "Hall roof",
+   "caption": "Lower Marl Village Hall needs a new roof.",
+   "say": "Lower Marl Village Hall needs a new roof, and the village is raising the money to pay for it.",
+   "picture": {
+    "type": "title",
+    "text": "HALL ROOF",
+    "sub": "Lower Marl Village Hall"
+   }
+  },
+  {
+   "title": "So far",
+   "caption": "£14,200 raised, out of £38,000.",
+   "say": "So far, fourteen thousand two hundred pounds has been raised. The roof will need thirty eight thousand in all.",
+   "picture": {
+    "type": "stage",
+    "place": "village-green",
+    "things": [
+     {
+      "id": "hall",
+      "is": "village-hall",
+      "spot": "middle",
+      "size": "big",
+      "label": "Village hall"
+     },
+     {
+      "id": "roof",
+      "is": "roof",
+      "spot": "right",
+      "up": true
+     }
+    ],
+    "moves": [
+     {
+      "do": "pile",
+      "on": "hall",
+      "count": 4,
+      "cue": "fourteen thousand two hundred pounds"
+     },
+     {
+      "do": "count",
+      "on": "hall",
+      "to": 38000,
+      "before": "£",
+      "cue": "thirty eight thousand"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Quiz night",
+   "caption": "Soup and quiz night, Friday 19 March, 7pm.",
+   "say": "So there's a soup and quiz night. It's on Friday the nineteenth of March, at seven in the evening.",
+   "picture": {
+    "type": "table",
+    "heading": "Soup and quiz",
+    "columns": [
+     "What",
+     "When"
+    ],
+    "rows": [
+     [
+      "Night",
+      "Soup and quiz"
+     ],
+     [
+      "Day",
+      "Fri 19 March"
+     ],
+     [
+      "Time",
+      "7pm"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Tickets",
+   "caption": "£8 a ticket. Under 12s free.",
+   "say": "Tickets are eight pounds each, and children under twelve go free. Buy one at the post office, or on the door.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "po",
+      "is": "post-office",
+      "spot": "middle",
+      "size": "big",
+      "label": "Post office"
+     },
+     {
+      "id": "hall",
+      "is": "village-hall",
+      "spot": "far-right",
+      "label": "On the door"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pile",
+      "on": "you",
+      "count": 3,
+      "cue": "eight pounds each"
+     },
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "heart",
+      "cue": "under twelve go free"
+     },
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "far-left",
+      "cue": "post office"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Raffle",
+   "caption": "Bring a prize for the raffle.",
+   "say": "There's a raffle too, so please bring a prize along with you on the night.",
+   "picture": {
+    "type": "stage",
+    "place": "community-hall",
+    "things": [
+     {
+      "id": "you",
+      "is": "woman",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "gift",
+      "is": "gift",
+      "spot": "middle",
+      "label": "Raffle prize"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "gift",
+      "from": "you",
+      "to": "gift",
+      "cue": "bring a prize"
+     },
+     {
+      "do": "mark",
+      "on": "gift",
+      "with": "star",
+      "cue": "on the night"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Join us",
+   "caption": "Two people wanted: one evening a month.",
+   "say": "The committee needs two more people. It's only one evening a month, so do think about joining.",
+   "picture": {
+    "type": "stage",
+    "place": "community-hall",
+    "things": [
+     {
+      "id": "a",
+      "is": "person",
+      "spot": "left",
+      "label": "You?"
+     },
+     {
+      "id": "b",
+      "is": "person",
+      "spot": "middle",
+      "label": "You?"
+     },
+     {
+      "id": "cal",
+      "is": "calendar",
+      "spot": "right",
+      "label": "One evening"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "arrive",
+      "who": "a",
+      "cue": "two more people"
+     },
+     {
+      "do": "arrive",
+      "who": "b",
+      "cue": "two more people"
+     },
+     {
+      "do": "mark",
+      "on": "cal",
+      "with": "clock",
+      "cue": "one evening a month"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "village-green": {
+   "rows": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaawaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwaawwwwaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaawwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkaaaaaaaaaawwwwwwwwwwaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaawwwaawwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkaaaaaaaaawwwwwwwwwwwaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakeekaaaaaaaawwwwwwwwwwaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakeekaaaaaaaawwwwwwwwwwaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakeeekaaaaaaaawwwwwwwwwwaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakeeeekaaaaaaaaccccccccaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaawwwwwwwwwwwwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakeeeekaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakeeeeeekaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "amamamamamamamamamamamawamamamamamamamamamamamamamamamamamammakeeeeeekmaamamamamamamamamamamamamamamamamama",
+    "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmikkkkkkkkkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
+    "mmkkkmmmmmmmmmmmmmmmmmmmmkkkkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmkkkkkkkkkkkkmkkkkkmmmmkkkmmmmmmmmmmmmmmmmmmmmmm",
+    "mmkRkmmmmmmmmmmmmmmmmmmkgggGGGkkmmmmmmmmmmmmmmmmmmmmmmmmmmmmkiiiiiiiiiikgggGGGkkmmkRkmmmmmmmmmmmmmmmmmmmmmm",
+    "mkkRkkkkkkkkkkkkkkkkkmgggggggGGGkmmmmmmmmmmmmmmmmmmmmmmmmmmmkiiiiiiiiiikgggggGGGkkkRkkkkkkkkkkkkkkkkkkkkkmm",
+    "kfkkkffffffffffffffffkgggggggGGGGkmmmmmmmmmmmmmmmmmmmmmmmmmmkiikkkkkkiikgggggGGGkfkkkffffffffffffffffffffkm",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhgggggGGGkmmmmmmmmmmmmmmmmmmmmmmmmmmkiikBBBBkiikggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "kfffffffffffffffffffffkgggggggGGGGkmmmmmmmmmmmmmmmmmmmmmmmmmkiikBBBBkiikggggggGkffffffffffffffffffffffffffk",
+    "kfffffffffffffffffffffkgggggggGGGGkmmmmmmmmmmmmmmmmmmmmmmmmmkiikBBBBkiikggggggGkffffffffffffffffffffffffffk",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhggggGGGGGkmmmmmmmmmmmmmmmmmmmmmmmmmkiikBBBBkiikggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "kffffffffffffffffffffffkgggggGGGGGkmmmmmmmmmmmmmmmmmmmmmmmmmkiikBBBBkiikgggggGkfffffffffffffffffffffffffffk",
+    "kfffffffffffffffffffffffkggGGGGGGGkkkkkkkkkkkkkkkkkkkkkkkkkkkeekBBBBkeekgggGGkffffffffffffffffffffffffffffk",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhGGGGGGGGkNNNNNNNNNNNNNNNNNNNNNNNNNNkiikkkkkkiikGGGGGhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "kffffffffffffffffffffffffkGGGGGGGkNNNNNNNNNNNNNNNNNNNNNNNNNNkiiiiiiiiiikGGGGkfffffffffffffffffffffffffffffk",
+    "kffffffffffffffffffffffffkGGGGGGkNNNNNNNNNNNNNNNNNNNNNNNNNNNkiiiiiiiiiikGGGGkfffffffffffffffffffffffffffffk",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhkkGGGkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkeeeeeeeeeekkGGkkhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "xxxxxxxxxxxxxxxxxxxxxxxkmkkkkkNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNkiiiiiiiiiikmkkkkkkxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxkmmnnnkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkiiiiiiiiiikmmnnnmkxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxkmmnnnkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikiiiiiiiiiikmmnnnmkxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xkkkkkkxxxxxxxxkkkkkkxxkaannnkiiiiikkiiiiikkiiiiikkiiiiiiiiikeeeeeeeeeekaannnakxxkkkkkkxxxxxxxxxxxxkkkkkkxx",
+    "xkBBkBkxxxxxxxxkBBkBkxxkaannnkiiiikBBkiiikBBkiiikBBkiiiiiiiikiiiiiiiiiikaannnakxxkBBkBkxxxxxxxxxxxxkBBkBkxx",
+    "xkBBkBkxxxxxxxxkBBkBkxxkaannnkiiikBBBBkikBBBBkikBBBBkiiiiiiikiikkkkkkiikaannnakxxkBBkBkxxxxxxxxxxxxkBBkBkxx",
+    "xkBBkBkxxkkkkkxkBBkBkxxkaannnkiiikBBBBkikBBBBkikBBBBkiiiiiiikiikNNNNkiikaannnakxxkBBkBkxxxxkkkkkxxxkBBkBkxx",
+    "xkkkkkkxxkGGGkxkkkkkkxxkaannnkiiikBBBBkikBBBBkikBBBBkiiiiiiikeekNNNNkeekaannnakxxkkkkkkxxxxkGGGkxxxkkkkkkxx",
+    "xrrrrrrxxkGGGkxrrrrrrxxkaannnkiiikBBBBkikBBBBkikBBBBkiiiiiiikiikNNNNkiikaannnakxxrrrrrrxxxxkGGGkxxxrrrrrrxx",
+    "xxxxxxxxxkGGGkxxxxxxxxxkaannnkiiikBBBBkikBBBBkikBBBBkiiiiiiikiikNNNNkiikaannnakxxxxxxxxxxxxkGGGkxxxxxxxxxxx",
+    "xxxxxxxxxkGGGkxxxxxxxxxkaannnkiiikBBBBkikBBBBkikBBBBkiiiiiiikiikNNNNkiikaannnakxxxxxxxxxxxxkGGGkxxxxxxxxxxx",
+    "xxxxxxxxxkGGGkxxxxxxxxxkaannnkiiikBBBBkikBBBBkikBBBBkiiiiiiikeekNNNNkeekaannnakxxxxxxxxxxxxkGGGkxxxxxxxxxxx",
+    "xxxxxxxxxkGGGkxxxxxxxxxkaannnkiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikiikNNNNkiikaannnakxxxxxxxxxxxxkGGGkxxxxxxxxxxx",
+    "xxxxxxxxxkGGGkxxxxxxxxxkaaaaakiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikiikNNNNkiikaaaaaakxxxxxxxxxxxxkGGGkxxxxxxxxxxx",
+    "kkkkkkkkkkkkkkkkkkkkkkkkaaaaakiiiiiiiiiiiiiiiiiiiiiiiiiiiiiikkkkkkkkkkkkaaaaaakkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "iieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiiieiiii",
+    "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+    "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu"
+   ],
+   "colours": {
+    "a": "#a9d3ef",
+    "m": "#cfe6f5",
+    "f": "#c9a25e",
+    "h": "#a8834a",
+    "u": "#7dbb5e",
+    "v": "#6aa854",
+    "x": "#f1e6cc",
+    "i": "#b5ada0"
+   }
+  },
+  "community-hall": {
+   "rows": [
+    "mmmmmmmmmmmmmmmmmvvvmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmvvvmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmvvvmmmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmmmmvvvmvvvvmmmmmmmmmmmmmmmmmmmmmmmmmmmvvvmvvvvmmmmmmmmmmmmmmmmmmmmmmmmmmmvvvmvvvvmmmmmmmmmmmmmmm",
+    "mmmmmmmmmmmvvvmmmmvvmmvvvmmmmmmmmmmmmmmmmmmmmmvvvmmmmvvmmvvvmmmmmmmmmmmmmmmmmmmmmvvvmmmmvvmmvvvmmmmmmmmmmmm",
+    "mmmmmmmmvvvmmmmmmmvvmmmmmvvvmmmmmmmmmmmmmmmvvvmmmmmmmvvmmmmmvvvmmmmmmmmmmmmmmmvvvmmmmmmmvvmmmmmvvvmmmmmmmmm",
+    "mmmmmvvvmmmmmmmmmmvvmmmmmmmmvvvmmmmmmmmmvvvmmmmmmmmmmvvmmmmmmmmvvvmmmmmmmmmvvvmmmmmmmmmmvvmmmmmmmmvvvmmmmmm",
+    "mmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmmvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvmmm",
+    "kkkkkkkkkkkkkkkkkkvvkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvvkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkvvkkkkkkkkkkkkkkkkk",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "kkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakk",
+    "aakkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkaaakkkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkaa",
+    "aarrrrkkkkkkkkkkkkkkkaaaaaaaaaaaaaaaaaaaaaakkkkkaaaaaaayyyykkkkkaaaaaaaaaaaaaaaaaaaaaakkkkkkkkkkkkkkkkkaaaa",
+    "aarrrrwwyyyykkkkkkwwkaaaavvvvvvvvvvvkkkkkkkaggggaaaaaaayyyyaaiiiikkkkkkaaaaaaaaaaaaaaakwwkkkkkkkwrrrrwkaaaa",
+    "aaarrwuuyyyywuiiiikkkkkkkkkkkkkkkkkkxxiiiiaaggggaaaaaaaayyaaaiiiiaaggggkkkkkkkkkkkkkkkkkkuugggguurrrrwkaaaa",
+    "aaarrwuuuyyuwuiiiiuwggggavrrrrwxyyyyyyiiiiaaaggaaaaaaaaayyaaaaiiaaaggggaarrrraayyyyaaiiiiuugggguuurruwkaaaa",
+    "aaaakwuuuyyuwuuiiuuwggggavrrrrwxyyyyyyxiiaaaaggaaaaaaaaaaaaaaaiiaaaaggaaarrrraayyyyaaiiiiuuuggwuuurruwkaaaa",
+    "aaaakwuuuuuuwuuiiuuwkggaavxrrwwxyyyyyyxiiaaaaaaaaaaaaaaaaaaaaaaaaaaaggaaaarraaaayyaaaaiiuuuuggwuuuuuuwkaaaa",
+    "aaaakwuuuuuuwuuuuuuwkggaavxrrwwxxyyxxxxxvaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrkaaayyaaaaiiuuuuuuwuuuuuuwkaaaa",
+    "aaaakwuuuuuuwuuuuuuwkaaaavxwwwwxxttttxxxvaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkwwwkkaaaaaaakwuuuuuuwuuuuuuwkaaaa",
+    "aaaakwwwwwwwwwwwwwwwkaaaavxxxxxxxttttxxxvaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakwwwkwwwkaaaaaakwwwwwwwwwwwwwwwkaaaa",
+    "aaaakwuuuuuuwuuuuuuwkaaaavxrrrrrxttttxkkvaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakwwwkwwwkaaaaaakwuuuuuuwuuuuuuwkaaaa",
+    "aaaakwuuuuuuwuuuuuuwkaaaavxrrrrrxttttxkkvaaaaaaaaaaaaaaaaaaaaaaaaaaaaakwwwwkwwwwkaaaaakwuuuuuuwuuuuuuwkaaaa",
+    "aaaakwuuuuuuwuuuuuuwkaaaavxxxxxxxxxkkkkkkkkaaaaaaaaaaaaaaaaaaaaaaaaaaakwwwwkkkwwkaaaaakwuuuuuuwuuuuuuwkaaaa",
+    "aaaakwuuuuuuwggggggwkaaaavvvvvvvvvvkeeeeeekaaaaaaaaaaaaaaaaaaaaaaaaaaakwwwwwwwwwkaaaaakwuuuuuuwggggggwkaaaa",
+    "aaaakwggggggwggggggwkaaaaaaaaaaaaaakwwwwwwkaaaaaaaaaaaaaaaaaaaaaaaaaaaakwwwwwwwkaaaaaakwggggggwggggggwkaaaa",
+    "aaaakwggggggwggggggwkaaaaaaaaaaaaaakeeeeeekaaaaaaaaaaaaaaaaaaaaaaaaaaaakwwwwwwwkaaaaaakwggggggwggggggwkaaaa",
+    "aakkkkkkkkkwwkkkkkkkkkaaaaaaaaaaaaakeeeeeekaaaaaaaaaaaaaaaaaaaaaaraaaaaakkwwwkkaaakkkkkkkkkwwkkkkkkkkkkaaaa",
+    "aakiiiiiiikkkkiiiiiiikaaaaaaaaaaaaakeeeeeekaaaaaaaaaaaaaaaaakkkkkkkkkkkaaakkkaaaaakiiiiiiikkkkiiiiiiikkaaaa",
+    "aakiiiiiiikaakiiiiiiikaaaaaaaaaaaaakeeeeeekaaaaaaaaaaaaaaaaakwwwwwwwwwkaaaaaaaaaaakiiiiiiikaakiiiiiiikaaaaa",
+    "aakiiiiiiikaakiiiiiiikaaaaaaaaaaaaakeeeeeekkaakkkakkkakkkaaakSSSSSSSSSkaaaaaaaaaaakiiiiiiikaakiiiiiiikaaaaa",
+    "kkkiiiiiiikkkkiiiiiiikkkkkkkkkkkkkkkeeeeeekkkkkwkkkwkkkwkkkkkSSSSSSSSSkkkkkkkkkkkkkiiiiiiikkkkiiiiiiikkkkkk",
+    "xxkiiiiiiikxxkiiiiiiikxxxxxxxxxxxxxkkkkkkkkxxxkkkxkkkxkkkxxxkkkkkkkkkkkxxxxxxxxxxxkiiiiiiikxxkiiiiiiikxxxxx",
+    "ffkiiiiiiikffkiiiiiiikfffffffffkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfffffkiiiiiiikffkiiiiiiikfffff",
+    "ffkkkkkkkkkfhkkkkkkkkkffffhffffkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwkfffffkkkkkkkkkffkkkkkkkkkfhfff",
+    "ffkffhffffkfhkfffffhfkffffhffffkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkfffffkffffffhkffkffhffffkfhfff",
+    "ffkkkkkkkkkkhkkkkkkkkkkfffhffffkwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwkfffffkkkkkkkkkkfkkkkkkkkkkhfff",
+    "ffkiiiiiiikkhkiiiiiiikkfffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffkiiiiiiikkfkiiiiiiikkhfff",
+    "ffkkkkkkkkkkhkkkkkkkkkkfffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffkkkkkkkkkkfkkkkkkkkkkhfff",
+    "fffkfhffffkfhfkffffhfkffffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffhkfffffhkfffkfhffffkfhfff",
+    "fffkfhffffkfhfkffffhfkffffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffhkfffffhkfffkfhffffkfhfff",
+    "fffkfhffffkfhfkffffhfkffffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffhkfffffhkfffkfhffffkfhfff",
+    "fffkfhffffkfhfkffffhfkffffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffhkfffffhkfffkfhffffkfhfff",
+    "fffkfhffffkfhfkffffhfkffffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffhkfffffhkfffkfhffffkfhfff",
+    "fffkfhffffkfhfkffffhfkffffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffhkfffffhkfffkfhffffkfhfff",
+    "fffkfhffffkfhfkffffhfkffffhffffkwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwcwwwwckfffffhkfffffhkfffkfhffffkfhfff",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "colours": {
+    "a": "#f0e2c4",
+    "m": "#ddc9a0",
+    "f": "#c49a62",
+    "h": "#a87c48",
+    "u": "#a8d4f0",
+    "v": "#8a5a34",
+    "x": "#d8b27a",
+    "i": "#5a88b8"
+   }
+  },
+  "village-hall": {
+   "rows": [
+    "...kkkkkkkkkkkkkkkkkkkkkk...",
+    "..keeeeeeeeeeeeeeeeeeeeeek..",
+    ".keeeeeeeeeeeeeeeeeeeeeeeek.",
+    "khhhhhhhhhhhhhhhhhhhhhhhhhhk",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "krrrrrrrrrrrrkkrrrrrrrrrrrrk",
+    "krrkrrrkrrrkkeekkrrrkrrrkrrk",
+    "krkbkrkbkrkkeeeekkrkbkrkbkrk",
+    "krkwkrkwkrkkkkkkkkrkwkrkwkrk",
+    "krkbkrkbkrkrkkkkrkrkbkrkbkrk",
+    "krkkkrkkkrkrknnkrkrkkkrkkkrk",
+    "krkbkrkbkrkrknnkrkrkbkrkbkrk",
+    "krkkkrkkkrkrknykrkrkkkrkkkrk",
+    "kRRRRRRRRRkRknnkRkRRRRRRRRRk",
+    "kkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+   ],
+   "colours": {
+    "h": "#6f7c8a"
+   }
+  },
+  "roof": {
+   "rows": [
+    "..............kkkkkk....",
+    "...........kkkwwwwwwk...",
+    "..........kRRkhhhhhhk...",
+    ".........krrRrknnnNk....",
+    "........kRRRRRkNNNNk....",
+    ".......krRrrrrknnnNk....",
+    "......krrRrrrrknnnNk....",
+    ".....kRRRRRRRRkNNNNk....",
+    "....krRrrrrrRrknnnNk....",
+    "...krrRrrrrrRrkkkkkrk...",
+    "..kRRRRRRRRRRRRRRRRRRk..",
+    ".krRrrrrrRrrrrrRrrrrrRk.",
+    "kwwwwwwwwwwwwwwwwwwwwwwk",
+    "keeeeeeeeeeeeeeeeeeeeeek",
+    "khhhhhhhhhhhhhhhhhhhhhhk",
+    ".keekkkkkkkkkkkkkkkkkkk.",
+    ".keek...................",
+    ".keek...................",
+    "..kk...................."
+   ],
+   "colours": {
+    "h": "#8a8f98"
+   }
+  },
+  "post-office": {
+   "rows": [
+    "....kkkkkkkkkk....",
+    "...krrrrrrrrrrk...",
+    "...krrrrrrrrrrk...",
+    "...kwwwwwwwwwwk...",
+    "...kwwwrrrrwwwk...",
+    ".kkkwwwwwwwwwwkkk.",
+    "krrrwwwrrrrwwwrrrk",
+    "krrrwwwwrrwwwwrrrk",
+    "keeewwwwwwwwwweeek",
+    "keeewweewweewweeek",
+    "keeewweewweewweeek",
+    "keeewwwwwwwwwweeek",
+    "keeewweewweewweeek",
+    "keeewweewweewweeek",
+    "keeewwwwwwwwwweeek",
+    "keerrwwkkkkwwweeek",
+    "keerrwwkkkkwwweeek",
+    "keerrwwkkkkwwweeek",
+    "keekkwwkkkkwwweeek",
+    ".kkkkkkkkkkkkkkkk."
+   ]
+  }
+ }
+}

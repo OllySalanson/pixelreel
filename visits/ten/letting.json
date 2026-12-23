@@ -1,0 +1,379 @@
+{
+ "format": "pixelreel/1",
+ "title": "No heating or hot water",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "No heating",
+   "caption": "Four quick checks before you report it.",
+   "say": "No heating or hot water? There are four quick checks to try first.",
+   "picture": {
+    "type": "title",
+    "text": "NO HEAT?",
+    "sub": "Four quick checks"
+   }
+  },
+  {
+   "title": "Power",
+   "caption": "Is the boiler on, with its display lit?",
+   "say": "First, check the boiler has power. Its display should be on.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "boiler",
+      "is": "boiler",
+      "spot": "middle"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "right",
+      "cue": "check the boiler"
+     },
+     {
+      "do": "glow",
+      "on": "boiler",
+      "cue": "display should be on"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Pressure",
+   "caption": "The gauge should read 1 to 1.5 bar.",
+   "say": "Next, look at the pressure gauge. It should read between one and one and a half bar.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "boiler",
+      "is": "boiler",
+      "spot": "left"
+     },
+     {
+      "id": "gauge",
+      "is": "pressure-gauge",
+      "spot": "middle",
+      "label": "Pressure gauge"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "gauge",
+      "cue": "pressure gauge"
+     },
+     {
+      "do": "mark",
+      "on": "gauge",
+      "with": "tick",
+      "cue": "one and a half bar"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Top it up",
+   "caption": "Too low? Use the filling loop.",
+   "say": "If it's lower, top it up using the filling loop. The video in your welcome email shows how.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "boiler",
+      "is": "boiler",
+      "spot": "left"
+     },
+     {
+      "id": "loop",
+      "is": "filling-loop",
+      "spot": "middle"
+     },
+     {
+      "id": "mail",
+      "is": "email",
+      "spot": "right",
+      "up": true,
+      "label": "Welcome email"
+     }
+    ],
+    "moves": [
+     {
+      "do": "flow",
+      "from": "loop",
+      "to": "boiler",
+      "cue": "filling loop"
+     },
+     {
+      "do": "pulse",
+      "on": "mail",
+      "cue": "welcome email"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Credit",
+   "caption": "Check the prepayment meter has credit.",
+   "say": "Then check your prepayment meter has credit on it. With none, the heating can't run.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "meter",
+      "is": "prepayment-meter",
+      "spot": "middle",
+      "label": "Prepayment meter"
+     },
+     {
+      "id": "boiler",
+      "is": "boiler",
+      "spot": "right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "meter",
+      "with": "question",
+      "cue": "has credit"
+     },
+     {
+      "do": "mark",
+      "on": "boiler",
+      "with": "warning",
+      "cue": "can't run"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Report it",
+   "caption": "Report it in the tenant portal, with a photo.",
+   "say": "Still no luck? Report it in the portal with a photo of the display. We reply within one working day.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "photo",
+      "is": "photo",
+      "spot": "middle",
+      "up": true,
+      "label": "Display photo"
+     },
+     {
+      "id": "portal",
+      "is": "laptop",
+      "spot": "right",
+      "label": "Tenant portal"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "photo",
+      "from": "you",
+      "to": "portal",
+      "cue": "Report it in the portal"
+     },
+     {
+      "do": "mark",
+      "on": "portal",
+      "with": "clock",
+      "cue": "one working day"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Smell gas?",
+   "caption": "Leave the building. Ring 0800 111 999.",
+   "say": "If you smell gas, leave the building and ring the National Gas Emergency Service on 0800 111 999, straight away.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "home",
+      "is": "house",
+      "spot": "middle"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "right",
+      "label": "0800 111 999"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "home",
+      "with": "warning",
+      "cue": "smell gas"
+     },
+     {
+      "do": "walk",
+      "who": "you",
+      "to": "far-right",
+      "cue": "leave the building"
+     },
+     {
+      "do": "pulse",
+      "on": "phone",
+      "cue": "ring the National Gas Emergency Service"
+     }
+    ]
+   }
+  }
+ ],
+ "drawings": {
+  "pressure-gauge": {
+   "rows": [
+    ".....kkkkkk.....",
+    "...kkeeeeeekk...",
+    "..keegggoooeek..",
+    ".kegggggooorrek.",
+    ".keggwwwwwwrrek.",
+    "keggwwwwwwkwrrek",
+    "keggwwwwwkwwrrek",
+    "keggwwwwkwwwrrek",
+    "kewwwwwkkwwwwwek",
+    "kewwwwwwwwwwwwek",
+    "kewwwweeeewwwwek",
+    ".kewwwwwwwwwwek.",
+    ".kewwwwwwwwwwek.",
+    "..keewwwwwweek..",
+    "...kkeeeeeekk...",
+    ".....kkkkkk.....",
+    "......kyyk......",
+    ".....kyyyyk.....",
+    ".....kyyyyk.....",
+    ".....kkkkkk....."
+   ]
+  },
+  "filling-loop": {
+   "rows": [
+    "....kkkk......kkkk....",
+    "....kSdk......kSdk....",
+    "....kSdk......kSdk....",
+    "....kSdk......kSdk....",
+    "...kkkkkk....kkkkkk...",
+    "kkkkwyyOk....kwyyOkkkk",
+    "kbbkyyyOk....kyyyOkbbk",
+    "kkkkyyyOk....kyyyOkkkk",
+    "...kkkkkk....kkkkkk...",
+    "....kewk......kewk....",
+    "....kwek......kwek....",
+    "....kewk......kewk....",
+    "....kwek......kwek....",
+    "....kewk......kewk....",
+    "....kwekkkkkkkkwek....",
+    "....kewewewewewewk....",
+    ".....kwewewewewek.....",
+    "......kkkkkkkkkk......"
+   ],
+   "colours": {
+    "O": "#c98a12"
+   }
+  },
+  "email": {
+   "rows": [
+    "kkkkkkkkkkkkkkkkkkkkkk",
+    "keeeeeeeeeeeeeeeeeeeek",
+    "kebbbbbbbbbbbbbbbbbbek",
+    "kebbkkkkkkkkkkkkkkbbek",
+    "kebbkkwwwwwwwwwwkkbbek",
+    "kebbkwkwwwwwwwwkwkbbek",
+    "kebbkwwkwwwwwwkwwkbbek",
+    "kebbkwwwkkkkkkwwwkbbek",
+    "kebbkwwwwwwwwwwwwkbbek",
+    "kebbkwwwwwwwwwwwwkbbek",
+    "kebbkkkkkkkkkkkkkkbbek",
+    "kebbbbbbbbbbbbbbbbbbek",
+    "keeeeeeeeeeeeeeeeeeeek",
+    "kkkkkkkkkkkkkkkkkkkkkk",
+    "........keeeek........",
+    "........keeeek........",
+    "....kkkkkkkkkkkkkk....",
+    "....keeeeeeeeeeeek....",
+    "....kkkkkkkkkkkkkk...."
+   ]
+  },
+  "prepayment-meter": {
+   "rows": [
+    "kkkkkkkkkkkkkkkk.......",
+    "kwwwwwwwwwwwwwek.......",
+    "kwwwwwwwwwwwwwek.......",
+    "kwwkkkkkkkkkkwek.......",
+    "kwwkgggggGkkkwek.......",
+    "kwwkgggggGkkkwek.......",
+    "kwwkgggggGkkkwek.......",
+    "kwwkkkkkkkkkkwek.......",
+    "kwwwwwwwwwwwwwek.......",
+    "kwwweewweewrrwek.......",
+    "kwwweewweewrrwek.......",
+    "kwwwwwwwwwwwwwekkkkkkk.",
+    "kwwwwwwwwwwwwwekkyyyyk.",
+    "kwwwwwwwwwwwwwekkyyyykk",
+    "kwwkkkkyyyyyyyyyyykkyyk",
+    "kwwkkkkyyyyyyyyyyyyyykk",
+    "kwwwwwwwwywyywekkyyyyk.",
+    "kwwwwwwwwwwwwwekkkkkkk.",
+    "kwwwwwwwwwwwwwek.......",
+    "kkkkkkkkkkkkkkkk......."
+   ]
+  },
+  "photo": {
+   "rows": [
+    "kkkkkkkkkkkkkkkk",
+    "kwwwwwwwwwwwwwwk",
+    "kwkkkkkkkkkkkkwk",
+    "kwkbbbbbbbbyykwk",
+    "kwkbbbbbbbbyykwk",
+    "kwkbbbbbbbbbbkwk",
+    "kwkbbbgbbbbbbkwk",
+    "kwkbbgggbbgbbkwk",
+    "kwkbgggggggggkwk",
+    "kwkggggGggggGkwk",
+    "kwkGgggggggggkwk",
+    "kwkkkkkkkkkkkkwk",
+    "kwwwwwwwwwwwwwwk",
+    "kwwwwwwwwwwwwwwk",
+    "kwwwwwwwwwwwwwwk",
+    "kkkkkkkkkkkkkkkk"
+   ]
+  }
+ }
+}
