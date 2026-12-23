@@ -90,6 +90,11 @@
   } catch {
     // nothing asked
   }
+  // And whether this device was signed in last, where the front door is on (ACCOUNT_SEEN, door.js, which asks the service as it
+  // wakes): the bar's key says Sign in, or shows a person with a tick, from the first moment, and the bar is fitted to it.
+  if (root.dataset.door) {
+    try { root.dataset.account = localStorage.getItem('pixelreel-account') === 'in' ? 'in' : 'out'; } catch { root.dataset.account = 'out'; }
+  }
   // Whether the browser has a voice, for what reads the page aloud (aloud.js): said here, before
   // the page is drawn, so that "Read this page to me" is there from the start, rather than
   // appearing once the scripts have run and pushing everything under it down. Without the
@@ -163,11 +168,11 @@
   };
   short();
   // Then whenever the room or the letters change, or the space between them, or the place reels are made for (its name is
-  // on a button in the bar): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
+  // on a button in the bar), or somebody signs in or out (whose key says so): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-place'] });
+  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-place', 'data-account'] });
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,

@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, signInSender, THROWAWAY } from '../service/accounts.mjs';
+import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, Sessions, SignIns, signInMail, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
@@ -22,9 +22,10 @@ import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
+import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs';
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, leftSays, offerSays, OUT_SAYS, panelSays, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -888,7 +889,7 @@ describe('the website with the front door off', () => {
 });
 
 describe('the website with the front door on', () => {
-  const door = { sitekey: TURNSTILE_TEST.passes, google: true, signUp: true };
+  const door = { sitekey: TURNSTILE_TEST.passes, ways: ['google', 'facebook', 'microsoft'], signUp: true };
 
   it('lets Cloudflare\'s check in, and nothing else more', () => {
     const policy = sitePolicy(null, door);
@@ -898,19 +899,22 @@ describe('the website with the front door on', () => {
     assert.match(sitePolicy('G-ABC123', door), /script-src 'self' https:\/\/challenges\.cloudflare\.com https:\/\/\*\.googletagmanager\.com;/);
   });
 
-  it('has the account panel, labels and buttons only, a way to it in the menu, and a place for the check under the box', () => {
+  it('has the account panel, a way to it in the menu, and a place for the check under the box', () => {
     const home = sitePage('home', 'https://reels.example', { door, values: { here: 'on' } });
     assert.match(home, /<html lang="en-GB" data-door="1x00000000000000000000AA">/);
-    assert.match(home, /<button type="button" data-open="account" aria-haspopup="dialog"><svg class="px"[^>]*>.*?<\/svg><span>Free account<span class="menu-place account-in">Signed in<\/span><\/span><\/button>/);
+    assert.match(home, /<button type="button" data-open="account" aria-haspopup="dialog"><svg class="px"[^>]*>.*?<\/svg><span class="account-out">Join or sign in<\/span><span class="account-in">Your account<span class="menu-place">Signed in<\/span><\/span><\/button>/);
     const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
-    for (const words of ['Free account', 'Close', 'Continue with Google', 'Email', 'Email me a number', 'Number from the email', 'Sign in', 'Another email', 'Sign out', 'Close account']) assert.ok(panel.includes(`>${words}<`), words);
-    assert.doesNotMatch(panel, /<p(?! class="account-(who|says)")/, 'no sentences: labels and buttons only');
+    for (const words of ['Join or sign in', 'Close', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Your email address', 'Email me a number', 'Email me about new things', 'Number from the email', 'Sign in', 'Another email', 'Sign out', 'Close account']) assert.ok(panel.includes(`>${words}<`), words);
+    assert.match(panel, /<input type="checkbox" id="account-news">/, 'never ticked for anybody');
+    assert.match(panel, /By joining you agree to our <a href="\/terms">terms<\/a>\. <a href="\/privacy">What we keep<\/a>\./);
+    assert.doesNotMatch(panel, /<script|https?:\/\//, 'nothing of a company\'s runs or loads here');
     // free-to-paying F10, 23 Dec 2026: "Send me a link" opened a box for a number, and 10 readers of 12 stopped at it
     const [asks] = /(?<=<form class="account-form" id="account-email">[\s\S]*?type="submit">)[^<]+/.exec(panel), [next] = /(?<=<label for="account-digits">)[^<]+/.exec(panel);
     assert.ok(asks.includes('number') && next.startsWith('Number') && !/link/i.test(panel.replace(/ (?:id|class)="[^"]*"/g, '')), `${asks}, then ${next}`);
     assert.match(home, /<div class="mynotes-check" id="mynotes-check" hidden><\/div>/);
     assert.match(home, /<span>No sign-up to start<\/span>/);
-    assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, google: false }, values: { here: 'on' } }), /Continue with Google/);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, ways: ['google'] }, values: { here: 'on' } }), /Continue with (Facebook|Microsoft)/, 'only the companies switched on');
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, ways: [] }, values: { here: 'on' } }), /Continue with|<span>or<\/span>/, 'and the email alone where none is');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door, values: { here: 'off' } }), /data-door|id="account"/, 'never where no reel is made here');
   });
 
@@ -978,19 +982,19 @@ describe('the website with the front door on', () => {
 
   it('says in the account panel itself why it opened and what a free account gives, as the service is set', () => {
     // on a phone the panel covered the box and the box's one line of why; nowhere said what an account gives (people hunt, 18 Dec 2026)
-    assert.equal(offerSays({ most: 5, period: 'month' }), '5 new reels a month, free.');
-    assert.equal(offerSays({ most: 1, period: 'day' }), '1 new reel a day, free.');
+    assert.equal(offerSays({ most: 5, period: 'month' }), '5 free reels every month.');
+    assert.equal(offerSays({ most: 1, period: 'day' }), '1 free reel every day.');
     assert.equal(offerSays(null), '', 'no allowance set, so no number said');
-    assert.equal(panelSays(SIGN_UP_SAYS.more, offerSays({ most: 5, period: 'month' })), 'Sign in to make more: 5 new reels a month, free.');
-    assert.equal(panelSays(SIGN_UP_SAYS.one, offerSays({ most: 3, period: 'day' })), 'Sign in to make one: 3 new reels a day, free.');
+    assert.equal(panelSays(SIGN_UP_SAYS.more, offerSays({ most: 5, period: 'month' })), 'Sign in to make more: 5 free reels every month.');
+    assert.equal(panelSays(SIGN_UP_SAYS.one, offerSays({ most: 3, period: 'day' })), 'Sign in to make one: 3 free reels every day.');
     assert.equal(panelSays(SIGN_UP_SAYS.more, ''), SIGN_UP_SAYS.more);
-    assert.equal(panelSays('', '5 new reels a month, free.'), '5 new reels a month, free.', 'opened from the menu');
+    assert.equal(panelSays('', '5 free reels every month.'), '5 free reels every month.', 'opened from the menu');
     assert.equal(leftSays({ signedIn: true, left: 4, period: 'month' }), '4 new reels left this month.');
     assert.equal(leftSays({ signedIn: true, left: 1, period: 'day' }), '1 new reel left today.');
     assert.equal(leftSays({ signedIn: true, left: 0, period: 'month' }), '0 new reels left this month.');
     assert.equal(leftSays({ signedIn: true, plan: 'free' }), '', 'a plan with no allowance');
     const panel = (free) => /<dialog class="comfort account" id="account"[^>]*>/.exec(sitePage('home', 'https://reels.example', { door: { ...door, free }, values: { here: 'on' } }))[0];
-    assert.match(panel({ most: 40, period: 'month' }), / data-offer="40 new reels a month, free\."/);
+    assert.match(panel({ most: 40, period: 'month' }), / data-offer="40 free reels every month\."/);
     // access hunt F3, 18 Dec 2026: the line was written before the panel opened, so a screen reader heard only "Free account, dialog"
     assert.match(panel(null), / aria-labelledby="account-title" aria-describedby="account-says"/, 'and a screen reader says that line as it opens');
     assert.doesNotMatch(panel(null), /data-offer/);
@@ -1018,7 +1022,6 @@ describe('the website with the front door on', () => {
     const asked = [], fired = [], body = { id: 'body' };
     // the keys to the panel, in the bar and the menu, and what this device remembers of being signed in (`seen`)
     const keys = ['bar', 'menu'].map((where) => ({
-      where, attributes: new Set(), toggleAttribute(name, on) { if (on) this.attributes.add(name); else this.attributes.delete(name); },
       addEventListener(type, handler) { handlers.set(`${where}-key ${type}`, handler); }
     }));
     const stored = new Map(seen ? [[ACCOUNT_SEEN, seen]] : []);
@@ -1051,7 +1054,7 @@ describe('the website with the front door on', () => {
       }
     };
     const press = async (id, type = 'click') => { await handlers.get(`${id} ${type}`)({ preventDefault() {} }); await new Promise((done) => setTimeout(done, 10)); };
-    const shownIn = () => keys.map((key) => key.attributes.has('data-in'));
+    const shownIn = () => globalThis.document.documentElement.dataset.account;
     // something another tab did: `key` changed in localStorage, as the browser tells every other tab
     const elsewhere = async (key) => { handlers.get('window storage')?.({ key }); await new Promise((done) => setTimeout(done, 10)); };
     return { elements, asked, bodies, fired, press, put, body, shownIn, stored, session, elsewhere, says: elements.get('account-says') };
@@ -1068,7 +1071,7 @@ describe('the website with the front door on', () => {
       const front = startDoor();
       front.signUp(SIGN_UP_SAYS.more);
       assert.ok(page.elements.get('account').open);
-      assert.equal(page.says.textContent, 'Sign in to make more: 5 new reels a month, free.');
+      assert.equal(page.says.textContent, 'Sign in to make more: 5 free reels every month.');
       await page.press('account-number', 'submit');
       assert.deepEqual(page.asked, ['/account', '/account/in', '/account'], 'asked as the page opened too, as this device has not been seen signed out');
       assert.equal(page.elements.get('account-who').textContent, 'jo@example.org');
@@ -1086,19 +1089,19 @@ describe('the website with the front door on', () => {
       startDoor();
       await tick();
       assert.deepEqual(page.asked, ['/account'], 'never seen here: asked as the page opens');
-      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], [[false, false], 'out']);
+      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], ['out', 'out']);
       await page.press('account-number', 'submit');
-      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], [[true, true], 'in'], 'signed in');
+      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], ['in', 'in'], 'signed in');
       await page.press('account-out');
-      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], [[false, false], 'out'], 'signed out');
+      assert.deepEqual([page.shownIn(), page.stored.get(ACCOUNT_SEEN)], ['out', 'out'], 'signed out');
     } finally {
       page.put();
     }
-    for (const [seen, asked, shown] of [['out', [], [false, false]], ['in', ['/account'], [true, true]]]) {
+    for (const [seen, asked, shown] of [['out', [], 'out'], ['in', ['/account'], 'in']]) {
       const again = accountPage(signedInAnswer, { seen });
       try {
         startDoor();
-        assert.deepEqual(again.shownIn(), shown, `seen ${seen} here last: shown so as the page opens`);
+        assert.equal(again.shownIn(), shown, `seen ${seen} here last: shown so as the page opens`);
         await tick();
         assert.deepEqual(again.asked, asked, seen === 'out' ? 'not asked: signed out here last' : 'and asked, in case it has run out');
       } finally {
@@ -1109,7 +1112,7 @@ describe('the website with the front door on', () => {
     try {
       startDoor();
       await tick();
-      assert.deepEqual([lapsed.shownIn(), lapsed.stored.get(ACCOUNT_SEEN)], [[false, false], 'out'], 'a sign-in that has run out is shown as out');
+      assert.deepEqual([lapsed.shownIn(), lapsed.stored.get(ACCOUNT_SEEN)], ['out', 'out'], 'a sign-in that has run out is shown as out');
     } finally {
       lapsed.put();
     }
@@ -1206,7 +1209,7 @@ describe('the website with the front door on', () => {
       assert.equal(page.elements.get('account-in').hidden, true);
       assert.equal(page.elements.get('account-email').hidden, false, 'with the ways to sign in');
       assert.equal(globalThis.document.activeElement, page.elements.get('account-address'), 'the keyboard on the email box');
-      assert.deepEqual([page.shownIn(), page.fired], [[false, false], [{ signedIn: false }]]);
+      assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false }]]);
     } finally {
       page.put();
     }
@@ -1397,6 +1400,80 @@ describe('the website with the front door on', () => {
       assert.equal(page.bodies.find(([path]) => path === '/account/in')[1].email, 'jo@example.org');
     } finally {
       page.put();
+    }
+  });
+
+  // 23 Dec 2026: Google and its two companions leave the page, and whoever they did not sign in comes back to it
+  it('says what happened to somebody a company did not sign in, with every other way in under it', () => {
+    for (const [how, said] of [['off', 'You are not signed in. Pick any way you like.'], ['no', 'Facebook did not sign you in. Try again, or use another way.'], ['many', SIGNED_SAYS.many], ['unchecked', 'Facebook has not checked that email address. Use your email instead.'], ['own', SIGNED_SAYS.own], ['__proto__', 'Facebook did not sign you in. Try again, or use another way.']]) {
+      const page = accountPage(signedInAnswer, { hash: `#signed=${how}&by=facebook` });
+      try {
+        startDoor();
+        assert.equal(page.elements.get('account').open, true, how);
+        assert.equal(page.says.textContent, said);
+        for (const id of ['account-companies', 'account-email', 'account-joining']) assert.equal(page.elements.get(id).hidden, false, `${how}: ${id}`);
+        assert.equal(page.elements.get('account-facebook').href, '/account/facebook?back=%2F%23make', 'and back to the box from any of them');
+        assert.equal(globalThis.document.activeElement.id, 'account-title', 'the keyboard on what it is, never in the line for an address, which brings a phone\'s keyboard over the buttons');
+      } finally {
+        page.put();
+      }
+    }
+    assert.equal(signedSays('no', 'constructor'), 'That did not sign you in. Try again, or use another way.', 'a company it does not know is not named');
+  });
+
+  it('asks for the address a company did not give, or has not checked, and says who is asking as it is proved', async () => {
+    for (const [hash, says, first, focused] of [['#signed=ask&by=facebook', 'Facebook gave no email address. Type yours, and we will send you a number.', '', 'account-address'], ['#signed=ask&by=facebook&to=jo%40example.org', SIGNED_SAYS.prove, 'jo@example.org', 'account-email button']]) {
+      const session = new Map(), emailed = (path) => (path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path));
+      const page = accountPage(emailed, { hash, session });
+      const address = page.elements.get('account-address');
+      try {
+        startDoor();
+        assert.deepEqual([page.says.textContent, address.value, globalThis.document.activeElement.id], [says, first, focused]);
+        assert.deepEqual(['account-companies', 'account-joining', 'account-email'].map((id) => page.elements.get(id).hidden), [true, true, false], 'that company is not asked again');
+        address.value = 'jo@example.org';
+        await page.press('account-email', 'submit');
+        assert.deepEqual(page.bodies.find(([path]) => path === '/account/email')[1], { email: 'jo@example.org', check: 'token', way: 'facebook' });
+        await page.press('account-other');
+        assert.equal(page.elements.get('account-companies').hidden, true, 'another email is still for Facebook');
+        await page.press('account-email', 'submit');
+      } finally {
+        page.put();
+      }
+      const reloaded = accountPage(emailed, { session, seen: 'out' });   // a phone reloads the tab left for its mail app
+      try {
+        startDoor();
+        await tick();
+        reloaded.elements.get('account-digits').value = '123456';
+        await reloaded.press('account-number', 'submit');
+        assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456', way: 'facebook' });
+      } finally {
+        reloaded.put();
+      }
+    }
+  });
+
+  it('takes a ticked box for emails with every way in, and never one left alone', async () => {
+    const page = accountPage((path) => (path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path)));
+    try {
+      const front = startDoor(), microsoft = page.elements.get('account-microsoft'), news = page.elements.get('account-news');
+      front.signUp();
+      assert.doesNotMatch(microsoft.href, /news/);
+      news.checked = true;
+      await page.press('account-news', 'change');
+      assert.equal(microsoft.href, '/account/microsoft?back=%2F%23make&news=1');
+      await page.press('account-email', 'submit');
+      await page.press('account-number', 'submit');
+      assert.deepEqual(page.bodies.filter(([, body]) => body).map(([path, body]) => [path, body.news]), [['/account/email', true], ['/account/in', true]]);
+    } finally {
+      page.put();
+    }
+    const link = accountPage(signedInAnswer, { hash: '#signin=the.code.here&by=facebook&news=1' });   // the link opens a page of its own
+    try {
+      startDoor();
+      await link.press('account-link');
+      assert.deepEqual(link.bodies.find(([path]) => path === '/account/in')[1], { code: 'the.code.here', news: true, way: 'facebook' });
+    } finally {
+      link.put();
     }
   });
 
@@ -1612,12 +1689,12 @@ describe('sign-in emails while Resend has trouble', () => {
     const { take: takes } = budget, ask = async (from) => said(await post('/account/email', { email: 'late@example.org' }, from));
     budget.take = async () => null;
     try {
-      assert.ok(!door.google, 'this one offers no Google');
+      assert.equal(door.ways.size, 0, 'this one offers no company');
       assert.deepEqual(await ask('203.0.113.14'), [422, { error: 'No more sign-in emails today. Come back tomorrow.' }]);
-      door.google = {};
+      door.ways.set('google', {});
       assert.deepEqual(await ask('203.0.113.15'), [422, { error: 'No more sign-in emails today. Continue with Google.' }]);
     } finally {
-      door.google = null;
+      door.ways.delete('google');
       budget.take = takes;
     }
   });
@@ -1651,12 +1728,13 @@ describe('a new reel through the front door', () => {
     PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'live-secret', PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory',
     PIXELREEL_REELS_WITHOUT_ACCOUNT: '2/day', PIXELREEL_REELS_PLAN_FREE: '3/day', PIXELREEL_REELS_PER_CONNECTION: '3'
   });
-  let googleToken = null;
+  let googleToken = null, facebookSays = null;
   const sessions = new Sessions({ secret: SECRET, secure: true, now: () => now });
+  const facebook = createFacebook({ appId: 'app', appSecret: 'secret', baseUrl: BASE, sessions, fetch: async (url) => (String(url).includes('access_token?') || String(url).endsWith('/access_token') ? Response.json({ access_token: 'token' }) : facebookSays ? Response.json(facebookSays) : new Response('busy', { status: 500 })), now: () => now });
   const google = createGoogle({ clientId: 'client', clientSecret: 'secret', baseUrl: BASE, sessions, fetch: async () => Response.json({ id_token: googleToken }), now: () => now });
   const door = new Door({
     settings, db, money, reels, baseUrl: BASE, mail: async (message) => { mails.push(message); return { id: 'm' }; }, budget: new MailBudget({ db, now: () => now }),
-    robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google,
+    robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google, facebook,
     resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => now, log: (line) => logged.push(line)
   });
   const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer, trustProxy: true, extensions: [BUTTON], door, money, log: (line) => logged.push(line) });
@@ -1888,7 +1966,7 @@ describe('a new reel through the front door', () => {
     };
     assert.ok((await signIn('first@gmail.com')).cookie);
     for (let i = 1; i < ACCOUNTS_PER_CONNECTION; i++) door.joinedBy.add(at['x-forwarded-for']);   // as if it made the rest of the day's
-    assert.deepEqual(await signIn('one-more@gmail.com'), { to: '/#signed=many', cookie: null }, `${ACCOUNTS_PER_CONNECTION} new accounts a day, and no more`);
+    assert.deepEqual(await signIn('one-more@gmail.com'), { to: '/#signed=many&by=google', cookie: null }, `${ACCOUNTS_PER_CONNECTION} new accounts a day, and no more`);
     assert.ok((await signIn('first@gmail.com')).cookie, 'an account it already made still signs in');
   });
 
@@ -1921,7 +1999,7 @@ describe('a new reel through the front door', () => {
     assert.equal(back.headers.get('location'), '/r/abc');
     assert.ok(cookieOf(back, 'pixelreel_account'));
     const failed = await fetch(`${local}/account/google/back?state=x&code=c`, { redirect: 'manual' });
-    assert.equal(failed.headers.get('location'), '/#signed=no');
+    assert.equal(failed.headers.get('location'), '/#signed=no&by=google');
   });
 
   it('comes back from Google to the box, never a line of code, when the accounts cannot be read', async () => {
@@ -1933,14 +2011,66 @@ describe('a new reel through the front door', () => {
     try {
       const back = await fetch(`${local}/account/google/back?${new URLSearchParams({ state: sent.searchParams.get('state'), code: 'c' })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, GOOGLE_COOKIE) } });
       assert.equal(back.status, 303);
-      assert.equal(back.headers.get('location'), '/#signed=no');
+      assert.equal(back.headers.get('location'), '/r/abc#signed=no&by=google', 'on the page it was on, with the panel open and every other way in it');
       assert.notEqual(back.headers.get('content-type'), 'application/json');
       assert.equal(cookieOf(back, GOOGLE_COOKIE), `${GOOGLE_COOKIE}=`, 'the trip is over');
       assert.equal(cookieOf(back, 'pixelreel_account'), null, 'and nobody is signed in');
-      assert.ok(logged.some((line) => line === 'door: a Google sign-in could not be finished: Firestore did not answer in 8 s'));
+      assert.ok(logged.some((line) => line === 'door: a sign-in with Google could not be finished: Firestore did not answer in 8 s'));
     } finally {
       db.fail = null;
     }
+  });
+
+  /** Presses Continue with Facebook, who says they are `who`, on /r/abc with `news` ticked or not: where they land, and the browser's cookies. */
+  const byFacebook = async (who, { news = false, at = {}, query = { code: 'c' } } = {}) => {
+    facebookSays = who;
+    const start = await fetch(`${local}/account/facebook?back=%2Fr%2Fabc${news ? '&news=1' : ''}`, { redirect: 'manual' });
+    const state = new URL(start.headers.get('location')).searchParams.get('state');
+    const back = await fetch(`${local}/account/facebook/back?${new URLSearchParams({ state, ...query })}`, { redirect: 'manual', headers: { cookie: cookieOf(start, tripCookie('facebook')), ...at } });
+    assert.equal(back.status, 303);
+    return { to: back.headers.get('location'), account: cookieOf(back, 'pixelreel_account'), pending: cookieOf(back, PENDING_COOKIE) };
+  };
+  const whoIs = async (cookie) => (await fetch(`${local}/account`, { headers: { cookie } })).json();
+
+  it('signs in with Facebook at one press, back to the page it was on, and says so on that page when it did not', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.111' };
+    const signed = await byFacebook({ id: '501', email: 'fay@example.org' }, { at, news: true });
+    assert.equal(signed.to, '/r/abc');
+    assert.equal((await whoIs(signed.account)).email, 'fay@example.org');
+    assert.equal((await db.get(`accounts/${wayIdOf('facebook', '501')}`)).data.news, new Date(now).toISOString().slice(0, 10), 'and the day the box for emails was ticked');
+    assert.equal((await byFacebook(null, { at, query: { error: 'access_denied' } })).to, '/r/abc#signed=off&by=facebook', 'Cancel pressed there');
+    assert.equal((await byFacebook(null, { at })).to, '/r/abc#signed=no&by=facebook', 'and Facebook answering nonsense');
+  });
+
+  it('never opens the account of an address only written in a profile, until its owner types the number', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.112' };
+    mails.length = 0;
+    await door.accounts.signIn(emailOf('gus@example.org'), 'email');
+    const asked = await byFacebook({ id: '502', email: 'gus@example.org' }, { at });
+    assert.deepEqual([asked.to, asked.account], ['/r/abc#signed=ask&by=facebook&to=gus%40example.org', null]);
+    await post('/account/email', { email: 'gus@example.org', check: token('email'), way: 'facebook', news: true }, at);
+    assert.match(mails[0].text, /#signin=[\w.-]+&by=facebook&news=1\s/, 'the link says who is asking, and the box ticked');
+    const number = /\b(\d{6})\b/.exec(mails[0].text)[1];
+    const proved = await post('/account/in', { email: 'gus@example.org', number, way: 'facebook' }, { ...at, cookie: asked.pending });
+    assert.deepEqual(await proved.json(), { signedIn: true, email: 'gus@example.org' });
+    assert.equal(cookieOf(proved, PENDING_COOKIE), `${PENDING_COOKIE}=`, 'and who was asking is forgotten');
+    const again = await byFacebook({ id: '502', email: 'gus@example.org' }, { at });
+    assert.deepEqual([again.to, (await whoIs(again.account)).email], ['/r/abc', 'gus@example.org'], 'one press from then on');
+  });
+
+  it('takes an address typed for a company that gave none, only on the page it came back to', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.113' };
+    const asked = await byFacebook({ id: '503' }, { at });
+    assert.deepEqual([asked.to, asked.account], ['/r/abc#signed=ask&by=facebook', null]);
+    const typed = async (email, more) => {
+      mails.length = 0;
+      await post('/account/email', { email, check: token('email') }, at);
+      return post('/account/in', { email, number: /\b(\d{6})\b/.exec(mails[0].text)[1], ...more }, { ...at, cookie: asked.pending });
+    };
+    await typed('somebody.else@example.org', {});   // the panel closed, and somebody else signing in on the same computer
+    assert.equal(await db.get(`accounts/${wayIdOf('facebook', '503')}`), null, 'is not joined to that Facebook');
+    await typed('hal@example.org', { way: 'facebook' });
+    assert.equal((await whoIs((await byFacebook({ id: '503' }, { at })).account)).email, 'hal@example.org');
   });
 
   it('reads a visitor\'s own cookie whatever else the browser sends, a stray % in another cookie among them', async () => {

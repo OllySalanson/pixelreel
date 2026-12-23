@@ -9,13 +9,13 @@
 // company says that address is theirs. Only then may it open the account that address has (Accounts.signInBy): anybody could
 // otherwise write somebody else's address in a profile, and walk into their account.
 import { createHash, createHmac, randomBytes } from 'node:crypto';
+import { COMPANIES, signedSays } from '../site/js/door.js';
 import { AccountError, cookieLine, cookiesOf } from './accounts.mjs';
 
-/** What each company is called. */
-export const COMPANIES = { google: 'Google', facebook: 'Facebook', microsoft: 'Microsoft' };
+export { COMPANIES };
 
 /** What the panel says when a company did not sign somebody in: never a dead end, as the other ways are under it. */
-export const wayFailed = (company) => `${COMPANIES[company]} did not sign you in. Try again, or use another way.`;
+export const wayFailed = (company) => signedSays('no', company);
 
 /** Where somebody goes back to once signed in: a page of the site's own, by its path, else the box on the home page. */
 export const backOf = (path) => (typeof path === 'string' && path.length <= 300 && /^\/(?![/\\])[\w\-./?=&%#:]*$/.test(path) ? path : '/#make');
