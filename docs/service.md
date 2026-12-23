@@ -2687,6 +2687,16 @@ on the street next week", and "will I lose my job?" of an expired residence card
 not lost", and the check passed both: it judged facts, not promises. A lodger can be asked to
 leave with no court.
 
+**An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
+them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to
+memory: `CALL_999` in `service/emergency.mjs`, each with the page it came from. A sign goes in only from an NHS page, and one the NHS sends to 111
+(a small baby's temperature by itself, a little too much paracetamol) never does. Both writers, and Claude in a chat, are told them (`EMERGENCY`, in
+`formatGuide`; not the cards), and that a reel which only says when to get help gives the 999 signs first. Whoever has the last word
+on the facts judges the question by itself first, and gives the sentence scene 1 should open on (`emergency` in its reply): the
+service puts that sentence there itself where no line of the reel's first scene sends anybody there (`openingOn`), and a mend may take the place of "ring 111" where it sends them to 999.
+Until 23 Dec 2026 "my lips are swelling up after eating nuts" was called mild and offered 111 or a GP, and "stiff neck and headache and light
+hurts my eyes" was told "today", in three reels out of three each, and a sick child who was very sleepy was sent to 111.
+
 **What waits for it.** Nothing at first. The check begins as the reel's words are written and pass the
 checks (a draft sent back to its writer is never checked, so is never paid for), and takes about 12 seconds (9 in 10 within 17, the longest 21: 90 reels on 18 Dec 2026). Until it
 answers, the voice reads the lines one at a time, so a line it finds wrong that is not read yet
