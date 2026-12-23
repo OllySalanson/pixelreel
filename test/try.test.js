@@ -13,7 +13,7 @@ import { ReelError } from '../src/reel.js';
 import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, whereOf, isZone, writtenSoFar } from '../service/try.mjs';
+import { cannotDo, ABOUT_MAX, AGAIN, againTitle, bracedIn, CHAIN_MAX, languageOf, MAX_JSON_BODY, NOTE_MAX, NOTES_MAX, tidyNotes, narratorOf, OWN_NAMES, PDF_MAX, PICTURE_MAX, replyJson, sourceOf, TEXT_MAX, tidyAbout, tidyFirstNotes, tidyText, TryError, scenesSoFar, whereOf, isZone, writtenSoFar } from '../service/try.mjs';
 import { wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
@@ -1459,6 +1459,20 @@ describe('make it right here, over HTTP', () => {
       delete writer.ahead;
       pausedAt += 600_000;   // the tests after this one are not paused
     }
+  });
+
+  // free-to-paying F8, 23 Dec 2026: a shop's logo was left out with no word of it, and its owner pressed again
+  it('says a logo cannot go in yet, to a reel asked to use one, and to no other', async () => {
+    const asks = ['Use my logo and put our name at the end', 'make a video for my shop with our logo', 'Can you put the logo on it?', 'our Corner Cycles logo at the end please', 'Chain oil, how to use it. Add the attached logo.'];
+    for (const note of asks) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
+    const about = ['why is the Apple logo an apple with a bite', 'how do i add my logo to a t-shirt', 'What does our school logo mean?', 'the history of the Nike logo', 'the company with the best logo', 'Use our name at the end', `Partners may use our logo on their own pages. ${'They must ask us first, in writing. '.repeat(20)}`];
+    for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
+    assert.equal(cannotDo({ kind: 'words', about: 'tea' }), null);
+    const made = async (note) => (await playOf((await outcome(await give('application/json', JSON.stringify({ notes: [note] })))).id)).cannot;
+    answers = [tea];
+    assert.equal(await made('Tea for my cafe. Use my logo.'), 'logo');
+    answers = [tea];
+    assert.equal(await made('Tea for my cafe.'), undefined);
   });
 
   it("keeps for a reel's end what it taught, in its writer's words, and what it was made from, as the service knows it", async () => {
