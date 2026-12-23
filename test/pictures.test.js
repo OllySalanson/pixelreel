@@ -48,6 +48,14 @@ describe('ready-made pictures', () => {
     assert.ok(g.texts.some((x) => x.str === 'Lovely.'));
   });
 
+  it('ticks everything in a list but what it reports was not done, advice among it', () => {
+    const green = PALETTE.g, ticks = (item) => { const g = fakeContext(); createKit(g, {}).picture({ type: 'list', items: [item] }, 30); return g.rects.filter((r) => r.c === green).length; };
+    // most lists are things to do, or not to do: these are from real reels, but for the last few
+    for (const item of ['Your name', 'What is wrong', 'Do not change medicines', "Don't litter", 'Never in a rush', 'No PIN or password', 'No nuts or glass', 'Nothing on your face', 'Nothing to pay', 'No pets without consent', 'Not the green one',
+      'Copies, not originals', 'Packed lunch, no nuts', "Number isn't blocked", "Antibiotics won't", 'Symptoms not improving', 'Weight loss without trying', 'Not away or in hospital that week', 'Never share your PIN', "Don't click the link", 'Not in the dishwasher', 'Do not run', 'Tests run', 'It is done']) assert.ok(ticks(item) > 0, item);
+    for (const item of ['Tests not run', 'Real services not tried', 'Report not sent.', 'Has not been checked', 'Nothing merged', 'Not live yet', 'Letter not yet answered']) assert.equal(ticks(item), 0, item);
+  });
+
   it('says exactly what is wrong with a picture', () => {
     assert.deepEqual(pictureProblems(null), ["picture must be an object such as { type: 'title', text: 'Hello' }"]);
     assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, sprite, stage$/);

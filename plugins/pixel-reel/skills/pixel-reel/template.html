@@ -8995,6 +8995,16 @@ function dotted(px) {
   for (let y = 4; y < H; y += 8) for (let x = 4; x < W; x += 8) px.rect('#1a2b47', x, y, 1, 1);
 }
 
+/**
+ * An item of a list that reports a thing was not done ("Tests not run", "Nothing sent", "Not live yet"): it has a plain dash in
+ * its box, not a tick, which says the opposite. Two such were ticked green in a reel an agent made of its own work, and five of
+ * eight fresh readers stopped at it (23 Dec 2026). Never advice, which is most of what lists hold and is ticked as anything
+ * else to do is ("Never share your PIN", "Do not change medicines", "No nuts", "Copies, not originals"): so it goes by a few words
+ * for work done, after a "not" that has something before it, and not by the "not" alone.
+ */
+const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|sent|signed|merged|fixed|released|deployed|reviewed|measured|confirmed|proven|answered|paid|found';
+const NOT_DONE = new RegExp(`(?<!^(?:do|does|please|must|should))\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
+
 function list(t, px, p) {
   const { W, H } = px;
   dotted(px);
@@ -9015,7 +9025,7 @@ function list(t, px, p) {
       px.text(String(i + 1), x + 6, y, 12, INK, 'center');
     } else {
       px.window(x, y, 13, 13, LIGHT);
-      if (t >= at + 0.3) px.sprite(TICK, x + 2, y + 3);
+      if (t >= at + 0.3) { if (NOT_DONE.test(item)) px.rect(INK, x + 3, y + 6, 7, 2); else px.sprite(TICK, x + 2, y + 3); }
     }
     const s = fit(px, item, size, W - x - 30);
     px.text(item, x + 20, y + 7 - Math.round(s * 0.55), s, i === latest && t < at + every + 1 ? GOLD : CREAM, 'left', INK);
