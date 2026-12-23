@@ -120,6 +120,21 @@ two.mark('tuesday');
 await theirs.waitForTimeout(6400);
 console.log(`theirs can change it: ${await theirs.evaluate(() => Boolean(document.querySelector('.reel.can-change, .reel-change, .sheet-line')))}, and says: ${await theirs.evaluate(() => document.querySelector('.reel-words > p.on').innerText)}`);
 await two.stop();
+// the few words beside the two phones, in the site's own letters
+const words = await (await browser.newContext({ viewport: { width: 880, height: 300 } })).newPage();
+await words.goto(site);
+for (const [name, lines, size] of [['words-hers', ['Ten to six.', 'Monday is wrong.'], 78], ['words-theirs', ['Her new starter,', 'with the link', 'from yesterday'], 38]]) {
+  await words.evaluate(([all, px]) => {
+    const card = document.createElement('main');
+    card.id = 'card';
+    Object.assign(card.style, { width: 'max-content', background: '#8ad0f5', color: '#141b2d', font: `700 ${px}px/1.3 Lexend, sans-serif`, letterSpacing: '-0.01em' });
+    card.append(...all.map((line) => Object.assign(document.createElement('div'), { textContent: line })));
+    document.body.replaceChildren(card);
+    document.body.style.background = '#8ad0f5';
+    return document.fonts.ready;
+  }, [lines, size]);
+  await words.locator('#card').screenshot({ path: `${out}/${name}.png` });
+}
 writeFileSync(`${out}/marks.json`, JSON.stringify(marks, null, 1));
 console.log(JSON.stringify(marks));
 await browser.close();
