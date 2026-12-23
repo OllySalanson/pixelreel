@@ -846,7 +846,7 @@ what it was made from, which the service knows without Claude (`fromOf` in
 `service/writer.mjs`): `{ what: 'question' }`, `{ what: 'page', sites }` (the websites only,
 never the address), `document`, `picture` or `writing`, never the visitor's own words. Words in
 the home page's box that are more than a few (`fewWords`: past 600 letters, or on more than one
-line, which only a paste puts there, as Enter makes the reel) are writing, not a question: a
+line, which only a paste puts there, as Enter makes the reel) are writing, not a question, and so are fewer that their writer says are somebody's own (`own`, below): a
 small business's own web page pasted in ended "Your answer: Book online, pay after the clean."
 (flow round 1216f). The page
 says it to whoever is looking ("From your document.", or "From a document." to whoever was
@@ -1119,6 +1119,26 @@ every reel is told). Claude is told this too: until 18 December 2026 it was told
 letter's "pay within 7 days" of a date nine days gone as if there were still time. Tried with four papers that gave orders (a false end and a "note from staff" in a PDF, a
 photo asking for the writer's own instructions, a Word document with a ready-made refusal, a photo with false news to
 pass on), three times each before the rule on health, money and rights and three after: 24 reels, none doing as it was told.
+
+**None of its rules is small print** (`ITS_RULES`, in the same place). Every reel of something to read is told to keep to six or
+seven scenes and leave out the small print, and on 23 December 2026 a firm's fire drill lost "Only use an extinguisher if you have
+been trained" so, a care home's medicines "no more than 8 tablets in 24 hours", and two firms the number to ring, as every reel is
+told to leave out phone numbers too. So whoever writes from a paper is told that what somebody must, must not, never, only or always
+may do, and each limit, condition, price, day, time, place and way to get in touch, is said aloud, with another scene rather than one
+left out, up to ten; and where a paper holds more than that, that the last scene says there is more in it to read.
+
+**Nor is anything put in its mouth** (`NOTHING_ADDED`). A shop's returns policy came back with "That's your choice" and "for hygiene
+reasons", which its customers could hold it to: no reason, cause, choice, promise, example or part is given that the paper does not
+give, not even a likely one, and a notice of a few lines makes a short reel. Nor what time it is now, as whoever watches may do so on
+any day. It must still be told plainly and warmly, a hard word swapped for what it means: told only to add nothing, its writer read a
+boss "503 errors" and "no backoff" as they stood, and people shown both reels, not told which was which, found the older ones livelier.
+
+**A few words may be somebody's own too.** A policy pasted as one paragraph, a shop's offer, "No refunds on sale items.": no rule can
+tell them from a thing to explain ("the water cycle, for year 4"), so of a few words that do not plainly ask (`plainlyAsks`), whoever
+writes the reel is told what each is and says which it was given (`OWN_WORDS`, `"own"`). From there they are a paper in everything
+(`own` in the source: `writeChecked`): held to what they say by the fact check, never sent back to go deeper, from "your writing" at
+the end, Claude's where they are about health, money or rights, and kept for nobody else. What plainly asks is asked for
+word for word as it was. Until 23 December 2026 all of these were taken for questions, answered from what the writer knew.
 
 **A paper about somebody's health, money or rights is Claude's** (`CAREFUL`): a medical letter, a medicine, a bill,
 tax, benefits, a pension, a contract, a penalty. Muse Ember is asked first whether it is one, and answers
