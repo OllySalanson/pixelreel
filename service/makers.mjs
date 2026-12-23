@@ -1,5 +1,5 @@
-// What makes a reel here, as the service's settings say: the critic, the picture bank, the
-// matcher and the picker, the drawer (off unless asked for), the writer and the fact check. The service makes them here (main.mjs), and so does the command that
+// What makes a reel here, as the service's settings say: the critic, the picture bank, the look that
+// puts wrong pictures right, the matcher and the picker, the drawer (off unless asked for), the writer and the fact check. The service makes them here (main.mjs), and so does the command that
 // makes the reels kept ready on a Claude Code login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
@@ -10,13 +10,13 @@ import { DAY } from './tally.mjs';
 
 /**
  * The reel makers, from `env` (the settings: process.env, or the live service's own, for
- * scripts/ready.mjs): { pictures, critic, bank, matcher, picker, drawer, writer, facts, searchesPerDay }. Each of the
- * seven is null where it is off, or could not be made, which `log` is told (no credential for
+ * scripts/ready.mjs): { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay }. Each of the
+ * eight is null where it is off, or could not be made, which `log` is told (no credential for
  * the Claude API, most likely). `store` is where the pictures drawn here are kept (keptBank).
- * `client(stage)`, if given, is what the critic, the matcher, the picker, the drawer, the writer and the fact check each ask Claude
- * through ('critic', 'matcher', 'picker', 'drawer', 'writer', 'facts'); otherwise each asks the Claude API with the
+ * `client(stage)`, if given, is what the critic, the swapper, the matcher, the picker, the drawer, the writer and the fact check each ask Claude
+ * through ('critic', 'swapper', 'matcher', 'picker', 'drawer', 'writer', 'facts'); otherwise each asks the Claude API with the
  * service's key. `fetch` is what another writer asks OpenRouter with (otherWriter). `spend(cents, { reel })` is told what each
- * call of the critic, the drawer, the matcher, the picker and the fact check cost, for the front door's money (money.mjs);
+ * call of the critic, the swapper, the drawer, the matcher, the picker and the fact check cost, for the front door's money (money.mjs);
  * the writer's is told where each reel is written (writeReel in server.mjs). `tally` (tally.mjs), if given, keeps each one's
  * day's count, and the searches', where a restart cannot forget them.
  */
@@ -47,6 +47,28 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       log(`the critic looks at every reel's pictures, at most ${Number(env.PIXELREEL_CRITIC_PER_DAY) || 100} a day`);
     } catch (err) {
       log(`the critic stays off: ${err.message}`);   // no credential for the Claude API, most likely
+    }
+  }
+  // A picture that shows something else than the words mean, where there is one that shows it, is put right
+  // before the critic looks (swap.mjs): a trophy labelled "IBF belt" is the bank's belt. It needs a credential for the
+  // Claude API; PIXELREEL_SWAP=0 turns it off, and PIXELREEL_SWAP_PER_DAY (default 1000) bounds what it costs.
+  let swapper = null;
+  if (bank && env.PIXELREEL_SWAP !== '0') {
+    try {
+      const { createSwapper } = await import('./swap.mjs');
+      const { chooserNames } = await import('./hints.mjs'), { picturesThere } = await import('./picker.mjs');
+      const perDay = Number(env.PIXELREEL_SWAP_PER_DAY) || 1000;
+      // every picture's name and what it shows, worked out again only as the bank grows
+      let size = -1, all = [], shows = new Map();
+      const there = () => {
+        const things = bank.things();
+        if (things.length !== size) { size = things.length; all = chooserNames(things); shows = new Map(picturesThere(things).map(({ name, says }) => [name, says])); }
+        return { all, shows };
+      };
+      swapper = createSwapper({ ...asks('swapper'), spend, counter: counter('swapper'), model: env.PIXELREEL_SWAP_MODEL || undefined, perDay, names: () => there().all, says: (name) => there().shows.get(name) ?? name.replace(/-/g, ' '), filled: async (raw) => (await bank.fill(raw)).raw, log });
+      log(`a picture that shows something else than its reel means is put right where there is one that shows it, at most ${perDay} reels a day`);
+    } catch (err) {
+      log(`wrong pictures are left to the critic: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
   // Nothing is drawn while a visitor waits (16 Dec 2026). A thing the bank lacks that is a
@@ -126,7 +148,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       log(`no reel's facts are checked: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  return { pictures, critic, bank, matcher, picker, drawer, writer, facts, searchesPerDay };
+  return { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay };
 }
 
 /**

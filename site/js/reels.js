@@ -40,6 +40,23 @@ export function readable(raw) {
   }
 }
 
+/**
+ * Gives `scenes`, of a reel that is playing while it is still being made, the pictures of that reel as it is now (`raw`,
+ * play.json's `reel`): one that showed something else than its words mean may have been put right since (service/swap.mjs and
+ * service/critic.mjs), and each is timed to its line as it was read. The scenes in `showing` (by number, from 0) keep theirs,
+ * so nothing changes while anybody looks at it. One that cannot be read changes nothing.
+ */
+export function takePictures(scenes, raw, showing = []) {
+  let now;
+  try {
+    now = reelFromData(raw).scenes;
+  } catch {
+    return;
+  }
+  if (now.length !== scenes.length) return;
+  scenes.forEach((scene, i) => { if (!showing.includes(i)) scene.draw = now[i].draw; });
+}
+
 /** What is said over Reelie and under the picture of a reel that is ready but cannot be read (readable()). */
 export const CANNOT_PLAY = { sign: 'THIS REEL CANNOT PLAY', words: 'This reel cannot be played.' };
 

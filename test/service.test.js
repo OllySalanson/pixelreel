@@ -1334,6 +1334,42 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(kept.drawings, { 'tea-bag': { rows: TEA_BAG } });
   });
 
+  it('puts a wrong picture right before the critic looks, and keeps it right where the critic is late or there is none', async () => {
+    const asPlace = (raw, place) => ({ ...raw, scenes: raw.scenes.map((scene, i) => (i ? scene : { ...scene, picture: { ...scene.picture, place } })) });
+    const swapper = async (raw, { id }) => {
+      ids.push(id);
+      const right = structuredClone(raw);
+      right.scenes[0].picture.things[0].is = 'kettle';
+      return { raw: right, swaps: [{ scene: 0, picture: 0, from: 'tea-bag', to: 'kettle' }] };
+    };
+    const ids = [], seen = [], honey = bees([{ id: 't', is: 'tea bag', spot: 'left' }]);
+    const critic = async (raw) => { seen.push(raw.scenes[0].picture.things[0].is); return { raw: asPlace(raw, 'kitchen'), faults: [], wishes: [] }; };
+    const both = service({ 'tea-bag': teaBag }, { swapper, critic }).reels, first = await both.create(honey);
+    await both.idle();
+    const scene = (await both.reel(first.id)).scenes[0].picture;
+    assert.deepEqual([scene.things[0].is, scene.place, seen, ids], ['kettle', 'kitchen', ['kettle'], [first.id]], 'the critic looks at the reel as it will play');
+
+    for (const others of [{ critic: () => new Promise(() => {}), wait: () => Promise.resolve() }, { critic: async () => { throw new Error('no answer'); } }, {}]) {
+      const { reels } = service({ 'tea-bag': teaBag }, { swapper, ...others }), made = await reels.create(honey);
+      await reels.idle();
+      assert.equal((await reels.reel(made.id)).scenes[0].picture.things[0].is, 'kettle', Object.keys(others).join());
+      assert.equal((await reels.status(made.id)).state, 'ready');
+    }
+  });
+
+  it('shows a picture put right as soon as it is, to whoever plays the reel while it is still being recorded', async () => {
+    const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
+    let answer = null;
+    const { reels } = service({}, { swapper, critic: (raw) => new Promise((ok) => { answer = () => ok({ raw, faults: [], wishes: [] }); }) });
+    const { id } = await reels.create(bees([{ id: 'b', is: 'bee', spot: 'left' }]));
+    const first = async () => (await reels.reel(id)).scenes[0].picture.things[0].is;
+    for (const by = Date.now() + 2000; (!answer || (await first()) !== 'kettle') && Date.now() < by;) await new Promise((ok) => setTimeout(ok, 5));
+    assert.deepEqual([await first(), (await reels.status(id)).state], ['kettle', 'recording'], 'before the critic has answered');
+    answer();
+    await reels.idle();
+    assert.deepEqual([await first(), (await reels.status(id)).state], ['kettle', 'ready']);
+  });
+
   it('does not hold the next reel in line for a critic that never answers', async () => {
     const waits = [];
     let release = null;

@@ -552,8 +552,10 @@ export function startWatching() {
     if (play.state === 'ready') {
       waiting = false;
       openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
-      if (started) player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
-      else begin(play, false);
+      if (started) {
+        player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
+        player.takePictures(play.reel);
+      } else begin(play, false);
       for (const send of sends) send.hidden = false;
       // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has
       // heard Peter's last line): the room kept for anything that is not, goes
@@ -587,7 +589,10 @@ export function startWatching() {
     const soon = ['queued', 'writing'].includes(play.state) || (play.state === 'recording' && !started && !play.playable);
     for (const send of sends) send.hidden = soon;
     if (started) {
-      if (play.state === 'recording' && play.clips) player.takeClips(local(play.clips), true, play.guesses);
+      if (play.state === 'recording' && play.clips) {
+        player.takeClips(local(play.clips), true, play.guesses);
+        player.takePictures(play.reel);   // and any picture put right since it was opened
+      }
     } else if (play.state === 'recording' && play.playable && readable(play.reel) && play.clips) {
       started = true;
       begin(play, true);

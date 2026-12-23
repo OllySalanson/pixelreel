@@ -65,6 +65,9 @@ npm run service
 | `PIXELREEL_CRITIC` | on, with the stage and a credential for the Claude API | `0` turns the critic off: nobody looks at a reel's pictures before it is watched. See [The critic](#the-critic). |
 | `PIXELREEL_CRITIC_PER_DAY` | `100` | How many reels the critic looks at in a day, which bounds what it costs: under half a US cent a look. |
 | `PIXELREEL_CRITIC_MODEL` | `claude-haiku-5-5` | The model that looks, at low effort. Claude Sonnet found a little more, for 25 times the price (the effort lab, 15 Dec 2026). |
+| `PIXELREEL_SWAP` | on, with the stage and a credential for the Claude API | `0` leaves a picture that shows something else than its reel's words mean (a trophy labelled "IBF belt", where the bank has the belt) to the critic. See [A wrong picture put right](#a-wrong-picture-put-right). |
+| `PIXELREEL_SWAP_PER_DAY` | `1000` | How many reels are looked at for such pictures in a day, which bounds what it costs: about a tenth of a US cent a reel, three quarters of a cent where nobody's reel came in the hour before. |
+| `PIXELREEL_SWAP_MODEL` | `claude-haiku-5-5` | The model that looks, at low effort. |
 | `PIXELREEL_FACTS` | on, with Make it right here and a credential for the Claude API | `0` turns the fact check off: reels are kept for the next to ask without anybody but their writer having read them. See [The fact check](#the-fact-check). |
 | `PIXELREEL_FACTS_PER_DAY` | `1000` | How many reels the fact check reads in a day, which bounds what it costs: about one US cent a reel. Past it, a reel plays as it was written and is kept for nobody else. |
 | `PIXELREEL_MATCH` | on, with the stage and a credential for the Claude API | `0` turns the look off: a thing the picture bank has no picture of keeps its plain card even where the bank has the same thing under another name ("flying bee" for its bee), or a fair picture of it ("wyvern" for its dragon). See [bank.md](bank.md), "When the bank has no picture". |
@@ -1264,8 +1267,8 @@ Claude's connector is told in hours ("Try again in 3 hours, after midnight UTC."
 and `dayStart` (`service/tally.mjs`) are the one switch to count the visitor's own day instead. Set
 wrongly, the service says so in its log at start ("no campaign days: ...") and every day
 keeps the usual number; set rightly, its start line says the campaign's number and days.
-The critic, the look, the picker and the choice of pictures that fit have their own day's limits
-(`PIXELREEL_CRITIC_PER_DAY`, 100 looks, and `PIXELREEL_MATCH_PER_DAY`, `PIXELREEL_PICK_PER_DAY`
+The critic, the look, the picker, the look for wrong pictures and the choice of pictures that fit have their own day's limits
+(`PIXELREEL_CRITIC_PER_DAY`, 100 looks, and `PIXELREEL_MATCH_PER_DAY`, `PIXELREEL_PICK_PER_DAY`, `PIXELREEL_SWAP_PER_DAY`
 and `PIXELREEL_HINTS_PER_DAY`, 1000 reels each), which a campaign does not raise: past them a
 reel is still made, without the critic's look, with a plain card where a picture was missing,
 or told only the pictures the bank's own lookup finds.
@@ -1730,7 +1733,7 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   given up, and they are given the kept reel as it is, in its own voice, with Peter never asked.
   Its words naming its reader, they are given it as it is too.
 - **They are made again when the reel maker changes, by the same command.** The writer, the
-  drawer, the critic, the matcher and the picker each say what decides their work (`made`: what Claude is
+  drawer, the critic, the look for wrong pictures, the matcher and the picker each say what decides their work (`made`: what Claude is
   told, the model, how much it thinks), and a print of them (`printOf`) is kept with each reel.
   A deploy that changes any of it puts the kept ones out of date. The service never makes them
   again itself: each would be paid for with the website's Claude key, and on 15 Dec 2026 that
@@ -1763,7 +1766,7 @@ npm run ready -- make --weekly 0.99   # goes on to 99% of the login's week, not 
 ```
 
 - **The service's own code, on this machine** (`scripts/ready.mjs`): the writer, drawer,
-  critic, matcher and picker are made from the live service's settings (`service/makers.mjs`, which the service
+  critic, matcher, picker and look for wrong pictures are made from the live service's settings (`service/makers.mjs`, which the service
   uses too; the settings read with `gcloud run services describe`, the image's `ENV` under
   them), and the reel is made as `/try` makes one (`keptReady` in `service/server.mjs`), Peter
   recorded and the video made here. It needs the voice, as `npm run voices` does
@@ -2154,7 +2157,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    turned away only because reels under way hold the rest is told Pixel Reel is busy and to try again in a minute
    (`BUSY_SAYS`), with the reels that are ready offered, as what they do not spend is free again when they end; the stop is reached, and the owner told, only
    once what was spent leaves too little for another. Every call that is paid for is counted as it is made: the
-   writer, its searches, Speechify's letters, the critic, the fact check, the matcher, the picker, the drawer and the
+   writer, its searches, Speechify's letters, the critic, the fact check, the look for wrong pictures, the matcher, the picker, the drawer and the
    judge of alike questions.
 
 The account record (Firestore's default database, europe-west1, `accounts/<id>`) is the email address, the plan
@@ -2251,7 +2254,7 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   (`503 { error, full: true, busy: true }`). Videos, and the reels the service makes for itself, keep nobody out
   ([A rush of visitors](#a-rush-of-visitors)).
 - Every one of these counts, and every day's cap on what costs money (the searches, the critic, the fact check, the
-  matcher, the picker, the drawer, the judge, its few checks for each connection turned away, the front door's counts for
+  look for wrong pictures, the matcher, the picker, the drawer, the judge, its few checks for each connection turned away, the front door's counts for
   each connection), outlasts a restart
   ([Counts that outlast a restart](#counts-that-outlast-a-restart)).
 
@@ -2494,6 +2497,9 @@ keep them for an hour; each read starts the time again.
 - **The picker** keeps for an hour its words and the name of every picture there is, about
   17,000 tokens on Claude Haiku, sorted so they are the same to the byte while the bank is
   (`service/picker.mjs`). It is asked only for a reel that lacks a picture.
+- **The look for wrong pictures** keeps for an hour its words and every picture's name, about
+  31,000 tokens on Claude Haiku (`service/swap.mjs`): the names as the choice below has them, the
+  words its own.
 - **The choice of pictures that fit a reel** keeps for an hour its words and every picture's
   name, about 31,000 tokens on Claude Haiku, sorted the same way (`service/hints.mjs`): a reel
   costs about a twentieth of a US cent where they were kept, and three quarters of a cent where

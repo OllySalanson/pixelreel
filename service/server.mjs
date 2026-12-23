@@ -659,8 +659,8 @@ async function makeBetter(context, question, { place, narrator, allow }) {
   return { id: begun.id, fit, reach };
 }
 
-/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic, matcher, picker and fact check each say decides their work. */
-export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null, ...(reels.picker ? [reels.picker.made] : []), ...(reels.facts ? [reels.facts.made] : []));
+/** The print of the reel maker a service with `writer` and `reels` has (printOf in saved.mjs): what its writer, drawer, critic, swapper, matcher, picker and fact check each say decides their work. */
+export const makerPrint = (writer, reels) => printOf(writer?.made ?? null, reels.drawer?.made ?? null, reels.critic?.made ?? null, reels.matcher?.made ?? null, ...(reels.picker ? [reels.picker.made] : []), ...(reels.facts ? [reels.facts.made] : []), ...(reels.swapper ? [reels.swapper.made] : []));
 
 /**
  * The things to try under the box on the home page (TRY_ONE and TRY_MORE), kept ready for a

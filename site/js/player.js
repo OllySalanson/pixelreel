@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, UNREACHED } from './reels.js';
+import { endAtWord, HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, takePictures, UNREACHED } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { titleFoot } from '../../src/pictures.js';
@@ -606,6 +606,11 @@ export class ReelPlayer {
       tick.style.left = `${(100 * at) / line.total}%`;
       this.seek.appendChild(tick);
     }
+  }
+
+  /** Takes the pictures of the reel that is playing as it is now (`raw`, play.json's `reel`), for every scene but the one being shown (takePictures in reels.js). */
+  takePictures(raw) {
+    if (this.player) takePictures(this.show.reel.scenes, raw, [this.player.index, this.fade?.from]);
   }
 
   /**

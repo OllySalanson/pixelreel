@@ -402,6 +402,8 @@ export class Reels {
    * @param {object} [options.bank]   the picture bank: hands a reel the pictures its stages name that the player lacks, and keeps the ones drawn here (keptBank in bank.mjs)
    * @param {Function} [options.drawer]   draws a picture the bank lacks, while the reel is recorded (createDrawer in drawer.mjs): only where
    *   PIXELREEL_DRAW=1 asks for it, as before 16 Dec 2026; with none, a thing the bank lacks stands as a picture there is that is fair enough, or a card
+   * @param {Function} [options.swapper]   puts right, while the reel is recorded and before the critic looks, a picture that shows something
+   *   else than the words mean where there is one that shows it (createSwapper in swap.mjs)
    * @param {Function} [options.matcher]   finds, for a thing the bank lacks, a picture there is of the same thing under another name, or one
    *   fair enough to stand in for it (createMatcher in match.mjs)
    * @param {Function} [options.picker]   picks, by what it means, the pictures there are that might stand in for a thing the bank lacks,
@@ -412,10 +414,10 @@ export class Reels {
    * @param {{ here?: number, away?: number, video?: number }} [options.atOnce]   how many jobs of each kind are done at once, where not AT_ONCE's
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, bank = null, drawer = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, atOnce = {}, spend = () => {}, ended = () => {}, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, atOnce = {}, spend = () => {}, ended = () => {}, log = () => {} }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, bank, drawer, matcher, picker, wait, videoAfterVoice, atOnce: { ...AT_ONCE, ...atOnce }, spend, ended, log });
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, atOnce: { ...AT_ONCE, ...atOnce }, spend, ended, log });
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
     this.active = new Set();  // and those under way: start()
@@ -1668,13 +1670,22 @@ export class Reels {
         let spoken = 0, first = true, given = false;   // `given`: whoever waits has the copy as it was kept, so nothing more of this reading goes in
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
-        // and then the critic looks at the pictures, still while Peter records: pictures only, so the recording stands (critic.mjs)
-        // (not at a kept reel read afresh by somebody else, adopt(): it looked when that was made)
-        const looking = this.critic && this.pictures !== 'cards' && !status.reread
+        // a reel with its pictures put right is kept with the words as they are: the fact check may have mended those since it was looked at
+        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(raw, facts.words) : raw));
+        // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
+        // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
+        // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
+        let righted = null, dropped = false;   // what the first of them made of it, for where the critic's answer comes too late, and whether either did
+        const looking = (this.swapper || this.critic) && this.pictures !== 'cards' && !status.reread
           ? drawn.inTime.then(async () => {
             const written = await this.reel(id);
-            return written ? { written, looked: await this.critic(written, { id }) } : null;
-          }).catch(() => null)
+            if (!written) return null;
+            const { raw } = this.swapper ? await this.swapper(written, { id }) : { raw: written };
+            righted = { written, looked: { raw } };
+            // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
+            if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
+            return this.critic ? { written, looked: await this.critic(raw, { id }) } : righted;
+          }).catch(() => righted)
           : null;
         let begun;
         const beginning = new Promise((ok) => { begun = ok; });   // its first line
@@ -1758,12 +1769,13 @@ export class Reels {
           // the critic has had the whole recording to look; a slow answer is not waited for long, and is dropped when it comes
           const late = {};
           const answer = looking && (await Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]));
-          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were written`);
-          const { written = null, looked = null } = (answer === late ? null : answer) ?? {};
+          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
+          dropped = answer === late;
+          await progress;
+          const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
-          // the critic may have looked at the words as they were before the fact check put them right: they stay put right
-          if (looked && looked.raw !== written) await this.put(id, 'reel.json', JSON.stringify(facts ? withWords(looked.raw, facts.words) : looked.raw));
-          if (looked) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== written, wishes: looked.wishes });
+          if (looked && looked.raw !== written) await keepPictures(looked.raw);
+          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== written, wishes: looked.wishes });
           // what the fact check found wrong once every line was read is put right now, and only those lines are read again,
           // before the reel is ready: so before it is kept for anybody, or made a video of. Whoever watched it as it was
           // recorded heard them as they were written.
