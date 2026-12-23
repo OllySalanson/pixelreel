@@ -296,7 +296,8 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   off a `block` (`from`, `to`), a barrier that rises between two things; `flow` (`from`, `to`)
   is a steady stream of dots; `wave` (`from`, `to`) a sound wave; `pile` (`on`, `count` 1 to
   10) coins; `meter` (`on`, `to` 0 to 1) a bar that fills; `count` (`on`, `to`, `before?`,
-  `after?`) a number, shown whole; `mark` (`on`, `with`: `tick`, `cross`, `question`,
+  `after?`) a number, shown whole, its thousands marked as its `cue` marks them or with a comma
+  (£12,570, but 1863 for a year); `mark` (`on`, `with`: `tick`, `cross`, `question`,
   `warning`, `lock`, `clock`, `heart` or `star`) a badge; `pulse` (`on`) rings; `say`
   (`who`, `text` of four words at most) a speech bubble; `walk` (`who`, `to` a spot; what has a front faces the way it goes, and a digit, a sign or
   money is never turned round); and
@@ -311,8 +312,10 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   (`who`) takes it away to nothing. `burst` (`on`, `what?`, `again?`): on the ground a flash
   at its top, a fountain thrown up and dark smoke (a volcano), and it stays; in the air a
   firework's ring of sparks, and it is gone (a firework, a balloon), unless `again`. `launch`
-  (`who`): a thing taller than it is wide lifts straight off on its fire and smoke, a wider one
-  takes off forwards like a plane, and either is gone out of the picture. `burn` (`on`)
+  (`who`): a rocket, a missile or a firework lifts straight off on its fire and smoke; anything wider
+  than it is tall takes off forwards like a plane, the way it faces; anything else springs up and
+  away (a duck, a cat), or straight up if it faces neither way (a balloon). Each is then gone out
+  of the picture. `burn` (`on`)
   flames and dark smoke over it; `break` (`who`) a crack down and across it, then four pieces
   tumbling to lie on the ground; `shake` (`who`, `again?`) a moment's shaking with lines
   either side; `crash` (`who`, `to`) runs one into the other with a bang, shakes both and

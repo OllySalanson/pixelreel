@@ -5,7 +5,7 @@ import { createKit } from '../src/kit.js';
 import { LEGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
-import { AIR, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { AIR, countSays, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
 import { readPictures } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -430,7 +430,9 @@ describe('what happens on a stage: the events', () => {
   // a drawing of the reel's own, in a colour nothing else on the stage is, so what is drawn of it can be found
   const TALL = { rows: Array.from({ length: 10 }, () => 'zzzzzz'), colours: { z: '#123456' } };
   const WIDE = { rows: Array.from({ length: 4 }, () => 'zzzzzzzzzzzz'), colours: { z: '#123456' } };
-  const drawn = { tall: TALL, wide: WIDE };
+  // one that faces left, as all the bank's do: its front is higher than its back
+  const BIRD = { rows: ['zz......', 'zz......', 'zzzzzzzz', 'zzzzzzz.', 'zzzzzz..', '..z.z...', '..z.z...'], colours: { z: '#123456' } };
+  const drawn = { tall: TALL, wide: WIDE, rocket: TALL, 'jet-plane': WIDE, duck: BIRD };
   const scene = (moves, things = [{ id: 'a', is: 'tall', spot: 'middle', label: 'Rocket' }, { id: 'b', is: 'woman', spot: 'right' }]) => ({ type: 'stage', place: 'outside', things, moves });
   /** What is drawn of the thing in its own colour at time t: { n } rects, and the box round them, or null where none is. */
   const drawnAt = (p, t) => {
@@ -511,18 +513,32 @@ describe('what happens on a stage: the events', () => {
     assert.equal(both('shrink', 'leave'), 0, 'but one that walks off is gone, as its words say');
   });
 
-  it('launches a tall thing straight up on its fire, and a wide one away like a plane, until it is gone', () => {
-    const up = [{ do: 'launch', who: 'a', at: 1 }];
-    const climbing = drawnAt(scene(up), 2.3);
+  it('launches a rocket straight up on its fire, and a wide thing away like a plane, front first, until it is gone', () => {
+    const up = [{ do: 'launch', who: 'a', at: 1 }], rocket = [{ id: 'a', is: 'rocket', spot: 'middle', label: 'Rocket' }];
+    const climbing = drawnAt(scene(up, rocket), 2.3);
     assert.ok(climbing.box.top < still.box.top - 10 && Math.abs(climbing.box.left - still.box.left) <= 1, 'straight up');
     assert.ok(climbing.g.rects.some((r) => r.c === '#d63a3a' && r.y >= climbing.box.bottom - 3), 'on its fire');
     assert.ok(!labelled(climbing), 'its label stays behind no more');
-    assert.equal(drawnAt(scene(up), 4).n, 0, 'and gone out of the top');
+    assert.equal(drawnAt(scene(up, rocket), 4).n, 0, 'and gone out of the top');
     const plane = drawnAt(scene(up, [{ id: 'a', is: 'wide', spot: 'left' }]), 2.2), parked = drawnAt(scene([{ do: 'pulse', on: 'a', at: 9 }], [{ id: 'a', is: 'wide', spot: 'left' }]), 3);
-    assert.ok(plane.box.left > parked.box.left + 20 && plane.box.top < parked.box.top, 'forward and up');
-    const billow = (things) => drawnAt(scene(up, things), 1.4).g.rects.filter((r) => String(r.c).startsWith('rgba(236,240,244')).length;
-    assert.ok(billow() > 0, 'smoke billows along the ground as it starts');
-    assert.equal(billow([{ id: 'a', is: 'tall', spot: 'middle', up: true }]), 0, 'but not in the air, where one up in the sky starts');
+    assert.ok(plane.box.right < parked.box.right - 20 && plane.box.top < parked.box.top, 'forward, which is left for a picture the reel brings, and up');
+    const turned = drawnAt(scene(up, [{ id: 'a', is: 'wide', spot: 'left', flip: true }]), 2.2);
+    assert.ok(turned.box.left > parked.box.left + 20, 'and right for one turned round');
+    const billow = (things, t = 1.4) => drawnAt(scene(up, things), t).g.rects.filter((r) => String(r.c).startsWith('rgba(236,240,244')).length;
+    assert.ok(billow(rocket) > 0, 'smoke billows along the ground as it starts');
+    assert.equal(billow([{ ...rocket[0], up: true }]), 0, 'but not in the air, where one up in the sky starts');
+    assert.ok(billow([{ id: 'a', is: 'jet-plane', spot: 'middle' }], 1.8) > 0, 'and a little behind what has an engine');
+  });
+
+  it('puts no fire or smoke under what does not go on them: a duck, a cat, a balloon (23 Dec 2026)', () => {
+    const up = [{ do: 'launch', who: 'a', at: 1 }];
+    for (const [is, forward] of [['duck', true], ['tall', false], ['wide', true]]) {
+      const before = drawnAt(scene([{ do: 'pulse', on: 'a', at: 9 }], [{ id: 'a', is, spot: 'middle' }]), 3), going = drawnAt(scene(up, [{ id: 'a', is, spot: 'middle' }]), 2);
+      assert.equal(going.g.rects.filter((r) => r.c === '#d63a3a' || String(r.c).startsWith('rgba(236,240,244')).length, 0, `${is}: no fire, no smoke`);
+      assert.ok(going.box.top < before.box.top, `${is}: up it goes`);
+      assert.equal(going.box.left < before.box.left - 10, forward, `${is}: ${forward ? 'and forward, the way it faces' : 'straight up, as it is the same on both sides'}`);
+      assert.equal(drawnAt(scene(up, [{ id: 'a', is, spot: 'middle' }]), 4).n, 0, `${is}: and is gone`);
+    }
   });
 
   it('cracks a thing and breaks it into pieces that lie on the ground, keeping every bit of it', () => {
@@ -621,6 +637,14 @@ describe('what happens on a stage: the events', () => {
       assert.ok(seen(reel(move), 1, 4).every((now) => now.length), `${said} is there as soon as it is said`);
     }
 
+  });
+
+  it('marks the thousands as the words beside it do, but not in a year (£12570, 23 Dec 2026)', () => {
+    const says = (to, before, after, cue) => countSays({ to, ...(before ? { before } : {}), ...(after ? { after } : {}), ...(cue ? { cue } : {}) });
+    for (const [got, want] of [[says(12570, '£'), '£12,570'], [says(1200, '£'), '£1,200'], [says(3253.9, 'Rs '), 'Rs 3,253.90'], [says(1000000, '', ' copies'), '1,000,000 copies'], [says(1912, '', ' kWh'), '1,912 kWh'],
+      [says(18452), '18,452'], [says(-12000, '£'), '£-12,000'], [says(999, '£'), '£999'], [says(1863), '1863'], [says(1066, '', ' AD'), '1066 AD'], [says(1948, 'in '), 'in 1948'], [says(38.5, '', ' C'), '38.5 C'],
+      [says(12570, '', ' Euro', 'bei 12.570 Euro'), '12.570 Euro'], [says(12570, '', ' €', 'à 12 570 euros'), '12 570 €'], [says(1500, '', '', '1,500 people'), '1,500'], [says(1863, '', '', 'in 1863'), '1863'],
+      [says(24, '', '', '1,024 of the 24'), '24']]) assert.equal(got, want);
   });
 
   it('goes straight from the number a thing showed to its next, up or down, in the same scene or a later one', () => {
