@@ -549,13 +549,20 @@ function gridOf(d) {
   return { w: PLACE_SIZE.cols, h: PLACE_SIZE.rows, cells: Int32Array.from(d.rows.join(''), (ch) => at[ch]), colours: letters.map((ch) => String(d.colours?.[ch] || PALETTE[ch] || INK)) };
 }
 
-/** Place `kind` as it is drawn: { boxes, calm, scale, x, y }, where a cell of its grid is `scale` picture pixels and its first is at x, y. */
+/** The colour in the middle of a calm place's, over the `tall` rows above its ground, where things stand. */
+function toneOf({ w, cells, colours }, ground, tall) {
+  const seen = new Float64Array(colours.length), sum = [0, 0, 0], from = Math.max(0, Math.round(ground - tall)) * w, to = Math.round(ground) * w;
+  for (let p = from; p < to; p++) seen[cells[p]]++;
+  colours.forEach((c, i) => [1, 3, 5].forEach((at, j) => { sum[j] += (parseInt(c.slice(at, at + 2), 16) * seen[i]) / (to - from); }));
+  return `#${sum.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
+}
+/** Place `kind` as it is drawn: { boxes, calm, scale, x, y, tone }, where a cell of its grid is `scale` picture pixels and its first is at x, y, and what steps back in it goes towards `tone`. */
 function drawnPlace(px, kind, { moon = true, sun = true, drawn = {} } = {}) {
   const d = Object.hasOwn(drawn, kind) && isPlaceDrawing(drawn[kind]) ? drawn[kind] : null, cache = d ? placesDrawn : ownDrawn, key = d ?? `${kind} ${moon} ${sun}`;
   if (!cache.has(key)) {
     const { scale, x, y } = d ? PLACE_SIZE : { scale: 1, x: 0, y: 0 }, clear = d ? gridOf(d) : px.cells((own) => place(own, kind, { moon, sun }));
     const calm = calmed(clear, { unit: PLACE_SIZE.scale / scale, ground: (GROUND - y) / scale, worn: LEGS });
-    cache.set(key, { boxes: boxesOf(clear, calm), calm, scale, x, y });
+    cache.set(key, { boxes: boxesOf(clear, calm), calm, scale, x, y, tone: toneOf(calm, (GROUND - y) / scale, 60 / scale) });
   }
   return cache.get(key);
 }
@@ -957,6 +964,34 @@ function restsAt(p, times, i) {
   if (!GOES_ON.has(m.do) && !(m.again && AGAIN.has(m.do))) return Infinity;
   return Math.max(SEEN, Math.min(Infinity, ...times.filter((at) => at > times[i])) - times[i]);
 }
+/** How far what is not being spoken of steps back, 0 to 1, how long it takes to, in seconds, and how close together moves are that are spoken of together. */
+const BACK = { far: 0.45, takes: 0.4, steps: 6, together: 1 };
+/**
+ * Sets how far each thing has stepped `back` at time t: its colours go towards the place's (px.toned), so whoever watches is led to
+ * what is being spoken of, which is what the last moves to begin are about. All of it is there to be seen, and nothing steps back
+ * before the first move, nor once what was spoken of has gone.
+ */
+function stepBack(t, p, times, things) {
+  const turns = [];
+  for (const i of p.moves.map((_, n) => n).filter((n) => times[n] >= 0 && t >= times[n]).sort((a, b) => times[a] - times[b])) {
+    const last = turns.at(-1), about = ['who', 'on', 'from', 'to', 'what'].map((key) => p.moves[i][key]).filter((id) => things.has(id));
+    if (things.has(broughtBy(i))) about.push(broughtBy(i));
+    if (last && times[i] - last.ends < BACK.together) { last.about.push(about); last.ends = times[i]; } else turns.push({ at: times[i], ends: times[i], about: [about] });
+  }
+  // what is on something, or has something on it, is spoken of with it
+  const spoken = (turn) => {
+    if (!turn || turn.about.some((ids) => !ids.length)) return null;   // of nobody by name, so of all of them: rain, or a cheer
+    const ids = new Set(turn.about.flat());
+    for (const th of things.values()) if (th.put && (ids.has(th.id) || ids.has(th.put.on.id))) ids.add(th.id).add(th.put.on.id);
+    return [...ids].some((id) => things.get(id).pose.shown && things.get(id).gone === Infinity) ? ids : null;
+  };
+  const now = spoken(turns.at(-1)), was = spoken(turns.at(-2)), k = clamp01((t - (turns.at(-1)?.at ?? 0)) / BACK.takes);
+  for (const th of things.values()) {
+    const from = was && !was.has(th.id) ? 1 : 0, to = now && !now.has(th.id) ? 1 : 0;
+    th.back = (Math.round((from + (to - from) * k) * BACK.steps) / BACK.steps) * BACK.far;
+  }
+}
+
 /** How far into its round something that repeats `every` so many seconds is, `since` it began. The round it is in as it rests is its last. */
 const inRound = (since, every, rests) => (since < Math.ceil(rests / every) * every ? since % every : Infinity);
 
@@ -1030,6 +1065,7 @@ function layout(t, p, times, drawn, still = false) {
   for (const th of things.values()) th.pose = pose(t, th, things, drawn, still);
   for (const th of things.values()) if (th.orbits) orbiting(t, th, things, still);
   for (const th of [...things.values()].filter((one) => one.put).sort((a, b) => a.put.at - b.put.at)) setDown(t, th, still);
+  if (!still) stepBack(t, p, times, things);
   p.moves.forEach((m, i) => {
     if (m.do !== 'pour' || !things.has(m.from) || !things.has(m.to) || m.from === m.to) return;
     const from = things.get(m.from), began = t >= times[i];
@@ -2298,7 +2334,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   // behind the things: a glow, puffs rising, a launch's smoke
   drawEvents(t, px, p, times, things, true, drawn, still);
   drawDeeds(t, px, p, times, things, true, { look, drawn, still });
-  const cast = () => { for (const th of inDepth([...things.values()])) drawThing(t, px, th, look, th.index); };
+  const { tone } = drawnPlace(px, p.place, sky), cast = () => { for (const th of inDepth([...things.values()])) px.toned(tone, th.back ?? 0, () => drawThing(t, px, th, look, th.index)); };
   if (glide) px.shift(glide.things, 0, cast);
   else cast();
   // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars, a stream, a meal
@@ -2359,8 +2395,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
     if (m.do === 'mark') {
       if (px.tween(t, at, 0.3, 0, 1, 'back') < 0.5) return;
       const on = whereItIs(th), cx = px.clamp(Math.round(on.x + on.w / 2 - 2), 13, px.W - 13), cy = Math.max(13, Math.round(on.top) + 2);   // inside the picture
-      px.circle(INK, cx, cy, 11); px.circle(LIGHT, cx, cy, 10);
-      px.sprite(ICONS[m.with], cx - 8, cy - 8, 1);
+      px.toned(tone, th.back ?? 0, () => { px.circle(INK, cx, cy, 11); px.circle(LIGHT, cx, cy, 10); px.sprite(ICONS[m.with], cx - 8, cy - 8, 1); });
     }
     if (m.do === 'say') {
       // a bubble lasts until the same thing says something else
