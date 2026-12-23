@@ -45,6 +45,8 @@ export const SEARCHES_PER_REEL = 2;
 
 /** What a writer that cannot search is told of a question about now: in what it is always told (searchRules), or, of Claude where it writes first (eitherWriter), with the request. */
 const NOW_ELSEWHERE = 'You cannot look anything up. If the visitor asks about something that changes and that you cannot know: what is happening now or lately, such as today\'s football scores, the news, the weather or prices, reply {"search": true} and nothing else, and a writer that can look it up will make the reel.';
+/** The same as Claude is told it, writing first: it took a question about one day's arrangements for something it knew (23 December 2026). */
+const NOW_FIRST = `${NOW_ELSEWHERE} That goes too for a plain question whose answer is different from one year, or one week, to the next: what is planned for a coming day, whether something is open, running or on sale, when it is, what it costs, or who holds a post or a title. Never answer one of those from memory, nor by saying what usually happens. How something works, what it means, its history and advice are not about now, even at this time of year: write those.`;
 
 /**
  * What Claude is told of searching the web, by whether it may (`on`), may not today because the day's searches are used up
@@ -722,7 +724,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     const known = looked || !searchable(source) || paperIn(source) ? '' : rulesLine(wordsGiven(source), source.where?.place);
     // and what a date with no year means, for a question or a page that has one: a paper's rule says it (ITS_DAYS)
     const noYear = !paperIn(source) && datesIn(wordsGiven(source, { pages: given })).length ? NO_YEAR : '';
-    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : nowElsewhere ? NOW_ELSEWHERE : rule, first && rule ? CAREFUL_SAID : null, mayOwn, spelled, looked ? null : reach, known, noYear, hintLine(fit)].filter(Boolean).join('\n\n');
+    const more = [looked ? foundNotes(looked) : asksFor ? SEARCH_FOR : nowElsewhere ? NOW_FIRST : rule, first && rule ? CAREFUL_SAID : null, mayOwn, spelled, looked ? null : reach, known, noYear, hintLine(fit)].filter(Boolean).join('\n\n');
     const messages = [{ role: 'user', content: dated(before && !deeper ? askAgain(source) : ask(shownAs, read, given), now(), source.where, more || null) }];
     if (before && problems) {
       messages.push({ role: 'assistant', content: typeof before === 'string' ? before : JSON.stringify(before) });
@@ -1008,7 +1010,7 @@ export function otherMay(source, { reads = false, files = false } = {}) {
  * 18 Dec 2026). `made` is both writers' (saved.mjs).
  *
  * With `first` "claude" (PIXELREEL_FIRST) it is the other way round: Claude writes first whatever the other might have, and the other
- * writes what Claude gives up, which is a question about now, looked up for the other (NOW_ELSEWHERE), and anything that goes wrong: Claude
+ * writes what Claude gives up, which is a question about now, looked up for the other (NOW_FIRST), and anything that goes wrong: Claude
  * too slow, too busy or cut off, or a reel still wrong once mended. While Claude is away the other writes first, as above, so nobody goes
  * without a reel for want of it. What Claude read and would not make a reel of is nobody else's to write (`wont`). What most reels are told is
  * then kept to hand for an hour after each (cached.mjs), not five minutes, as it must be for Claude to write every reel at a price that can be paid:

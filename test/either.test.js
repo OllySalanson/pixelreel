@@ -866,7 +866,7 @@ describe('Claude writing first (PIXELREEL_FIRST)', () => {
     assert.deepEqual([by.model, by.from], [EMBER, { model: SONNET, why: 'a question about now' }]);
     assert.deepEqual(reel.checked.from, [{ site: 'Sport', url: 'https://www.sport.example/scores' }]);
     assert.equal(over.length, 1);
-    assert.match(claude.asked[0].messages[0].content, /You cannot look anything up\. If the visitor asks about something that changes .* reply \{"search": true\} and nothing else/);
+    assert.match(claude.asked[0].messages[0].content, /You cannot look anything up\. If the visitor asks about something that changes .* reply \{"search": true\} and nothing else.* whose answer is different from one year, or one week, to the next/);
     assert.equal(claude.asked[0].tools, undefined, 'Claude is paid for no search');
     const again = await wrote(writer, notes('How did Arsenal get on last night?'));
     assert.equal(again.by.model, SONNET);

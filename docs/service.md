@@ -1038,7 +1038,7 @@ until somebody sets it, nothing is any different: the same requests, to the byte
 
 - **Claude Sonnet** writes every reel Muse Ember would have, and those it writes already.
 - **Muse Ember** writes a question about now. Claude is told with the request to answer one with
-  `{"search": true}` (`NOW_ELSEWHERE`), for about a third of a US cent, and it is then
+  `{"search": true}` (`NOW_FIRST`), for about a third of a US cent, and it is then
   [looked up for Muse Ember](#a-question-about-now-looked-up-for-another-writer) as ever; where that cannot be done, Claude
   searches for itself, as before. Two of the 23 December test's three news questions came out better by Claude, but it reads
   long pages for them at several times the price.
