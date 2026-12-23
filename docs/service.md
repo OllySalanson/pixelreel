@@ -2293,7 +2293,8 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
   holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds
-  as its holds are, written only if nobody wrote since they were read), and given back there by `undo`. Without it, the copy's own count decides.
+  as its holds are), and given back there by `undo`. The database adds them itself and says what the count came to, so the money written
+  to the same record cannot get in the way: only a full day is said to be one (launch day F7, 23 Dec 2026). Without it, the copy's own count decides.
 - A visitor's address is never written. What is written is a number of 20 bits it falls in with about 4,000 other IPv4
   addresses, keyed with `counts/key` so that nobody can aim an address at somebody else's number: what is written
   cannot say whose it was, and the privacy page's "never written down" holds. Anything older than a day is dropped.

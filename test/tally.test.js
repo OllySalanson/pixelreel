@@ -218,6 +218,34 @@ describe('counts that outlast the service', () => {
     assert.equal((await db.get(doc)).data.tries, 6);
   });
 
+  it('never says the day is full because the record it is counted in keeps changing', async () => {
+    // the day's money is in the same record: with reels under way spending, 69 of 200 pressing within 20 seconds were told the
+    // day's reels were all made, with 49 of 9,000 made (launch day F7, 23 Dec 2026)
+    const db = new MemoryDb(), logs = [], doc = `days/${new Date(T).toISOString().slice(0, 10)}`, read = db.get.bind(db);
+    db.get = async (of) => { const found = await read(of); await db.add(doc, { spent: 1 }); return found; };
+    const limit = new RateLimit({ perHour: 1000, perDay: 9000, name: 'tries', db, now: () => T, log: (line) => logs.push(line) });
+    assert.deepEqual(await Promise.all(Array.from({ length: 60 }, (_, i) => limit.claim(limit.count(`203.0.113.${i}`)))), Array(60).fill(true));
+    assert.deepEqual(logs, []);
+    const { tries, spent } = (await read(doc)).data;
+    assert.deepEqual([tries, spent > 0], [60, true], 'each counted, and nothing the money wrote is lost');
+  });
+
+  it('lets in only as many as the day still has where another copy\'s come between, and gives the rest back', async () => {
+    const db = new MemoryDb(), doc = `days/${new Date(T).toISOString().slice(0, 10)}`, read = db.get.bind(db);
+    await db.create(doc, { tries: 4 });
+    let others = 3;   // the other copy's, counted after this one has read
+    db.get = async (of) => { const found = await read(of); if (others) await db.add(doc, { tries: others }); others = 0; return found; };
+    const limit = new RateLimit({ perHour: 100, perDay: 10, name: 'tries', db, now: () => T });
+    const letIn = await Promise.all(Array.from({ length: 5 }, (_, i) => limit.claim(limit.count(`203.0.113.${i}`))));
+    assert.deepEqual(letIn, [true, true, true, false, false], 'three were left of the ten, in the order asked');
+    await new Promise((ok) => setImmediate(ok));
+    assert.equal((await read(doc)).data.tries, 10);
+    // full: said without writing anything
+    const { version } = await read(doc);
+    assert.equal(await limit.claim(limit.count('198.51.100.1')), false);
+    assert.equal((await read(doc)).version, version);
+  });
+
   it('a restart keeps the day\'s money, which is in the database', async () => {
     const db = new MemoryDb(), now = () => T;
     await new Money({ stop: 100, db, now }).spend(30 / penceOf(1));
