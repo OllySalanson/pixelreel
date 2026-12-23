@@ -1114,7 +1114,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    (.watch-what), which put Send 12 pixels under the screen's foot at 1280 x 800 (round P8 on a phone, Jo). And less by
    as much as the page measures it needs where the letters, their spacing or a reel's names take more (--fit, fitScreen in
    player.js) */
-.watch-in { --room: 28.25rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - var(--room) - var(--fit, 0px)) * 16 / 9)); }
+.watch-in { --room: 28.25rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem + var(--u) * 6, (100svh - var(--room) - var(--fit, 0px)) * 16 / 9)); }   /* 32rem and the room its frame takes at each side: without that an example's player was 24 pixels narrower than one with the box beside it, its words took a line more, and on a 1366 x 650 screen its page moved as its reel came (23 Dec 2026) */
 /* where the screen's height sizes the player, less room above it, which is what is left to give
    (at 1280 x 800 it was 45 pixels); on a short screen (a 1366 x 768 laptop's, less the browser's
    bars) the player is as narrow as it goes, and there its foot and its frame were under the foot
