@@ -618,7 +618,7 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     const reel = reelIn('fallback'), said = [], key = process.env.PIXELREEL_SPEECHIFY_KEY, fetch = globalThis.fetch;
     // Peter, as Pocket TTS reads: a tone for each line; Speechify turns the reel away after its first line
     let lines = 0;
-    const peter = [];
+    const peter = [], away = [];
     const speaker = (todo, settings, threads, onDone) => {
       if (settings.engine === 'speechify') return speak(todo, settings, threads, onDone);
       for (const { text, wav } of todo) { writeFileSync(wav, toneWav(text.length * 0.05)); peter.push([settings.voice, text]); onDone(wav); }
@@ -627,12 +627,13 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     globalThis.fetch = async (url, request) => (lines++ ? speechify(402)(url, request) : speechify()(url, request));
     let recorded;
     try {
-      recorded = await recordWith(speaker)(reel, (line) => said.push(line), () => {}, { voice: { engine: 'speechify', voice: 'imogen_32' } });
+      recorded = await recordWith(speaker)(reel, (line) => said.push(line), () => {}, { voice: { engine: 'speechify', voice: 'imogen_32' }, onAway: (why) => away.push([why, peter.length]) });
     } finally {
       globalThis.fetch = fetch;
       if (key === undefined) delete process.env.PIXELREEL_SPEECHIFY_KEY; else process.env.PIXELREEL_SPEECHIFY_KEY = key;
     }
     assert.deepEqual(recorded, { peter: true });
+    assert.deepEqual(away, [[{ account: true }, 0]], 'told that the account was turned away before Peter reads a line');
     assert.ok(said.includes('Speechify could not read it (Speechify said 402 (quota_exceeded)), so Peter reads it'), said.join('\n'));
     assert.deepEqual(peter, [['peter_yearsley', 'Hello there.'], ['peter_yearsley', 'Twenty characters!!!']], 'every line, the one Speechify read too');
     const m = manifest(reel);

@@ -1072,7 +1072,7 @@ describe('waiting for a reel that is being made', () => {
     // "Claude is reading it and writing the scenes. This takes about half a minute." took three lines at 390, at every setting, and the next words two
     const said = waitingWords('Charles');
     assert.deepEqual(said, [
-      'Writing\u00a0it: about half a minute.', 'Writing\u00a0it: 12\u00a0scenes so far.', 'It is written. Pixel\u00a0Reel adds Charles’s voice next.', 'It is written. 12\u00a0reels get their voice first.',
+      'Writing\u00a0it: about half a minute.', 'Writing\u00a0it: 12\u00a0scenes so far.', 'It is written. Pixel\u00a0Reel adds Charles’s voice next.', 'It is written. 12\u00a0reels get their voice first.', 'It is written. 12\u00a0reels go first: about 12\u00a0minutes.',
       'Pixel\u00a0Reel is adding Charles’s voice: scene 12 of 12.', 'Pixel\u00a0Reel is adding Charles’s voice. Not long now.', 'Drawing 12\u00a0pictures for it. Not long now.', 'Trying to reach Pixel\u00a0Reel. One moment.'
     ]);
     assert.ok(said.every((words) => words.length <= 53), 'each about as long as "Pixel Reel is adding Charles\'s voice: scene 12 of 12.", with no room for "Not long now."');
@@ -1085,7 +1085,7 @@ describe('waiting for a reel that is being made', () => {
     // the count of scenes keeps room without its "Not long now.", which is said only where it fits (watch.js): each sentence
     // kept whole, it took three lines at 1366 x 650 and 320 x 700, a line more than a reel keeps, and everything under the
     // picture went up 31 pixels as the reel began (flow round, 16 Dec 2026)
-    assert.equal(told[4], 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.');
+    assert.equal(told[5], 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.');
     assert.deepEqual(waitingFor({ state: 'recording', lines: 12, recorded: 11 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 12 of 12.', part: 0.5 + 0.5 * 11 / 12 });
     // and in how many seconds it may be played, where the service can say: "Not long now." alone left a fresh marker
     // wanting a time (flow round 1216c); the count where it would take a line more
@@ -1127,7 +1127,7 @@ describe('waiting for a reel that is being made', () => {
     // round P2 on a phone, at 390: "Claude is writing / it: 3 scenes so far.", and under the made reel "...can watch. It / is deleted on 8 January."
     const glued = [...waitingWords('Charles'), ...waitingWords(), waitingFor({ state: 'writing', written: 1 }).words, waitingFor({ state: 'queued', ahead: 1 }).words, waitingFor({ state: 'recording', drawing: 1 }).words, READY, ROOM, STILL]
       .flatMap((words) => words.match(/\S*\u00a0\S*(?:\u00a0\S*)*/g) ?? []);
-    assert.deepEqual([...new Set(glued)].sort(), ['12\u00a0pictures', '12\u00a0reels', '12\u00a0scenes', 'One\u00a0reel', 'It\u00a0plays', 'Pixel\u00a0Reel', 'Pixel\u00a0Reel.', 'one\u00a0picture', 'one\u00a0scene', 'the\u00a0voice', 'the\u00a0voice.', 'the\u00a0voice:', 'Writing\u00a0it:'].sort());
+    assert.deepEqual([...new Set(glued)].sort(), ['12\u00a0minutes.', '12\u00a0pictures', '12\u00a0reels', '12\u00a0scenes', 'One\u00a0reel', 'It\u00a0plays', 'Pixel\u00a0Reel', 'Pixel\u00a0Reel.', 'one\u00a0picture', 'one\u00a0scene', 'the\u00a0voice', 'the\u00a0voice.', 'the\u00a0voice:', 'Writing\u00a0it:'].sort());
     // each short enough for a line at the biggest letters on the narrowest phone
     assert.ok(glued.every((words) => words.length <= 13), glued.join(', '));
     assert.equal(waitingFor({ state: 'queued' }).words, 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.');
@@ -1383,6 +1383,9 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.', part: 0.5 });
     assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel gets its voice first.');
     assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels get their voice first.');
+    // and for how long, where the last few reels say: the last of 47 waited half an hour, told only how many (launch day F10)
+    assert.equal(waitingFor({ state: 'queued', ahead: 47, readyIn: 1810 }).words, 'It is written. 47\u00a0reels go first: about 30\u00a0minutes.');
+    assert.equal(waitingFor({ state: 'queued', ahead: 1, readyIn: 33 }).words, 'It is written. One\u00a0reel goes first: about 35\u00a0seconds.');
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 0 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 1 of 6.', part: 0.5 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 3 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 4 of 6.', part: 0.75 });
     assert.deepEqual(waitingFor({ state: 'recording', lines: 6, recorded: 9 }), { sign: 'RECORDING', words: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6. Not long now.', plain: 'Pixel\u00a0Reel is adding the\u00a0voice: scene 6 of 6.', part: 1 }, 'never past the last scene');
