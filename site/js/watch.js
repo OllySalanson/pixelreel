@@ -18,7 +18,7 @@ import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences } from './reels.js';
+import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
 import { reelFromData } from '../../src/format.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
@@ -650,6 +650,15 @@ export function startWatching() {
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
     } catch { /* no internet for now: it plays again as it was */ }
   });
+  // A line with no recording to play (narrator.js): the reel is asked for again, as what it says may have changed since this page
+  // looked, or a recording come. How it went is told to the service (tellUnheard).
+  root.addEventListener('reelmissing', async ({ detail }) => {
+    if (detail.how !== 'asked') { tellUnheard(id, detail); return; }
+    try {
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
+    } catch { /* the narrator looks again for what it had */ }
+  });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
   async function look() {
@@ -693,8 +702,7 @@ export function startWatching() {
       changes = play.changed ?? 0;
       openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
       if (started) {
-        player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
-        player.takePictures(play.reel);
+        player.takeReel(play.reel, local(play.clips), false);   // the last of Peter's lines, for a reel already playing, and what has been put right in it
       } else begin(play, false);
       for (const send of sends) send.hidden = false;
       // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has
@@ -733,8 +741,7 @@ export function startWatching() {
     for (const send of sends) send.hidden = soon;
     if (started) {
       if (play.state === 'recording' && play.clips) {
-        player.takeClips(local(play.clips), true, play.guesses);
-        player.takePictures(play.reel);   // and any picture put right since it was opened
+        player.takeReel(play.reel, local(play.clips), true, play.guesses);   // the lines read since, and any words or picture put right
       }
     } else if (play.state === 'recording' && play.playable && readable(play.reel) && play.clips) {
       started = true;

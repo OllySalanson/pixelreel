@@ -38,6 +38,8 @@
 // PIXELREEL_FLOW_HEAR=1 has the box's microphone heard as live hears it where the browser cannot
 // (Brave, Firefox): by the real Whisper model (service/hear.mjs; faster-whisper must be installed
 // for PIXELREEL_PYTHON), so the wait for words said aloud can be timed.
+// PIXELREEL_FLOW_MEND=1 has a stand-in fact check change what two scenes of the cafe's reel say (ask for "my first morning at the cafe") while
+// it is being recorded and plays: scene 3, read already, and the last, which is not, as on pixelreel.pro at 20:51 on 23 December 2026.
 // PIXELREEL_TRUST_PROXY=1 takes each visitor's address from X-Forwarded-For, as live does behind its proxy, to try the limits from many addresses.
 // PIXELREEL_FLOW_DOOR=1 has the front door on (service/door.mjs), as it is switched on: the robot check with Cloudflare's
 // published test keys (its script loaded from Cloudflare, and its siteverify asked, which with a test key passes, costs
@@ -51,12 +53,13 @@
 // ends the month of everybody who pays, and asks their cards for the next. PIXELREEL_FLOW_TILL=stripe asks Stripe itself, with
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
 import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
-import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit } from '../service/limits.mjs';
+import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit, UNHEARD_PER_HOUR } from '../service/limits.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
@@ -140,12 +143,14 @@ async function record(dir, _log, onLine, { voice = null } = {}) {
   const clips = [];
   for (const [i, scene] of reel.scenes.entries()) {
     const text = scene.say ?? scene.caption, clip = manifest.clips.find((c) => c.text === text);
+    if (clip && existsSync(join(dir, 'audio', clip.file))) { clips.push(clip); continue; }   // read already, before the fact check answered
     await wait(clip ? clip.seconds * 500 : 2000);
     if (clip) {
       await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
       clips.push(clip);
     }
     onLine(i + 1, reel.scenes.length, clip ?? null);
+    if (clips.length === 4) factsBack();
   }
   await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips }));   // as if whoever was asked for had read it
 }
@@ -163,6 +168,17 @@ async function recordChanged(dir, { say }, onLine, voice) {
   await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
   onLine(1, 1, { ...clip, text: say });
   await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips: [{ ...clip, text: say }] }));
+}
+
+/** Stands in for the fact check (service/facts.mjs) of the cafe's reel: it answers once four of its five lines are read, with other words for the third and the last (PIXELREEL_FLOW_MEND=1). */
+let factsBack = () => {};
+async function facts(raw) {
+  if (raw.scenes[0].say !== (await read('first-morning', 'reel.json')).scenes[0].say) return { words: [], questioned: 0, cents: 0 };
+  if (!hurry) await new Promise((ok) => { factsBack = ok; });
+  return { words: [
+    { scene: 3, caption: 'Clean fridge two every Tuesday.', say: 'Fridge two gets cleaned every Tuesday, before the milk comes. Take everything out, and wipe it down.' },
+    { scene: 5, caption: 'Ask Priya, in the kitchen.', say: 'If you get stuck, ask Priya. He is in the kitchen until three.' }
+  ], questioned: 0, cents: 0 };
 }
 
 /** Stands in for Claude reading a changed line for harm (service/line.mjs): turns away a few plain words, so that being turned away can be seen. */
@@ -196,7 +212,7 @@ const picture = (raw) => {
 };
 
 const reels = new Reels({
-  store: new DiskStore(data), record, log, picture, lines: checkLine,
+  store: new DiskStore(data), record, log, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
   languages: listed('PIXELREEL_LANGUAGES', [])
@@ -207,6 +223,7 @@ const limits = {
   lines: new RateLimit({ perHour: 1000, perDay: 10000 }),
   tries: new RateLimit({ perHour: limitSet(process.env, 'PIXELREEL_TRIES_PER_HOUR', 1000), perDay: limitSet(process.env, 'PIXELREEL_TRIES_PER_DAY', 10000), campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }),
+  unheard: new RateLimit({ perHour: UNHEARD_PER_HOUR, perDay: Infinity }),
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };
 const alike = process.env.PIXELREEL_FLOW_ALIKE;
