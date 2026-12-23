@@ -314,10 +314,29 @@ describe('a reel\'s own drawings', () => {
     assert.deepEqual(problemsOf(raw), []);
     const g = fakeContext();
     reelFromData(raw).scenes[0].draw(6, createKit(g));
-    const first = g.rects.findIndex((r) => r.c === '#cfe6f2'), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
-    assert.deepEqual(g.rects[first], { x: PLACE_SIZE.x, y: PLACE_SIZE.y, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: PLACE_SIZE.scale, c: '#cfe6f2' }, 'each run of one colour along a row is one rectangle, from just off the top left corner');
+    const whole = { x: PLACE_SIZE.x, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: PLACE_SIZE.scale };
+    const first = g.rects.findIndex((r) => r.w === whole.w), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
+    assert.deepEqual({ ...g.rects[first], c: null }, { ...whole, y: PLACE_SIZE.y, c: null }, 'each run of one colour along a row is one rectangle, from just off the top left corner');
     assert.ok(first < wings, 'behind the bee');
     assert.ok(!g.rects.some((r) => r.c === '#d8c49a'), 'and in place of the park, whose path is not drawn');
+  });
+
+  it('is drawn further off than what stands in it: paler, with no black outline, and the same place still', () => {
+    const colours = { a: '#ffffff', b: '#2040c0', s: '#9fd4f5' };
+    const room = (row) => ({ rows: Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 20 ? 's' : row).repeat(107).slice(0, PLACE_SIZE.cols)), colours });
+    const drawn = (row) => {
+      const g = fakeContext();
+      createKit(g).picture({ type: 'stage', place: 'here', things: [{ id: 'you', is: 'hero', spot: 'middle' }], moves: [] }, 5, { here: room(row), hero: { rows: ['kkk', 'kak', 'kkk'], colours } });
+      return { ...Object.fromEntries([...new Set(row)].map((ch) => [ch, g.rects.filter((r) => r.y === PLACE_SIZE.y + 40 * PLACE_SIZE.scale)[row.replace(/(.)\1+/g, '$1').indexOf(ch)].c])), sky: g.rects[0].c, all: g.rects.map((r) => r.c) };
+    };
+    const light = (c) => [0.3, 0.59, 0.11].reduce((n, by, i) => n + by * parseInt(c.slice(1 + i * 2, 3 + i * 2), 16), 0);
+    const quiet = drawn('kaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'), loud = drawn('kab');
+    assert.ok(light(quiet.k) > 45 && light(quiet.a) > light(quiet.b) + 80, 'its outline is no black one, and pale is pale still');
+    const [r, , b] = [1, 3, 5].map((i) => parseInt(quiet.b.slice(i, i + 2), 16));
+    assert.ok(b > r + 90, `blue is blue still: ${quiet.b}`);
+    assert.ok(light(loud.a) - light(loud.b) < light(quiet.a) - light(quiet.b), 'a room full of hard edges goes further off than a plain one');
+    assert.equal(quiet.sky, colours.s, 'and its sky, with nothing else in those rows, is as it was');
+    assert.ok(quiet.all.includes('#1a1a1a') && quiet.all.includes('#ffffff'), 'what stands in it is as bold as ever');
   });
 
   it('says what is wrong with a place: its size, a see-through pixel, too many, or standing it on a stage', () => {
