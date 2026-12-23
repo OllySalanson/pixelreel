@@ -66,7 +66,7 @@ export function factsOf(plan, pay = null, { now = Date.now(), zone = undefined }
 const tillNow = () => fetch('/account/plans', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null), () => null);
 
 /** What came of a visit to Stripe's page (#paid=, Till.handle), taken out of the address: '' for none. */
-function paidNow() {
+export function paidNow() {
   const paid = new URLSearchParams(location.hash.slice(1)).get('paid') ?? '';
   if (!Object.hasOwn(PAID_SAYS, paid)) return '';
   history.replaceState(null, '', location.pathname + location.search);
@@ -125,7 +125,8 @@ export function startPlan() {
     if (pay?.state === 'on') line.replaceChildren(Object.assign(document.createElement('strong'), { textContent: said.slice(0, first) }), said.slice(first));   // the plan and its price stand out
     else if (pay) line.textContent = paySays(pay);
     else line.replaceChildren(...free);   // as the page itself had it
-    $('till-plans').hidden = Boolean(pay) && (pay.state === 'late' || !now.plans.length);
+    $('till-more').hidden = Boolean(pay);   // over the cards, for somebody on the free plan; whoever pays has the plans among the keys to theirs
+    $('till-plans').hidden = !pay || pay.state === 'late' || !now.plans.length;
     keys.card.hidden = !pay;
     keys.card.textContent = pay?.state === 'late' ? 'Change card' : 'Card and receipts';
     keys.card.classList.toggle('btn-gold', pay?.state === 'late');   // the one thing to press, then
@@ -224,7 +225,7 @@ export function startPlans(door) {
     choose(plan ?? null);
     (plan ? $('till-says') : says).textContent = answer.error;
   });
-  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => location.assign(answer.go ?? '/you#paid=yes')));
+  go.addEventListener('click', () => press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency }, (answer) => location.assign(answer.go ?? '/#paid=yes')));
   change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
   $('till-back').addEventListener('click', () => choose(null));
   const back = paidNow();

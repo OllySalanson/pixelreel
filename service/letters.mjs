@@ -66,9 +66,9 @@ export function createLetters({ baseUrl, free = null, seller = null }) {
       after: ['Everything you make is kept in Your reels, on every device you sign in on.'], why: joined, stops
     }),
     /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). */
-    used: ({ most, back, paying = false, plan = null, stops }) => letter(baseUrl, {
-      subject: `You have made your ${most} for this month`, before: `${most} more come on ${dayOf(back)}.`, title: `All ${most} made.`,
-      lines: [`${most} more come on ${kept(dayOf(back))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
+    used: ({ most, more = most, back, paying = false, plan = null, stops }) => letter(baseUrl, {
+      subject: `You have made your ${most} for this month`, before: `${more} more come on ${dayOf(back)}.`, title: `All ${most} made.`,
+      lines: [`${more} more come on ${kept(dayOf(back))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
       button: plan ? { words: 'See the plans', to: `${baseUrl}/plans` } : { words: 'See your reels', to: `${baseUrl}/yours` }, why: joined, stops
     }),
     /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */
@@ -145,7 +145,7 @@ export class Post {
       if (!allowance?.most || allowance.period === 'day' || !(await this.accounts.usedUp(id, allowance))) return false;
       const account = await this.accounts.find(id), paying = allowance.period === 'paid';
       const back = paying ? allowance.until : periodEnds(allowance.period, this.now());
-      return this.#send(account.email, this.letters.used({ most: allowance.most, back, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');
+      return this.#send(account.email, this.letters.used({ most: allowance.most, more: allowance.then, back, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');
     } catch (err) {
       this.log(`post: whether a month's reels are all made could not be told: ${err.message}`);
       return false;

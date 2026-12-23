@@ -463,7 +463,7 @@ describe('the site\'s own pictures', () => {
     // and so did stars a few pixels from the frame round the player and My notes on a phone, and round the examples'
     // posters, between their frames and the screen's edge (round P1 on a phone)
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
-    assert.match(scenery, /\nexport const FRAMED = '\.reel, \.mynotes, \.poster, \.starter';/);
+    assert.match(scenery, /\nexport const FRAMED = '\.reel, \.mynotes, \.poster, \.starter, \.next-reel, \.used-now';/);
     assert.match(scenery, /scene\.words = quietZones\(scene, box, '\[data-quiet\]'\);\n {4}scene\.quiet = \[\.\.\.scene\.words, \.\.\.quietZones\(scene, box, FRAMED\)\];/);
     assert.match(scenery, /\.filter\(\(r\) => r\.width && r\.height\)/, 'and nothing hidden, which would leave a plain patch where the page\'s top left is');
     // the hero's sky glows below its words: a player lower down than them leaves it as it was

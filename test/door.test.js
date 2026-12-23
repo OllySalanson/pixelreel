@@ -975,7 +975,9 @@ describe('the website with the front door on', () => {
     const [asks] = /(?<=<form class="account-form" id="account-email">[\s\S]*?type="submit">)[^<]+/.exec(panel), [next] = /(?<=<label for="account-digits">)[^<]+/.exec(panel);
     assert.ok(asks.includes('number') && next.startsWith('Number') && !/link/i.test(panel.replace(/ (?:id|class)="[^"]*"/g, '')), `${asks}, then ${next}`);
     assert.match(home, /<div class="mynotes-check" id="mynotes-check" hidden><\/div>/);
-    assert.match(home, /<span>No sign-up to start<\/span>/);
+    // fresh eyes 11, 23 Dec 2026: it was still under the box when that had asked them to sign in
+    assert.match(home, /<li class="promise-start"><svg[\s\S]{0,4000}?<span>No sign-up to start<\/span>/);
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-last\]:not\(\[data-account="in"\]\) \.promise-start, \.promises li\[hidden\] \{ display: none; \}/);
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, ways: ['google'] }, values: { here: 'on' } }), /Continue with (Facebook|Microsoft)/, 'only the companies switched on');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, ways: [] }, values: { here: 'on' } }), /Continue with|<span>or<\/span>/, 'and the email alone where none is');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door, values: { here: 'off' } }), /data-door|id="account"/, 'never where no reel is made here');
@@ -1232,12 +1234,16 @@ describe('the website with the front door on', () => {
 
   it('says how many reels are left beside Make it, and with none when more come', () => {
     const now = Date.parse('2026-12-20T10:00:00Z'), back = Date.parse('2027-01-01T00:00:00Z'), at = { now, zone: 'Europe/London' };
-    assert.deepEqual(leftHere({ left: 2, most: 3, period: 'month', back }, at), { none: false, until: back, says: {
+    assert.deepEqual(leftHere({ left: 2, most: 3, period: 'month', back }, at), { none: false, paid: false, until: back, says: {
       'reels-left': '2 left', refilled: '3 more on 1 January', used: 'You made all 3 this month.',
       'left-count': '2', 'left-rest': 'reels left this month.', 'left-more': '3 more on 1 January.', 'plan-name': 'Free', 'plan-most': '3', 'plan-period': 'month'
     } });
     const one = leftHere({ left: 1, most: 20, period: 'paid', back, called: 'Big' }, at).says;
     assert.deepEqual([one['left-rest'], one['plan-name'], one['plan-most'], one['plan-period']], ['reel left this month.', 'Big', '20', 'month'], 'a plan paid for, by its name');
+    // fresh eyes 6, 23 Dec 2026: somebody who had stopped paying was still told that a hundred more came
+    const last = (left) => { const { says } = leftHere({ left, most: 20, period: 'paid', back, called: 'Big', then: 3 }, at); return [says['left-rest'], says['left-more'], says.refilled]; };
+    assert.deepEqual(last(20), ['reels left, until 1 January.', '', '3 more on 1 January']);
+    assert.deepEqual(last(0), ['reels left this month.', '3 more on 1 January.', '3 more on 1 January']);
     assert.equal(leftHere({ left: 0, most: 3, period: 'month', back }, at).none, true);
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back: Date.parse('2026-12-21T00:00:00Z') }, at).says.refilled, '4 more from midnight');
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back }, at).says.used, 'You made all 4 today.');
