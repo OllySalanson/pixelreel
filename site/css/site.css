@@ -551,7 +551,7 @@ html.reel-filling { overflow: hidden; }
 .reel-seek-made.is-going { opacity: 0; }
 .reel-seek .tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--night); opacity: 0.6; pointer-events: none; }
 .reel-cap { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; column-gap: 1rem; padding: calc(0.9rem - var(--snug, 0px) / 6) 1.25rem calc(1.1rem - var(--snug, 0px) / 3); }   /* start: the room it keeps for its tallest name (holdCaption, player.js) is after its words */
-.reel-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); max-width: none; overflow-wrap: anywhere; text-wrap: balance; }   /* balanced, not "Your pension letter, in / plain words" on a phone (round P4); anywhere: a link it is named by while it is written must not widen the player */
+.reel-title { font: calc(2.125rem - var(--less, 0rem))/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); max-width: none; overflow-wrap: anywhere; text-wrap: balance; }   /* balanced, not "Your pension letter, in / plain words" on a phone (round P4); anywhere: a link it is named by while it is written must not widen the player */
 .reel-time { min-width: 4ch; font: 1.5rem/1.1 var(--pixel); color: #9cafc7; text-align: right; white-space: nowrap; }   /* room for the reel's length (0:39) before the script writes it, so the title beside it wraps the same before and after */
 /* a name that would take three lines beside its time has the whole width, the time under it (holdCaption, player.js) */
 .reel-cap.time-under { grid-template-columns: minmax(0, 1fr); }
@@ -1124,19 +1124,23 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
 /* On a computer's screen with only just the height for the player, up to a rem and a half of the room over and under its words
    and under its buttons is given up (--snug), as much as the screen is short of what the player needs in the letters chosen
-   (--need). Without it, from 640 to 652 tall with the usual letters, the page was drawn with the box beside the reel, as
+   (--need, and --name for a name of two lines). Without it, from 640 to 652 tall with the usual letters, the page was drawn with the box beside the reel, as
    boot.js says of a screen that tall, and as the reel came the player was measured (fitScreen, player.js), found 12 pixels
    too tall, and put its words beside its picture and the box a screen further down: a 1366 x 768 laptop's page is about 650
-   tall (23 Dec 2026). The rule in boot.js and --need are never further apart than this can give (test/site.test.js). Said
-   here, before anything is drawn, so nothing moves */
+   tall (23 Dec 2026). The rule in boot.js and --need are never further apart than this can give (test/site.test.js). A long
+   name (namedLong in service/site.mjs) took a second line, 37 pixels more, and moved it at up to 688: with less than the
+   height for that it is in the letters of the time beside it, on one line (--less, all of it or none). Said here, before
+   anything is drawn, so nothing moves */
 @media (min-width: 62rem) and (orientation: landscape) {
-  .watch-in { --need: 40.75rem; --snug: clamp(0px, var(--need) - 100svh, 1.5rem); }
+  .watch-in { --need: 40.75rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) - 100svh, 1.5rem); }
   html[data-space="2"] .watch-in { --need: 41.5rem; }
   html[data-space="3"] .watch-in { --need: 44rem; }
   html[data-font="opendyslexic"] .watch-in { --need: 45.5rem; }
-  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 46.75rem; }
+  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 47rem; }
   html[data-font="opendyslexic"][data-space="3"] .watch-in { --need: 48rem; }
-  html[data-short] .watch-in { --snug: 0px; }   /* with its words beside its picture it has the room */
+  html[data-named="long"] .watch-in { --less: clamp(0rem, (var(--need) + 2.4rem - 100svh) * 100, 0.625rem); }
+  html[data-named="longest"] .watch-in { --name: 2.4rem; }
+  html[data-short] .watch-in { --snug: 0px; --less: 0rem; }   /* with its words beside its picture it has the room */
 }
 /* On a computer's screen too short for a reel's player one part under another, its buttons under the screen's foot in the
    letters chosen (data-short, boot.js: a 1366 x 768 laptop's, less the browser's bars, with bigger letters; or shorter),
