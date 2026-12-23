@@ -237,6 +237,10 @@ describe('the fact check', () => {
     // a sentence taken out is given back as the ones left, word for word: until 23 Dec 2026 it was put back, unsaid, and the voice went on saying it
     assert.equal(wholeLine("So be sure you want it before you pay. If it turns out to be faulty, that's different, so ask the shop.", 'So be sure you want it before you pay.'), 'So be sure you want it before you pay.');
     assert.equal(wholeLine('One is long here. Two is long here. Three is long here.', 'One is long here. Three is long here.'), 'One is long here. Three is long here.');
+    // of somebody's own words, one like nothing in the line is the line said anew: "Be sure first. If it is faulty, ask the shop." has nothing of theirs in it
+    const notice = "So be sure you want it before you pay. If it turns out to be faulty, that's different, so ask the shop.";
+    assert.equal(wholeLine(notice, 'No refunds on sale items.', true), 'No refunds on sale items.');
+    assert.equal(wholeLine('Meet at four on Tuesday by the big gate. Bring a mug and a coat.', 'Meet at four on Tuesday.', true), 'Meet at four on Tuesday. Bring a mug and a coat.', 'and one that is like one of them is still that one');
     const { words, refused } = mendsOf(raw, [
       { scene: 2, say: LINES[1] },                         // no change
       { scene: 3, say: 'The sun warms the sea \u2014 slowly.', title: 'Part 3' },

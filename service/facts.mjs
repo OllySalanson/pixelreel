@@ -182,14 +182,16 @@ function alike(a, b) {
  * What a scene says once mended: `mended`, or, where that is only the sentence that was mended and the others were left
  * out of the reply, the whole line with that sentence in the place of the one it is most like. A mend now and then came back so.
  * One that is only sentences the line had already takes the others out (until 23 Dec 2026 they were put back, and the voice went on saying them).
+ * In a reel of somebody's `own` words whatever stays is kept word for word (THEIR_OWN), so one like none of them is the whole line, said anew.
  */
-export function wholeLine(was, mended) {
+export function wholeLine(was, mended, own = false) {
   const before = sentences(was), after = sentences(mended);
   if (after.length >= before.length || plain(mended).length >= plain(was).length * 0.75) return mended;
   const had = before.map((sentence) => plain(sentence).join(' '));
   if (after.length && after.every((sentence) => had.includes(plain(sentence).join(' ')))) return mended;   // each was there already, word for word, so what it mended is the rest: that is taken out
   if (after.length !== 1) return null;   // neither the whole nor one sentence of it: which it stands for cannot be told
   const likeness = before.map((sentence) => alike(sentence, mended)), best = likeness.indexOf(Math.max(...likeness));
+  if (own && likeness[best] < 0.2) return mended;
   return before.map((sentence, i) => (i === best ? mended : sentence)).join(' ');
 }
 
@@ -200,14 +202,14 @@ export function wholeLine(was, mended) {
  * source, neither will one do that loses a warning (warningsLost), and `warnings` has each it would have lost: but for one that sends somebody to
  * 999 or A&E where its line did not, or that still does in an `emergency` (its opening sentence: emergency.mjs), as all else gives way to that.
  */
-export function mendsOf(raw, lines, { held = false, emergency = '' } = {}) {
+export function mendsOf(raw, lines, { held = false, own = false, emergency = '' } = {}) {
   const words = [], refused = [], warnings = [];
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], mend = {};
     for (const part of ['title', 'caption', 'say']) {
       const given = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
       if (!given || given === was[part]) continue;
-      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given) : given;
+      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given, own) : given;
       if (whole && whole !== was[part]) mend[part] = whole;
     }
     const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
@@ -331,7 +333,7 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
         ? `The lines questioned:\n${questioned.map((line) => `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`).join('\n')}`
         : 'The checker questioned nothing.'}${source && given.own ? THEIR_OWN : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
-      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), emergency });
+      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
