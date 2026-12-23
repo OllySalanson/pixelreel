@@ -431,7 +431,7 @@ export class ReelPlayer {
    * scene, M switches the sound, F fills the screen, and Escape leaves a screen it fills.
    */
   keyed(e) {
-    if (e.target === this.seek || this.held) return;
+    if (e.target === this.seek || this.locked) return;
     const asks = keyAsks(e, { onButton: Boolean(e.target?.closest?.(PRESSED_BY_SPACE)), filling: this.root.classList.contains('is-filling') });
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
@@ -638,8 +638,8 @@ export class ReelPlayer {
   }
 
   /** Holds the reel still while a line of it is typed (line.js), or lets it go: a stray thumb on the picture or the strip, or a key, played it on behind the box. */
-  hold(on) {
-    this.held = on;
+  lock(on) {
+    this.locked = on;
     for (const part of [this.canvas, this.seek, this.fullKey]) if (part) part.inert = on;
   }
 

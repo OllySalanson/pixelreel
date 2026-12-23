@@ -155,7 +155,7 @@ export function startLines({ player, id, key, raw, local }) {
   const typing = (on) => {
     root.classList.toggle('is-changing', on);
     root.closest('.watch-in')?.classList.toggle('is-typing', on);
-    player.hold(on);
+    player.lock(on);
   };
 
   const close = () => {
