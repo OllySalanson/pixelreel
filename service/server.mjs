@@ -309,7 +309,7 @@ async function handleTry(req, res, context) {
     if (source.kind === 'notes' && !source.language && !writer.away?.() && !context.pause.held()) {
       const preferred = String(req.headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean);
       source.language = languageOf(languageFor(preferred, reels.languages), reels.languages);
-      source.guessed = Boolean(source.language);
+      if (source.language) source.guessed = true;
     }
   } catch (err) {
     if (!(err instanceof TryError)) throw err;
@@ -732,7 +732,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   } catch (err) {
     if (err?.away && source.guessed) {
       log(`try: ${id} is written in English, as Claude is away and nobody chose ${source.language}`);
-      return writeReel(context, id, { ...source, language: null, guessed: false }, tried, matched, admitted);
+      return writeReel(context, id, { ...source, language: null, guessed: undefined }, tried, matched, admitted);
     }
     saved?.unlead?.(id);
     if (err instanceof TryError && err.free) limits?.tries.undo(tried);   // what never reached Claude is not one of the visitor's goes
