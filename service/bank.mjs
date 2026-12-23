@@ -78,6 +78,10 @@ export const BUILT_IN_WORDS = Object.freeze({
   'games-controller': ['game controller', 'gamepad', 'joypad', 'video game controller'],
   chart: ['bar chart', 'bar graph'],
   bolt: ['lightning bolt'],
+  lightbulb: ['bulb'],
+  calendar: ['date'],
+  document: ['report'],
+  form: ['application'],
   card: ['bank card', 'credit card'],
   drums: ['drum kit'],
   basket: ['shopping basket'],
@@ -435,6 +439,21 @@ export function readTwoMeanings(dir = BANK_DIR) {
   return existsSync(file) ? readLines(file) : [];
 }
 
+/** The file of what a word means where other words are said with it, in the bank's folder: see readSenses. */
+export const SENSES = 'senses.jsonl';
+
+/**
+ * What a word with more than one everyday meaning shows where the reel says which it means, from
+ * the bank in `dir`: [{ word, is, near }] (docs/bank.md, "Said near"). A `word` is picture `is`
+ * (the bank's, the player's own, or somebody) where one of `near` is said with it: a "mouse" is
+ * a computer's where somebody clicks, a "plate" is a tectonic one where there is an earthquake.
+ * Said with none of them, a word finds what it always does. Free and sure, so no Claude is asked.
+ */
+export function readSenses(dir = BANK_DIR) {
+  const file = join(dir, SENSES);
+  return existsSync(file) ? readLines(file) : [];
+}
+
 /** The names that were changed to say what their picture shows, from readTwoMeanings: { was: name now }. */
 export const renamedFrom = (twoMeanings) => new Map(twoMeanings.filter((line) => typeof line.was === 'string' && typeof line.picture === 'string').map((line) => [line.was, line.picture]));
 
@@ -480,14 +499,17 @@ export function bankPlaces(dir = BANK_DIR) {
  *                  lists: one the service drew (keptBank)
  *   twoMeanings(wanted)  the line of readTwoMeanings a name as someone wrote it is, or null:
  *                  words that find nothing, as they mean two things
+ *   senses(wanted)  what a name as someone wrote it is where other words are said with it (readSenses): [{ is, near }], [] for a word that means one thing
  *   size           how many pictures it has
  *   clashes        names and words that two pictures both claim, as messages ([] in a sound bank)
  * `twoMeanings` (readTwoMeanings, read from bank/ with the pictures unless given) are words
  * no thing is found by, whatever claims them. A place may be: a "border" may be a flower bed's or
  * a country's, but a stage is only ever at a country's.
  */
-export function createBank(pictures, names, { twoMeanings } = {}) {
-  if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); twoMeanings ??= readTwoMeanings(); }
+export function createBank(pictures, names, { twoMeanings, senses } = {}) {
+  if (pictures === undefined) { pictures = readPictures(); names ??= readNames(); twoMeanings ??= readTwoMeanings(); senses ??= readSenses(); }
+  const meant = new Map();
+  for (const line of senses ?? []) if (typeof line?.word === 'string') for (const key of filedUnder(line.word)) meant.set(key, [...(meant.get(key) ?? []), { is: line.is, near: line.near }]);
   const barred = new Map();
   for (const line of twoMeanings ?? []) if (typeof line?.words === 'string') for (const key of filedUnder(line.words)) barred.set(key, line);
   /** The line of two meanings a name as someone wrote it is, by any of its keys ("Blue lights" is blue light), or null. */
@@ -539,6 +561,7 @@ export function createBank(pictures, names, { twoMeanings } = {}) {
     clashes: [...new Set(clashes)],
     named,
     twoMeanings: twoMeaning,
+    senses: (wanted) => meant.get(keysOf(wanted).find((key) => meant.has(key))) ?? [],
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
     /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already or means two things. True if it was taken. */
     add(picture) {
@@ -636,12 +659,18 @@ export const STAND_IN = {
 /** A name as a label: "tea-bag" is "Tea bag". */
 const asLabel = (name) => { const words = name.replace(/-/g, ' '); return words[0].toUpperCase() + words.slice(1); };
 
-/** Each stage of a reel, as { things, moves }: only what is a list, so a reel that is wrong elsewhere is left for the checks to name. */
-const stagesOf = (raw) => (Array.isArray(raw?.scenes) ? raw.scenes : []).map((scene) => scene?.picture).filter((p) => p?.type === 'stage')
-  .map((p) => ({ things: Array.isArray(p.things) ? p.things : [], moves: Array.isArray(p.moves) ? p.moves : [] }));
+/** What a scene says: its title, its caption and the words read over it. */
+const sceneTexts = (scene) => [scene?.title, scene?.caption, scene?.say].filter((text) => typeof text === 'string');
+
+/** Each stage of a reel, as { things, moves, said } (`said` what its scene says): only what is a list, so a reel that is wrong elsewhere is left for the checks to name. */
+const stagesOf = (raw) => (Array.isArray(raw?.scenes) ? raw.scenes : []).filter((scene) => scene?.picture?.type === 'stage')
+  .map((scene) => ({ things: Array.isArray(scene.picture.things) ? scene.picture.things : [], moves: Array.isArray(scene.picture.moves) ? scene.picture.moves : [], said: sceneTexts(scene).join('. ') }));
 
 /** The plain words of a text: "Cricket balls!" is cricket, balls. */
 const wordsIn = (text) => plain(text).split(' ').filter(Boolean);
+
+/** A word as one of a thing and as several of it: berry, berrys, berryes and berries. */
+const several = (word) => [word, `${word}s`, `${word}es`, ...(word.endsWith('y') ? [`${word.slice(0, -1)}ies`] : [])];
 
 /** How often `want` (plain words) comes in `words`, in a row, each word as one of a thing or several and spelled either way. */
 const timesIn = (words, want) => (want.length ? words.filter((_, i) => want.every((word, j) => i + j < words.length && sameWord(words[i + j], word))).length : 0);
@@ -714,6 +743,40 @@ function kinds(raw, bank, own) {
   };
 }
 
+/**
+ * Which picture a word is among `senses` ([{ is, near }], bank.senses) by what is said with it: the sense most of whose
+ * `near` words are in `text`, `least` of them or more, or null.
+ */
+export function senseIn(senses, text, least = 1) {
+  const words = wordsIn(text).map(spelled);
+  // as written, or as several: never the other way about, as sameWord has it, or "to" would be a toe
+  const says = (word) => { const want = wordsIn(word).map(spelled), last = several(want.at(-1)); return words.some((_, i) => want.every((part, j) => (j === want.length - 1 ? last.includes(words[i + j]) : words[i + j] === part))); };
+  let best = null, most = least - 1;
+  for (const { is, near } of senses) {
+    const heard = near.filter(says).length;
+    if (heard > most) { best = is; most = heard; }
+  }
+  return best;
+}
+
+/**
+ * Finds what a thing named by a word with more than one everyday meaning is in reel `raw` (23 Dec 2026: a school's
+ * "pupil" was an eyeball, a page's "button" one off a shirt): meant(value, label, said) is the picture its `label` or
+ * what its scene says (`said`) gives away (senseIn), else the reel's title, else two words of all it says, or null. Only where the reel
+ * says the word itself of it: a bank labelled "The council" is no bank of a river, whatever is said there, and a
+ * picture the reel brought itself (`own`) is its own business.
+ */
+function meanings(raw, bank, own) {
+  const title = typeof raw?.title === 'string' ? raw.title : '', whole = reelTexts(raw).join('. ');
+  return (value, label, said) => {
+    const senses = typeof value === 'string' && !Object.hasOwn(own, value) ? bank.senses?.(value) ?? [] : [];
+    if (!senses.length) return null;
+    const called = typeof label === 'string' ? label : '', word = wordsIn(value);
+    if (called && !timesIn(wordsIn(`${called} . ${said}`), word)) return null;
+    return senseIn(senses, called) ?? senseIn(senses, said) ?? senseIn(senses, title) ?? senseIn(senses, whole, 2);
+  };
+}
+
 /** The place a stage falls back on when the one it names is nowhere: the plain dark blue, which is honest, as a card is. */
 export const NO_PLACE = 'plain';
 
@@ -775,8 +838,10 @@ export function placesFilled(given, bank) {
  * A thing that is somebody by what they do or who they are ("police", "judge", "customer") is a
  * person in what they wear (somebodyFor): nobody in the bank is one, so it was a card for good.
  * So are clothes the reel labels as somebody: a "racing-suit" labelled "Driver" is not an empty one.
+ * A word with more than one everyday meaning is what the words said with it make it (meanings), unless
+ * `chosen`: whoever has looked at the reel (the swapper, the critic) named each picture for what it shows.
  */
-export function fill(given, bank, { matched = null, standIns = null } = {}) {
+export function fill(given, bank, { matched = null, standIns = null, chosen = false } = {}) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [], narrowed: [] };
   const { raw, found, unplaced } = placesFilled(given, bank);
   const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
@@ -809,19 +874,21 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
     return name;
   };
   const brought = given.drawings !== null && typeof given.drawings === 'object' && !Array.isArray(given.drawings) ? given.drawings : {};
-  const kindOf = kinds(raw, bank, brought), narrowed = [];
+  const kindOf = kinds(raw, bank, brought), meant = chosen ? () => null : meanings(raw, bank, brought), narrowed = [];
   const noted = (value, kind) => { const said = `${value} as ${kind}`; if (!narrowed.includes(said)) narrowed.push(said); return kind; };
   const worn = new Set(stagesOf(raw).flatMap(({ things }) => things).filter((thing) => CLOTHES.includes(thing?.is) && typeof thing.label === 'string' && somebodyFor(thing.label, bank)).map((thing) => thing.is));
   /** Who a thing is, if it is somebody: by its name, or as the clothes it names have somebody in them somewhere in the reel ("Driver"), so whoever wears them is somebody all through it. */
   const whoIs = (name) => (typeof name !== 'string' || isThingName(name, drawings) ? null : worn.has(name) ? { is: 'person', wears: name } : somebodyFor(name, bank));
-  for (const { things, moves } of stagesOf(raw)) {
+  for (const { things, moves, said } of stagesOf(raw)) {
     const gaveWay = new Map();   // in this stage, a general name a thing gave way to its kind: a move of it sends that kind too
     const was = new Map(things.map((thing) => [thing, thing?.is]));   // and what each thing was called, which is what a move may call it
     for (const thing of things) {
       if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
+      const sense = meant(thing.is, thing.label, said);
+      if (sense) { gaveWay.set(thing.is, sense); means(thing, noted(thing.is, sense), bank); }
       const who = whoIs(thing.is);
       if (who) { becomes(thing, who); continue; }
-      const kind = kindOf(thing.is, thing.label);
+      const kind = sense ? null : kindOf(thing.is, thing.label);
       if (kind) { gaveWay.set(thing.is, kind); thing.is = noted(thing.is, kind); }
       thing.is = named(thing.is);
       // a card says nothing by itself: its label does; nor does a picture standing in for a thing say which thing
@@ -833,6 +900,8 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
       // somebody who only changes their clothes is who they were
       if (move.do === 'change' && move.what === undefined && move.wears !== undefined) move.what = things.find((thing) => thing?.id === move.who && Object.hasOwn(PEOPLE, thing.is))?.is;
       if (move.what === undefined) continue;
+      const sense = move.do === 'change' || move.do === 'send' ? meant(move.what, move.label, said) : null;
+      if (sense) { const what = { is: move.what, label: move.label }; means(what, noted(move.what, sense), bank); move.what = what.is; if (move.do === 'change' && what.label !== undefined) move.label = what.label; }
       const eaten = move.do === 'eat' ? things.find((thing) => thing?.id !== move.who && typeof move.what === 'string' && [thing?.id, thing?.is, was.get(thing)].includes(move.what)) : null;
       const who = move.do === 'change' ? whoIs(move.what) : null;
       // rain, snow and confetti fall as the weather does, and water, milk or tea is poured in its own colour, drawn by the stage itself: no picture is wanted for them
@@ -851,6 +920,18 @@ export function fill(given, bank, { matched = null, standIns = null } = {}) {
   }
   if (found.length || missing.length) raw.drawings = drawings;
   return { raw, found, missing, unplaced, narrowed };
+}
+
+/**
+ * Makes a thing the picture its word means here (`is`: meanings). Where that is another thing by name, its label says
+ * the word it was: a school's "ruler" shown by a crown is labelled "Ruler". What only a person has (a look, clothes) goes
+ * with the person.
+ */
+function means(thing, is, bank) {
+  const word = String(thing.is).trim(), names = [is.replace(/-/g, ' '), ...(bank.named?.(is)?.words ?? [])];
+  if (thing.label === undefined && wordsIn(word).length <= STAGE_MAX.label && !names.some((name) => timesIn(wordsIn(name), wordsIn(word)))) thing.label = asLabel(word);
+  thing.is = is;
+  if (!Object.hasOwn(PEOPLE, is)) for (const own of ['wears', 'skin', 'hair']) delete thing[own];
 }
 
 /** Makes what a change (`move`) turns its thing into somebody (`who`), as becomes does a thing. */
@@ -1052,9 +1133,9 @@ const FRESH_MS = 60_000;
  *   find(wanted)    as the bank's, with the kept pictures too
  *   findPlace(wanted), places   as the bank's: the service never draws a place, so none is kept
  *   keep(picture)   keeps a picture the service drew ({ name, says, rows, colours?, seen }), for every later reel
- *   fill(raw, { matched, standIns })   as fill(), with the kept pictures too
+ *   fill(raw, { matched, standIns, chosen })   as fill(), with the kept pictures too
  *   things()        as the bank's, with the kept pictures too (those not read yet by their names alone)
- *   named(wanted), barredAs(key)   as the bank's
+ *   named(wanted), barredAs(key), senses(wanted)   as the bank's
  *   ready()         resolves once it knows which pictures are kept
  *   size            how many pictures there are, kept ones included
  */
@@ -1109,6 +1190,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     ready,
     named: (wanted) => bank.named?.(wanted) ?? null,
     barredAs: (key) => bank.barredAs?.(key) ?? false,
+    senses: (wanted) => bank.senses?.(wanted) ?? [],
     findPlace: (wanted) => bank.findPlace?.(wanted) ?? null,
     get places() { return bank.places ?? []; },
     things: () => [...(bank.things?.() ?? []), ...[...waiting].map((name) => ({ name, says: name.replace(/-/g, ' '), words: [] }))],
@@ -1131,18 +1213,18 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
       }
       return true;
     },
-    async fill(raw, { matched = null, standIns = null } = {}) {
+    async fill(raw, { matched = null, standIns = null, chosen = false } = {}) {
       await ready();
       // a kept picture something was matched to, or stands in as, is read first, so it is found
       const instead = [...(matched?.values() ?? []), ...(standIns?.values() ?? [])];
       if (instead.length) await Promise.all([...new Set(instead.map(keptName).filter(Boolean))].map(read));
-      const first = fill(raw, bank, { matched, standIns });
+      const first = fill(raw, bank, { matched, standIns, chosen });
       if (!first.missing.length) return first;
       if (!first.missing.some(keptName)) await refresh();
       const names = [...new Set(first.missing.map(keptName).filter(Boolean))];
       if (!names.length) return first;
       await Promise.all(names.map(read));
-      return fill(raw, bank, { matched, standIns });
+      return fill(raw, bank, { matched, standIns, chosen });
     }
   };
 }

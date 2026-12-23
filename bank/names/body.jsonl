@@ -145,7 +145,7 @@
 {"name":"beard","says":"a bushy beard on a chin","words":["braided beard","bushy beard","full beard"]}
 {"name":"bile-duct","says":"a green tube running from the liver","words":["gall duct","common bile duct","biliary duct"]}
 {"name":"bite-mark","says":"a curved ring of tooth marks","words":["teeth marks","tooth marks","human bite mark"]}
-{"name":"bottom","says":"a person's bottom in pants","words":["bum","buttocks bottom","buttocks","backside","behind","derriere"]}
+{"name":"bottom","says":"a person's bottom in pants","words":["bum","buttocks bottom","buttocks","backside","derriere"]}
 {"name":"calf-muscle","says":"a lower leg with the big muscle at the back shown in red","words":["gastrocnemius muscle"]}
 {"name":"cheek","says":"a face with a rosy cheek","words":["rosy cheek"]}
 {"name":"chin","says":"the bottom of a face, showing the chin","words":[]}
@@ -172,7 +172,7 @@
 {"name":"placenta","says":"a round red placenta with a twisty cord","words":["afterbirth","placentae","human placenta","placenta with umbilical cord"]}
 {"name":"praying-hands","says":"a pair of hands pressed together in prayer","words":["joined palms","prayer hands"]}
 {"name":"prostate","says":"a small round gland sitting under the bladder","words":["prostate gland","human prostate"]}
-{"name":"pupil","says":"an eye with a big black dot in the middle","words":["eye pupil"]}
+{"name":"eye-pupil","says":"an eye with a big black dot in the middle","words":[]}
 {"name":"raised-hand","says":"a hand held up high with the palm open","words":["hand up","hand raised","hand in the air","raising hand","hand held up","hand held high"]}
 {"name":"retina","says":"a cut-open eye with the back lining glowing orange","words":["retinae","eye retina","retina layer","human retina"]}
 {"name":"rhino-horn","says":"a pointed curved horn on a rhino's nose","words":["rhinoceros horn","rhinos horn"]}
@@ -223,7 +223,7 @@
 {"name":"ear-canal","says":"the tube inside your ear","words":["ear hole","auditory canal","outer ear canal"]}
 {"name":"wrist","says":"the joint between your hand and arm","words":["wrists","wrist joint","inner wrist"]}
 {"name":"bile-drop","says":"a drop of green juice from the gallbladder","words":["bile","drop of bile","gall","bile juice"]}
-{"name":"waist","says":"the narrow middle of your body","words":["waistline","midriff","middle"]}
+{"name":"waist","says":"the narrow middle of your body","words":["waistline","midriff"]}
 {"name":"anus","says":"the hole in your bottom where poo comes out","words":["bum hole","back passage","rectum opening"]}
 {"name":"cartilage","says":"the bendy stuff in your nose and ears","words":["gristle","cartilage tissue"]}
 {"name":"umbilical-cord","says":"the tube joining a baby to its mum in the womb","words":["birth cord","navel cord"]}
