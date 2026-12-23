@@ -890,6 +890,7 @@ it. Logos cannot go in yet.", the first line under the reel, from the moment it 
 | `PIXELREEL_TRY_MODEL` | `claude-sonnet-5-5` | The model that writes. `claude-opus-5-5` costs twice as much, `claude-haiku-5-5` a twentieth. |
 | `PIXELREEL_TRY_EFFORT` | `low` | How hard the model thinks: `low`, `medium` or `high`. |
 | `PIXELREEL_WRITER` | `claude` | `openrouter:meta/muse-ember-1.1` has Muse Ember write what it may, through OpenRouter, and Claude the rest. See [Another writer: Muse Ember](#another-writer-muse-ember). |
+| `PIXELREEL_FIRST` | none | `claude` has Claude write first and the writer `PIXELREEL_WRITER` names only questions about now and what Claude cannot, and keeps Claude's words to hand for an hour. With no such writer it does nothing. See [Claude first](#claude-first). |
 | `PIXELREEL_LINKS` | none | `claude` gives every link back to Claude, which opens the page itself. Unset, the service reads a link for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A link, read by the service](#a-link-read-by-the-service). |
 | `PIXELREEL_FILES` | none | `claude` gives every photo, PDF and Word document back to Claude. Unset, the writer `PIXELREEL_WRITER` names has them first; with no such writer it does nothing. See [Photos, documents and pasted letters](#photos-documents-and-pasted-letters). |
 | `PIXELREEL_NOW` | none | `claude` gives every question about today or lately back to Claude, which searches for itself. Unset, it is looked up for the writer `PIXELREEL_WRITER` names; with no such writer it does nothing. See [A question about now, looked up for another writer](#a-question-about-now-looked-up-for-another-writer). |
@@ -1042,6 +1043,45 @@ for what it gives up, and keeps who wrote each, its first-scene wait and its cos
 <dir>` takes another folder of topics. The key comes from `PIXELREEL_OPENROUTER_KEY`, or
 `~/.config/openrouter/key` on the machine running it. `npm run ready -- make` makes the things to try
 with the same writers, the key from that file (the live service's is a secret).
+
+### Claude first
+
+`PIXELREEL_FIRST=claude` turns the two round (`first` in `eitherWriter`, `service/writer.mjs`). Unset, as it is
+until somebody sets it, nothing is any different: the same requests, to the byte, to both.
+
+- **Claude Sonnet** writes every reel Muse Ember would have, and those it writes already.
+- **Muse Ember** writes a question about now. Claude is told with the request to answer one with
+  `{"search": true}` (`NOW_FIRST`), for about a third of a US cent, and it is then
+  [looked up for Muse Ember](#a-question-about-now-looked-up-for-another-writer) as ever; where that cannot be done, Claude
+  searches for itself, as before. Two of the 23 December test's three news questions came out better by Claude, but it reads
+  long pages for them at several times the price.
+- **Muse Ember also takes over whatever goes wrong**: the Claude API too busy, out of reach or slow (no first
+  whole scene in 30 seconds), a reply that cannot be read, a reel still wrong once sent back. If Muse Ember cannot
+  write it either, Claude is asked once more. The log says each time (`try: ... handed from claude-sonnet-5-5 to
+  meta/muse-ember-1.1: ...`).
+- **While the Claude API turns the service itself away** (its key refused, no credit left) Muse Ember writes
+  first for ten minutes at a time (`AWAY_MS`), as if this were unset, and the log says so (`try: Claude is away for 10
+  minutes`). The visitor who finds it out has their reel all the same. What only Claude may write, a paper about
+  somebody's health, money or rights and a reel in another language, is turned away then, as it is without this setting.
+- **What Claude read and would not write** is never offered to Muse Ember (`wont` in `TryError`).
+- **A link** is read here for Claude too, and it is given the page's words. Its own page reader costs several times as much, and is
+  used only for a page that cannot be read here.
+- **A paper about health, money or rights**: nobody has said which it is by the time Claude writes it, so Claude says so with the
+  reel (`"careful"`, `CAREFUL_SAID`), and what is made from that reel is held to it as before.
+
+**Its words are kept to hand for an hour**, not five minutes ([below](#what-claude-is-told-kept-to-hand)), which is what
+makes it affordable. One set of words does for nearly every reel, so it is wanted as the critic's is: on the live site's
+own gaps, kept afresh one time in seven, not one in two.
+
+**Why, and what it costs** (23 December 2026). 24 questions were each made into a reel by the site as it was and with Claude writing all but
+the news, and judged without names by models from three makers, by a rule written first: Claude's won 15, the site's 4, and 5 were
+level. Without the judge that is Claude too, 11 to 2. At list prices, with the voice, the fact check and the picture check in it, a reel on
+an ordinary day (4 reels, one in seven of them after more than an hour's quiet) came to 7.9 US cents (6.0p), against 4.1 (3.1p). With its words
+kept for five minutes it would be 9.2 (6.9p). A reel made after the words have lapsed costs about 11 US cents more than one that
+finds them, so many reels each more than an hour from the last would cost far more. The log says which each was (`N newly kept to hand for an hour`).
+
+It is part of the reel maker's print, so once it is set the things to try say they are old, and play as they are until
+`npm run ready -- make` makes them again.
 
 ### A link, read by the service
 
@@ -2673,7 +2713,9 @@ keep them for an hour; each read starts the time again.
   within five minutes, 35 within the hour, 15 later), which makes the hour the cheaper keep:
   priced over those 103 looks, its words cost 50 cents kept for an hour, 92 kept for five
   minutes, and 143 not kept at all. The writer's 97 calls cost about the same either way (81
-  cents), so it keeps the cheaper default.
+  cents), so it keeps the cheaper default. Where [Claude writes first](#claude-first) it keeps them for an hour:
+  a question then needs no words of its own for searching, so all but a few reels are told the same ones. Those told others
+  (another language, a narrator chosen by name, a search or a page of Claude's own) keep them for five minutes still.
 - **The drawer** has kept them for five minutes since it began (it draws only where
   `PIXELREEL_DRAW=1`).
 - **The picker** keeps for an hour its words and the name of every picture there is, about
