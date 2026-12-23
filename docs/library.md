@@ -322,9 +322,9 @@ have it. Where men and boys, or a baby, wear something else, the outfit says so 
 
 The events a stage can show (rain falling, a tree growing, a volcano erupting, a rocket lifting
 off, a house on fire, a glass breaking, a car crash, a heart beating, people cheering, two sides
-fighting, a caterpillar turning into a butterfly, a cow eating, tea poured, the Moon going round:
+fighting, a caterpillar turning into a butterfly, a cow eating, tea poured, the Moon going round, a hat put on, two batteries joined:
 `fall`, `rise`, `grow`, `shrink`, `burst`, `launch`, `burn`, `break`, `shake`, `crash`, `glow`,
-`spin`, `beat`, `cheer`, `fight`, `change`, `eat`, `pour` and `orbit` in `MOVES`,
+`spin`, `beat`, `cheer`, `fight`, `change`, `eat`, `pour`, `orbit`, `put` and `join` in `MOVES`,
 `src/stage.js`) are moves, not drawings: each is drawn by the
 player on whatever thing it happens to, so the library's and the bank's pictures all burn,
 break and spin, and the writer names them as it names any move ([scenes.md](scenes.md)).
@@ -341,7 +341,9 @@ rocket taking off) as a strip of four moments, on numbered pages with no labels,
 answer says one of its words. On 16 Dec 2026 all 20 were known. `--only fall,burst` chooses
 which. `--still` draws each as one picture instead, held as it is before Play or for somebody whose
 device asks for less motion. On 22 Dec 2026 the nine of `fight`, `change`, `eat`, `pour` and `orbit`
-were all known both ways.
+were all known both ways. On 23 Dec 2026 `put` and `join` were looked at too: somebody put into bed,
+jump leads and a mooring rope were known both ways every time. A cloth put on a stain was seen to land on
+a rug, but taken for a pillow, as the bank's `cleaning-cloth` is checked like one.
 
 ## Every day: the day book
 

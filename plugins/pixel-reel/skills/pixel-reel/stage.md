@@ -29,7 +29,7 @@ A `stage` picture shows something happening, not a sign for it: a place, the peo
 
 ## things
 
-1 to 6, each `{ "id", "is", "spot" }`: `id` is a short name of its own, for the moves; `spot` is one of `far-left`, `left`, `middle`, `right`, `far-right`, one thing to a spot on the ground, and one more in the air above it with `"up": true` (a cloud, a plane). Optional: `label` (3 words at most, under it), `"size": "big"` (needs the spots either side clear, and not at either end) and `"flip": true` to face the other way.
+1 to 6, each `{ "id", "is", "spot" }`: `id` is a short name of its own, for the moves; `spot` is one of `far-left`, `left`, `middle`, `right`, `far-right`, one thing to a spot on the ground, and one more in the air above it with `"up": true` (a cloud, a plane). Optional: `label` (3 words at most, under it), `"size": "big"` (needs the spots either side clear, and not at either end), `"flip": true` to face the other way and `stain` (`wine`, `coffee`, `tea`, `juice`, `oil`, `milk`, `water`, `blood`, `mud`, `ink`, `mould`), a patch of it on the thing.
 
 `is` is `reelie` (the film reel who presents Pixel Reel: only ever Reelie, at the side), a person, a thing from the library below, or any icon from SKILL.md.
 
@@ -95,7 +95,9 @@ A drawing of your own that more than one scene needs, or that a move sends, is d
 - `eat` (`who`, `what`): `who` eats `what` in bites, until it is gone: a person eating bread, a cow eating grass (what: a thing on the stage by its id, which goes to its mouth, or any food by name; again: true eats one after another).
 - `pour` (`from`, `to`): a thing is tipped up over another and a stream runs from it, filling it up or running down it: tea from a pot into a cup, a watering can over a plant (a tap just runs; a person pours from a jug); with `what` when it is not water, such as milk, tea or sand.
 - `orbit` (`who`, `to`): a thing goes round and round another until the scene ends, behind it and then in front: the Moon round the Earth, an electron round a nucleus.
+- `put` (`what`, `on`): `what` is put on another thing and stays there: a cloth on a stain, a plaster on a knee, a lid on a pan, somebody into bed (what: a thing or a person on the stage by its id, or any thing by name).
+- `join` (`from`, `to`): a lead, a rope or a pipe runs from one thing to another and stays: a battery wired to a bulb, a boat tied to a post (what: cable, leads, red-lead, black-lead, rope, chain, pipe or hose).
 
-`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings` (or, for `fall`, `rain`, `snow`, `confetti`, drawn as the weather; for `pour`, `water`, `milk`, `tea`, `coffee`, `juice`, `wine`, `oil`, `sand`, `concrete`, `lava`; for `eat`, the `id` of food on the stage; for `change`, a person); `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
+`who`, `on` and `from` are a thing's `id`; `to` is a thing's `id` (a spot for `walk`, a number for `count`, 0 to 1 for `meter`); `what` is a thing from the library, an icon or one of the reel's `drawings` (or, for `fall`, `rain`, `snow`, `confetti`, drawn as the weather; for `pour`, `water`, `milk`, `tea`, `coffee`, `juice`, `wine`, `oil`, `sand`, `concrete`, `lava`; for `eat` and `put`, the `id` of a thing on the stage; for `join`, `cable`, `leads`, `red-lead`, `black-lead`, `rope`, `chain`, `pipe`, `hose`; for `change`, a person); `with` is `tick`, `cross`, `question`, `warning`, `lock`, `clock`, `heart`, `star`.
 
 The moves come one after another. To land one on the words, give it `at`: the seconds into the scene when it happens.

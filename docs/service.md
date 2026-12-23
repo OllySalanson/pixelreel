@@ -1104,7 +1104,7 @@ judges, no wrong facts, and each right first time. Asked 14 questions about now 
 wrote the 10.
 
 It is part of the reel maker's print, so once it is set the things to try say they are old, and play as they are until
-`npm run ready -- make` makes them again.
+a maintainer asks for them to be made again.
 
 ### A link, read by the service
 
@@ -1924,7 +1924,9 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   the store (`saved/made/<day>.json`), but the count does not stop it: a remake never waits
   for tomorrow (16 Dec 2026).
 
-**Making them: `npm run ready`.** Run it on a developer machine, from a checkout of the commit live
+**Making them: `npm run ready`.** Only when a maintainer asks for it by name, never as a part of a deploy (23 Dec 2026): the kept
+ones play as they are however old. `/version` counts only those made by the reel maker as it is, so "0 of 117" there is no fault, and
+`GET /try?ready` lists what visitors are offered. It is run on a developer machine, from a checkout of the commit live
 serves, after a deploy that changed the reel maker (the live check says so: "3 of the 128
 things to try are kept ready by this reel maker"):
 
