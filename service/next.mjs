@@ -130,7 +130,7 @@ const ENOUGH = 3;
 /** How many of the first that suit take their turn, so that one friend sent several reels is not asked the same each time. */
 const IN_TURN = 4;
 /** How many are given for each place: the page passes over one its visitor has had a reel of (watch.js). */
-const EACH = 3;
+const EACH = 6;
 
 const OFFERED = [...TRY_ONE, ...TRY_MORE];
 const LISTED = new Set([...OFFERED, ...TRY_KEPT].map((question) => wordsOf(question).join(' ')));
