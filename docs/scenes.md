@@ -293,7 +293,7 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   off a `block` (`from`, `to`), a barrier that rises between two things; `flow` (`from`, `to`)
   is a steady stream of dots; `wave` (`from`, `to`) a sound wave; `pile` (`on`, `count` 1 to
   10) coins; `meter` (`on`, `to` 0 to 1) a bar that fills; `count` (`on`, `to`, `before?`,
-  `after?`) a number that counts up; `mark` (`on`, `with`: `tick`, `cross`, `question`,
+  `after?`) a number, shown whole; `mark` (`on`, `with`: `tick`, `cross`, `question`,
   `warning`, `lock`, `clock`, `heart` or `star`) a badge; `pulse` (`on`) rings; `say`
   (`who`, `text` of four words at most) a speech bubble; `walk` (`who`, `to` a spot); and
   `leave` (`who`).

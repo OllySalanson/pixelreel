@@ -496,8 +496,8 @@ export function stageLook(th) {
   return { S: SKINS[skin], H: HAIRS[th.hair ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
-/** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name, `shown` its numbers so far (countStarts). */
-function stage(t, px, p, drawn, shown) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn, shown); }
+/** A place, a few things standing in it, and moves between them (stage.js). `drawn` is the reel's own drawings by name. */
+function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
 function stageCheck(p, drawn) {
@@ -608,11 +608,11 @@ export function pictureProblems(picture, imageNames = [], drawn = {}) {
   return problems;
 }
 
-/** Draws ready-made picture `spec` at time `t` with pixel kit `px`; `drawn` is the reel's own drawings by name, `shown` the numbers its scenes before showed. */
-export function drawPicture(spec, t, px, drawn = {}, shown = undefined) {
+/** Draws ready-made picture `spec` at time `t` with pixel kit `px`; `drawn` is the reel's own drawings by name. */
+export function drawPicture(spec, t, px, drawn = {}) {
   const kind = PICTURES[spec?.type];
   if (!kind) throw new Error(`there is no ready-made picture called "${spec?.type}"`);
-  kind.draw(t, px, spec, drawn, shown);
+  kind.draw(t, px, spec, drawn);
 }
 
 const BARS = [CREAM, GOLD, TEAL, '#3fa34d', '#8e5bd6', '#d63a3a', BLUE];

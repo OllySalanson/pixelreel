@@ -1518,8 +1518,8 @@ How it is kept safe:
   will do; a walk to where something stands ends at a free spot beside it instead, clear of
   it. Only spots and sizes change, never a thing or a move, and nothing is pushed off the
   picture's edge; a slip that cannot be mended so is sent back. A price drawn without its point is
-  put right there too: where the words say 9.99 and a number counts up to 999, which nothing in
-  the scene says, it counts to 9.99 (23 Dec 2026). And a whole house stood in a living room, for
+  put right there too: where the words say 9.99 and a number over a thing is 999, which nothing in
+  the scene says, it is 9.99 (23 Dec 2026). And a whole house stood in a living room, for
   "your home" in a bill or a tax, goes outdoors, unless the room has its furniture in it:
   88 of the 535 scenes written with a house in them stood it indoors (23 Dec 2026). The reel's format, which is
   the service's to name, is set too. The log says what was mended (`<id>: laid out by the
