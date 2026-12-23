@@ -58,15 +58,10 @@ describe('where a visitor is', () => {
 
   // access hunt F7, 18 Dec 2026: the bar showed UK and was named "Your country: United Kingdom. Change it", so "Click UK" did nothing
   it('names the buttons that open the list starting with the words they show, the whole name after', () => {
-    assert.equal(placeLabel('GB'), 'UK: your country, United Kingdom. Change it');
-    assert.equal(placeLabel('FR'), 'France: your country. Change it', 'a name said once');
-    assert.equal(placeLabel(ANYWHERE), 'Anywhere: your country. Change it');
-    assert.equal(placeLabel('GB-NIR', { inMenu: true }), 'Your country: N. Ireland, Northern Ireland. Change it', 'the menu shows Your country over it');
-    for (const place of [ANYWHERE, ...placeList().map((one) => one.place)]) {
-      const short = place === ANYWHERE ? 'Anywhere' : shortName(place);
-      assert.ok(placeLabel(place).startsWith(`${short}:`), place);
-      assert.ok(placeLabel(place, { inMenu: true }).startsWith(`Your country: ${short}`), place);
-    }
+    assert.equal(placeLabel('GB'), 'Your country: UK, United Kingdom. Change it');
+    assert.equal(placeLabel('FR'), 'Your country: France. Change it', 'a name said once');
+    assert.equal(placeLabel(ANYWHERE), 'Your country: Anywhere. Change it');
+    for (const place of [ANYWHERE, ...placeList().map((one) => one.place)]) assert.ok(placeLabel(place).startsWith(`Your country: ${place === ANYWHERE ? 'Anywhere' : shortName(place)}`), place);
   });
 
   it('is what was chosen on this device, else the guess, else Anywhere, and goes with every reel asked for', () => {
@@ -154,7 +149,7 @@ describe('where a visitor is', () => {
   });
 });
 
-describe('the country in the bar, with the site open in two tabs', () => {
+describe('the country at the foot, with the site open in two tabs', () => {
   // tabs hunt F6, 18 Dec 2026: the United States chosen in one tab left the other's bar saying UK, while its reels were
   // made for the United States and read by an American voice
   it('shows a country chosen in another tab, which is the one its reels are made for', async () => {
@@ -179,18 +174,18 @@ describe('the country in the bar, with the site open in two tabs', () => {
     try {
       startPlace();
       const pressed = () => list.children.map((li) => li.children[0]).filter((button) => button.attrs['aria-pressed'] === 'true').map((button) => button.dataset.pick);
-      assert.equal(name.textContent, 'UK');
+      assert.equal(name.textContent, ': UK', 'after the words Your country');
       kept['pixelreel-place'] = 'US';   // chosen in the other tab
       for (const fn of heard.storage ?? []) fn({ key: 'pixelreel-place', newValue: 'US' });
-      assert.equal(name.textContent, 'US', 'the bar says the country its reels are made for');
+      assert.equal(name.textContent, ': US', 'the key says the country its reels are made for');
       assert.equal(globalThis.document.documentElement.dataset.place, 'US');
       assert.match(opener.attrs['aria-label'], /United States/);
       assert.deepEqual(pressed(), ['US'], 'and the list has it chosen');
       kept['pixelreel-place'] = 'FR';
       for (const fn of heard.storage ?? []) fn({ key: 'pixelreel-voice', newValue: 'x' });
-      assert.equal(name.textContent, 'US', 'nothing else changes it');
+      assert.equal(name.textContent, ': US', 'nothing else changes it');
       for (const fn of heard.pageshow ?? []) fn({ persisted: true });
-      assert.equal(name.textContent, 'France', 'and one chosen while this tab was away, as Back brings it again');
+      assert.equal(name.textContent, ': France', 'and one chosen while this tab was away, as Back brings it again');
     } finally {
       for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; }
     }

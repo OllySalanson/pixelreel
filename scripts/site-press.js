@@ -1,6 +1,7 @@
 // Presses through a page of the website in a browser, as a visitor would, and says what
-// did not do what it should: the menu, Easier reading from its key at the foot, the country reels are made for from its
-// key across the top (or the menu's row), the free account's panel where the front door is on, pressing
+// did not do what it should: Make a reel in the bar, there only while the page does not say it, the menu under the little
+// person where somebody is signed in, by mouse and by keyboard, Easier reading and the country reels are made for from their
+// keys at the foot, the free account's panel where the front door is on and nobody is signed in, pressing
 // words to hear them, "Read this page to me", a reel opening over the page, the big Play
 // button, and Turn sound off and on. It works whatever of those the page has, so it can be run on
 // any page. No test can do this (the tests never run the pages), and
@@ -17,30 +18,51 @@
   const said = [], voice = window.speechSynthesis, real = voice && { speak: voice.speak, cancel: voice.cancel };
   if (voice) { voice.speak = (u) => { said.push(u.text); }; voice.cancel = () => {}; }
 
-  // the menu: there when the links across the top are not, and a link in it closes it and goes there
-  const menu = document.getElementById('menu'), opener = document.querySelector('.top-menu'), links = document.querySelector('.top-nav');
-  check('neither the links across the top nor the Menu button is showing', links.offsetWidth > 0 || opener.offsetWidth > 0);
-  if (opener.offsetWidth > 0) {
-    did.push('the menu');
-    opener.click();
-    check('the Menu button did not open the menu', menu.open);
-    // a link to a part of this page (Examples on the home page, Questions on How it works), not to the box, which has a press of its own
-    const part = [...menu.querySelectorAll('a[href*="#"]')].find((link) => new URL(link.href).pathname === location.pathname && link.hash !== '#make');
-    if (part) {
-      part.click();
-      await wait(900);
-      check('a link in the menu did not close it', !menu.open);
-      check('a link in the menu did not go to its part of the page', location.hash === part.hash);
-    } else {
-      menu.querySelector('[data-close]').click();   // on another page its links lead away: only that it opens and closes
-      check('Close did not close the menu', !menu.open);
-    }
+  const seen = (el) => Boolean(el && el.offsetWidth > 0), signedIn = root.dataset.account === 'in';
+
+  // the bar: at most four things and Make, which is there only while nothing on the screen says it (startMakeKey, menu.js)
+  const make = document.querySelector('.top-make'), box = document.querySelector('main .mynotes'), at = scrollY;
+  const held = [...document.querySelectorAll('.top-in > .logo, .top-nav > a, .top-in > .top-more, .top-account')].filter(seen);
+  check(`the bar holds ${held.length} things besides Make a reel, more than four`, held.length <= 4);
+  if (seen(box)) {
+    did.push('Make a reel in the bar');
+    box.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await wait(400);
+    check('Make a reel is in the bar with the box on the screen', !seen(make));
+    const under = [...document.querySelectorAll('main .btn[href="/#make"]')].some(seen);
+    scrollTo({ top: box.getBoundingClientRect().bottom + scrollY + 40, behavior: 'instant' });
+    await wait(400);
+    if (box.getBoundingClientRect().bottom < 0 && !under && root.dataset.left !== 'none') check('Make a reel did not join the bar once the box was off the screen', seen(make));
+    scrollTo({ top: at, behavior: 'instant' });
+    await wait(200);
   }
 
-  // Easier reading, from its key at the foot (16 Dec 2026: the country took its place across the top): a choice made
+  // the one menu, under the little person: a press opens it and says so, Escape closes it and gives the keyboard back, and a
+  // press beside it closes it
+  const person = document.querySelector('.top-account'), menu = document.getElementById('person-menu');
+  if (signedIn && menu) {
+    did.push('the menu under the little person');
+    const open = () => !menu.hidden && person.getAttribute('aria-expanded') === 'true';
+    person.click();
+    check('the little person did not open the menu', open());
+    check('the menu runs off the screen', menu.getBoundingClientRect().left >= 0 && menu.getBoundingClientRect().right <= innerWidth && menu.getBoundingClientRect().bottom <= innerHeight);
+    menu.querySelector('a').focus();
+    menu.querySelector('a').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    check('Escape did not close the menu', !open() && person.getAttribute('aria-expanded') === 'false');
+    check('Escape did not give the keyboard back to the little person', document.activeElement === person);
+    person.click();
+    document.querySelector('main').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    check('a press beside the menu did not close it', !open());
+    person.click();
+    menu.querySelector('[data-open="comfort"]').click();
+    check('Easier reading in the menu did not open its panel, or left the menu open', document.getElementById('comfort').open && menu.hidden);
+    document.getElementById('comfort').close();
+  }
+
+  // Easier reading, from its key at the foot (it is under the home page's box and in the menu too): a choice made
   // in it is in force at once, and choosing the usual one again puts it back
   const comfort = document.getElementById('comfort'), pick = (name, value) => comfort.querySelector(`input[name="${name}"][value="${value}"]`);
-  const comfy = [...document.querySelectorAll('[data-open="comfort"]')].find((key) => key.offsetWidth > 0);
+  const comfy = [...document.querySelectorAll('.foot [data-open="comfort"]')].find(seen);
   check('there is no key to Easier reading at the foot', Boolean(comfy));
   if (comfy && comfort) {
     did.push('Easier reading');
@@ -77,14 +99,14 @@
   }
   check('trying Easier reading left something changed on this device', localStorage.getItem('pixelreel-comfort') === kept);
 
-  // the country reels are made for (place.js), from its key across the top or, where the bar has let go of it, the menu's
-  // row: found by a few letters, chosen with a press, and shown on the key and kept on this device; and put back after
-  const place = document.getElementById('place'), placeKept = localStorage.getItem('pixelreel-place'), shownKept = localStorage.getItem('pixelreel-place-shown');
-  const placeKey = [...document.querySelectorAll('[data-open="place"]')].find((key) => key.offsetWidth > 0 && !key.closest('dialog')) ?? (opener.offsetWidth > 0 ? 'menu' : null);
-  check('there is no key to the country across the top, nor a Menu with it', Boolean(placeKey));
+  // the country reels are made for (place.js), from its key at the foot (it is with the voices too): found by a few letters,
+  // chosen with a press, and shown on the key and kept on this device; and put back after
+  const place = document.getElementById('place'), placeKept = localStorage.getItem('pixelreel-place');
+  const placeKey = [...document.querySelectorAll('.foot [data-open="place"]')].find(seen);
+  check('there is no key to the country at the foot', Boolean(placeKey));
   if (place && placeKey) {
     did.push('the country');
-    if (placeKey === 'menu') { opener.click(); menu.querySelector('[data-open="place"]').click(); } else placeKey.click();
+    placeKey.click();
     check('the country key did not open the list of countries', place.open);
     check('the list does not show the country reels are made for now', Boolean(place.querySelector('.place-list button[aria-pressed="true"]')) || root.dataset.place === 'anywhere');
     const find = place.querySelector('input[type="search"]');
@@ -95,28 +117,23 @@
     found[0]?.querySelector('button').click();
     await wait(60);
     check('choosing Wales did not close the list', !place.open);
-    // named starting with what it shows: Wales across the top, Your country over Wales in the menu (placeLabel)
-    check('choosing Wales did not show it on the key', [...document.querySelectorAll('[data-open="place"]')].every((key) => /^(Wales: your country|Your country: Wales)\./.test(key.getAttribute('aria-label'))));
+    check('choosing Wales did not show it on every key', [...document.querySelectorAll('[data-open="place"]')].every((key) => /^Your country: Wales\./.test(key.getAttribute('aria-label')) && key.textContent.includes('Your country: Wales')));
     check('choosing Wales did not keep it on this device', localStorage.getItem('pixelreel-place') === 'GB-WLS');
   }
-  // (the key shows Wales until the page is opened again)
-  for (const [key, was] of [['pixelreel-place', placeKept], ['pixelreel-place-shown', shownKept]]) if (was === null) localStorage.removeItem(key); else localStorage.setItem(key, was);
+  // (the keys say Wales until the page is opened again)
+  if (placeKept === null) localStorage.removeItem('pixelreel-place'); else localStorage.setItem('pixelreel-place', placeKept);
 
-  // the free account, where the front door is on (door.js): its key across the top or, where the bar has let go of the
-  // links, the menu's row opens its panel, at every width (access hunt F1, 18 Dec 2026: a computer showed no way to it)
+  // the free account, where the front door is on (door.js): Sign in, across the top at every width, opens its panel (access
+  // hunt F1, 18 Dec 2026: a computer showed no way to it)
   const account = document.getElementById('account');
-  if (account) {
-    const accountKey = [...document.querySelectorAll('[data-open="account"]')].find((key) => key.offsetWidth > 0 && !key.closest('dialog')) ?? (opener.offsetWidth > 0 ? 'menu' : null);
-    check('there is no key to the free account across the top, nor a Menu with it', Boolean(accountKey));
-    if (accountKey) {
-      did.push('the free account');
-      if (accountKey === 'menu') { opener.click(); menu.querySelector('[data-open="account"]').click(); } else accountKey.click();
-      for (let i = 0; i < 30 && !account.open; i++) await wait(100);
-      check('the free account key did not open its panel', account.open);
-      document.getElementById('account-close').click();
-      check('Close did not close the account panel', !account.open);
-      if (menu.open) menu.querySelector('[data-close]').click();
-    }
+  if (account && !signedIn) {
+    check('there is no key to the free account across the top', seen(person));
+    did.push('the free account');
+    person.click();
+    for (let i = 0; i < 30 && !account.open; i++) await wait(100);
+    check('the free account key did not open its panel', account.open);
+    document.getElementById('account-close').click();
+    check('Close did not close the account panel', !account.open);
   }
 
   // "Read this page to me": it reads the page, says "Stop reading" while it does, and a second press stops it

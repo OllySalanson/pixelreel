@@ -1,6 +1,6 @@
 // Runs before the page is drawn, so that nothing jumps once it is. It puts back the comfort
 // settings chosen last time (see comfort.js), says whether this device has reels of its own,
-// shows the place reels were made for last (place.js), and keeps the bar across the top on one row.
+// and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
@@ -116,7 +116,7 @@
     // nothing asked
   }
   // And whether this device was signed in last, where the front door is on (ACCOUNT_SEEN, door.js, which asks the service as it
-  // wakes): the bar's key says Sign in, or shows a person with a tick, from the first moment, and the bar is fitted to it.
+  // wakes): the bar says Sign in, or shows a person with a tick, from the first moment, and the bar is fitted to it.
   if (root.dataset.door) {
     try { root.dataset.account = localStorage.getItem('pixelreel-account') === 'in' ? 'in' : 'out'; } catch { root.dataset.account = 'out'; }
     // and how many new reels they had left (REELS_LEFT, door.js, which asks again as it wakes), put on the page as it is read: with
@@ -161,7 +161,7 @@
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed
   // rule can know, so this measures: it lets go of one thing at a time (site.css says what
   // goes at each step, under "the bar across the top") until what is left sits on one row.
-  const STEPS = 9;
+  const STEPS = 7;
   const fit = () => {
     const bar = document.querySelector('.top-in');
     if (!bar) return;
@@ -182,15 +182,6 @@
   const read = new MutationObserver(() => {
     if (!document.getElementById('main')) return;
     read.disconnect();
-    // where reels are made for, as the bar's button showed it last (place.js shows it again, guessed afresh or as chosen): so
-    // the bar is fitted to it from the first moment, rather than to a bare picture that grows its name once the scripts run
-    try {
-      const shown = localStorage.getItem('pixelreel-place-shown');
-      const name = document.querySelector('.top-place-name');
-      if (name && shown && shown.length <= 16) name.textContent = shown;
-    } catch {
-      // never shown here: place.js names it
-    }
     // what is left, in its places on the page, as showLeft (door.js) puts it there
     for (const [name, words] of Object.entries(left?.says ?? {})) {
       if (typeof words === 'string' && /^[a-z-]{1,16}$/.test(name)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
@@ -222,12 +213,12 @@
     else delete root.dataset.short;
   };
   short();
-  // Then whenever the room or the letters change, or the space between them, or the place reels are made for (its name is
-  // on a button in the bar), or somebody signs in or out (whose key says so): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
+  // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has
+  // reels here, could buy more or pays, or Make a reel joins it: menu.js): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-place', 'data-account'] });
+  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,
