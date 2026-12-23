@@ -23,6 +23,7 @@ import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
+import { nextQuestions } from './next.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
@@ -206,6 +207,12 @@ async function handleReel(req, res, id, rest, context) {
     res.writeHead(200, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }).end(JSON.stringify(play));
     return;
   }
+  if (rest === 'next.json') {
+    // what to offer whoever was sent it at its end: questions whose reels are ready where they are (next.mjs). Asked for by
+    // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer
+    sendJson(res, 200, { next: await nextFor(context, id, status, whereOf(req.headers).place) }, UNLISTED);
+    return;
+  }
   if (rest === 'card.png') {
     // the reel's own picture, for a link sent in a message; the same card as every reel's if it cannot be drawn
     const png = await reels.card(id);
@@ -236,6 +243,14 @@ const asChanged = (status) => (status.changed ? `?changed=${status.changed}` : '
 const clipsOf = (baseUrl, id) => (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
 
 const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store', ...extra }).end(JSON.stringify(value));
+
+/** What to offer at the end of reel `id`, for somebody in `place` (nextQuestions): nothing in a language the ready reels are not in, nor where none are kept. */
+async function nextFor({ reels, saved }, id, status, place) {
+  if (!saved || status.state !== 'ready' || (status.language && status.language !== 'english')) return [];
+  const [ready, asked, reel] = await Promise.all([saved.offered(place), reels.notesOf(id), reels.reel(id)]);
+  const captions = (reel?.scenes ?? []).map((scene) => scene.caption ?? '').join('\n');
+  return nextQuestions({ id, asked: asked.join('\n'), title: status.title, captions, topic: status.topic ?? null, careful: status.careful === true }, ready ?? []);
+}
 
 /**
  * The notes kept with a reel that was made from them, for the reels after it to be told
