@@ -298,7 +298,10 @@ words of its line, waited for them, though Peter says "1863" first. The order th
 in is kept only where the stage draws what is seen from it (`mustFollow` in
 `service/pacing.mjs`): nothing happens to a thing before it arrives or after it leaves, walks
 and leaves go in turn, a thing's bubbles follow one another, and a wave back follows the one
-it answers. Moves that would start within a beat of each other go a beat apart.
+it answers. Moves that would start within a beat of each other go a beat apart. And where
+everything on a stage has still to come, the first of it comes in with the scene if its word
+is more than a second and a half away: a reel about autumn leaves showed an empty field for
+five of its eight seconds (23 Dec 2026).
 
 The timed reel replaces the one that was sent, so the page, the player in the chat, the
 video and the picture for link previews all play the same thing.
