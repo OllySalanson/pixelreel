@@ -971,7 +971,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
     clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
   & .reel-keys:not(.as-four, .no-long) > .reel-play > .on::after { content: attr(data-long); display: inline-block; min-width: 4.9em; margin-inline-start: 0.7em; font-weight: 500; font-size: 1.0625rem; text-align: start; }   /* its room kept from the first */
   &.is-pressed .reel-keys:not(.as-four) > .reel-play > .on { visibility: hidden; }
-  &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting' / ''; grid-area: 1 / 1; }
+  &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting'; content: 'Starting' / ''; grid-area: 1 / 1; }
 }
 /* on a phone the sound key's words are on two lines from the first, as they are as it plays on most (pairKeys, player.js), and on the
    narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */

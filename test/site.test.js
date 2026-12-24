@@ -2485,7 +2485,7 @@ describe('Play on the page of a reel somebody was sent', () => {
     assert.match(block, /& \.reel-keys:not\(\.as-four\) > \.reel-play \{ color: #141b2d; background: var\(--gold\);/);
     assert.match(block, /min-height: var\(--four, 0\);/, 'in the room the four take, so nothing moves as they come');
     assert.match(block, /& \.by-keys \{ visibility: hidden; \}/, 'nor is what Next and Back do said, though its room is kept');
-    assert.match(block, /content: 'Starting' \/ '';/, 'and it says a press was heard, on a slow line; a screen reader is told so already');
+    assert.match(block, /content: 'Starting'; content: 'Starting' \/ '';/, 'and it says a press was heard, on a slow line; a screen reader is told so already');
   });
 
   it('changes nothing of how the four are measured, or they would take two rows as it plays', () => {
@@ -6410,6 +6410,15 @@ describe('what a screen reader says on the site', () => {
     const drawn = [...css.matchAll(/content: '([^']+)';( content: '\1' \/ '';)?/g)];
     assert.ok(drawn.length >= 5, 'the marks are found');
     for (const [, mark, silent] of drawn) assert.ok(silent, `the mark '${mark}' is drawn, and said: give it the words '' after a slash`);
+  });
+
+  it('draws each of them in a browser too old for the words after its slash', () => {
+    // Safari before 17.4 and Firefox before 128 leave out a whole line written so. A sent reel's gold Play is as wide as the
+    // picture, and for the moment between a press and the reel it was blank there (Safari 16.4, 17.0 and an early 17.4, 24 Dec 2026)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const silent = [...css.matchAll(/(.*?)content: ('[^']*'|[a-z-]+\([^)]*\)) \/ '';/g)];
+    assert.ok(silent.length >= 6, 'the lines are found');
+    for (const [, before, mark] of silent) assert.ok(before.endsWith(`content: ${mark}; `), `${mark} has no plain line before the one with a slash`);
   });
 
   it('announces who reads the reels only when someone else is chosen', () => {
