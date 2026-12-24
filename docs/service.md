@@ -1337,6 +1337,22 @@ pen knows nothing of the box, so whatever holds a photo may ask for it: it is gi
 Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
 they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
 
+**And the pen goes first, by itself** (24 December 2026). Seventeen of twenty-four made-up readers asked who would see their letter before they would give it, and a sentence that says
+nobody will is one more thing to believe. So as a photo or a PDF goes in the box the pen draws over the name and address on the picture of it, line by line, while they watch, and the
+name after "Dear": what goes to the service is that picture (`penFirst` in `site/js/notes.js`, `spotsOn` and `strokes` in `site/js/pen.js`). The key under it opens the same pen, with
+Undo for a line it should not have drawn. All of it is on the device, and nothing is asked of anybody.
+
+- **Where they are** (`site/js/whose.js`): the lines of print are found by their shapes, and the short ones are read. A name begins with Mrs, or is the line over a road; an address ends in a
+  postcode; the two on a letter agree with the name after "Dear". Shapes alone found the address on 68 of 100 letters nobody here had seen, so it reads. Wherever it is not sure it draws
+  nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
+- **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
+  of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
+  `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.
+- **On its side, or upside down**: it reads a few lines as they are, and turns the page where they say nothing (`TURNS`).
+- **A PDF** of up to four pages is drawn into pictures with PDF.js on the device, so the pen can go over it too (`site/js/pages.js`). One it cannot draw goes as it did, and the pen's key is not under it.
+- **It never holds the page up**: it works in turns of 30 ms with the page's own work between them, and where the reader has not come in time, as on a bad signal, the
+  letter goes in as it always did, with the key under it.
+
 **A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
 8th of September" for the 9th, and £65.73 for £85.73, as plain facts. The writer cannot tell that it cannot read: told never to guess a
 figure, it said the 8th again, twice of twice. So the page measures each photo as it goes in the box (`site/js/blur.js`): how many pixels
