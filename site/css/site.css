@@ -493,7 +493,6 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 /* and the things to try are their questions alone, with a tick at the end of the one put in: an arrow up said nothing to any of them */
 :root[data-account="in"] #make .mynotes-try-one { position: relative; padding-inline: 0.9rem 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one > .film { display: none; }
-:root[data-account="in"] #make .mynotes-try-one.has-film { padding-block: var(--u); }
 :root[data-account="in"] #make .mynotes-try-one::before { display: none; position: absolute; inset: 0 0 0 auto; min-inline-size: 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one[aria-pressed='true']::before { display: block; }
 /* two of them where they stand one over another: with four the box was far taller than what stands beside it */
@@ -1872,16 +1871,20 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
    inside its frame, and pressed, the tick lies over it. Those out of sight have the room and not the picture, so nothing moves as the arrow round brings
    them up, and nothing is fetched for nobody. In a narrow list the room is for the words */
 @container (min-width: 16.51rem) {
-  .mynotes-try-one.has-film { position: relative; gap: 0.75rem; padding: 0 calc(var(--u) * 3) 0 0; }
+  .mynotes-try-one.has-film { position: relative; gap: 0.75rem; padding: var(--u) calc(var(--u) * 3) var(--u) 0; }
   .mynotes-try-one.has-film::before { display: none; }
   .mynotes-try-one.has-film[aria-pressed='true']::before { display: block; position: absolute; inset: 0 auto 0 0; width: calc(107px + var(--u)); }
-  .mynotes-try-one > .film { display: block; flex: none; align-self: stretch; width: 107px; min-height: 61px; margin: calc(var(--u) / 2); box-shadow: 0 0 0 calc(var(--u) / 2) var(--box-chip-line); }
+  .mynotes-try-one > .film { display: block; flex: none; align-self: stretch; width: 107px; min-height: 61px; margin: calc(var(--u) / -2) calc(var(--u) / 2); box-shadow: 0 0 0 calc(var(--u) / 2) var(--box-chip-line); }
   .mynotes-try-one > .film > img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
   .mynotes-try-one[aria-pressed='true'] > .film > img { opacity: 0.25; }
   .mynotes-try-list > li:nth-child(n + 5) .film > img { display: none; }
+  .mynotes-try-list > li:nth-child(n + 5) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
 }
 @container (max-width: 16.5rem) { .mynotes-try-one > .film { display: none; } }
-@media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) .film > img { display: none; } }
+@media (max-width: 61.99rem) {
+  .mynotes-try-list > li:nth-child(n + 3) .film > img { display: none; }
+  .mynotes-try-list > li:nth-child(n + 3) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
+}
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
 /* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */

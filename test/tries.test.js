@@ -72,7 +72,8 @@ describe('the still beside each thing to try that is drawn', () => {
 
   it('is fetched only where it is seen, and its room is kept where it is not', () => {
     assert.match(css, /\n {2}\.mynotes-try-list > li:nth-child\(n \+ 5\) \.film > img \{ display: none; \}\n/, 'four on a computer');
-    assert.match(css, /\n@media \(max-width: 61\.99rem\) \{ \.mynotes-try-list > li:nth-child\(n \+ 3\) \.film > img \{ display: none; \} \}/, 'and two on a phone');
+    assert.match(css, /\n@media \(max-width: 61\.99rem\) \{\n {2}\.mynotes-try-list > li:nth-child\(n \+ 3\) \.film > img \{ display: none; \}\n/, 'and two on a phone');
+    for (const from of [3, 5]) assert.ok(css.includes(`\n  .mynotes-try-list > li:nth-child(n + ${from}) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }\n`), 'nor the sheet of small ones');
     assert.match(css, /\.mynotes-try-one > \.film \{ display: block;[^}]*width: 107px; min-height: 61px;/);
   });
 });
