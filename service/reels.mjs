@@ -200,6 +200,9 @@ const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', '
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
 export const newId = () => randomBytes(16).toString('base64url');
 
+/** The most reels one press may come to (Reels.pressed): each after the first is for one that failed. */
+const PRESS_MOST = 20;
+
 /** True for something shaped like a reel id. */
 export const isId = (id) => typeof id === 'string' && ID.test(id);
 
@@ -562,9 +565,9 @@ export class Reels {
     return reel;
   }
 
-  /** What a reel's status begins as: an id nobody can guess, and when it was made. */
-  blank(title, state) {
-    const created = this.now(), id = newId();
+  /** What a reel's status begins as: an id nobody can guess (`id`, where it has one already: pressed()), and when it was made. */
+  blank(title, state, id = newId()) {
+    const created = this.now();
     this.made.add(id);
     return {
       id,
@@ -735,11 +738,12 @@ export class Reels {
    * one's scenes once they are (took()), and its reading as it comes, so it costs nothing and keeps nobody out.
    * `own` is what its maker's plan gives it, or null (Door.ownOf): { first, end }, that it is read before the others waiting,
    * and the ending of their own it is to have (ending.mjs).
+   * `as` is what pressed() gave for the press it is made for: its id, and its key.
    */
-  async begin(title, { owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
+  async begin(title, { as = null, owned = false, follows = null, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
     const reader = this.reader(narrator, language), first = own?.first === true;
     if (!beside) this.mayWait(reader, first);
-    const status = this.blank(title, 'writing');
+    const status = this.blank(title, 'writing', as?.id);
     if (quiet) status.quiet = true;
     else if (beside) this.beside.set(status.id, beside);
     else this.writing.set(status.id, { reader, first });   // counted from now, before anything is waited for, so that a press a moment after this one counts it
@@ -757,7 +761,23 @@ export class Reels {
     if (notes) await this.put(status.id, NOTES, JSON.stringify(notes.map(cutNote)));
     await this.#theirs(status, own);
     await this.save(status);
-    return owned ? { ...status, key: await this.keyFor(status.id) } : status;
+    return owned ? { ...status, key: await this.keyFor(status.id, as?.key) } : status;
+  }
+
+  /**
+   * The reel of one press of Make it, by the word its page made up for that press and told nobody else (pressOf in
+   * site/js/door.js): { id, key, status }, its `status` null until it is begun, with begin()'s `as`. The id and the key both
+   * come out of the word, and neither gives the word away, so nothing more is kept, and the copy of the service a release brings
+   * knows the press as well as the one it was made on. A press whose answer never reached its page is so given the reel
+   * already begun, and its key. One that failed, or was deleted, is not given again: the press then makes another.
+   */
+  async pressed(word) {
+    for (let n = 0; n < PRESS_MOST; n++) {
+      const [id, key] = [['reel', 16], ['key', 24]].map(([what, bytes]) => createHash('sha256').update(`pixelreel ${what} ${n} ${word}`).digest().subarray(0, bytes).toString('base64url'));
+      const status = this.removed.has(id) ? { state: 'failed' } : await this.status(id);
+      if (status?.state !== 'failed') return { id, key, status };
+    }
+    return null;
   }
 
   /**
@@ -889,11 +909,10 @@ export class Reels {
   }
 
   /**
-   * A key for reel `id` that nobody else has. Only what it hashes to is kept: with it, whoever
-   * was given it may delete the reel (owns()), and without it nobody may.
+   * A key for reel `id` that nobody else has (`key`, where its press has one: pressed()). Only what it hashes to is kept: with it,
+   * whoever was given it may delete the reel (owns()), and without it nobody may.
    */
-  async keyFor(id) {
-    const key = randomBytes(24).toString('base64url');
+  async keyFor(id, key = randomBytes(24).toString('base64url')) {
     await this.put(id, OWNER, createHash('sha256').update(key).digest('hex'));
     return key;
   }

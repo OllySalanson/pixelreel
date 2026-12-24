@@ -297,6 +297,18 @@ export class Door {
     return { last: counted + 1 >= this.settings.without.most ? periodEnds(period, this.now()) : null };
   }
 
+  /**
+   * What goes with the answer for reel `id` when it is told a second time, its first telling lost on the way (one press, handleTry
+   * in server.mjs): { headers, told }, as begun() and told() gave them. The cookie that lists it on a device without an
+   * account was lost with that answer. Nothing is counted: it was, as the reel was begun.
+   */
+  async again(req, id) {
+    if (!this.settings.without || await this.who(req).catch(() => null)) return { headers: {}, told: {} };
+    const { ids, counted, period } = await this.#device(req, this.settings.without.period), listed = ids.includes(id);   // it had come, and only the rest was cut off
+    const admitted = { device: { ids: ids.filter((one) => one !== id), counted: counted - (listed ? 1 : 0), period } };
+    return { headers: this.begun(admitted, id), told: this.told(admitted) };
+  }
+
   /** Lets go of everything `admitted` counted: its reel was never begun. */
   release(admitted) {
     if (!admitted) return;
