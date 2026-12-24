@@ -8,7 +8,7 @@
 // writer writes about (eitherWriter) is read by the service, which trusts nothing of it (service/pages.mjs).
 import Anthropic from '@anthropic-ai/sdk';
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
-import { fewWords, isLink, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { fewWords, isLink, linksAmong, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
 import { AN_HOUR, FIVE_MINUTES, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { brokenOffCents, cents4, centsOf } from './costs.mjs';
@@ -202,9 +202,6 @@ const dayIn = (ms, zone = null) => new Date(ms).toLocaleDateString('en-CA', { ti
 
 /** What Claude is told of a reply that could not be read as a reel. */
 const UNREADABLE = 'Your reply could not be read as one JSON object. Reply with the reel as one JSON object and nothing else: no words before or after it, and only once';
-
-/** The web addresses in a few words, without the full stop or bracket that may follow one. */
-const linksAmong = (words) => (words.match(/(https?:\/\/|\bwww\.)\S+/gi) ?? []).map((link) => link.replace(/[.,;:!?)\]'"]+$/, ''));
 
 /**
  * The web addresses a request names, which Claude may then read: those in a few words, or

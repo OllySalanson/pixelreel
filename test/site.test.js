@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
+import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { codeVersion, staticFile } from '../service/static.mjs';
@@ -700,7 +700,7 @@ describe('a page for each example reel', () => {
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
     const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities', 'what-bitcoin-is'];
     assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
-    for (const name of hard) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
+    for (const name of hard.filter((one) => one !== SPARE_EXAMPLE)) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A pixel reel: a short cartoon'), 'a question ends its own sentence');
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');
     assert.equal(reelPictureAlt('Why do cats purr?'), 'Why do cats purr? A pixel reel. Press Play.');
@@ -798,7 +798,11 @@ describe('making a reel starts on the home page', () => {
     // the first is not among the rest for someone new, who has just been offered it
     assert.match(html.home, /<li class="poster-first">\s*<button class="poster" type="button" data-reel="pension-letter"/);
     assert.equal((html.home.match(/class="poster-first"/g) ?? []).length, 1);
-    assert.match(css, /\n:root:not\(\[data-mine\]\) \.posters > \.poster-first \{ display: none; \}/);
+    // and one of the hard questions has its place for them, or the last of the posters stood alone beside a hole (24 Dec 2026)
+    assert.match(css, /\n:root:not\(\[data-mine\]\) \.posters > \.poster-first, :root\[data-mine\] \.posters > \.poster-spare \{ display: none; \}/);
+    const shown = [...html.home.matchAll(/<li(?: class="(poster-[a-z]+)")?>\s*<button class="poster" type="button" data-reel="([a-z-]+)"/g)].map(([, only, name]) => [name, only]);
+    assert.deepEqual(shown.filter(([, only]) => only), [[FIRST_EXAMPLE, 'poster-first'], [SPARE_EXAMPLE, 'poster-spare']]);
+    for (const not of ['poster-first', 'poster-spare']) assert.equal(shown.filter(([, only]) => only !== not).length % 6, 0, 'whole rows of two and of three');
     assert.doesNotMatch(watchPage('gas-meter', 'https://reels.example'), /poster-first/, 'only on the home page');
   });
 
@@ -3783,9 +3787,9 @@ describe('before the page is drawn', () => {
     // the reel's poster had it, and the browser scrolled up to the poster's top to show it: Rename then Escape, Cancel or
     // Save, or Delete then No, moved the reel 150 to 184 pixels down at the biggest letters (round 138, Maureen)
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');
-    assert.match(mine, /const backTo = \(reel, pressed\) => \[\.\.\.list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelectorAll\('\.mine-keys button'\) \?\? \[\]\]\n {4}\.find\(\(key\) => seen\(key\) === pressed\)\?\.focus\(\{ preventScroll: true \}\);/);
-    assert.match(mine, /draw\(\);\n {10}backTo\(reel, seen\(rename\)\);/, 'Rename: saved, or let be with Escape or Cancel');
-    assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, seen\(remove\)\); \};/, 'Delete, or Take off my list: not after all');
+    assert.match(mine, /const backTo = \(reel, does\) => list\.querySelector\(`a\[href="\/r\/\$\{reel\.id\}"\]`\)\?\.closest\('li'\)\?\.querySelector\(`\[data-does="\$\{does\}"\]`\)\?\.focus\(\{ preventScroll: true \}\);/);
+    assert.match(mine, /draw\(\);\n {10}backTo\(reel, 'rename'\);/, 'Rename: saved, or let be with Escape or Cancel');
+    assert.match(mine, /const keep = \(\) => \{ draw\(\); backTo\(reel, 'remove'\); \};/, 'Delete, or Take off my list: not after all');
     assert.equal((mine.match(/backTo\(reel\)/g) ?? []).length, 0);
   });
 
@@ -5544,6 +5548,11 @@ describe('a link to the page someone is on, and a list of big rows', () => {
 });
 
 describe('the head of Easier reading and of the other panels', () => {
+  // 24 Dec 2026: "Sent to" and an address of 28 letters held the panel wider than a small phone, and Close was off its edge; one of 45 did it on every phone, and on a laptop
+  it('is no wider than the screen for a long email address, so Close is on it', () => {
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.account-says \{[^}]* overflow-wrap: anywhere; \}/);
+  });
+
   // round 113: the panel is longer than the screen at every size, and Done went out of sight with the first turn of the wheel
   it('stays at the top of the panel as it scrolls, where it was, so Done and Close are always in sight', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -5716,7 +5725,7 @@ describe('Find a reel, on Your reels', () => {
   });
 
   it('puts the others out of sight without drawing the list again, and a reel out of sight takes no room', () => {
-    assert.match(mine, /item\.hidden = !findsReel\(item\.called, findBox\.value\);/);
+    assert.match(mine, /item\.hidden = !\[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent\]\.some\(\(name\) => findsReel\(name, findBox\.value\)\);/);
     assert.match(css, /\n\.mine-reel\[hidden\] \{ display: none; \}/);
     assert.match(mine, /list\.replaceChildren\(\.\.\.items\);\n {4}narrow\(\);/, 'a list drawn again (a rename, a delete) is still narrowed');
   });
@@ -6486,17 +6495,16 @@ describe('what a screen reader says on the site', () => {
     assert.match(kept, /poster\.setAttribute\('aria-label', posterName\(title, kind, words\)\);/, 'a made reel\'s poster');
     assert.match(shots, /poster\?\.setAttribute\('aria-label', posterName\(poster\.querySelector\('\.poster-title'\)\.textContent, poster\.querySelector\('\.poster-kind'\)\.textContent, el\.textContent\)\);/, 'an example\'s, once its length is known');
     const pages = [html.home, postersHtml({ links: true })];
-    assert.equal(pages.join('').match(/class="poster"[^>]*aria-label=/g).length, 6 + 8, 'every poster, on the home page and on the examples\' pages');
+    assert.equal(pages.join('').match(/class="poster"[^>]*aria-label=/g).length, 7 + 8, 'every poster, on the home page and on the examples\' pages');
     for (const page of pages) for (const [, called] of page.matchAll(/class="poster"[^>]*aria-label="([^"]*)"/g)) assert.doesNotMatch(called, / [.,]/, called);
   });
 
   it('names the reel that Rename and Delete are for, and keeps the keyboard on the key after a rename', () => {
     const mine = readFileSync(root('site/js/mine.js'), 'utf8');
     assert.match(mine, /for \(const key of \[rename, remove\]\) key\.append\(el\('span', 'sr-only', ` \$\{calledMine\(reel\)\}`\)\);/);
-    // a key is found again by its own words: with the reel's name in them, a renamed reel's Rename was not found
-    assert.match(mine, /const seen = \(key\) => key\.firstChild\.textContent;/);
-    assert.match(mine, /\.find\(\(key\) => seen\(key\) === pressed\)/);
-    assert.match(mine, /backTo\(reel, seen\(rename\)\);/);
+    // a key is found again by what it does: with the reel's name in its words, a renamed reel's Rename was not found, nor either on a page the browser translates
+    assert.match(mine, /rename\.dataset\.does = 'rename';\n {6}remove\.dataset\.does = 'remove';/);
+    assert.match(mine, /backTo\(reel, 'rename'\);/);
   });
 
   it('names each small key once, by its title, which a mouse held over it shows too', () => {
@@ -6511,7 +6519,7 @@ describe('what a screen reader says on the site', () => {
     // it stayed there under the playing reel, for anyone reading the page again (round 139, Lee)
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /says\.textContent = waited && !itself \? readySaid : '';/, 'said when the reel is ready, and does not play by itself');
-    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(says\.textContent === readySaid\) says\.textContent = ''; \}\);/, 'and gone once it plays');
+    assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ says\.textContent = ''; \}\);/, 'and gone once it plays');
   });
 
   it('says none of the marks the stylesheet draws', () => {
