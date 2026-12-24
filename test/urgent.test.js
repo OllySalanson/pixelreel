@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
 import { emergencyIn, troubleIn } from '../site/js/trouble.js';
-import { noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { grownOf, noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 // All made up for this: nobody typed any of it. `held` was never looked at while the rules were made, so it is the fair measure
@@ -154,12 +154,43 @@ describe('what is said of an emergency', () => {
     noteUrgent(storage, 'abc', 'sign');
     assert.deepEqual([...kept.values()], ['{"id":"abc","kind":"sign"}'], 'never a word of what was typed');
     assert.deepEqual([urgentOf(storage, 'abc'), urgentOf(storage, 'other'), urgentOf(null, 'abc')], ['sign', null, null]);
+    // and that a teacher told it of a child, as the words are let go of once there is something to play: opened again, their page had a child's own numbers first (24 Dec 2026)
+    noteUrgent(storage, 'abc', 'own-child', { grown: true });
+    assert.deepEqual([urgentOf(storage, 'abc'), grownOf(storage, 'abc'), grownOf(storage, 'other'), grownOf(null, 'abc')], ['own-child', true, false, false]);
+    noteUrgent(storage, 'abc', null, { grown: true });
+    assert.deepEqual([urgentOf(storage, 'abc'), grownOf(storage, 'abc')], [null, true], 'though no rule heard it, and only Claude does');
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /const grown = grownOf\(tabStorage\(\), id\) \|\| grownUpTells\(said\);/);
+    noteUrgent(storage, 'abc', 'sign');
+    assert.equal(grownOf(storage, 'abc'), false);
     noteUrgent(storage, 'next', null);
     assert.equal(kept.size, 0);
   });
 });
 
 // The box and the reel's page wake only in a browser (docs/service.md), so these hold how the line is joined to them
+describe('a page that opens with an empty box', () => {
+  const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  it('asks no rule about it, and makes no clock', async () => {
+    // both were done as every page opened, and with the reel read and drawn in one go they held a slow phone for half a second (24 Dec 2026)
+    const words = read('site/js/notes.js');
+    assert.match(words, /typed = Boolean\(box\.value\.trim\(\)\);[^\n]*\n {4}const kind = typed \? emergencyIn\(box\.value\) : null, heard = !typed \|\| callsNow\(kind\) \? null : troubleIn\(box\.value\);/);
+    assert.deepEqual(['', ' \n '].map((nothing) => [emergencyIn(nothing), troubleIn(nothing)]), [[null, null], [null, null]], 'as they say nothing of it');
+    const real = Intl.DateTimeFormat;
+    let made = 0;
+    Intl.DateTimeFormat = class extends real { constructor(...how) { super(...how); made++; } };
+    try {
+      const { nextOpen } = await import('../site/js/open.js?again');
+      assert.equal(made, 0);
+      nextOpen({ open: [[1, 5, '09:00', '17:00']] });
+      assert.equal(made, 1, 'but once somebody asks');
+    } finally { Intl.DateTimeFormat = real; }
+  });
+
+  it('reads its reel, answers whatever was pressed, and then draws it', () => {
+    assert.match(read('site/js/main.js'), /loadReel\(reel\)\.then\(breath, \(\) => \{[^}]*\}\)\.then\(\(\) => player\.load\(reel\)\)\.then\(\(\) => player\.playPressed\(\), /);
+  });
+});
+
 describe('where the line is said', () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   const notes = read('site/js/notes.js'), watch = read('site/js/watch.js'), page = read('site/pages/reel.html');

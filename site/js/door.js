@@ -15,8 +15,8 @@ import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith,
 import { ANSWER_MS, reach } from './older.js';
 import { hears } from './onepress.js';
 import { placeHeaders, uncounted } from './place.js';
-import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
-import { forgetWords, SIGN_IN_KEEP_MS } from './unsent.js';
+import { deviceStorage, OUT_ELSEWHERE, tabStorage, toStop } from './stored.js';
+import { claimWanted, forgetWords, SIGN_IN_KEEP_MS, tabWord } from './unsent.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -115,6 +115,21 @@ export const JOINED = 'pixelreel-joined';
  * any script: typed on an Arabic, Persian or Hindi keyboard, each went as it was typed, with no word why (24 Dec 2026).
  */
 export const numberIn = (words) => (String(words).match(/\p{Nd}/gu) ?? []).map(digitOf).join('').slice(0, 6);
+
+/**
+ * The email address in what was typed or pasted, with the slips a thumb and a keyboard make taken out: the space a phone puts after a word it offered,
+ * a comma for a dot, a full stop at the end, the name and arrows a contact is copied with, "at" and "dot" as they are spoken. The browser stops each before
+ * this site hears of it, and an iPhone says only "Enter an email address" to somebody who just has (24 Dec 2026). What is still no address is left as it was typed.
+ */
+export function addressIn(words) {
+  let one = String(words).replace(/[\u200b-\u200d\u2060\ufeff]/g, '').trim();
+  one = (/<([^<>]+)>/.exec(one)?.[1] ?? one).trim().replace(/^mailto:/i, '').replace(/^["'\u2018\u201c]+|["'\u2019\u201d.,;:]+$/g, '').trim();
+  if (!one.includes('@')) one = one.replace(/ at /i, '@').replace(/ dot /gi, '.');
+  const [name, ...rest] = one.split(/ ?@+ ?/);
+  if (rest.length !== 1) return words;
+  one = `${name.replace(/ ?\. ?/g, '.')}@${rest[0].replace(/ ?[.,] ?/g, '.')}`;
+  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*$/.test(one) ? one : words;
+}
 
 /** Which of 0 to 9 a digit of any script is: each script's ten are in order and side by side, so it is how many come straight before it, less any whole tens. */
 function digitOf(digit) {
@@ -616,8 +631,10 @@ export function startDoor() {
   const companies = Object.keys(COMPANIES).map((name) => ({ name, button: $(`account-${name}`) })).filter(({ button }) => button);
   // the company somebody came back from with an address to prove (#signed=ask): the service puts the two together (Door.#asked)
   let cameBy = null;
-  // what goes with a sign-in: the box ticked for emails about new things, and that company
-  const more = () => ({ ...(news?.checked ? { news: true } : {}), ...(cameBy ? { way: cameBy } : {}) });
+  // the word of the tab an email's link was asked for in (tabWord), while the panel it opened is open: what waits for that sign-in is made here (claimWanted)
+  let asker = null;
+  // what goes with a sign-in: the box ticked for emails about new things, that company, and that word
+  const more = () => ({ ...(news?.checked ? { news: true } : {}), ...(cameBy ? { way: cameBy } : {}), ...(asker ? { asker } : {}) });
   const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
   const everyCheck = () => [emailCheck, ...checks.values()];
   addEventListener('offline', () => { for (const check of everyCheck()) check.cutOff(); });
@@ -751,6 +768,7 @@ export function startDoor() {
   const arrived = hash.has('in'), before = seen();
   if (arrived) {
     taken();
+    claimWanted();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
   // and said to the page, as signing in here is (signedIn), for what it was in the middle of; `here`, as it was in this tab, and not
@@ -792,12 +810,15 @@ export function startDoor() {
   // Signed in: the panel goes, and they are back where they were, with a tick on the person in the bar, and the home page theirs
   // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026)
   const signedIn = (known = null, { here = true } = {}) => {
+    if (here) claimWanted(asker);
     says.textContent = '';
     step = 'in';
     mark(true);
     keep(null);
     together(known?.of);
-    if (known) showLeft(known); else asked();
+    if (known) showLeft(known);
+    // in to stop what they pay, by the link in their email, which opens the home page: on to their account, where it stops (you.js)
+    (known ? Promise.resolve(known) : asked()).then((now) => { if (here && now?.of && now.of === toStop.of() && location.pathname !== '/you') location.assign('/you'); });
     // the number's field, which had the keyboard, goes with the panel: it goes to what opened it, or the bar's key, which says
     // they are signed in, never to the page (access hunt F2, 18 Dec 2026)
     const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel
@@ -823,11 +844,11 @@ export function startDoor() {
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
-  /** What they are signing in to buy, over the ways in: its name and price. None, and it is as ever. */
+  /** What they are signing in to buy, over the ways in: the ticket for it (ticket.js). None, and it is as ever. */
   const ticket = (to = null) => {
     const top = says.parentElement;
     top.classList.toggle('account-ticket', Boolean(to));
-    top.replaceChildren(...(to ? [Object.assign(document.createElement('p'), { textContent: to.name })] : []), says);
+    top.replaceChildren(...(to ? [to] : []), says);
   };
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
@@ -854,6 +875,7 @@ export function startDoor() {
     else return false;
     if (news && kept.news) news.checked = true;
     cameBy = kept.way ?? null;
+    asker = kept.asker ?? null;
     open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : `Sent to ${kept.to}`, opener });
     keep({ open: true });
     return true;
@@ -885,7 +907,7 @@ export function startDoor() {
     button.textContent = 'Sending';
     addressSays.textContent = '';
     // an address asked about ("Did you mean gmail.com?") and sent again as it was is what they meant
-    const given = () => ({ email: address.value, ...(questioned === address.value ? { sure: true } : {}), ...more() });
+    const given = () => ({ email: address.value, ...(questioned === address.value ? { sure: true } : {}), asker: tabWord(), ...more() });
     try {
       const wanted = (on) => { if (on && step === 'number') show(typedIn); addressSays.textContent = on ? TICK_SAYS : ''; };   // the tick is under the address
       let token = await emailCheck.token({ wanted });
@@ -907,7 +929,7 @@ export function startDoor() {
         return;
       }
       sentTo = sent.answer.to || address.value;
-      keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, ...more() });
+      keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, asker: undefined, ...more() });
       says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
@@ -919,6 +941,9 @@ export function startDoor() {
       button.textContent = words;
     }
   };
+  // tidied as the key is pressed (Return in the box presses it too), as the browser looks at what is there before any submit
+  const tidyAddress = () => { const tidied = addressIn(address.value); if (tidied !== address.value) address.value = tidied; };
+  for (const [on, type] of [[address, 'change'], [emailForm.querySelector('button[type="submit"]'), 'click']]) on?.addEventListener?.(type, tidyAddress);
   emailForm.addEventListener('submit', (e) => { e.preventDefault(); return send(emailForm.querySelector('button[type="submit"]')); });
   const again = $('account-again');
   again.addEventListener('click', () => send(again, true));
@@ -979,6 +1004,7 @@ export function startDoor() {
     return { out: true, ...(closing && !gone ? { closed: true } : {}), ...(closed?.back ? { back: closed.back } : {}), said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed?.said || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {
+    asker = null;   // opened again on the same link, it is read with it (resume); on an address, it may be anybody's
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step
     // the browser puts the keyboard back where it was before the panel opened, unless that was nowhere: then on what asked for it
     const lost = !document.activeElement || document.activeElement === document.body;
@@ -994,6 +1020,7 @@ export function startDoor() {
     if (code) {
       if (news && hash.get('news') === '1') news.checked = true;
       cameBy = by;
+      asker = hash.get('asker');
       keep({ code, at: Date.now(), open: true, ...more() });
       open({ state: 'link' });
     } else if (how === 'ask' && by) {

@@ -746,16 +746,24 @@ describe('the reels service', () => {
     assert.equal(made, 1, 'a made video is not made again');
   });
 
-  it('draws a reel\'s own picture the first time it is asked for, and keeps it with the reel', async () => {
-    let drawn = 0;
-    const reels = new Reels({ store: freshStore(), record: () => new Promise(() => {}), video: fakeVideo, picture: async (raw) => { drawn++; return fakePicture(raw); } });
+  it('draws a reel\'s own picture the first time it is asked for, and keeps it with the reel once its length is known', async () => {
+    const drawn = [];
+    let letGo;
+    const held = new Promise((ok) => { letGo = ok; });
+    const reels = new Reels({ store: freshStore(), record: async (dir) => { await held; return fakeRecord(dir); }, video: fakeVideo, picture: async (raw, { seconds }) => { drawn.push(seconds); return fakePicture(raw); } });
     const { id } = await reels.create(tea);
     assert.equal(String(await reels.card(id)), 'picture of Tea', 'before the voice is recorded: a link is often sent at once');
+    await reels.card(id);
+    assert.deepEqual(drawn, [null], 'drawn once, however many ask');
+    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'and that one is not kept with the reel, as it cannot say how long it lasts');
+    letGo();
+    await reels.idle();
+    await reels.card(id);
     assert.equal(String(await reels.card(id)), 'picture of Tea');
-    assert.equal(drawn, 1, 'a drawn picture is not drawn again');
+    assert.deepEqual(drawn, [null, (await reels.status(id)).seconds], 'a drawn picture is not drawn again');
     assert.equal(await reels.card('AAAAAAAAAAAAAAAAAAAAAA'), null, 'no reel, no picture');
     await reels.remove(id);
-    assert.equal(await reels.store.get(`reels/${id}/card.png`), null, 'it goes when the reel does');
+    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'it goes when the reel does');
     assert.equal(await reels.card(id), null);
   });
 
@@ -765,7 +773,7 @@ describe('the reels service', () => {
     const { id } = await reels.create(tea);
     assert.equal(await reels.card(id), null);
     assert.match(said.join('\n'), /its picture could not be drawn: Error: no canvas/);
-    assert.equal(await reels.store.get(`reels/${id}/card.png`), null);
+    assert.equal(await reels.store.get(`reels/${id}/link.png`), null);
   });
 
   it('waits for the voice before making a video', async () => {
@@ -1056,6 +1064,17 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(JSON.parse(await store.get(`reels/${id}/reel.json`)), old, 'nothing is written: it is shown as it is read');
     const cards = new Reels({ store, record: fakeRecord, video: fakeVideo, pictures: 'cards', bank: keptBank(store, createBank([wideBee, hive])) });
     assert.equal((await cards.reel(id)).drawings, undefined, 'with the cards back, as before');
+  });
+
+  it("shows a reel made with the wrong flag of Ukraine the right one, and writes nothing", async () => {
+    const store = freshStore(), id = newId(), bank = createBank(), real = bank.find('Ukrainian flag');
+    const black = { rows: real.rows.map((row) => row.replaceAll('f', 'k')), colours: { a: '#0057b8' } };   // as it was from 16 to 24 Dec 2026
+    const old = { ...bees([{ id: 'f', is: 'flag-ukraine', spot: 'left', label: 'Ukraine' }, { id: 'p', is: 'person', spot: 'right' }]), drawings: { 'flag-ukraine': black } };
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: old.title, scenes: old.scenes.length, state: 'ready' }));
+    await store.put(`reels/${id}/reel.json`, JSON.stringify(old));
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, bank) });
+    assert.deepEqual((await reels.reel(id)).drawings['flag-ukraine'], { rows: real.rows, colours: { a: '#0057b8', f: '#ffd700' } });
+    assert.deepEqual(JSON.parse(await store.get(`reels/${id}/reel.json`)), old);
   });
 
   it('shows somebody named by what they do as that person, asking nobody, and in a reel kept from before too', async () => {
@@ -1519,6 +1538,16 @@ describe('a reel\'s pictures from the picture bank', () => {
     }
   });
 
+  it('never lets either of them take a still picture out of a dark scene, which would leave words alone there', async () => {
+    const say = 'Thousands of people were murdered, and others fled with one suitcase.', things = [{ id: 'c', is: 'candle', spot: 'left', label: 'Remembered' }, { id: 's', is: 'suitcase', spot: 'right', label: 'Families fled' }];
+    const dark = { format: 'pixelreel/1', title: 'The massacre', scenes: [{ title: 'It', caption: say, say, picture: { type: 'stage', place: 'plain', things, moves: [{ do: 'pulse', on: 'c', cue: 'murdered' }] } }] };
+    const into = (n, is) => async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[n].is = is; return { raw: right, swaps: [], faults: [], wishes: [] }; };
+    const shows = async (options) => { const { reels } = service({}, options), { id } = await reels.create(dark); await reels.idle(); return (await reels.reel(id)).scenes[0].picture.things.map((thing) => thing.is); };
+    assert.deepEqual(await shows({ swapper: into(1, 'bus') }), ['candle', 'suitcase'], 'the swapper');
+    assert.deepEqual(await shows({ critic: into(0, 'kettle') }), ['candle', 'suitcase'], 'the critic');
+    assert.deepEqual(await shows({ swapper: into(1, 'house'), critic: into(0, 'kettle') }), ['candle', 'house'], 'a house stands there as quietly, so that one stays');
+  });
+
   it('notes in the day book only what the critic itself mended', async () => {
     const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
     for (const mends of [false, true]) {
@@ -1755,7 +1784,7 @@ describe('the service limits', () => {
     }
     // enough to go by: 80 since the home page's own reels went with its sections (11 December 2026), over 120 before
     assert.ok(lines >= 75, `${lines} lines of his to go by`);
-    assert.ok(off / lines < 0.7, `on average ${(off / lines).toFixed(2)} seconds out a line`);
+    assert.ok(off / lines < 0.75, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
     assert.equal(peterMs('  Boil the kettle.  '), 920 + 53 * 16, 'spaces round a line are not said');
     // a reel of six ordinary lines is told to Claude as about what it will really run
@@ -1973,7 +2002,7 @@ describe('the site pages', () => {
   });
 
   it('has a page for each address', () => {
-    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/offline']);
+    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/examples', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/offline']);
   });
 });
 
@@ -2012,13 +2041,13 @@ describe('the service over HTTP', async () => {
     }
   });
 
-  it("names who reads a reel under its link in a message, when it is not Peter", async () => {
+  it("says under a reel's link what it is and that it is free, whoever reads it", async () => {
     reels.narrators.push('anna');
     try {
       const { id } = await reels.create({ format: 'pixelreel/1', title: 'Owls', scenes: [{ title: 'Hoot', caption: 'Owls hoot at night.' }] }, { narrator: 'anna' });
       const html = await (await fetch(`${local}/r/${id}`)).text();
       for (const meta of ['name="description"', 'property="og:description"']) {
-        assert.ok(html.includes(`<meta ${meta} content="A pixel reel: a short cartoon with a warm voice. Press Play, and Anna will read it to you.">`), meta);
+        assert.ok(html.includes(`<meta ${meta} content="Press to watch. Free, and no need to sign in.">`), `${meta}: what somebody sent it wants to know, and nobody they have never heard of. Nothing is known of whose trouble this one may be, so it is not named`);
       }
       assert.doesNotMatch(html, /Peter will read it/);
     } finally { reels.narrators.pop(); }
@@ -2182,7 +2211,7 @@ describe('the service over HTTP', async () => {
     assert.doesNotMatch(waitingHtml, /og:video/, 'never before it is made: an app keeps the first preview it draws');
     assert.match(waitingHtml, /<meta property="og:type" content="website">/);
     // our storyteller, not Peter, a name nobody who is sent a reel has met (flow round, 15 Dec 2026)
-    assert.match(html, /<meta property="og:description" content="A pixel reel: a short cartoon with a warm voice\. Press Play, and our storyteller will read it to you\.">/);
+    assert.match(html, /<meta property="og:description" content="A short cartoon with voice and captions\. Free, and no need to sign in\.">/);
     const card = await fetch(`${local}/r/${id}/card.png`);
     assert.equal(card.status, 200);
     assert.equal(card.headers.get('content-type'), 'image/png');

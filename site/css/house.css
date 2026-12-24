@@ -40,38 +40,25 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
 .floor-n { display: flex; align-items: center; gap: 0.6rem; font-size: 1.05rem; font-weight: 600; margin: 0 0 0.9rem; }
 .floor-n b { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; background: #ffcc4d; color: #141b2d; font-weight: 800; box-shadow: 0 4px 0 #c98a12; }
 .floor h2 { font-size: 1.4rem; margin: 0 0 0.2rem; }
-.floor-answer, #pictures-title { font-size: min(clamp(2rem, 3.3vw, 2.75rem), 15cqi); font-weight: 800; line-height: 1.1; margin: 0 0 0.8rem; }
+.floor-answer { font-size: min(clamp(2rem, 3.3vw, 2.75rem), 15cqi); font-weight: 800; line-height: 1.1; margin: 0 0 0.8rem; }
 .floor-words p:not([class]) { margin: 0; font-size: 1.25rem; }
-.floor-list { list-style: none; margin: 0 0 0.9rem; padding: 0; font-size: 1.15rem; }
-.floor-list li + li { margin-top: 0.5rem; }
-.floor-never { margin: 0 0 0.4rem; font-size: 1.15rem; }
 .floor-words a:not(.btn) { color: inherit; }
 /* a link of a few words goes to the next line whole */
 .floor-words p a, .finds a { display: inline-block; }
-.finds .unbroken { white-space: nowrap; }   /* a bracket stays by its word: a link that is a block lets one fall to the next line by itself, as at 390 px (24 Dec 2026) */
 .floor .row { margin-top: 1rem; }
-.floor-write { --wall: #cfe3cf; --on: #141b2d; --room: url(/site/art/house-write.png); }
 .floor-check { --wall: #6d333d; --on: #f8f7dd; --room: url(/site/art/house-check.png); }
-.floor-props .floor-words { width: calc(var(--c) * 52); }
-.floor-props { min-height: calc(var(--c) * 46); --wall: #21605b; --on: #f8f7dd; --room: url(/site/art/house-props.png); }
 .floor-voice { --wall: #26355c; --on: #f8f7dd; --room: url(/site/art/house-voice.png); }
 .floor-play { --wall: #4f2a4b; --on: #f8f7dd; --room: url(/site/art/house-play.png); display: flex; align-items: center; }
 .floor-screen { width: calc(var(--c) * 90); margin: calc(var(--c) * 4) calc(var(--c) * 4) calc(var(--c) * 6) auto; }
 .floor-send { --wall: #8fd0f5; --on: #141b2d; --room: url(/site/art/house-send.png); }
 .floor-office { --wall: #e8b84a; --on: #141b2d; --room: url(/site/art/house-office.png); }
 .floor-vault { --wall: #574f64; --on: #f8f7dd; --room: url(/site/art/house-vault.png); }
-.floor-keep { --wall: #574f64; --on: #f8f7dd; --room: url(/site/art/house-keep.png); }
 .floor-voice .floor-words { padding-bottom: 1rem; }
 .floor-voices { width: max-content; box-sizing: border-box; max-width: calc(100% - 1.6rem); margin: 0 calc(var(--c) * 5) calc(var(--c) * 14); background: #fffcf2; color: #141b2d; border: 3px solid #141b2d; }
 .floor-voices[open] { width: auto; }
 .floor-voices summary { padding: 0.8rem 1.1rem; font-weight: 700; cursor: pointer; }
 .floor-voices .voices { width: auto; padding: 0 1.1rem 1.2rem; margin: 0; }
-.floor-more { --wall: #7d5a40; background: #f4e9cd; color: #141b2d; padding: calc(var(--c) * 5); box-sizing: border-box; min-height: 0; }
-.floor-more h2 { max-width: none; font-size: 1.9rem; margin: 0 0 1.4rem; }
-.finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem calc(var(--c) * 8); margin: 0; }
 #ask { grid-column: 1 / -1; }
-.finds dt { font-weight: 800; font-size: 1.25rem; }
-.finds dd { margin: 0.2rem 0 0; font-size: 1.125rem; }
 /* the soil, from the foot of the front door down, as wide as the window: it hangs from the first cellar, and is cut off with the page */
 .house-all { position: relative; padding-top: calc(var(--c) * 8); overflow: hidden; overflow: clip; isolation: isolate; }
 .house-ground { position: absolute; z-index: -1; top: calc(var(--c) * -2); left: -100vw; width: 300vw; height: 400rem; background: var(--earth); border-top: calc(var(--c) * 2) solid #4e8f3f; }
@@ -93,10 +80,9 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
   .floor { background: #fffcf2; color: #141b2d; min-height: 0; scroll-margin-top: 5rem; border-bottom-width: calc(var(--c) * 3); }
   .floor::before { content: ''; display: block; height: calc(var(--c) * 62); background: var(--wall) var(--room) right bottom / calc(var(--c) * 180) auto no-repeat; image-rendering: pixelated; }
   .floor-play { display: block; }
-  .floor-play::before, .floor-more::before { display: none; }
+  .floor-play::before { display: none; }
   .floor-screen { width: auto; margin: 0; padding: 0 0.6rem 0.8rem; }
   .floor .floor-words { width: auto; padding: 0.9rem 1rem 1.2rem; box-sizing: border-box; }
-  .floor-more { padding: 1.2rem 1rem; }
   .floor-voice { display: block; }
   .floor-voices { margin: 0 0.8rem 1rem; }
   .floor-words p:not([class]) { font-size: 1.15rem; }
@@ -105,7 +91,6 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
   main { --c: 3px; }
   .house { grid-template-columns: 33px minmax(0, 1fr); }
   .house-car img { width: 33px; }
-  .finds { grid-template-columns: minmax(0, 1fr); }
   .house-in, .house { width: auto; margin-inline: 0; }
   .house-roof { grid-template-columns: minmax(0, 1fr); gap: 0; padding-inline: 1.25rem; }
   .house-top { padding-top: 1.4rem; }
@@ -123,6 +108,6 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
 /* the biggest letters on a small phone: the answers keep the arrows' room */
 @container (max-width: 15rem) { .house-board a { grid-template-columns: 2.1rem minmax(0, 1fr); column-gap: 0.7rem; } .house-board a::after { display: none; } .house-board strong { font-size: 1.2rem; } }
 /* OpenDyslexic is a third wider: "companies.", the longest word said big, still goes on one line in the narrowest room and on the board */
-html[data-font="opendyslexic"] :is(.floor-answer, #pictures-title) { font-size: min(clamp(2rem, 3.3vw, 2.75rem), 11.5cqi); }
+html[data-font="opendyslexic"] .floor-answer { font-size: min(clamp(2rem, 3.3vw, 2.75rem), 11.5cqi); }
 html[data-font="opendyslexic"] .house-board strong { font-size: min(1.32rem, (100cqi - 5.2rem) / 8.8); }
 @container (max-width: 15rem) { html[data-font="opendyslexic"] .house-board strong { font-size: min(1.2rem, (100cqi - 3.1rem) / 9.4); } }

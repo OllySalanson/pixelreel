@@ -12,20 +12,21 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
-import { drawsNobody, moods, nobodyIn, realIn } from '../src/grave.js';
+import { drawsNobody, moods, nobodyIn, realIn, stillKept } from '../src/grave.js';
 import { drawingOf } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
+import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
+import { isLetter, quotesFor } from './slips.mjs';
 import { wantedList } from './wanted.mjs';
 import { LIMITS, limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { SPEECHIFY_CENTS } from './money.mjs';
@@ -159,6 +160,11 @@ const ownFilm = (status) => (status?.tall ? 'upright' : 'video');
 /** The logo at the end of a reel that has an ending of its maker's own (`end` in its status, ending.mjs): never part of a copy kept for anybody else. */
 export const LOGO = 'end.png';
 
+/** What a reel's own picture for a link is kept as, and what it was kept as until 24 Dec 2026, when it was another picture: nobody is shown that one again, and a build older than this one draws its own. */
+const CARD = 'link.png', OLD_CARD = 'card.png', CARDS = [CARD, OLD_CARD];
+/** How many pictures of reels still being recorded are kept to hand, so that a crowd sent one has it drawn once. */
+const EARLY_KEPT = 20;
+
 /**
  * True if a reel played from kept copy `copy` (`{ from, voice }` in its status) plays `name` from it, where it has none of its own:
  * any of a reel's files the copy has; but where `voice` is false, as for the copy's scenes read afresh by another, none of its voice;
@@ -167,11 +173,13 @@ export const LOGO = 'end.png';
  * not its picture for a link; and where a line of it was `changed` by whoever made this one, none of those, which say the old one.
  */
 const fromCopy = (copy, name) => typeof copy?.from === 'string' && name !== READING && name !== HANDED && !FILM_MARKS.includes(name) && (copy.voice === true || !(name.startsWith('audio/') || FILM_FILES.includes(name))) &&
-  !(copy.film === false && name === FILMS.video.file) && !(copy.upright !== true && name === FILMS.upright.file) && !(copy.card === false && name === 'card.png') && !(copy.changed && SAYS_IT_ALL.includes(name));
+  !(copy.film === false && name === FILMS.video.file) && !(copy.upright !== true && name === FILMS.upright.file) && !(copy.card === false && CARDS.includes(name)) && !(copy.changed && SAYS_IT_ALL.includes(name));
 /** What of a reel is drawn from every one of its lines: made afresh once one is changed (change()). */
-const SAYS_IT_ALL = [...FILM_FILES, 'card.png'];
+const SAYS_IT_ALL = [...FILM_FILES, ...CARDS];
 /** Beside a reel whose maker has changed a line of it: what each line changed said and showed before, and its recording, to put it back with (change()). */
 const LINES = 'lines.json';
+/** How long the words of a letter are held at the most, from when its reel is written, and once its reel is handed over ready: Reels.letter(). */
+const LETTER_MS = 30 * 60_000, HANDED_MS = 60_000;
 /** How many of them are kept: more than anybody changes at a sitting. */
 const LINES_KEPT = 60;
 /** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on; a link whole (noteFits), as a part of one leads nowhere. */
@@ -392,10 +400,16 @@ export const SPEECHIFY_NARRATORS = Object.keys(NARRATORS).filter((narrator) => N
 /** A language's name, or a narrator's, as it is written in a sentence: french is French, anna is Anna. */
 export const languageName = (language) => language[0].toUpperCase() + language.slice(1);
 
-/** Draws a reel's own picture for link previews, from its reel.json, parsed. Resolves to a PNG. */
-export async function drawPicture(raw) {
+/** Draws a reel's own picture for link previews, from its reel.json, parsed, and `about` it (drawCard in card.mjs). Resolves to a PNG. */
+export async function drawPicture(raw, about = {}) {
   const { drawCard } = await import('./card.mjs');
-  return drawCard(raw);
+  return drawCard(raw, about);
+}
+
+/** How many seconds the reel in reel.json `raw` lasts, with its recordings (`manifest`). */
+export function lengthOf(raw, manifest) {
+  const clipFor = clipLookup(manifest);
+  return Math.round(timeline(reelFromData(raw).scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000);
 }
 
 /** How big a reel's MP4 is drawn: four times the picture's size, the caption under it (1280 x 1080). */
@@ -617,6 +631,7 @@ export class Reels {
     this.judging = new Map();   // what Claude is being asked this moment, by reel and by what of it ('asked' or 'made'), each with its asking: askOnce()
     this.log = (line) => log(this.hushed(line));
     this.uncounted = new Set();   // those of them that showed who to ring, and so are not counted: uncount()
+    this.letters = new Map(); // the words of a letter somebody was sent, while its reel is made and no longer: letter()
     this.papers = new Map(); // what the plain rules heard in a document each reel under way is made from: hearPaper()
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
@@ -648,6 +663,7 @@ export class Reels {
     // back (put()). It knows of those deleted through this copy of the service alone: during a deploy another is at work as
     // well, and what that puts back is taken away as its job ends (afterDeleted) and once it has gone (wake). Ids are never used twice.
     this.removed = new Set();
+    this.earlyCards = new Map();   // the pictures of reels still being recorded (card)
     // how many seconds each of the last few reels waited for its first line once its voice began: what the wait says
     // before a reel has a line of its own to go by (firstLineIn)
     this.firstLines = [];
@@ -971,7 +987,7 @@ export class Reels {
     await this.card(id);   // its picture for a link, drawn now if nobody has asked for it yet
     const copied = new Map();
     for (const [name, key] of await this.files(id, status)) {
-      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
+      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || name === OLD_CARD || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
       const bytes = await this.store.get(key);
       if (!bytes) continue;
       await this.store.put(`${to}/${name}`, bytes);
@@ -1083,7 +1099,7 @@ export class Reels {
   async #playedFrom(from, raw, has, end) {
     const drawn = this.drawnMark(raw), films = {};
     for (const [kind, { file, mark }] of Object.entries(FILMS)) films[kind] = !end && has(file) && (drawn === null || String(await this.store.get(`${from}/${mark}`)) === drawn);
-    return { copy: { ...(end || (has(FILMS.video.file) && !films.video) ? { film: false } : {}), ...(films.upright ? { upright: true } : {}), ...(drawn === null ? {} : { card: false }) }, films };
+    return { copy: { ...(end || (has(FILMS.video.file) && !films.video) ? { film: false } : {}), ...(films.upright ? { upright: true } : {}) }, films };
   }
 
   /**
@@ -1175,7 +1191,7 @@ export class Reels {
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
    * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
    */
-  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null } = {}) {
+  async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null, letter = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
     // and what it is about (TOPICS in daybook.mjs), which is not part of the reel either
     // nor "general", which is the website writer's word that nothing in the reel is anybody's own (saved.mjs): kept in its status
@@ -1240,6 +1256,7 @@ export class Reels {
     if (reelTrouble(raw)) this.private.add(id);
     Object.assign(written, momentKept(this.moments.get(id)));
     if (this.uncounted.has(id)) { written.notCounted = true; delete written.counted; }
+    this.letter(id, letter);
     this.website.set(id, { chosen, unread: Boolean(from?.unread) });
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
@@ -1395,13 +1412,38 @@ export class Reels {
   /**
    * Hears the `words` of a document that reel `id` is being made from (a Word document's, or a PDF's once its writer has read it) by the plain rules, as the box hears a paste
    * before it is sent: "my dad hits me", typed at the foot of a school's letter and sent as a file, was told to nobody but Claude, who may be away, or see only the letter (24 Dec 2026).
-   * What is heard is told to its maker as what was asked, whatever is typed beside it, and to nobody who is sent it. Asks nothing of Claude, so it costs nothing. Never throws.
+   * What is heard is told to its maker as what was asked, whatever is typed beside it, and to nobody who is sent it. Where the rules hear nothing in a page of somebody's own that Claude has not been shown
+   * (`unread`: a PDF's, as a Word document's words go to it with what was typed), it is asked, once: the rules hear half of what is only hinted at. `free` as in judge(). Never throws.
    */
-  hearPaper(id, words) {
-    const kind = troubleIn(words);
-    if (!kind || kind === 'talk' || promiseOnly(words)) return Promise.resolve();
-    this.papers.set(id, kind);
-    return this.tellMoment(id, 'asked', this.moments.get(id)?.asked ?? null).catch(() => {});
+  async hearPaper(id, words, { unread = false, free = false } = {}) {
+    const rule = troubleIn(words), ask = unread && this.momentOf && ownPage(words);
+    try {
+      const kind = rule && rule !== 'talk' && !promiseOnly(words) ? rule : ask ? await this.momentOf(words, { free }) : null;
+      if (!tellsOfThem(kind)) return;
+      this.papers.set(id, kind);
+      await this.tellMoment(id, 'asked', this.moments.get(id)?.asked ?? null);
+    } catch { /* nobody is told by this, and its film is still read */ }
+  }
+
+  /**
+   * Holds `words`, a letter somebody was sent, to show beside each scene of reel `id` where the letter says it (slipsOf). Nothing of a letter is kept
+   * (the privacy page): it is held here, in no store, until a minute after its reel is handed over ready (`handed`), and never for longer than LETTER_MS.
+   */
+  letter(id, words, { handed = false } = {}) {
+    const held = this.letters.get(id);
+    if (handed ? !held || held.handed : !words) return;
+    if (!handed) this.letters.set(id, { words, scenes: null, slips: null, handed: false });
+    else held.handed = true;
+    setTimeout(() => this.letters.delete(id), handed ? HANDED_MS : LETTER_MS).unref?.();
+  }
+
+  /** Where that letter says what each of the `scenes` of reel `id` does, a slip or null for each, or null with no letter: for whoever made it alone, and never of somebody's own trouble. */
+  slipsOf(id, scenes) {
+    const held = this.private.has(id) ? null : this.letters.get(id);
+    if (!held) return null;
+    const as = JSON.stringify(scenes.map(({ title, caption, say }) => [title, caption, say]));
+    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(isLetter(held.words) ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
+    return held.slips;   // none by now is said too, so that a page takes away what it had
   }
 
   /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
@@ -1743,14 +1785,18 @@ export class Reels {
   }
 
   /**
-   * Reel `id`'s reel.json, `raw`, with the pictures it was made wanting (`missing` in its status) that the bank has drawn since, in
+   * Reel `id`'s reel.json, `made`, with the pictures it was made wanting (`missing` in its status) that the bank has drawn since, in
    * place of what stood in for them (wishedFor in bank.mjs): its plain cards, or a thing of the player's own labelled as one, as a
    * reel made before the service handed reels the bank's pictures has, a person labelled "Bee". A card for somebody ("police") shows
-   * them, as a reel written now does. Where anything fails, `raw` as it is.
+   * them, as a reel written now does. A country's flag is the bank's own of today (flagsNow). Where anything fails, the rest as it is.
    */
-  async shown(id, raw) {
-    if (!this.bank?.find || this.pictures === 'cards') return raw;
+  async shown(id, made) {
+    if (!this.bank?.find || this.pictures === 'cards') return made;
+    let raw = made;
     try {
+      const flags = new Map();
+      for (const name of Object.keys(made?.drawings ?? {})) if (name.startsWith('flag-')) flags.set(name, await this.bank.find(name));
+      raw = flagsNow(made, { find: (name) => flags.get(name) ?? null });
       const cards = plainCards(raw), labels = [];
       for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
         for (const th of scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : []) if (typeof th?.label === 'string') labels.push(th.label, th.label.trim().split(/\s+/).at(-1));   // a label names a thing by its last word too (wishedFor)
@@ -1797,19 +1843,24 @@ export class Reels {
 
   /**
    * A reel's own picture for a link sent in a message, as a PNG: drawn the first time it is
-   * asked for, which can be before the voice is recorded, and kept with the reel. Null if
-   * there is no such reel, or its picture cannot be drawn.
+   * asked for and kept with the reel. A link can be sent before its voice is recorded: then nobody knows how long it lasts, so it is
+   * drawn without that, and not kept. It is drawn from the reel as it was written, whose things are what it shows, and not from the big
+   * pictures of its drawn answer (answers.mjs). Null if there is no such reel, or its picture cannot be drawn.
    */
   async card(id) {
     const status = await this.status(id);
     if (!status || status.state === 'writing') return null;   // nothing to draw until it is written
-    const kept = await this.file(id, 'card.png', status);
+    const kept = await this.file(id, CARD, status);
     if (kept) return kept;
-    const raw = await this.reel(id);
+    const ready = status.state === 'ready';
+    if (!ready && this.earlyCards.has(id)) return this.earlyCards.get(id);
+    const raw = await this.written(id);
     if (!raw) return null;   // one that could not be written has nothing to draw either
     try {
-      const png = Buffer.from(await this.picture(raw));
-      await this.put(id, 'card.png', png);   // not if it was deleted meanwhile
+      const png = Buffer.from(await this.picture(raw, { seconds: ready ? status.seconds : null, bank: this.bank?.committed }));
+      if (ready) await this.put(id, CARD, png);   // not if it was deleted meanwhile
+      else this.earlyCards.set(id, png);
+      if (ready || this.earlyCards.size > EARLY_KEPT) this.earlyCards.delete(ready ? id : this.earlyCards.keys().next().value);
       return png;
     } catch (err) {
       this.log(`${id}: its picture could not be drawn: ${err.stack ?? err}`);
@@ -2021,6 +2072,7 @@ export class Reels {
     await this.store.put(`${GOING}/${id}`, '1').catch((err) => { this.removed.delete(id); throw err; });
     this.writing.delete(id);
     this.beside.delete(id);
+    this.letters.delete(id);
     this.website.delete(id);
     this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
@@ -2421,7 +2473,7 @@ export class Reels {
   async checkOut(id) {
     const dir = await mkdtemp(join(tmpdir(), 'pixelreel-job-'));
     for (const [name, key] of await this.files(id)) {
-      if (name === 'status.json' || FILM_FILES.includes(name) || name === 'card.png' || name === OWNER) continue;
+      if (name === 'status.json' || FILM_FILES.includes(name) || CARDS.includes(name) || name === OWNER) continue;
       await mkdir(join(dir, name, '..'), { recursive: true });
       // its words as they are read (reel()): mended where they need it, for the video to play what the page does
       const raw = name === 'reel.json' ? await this.reel(id) : null;
@@ -2574,11 +2626,13 @@ export class Reels {
           ? drawn.inTime.then(async () => {
             const written = await this.written(id);
             if (!written) return null;
-            const { raw } = this.swapper ? await this.swapper(written, { id }) : { raw: written };
+            const raw = this.swapper ? stillKept(written, (await this.swapper(written, { id })).raw) : written;   // a dark scene shows only still things
             righted = { written, looked: { raw } };
             // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
-            return this.critic ? { written, looked: await this.critic(raw, { id }) } : righted;
+            if (!this.critic) return righted;
+            const looked = await this.critic(raw, { id });
+            return { written, looked: { ...looked, raw: stillKept(raw, looked.raw) } };
           }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;

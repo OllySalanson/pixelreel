@@ -58,7 +58,7 @@ describe('what the owner is told', () => {
     await settle();
     await owner.paid({ id: 'c' }, 'failed', {});
     await owner.paid({ id: 'c' }, 'stopped', {});
-    owner.post.kept({ id: 'c' }); owner.post.kept({ id: owner.id });
+    for (const id of ['c', owner.id]) owner.post.kept({ id, email: 'jo@example.com' }, { price: '£1', count: 10, next: Date.parse('2027-01-24T12:00:00Z') });
     owner.closed('c', { state: 'on' }); owner.closed('c', { state: 'ends' }); owner.closed('c', null); owner.closed(owner.id, { state: 'on' });
     await settle();
     const { data: { plan_failed: failed, plan_stopped: stopped, plan_kept: kept } } = await db.get(`numbers/${new Date(owner.numbers.now()).toISOString().slice(0, 10)}`);

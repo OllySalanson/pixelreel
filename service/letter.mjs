@@ -20,7 +20,7 @@ const YOURS = `<button class="btn btn-gold munch-yours" type="button"><span clas
  * as the rest are, and with nobody's name on it: "Feed me Dracula's letter" lost seven to one there, and whoever chose popcorn over "Dracula
  * got a letter" was puzzled by him. Whose it is, the letter says itself, in yellow, as it comes.
  */
-export const letterKeyHtml = (envelope) => `<button class="mynotes-try-one munch-ask" id="munch-ask" type="button">${envelope}<span>What does this letter want?</span></button>`;
+export const letterKeyHtml = (picture) => `<button class="mynotes-try-one has-film munch-ask" id="munch-ask" type="button">${picture}<span>What does this letter want?</span></button>`;
 
 /**
  * The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. Beside it, his key for their

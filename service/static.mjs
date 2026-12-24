@@ -15,7 +15,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4'
+  '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.films': 'application/octet-stream'
 };
 const TEXT = new Set(['.css', '.js', '.json', '.svg', '.txt', '.webmanifest']);
 
@@ -33,7 +33,7 @@ const NAME = '[A-Za-z0-9][A-Za-z0-9._-]*';
 const RULES = [
   [new RegExp(`^/site/fonts/${NAME}\\.woff2$`), YEAR],
   [new RegExp(`^/site/(?:css|js)/${NAME}\\.(?:css|js)$`), 0],
-  [new RegExp(`^/site/art/${NAME}\\.(?:png|jpg|webp|svg|ico|webmanifest|mp3|mp4)$`), DAY],
+  [new RegExp(`^/site/art/${NAME}\\.(?:png|jpg|webp|svg|ico|webmanifest|mp3|mp4|films)$`), DAY],
   [new RegExp(`^/src/${NAME}\\.js$`), 0],
   [/^\/fonts\/orange-kid\.woff2$/, YEAR],
   [/^\/reels\/[a-z0-9][a-z0-9-]{0,63}\/reel\.json$/, 0],

@@ -24,6 +24,9 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 - `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
   voice loads (a few seconds) while it already answers, and the log's `answering ... seconds
   after starting` line says how soon.
+  It is answered before anything else and sets nothing going: no count, no look at whether the owner
+  is to be told something or Claude's words are to be read again. So where the service is paid for only
+  while a request is open, asking for it is paid for as long as the answer takes and no longer.
 - A deploy wakes the new copy before the old one is told to stop (SIGTERM, then ten seconds on
   Cloud Run), and the old one goes on writing and recording until then. So the new copy leaves
   every reel the store says is being written, recorded or drawn to it, and picks up what it left
@@ -138,7 +141,8 @@ npm run deploy                      # or: npm run deploy -- --update-env-vars X=
 wrong:
 
 1. The checkout must be clean and exactly `origin/main`, and main's CI (`test`) must have
-   passed on that commit (it waits up to 20 minutes for CI still running). An unmerged or red
+   passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
+   GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
 2. It waits for any other build of the service to finish, so two deploys never overlap.
 3. It starts building the site's image ("The image, in two", below). While that builds it backs up
@@ -608,7 +612,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 stop. Never only set `PIXELREEL_TILL=0`, or switch off the front door, while anybody pays: Stripe goes on taking their money, and they have
 nowhere to stop it. Cancel every subscription in Stripe first.
 
-**To give somebody their money back**: in Stripe, refund the payment and cancel the subscription at once. Their plan ends with it.
+**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote (the first plan, or a move to a bigger one;
+their account and our emails name the sum), and cancel the subscription at once. Their plan ends with it.
 
 ### The owner's page
 

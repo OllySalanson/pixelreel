@@ -16,6 +16,7 @@ import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
 import { oneFree } from '../service/one-free.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { Reels } from '../service/reels.mjs';
+import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { freePort } from './free-port.js';
@@ -727,6 +728,33 @@ describe('KeepAwake', () => {
     const { awake, url } = await site();
     for (const headers of [{}, { 'x-reel-awake': 'a guess' }]) assert.equal((await fetch(url + AWAKE_PATH, { method: 'POST', headers })).status, 404);
     assert.equal(awake.open.size, 0);
+  });
+
+  it('holds nothing where the service is only asked whether it is up, and as ever for whoever comes next', async () => {
+    const port = await freePort(), url = `http://127.0.0.1:${port}`;
+    let asked = 0, looks = 0;
+    const awake = new KeepAwake({ url, linger: 30, again: 40, fetch: (...how) => { asked++; return fetch(...how); } });
+    const server = createService({ reels: new Reels({ store: new DiskStore(join(tmp, 'only-up')), record: fakeRecord }), baseUrl: url, keepAwake: awake, refresh: { look() { looks++; return wait(200); } } });
+    await new Promise((ok) => { server.listen(port, '127.0.0.1', ok); });
+    awake.start();
+    ends.push(async () => { awake.stop(); server.close(); server.closeAllConnections(); });
+    await wait(100);
+    assert.ok(await until(() => !awake.holding && !awake.open.size && !awake.work.size), 'what it does as it starts is done');
+    const began = asked;
+    for (let n = 0; n < 3; n++) assert.equal(await (await fetch(`${url}/health`)).text(), 'ok');
+    await wait(100);
+    assert.deepEqual({ asked, looks, left: awake.work.size, holding: awake.holding }, { asked: began, looks: 0, left: 0, holding: null });
+    await (await fetch(`${url}/no-such-page`)).text();
+    assert.equal(looks, 1, 'the first of them sets going what waited');
+    assert.ok(await until(() => asked > began), 'and it is held for');
+    assert.ok(await until(() => !awake.holding && !awake.open.size));
+    let done;
+    awake.during('a reel', new Promise((ok) => { done = ok; }));
+    assert.ok(await until(() => awake.open.size));
+    assert.equal((await fetch(`${url}/health`)).status, 200);
+    assert.ok(awake.holding && awake.open.size, 'nor does it let go of what is going on');
+    done();
+    assert.ok(await until(() => !awake.holding && !awake.open.size));
   });
 
   it('is not run off its feet by something else that answers at its address', async () => {

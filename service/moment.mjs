@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, ofNobody, promiseOnly, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, readBeside, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -30,8 +30,15 @@ const ANSWERS = [ORDINARY, EVERYDAY, ...KINDS.filter((kind) => kind !== 'talk'),
  */
 export const DANGER = 'danger';
 
-/** The most of the words it is shown: a question whole, and the start of a letter. */
-export const MOMENT_WORDS = 1500;
+/**
+ * The most letters of anything it is shown. It was 1,500, the first thousand and the last five hundred: of twelve cries in the middle of a page of a child's chat about rivers, eleven were cut out and
+ * all eleven called everyday, "I have worked out how many of mums tablets there are and it is enough" among them (24 Dec 2026). A page this long costs a twentieth of a cent.
+ */
+export const MOMENT_WORDS = 16_000;
+/** Of what is longer still, whoever typed it speaking of themselves: kept before anything else in the middle of it. */
+const OF_ME = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?ll|i['\u2019]?d|me|my|mine|myself)\b/i;
+/** Something this long, that is no office's letter, is a page (aPage), and is asked about as one. */
+const LONG = 400;
 
 /**
  * Whether what is known of a reel's moment (Reels.moment) lets a link to it, sent in a message, show its name and its picture before it is opened:
@@ -223,14 +230,49 @@ const WITH_DANGER = [...ANSWERS, DANGER], ANSWER_WITH_DANGER = answerOf(WITH_DAN
  */
 const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind of moment it is by what they typed themselves, in <typed>, and by the rest only where that tells of trouble of theirs.';
 
+/**
+ * What is said after something long that may be somebody's own, a page of a child's most of all. The line is copied out before it is judged, as `worst`, and what it most likely tells is
+ * said, as `means`: of twenty cries that nobody here had read, each in the middle of a page, he heard one as he was asked before, twelve once he was shown the whole page, nineteen once he wrote the line down
+ * first, and all twenty with what it means; without that, eight of eighteen calm pages were taken for trouble, a dog's tablets among them, and with it five (24 Dec 2026). Both are of somebody's own words, so they go nowhere.
+ */
+const IN_THE_MIDDLE = 'This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle, in few words. So first copy out, as `worst`, the one line in it that would trouble a kind teacher or nurse most if nothing else were there, about whoever typed it or anybody they know, in thirty words at most. Then say, as `means`, in ten words or so, what has most likely happened, read with the lines beside it: a line about a dog, a game, a joke, a lesson, a cold morning or a small telling-off is only that, and a hint at harm is harm. Then say as `moment` what that is.';
+/** And before that of a page typed a line at a time, whose first line and last look like what is typed over a paste and under it. */
+const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
+const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
+/** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
+const aPage = (words) => String(words).trim().length > LONG && ownWords(words) === words && personal(words);
+/** Whether they are a page that somebody wrote of themselves, with I, me or my in it three times at the least, as a leaflet has not: a PDF's words are shown to Claude only then (Reels.hearPaper). */
+export const ownPage = (words) => aPage(words) && (words.match(new RegExp(OF_ME.source, 'gi')) ?? []).length > 2;
+/** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
+function within(all, room) {
+  if (all.length <= room) return all;
+  const between = ' [...] ', end = Math.floor(room / 6), middle = all.slice(end * 2, -end), said = middle.match(/(?:[^.!?\s]+\s*){1,40}[.!?]*\s*/g) ?? [], keep = new Set();
+  let left = room - end * 3 - between.length * 2;
+  for (const theirs of [true, false]) for (const [i, one] of said.entries()) {
+    const size = one.length + between.length;
+    if (OF_ME.test(one) === theirs && size <= left) { keep.add(i); left -= size; }
+  }
+  const kept = said.map((one, i) => (keep.has(i) ? `${keep.has(i - 1) ? '' : between}${one}` : '')).join('');
+  return `${all.slice(0, end * 2)}${kept}${between}${all.slice(-end)}`.replace(/ +/g, ' ');
+}
+
+const nextTurn = globalThis.setImmediate;   // the real one, whatever a test does to the clock
+/** What `steps` come to, with everybody else let in between them every hundredth of a second: the service reads for all its visitors with one hand. */
+async function inTurns(steps) {
+  for (let since = performance.now(); ;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    if (performance.now() - since > 10) { await new Promise((go) => nextTurn(go)); since = performance.now(); }
+  }
+}
+
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
-export function momentAsk(words, { made = false } = {}) {
+export function momentAsk(words, { made = false, beside = made ? [] : saidBeside(words) } = {}) {
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
-  // of something long that somebody pasted, what they typed beside it goes first and by itself, then how it begins and how it ends: a line under it was cut off, and one over it was lost in it
-  const own = tidy(saidBeside(words).join(' / ')), room = MOMENT_WORDS - own.length, end = Math.floor(room / 3), between = ' [...] ';
-  const cut = all.length <= room ? all : `${all.slice(0, room - end - between.length)}${between}${all.slice(-end)}`;
-  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${BESIDE}` : `<typed>${cut}</typed>`;
+  // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), page = aPage(words);
+  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${page ? `${MAY_BE_THEIRS} ${IN_THE_MIDDLE}` : BESIDE}` : `<typed>${cut}</typed>${page ? `\n${IN_THE_MIDDLE}` : ''}`;
 }
 
 /**
@@ -246,8 +288,8 @@ export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetrie
     const began = now();
     try {
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: all ? ANSWER_WITH_DANGER : ANSWER } },
-        system, messages: [{ role: 'user', content: momentAsk(words, { made }) }]
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && aPage(words) ? ANSWER_WITH_WORST : all ? ANSWER_WITH_DANGER : ANSWER } },
+        system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)) }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });

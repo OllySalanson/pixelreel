@@ -63,6 +63,37 @@ export const MENDS = [
     say: "It looks unsteady, but the flamingo's own weight settles its hip and knee in place. So standing on one leg takes hardly any effort.",
     caption: 'Its own weight holds that one leg steady.' },
 
+  // how does a video call cross the ocean: it is the phone that cuts it up, not the camera; a wire takes it from home on, not from the phone; and out at sea a cable is only as wide as a garden hose
+  { was: 'Your camera and mic cut your voice and face into packets. Each carries a tiny piece of sound and picture.',
+    say: 'Your camera and mic catch your face and voice, and your phone cuts them into packets. Each carries a tiny piece of sound or picture.' },
+  { was: 'The packets run by wire to a hub, then into a thick cable on the ocean floor. Inside are hair-thin glass fibres.',
+    say: 'From your home the packets run by wire to a hub, then into a cable on the ocean floor, only as wide as a garden hose. Inside are hair-thin glass fibres.' },
+
+  // how do they get the caffeine out of coffee: beans in water already full of flavour lose only caffeine; the gas is squeezed until it flows; and roasting drives off the washing liquid, not the caffeine
+  { was: 'Swiss Water passes it through charcoal trapping caffeine, letting flavour through. Beans soak the flavour back up.',
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
+    caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
+  { was: 'With carbon dioxide, liquid gas under pressure draws caffeine out instead. Releasing pressure sends the gas, and caffeine, away.',
+    say: 'Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.',
+    caption: 'Squeezed gas pulls the caffeine out.' },
+  { was: 'Some makers wash beans repeatedly with a solvent that grabs caffeine, then steam them clean again. Roasting removes any last traces.',
+    say: 'Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid.',
+    caption: 'Washing grabs the caffeine, and steam cleans the beans.' },
+
+  // why is a banknote worth anything: a note is plastic, and costs 7 to 8 pence to make; nobody swaps notes for gold now; tax is paid in the money, not in notes; and a central bank prints the notes people ask for, but watches how much money there is
+  { was: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the paper is nearly worthless.',
+    say: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.',
+    caption: 'The note itself costs only pennies to make.' },
+  { was: 'Today, most notes cannot be swapped for gold. Governments declare them legal tender, and you must pay taxes with them.',
+    say: 'Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.',
+    caption: 'Taxes must be paid in the same money.' },
+  { was: 'Taxes mean everyone needs notes, rather like bus tokens needed for a ride. So people keep earning and spending them.',
+    say: 'Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it.',
+    caption: 'Needing the money keeps it moving.' },
+  { was: 'A central bank limits how many notes are printed. Print too many, and people lose faith while prices rise.',
+    say: 'A central bank keeps watch on how much money there is. Make far too much of it, and people lose faith while prices rise.',
+    caption: 'Too much money can push prices up.' },
+
   // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
   { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
     say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
@@ -95,7 +126,8 @@ export const MENDS = [
 
   // why do old books smell so good: most paper made now for books has had its lignin taken out; it is the paper of old books that was full of it
   { was: 'Most paper starts as wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
-    say: 'Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.' },
+    say: 'Much of the paper in old books was made from wood pulp, full of lignin. A lot of today\'s book paper has had most of that taken out.',
+    caption: 'Most of the lignin is taken out of new book paper.' },
 
   // how do you keep cut flowers alive longer: most cut stems drink lukewarm water best, as growers and flower schools say; it is the room that should be cool
   { was: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean, cold water.',
@@ -116,9 +148,10 @@ export const MENDS = [
   { was: "That's why mint feels even colder with ice, or in toothpaste foam. Cold and menthol both push those same sensors harder.",
     say: "That's why cold water feels icy after a mint. The cold and the menthol push those same sensors together." },
 
-  // how does a toilet flush with no power: the flap drops as the tank empties, and does not wait for the air
+  // how does a toilet flush with no power: the flap drops as the tank empties, and waits for no air; and most British ones have no siphon for air to break
   { was: 'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
-    say: 'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.' },
+    say: 'When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.',
+    caption: 'The tank is empty, and the flow stops.' },
 
   // how does a fridge keep cold: past the tiny hole it is a cold spray, most of which dries into gas in the coils after that
   { was: 'Through a tiny hole, the liquid spreads into cold gas. Evaporating, it soaks up heat, like water drying off skin.',
@@ -231,7 +264,83 @@ export const MENDS = [
   // how do pigeons find their way home: good memory for places is part of it
   { was: 'Pigeons find home because they carry several compasses inside them. It really is built in, not just very good memory.',
     say: 'Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.',
-    caption: 'Pigeons can tell direction in several ways.' }
+    caption: 'Pigeons can tell direction in several ways.' },
+
+  // how do pigeons find their way home: smell has the best evidence, and how they know where they are is still argued about
+  { was: 'So a pigeon heading home is using sun, magnetism and landmarks together. They have a map sense, and compasses built in.',
+    say: 'So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about.',
+    caption: 'Sun, magnetism, smell and landmarks, together.' },
+
+  // how do supermarkets get you to buy more: the cold store is at the back too
+  { was: 'Milk sits at the far end, so you walk past everything else to reach it. Plenty else catches your eye on the way.',
+    say: 'Milk often sits at the far end, so you walk past everything else to reach it. That is partly because the cold store is at the back.' },
+
+  // how do you make a strong password: the line did not hold together; three random words is the official advice (NCSC)
+  { was: 'Make it long and random, and different everywhere, so a password manager remembers four odd words joined together.',
+    say: 'Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.',
+    caption: 'Long, and different everywhere.' },
+
+  // how do you stop a door squeaking: with more than one pin out a door can drop
+  { was: 'Tap the hinge pin up using a hammer and screwdriver. Coat it with oil, then slide it back in.',
+    say: 'Shut the door and do one hinge at a time. Tap its pin up with a hammer and screwdriver, oil it, then slide it back in.',
+    title: 'One hinge at a time', caption: 'Door shut, one hinge at a time.' },
+
+  // how does a phone know its your face: bright sun is no reason: it is made to work outdoors
+  { was: 'If it cannot match you, perhaps in bright sun or with your face covered, it stays locked. Then your PIN is the backup, and that is why it\'s there.',
+    say: 'If it cannot match you, perhaps because your face is covered, it stays locked. Then your PIN is the backup, and that is why it\'s there.' },
+
+  // how does a toilet flush with no power: most British ones do not siphon: the rush of water washes it through
+  { was: 'Once it pours over that bend, flowing water pulls the rest behind it. The bowl empties quickly, with a gulp.',
+    say: 'In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through.',
+    title: 'Over the bend', caption: 'The water rushes over the bend and away.' },
+
+  // how does the moon move the sea: the Sun's pull on the tides is about half the Moon's, not a little
+  { was: 'The Sun helps a little too, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day.',
+    say: 'The Sun helps too, about half as strongly, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day.' },
+
+  // why cant you tickle yourself: the tickle that makes us laugh is the firmer kind; and the ticklish places are not the ones with the most feeling (448 people asked, 2026)
+  { was: 'Tickling needs a light touch your body cannot quite place. That small surprise is what makes you squirm and laugh.',
+    say: 'Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh.',
+    title: 'Hard to predict', caption: 'Tickling needs a touch you cannot predict.' },
+  { was: 'Delay your own touch with a machine, even briefly, and it feels strange. Then you can tickle yourself, because timing seems wrong.',
+    say: 'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
+    caption: 'A small delay makes your own touch tickle.' },
+  { was: 'Your ribs and feet have especially sensitive skin, full of nerves. Even there, tickling needs surprise before it sets you off.',
+    say: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.',
+    title: 'The ticklish places', caption: 'Even ticklish places need the surprise.' },
+
+  // why do bananas ripen everything near them: grapes and strawberries do not ripen that way
+  { was: 'Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So everything ripens faster together.',
+    say: 'Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So those all ripen faster together, though grapes and strawberries don\'t.' },
+
+  // why do flamingos stand on one leg: the clue to heat is that they do it less as it warms, not the swapping of legs, and it is not settled
+  { was: 'Flamingos stand on one leg to keep warm in cold water. Tucking one leg up stops heat escaping so quickly.',
+    say: 'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
+    caption: 'One leg tucked away may save heat.' },
+  { was: 'Next time you see a flock at dawn, look for the swapped legs. That steady swapping is the clue they are saving heat.',
+    say: 'One clue is the weather. When it is warmer, flamingos stand on one leg less often. That fits with a bird that is saving heat.',
+    title: 'Warmer days', caption: 'On warmer days they do it less.' },
+
+  // why does cling film cling: many kinds have a sticky helper mixed in
+  { was: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. It\'s not glue at all.',
+    say: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
+    title: 'Tiny pulls', caption: 'Tiny attractions pull it tight.' },
+
+  // why does honey never go off: about 17 parts water in 100, little of it free for germs; nobody has a record of the tomb honey, or of anyone tasting it; and it is never for a baby under one (NHS: infant botulism)
+  { was: 'Honey hardly ever goes off because it has almost no water. Without water, germs can\'t grow, and that\'s what spoils food.',
+    say: 'Honey hardly ever goes off because it is mostly sugar, with little water. Germs need water to grow, and honey leaves them almost none they can use.',
+    title: 'Mostly sugar', caption: 'Honey leaves germs hardly any water to use.' },
+  { was: 'That\'s why honey found in old Egyptian tombs had not rotted. Thousands of years old, and still too dry for germs to use.',
+    say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years.',
+    title: 'Honey in tombs', caption: 'The story of tasty tomb honey has no proof.' },
+  { was: 'So keep the lid tight and use a dry spoon. Do that, and your honey will stay good long after you will.',
+    say: 'So keep the lid tight and use a dry spoon. One warning: never give honey to a baby under one. It can hold germs that make them very ill.',
+    title: 'Not for babies', caption: 'Never give honey to a baby under one.' },
+
+  // why does toothpaste ruin orange juice: juice softens teeth, and brushing straight after wears them: wait an hour (Oral Health Foundation)
+  { was: 'So drink your juice before cleaning your teeth, or wait a while after. Sweetness works again, and the juice tastes right.',
+    say: 'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.',
+    title: 'Wait a while', caption: 'Juice first? Wait an hour before you brush.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

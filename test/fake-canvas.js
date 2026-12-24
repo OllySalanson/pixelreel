@@ -1,5 +1,9 @@
 // A pretend 2D canvas context for the tests: it records what is drawn instead of drawing.
-// Text is measured as half its font size per character, which is near enough for layout.
+// Text is measured as half its font size per character, which is near enough for layout, and is where its top is, however it was stood there.
+import { LETTER_FOOT } from '../src/kit.js';
+
+/** Where the top of what `g` writes at `y` is. */
+export const topOf = (g, y) => (g.textBaseline === 'alphabetic' ? Math.round((y - parseFloat(g.font) * LETTER_FOOT) * 1000) / 1000 : y);
 
 export function fakeContext() {
   const g = {
@@ -8,7 +12,7 @@ export function fakeContext() {
     rects: [], texts: [], clips: [], depth: 0, transforms: [],
     fillRect(x, y, w, h) { this.rects.push({ x, y, w, h, c: this.fillStyle }); },
     strokeRect() {},
-    fillText(str, x, y) { this.texts.push({ str: String(str), x, y, c: this.fillStyle, font: this.font }); },
+    fillText(str, x, y) { this.texts.push({ str: String(str), x, y: topOf(this, y), c: this.fillStyle, font: this.font }); },
     measureText(str) { return { width: String(str).length * (parseFloat(this.font) / 2) }; },
     save() { this.depth++; },
     restore() { this.depth--; },
