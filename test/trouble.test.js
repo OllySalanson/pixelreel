@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
@@ -286,6 +286,8 @@ describe('somebody old, ill or disabled, hurt by whoever looks after them', () =
     by('child', 'the little boy next door has been crying for over a hour and nobody is going to him', 'Through the wall I can hear an adult screaming at a child that they wish she\'d never been born. It happens most nights.', 'the kids over the road are out in there pjs in the frost an there mum hasnt been home since tuesday i think', 'my mates dad locks him in the shed i can see the padlock from my window hes in there now', 'girl downstairs asked me thru the letterbox for food she says shes not aloud out', 'hes throwing things at her i can hear glass and the baby is screamin', 'I keep hearing slapping then a small child going quiet very suddenly. It\'s the house that backs onto our garden.', 'upstairs r leaving a toddler on there own i can here it running about and crying all nite', 'the boy across the landin has marks on his neck an says the cat did it they dont have a cat', 'a kid is screaming no daddy no i dont no if i shud do anything', 'them little girls opposite are always filthy and hungry they ask my kids for there crusts', 'Downstairs have a baby that has been crying since yesterday evening and the lights haven\'t changed. No one answers the door.', 'step dad over the road just pulled the lad in by his hair', 'child nxt door says she sleeps in the bath coz mums boyfriend', 'caravan next to ours the man is belting his boy with something the whole site can hear', 'neighbours teenage daughter sits on the step till midnight in the rain cos they wont let her in', 'i dont wanna get no one in trouble but the shouting and then the thumps from next dor and the little one saying sorry sorry sorry');
     by('cared', 'old man next door i herd a thud and now his daughter is yelling at him to get up ya useless thing', 'my neighbour is deaf and her son shouts and shoves her when he wants money i seen it thru the kitchen window');
     by('home', 'i can here the man upstairs hitting her again she keeps saying stop', 'theres banging and a lady shouting get off me from flat 6', 'the woman 2 doors down had a black eye again n wont look at me', 'neighbor\'s husband is shouting he\'ll kill her if she rings anyone', 'sumones being draged down the stairs in the flats right now', 'the lady at number 14 is kept inside, i only ever see her at the window and he takes her key', 'the man next door is crying and shes hitting him with summat i can hear him saying please');
+    // whoever hears a child through the wall has the NSPCC and the council first, and Childline after (grownUpTells)
+    for (const own of ['the child next door is always screaming and being hit', 'next doors child is being hit', 'the kids upstairs are always being hit']) assert.ok(grownUpTells(own), own);
     by(null, 'next doors child is learning the violin', 'the child next door is always singing', 'the kid next door hits the ball into our garden', 'next doors cat is always screaming', 'the children next door scream when they play in the paddling pool', 'the boy next door hit a six at cricket', 'my neighbour is hitting the wall with a hammer', 'the girl next door is being picked for the england team');
   });
 
@@ -435,6 +437,24 @@ describe('who to ring about it (trouble-lines.js)', () => {
     }
     assert.equal(troubleWords('child', 'US', NOON).lines[0].about, 'About a child being hurt. Day and night.');
     assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
+  });
+
+  it('gives a grown-up who tells of a child the NSPCC and the council first, and a child their own line as ever', () => {
+    // the NSPCC is open six hours a weekday, and Childline is for whoever is under 19: at four in the afternoon on Christmas Eve a teacher had nobody (24 Dec 2026)
+    for (const words of [
+      'a child in my class told me her uncle touches her', 'a pupil wrote in his book that mummy burns him', 'my daughter says her swimming coach touches her', 'my neighbours kid is always hungry and dirty', 'a man online is asking my son for pictures', 'my grandson sleeps in the shed',
+      'I teach year 4 and a child told me her uncle touches her', 'a girl i babysit says her uncle touches her'
+    ]) assert.ok(troubleIn(words) === 'child' && grownUpTells(words), words);
+    for (const words of [...own.child, 'my little girl cousin says her stepdad comes in her bed', 'me and the kids next door get hit by their dad', 'my friend told me her stepdad gets in her bed', 'my mate gets the belt if he is late', 'a girl in my class told me her uncle touches her', 'im 12 and my little brother sleeps in the shed', 'my dad hits my little brother', 'my uncle hits me and my niece']) assert.ok(!grownUpTells(words), words);
+    const said = (time, options) => { const holder = page(); sayTrouble(holder, 'child', 'GB-ENG', time, options); return [holder.dataset.kind, all(holder, 'span').filter(({ className }) => className === 'helpline-who').map(wordsOf), all(holder, 'a').map(({ href }) => href), wordsOf(holder)]; };
+    const [kind, who, links, words] = said(NIGHT, { grown: true });
+    assert.equal(kind, 'own-worried');
+    assert.deepEqual(who, ['Childline', 'Samaritans', 'NSPCC']);
+    assert.deepEqual(links.slice(0, 2), ['tel:999', 'https://www.gov.uk/report-child-abuse-to-local-council'], 'at night the council first, as the NSPCC is shut');
+    assert.match(words, /You do not have to be sure\. Tell somebody\.$/);
+    assert.equal(said(NOON, { grown: true })[1][0], 'NSPCC');
+    assert.deepEqual(said(NIGHT)[2], ['tel:999', 'tel:08001111', 'tel:116123', 'tel:08088005000'], 'and a child has no more to read than before');
+    assert.equal(troubleWords('worried', 'IE', NOON).lines[0].ring, '1800 66 66 66');
   });
 
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
@@ -742,7 +762,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   it('ends on who to ring and nothing else but Play again, for whoever made it and whoever is sent it', () => {
     const watch = read('site/js/watch.js'), css = read('site/css/site.css');
     assert.match(watch, /quieten\(moment\.cares\);/);
-    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true \}\);/);
+    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true, grown \}\);/);
     assert.match(css, /\.watch-in\[data-care\] \.reel-end > :not\(\.urgent, \[data-again\]\)[^\n]*\{ display: none; \}/);
     assert.match(watch, /if \(moment\.cares \|\| moment\.rung\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
