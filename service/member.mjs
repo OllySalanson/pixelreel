@@ -140,7 +140,7 @@ function wallHtml(plans) {
 }
 
 /**
- * The plans page's own part (`door`, Door.page): one list of what they have now and the plans on sale, each line its own key, how many reels that is
+ * The plans page's own part (`door`, Door.page): for somebody signed out, the free ones first, on their own, as the way in; then one list of what they have now and the plans on sale, each line its own key, how many reels that is
  * beside it, and the step before paying. Each plan is drawn at its first price (Till.page), with its price in every country it is sold in
  * (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right before the page is first drawn: in Ohio £1 became $2
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
@@ -153,8 +153,9 @@ export function plansHtml({ free, till }, { escape }) {
       <p class="account-says" id="plans-says" role="status"></p>
       <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
       <div>
+      <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a></div>
+      <h2 class="plans-more for-out" id="plans-more">Want more?</h2>
       <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="plan for-out">${line({ reels: free.most, called: 'films', period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
         <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
