@@ -733,7 +733,8 @@ describe('the till, as a visitor pays at it', () => {
     now += 15.5 * DAY;
     const { status, today, at, card } = await jo.sum();
     assert.deepEqual([status, today, card], [200, '£3.50', '4242']);
-    assert.ok(!JSON.stringify((await db.get(`accounts/${jo.id}`)).data).includes('4242'), 'and the card\'s numbers are kept nowhere');
+    // by themselves: a random id among the rest had the same four in it by chance, and failed this (24 Dec 2026)
+    assert.doesNotMatch(JSON.stringify((await db.get(`accounts/${jo.id}`)).data), /\b4242\b/, 'and the card\'s numbers are kept nowhere');
     for (const not of [{}, { sure: 'yes' }, { at }]) assert.deepEqual(await jo.big(not), { status: 409, error: TILL_SAYS.sure });
     assert.equal((await jo.big({ sure: true })).error, TILL_SAYS.old, 'nor for a sum nobody was shown');
     assert.equal(stripe.charges.length, 1, 'nothing taken before the tick');
