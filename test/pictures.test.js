@@ -22,6 +22,9 @@ const examples = {
   compare: { type: 'compare', heading: 'WHICH?', bad: { icon: 'document', label: 'A long letter' }, good: { icon: 'computer', label: 'A pixel reel' } },
   table: { type: 'table', heading: 'SUNDAY BUSES', columns: ['Stop', '1st bus', '2nd bus'], rows: [['High Street', '9:05', '9:35'], ['Library', '9:12', '9:42'], ['Station', '9:20', '9:50']] },
   stage: { type: 'stage', place: 'street', things: [{ id: 'home', is: 'house', spot: 'left', label: 'Your home' }, { id: 'bank', is: 'bank', spot: 'right' }, { id: 'reelie', is: 'reelie', spot: 'far-left' }], moves: [{ do: 'send', what: 'letter', from: 'bank', to: 'home', cue: 'a letter' }, { do: 'pile', on: 'bank', count: 3 }] },
+  ways: { type: 'ways', ways: [{ go: 'bounce', label: 'At home' }, { go: 'zigzag', label: 'On the train', on: 'train' }], count: true },
+  waves: { type: 'waves', heading: 'TWO NOTES', waves: [14, 16] },
+  squeeze: { type: 'squeeze', label: 'Two lanes into one', hot: true },
   sprite: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] }
 };
 
@@ -58,7 +61,7 @@ describe('ready-made pictures', () => {
 
   it('says exactly what is wrong with a picture', () => {
     assert.deepEqual(pictureProblems(null), ["picture must be an object such as { type: 'title', text: 'Hello' }"]);
-    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, sprite, stage$/);
+    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, sprite, stage$/);
     assert.deepEqual(pictureProblems({ type: 'list', itmes: ['a'] }), [
       'picture: a list picture takes items, heading, numbered, every, start, not itmes',
       'picture.items is needed for a list picture'
