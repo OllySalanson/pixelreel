@@ -1846,6 +1846,7 @@ describe('putting right a word the microphone heard wrong', () => {
       startNotes('r1').ready();
       await run(made);
     } finally {
+      made.fire('mynotes-box', 'pointerdown');   // whatever still listens stops, and nothing of it waits for a page that has gone
       for (const [name, had] of was) {
         if (had) Object.defineProperty(globalThis, name, had);
         else delete globalThis[name];
