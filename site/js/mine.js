@@ -251,8 +251,8 @@ export async function deleteMine(storage, reel, { ask = fetch, told = () => {} }
     return 'unreached';
   }
   if (status !== 200 && status !== 404) return 'failed';
-  forgetMine(storage, reel.id);
   if (answer) told(answer);
+  forgetMine(storage, reel.id);
   return status === 200 ? 'deleted' : 'gone';
 }
 

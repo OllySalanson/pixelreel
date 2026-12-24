@@ -1716,6 +1716,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       .then((now) => { if (now?.paused && !busy) offerReady(now.error || PAUSED_SAYS, { paused: true, still: true, ready: now.ready }); })
       .catch(() => { /* not reached: Make it says why, if it is pressed */ });
   }
+  const wasStopped = trying ? stoppedSays(tab) : '';
+  if (wasStopped) says.textContent = wasStopped;
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
   // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.
   const back = trying ? cameBack(storage) : [];
@@ -1725,8 +1727,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
     offerReady(LINK_SAYS, { open: true });
   }
-  const wasStopped = trying ? stoppedSays(tab) : '';
-  if (wasStopped) says.textContent = wasStopped;
   /** Shows the tick-box to ask more about the reel just watched (moreAbout), named, or takes it away, keeping it ticked while it is the same reel. */
   function offerMore() {
     if (!moreSet) return;
