@@ -66,8 +66,11 @@ export function whenWords(at, now = Date.now()) {
   return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
 }
 
-/** How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): the rest are put by, each month's in a tin. */
-export const SHELF = 13, SHELF_ALL = 25;
+/**
+ * How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): one large and
+ * ten small, whole rows at two across and at five. The rest are put by, each month's in a tin.
+ */
+export const SHELF = 11, SHELF_ALL = 25;
 
 const monthOf = (reel) => { const day = new Date(cameOf(reel)); return `${day.getFullYear()}-${day.getMonth() + 1}`; };
 
