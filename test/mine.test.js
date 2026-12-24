@@ -222,13 +222,13 @@ describe('Your reels', () => {
       startMine();
       await settle();
       const tins = page.elements.get('mine-tins');
-      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [13, 27], 'every one is listed, the newest out and the rest put by');
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [SHELF, 40 - SHELF], 'every one is listed, the newest out and the rest put by');
       assert.deepEqual(asked, [40, 39, 38, 37, 36, 35].map(id), 'and the first few asked about');
       page.near = () => true;
       page.scrolled();
       await settle();
       assert.deepEqual([asked.length, new Set(asked).size], [40, 40], 'each once, as it is come to');
-      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [13, 26]);
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [SHELF, 39 - SHELF]);
       assert.ok(!page.shown(tins).includes('Reel 20'), 'and one the service says has gone comes off the list then');
     } finally {
       page.put();
