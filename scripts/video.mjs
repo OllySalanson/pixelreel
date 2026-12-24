@@ -31,11 +31,21 @@ const LOUDNESS = 'I=-16:TP=-1.5:LRA=11';
 export const NAME_MS = 2000;
 export { frameLayout, MADE_WITH } from '../site/js/ending.js';
 
-/** The lines of `text` that fit `maxW` with the context's current font. */
+/** The lines of `text` that fit `maxW` with the context's current font. A word longer than a line, as an address to write to, is broken where it must be: its end was off the side of the video (24 Dec 2026). */
 function wrapLines(g, text, maxW) {
   const lines = [];
   let line = '';
-  for (const word of text.split(/\s+/).filter(Boolean)) {
+  for (let word of text.split(/\s+/).filter(Boolean)) {
+    if (g.measureText(word).width > maxW) {
+      if (line) lines.push(line);
+      line = '';
+      while (g.measureText(word).width > maxW) {
+        let n = word.length - 1;
+        while (n > 1 && g.measureText(word.slice(0, n)).width > maxW) n--;
+        lines.push(word.slice(0, n));
+        word = word.slice(n);
+      }
+    }
     const longer = line ? `${line} ${word}` : word;
     if (line && g.measureText(longer).width > maxW) { lines.push(line); line = word; } else line = longer;
   }
@@ -44,7 +54,7 @@ function wrapLines(g, text, maxW) {
 }
 
 /** The caption band: the scene's number and title, a dot for each scene, and its caption (typed so far). */
-function drawCaption(g, layout, scenes, index, shown) {
+export function drawCaption(g, layout, scenes, index, shown) {
   const { width, height, picture, band, pad } = layout, k = width / 1280;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = COLOURS.edge;
@@ -53,11 +63,17 @@ function drawCaption(g, layout, scenes, index, shown) {
   g.fillRect(0, picture + Math.max(2, Math.round(6 * k)), width, band);
   g.textBaseline = 'top';
   g.textAlign = 'left';
-  const titleSize = Math.round(64 * k), titleY = picture + Math.round(24 * k);
-  g.font = `${titleSize}px ${PICTURE_FONT}`;
+  const dot = Math.round(22 * k), gap = Math.round(8 * k), titleY = picture + Math.round(24 * k);
+  // a long title is smaller, and then on more lines, so that it is never under the dots, nor off the side
+  const title = `${index + 1}. ${scenes[index].title}`, room = width - 2 * pad - scenes.length * (dot + gap);
+  let titleSize = Math.round(64 * k), heading;
+  for (; ; titleSize -= 2) {
+    g.font = `${titleSize}px ${PICTURE_FONT}`;
+    heading = wrapLines(g, title, room);
+    if (heading.length === 1 || titleSize <= 44 * k) break;
+  }
   g.fillStyle = COLOURS.title;
-  g.fillText(`${index + 1}. ${scenes[index].title}`, pad, titleY);
-  const dot = Math.round(22 * k), gap = Math.round(8 * k);
+  heading.forEach((line, i) => g.fillText(line, pad, titleY + i * titleSize));
   scenes.forEach((_, i) => {
     const x = width - pad - (scenes.length - i) * (dot + gap) + gap;
     g.fillStyle = COLOURS.edge;
@@ -66,7 +82,7 @@ function drawCaption(g, layout, scenes, index, shown) {
     g.fillRect(x + Math.round(3 * k), titleY + Math.round(17 * k), dot - Math.round(6 * k), dot - Math.round(6 * k));
   });
   // the caption in full decides the size and the line breaks, so typing never reflows it
-  const caption = scenes[index].caption, top = titleY + titleSize + Math.round(16 * k);
+  const caption = scenes[index].caption, top = titleY + heading.length * titleSize + Math.round(16 * k);
   let size = Math.round(44 * k), lines;
   for (; ; size -= 2) {
     g.font = `bold ${size}px ${CAPTION_FONT}`;

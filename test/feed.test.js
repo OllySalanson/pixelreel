@@ -73,6 +73,9 @@ describe('what comes out of Reelie, fed a letter', () => {
   it('gives way to the reel\'s own page where something else must be said first', () => {
     for (const play of [{ state: 'failed' }, { state: 'gone' }, { help: {} }, { cannot: 'x' }, { instead: 'x' }, { moment: 'debt' }]) assert.equal(ownPageFirst(play), true, JSON.stringify(play));
     for (const play of [null, { state: 'writing' }, { state: 'ready', moment: 'ordinary' }]) assert.equal(ownPageFirst(play), false, JSON.stringify(play));
+    const of = (...says) => ({ state: 'ready', reel: { title: 'Your letter', scenes: says.map((say) => ({ say })) } });
+    assert.equal(ownPageFirst(of('Your house has a gas leak.', 'Open the windows and ring the gas emergency line now.')), true, 'a danger now, though Claude has not said so yet');
+    assert.equal(ownPageFirst(of('Your gas bill is sixty pounds.', 'If you smell gas, ring the number on it.')), false, 'an ordinary bill is his to eat');
   });
 
   it('shows each scene that can be drawn, and what it says', () => {
