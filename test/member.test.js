@@ -790,7 +790,7 @@ describe('the page of plans', () => {
     ]) await open(now, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden], [cards, said, theirs]);
+      assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden, $('plans-any').hidden], [cards, said, theirs, theirs], 'that they may stop any time is said on their account, to somebody who pays');
     });
   });
 

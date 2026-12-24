@@ -61,7 +61,7 @@ export function youHtml(door, { reelie }) {
     <div id="you-cards">
       <ul class="you-list" role="list"${till ? ' id="till"' : ''}>${line({
     more: ' class="you-top"', id: 'you-band-title', told: till ? TOLD : '', title: `${till ? `<span id="you-stands" hidden>${LATE_SAYS}</span>` : ''}${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}`,
-    says: `<p id="you-when" data-left-more></p>${till ? '<p id="you-plan" hidden></p><p class="you-offer"><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p><p class="account-says" id="till-says" role="status"></p>' : ''}`,
+    says: `<p id="you-when" data-left-more></p>${till ? '<p id="you-plan" hidden></p><p class="you-offer"><span class="whole" data-plan-more></span></p><p class="account-says" id="till-says" role="status"></p>' : ''}`,
     end: till ? `<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a>${key('till-keep', 'Start paying again', TOLD, ' hidden')}<a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>${key('till-stop', 'Stop paying', TOLD, ' hidden')}` : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`
   })}${till && counts ? `
@@ -81,8 +81,7 @@ export function youHtml(door, { reelie }) {
             ${tick('mail-news', 'New things')}
           </div>
           <div id="you-unchecked" hidden>
-            <p>We only email an address we have checked.</p>
-            <button class="btn btn-gold btn-small" type="button" id="you-check">Check mine</button>
+            <button class="btn btn-gold btn-small" type="button" id="you-check">Check my address</button>
           </div>
           <p class="account-says" id="mail-says" role="status"></p>
         </li>${line({
@@ -118,7 +117,7 @@ export function plansHtml({ free, till }, { escape }) {
       <p class="account-says" id="plans-says" role="status"></p>
       <div>
       <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a></div>
-      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p>Stop any time.</p></div>
+      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p id="plans-any">Stop any time.</p></div>
       <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
         <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>
