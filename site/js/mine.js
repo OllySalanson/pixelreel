@@ -341,8 +341,8 @@ function drawPicture(poster, id, plays) {
       px.sky('#0b1220', '#24476b');
       px.stars(3);
       px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
-      const sign = !play ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
-        : play.state === 'ready' ? (hushed ? null : CANNOT_PLAY.sign) : MAKING.includes(play.state) ? waitingFor(play).sign : null;
+      const sign = !play || (hushed && play.state === 'ready') ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
+        : play.state === 'ready' ? CANNOT_PLAY.sign : MAKING.includes(play.state) ? waitingFor(play).sign : null;
       if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed', 'ready'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
       return;
     }
