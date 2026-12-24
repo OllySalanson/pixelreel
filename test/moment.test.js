@@ -107,6 +107,9 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     assert.equal(filmTrouble('This is from the hospital. You took an overdose on Sunday, and they want to see how you are.'), 'die');
     assert.equal(filmTrouble('Your divorce has started. Martin has two weeks to answer. If you ever feel unsafe, ring the National Domestic Abuse Helpline on 0808 2000 247.'), null);
     assert.equal(filmTrouble('Your scan is on Tuesday. You should tell them if you are or might be pregnant.'), null);
+    // a midwife's booking letter, by the site's own writer: "pregnant" and "10.40am" in one breath was a child of ten who is
+    assert.equal(filmTrouble('You are pregnant, and your first visit is at 10.40am.'), null);
+    assert.equal(filmTrouble('You think you might be pregnant, and you are only 14.'), 'child');
   });
 
   it('hears what the film of a letter says outright of whoever is watching, as Claude calls some of the worst letters only a worry', () => {

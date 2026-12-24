@@ -45,7 +45,7 @@ const MIGHT = has('if|unless|whether|in case|anyone who|people who');
  */
 const INNOCENT = [
   [/\bdue date\b/gi, /\b(?:baby|babies|pregnan\w*|midwife|scan|born|would)\b/i],   // of a bill
-  [/\bnobody knows for (?:certain|sure)\b/gi],
+  [/\bnobody knows for (?:certain|sure)\b/gi], [/\b(?:at )?\d{1,2}[.:]\d{2} ?(?:am|pm)\b/gi],   // "pregnant, and your first visit is at 10.40am" was a girl pregnant at ten
   [/\bpregnant(?=,? (?:please )?(?:tell|ask|ring|let) (?:us|them|the (?:surgery|clinic|hospital|nurse|staff|doctor|dentist|team)|your (?:doctor|surgery|nurse|dentist|GP|pharmacist))\b)/gi], [/\btell (?:us|them|the staff) if you (?:are|might be|could be|are or might be) pregnant\b/gi],
   [/\b(?:no child will be|injured or|water,|nothing is|none is|no number is|nobody is) left out\b|\bleft out in the (?:rain|sun)\b/gi],
   [/\bspreading\b/gi, /\b(?:rumou?rs?|lies|photos?|pictures?|videos?|messages?|online|school|about (?:you|him|her|them))\b/i],   // ripples, a cold, a debt
