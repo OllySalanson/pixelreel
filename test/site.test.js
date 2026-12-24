@@ -3417,7 +3417,7 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n:root\[data-mine\] \.mine\[hidden\] \{ display: block; \}\n:root\[data-mine\] \.mine-none \{ display: none; \}\n:root\[data-mine\] \.mine \.mine-list:empty \{ min-height: 100svh; \}\n/);
     // and what is under it is out of sight until it is drawn, so it is not seen to move up into its place either; only on Your
     // reels, not the home page's few under the box, whose foot is far below
-    assert.match(css, /\n:root\[data-mine\] \.mine \.mine-list:empty ~ \.btn, :root\[data-mine\]:has\(\.mine \.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
+    assert.match(css, /\n:root\[data-mine\] \.mine \.mine-list:empty ~ \.btn \{ visibility: hidden; \}\n:root\[data-mine\]:has\(\.mine \.mine-list:empty\) \.foot \{ visibility: hidden; \}\n/);
     // and where the list turns out to have none, the mark goes, so No reels yet is shown after all
     assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;\n[^\n]*\n[^\n]*\n {4}if \(block\.hidden\) delete document\.documentElement\.dataset\.mine;\n {4}const none = document\.getElementById\('mine-none'\);\n {4}if \(none\) none\.hidden = !block\.hidden;/);
   });
