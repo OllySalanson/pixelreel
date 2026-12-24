@@ -394,10 +394,21 @@ describe('sign-in links', () => {
     const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
     const email = emailOf('jo@example.org');
     await signIns.ask(email);
-    await assert.rejects(signIns.ask(email), AccountError, 'not twice in 30 seconds');
+    await assert.rejects(signIns.ask(email), { message: EMAIL_SAYS.often, sent: true }, 'not twice in 30 seconds');
     for (let i = 0; i < 2; i++) { now += 60_000; await signIns.ask(email); }
+    const no = async (message, sent) => assert.rejects(signIns.ask(email), (err) => { assert.ok(err instanceof AccountError); assert.deepEqual([err.message, err.sent], [message, sent]); return true; });
     now += 60_000;
-    await assert.rejects(signIns.ask(email), AccountError, 'three an hour');
+    await no('We sent 3 emails. Use the newest, or try again in 57 minutes.', true);
+    now += 35 * 60_000;
+    await no('We sent 3 emails. Try again in 22 minutes.', undefined);   // the newest has run out
+    now += 21 * 60_000 + 30_000;
+    await no('We sent 3 emails. Try again in 1 minute.', undefined);
+    now += 30_000;
+    // and the next as soon as it said
+    for (let i = 0; i < 3; i++) { await signIns.ask(email); now += 60_000; }
+    await no('Too many emails to that address today. Use the newest.', true);
+    now += 2 * 60 * 60_000;
+    await no('Too many emails to that address today.', undefined);
   });
 });
 
@@ -1066,7 +1077,7 @@ describe('the website with the front door off', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
     assert.match(privacy, /there are no accounts, so no names or email addresses\./);
     assert.match(privacy, /your internet address is counted for up to a day\. It is never\s+written down\./);
-    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account/);
+    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account|sign back in/);
   });
 
   it('keeps its privacy page\'s words exactly where they were', () => {
@@ -1160,7 +1171,7 @@ describe('the website with the front door on', () => {
 
   it('says on the privacy page what is new, in plain words', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
-    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
+    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'A code', 'does not say which reels they were', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
     assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
@@ -1568,7 +1579,7 @@ describe('the website with the front door on', () => {
   describe('somebody who signed out on another device', () => {
     const soon = () => new Promise((done) => { setTimeout(done, 60); });
     const reel = (id, more) => ({ id, title: 'Why the sky is blue', name: '', key: 'its-key', made: Date.now(), seen: 0, ...more });
-    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw'), box = `${WORDS_AT.box}make`;
+    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw', { made: theirs.made - 1000 }), box = `${WORDS_AT.box}make`;   // the older of the two, however fast this goes: the list is newest first
     /** Opens the page on a device with theirs on it, and one reel their account has not got, and says what is there after `work`. */
     const after = async (answer, { work = async () => {}, ...given } = {}) => {
       const page = accountPage(answer, { seen: 'in', ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
@@ -2344,6 +2355,25 @@ describe('sign-in emails while Resend has trouble', () => {
     for (let i = 0; i < 40; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
     assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Sign-in emails from here have run out for today. Come back tomorrow.' }]);
     assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
+  });
+
+  it('counts a connection\'s emails as they are asked for, so that many asked for at one moment are no more than its day\'s', async () => {
+    const was = [door.budget, answer], from = '203.0.113.17', slow = (door.budget = new MailBudget({ db: new MemoryDb(), now: () => DAY })), takes = slow.take.bind(slow);
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    // a database that answers after every one of them has been asked for, as a real one may
+    slow.take = async (kind) => { await new Promise((done) => { setTimeout(done, 60); }); return takes(kind); };
+    const burst = (many, name, at) => Promise.all(Array.from({ length: many }, async (_, i) => (await post('/account/email', { email: `${name}${i}@example.org` }, at)).status));
+    try {
+      const sent = await burst(50, 'burst', from);
+      assert.deepEqual([sent.filter((status) => status === 200).length, sent.filter((status) => status === 422).length], [40, 10]);
+      assert.equal((await post('/account/email', { email: 'elsewhere@example.org' }, '203.0.113.18')).status, 200, 'and there are some left for everybody else');
+      // where none was sent, none is counted
+      slow.take = async () => null;
+      assert.deepEqual(await burst(3, 'none', '203.0.113.19'), [422, 422, 422]);
+      slow.take = async () => { throw new Error('the database is away'); };
+      assert.deepEqual(await burst(2, 'away', '203.0.113.19'), [503, 503]);
+      assert.equal(door.emailsBy.count('203.0.113.19'), 0);
+    } finally { [door.budget, answer] = was; }
   });
 });
 

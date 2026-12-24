@@ -785,7 +785,7 @@ export function startDoor() {
       // no room for it today: the company's button is there to press, with nothing under it that cannot work
       const instead = sent.answer.instead && $(`account-${sent.answer.instead}`);
       if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
-      // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
+      // sent a moment ago (sent: "Sent already. Wait a minute."), or as many as may be, the last still good: its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
         addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
         questioned = sent.answer.meant ? address.value : null;

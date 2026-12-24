@@ -173,6 +173,22 @@ describe('who is sent which', () => {
     assert.equal(await post.used(id, { most: 2, period: 'paid', from: 1, until: now - 1 }), false, 'nor while the next month is not paid for, which said more had come on a day gone by');
   });
 
+  it('is something new once each, and a month\'s reels all made once, whichever came between them', async () => {
+    const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email', { news: true }), news = { title: 'Reels now have music', lines: ['Pick a tune.'], button: { words: 'Hear one', to: `${BASE}/how` } };
+    await post.news('music', news, { gap: 0 });
+    await make(id, 2);
+    assert.ok(await post.used(id, FREE));
+    await post.news('music', news, { gap: 0 });   // gone on with, where the day's room ran out
+    await accounts.giveBack(id, FREE);
+    await make(id);
+    assert.equal(await post.used(id, FREE), false);
+    assert.equal(sent.length, 2, sent.map(({ subject }) => subject).join(', '));
+    // one marked as it was until 24 Dec 2026 has had it too
+    const { id: kim } = await accounts.signIn(emailOf('kim@example.org'), 'email', { news: true }), found = await db.get(`accounts/${kim}`);
+    await db.put(`accounts/${kim}`, { ...found.data, told: 'music' });
+    assert.deepEqual([(await accounts.wanting('music')).length, (await accounts.wanting('voices')).length], [0, 2]);
+  });
+
   it('is nothing to whoever said no, or whose address nobody has checked', async () => {
     const { id } = await enter();
     await make(id, 2);

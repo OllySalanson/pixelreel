@@ -9,6 +9,7 @@ import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { within } from './older.js';
+import { saidIn, sayIn } from './says.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
 export const TILL_SAYS = {
@@ -304,7 +305,7 @@ export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card'), wall = $('plans-wall');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
   const title = $('plans-title'), asks = [...title.childNodes];
-  let shown = null, chosen = null, from = null, sum = {}, told = '', asked = 0;   // `told` is what paint says in the page's line, and `asked` how often the plans have been asked for
+  let shown = null, chosen = null, from = null, sum = {}, asked = 0;   // `asked` is how often the plans have been asked for
 
   const paint = (now) => {
     shown = now;
@@ -325,8 +326,8 @@ export function startPlans(door) {
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)
       : pay && !now.plans.length ? `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until, pay.zone)}.`}` : '';
-    if (line || says.textContent === told) says.textContent = line;
-    told = line;
+    if (line) sayIn(says, line);
+    else if (saidIn(says)) says.textContent = '';
   };
 
   const keep = (plan) => { try { if (plan) sessionStorage.setItem(CHOSEN, JSON.stringify({ plan: plan.id, at: Date.now() })); else sessionStorage.removeItem(CHOSEN); } catch { /* chosen again once they are signed in */ } };
@@ -363,7 +364,7 @@ export function startPlans(door) {
     const said = await within(SUM_MS, (signal) => fetch('/account/plan/sum', { method: 'POST', headers, body, signal }).then((res) => (res.ok ? res.json() : {}))).catch(() => ({}));
     if (chosen !== plan) return;
     sum = said;
-    if (!sum.today) { $('till-sure-card').textContent = UNSUMMED; return; }
+    if (!sum.today) { sum = { none: true }; $('till-sure-card').textContent = UNSUMMED; return; }
     [$('till-sure-says').textContent, $('till-sure-card').textContent] = sureSays(plan, sum);
     paintStep(plan, sum.today);
     sure.disabled = false;
@@ -449,7 +450,7 @@ export function startPlans(door) {
   });
   go.addEventListener('click', () => {
     if (!move.hidden && !sure.checked) {
-      if ($('till-sure-card').textContent === UNSUMMED) { askSure(chosen); return; }
+      if (sum.none) { askSure(chosen); return; }
       $('till-says').textContent = 'Tick the box first.';
       sure.focus();
       return;

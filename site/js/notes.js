@@ -15,6 +15,7 @@ import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_I
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
+import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
@@ -792,10 +793,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (check) for (const started of ['input', 'change']) panel.addEventListener(started, () => check.warm());
   // signed in after the box asked for it: what it said is done with, and Make it is there for the next press
   addEventListener('pixelreel-account', (e) => {
-    if (e.detail?.elsewhere) says.textContent = ELSEWHERE_SAYS.box;
+    if (e.detail?.elsewhere) sayIn(says, ELSEWHERE_SAYS.box);
     if (!e.detail?.signedIn) return;
     if (panel.getAttribute('aria-labelledby') === 'mynotes-ask-title') panel.setAttribute('aria-labelledby', 'mynotes-title');   // the box is there again
-    if ([...Object.values(SIGN_UP_SAYS), ELSEWHERE_SAYS.box].includes(says.textContent)) says.textContent = '';
+    if ([...Object.values(SIGN_UP_SAYS), ELSEWHERE_SAYS.box].includes(saidIn(says))) says.textContent = '';
     // and where Make it was what sent them to sign in, their reel is made now, with no second press (WANTED)
     if (busy || !takeWanted(storage, id, { file: Boolean(clipped), words: given().join('\n'), own: tab, here: e.detail.here })) return;
     joining = true;
@@ -821,7 +822,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // What stops a reel is said under the box, which with a photo or a long letter in it is under the foot of the screen: a file turned
   // away, or no internet, looked as if the button did nothing (looks round, 18 Dec 2026, 320 to 390 wide; 24 Dec 2026, 11 presses of 36)
   const sightOf = (block = 'nearest') => says.scrollIntoView({ block, behavior: calm() ? 'auto' : 'smooth' });
-  const tell = (words) => { says.textContent = words; sightOf(); };
+  const tell = (words) => { sayIn(says, words); sightOf(); };
   /** Where the bar over the page ends, from the top of the screen: on a phone on its side it goes up with the page. */
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
   let followable = false, busy = false;
@@ -896,12 +897,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
-    if (refused) says.textContent = refused;
-    else if (UNREAD_SAYS.includes(says.textContent) || (says.textContent === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
+    if (refused) { if (saidIn(says) !== refused) sayIn(says, refused); } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
     // a link to a reel that is there already is said to be one, with the way to it, before a press; Make it opens it too
     const there = clipped || busy ? null : reelLinkIn(given().join('\n'), globalThis.location?.host);
-    if (there && says.querySelector?.('a')?.getAttribute('href') !== there) says.replaceChildren(MADE_SAYS, ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: there }));
-    else if (!there && says.textContent.startsWith(MADE_SAYS)) says.textContent = '';
+    if (there && says.querySelector?.('a')?.getAttribute('href') !== there) says.replaceChildren(saidAs(MADE_SAYS), ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: there }));
+    else if (!there && saidIn(says) === MADE_SAYS) says.textContent = '';
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
     make.disabled = busy || !followable;
@@ -1092,7 +1092,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (goesOn(e, box.value.slice(0, box.selectionStart))) return;   // the box's own new line
     e.preventDefault();
     if (!makesReel(e, { inBox: true })) return;   // not again for a key held down
-    if (!followable) says.textContent = WAIT_SAYS;   // Make it is not there yet, so pressing it would do nothing
+    if (!followable) sayIn(says, WAIT_SAYS);   // Make it is not there yet, so pressing it would do nothing
     else pressWithKeys();
   });
 
@@ -1285,7 +1285,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     settle();
     const kind = lookNow();
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-    says.textContent = 'One moment.';
+    sayIn(says, 'One moment.');
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (NOTE_MAX, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every((note) => note.length <= NOTE_MAX) ? more : null;
@@ -1297,7 +1297,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
       const sent = (share) => {
         const now = share === 1 ? 'One moment.' : sendingSays(fileKindOf(clip.type), share);
-        if (says.textContent !== now) says.textContent = now;
+        if (saidIn(says) !== now) sayIn(says, now);
       };
       const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
       const send = (init) => (clip ? sendWatched('/try', { ...init, signal: stop.signal, onSent: sent }) : fetch('/try', init));
@@ -1348,7 +1348,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
       lookNow();
       if (err.full) offerReady(err.message, err);
-      else says.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS;   // never a browser's own words, which are in computer talk
+      else sayIn(says, err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS);   // never a browser's own words, which are in computer talk
       if (err.account) {
         sayPlans(says);
         if (!first) keepShort(storage, id);
@@ -1647,15 +1647,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /**
    * Puts `words` in the box, as if they had been pasted; with `andMake` (something shared from
    * a phone), makes a reel of them at once, and of them alone: anything already in the box,
-   * which the person has not seen go, is not mixed into it, and stays for another reel.
+   * which the person has not seen go, is not mixed into it, and stays for another reel. What stands over
+   * a link on a line of its own goes with it: pasted, it is seen to go, but a shared text message ("Fracture
+   * clinic, Tuesday 9:30", and where to change it) lost its words to a reel of the link (24 Dec 2026).
    */
   function add(words, { andMake = false } = {}) {
     if (!andMake) { put(words); return; }
-    const lone = loneLink(words), note = lone ?? tidyNote(words, { first });
+    const lone = loneLink(words), over = lone ? String(words).split('\n').filter((line) => line.trim() !== lone).join('\n') : words;
+    const all = notesOf({ link: lone, words: over }, { first }), [note] = all;
     if (!note) return;
     if (cannotRead(note) || !saysSomething(note)) { put(words); return; }   // nor only marks ("???"), which say nothing: in the line, where Make it says so   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
     if (String(words ?? '').replace(/\s+/g, ' ').trim().length > most) says.textContent = cutShort(first);
-    makeFrom([note], null, 'shared');
+    makeFrom(all, null, 'shared');
   }
 
   // what was sent from the same box in another tab leaves this one too, as it leaves the box it was sent from (makeFrom):
@@ -1755,7 +1758,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   return {
     ready() {
       followable = true;
-      if (says.textContent === WAIT_SAYS) says.textContent = '';   // Make it is there now, which is what it waited for
+      if (saidIn(says) === WAIT_SAYS) says.textContent = '';   // Make it is there now, which is what it waited for
       settle();
     },
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */

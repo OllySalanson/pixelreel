@@ -803,7 +803,7 @@ describe('something shared to Pixel Reel from a phone', () => {
     assert.deepEqual([res.status, res.headers.get('location')], [303, `${ORIGIN}/?shared#make`]);
     assert.deepEqual(caches.paths(SHARED), ['/shared/words']);
     assert.deepEqual(asked, [], 'nothing of it is sent to the service');
-    assert.deepEqual(await takeShared({ store: caches }), { words: 'https://example.org/council-tax', file: null });
+    assert.deepEqual(await takeShared({ store: caches }), { words: 'Worth a read https://example.org/council-tax', file: null });
     assert.equal(await takeShared({ store: caches }), null, 'and it is handed over once');
   });
 
@@ -863,7 +863,14 @@ describe('something shared to Pixel Reel from a phone', () => {
 
   it('goes in the box as its link, if it has one, or else as its words', () => {
     assert.equal(sharedWords({ title: 'Council tax', text: '', url: 'https://example.org/council-tax' }), 'https://example.org/council-tax');
-    assert.equal(sharedWords({ title: 'Council tax', text: 'Worth a read: https://example.org/council-tax. Honest', url: '' }), 'https://example.org/council-tax', 'a browser shares a page as words with its link in among them, and a full stop after it is not part of it');
+    // as a browser gives it: the link as the words, or its title and its link together
+    for (const text of ['https://example.org/council-tax', 'Council tax https://example.org/council-tax', 'Council  tax\nhttps://example.org/council-tax']) assert.equal(sharedWords({ title: 'Council tax', text }), 'https://example.org/council-tax');
+    // with anything more it is all handed over, however short: a letter lost its words to the address at its foot (24 Dec 2026)
+    for (const text of ['Worth a read: https://example.org/council-tax. Honest', 'Mr Hill: fracture clinic, Tue 4 Feb, 9:30am. To change it go to https://example.org/x1', 'Dear Mr Hill,\nYour operation is on 4 February.\nOur privacy notice is at https://example.org/privacy.', 'Two of them: https://example.org/a https://example.org/b']) assert.equal(sharedWords({ title: 'Council tax', text }), text);
+    assert.equal(sharedWords({ text: 'Your operation is on 4 February.', url: 'https://example.org/privacy' }), 'Your operation is on 4 February.\nhttps://example.org/privacy', 'a link given beside a message');
+    // Wikipedia's own bracket is the link's
+    const planet = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+    for (const shared of [{ url: planet }, { text: planet }, { title: 'Mercury', text: `Mercury ${planet}` }]) assert.equal(sharedWords(shared), planet);
     assert.equal(sharedWords({ title: 'A note', text: '  why is the sky blue  ' }), 'why is the sky blue');
     assert.equal(sharedWords({ title: 'How a mortgage works' }), 'How a mortgage works');
     assert.equal(sharedWords({}), '');

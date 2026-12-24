@@ -22,6 +22,7 @@ class Part {
   }
 
   get id() { return this.attributes.id ?? ''; }
+  set id(name) { this.attributes.id = name; }
   get href() { return this.attributes.href; }
   set href(to) { this.attributes.href = to; }
   get className() { return [...this.classes].join(' '); }
@@ -41,8 +42,9 @@ class Part {
   /** Its words as somebody reads them: nothing hidden among them. */
   get read() { return this.hidden ? '' : this.nodes.map((node) => (node instanceof Part ? ` ${node.read} ` : node)).join('').replace(/\s+/g, ' ').replace(/ (?=[.,:])/g, '').trim(); }
 
-  append(...nodes) { for (const node of nodes) { if (node instanceof Part) node.parent = this; this.nodes.push(node); } }
+  append(...nodes) { for (const node of nodes) { if (node instanceof Part) { if (node.parent) node.parent.nodes = node.parent.nodes.filter((one) => one !== node); node.parent = this; } this.nodes.push(node); } }   // moved, where it was somewhere already
   replaceChildren(...nodes) { this.nodes = []; this.append(...nodes); }
+  cloneNode() { return this.doc.importNode(this); }
   appendChild(node) { this.append(node); return node; }
   after(...nodes) { const beside = this.parent.nodes; for (const node of nodes) node.parent = this.parent; beside.splice(beside.indexOf(this) + 1, 0, ...nodes); }
   remove() { if (this.parent) this.parent.nodes = this.parent.nodes.filter((node) => node !== this); this.parent = null; }
@@ -78,11 +80,13 @@ class Part {
   }
 
   get all() { return this.children.flatMap((child) => [child, ...(child.tag === 'template' ? [] : child.all)]); }
+  /** What a script has put in its dataset under an attribute's name. */
+  kept(attribute) { return attribute.startsWith('data-') ? this.dataset[camel(attribute.slice(5))] : undefined; }
   is(selector) {
     const nots = [...selector.matchAll(/:not\(([^()]*)\)/g)].map(([, one]) => one), [, tag, rest] = /^([a-z0-9]*)(.*)$/.exec(selector.replace(/:not\([^()]*\)/g, ''));
     if (nots.some((one) => this.is(one))) return false;
     if (tag && this.tag !== tag) return false;
-    return [...rest.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, id, name, attribute, value]) => (id ? this.id === id : name ? this.classes.has(name) : value === undefined ? attribute in this.attributes : this.attributes[attribute] === value));
+    return [...rest.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, id, name, attribute, value]) => (id ? this.id === id : name ? this.classes.has(name) : value === undefined ? attribute in this.attributes || this.kept(attribute) !== undefined : this.attributes[attribute] === value || this.kept(attribute) === value));
   }
   /** By one or more plain selectors: tags, #ids, .classes and [attributes], one within another. */
   querySelectorAll(selectors) {
@@ -142,6 +146,15 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
     for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
   }
 }
+
+/**
+ * What a stand-in for a line on the page does as something is put in it: reads as its words, and gives back the part that says what it
+ * is (sayIn, notes.js) until something else is said there. Spread into the stand-in.
+ */
+export const holdsWords = {
+  replaceChildren(...kids) { this.textContent = this.wrote = kids.map((kid) => (typeof kid === 'string' ? kid : kid.textContent ?? '')).join(''); this.kids = kids; },
+  querySelector(what) { return what === '[data-says]' && this.kids && this.textContent === this.wrote ? this.kids.find((kid) => kid.dataset?.says) ?? null : null; }
+};
 
 /** Long enough for what a page set going to be done. */
 export const settle = (ms = 20) => new Promise((done) => { setTimeout(done, ms); });
