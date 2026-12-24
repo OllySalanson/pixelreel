@@ -15,16 +15,17 @@ export const KEYS_AGAIN_MS = 30 * 86_400_000;
 
 const toldLast = (storage) => { try { return JSON.parse(storage.getItem(KEYS_TOLD) ?? 'null'); } catch { return null; } };
 
-/** The reels made here that no account has, the newest first: [{ id, key, made, away }]. Those an account has are kept with it (together.js). */
+/** The reels made here that no account has, the newest first: [{ id, key, made, away, kept }]. Those an account has are kept with it (together.js). */
 export function keysHere(storage) {
-  const { ids } = readWith(storage), of = ({ id, key, made }, away) => ({ id, key, made, ...(away ? { away } : {}) });
+  const { ids } = readWith(storage), of = ({ id, key, made, kept }, away) => ({ id, key, made, ...(away ? { away } : kept ? { kept } : {}) });
   return [...readMine(storage).filter((reel) => reel.key && !ids.includes(reel.id)).map((reel) => of(reel, false)), ...readAway(storage).map((reel) => of(reel, true))]
     .sort((a, b) => b.made - a.made).slice(0, MOST_KEYS);
 }
 
 /**
  * Puts back what the service gave of `reels` that this browser had forgotten, as it says GET /account's answer is `made`: each on the list, to
- * be called by its own title once that is asked for (freshTitles), or on no list, as it was. Not where the browser has forgotten nothing: one
+ * be called by its own title once that is asked for (freshTitles), and kept where its maker had pressed Keep it, or it would be taken off again for
+ * what it is about (putAway); or on no list, as it was. Not where the browser has forgotten nothing: one
  * taken off here since stays off. Says whether anything came back, and has the page draw its lists again.
  */
 export function bringBack(storage, reels = []) {
@@ -33,9 +34,9 @@ export function bringBack(storage, reels = []) {
   if (!lost.length) return false;
   const away = lost.filter((reel) => reel.away), listed = new Map(readMine(storage).map((reel) => [reel.id, reel]));
   if (away.length) writeAway(storage, [...away, ...readAway(storage)]);
-  for (const { id, key, made, away: off } of lost) {   // one opened again since is there with no key, as if somebody had been sent it
+  for (const { id, key, made, away: off, kept } of lost) {   // one opened again since is there with no key, as if somebody had been sent it
     if (off) listed.delete(id);
-    else listed.set(id, { title: WRITING_TITLE, ...listed.get(id), id, key, made });
+    else listed.set(id, { title: WRITING_TITLE, ...listed.get(id), id, key, made, ...(kept ? { kept } : {}) });
   }
   if (!writeMine(storage, [...listed.values()])) return false;
   globalThis.document?.dispatchEvent?.(new Event(MINE_LEARNT));
@@ -46,7 +47,7 @@ export function bringBack(storage, reels = []) {
 /** Tells the service what the list here holds now, if that has changed since it was last told, or it is time to again. `ask` is fetch, or a stand-in. */
 export async function keepKeys(storage, { ask = globalThis.fetch, now = Date.now() } = {}) {
   if (!storage) return;
-  const reels = keysHere(storage), as = reels.map(({ id, away }) => (away ? `-${id}` : id)).join(), last = toldLast(storage);
+  const reels = keysHere(storage), as = reels.map(({ id, away, kept }) => (away ? `-${id}` : kept ? `+${id}` : id)).join(), last = toldLast(storage);
   if (last ? last.reels === as && now - last.at < KEYS_AGAIN_MS && last.at <= now : !reels.length) return;
   try {
     const res = await ask('/account/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reels, ...(last ? {} : { first: true }) }), keepalive: true });
