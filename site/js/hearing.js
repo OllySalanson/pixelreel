@@ -29,6 +29,8 @@ const PAUSE = 1;
 
 /** How often, in ms, the page looks whether there is more to send. Nothing is sent while a piece is on its way. */
 export const TICK = 100;
+/** How long, in ms, a browser has to begin once the microphone is open. */
+export const RUNS_WITHIN = 4000;
 
 /** The longest piece ever sent, in seconds, under what the service takes (HEAR_MOST_SECONDS, service/hear.mjs): one waiting its turn may leave more than CUT_AFTER behind it. */
 export const LONGEST = 10;
@@ -208,7 +210,11 @@ export async function recordForService({ onText, onLost = () => {}, endpoint = '
     loading.catch(() => {});   // the microphone may be refused first
     stream = await opening;
     await loading;
-    await context.resume();   // a browser may hold a new one paused, after the wait for the microphone
+    // a browser may hold a new one paused, after the wait for the microphone; and Firefox for good on a computer with nothing to
+    // play sound through (no speakers, a remote desktop): the box said "Listening" and heard nobody, so it is given up on
+    context.resume().catch(() => {});
+    for (let waited = 0; context.state === 'suspended' && waited < RUNS_WITHIN; waited += TICK) await new Promise((ok) => { setTimeout(ok, TICK); });
+    if (context.state === 'suspended') throw new Error('not heard');
   } catch (err) {
     end();
     throw err;

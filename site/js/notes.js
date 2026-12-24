@@ -1075,8 +1075,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /** What the microphone does when pressed, for a screen reader and for a mouse held over it: it has no word on it. Its
    * title alone, which names it too: as its aria-label as well, a screen reader could say it twice (notesHtml). */
   const nameMic = (does) => { mic.title = does; };
+  const NO_MIC = 'The microphone is switched off for this page. Type it instead.', NOT_HEARD = 'That could not be heard. Type it instead.';
   let quiet = null;
-  const wentQuiet = () => { clearTimeout(quiet); quiet = setTimeout(stopListening, QUIET_MOST); };
+  const wentQuiet = () => {
+    clearTimeout(quiet);
+    quiet = setTimeout(() => {
+      if (listening && !box.value.trim()) tell(NOT_HEARD);   // not a word in all that time: said, rather than the line going plain again
+      stopListening();
+    }, QUIET_MOST);
+  };
   const show = (said) => {
     if (!finishing) wentQuiet();
     box.value = `${before} ${said}`.trim().slice(0, most);
@@ -1085,7 +1092,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     settle();   // with words heard, there is something to make a reel from
     keep();
   };
-  const NO_MIC = 'The microphone is switched off for this page. Type it instead.', NOT_HEARD = 'That could not be heard. Type it instead.';
   function stopListening({ thenMake = false } = {}) {
     makeAfter = makeAfter || thenMake;
     if (!listening) return;
