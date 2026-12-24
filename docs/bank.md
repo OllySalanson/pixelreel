@@ -180,6 +180,11 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
   picture the reel drew itself are left alone. The service's log says what gave way ("the
   kind the reel means, not a general picture: planet as earth"). A label naming a picture
   that is no kind of the thing changes nothing: "Lift" under a plane is the force, not a lift.
+- **Nothing from after its time** (24 Dec 2026, `service/then.mjs`): in a scene of long ago, what came later gives way to
+  what stood there before, free: our `ship`, a steamer, to the `sailing-ship`, tower blocks to a `village`, and a quay with a
+  container crane, a street with a red bus, a study with a laptop and a ward with screens to places with none of them. The
+  year is the last one the reel said, and goes on only into a scene told in the past; "today", "online" or steam ends it.
+  The table there (`CAME_LATER`) says the year each came: add a thing or a place to it when one is seen too early.
 
 ### Somebody named by what they do
 

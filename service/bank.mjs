@@ -22,6 +22,7 @@ import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, l
 import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { STUCK } from './stuck.mjs';
+import { asItWas } from './then.mjs';
 import { colourIn, tinted } from './tint.mjs';
 import { movesInRoom, placeInWeather } from './weather.mjs';
 
@@ -855,7 +856,8 @@ export function weathered(given, bank) {
  *             label that says what it is, until it is drawn (withPictures)
  *   unplaced  the places a stage named that neither the player nor the bank has: each stage
  *             in one is in NO_PLACE instead, as the bank never draws a place while a reel waits
- *   narrowed  each general name that gave way to the kind the reel means, as "planet as earth" (kinds)
+ *   narrowed  each general name that gave way to the kind the reel means, as "planet as earth" (kinds), or to what was there then, as
+ *             "ship as sailing-ship" (then.mjs)
  * A name the reel brings a drawing for is the reel's own business, and a name that is not a
  * plain name is left as it is, for the checks to answer. `matched` (a Map, match.mjs) names, for
  * a name nobody has a picture of, a picture of the same thing under another name: the thing
@@ -872,7 +874,10 @@ export function weathered(given, bank) {
  */
 export function fill(given, bank, { matched = null, standIns = null, chosen = false } = {}) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [], narrowed: [] };
-  const { raw, found, unplaced } = placesFilled(given, bank);
+  // nothing in a film of long ago is there before its time (then.mjs), and what gave way is no picture of the reel's any more
+  const then = structuredClone(given), late = asItWas(then, { called: (name) => (Object.hasOwn(given.drawings ?? {}, name) && JSON.stringify(given.drawings[name]?.rows) !== JSON.stringify(bank.find(name)?.rows) ? null : builtInFor(name, bank) ?? bank.find(name)?.name ?? name), has: (name) => Boolean(builtInFor(name, bank) ?? bank.find(name)), hasPlace: (name) => Object.hasOwn(PLACES, name) || Boolean(bank.findPlace?.(name)) });
+  if (late.length && then.drawings !== null && typeof then.drawings === 'object') for (const gone of late.map((said) => said.split(' as ')[0])) if (Object.hasOwn(then.drawings, gone) && !JSON.stringify(then.scenes).includes(`"${gone}"`)) delete then.drawings[gone];
+  const { raw, found, unplaced } = placesFilled(late.length ? then : given, bank);
   const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
   let stood = null;   // the name the picture last named stands in for, if it does
   const named = (value) => {
@@ -903,7 +908,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     return name;
   };
   const brought = given.drawings !== null && typeof given.drawings === 'object' && !Array.isArray(given.drawings) ? given.drawings : {};
-  const kindOf = kinds(raw, bank, brought), meant = chosen ? () => null : meanings(raw, bank, brought), narrowed = [];
+  const kindOf = kinds(raw, bank, brought), meant = chosen ? () => null : meanings(raw, bank, brought), narrowed = [...late];
   const noted = (value, kind) => { const said = `${value} as ${kind}`; if (!narrowed.includes(said)) narrowed.push(said); return kind; };
   const worn = new Set(stagesOf(raw).flatMap(({ things }) => things).filter((thing) => CLOTHES.includes(thing?.is) && typeof thing.label === 'string' && somebodyFor(thing.label, bank)).map((thing) => thing.is));
   /** Who a thing is, if it is somebody: by its name, or as the clothes it names have somebody in them somewhere in the reel ("Driver"), so whoever wears them is somebody all through it. */
