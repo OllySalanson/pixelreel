@@ -25,7 +25,7 @@ import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
 import { PLAN_WALL } from '../service/member.mjs';
-import { closedSays, daySays, monthOn, NONE_SAYS, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { closedSays, daySays, monthOn, noneSays, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -714,7 +714,14 @@ describe('the till, as a visitor pays at it', () => {
     door.paused = () => false;
     money.stop = 5;
     assert.equal(await none(), 'stop');
-    for (const why of ['stop', 'paused']) assert.ok(NONE_SAYS[why]);
+    // on the clock in front of them, as the box says it: New York was told "from midnight", five hours after they could (24 Dec 2026)
+    const at = (now, zone) => noneSays('stop', { now: Date.parse(now), zone }).replace('All of today\'s new reels are made. ', '');
+    assert.equal(at('2026-12-24T16:00:00Z', 'Europe/London'), 'You can make yours from midnight.');
+    assert.equal(at('2026-07-24T16:00:00Z', 'Europe/London'), 'You can make yours from 1 am tomorrow.');
+    assert.equal(at('2026-12-24T16:00:00Z', 'America/New_York'), 'You can make yours from 7 pm.');
+    assert.equal(at('2026-12-24T16:00:00Z', 'Australia/Sydney'), 'You can make yours from 11 am.');
+    assert.match(noneSays('paused'), /^Sorry, no new reels can be made just now\./);
+    assert.equal(noneSays(undefined), '');
     assert.equal(await money.hold(HOLD.question).then(({ refused }) => refused), 'stop', 'as the door would');
   });
 
