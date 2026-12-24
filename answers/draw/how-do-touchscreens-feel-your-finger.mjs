@@ -4,13 +4,13 @@ export const question = 'How do touchscreens feel your finger?', title = 'TOUCHS
 export const says = [
   'Touchscreens feel your finger because your body completes a tiny electric circuit. The screen notices where that circuit changes.',
   'Just under the glass, a layer holds a faint charge spread evenly across the screen. Nothing moves until you arrive.',
-  'Your body carries electricity easily, unlike dry air, so it offers charge an easier way out. It inches closer.',
-  'On touching, a little charge flows into your finger, like a crowd edging through one open door. That spot dips slightly.',
+  'Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.',
+  'Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.',
   'Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched.',
-  'That\'s why thick gloves fail, blocking your charge from the glass. A special stylus lets a little through instead.',
-  'So every tap borrows a tiny charge through you at one spot. The screen simply reports where it went.'
+  "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
+  'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.'
 ];
-export const seconds = [7.4, 6.8, 7.2, 8, 6.5, 6.6, 5.8];
+export const seconds = [7.4, 6.8, 8.3, 9.1, 6.5, 7.7, 5.2];
 
 export function draw(scene, t, px) {
   const K = "#1a1a24", Y = "#ffe14d", S = px.seconds;

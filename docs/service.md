@@ -2204,6 +2204,23 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
   readings of eight, on both questions: which tells the answer, and which is the better watch), and
   whose facts have been read over apart from the drawing of it.
 
+### A line put right
+
+A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, by the words it was said in
+(24 Dec 2026), not by making the whole reel again: an entry has the line as it `was`, what it is to `say`, and its scene's
+`title` and `caption` where those change too.
+
+- **The kept copy is never changed**, as every reel handed out so far plays from it. The next press of that question
+  has the reel read afresh with its new lines, by whoever is to read it, as one in another voice is
+  ([in whichever voice was chosen](#things-to-try-kept-ready)): for the reading alone, once for each voice, and counted among
+  the day's readings. That reading is kept (`saved/<hash>/<when it was kept>-<a mark of the new lines>.<narrator>/`),
+  so the press after it has it at once. While none can be made, the reel is handed out as it was.
+- **A caption alone** (an entry with no `say`) is right in every reel at once, those handed out before too, as nobody has to read it.
+- **Its drawn answer says the new line too**: change `says` in `answers/draw/<name>.mjs` and run `npm run answers -- <name>`
+  (`test/mends.test.js` asks). A reel with the line as it was still has that picture.
+- **Look the fact up first**, and hear the line before and the line after it. A line put right again is read again by itself. Once a reel is made again,
+  its entries do nothing, and may go.
+
 ### A question somebody typed
 
 Where `PIXELREEL_READY=1`, a visitor's own question is kept the same way once its reel is

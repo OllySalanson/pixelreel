@@ -2,15 +2,15 @@
 export const question = 'Why do bananas ripen everything near them?', title = 'BANANAS';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.',
+  'Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves.',
   'Ethylene is fruit\'s own ripening signal, made inside it as it grows. It switches on softening, sweetening and colour change.',
   'Ripening makes more ethylene, which makes more ripening, so it speeds itself up. Bananas are good at giving it off.',
-  'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.',
+  'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.',
   'Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So everything ripens faster together.',
   'Keep bananas apart from other fruit if you want them to last longer. Put a ripe one in a bag to hurry that fruit instead.',
   'That\'s why one soft banana can hurry the bunch beside it along. It\'s not touch spreading ripeness, it\'s gas in the air.'
 ];
-export const seconds = [7.6, 9.2, 6.8, 8.1, 8, 7.8, 7.3];
+export const seconds = [9.2, 9.2, 6.8, 8.1, 8, 7.8, 7.3];
 
 export function draw(scene, t, px) {
   const WALL = "#5b8fae", TAB = "#8a5a4a", TABL = "#a87058", TABD = "#6e4438";
