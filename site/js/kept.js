@@ -10,6 +10,7 @@ import { deviceName } from './app.js';
 import { calledMine, readMine } from './mine.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf, unreached } from './reels.js';
 import { startShots } from './shots.js';
+import { ANSWER_MS, within } from './older.js';
 import { sayInRow } from './send.js';
 import { deviceStorage, KEPT_BEFORE } from './stored.js';
 
@@ -49,8 +50,8 @@ export function opensOffline(worker = globalThis.navigator?.serviceWorker, ms = 
  * the reel is not ready yet, or cannot all be fetched, leaving any older copy as it was. What it
  * throws is `gone` where the service has the reel no longer, and `room` where the device has none left for it.
  */
-export async function keepReel(id, { store = caches, get = fetch, opens = true } = {}) {
-  const asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
+export async function keepReel(id, { store = caches, get: ask = fetch, opens = true } = {}) {
+  const get = (file, how = {}) => allOf(file, how, ask), asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
   const play = await asked.clone().json();
   if (asked.status !== 200 || play.state !== 'ready') throw Object.assign(new Error('this reel is not ready to be kept'), { gone: asked.status === 404 });
   const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file)), ...(play.logo ? [pathOf(play.logo)] : [])];
@@ -78,6 +79,13 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
   for (const request of had) if (!now.has(pathOf(request.url))) await cache.delete(request);
   return { id, title: play.title };
 }
+
+/** `file` from the service with all of it come, or it throws: a line that died half way through one never said so, and Save said Saving for good. */
+const allOf = (file, how, ask) => within(ANSWER_MS.money, async (signal) => {
+  const res = await ask(file, { ...how, signal });
+  await res.clone().arrayBuffer();   // what is put by is `res` itself, whose own half has come with this one
+  return res;
+});
 
 /** Whether something could not be kept for want of room (each browser's own name for it). */
 const noRoom = (err) => /quota/i.test(`${err?.name} ${err?.message}`);

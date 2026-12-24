@@ -23,7 +23,7 @@ export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch
       const res = await get(path, { ...options, signal });
       return { ok: res.ok, status: res.status, answer: await res.json().catch((err) => { if (signal.aborted) throw err; return null; }) };
     });
-  } catch (err) { throw err?.name === 'AbortError' ? new TypeError('No answer came') : err; }
+  } catch (err) { throw err?.name === 'AbortError' ? Object.assign(new TypeError('No answer came'), { late: true }) : err; }
 }
 
 /**
