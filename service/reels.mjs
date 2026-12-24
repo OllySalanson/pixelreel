@@ -40,6 +40,7 @@ import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX, noteFits } from '../site/js/given.js';
 import { filmDanger } from '../site/js/danger.js';
 import { goesAway, KINDS, promiseOnly, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { callsFirst } from '../site/js/trouble-lines.js';
 import { frameLayout } from '../scripts/video.mjs';
 
 /** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
@@ -1290,8 +1291,9 @@ export class Reels {
 
   /** Notes what judge() was told of reel `id`. While it is written it is kept to hand, and goes in its status with the rest (write()). */
   async tellMoment(id, by, said) {
-    const heard = by === 'asked' && !KINDS.includes(said) ? this.papers.get(id) : null;   // hearPaper
-    const told = heard && (said !== DANGER || goesAway(heard, true)) ? heard : said;   // a danger Claude heard gives way only to somebody being hurt, as in kindOf()
+    const heard = by === 'asked' ? this.papers.get(id) : null;   // hearPaper
+    // what a document tells stands where nothing was heard in what was typed; and, where who to ring for it opens with 999, over a danger or another trouble, whose card would not say so
+    const told = heard && (!tellsOfThem(said) || (callsFirst(heard) && !callsFirst(said))) ? heard : said;
     this.moments.set(id, { ...this.moments.get(id), [by]: told });
     if (tellsOfThem(told)) this.private.add(id);
     for (let n = 0; n < 100 && this.landing.has(id); n++) await this.wait(50);   // its scenes are being saved this moment
