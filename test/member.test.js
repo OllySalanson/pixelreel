@@ -8,7 +8,7 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
@@ -175,6 +175,7 @@ describe('an account\'s own page', () => {
       await startPlan().show();
       await settle();
       assert.deepEqual([$('till-card').textContent, $('till-card').classList.contains('btn-gold'), $('till-plans').hidden], ['Change card', true, true]);
+      assert.deepEqual([$('you-late').hidden, $('you-late').textContent, $('you-late').previousElementSibling.hidden], [false, LATE_SAYS, true], 'the big words are of the card, not the reels left');
       await $('till-card').press();
       assert.deepEqual([went, $('till-card').disabled], [['https://stripe.example/card'], true], 'a second press has nothing to press');
     });
@@ -421,7 +422,7 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-you').hidden, $('plans-now').hidden], [[], false, true]);
-      assert.match($('plans-says').textContent, /did not pay this month/);
+      assert.deepEqual([$('plans-title').textContent, $('plans-says').textContent.split('.')[0]], [LATE_SAYS, 'We could not take this month\'s £1']);
       await $('plans-card').press();
       assert.deepEqual([asked.at(-1)[0], went], ['/account/plan/card', ['https://stripe.example/pay']], 'there and then: Get more now leads here');
     });
@@ -509,7 +510,7 @@ describe('the home page straight after paying', () => {
     // four fresh readers, 23 Dec 2026: it said "Thank you. That is paid." small, under the box, and none of them could say what they
     // had bought, until when, or whether more would be taken
     await back(() => Response.json(paying('on', { left: 10, taken: '£1' })), '/#paid=yes', async ({ $, paying: mark }) => {
-      assert.equal($('just-paid-has').textContent, 'You paid £1. You have 10 new reels to make by 23\u00a0January.');
+      assert.equal($('just-paid-has').textContent, 'You paid £1. You have 10 new reels, to use any time until 23\u00a0January.');
       assert.equal($('just-paid-next').textContent, 'From 23\u00a0January, £1 a month for 10 fresh ones.');
       assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
       assert.equal(mark, 'yes');
@@ -543,8 +544,8 @@ describe('the home page straight after paying', () => {
 
   it('says what was taken of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {
     const { pay } = paying('on', { reels: 20, left: 17, price: '£4', taken: '£3.10' });
-    assert.deepEqual(thanksSays(pay), { has: 'You paid £3.10. You have 17 new reels to make by 23\u00a0January.', next: 'From 23\u00a0January, £4 a month for 20 fresh ones.' });
-    assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { has: 'You have 1 new reel to make by 23\u00a0January.', next: '' });
+    assert.deepEqual(thanksSays(pay), { has: 'You paid £3.10. You have 17 new reels, to use any time until 23\u00a0January.', next: 'From 23\u00a0January, £4 a month for 20 fresh ones.' });
+    assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { has: 'You have 1 new reel, to use any time until 23\u00a0January.', next: '' });
     assert.deepEqual(thanksSays({ ...pay, until: null }), { has: 'You paid £3.10. You have 17 new reels.', next: '' });
   });
 
