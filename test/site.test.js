@@ -660,12 +660,13 @@ describe('a page for each example reel', () => {
   });
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
-    const hard = ['electric-wire', 'time-slows-down'];
+    const hard = ['electric-wire', 'time-slows-down', 'the-big-bang'];
     assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
     for (const name of hard) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A pixel reel: a short cartoon'), 'a question ends its own sentence');
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');
     assert.equal(reelPictureAlt('Why do cats purr?'), 'Why do cats purr? A pixel reel. Press Play.');
+    const shown = new Set();
     for (const name of WATCH) {
       const page = watchPage(name, 'https://reels.example');
       assert.ok(page.includes(`<title>${title(name)} - Pixel Reel</title>`), name);
@@ -680,9 +681,12 @@ describe('a page for each example reel', () => {
       assert.ok(page.includes('<meta property="og:type" content="website">') && !page.includes('og:video'), `${name}: no video for a link's preview, as an example has no MP4`);
       // the others, as links to their own pages, and never itself
       const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)" aria-label="[^"]+">/g)].map((found) => found[1]);
-      assert.deepEqual(links, WATCH.filter((other) => other !== name && other !== 'dracula-letter').slice(0, 8), name);
-      assert.equal(links.length, 8);
+      assert.equal(new Set(links).size, 8, name);
+      assert.ok(!links.includes(name) && !links.includes('dracula-letter'), name);
+      assert.equal(links[0], name === 'pixel-reel' ? EXAMPLES[0].name : 'pixel-reel', `${name}: the reel that explains Pixel Reel comes first`);
+      for (const other of links) shown.add(other);
     }
+    assert.deepEqual([...shown].sort(), WATCH.filter((name) => name !== 'dracula-letter').sort(), 'every one of them is on the pages of some others, however many there are');
   });
 
   it('tells the player over the page which reels have a page to send, and search engines where they are', () => {
