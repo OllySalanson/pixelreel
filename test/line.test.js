@@ -198,7 +198,7 @@ describe('a line of a reel changed by whoever made it', () => {
     store = new DiskStore(dir);
     const lines = async (raw, about) => { asked.push(about); return typeof verdict === 'function' ? verdict(raw, about) : verdict; };
     reels = new Reels({ store, record, video, picture: async () => Buffer.from('png'), lines, log: () => {} });
-    const service = createService({ reels, baseUrl: 'https://reels.example', limits: { lines: new RateLimit({ perHour: 40, perDay: 100 }) }, log: () => {} });
+    const service = createService({ reels, baseUrl: 'https://reels.example', limits: { lines: new RateLimit({ perHour: 400, perDay: 400 }) }, log: () => {} });
     server = service.listen(0);
     await new Promise((ok) => { server.once('listening', ok); });
     local = `http://127.0.0.1:${server.address().port}`;
