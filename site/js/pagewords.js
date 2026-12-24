@@ -71,6 +71,35 @@ function sumReader() {
     }
   };
 }
+const RAISES = /<(?:sup\b[^>]{0,500}|span\b[^>]{0,500}vertical-align\s*:\s*super[^>]{0,500})>/gi;
+/** The words of a short piece of HTML, near enough to find them again. */
+const bare = (html) => html.replace(/<!--[^>]{0,200}-->|<[^>]{0,2000}>/g, '').replace(/&nbsp;|&#160;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+/** The most raised numbers of one paste that are looked for, and how many letters before each say which it is. */
+const RAISED_MOST = 500, BEFORE = 24;
+/**
+ * Copied words (`plain`) with the numbers raised that stand raised in the HTML copied with them, which plain words cannot say: ten to the sixth
+ * comes as 106. Each is found by the words before it, one after another, so a true 106 stays one; one that is not found is left as it came.
+ */
+export function raisedIn(plain, html) {
+  if (!html) return plain;
+  let words = '', rest = plain, seen = 0, before = '', from = 0;
+  for (const { 0: tag, index } of html.matchAll(RAISES)) {
+    if (++seen > RAISED_MOST) break;
+    const start = index + tag.length, end = html.indexOf('</', start), number = end === -1 || end - start > 200 ? '' : bare(html.slice(start, end)), small = raised(number);
+    before = (before + bare(html.slice(Math.max(from, start - tag.length - 600), index))).slice(-BEFORE);
+    from = start;
+    if (small === number || !number.trim()) continue;
+    // its spaces may be written another way in the plain words, and a new line is one
+    const said = before.trimStart().split(/\s+/).map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+'), found = new RegExp(`${said}(${number.trim().replace(/[-+]/g, '\\$&')})(?!\\d)`, 'u').exec(rest);
+    if (!found || (!said && found.index)) continue;
+    const at = found.index + found[0].length;
+    words += rest.slice(0, at - found[1].length) + small;
+    rest = rest.slice(at);
+    before = '';
+  }
+  return words + rest;
+}
+
 /** Words that stand crossed out, which whoever wrote them no longer says. */
 export const crossedOut = (words) => (words.trim() ? `${/^\s/.test(words) ? ' ' : ''}(crossed out: ${words.trim()})${/\s$/.test(words) ? ' ' : ''}` : words);
 const HELD = { sup: raised, s: crossedOut, strike: crossedOut, del: crossedOut };
