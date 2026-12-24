@@ -3,6 +3,8 @@
 - **"Name covered?" now has an answer beside it: a key that says Black it out.** It opens the box's own black pen on the letter Reelie is holding.
   Rub over the name, press Done, and he holds up the new one and says "Blacked out, for good. Only this copy is sent."
 - Before, he asked and gave nobody a way to do it. The pen was in the box, on the other side of the screen on a laptop and out of sight on a phone.
+- Sixteen times a made-up reader, each a fresh Claude, was given a letter with their name still showing. Without the key all eight threw the photo away
+  to take it again. With it all eight pressed Black it out. Eight more with nothing to hide fed him the letter as readily with the key there as without.
 - It is there for a photo, and not for a PDF, which the pen cannot write on. "Add another page" had been showing for a PDF that was turned away, and
   no longer does.
 
