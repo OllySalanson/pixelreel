@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { frameLayout, MADE_WITH, NAME_MS, renderVideo } from '../scripts/video.mjs';
 import { findFfmpeg } from '../scripts/voices.mjs';
-import { VIDEO_SIZE, videoWith } from '../service/reels.mjs';
+import { UPRIGHT_SIZE, VIDEO_SIZE, videoWith } from '../service/reels.mjs';
 import { WINDUP_S } from '../site/js/windup.js';
 import { drawName } from '../site/js/ending.js';
 import { createKit } from '../src/kit.js';
@@ -53,9 +53,8 @@ describe('npm run video', { skip }, () => {
   const lasts = (2 * MIN_SCENE_MS + 2 * GAP_MS) / 1000;   // both scenes are shorter than the shortest scene
 
   /** Every frame of a video, each as its grey dots. */
-  const framesOf = (file) => {
+  const framesOf = (file, size = 320 * 270) => {
     const run = spawnSync(ffmpeg, ['-loglevel', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 1 << 28 });
-    const size = 320 * 270;
     return Array.from({ length: run.stdout.length / size }, (_, i) => run.stdout.subarray(i * size, (i + 1) * size));
   };
   /** How far apart two frames are: the mean difference of a dot, of 255. */
@@ -81,6 +80,26 @@ describe('npm run video', { skip }, () => {
     assert.ok(Math.abs(Number(info.format.duration) - lasts - NAME_MS / 1000) < 0.5);
     assert.ok(told.length > 2 && told[0] === 0 && told.every((part, i) => !i || part > told[i - 1]), `it says how far it has got: ${told}`);
     await assert.rejects(videoWith()(join(dir, 'nowhere'), out), /There is no reel|no reel/i, 'and why it could not be');
+  });
+
+  it('is drawn for a phone held upright too, as long, and in the same program', async () => {
+    const out = join(dir, 'upright.mp4');
+    await videoWith()(reel, out, () => {}, { upright: true });
+    const info = probe(out), video = info.streams.find((s) => s.codec_type === 'video');
+    assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', UPRIGHT_SIZE.width, UPRIGHT_SIZE.height, '20/1']);
+    assert.ok(info.streams.some((s) => s.codec_type === 'audio'), 'with its recordings');
+    assert.ok(Math.abs(Number(info.format.duration) - lasts - NAME_MS / 1000) < 0.5);
+  });
+
+  // a chat shows the first frame of a film until it is pressed: that was an empty sky, as everything in a scene comes on (24 Dec 2026)
+  it('begins with its first scene as it ends, for the picture a chat shows of it, whichever way it is held', async () => {
+    for (const upright of [false, true]) {
+      const out = join(dir, `first-${upright}.mp4`);
+      await renderVideo(reel, out, { fps: 4, scale: 1, upright });
+      const frames = framesOf(out, 320 * (upright ? 568 : 270)), last = Math.floor((MIN_SCENE_MS / 1000) * 4) - 2;
+      assert.ok(apart(frames[0], frames[1]) > 0.5, 'then the scene begins as it did');
+      assert.ok(apart(frames[0], frames[last]) < apart(frames[1], frames[last]), `the first is as the scene ends: ${upright}`);
+    }
   });
 
   it('says what made it after the reel, never over it, and not at all when told not to', async () => {

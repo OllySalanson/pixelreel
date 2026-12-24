@@ -2,7 +2,10 @@
 // so it plays inside WhatsApp, Telegram or anything else where a link would only show a picture, or on a computer, which
 // has no such way, downloaded from its panel (Download video). The service makes every reel's MP4 once its voice is
 // recorded and it has nothing more pressing to do (service/reels.mjs), so it is usually there already; one that is not is
-// asked for (POST /r/<id>/video), which puts it before those nobody wants yet, and the panel says how far it has got. Nothing here touches the page, so Node can test it.
+// asked for (POST /r/<id>/video), which puts it before those nobody wants yet, and the panel says how far it has got.
+// A phone is given one made for a phone held upright, which it fills (`upright`): the one for a computer is a strip across its middle, with words
+// 13 pixels high. Nothing here touches the page, so Node can test it.
+import { deviceName } from './app.js';
 
 const AGAIN_MS = 2000;   // how often to ask how far the video has got
 
@@ -21,6 +24,9 @@ export function sharesFiles({ nav = globalThis.navigator, coarse = () => matchMe
   }
 }
 
+/** Which of a reel's films is the one for this device: 'upright' on a phone, else 'video'. The service goes by the same (made in server.mjs), as the one made of a reel with nobody asking is in the shape of what it was begun on. */
+export const filmHere = (nav = globalThis.navigator) => (deviceName(nav ?? {}) === 'phone' ? 'upright' : 'video');
+
 /**
  * What Send it's panel says while the video is had for Download video: `state` is play.json's videoState ('queued',
  * 'making', with `part` drawn, or 'failed'), or 'saved' once the computer has it.
@@ -33,8 +39,8 @@ export function videoWords(state, part = 0) {
   return '';
 }
 
-/** Asks the service for reel `id`'s MP4, before those that nobody has asked for. */
-export const askForVideo = (id, { get = fetch } = {}) => get(`/r/${id}/video`, { method: 'POST' });
+/** Asks the service for reel `id`'s MP4, or its upright one (`kind`), before those that nobody has asked for; or among them, `ahead` of anybody's wanting it. */
+export const askForVideo = (id, { get = fetch, kind = 'video', ahead = false } = {}) => get(`/r/${id}/${kind}${ahead ? '?ahead' : ''}`, { method: 'POST' });
 
 /** `address` of a reel's video from this page's own address, wherever the service says it lives, and as it says it has changed (asChanged in service/server.mjs). */
 export function onThisPage(address, here = location.href) {

@@ -643,6 +643,23 @@ and its link in the words with it.
   drawn, its status says how much is done (`videoPart`, a tenth at a time), and `play.json`
   gives `videoState` (`none`, `queued`, `making` with `videoPart`, or `failed`) until it is
   made, then `video`, its address.
+- **There are two shapes of it** (`FILMS` in `service/reels.mjs`): `video`, 1280 x 1080, for a computer and for
+  Claude; and `upright`, 960 x 1706, for a phone held upright, which it fills (`scripts/upright.mjs`). The wide one is a
+  strip across the middle of a phone, black over and under it, its words 13 pixels high: of twelve made-up readers sent both,
+  each a fresh Claude playing somebody, all twelve put it last (24 Dec 2026). The upright one has the title over the
+  picture and the words under it, from 20 pixels to 38 high on a phone, on the scene's own colours: its sky, or its
+  wall, goes on up, and its ground goes on down, each made just as dark, or light, as the words need to stand 7 to 1 from
+  it (`roomOf`). Nothing is said in the last eighth, where an app lays its own bar. Six of eight readers chose that over
+  the same film on the player's navy.
+- **One is made for each reel, as before**, in the shape of what the reel was begun on (`ownFilm`, `tall` in its status,
+  from the browser's own word for itself): upright on a phone, else wide. The other is made if somebody asks. A phone's
+  page asks for the upright one as a reel made at a computer begins to play there (`POST /r/<id>/upright?ahead`), for it to
+  be there at the end, where Send it is; as nobody has pressed anything yet, it goes behind all that somebody waits for. If
+  the reel ends first, the wide one goes until it is had. Its state is said as the wide one's is: `uprightState`,
+  `uprightPart`, then `upright`. A kept reel is filmed upright once, for the first phone it is handed to
+  (`Saved.addVideo`), and those waiting behind that one take its film and draw nothing (`#madeMeanwhile`).
+- **It begins with its first scene as it ends**, for one frame, whichever its shape: a chat shows a film's first frame until
+  somebody presses it, and every scene begins empty, as things come on, so what a friend saw was a night sky.
 - **It ends by saying what made it**: two seconds after the reel, never over it, of "Made with
   Pixel Reel" (in the reel's language) and "pixelreel.pro", silent and still, as a video sent on
   has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
@@ -657,7 +674,8 @@ and its link in the words with it.
 - **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
   pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
   reel, with "<title>, as a pixel reel. Press Play." and the link. A phone opens that only
-  straight after a press, too soon to fetch a file then, so the page fetches the MP4 before:
+  straight after a press, too soon to fetch a file then, so the page fetches the MP4 (`filmHere` in `site/js/video.js` says
+  which) before:
   once the reel is made and its visitor is watching (has pressed anything on the page, or
   the reel has begun to play, as a just-made reel does by itself), then every 15 seconds
   while the page is in view until it is made (ten minutes at most), and once more as the
@@ -679,7 +697,8 @@ and its link in the words with it.
   opens over a page, keep Copy link.
 - **A reel's link names its MP4 for previews** once it is made (`ogVideo` in
   `service/site.mjs`): `og:type` `video.other`, and `og:video` (with `secure_url`, `type`
-  `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster.
+  `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster. That of a reel made on a phone
+  names its upright one, 960 by 1706, until the wide one is made.
   Never before it is made, as an app keeps the first preview it draws. Apple's Messages
   and Discord play such a video in the preview (Apple's
   [link preview note](https://developer.apple.com/library/archive/technotes/tn2444/_index.html)

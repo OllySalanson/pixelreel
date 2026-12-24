@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Makes a reel into an MP4: npm run video my-reel [-- --out tea.mp4 --fps 20 --scale 4 --no-name]
+// Makes a reel into an MP4: npm run video my-reel [-- --out tea.mp4 --upright --fps 20 --scale 4 --no-name]
 // Every frame is drawn with the player's own kit on the player's own clock (the same scene
 // lengths, pauses, transitions and typewriter captions), with the caption under the picture,
 // and the recordings are laid on the reel's clock and brought up to phone loudness. For
@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { COLOURS, drawEnding, drawName, frameLayout, NAMED_BY, PICTURE_FONT } from '../site/js/ending.js';
+import { COLOURS, downOf, drawEnding, drawName, frameLayout, NAMED_BY, PICTURE_FONT } from '../site/js/ending.js';
 import { sad } from '../site/js/gentle.js';
 import { filmOf, paintWindUp, WINDUP_S } from '../site/js/windup.js';
 import { createKit, H, W } from '../src/kit.js';
@@ -20,10 +20,12 @@ import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
 import { transitionMs } from '../src/transitions.js';
 import { readReel } from './reel-file.mjs';
+import { between, drawUpright, roomOf, uprightLayout } from './upright.mjs';
 import { findFfmpeg, reelDir } from './voices.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CAPTION_FONT = "Verdana, 'DejaVu Sans', sans-serif";
+const CAPTION_FONT = "Lexend, Verdana, 'DejaVu Sans', sans-serif";   // the site's own letters, and for a sign they lack another's
+const captionFont = (size) => `bold ${size}px ${CAPTION_FONT}`;
 /** Loudness the voice is brought to: about what phones and video sites expect. */
 const LOUDNESS = 'I=-16:TP=-1.5:LRA=11';
 
@@ -32,7 +34,7 @@ export const NAME_MS = 2000;
 export { frameLayout, MADE_WITH } from '../site/js/ending.js';
 
 /** The lines of `text` that fit `maxW` with the context's current font. A word longer than a line, as an address to write to, is broken where it must be: its end was off the side of the video (24 Dec 2026). */
-function wrapLines(g, text, maxW) {
+export function wrapLines(g, text, maxW) {
   const lines = [];
   let line = '';
   for (let word of text.split(/\s+/).filter(Boolean)) {
@@ -85,7 +87,7 @@ export function drawCaption(g, layout, scenes, index, shown) {
   const caption = scenes[index].caption, top = titleY + heading.length * titleSize + Math.round(16 * k);
   let size = Math.round(44 * k), lines;
   for (; ; size -= 2) {
-    g.font = `bold ${size}px ${CAPTION_FONT}`;
+    g.font = captionFont(size);
     lines = wrapLines(g, caption, width - 2 * pad);
     if (top + lines.length * size * 1.4 <= height - pad / 2 || size <= 16 * k) break;
   }
@@ -133,13 +135,15 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
  * `end.png` in the folder: one with nothing in it leaves the video to end as the reel does.
  * `still` leaves Reelie out of the end that says what made it (drawName).
  * `wound`, for a reel that may be played with (isPlayful in service/next.mjs), has its story wound back on to its reel before our name.
+ * `upright` makes it for a phone held upright (upright.mjs), at 3 times the picture's size.
  * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
  */
-export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, still = false, language = null, end: theirs = null, wound = false, log = () => {}, progress = () => {} } = {}) {
+export async function renderVideo(dir, out, { upright = false, fps = 20, scale = upright ? 3 : 4, named = true, still = false, language = null, end: theirs = null, wound = false, log = () => {}, progress = () => {} } = {}) {
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
   const { createCanvas, GlobalFonts, loadImage } = canvasLib;
   GlobalFonts.registerFromPath(join(ROOT, 'fonts', 'orange-kid.woff2'), 'Orange Kid');
+  GlobalFonts.registerFromPath(join(ROOT, 'site', 'fonts', 'lexend.woff2'), 'Lexend');
   const ffmpeg = findFfmpeg();
 
   const reel = await readReel(dir);
@@ -153,10 +157,10 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
   });
   const durations = reel.scenes.map((s, i) => narrationMs(s, clips[i]));
   const line = timeline(durations, GAP_MS);
-  const ending = theirs ? Boolean(theirs.name || theirs.web || theirs.logo) : named;
+  const ends = theirs ? Boolean(theirs.name || theirs.web || theirs.logo) : named;
   // before ours, the story is wound back on to its reel, as at the end of its page (site/js/windup.js), unless it is no moment to play
   const winds = wound && named && !theirs && !sad(reel.title) ? Math.round(WINDUP_S * 1000) : 0;
-  const total = line.total + winds + (ending ? NAME_MS : 0);
+  const total = line.total + winds + (ends ? NAME_MS : 0);
   const silent = clips.map((c, i) => (c ? null : i + 1)).filter(Boolean);
 
   const images = {};
@@ -166,9 +170,11 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
 
   const logo = theirs?.logo ? await loadImage(join(dir, 'end.png')) : null;
 
-  const layout = frameLayout(scale);
+  const layout = frameLayout(scale), tall = upright ? uprightLayout(scale) : null;
   const canvas = createCanvas(layout.width, layout.height), g = canvas.getContext('2d');
   const px = createKit(g, images);
+  // the frame itself, and what its end is drawn with: for a phone held upright, a canvas of its own that each scene is laid on
+  const frame = tall ? createCanvas(tall.width, tall.height) : canvas, over = tall ? frame.getContext('2d') : g, pen = tall ? createKit(over, images) : px, ending = tall?.end ?? layout;
   const paint = (i, t) => {
     try {
       reel.scenes[i].draw(t, px, reel.scenes[i]);
@@ -177,13 +183,17 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
     }
   };
 
+  /** Scene `i` as it stands when its line ends, held still, as its picture for a link is (service/card.mjs). */
+  const held = (i) => { px.still = true; try { paint(i, Math.max(2, durations[i] / 1000 - 0.2)); } finally { px.still = false; } };
+  const rooms = [];   // what is over and under each scene, upright (roomOf)
+
   const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-video-'));
   try {
     const voice = soundtrack(ffmpeg, clips, line.starts, total, tmp);
     const frames = Math.ceil((total / 1000) * fps);
     const encoder = spawn(ffmpeg, [
       '-hide_banner', '-loglevel', 'error', '-y',
-      '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${layout.width}x${layout.height}`, '-r', String(fps), '-i', '-',
+      '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${frame.width}x${frame.height}`, '-r', String(fps), '-i', '-',
       ...(voice ? ['-i', voice, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '128k', '-ac', '2'] : []),
       // veryfast: half the work of slow and a slightly smaller file, for a difference nobody can see in flat pixel art
       '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'animation', '-crf', '20', '-pix_fmt', 'yuv420p',
@@ -199,47 +209,53 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
 
     let end = null;   // the end stands still, so it is drawn once
     // its own title on the end of the film, as our name is under it
-    const film = { n: reel.scenes.length, picture: filmOf(g, { reel, durations, blank: createCanvas, sharp: () => scale, images }), home: NAMED_BY, words: reel.title, sizes: [24, 20, 18, 16, 14] };
+    const film = { n: reel.scenes.length, picture: filmOf(over, { reel, durations, blank: createCanvas, sharp: () => scale, images }), home: NAMED_BY, words: reel.title, sizes: [24, 20, 18, 16, 14] };
 
     for (let n = 0; n < frames; n++) {
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
       if (n % (fps * 2) === 0) progress(n / frames);
       const at = (n * 1000) / fps;
       if (winds && at >= line.total && at < line.total + winds) {
-        drawName(g, px, layout, scale, reel.language ?? language, { reelie: false });
-        g.setTransform(scale, 0, 0, scale, 0, 0);
-        g.save();
-        g.beginPath();
-        g.rect(0, 0, W, H);   // never over the name or the address under it
-        g.clip();
-        paintWindUp(px, { t: (at - line.total) / 1000, ...film });
-        g.restore();
-        await write(canvas.data());
+        drawName(over, pen, ending, scale, reel.language ?? language, { reelie: false });
+        over.setTransform(scale, 0, 0, scale, 0, downOf(ending, scale));
+        over.save();
+        over.beginPath();
+        over.rect(0, 0, W, H);   // never over the name or the address under it
+        over.clip();
+        paintWindUp(pen, { t: (at - line.total) / 1000, ...film });
+        over.restore();
+        await write(frame.data());
         continue;
       }
-      if (ending && at >= line.total) {
+      if (ends && at >= line.total) {
         if (!end) {
-          if (theirs) drawEnding(g, px, layout, scale, theirs, logo); else drawName(g, px, layout, scale, reel.language ?? language, { still });
-          end = canvas.data();
+          if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still });
+          end = frame.data();
         }
         await write(end);
         continue;
       }
-      const { index, offset } = locate(line, at);
-      const t = offset / 1000, kind = reel.scenes[index].transition, ms = transitionMs(kind);
+      const { index, offset } = locate(line, at), scene = reel.scenes[index];
+      const t = offset / 1000, kind = scene.transition, ms = transitionMs(kind), turning = index > 0 && ms && offset < ms;
       g.setTransform(scale, 0, 0, scale, 0, 0);
       g.imageSmoothingEnabled = false;
+      if (tall && !rooms[index]) {   // what is over and under it, from the scene as it ends
+        held(index);
+        rooms[index] = roomOf(g, tall);
+        g.setTransform(scale, 0, 0, scale, 0, 0);
+      }
       g.clearRect(0, 0, W, H);
-      if (index > 0 && ms && offset < ms) {
+      if (n === 0) {
+        held(0);   // the first frame is the picture a chat shows of it before it plays: the first scene as it ends, not the empty sky it begins with
+      } else if (turning) {
         const oldT = (line.spans[index - 1] + offset) / 1000;
         px.transition(kind, offset / ms, () => paint(index - 1, oldT), () => paint(index, t));
       } else {
         paint(index, t);
       }
-      const scene = reel.scenes[index];
-      const shown = scene.captions === 'typewriter' ? typedLength(scene.caption, offset, durations[index]) : scene.caption.length;
-      drawCaption(g, layout, reel.scenes, index, shown);
-      await write(canvas.data());   // every pixel is painted over, so these are getImageData's, for less work
+      const shown = n && scene.captions === 'typewriter' ? typedLength(scene.caption, offset, durations[index]) : scene.caption.length;
+      if (tall) drawUpright(over, canvas, tall, { scenes: reel.scenes, index, shown, room: turning ? between(rooms[index - 1], rooms[index], offset / ms) : rooms[index], wrap: wrapLines, font: captionFont }); else drawCaption(g, layout, reel.scenes, index, shown);
+      await write(frame.data());   // every pixel is painted over, so these are getImageData's, for less work
     }
     encoder.stdin.end();
     await finished;
@@ -252,14 +268,14 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { out: { type: 'string' }, fps: { type: 'string', default: '20' }, scale: { type: 'string', default: '4' }, 'no-name': { type: 'boolean', default: false } }
+    options: { out: { type: 'string' }, fps: { type: 'string', default: '20' }, scale: { type: 'string' }, upright: { type: 'boolean', default: false }, 'no-name': { type: 'boolean', default: false } }
   });
   const dir = reelDir(positionals[0], 'video');
-  const fps = Number(values.fps), scale = Number(values.scale);
+  const fps = Number(values.fps), scale = Number(values.scale ?? (values.upright ? 3 : 4));
   if (!(fps >= 1 && fps <= 60)) throw new Error('--fps must be a number from 1 to 60');
-  if (!Number.isInteger(scale) || scale < 1 || scale > 8) throw new Error('--scale must be a whole number from 1 to 8 (4 makes 1280 x 1080)');
+  if (!Number.isInteger(scale) || scale < 1 || scale > 8) throw new Error('--scale must be a whole number from 1 to 8 (4 makes 1280 x 1080, and 3 with --upright 960 x 1706)');
   const out = resolve(values.out ?? `${basename(dir)}.mp4`);
-  const { frames, seconds, silent } = await renderVideo(dir, out, { fps, scale, named: !values['no-name'], log: console.log });
+  const { frames, seconds, silent } = await renderVideo(dir, out, { fps, scale, upright: values.upright, named: !values['no-name'], log: console.log });
   console.log(`Wrote ${out}: ${frames} frames, ${clockTime(seconds * 1000)}.`);
   if (silent.length) console.log(`Scenes with no up-to-date recording are silent: ${silent.join(', ')}. Record them with: npm run voices ${basename(dir)}`);
 }
