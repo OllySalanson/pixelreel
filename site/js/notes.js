@@ -1619,20 +1619,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
 
   // the reel: made from what is in the box, and the photo or PDF with it, with the chain that led here (on the home page, the visitor's first)
+  function holdShared(notes) {
+    if (notes.join('\n') !== given().join('\n')) putAside();
+    ({ link, words: box.value } = keptAs(notes, { first }));
+    clipped = null;
+    keep();
+    draw();
+    grow();
+  }
+
   async function makeFrom(notes, clip = null, how = 'button') {
     const there = clip ? null : reelLinkIn(notes.join('\n'), globalThis.location?.host);
     if (there) { openThere(there, notes); return; }
     // what a phone shared goes in the box, and is kept as typed words are: it was in no box and on no device, and was gone where the phone dropped the
     // page, as it does while somebody fetches their number from an email. What was there is put aside until its reel is made: over other
     // words it was still nowhere, and what those said, not the letter, was listened to for who to ring (24 Dec 2026)
-    if (how === 'shared' && !clip) {
-      if (notes.join('\n') !== given().join('\n')) putAside();
-      ({ link, words: box.value } = keptAs(notes, { first }));
-      clipped = null;
-      keep();
-      draw();
-      grow();
-    }
+    if (how === 'shared' && !clip) holdShared(notes);
     busy = true;
     settle();
     const kind = lookNow();
@@ -1885,14 +1887,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       }
-      // a blurred photo waits there instead of being sent, with what is said of it, so that no reel is spent on it unasked. The words that came
+      // a blurred photo waits there instead of being sent, with what is said of it, so that no reel is spent on it unasked. So do four photos of six:
+      // the reel was made of those at once, and nobody was told that two pages of their letter were not in it (24 Dec 2026). The words that came
       // with it go with it, and are in the box with it till it has gone: what was there waits to one side
       const beside = andMake ? notesOf({ words }, { first }) : [];
       if (beside.length) put(beside[0]);
-      if (andMake && blurred.length) sayAside();
-      if (andMake && !blurred.length) makeFrom(beside, clipped, 'shared');
+      if (andMake && (blurred.length || left.length)) sayAside();
+      else if (andMake) makeFrom(beside, clipped, 'shared');
     } else {
-      add(held.words, { andMake });
+      add(held.words, { andMake, short: left.length > 0 });
       if (left.length) tell(leftOutSays(left));
     }
   }
@@ -2069,15 +2072,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * which the person has not seen go, is not mixed into it, and stays for another reel. What stands over
    * a link on a line of its own goes with it: pasted, it is seen to go, but a shared text message ("Fracture
    * clinic, Tuesday 9:30", and where to change it) lost its words to a reel of the link (24 Dec 2026).
+   * Where they are more than the box holds, or something shared with them was left out (`short`), they wait there with that said, and Make it is pressed
+   * by whoever shared them: a long letter's last line, the day to reply by, had not gone in, and its reel was made at once.
    */
-  function add(words, { andMake = false } = {}) {
+  function add(words, { andMake = false, short = false } = {}) {
     if (!andMake) { put(words, { apart: true }); return; }
     const lone = loneLink(words), over = lone ? besideLink(words, lone) : words;
     const all = notesOf({ link: lone, words: over }, { first }), [note] = all;
     if (!note) return;
     if (cannotRead(note) || !saysSomething(note)) { put(words); return; }   // nor only marks ("???"), which say nothing: in the line, where Make it says so   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
-    if (String(words ?? '').replace(/\s+/g, ' ').trim().length > most) says.textContent = cutShort(first);
-    makeFrom(all, null, 'shared');
+    const cut = String(words ?? '').replace(/\s+/g, ' ').trim().length > most;
+    if (!cut && !short) { makeFrom(all, null, 'shared'); return; }
+    holdShared(all);
+    lookNow();
+    sayIn(says, cut ? cutShort(first) : '');
+    sayAside();
+    sightOf();
   }
 
   // somebody has signed out here: everything goes from the box too, with what was put aside under a thing to try. Or signed in over
