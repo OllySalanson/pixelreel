@@ -1482,7 +1482,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // or pasted into the line: it waits in the box until the reel is made. One document at a time:
   // another takes its place. Photos go together, up to PHOTOS_MOST of them, the pages of one letter, and are read as one
   // (joinPictures). A file of plain writing is its words, so it goes in the line.
-  async function clip(file, { andMake = false, more = [], left = [] } = {}) {
+  async function clip(file, { andMake = false, more = [], left = [], words = '' } = {}) {
     says.textContent = '';
     let held, whole, pages = [], photos = 0, blurred = [];
     try {
@@ -1528,7 +1528,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
       // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
       // instead, with what is said of it, so that no reel is spent on it unasked
-      if (andMake && !blurred.length) makeFrom([], clipped, 'shared');
+      // nor are the words that came with it lost: they go with it, and are in the box with it, if that is empty, till it has gone
+      const beside = andMake ? notesOf({ words }, { first }) : [];
+      if (beside.length && (blurred.length || !box.value.trim())) put(beside[0]);
+      if (andMake && !blurred.length) makeFrom(beside, clipped, 'shared');
     } else {
       add(held.words, { andMake });
       if (left.length) tell(leftOutSays(left));
@@ -1798,7 +1801,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       panel.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
     },
     add,
-    /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone). */
+    /** Clips a photo or a PDF to the box; with `andMake`, makes the reel at once (something shared from a phone), of it and the `words` that came with it. */
     file: clipOn
   };
 }
