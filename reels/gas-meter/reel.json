@@ -73,8 +73,8 @@
           {"id": "meter", "is": "gas-meter", "spot": "right", "label": "Your gas meter", "size": "big"}
         ],
         "moves": [
-          {"do": "mark", "on": "meter", "with": "question", "cue": "looks fiddly", "at": 0.6},
-          {"do": "mark", "on": "meter", "with": "clock", "cue": "a minute", "at": 3.5}
+          {"do": "mark", "on": "meter", "with": "question", "cue": "looks fiddly", "at": 0.8},
+          {"do": "mark", "on": "meter", "with": "clock", "cue": "a minute", "at": 3.8}
         ]
       }
     },
@@ -233,7 +233,7 @@
           {"do": "say", "who": "you", "text": "04721", "cue": "your reading", "at": 0.4},
           {"do": "pulse", "on": "app", "cue": "their app", "at": 3.3},
           {"do": "pulse", "on": "site", "cue": "their website", "at": 3.9},
-          {"do": "pulse", "on": "ring", "cue": "over the phone", "at": 4.5}
+          {"do": "pulse", "on": "ring", "cue": "over the phone", "at": 5}
         ]
       }
     },
@@ -251,7 +251,7 @@
         ],
         "moves": [
           {"do": "mark", "on": "you", "with": "question", "cue": "Why bother", "at": 0.3},
-          {"do": "mark", "on": "bill", "with": "tick", "cue": "really used", "at": 3.1},
+          {"do": "mark", "on": "bill", "with": "tick", "cue": "really used", "at": 3.3},
           {"do": "mark", "on": "guess", "with": "cross", "cue": "Not on a guess", "at": 4.5}
         ]
       }

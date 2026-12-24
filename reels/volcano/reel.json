@@ -256,9 +256,9 @@
           {"id": "pop", "is": "fizzy-bottle", "spot": "right", "label": "Lemonade"}
         ],
         "moves": [
-          {"do": "rise", "on": "v", "what": "bubble", "cue": "pushes up", "at": 1.3},
-          {"do": "shake", "who": "pop", "cue": "lemonade", "at": 4.4},
-          {"do": "burst", "on": "pop", "what": "bubble", "cue": "you've shaken", "at": 5.1}
+          {"do": "rise", "on": "v", "what": "bubble", "cue": "pushes up", "at": 2.1},
+          {"do": "shake", "who": "pop", "cue": "lemonade", "at": 5},
+          {"do": "burst", "on": "pop", "what": "bubble", "cue": "you've shaken", "at": 5.6}
         ]
       }
     },
@@ -375,9 +375,9 @@
           {"id": "lava", "is": "lava", "spot": "right", "label": "Outside: lava"}
         ],
         "moves": [
-          {"do": "glow", "on": "in", "cue": "Inside", "at": 0.9},
-          {"do": "glow", "on": "lava", "cue": "Outside", "at": 3.1},
-          {"do": "cheer", "who": "girl", "cue": "now you know", "at": 4.8}
+          {"do": "glow", "on": "in", "cue": "Inside", "at": 1.2},
+          {"do": "glow", "on": "lava", "cue": "Outside", "at": 3.5},
+          {"do": "cheer", "who": "girl", "cue": "now you know", "at": 5.5}
         ]
       }
     }

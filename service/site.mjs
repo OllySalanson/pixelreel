@@ -896,7 +896,8 @@ const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
   you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
-  [${till.seller.email}](mailto:${till.seller.email}) in the first 14 days, and you get it all back. You pay
+  [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
+  that money back. It is the same each time you press Pay, for a bigger plan too. You pay
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
   If your reels end with your own name, only give a name and a logo that are yours to use.` : ''}`;
 
@@ -1000,7 +1001,7 @@ const waitSideHtml = () => `
   <div class="mynotes-wait mynotes-mine" id="mynotes-wait">
     <h2 class="mynotes-title" id="mynotes-wait-title">On its way</h2>
     <p class="mynotes-wait-asked" hidden></p>
-    <ul role="list">
+    <ul class="mynotes-wait-says" role="list">
       ${WAIT_SIDE.map(([icon, words]) => `<li>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${words}</span></li>`).join('\n      ')}
     </ul>
     <link rel="stylesheet" href="/site/css/which.css">
@@ -1197,7 +1198,7 @@ export function postersHtml({ links = false, except = null } = {}) {
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>
-          <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
+          <span class="poster-meta"><span class="poster-kind">${kind}</span><span class="poster-length" data-length="${name}">About a minute</span></span>
         ${links ? '</a>' : '</button>'}
       </li>`;
   }).join('\n');
@@ -1498,6 +1499,11 @@ function sheetStepsHtml(name) {
 /** Whether `title` ends a sentence itself, as a question does ("Why do cats purr?"), so nothing is put after it but a space. */
 const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim());
 
+/** What a message says under a link to a reel that has its own name and picture there: what it is, and what it asks of whoever was sent it. */
+export const LINK_SAYS = 'A short cartoon with voice and captions. Free, and no need to sign in.';
+/** The same for one that nobody may name (mayName): how long it takes, which its own picture says of any other. `seconds` is null until its voice is recorded. */
+export const linkSaysOf = (seconds) => `Press to watch${seconds ? `: ${seconds < 55 ? 'under a minute' : seconds < 90 ? 'about a minute' : `about ${Math.round(seconds / 60)} minutes`}` : ''}. Free, and no need to sign in.`;
+
 /** What a picture of a reel is, said for anyone who cannot see it: "Tea: a pixel reel. Press Play.", or "Why do cats purr? A pixel reel. Press Play." */
 export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel reel. Press Play.` : `${title}: a pixel reel. Press Play.`);
 
@@ -1521,7 +1527,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     door,
     path: `/watch/${name}`,
     title: watchTitle(name),
-    description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.`,
+    description: `${endsItself(title) ? title : `${title}.`} ${LINK_SAYS}`,
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,

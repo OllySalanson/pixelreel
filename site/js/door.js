@@ -15,7 +15,7 @@ import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith,
 import { ANSWER_MS, reach } from './older.js';
 import { hears } from './onepress.js';
 import { placeHeaders, uncounted } from './place.js';
-import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
+import { deviceStorage, OUT_ELSEWHERE, tabStorage, toStop } from './stored.js';
 import { forgetWords, SIGN_IN_KEEP_MS } from './unsent.js';
 
 /**
@@ -797,7 +797,9 @@ export function startDoor() {
     mark(true);
     keep(null);
     together(known?.of);
-    if (known) showLeft(known); else asked();
+    if (known) showLeft(known);
+    // in to stop what they pay, by the link in their email, which opens the home page: on to their account, where it stops (you.js)
+    (known ? Promise.resolve(known) : asked()).then((now) => { if (here && now?.of && now.of === toStop.of() && location.pathname !== '/you') location.assign('/you'); });
     // the number's field, which had the keyboard, goes with the panel: it goes to what opened it, or the bar's key, which says
     // they are signed in, never to the page (access hunt F2, 18 Dec 2026)
     const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel

@@ -6,7 +6,7 @@ import { CLOSER, framed, GLIDES, ROOM, towards, WHOLE } from '../src/camera.js';
 import { reelFromData } from '../src/format.js';
 import { createKit, H, W } from '../src/kit.js';
 import { drawStage, GROUND, SPOTS } from '../src/stage.js';
-import { fakeContext } from './fake-canvas.js';
+import { fakeContext, topOf } from './fake-canvas.js';
 
 /** A context that knows where on the picture what it is given ends up, whatever it was moved and scaled by: { rects, texts }, each { x0, y0, x1, y1, k }. */
 function tracked(scale = 1) {
@@ -18,7 +18,7 @@ function tracked(scale = 1) {
     translate(x, y) { m = { ...m, e: m.e + x * m.a, f: m.f + y * m.a }; }, scale(k) { m = { ...m, a: m.a * k }; },
     getTransform: () => ({ a: m.a, b: 0, c: 0, d: m.a, e: m.e, f: m.f }),
     fillRect(x, y, w, h) { g.boxes.push(box(x, y, w, h, { c: g.fillStyle, spreads: g.spreads === true })); },
-    fillText(str, x, y) { const w = g.measureText(str).width; g.names.push(box(g.textAlign === 'center' ? x - w / 2 : x, y, w, parseFloat(g.font), { str })); }
+    fillText(str, x, y) { const w = g.measureText(str).width; g.names.push(box(g.textAlign === 'center' ? x - w / 2 : x, topOf(g, y), w, parseFloat(g.font), { str })); }
   });
 }
 const people = [{ id: 'mum', is: 'woman', spot: 'left', label: 'Mum' }, { id: 'bus', is: 'bus', spot: 'right', label: 'The bus' }];

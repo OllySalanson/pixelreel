@@ -10,7 +10,8 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { EMBED_POLICY, embedPage, SITE_POLICY, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { embedState } from '../site/js/embed.js';
+import { embedState, takeTurns } from '../site/js/embed.js';
+import { hush } from '../site/js/player.js';
 import { EMBED_HEIGHT, EMBED_WIDTH, embedCode, websiteWords } from '../site/js/website.js';
 
 const ID = 'G-MJV7K1QL78';
@@ -49,6 +50,20 @@ describe('the lines for another website', () => {
 });
 
 describe('a reel in another website\'s frame', () => {
+  it('is quiet once another on the same page begins, each in a frame of its own', () => {
+    const all = [];
+    class Channel {   // what one frame says, the others hear, and not itself
+      constructor(name) { this.name = name; all.push(this); }
+      postMessage(data) { for (const c of all) if (c !== this && c.name === this.name) c.onmessage?.({ data }); }
+    }
+    const paused = [], frame = (name) => { const player = { pause: () => paused.push(name) }; takeTurns(player, Channel); return player; };
+    const first = frame('first');
+    frame('second');
+    hush(first);   // as a reel does as it begins: here both frames' own talkers are on the one page of the test, so each is told by the other
+    assert.deepEqual([...new Set(paused)].sort(), ['first', 'second']);
+    assert.doesNotThrow(() => takeTurns(first, class { constructor() { throw new Error('SecurityError'); } }), 'a frame that may not speak to others');
+    assert.doesNotThrow(() => takeTurns(first, null), 'an older browser, with no such thing');
+  });
   it('plays a reel that is made, and says why one does not play', () => {
     assert.deepEqual(embedState({ state: 'ready', reel: TEA }), { state: 'ready' });
     assert.equal(embedState({ state: 'gone' }).sign, 'THIS REEL HAS GONE');

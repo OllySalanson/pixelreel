@@ -138,7 +138,8 @@ npm run deploy                      # or: npm run deploy -- --update-env-vars X=
 wrong:
 
 1. The checkout must be clean and exactly `origin/main`, and main's CI (`test`) must have
-   passed on that commit (it waits up to 20 minutes for CI still running). An unmerged or red
+   passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
+   GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
 2. It waits for any other build of the service to finish, so two deploys never overlap.
 3. It starts building the site's image ("The image, in two", below). While that builds it backs up
@@ -608,7 +609,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 stop. Never only set `PIXELREEL_TILL=0`, or switch off the front door, while anybody pays: Stripe goes on taking their money, and they have
 nowhere to stop it. Cancel every subscription in Stripe first.
 
-**To give somebody their money back**: in Stripe, refund the payment and cancel the subscription at once. Their plan ends with it.
+**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote (the first plan, or a move to a bigger one;
+their account and our emails name the sum), and cancel the subscription at once. Their plan ends with it.
 
 ### The owner's page
 
