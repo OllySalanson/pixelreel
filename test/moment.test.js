@@ -26,9 +26,14 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     const said = asked[0].output_config.format.schema.properties.moment.enum;
     // two by another name: a gas bill, and a landlord's notice, were `home` to it (24 Dec 2026)
     for (const kind of KINDS.filter((one) => one !== 'talk')) assert.ok(said.includes({ home: 'abused', held: 'enslaved' }[kind] ?? kind), kind);
-    for (const [called, kind] of [['abused', 'home'], ['enslaved', 'held'], ['worry', 'worry']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
+    for (const [called, kind] of [['abused', 'home'], ['enslaved', 'held'], ['worry', 'worry'], ['danger', 'danger']]) assert.equal(await createMoment({ client: claude({ moment: called }) })('he has my passport'), kind);
     assert.ok(spent.every((cents) => cents > 0 && cents < 0.5));
     assert.doesNotMatch(logged.join('\n'), /uncle|child|fault/, 'and neither the words nor what they are is in the log');
+  });
+
+  it('is danger only of what somebody typed: a cartoon is watched after, and a letter about a leak is a worry', async () => {
+    assert.equal(await createMoment({ client: claude({ moment: 'danger' }) })('There is a gas leak in your street.', { made: true }), 'worry');
+    assert.deepEqual([isFine('danger'), reelsMoment('danger'), makersMoment({ asked: 'danger' }), putsAway(['the ceiling is making a cracking noise over the cot'], { asked: 'danger' }, null)], [false, null, 'danger', true]);
   });
 
   it('is nothing at all where there is no clear answer, and never throws', async () => {

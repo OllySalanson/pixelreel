@@ -333,6 +333,19 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(!new Moment({ said: 'my chest hurts', urgent: true, playful: true }).plays, 'nor under 999');
   });
 
+  it('is an emergency as soon as Claude says that somebody is in danger now, but where the rules have heard who to ring', () => {
+    for (const rule of [null, 'talk']) {
+      const one = new Moment({ said: 'the beach keeps getting further away', rule, playful: true });
+      assert.ok(one.hear({ moment: 'danger' }), 'the page is told that something changed');
+      assert.deepEqual([one.urgent, one.trouble, one.plays, one.away, one.unsure, one.lined, one.named], [true, null, false, true, false, false, false]);
+      assert.equal(one.hear({ moment: 'danger' }), false);
+    }
+    // whose lines are about that, and say 999 too
+    const hidden = new Moment({ said: 'he is coming up the stairs', rule: 'home' });
+    hidden.hear({ moment: 'danger' });
+    assert.deepEqual([hidden.urgent, hidden.trouble, hidden.away], [false, 'home', true]);
+  });
+
   it('has one small line under it to who to ring, wherever it may mean them, and wherever it is not known to play', () => {
     const lined = (said, heard) => { const one = new Moment({ said }); if (heard) one.hear(heard); return one.lined; };
     assert.ok(lined('how do i make my door lock from the inside'), 'before anybody has said anything');
