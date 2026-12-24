@@ -1310,6 +1310,13 @@ help and how to get it, where each form goes, what spoils it, and what happens i
 To name one is not to tell it: "the letter also mentions Council Tax support" helped nobody. What goes instead is what nobody would be
 hurt by not knowing, such as a smoking ban. The same sixteen then came to 103 seconds on average, from 146, with 2 such things lost.
 A phone number, an address or a reference is never read aloud: the voice says it is on the screen, and the caption has it.
+**Owed, or only asked for** (24 Dec 2026). A school's letter asked for a voluntary £14, "voluntary" was said once, aloud, in the middle, and the reel ended "return the
+form and pay by 1 June". So the first thing told of any money is whether it is owed. What a letter only asks for, suggests or offers (a contribution, a gift, an
+insurance, a photo) is said to be up to them in the same sentence as its amount, in each caption that shows it, as a caption is read alone, and in the last scene, as
+the last thing heard is what gets done; a bill, a fine or rent stays as firm as it is, with its day. The writer is told so (`SENT_THEM`), and both looks of the fact check (`ONLY_ASKED`).
+Of eight letters asking for money that nobody had tuned it on, six came out with a line that read as an order before, and none now; eight real
+bills kept their amount and day. That is the writer by itself: the fact check was not run on them.
+
 The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also
 questions what is missing among those and what is surer than the letter, and puts it into the scene it belongs in.
 

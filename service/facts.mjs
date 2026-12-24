@@ -168,13 +168,19 @@ const THEIR_OWN = `
 The source is somebody's own words, for other people to be told: a notice, an offer, a policy, a note. Whoever watches takes the reel for their word, and they can be held to it. So in this reel a line is wrong as well where it adds what they did not write, however likely, true or kind: a reason, a promise, a condition or an exception, something to do, a reminder to ask somebody, how often a thing happens, which of it matters most, or that something is open or can be done now. Never for saying what they wrote more simply, more warmly, once more or in other words, for saying what a word means, or for a greeting. To mend it, take out only what was added and keep the rest word for word; where nothing would be left of the line, say in it what the source says of that.`;
 
 /**
+ * And of money that a paper only asks for: a school's letter asked for a voluntary £14, and its reel ended "return the form and pay by 1 June" (24 Dec 2026). "Voluntary"
+ * was said once, aloud, in the middle, so each line and caption is judged as it is met: by itself, and the last one most of all.
+ */
+const ONLY_ASKED = `So is any line, title or caption that has them pay, give, buy, join or send something back where the source only asks, invites, suggests or offers it (voluntary, optional, a suggested amount, "we would be grateful", "if you wish"), and does not say, there and then, that it is up to them. Judge each by itself, as a caption is read alone and the last scene is what gets done: that another scene says it is voluntary does not mend it, and a caption with only the amount and the day reads as a bill. To mend it, put in the fewest words that say they can choose. What the source says is owed (a bill, a fine, rent, tax, a fee for something they have taken) stays exactly as firm as it is, with its day.`;
+
+/**
  * And of a reel of a letter somebody was sent (`sent` in what it was given: writeChecked in writer.mjs), which is short, and acted on in place of the letter. A
  * shorter one lost "if you have paid in the last few days, ignore this", and said a charge "goes up to" what it "may" go up to (24 Dec 2026), and
  * neither look says a word of what is left out of any other reel.
  */
 const SENT_THERE = `
 
-The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
+The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. ${ONLY_ASKED} The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
 - a day or a number of days they have to act by, what it is counted from, or that it has to have arrived by then, and how long the bank or the post takes;
 - an amount they may have to pay, with what is added to it, a lower one and when it ends, a higher one and when it comes;
 - who can ignore it, need not pay or do it, or answers it another way;
