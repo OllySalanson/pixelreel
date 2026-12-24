@@ -112,7 +112,7 @@
   ["It settles", "It sinks until the lift matches its weight.", "As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight."],
   ["Loaded sits lower", "More cargo means more water pushed aside, sitting deeper.", "That's why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink."]
  ] },
- "how-does-a-key-know-its-own-lock": { "question": "How does a key know its own lock?", "from": [["Wikipedia, on the pin tumbler lock", "https://en.wikipedia.org/wiki/Pin_tumbler_lock"]], "scenes": [
+ "how-does-a-key-know-its-own-lock": { "question": "How does a key know its own lock?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/yalelock.html"], ["Wikipedia, on the pin tumbler lock", "https://en.wikipedia.org/wiki/Pin_tumbler_lock"]], "scenes": [
   ["It doesn't know", "A key doesn't know. Its shape just fits.", "It doesn't know at all. A key works because its cuts lift the inside pins to exactly the right height."],
   ["Pins block it", "Springy pins jam the cylinder shut.", "Inside the lock are springy pins stacked in a row. Pushed down, they jam across the cylinder, so it can't turn."],
   ["Teeth lift pins", "Each tooth lifts one pin as it slides in.", "Slide the right key in, and each tooth lifts its pin, like steps rising to form one flat path for turning."],
@@ -139,7 +139,7 @@
   ["Too slow", "Slow down, and the lift fades.", "But that only works while the plane keeps moving fast. Slow down too much, and the lift fades, so the plane starts to sink."],
   ["Why speed matters", "That is why take-off needs speed.", "So planes need a long runway to gather speed, and they land still going quite fast. Keep the air rushing, and up it stays."]
  ] },
- "how-does-a-qr-code-still-work-when-torn": { "question": "How does a QR code still work when torn?", "from": [["Wikipedia, on QR codes", "https://en.wikipedia.org/wiki/QR_code"]], "scenes": [
+ "how-does-a-qr-code-still-work-when-torn": { "question": "How does a QR code still work when torn?", "from": [["Denso Wave, who made the first QR code", "https://www.qrcode.com/en/about/error_correction.html"], ["Wikipedia, on QR codes", "https://en.wikipedia.org/wiki/QR_code"]], "scenes": [
   ["Torn but working", "Spare clues let a scanner rebuild the missing bits.", "A torn QR code can still work because it hides spare clues inside. So a scanner can rebuild the bits that are missing."],
   ["Clues everywhere", "The information is spread across the whole square.", "The information isn't stored in just one place in that square. It's spread out, with spare clues tucked among the black and white blocks."],
   ["Finding the corners", "The scanner finds the corners to read what's left.", "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged."],
@@ -210,7 +210,7 @@
   ["Earth turns", "Coasts spin through the bulges.", "Earth turns once a day underneath those two bulges. So most coasts spin into a bulge, out of it, then into the other one."],
   ["Two high tides", "Most coasts get two high tides daily.", "The Sun helps too, about half as strongly, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day."]
  ] },
- "how-does-wi-fi-get-through-walls": { "question": "How does Wi-Fi get through walls?", "from": [["Wikipedia, on wi-fi", "https://en.wikipedia.org/wiki/Wi-Fi"]], "scenes": [
+ "how-does-wi-fi-get-through-walls": { "question": "How does Wi-Fi get through walls?", "from": [["CHOICE, an Australian consumer group", "https://www.choice.com.au/electronics-and-technology/internet/connecting-to-the-internet/articles/the-best-place-to-put-your-wi-fi-router"], ["Wikipedia, on wi-fi", "https://en.wikipedia.org/wiki/Wi-Fi"]], "scenes": [
   ["Through walls", "Radio waves pass through, but weaker.", "Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls."],
   ["From the router", "The router sends waves everywhere.", "Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass."],
   ["Inside a wall", "Some signal is lost inside.", "Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less."],
@@ -255,7 +255,7 @@
   ["The centre", "At the centre, our physics breaks down.", "At the centre, everything is crushed to a point where physics breaks down. Nobody knows exactly what happens there, because our rules stop working."],
   ["Stretched and trapped", "Bigger holes may feel calm, but nothing returns.", "So bigger black holes might let you cross more calmly, but no message returns. That's it: stretched, trapped, and silenced at the edge."]
  ] },
- "why-can-you-hear-the-sea-in-a-shell": { "question": "Why can you hear the sea in a shell?", "from": [["Wikipedia, on the sound in seashells", "https://en.wikipedia.org/wiki/Seashell_resonance"]], "scenes": [
+ "why-can-you-hear-the-sea-in-a-shell": { "question": "Why can you hear the sea in a shell?", "from": [["The Conversation, for children", "https://theconversation.com/curious-kids-why-do-seashells-sound-like-the-ocean-when-you-put-them-to-your-ear-188650"], ["Wikipedia, on the sound in seashells", "https://en.wikipedia.org/wiki/Seashell_resonance"]], "scenes": [
   ["Not the sea", "The sea noise comes from the room.", "You are not hearing the sea. You are hearing the room around you, made louder and deeper by the shell."],
   ["A hollow cup", "Sound bounces and builds inside it.", "Isn't a shell like a tiny room with no windows? Sound bounces inside it again and again, instead of escaping."],
   ["Faint sound everywhere", "Even quiet rooms are full of sound.", "Even this quiet room is full of faint sound. Your ears miss most of it, because it is so weak."],
@@ -291,7 +291,7 @@
   ["Keep them apart", "Separate bananas, or use one to hurry ripening.", "Keep bananas apart from other fruit if you want them to last longer. Put a ripe one in a bag to hurry that fruit instead."],
   ["Not touch", "It's gas in the air, not touch.", "That's why one soft banana can hurry the bunch beside it along. It's not touch spreading ripeness, it's gas in the air."]
  ] },
- "why-do-boomerangs-come-back": { "question": "Why do boomerangs come back?", "from": [["Wikipedia, on boomerangs", "https://en.wikipedia.org/wiki/Boomerang"]], "scenes": [
+ "why-do-boomerangs-come-back": { "question": "Why do boomerangs come back?", "from": [["Penn State University", "https://www.psu.edu/news/research/story/probing-question-why-do-boomerangs-return-when-you-throw-them"], ["Wikipedia, on boomerangs", "https://en.wikipedia.org/wiki/Boomerang"]], "scenes": [
   ["It comes back", "Uneven spinning lift bends its flight round.", "It comes back because its spinning arms lift unevenly as it flies. The stronger pull bends its flight round, back towards you."],
   ["Wing shaped arms", "Each arm is shaped like a tiny wing.", "Each arm is shaped like a small aeroplane wing, curved on top and flatter underneath. Air rushing over it pushes that arm towards its curved side."],
   ["Thrown spinning", "One arm sweeps forward much faster.", "You throw it spinning fast, nearly upright like a wheel. As it turns, one arm sweeps forward into the wind much faster than the other."],
@@ -405,7 +405,7 @@
   ["No culprit", "By the time you arrive, the cause has gone.", "So when you reach it, the driver who braked is long gone, and there's nothing to see."],
   ["Leave a gap", "A bigger gap helps soak up the jam.", "You can help by leaving a good gap. Then you can ease off gently, and the braking needn't spread."]
  ] },
- "why-do-wheels-spin-backwards-in-films": { "question": "Why do wheels spin backwards in films?", "from": [["Wikipedia, on the wagon-wheel effect", "https://en.wikipedia.org/wiki/Wagon-wheel_effect"]], "scenes": [
+ "why-do-wheels-spin-backwards-in-films": { "question": "Why do wheels spin backwards in films?", "from": [["Live Science", "https://www.livescience.com/32406-what-makes-wheels-appear-to-spin-backward.html"], ["Wikipedia, on the wagon-wheel effect", "https://en.wikipedia.org/wiki/Wagon-wheel_effect"]], "scenes": [
   ["Backwards wheels", "The camera misses most of the spin.", "They are really turning forwards. They look backwards because the camera quietly misses most of the spin."],
   ["Still pictures", "A camera takes many still pictures.", "A camera doesn't record smoothly. It takes about twenty five whole still pictures every second."],
   ["Between pictures", "The wheel turns between each picture.", "Between one picture and the next, a fast wheel turns quite a long way. The camera isn't there to see it."],
