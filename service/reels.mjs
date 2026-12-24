@@ -2002,8 +2002,8 @@ export class Reels {
       whole ? ask(wordsOfReel({ ...raw, scenes: lines.map((say) => ({ say })) }), { made: true, given: wasGiven(status) }) : null,
       ...alone.map((n) => ask(lines[n - 1], { made: false }))
     ]);
-    // a reel is watched after, so "there is smoke in the kitchen" in one is no danger as it is typed; whoever types it is told of 999 by its page (onSay in site/js/line.js)
-    alone.forEach((n, i) => { const kind = (each[i] === DANGER ? 'unsure' : each[i]) ?? had.lines[n]; if (kind) heard[n] = kind; });
+    // a danger is one, though a reel is watched after: smoke in one about fire safety costs a card nobody needs, and "Dad is asleep in the car in the garage with it running" was only `unsure` (24 Dec 2026)
+    alone.forEach((n, i) => { const kind = each[i] ?? had.lines[n]; if (kind) heard[n] = kind; });
     if (all) heard[last] = gravest([heard[last], all]);
     return { film, lines: heard };
   }

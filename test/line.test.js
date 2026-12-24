@@ -470,6 +470,9 @@ describe('a line of a reel changed by whoever made it', () => {
       says = () => null;
       assert.deepEqual(await said(2, 'I wear long ones so games does not see.', SOCKS), ['child', 'child'], 'and so does one that nobody can say of');
       assert.deepEqual(await said(2, MONDAY, 'I wear long ones so games does not see.'), [undefined, undefined], 'and it goes with the line, whoever is away');
+      says = (words, { made: told }) => (!told && /running/.test(words) ? 'danger' : 'ordinary');
+      assert.deepEqual(await said(2, 'Dad is asleep in there with it running.', MONDAY), ['danger', 'danger'], 'and a danger is one, whatever the reel is about');
+      assert.deepEqual(await said(2, MONDAY, 'Dad is asleep in there with it running.'), [undefined, undefined]);
       // and what the reel told of before any of it was theirs
       says = (words, { made: told }) => (told ? 'child' : 'ordinary');
       const sad = await made();
