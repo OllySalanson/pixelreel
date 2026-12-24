@@ -11646,7 +11646,9 @@ function normalizeReel(raw, { base = '' } = {}) {
 function openingOf(raw) {
   const picture = raw.scenes[0]?.picture;
   if (picture?.type !== 'title') return null;
-  const over = openingStage(raw.scenes);
+  // everybody in it as they are all through the reel: whoever is dressed for a job has a face from the first (samePeople)
+  const seen = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
+  const over = openingStage(raw.scenes.map((s, i) => ({ ...s, picture: seen[i] })));
   return over ? { ...picture, over } : picture;
 }
 
