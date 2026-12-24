@@ -1275,6 +1275,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   const answer = async (req, res) => {
     try {
       if (secure) res.setHeader('strict-transport-security', HSTS);
+      // a link joined up with one slash too many ("pixelreel.pro//how") was read as another site's address: "//" was an error, and a reel sent that way was not there (24 Dec 2026)
+      if (/^[/\\]{2}/.test(req.url)) { res.writeHead(302, { ...SAFE, ...UNLISTED, location: req.url.replace(/^[/\\]+/, '/'), 'cache-control': 'no-store' }).end(); return; }
       const home = properHome(req, context.baseUrl);
       if (home) { res.writeHead(301, { ...SAFE, location: home, vary: 'sec-fetch-mode', 'cache-control': 'public, max-age=86400' }).end(); return; }
       const path = new URL(req.url, 'http://localhost').pathname;

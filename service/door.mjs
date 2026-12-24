@@ -480,9 +480,10 @@ export class Door {
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
-      const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
+      const { place } = whereOf(req.headers), more = allowance && this.till?.offer(account, allowance.most, place);   // what they could buy, and for how much where they are
+      const top = Boolean(allowance && this.till?.top(account, allowance.most, place));
       json(res, 200, account
-        ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
+        ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(top ? { top } : {}) }
         : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()] });
       return;
     }

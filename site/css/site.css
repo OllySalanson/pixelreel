@@ -446,6 +446,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .starter span { display: grid; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.8rem; }
 .used-now { gap: 1rem; justify-items: start; align-content: start; }
 .used-now p { margin: 0; font-size: 1.375rem; }
+:root[data-top] .used-now > .btn { display: none; }   /* on the biggest plan, or where none is sold: nothing to go to */
 :root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has */
 :root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
 :root[data-account="in"] #make > .mynotes { gap: 0.6rem; margin: calc(var(--u) * 2); padding: 0.9rem 1rem 1rem; }

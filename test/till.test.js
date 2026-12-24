@@ -226,6 +226,22 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(await more(jo), undefined, 'nor while their card is refused');
   });
 
+  it('says when there is nothing dearer to buy, so that Get more now is never the way to a page with nothing on it', async () => {
+    // on the biggest plan, the month's twenty all made, it was the big gold button in the place of the box (24 Dec 2026)
+    const top = async (one) => (await one.get('/account').then((res) => res.json())).top;
+    assert.deepEqual([await top(await person('GB')), await top(await person('FR'))], [undefined, true], 'nor where no plan is sold');
+    const { jo, sub } = await member();
+    assert.equal(await top(jo), undefined, 'the plan over it is there to be had');
+    assert.equal((await jo.big()).status, 200);
+    sub.items.data[0].price.unit_amount = 400;
+    assert.equal((await jo.plans()).plans.length, 0);
+    assert.equal(await top(jo), true);
+    Object.assign(sub, { status: 'past_due' });
+    await stripe.tell('customer.subscription.updated', sub);
+    now += 40 * DAY;
+    assert.equal(await top(jo), undefined, 'but a card that did not pay is put right on the plans page');
+  });
+
   it('takes no money from an account whose address nobody has checked, and says what to do first', async () => {
     const jo = await person();
     await db.put(`accounts/${jo.id}`, { ...(await db.get(`accounts/${jo.id}`)).data, unchecked: true });
@@ -888,6 +904,14 @@ describe('the pages, with the till off and on', () => {
     assert.match(page('home', sold), /2 free a month<span data-costs="\{&quot;GB&quot;:&quot;£3&quot;,&quot;US&quot;:&quot;\$5&quot;\}">, <span class="whole">or 9 for <span data-cost>£3<\/span><\/span><\/span>/, 'the price in each country, for the page to say its reader\'s own (showCosts, place.js)');
     assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 a month for £3', 'No card or sign-up to start'], 'never as if both were for a day');
     assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3', 'No sign-up'], 'where nobody signs up at all');
+    // and Add to your phone, which said it was free and no more (24 Dec 2026)
+    const phone = (door) => /No app shop,[^.<]*\./.exec(page('app', door))[0];
+    assert.deepEqual([phone(sold), phone({ ...sold, signUp: false }), phone(off)], ['No app shop, and it is still free to try.', 'No app shop, no sign-up, and it is still free to try.', 'No app shop, and it is still free.']);
+    // the terms' own reel counts their rules aloud, "There are six", and a plan that ends its reels with its payer's name had made a seventh (24 Dec 2026)
+    const terms = page('terms', { ...sold, till: { ...sold.till, own: true } }), told = JSON.parse(readFileSync(new URL('../reels/site-terms-till/reel.json', import.meta.url), 'utf8')).scenes[0].say;
+    const rules = [...terms.slice(terms.indexOf('<main'), terms.indexOf('</main')).matchAll(/<li>\s*(?:<p>)?\s*<strong>[^<]+<\/strong>/g)].length;
+    assert.deepEqual([rules, told], [6, 'These are the terms. There are six, and they are short.']);
+    assert.match(terms, /only give a name and a logo that are yours to use\./);
     // off, or with no plan on sale, the three words it had
     for (const door of [off, { ...on, till: { ...on.till, from: null, plans: [] } }]) assert.equal(said(door)[2], 'Delete any time');
     assert.deepEqual(said(off), ['Free', 'No sign-up to start', 'Delete any time']);

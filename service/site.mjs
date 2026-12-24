@@ -861,11 +861,11 @@ export function doorWords(door) {
   return door.signUp
     ? {
         nosignup: NO_SIGN_UP_YET, noaccount: 'More need a free account: just an email.',
-        appsignup: 'No app shop, and it is still free.', pressaccounts: 'No sign-up to start. An account is just an email address.'
+        appsignup: `No app shop, and it is still ${door.till?.from ? 'free to try' : 'free'}.`, pressaccounts: 'No sign-up to start. An account is just an email address.'
       }
     : {
         nosignup: 'No sign-up', noaccount: 'An account only if you want one.',
-        appsignup: 'No app shop, no sign-up, and it is still free.', pressaccounts: 'Nobody needs an account. One is just an email address.'
+        appsignup: `No app shop, no sign-up, and it is still ${door.till?.from ? 'free to try' : 'free'}.`, pressaccounts: 'Nobody needs an account. One is just an email address.'
       };
 }
 
@@ -899,14 +899,14 @@ const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel
 /** The privacy page's way to who runs Pixel Reel, which is whoever sells it, where the terms say (whoSells). */
 const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
 
-/** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
+/** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, who is paid, and whose name a plan's reels may end with. One rule, the sixth, as their reel counts them aloud (site-terms-till). */
 const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
   you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
   [${till.seller.email}](mailto:${till.seller.email}) in the first 14 days, and you get it all back. You pay
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
-- **If your reels end with your own name.** Only give a name and a logo that are yours to use.` : ''}`;
+  If your reels end with your own name, only give a name and a logo that are yours to use.` : ''}`;
 
 /**
  * The big words of the home page, which its box is made of (24 Dec 2026): `ask` is what stands in the line to write in, as

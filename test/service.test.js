@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -2790,6 +2791,11 @@ describe('the service over HTTP', async () => {
     }
     const sent = await fetch(`${local}/Claude`, { redirect: 'manual' });
     assert.deepEqual([sent.headers.get('cache-control'), sent.headers.get('x-robots-tag')], ['no-store', 'noindex, nofollow'], 'the answer is not kept, or listed');
+    // and one joined up with a slash too many, which was read as another site's address: "//" was an error, and "//how" the home page
+    for (const [typed, meant] of [['//', '/'], ['//how', '/how'], [`//r/${id}?from=a-letter`, `/r/${id}?from=a-letter`], ['///claude', '/claude'], ['//elsewhere.example', '/elsewhere.example'], ['/\\\\elsewhere.example', '/elsewhere.example']]) {
+      const sent = await new Promise((done, failed) => { request({ host: '127.0.0.1', port: new URL(local).port, path: typed }, (res) => { res.resume(); done([res.statusCode, res.headers.location]); }).on('error', failed).end(); });
+      assert.deepEqual(sent, [302, meant], `${typed}: and only ever to this site`);
+    }
     // nothing is guessed at: these are still not there
     for (const path of ['/claud', '/claude/x', '/added', '/watch/nope/', `/r/${id}x`, `/r/${id}/play.json.`]) assert.equal((await to(path))[0], 404, path);
     // a link the right shape for a reel that is not there is tidied all the same, and then says so

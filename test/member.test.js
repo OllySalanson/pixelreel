@@ -6,11 +6,11 @@ import { describe, it } from 'node:test';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
-import { SIGNED_SAYS } from '../site/js/door.js';
+import { DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
-import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
+import { CLOSE_SAYS, NOT_IN_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
 
 const SELLER = { name: 'A Seller', email: 'help@example.org' };
@@ -77,6 +77,22 @@ describe('an account\'s own page', () => {
       assert.deepEqual([asked.at(-1)[1], $('mail-used').checked, $('mail-used').disabled], [{ used: false }, true, false]);
       assert.match($('mail-says').textContent, /^Pixel Reel could not be reached/);
     });
+  });
+
+  it('says they have been signed out, with the way in, where a tick is refused for that, and never to try again in a minute', async () => {
+    // signed out on their phone, which signs out every device, with this page left open on a laptop (24 Dec 2026)
+    for (const [gone, said] of [[{ signedIn: false, elsewhere: true }, ELSEWHERE_SAYS.out], [{ signedIn: false }, NOT_IN_SAYS], [null, DOOR_LOST_SAYS]]) {
+      await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({ error: 'You are not signed in.', signedIn: false }, { status: 401 }) }, async ({ $, document }) => {
+        const asked = [];
+        startYou(doorWith(JO, { now: async ({ fresh }) => { asked.push(fresh); return asked.length > 1 ? gone : JO; } }));
+        await settle();
+        await $('mail-news').press();
+        await settle();
+        assert.deepEqual([asked, $('mail-news').checked], [[false, true], false], 'who is signed in is asked afresh, and the tick is as it was');
+        assert.deepEqual([$('you-out-says').textContent, $('mail-says').textContent], gone ? [said, ''] : ['', said]);
+        assert.equal(document.activeElement === $('you-in').previousElementSibling.querySelector('[data-open="account"]'), Boolean(gone));
+      });
+    }
   });
 
   it('has a way to check an address nobody has checked, in the place of the emails', async () => {

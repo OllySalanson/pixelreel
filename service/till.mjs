@@ -199,6 +199,11 @@ export class Till {
     return this.accounts.paid(account) || this.#paying(account) ? null : this.more(account, most, place);
   }
 
+  /** Whether there is nothing dearer for `account` to buy (GET /account): on the biggest plan, or where none is sold. Not for one whose card did not pay: the plans page is where that is put right. */
+  top(account, most, place) {
+    return (this.accounts.paid(account) || !this.#paying(account)) && !this.more(account, most, place);
+  }
+
   /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
   #offers(account, place) {
     const pay = this.#paying(account) ? account.pay : null;
