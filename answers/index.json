@@ -11,6 +11,17 @@
    "So waking shifted from daylight and other people to a small machine. But we still wake to someone else's timetable."
   ]
  },
+ "how-do-banks-make-money-from-savings": {
+  "from": "b3994aef4a71badf",
+  "says": [
+   "Banks lend savers' money out for more interest than they pay savers. They keep the difference as profit.",
+   "Your deposit doesn't just sit in a vault. The bank keeps some handy, then lends out most of the rest to earn money.",
+   "Borrowers pay higher rates than savers earn. The extra covers bad loans and running costs, and what's left is profit.",
+   "A shop buys cheap and sells dear, keeping the gap. Banks buy savings cheap and lend dear, keeping theirs too.",
+   "Savers take a low rate for safety and easy access. The bank finds borrowers and chases repayments for them.",
+   "Savers don't earn all their money makes. Compare accounts, because a higher rate returns more of that gap to you."
+  ]
+ },
  "how-do-bees-make-honey": {
   "from": "aebd82a882015dd3",
   "says": [
@@ -197,6 +208,17 @@
    "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."
   ]
  },
+ "how-does-a-phone-charge-with-no-wire": {
+  "from": "698e51e5f97f76cc",
+  "says": [
+   "Your phone charges without a wire. Magnetic fields carry energy from the pad through the air into it.",
+   "Inside the pad is a flat coil of wire. Power switching back and forth makes its magnetic field keep changing.",
+   "A phone made for this has a coil too. Each time the field changes, it pushes electricity round that coil, one way and then the other.",
+   "That electricity arrives as alternating current, back and forth. Inside the phone it's changed to the steady kind your battery can store.",
+   "So the coils need to line up fairly closely. Move the phone too far, and the field weakens, so charging slows or stops.",
+   "That's why a wireless pad works through a thin case, but is usually slower than a cable. Some of the power is lost on the way, as heat."
+  ]
+ },
  "how-does-a-phone-know-its-your-face": {
   "from": "317ccf41efa2febe",
   "says": [
@@ -231,6 +253,18 @@
    "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.",
    "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.",
    "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
+  ]
+ },
+ "how-does-a-small-debt-grow-so-big": {
+  "from": "1e58ec1dbe682d1b",
+  "says": [
+   "A debt grows big because interest adds to itself. Fees pile on, and small payments barely touch the amount owed.",
+   "Interest is charged on what you owe. Then you pay interest on that interest too, like a snowball rolling downhill.",
+   "Paying only the minimum covers interest first, not the debt itself. So the balance falls very slowly, month after month.",
+   "Miss a payment, and a late fee may be added at once. Another fee can follow if that payment bounces.",
+   "Fall behind, and you may lose a cheap rate. A higher penalty rate then makes every month cost more.",
+   "Owe one hundred pounds at high interest, with fees added. A year later, you may owe far more than that.",
+   "If you can, pay more than the minimum, and on time. If you can't, a debt charity will help you for free, and the sooner you ask, the easier it is."
   ]
  },
  "how-does-a-toilet-flush-with-no-power": {
@@ -279,6 +313,18 @@
    "It adds those clues together, a bit like hearing a friend across a noisy cafe and filling the gaps.",
    "The closest, commonest word wins, and swaps in when you finish the word, especially if you tapped the wrong key.",
    "That's why rare names get changed strangely, and why it pays to check and undo the swap."
+  ]
+ },
+ "how-does-insurance-make-any-money": {
+  "from": "1515793969f28e30",
+  "says": [
+   "Insurance mostly makes money by collecting more in premiums than it pays out in claims. After its running costs, what is left is profit.",
+   "One house fire could ruin one family, so thousands pay a small premium. Together that makes a big shared pot.",
+   "In any year, most people with home or car insurance make no claim at all. So in most years, more goes into the pot than comes out.",
+   "When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.",
+   "Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.",
+   "But one bad year, with storms or many big claims, can wipe that profit away. Then insurers lose money.",
+   "So your premium is not money saved up for you. It buys a promise: if something it covers goes wrong, everyone's pot will help you."
   ]
  },
  "how-does-noise-cancelling-work": {
@@ -362,6 +408,18 @@
    "At the same moment, your vocal cords snap shut like a door slamming. The air hits them and makes that hic sound.",
    "Fizzy drinks, laughing, or a sudden chill can set it off too. Usually the irritation fades, so the hiccups stop by themselves.",
    "If hiccups last over two days, or keep coming back, see a doctor. For ordinary ones, just wait, they soon pass."
+  ]
+ },
+ "what-actually-is-the-cloud": {
+  "from": "2c3ecfc4566f4c18",
+  "says": [
+   "The cloud is other people's computers working for you online. Your photos live on their machines, not in the sky.",
+   "Early diagrams drew the internet as a cloud, because what went on inside it didn't matter. The name stuck, even though the machines are firmly on the ground.",
+   "Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.",
+   "Because it's online, you can open it anywhere there's a connection. Phone, laptop, or tablet can all fetch that same file.",
+   "It isn't saved just once. Firms copy it onto several machines, so if one breaks, another still has it.",
+   "Sometimes the cloud does the thinking, not just storing. Streaming and smart apps run remotely, then send you the result.",
+   "So remember whose computers hold your things, and keep backups of what matters. Without internet, that cloud is just out of reach."
   ]
  },
  "what-does-a-candle-flame-actually-burn": {
