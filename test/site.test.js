@@ -346,6 +346,19 @@ describe('the site\'s own pictures', () => {
     assert.equal(said({ met: 2, quiet: [[0, 0, 360, 234]] }), false, 'nor on top of any words');
   });
 
+  it('has nobody on the hills while Reelie is at the letter, but the cottage', () => {
+    // two of it on one screen, and Hello! with them, was one of the things four readers in ten meant by "too much" (24 Dec 2026)
+    const drawn = (options) => {
+      const g = fakeContext(), given = SCENES.hero(createKit(g), 360, 234, 30, { paper: '#faf3e1', met: 2, poked: 0.2, ...options });
+      return { given, said: g.texts.length };
+    };
+    const here = drawn({}), away = drawn({ away: true });
+    assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
+    assert.deepEqual([away.given, away.said], [{}, 0], 'nobody there, to press or to say anything');
+    const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
+    assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
+  });
+
   it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {
     // right under Watch this whole page on a laptop, 4 pixels from its foot, it looked stuck to it (round 97, Priya)
     const { reelie: [x, y] } = SCENES.hero(createKit(fakeContext()), 360, 234, 30, { paper: '#faf3e1' });
@@ -4754,7 +4767,7 @@ describe('the box', () => {
       // On the home page the big words are the line itself, with what may go in it under them (24 Dec 2026)
       // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)
       assert.equal(box.replace(/<template[\s\S]*?<\/template>/g, '').replace(/<label class="mynotes-more"[\s\S]*?<\/label>/, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), first
-        ? 'Make a reel Ask anything. Type a question, paste a link, or add a photo of a letter. Watch the answer You get back a short cartoon , read to you in a warm voice.' : `${called} Make it`, name);
+        ? 'Make a reel Ask anything. Type it, paste a link, or add a photo of a letter (never kept). Watch the answer You get back a short cartoon , read to you in a warm voice.' : `${called} Make it`, name);
       // the pictures the script puts in it: a PDF's, a link's, and the X
       assert.match(box, /<template id="mynotes-paper"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-link"><svg class="px"[\s\S]*?<\/svg><\/template>\s*<template id="mynotes-cross"><svg class="ico"[^>]*><path d="[^"]+"\/><\/svg><\/template>/, name);
     }
@@ -4787,7 +4800,7 @@ describe('the box', () => {
   it('has things to try under the box on the home page, each put in the box with a press, ticked where it is, and not made', () => {
     const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.home)?.[1];
     assert.ok(tries, 'the home page has them');
-    assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
+    assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<button class="mynotes-try-one munch-ask"[\s\S]*?<\/button>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note="[^"]+">([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');

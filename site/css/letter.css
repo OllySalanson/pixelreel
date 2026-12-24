@@ -54,6 +54,23 @@
 @container hero (min-width: 34rem) { .munch-short { display: none; } }
 @container hero not (min-width: 34rem) { .munch-after, .munch-long { display: none; } }   /* no room for them on a phone's strip */
 @container hero not (min-width: 24rem) { .munch-feed > span:last-child { display: block; } }   /* a narrow phone: on one line it ran off the screen */
+/* on a phone it is the first of the things to try, and the letter comes there once that is pressed (letter.js) */
+.mynotes-try-one.munch-ask { display: none; }
+.mynotes-try > .munch { display: block; height: 7rem; margin-bottom: var(--u); scroll-margin-bottom: 3rem; }
+/* a narrow phone, or bigger letters: what it said goes under the film, its room kept from the first, and the picture has all of the film */
+@container hero not (min-width: 21rem) {
+  .mynotes-try > .munch { height: auto; padding-top: 7rem; }
+  .mynotes-try > .munch > canvas { height: 7rem; }
+  .mynotes-try > .munch .munch-answer { position: static; padding: 0.35rem 0.7rem 0.5rem; background: #141a2e; }   /* the ink the film is drawn in (letter.js) */
+  .mynotes-try > .munch .munch-answer[hidden] { display: block !important; visibility: hidden; }
+}
+@container hero not (min-width: 34rem) {
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) ~ .munch { display: none; }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; gap: 0.25rem; margin-bottom: var(--u); }
+}
+.hero-in:has(> .make-newest) .munch-ask { display: none !important; }   /* nor for somebody whose own newest reel is over the box, as the letter is not */
+.mynotes-try-one.munch-ask::before { display: none; }
+.munch-ask > .px { flex: none; width: 2rem; height: auto; margin-inline: 0.375rem; }
 /* with no scripts, where nobody can feed him: the top of the letter, and what it said under it, on the film's night */
 html:not([data-scripts]) .hero-in > .munch { height: auto; aspect-ratio: auto; }
 html:not([data-scripts]) .munch > .munch-page { height: 6rem; object-fit: cover; object-position: top; }

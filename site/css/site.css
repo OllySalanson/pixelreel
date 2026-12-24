@@ -378,10 +378,10 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
   & .mynotes-voice.in-row { display: flex; gap: calc(0.3em + var(--wording)); margin-inline-end: auto; padding: 0 0.6rem; background: none; box-shadow: none; }
   & .mynotes-make { min-height: 0; margin: var(--u) var(--u) calc(var(--u) * 2) auto; padding: 0.35em 0.75em 0.4em; font-weight: 800; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; }
   & .mynotes-make.is-empty { --bg: var(--gold); --lip: var(--gold-lip); --fg: #141b2d; --edge: #141b2d; }
-  /* under it, on the sky: things to try, then the promises; the first keep their room while something of the visitor's own is in the line, so the hills stay where they are */
+  /* under it, on the sky: what it costs, where the wary look for it, then things to try, which keep their room while something of the visitor's own is in the line, so the hills stay where they are */
   & .mynotes-try { order: 2; margin: 0; padding: 0; }
   & .mynotes-try-title { color: inherit; }
-  & .promises { order: 3; }
+  & .promises { order: 1; gap: 0.35rem 1.5rem; }
   & > .mynotes:not([data-closed]) > .mynotes-try[hidden] { display: grid !important; visibility: hidden; order: 4; }
   & .mynotes-says:not(:empty) { margin: 0 var(--u); padding: 0.6rem 0.9rem; background: var(--box); box-shadow: 0 0 0 var(--u) var(--box-line); }
 }
@@ -396,7 +396,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
     --say: min(2.6rem, 10.5cqi); row-gap: 0.9rem;
     & > :first-child { position: absolute; }   /* the name of the page, for a screen reader: no row of its own */
     & .hero-lead { display: none; }
-    & .mynotes-get { display: block; order: 1; max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.5; text-wrap: balance; }
+    & .mynotes-get { display: block; order: 0; max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.5; text-wrap: balance; }
     & :is(.urgent:not([hidden]) ~ .mynotes-get, .mynotes[data-closed] > .mynotes-get) { display: none; }   /* not under Call 999, nor when it cannot be made just now */
     & .mynotes-hint { font-size: 1.125rem; padding-inline: 0.9rem; }
     & .mynotes-box { padding-inline: 0.9rem; }
@@ -1884,6 +1884,10 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
    offers the reels that are ready instead: "Free" right under "cannot make new reels" clashed, and the promises pushed
    the reels that are ready, the one thing that still works, past the foot of a phone (flow round 1216f, Mia and Rachel) */
 .mynotes[data-closed] > .promises { display: none; }
+/* nor what anything costs right under "Call 999" (24 Dec 2026) */
+.urgent:not([hidden]) ~ .promises { display: none; }
+/* what more reels cost, unseen until the page knows whose money to say it in (showCosts, place.js), its room kept: in New York it said £3, then $4.99 */
+:root[data-scripts]:not([data-place]) [data-costs] { visibility: hidden; }
 /* Make it, at the end of the box's row of keys: as small as a gold button with words is anywhere (btn-small), with room
    round it for its dark edge and its lip inside the frame. Readable before there is anything to make: not gold, but it can
    still be pressed, and puts the cursor in the line. */

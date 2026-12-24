@@ -871,6 +871,27 @@ describe('the pages, with the till off and on', () => {
     assert.match(letters.ended({ plan: 'Small', price: '£1' }).text, /Sold by A Seller\. Questions\? help@example\.org\nWho you buy from: \S+\/terms#who/);
   });
 
+  // the shortlist's round, 24 Dec 2026: 5 visitors of 8 were put off by "Free to try" with Prices over it, and "3 free a month" alone
+  // did the same, as they asked what came after it
+  it('say how many reels are free and what more cost under the home page\'s box, with no card asked for, only while it is on', () => {
+    const said = (door) => {
+      const [list] = /(?<=<ul class="promises"[^>]*>)[\s\S]*?(?=<\/ul>)/.exec(page('home', door));
+      return [...list.matchAll(/<li[^>]*><svg[\s\S]*?<\/svg><span>([\s\S]*?)<\/span><\/li>/g)].map(([, words]) => words.replace(/<[^>]+>/g, ''));
+    };
+    const least = { reels: 9, prices: { GB: '£3', US: '$5' } }, sold = { ...on, till: { ...on.till, least } };
+    assert.deepEqual(said(sold), ['2 free a month, or 9 for £3', 'No card or sign-up to start']);
+    const drawn = (door) => /<ul class="promises"[^>]*>\s*<li>(<svg[\s\S]*?<\/svg>)/.exec(page('home', door))[1];
+    assert.notEqual(drawn(sold), drawn(off), 'beside a present, as a pound coin looks as if it wants money, and is nobody\'s in New York');
+    assert.match(page('home', sold), /2 free a month<span data-costs="\{&quot;GB&quot;:&quot;£3&quot;,&quot;US&quot;:&quot;\$5&quot;\}">, <span class="whole">or 9 for <span data-cost>£3<\/span><\/span><\/span>/, 'the price in each country, for the page to say its reader\'s own (showCosts, place.js)');
+    assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 a month for £3', 'No card or sign-up to start'], 'never as if both were for a day');
+    assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3', 'No sign-up'], 'where nobody signs up at all');
+    // off, or with no plan on sale, the three words it had
+    for (const door of [off, { ...on, till: { ...on.till, from: null, plans: [] } }]) assert.equal(said(door)[2], 'Delete any time');
+    assert.deepEqual(said(off), ['Free', 'No sign-up to start', 'Delete any time']);
+    // what is told of a reel somebody was sent stays as it was: there it is their own first one
+    assert.doesNotMatch(page('reel', sold), /data-costs/);
+  });
+
   it('have no word of it while it is off', () => {
     for (const name of PAGES) for (const door of [null, off]) assert.doesNotMatch(page(name, door), /\bstripe\b|data-till|id="till|\{\{(?:free|pay)/i, name);
     assert.deepEqual([tillWords(null).freepromise, tillWords(null).payterms], ['Free', '']);
