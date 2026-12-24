@@ -206,6 +206,25 @@ describe('an account\'s own page', () => {
     });
   });
 
+  it('says as they type that a name or an address for the end of their reels is too long, and cuts neither', async () => {
+    // a charity's name of 51 letters was pasted in, and its box kept 40: "...Health and Wellb" went on the end of its reels with nothing said
+    const { ENDING_SAYS } = await import('../site/js/ending.js');
+    await onPage(page('you'), { address: '/you', answer: (path) => Response.json(path === '/account/end' ? { name: null, web: null, logo: null, light: false, ours: false } : { signedIn: true, plans: [small, big], seller: SELLER, ending: true }) }, async ({ $ }) => {
+      await startPlan().show();
+      await settle();
+      await $('own-end-key').press();
+      await settle();
+      const type = (id, words) => { $(id).value = words; $(id).dispatchEvent(new Event('input', { bubbles: true })); return $('own-end-says').textContent; };
+      const long = 'Northumberland Community Health and Wellbeing Trust', web = 'https://www.northumberland-community-health-and-wellbeing-trust.example/';
+      for (const [id, words] of [['own-end-name', long], ['own-end-web', web]]) assert.ok(Number($(id).getAttribute('maxlength')) > words.length, `${id} takes all of it`);
+      assert.equal(type('own-end-name', long), ENDING_SAYS.longName);
+      assert.equal(type('own-end-name', 'Northumberland Health Trust'), '', 'and nothing once it fits');
+      assert.equal(type('own-end-web', web), 'That web address is too long. 60 letters at most.');
+      assert.equal(type('own-end-web', 'northumberland-health.example'), '');
+      assert.equal(type('own-end-web', 'northum'), '', 'nor of half an address, which is still being typed');
+    });
+  });
+
   it('asks why once they have stopped, which nothing waits on, only of somebody whose answer is counted', async () => {
     const counted = (html) => html.replace('<html', '<html data-came'), stopping = (stored, work, html = counted(page('you', { ...ON, counts: true }))) => {
       let now = paying('on');
