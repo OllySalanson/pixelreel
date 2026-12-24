@@ -1,0 +1,59 @@
+/* Adding Pixel Reel to Claude (site/pages/claude.html) */
+.chatty, .socket { padding-top: 3.25rem; }
+.chatty .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; gap: 2.5rem 4rem; }
+.add-small { margin-top: 0.9rem; font-size: 1.125rem; font-weight: 600; }
+.chatty .btn-big, .socket .btn-big { margin-top: 1.5rem; }
+.add-phone { margin-top: 1.5rem; padding-left: 1rem; border-left: var(--u) solid var(--gold); max-width: 32rem; font-size: 1.125rem; }
+.add-phone .btn { margin-top: 0.75rem; }
+.add-phone .said { min-height: 0; }
+.add-phone .said:empty { display: none; }
+
+/* the chat: what you ask, then Claude thinking, then a reel in the chat, to play */
+.chat { --frame: var(--line); margin: var(--u); padding-bottom: 1rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), calc(var(--u) * 3) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.16); }
+.chat > * { margin-inline: 1.1rem; }
+.chat-top { margin: 0; padding: 0.6rem 1.1rem; font-weight: 800; border-bottom: var(--u) solid var(--line); }
+.chat-you { width: fit-content; max-width: 85%; margin: 1.1rem 1.1rem 0 auto; padding: 0.7rem 1rem; background: var(--navy); color: #f4f1dc; font-size: 1.125rem; font-weight: 600; line-height: 1.4; animation: chat-in 0.3s 0.4s steps(3) backwards; }
+.chat-dots { display: flex; gap: 6px; height: 0; }
+.chat-dots i { width: 9px; height: 9px; background: var(--ink-soft); opacity: 0; animation: chat-dot 0.45s 1.1s 3 steps(2); }
+.chat-dots i:nth-child(2) { animation-delay: 1.25s; }
+.chat-dots i:nth-child(3) { animation-delay: 1.4s; }
+.chat-it { margin-top: 1rem; animation: chat-in 0.35s 2.5s steps(4) backwards; }
+.chat-it > p { margin: 0 0 0.6rem; font-size: 1.125rem; }
+.chat-box { display: flex; align-items: center; margin-top: 1.1rem; padding: 0.7rem 0.9rem; border: 2px solid var(--tint-line); color: var(--ink-soft); font-size: 1.0625rem; }
+.chat-box i { width: 2px; height: 1.2em; margin-left: 3px; background: var(--ink); animation: chat-dot 1s infinite steps(2); }
+@keyframes chat-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes chat-dot { from { opacity: 1; } to { opacity: 0; } }
+
+/* the plug: a telly that is not plugged in, and a socket that says Claude */
+.socket { padding-bottom: 0; }
+.socket-do { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }
+.room { position: relative; height: 24rem; margin-top: 2rem; overflow: hidden; background: #24476b; }
+.room-in { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.telly { position: absolute; left: max(1rem, calc(50% - 34rem)); bottom: 7rem; width: min(24rem, 62vw); padding: 14px 14px 26px; background: #6b4a33; box-shadow: 0 -6px 0 0 #141b2d, 0 6px 0 0 #141b2d, -6px 0 0 0 #141b2d, 6px 0 0 0 #141b2d; }
+.telly .shot { display: block; background: #0b1220; opacity: 0; }
+.telly { background-image: linear-gradient(#0b1220, #0b1220); background-size: calc(100% - 28px) calc(100% - 40px); background-position: 14px 14px; background-repeat: no-repeat; }
+.room[data-on] .telly .shot { opacity: 1; animation: telly-on 0.5s steps(5); }
+@keyframes telly-on { from { opacity: 1; clip-path: inset(49% 0); } to { clip-path: inset(0); } }
+.plug { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 0; background: none; cursor: grab; touch-action: none; }
+.room[data-on] .plug { cursor: pointer; }
+.room-says { position: absolute; right: max(1rem, calc(50% - 34rem)); bottom: 0.9rem; margin: 0; color: #f4f1dc; font-weight: 700; font-size: 1.125rem; }
+
+/* the presses, as they come in Claude */
+.cue { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 2rem 0 0; padding: 0; }
+.cue p { margin-top: 1rem; font-size: 1.125rem; }
+.cue-key { display: inline-block; margin: var(--u); padding: 0.75rem 1.4rem; background: #fffefa; color: #141b2d; font-size: 1.1875rem; font-weight: 800; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.cue-say { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 2.5rem; align-items: center; margin-top: 1.5rem; }
+.cue-copy p { margin-top: 0.75rem; }
+.cue-copy .said:empty { display: none; }
+.cue-none { margin-top: 1.75rem; font-size: 1.1875rem; }
+#stuck-title + .faq { margin-top: 1.5rem; }
+.faq .address-row { margin-top: 0.25rem; }
+@media (max-width: 860px) {
+  .chatty .duo, .cue, .cue-say { grid-template-columns: minmax(0, 1fr); }
+  .chatty, .socket { padding-top: 1.75rem; }
+  .cue > li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+  .cue > li:first-child { grid-template-columns: minmax(0, 1fr); }
+  .cue p { margin-top: 0; }
+  .cue-key { text-align: center; }
+  .room { height: 21rem; }
+}
