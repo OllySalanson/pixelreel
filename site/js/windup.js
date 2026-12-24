@@ -103,9 +103,10 @@ export function filmOf(g, { reel, durations, blank, sharp = () => 2, images = {}
 
 /**
  * The end of `show` in `player`, on a page: `bow` ({ lasts, draw(t, px, still, how) }, `how` as paintBow has it), and while nobody else is on yet, its film
- * wound up at Reelie's `home` (reelieHome, bow.js), where `winds()` says so as it ends. Held still, there is only the bow. As the player takes it (show.after).
+ * wound up at Reelie's `home` (reelieHome, bow.js), where `winds()` says so as it ends, for a reel in `language`. Held still, there is only the bow. As the player takes it (show.after).
  */
-export function windUpThen(bow, { player, show, home, winds }) {
+export function windUpThen(bow, { player, show, home, winds, language = null }) {
+  const words = !language || language === 'english' ? 'a pixel reel' : 'Pixel Reel';   // no stray English on one in another language
   const blank = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
   const picture = filmOf(player.g, { reel: show.reel, durations: show.durations, blank, sharp: () => player.canvas.width / W });
   let first = 0, here = false;   // how long it takes, this time, and whether Reelie was on for it
@@ -117,7 +118,7 @@ export function windUpThen(bow, { player, show, home, winds }) {
       else if (t < first && !winds()) first = 0;   // somebody was pressed, or its page has begun to say who to ring: they are on as soon as if there had been no film
       const winding = t < first;
       bow.draw(winding ? 0 : t - first, px, still, { empty: winding, here });
-      if (winding) paintWindUp(px, { t, n: show.reel.scenes.length, picture, home, floor: home.foot - 2 });
+      if (winding) paintWindUp(px, { t, n: show.reel.scenes.length, picture, home, floor: home.foot - 2, words });
     }
   };
 }

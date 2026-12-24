@@ -81,11 +81,11 @@ describe('the story wound back on to its reel', () => {
 });
 
 describe('at the end of its page', () => {
-  const end = (winds) => {
+  const end = (winds, language) => {
     const drawn = [], g = fakeContext(), scene = { draw() {} };
     const bow = { get lasts() { return BOW_LASTS; }, room: 0.28, draw: (t, px, still, how) => drawn.push({ t, still, ...how }) };
     globalThis.document = { createElement: () => ({ getContext: () => Object.assign(fakeContext(), { setTransform() {} }) }) };
-    const last = windUpThen(bow, { player: { g, canvas: { width: 960 } }, show: { reel: { scenes: [scene, scene] }, durations: [3000, 3000] }, home: { x: 40, foot: STAGE + 2 }, winds });
+    const last = windUpThen(bow, { player: { g, canvas: { width: 960 } }, show: { reel: { scenes: [scene, scene] }, durations: [3000, 3000] }, home: { x: 12, foot: STAGE + 2 }, winds, language });
     return { last, drawn, px: createKit(g), g };
   };
   after(() => { delete globalThis.document; });
@@ -98,6 +98,14 @@ describe('at the end of its page', () => {
     last.draw(WINDUP_S + 1, px, false);
     assert.ok(Math.abs(drawn[1].t - 1) < 1e-9 && drawn[1].here && !drawn[1].empty);
     assert.equal(last.room, 0.28);
+  });
+  it('has no stray English on the end of one in another language', () => {
+    for (const [language, says] of [[undefined, 'a pixel reel'], ['english', 'a pixel reel'], ['welsh', 'Pixel Reel']]) {
+      const { last, px, g } = end(() => true, language);
+      last.draw(0, px, false);
+      last.draw(1.5, px, false);
+      assert.ok(g.texts.some(({ str }) => str === says), `${language}: ${says}`);
+    }
   });
   it('is the bow alone where it is no moment to play, and for whoever has pictures held still', () => {
     for (const [winds, still] of [[() => false, false], [() => true, true]]) {
