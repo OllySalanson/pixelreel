@@ -231,8 +231,8 @@ describe('the page of plans', () => {
   });
 
   it('leads quietly to who sells, in the terms, from the prices and from the step before Pay, where they say', async () => {
-    const html = page('plans', { ...ON, till: { ...ON.till, who: 'Jo Example, 1 Quiet Lane' } }), way = '<p class="who-from"><a href="/terms#who">Who you buy from</a></p>';
-    assert.deepEqual([html.split(way).length, page('plans').includes('who-from')], [3, false]);
+    const html = page('plans', { ...ON, till: { ...ON.till, who: 'Jo Example, 1 Quiet Lane' } }), way = '<a href="/terms#who">Who you buy from</a></p>';
+    assert.deepEqual([html.split(way).length, page('plans').includes('/terms#who')], [3, false]);
     await onPage(html, { address: '/plans', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
@@ -365,7 +365,7 @@ describe('the page of plans', () => {
       startPlans(door);
       await settle();
       await choose(document, 'small').press();
-      assert.deepEqual([door.asked.at(-1), $('till-pay').hidden], [['signUp', 'Sign in first. Then you can pay for Small.'], true]);
+      assert.deepEqual([door.asked.at(-1), $('till-pay').hidden], [['signUp', 'Sign in first. Then you can get 10 new reels a month.'], true]);
       now = { ...now, signedIn: true };
       tell('pixelreel-account', { signedIn: true });
       await settle();
@@ -404,7 +404,7 @@ describe('the page of plans', () => {
     ]) await open(now, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden, $('plans-list').hidden], [cards, said, theirs, !cards.length]);
+      assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden, $('plans-wall').hidden], [cards, said, theirs, !cards.length]);
     });
   });
 

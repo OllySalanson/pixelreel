@@ -4,11 +4,9 @@
 // the page is first drawn, from what this device saw last (leftHere in site/js/door.js, boot.js), so nothing jumps.
 // `picture(name, scale)` is spriteSvg of an everyday icon, and `escape` escapeHtml (site.mjs), which this may not ask for
 // itself, as site.mjs asks for this.
-import { OWN_FACTS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { WHY } from './numbers.mjs';
 
-/** The plan somebody signed in has, in one line, `most` new reels every `period`: Free as it is drawn, or as leftHere says. */
-const planNow = ({ most, period }) => `<span data-plan-most>${most}</span> new reels every <span data-plan-period>${period}</span>.`;
 
 const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" id="${id}"><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
 
@@ -118,34 +116,57 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 }
 
 /**
- * The plans page's own part (`door`, Door.page): what they have now, the plans on sale side by side, and the step before paying, in the
- * place of all of it: what is taken today and what is taken next, as two leaves off a calendar (payingSays, site/js/till.js).
- * Each plan is drawn at its first price (Till.page) for the script to put right where its visitor pays another, or may not buy it.
- * `reelie` is Reelie as an svg.
+ * The wall on the plans page: `there` small pictures from the picture bank, `across` in a row, each in a place `wide` by `high` with
+ * a `gap` between, all in one picture, site/art/plan-wall.png (scripts/plan-wall.mjs draws it).
  */
-export function plansHtml({ free, till }, { picture, escape, reelie }) {
-  const card = ({ id, name, reels, price, own }) => `
-      <li class="plan" data-plan="${escape(id)}">
-        <div class="plan-picture">${own ? '<div class="plan-ending" aria-hidden="true"><p>Your name</p><p>yourshop.com</p></div>' : heapSvg(reelie)}</div>
-        <div class="plan-top">
-          <h2 class="plan-name">${escape(name)}</h2>
-          <p class="plan-price"><strong data-price>${escape(price)}</strong> a month</p>
-        </div>
-        <p class="plan-count"><strong>${reels}</strong> <span>new reels every month</span></p>
-        <p class="plan-instead">In place of your <span data-plan-most>${free.most}</span> a <span data-plan-period>${free.period}</span>.</p>
-        <ul class="plan-gives" role="list">${(own ? OWN_FACTS : ['The same reels, just more.']).map((line) => `<li>${picture('tick', 1)}<span>${line}</span></li>`).join('')}</ul>
-        <button class="btn btn-gold" type="button" data-choose>Choose ${escape(name)}</button>
-      </li>`;
+export const PLAN_WALL = { there: 200, across: 20, wide: 24, high: 22, gap: 4 };
+
+/** `count` of the wall's pictures, `across` in a row, from its `from`th on: each row a strip cut out of the one picture. */
+function wallSvg(from, count, across) {
+  const { there, wide, high, gap } = PLAN_WALL, right = wide + gap, down = high + gap, all = [PLAN_WALL.across * right - gap, there / PLAN_WALL.across * down - gap];
+  const strips = Array.from({ length: Math.ceil(count / across) }, (_, row) => {
+    const at = (from + row * across) % there, long = Math.min(across, count - row * across) * right - gap;
+    return `<svg y="${row * down}" width="${long}" height="${high}" viewBox="${at % PLAN_WALL.across * right} ${Math.floor(at / PLAN_WALL.across) * down} ${long} ${high}"><image href="/site/art/plan-wall.png" width="${all[0]}" height="${all[1]}"/></svg>`;
+  });
+  const size = [across * right - gap, strips.length * down - gap];
+  return `<svg class="wall-${across}" viewBox="0 0 ${size.join(' ')}" width="${size[0]}" height="${size[1]}">${strips.join('')}</svg>`;
+}
+
+/** The wall: a picture for each new reel `plans` give, up to the smallest plan's, then up to the next one's, twenty across, and ten on a phone. Nothing where there are not enough. */
+function wallHtml(plans) {
+  const sizes = [...new Set(plans.map(({ reels }) => reels))].sort((a, b) => a - b);
+  if (sizes.at(-1) > PLAN_WALL.there) return '';
+  const upTo = (reels, i) => {
+    const before = sizes[i - 1] ?? 0, from = Math.ceil(before / PLAN_WALL.across) * PLAN_WALL.across;   // each begins a row of its own
+    return `${[PLAN_WALL.across, PLAN_WALL.across / 2].map((across) => wallSvg(from, reels - before, across)).join('')}<p>${reels} reels</p>`;
+  };
+  return `
+      <div class="plans-wall" id="plans-wall" aria-hidden="true">${sizes.map(upTo).join('')}</div>`;
+}
+
+/**
+ * The plans page's own part (`door`, Door.page): one list of what they have now and the plans on sale, each line its own key, how many reels that is
+ * beside it, and the step before paying. Each plan is drawn at its first price (Till.page) for the script to put right where its visitor
+ * pays another, or may not buy it.
+ */
+export function plansHtml({ free, till }, { escape }) {
+  const line = ({ reels, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new reels a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
+  const offer = ({ id, reels, price, own }) => `
+        <li class="plan" data-plan="${escape(id)}">${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
-      <p class="plan-now for-out"><strong>Free</strong> is ${free.most} new reels every ${free.period}.</p>
-      <p class="plan-now for-in" id="plans-now" hidden data-styled>You have <strong data-plan-name>Free</strong> now: ${planNow(free)}</p>
       <p class="account-says" id="plans-says" role="status"></p>
+      <p class="plans-what for-out">A reel is a short film that answers your question.</p>
+      <div>
+      <ul class="plans" id="plans-list" role="list">
+        <li class="plan for-out">${line({ reels: free.most, period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
+        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
+      </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
-      <ul class="plans" id="plans-list" role="list">${till.plans.map(card).join('')}
-      </ul>${whoHtml(till)}
+      </div>${wallHtml(till.plans)}
+      <p class="plans-facts">Stop any time, in one press. Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
     </div>
     <div class="till-pay" id="till-pay" hidden>
       <h2 id="till-title" tabindex="-1"></h2>

@@ -2075,7 +2075,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-move .you-small { display: block; }
 /* The step before paying, in the place of the plans and all that is said round them: two leaves off a calendar, what is taken today
    and what is taken next, with the rest beside them where there is room, and under them on a phone */
-.plans-page:has(#till-pay:not([hidden])) :is(#plans-title, .plans-facts) { display: none; }
+.plans-page:has(#till-pay:not([hidden])) #plans-title { display: none; }
 .till-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: start; }
 .till-pay h2 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
 .till-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr)); max-width: 31.5rem; gap: calc(var(--u) * 2 + 0.75rem); margin: var(--u); padding: 0; list-style: none; text-align: center; }
@@ -2086,30 +2086,33 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-days p { max-width: none; padding-inline: 0.5rem; font-size: 1.125rem; line-height: 1.35; }
 .till-more { display: grid; gap: 0.75rem; }
 #till-facts { display: grid; gap: 0.75rem; font-size: 1.125rem; }
-/* The plans (/plans: plansHtml, service/member.mjs), side by side, and one under another on a phone, where the free one is a line over them */
-.plan-now { margin-top: 0.5rem; max-width: none; font-size: 1.25rem; }
-#plans-says { margin-top: 0.75rem; font-size: 1.125rem; }
-#plans-pick > .account-buttons:has(> :not([hidden])) { margin-top: 0.75rem; }
-.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.75rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
-.plan { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr auto; gap: 0.35rem; margin: calc(var(--u) * 2); padding: 0 1.25rem 1rem; background: var(--card); color: var(--ink);
-  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
-.plan-picture { display: flex; justify-content: center; align-items: center; height: 104px; margin-inline: -1.25rem; overflow: hidden; background: var(--night); }
-.plan-picture svg { flex: none; }
-.plan-ending { text-align: center; }
-.plan-ending p { max-width: none; font: 1.375rem/1.1 var(--pixel); color: var(--cream); }
-.plan-ending p:first-child { font-size: 2.5rem; color: var(--gold); }
-.plan-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-top: 0.9rem; }   /* the price under the name where big letters leave no room beside it */
-.plan-name { font-size: 1.625rem; }
-.plan-price { font-size: 1.125rem; }
-.plan-price strong { font-size: 1.625rem; font-weight: 800; }
-.plan-count { display: flex; align-items: center; gap: 0.75rem; max-width: none; font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
-.plan-count strong { font-size: 3.25rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
-.plan-count span { max-width: 7em; }
-.plan-instead { max-width: none; font-size: 1.125rem; line-height: 1.4; color: var(--ink-soft); }
-.plan-gives { display: grid; align-content: start; gap: 0.5rem; margin: 0.25rem 0 0.75rem; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.4; }
-.plan-gives li { display: flex; gap: 0.6rem; text-wrap: balance; }
-.plan-gives .px { flex: none; width: 1.25rem; height: auto; margin-top: 0.3rem; }
-.plan > .btn { justify-self: stretch; }
+/* The plans (/plans: plansHtml, service/member.mjs): one list, each line its own key, how many, what and the price. Beside it the wall, a small
+   picture for each reel, which is under it on a phone */
+#plans-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; align-items: start; margin-top: 1rem; }
+#plans-pick > .account-says:empty { display: none; }
+#plans-pick .account-buttons:has(> :not([hidden])) { margin-top: 1.25rem; }
+#plans-says { font-size: 1.125rem; }
+.plans-what { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
+.plans { container-type: inline-size; margin: 0; padding: 0; border-top: var(--u) solid var(--line); list-style: none; }
+.plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; min-height: 6.25rem; padding: 0.75rem 0; border-bottom: 2px solid var(--ink-soft); }
+.plan b { font-size: 2.75rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
+.plan p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.3; }
+.plan strong { display: block; font-size: 1.5rem; line-height: 1.25; font-weight: 800; }
+.plan small { display: block; font-size: 1rem; line-height: 1.35; color: var(--ink-soft); text-wrap: balance; }
+.plan .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
+@container (width < 20rem) { .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } .plan > .btn { grid-column: 3; } }   /* a small phone, or big letters: the words under the number and the key */
+.plans-wall { justify-self: start; margin: calc(var(--u) * 2); padding: 0.75rem; background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
+.plans-wall svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+.plans-wall .wall-10 { display: none; }
+.plans-wall p { display: flex; align-items: center; gap: 0.6rem; max-width: none; margin: 0.4rem 0 0.5rem; font: 1.5rem/1.1 var(--pixel); }
+.plans-wall p::after { content: ''; flex: 1; height: 2px; background: var(--dusk); }
+.plans-wall p:last-child { margin-bottom: 0; }
+.plans-facts { max-width: 60rem; font-size: 1.125rem; line-height: 1.5; }
+.plans-facts a { color: inherit; }
+@media (width >= 75rem) {
+  #plans-pick { grid-template-columns: minmax(0, 1fr) auto; }
+  #plans-pick > :is(.account-says, .plans-what, .plans-facts) { grid-column: 1 / -1; }
+}
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
 .till-pay .who-from { margin-top: 0; }
@@ -2120,10 +2123,6 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .till-move { max-width: 33rem; }
   .till-more { grid-area: 2 / 2 / span 4; }   /* beside the leaves and Pay, which stay together */
 }
-.plans-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem 1.75rem; margin: 2.5rem 0 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.45; }
-.plans-facts li { display: flex; align-items: center; gap: 0.9rem; }
-.plans-facts strong { display: block; }
-.plans-facts .px { flex: none; width: 2.5rem; height: auto; }
 @media (width < 40rem) {
   .section:is(.you, .plans-page) { padding-top: 1rem; }
   .you-band { margin-top: calc(0.75rem + var(--u) * 2); padding-inline: 1.1rem; }   /* its frame is outside it: clear of it, the title and the cards each have what two cards have between them */
@@ -2134,29 +2133,29 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .you-why { justify-self: stretch; }
   .you-cards { gap: 0.75rem; margin-top: calc(0.75rem + var(--u) * 2); }
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
-  .plans { gap: 0.9rem; margin-top: 0.75rem; }
-  .plan-picture { display: none; }
-  .plan { gap: 0.1rem; padding: 0 1rem 0.5rem; }
-  .plan-top { margin-top: 0.6rem; }
-  .plan-count { gap: 0.4rem; font-size: 1.125rem; }
-  .plan-count strong { font-size: 1.75rem; }
-  .plan-count span { max-width: none; }
-  .plan-gives { gap: 0.1rem; margin: 0.1rem 0 0.4rem; }
+  #plans-pick { gap: 0.75rem; margin-top: 0.5rem; }
+  .plans-what { font-size: 1.125rem; }
+  .plans-wall, .plans-facts { margin-top: 0.75rem; }
+  .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
+  .plan b { min-width: 1.85em; font-size: 2rem; }
+  .plan p { font-size: 1.0625rem; }
+  .plan strong { font-size: 1.25rem; }
+  .plan small { font-size: 0.9375rem; }
+  .plan .btn { min-width: 6.9rem; padding-inline: 0.4rem; }
+  .plans-wall { justify-self: center; }
+  .plans-wall .wall-20 { display: none; }
+  .plans-wall .wall-10 { display: block; }
   .till-pay { gap: 1rem; }
   .till-move { padding: 0; }
   #till-facts { gap: 0.6rem; }
   .till-days strong { font-size: 2.6rem; }
   .till-days span { font-size: 1.5rem; }
   .till-pay .account-buttons .btn { width: 100%; }
-  .plan > .btn { min-height: 2.75rem; padding-block: 0.4rem; }
 }
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that each plan's button is
    whole on the first screen */
 @media (max-height: 51rem) and (width >= 40rem) {
   .plans-page.section { padding-top: 1.25rem; }
-  .plans { margin-top: 0.75rem; }
-  .plan { gap: 0.2rem; }
-  .plan-top { margin-top: 0.6rem; }
 }
 /* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
    typed, so that the line being typed in stays where it is as the picture comes */
