@@ -420,12 +420,14 @@ export const MENDS = [
     caption: 'One idea: each year is a smaller part of your life.' },
   // and its doorway is one idea, which a later study hardly found; going back did not bring it back when the people who found it tested that (the British Psychological Society)
   { was: 'That\'s why walking back makes it rush back at once. The old room brings the old place, and its story, back with it.',
-    say: 'You can walk back to where you were, and look at what you were doing. But when scientists tested that, going back did not bring it back.', title: 'Walk back?', caption: 'Going back may jog it, but it did not in one test.' },
+    say: 'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.', title: 'Walk back?', caption: 'Going back seldom brings the errand back.' },
   { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
     say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
   { was: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
     title: 'Short memory', caption: 'Short-term memory holds only a few things.' },
   // why do you jolt awake as you fall asleep: it comes as you drift off, and nobody says "ignorable"
+  { was: 'Your brain keeps checking those signals, because sudden stillness could mean you\'ve fallen, been knocked over, or lost your balance.',
+    say: 'Nobody is certain why, but one idea is that your brain keeps checking on you, as going suddenly limp could mean you\'ve fallen, or lost your balance.', caption: 'One idea is that your brain checks you are safe.' },
   { was: 'You jolt awake because your brain may think you\'re falling as you drift off, and orders your muscles to catch you.',
     caption: 'Your brain may think you are falling as you drift off.' },
   { was: 'Once you\'re properly asleep, that checking goes quiet, which is why jerks strike only at the edge, not through the night.',
@@ -434,7 +436,7 @@ export const MENDS = [
     title: 'Nothing to worry about', caption: 'A jolt now and then is harmless.' },
   // why is space dark: there is a little dust
   { was: 'In space there\'s next to no air, and no dust hanging about either. So sunlight just travels straight, instead of spreading out.',
-    say: 'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight, instead of spreading out.' }
+    say: 'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

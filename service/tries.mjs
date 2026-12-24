@@ -91,7 +91,11 @@ export const TRY_FILMS = {
   'why-does-mint-taste-cold': 5, 'why-does-popcorn-pop': 4, 'why-does-shaken-cola-explode': 4, 'why-does-toothpaste-ruin-orange-juice': 5,
   'why-does-turning-it-off-and-on-again-work': 1, 'why-does-your-tummy-rumble': 3, 'why-dont-microwaves-heat-the-plate': 4,
   'how-do-pigeons-find-their-way-home': 5, 'how-does-a-phone-know-its-your-face': 1, 'why-do-boomerangs-come-back': 2,
-  'why-do-wheels-spin-backwards-in-films': 6, 'why-does-the-tower-of-pisa-lean': 6, 'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 6, 'why-is-the-sea-salty': 2
+  'why-do-wheels-spin-backwards-in-films': 6, 'why-does-the-tower-of-pisa-lean': 6, 'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 6, 'why-is-the-sea-salty': 2,
+  'why-is-space-dark-if-the-sun-is-so-bright': 4, 'how-do-you-spot-a-fake-email': 2, 'why-do-you-walk-in-and-forget-why': 4,
+  'what-actually-is-inflation': 1, 'why-do-you-jolt-awake-as-you-fall-asleep': 3, 'why-does-time-speed-up-as-you-get-older': 3,
+  'how-do-banks-make-money-from-savings': 2, 'what-actually-is-the-cloud': 1, 'how-does-a-small-debt-grow-so-big': 2,
+  'how-does-insurance-make-any-money': 2, 'how-does-a-phone-charge-with-no-wire': 3
 };
 
 /** The name a thing to try goes by in answers/. */

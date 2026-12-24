@@ -562,5 +562,52 @@
   ["Salt stays in balance", "Over ages, salt arriving matches salt leaving.", "More salt keeps arriving, but very little of it escapes with the water. Over millions of years, the ocean stays about as salty, because other ways of losing salt balance it."],
   ["Some salt is buried", "Some salt dries into beds, and some blows ashore.", "Some salt does leave, in thick beds where shallow seas dry up. Shells use up other minerals, and sea spray carries tiny amounts onto the land."],
   ["Fresh rain again", "Rain is fresh, so the cycle starts again.", "That evaporated water falls back as fresh rain, ready to dissolve more rock. So the sea stays salty, and the rain stays fresh."]
- ] }
+ ] },
+ "why-is-space-dark-if-the-sun-is-so-bright": { "question": "Why is space dark if the Sun is so bright?", "from": [["NASA, for children","https://starchild.gsfc.nasa.gov/docs/StarChild/questions/question52.html"]], "scenes": [
+  ["Space stays dark", "Sunlight is bright, but space itself stays dark.", "Space looks dark even though sunlight passes through it, because there's almost nothing there for light to bounce off. The light itself is bright."],
+  ["Earth's sky glows", "Air on Earth spreads sunlight everywhere.", "On Earth, air scatters sunlight in every direction. So the whole sky glows, even where you aren't looking at the Sun."],
+  ["Light travels straight", "Space has almost no air or dust.", "In space there's next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out."],
+  ["The dusty beam", "Dust makes a torch beam visible.", "A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains."],
+  ["The Moon's sky", "On the Moon, the daytime sky is black.", "On the Moon, with no air at all, the daytime sky stays black. The ground shines where sunlight lands, but the sky itself stays dark."],
+  ["Your eyes catch light", "Eyes only see light that reaches them.", "Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine."],
+  ["Nothing to scatter it", "Darkness means nothing there scatters the light.", "So darkness in space doesn't mean there's no sunlight. It just means there's nothing between you and the Sun to scatter that light toward you."]] },
+ "how-do-you-spot-a-fake-email": { "question": "How do you spot a fake email?", "from": [["the National Cyber Security Centre","https://www.ncsc.gov.uk/collection/phishing-scams/spot-scams"],["Citizens Advice","https://www.citizensadvice.org.uk/consumer/scams/what-to-do-if-youve-been-scammed/"]], "scenes": [
+  ["Fake emails rush you", "Fake emails rush you so you don't check.", "A fake email rushes you before you check who sent it. That rush is one of the surest warning signs."],
+  ["Check the sender", "The friendly name can hide the real address.", "Check the sender's full address, not just the friendly name. Odd letters at the end, like a forged return address, give it away."],
+  ["Check the links", "Blue words can lead somewhere else entirely.", "Don't trust the blue words in the email. Hover your mouse over them, and the real destination often looks nothing like the company named."],
+  ["Rush and threats", "Threats and surprise prizes mean stop and think.", "Fake emails threaten your account, or promise a prize you never entered. Real companies won't punish you for pausing to check first."],
+  ["Odd details", "Vague greetings and surprise attachments are clues.", "Watch for a vague greeting, odd spelling, or an attachment you weren't expecting. Never pay, or open it, just because the email says so."],
+  ["Check independently", "Go to the company yourself, not via the email.", "Don't reply, and don't use any phone number in that email. Go straight to the company's own app or website, and ask them there."],
+  ["If you clicked", "Clicked or paid? Ring your bank straight away.", "If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it."]] },
+ "why-do-you-walk-in-and-forget-why": { "question": "Why do you walk in and forget why?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-walking-through-doorway-makes-you-forget/"],["the NHS, on memory loss","https://www.nhs.uk/symptoms/memory-loss-amnesia/"]], "scenes": [
+  ["The doorway", "A doorway may close the last errand.", "One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room."],
+  ["Brain sorts places", "Your brain sorts life by place and event.", "Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first."],
+  ["Short memory", "Short-term memory holds only a few things.", "Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out."],
+  ["Turning page", "Like turning a page, the old story closes.", "It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast."],
+  ["Walk back?", "Going back seldom brings the errand back.", "So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn't help much at all."],
+  ["Most people do it", "Saying your errand aloud can help.", "Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor."]] },
+ "what-actually-is-inflation": { "question": "What actually is inflation?", "from": [["the Bank of England","https://www.bankofengland.co.uk/explainers/what-is-inflation"]], "scenes": [
+  ["Inflation, plainly", "Prices rise generally, so money buys less.", "Inflation is prices generally rising over time. Each coin then buys less than it did before."],
+  ["Not just one thing", "Most everyday prices creep up together.", "It isn't one bus fare going up. It's most everyday things, food, rent and haircuts, creeping up together."],
+  ["Too much chasing", "Demand chases too few goods and services.", "It happens when demand chases too few goods. Sellers can charge more, and higher costs push prices up again."],
+  ["The bread queue", "A queue for few loaves pushes price up.", "Think of a market stall with queues at every loaf. When everyone wants the same bread, the price rises."],
+  ["How it's measured", "A basket of everyday goods is compared yearly.", "People measure it with a basket of everyday goods. If that basket costs more this year, inflation is shown."],
+  ["Why it matters", "Pay and savings may no longer stretch as far.", "If your pay stays still, you're poorer in real terms. Savings sitting idle shrink in what they can buy."],
+  ["What to watch", "Check whether pay and savings keep up.", "So watch whether pay and savings keep up. That's the bit of inflation that touches your kitchen table."]] },
+ "why-do-you-jolt-awake-as-you-fall-asleep": { "question": "Why do you jolt awake as you fall asleep?", "from": [["the Sleep Foundation","https://www.sleepfoundation.org/parasomnias/hypnic-jerks"]], "scenes": [
+  ["Falling jolt", "Your brain may think you are falling as you drift off.", "You jolt awake because your brain may think you're falling as you drift off, and orders your muscles to catch you."],
+  ["Slow loosening", "Sleep comes gradually, not all at once.", "Falling asleep is not a switch, it's a slow loosening, with muscles relaxing, breathing slowing, and thoughts turning dreamy."],
+  ["Brain checks signals", "One idea is that your brain checks you are safe.", "Nobody is certain why, but one idea is that your brain keeps checking on you, as going suddenly limp could mean you've fallen, or lost your balance."],
+  ["False alarm", "Normal loosening is mistaken for a fall.", "Sometimes it misjudges that normal loosening as a fall, like a smoke alarm fooled by toast, and fires a quick twitch."],
+  ["The jolt itself", "The twitch feels like a missed step.", "That twitch is the jolt itself, and your brain often adds a dream of a missed step or falling off something."],
+  ["Only at the edge", "Deeper sleep switches the checking off.", "Once you're properly asleep, that checking goes quiet, which is why jerks strike only at the edge, not through the night."],
+  ["Oversensitive alarm", "Tiredness, stress and caffeine make jerks likelier.", "Being exhausted, stressed, over-caffeinated or exercising late makes the alarm oversensitive, so jerks happen more often and feel bigger."],
+  ["Nothing to worry about", "A jolt now and then is harmless.", "An occasional jerk is harmless, so knowing it's a false alarm, you can relax and drift back to sleep."]] },
+ "why-does-time-speed-up-as-you-get-older": { "question": "Why does time speed up as you get older?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-does-time-seem-to-speed-up-with-age/"]], "scenes": [
+  ["Time speeds up", "One idea: each year is a smaller part of your life.", "Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it's a tenth; at fifty, a fiftieth."],
+  ["Routine weeks", "Routine days leave few memories behind.", "Your brain keeps new things, not routine days. Adult weeks blur together, so looking back, whole months hold little to stretch them out."],
+  ["A child's summer", "New days are stored in rich detail.", "When you're young, nearly everything is new, so each day is stored in detail. That's why a childhood summer can feel huge, though it lasted weeks."],
+  ["Paying attention", "Busy thinking makes the present slip by.", "You're also paying less attention than you did. A child notices every bus ride, while an adult is lost in thought, so time slips past."],
+  ["Not really faster", "It drags now, but shrinks in memory.", "So time isn't really speeding up in the moment. It drags in a queue, but in memory a routine year can shrink to almost nothing."],
+  ["Make time longer", "New things give your memory more to keep.", "That's why new things make time feel longer again. Travel, learn something, take a different route home, and your brain starts keeping proper notes."]] }
 }

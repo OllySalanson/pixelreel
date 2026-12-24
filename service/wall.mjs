@@ -66,6 +66,17 @@ const FILMS = [
   ["How does a phone know it's your face?", 1],
   ['Why do boomerangs come back?', 2],
   ['Why do wheels spin backwards in films?', 6],
+  ['Why is space dark if the Sun is so bright?', 4],
+  ['How do you spot a fake email?', 2],
+  ['Why do you walk in and forget why?', 4],
+  ['What actually is inflation?', 1],
+  ['Why do you jolt awake as you fall asleep?', 3],
+  ['Why does time speed up as you get older?', 3],
+  ['How do banks make money from savings?', 2],
+  ['What actually is the cloud?', 1],
+  ['How does a small debt grow so big?', 2],
+  ['How does insurance make any money?', 2],
+  ['How does a phone charge with no wire?', 3],
   ['Why does the Tower of Pisa lean?', 6],
   ['How do the holes get into Swiss cheese?', 6],
   ['How does a toilet flush with no power?', 4],
@@ -91,18 +102,7 @@ const FILMS = [
   ['How does a whole song fit in a phone?', 1],
   ['How do you keep cut flowers alive longer?', 1],
   ['Why do traffic jams come from nowhere?', 4],
-  ['Why does chilli feel hot?', 5],
-  ['Why does your tummy rumble?', 5],
-  ['How does autocorrect guess your word?', 4],
-  ['How do you stop a door squeaking?', 1],
-  ['Why do songs get stuck in your head?', 3],
-  ['Why do cut apples go brown?', 1],
-  ['What does a candle flame actually burn?', 6],
-  ['How does a heavy ship float?', 1],
-  ['How does non-stick stick to the pan?', 3],
-  ['Why do your feet get pins and needles?', 5],
-  ['Why can you hear the sea in a shell?', 1],
-  ['How does soap actually clean things?', 1]
+  ['Why does chilli feel hot?', 5]
 ];
 
 /** The name an answer goes by in answers/. */
