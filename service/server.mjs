@@ -12,7 +12,7 @@ import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { addressOf, daftFrom, sentenceOf } from '../site/js/daft-list.js';
-import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
+import { dayEnds, fewWords, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { LineError, NOT_NOW } from './line.mjs';
@@ -200,7 +200,7 @@ async function handleReel(req, res, id, rest, context) {
     // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
     // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
     const before = status.follows ?? status.again ?? null;
-    const mine = (before || status.cannot || status.help || status.changed || reels.isUncounted(status) || reels.momentOf || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
+    const mine = (before || status.cannot || status.help || status.changed || reels.isUncounted(status) || reels.momentOf || reels.letters.has(id) || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     // `givenBack`: it did not count as one of its maker's, which their page says
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {});
@@ -272,6 +272,10 @@ async function handleReel(req, res, id, rest, context) {
         else Object.assign(play, { [`${kind}State`]: status[kind] ?? 'none' }, status[kind] === 'making' ? { [FILMS[kind].part]: status[FILMS[kind].part] ?? 0 } : {});
       }
     }
+    // and, to whoever made it of a letter they were sent, where the letter says what each scene does (Reels.letter): shown beside it (slip.js)
+    const slips = mine && play.reel ? reels.slipsOf(id, play.reel.scenes) : null;
+    if (slips) play.slips = slips;
+    if (slips && status.state === 'ready') reels.letter(id, null, { handed: true });
     // and for whoever was sent one of the site's own questions, three that might have done it, to guess before it plays (guess.mjs)
     const guess = play.playful && play.reel && !status.language ? guessFor((await reels.notesOf(id)).join('\n'), play.reel) : null;
     if (guess) play.guess = guess;
@@ -1059,13 +1063,16 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   // a Word document's words are to hand; a PDF's once they are read for whoever writes it
   const heardIn = (words) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words)), paper = source.file?.text ?? (source.word ? source.text : null);
   if (paper) heardIn(paper);
+  // the words of what was given, for what a letter somebody was sent says beside each scene (Reels.letter): a PDF's once it is read, and what was typed only where
+  // it is something pasted in, with no paper beside it: what somebody asks of their letter is not what it says
+  const letter = [paper ?? (source.kind === 'text' ? source.text : null), ...(source.file || source.word ? [] : (source.notes ?? []).filter((note) => !fewWords(note)))].filter(Boolean);
   try {
     // written, and put right once if it must be; where another writer writes first, Claude writes what it gives up (writer.mjs)
     const written = await writeChecked(writer, told, {
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
-      check: (reel, by, given) => reels.write(id, reel, { language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
+      check: (reel, by, given) => reels.write(id, reel, { letter: given?.sent ? letter.join('\n\n') : null, language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
-      onPaper: heardIn,
+      onPaper: (words) => { letter.push(words); return heardIn(words); },
       onPicked: (names) => reels.pick(id, names),   // its page shows the first of them until there is a scene to draw
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),

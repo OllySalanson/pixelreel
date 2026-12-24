@@ -1983,6 +1983,21 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
 
 `site/js/notes.js` is the panel; `test/notes.test.js` and `test/try.test.js` cover it.
 
+### Where a letter says it
+
+Somebody told "They have charged you £100" by a cartoon cannot tell where the £100 came from. So beside each scene of a reel made from something they were sent stands the
+sentence of it that says so, with the sum, the day or the number marked (`service/slips.mjs`, `site/js/slip.js`). Its rules:
+
+- **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
+  letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
+- **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
+  its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
+- **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
+  says. The page keeps the slips in its own tab (`TAB_WORDS_AT.slip`), so they go with it, or in a day.
+- It is "Your letter says" over a letter and "What it says" over anything else (`isLetter`). A line changed by whoever made the reel loses its slip. On a computer it stands in the box beside the
+  player, level with the words, where nothing was; on a phone under the words, over the keys, which stay on the first screen. It is in the scenes under the reel too, but not on their paper, which others see and which stays one sheet.
+- A photo has no slip, as its words are only ever read by the writer.
+
 ### Hearing what is said
 
 **On in the image; off from a checkout unless `PIXELREEL_HEAR=1` (it also needs Make it
@@ -2891,6 +2906,11 @@ another tab (`WANTED` in `site/js/notes.js`; Make a simpler one and Make a short
 a photo clipped on is only ever sent by the tab that has it. Every open tab hears that they are signed in, often before the one they
 pressed Make it in: only that one makes the reel, or the tab the email's link opened, with the same words in its box. Somebody who had asked for nothing is left where they were, with a
 tick on the person in the bar.
+
+A computer may have more than one person at it, so what waits is made only for a sign-in that is its own (24 Dec 2026). Each tab has a word of its own, made up there
+(`tabWord` in `site/js/unsent.js`): it is kept with what waits, and goes in the link of any sign-in email asked for in that tab (`#signin=...&asker=...`). As
+somebody signs in, that is looked at first, before any tab hears of it (`claimWanted`): signed in in the tab Make it was pressed in, or by a link with its word,
+their reel is made. Any other sign-in throws away what waited, as one person's question was made into a reel for whoever signed in there next, and opened in front of them.
 
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
