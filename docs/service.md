@@ -643,6 +643,23 @@ and its link in the words with it.
   drawn, its status says how much is done (`videoPart`, a tenth at a time), and `play.json`
   gives `videoState` (`none`, `queued`, `making` with `videoPart`, or `failed`) until it is
   made, then `video`, its address.
+- **There are two shapes of it** (`FILMS` in `service/reels.mjs`): `video`, 1280 x 1080, for a computer and for
+  Claude; and `upright`, 960 x 1706, for a phone held upright, which it fills (`scripts/upright.mjs`). The wide one is a
+  strip across the middle of a phone, black over and under it, its words 13 pixels high: of twelve made-up readers sent both,
+  each a fresh Claude playing somebody, all twelve put it last (24 Dec 2026). The upright one has the title over the
+  picture and the words under it, from 20 pixels to 38 high on a phone, on the scene's own colours: its sky, or its
+  wall, goes on up, and its ground goes on down, each made just as dark, or light, as the words need to stand 7 to 1 from
+  it (`roomOf`). Nothing is said in the last eighth, where an app lays its own bar. Six of eight readers chose that over
+  the same film on the player's navy.
+- **One is made for each reel, as before**, in the shape of what the reel was begun on (`ownFilm`, `tall` in its status,
+  from the browser's own word for itself): upright on a phone, else wide. The other is made if somebody asks. A phone's
+  page asks for the upright one as a reel made at a computer begins to play there (`POST /r/<id>/upright?ahead`), for it to
+  be there at the end, where Send it is; as nobody has pressed anything yet, it goes behind all that somebody waits for. If
+  the reel ends first, the wide one goes until it is had. Its state is said as the wide one's is: `uprightState`,
+  `uprightPart`, then `upright`. A kept reel is filmed upright once, for the first phone it is handed to
+  (`Saved.addVideo`), and those waiting behind that one take its film and draw nothing (`#madeMeanwhile`).
+- **It begins with its first scene as it ends**, for one frame, whichever its shape: a chat shows a film's first frame until
+  somebody presses it, and every scene begins empty, as things come on, so what a friend saw was a night sky.
 - **It ends by saying what made it**: two seconds after the reel, never over it, of "Made with
   Pixel Reel" (in the reel's language) and "pixelreel.pro", silent and still, as a video sent on
   has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
@@ -657,7 +674,8 @@ and its link in the words with it.
 - **On a phone that can share files** (`navigator.canShare` with a file, and a finger for a
   pointer), Send it hands the MP4 to the phone's own way of sending things, named after the
   reel, with "<title>, as a pixel reel. Press Play." and the link. A phone opens that only
-  straight after a press, too soon to fetch a file then, so the page fetches the MP4 before:
+  straight after a press, too soon to fetch a file then, so the page fetches the MP4 (`filmHere` in `site/js/video.js` says
+  which) before:
   once the reel is made and its visitor is watching (has pressed anything on the page, or
   the reel has begun to play, as a just-made reel does by itself), then every 15 seconds
   while the page is in view until it is made (ten minutes at most), and once more as the
@@ -679,7 +697,8 @@ and its link in the words with it.
   opens over a page, keep Copy link.
 - **A reel's link names its MP4 for previews** once it is made (`ogVideo` in
   `service/site.mjs`): `og:type` `video.other`, and `og:video` (with `secure_url`, `type`
-  `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster.
+  `video/mp4`, `width` 1280 and `height` 1080), the reel's picture (`og:image`) its poster. That of a reel made on a phone
+  names its upright one, 960 by 1706, until the wide one is made.
   Never before it is made, as an app keeps the first preview it draws. Apple's Messages
   and Discord play such a video in the preview (Apple's
   [link preview note](https://developer.apple.com/library/archive/technotes/tn2444/_index.html)
@@ -2756,9 +2775,12 @@ the page to be drawn with, `leftHere` in `site/js/door.js`) with their plan, on 
 newest reels, and Sign out and Close account. The two ticks are kept by `POST /account/emails` (`used`: when their reels run out, on unless they say no;
 `news`: new things, off until they ask, and kept as the day they did). An address a company gave but has not checked
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
-off the page is not there, nor is it ever in the sitemap. How to close an account is said in plain words at `/account/delete`
-(`site/pages/delete.md`), also only with the door on: the companies people sign in with ask for the address of such a page.
-It opens for anybody, and is kept out of search and the sitemap like the account's other pages.
+off the page is not there, nor is it ever in the sitemap. An account is deleted on a page of its own too, `/account/delete`
+(`site/pages/delete.html`, `service/leave.mjs`, `site/js/delete.js`; `test/leaving.test.js`), also only with the door on: the
+companies people sign in with ask for the address of such a page, so it says what goes, what stays and who else keeps something to
+anybody, signed in or not. Signed in, it has the key: a tick deletes every reel on their list that they made, each with its own key
+and before the account, and one that would not go keeps the account, and says so. It opens for anybody, and is kept out of search and
+the sitemap like the account's other pages.
 
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
@@ -2937,7 +2959,7 @@ still does: whoever's month is over has Stripe asked as they come (`Till.fresh`,
 whoever was sent to a page to pay on, and paid on another device or shut it before they were sent back, has that page looked up
 as they look again (once in 20 seconds, until it is paid or out of time). Stripe moves a subscription on to its new
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
-left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
+left still works, for a week at most (`LATE_MS`), and until which day is said (`Accounts.holds`). A plan whose settings now give more reels gives them to those who have it.
 
 **A day about money has one name everywhere.** Stripe takes each month at one moment: the same day a month on in Greenwich, or that
 month's last, at the same time of day (`monthOn` in `site/js/till.js` says that moment before they pay). Which day that is depends on
@@ -2954,8 +2976,8 @@ that page; another plan's page is closed first; and an account that pays is told
 second is ended and the owner emailed to give it back.
 
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: one
-list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read. Beside it a wall with a
-small picture for each reel, all in one drawing (`site/art/plan-wall.png`, from `scripts/plan-wall.mjs`: up to 200 reels a month, and no wall past that); then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read. On each line stands a
+small picture for each reel it gives (`filmsHtml`), all cut from one drawing (`site/art/plan-wall.png`, from `scripts/plan-wall.mjs`: up to 200 reels a month, and none past that); then, in the place of all that, two leaves off a calendar (`payingSays`): what is
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
 found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens

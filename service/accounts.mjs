@@ -315,10 +315,14 @@ export class Accounts {
     return this.#change(id, (account) => (account.closed ? null : { ...account, outs: (account.outs ?? 0) + 1 }));
   }
 
-  /** Whether what `account` paid for still holds: to the end of its month, or LATE_MS longer while the next month's payment is waited for. */
+  /** Until when what `account` paid for holds: the end of its month, or LATE_MS longer while the next month's payment is waited for; null for nothing paid. */
+  holds({ pay }) {
+    return pay?.until ? pay.until + (['on', 'late'].includes(pay.state) ? LATE_MS : 0) : null;
+  }
+
+  /** Whether it still does. */
   paid(account) {
-    const { pay } = account;
-    return Boolean(pay?.until) && this.now() < pay.until + (['on', 'late'].includes(pay.state) ? LATE_MS : 0);
+    return this.now() < this.holds(account);
   }
 
   /** Counts one new reel against account `id`, if it has made fewer than `most` in the `period` it is `at`: true if it may, false if not, null if there is no such account. */
