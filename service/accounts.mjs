@@ -7,6 +7,7 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { resolveMx } from 'node:dns/promises';
 import { readFileSync } from 'node:fs';
+import { Records } from './db.mjs';
 
 /** The plan an account starts on. */
 export const FIRST_PLAN = 'free';
@@ -164,7 +165,7 @@ export const STOPS_A_DAY = 3;
 export class Accounts {
   /** `lists` is what else is kept with an account and goes with it into another (AccountReels, mine.mjs): { copy(from, to), forget(id) }. */
   constructor({ db, lists = null, now = () => Date.now() }) {
-    Object.assign(this, { db, lists, now });
+    Object.assign(this, { db, lists, now, records: new Records({ db, collection: 'accounts' }) });
   }
 
   /** The account with id `id`, as { id, ...it }, or null (none, closed, or only the way to another). */
@@ -186,23 +187,15 @@ export class Accounts {
   async #enter(id, { email, via, news = false, unchecked = false, made = null }) {
     const today = periodOf(this.now()), none = { period: '', count: 0 };
     const fresh = { email, plan: FIRST_PLAN, via, joined: today, seen: today, made: made ?? none, ...(unchecked ? { unchecked } : {}), ...(news ? { news: today } : {}) };
-    for (let tries = 0; tries < 6; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found) {
-        if (await this.db.create(`accounts/${id}`, fresh)) return { id, ...fresh, new: true };
-        continue;
-      }
-      if (found.data.closed || found.data.to) {
-        const again = { ...fresh, made: madeBy(found.data.made, made) ?? none, outs: found.data.outs ?? 0 };
-        if (await this.db.put(`accounts/${id}`, again, { version: found.version })) return { id, ...again, new: true, again: true };
-        continue;
-      }
+    let is;
+    const { data } = await this.records.change(id, (was) => {
+      is = !was ? { new: true } : was.closed || was.to ? { new: true, again: true } : {};
+      if (is.again) return { ...fresh, made: madeBy(was.made, made) ?? none, outs: was.outs ?? 0 };
+      if (is.new) return fresh;
       // there already: kept as it is, but for the day it was last signed in to, and how, and a box ticked since
-      if (found.data.seen === today && found.data.via === via && (!news || found.data.news)) return { id, ...found.data };
-      const seen = { ...found.data, seen: today, via, ...(news && !found.data.news ? { news: today } : {}) };
-      if (await this.db.put(`accounts/${id}`, seen, { version: found.version })) return { id, ...seen };
-    }
-    throw new Error('the account kept changing while it was signed in to');
+      return was.seen === today && was.via === via && (!news || was.news) ? null : { ...was, seen: today, via, ...(news && !was.news ? { news: today } : {}) };
+    });
+    return { id, ...data, ...is };
   }
 
   /**
@@ -252,15 +245,10 @@ export class Accounts {
     throw new Error('the account kept changing while an address was proved');
   }
 
+  /** Has account `id` be what `change(account)` gives (Records): true, false where that is null and it is let be, or null if there is no such account. */
   async #change(id, change) {
-    for (let tries = 0; tries < 8; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.to) return null;
-      const next = change(found.data);
-      if (next === null) return false;
-      if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return true;
-    }
-    throw new Error('the account kept changing while a reel was counted');
+    const { data, changed } = await this.records.change(id, (account) => (!account || account.to ? null : change(account)));
+    return !data || data.to ? null : changed;
   }
 
   /** Everybody who asked for emails about new things, at an address that is checked, and has not had the one called `name` yet: { id, email } each. */
@@ -373,12 +361,13 @@ export class Accounts {
    */
   async close(id) {
     if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{32}$/.test(id)) return null;
-    for (let tries = 0; tries < 5; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.closed || found.data.to) return null;
-      if (await this.db.put(`accounts/${id}`, { closed: true, made: found.data.made ?? { period: '', count: 0 }, outs: (found.data.outs ?? 0) + 1 }, { version: found.version })) return found.data.pay ?? null;
-    }
-    throw new Error('the account kept changing while it was closed');
+    let paid = null;
+    const closed = await this.#change(id, ({ closed: already, made, outs, pay }) => {
+      if (already) return null;
+      paid = pay ?? null;
+      return { closed: true, made: made ?? { period: '', count: 0 }, outs: (outs ?? 0) + 1 };
+    });
+    return closed ? paid : null;
   }
 
   /**

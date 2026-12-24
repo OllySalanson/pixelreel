@@ -2604,7 +2604,10 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    judge of alike questions.
 
 The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-west1, `accounts/<id>`) is the email address, the plan
-(`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
+(`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. Many may change one at
+once, as a class does on its teacher's account, so what is asked of one record while the database answers is settled together in
+one write (`Records` in `service/db.mjs`, which the till and the account's list of reels use too): only the other copy of the service can get in
+between, and then it is all asked again after a short wait. Whatever changes an account goes through it, never a read and a write of its own. The day's money and
 emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts against its free 100 a day (`MailBudget`), what
 matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those to sign in
 with at 95, and the last are about money, which wait for tomorrow once those have gone too (below). A connection may make 200 accounts a day, and ask for 40
@@ -2839,7 +2842,7 @@ plan is sold. Turn a plan off, or change a price, and it says so at the next sta
 
 **What an account paid for** is `pay` in its record: the plan as it was sold, the month last paid for (`from`, `until`), and
 how many of its reels are made (`count`). The month is from the day it was paid, not the calendar's. It is only ever written
-by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless somebody else wrote meanwhile. The way
+by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless a newer answer was written meanwhile (a reel counted meanwhile is kept, and holds nothing up). The way
 back from Stripe's page, a message from Stripe and every press end there, so a message that comes twice, late or in the wrong
 order changes nothing, and paying unlocks as the visitor lands, before any message. If no message ever comes, the next month
 still does: whoever's month is over has Stripe asked as they come (`Till.fresh`, once in ten minutes). So does the first:
