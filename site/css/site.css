@@ -2110,9 +2110,10 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
 .till-pay .who-from { margin-top: 0; }
 @media (width >= 64rem) {
-  .till-pay { grid-template-columns: auto minmax(0, 1fr); }
-  .till-pay h2, .till-pay > :is(.account-says, .account-buttons) { grid-column: 1 / -1; }
+  .till-pay { grid-template: auto auto auto 1fr / auto minmax(0, 1fr); }
+  .till-pay h2 { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); }
+  .till-more { grid-area: 2 / 2 / span 3; }   /* beside the leaves and Pay, which stay together */
 }
 .plans-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem 1.75rem; margin: 2.5rem 0 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.45; }
 .plans-facts li { display: flex; align-items: center; gap: 0.9rem; }
