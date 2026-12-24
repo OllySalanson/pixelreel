@@ -195,10 +195,10 @@
   // down (round 108); without them, site.css keeps those out of sight.
   root.dataset.scripts = 'on';
   // And how the box's microphone can hear here, as notes.js will find (speechHere, and canRecord
-  // in hearing.js): the browser's own speech recognition, but in Brave, or by recording for the
+  // in hearing.js): the browser's own speech recognition, but in Brave and Firefox, or by recording for the
   // service to write down, where its page says the service can (data-mic, site.css). So the
   // microphone is in the line from the start, rather than coming once the scripts have run.
-  if (!globalThis.navigator?.brave && (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition)) root.dataset.microphone = 'speech';
+  if (!globalThis.navigator?.brave && !/\bFirefox\//.test(globalThis.navigator?.userAgent) && (globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition)) root.dataset.microphone = 'speech';
   else if (globalThis.navigator?.mediaDevices?.getUserMedia && globalThis.AudioWorkletNode && globalThis.AudioContext) root.dataset.microphone = 'record';
 
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed

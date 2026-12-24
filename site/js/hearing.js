@@ -1,5 +1,5 @@
 // the box's microphone, where the browser's own speech recognition does not work (Brave has
-// the name with nothing behind it; Firefox has none): the page records what is said and sends
+// the name with nothing behind it, and Firefox's must be downloaded first: speechHere, notes.js): the page records what is said and sends
 // it to the service as it is said (POST /hear, service/hear.mjs), which writes it down. The
 // words so far are shown as they come back, and put right as more is heard: the next piece
 // goes as soon as the last is back, so they keep up with the speaker as well as the service

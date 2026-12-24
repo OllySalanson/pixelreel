@@ -647,10 +647,12 @@ export const LISTENING_HINT = 'Listening…';
  * How the microphone hears what is said, in this browser: the browser's own speech recognition,
  * or null where it has none that works, and the service must hear it instead. Brave has the
  * name but no service behind it: every go ends in a network error, so it is treated as
- * having none.
+ * having none. So is Firefox: since version 160 (10 Nov 2026) it has one on a computer, which must
+ * be downloaded first, and until it is, started, it says nothing at all: no start, no error, no end
+ * (162, 24 Dec 2026). The box said "Listening" and heard nobody. As boot.js has it.
  */
 export function speechHere(scope = globalThis) {
-  if (scope.navigator?.brave) return null;
+  if (scope.navigator?.brave || /\bFirefox\//.test(scope.navigator?.userAgent)) return null;
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 }
 
@@ -1091,7 +1093,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // never left finishing: a browser that does not say it has stopped, or words that do not come back, are given up on,
     // keeping what is in the line
     clearTimeout(givingUp);
-    givingUp = setTimeout(() => { if (listening === was) { listening = null; was.abort(); stopped(); } }, FINISH_MOST);
+    givingUp = setTimeout(() => { if (listening === was) { listening = null; if (!box.value.trim()) { makeAfter = false; tell(NOT_HEARD); } was.abort(); stopped(); } }, FINISH_MOST);
     winding();
     was.stop();
   }
@@ -1162,6 +1164,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     heard.onstart = () => { if (listening === heard) wentQuiet(); };   // once the browser has been allowed to
     try { heard.start(); } catch { return; }
     on(heard);
+    wentQuiet();   // and from the press, for a browser that never says it has begun, nor why not
   }
 
   // Listening from the press itself, as the browser's own recognition does: it used to wait for the microphone to open
