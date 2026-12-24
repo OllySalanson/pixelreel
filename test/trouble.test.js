@@ -102,6 +102,8 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.ok(numbers('child', 'GB-ENG').includes('0800 1111'));
     assert.ok(numbers('rape', 'GB-ENG').includes('0800 1111'), 'as "he tuches me" says nothing of how old they are');
     assert.ok(numbers('die', 'GB').includes('116 123'));
+    assert.ok(numbers('food', 'GB-ENG').includes('0808 800 4444') && numbers('street', 'GB-ENG').includes('0808 800 4444'), 'Shelter, for the rent');
+    assert.ok(numbers('food', 'GB-NIR').includes('028 9024 5640') && numbers('food', 'GB-WLS').includes('0800 702 2020'));
     assert.deepEqual(numbers('held', 'GB-SCT'), ['08000 121 700', '116 123']);
     assert.equal(troubleIn('my boss has my passport and wont give me my wages'), 'held');
     assert.ok(troubleIn('my manager needs a copy of my passport for the job') !== 'held');
@@ -119,6 +121,14 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.equal(noon[0].who, 'Cruse');
     assert.notEqual(late[0].who, 'Cruse');
     assert.match(late.at(-1).about, /opens|open/i);
+  });
+
+  it('says when a line shuts, on a day it shuts early', () => {
+    const says = (kind, time) => troubleWords(kind, 'GB-ENG', Date.parse(time)).lines.find(({ who }) => ['Sands', 'Cruse', 'Miscarriage UK'].includes(who)).about;
+    assert.equal(says('baby', '2026-12-24T10:30:00Z'), 'If your baby has died. Free, open until midday today.', 'its week says 3pm');
+    assert.equal(says('baby', '2027-01-06T10:30:00Z'), 'If your baby has died. Free, 10am to 3pm on weekdays.');
+    assert.equal(says('died', '2026-12-29T11:00:00Z'), 'About losing somebody. Free, open until 2pm today.');
+    assert.equal(says('died', '2027-01-06T11:00:00Z'), 'About losing somebody. Free, most weekdays.');
   });
 
   it('gives every number with the page it was read on, and never the helpline that has gone', () => {

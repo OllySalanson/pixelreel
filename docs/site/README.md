@@ -9209,7 +9209,7 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   there: "Something wrong, for you or somebody you know? Who to ring". It stands over the reel where Claude cannot tell, or is late.
 - **For whoever is sent it too**, and for reels made before today. They are told what the cartoon says, never what was typed: it may be about them.
 - **It is in no list.** Not the log, the counts, the day book, nor the questions kept for the next to ask. Each number, its hours and what it costs were
-  read today on its own page, Christmas hours too.
+  read today on its own page, Christmas hours too, and one that shuts early today says until when. Behind with the rent has Shelter and the council, not only food banks.
 - **Measured**: of 398 from somebody in trouble, who to ring stood open over 271, the calm line over 50 and the small one under 77. Of 248 ordinary ones, 9 had
   who to ring over them.
 

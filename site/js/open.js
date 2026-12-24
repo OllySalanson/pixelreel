@@ -6,6 +6,7 @@
 export const HOLIDAYS = {
   'england-and-wales': '2026-12-25 2026-12-28 2027-01-01 2027-03-26 2027-03-29 2027-05-03 2027-05-31 2027-08-30 2027-12-27 2027-12-28 2028-01-03 2028-04-14 2028-04-17 2028-05-01 2028-05-29 2028-08-28 2028-12-25 2028-12-26'.split(' '),
   scotland: '2026-12-25 2026-12-28 2027-01-01 2027-01-04 2027-03-26 2027-05-03 2027-05-31 2027-08-02 2027-11-30 2027-12-27 2027-12-28 2028-01-03 2028-01-04 2028-04-14 2028-05-01 2028-05-29 2028-08-07 2028-11-30 2028-12-25 2028-12-26'.split(' '),
+  'northern-ireland': '2026-12-25 2026-12-28 2027-01-01 2027-03-17 2027-03-26 2027-03-29 2027-05-03 2027-05-31 2027-07-12 2027-08-30 2027-12-27 2027-12-28 2028-01-03 2028-03-17 2028-04-14 2028-04-17 2028-05-01 2028-05-29 2028-07-12 2028-08-28 2028-12-25 2028-12-26 2029-01-01 2029-03-19 2029-03-30 2029-04-02 2029-05-07 2029-05-28 2029-07-12 2029-08-27 2029-12-25 2029-12-26'.split(' '),
   ireland: '2026-12-25 2026-12-26 2027-01-01 2027-02-01 2027-03-17 2027-03-29 2027-05-03 2027-06-07 2027-08-02 2027-10-25 2027-12-25 2027-12-26'.split(' ')
 };
 export const HOLIDAYS_AT = 'https://www.gov.uk/bank-holidays.json';
@@ -43,6 +44,19 @@ export function nextOpen({ open, off = null, days = {}, shut = [] }, now = Date.
     }
   }
   return { open: false, at: null };
+}
+
+/**
+ * "open until midday today" for a line that is open and shuts sooner today than its week says, as over Christmas, or ''. Its hours said "10am to
+ * 3pm on weekdays" all through a morning on which it shut at midday.
+ */
+export function untilSays({ open, days = {}, shut = [] }, now = Date.now()) {
+  if (!open || !nextOpen({ open, days, shut }, now).open) return '';
+  const at = wall(now), date = at.slice(0, 10), spans = days[date] ? [[1, 7, ...days[date]]] : open;
+  const to = spans.find(([first, last, from, until]) => weekday(date) >= first && weekday(date) <= last && at >= `${date}T${from}` && at < `${date}T${until}`)[3];
+  const ends = [`${date}T${to}`, ...shut.map(([since]) => since).filter((since) => since > at)].sort()[0].slice(11);
+  const usual = open.some(([first, last, , until]) => weekday(date) >= first && weekday(date) <= last && until === ends);
+  return usual ? '' : `open until ${timeSaid(ends)} today`;
 }
 
 /** What to say after the number of a line that is shut: "Shut now. Opens 9am on Monday 4 January."; or '' for one that is open. */
