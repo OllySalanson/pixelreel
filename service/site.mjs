@@ -978,7 +978,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       ${first && voice ? voice.replace(' id="mynotes-voice"', '').replace('mynotes-voice', 'mynotes-voice for-in') + '\n      ' : ''}<span class="left-tag for-in" data-reels-left></span>` : ''}
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
     </div>
-    <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" hidden>
+    <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>
   </form>
   <div class="urgent" id="mynotes-urgent" role="alert" hidden></div>${door ? `
   <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `

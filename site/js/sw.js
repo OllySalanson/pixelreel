@@ -243,12 +243,13 @@ async function keepPage(path, must = false) {
  */
 async function share(request) {
   const cache = await caches.open(SHARED);
-  await Promise.all([cache.delete('/shared/words'), cache.delete('/shared/file')]);   // one thing at a time: the newest
-  const form = await request.formData(), file = form.get('file');
+  for (const { url } of await cache.keys()) await cache.delete(new URL(url).pathname);   // one thing at a time: the newest
+  const form = await request.formData(), files = form.getAll('file').filter((file) => typeof file !== 'string' && file.size);
   const said = Object.fromEntries(['title', 'text', 'url'].map((name) => [name, typeof form.get(name) === 'string' ? form.get(name) : '']));
   await cache.put('/shared/words', new Response(JSON.stringify(said), { headers: { 'content-type': 'application/json' } }));
-  if (file && typeof file !== 'string' && file.size) {
-    await cache.put('/shared/file', new Response(file, { headers: { 'content-type': file.type || 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name ?? '') } }));
+  // several photos shared together are the pages of one letter: /shared/file, then /shared/file-2 and on, in the order they came
+  for (const [i, file] of files.entries()) {
+    await cache.put(`/shared/file${i ? `-${i + 1}` : ''}`, new Response(file, { headers: { 'content-type': file.type || 'application/octet-stream', 'x-file-name': encodeURIComponent(file.name ?? '') } }));
   }
   return Response.redirect(new URL('/?shared#make', self.location.origin), 303);
 }

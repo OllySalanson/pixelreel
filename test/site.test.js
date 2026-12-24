@@ -728,7 +728,7 @@ describe('making a reel starts on the home page', () => {
     // the site flow report's Direction A, chosen on 11 December 2026: the box is the first screen
     assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Ask anything\. <span>Watch the answer\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="60000"/, 'one line, with room for a pasted transcript');
-    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
+    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" multiple hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
     // the old form and the page of its own have gone
     assert.doesNotMatch(html.home, /id="maker"|id="maker-what"|data-suggest/);
@@ -4873,7 +4873,7 @@ describe('the box', () => {
   it('takes all it says it takes: a link, a question, writing, a PDF or a photo', () => {
     // a link, a question or some writing go in the line; a letter, as a PDF or a photo of it, in its own chooser
     assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A link, a question, anything"/, 'a link, a question, or a letter\'s words');
-    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/, 'a PDF, a photo, or a Word document');
+    assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" multiple hidden>/, 'a PDF, a photo, or a Word document');
   });
 });
 

@@ -9081,3 +9081,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The first screen on a laptop and a phone: before, then now |
 | --- |
 | ![Four rows of a laptop beside a phone. Before: beside the box, and over it on a phone, a dark card with a drawing of a letter, Your pension letter, in plain words, An example, and a gold Play. Now: a page of small print to Count Dracula with a yellow note stuck over its heading, Not yours. Phew., and Reelie at its foot saying Feed me Dracula's letter; then the last of it going into his mouth; then a film out of the top of his head, What it said: Dracula must pay £2.50 within 14 days, with Watch it, Now do mine in gold, and Again; and the same on a phone, as a strip over the box.](log/v441-feed-me-the-letter.jpg) |
+
+### Version 442
+
+- **Both sides of a letter go in the box.** A second photo took the place of the first, so a reel of a letter was made from half of it, and nobody could give
+  the whole. Now up to four photos go in together, chosen at once or one after another, and are read as one letter, in that order. After the first the box
+  says "Photo added. More pages? Add them too.", and then "2 photos added, read together as pages 1 and 2." Its X takes them all out. A fifth is named as
+  not added, and a document still takes the place of whatever is there. So too for photos shared together from a phone's Share menu, where the second was
+  dropped without a word (docs/service.md, "Several photos").
+- **A reel made from one page of a letter says that there is more to read.**
+- **A blurred photo of a letter is said to be blurred, before a reel is spent on it.** "Photo added, but it is blurred. A date or an amount may be read
+  wrongly. Add a clearer one if you can." From such photos reels said £65.73 for £85.73, and the 8th for the 9th, as plain facts.
+
+| The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop. Before: a chip that says Photo, and under the box, One photo or document for a reel. This one took the place of the first. Now: a chip that says 2 photos, and 2 photos added, read together as pages 1 and 2](log/v442-both-sides.jpg) |
