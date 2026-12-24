@@ -1,11 +1,11 @@
-// The hundred films on the prices page's wall (site/js/wall.js): npm run wall, after an answer is drawn (npm run answers) or another
+// The hundred little reels (site/js/films.js): npm run wall, after an answer is drawn (npm run answers) or another
 // scene is chosen (service/wall.mjs). Each is one scene of a drawn answer, a pixel to a cell of the drawing and no words on it, some
 // moments of it one under another: the first three, which are the biggest at any price, have more of them. They go in three packs
-// (site/art/wall-<n>.films, `unpack` in wall.js), so that a page asks for three files and not a hundred, and what it plays first is here first.
+// (site/art/wall-<n>.films, `unpack` in films.js), so that a page asks for three files and not a hundred, and what it plays first is here first.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { drawn, DRAWN } from '../src/drawn.js';
-import { FILM, PACKS } from '../site/js/wall.js';
+import { FILM, PACKS } from '../site/js/films.js';
 import { momentsOf, WALL } from '../service/wall.mjs';
 
 const ROOT = new URL('../', import.meta.url), { wide, high } = FILM;
@@ -33,7 +33,7 @@ export function pngOf({ cells, colours }) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head), chunk('PLTE', Buffer.from(colours.map((c) => c.slice(1)).join(''), 'hex')), chunk('IDAT', deflateSync(rows, { level: 9, memLevel: 9 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
-/** A pack of films ([{ words, png }]), as `unpack` (site/js/wall.js) takes it apart. */
+/** A pack of films ([{ words, png }]), as `unpack` (site/js/films.js) takes it apart. */
 export function packed(films) {
   const list = Buffer.from(JSON.stringify(films.map(({ words, png }) => [words, png.length]))), long = Buffer.alloc(4);
   long.writeUInt32BE(list.length);

@@ -7,6 +7,8 @@
 // 13 pixels high. Nothing here touches the page, so Node can test it.
 import { deviceName } from './app.js';
 
+import { ANSWER_MS, reach } from './older.js';
+
 const AGAIN_MS = 2000;   // how often to ask how far the video has got
 
 /** What the file is called where it lands: the reel's name, as a person would type it ("Why do cats purr.mp4"). */
@@ -55,7 +57,7 @@ export function onThisPage(address, here = location.href) {
 export async function madeVideo(id, { get = fetch, onState = () => {}, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)) } = {}) {
   let asked = false;
   for (;;) {
-    const play = await (await get(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+    const play = await reach(`/r/${id}/play.json`, { cache: 'no-store' }, ANSWER_MS.page, get).then(({ answer }) => answer ?? Promise.reject(new TypeError('No answer came')));
     if (play.video) return onThisPage(play.video);
     if (play.state !== 'ready') throw new Error(play.state === 'gone' ? 'This reel has gone.' : 'The reel is not made yet.');
     let state = play.videoState;

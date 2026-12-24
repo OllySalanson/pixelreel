@@ -22,6 +22,18 @@
    "But watch out. Some females copy another kind's flashes, then eat the male who turns up."
   ]
  },
+ "how-do-pigeons-find-their-way-home": {
+  "from": "c7dccdbd448b9841",
+  "says": [
+   "Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.",
+   "They also use the Sun as a compass, allowing for the time of day. That tells them where north is.",
+   "They sense Earth's magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead.",
+   "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies.",
+   "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one.",
+   "That's why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime.",
+   "So a pigeon heading home is using sun, magnetism and landmarks together. They have a map sense, and compasses built in."
+  ]
+ },
  "how-do-supermarkets-get-you-to-buy-more": {
   "from": "6972218b0c7e6498",
   "says": [
@@ -151,6 +163,18 @@
    "So a copy must match those heights exactly, not just look similar. That close fit is the whole secret."
   ]
  },
+ "how-does-a-phone-know-its-your-face": {
+  "from": "082d34e1bd22b645",
+  "says": [
+   "Some phones map your face in depth, then check it against the face you saved when you set them up.",
+   "At setup, the phone spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth.",
+   "It turns that shape into numbers and saves them as a private template, not a photo. Later, it does the same sum and compares.",
+   "When you look at it, the phone flashes those dots again and reads your shape from how they land. It works in the dark too.",
+   "Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.",
+   "A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard.",
+   "If it cannot match you, perhaps in bright sun or with your face covered, it stays locked. Then your PIN is the backup, and that is why it's there."
+  ]
+ },
  "how-does-a-plane-stay-up": {
   "from": "ab52b08b2c3fa976",
   "says": [
@@ -164,12 +188,12 @@
   ]
  },
  "how-does-a-qr-code-still-work-when-torn": {
-  "from": "1245c79128a7a619",
+  "from": "14b71a24f34d3090",
   "says": [
-   "A torn QR code can still work because it hides spare copies inside. So a scanner can rebuild the bits that are missing.",
-   "The information isn't stored in just one place in that square. It's spread out, with safety copies tucked among the black and white blocks.",
+   "A torn QR code can still work because it hides spare clues inside. So a scanner can rebuild the bits that are missing.",
+   "The information isn't stored in just one place in that square. It's spread out, with spare clues tucked among the black and white blocks.",
    "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged.",
-   "The spare copies let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.",
+   "The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.",
    "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.",
    "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.",
    "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
@@ -366,6 +390,18 @@
    "That's why one soft banana can hurry the bunch beside it along. It's not touch spreading ripeness, it's gas in the air."
   ]
  },
+ "why-do-boomerangs-come-back": {
+  "from": "972c1eb21733f4ba",
+  "says": [
+   "It comes back because its spinning arms lift unevenly as it flies. The stronger pull bends its flight round, back towards you.",
+   "Each arm is shaped like a small aeroplane wing, curved on top and flatter underneath. Air rushing over it pushes that arm towards its curved side.",
+   "You throw it spinning fast, nearly upright like a wheel. As it turns, one arm sweeps forward into the wind much faster than the other.",
+   "That faster arm catches more air and lifts harder, while the slower arm lifts less. The difference keeps twisting the boomerang's spin.",
+   "A spinning thing resists falling over, like a bicycle wheel rolling upright. Push it sideways and it leans and turns, instead of simply toppling.",
+   "So the unequal lift keeps turning the boomerang to face a little further round. Its pull always points in towards the middle, curving the path right round.",
+   "Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on."
+  ]
+ },
  "why-do-cables-tangle-themselves": {
   "from": "6d2081d551def42a",
   "says": [
@@ -507,6 +543,18 @@
    "You can help by leaving a good gap. Then you can ease off gently, and the braking needn't spread."
   ]
  },
+ "why-do-wheels-spin-backwards-in-films": {
+  "from": "fc91b9908879f1a3",
+  "says": [
+   "They are really turning forwards. They look backwards because the camera quietly misses most of the spin.",
+   "A camera doesn't record smoothly. It takes about twenty five whole still pictures every second.",
+   "Between one picture and the next, a fast wheel turns quite a long way. The camera isn't there to see it.",
+   "Every spoke looks much like the next one, so your brain matches it to the closest spoke nearby. It's like matching two snapshots of a fence.",
+   "But if the wheel turns just short of the next spoke, the closest match now sits slightly behind it. So the wheel seems to turn backwards.",
+   "A little faster looks forwards, and exactly in time it can look still. Helicopter rotors do the same trick on film.",
+   "Watch the real wheel and it turns forwards all along. Next time one looks backwards, remember the camera only showed you snapshots."
+  ]
+ },
  "why-do-your-feet-get-pins-and-needles": {
   "from": "109439db8ab23ad9",
   "says": [
@@ -610,6 +658,18 @@
    "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket.",
    "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam.",
    "Wait before opening, and the biggest bubbles rise and pop quietly. Less gas escapes together, so the fizz stays manageable."
+  ]
+ },
+ "why-does-the-tower-of-pisa-lean": {
+  "from": "f8c925bfbff2375b",
+  "says": [
+   "It leans because soft, uneven ground sank under its heavy weight. One side went down more, so the tower tilted.",
+   "Work began in 1173, with heavy marble storeys piled above a shallow foundation. It was only three metres, or ten feet, deep.",
+   "As it grew, the south side began sinking into soft clay and sand. It's like a heavy wardrobe sinking slowly into a soggy lawn.",
+   "The soil underneath wasn't one even layer. The weaker ground on the south gave way more, tilting the tower further every year.",
+   "Building stopped for wars and started again, for nearly two hundred years. Builders tried to correct the tilt, but each new floor made the soft ground settle more.",
+   "Engineers closed it in 1990 and spent years making it safer. They used cables and removed soil from the north side to ease the lean.",
+   "Repairs reduced the lean slightly and should keep it stable for centuries. It still leans today, but engineers watch it closely."
   ]
  },
  "why-does-toothpaste-ruin-orange-juice": {

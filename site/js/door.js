@@ -75,7 +75,7 @@ export function leftHere(now, at = {}) {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for
       'left-says': `${left || 'No'} ${more ? 'free ' : ''}reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today' : ' this month')}`, 'left-more': when && !lasts ? `${next} more ${when}.` : '',
-      'plan-more': more ? `Get ${more.reels} a month for ${more.price}.` : '',
+      'plan-more': more ? `Get ${more.reels} for ${more.price} a month.` : '',
       'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
     }
   };
@@ -143,23 +143,23 @@ export function sayPlans(says, doc = globalThis.document) {
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
 
 /**
- * What the account page says when Sign out or Close account was not done: `how` is 'offline' (no signal), 'unreached'
+ * What is said when signing out, or deleting the account, was not done: `how` is 'offline' (no signal), 'unreached'
  * (Pixel Reel could not be reached) or 'failed' (it went wrong there). The page stays on the account, still signed
  * in: the panel these were in closed as if signed out, and the next person on a borrowed phone had the account (phones hunt F2, 18 Dec 2026).
  */
 export function notDoneSays(how, { closing = false } = {}) {
   const why = { offline: 'You are not online.', unreached: 'Pixel Reel could not be reached.' }[how] ?? 'That did not work.';
-  return `${why} ${closing ? 'Your account is still open.' : 'You are still signed in.'}`;
+  return `${why} ${closing ? 'Your account is still here.' : 'You are still signed in.'}`;
 }
 
 /** Where this device remembers whether it was signed in last ('in' or 'out'), to show it on the keys to the panel as a page opens. */
 export const ACCOUNT_SEEN = 'pixelreel-account';
 
 /**
- * What the account page says once signing out, or closing the account, is done. It stays to say it, with the way to sign
+ * What is said once signing out, or deleting the account, is done. It stays to say it, with the way to sign
  * in under it: the panel these were in closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
  */
-export const OUT_SAYS = { out: 'Signed out, here and on your other devices.', reels: 'Signed out, here and on your other devices. Your reels are with your account.', close: 'Account closed. Your email address is deleted.' };
+export const OUT_SAYS = { out: 'Signed out, here and on your other devices.', reels: 'Signed out, here and on your other devices. Your reels are with your account.', close: 'Your email address and the list of your reels are deleted.' };
 
 /** What a device says that was signed out as its owner signed out on another: `box`, once, where what they had typed was, and `out` where they come to look for their reels. */
 export const ELSEWHERE_SAYS = { box: 'You signed out on another device. Sign in to see your reels.', out: 'You signed out on another device.' };
@@ -172,10 +172,10 @@ export const ELSEWHERE_SAYS = { box: 'You signed out on another device. Sign in 
 export const SIGN_IN_KEPT = 'pixelreel-sign-in';
 
 /**
- * What Close account is answered with where the browser is not signed in (signed out in another tab, or on another device):
+ * What deleting the account is answered with where the browser is not signed in (signed out in another tab, or on another device):
  * it closed nothing, and said "Account closed" all the same (tabs hunt F4, 18 Dec 2026).
  */
-export const CLOSE_NOT_IN_SAYS = 'You are not signed in. Sign in to close your account.';
+export const CLOSE_NOT_IN_SAYS = 'You are not signed in. Sign in to delete your account.';
 
 /** What the box says when the front door itself could not answer (its database, say). */
 export const DOOR_LOST_SAYS = 'Sorry, that did not work. Try again in a minute.';
@@ -964,8 +964,8 @@ export function startDoor() {
     else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   /**
-   * Signs out, or with `closing` closes the account, as the account page asks (you.js): { out, closed, said }, whether nobody is signed in
-   * here any more, that it is this that closed it, and what to say of it. Not done, it says so, and they are signed in still.
+   * Signs out, as the account page asks (you.js), or with `closing` deletes the account (delete.js): { out, closed, said, back }, whether nobody is signed in
+   * here any more, that it is this that deleted it, what to say of it, and, to somebody who paid, until when they may have it back. Not done, it says so, and they are signed in still.
    */
   const leave = async ({ closing = false } = {}) => {
     const path = closing ? '/account/close' : '/account/out', reels = await import('./together.js').catch(() => null);
@@ -976,7 +976,7 @@ export function startDoor() {
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     const left = letGo(reels, { closing: closing && !gone });
     const ended = closing && !gone && done.answer.ended, closed = ended && await import('./till.js').then(({ closedSays }) => closedSays(ended), () => null);
-    return { out: true, ...(closing && !gone ? { closed: true } : {}), said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
+    return { out: true, ...(closing && !gone ? { closed: true } : {}), ...(closed?.back ? { back: closed.back } : {}), said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed?.said || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step

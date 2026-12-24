@@ -3,23 +3,12 @@
 // The three prices under it are its controls. Everything but `startWall` is sums and drawing, so that Node can test it and draw it.
 
 import { calm, onComfortChange } from './calm.js';
+import { FILM, momentOf, paintFilm, SHAPE, startFilms } from './films.js';
 import { lookAt } from './landscape.js';
 import { paintReelie } from './letter.js';
 
-/** One cell of a drawn answer to a pixel of its strip: how wide and high a film is, and how much wider than high. */
-export const FILM = { wide: 107, high: 61 }, SHAPE = FILM.wide / FILM.high;
 /** How far apart two films stand on the wall, in the page's pixels. */
 export const GAP = 3;
-
-/** The films come in three packs (site/art/wall-<n>.films, scripts/wall.mjs), each up to its `n`th: what 3 plays is here first, and what 100 does last. */
-export const PACKS = [3, 40, 100];
-
-/** The films in a pack: [{ words, png }]. It is how long its list is (four bytes, the biggest first), the list ([[words, how long its picture is]]), and then the pictures. */
-export function unpack(bytes) {
-  const from = 4 + new DataView(bytes.buffer, bytes.byteOffset).getUint32(0);
-  let at = from;
-  return JSON.parse(new TextDecoder().decode(bytes.subarray(4, from))).map(([words, long]) => ({ words, png: bytes.subarray(at, at += long) }));
-}
 
 /** A run of numbers from 0 to 1, always the same for one `seed`: every visit has the same wall. */
 const dice = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -120,14 +109,10 @@ export function placesAt(from, to, t) {
 }
 
 /**
- * Which moment of its strip film `i` of `count` is at, `now` ms on the clock: once through in its own time, held a while at its end, and round again, no two
- * together. On a wall of many most are held, so that it can be looked at, and the prices under it read.
+ * Which moment film `i` of `count` is at, `now` ms on the clock, no two of them together: round and round, and on a wall of many most are held at their
+ * end, so that it can be looked at, and the prices under it read.
  */
-export function momentOf(i, now, frames, count = 3) {
-  const runs = 4200, holds = count > 3 ? 8400 : 1700;
-  const at = (now + i * 1933) % (runs + holds);
-  return Math.min(frames - 1, Math.floor((at / runs) * frames));
-}
+export const wallMoment = (i, now, frames, count = 3) => momentOf(now + i * 1933, frames, { holds: count > 3 ? 8400 : 1700 });
 
 /** How long a wall that turns to their own name takes about it: the turn going over the wall, how long it is there, and how often. */
 export const NAME = { after: 1300, sweeps: 900, turns: 420, stays: 3200, films: 7000 };
@@ -170,16 +155,7 @@ export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = 
     // its question along the foot of it, where it is big enough to read, and over that as much of the film as fills what is left, from its middle
     const whole = high, caption = said > 0 && shown === 1 && film.words ? captionOf(g, film.words, { w: wide, h: high }) : null;
     if (caption) high = on(high - caption.high * said);
-    const shape = wide / high, sw = shape > SHAPE ? FILM.wide : FILM.high * shape, sh = shape > SHAPE ? FILM.wide / shape : FILM.high;
-    const moment = still ? film.frames - 1 : momentOf(i, now, film.frames, places.length), sx = (FILM.wide - sw) / 2, sy = moment * FILM.high + (FILM.high - sh) / 2, scale = (wide * sharp) / sw;
-    if (quick || scale >= 3 || !scratch) { g.imageSmoothingEnabled = scale < 1; g.imageSmoothingQuality = quick ? 'low' : 'high'; g.drawImage(film.strip, sx, sy, sw, sh, left, y, across, high); }
-    else {
-      // small, a cell is a pixel and a bit: drawn bigger first and then down, so that no cell is wider than the next
-      const big = Math.ceil(scale) + 1, s = scratch.getContext('2d');
-      s.imageSmoothingEnabled = false; s.drawImage(film.strip, 0, moment * FILM.high, FILM.wide, FILM.high, 0, 0, FILM.wide * big, FILM.high * big);
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      g.drawImage(scratch, sx * big, ((FILM.high - sh) / 2) * big, sw * big, sh * big, left, y, across, high);
-    }
+    paintFilm(g, film, { x: left, y, w: across, h: high }, still ? film.frames - 1 : wallMoment(i, now, film.frames, places.length), { sharp, scratch, quick });
     if (caption) writeCaption(g, caption, { x, y, w: wide, h: whole }, said);
   }
 }
@@ -243,7 +219,7 @@ export function paintName(canvas, w, h, sharp = 1) {
 
 /** How long the screen takes to pull back, and what it shows by itself, once, to somebody who has touched nothing yet: which price, and for how long (ms). */
 const PULLS_MS = 1100, TOUR = [[0, 2200], [1, 3400], [2, 6400], [1, 0]];
-const LOOKS_MS = 2600, SAYS_MS = 260, ART = '/site/art/';
+const LOOKS_MS = 2600, SAYS_MS = 260;
 
 /**
  * Wakes the wall (`wall`, plansHtml in service/member.mjs) and has the prices in `list` work it: the one pointed at, come to with the keyboard, or
@@ -253,29 +229,13 @@ const LOOKS_MS = 2600, SAYS_MS = 260, ART = '/site/art/';
 export function startWall(wall, list) {
   const [canvas, front, small] = wall.querySelectorAll('canvas'), g = canvas.getContext('2d'), scratch = document.createElement('canvas'), named = document.createElement('canvas');
   scratch.width = FILM.wide * 5; scratch.height = FILM.high * 5;
-  const films = Array.from({ length: PACKS.at(-1) }, () => ({ words: '', frames: 1, strip: null })), asked = new Set(), sizes = () => [...list.children].filter((one) => one.offsetParent), reelsOf = (one) => Math.min(films.length, Number(one?.querySelector('b').textContent) || 3);
+  const sizes = () => [...list.children].filter((one) => one.offsetParent), reelsOf = (one) => Math.min(films.length, Number(one?.querySelector('b').textContent) || 3);
   let lit = null, count = 0, from = [], to = [], began = 0, stood = 0, drew = 0, seen = [], size = [0, 0, 1], frame = 0, shown = true, tour = null, pointed = null, look = null, forget = 0;
 
-  /** Fetches the packs the first `most` films are in, one after another. One that does not come is asked for again when it is next wanted. */
-  const load = async (most) => {
-    for (const [k, last] of PACKS.entries()) {
-      const first = PACKS[k - 1] ?? 0;
-      if (first >= most) return;
-      if (asked.has(last)) continue;
-      asked.add(last);
-      try {
-        const got = unpack(new Uint8Array(await (await fetch(`${ART}wall-${last}.films`)).arrayBuffer()));
-        await Promise.all(got.map(async ({ words, png }, i) => {
-          const strip = new Image();
-          strip.src = `data:image/png;base64,${btoa(String.fromCharCode(...png))}`;
-          await strip.decode();
-          Object.assign(films[first + i], { words, strip, frames: strip.naturalHeight / FILM.high });
-        }));
-        if (k === 0 && count <= 3) size = [0, 0, 1];   // their questions are known now, and the room they want
-        seen = []; wake();
-      } catch { asked.delete(last); }
-    }
-  };
+  const { films, load } = startFilms((first) => {
+    if (!first && count <= 3) size = [0, 0, 1];   // their questions are known now, and the room they want
+    seen = []; wake();
+  });
   const own = () => lit?.dataset.own !== undefined;
   const standing = (many) => placesOf(many, size[0], size[1], { under: (i, wide) => captionOf(g, films[i].words, { w: wide, h: 1e4 })?.high ?? 0 });
   const fit = () => {
@@ -299,7 +259,7 @@ export function startWall(wall, list) {
       const [w, h, sharp] = size;
       drew = now;
       const said = still ? 1 : moving ? clamp(1 - t * 6) : eased((now - stood) / SAYS_MS), places = moving ? placesAt(from, to, t) : to, turned = own() && !moving && !still && named.width ? (along) => turnedAt(along, now - stood) : () => 0;
-      const stateOf = (i) => { const p = places[i], along = ((p.x + p.w / 2) / w + (p.y + p.h / 2) / h) / 2; return `${still ? 'end' : momentOf(i, now, films[i].frames, to.length)} ${turned(along)} ${Boolean(films[i].strip)}`; };
+      const stateOf = (i) => { const p = places[i], along = ((p.x + p.w / 2) / w + (p.y + p.h / 2) / h) / 2; return `${still ? 'end' : wallMoment(i, now, films[i].frames, to.length)} ${turned(along)} ${Boolean(films[i].strip)}`; };
       const next = moving ? [] : to.map((_, i) => stateOf(i));
       paintWall(g, { w, h, sharp, films, places, now, still, scratch, quick: moving, name: named.width ? named : null, turned, said, only: moving || !seen.length ? null : (i) => next[i] !== seen[i] });
       seen = said < 1 ? [] : next;

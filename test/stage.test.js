@@ -5,8 +5,8 @@ import { createKit } from '../src/kit.js';
 import { LEGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
-import { AIR, countSays, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
-import { readPictures } from '../service/bank.mjs';
+import { AIR, countSays, dayNamed, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { readPictures, STAND_IN } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -140,6 +140,16 @@ describe('the stage', () => {
     }
   });
 
+  it('writes the name of what nobody has drawn on its plain card, and nothing under it', () => {
+    const raw = { ...reel(stage({ things: [{ id: 'a', is: 'air-raid-siren', spot: 'left', label: 'Siren' }, { id: 'b', is: 'house', spot: 'right', label: 'Home' }, { id: 'c', is: 'poppy-wreath', spot: 'middle' }], moves: [{ do: 'pulse', on: 'b' }] })), drawings: { 'air-raid-siren': STAND_IN, 'poppy-wreath': STAND_IN } };
+    const [scene] = reelFromData(raw).scenes, at = (t) => { const g = fakeContext(); scene.draw(t, createKit(g), scene); return g; };
+    const g = at(3), said = g.texts.filter((one) => one.str === 'Siren');
+    assert.equal(new Set(said.map((one) => one.y)).size, 1, 'said once');
+    assert.ok(g.texts.some((one) => one.str.startsWith('Poppy')), 'by its own name, where it has no label');
+    const card = g.rects.filter((r) => r.c === '#fdf6e3' && r.x < said[0].x && r.x + r.w > said[0].x && r.y < said[0].y && r.y + r.h > said[0].y);
+    assert.ok(card.length, 'on the card');
+  });
+
   it('puts a label too long for its neighbours onto more lines, so two labels never print over each other', () => {
     const p = stage({
       place: 'home',
@@ -206,6 +216,16 @@ describe('the stage', () => {
     assert.ok(at[1] > at[0] && at[1] < at[2], 'a move with no cue falls in step between');
     assert.ok(at[3] > at[2] && at[3] <= 5.1, 'the last is in before the line ends');
     assert.deepEqual(pacePicture(stage(), say, 6).moves.length, 2);
+  });
+
+  it('shows the day on a calendar with a date under it, where every date had the same small squares (24 Dec 2026)', () => {
+    for (const [label, day] of [['10 January', 10], ['By 5 Jan 2027', 5], ['1st March', 1], ['Dec 25', 25], ['January 5 2027', 5], ['28 days', null], ['After 14 days', null], ['April 2027', null], ['2023-24', null], ['3 to 9 May', null],
+      ['3 May, 9 May', null], ['32 May', null], ['10 marchers', null], ['10 may come', null], ['Notice', null], [undefined, null]]) assert.equal(dayNamed(label), day, label);
+    const drawn = (th) => { const g = fakeContext(); drawStage(6, createKit(g), stage({ things: [{ id: 'day', is: 'calendar', spot: 'left', ...th }], moves: [{ do: 'pulse', on: 'day', cue: 'the bank' }] })); return JSON.stringify(g.rects); };
+    assert.equal(new Set(['1 January', '10 January', '11 January', '21 January', '28 days'].map((label) => drawn({ label }))).size, 5, 'each day its own');
+    assert.equal(drawn({ label: '10 January' }), drawn({ label: '10 March' }), 'the month is said under it');
+    assert.equal(drawn({ label: '28 days' }), drawn({ label: 'Notice' }), 'no day, and it is as it was');
+    assert.equal(drawn({ label: '10 January', flip: true }), drawn({ label: 'Notice', flip: true }), 'and never a number the wrong way round');
   });
 
   it('is in the format\'s schema', () => {

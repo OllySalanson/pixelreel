@@ -1,6 +1,5 @@
-// What plays on the prices page's wall (site/js/wall.js): a hundred scenes of the drawn answers (answers/), real reels every one. The first
-// is the biggest at any price, the next two are with it in the free three, and the biggest of the rest come after them. No reel is there
-// twice before every one is there once. After a change: npm run wall.
+// The hundred little reels (site/js/films.js), for a page to play: a hundred scenes of the drawn answers (answers/), real reels every one. The first
+// three have the most moments, as they are for showing big. No reel is here twice before every one is here once. After a change: npm run wall.
 
 /** The question each answers, and which of its scenes it is, counted from 0: never the first, whose top is kept clear for the reel's name. */
 const FILMS = [
