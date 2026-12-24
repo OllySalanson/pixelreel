@@ -29,7 +29,7 @@ const forWord = (html) => `<!--[if mso]>${html}<![endif]-->`;
  */
 export const EMAIL_PICTURES = {
   signin: 'A door at night, and its key.', welcome: 'Your seat at the pictures.', used: 'A film reel, all wound out.', news: 'A present in the light.', paid: 'A gold ticket on a red carpet.',
-  failed: 'A card that a card machine will not take.', asks: 'A bank, with a question.', stopped: 'A curtain, half drawn.', ended: 'A curtain that has come down.'
+  failed: 'A card that a card machine will not take.', asks: 'A bank, with a question.', stopped: 'A curtain, half drawn.', again: 'A curtain, open again.', ended: 'A curtain that has come down.'
 };
 
 /**
@@ -117,6 +117,12 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until, zone))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
       after: [...(refund ? [`Want your ${back} back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it.`] : []), 'Changed your mind? Start again there, any time.'], why: paid, who, tag: 'money'
     }),
+    /** Started again, by them, before what they paid for was over: nothing is taken as they do, `price` is on `next`, for `count` more reels. Whoever stops is told so by email, and one who started again has that one to go by, which says that nothing more is taken (24 Dec 2026). */
+    again: ({ price, count, next, zone = null }) => letter(baseUrl, {
+      subject: 'You have started paying again', before: `The next ${price} is on ${dayOf(next, zone)}.`, picture: 'again', title: 'You have started again.',
+      lines: [`Nothing is taken today. The next ${price} is on ${kept(dayOf(next, zone))}, for ${count} more reel${count === 1 ? '' : 's'}.`], button: { words: 'Your account', to: account },
+      after: ['Stop any time, in one press, in your account.'], why: pays, who, tag: 'money'
+    }),
     /** Deleted, by somebody who paid: that it has ended, as they can look no more, and until when they may have what they paid back (`refund`, and `back`, the sum), if they still may. */
     closed: ({ refund = null, back = 'money', zone = null }) => letter(baseUrl, {
       subject: 'Your account is deleted', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your account is deleted.',
@@ -144,11 +150,11 @@ export function stopsWho(secret, words) {
 }
 
 /** The emails that must arrive, late if not at once, by what each is called in the log. */
-const SURELY = { paid: 'that a plan was paid', failed: 'that a plan was not paid for', stopped: 'that a plan was stopped', ended: 'that a plan was ended', owner: 'what the owner asked to be told' };
+const SURELY = { paid: 'that a plan was paid', failed: 'that a plan was not paid for', stopped: 'that a plan was stopped', again: 'that a plan was started again', ended: 'that a plan was ended', owner: 'what the owner asked to be told' };
 
 /** Whether one that waited is still so of `account`: nobody is told to change a card that has paid since, nor that they have stopped once they have started again. A payment stays paid. */
 const STILL = {
-  paid: () => true, failed: ({ pay }) => pay?.state === 'late', stopped: ({ pay }) => !['on', 'late'].includes(pay?.state), ended: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state)
+  paid: () => true, failed: ({ pay }) => pay?.state === 'late', stopped: ({ pay }) => !['on', 'late'].includes(pay?.state), again: ({ pay }) => pay?.state === 'on', ended: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state)
 };
 
 /** How long one waits before it is tried again, and how long it is kept: after two weeks it is news to nobody. */
@@ -247,14 +253,19 @@ export class Post {
     return now ? this.#surely({ to, which: 'owner', given }) : this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
   }
 
-  /** Whoever pays had stopped, and started again (Till.keep): no email, as the page said so as they pressed. */
-  kept(account) {
+  /** Whoever pays had stopped, and started again (Till.keep): told when the next is taken (`given`, letters.again), and counted for the owner, who is not told of it. */
+  kept(account, given) {
     this.tells?.kept(account);
+    return this.#pays(account, 'again', given);
   }
 
   /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. One that cannot go now goes later. */
   money(account, which, given) {
     this.tells?.paid(account, which, given);
+    return this.#pays(account, which, given);
+  }
+
+  #pays(account, which, given) {
     return this.#surely({ to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, ...given } });
   }
 
