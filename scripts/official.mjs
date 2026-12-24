@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Opens every official page a reel's page can send somebody to, and every page a number to ring was read on
 // (service/official.mjs), and says which have gone, have moved, or no longer show their number or their opening hours; and whether the
-// bank holidays those lines are shut on (service/open.mjs) are still GOV.UK's:
+// bank holidays those lines are shut on (site/js/open.js) are still GOV.UK's:
 //   npm run official
 // It changes nothing and costs nothing. Run it before changing the list, and now and then besides: pages move. Some sites
 // turn a script away (MoneyHelper does): those are listed too, to be opened by hand in a browser. Ends in an error where one
 // has gone or lost its number, and where one has moved, so that the list is given its new address.
 import { everyAddress, SEEN } from '../service/official.mjs';
-import { HOLIDAYS, HOLIDAYS_AT } from '../service/open.mjs';
+import { HOLIDAYS, HOLIDAYS_AT } from '../site/js/open.js';
 
 const AT_ONCE = 4, PATIENCE_MS = 20_000;
 const digits = (words) => words.replace(/\D/g, '');

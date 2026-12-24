@@ -8,7 +8,8 @@
 // have gone or no longer show their number: run it before changing one, and now and then besides.
 import { countryOf } from '../site/js/place.js';
 import { CAREFUL } from './daybook.mjs';
-import { shutSays } from './open.mjs';
+import { shutSays } from '../site/js/open.js';
+import { helplinePages } from '../site/js/trouble-lines.js';
 
 /** The day every number and address here was last read off its own page. */
 export const SEEN = '2026-12-24';
@@ -327,6 +328,7 @@ export function everyAddress() {
   for (const [number, url] of Object.entries(EMERGENCY_SEEN)) add(url, [number]);
   for (const line of Object.values(LINES)) add(line.seen, ringsOf(line));
   for (const by of [...LIST.map((one) => one.page), ...Object.values(GENERAL)]) for (const page of Object.values(by ?? {})) if (page) add(page.url);
-  const hours = (url) => Object.values(LINES).filter((line) => line.seen === url && line.hours).map((line) => line.hours);
+  for (const { url, numbers } of helplinePages()) add(url, numbers);
+  const hours = (url) => [...helplinePages().filter((page) => page.url === url).flatMap((page) => page.hours), ...Object.values(LINES).filter((line) => line.seen === url && line.hours).map((line) => line.hours)];
   return [...all].map(([url, numbers]) => ({ url, numbers, hours: hours(url) }));
 }

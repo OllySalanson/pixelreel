@@ -14,7 +14,7 @@ import { ANYWHERE, countryOf } from './place.js';
 const MOST = 1200;
 
 /** `words` as the rules read them: small letters, no apostrophes, one space between words, and what is said not to be there taken out ("no chest pain"). */
-function tidied(words) {
+export function tidied(words) {
   return ` ${words.toLowerCase().replace(/['\u2018\u2019`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9.!?\n]+/g, ' ').replace(/[.!?\n]+/g, ' . ')} `
     .replace(/ +/g, ' ')
     .replace(/ (can|could|did|does|do|is|was|will|would|has|have|had|are) not(?= )/g, (_, verb) => ` ${{ can: 'cant', will: 'wont' }[verb] ?? `${verb}nt`}`)
@@ -24,8 +24,8 @@ function tidied(words) {
 
 const whole = (words) => `(?:${words})(?= )`;
 /** `one` and `two` within `most` words of each other in one sentence, whichever is first. */
-const near = (one, two, most = 5) => new RegExp(` ${whole(one)}(?: [a-z0-9]+){0,${most}} ${whole(two)}| ${whole(two)}(?: [a-z0-9]+){0,${most}} ${whole(one)}`);
-const has = (words) => new RegExp(` ${whole(words)}`);
+export const near = (one, two, most = 5) => new RegExp(` ${whole(one)}(?: [a-z0-9]+){0,${most}} ${whole(two)}| ${whole(two)}(?: [a-z0-9]+){0,${most}} ${whole(one)}`);
+export const has = (words) => new RegExp(` ${whole(words)}`);
 
 const SOMEBODY = 'baby|babys|babies|newborn|son|sons|daughter|daughters|child|childs|kid|kids|toddler|toddlers|boy|girl|mum|mums|mom|moms|mother|mothers|dad|dads|father|fathers|husband|husbands|hubby|wife|wifes|partner|partners|boyfriend|girlfriend|bf|gf|friend|friends|mate|mates|brother|brothers|sister|sisters|gran|grans|nan|nans|nana|nanna|granny|grandma|grandmas|grandad|grandads|granddad|grandpa|grandfather|grandmother|uncle|aunt|auntie|aunty|neighbour|neighbours|neighbor|colleague|colleagues|coworker|flatmate|housemate|roommate|man|woman|lady|bloke|guy|someone|somebody|person|passenger|customer|student|pupil|teammate|nephew|niece|cousin|stranger|little one|lo|lad|lads';
 const THEM = `i|im|ive|me|my|he|hes|him|his|she|shes|her|they|theyre|them|their|${SOMEBODY}`;
@@ -92,7 +92,7 @@ const SIGNS = [
 ];
 
 /** For school, a story, a course, or about a word: nobody is in danger. */
-const TOLD = has('(?:for|my|an|the|writing|write) (?:an |a |my |the |our )?(?:[a-z]+ )?(?:essay|homework|coursework|assignment)|for (?:my|a|an|the|our) (?:[a-z]+ )?(?:exam|class|lesson|course|quiz|presentation|talk|assembly|story|book|drama|novel|blog|podcast|poster|report)|that [a-z ]{0,20}episode|episode of|episode with|episode where|greys anatomy|titanic|holby|homework question|for homework|for my homework|for her homework|for his homework|biology homework|science homework|history homework|homework on|homework about|essay on|essay about|for my essay|gcse|gcses|a level biology|coursework|dissertation|thesis|for a school|school report|school project|school talk|school safety|science project|project on|project about|doing a project|for assembly|presentation on|presentation about|for a presentation|novel|in my story|for my story|a story about|the story of|short story|my character|a character|character in|in a film|in the film|film where|a film about|the film|in a movie|movie where|a movie about|the movie|an episode|the episode|a tv show|tv show|soap opera|video game|computer game|board game|the song|a song|lyrics|a poem|a cartoon|a joke about|first aid course|first aid class|first aid quiz|first aid training|first aid badge|for first aid|cpr training|cpr course|scout badge|guide badge|pub quiz|for a quiz|figure of speech|the phrase|the saying|the expression|an idiom|idiom|proverb|pretend a|pretend to|imagine a|for a class|health class|on the news|in the news|documentary|war history|in history|victorian|victorians|medieval|the romans|roman|minecraft|roblox|zombie|zombies|vampire|dragon|teaching my|to teach|how do you teach|learning for|for my book|writing a|vet|vets');
+export const TOLD = has('(?:for|my|an|the|writing|write) (?:an |a |my |the |our )?(?:[a-z]+ )?(?:essay|homework|coursework|assignment)|for (?:my|a|an|the|our) (?:[a-z]+ )?(?:exam|class|lesson|course|quiz|presentation|talk|assembly|story|book|drama|novel|blog|podcast|poster|report)|that [a-z ]{0,20}episode|episode of|episode with|episode where|greys anatomy|titanic|holby|homework question|for homework|for my homework|for her homework|for his homework|biology homework|science homework|history homework|homework on|homework about|essay on|essay about|for my essay|gcse|gcses|a level biology|coursework|dissertation|thesis|for a school|school report|school project|school talk|school safety|science project|project on|project about|doing a project|for assembly|presentation on|presentation about|for a presentation|novel|in my story|for my story|a story about|the story of|short story|my character|a character|character in|in a film|in the film|film where|a film about|the film|in a movie|movie where|a movie about|the movie|an episode|the episode|a tv show|tv show|soap opera|video game|computer game|board game|the song|a song|lyrics|a poem|a cartoon|a joke about|first aid course|first aid class|first aid quiz|first aid training|first aid badge|for first aid|cpr training|cpr course|scout badge|guide badge|pub quiz|for a quiz|figure of speech|the phrase|the saying|the expression|an idiom|idiom|proverb|pretend a|pretend to|imagine a|for a class|health class|on the news|in the news|documentary|war history|in history|victorian|victorians|medieval|the romans|roman|minecraft|roblox|zombie|zombies|vampire|dragon|teaching my|to teach|how do you teach|learning for|for my book|writing a|vet|vets');
 /** Long past, and over; unless it is said to be back. */
 const PAST = has('years ago|year ago|months ago|when i was \\d+|when i was (?:five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)|when i was a|when i was little|when i was young|when i was younger|as a child|as a kid|as a teenager|last year|in the past|used to have|used to get|(?:in|since) (?:19|20)\\d\\d|ages ago|recovered nicely|has recovered|fully recovered|survived|died of|died from|passed away');
 const BACK = has('again|and now|now he|now she|now i|now ive|now im|now my|now he has|now has|today|tonight|this morning|right now|this afternoon|this evening');
@@ -138,12 +138,15 @@ const HOSPITALS = { GB: 'A&E', GG: 'A&E', IM: 'A&E', JE: 'A&E', IE: 'A&E', US: '
 /** Somebody to talk to, by country: who, the number as it is written, and as it is rung. */
 const TALK = { GB: ['Samaritans', '116 123', '116123'], IE: ['Samaritans', '116 123', '116123'], US: ['the 988 Lifeline', '988', '988'], CA: ['the 988 helpline', '988', '988'] };
 
+/** The number to call in an emergency in `place`, or undefined where none is known. */
+export const emergencyNumber = (place) => (place && place !== ANYWHERE ? Object.keys(NUMBERS).find((one) => NUMBERS[one].includes(countryOf(place))) : undefined);
+
 /**
  * What to say of an emergency (`kind`, as urgentIn gives it) to somebody in `place` (currentPlace), in parts: { first, then }, each a list of words
  * and numbers to ring, { ring, says }.
  */
 export function urgentWords(kind, place = ANYWHERE) {
-  const country = place === ANYWHERE ? null : countryOf(place), number = Object.keys(NUMBERS).find((one) => NUMBERS[one].includes(country));
+  const country = place === ANYWHERE ? null : countryOf(place), number = emergencyNumber(place);
   const hospital = HOSPITALS[country] ?? 'the nearest hospital';
   const go = number ? [{ ring: number, says: `Call ${number}` }, ` or go to ${hospital} now.`] : [`Call your emergency number now, or go to ${hospital}.`];
   if (kind === 'unsure') return { first: ['Very ill, or badly hurt?'], then: go };
@@ -182,6 +185,6 @@ export function noteUrgent(storage, id, kind) {
 export function urgentOf(storage, id) {
   try {
     const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null');
-    return kept?.id === id && ['sign', 'harm', 'unsure'].includes(kept.kind) ? kept.kind : null;
+    return kept?.id === id && /^(?:sign|harm|unsure|own-[a-z]+)$/.test(kept.kind) ? kept.kind : null;
   } catch { return null; }
 }

@@ -19,5 +19,19 @@ const SAD = {
 const words = Object.values(SAD).flatMap((list) => list.split(',')).map((one) => one.trim()).map((one) => (one.endsWith('*') ? one.slice(0, -1) : `${one}(?!\\p{L})`).replaceAll(' ', "[\\s']+"));
 const RULE = new RegExp(`(?:^|[^\\p{L}])(?:${words.join('|')})`, 'iu');
 
+/**
+ * What only sounds like it, taken out before the rest is read: dead good, an hour to kill, a phone that died, a dragon in a game. Told
+ * without looking behind (`(?<=`), which an iPhone from before 2023 cannot read, and a script it cannot read is a page that does nothing.
+ */
+const ONLY_SAYS = [
+  /(^|[^\p{L}])dead (?=(?:good|easy|excited|funny|close|nice|slow|cool|chuffed|simple|cheap|useful|quick|lift|line|heading)(?!\p{L}))/giu,
+  /(^|[^\p{L}])kill(?:s|ing)? (?=(?:some |the |my |off )*(?:time|weeds?|aphids|slugs|moss|ants|mould|mood|lights?|engine|boss|(?:ender ?)?dragons?|zombies?)(?!\p{L}))/giu,
+  /((?:hours?|minutes|time|day) to )kill(?!\p{L})/giu,
+  /(^|[^\p{L}])(?:killer whales?|the dead sea|dead sea|(?:play|plays|playing) dead|scared stiff|dying to (?=(?:see|try|know|go|play|watch|meet|tell|eat)(?!\p{L}))|kills? me at)/giu,
+  /((?:phone|battery|laptop|tablet|console|controller|car|wifi|telly|tv|torch|tamagotchi|plants?|sourdough|starter|cactus|basil)(?:'s)? (?:has |have |just |keeps |is |might |will |always |suddenly )*)(?:died|dies|die|dead|dying)(?!\p{L})/giu
+];
+/** And dying in a game, where every one of them does. */
+const IN_A_GAME = /((?:^|[^\p{L}])(?:die|dying|killed|kills|killing) (?:[\p{L}']+ ){0,3}(?:in|on) )(?=(?:the )?(?:[\p{L}]+ )?(?:fortnite|minecraft|roblox|mario|zelda|cod|warzone|game|level)(?!\p{L}))/giu;
+
 /** Whether `said`, a question or a reel's name, is no moment to play. */
-export const sad = (said) => RULE.test(String(said ?? '').replaceAll('\u2019', "'"));
+export const sad = (said) => RULE.test(ONLY_SAYS.reduce((words, only) => words.replace(only, '$1'), String(said ?? '').replaceAll('\u2019', "'").replace(IN_A_GAME, ' ')));

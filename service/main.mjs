@@ -143,7 +143,13 @@ if (process.env.PIXELREEL_OWNER && doorSet) {
   }
 } else if (process.env.PIXELREEL_OWNER) log('the owner has no page: the front door is off (PIXELREEL_DOOR)');
 const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
-const reels = new Reels({ store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
+// what kind of moment it is for whoever asked, said by Claude Haiku before anything plays (moment.mjs): off, or used up, nothing does
+let momentOf = null;
+if (process.env.PIXELREEL_TRY === '1' && process.env.ANTHROPIC_API_KEY) {
+  const { createMoment } = await import('./moment.mjs');
+  momentOf = createMoment({ spend, counter: tally.counter('moment', DAY), log });
+}
+const reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
