@@ -17,4 +17,5 @@
 - **Step**: 3. Make
 - **Who and where**: somebody on a train, on a phone 390 wide, in Chromium and WebKit, with the front door on: words, a photo and a ready question whose answer is lost once, words whose answer never comes, and the signal lost at the press and while typing
 - **Before**: "One moment." for as long as it was watched, 95 seconds; and with the signal back, 28 seconds and "That did not work."
-- **After**: the reel at 20 to 22 seconds, a photo's at 60, one reel each time; and with the signal back, the reel under two seconds after the press
+- **After**: the reel at 20 to 22 seconds, a photo's too and without sending it again, one reel each time; and with the signal back, the reel under two seconds after the press. A tester's
+  photo on a line of 4 KB a second was cut off by the first way of doing this, and is left to come by this one
