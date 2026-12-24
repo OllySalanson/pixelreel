@@ -110,13 +110,13 @@ describe('who came', () => {
     on(1);
     // three people play one about cooking: one to the end, one half way, one leaves at once; it is sent, and made again
     reel(['played']); reel(WATCHED.slice(1)); reel(WATCHED.slice(0, 3)); reel(['played']); reel(['sent']); reel(['again']);
-    reel(['played', 'quarter'], 'letters and forms', 'long', 'peter');
+    reel(['played', 'quarter'], 'letters and forms', 'short', 'peter');
     await settle(); on(0);
     const { 1: today, 7: week, 30: month } = (await numbers.show()).ranges;
     assert.deepEqual(week.reeled, {
       all: { played: 4, quarter: 3, half: 2, three: 1, ended: 1, sent: 1, again: 1 },
       topic: [{ name: 'cooking', played: 3, ended: 1, sent: 1, again: 1 }, { name: 'letters and forms', played: 1, ended: 0, sent: 0, again: 0 }],
-      length: [{ name: '45 to 75 seconds', played: 3, ended: 1, sent: 1, again: 1 }, { name: 'Over 75 seconds', played: 1, ended: 0, sent: 0, again: 0 }],
+      length: [{ name: 'Under 45 seconds', played: 1, ended: 0, sent: 0, again: 0 }, { name: '45 to 75 seconds', played: 3, ended: 1, sent: 1, again: 1 }],
       voice: [{ name: 'Imogen', played: 3, ended: 1, sent: 1, again: 1 }, { name: 'Peter', played: 1, ended: 0, sent: 0, again: 0 }]
     });
     assert.deepEqual([today.reeled.topic, month.reeled.all.ended], [[], 2]);

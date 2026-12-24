@@ -313,14 +313,14 @@ function ranked(came, joined, paid, names = null, most = 10) {
     .sort((a, b) => b.paid - a.paid || b.joined - a.joined || b.came - a.came || a.name.localeCompare(b.name)).slice(0, most);
 }
 
-/** What people did with reels in `days`: { all, topic, length, voice }, `all` how many of each DID, and of each of the others the most played first, { name, played, ended, sent, again }. */
+/** What people did with reels in `days`: { all, topic, length, voice }, `all` how many of each DID, and of each of the others the most played first (of lengths, the shortest), { name, played, ended, sent, again }. */
 function reelsOf(days) {
   const many = (name) => sum(days.map(({ played }) => played[name] ?? 0)), of = (says, names) => Object.fromEntries(names.map((what) => [what, many(says(what))]));
   return {
     all: of((what) => `all_${what}`, DID),
     ...Object.fromEntries(Object.entries(REELS_BY).map(([by, words]) => [by, Object.entries(words)
       .map(([word, name]) => ({ name, ...of((what) => did(by, word, what), ['played', 'ended', 'sent', 'again']) }))
-      .filter(({ name, ...one }) => name && sum(Object.values(one))).sort((a, b) => b.played - a.played || b.ended - a.ended || a.name.localeCompare(b.name)).slice(0, 10)]))
+      .filter(({ name, ...one }) => name && sum(Object.values(one))).sort((a, b) => by === 'length' ? 0 : b.played - a.played || b.ended - a.ended || a.name.localeCompare(b.name)).slice(0, 10)]))
   };
 }
 
