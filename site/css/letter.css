@@ -34,7 +34,7 @@
   .munch-answer > .munch-says { margin-top: 0.7rem; font-size: 1.5rem; line-height: 1.2; }
   .munch-answer > .munch-after { margin-top: 0.4rem; font-size: 1.25rem; }
   .munch-answer > .munch-from { margin-top: 0.5rem; font-size: 1rem; }
-  .munch > .munch-yours { right: 0.75rem; bottom: 6.15rem; }
+  .munch > .munch-yours { right: 0.75rem; bottom: 6.15rem; max-width: calc(100% - var(--by, 97px) - 1rem); white-space: normal; }
   .munch[data-fed] > .munch-yours { right: 1.75rem; bottom: 4.25rem; }
   .munch[data-fed] .munch-key { right: 1.75rem; bottom: 1rem; padding-block: 0.4rem; font-size: 1rem; }
 }
@@ -58,6 +58,8 @@
    the film, its room kept from the first so that nothing under it moves as it comes */
 .munch-yours { position: absolute; margin: 0; min-height: 0; padding: 0.55rem 0.9rem; font-size: 1.1875rem; line-height: 1.25; white-space: nowrap; }
 .munch:not([data-on]) > .munch-yours, .munch[data-going] > .munch-yours { visibility: hidden; }
+/* and no reel to be had of one, none is asked for */
+#make:not([data-here="on"]) .munch-yours, .mynotes[data-closed] ~ .munch > .munch-yours { display: none; }
 .munch-row { display: none; }
 .mynotes-try > .munch { display: block; height: auto; padding-top: 7rem; margin-bottom: var(--u); scroll-margin-bottom: 3rem; }
 .mynotes-try > .munch > canvas, .mynotes-try > .munch > .munch-press { bottom: auto; height: 7rem; }
@@ -71,14 +73,14 @@
 }
 @container hero not (min-width: 72rem) {
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) ~ .munch { display: none; }
-  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-row { display: grid; }
+  :root[data-scripts]:not([data-account="in"]):not([data-ring]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-row { display: grid; }
 }
-.munch-row { grid-template-columns: repeat(3, auto); justify-content: start; gap: calc(var(--u) * 3); align-items: center; margin: var(--u) var(--u) calc(var(--u) * 2) 0; }
-/* a narrow phone, or bigger letters: one key over the other, and he as tall as both */
-@container hero not (min-width: 21rem) { .munch-row { grid-template-columns: auto 1fr; } .munch-row > .munch-face { grid-row: span 2; width: 93px; height: 99px; } }
+.munch-row { grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 3); align-items: center; margin: var(--u) var(--u) calc(var(--u) * 2) 0; }
+/* side by side where they fit, one over the other on a narrow phone or in bigger letters */
+.munch-keys { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 4) calc(var(--u) * 3); padding: var(--u) 0; }
 .munch-face { width: 62px; height: 66px; image-rendering: pixelated; }
-.munch-row > .munch-yours { position: static; padding-inline: 0.8rem; }
-.munch-ask { min-height: 44px; padding: 0.55rem 0.5rem; border: 0; font: 700 1rem/1.25 var(--font); color: var(--deep); background: #fffdf2; box-shadow: 0 0 0 var(--u) var(--deep), 0 calc(var(--u) * 2) 0 0 var(--deep); cursor: pointer; touch-action: manipulation; }
+.munch-keys > .munch-yours { position: static; width: auto; max-width: 100%; padding-inline: 0.7rem; white-space: normal; }
+.munch-ask { flex: 1 1 min-content; max-width: max-content; min-height: 44px; padding: 0.55rem 0.4rem; border: 0; font: 700 1rem/1.25 var(--font); color: var(--deep); background: #fffdf2; box-shadow: 0 0 0 var(--u) var(--deep), 0 calc(var(--u) * 2) 0 0 var(--deep); cursor: pointer; touch-action: manipulation; }
 .munch-ask:active { translate: 0 var(--u); box-shadow: 0 0 0 var(--u) var(--deep); }
 .munch-ask:focus-visible { outline: var(--u) solid var(--gold); outline-offset: var(--u); }
 /* Somebody's own letter in his hands (feed.js): the same tall stage on every screen, on a phone nearly all of it. What is beside the box waits, and so does all of the letter that was Dracula's */

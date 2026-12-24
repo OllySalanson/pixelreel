@@ -20,8 +20,10 @@ const YOURS = `<button class="btn btn-gold munch-yours" type="button"><span clas
  */
 export const letterKeyHtml = () => `<div class="munch-row" id="munch-row">
       <canvas class="munch-face" width="31" height="33" aria-hidden="true"></canvas>
-      ${YOURS}
-      <button class="munch-ask" id="munch-ask" type="button"><span class="sr-only">Feed me </span>Dracula\u2019s letter</button>
+      <div class="munch-keys">
+        ${YOURS}
+        <button class="munch-ask" id="munch-ask" type="button"><span class="sr-only">Feed me </span>Dracula\u2019s letter</button>
+      </div>
     </div>`;
 
 /**

@@ -381,7 +381,7 @@ describe('the site\'s own pictures', () => {
     const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
     assert.match(scenery, /away: atTheLetter\(\), nobody: rings\(\) \}/);
     assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
-    assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
+    assert.match(scenery, /letter = \[document\.getElementById\('munch'\), document\.getElementById\('munch-row'\)\], atTheLetter = \(\) => letter\.some\(\(at\) => at\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
   });
 
   it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {

@@ -11,7 +11,7 @@ import { screenKeeper } from './awake.js';
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
-import { drawersOf, PICTURE_AT } from './making.js';
+import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
 import { placeHeaders } from './place.js';
 import { askToPlay, secondsWords, steadyReady } from './reels.js';
@@ -20,6 +20,8 @@ import { createKit, H, W } from '../../src/kit.js';
 
 /** How long he takes to eat it at the least, for the film to come out of him, to wind it on by a picture, and to hold one while its line is read; and how often the service is asked after the reel. */
 export const EATS_MS = 1500, COMES_MS = 700, WINDS_MS = 600, HOLDS_MS = 1800, ASK_MS = 1500;
+/** How many seconds into a scene its picture is whole, however long its line. */
+const DONE_AT = 10;
 /** The sheet he is given: a letter's shape, whatever the shape of the photo. */
 const SHEET = { width: 704, height: 985 };
 /** What goes round in his head as he reads. */
@@ -39,11 +41,21 @@ export function chewingSays(play, drawn = false, soon = 0) {
 export const ownPageFirst = (play) => ['failed', 'gone'].includes(play?.state) || Boolean(play?.help || play?.cannot || play?.instead)
   || Boolean(play?.moment && !FINE.includes(play.moment)) || Boolean(play?.reel && reelTrouble(play.reel));
 
+/** What there is to show of a reel so far (play.json's `pictures`, or the reel itself): each scene that can be drawn, and what it says. */
+export const framesOf = (pictures) => (pictures?.scenes ?? []).map((scene) => ({ draw: drawerOf(scene, pictures.drawings), line: lineOf(scene) })).filter(({ draw }) => draw);
+
 /** What the film says beside a scene's picture as it comes: what it is called, and the line it shows. */
 export const lineOf = (scene) => ({ over: String(scene?.title ?? '').trim(), says: String(scene?.caption ?? '').trim() });
 
 /** And once the reel can be played: its name, and the one line its writer says it taught, or else its first scene's. */
 export const saidOf = (play) => ({ over: String(play?.title ?? play?.reel?.title ?? '').trim(), says: String(play?.taught ?? '').trim() || lineOf(play?.reel?.scenes?.[0] ?? play?.pictures?.scenes?.[0]).says });
+
+const wordsIn = (words) => new Set(String(words).toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+/** Which of the scenes' `lines` that one line is best beside, by the words they share: "Pay £14 by Monday" stands under the £14, not under the reel's title. The first, where none does. */
+export function besideOf(lines, { says }) {
+  const asked = wordsIn(says), shared = lines.map((line) => [...wordsIn(`${line.over} ${line.says}`)].filter((word) => asked.has(word)).length);
+  return Math.max(0, shared.indexOf(Math.max(...shared)));
+}
 
 const el = (tag, className, words = '', more = {}) => Object.assign(document.createElement(tag), { className, textContent: words, ...more });
 
@@ -68,11 +80,11 @@ async function sheetOf(clip, face) {
   return sheet;
 }
 
-/** One scene of the reel, as its picture is a moment in. */
+/** One scene of the reel, as its picture is once all of it has come on: a fine's amount, a tick, a cross. */
 function pictureOf(draw) {
   const picture = Object.assign(document.createElement('canvas'), { width: W * 3, height: H * 3 }), g = picture.getContext('2d');
   g.setTransform(3, 0, 0, 3, 0, 0);
-  draw(PICTURE_AT + 2, createKit(g));   // held longer than on the wait's easel: a title is written by then
+  draw(DONE_AT, Object.assign(createKit(g), { still: true }));
   return picture;
 }
 
@@ -82,18 +94,19 @@ function pictureOf(draw) {
  */
 export function startFeed({ holder, canvas, x, small, bring, leave }) {
   const hero = document.getElementById('make'), make = document.getElementById('mynotes-make'), filer = document.getElementById('mynotes-file');
-  const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { role: 'status' });
+  const own = el('div', 'munch-own'), says = el('p', 'munch-bubble', '', { id: 'munch-bubble', role: 'status' });
   const go = el('button', 'btn btn-gold munch-go', 'Feed me this', { type: 'button' }), more = el('button', 'btn btn-paper munch-more', 'Add another page', { type: 'button' });
   const see = el('a', 'btn btn-gold munch-see', 'Watch it'), not = el('button', 'munch-not', '', { type: 'button', title: 'Not this one' });
   const answer = el('div', 'munch-answer munch-own-answer', '', { role: 'status' }), over = el('p', 'munch-kicker'), told = el('p', 'munch-says');
   not.setAttribute('aria-label', 'Not this one');
+  go.setAttribute('aria-describedby', says.id);   // as the keyboard comes to the key, what he asks of the letter is said with it
   not.append(document.getElementById('mynotes-cross').content.firstElementChild.cloneNode(true));
   own.tabIndex = -1;
   own.append(says, go, more, see);
   answer.append(over, told);
   const face = getComputedStyle(holder).fontFamily, pixel = getComputedStyle(document.documentElement).getPropertyValue('--pixel') || 'monospace', keeper = screenKeeper();
   let lines = [], shows = -1;   // what each scene on the film says, and which of them is said beside it
-  let at = null, since = 0, sent = 0, sheet = null, reel = null, seen = '', pictures = [], first = 0, on = 0, from = 0, turned = 0, ready = null, lost = 0, frame = 0;
+  let at = null, since = 0, sent = 0, sheet = null, reel = null, seen = '', pictures = [], first = 0, best = 0, on = 0, from = 0, turned = 0, ready = null, lost = 0, frame = 0;
 
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
   const write = (line) => { over.textContent = line?.over ?? ''; told.textContent = line?.says ?? ''; };
@@ -134,9 +147,9 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
     } else {
       const out = pictures.length ? (still ? 1 : 1 - (1 - clamp((time - first) / COMES_MS)) ** 3) : 0, picture = pictureIn(places);
       if (out > 0) {
-        const wanted = ready ? 0 : pictures.length - 1;   // once it can be played, it is wound back to the start
+        const wanted = ready ? best : pictures.length - 1;   // once it can be played, it is wound back to the scene its one line is about
         if (still) from = on = wanted;
-        else if (on !== wanted && time - turned > (ready ? WINDS_MS : HOLDS_MS)) { from = on; on = ready ? 0 : on + 1; turned = time; }
+        else if (on !== wanted && time - turned > (ready ? WINDS_MS : HOLDS_MS)) { from = on; on = ready ? best : on + 1; turned = time; }
         const k = still ? 1 : clamp((time - turned) / WINDS_MS), where = from + (on - from) * (1 - (1 - k) ** 3), next = picture.h + 14;
         paintStrip(x, places, out, (dx, dy) => {
           x.save(); x.beginPath(); x.rect(picture.x, picture.y + dy - 4, picture.w, picture.h + 8); x.clip(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
@@ -181,19 +194,21 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
     }
     if (ownPageFirst(play)) { open(); return; }
     if (play.pictures?.scenes) {
-      const drawers = drawersOf(play.pictures);
-      if (!pictures.length && drawers.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }
-      lines = play.pictures.scenes.map(lineOf);
+      const frames = framesOf(play.pictures);
+      if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }
       shows = -1;
       // each as it comes, and all of them afresh where what they show was put right
-      pictures = drawers.map(pictureOf);
+      lines = frames.map(({ line }) => line);
+      pictures = frames.map(({ draw }) => pictureOf(draw));
       seen = play.pictures.mark;
     }
     soon = steadyReady(soon.kept, play.readyIn, Date.now());
     if (play.state === 'ready' || play.playable) {
       const had = own.contains(document.activeElement) || document.activeElement === document.body;
-      write(saidOf({ ...play, pictures: { scenes: [{ caption: lines[0]?.says }] } }));
-      if (!pictures.length && play.reel) { pictures = drawersOf(play.reel).slice(0, 1).map(pictureOf); first = performance.now(); }
+      const said = saidOf({ ...play, pictures: { scenes: [{ caption: lines[0]?.says }] } });
+      write(said);
+      best = besideOf(lines, said);
+      if (!pictures.length && play.reel) { pictures = framesOf(play.reel).slice(0, 1).map(({ draw }) => pictureOf(draw)); first = performance.now(); }
       ready = play;
       see.href = reel.watch;
       now('out');
@@ -234,14 +249,29 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
     if (at !== 'going') return;
     e.preventDefault();   // the page stays, and he chews
     [reel, sent, seen, pictures, lines, shows, on, from, ready, play, soon] = [e.detail, 1, '', [], [], -1, 0, 0, null, null, { kept: null }];
+    sight();   // a tick to show they are no robot was brought to the middle of the screen (door.js), and he was off it
   });
-  // turned away, or taken out while it was sent: he gives it back, and the box says why
-  document.addEventListener('boxunmade', () => { if (at === 'going') { now('held'); say(asks); go.focus({ preventScroll: true }); } });
+  // turned away, or taken out while it was sent: he gives it back, and the box says why. With no reels to be had, he puts it down: there is one to watch there instead
+  document.addEventListener('boxunmade', ({ detail }) => {
+    if (at !== 'going') return;
+    if (detail?.full) {
+      const panel = document.getElementById('mynotes');
+      away();
+      if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start', behavior: 'instant' });   // on a phone he stood under it, and what it says was off the screen
+      return;
+    }
+    now('held'); say(asks); go.focus({ preventScroll: true });
+  });
 
+  /** All of him on the screen, under the bar. */
+  const sight = () => {
+    const { top, bottom } = holder.getBoundingClientRect();
+    if (top < 64 || bottom > innerHeight) holder.scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });
+  };
   let asks = '';
   const fits = (clip) => {
     const photo = /^image\//.test(clip.type);
-    asks = photo ? `${clip.photos > 1 ? `${clip.photos} pages. ` : ''}Name covered?` : 'Is this it?';
+    asks = clip.told || (photo ? `${clip.photos > 1 ? `${clip.photos} pages. ` : ''}Name covered?` : 'Is this it?');
     more.hidden = !photo;
     say(asks);
   };
@@ -254,8 +284,7 @@ export function startFeed({ holder, canvas, x, small, bring, leave }) {
       now('held');
       fits(clip);
       go.focus({ preventScroll: true });
-      const { top, bottom } = holder.getBoundingClientRect();
-      if (top < 64 || bottom > innerHeight) holder.scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });   // all of him, under the bar
+      sight();
     }
   };
 }

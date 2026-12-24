@@ -1327,7 +1327,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       addEventListener('pagehide', over, { once: true });
       location.assign(answer.watch);
     } catch (err) {
-      tellPage('boxunmade');
+      tellPage('boxunmade', err);
       if (err?.name === 'AbortError') { busy = false; settle(); return; }   // its X was pressed, which says so
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
@@ -1477,21 +1477,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     if (held.file) {
       const second = Boolean(clipped) && photos < 2;
-      clipped = { file: held.file, type: held.type, name: file.name ?? '', ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
+      // what must be said of it, if anything must (`told`): said here, or by Reelie, where he has it (feed.js)
+      const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
+      clipped = { file: held.file, type: held.type, name: file.name ?? '', told, ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
       stepOnce('file_added', { file: fileKindOf(held.type) });
       draw();
       // A second document takes the first one's place, and the page says so, as it says a photo is removed; so did a
       // second photo until 24 Dec 2026, and a letter's second page left a reel made from that page alone (overnight round
       // 5, someone who makes a reel of every letter and bill). Any there is no room for are named as not added, never
       // dropped without a word (odd-data hunt F4, 18 Dec 2026)
-      if (blurred.length) says.textContent = [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ');
-      else if (left.length) says.textContent = leftOutSays(left);
-      else if (second) says.textContent = ONE_FILE_SAYS;
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
-      else if (!taken) says.textContent = addedSays(fileKindOf(held.type), clipped.name, photos);
-      if (!taken) list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
-      if (!taken || blurred.length || left.length) sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
+      if (!taken) {
+        says.textContent = told || addedSays(fileKindOf(held.type), clipped.name, photos);
+        list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
+        sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
+      }
       // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
       // instead, with what is said of it, so that no reel is spent on it unasked
       if (andMake && !blurred.length) makeFrom([], clipped, 'shared');
