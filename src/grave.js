@@ -123,11 +123,11 @@ export function greyItem(item, named) {
 // ---------- what is grave, and what is only calm ----------
 
 /** Words that make a whole reel grave wherever they are said. */
-const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|stillb(?:orn|irth)|miscarr|génocid|völkermord|genocidio|genocídio|olocausto)/i;
+const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|génocid|völkermord|genocidio|genocídio|olocausto)/i;
 /** What is grave however long ago it was. */
 const ATROCITY = /\b(?:enslav\w*|slavery|slaves?|esclav\w*|sklaver\w*|massacres?|massacred|atrocit\w*|war crimes?|terrorists?|terrorism|terror attacks?|famines?|starvation|starved|ku klux klan|auschwitz|hiroshima|nagasaki|aberfan|hillsborough|grenfell|chernobyl|9\/11|september 11|raped?|rapists?)\b/i;
 /** What is grave unless its writer, who read the question, says it is calm: what to do when somebody dies, why we wear poppies. */
-const SORROW = /\b(?:war dead|bereave\w*|grie(?:f|ving))\b/i;
+const SORROW = /\b(?:war dead|bereave\w*|grie(?:f|ving)|stillb(?:orn|irths?)|miscarr\w*)\b/i;
 /** Somebody killed, and not only dying: grave even in a reel its writer says is calm. */
 const KILLED = /\b(?:kill(?:s|ed|ing)?|shot|shoot(?:s|ing)?|murder\w*|assassinat\w*|execut(?:ed|ion)|hanged|stabbed|bombed|beaten|tortur\w*)\b/i;
 const KIN_WORDS = '(?:mum|mom|dad|mother|father|gran\\w*|great-gran\\w*|nan|nana|baby|son|daughter|husband|wife|brother|sister|twin|uncle|aunt\\w*)';
