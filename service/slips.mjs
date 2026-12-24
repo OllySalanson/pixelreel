@@ -8,10 +8,13 @@ const SMALL = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 const count = (word) => (/^\d/.test(word) ? Number(word) : SMALL.indexOf(word.toLowerCase()));
 const NUMBER = `(\\d{1,3}|${SMALL.slice(1).join('|')})`;
 
+/** A sum in any of the ways it is written ("1,234.50", "1.234,50", "45", and before its sign "1 234,50 €"), the whole of it, never the "4" of "45 million". Its length has an end, or a page of numbers and commas is read from every one of them. */
+const sum = (gaps) => String.raw`(\d{1,3}(?:[${gaps}]\d{3}){1,4}|\d{1,9})(?:[.,](\d{1,2}))?(?![.,]?\d)`;
+const sumOf = (sign, whole, part) => `${sign}${Number(whole.replace(/\D/g, '')) * 100 + Number((part ?? '').padEnd(2, '0'))}`;
 /** Each kind of figure: how it is written, and what it comes to, so that "£1,200.00" and "1200 pounds", or "31st March" and "31/3/2027", are the same. */
 const KINDS = [
-  [/£ ?(\d[\d,]*)(?:\.(\d\d))?(?! ?(?:million|billion|m\b|bn\b))/g, (m) => `£${Number(m[1].replaceAll(',', '')) * 100 + Number(m[2] ?? 0)}`],
-  [/\b(\d[\d,]*)(?:\.(\d\d))? pounds?\b/gi, (m) => `£${Number(m[1].replaceAll(',', '')) * 100 + Number(m[2] ?? 0)}`],
+  [new RegExp(`([£€$]) ?${sum(',.')}(?! ?(?:thousand|million|billion|[km]\\b|bn\\b))`, 'g'), (m) => sumOf(m[1], m[2], m[3])],
+  [new RegExp(`\\b${sum(',. ')} ?(pound|euro|dollar|€)(?:s\\b|\\b|(?!\\p{L}))`, 'giu'), (m) => sumOf({ p: '£', d: '$' }[m[3][0].toLowerCase()] ?? '€', m[1], m[2])],
   [/\b(\d{1,2})p\b/g, (m) => `£${Number(m[1])}`],
   [new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? \\d{4})?`, 'gi'), (m) => `day ${monthOf(m[2])}-${Number(m[1])}`],
   [new RegExp(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?\\b(?!:)(?:,? \\d{4})?`, 'gi'), (m) => `day ${monthOf(m[1])}-${Number(m[2])}`],
@@ -28,49 +31,134 @@ const KINDS = [
 
 /** The figures in `words`: [{ is, at, said }], `is` what it comes to, `at` where it stands and `said` as it is written. */
 export function figuresIn(words) {
-  const text = String(words ?? ''), found = [];
+  // which letters are a figure's already: each looked at against every other, a bank's list of payments held the whole service for ten seconds (24 Dec 2026)
+  const text = String(words ?? ''), found = [], taken = new Uint8Array(text.length);
   for (const [how, is] of KINDS) for (const m of text.matchAll(how)) {
-    const what = is(m);
-    if (what && !found.some((one) => m.index < one.at + one.said.length && m.index + m[0].length > one.at)) found.push({ is: what, at: m.index, said: m[0].trim() });
+    const what = is(m), to = m.index + m[0].length;
+    if (!what || taken.subarray(m.index, to).includes(1)) continue;
+    const said = m[0].trim();
+    found.push({ is: what, at: m.index, said });
+    taken.fill(1, m.index, m.index + said.length);
   }
   return found.sort((a, b) => a.at - b.at);
 }
 
-/** A paper cut into what it says, a line of a table or a sentence at a time, each as it stands but for its spaces. A line broken by the width of the page is joined to the next. */
+/** A word that turns what a sentence says round, or makes it hang on something, in English, and the few there are of it in Welsh and the languages a reel may be in: none is ever cut from what is shown, nor left behind on the line before. */
+const TURNS = new RegExp(`^[^\\p{L}]*(?:${[
+  'not|no|never|nor|neither|none|nothing|nobody|cannot|without|unless|except|if|until|only', "(?:do|does|did|wo|ca|is|are|was|were|has|have|had|would|could|should|must|need)n['’]?t",
+  'dim|ddim|nid|heb|peidiwch|oni|os', "ne|n['’]\\p{L}+|pas|jamais|aucune?|rien|sans|sauf|si", 'nicht|nichts|nie|kein(?:e[mnrs]?)?|ohne|wenn|falls|sofern', 'nunca|ning[uú]n[ao]?|nada|sin|salvo',
+  'non|mai|nessun[ao]?|niente|senza|se', 'não|nenhuma?|sem', 'niet|niets|nooit|geen|zonder|tenzij|als'
+].join('|')})[^\\p{L}]*$`, 'iu');
+const turns = (words) => words.split(' ').some((word) => TURNS.test(word));
+/** What a line of a list begins with. */
+const BULLET = /^(?:[•▪·*\-–]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]) /i;
+/** How much of the end of a line is looked at for how it ends: a line put together from ten thousand is not read again for each. */
+const ENDS = 12;
+/** What a sentence never ends with, though a dot stands after it: "Mrs. Patel", "approx. £50". */
+const SHORT = /(?:^|[\s(])(?:mr|mrs|ms|miss|dr|prof|rev|st|approx|e\.g|i\.e|ref|tel|ext|vs|incl|min|max|jan|feb|mar|apr|aug|sept?|oct|nov|dec)\.$/i;
+/** What a line that runs on to the next may end with, however short it is. */
+const RUNS_ON = /\b(?:the|a|an|of|to|and|or|by|for|your|our|with|from|on|in|at|is|are|be|not|than|until|if|have|has|will|must)$/i;
+
+/** The most letters of a list's lead that go with each of its lines: under a longer one that turns them round, none of them is shown. */
+const LEAD_MOST = 200;
+
+/** The sentences of a line of the paper. */
+function split(line) {
+  const all = [];
+  let end = '';   // of the piece before
+  for (const one of line.split(/(?<=[a-z\d)%"'’][.!?]["'’”)]?) (?=["'‘“(]?[A-Z£€$\d•-])/)) {
+    if (SHORT.test(end) || (/\bno\.$/i.test(end) && /^\d/.test(one))) all.at(-1).push(one); else all.push([one]);
+    end = one.slice(-ENDS);
+  }
+  return all.map((pieces) => pieces.join(' '));
+}
+
+/**
+ * A paper cut into what it says, a line of a table or a sentence at a time, each as it stands but for its spaces. A line broken by the width of the page is joined to the next. A line of a
+ * list whose lead turns it round goes with that lead: "You do not need to:" stood over "pay the £45 fee", which was shown by itself as what the letter says (24 Dec 2026).
+ */
 export function sentencesOf(paper) {
-  const blocks = String(paper ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).flatMap((block) => {
-    const lines = block.split('\n').map((line) => line.trim()).filter(Boolean);
-    // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
-    return lines.reduce((all, line) => { const last = all.at(-1); if (last && last.length > 55 && !/[.!?:]$/.test(last)) all[all.length - 1] = `${last} ${line}`; else all.push(line); return all; }, []);
-  });
-  return blocks.flatMap((block) => block.replace(/\s+/g, ' ').split(/(?<=[a-z\d)%"'’][.!?]["'’”)]?) (?=["'‘“(]?[A-Z£\d•-])/).map((one) => one.replace(/^[•*\-–] ?/, '').trim()).filter(Boolean));
+  const lines = [];   // { pieces, long, end, turned, item, apart }: `apart` where a gap stands before it, `turned` where it has a word that turns it round
+  for (const block of String(paper ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/)) {
+    let listed = false;   // under a lead, lines with no marks of their own are each a thing by themselves
+    for (const [i, line] of block.split('\n').map((one) => one.replace(/\s+/g, ' ').trim()).filter(Boolean).entries()) {
+      const last = i ? lines.at(-1) : null, item = BULLET.test(line), end = line.slice(-ENDS);
+      // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
+      const goesOn = last && !item && !/[.!?:]$/.test(last.end) && (last.long > 55 || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));
+      if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, end, turned: last.turned || turns(line) }); }
+      else lines.push({ pieces: [line], long: line.length, end, turned: turns(line), item, apart: !i });
+      if (end.endsWith(':')) listed = true;
+    }
+  }
+  const all = [];
+  let lead = null, under = 0;   // what a list stands under, and how many of its lines have been
+  for (const [i, { pieces, end, item, apart }] of lines.entries()) {
+    const said = split(pieces.join(' ').replace(/^[•▪·*\-–] /, '')).map((one) => one.trim()).filter(Boolean);
+    if (!said.length) continue;
+    if (lead && !(item || !under || (!apart && !/[.!?]$/.test(end)))) lead = null;
+    if (lead) said[0] = `${lead} ${under++ ? '... ' : ''}${said[0]}`;
+    if (!lead || lead.length <= LEAD_MOST) all.push(...said);
+    if (item) continue;
+    if (end.endsWith(':') || (!/[.!?]$/.test(end) && lines[i + 1]?.item)) { lead = turns(said.at(-1)) ? said.at(-1).slice(0, LEAD_MOST + 1) : null; under = 0; }
+  }
+  return all;
 }
 
 /** True for a letter, by how it begins or ends: a message, a notice or a contract is not "your letter". */
-export const isLetter = (paper) => /^\s*(?:dear|to whom it may concern)\b|\b(?:yours|sincerely|faithfully|kind regards|best wishes)\s*,?\s*$|\byours (?:sincerely|faithfully|truly)\b|\bour ref(?:erence)?\b/im.test(String(paper ?? ''));
+export const isLetter = (paper) => String(paper ?? '').split('\n').map((line) => line.trim())   // a line at a time: a pattern that may cross a gap of any length was tried from each place in it
+  .some((line) => /^(?:dear|to whom it may concern)\b|\byours (?:sincerely|faithfully|truly)\b|\bour ref(?:erence)?\b/i.test(line) || /\b(?:yours|sincerely|faithfully|kind regards|best wishes) ?,?$/i.test(line.slice(-16)));
 
 /** The most words of the paper that stand beside a scene: enough for a sentence, few enough to read as a scene goes by. */
 export const WORDS_MOST = 20;
-/** `said`, a long sentence, cut down to the words round its `figures`, and shown to be cut. */
+/** And the most where a word that turns it round would else be lost; and how many of its first words are shown of any that is cut. */
+export const TURNED_MOST = 30;
+const OPENS = 8;
+/** A word that may be the first of a name, with no mark after it. */
+const NAMED = /^[^\p{L}]?\p{Lu}[\p{L}'’&-]*$/u;
+/**
+ * `said`, a long sentence, cut down to how it begins and the words round its `figures`, and shown to be cut; or null where that cannot be done in few enough words without losing one that
+ * turns it round. "You do not have to pay any of the charges listed on the back of this letter, including the late payment fee of £45." was "... including the late payment fee of £45."
+ */
 function cut(said, figures) {
-  const words = said.split(' ');
-  if (words.length <= WORDS_MOST) return said;
+  const words = said.split(' '), all = words.length;
+  if (all <= WORDS_MOST) return said;
   const at = (index) => said.slice(0, index).split(' ').length - 1;
-  const first = at(figures[0].at), wanted = figures.filter((one) => at(one.at) - first < WORDS_MOST - 8), last = at(wanted.at(-1).at + wanted.at(-1).said.length);
-  const start = Math.max(0, first - Math.max(6, Math.floor((WORDS_MOST - (last - first)) * 0.6))), to = Math.min(words.length, start + WORDS_MOST);
-  let from = start;
-  if (to - from < WORDS_MOST) from = Math.max(0, to - WORDS_MOST);
-  const clause = words.slice(from, first).findLastIndex((word) => /[,;:]$/.test(word));   // from where a clause begins, if one does
-  if (from && clause >= 0 && first - (from + clause + 1) >= 2) from += clause + 1;
-  return `${from ? '... ' : ''}${words.slice(from, to).join(' ')}${to < words.length ? ' ...' : ''}`;
+  const first = at(figures[0].at);
+  let last = first;
+  for (const one of figures) { if (at(one.at) - first >= WORDS_MOST - OPENS) break; last = at(one.at + one.said.length); }
+  /** Where in `words` a gap may be made nearest `i`, going `by` 1 or -1: never inside a name ("Universal Credit"). */
+  const edge = (i, by) => { while (i > 0 && i < all && NAMED.test(words[i - 1]) && /^\p{Lu}/u.test(words[i])) i += by; return Math.min(all, Math.max(0, i)); };
+  for (const room of [WORDS_MOST, 0]) {   // with fewer words round its figures, where what turns it round needs the room
+    const kept = new Set(), keep = (from, to) => { for (let i = edge(from, -1), end = edge(to, 1); i < end; i++) kept.add(i); };
+    if (last < WORDS_MOST - 2) keep(0, Math.max(room, last + 3));
+    else {
+      const most = Math.max(room - OPENS, last - first + 5), to = Math.min(all, last + 3), clause = words.slice(to - most, first).findLastIndex((word) => /[,;:]$/.test(word));   // from where a clause begins, if one does
+      keep(0, OPENS);
+      keep(clause >= 0 && first - (to - most + clause + 1) >= 2 ? to - most + clause + 1 : to - most, to);
+    }
+    for (const [i, word] of words.entries()) {
+      if (!TURNS.test(word)) continue;
+      let from = i;
+      while (from > 0 && from > i - 2 && !/[,;:]$/.test(words[from - 1])) from--;   // "you owe nothing", and never back over a comma
+      keep(from, i + 5);
+    }
+    for (let i = 0; i < all; i++) if (!kept.has(i) && kept.has(i - 1) && [1, 2, 3].some((more) => i + more >= all || kept.has(i + more))) keep(i, i + 3);   // three words are no gap
+    if (kept.size <= TURNED_MOST) return words.map((word, i) => (kept.has(i) ? word : kept.has(i - 1) ? '...' : null)).filter(Boolean).join(' ');
+  }
+  return null;
 }
 
 const PLAIN = new Set('the a an and or of to in on at by for from with is are was were be been it its this that you your they their we our us i as if not no will can must may have has had do does so up out all any than then there here'.split(' '));
 const DAYS = new Set([...MONTHS, 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']);
 /** What `words` are about: each that means something, cut to its first five letters, so that "signed" is "signing"; but for those of a figure, as every "30 days" has "days" in it. */
-const meant = (words) => new Set(figuresIn(words).reduceRight((all, { at, said }) => `${all.slice(0, at)} ${all.slice(at + said.length)}`, String(words)).toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => !PLAIN.has(word) && !DAYS.has(word)).map((word) => word.slice(0, 5)) ?? []);
+function meant(words) {
+  const text = String(words), rest = [];
+  let from = 0;
+  for (const { at, said } of figuresIn(text)) { rest.push(text.slice(from, at)); from = at + said.length; }
+  return new Set([...rest, text.slice(from)].join(' ').toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => !PLAIN.has(word) && !DAYS.has(word)).map((word) => word.slice(0, 5)) ?? []);
+}
 /** How much a figure says for itself: a sum, a number to ring or a day is seldom said of two things, "14 days" often is. */
-const WEIGHT = { '£': 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
+const WEIGHT = { '£': 3, '€': 3, $: 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
 
 /**
  * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too, or null where the scene says
@@ -88,13 +176,14 @@ export function quotesFor(scenes, paper) {
       if (!different.size) continue;
       const alike = [...one.words].filter((word) => words.has(word)).length;
       // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or a line of a list, or be said only once. So must any figure that is only heard
-      const sure = shared.some(({ is }) => shown.has(is) && '£r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
+      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0);
-      if (!best || worth > best.worth) best = { ...one, shared, worth };
+      if (best && worth <= best.worth) continue;
+      const quoted = cut(one.said, shared);
+      if (quoted) best = { quoted, shared, worth };
     }
     if (!best) return null;
-    const quoted = cut(best.said, best.shared);
-    return { said: quoted, marks: [...new Set(best.shared.map((one) => one.said.replace(/[.,;:]+$/, '')))].filter((mark) => quoted.includes(mark)) };
+    return { said: best.quoted, marks: [...new Set(best.shared.map((one) => one.said.replace(/[.,;:]+$/, '')))].filter((mark) => best.quoted.includes(mark)) };
   });
 }
