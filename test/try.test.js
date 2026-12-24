@@ -96,9 +96,10 @@ describe('what a visitor asks for', () => {
   it('tidies what is pasted in time that grows only with its length, and turns away far too much before tidying it', () => {
     // every other visitor waits while it is tidied: a long run of spaces with no line end after it once took the square of its length (25 s for these)
     const timed = (tidy, words) => {
-      const start = performance.now();
+      const start = process.cpuUsage();   // the work it takes, not how long the clock says: a machine with sixty things to do took 129 ms over one (24 Dec 2026)
       try { tidy(words); } catch (err) { if (!(err instanceof TryError)) throw err; }
-      return performance.now() - start;
+      const { user, system } = process.cpuUsage(start);
+      return (user + system) / 1000;
     };
     for (const words of [' '.repeat(200_000), ' \t'.repeat(100_000), `a${' '.repeat(200_000)}b`]) {
       const took = Math.min(...[1, 2, 3].map(() => timed(tidyText, words)));   // the best of three: a busy machine once took 143 ms over one
@@ -2264,14 +2265,14 @@ describe('make it right here, over HTTP', () => {
       g.fillRect(0, 0, 1080, high);
       return canvas.toBuffer('image/jpeg', 80);
     };
-    const tall = shot(9000);
+    const tall = shot(9000), over = shot(30000);   // both drawn before either is sent: that takes seconds on a busy machine, and the connection it means to use again is closed by then
     assert.ok(tall.length < 1024 * 1024, 'under a megabyte, so the page sends it as it is');
     const before = calls.length;
     assert.equal((await outcome(await give('image/jpeg', tall))).state, 'ready');
     const [source] = calls.at(-1);
     assert.deepEqual([source.kind, source.type, source.down, source.pieces.length, 'data' in source], ['picture', 'image/jpeg', true, 4, false]);
     assert.equal(calls.length, before + 1);
-    const tooLong = await give('image/jpeg', shot(30000));
+    const tooLong = await give('image/jpeg', over);
     assert.equal(tooLong.status, 422);
     assert.equal((await tooLong.json()).error, LONG_PICTURE_SAYS);
     assert.equal(calls.length, before + 1, 'and it never reaches a writer');
