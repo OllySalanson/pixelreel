@@ -121,6 +121,19 @@
   } catch {
     // nothing kept: the sound is on
   }
+  // Turn sound off, pressed before the player's script has come, is done here, as toggleSound does it (player.js), which finds it so as it wakes. It
+  // was lost without a word: somebody in a waiting room pressed it, then Play, and the reel spoke out loud (24 Dec 2026).
+  addEventListener('click', (e) => {
+    const key = e.target?.closest?.('.reel-sound');
+    if (!key || key.disabled || key.closest('.reel').pixelreel) return;
+    const off = root.dataset.sound !== 'off';
+    if (off) root.dataset.sound = 'off'; else delete root.dataset.sound;
+    try {
+      if (off) localStorage.setItem('pixelreel-sound', 'off'); else localStorage.removeItem('pixelreel-sound');
+    } catch {
+      // it lasts as long as the page
+    }
+  });
   // Whether this device has reels of its own (Your reels, mine.js), so the
   // home page greets someone coming back with the way to them from the first moment, rather
   // than changing its words once the scripts have run.

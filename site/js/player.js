@@ -61,6 +61,9 @@ export function hush(keep = null) {
 /** Adds something with a pause() to the things only one of which talks at a time. */
 export function addTalker(talker) { talkers.add(talker); }
 
+/** Whether the sound is off: as it was last left, or, where the browser keeps nothing, as this page is marked. */
+export const isQuiet = () => soundKeptOff(deviceStorage()) || globalThis.document?.documentElement?.dataset.sound === 'off';
+
 /**
  * The browser's own voice, which reads a line that has no recording, made to read at a
  * clock's pace too: whatever rate the narrator gives it is the rate at the usual pace.
@@ -327,7 +330,7 @@ export class ReelPlayer {
       this.then.addEventListener('click', () => this.leaveFull());
     }
     talkers.add(this);
-    if (soundKeptOff(deviceStorage())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
+    if (isQuiet()) this.showSound(true);   // switched off on an earlier reel, or before this script came: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.nextKey = find('reel-next');
     this.wire(find('reel-back'), this.nextKey);
@@ -664,7 +667,7 @@ export class ReelPlayer {
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
-    this.player.muted = soundKeptOff(deviceStorage());   // as it was left, on the reel before or the visit before
+    this.player.muted = isQuiet();   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
@@ -937,8 +940,8 @@ export class ReelPlayer {
    * it before anything is drawn, so the key and the words before Play are right from the start).
    */
   toggleSound() {
-    if (!this.player) return;
-    const muted = !this.player.muted;
+    if (!this.player && this.soundKey.disabled) return;   // a reel still being made
+    const muted = !(this.player ? this.player.muted : isQuiet());   // pressed while its reel is still on its way, it opens so
     keepSound(deviceStorage(), muted);
     if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
     for (const talker of talkers) talker.hearSound?.(muted);
