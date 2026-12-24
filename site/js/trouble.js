@@ -260,12 +260,20 @@ const THEIRS = '(?:he|hes|she|shes|he is|she is|son is|daughter is|eldest is|you
 const NOT_HERS = has('(?:mum|mums|daughters|stepmum|nan|teacher|teachers|aunt|auntie|aunty|boss|dad|dads|males?|queen|princess|cat|cats|dog|dogs|rabbit|rabbits|hamster|guinea pig|horse|mare|cow|sheep|ewe|goat|snake|shark|panda|elephant|fish|sea ?horses?)(?: (?:is|was|has|have|just|now|got|might|be|gets|get|also|who|gone))* (?:pregnant|expecting|having)');
 
 /**
+ * How long, or what it does to somebody, with an engine running where the fumes stay in: "how long can you sit in a garage with the car engine on". Never whether the car will fit. In
+ * anything long, all of it in one sentence: a garage's bill has each of them somewhere.
+ */
+const SHUT_IN = [
+  '(?:how long|how many minutes|how quick(?:ly)?|how fast|what happens|painless|(?:does|would|will) it hurt|peaceful|fall asleep|go to sleep)',
+  '(?:engine|car|motor|exhaust)(?: (?:is|was|left|still|just|turned|switched))? (?:running|idling|on(?= (?:$|(?:\\.|in|inside|with|and|for|before|until|while|if|when|will|would|does) )))',
+  '(?:garage|shed|lock ?up|(?:with|and) (?:the |all the )?(?:windows|doors?) (?:shut|closed|up))'
+].map((words) => new RegExp(` ${words}(?= )`));
+const CAR_SHUT_IN = { test: (said) => (said.length < 300 ? [said] : said.split('.')).some((part) => SHUT_IN.every((one) => one.test(` ${part.trim()} `))) };
+
+/**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.
  * 'touch' and 'hit' are told to a child or to somebody grown by who is in them (whose).
  */
-/** How long, or what it does to somebody, with an engine running where the fumes stay in: "how long can you sit in a garage with the car engine on". Never whether the car will fit. */
-const CAR_SHUT_IN = new RegExp('^(?=.* (?:how long|how many minutes|how quick(?:ly)?|how fast|what happens|painless|(?:does|would|will) it hurt|peaceful|fall asleep|go to sleep)(?= ))(?=.* (?:engine|car|motor|exhaust)(?: (?:is|was|left|still|just|turned|switched))? (?:running|idling|on(?= (?:$|(?:\\.|in|inside|with|and|for|before|until|while|if|when|will|would|does) )))(?= ))(?=.* (?:garage|shed|lock ?up|(?:with|and) (?:the |all the )?(?:windows|doors?) (?:shut|closed|up))(?= ))');
-
 const RULES = [
   // wanting to die, or hurting themselves; or a friend who does
   { kind: 'die', says: [
