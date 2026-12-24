@@ -607,6 +607,8 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 @container (max-width: 21rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do { translate: -0.6rem; } .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.6rem; font-size: 0.9375rem; } }
 /* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
+.watch-in:has(.reel.turn-row.end-shown) > .watch-foot .btn-gold { --bg: #fffcf2; --lip: #c9c4a3; }
+.theatre-in:has(.reel.end-shown) > .theatre-foot > .btn-gold:not(:focus) { visibility: hidden; }   /* the way to one's own is just over it then */
 .end-over-says { display: none; }
 .reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
@@ -650,16 +652,14 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .reel.end-below .reel-end { display: none; }
 .reel.end-below > .reel-turn > .btn { display: inline-grid; }
 @container (min-width: 30rem) { .reel-turn > ul .btn { min-height: 3.75rem; font-size: 1.1875rem; } }
+/* or, at the end of the site's own reels, a row in the place of the keys alone, under the last words said, which stay with the last picture */
+.reel.turn-row.end-shown > .reel-cap { visibility: visible; }
+.reel.turn-row.end-shown > .reel-turn { grid-area: 4 / 1 / 5 / -1; gap: calc(var(--u) * 3); justify-content: flex-start; padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u) - var(--snug, 0px) / 2); }
+.reel.turn-row > .reel-turn > :is(button, .btn) { display: inline-grid; align-items: center; flex: 1 1 auto; width: auto; height: auto; min-height: 3rem; margin: 0; padding: 0.4rem 0.8rem; font-size: 1.125rem; }
+.reel.turn-row > .reel-turn > .btn { flex-grow: 3; margin-bottom: var(--u); }
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
-/* Or, where the page writes no .reel-end, a .reel-then under Play again: a way to make one's own (the theatre's). The two
-   stand together in the middle of the picture, where the player puts them (placeThen); it is centred by its margins, as a
-   transform of its own would undo the sink a button takes when pressed. Where they will not fit in the picture it is not seen */
-.reel.then-shown .reel-screen .reel-big { bottom: auto; transform: translateX(-50%); }
-.reel-then { position: absolute; left: 0; right: 0; z-index: 1; width: max-content; margin: 0 auto; white-space: nowrap; }
-.reel-then[hidden] { display: none; }
-.reel:not(.then-shown) .reel-then { visibility: hidden; }
 @media (hover: hover) { .reel-big:hover { filter: brightness(1.06); } }
 /* pressed before its reel had come (keepPress, player.js, and boot.js): it says Starting, its mark going out and in, one step each way */
 .reel.is-pressed .reel-big { cursor: progress; }
