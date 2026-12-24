@@ -593,7 +593,13 @@ export function draw(scene, t, px) {
   const pulled = px.ease(0.4, 0.5);
   compass(near, 45, 14, swing(0, 1.2, 0.12, 0.48) + Math.sin(S * 4) * 0.05 * pulled);
   compass(24, 45, 14, Math.sin(S * 1.6) * 0.03);
-  // the steel's pull: the same golden lines as the Earth's, running from the compass into the bridge's leg
+  // the steel's pull: one plain arrow from the compass to the bridge's leg, nudging that way
   const reach = px.ease(0.2, 0.42);
-  if (reach > 0) for (const [y, bend] of [[36, -1], [41, 0], [46, 1]]) for (let i = 0; i < 10 * reach; i++) if ((i - Math.floor(S * 4) % 4 + 8) % 4 < 3) { const yy = Math.round(y + bend * Math.sin(i / 9 * Math.PI) * -1.4); px.set(87 + i, yy, "#ffd35a"); px.set(87 + i, yy + 1, "#7a4a12"); }
+  if (reach > 0.1) {
+    const x0 = 87, len = Math.round(5 * reach), go = Math.round(0.5 + 0.5 * Math.sin(S * 3)), y = 39;
+    px.outlined(() => {
+      px.rect(x0 + go, y - 1, len, 3, "#ffd35a");
+      for (let i = 0; i < 4; i++) px.rect(x0 + go + len + i - 1, y - 3 + i, 1, 7 - 2 * i, "#ffd35a");
+    });
+  }
 }
