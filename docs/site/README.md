@@ -9186,3 +9186,24 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A question asked out loud in Firefox: before, then now |
 | --- |
 | ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
+
+### Version 450
+
+- **At its end, a reel's story is wound back on to its reel.** In tests of our own, readers kept what a reel had told them the day
+  after, and lost whose it was: "Pixel something". And none of eight saw that Reelie is a reel of film. Now its pictures run back past on a strip of film, the last first, and are wound on to Reelie where he stands for the
+  bow. The film's white end comes last, with what this is written on it by hand: "a pixel reel". Then everybody else walks on, as before
+  (`site/js/windup.js`). It is two seconds, under the answer, which is up from the start, and nothing waits for it: the buttons are there and work.
+- **At the end of its film too**, over "Made with Pixel Reel", with the reel's own title on the white end. A film made before this keeps its old end, and so does
+  one handed out from a kept copy, until that copy is filmed again.
+- **Only where a reel may be played with**: one of the site's own questions, word for word, and nothing sad (`isPlayful`, `service/next.mjs`, one rule for the page and
+  the film). Any other ends as it did, still. With pictures held still there is only the bow, and at the biggest letters on a phone the plain card.
+- **Whoever is pressed is there to speak.** Pressing one of the cast while the film is still being wound brings everybody on at once.
+- **What a test of our own found, not a survey of visitors.** Of eight readers a day after a film passed on in a chat, all eight said whose it was, from five, and four
+  were sure, from none. After a reel on the site only three of eight said the whole name by themselves, from two; told that it is "Pixel something", 14 answers in 16 were Reel,
+  from five. In a blind choice all eight readers, each asked twice, chose this end both times. The answer and Send it were as easy to find. It felt a little longer: 2 of 5, from 1.
+- **Two went before it.** The first ran the film past before the answer came, and readers did not care to wait. The second began as the last picture and shrank
+  over the answer to a large PIXEL REEL: 11 answers in 15 chose the old end, "like an advert". This one is never over the answer, and says what it is, not who we are.
+
+| The end of a reel on a phone, and of its film: before, then now |
+| --- |
+| ![Three rows of four pictures. Before: Air bounces blue light the most, in the night sky, and Reelie, a bulb and a star walking on under it. Now: under the same words the reel's pictures on a strip of film run back to Reelie, then its white end, a pixel reel, then the same three. The end of its film: the strip runs in over Made with Pixel Reel, its white end saying Why honey lasts](log/v450-wound-on.jpg) |
