@@ -200,6 +200,12 @@ more to say. It gives the answer, then why, step by step, each step making the n
 everyday comparison inside the step it explains, and what follows from it (`QUESTION` in `service/prompts.mjs`). The guide shows
 the words of one such reel (`EXAMPLE_ANSWER` in `service/mcp.mjs`). A letter or a page runs no longer.
 
+**What is still there the next day** (24 Dec 2026). A plain step is gone by morning: what people carry home is the answer, what surprised
+them, what is like something they know, and what they can do. So the writer looks first for the one true thing about a question that
+makes a grown-up say "really?", which must be part of the answer, and ends on something to do that shows it. Over 24 questions, written both
+ways and asked about the next day, 42% would tell somebody and not 27%. Anything quoted in those words is copied: one that said "odd" three
+times had 21 cartoons of 24 say "Here's the odd part", so after changing them count the openings a batch of reels shares before anything else.
+
 Until 18 December 2026 the guide asked for 5 to 7 scenes and 12 to 25 words in each, and said
 nothing of what an answer holds. Muse Ember mostly wrote the least that allows: of 20 ordinary questions, 14 came out
 at five scenes and under 71 words, half a minute of facts with nothing joining them.
