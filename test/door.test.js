@@ -2955,6 +2955,14 @@ describe('the service as it starts', () => {
   };
   const DOOR = { PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_FREE_POT: '10' };
 
+  // a finder, 24 Dec 2026: with 60 emails gone, nothing told the owner that the day's money was nearly spent, or then spent
+  it('emails the owner what needs them as emails about money go, and never as the least of them', () => {
+    const main = readFileSync(new URL('../service/main.mjs', import.meta.url), 'utf8');
+    const own = main.indexOf("const ownerMail = mailBudget && bottle.mail ? mailBudget.wrap(bottle.mail, 'money') : bottle.mail;");
+    assert.ok(own > 0 && own < main.indexOf("bottle.mail = mailBudget.wrap(bottle.mail, 'other');"), 'held to one count, not to both');
+    assert.match(main, /tellOwner = \(subject, text\) => during\('the owner being told', ownerMail\(/);
+  });
+
   it('holds everybody to 30 reels a day, until the front door is on with a safety stop, and always to a number that is set', async () => {
     const [live, open, noStop, set] = await Promise.all([{}, { ...DOOR, PIXELREEL_STOP: '50' }, DOOR, { ...DOOR, PIXELREEL_STOP: '50', PIXELREEL_TRIES_PER_DAY: '400' }].map((env) => starts(env)));
     assert.match(live, /Make it right here is on: at most 30 reels a day, 5 an hour/);
