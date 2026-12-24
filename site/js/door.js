@@ -9,7 +9,7 @@ import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
-import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
+import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { forgetWords } from './unsent.js';
@@ -563,10 +563,42 @@ export function startDoor() {
     const last = seen();
     root.dataset.account = last === 'in' ? 'in' : 'out';
     name();
-    if (last === 'out') return Promise.resolve({ signedIn: false });
-    return asked();
+    if (last !== 'out') return asked();
+    const now = { signedIn: false };
+    return hasTheirs() ? theyLeft().then(() => now) : Promise.resolve(now);
   };
-  const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); if (now.signedIn) together(now.of); } return now; });
+  const asked = () => {
+    const had = hasTheirs();   // before it is asked: whoever signs in meanwhile, in another tab, keeps what they bring
+    return accountNow().then(async (now) => {
+      if (!now) return now;
+      mark(now.signedIn);
+      showLeft(now);
+      if (now.signedIn) together(now.of);
+      else if (had && now.signedIn === false) await theyLeft();
+      return now;
+    });
+  };
+  // Signing out signs out every device, and this may be another of them. Somebody signed out on their phone to put right a library's
+  // computer they had left signed in, and it still listed all their reels, to play and to delete (24 Dec 2026): it lets go of them as it finds out
+  const hasTheirs = () => Boolean(readWith(mineStorage()).of);
+  // but not under somebody part way through signing in by email, who may be the very one: what they asked for is made once they are in
+  const theyLeft = () => (hash.has('signin') || waiting() ? Promise.resolve() : import('./together.js').then((reels) => { letGo(reels, { here: false }); }, () => { /* the next page lets go of them */ }));
+  /**
+   * Nobody is signed in here any more: lets go of what this device has of whoever was. What they typed and did not send goes, and the
+   * reels their account has, with any copy of one kept here to play with no internet, and what became of a press of theirs, which is on
+   * their account's list and not for whoever is next here. With `closing`, as they close the account here, the reels stay: they are
+   * nowhere else. `reels` is together.js, and the page is told whether it was done `here`. Gives back the ids of the reels that went.
+   */
+  const letGo = (reels, { closing = false, here = true } = {}) => {
+    if (step === 'in') step = null;
+    const left = reels?.endTogether({ closed: closing }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
+    mark(false);
+    forgetWords();
+    if (!closing) writePresses([]);
+    for (const id of left) forgetReel(id).catch(() => {});
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false, here } }));
+    return left;
+  };
   // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)
   const together = (whose = null) => import('./together.js').then(({ startTogether }) => startTogether(whose)).catch(() => { /* asked again on the next page */ });
   addEventListener(FOUND, () => { if (seen() !== 'out') asked(); });   // a reel found was counted, so there is one fewer left than this page says
@@ -788,14 +820,7 @@ export function startDoor() {
     // nobody signed in here, as they signed out elsewhere: said, with the way to sign in, and the account is left as it is
     const gone = done?.status === 401 && done.answer.signedIn === false;
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
-    step = null;
-    mark(false);
-    forgetWords();   // and what they typed and did not send
-    // the reels their account has leave this device with them, and any copy of one kept here to play with no internet
-    const left = gone ? [] : reels?.endTogether({ closed: closing }) ?? [];
-    if (!gone && !closing) writePresses([]);   // what became of a press of theirs is on their account's list, not for whoever is next here
-    for (const id of left) forgetReel(id).catch(() => {});
-    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false } }));
+    const left = letGo(reels, { closing: closing && !gone });
     return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {

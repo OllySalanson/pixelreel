@@ -18,7 +18,8 @@ import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
-import { BOW_LASTS, castOf, paintBow } from './bow.js';
+import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
+import { windUpThen } from './windup.js';
 import { startCast } from './cast.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
@@ -751,7 +752,7 @@ export function startWatching() {
     made.done();
     const clips = local(play.clips), show = showOf(id, play.reel, { clips }, '', moment.plays);
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
-    Object.assign(show, endFor(play));
+    Object.assign(show, endFor(play, show));
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
     if (coming) player.takeClips(clips, true, play.guesses);
@@ -769,11 +770,11 @@ export function startWatching() {
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       heed(play);
-      if (moment.known && play.reel) player.takeEnd(endFor(play));
+      if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }
   };
-  // what its end shows: { end, after }, as the player takes them
-  function endFor(play) {
+  // what the end of `show` shows: { end, after }, as the player takes them
+  function endFor(play, show) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
     const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
@@ -785,7 +786,10 @@ export function startWatching() {
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
       ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
-    const after = theirs ? undefined : { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still, talk: talks?.at() ?? null }) };
+    // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
+    const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, draw: (t, px, still, how) => paintBow(px, { t, cast, words: taught, still, talk: talks?.at() ?? null, ...how }) };
+    const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
+    const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
     if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
     return { end, after };
   }
