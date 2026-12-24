@@ -3145,9 +3145,12 @@ whether the scene shows it, and if not, which picture does. It then drops in as 
 - One to a scene at most, only on a stage, never a person or a place, and only where the words copied
   are really in the line and name the picture (`saidOf`): asked not to, Claude still names now and then
   what a line only hints at.
-- Nothing there is moved, and it goes where nobody stands or walks to, with room on both sides
-  (`standsClear`). Where there is none, or the scene has all the things or moves it may have, it is left
-  out. What belongs in the sky goes up in it.
+- Nothing moves as it comes. It goes where nobody stands or walks to, with room on both sides
+  (`standsClear`), and so that all of them together are in the middle of the stage: the others stand a spot
+  or two over from the start of the scene, with its place left free (`waysToBring`). Not where one of them is
+  in the same spot in the scene before or after, or they would jump at the change. Where there is no room, or
+  the scene has all the things or moves it may have, it is left out. What belongs in the sky goes up in it.
+- What fits in a hand is drawn small beside a person: a plaster was wider than the nurse who put it on.
 - It has a label where the others in the scene have one.
 
 Tried on those ten and on 23 reels made for a test, 207 scenes, twice over: seven things one time and

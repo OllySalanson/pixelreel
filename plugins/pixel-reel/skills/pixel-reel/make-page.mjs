@@ -7156,8 +7156,11 @@ const OVERLAP = 6;
 /** And how far whatever eats may, with what it eats: its nose is in the grass, or on the mouse. */
 const AT_TABLE = 20;
 
-/** How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. */
-const SIZES = { medium: 3, big: 4 };
+/**
+ * How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. What fits
+ * in a hand is small beside a person, where the service brings it on (service/swap.mjs); no writer is told of it (format.js).
+ */
+const SIZES = { small: 2, medium: 3, big: 4 };
 
 /** The cast who come back in every reel: Reelie, the film reel who presents. The people are in the library (woman, man, ...). */
 const CAST = ['reelie'];
@@ -9500,7 +9503,7 @@ __m['pictures.js'] = (() => {
 // an AI agent can write a whole reel without a line of drawing code.
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { outfitOn, PEOPLE, TOPS, LEGS } = __m['library.js'];
+const { outfitOn, PEOPLE, TOPS, LEGS, WEARS } = __m['library.js'];
 const { drawStage, stageProblems } = __m['stage.js'];
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
@@ -9980,6 +9983,8 @@ const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
 const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
 /** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
+/** The words a line calls a woman and a man by. */
+const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
 /** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
 const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
 const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
@@ -10005,10 +10010,14 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * another face and another shirt when he was "Feels better" (23 December 2026). "Your daughter" and "Daughter",
  * as a crowded scene shortens it, are one too, but not "Your mum" and "His mum". Clothes a scene
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
+ *
+ * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
+ * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
+ * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
  */
-function samePeople(pictures) {
+function samePeople(pictures, says = []) {
   const byLabel = new Map(), byId = new Map();
-  const cast = pictures.map((p) => {
+  const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
     const here = new Set(labels.map((label) => byLabel.get(label)));   // whoever is here by their label is them, before anybody is by their id
@@ -10018,12 +10027,14 @@ function samePeople(pictures) {
       const short = bare(label), whose = short === label ? [...byLabel.keys()].filter((one) => one !== label && bare(one) === label) : [short];
       const same = whose.length === 1 ? byLabel.get(whose[0]) : undefined;
       let who = byLabel.get(label) ?? (same && !here.has(same) ? same : undefined) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
-      who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
+      who ??= { as: ownName(th), kinds: new Set(), called: new Set(), named: Boolean(label) || tellsWho(th.id) };
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
       who.skin ??= th.skin;
       who.hair ??= th.hair;
+      if (th.wears && WEARS[th.wears]) who.dressed = true;
+      for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
       return who;
     });
@@ -10033,7 +10044,9 @@ function samePeople(pictures) {
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
-      const [kind] = who.kinds, seen = PEOPLE[th.is].outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : th.is;
+      const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
+      const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
+      const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
     })
   }));
@@ -10874,7 +10887,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   if (problems.length) throw new ReelError(problems);
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture));
+  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
   const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
   shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
@@ -11130,7 +11143,7 @@ const STAGE_SCHEMAS = {
         is: { anyOf: [{ enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or one of the reel's own drawings.` },
         spot: { enum: Object.keys(SPOTS), description: 'Where it stands, left to right.' },
         up: { type: 'boolean', description: 'True to have it in the air (a cloud, the sun, a plane), not on the ground.' },
-        size: { enum: Object.keys(SIZES), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
+        size: { enum: Object.keys(SIZES).filter((size) => size !== 'small'), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
         label: { ...TEXT, description: `${STAGE_MAX.label} words at most.` },
         flip: { type: 'boolean', description: 'True to face it the other way.' },
         stain: { enum: Object.keys(STAINS), description: 'What it is stained with, from the start: a patch of it is drawn on the thing.' },

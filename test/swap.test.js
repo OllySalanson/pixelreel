@@ -195,6 +195,27 @@ describe('the look that puts a wrong picture right', () => {
     assert.equal(cloud.raw.scenes[0].picture.things.at(-1).up, true);
   });
 
+  it('stands them all in the middle from the start of the scene, and never has anybody jump as the scene changes', async () => {
+    // 24 Dec 2026: with the yeast brought on they stood hard against the left edge, and half the stage was empty
+    const spots = async (reel, add) => (await broughtOn(await filled(reel), [{ scene: 0, name: 'power-station', says: 'Yeast', label: 'Yeast', up: false, ...add }], filled)).raw.scenes[0].picture.things.map((thing) => thing.spot);
+    const two = [{ id: 'you', is: 'woman', spot: 'far-left', label: 'You' }, { id: 'loaf', is: 'title-belt', spot: 'left', label: 'Loaf' }], alone = (reel) => ({ ...reel, scenes: [reel.scenes[0], { ...reel.scenes[1], picture: { ...reel.scenes[1].picture, place: 'home' } }] });
+    const three = await spots(alone(dough(undefined, two)));
+    assert.deepEqual([...three].sort(), ['left', 'middle', 'right'], 'in the middle, all three');
+    assert.ok(['left', 'middle'].includes(three[0]) && ['middle', 'right'].includes(three[1]), 'and in the order they stood in');
+    const walks = await broughtOn(await filled(alone(dough(undefined, two, [{ do: 'walk', who: 'loaf', to: 'middle', cue: 'alive' }]))), [{ scene: 0, name: 'power-station', says: 'Yeast', label: null, up: false }], filled), p = walks.raw.scenes[0].picture;
+    assert.ok(!p.things.some((thing) => thing.spot === p.moves.find((move) => move.do === 'walk').to), 'whoever walks still walks to a free spot');
+    const on = dough(undefined, two);
+    on.scenes[1].picture.things = [{ id: 'you', is: 'woman', spot: 'far-left', label: 'You' }];
+    on.scenes[1].picture.moves = [{ do: 'cheer', who: 'you', cue: 'Leave' }];
+    assert.deepEqual((await spots(on)).slice(0, 2), ['far-left', 'left'], 'but who stands there in the next scene too stays where they were');
+  });
+
+  it('draws what fits in a hand small beside a person, and never without one', async () => {
+    const size = async (things) => (await broughtOn(await filled(dough(undefined, things)), [{ scene: 0, name: 'power-station', says: 'Yeast', label: null, up: false, small: true }], filled)).raw.scenes[0].picture.things.at(-1).size;
+    assert.equal(await size([{ id: 'you', is: 'woman', spot: 'left' }]), 'small');
+    assert.equal(await size([{ id: 'loaf', is: 'title-belt', spot: 'left' }]), undefined);
+  });
+
   it('leaves the reel as it was when Claude finds nothing, fails or says nothing that can be read, and never throws', async () => {
     for (const [api, said] of [[client({ swaps: [] }), /0 pictures put right/], [client('No.'), /could not look/], [client(null, { fail: new Error('timed out') }), /could not look: timed out/]]) {
       const raw = boxer(), lines = [];
