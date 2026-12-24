@@ -1105,7 +1105,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('check'), /A second AI checks every line, and it can still slip\. For money, health or the law, check with whoever sent you the original\./);
     assert.doesNotMatch(chat.room('check'), /second AI/, 'nothing checks what Claude sends from a chat');
     // a reel is kept until it is deleted the way the page can: under Your reels here, by asking Claude elsewhere
-    assert.match(here.room('keep'), /<p class="floor-answer">Until you delete it\.<\/p>\s*<p>Delete it any time, under Your reels\.<\/p>/);
+    assert.match(here.room('keep'), /How long is my reel kept\?<\/h2>\s*<p class="floor-answer">Until you delete it\.<\/p>\s*<p>Delete it any time, under Your reels\. A photo or a file of a letter is never kept at all\.<\/p>/, 'the reel is what is kept, not the letter');
     assert.match(chat.room('keep'), /<p>Ask Claude to delete it any time\.<\/p>/);
   });
 

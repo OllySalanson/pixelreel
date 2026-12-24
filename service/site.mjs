@@ -1288,7 +1288,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     companies: `      <ul class="floor-list">\n${jobs.map(([name, does]) => `        <li><b>${name}</b> ${does}</li>`).join('\n')}\n      </ul>`,
     needclaude: `${here ? 'No. You can make one right here. Claude is an AI you can chat to, and if you use it, you can ask it for a reel too.' : 'Yes. Claude is an AI you can chat to, and it writes the scenes. Its free plan works.'} <a href="/claude">Show me how</a>`,
     keepreel: here ? 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' : 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.',
-    deletereel: here ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time.',
+    deletereel: here ? 'Delete it any time, under Your reels. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time.',
     whorunsit: till?.who ? ` <span class="unbroken">(<a href="${WHO_AT}">who that is</a>)</span>` : ''
   };
 }
