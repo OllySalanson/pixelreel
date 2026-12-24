@@ -95,7 +95,9 @@ describe('a wish typed in the box', () => {
   it('is heard however who it is for is written after it, with a comma or none', () => {
     for (const note of ['what is a smart meter in Punjabi please for my dad', 'what is a smart meter in Urdu please, for my mum', 'how does the NHS app work, in Welsh, for my carer', 'please do it in Bengali she cannot read English', 'explain bin day in Polish please my neighbour cannot read English'])
       assert.deepEqual(wish(note), { cannot: 'language' }, note);
-    for (const note of ['what is a smart meter in Spanish please for my dad', 'how does the NHS app work, in Spanish, for my carer', 'please do it in French she cannot read English', 'explain the bins in Portuguese for my cleaner', 'explain bin day in Spanish for our lodger'])
+    // or asks for the word: so it is made in English, and the page says how to have the other
+    assert.deepEqual(wish('what is a smart meter in Spanish please for my dad'), { perhaps: 'spanish' });
+    for (const note of ['how does the NHS app work, in Spanish, for my carer', 'please do it in French she cannot read English', 'explain the bins in Portuguese for my cleaner', 'explain bin day in Spanish for our lodger'])
       assert.deepEqual(wish(note), { language: note.includes('French') ? 'french' : note.includes('Portuguese') ? 'portuguese' : 'spanish' }, note);
     for (const note of ['my cleaner writes to me in Portuguese for my records', 'how do I write a birthday card in French for my nan', 'how do you say thank you, in Spanish, for my carer', 'explain the past tense in French for my exam', 'What is the word for bread in French for my crossword', 'explain how to swear in French for my book'])
       assert.deepEqual(wish(note), {}, note);
