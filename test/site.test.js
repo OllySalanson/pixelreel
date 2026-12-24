@@ -181,8 +181,11 @@ describe('putting a page together', () => {
       }
       for (const robot of ['Googlebot', 'bingbot', 'GPTBot']) {
         assert.equal(may(txt, robot, '/'), listed, `${robot}, the home page`);
-        assert.equal(may(txt, robot, reel), false, `${robot} never looks at people's reels`);
+        assert.equal(may(txt, robot, '/mcp'), false, `${robot}, the connector`);
       }
+      // a search engine leaves out a page that says noindex only where it may read it; nothing else looks at people's reels
+      for (const robot of ['Googlebot', 'bingbot', 'DuckDuckBot', 'Applebot']) assert.equal(may(txt, robot, reel), listed, `${robot} reads that a reel is not to be listed`);
+      for (const robot of ['GPTBot', 'CCBot', 'anything']) assert.equal(may(txt, robot, reel), false, `${robot} never looks at people's reels`);
       assert.equal(txt.includes(`Sitemap: ${address}/sitemap.xml`), listed);
     }
   });

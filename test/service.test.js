@@ -2948,6 +2948,12 @@ describe('the service over HTTP', async () => {
     const at = `http://127.0.0.1:${open.address().port}`;
     try {
       assert.match(await (await fetch(`${at}/`)).text(), /<meta name="robots" content="index, follow">/);
+      // an address with nothing there, and somebody's reel, say so themselves
+      for (const path of ['/sign-in', '/no-such-page', '/watch/no-such-reel', `/r/${newId()}`]) {
+        const res = await fetch(`${at}${path}`);
+        assert.equal(res.status, 404, path);
+        assert.match(await res.text(), /<meta name="robots" content="noindex, nofollow">/, path);
+      }
       assert.equal(await (await fetch(`${at}/robots.txt`)).text(), robotsTxt('https://reels.example', true));
       const map = await (await fetch(`${at}/sitemap.xml`)).text();
       // every page but the one shown when there is no internet, which is no use to anyone searching
