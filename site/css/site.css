@@ -2085,7 +2085,8 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* The plans (/plans: plansHtml, service/member.mjs): one list, each line its own key, how many, what and the price. Beside it the wall, a small
    picture for each reel, which is under it on a phone */
 #plans-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; align-items: start; margin-top: 1rem; }
-#plans-pick > :is(.account-says:empty, .account-buttons:not(:has(> :not([hidden])))) { display: none; }
+#plans-pick > .account-says:empty { display: none; }
+#plans-pick .account-buttons:has(> :not([hidden])) { margin-top: 1.25rem; }
 #plans-says { font-size: 1.125rem; }
 .plans { container-type: inline-size; display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
 .plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; min-height: 5.25rem; padding: 0.6rem 1.25rem 0.7rem; font-size: 1.25rem; font-weight: 400; line-height: 1.3; text-align: start; text-wrap: wrap; }
@@ -2106,7 +2107,6 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 @media (width >= 75rem) {
   #plans-pick { grid-template-columns: minmax(0, 1fr) auto; }
   #plans-pick > :is(.account-says, .plans-facts) { grid-column: 1 / -1; }
-  .plans-wall { grid-area: 2 / 2 / span 2; }
 }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
