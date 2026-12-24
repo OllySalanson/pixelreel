@@ -2,12 +2,12 @@
 
 - **"Why does my boiler bang when it starts up" is not told to call 999.** With no reels left, or on a full day, it was answered in a red box,
   "Very ill, or badly hurt? Call 999 or go to A&E now.", beside the first word of joining, and so was "What is my back garden worth": *bang* and
-  *back* are among the words for a body and a hurt. Everyday things with such a word in their name, or that bang, break or are cut, are
-  taken out of the words before the rules read them, as "my phone keeps dying" is: a back door, face cream, hand luggage, a deposit back,
-  a bump in a carpet, a hedge to cut, a laptop that fell and is broken.
-- **Nobody who is ill loses the line by it.** Only the saying is taken out, and whatever else is said is read as it was: "my back garden wall
-  fell on my leg" and "the car door shut on my hand" have it still. All 502 emergencies in `test/fixtures/urgent.json` are answered just as
-  they were, and so are 16 written to catch the new sayings out. The signs of an emergency are not touched.
+  *back* are among the words for a body and a hurt. That line is now left out for an everyday thing with such a word in its name, or that
+  bangs, breaks or is cut: a back door, a deposit back, a bump in a carpet, a hedge to cut, a laptop that fell and is broken.
+- **Nobody ill, hurt or frightened loses anything by it.** No rule for an emergency, or for who to ring, is changed. Only that one line can be
+  left out, and only where every other word said is on a short list of harmless ones: a word it does not know keeps the line. So "my back
+  garden wall fell on my leg", "my toddler ate face paint" and "my head teacher touches me" are answered just as they were, and so are
+  all 502 emergencies in `test/fixtures/urgent.json` and 14,136 sentences put together to catch it out.
 
 | "why does my boiler bang when it starts up", asked with the day's free reel made, on a phone: before, then now |
 | --- |

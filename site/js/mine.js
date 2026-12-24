@@ -9,6 +9,7 @@ import { reelie } from './landscape.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { deviceStorage } from './stored.js';
+import { goesAway } from './trouble.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 export { unreached };
@@ -218,6 +219,16 @@ export function awayMine(storage, reel, now = Date.now()) {
   if (added?.key) writeAway(storage, [added, ...readAway(storage).filter((one) => one.id !== added.id)]);
 }
 
+/** The most of the reels on no list that are asked about as a list is drawn (freshTitles). */
+const MOST_BACK = 20;
+/** Puts `reel`, taken off the list and since found to be ordinary, back on it, when it was made still known. Says whether it is there. */
+function putBack(storage, reel, now) {
+  const back = tidyMine({ ...reel, seen: now });
+  if (!writeMine(storage, [back, ...readMine(storage).filter((one) => one.id !== reel.id)])) return false;
+  writeAway(storage, readAway(storage).filter((one) => one.id !== reel.id));
+  return true;
+}
+
 /** Puts reel `id`, on no list till now, on the list called `title`, as whoever made it asked. Says whether it is there. */
 export function keepAway(storage, { id, title }, now = Date.now()) {
   const reel = readAway(storage).find((one) => one.id === id);
@@ -239,17 +250,27 @@ export const MINE_LEARNT = 'pixelreel-mine-learnt';
  * title, and the page hears MINE_LEARNT. `get` is fetch, or a stand-in. Resolves to whether any changed.
  */
 export async function freshTitles(storage, { get = fetch, now = Date.now() } = {}) {
+  const off = readAway(storage).slice(0, MOST_BACK);
   let changed = false;
   for (const reel of readMine(storage, now).filter((each) => each.title === WRITING_TITLE && !each.name)) {
     try {
       const res = await get(`/r/${reel.id}/play.json`, { headers: reel.key ? { 'x-reel-key': reel.key } : {} });
       if (!res.ok) continue;
-      const { title, moment, unsaid } = await res.json();
+      const { title, moment, unsaid, given } = await res.json();
       // its page was closed before Claude had said that it is somebody's own trouble: it is on no list, and never named here
-      if (moment && !FINE.includes(moment) && putAway(storage, reel.id, now)) { changed = true; continue; }
+      if (goesAway(moment, Boolean(given)) && putAway(storage, reel.id, now)) { changed = true; continue; }
       if (unsaid) continue;   // nor is it known yet: it is asked again, and stays Your reel
       if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
     } catch { /* not online, or the service is busy: it is asked again next time */ }
+  }
+  // and one taken off that turns out to be ordinary is put back, by its own name: the reels of a gas bill and a scan's appointment were off every list
+  // for the word `worry` alone (24 Dec 2026). Only what the service says goes on a list (`listed`), never what it cannot say
+  for (const reel of off) {
+    try {
+      const res = await get(`/r/${reel.id}/play.json`, { headers: { 'x-reel-key': reel.key } });
+      const play = res.ok ? await res.json() : null;
+      if (play?.listed === true && putBack(storage, { ...reel, title: play.title }, now)) changed = true;
+    } catch { /* the same */ }
   }
   if (changed) globalThis.document?.dispatchEvent(new Event(MINE_LEARNT));
   return changed;

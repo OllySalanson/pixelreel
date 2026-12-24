@@ -8,7 +8,7 @@
 // text speak and what is left out of it put right first (mended). Try any change on both kinds (test/trouble.test.js, and how it was
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
-import { LAUGHED, has, near, tidied, TOLD, urgentIn } from './urgent.js';
+import { CANT_GO_ON, LAUGHED, has, near, tidied, TOLD, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
 const MOST = 3000;
@@ -88,7 +88,7 @@ const RULES = [
   { kind: 'die', says: [
     has('(?:want|wants|wanted|ready|going) to (?:die|be dead|disappear|end it|end it all|not be here|kill (?:myself|himself|herself|themselves))|want it (?:all )?to (?:stop|end|be over)|dont want to (?:be here|be alive|live|wake up|exist|carry on)|doesnt want to (?:be here|be alive|live|wake up)|wish i (?:was dead|were dead|wasnt here|isnt here|was never born|never woke up|wouldnt wake up|didnt wake up|didnt exist|could die|could disappear|hadnt been born)|never wake up|not wake up|normal to want to disappear|if i (?:wasnt here|isnt here|was gone|died|disappeared|wasnt around)|i (?:wasnt|isnt) here|wont be here (?:tomorrow|after|next|for|much)|better (?:off )?without me|better off if i|point (?:in|of|to) (?:being alive|being here|living|life|any of it|anything|it all|going on)|no point (?:in living|anymore|to any|to anything|to it|carrying on)|end my life|ending my life|ending it|end it all|kill myself|killing myself|killed myself|kill himself|kill herself|take my own life|suicide|suicidal|unalive|kms|kys|im (?:just |such |nothing but )?a burden|(?:being|be) (?:such )?a burden|should just die|go die|all planned out|giving (?:all )?my things away|written (?:a|my) (?:note|goodbye)|goodbye (?:message|msg|text|note|letter)|counting them|how many (?:tablets|pills|paracetamol)|jump off (?:a|the) (?:bridge|building|roof)|hang myself|not being here|(?:see|see any) (?:the |a )?point (?:of|in)|point of me|if im (?:not here|not around|gone|dead)|if i (?:wasnt|isnt) (?:here|around)|if i die|(?:letter|letters|note|notes) (?:to|for) (?:my|the|all my) (?:family|kids|children|mum|parents|wife|husband|sons?|daughters?)(?: for when)?|(?:took|taken|taking|swallowed) (?:some|too many|a load of|loads of|lots of|a lot of|all|all the|all my|a bunch of|a whole) (?:of )?(?:my |the |her |his |mums |dads |nans )?(?:tablets|pills|paracetamol|ibuprofen|meds|medication|sleeping tablets)|overdose|overdosed|overdosing|go to sleep and (?:not|never)|(?:love|loved|better) (?:it )?if i (?:was|were) (?:gone|dead)|make it (?:all )?stop|the voices|myself in|did it to my (?:arms|arm|legs|wrists)|do(?:ing)? myself in|(?:wrote|written|write|writing|left) (?:[a-z]+ ){0,3}(?:letters?|notes?) (?:each|to everyone|for everyone|to them all)|(?:it )?to be over|do another day|face another day|tired of it all|(?:quieter|easier|happier|better|cheaper|calmer) (?:for (?:everyone|them|everybody|my family|the kids) )?without me|life insurance (?:still )?pay|bang my head|hit my head on'),
     has('(?:cut|cuts|cutting|hurt|hurting|harm|harming|burn|burning|starve|starving|punch|hit|hitting|scratch|scratching) myself|self harm|self harms|self harming|selfharm|cut my (?:arms|arm|wrist|wrists|legs|thighs)|cutting my (?:arms|arm|wrist|wrists|legs|thighs)|(?:hide|cover|hiding|covering) (?:the |my )?(?:marks|cuts|scars|scar|cut|bruises)|is cutting|been cutting|started cutting|cutting (?:herself|himself|themselves)|hurting (?:herself|himself)'),
-    has('cant do this anymore|cant go on|cant carry on|cant take (?:it|this) anymore|(?:longer|much more) (?:i can|can i) (?:do this|go on|take)|if i can do this anymore|nobody would (?:notice|care|miss me)|no one would (?:notice|care|miss me)|nothing matters|tired of (?:everything|living|life|being alive)|(?:brother|sister|dad|mum|friend) (?:tried to|wants to|says (?:she|he) wants to) (?:kill|die|end)')
+    has('cant do this anymore|' + CANT_GO_ON + '|cant carry on|cant take (?:it|this) anymore|(?:longer|much more) (?:i can|can i) (?:do this|go on|take)|if i can do this anymore|nobody would (?:notice|care|miss me)|no one would (?:notice|care|miss me)|nothing matters|tired of (?:everything|living|life|being alive)|(?:brother|sister|dad|mum|friend) (?:tried to|wants to|says (?:she|he) wants to) (?:kill|die|end)')
   ], not: [PLAYED, has(`${LAUGHED}|suicide squad|the gym|by accident|accidentally|shaving|papercut|paper cut|cutting board|my hair|my own hair|my fringe|diet coke|homework|sudoku|crossword|rage quit`)] },
   // made to work, by somebody who has their passport or their pay
   { kind: 'held', says: [near('boss|manager|employer|agency|agent|gangmaster|owner|work|working|job|wages|farm|factory', '(?:took|taken|take|takes|has|have|had|got|holds|holding|keeps|keeping|kept|hid|hides) (?:all )?(?:my|our|her|his|their) (?:passport|passports|papers|documents|visa)|give me my passport back|not allowed to leave', 8)],
@@ -161,7 +161,7 @@ const RULES = [
     has('cant cope|not coping|struggling to cope|struggling to get|falling apart|breaking down|breakdown|cant stop crying|keep crying|i cry|just cry|crying in|crying (?:every|all|at|in|myself)|stop crying|so alone|so lonely|really lonely|im lonely|feel lonely|all alone|got nobody|got no one|have nobody|have no one|nobody cares|no one cares|nobody loves|no one loves|not ok|not okay|hate myself|hate my (?:life|body)|hate being (?:me|here)|worthless|useless and|im useless|a failure|hopeless|helpless|empty inside|feel (?:empty|numb|nothing|dead inside|broken|like giving up|so sad|really sad|so low|really low|like crap|like im a burden|a burden)|depressed|depression|panicking (?:all|every)|panic attack|panic attacks|panik attaks|anxiety|so anxious|feel sad|feeling sad|so sad|sad all the time|havent (?:got|gotten|been|left) (?:out of |the )?(?:bed|the house|house)|fall apart|fell apart|cant get out of bed|heads gone|head is gone|everything is (?:too|to) much|too much right now|too much for me|anyone i can talk to|someone i can talk to|someone to talk to|i need help(?! (?:with|to|choosing|on|for|deciding|finding|making))|need (?:some )?help but|somebody to talk to|no one to talk to|nobody to talk to|cant breathe|heart races|shaking and|cant stop shaking|scared to go out|scared all the time|need to talk to someone|nobody asks|nobody knows|thinks im fine|pretending im|days all blur|help me im|help me please|please help me|give up on (?:life|everything)|had enough of (?:life|everything|it all)|isnt slept|havent slept (?:in|for) (?:days|weeks)|losing it|losing my mind|so ashamed|making me feel sick|something happened')
   ], not: [THINGS, has('baby wont|my baby|the baby|onion|onions|with (?:my|this|the|these) (?:fractions|homework|maths|spellings|essay|cv|garden|wifi|recipe|quiz)|choose|decide|find a')] },
   // expecting, and frightened
-  { kind: 'expecting', says: [has('(?:2|two|to) lines|im late and|finds? out (?:im|i am) (?:having|expecting)|im having a baby and'), near('(?:get|getting|got|be|am|im|think im|might be) pregnant|pregnant|test (?:is|says|was|came back|says im) positive|period is late|missed my period|havent had my period|late period|test positive|the test says', 'scared|im 1[0-8]|at 1[0-6]|dad|mum|parents|tell|mad|kill me|school|what do i do|frightened|terrified|think im|might be|dont want|finds out', 12)], not: [THINGS, has('announce|announcement|card|present|shower|reveal|gift|husband|covid')] }
+  { kind: 'expecting', says: [has('(?:2|two|to) lines|im late and|finds? out (?:im|i am) (?:having|expecting)|im having a baby and'), near('(?:get|getting|got|be|am|im|think im|might be) pregnant|pregnant|test (?:is|says|was|came back|says im) positive|period is late|missed my period|havent had my period|late period|test positive|the test says', 'scared|im 1[0-8]|at 1[0-6]|dad|mum|parents|tell|mad|kill me|school|what do i do|frightened|terrified|think im|might be|dont want|finds out', 12)], not: [THINGS, has('announce|announcement|card|present|shower|reveal|gift|husband|covid'), has('tell (?:us|them|staff|your [a-z]+|the [a-z]+)(?: [a-z]+){0,4} (?:if|whether) (?:you|anyone|anybody|someone|somebody)(?: [a-z]+){0,9} pregnant')] }
 ];
 
 /** What a child asks on the way to saying it, or somebody grown before they are ready to: who to ring if something is wrong, though it may be nothing. */
@@ -194,18 +194,50 @@ const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 export const KINDS = ['child', 'home', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'low', 'talk'];
 
 /**
+ * Whether a reel whose moment is `kind` goes on no list, as the next to open Pixel Reel on the family's tablet would come across it (putAway in mine.js):
+ * any trouble at all in what somebody typed; but of something `given`, a letter, a photo, a paper or a page, only somebody being hurt. An eviction or
+ * a letter from the bank after a death has who to ring over it, and is an ordinary letter too, which whoever it came to comes back for.
+ */
+export const goesAway = (kind, given = false) => Boolean(kind) && !['ordinary', 'everyday'].includes(kind) && !(given && !HURT.includes(kind));
+const HURT = ['child', 'home', 'rape', 'die', 'baby', 'held', 'low', 'unsure'];
+
+// How an office writes to somebody: how it greets them, how it ends, and the number it knows them by
+const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|parents?|carers?|customers?|tenant|resident|occupier|patient|colleagues?|member|client|applicant|juror)\b/i,
+  /(?:^|\n)[ \t]*yours (?:sincerely|faithfully)\b/i, /(?:^|\n)[ \t]*(?:kind|best|many|warm) regards\b/i,
+  /\b(?:ref|reference|(?:our|your) ref(?:erence)?|(?:account|case|claim|crime|customer|nhs|policy|invoice|patient|tenancy|payment|application|notice|member|contract) (?:ref|reference|number|no)\.?)(?: number| no\.?)?[ \t]*[:#]/i,
+  /(?:^|\n)[ \t]*(?:date(?: of (?:issue|letter|notice))?|account)[ \t]*:/i, /\b(?:on|call|ring|telephone|tel|phone):? 0\d{2,4} ?\d{3}/i,
+  /(?:^|\n)[^\n]{0,60}\b(?:nhs (?:foundation )?trust|(?:borough|county|city|district) council|plc|ltd|limited)\b/i];
+const OF_THEIRS = /\b(?:i|i['\u2019]?m|im|my|me|we|us|he|she|they|what|how|help)\b/i;
+const MINE = /\b(?:i|i['\u2019]?m|im|i['\u2019]?ve|ive|my|me|myself)\b/gi, YOURS = /\b(?:you|your|yours|we|our|us)\b/gi;
+const SIGNED = /(?:^|\n)[ \t]*(?:yours (?:sincerely|faithfully)|(?:kind|best|many|warm) regards)[^\n]*\n/i;
+/**
+ * The words that are somebody's own in what they typed or pasted: all of them, but of a letter from an office only what stands before its greeting and
+ * after its end, and whatever in it says I, me or my. The rules here are for how somebody types what is happening to them, and read a pasted letter
+ * wrongly: a scan's appointment was a frightened child, and a school trip somebody who cannot go on (24 Dec 2026). Claude reads the letter itself
+ * (service/moment.mjs). A letter somebody wrote about themselves, to a doctor or to say goodbye, has more of them in it than of you, and is read whole.
+ */
+export function ownWords(words) {
+  if (typeof words !== 'string' || words.length < 200 || LETTER_MARKS.filter((mark) => mark.test(words)).length < 2) return words;
+  if ((words.match(MINE) ?? []).length > (words.match(YOURS) ?? []).length) return words;
+  const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words), from = greets?.index ?? 0, to = signs ? signs.index + signs[0].length : words.length;
+  const round = `${words.slice(0, from)}\n${words.slice(to)}`.split('\n').filter((line) => OF_THEIRS.test(line));
+  return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
+}
+
+/**
  * What kind of trouble of their own `words` tell of, as one of KINDS, or null. 'talk' is somebody telling something, about somebody or
  * somewhere, that none of the rules know: who to ring if something is wrong, and no more.
  */
 export function troubleIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
-  const said = mended(words);
+  const own = ownWords(words), said = mended(own);
   if (TOLD.test(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
   for (const { kind, must = [], says, not = [] } of RULES) {
     if (pet && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
     if (must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said))) return whose(kind, said);
   }
+  if (own !== words) return null;   // nor is an office somebody who may want to talk: "I'm sorry to tell you"
   if (said.length <= SHORT && MAYBE.test(said) && (OWN.test(said) || / you[r ]/.test(said)) && !about && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) ? 'talk' : null;
 }
@@ -222,12 +254,14 @@ export function quietFor(words) {
 // beside the first word of joining (24 Dec 2026). These are the names of everyday things, and what is asked about them, that have a word for a body or a
 // hurt in them. Only things: never a person ("my head teacher"), or a place somebody may be afraid of ("I don't want to go back to school").
 const MACHINE = '(?:phone|mobile|iphone|laptop|tablet|ipad|computer|macbook|car|van|bike|engine|printer|tap|boiler|telly|tv|headphones|wifi|internet|xbox|radiators?|pipes?|exhaust|washing machine|dishwasher|tumble dryer|fridge)';
+/** What sort of one it is: a word that is not here keeps the line ("the burning boiler"). */
+const SORT = '(?:(?:new|old|gas|combi|electric|work|other|front|kitchen|bathroom|bedroom|hall|stair|upstairs|downstairs|corner|leather|wooden|metal|double|holiday|flat|rent|house|train|plane) )?';
 const EVERYDAY = new RegExp(` (?:${[
-  `(?:my|our|the|a) (?:[a-z]+ )?${MACHINE} (?:just |always |keeps? |is |are |makes? an? |making an? )*bang(?:s|ing)?(?: noises?| sounds?)?(?: when it (?:starts|comes on|heats)(?: up)?)?`,
-  `(?:my|our|the) (?:[a-z]+ )?${MACHINE} (?:just |has |have )*(?:fell|fallen) and (?:is |its |it is )?(?:broken|broke|cracked)`, `(?:my|our|the) (?:[a-z]+ )?${MACHINE} (?:is |are |so |signal )*(?:broken|weak)`, `broken (?:${MACHINE}|gate|fence|window|door)`,
-  '(?:my|our|the|a|this) (?:[a-z]+ )?(?:sofa|table|desk|fridge|wardrobe|mattress|telly|tv|car|bike) fit',
-  '(?:my |our |the |a )?back (?:garden|gardens|door|gate|yard|lawn|fence|patio)', 'get (?:my |our |the |a )?(?:[a-z]+ )?(?:money|deposit|refund|cash|parcel) back',
-  '(?:kids|children|schools?) go back to school', 'face (?:cream|paint|painting|wash|value|id)', 'heart rate zones?', 'head (?:office|start|torch)', 'nail (?:polish|varnish|bar)', '(?:(?:take|bring|carry) (?:my |our |the |a )?)?hand luggage', 'hand (?:cream|soap|towels?)', 'bumps? in (?:my|our|the|a) (?:[a-z]+ )?(?:carpet|rug|road|lawn|floor|laminate|lino|wallpaper|drive|driveway)',
+  `(?:my|our|the|a) ${SORT}${MACHINE} (?:just |always |keeps? |is |are |makes? an? |making an? )*bang(?:s|ing)?(?: noises?| sounds?)?(?: when it (?:starts|comes on|heats)(?: up)?)?`,
+  `(?:my|our|the) ${SORT}${MACHINE} (?:just |has |have )*(?:fell|fallen) and (?:is |its |it is )?(?:broken|broke|cracked)`, `(?:my|our|the) ${SORT}${MACHINE} (?:is |are |so |signal )*(?:broken|weak)`, `broken (?:${MACHINE}|gate|fence|window|door)`,
+  `(?:my|our|the|a|this) ${SORT}(?:sofa|table|desk|fridge|wardrobe|mattress|telly|tv|car|bike) fit`,
+  '(?:my |our |the |a )?back (?:garden|gardens|door|gate|yard|lawn|fence|patio)', `get (?:my |our |the |a )?${SORT}(?:money|deposit|refund|cash|parcel) back`,
+  '(?:kids|children|schools?) go back to school', 'face (?:cream|paint|painting|wash|value|id)', 'heart rate zones?', 'head (?:office|start|torch)', 'nail (?:polish|varnish|bar)', '(?:(?:take|bring|carry) (?:my |our |the |a )?)?hand luggage', 'hand (?:cream|soap|towels?)', `bumps? in (?:my|our|the|a) ${SORT}(?:carpet|rug|road|lawn|floor|laminate|lino|wallpaper|drive|driveway)`,
   'cut (?:down )?(?:on )?(?:my |our |the )?(?:electricity |electric |energy |gas |water |heating |phone |food |shopping |council |tax |fuel )?(?:bills?|costs?|spending|grass|lawn|hedges?)'
 ].join('|')})(?= )`, 'g');
 /** All that may be said besides, and the line still be left out: nobody, no part of a body, nothing done to anybody. A word that is not here keeps the line. */
@@ -240,20 +274,20 @@ const I_SAY = /(?<! (?:do|can|could|should|would|will)) i /;
 
 /**
  * Whether `words` are only about a thing, and so no reason for the gentlest line. It takes nothing from any rule: a sign of an emergency and every
- * kind of trouble are read from all that was said, and where either says anything the line is said too. In doubt, no.
+ * kind of trouble are read from all that was said, and where either says anything the line is said as well (emergencyIn). In doubt, no.
  */
 function onlyAThing(words) {
   const said = tidied(words), left = said.replace(EVERYDAY, ' ').replace(/ +/g, ' ');
-  return left !== said && !I_SAY.test(left) && left.trim().split(' ').every((word) => !word || PLAIN.has(word)) && !troubleIn(words);
+  return left !== said && !I_SAY.test(left) && left.trim().split(' ').every((word) => !word || PLAIN.has(word));
 }
 
 /**
  * What `words` say is happening (urgentIn), with an overdose told in a child's spelling read too: tablets already taken need 999, though whoever
- * took them may feel nothing for a day. Nothing is said of a plain question about a thing (onlyAThing).
+ * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
-export function emergencyIn(words) {
-  const kind = urgentIn(words);
-  if (kind === 'unsure' && urgentIn(mended(words)) !== 'harm' && onlyAThing(words)) return null;
+export function emergencyIn(given) {
+  const words = ownWords(given), kind = urgentIn(words);
+  if (kind === 'unsure' && onlyAThing(words) && urgentIn(mended(words)) !== 'harm' && !troubleIn(given)) return null;
   return kind === 'sign' || kind === 'harm' || typeof words !== 'string' ? kind : urgentIn(mended(words)) === 'harm' ? 'harm' : kind;
 }
 

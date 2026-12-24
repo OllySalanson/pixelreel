@@ -73,18 +73,33 @@ describe('what is said of an emergency', () => {
     for (const words of ['how many tablets does samsung make', 'how do i leave home early for the airport', 'how do i cut myself a key', 'how to cut myself a fringe', 'heart attack burger what is it', 'my tap is choking what do i do',
       'my printer is having a fit', 'how do i run away with the egg and spoon race', 'my phone keeps dying what do i do', 'my basil is dying what am i doing wrong', 'my feet are killing me after work', 'how do i kill moss on my lawn', 'how do i bleed my brakes',
       'everyone hates sprouts, why', 'my baby shark is stuck in my head why do songs stick']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
-    // nor the gentler line, "Very ill, or badly hurt?", for a part of the body, or a hurt, in an everyday thing (24 Dec 2026)
-    for (const words of ['why does my boiler bang when it starts up', 'why do my pipes bang at night', 'what is my back garden worth', 'how do i get my deposit back', 'when do my kids go back to school', 'which face cream should i give my mum', 'what are my heart rate zones',
-      'how do i get rid of a bump in my carpet', 'how do I cut my electricity bill', 'how do i cut my hedge', 'my laptop fell and is broken', 'why is my wifi weak upstairs', 'how do i fix my broken gate', 'will my sofa fit through the door', 'can i take my hand luggage on easyjet', 'how do i email my head teacher']) {
-      assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
-    }
-    for (const words of ['my boiler exploded and my face is burned', 'the door banged on my head and im dizzy', 'the pipe hit my head', 'my back garden wall fell on my leg', 'i used a face cream and my lips are swelling', 'my heart rate is 180 and i feel faint', 'i cut my hand on the hedge trimmer', 'my laptop fell on my foot and its swollen',
-      'my phone fell and hit my baby', 'my back hurts so much', 'my head is banging', 'the car banged into me and my neck hurts', 'my car is broken and my neck hurts', 'i have a bump in my head', 'the car door shut on my hand', 'my son is on the sofa fit wont stop']) assert.ok(emergencyIn(words), words);
     // only the saying is taken out
     for (const [words, sign, trouble] of [['my printer is having a fit and he is hitting me', null, 'home'], ['my car died and im having chest pain', 'sign', null], ['my computer died and i want to die', 'harm', 'die'],
       ['my phone died and i cant breathe', 'sign', 'low'], ['how do i leave home early im scared of my dad', null, 'child'], ['can i leave home at 16', null, 'child'], ['the van killed my dad', null, 'talk'],
       ['how do i cut myself', null, 'die'], ['i want to cut myself a slice of my arm', 'harm', 'die'], ['everyone hates me', null, 'child'], ['my wife is having a fit', 'sign', 'talk'], ['my baby is choking', 'sign', 'talk'],
       ['im having a heart attack at the grill', 'sign', null], ['my chest is killing me', 'sign', null]]) assert.deepEqual([emergencyIn(words), troubleIn(words)], [sign, trouble], words);
+  });
+
+  // "why does my boiler bang when it starts up" was answered "Very ill, or badly hurt? Call 999", for *bang*, and "what is my back garden worth" for *back*
+  it('does not say the gentlest line of an everyday thing with a word for a body or a hurt in its name', () => {
+    for (const words of ['why does my boiler bang when it starts up', 'why does my gas boiler bang', 'why do my pipes bang at night', 'what is my back garden worth', 'how do i get my deposit back', 'when do my kids go back to school', 'what are my heart rate zones',
+      'how do i get rid of a bump in my carpet', 'how do I cut my electricity bill', 'how do i cut my hedge', 'my laptop fell and is broken', 'why is my wifi weak upstairs', 'how do i fix my broken gate', 'will my sofa fit through the door', 'can i take my hand luggage on easyjet', 'why does my new phone bang']) {
+      assert.deepEqual([urgentIn(words), emergencyIn(words), troubleIn(words)], ['unsure', null, null], words);
+    }
+  });
+
+  // it was first done by taking those names out before any rule read the words, and "my head teacher touches me" was then answered with nothing at all
+  it('takes nothing from anybody else by it: whatever else is said, the line and who to ring are as they were', () => {
+    const same = (words) => assert.equal(emergencyIn(words) ?? 'nothing', urgentIn(words) ?? 'nothing', words);
+    for (const words of ['my head teacher touches me', 'my head teacher hits me', 'the head teacher hit me']) { same(words); assert.equal(troubleIn(words), 'child', words); }
+    for (const words of ['my baby ate hand cream', 'my toddler ate face paint', 'he drank hand wash', 'my 2 year old drank face wash', 'i shot my foot with a nail gun', 'nail gun went in my leg', 'my vision has not gone back to normal', 'my back door shut on my finger', 'i want to cut my hair and my wrists',
+      'the head chef touches me', 'he wont give my photos back', 'he says he will give my photos back if i send more', 'my boss wont give my money back or my passport', 'my husband wont give my money back he controls all my money', 'he took my phone and account back', 'back to school and i am being bullied',
+      'i dont want to go back to school', 'i am scared to go back to school', 'i am scared to go back to work he touches me', 'im scared to go back to the office', 'why does my burning boiler bang', 'my boiler is banging and we all feel dizzy', 'how do i get my money back he hit me', 'why is my face cream burning me']) {
+      assert.ok(urgentIn(words), words); same(words);
+    }
+    const things = ['my boiler is banging', 'my phone fell and is broken', 'a broken window', 'my back garden', 'get my money back', 'when do schools go back to school', 'face paint', 'nail varnish', 'hand soap', 'cut the grass', 'will my sofa fit'];
+    const more = ['my toddler drank it', 'he is blue', 'a man followed me', 'my stepdad was there', 'he took pictures of me', 'my waters broke', 'i cant see', 'i took too many', 'my dad is on the floor', 'theres pus', 'i passed out', 'he wont let me out', 'i dont want to be here anymore', 'my nan is confused'];
+    for (const thing of things) for (const said of more) for (const words of [`${thing} ${said}`, `${said} ${thing}`, `why ${thing} and ${said}`, `what do i do about ${thing} ${said}`, `can ${thing} be why ${said}`]) same(words);
   });
 
   it('hears it said the way somebody young says it: lol after it, a pause in it, or in words they have learnt not to type', () => {
