@@ -121,11 +121,15 @@ function title(t, px, p, drawn = {}) {
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
 }
 
-/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
-function nameOver(t, px, name, { y: rest, size }) {
+/**
+ * A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). Over a picture with nothing dark put behind
+ * them (`bare`) they have a dark line all round, not on one side only: a pale sky is as light as gold.
+ */
+function nameOver(t, px, name, { y: rest, size }, bare = false) {
   const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(name, W / 2, y + 2, size, INK, 'center');
-  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  if (bare) px.ringed(name, W / 2, y, size, GOLD, 'center', INK);
+  else px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -690,7 +694,7 @@ function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] 
 /** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
 function wholePicture(t, px, p) {
   drawnAnswer(t, px, p);
-  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }), true);
 }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */

@@ -31,7 +31,7 @@ describe('the stage', () => {
   });
 
   it('under a title has what stands as high as its words behind them, and whoever only reaches the dark in front of it', () => {
-    // 24 Dec 2026: foil put on a capsule stood over "machines and wrapping", and 10 of 62 reels had something in their title's words
+    // 24 Dec 2026: "machines and wrapping" was white on the white foil put on a capsule, and 10 of 62 reels had something in their title's words
     const shade = 80, opened = (tall) => {
       const g = fakeContext(), tower = { rows: Array(tall).fill('R'.repeat(12)), colours: { R: '#123456' } };
       drawStage(9, createKit(g), { place: 'meadow', things: [{ id: 'a', is: 'tower', spot: 'middle' }], moves: [], shade }, () => null, { tower });
