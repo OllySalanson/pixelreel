@@ -390,10 +390,10 @@ const nearer = (narrators) => Object.values(NEARER).some((narrator) => narrators
 export const whoReads = (narrators = [], usual = 'peter') => {
   const all = readers(narrators, usual), [first, ...others] = all, accents = byAccent(all).length;
   // past one accent they are too many to name
-  if (accents > 1) return `There are ${all.length} voices, in ${accents} accents, all of them computers. ${nearer(all) ? `You start with one from near you, or with ${named(first)}` : `${named(first)} reads it unless you choose another`}. Pixel Reel cannot copy anybody else's voice.`;
+  if (accents > 1) return `${all.length} computer voices, in ${accents} accents.`;
   return first
-    ? `${named(first)} reads it unless you choose ${oneOf(others.map(named))}. They are all computer voices. Pixel Reel cannot copy anybody else's voice.`
-    : "He is a computer voice, so he never gets tired, and he never sighs when you press Back. Pixel Reel cannot copy anybody's voice.";
+    ? `${named(first)} reads it unless you choose ${oneOf(others.map(named))}. They are all computer voices.`
+    : "He is a computer voice.";
 };
 
 /**
@@ -1313,42 +1313,26 @@ export const shredSays = ({ door = null, other = null } = {}) => ({
 
 /**
  * What the rooms of How it works say (site/pages/how.html) that is not the same on every service: whether it makes reels itself (`here`), the
- * front door and its till (`door`, Door.page or null), who reads (`narrators`, `usual`) and whose computers a letter goes to (`other`, `looks`,
- * as writersSaid has them). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
+ * front door and its till (`door`, Door.page or null) and who reads (`narrators`, `usual`). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
  */
-export function houseSays({ here = false, door = null, narrators = [], usual = 'peter', other = null, looks = false } = {}) {
+export function houseSays({ here = false, door = null, narrators = [], usual = 'peter' } = {}) {
   const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual);
-  // who a letter goes to, then who has a hand in the reel and never gets it: counted all together, a letter went to "Five companies." (24 Dec 2026)
-  const listed = (jobs) => `      <ul class="floor-list">\n${jobs.map(([name, does]) => `        <li><b>${name}</b> ${does}</li>`).join('\n')}\n      </ul>`;
-  const gets = [
-    ['Anthropic', here ? 'runs that AI, and the one that checks your reel.' : 'runs Claude.'],
-    here && other && ['OpenRouter', 'passes some letters to another AI to write.'],
-    ['Google Cloud', 'runs our computers, and keeps the reel.']
-  ].filter(Boolean), never = [
-    voiceSaid(narrators) && ['Speechify', 'gets the words of the reel, to read them out.'],
-    here && other && looks && ['Perplexity', 'gets a few words to look up, if you ask about today.']
-  ].filter(Boolean);
   return {
     // the number that are free, wherever there is one and more can be paid for, as "Free to try" left people asking how many
     costs: till?.from && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
     costsmore: till?.from && door.signUp
-      ? `The first needs no sign-up. The rest need your email, and no card. Want more? It is from ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
+      ? `Want more? From ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
       : `${costs.freemore} ${said.noaccount}`,
-    writes: here ? 'An AI.' : 'Claude does.',
-    checks: here ? 'A second AI checks every line, and it can still slip.' : 'The words come from an AI, and from what you give it.',
+    checks: here ? 'An AI writes it.' : 'Claude, an AI, writes it.',
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
     waits: here ? 'About half a minute.' : 'A minute or two.',
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
-    nophotos: here ? 'A photo or a file of it is never kept. ' : '',
-    companies: `${listed(gets)}${never.length ? `\n      <p class="floor-never">${never.length > 1 ? 'Two more help, and never get your letter:' : 'One more helps, and never gets your letter:'}</p>\n${listed(never)}` : ''}`,
-    needclaude: `${here ? 'No. You can make one right here. Claude is an AI you can chat to, and if you use it, you can ask it for a reel too.' : 'Yes. Claude is an AI you can chat to, and it writes the scenes. Its free plan works.'} <a href="/claude">Show me how</a>`,
-    keepreel: here ? 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' : 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.',
-    pen: here ? 'There is a pen for it under your photo. ' : '',
-    sharing: here ? ' If you ask something like "Why is the sky blue?", the next person to ask may get the same cartoon. Never who asked, and never one made from your letter.' : '',
-    deletereel: here ? 'Delete it any time, under Your reels. Its link stops working at once, and our last spare copy goes 7 days later. Only a short note of what it was about stays. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time, in the chat where it was made.',
-    whorunsit: till?.who ? ` <span class="unbroken">(<a href="${WHO_AT}">who that is</a>)</span>` : ''
+    nophotos: here ? 'We never keep a photo or a file of it. ' : '',
+    pen: here ? ' There is a pen for it under your photo.' : '',
+    sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
+    deletereel: here ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time, in the chat where it was made.'
   };
 }
 
@@ -1397,8 +1381,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   Object.assign(links, links.here === 'on'
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}`, pressneed: 'A web browser. Or Claude, on any plan, the free one included.' }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}`, pressneed: 'Claude. Any plan, the free one included.' });
-  if (name === 'how' || name === 'privacy') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual, other, looks }));
-  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml, spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 5 })), claudefree: doorOn ? 'Free on every Claude plan, and it does not use up your free reels here.' : 'Free, on every Claude plan.', noclaude: links.here === 'on' ? '<p class="add-none"><strong>Never used Claude?</strong> You do not need it. <a href="/#make">Make a reel right here</a>.</p>' : '' });
+  if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
+  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml), claudefree: doorOn ? 'Free on every Claude plan. It does not use up your free reels here. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.' : 'Free, on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.', noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '' });
   // how long one takes: what the wait itself says (reels.js), here; in a chat, about what the reel runs for
   links.howlong = links.here === 'on' ? 'About half a minute.' : 'About as long as the reel itself. So, a minute or two.';
   const heading = /^# (.+)$/m.exec(body)?.[1];

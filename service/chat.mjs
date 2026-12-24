@@ -1,6 +1,5 @@
 // The chat on Add to Claude (site/pages/claude.html): what somebody asks, and the reel that comes back, a real one of ours to
-// play there. It comes as Claude's answers do, a wall of words, until Reelie has rolled over them (claude.css). The first is
-// there with no scripts at all; its box asks the others, one press each (site/js/chat.js).
+// play there. The first is there with no scripts at all; its box asks the others, one press each (site/js/chat.js).
 
 /** What is asked, the reel it gets, the scene its picture rests on, and what Claude says with it. */
 export const ASKED = [
@@ -10,8 +9,8 @@ export const ASKED = [
   { ask: 'Explain offside to me. Pixel reel. Slowly.', reel: 'offside-rule', scene: 4, says: 'Deep breath. Press play.' }
 ];
 
-/** Every question and its reel, all but the first waiting; `titleOf` gives a reel's own name, `safe` makes words fit for a page, and `ball` is Reelie drawn. */
-export const chatHtml = (titleOf, safe, ball = '') => `<div class="chat-in" aria-live="polite">${ASKED.map(({ ask, reel, scene, says }, i) => `
+/** Every question and its reel, all but the first waiting; `titleOf` gives a reel's own name, and `safe` makes words fit for a page. */
+export const chatHtml = (titleOf, safe) => `<div class="chat-in" aria-live="polite">${ASKED.map(({ ask, reel, scene, says }, i) => `
         <div class="chat-one" data-chat-one="${safe(ask)}"${i ? ' hidden' : ''}>
           <p class="chat-you"><span class="sr-only">You ask: </span>${safe(ask)}</p>
           <div class="chat-it">
@@ -22,7 +21,6 @@ export const chatHtml = (titleOf, safe, ball = '') => `<div class="chat-in" aria
               <span class="poster-title">${safe(titleOf(reel))}</span>
               <span class="poster-meta"><span data-length="${reel}">About a minute</span></span>
             </button>
-            <span class="chat-wall" aria-hidden="true">${'<i></i>'.repeat(9)}</span><span class="chat-ball" aria-hidden="true">${ball}</span>
             </div>
           </div>
         </div>`).join('')}
