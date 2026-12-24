@@ -517,6 +517,26 @@ describe('a reel kept on the device', () => {
     assert.equal(Number(had.get(LOOKED)), LOOK_MS + LOOK_SOON_MS, 'and it is asked again within the hour');
   });
 
+  it('is put right by what the service itself says, never by the copy saved here, which the worker hands to whoever waits', async () => {
+    // asked through the worker, as every page asks: busy for a moment, the service was taken to have said that a deleted reel was there still, for another
+    // day; and on a slow line one saved again after its maker had changed a line was saved as it had been (24 Dec 2026)
+    const w = withReel(), { world, hands, timers } = w, had = new Map(), device = { getItem: (key) => had.get(key) ?? null, setItem: (key, value) => had.set(key, value) };
+    await keepReel(ID, hands);
+    const get = (path, options = {}) => w.ask(path, { mode: 'cors', headers: options.headers }) ?? hands.get(path, options), file = `/r/${ID}/play.json`, was = world.site[file];
+    world.site[file] = { status: 503, body: 'busy' };
+    await lookOver(device, { ...hands, get, now: LOOK_MS });
+    assert.equal(Number(had.get(LOOKED)), LOOK_SOON_MS, 'nothing is known of it, so it is asked again within the hour');
+    world.site[file] = { ...was, body: JSON.stringify({ ...JSON.parse(was.body), changed: 1, title: 'Put right' }) };
+    world.slow.add(file);
+    const again = keepReel(ID, { ...hands, get });
+    await settle(5);
+    for (const timer of timers.splice(0)) timer.run();   // four seconds go by, and nothing has come
+    await settle(5);
+    w.release();
+    assert.equal((await again).title, 'Put right');
+    assert.equal((await keptReels(hands))[0].title, 'Put right');
+  });
+
   it('is whole, the older copy or the newer, wherever the page is left while it is kept afresh', async () => {
     const { world, caches, hands } = withReel();
     await keepReel(ID, hands);
