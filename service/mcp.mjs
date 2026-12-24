@@ -51,6 +51,12 @@ const ID_INPUT = {
   properties: { id: { type: 'string', description: "The reel's id, as make_reel gave it, or the reel's link." } }
 };
 
+/**
+ * Where a reel can be deleted by whoever has not got its key to hand. The tool says so of itself, and not only when a wrong key is sent: asked in a new
+ * chat, a real Claude has no key, so it never calls the tool, and told the person to paste a key they had never heard of (24 Dec 2026).
+ */
+const NO_KEY = 'The key is only in the chat where the reel was made, and it can be deleted there. One made on the website is under Your reels there, on the device it was made on. Or whoever made it can write to hello@pixelreel.pro.';
+
 /** delete_reel's input: the reel, and the key make_reel gave whoever made it, without which nobody may delete it. */
 const DELETE_INPUT = {
   type: 'object',
@@ -62,10 +68,13 @@ const DELETE_INPUT = {
   }
 };
 
-/** A reel's id from what a person or Claude has to hand: the id itself, or the reel's link (https://.../r/<id>, with or without more after it). */
+/**
+ * A reel's id from what a person or Claude has to hand: the id itself, or the reel's link (https://.../r/<id>, with or without more after it,
+ * and the full stop or bracket of the sentence it was in: a reel that was there "may have been deleted", 24 Dec 2026).
+ */
 export function reelId(given) {
   const said = typeof given === 'string' ? given.trim() : '';
-  return /\/r\/([A-Za-z0-9_-]{22})(?:[/?#]|$)/.exec(said)?.[1] ?? said;
+  return /\/r\/([A-Za-z0-9_-]{22})(?![A-Za-z0-9_-])/.exec(said)?.[1] ?? /^[<("']*([A-Za-z0-9_-]{22})[>)"'.,;:!?]*$/.exec(said)?.[1] ?? said;
 }
 
 /**
@@ -74,7 +83,7 @@ export function reelId(given) {
  * a start for a new reel as any.
  */
 export function exampleOf(given) {
-  const name = /\/watch\/([a-z0-9-]+)\/?(?:[?#]|$)/.exec(typeof given === 'string' ? given.trim() : '')?.[1];
+  const name = /\/watch\/([a-z0-9-]+)(?![A-Za-z0-9_-])/.exec(typeof given === 'string' ? given.trim() : '')?.[1];
   return name && WATCH.includes(name) ? name : null;
 }
 
@@ -279,7 +288,7 @@ export function toolList(languages = [], narrators = [], { pictures = 'stage', u
     {
       name: 'delete_reel',
       title: 'Delete a pixel reel',
-      description: 'Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them.',
+      description: `Deletes a reel and its recordings and video. Its links stop working. Only whoever made it can, with the key make_reel gave them. ${NO_KEY}`,
       inputSchema: DELETE_INPUT,
       annotations: { title: 'Delete a pixel reel', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
     }
@@ -519,8 +528,11 @@ const told = (words, data) => ({ ...text(words), structuredContent: { ...data, m
 /** "1 scene" or "6 scenes". */
 const scenesOf = (count) => `${count} ${count === 1 ? 'scene' : 'scenes'}`;
 
-/** A reel's status in plain words, with its links, as a tool result. */
-function describe(status, baseUrl) {
+/** What is said of the reel another is a change to, while it is there: as the new one is made, and again as that is deleted. */
+const stillUp = (earlier, baseUrl) => `The earlier reel, "${earlier.title}", is still at its own link, ${links(baseUrl, earlier.id).watch}. delete_reel removes it, with its own key, if the person no longer wants it.`;
+
+/** A reel's status in plain words, with its links, as a tool result; and, as it is made, the `earlier` one it is a change to. */
+function describe(status, baseUrl, earlier = null) {
   const { watch, video } = links(baseUrl, status.id);
   const about = `${scenesOf(status.scenes)}, about ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}`;
   // what is being done, which Claude passes on to the person, as their reel's page says it: its voice added, a narrator's
@@ -536,11 +548,13 @@ function describe(status, baseUrl) {
     failed: `"${status.title}" could not be made. ${whyNot(status) ?? ''}`.trim()
   }[status.state];
   const kept = status.kept && status.state !== 'ready' && status.state !== 'failed'
-    ? `\n${status.kept} of its lines keep their recordings from the earlier reel, so it will be ready sooner. The earlier reel is still at its own link: delete_reel removes it, if the person no longer wants it.` : '';
+    ? `\n${status.kept} of its lines keep their recordings from the earlier reel, so it will be ready sooner.` : '';
+  // said whatever was kept: a private letter's reel put in simpler words was deleted, "gone", and the first was still up (24 Dec 2026)
+  const before = earlier ? `\n${stillUp(earlier, baseUrl)}` : '';
   const extra = status.state === 'ready' && status.video === 'ready' ? ` The video is at ${video}` : '';
   // its delete key, only when it is made: nobody is ever told it again
   const key = status.key ? `; its delete key, for delete_reel, is ${status.key}` : '';
-  return told(said + kept + extra + `\n(reel id ${status.id}${key}; kept until whoever made it deletes it, and only people with the link can watch.)`,
+  return told(said + kept + before + extra + `\n(reel id ${status.id}${key}; kept until whoever made it deletes it, and only people with the link can watch.)`,
     { ...toldOf(status), watch, ...(status.video === 'ready' ? { video } : {}) });
 }
 
@@ -610,6 +624,8 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
     }
     return given && typeof given === 'object' && !Array.isArray(given) ? { ...given, ...rest } : args;
   }
+  /** The reel that the one of `status` is a change to, while it is still there. One that cannot be looked up is not named: what was asked for is done by then, and must never be said to have failed. */
+  const earlierOf = async (status) => (status?.earlier ? reels.status(status.earlier).catch(() => null) : null);
   async function callTool({ params }) {
     const args = params.arguments ?? {};
     const id = reelId(args.id);   // the tools that take a reel take its id or its link
@@ -619,10 +635,16 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
       case 'make_reel': {
         const refused = limits?.reels.check(client);
         if (refused) return failure(`No more reels for now. ${refused}`);
-        // its voice and pictures are paid for, so what reading its words costs is held against the day's safety stop where there is one (money.mjs)
-        const held = money ? await money.hold(voiceHold(unwrapped(args).scenes)) : null;
-        if (held?.refused) return failure(held.refused === 'stop' ? dayFullSays(money.now()) : 'Pixel Reel is busy. Try again in a minute.');
+        // counted before anything is waited for, or thirty asked for at one moment all pass the check; and taken back where no reel is made
+        const counted = limits?.reels.count(client), back = () => limits?.reels.undo(counted);
+        let held = null;
         try {
+          // its voice and pictures are paid for, so what reading its words costs is held against the day's safety stop where there is one (money.mjs)
+          held = money ? await money.hold(voiceHold(unwrapped(args).scenes)) : null;
+          if (held?.refused) {
+            back();
+            return failure(held.refused === 'stop' ? dayFullSays(money.now()) : 'Pixel Reel is busy. Try again in a minute.');
+          }
           // every reel made here is in the one format, so one that does not say is not sent back for it
           // not part of the reel: which earlier reel this one is a change to, the language it is in, and who reads it
           const { improves, language, narrator, ...reel } = unwrapped(args);
@@ -633,10 +655,10 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           const word = (value) => (typeof value === 'string' ? value : null);
           const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
             { improves: word(improves) && reelId(improves), language: typeof language === 'string' ? languageNamed(language) : null, narrator: word(narrator)?.trim().toLowerCase(), wishes, topic: word(topic), owned: true });
-          limits?.reels.count(client);   // only a reel that is made counts: one sent back to be fixed does not
           if (held) money.bind(held.ticket, made.id);
-          return describe(made, baseUrl);
+          return describe(made, baseUrl, await earlierOf(made));
         } catch (err) {
+          back();   // only a reel that is made counts: one sent back to be fixed does not
           if (held) money.end(held.ticket);
           if (err instanceof ReelError) return failure(`This reel has problems. Fix them all, then call make_reel again:\n- ${err.problems.join('\n- ')}`);
           if (err instanceof BusyError) return failure(err.message);
@@ -679,12 +701,14 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (example) return failure(`"${exampleReel(example).title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It is part of the website, so it cannot be deleted.`);
         // having a reel's link is enough to watch it, never to delete it: only the key its maker was given will do
         if (await reels.owns(id, args.key)) {
+          const status = await reels.status(id);
           await reels.remove(id);
-          return text('Deleted. The reel, its recordings and its video are gone, and its links no longer work.');
+          const earlier = await earlierOf(status);
+          return text(`Deleted. The reel, its recordings and its video are gone, and its links no longer work.${earlier ? `\n${stillUp(earlier, baseUrl)}` : ''}`);
         }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}".`);
-        return failure(`Only whoever made "${status.title}" can delete it, with the key make_reel gave them, and that is not it.`);
+        return failure(`Only whoever made "${status.title}" can delete it, with the key make_reel gave them, and that is not it. It has not been deleted. ${NO_KEY}`);
       }
       default:
         return failure(`There is no tool called ${params.name}.`);

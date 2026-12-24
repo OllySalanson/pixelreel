@@ -181,10 +181,15 @@ Read what it wrote, how many tries it took, and what it said to the person after
   funnier"), Claude sends the whole reel again with `improves` set to the earlier reel's
   id. The lines the two share, word for word, keep their recordings, so only the changed
   lines are read again. It is a new reel with a link of its own; the earlier one stays
-  until it is deleted, as someone may have been sent its link. It works even when the
+  until it is deleted, as someone may have been sent its link. Claude is told so, with its
+  name and link, as the new one is made and again as it is deleted, whether or not a line was
+  kept: a private letter's reel put in simpler words was deleted and "gone", and the first
+  was still up (24 Dec 2026). Only the reel it was given is named, never what that one was
+  made from. It works even when the
   change is asked for before the first reel has finished recording.
 - **A reel can be changed from another chat.** There, Claude has only the reel's link.
-  Every tool that takes a reel takes its id or its link, and `get_reel` gives the reel's
+  Every tool that takes a reel takes its id or its link, with the full stop or bracket of the
+  sentence it was in, and `get_reel` gives the reel's
   scenes as they were written, so Claude can change them and send them back.
 
 ### How deep a reel goes
@@ -874,11 +879,13 @@ stays British, Canada and Australia too; the things to try are British wherever 
 **Your reels.** `/yours` lists the reels a visitor has made here, and the home page their
 four newest under the box, so that they can find them again, call them what they like, and
 delete them (on `/yours`). The list is kept
-in the visitor's own browser and never sent to the service. When a reel is begun, `/try`
+in the visitor's own browser, and where there are accounts as [The front door](#the-front-door) says. When a reel is begun, `/try`
 gives back a `key` with its id, which the service keeps only the hash of; `DELETE /r/<id>`
 with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
 a reel's link is enough to watch it, never to delete it. The connector keeps the same rule:
-`make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it.
+`make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it. Another chat
+has no key, and a real Claude there never calls the tool, so the tool's own description says where the reel can be
+deleted: the chat it was made in, Your reels, or by an email. It says so again if a wrong key is sent.
 Reels made through the connector before 5 Dec 2026 have no key, so nobody can delete one through
 the service: only by removing its folder from the store.
 
@@ -3071,7 +3078,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   Message in a Bottle's too), and can change 60 lines of their own reels ([A line changed](#a-line-changed)). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR`, `PIXELREEL_LINES_PER_HOUR` and
   `PIXELREEL_REELS_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
   against neither.) Only a reel that is made counts: one sent back to Claude to be
-  fixed does not.
+  fixed does not. It is counted before anything is waited for, and taken back if none is made: thirty asked for
+  at one moment were all made (24 Dec 2026).
 - **Everyone using Claude shares one, bigger, allowance.** Claude calls a connector from
   Anthropic's own addresses, not the person's, so the service cannot tell one person on
   Claude from another: counted singly, a few people would use up each other's ten. Callers

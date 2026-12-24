@@ -681,6 +681,9 @@ export class Reels {
     await this.put(status.id, 'reel.json', JSON.stringify(raw));
     const kept = await this.shared(improves, reel, { language: spoken, narrator: who });
     if (kept) Object.assign(status, { improves, kept });   // its recordings are fetched when this one's turn comes (run)
+    // the reel it is a change to, whatever it kept of it, for whoever deletes it to hear that one is still up (delete_reel): the one they named, never what
+    // that one was made from, which may be somebody else's. Only the holder of its key is told
+    if (improves && await this.status(improves)) status.earlier = improves;
     if (spoken) status.language = spoken;
     if (who) status.narrator = who;
     if (drawing) status.drawing = drawing;
