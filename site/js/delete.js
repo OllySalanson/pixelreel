@@ -4,7 +4,7 @@
 import { forgetReel } from './kept.js';
 import { deleteMine, MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 import { reach } from './older.js';
-import { sameAgain } from './onepress.js';
+import { sameAgain, SHAKY_PX } from './onepress.js';
 
 /** How many reels are deleted at once. */
 const AT_ONCE = 4;
@@ -86,13 +86,13 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     lead.textContent = said;   // one that paid is told what becomes of that, as they can look no more (closedSays, till.js)
     if (went) lead.append(` So ${one ? 'is' : 'are'} your ${many(went)}. ${one ? 'Its link no longer works' : 'Their links no longer work'}. Our spare copy goes in 7 days.`);
     else if (left) lead.append(` Your ${many(left)} ${left === 1 ? 'is' : 'are'} still up. Want ${left === 1 ? 'it' : 'them'} gone too? Go to `, Object.assign(document.createElement('a'), { href: '/yours', textContent: 'Your reels' }), '.');
-    if (until) lead.append(` ${until}`);
+    if (until) lead.append(' ', Object.assign(document.createElement('span'), { className: 'tip-money', textContent: until }));
     $('leave-title').focus({ preventScroll: true });
     page.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
 
   yes.addEventListener('click', async (e) => {
-    if (busy || sameAgain(e, pressed, clock() - asked)) return;   // a double tap on the key that asks, whose place this one has
+    if (busy || sameAgain(e, pressed, clock() - asked, SHAKY_PX)) return;   // a double tap on the key that asks: on a laptop with the biggest letters this one opens under the finger
     busy = true;
     for (const key of [yes, no]) key.disabled = true;
     says.textContent = 'One moment.';

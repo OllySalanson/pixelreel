@@ -76,12 +76,12 @@ describe('the page an account is deleted on', () => {
       tap($('leave-go'), 200, 400);
       assert.equal($('leave-sure').textContent, 'Delete your account, and leave your 2 reels up?');
       assert.equal(globalThis.document.activeElement.id, 'leave-sure');
-      tap($('leave-yes'), 206, 396);
-      assert.deepEqual(door.asked, [], 'the second tap of a double one, in the same place');
+      for (const [x, y] of [[206, 396], [230, 408], [150, 460]]) tap($('leave-yes'), x, y);
+      assert.deepEqual(door.asked, [], 'the second tap of a double one, in the same place, or by a hand that shakes: 30 px off, it deleted the account of whoever had the biggest letters on a laptop (24 Dec 2026)');
       await $('leave-no').press();
       assert.deepEqual([$('leave-ask').hidden, $('leave-first').hidden, globalThis.document.activeElement.id], [true, false, 'leave-go']);
       tap($('leave-go'), 200, 400);
-      tap($('leave-yes'), 120, 480);   // at once, by whoever knows what they want
+      tap($('leave-yes'), 120, 520);   // at once, by whoever knows what they want
       await settle();
       assert.deepEqual(door.asked, [{ closing: true }]);
       assert.equal($('leave-title').textContent, 'It is gone.');
