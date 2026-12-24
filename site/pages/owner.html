@@ -1,0 +1,15 @@
+<!--
+title: Your alerts - Pixel Reel
+description: What Pixel Reel tells its owner, and how.
+module: /site/js/owner.js
+-->
+
+<!-- The page of whoever owns the site (service/owner.mjs, ownerHtml in service/owner-page.mjs, site/js/owner.js): only that account is ever sent it. -->
+<link rel="stylesheet" href="/site/css/owner.css">
+<section class="section you owner" id="owner" aria-labelledby="owner-title">
+  <div class="wrap">
+    <h1 id="owner-title">Your alerts</h1>
+    {{ownerall}}
+  </div>
+</section>
+<script type="module" src="/site/js/owner.js"></script>

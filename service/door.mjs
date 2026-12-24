@@ -139,21 +139,22 @@ export function madeOn(value, now) {
  * given, for tests; else they are made from the settings. `tally` (tally.mjs) keeps the day's counts for each connection where a restart cannot
  * forget them. `till` (till.mjs), where it is on, is where somebody signed in pays by the month for more, made from this door's
  * own accounts: till(accounts). `during(what, promise)` is told of the emails nobody waits for, so that the service stays awake until
- * they have gone (keep-awake.mjs). `secure` sends cookies only over https.
+ * they have gone (keep-awake.mjs). `owner` (owner.mjs), where there is one, is told of new accounts and payments. `secure` sends cookies only over https.
  */
 export class Door {
-  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, facebook = undefined, microsoft = undefined, till = null, fit = null, during = asItIs, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
+  constructor({ settings, db, money = null, reels, baseUrl, mail, budget = new MailBudget({ db }), robot = null, google = undefined, facebook = undefined, microsoft = undefined, till = null, fit = null, owner = null, during = asItIs, fetch = globalThis.fetch, resolve = undefined, tally = null, now = () => Date.now(), log = () => {} }) {
     const secure = baseUrl.startsWith('https:');
-    Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure });
+    Object.assign(this, { settings, db, money, reels, baseUrl: baseUrl.replace(/\/$/, ''), mail, budget, resolve, now, log, secure, owner });
     this.origin = new URL(baseUrl).origin;
     this.sessions = new Sessions({ secret: settings.secret, secure, now });
     this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
     this.accounts = new Accounts({ db, lists: this.lists, now });
     // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
-    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, during, now, log });
+    const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, owner, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
     this.post = post;
+    if (owner) owner.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
     this.robot = robot ?? createRobotCheck({ secret: settings.robotSecret, hostname: new URL(baseUrl).hostname, fetch, now, log });
@@ -440,7 +441,7 @@ export class Door {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
-        ? { signedIn: true, email: account.email, via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
+        ? { signedIn: true, email: account.email, ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }

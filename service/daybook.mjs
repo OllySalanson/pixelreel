@@ -44,8 +44,17 @@ export function plainName(text) {
  */
 export const WAYS = ['website', 'connector', 'browser button', 'examples', 'saved'];
 
+/** The reel a release makes to check that one can be made (scripts/live-check.mjs), by its title. */
+export const CHECK_TITLE = 'Live check';
+
 /**
- * Where a reel was made from, as its status and the day book keep it: { way, place }. `way` is
+ * Whether reel `entry` (its line in the day book) is the site's own or its owner's, which nobody else asked for: one the service made for
+ * itself, a release's check, or one the owner made signed in (`ours`: Owner.asks, owner.mjs). What the owner is told leaves these out.
+ */
+export const isOurs = (entry) => entry.ours === true || ['examples', 'saved'].includes(entry.way) || entry.title === CHECK_TITLE;
+
+/**
+ * Where a reel was made from, as its status and the day book keep it: { way, place }, and `ours` where the site's owner made it. `way` is
  * one of WAYS, else 'unknown'; `place` the country (GB, US) or UK nation (GB-SCT) the reel
  * answered for (whereOf in try.mjs), else 'unknown', for a visitor who chose Anywhere or whose
  * browser said nothing, and for every reel made through Claude, which is told no place.
@@ -53,7 +62,7 @@ export const WAYS = ['website', 'connector', 'browser button', 'examples', 'save
 export function madeOf(made) {
   const way = WAYS.includes(made?.way) ? made.way : 'unknown';
   const place = typeof made?.place === 'string' && /^[A-Z]{2}(-[A-Z]{3})?$/.test(made.place) ? made.place : 'unknown';
-  return { way, place };
+  return { way, place, ...(made?.ours === true ? { ours: true } : {}) };
 }
 
 /** What a web search costs at most, in US cents: $10 for 1,000, besides the tokens of what it finds (SEARCHER in writer.mjs). One made for another writer is about half as much, and is in what its reel's writing cost (lookup.mjs). */
@@ -174,8 +183,10 @@ export function whereFrom(entries) {
 }
 
 /** A day's summary: how many reels, what about, which had the right drawings, the web searches made for them, and the drawings to make. */
-export async function daySummary(store, day) {
-  const entries = await entriesFor(store, day);
+export const daySummary = async (store, day) => summaryOf(await entriesFor(store, day), day);
+
+/** The same of `entries`, whichever they are. */
+export function summaryOf(entries, day) {
   return {
     day,
     reels: entries.length,
@@ -234,16 +245,23 @@ function writersLine(s) {
 /** Who wrote one reel, for its line: "by Muse Ember, 0.10 cents", and who gave it up. Empty if it does not say. */
 const wroteIt = (e) => (e.writer ? `, written by ${writerName(e.writer.model)}${e.writer.from ? ` after ${writerName(e.writer.from.model)} gave up (${e.writer.from.why})` : ''}, ${writeCost(e.writer.cents)}` : '');
 
+/** How a day's reels went, in plain words, a line each, naming none of them. */
+export const summaryLines = (s) => (s.reels ? [
+  `${s.right} of ${s.reels} had the right drawings.`,
+  ...(s.searches ? [`${searched(s.searches)}, ${searchCost(s.searches)}.`] : []),
+  ...(keptLine(s) ? [keptLine(s)] : []),
+  ...(writersLine(s) ? [writersLine(s)] : [])
+] : []);
+
 /** A day's summary in plain words, for an email. */
 export function summaryText(s) {
   if (!s.reels) return `Pixel Reel, ${s.day}: no reels were made.`;
+  const [right, ...more] = summaryLines(s);
   const lines = [
     `Pixel Reel, ${s.day}: ${many(s.reels, 'reel')} made, ${many(s.scenes, 'scene')}, ${s.stages} of them a stage.`,
-    `${s.right} of ${s.reels} had the right drawings.`,
+    right,
     `About: ${s.topics.map((t) => `${t.topic} ${t.reels}`).join(', ')}.`,
-    ...(s.searches ? [`${searched(s.searches)}, ${searchCost(s.searches)}.`] : []),
-    ...(keptLine(s) ? [keptLine(s)] : []),
-    ...(writersLine(s) ? [writersLine(s)] : []),
+    ...more,
     '',
     ...s.each.map((e) => `- ${e.title} (${e.topic}, ${many(e.scenes, 'scene')}, ${many(e.stages, 'stage')}, by ${e.how}${e.kept?.match ? `, for the ${e.kept.match}` : ''}${e.searches ? `, ${searched(e.searches)}` : ''}${wroteIt(e)}): ${e.right ? 'the right drawings' : `missing ${e.gaps.join(', ') || 'drawings the critic could not mend'}`}${e.critic?.faults ? `; the critic found ${e.critic.faults} fault${e.critic.faults === 1 ? '' : 's'}${e.critic.mended ? ' and mended them' : ''}` : ''}.`)
   ];

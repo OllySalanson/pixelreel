@@ -2646,6 +2646,37 @@ handed out in their place by `tillFile`), as the privacy page does. Stripe is as
 take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
 to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
 
+## The owner's page
+
+Whoever owns the site has a page of their own, `/owner` (`service/owner.mjs`, `service/owner-page.mjs`, `site/js/owner.js`;
+`test/owner.test.js`), and is told there and then what happens on it. It is off unless `PIXELREEL_OWNER` is the address of
+their account, behind the front door. Only that account, signed in, opens it: everybody else is given the page any address
+that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
+
+**What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
+something that needs them (the day's money nearly spent, a plan to put right by hand). Each is told each time, once a day at seven in the evening,
+or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
+begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
+
+- **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
+  alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
+- **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
+  a title or anything anybody typed.
+- **Their own is left out** (`isOurs`): reels they make signed in, the check a release makes, the reels the service makes for itself.
+  One made while signed out counts as a visitor's, as nothing says whose it is.
+- **They come from the site itself** (`service/push.mjs`): web push, which each browser's maker carries for nothing (Google's for
+  Chrome on Android and a computer, Apple's for an iPhone, Mozilla's for Firefox), with no account anywhere. Each is sealed so that only that device can read it, and
+  signed with keys the service makes once and keeps in the front door's database, with the devices (ten at most). The service worker (`site/js/sw.js`) shows it, with
+  no page open. **An iPhone shows them only once Pixel Reel is on its home screen**, and opened from there: the page says so first.
+- **A device that has gone** is forgotten, and where it was the last, one email says that the alerts have stopped.
+- **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
+  ([library.md](library.md#every-day-the-day-book)): never two.
+- **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
+  end, for the evening, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
+
+To see it: `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_OWNER=<an address> node scripts/flow-stand.mjs`, signing in with that
+address. [Switching it on](deploy.md#the-owners-page) is one setting.
+
 ## Email to hello@
 
 What people write to `hello@pixelreel.pro` is passed on to the inbox of whoever looks after the site (`service/hello.mjs`;
