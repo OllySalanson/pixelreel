@@ -565,7 +565,7 @@ export function startDoor() {
   // why this device is signed out, where somebody comes to look for their reels: a phone let go of all of them as its owner signed out of a
   // library's computer, and nothing said why (24 Dec 2026)
   const sayElsewhere = (elsewhere) => {
-    for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays;
+    for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? el.dataset.outElsewhere ?? ELSEWHERE_SAYS.out : el.dataset.outSays;
     for (const el of document.querySelectorAll('[data-out-why]')) el.hidden = !elsewhere;
     for (const el of document.querySelectorAll('[data-out-keep]')) el.hidden = elsewhere;
   };
