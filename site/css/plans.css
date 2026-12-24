@@ -18,10 +18,10 @@ html[data-paper="night"] .plans-page { background: var(--night); }
 
 .sizes { box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 77rem); margin: 0 auto; padding: 0 0 1.25rem; list-style: none; }
 .sizes[hidden], .size[hidden] { display: none; }
-.size { display: grid; grid-template: auto 1fr auto / auto minmax(0, 1fr); align-items: center; gap: 0 0.9rem; padding: 1rem 1.5rem 1.35rem; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.size > b { white-space: nowrap; font-size: 4.75rem; line-height: 0.95; font-weight: 800; letter-spacing: -0.05em; }
+.size { display: grid; grid-template: auto 1fr auto / auto minmax(0, 1fr); align-items: center; gap: 0 clamp(0.5rem, 1.2vw, 0.9rem); padding: 1rem clamp(1.125rem, 1.9vw, 1.5rem) 1.35rem; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.size > b { white-space: nowrap; font-size: clamp(2.875rem, 6vw, 4.75rem); line-height: 0.95; font-weight: 800; letter-spacing: -0.05em; }
 .size > p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.2; }
-.size strong { display: block; font-size: 1.875rem; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+.size strong { display: block; font-size: clamp(1.25rem, 2.4vw, 1.875rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
 .size > small { grid-area: 2 / 1 / auto / -1; align-self: start; margin-top: 0.4rem; font-size: 1.0625rem; line-height: 1.35; text-wrap: balance; }
 .size > .btn { grid-area: 3 / 1 / auto / -1; justify-content: center; margin-top: 0.8rem; text-align: center; --bg: #ffffff; --fg: #141b2d; --lip: #c9c4a3; }
 /* the lit one is a piece of the screen, which comes down to it */
