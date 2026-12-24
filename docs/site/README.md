@@ -8995,3 +8995,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | On a laptop |
 | --- |
 | ![Two laptop pictures. Before: nothing over the player. After: Ask National Debtline, free, the number on a white key, and Shut now. Opens 9am today, in one row](log/v436-who-to-ring-laptop.jpg) |
+
+### Version 437
+
+- **When a reel cannot be made, why is on the screen.** With a photo or a long question in the box, the line that said why (no internet, a busy
+  minute, a day when the reels are all made) was under the foot of the screen: Make it was pressed and nothing happened. The page now moves just far
+  enough to show it, and on a full day the reels that are ready under it. In eleven windows from 320 x 568 to 1920 x 1080, with the
+  biggest letters too, it was whole on the screen in 108 presses of 187, and now in 187.
+- **A letter put right after it was added still makes a reel.** Most browsers will not read a file that has changed since it was chosen, and the
+  box passed on their own words about it, "typically due to permission problems", at every press. It keeps a copy as the file is
+  added. The first press says the letter has changed or moved, and the next makes the reel from the copy. Firefox reads it as it is now, so there that is what goes.
+- **The words in Send it's panel are beside their pictures on a phone** from the first, not only once the reel has been watched to its end.
+
+| Make it pressed with no internet, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop, with a long question in the box. Before: the box ends at Make it, at the foot of the screen, and nothing is said. Now: under Make it, You are not online. Check your internet, then try again](log/v437-why-it-could-not.jpg) |
