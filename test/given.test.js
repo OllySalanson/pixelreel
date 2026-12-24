@@ -126,6 +126,10 @@ describe('what someone gives the page', () => {
     const style = ` style="${'font-family: serif; orphans: 2; '.repeat(30)}"`;
     assert.equal(copied6(`<p${style}>Seen from the sky.</p><p${style}>The 4<sup${style}>th</sup> of May, 25&nbsp;m<sup${style}>2</sup><span${style}> of it, y</span><sup>3</sup></p>`, 'Seen from the sky.\n\nThe 4th of May, 25\u00a0m2 of it, y3'), 'Seen from the sky.\n\nThe 4th of May, 25\u00a0m\u00b2 of it, y\u00b3');
     assert.equal(copied6('<table><tr><td>Area</td><td>9 m<sup>2</sup></td></tr></table>', 'Area\t9 m2'), 'Area\t9 m\u00b2');
+    // a dose, a price and an age, as in a page or a file that is read (raisedAfter and loweredAfter in pagewords.js)
+    assert.equal(copied6('<p>Take 2<sup>1</sup>/<sub>2</sub> tablets, then <sup>1</sup>&frasl;<sub>2</sub>, at 4<sup>1/2</sup>%</p>', 'Take 21/2 tablets, then 1\u20442, at 41/2%'), 'Take 2 1/2 tablets, then 1\u20442, at 4 1/2%');
+    assert.equal(copied6('Take 2<span style="vertical-align:super"><b>1</b></span>/<span style="font-size:.6em;vertical-align:sub">2</span>, x<sup>2</sup>/2', 'Take 21/2, x2/2'), 'Take 2 1/2, x\u00b2/2');
+    assert.equal(copied6('Only \u00a314<sup>50</sup> for 18<sup>+</sup>, 10<sup>6 </sup>of them', 'Only \u00a31450 for 18+, 106 of them'), 'Only \u00a314.50 for 18+, 10\u2076 of them');
     assert.equal(copied6('<sup>2</sup>H is heavy', '2H is heavy'), '\u00b2H is heavy');
     for (const [html, plain] of [['The 4<sup>th</sup> of May', 'The 4th of May'], ['<p>Saw 10<sup>6</sup></p>', 'Something else, 106'], ['It is <sup>', 'It is'], ['', 'In 106 days'], [`x<sup>${'9'.repeat(500)}`, 'x9']]) assert.equal(copied6(html, plain), plain, html.slice(0, 40));
     const from = process.cpuUsage();
