@@ -270,9 +270,9 @@ const DANGEROUS = [
   has('(?:a|large|big|serious) fire (?:at|in|near|on)|smoke (?:from|drifting|is)|toxic smoke|flood warning|river is rising|(?:is|will|about to|expected to) flood|prohibition order|unexploded|(?:line|cable)s? (?:is |are |has come )?down|(?:line|wire|cable) as live|live (?:wire|cable)|fire (?:in|at) your|fire damage'), near('bomb', 'found', 4), near('line|cable', 'down', 5),
   near('water|leak', 'lights?|light fittings?|sockets?|fuse box', 6)
 ];
-/** Of a thing that is not safe, which is said of a person too: "it isn't safe to go back to him" is no danger of this kind, and has who to talk to. */
-const UNSAFE = [near('building|block|flats?|home|house|balcony|stairs?|stairwell|staircase|lift|roof|walls?|ceiling|chimney|bridge|school|boiler|cooker|flue|heater|wiring|electrics?|supply', '(?:immediately )?dangerous|unsafe|not safe|isnt safe|not be safe|collapsed?|fall down|come down|came down|cracked|cracks', 9),
-  near('water', 'unsafe|not safe|not be safe', 4), has('neither is safe|danger present|danger to life|immediate danger')];
+/** Of a thing that is not safe, which is said of a person too: "it isn't safe to go back to him" is no danger of this kind, and has who to talk to. So a home that is only "not safe" is none either, till a thing makes it so. */
+const UNSAFE = [near('building|block|balcony|stairs?|stairwell|staircase|lift|roof|walls?|ceiling|chimney|bridge|school|boiler|cooker|flue|heater|wiring|electrics?|supply', '(?:immediately )?dangerous|unsafe|not safe|isnt safe|not be safe|collapsed?|fall down|come down|came down|cracked|cracks', 9),
+  near('flats?|home|house', 'collapsed?|fall down|come down|came down|cracked|cracks', 9), near('water', 'unsafe|not safe|not be safe', 4), has('neither is safe|danger present|danger to life|immediate danger')];
 const SOMEBODY = has('ex|husband|wife|partner|boyfriend|girlfriend|him|refuge|abuse|abusive|violent|violence|social worker|judge|court');
 /** What a maker calls back: it can catch fire, so it is not to be used. */
 const RECALL = has('recall|recalls|recalled|recalling'), RISK = has('fire|burn|burns|overheat|overheats|shock|shocks');

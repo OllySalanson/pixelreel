@@ -139,7 +139,8 @@ describe('a film that tells of a danger now', () => {
 
   it('is never heard of a home that is not safe because of somebody in it, which has who to talk to', () => {
     for (const says of [['The support worker says it is not safe to go back to him.', "Don't go home on your own. Ring the refuge."], ['Your home is not safe while your husband is there.', 'Leave the house and go to your sister.'],
-      ['The police say you are in immediate danger from your ex partner.', 'Stay in tonight and keep the doors shut.'], ["The social worker thinks your son's home is unsafe.", 'He must not stay there until the meeting.']]) assert.equal(filmDanger(film(...says)), false, says.join(' '));
+      ['The police say you are in immediate danger from your ex partner.', 'Stay in tonight and keep the doors shut.'], ["The social worker thinks your son's home is unsafe.", 'He must not stay there until the meeting.'],
+      ['Your home is not safe tonight. He still has a key.', 'Do not go back there on your own.'], ['The house is not safe for you while Mum is drinking.', "Don't go home. Go to your nan's."]]) assert.equal(filmDanger(film(...says)), false, says.join(' '));
   });
 
   it('is not heard in how a thing works, or a story of long ago', () => {
