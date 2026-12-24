@@ -9,6 +9,7 @@ import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { within } from './older.js';
+import { saidIn, sayIn } from './says.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
 export const TILL_SAYS = {
@@ -29,6 +30,12 @@ export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment 
 
 /** What the account page says first as somebody who pays presses Close account, before their second press closes it. */
 export const CLOSING_SAYS = 'This stops what you pay, and ends the month you paid for.';
+
+/**
+ * What the step before Pay says where nobody can have a new reel made just now (`none`, Door.noneNow). Told "That is all the new reels for today", somebody
+ * paid for ten more, and was told the same again (24 Dec 2026).
+ */
+export const NONE_SAYS = { stop: 'All of today\'s new reels are made. You can make yours from midnight.', paused: 'Sorry, no new reels can be made just now. Yours will wait for you.' };
 
 /**
  * A day in words, "23 January", in time zone `zone`, or on the visitor's own clock. A day about money is always said in the zone it
@@ -55,11 +62,17 @@ export const LATE_SAYS = 'Your card did not pay';
 export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
-  if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${pay.refund > now ? ` Want your money back? Email ${pay.seller} by ${daySays(pay.refund, zone)}.` : ''}`;
+  if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${backSays({ ...pay, zone }, now)}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
   if (pay.state === 'late') return `We could not take this month's ${pay.price}. Change your card, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
   return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
 }
+
+/** Until when somebody may have what they paid back, and whom to ask: said wherever they stop, as long as they still may (`refund`). */
+const backSays = ({ refund = null, seller, zone }, now = Date.now()) => (refund > now ? ` Want your money back? Email ${seller} by ${daySays(refund, zone)}.` : '');
+
+/** What the account page says once somebody who paid has closed their account, with what Till.close gave: they can look no more, so all of it is said here, and by email. */
+export const closedSays = (ended, now) => `Account closed. Nothing more will be taken, and your email address is deleted.${backSays(ended, now)}`;
 
 /** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
 export const WHO_SAYS = 'Who you buy from';
@@ -280,7 +293,7 @@ export function startPlan({ changed = () => {} } = {}) {
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
   return {
     show: () => tillNow().then((now) => { if (now?.signedIn) paint(now); }).finally(() => { delete document.documentElement.dataset.paying; }),   // boot.js
-    closing: () => (shown?.pay ? CLOSING_SAYS : '')
+    closing: () => (shown?.pay ? `${CLOSING_SAYS}${backSays(shown.pay)}` : '')
   };
 }
 
@@ -292,7 +305,7 @@ export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card'), wall = $('plans-wall');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
   const title = $('plans-title'), asks = [...title.childNodes];
-  let shown = null, chosen = null, from = null, sum = {}, told = '', asked = 0;   // `told` is what paint says in the page's line, and `asked` how often the plans have been asked for
+  let shown = null, chosen = null, from = null, sum = {}, asked = 0;   // `asked` is how often the plans have been asked for
 
   const paint = (now) => {
     shown = now;
@@ -313,8 +326,8 @@ export function startPlans(door) {
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)
       : pay && !now.plans.length ? `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until, pay.zone)}.`}` : '';
-    if (line || says.textContent === told) says.textContent = line;
-    told = line;
+    if (line) sayIn(says, line);
+    else if (saidIn(says)) says.textContent = '';
   };
 
   const keep = (plan) => { try { if (plan) sessionStorage.setItem(CHOSEN, JSON.stringify({ plan: plan.id, at: Date.now() })); else sessionStorage.removeItem(CHOSEN); } catch { /* chosen again once they are signed in */ } };
@@ -351,7 +364,7 @@ export function startPlans(door) {
     const said = await within(SUM_MS, (signal) => fetch('/account/plan/sum', { method: 'POST', headers, body, signal }).then((res) => (res.ok ? res.json() : {}))).catch(() => ({}));
     if (chosen !== plan) return;
     sum = said;
-    if (!sum.today) { $('till-sure-card').textContent = UNSUMMED; return; }
+    if (!sum.today) { sum = { none: true }; $('till-sure-card').textContent = UNSUMMED; return; }
     [$('till-sure-says').textContent, $('till-sure-card').textContent] = sureSays(plan, sum);
     paintStep(plan, sum.today);
     sure.disabled = false;
@@ -372,7 +385,7 @@ export function startPlans(door) {
     payable();
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
-    $('till-says').textContent = '';
+    $('till-says').textContent = plan ? NONE_SAYS[shown.none] ?? '' : '';
     // back on what was pressed, or, where that is for them no longer, on the way to their account
     if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);
@@ -437,7 +450,7 @@ export function startPlans(door) {
   });
   go.addEventListener('click', () => {
     if (!move.hidden && !sure.checked) {
-      if ($('till-sure-card').textContent === UNSUMMED) { askSure(chosen); return; }
+      if (sum.none) { askSure(chosen); return; }
       $('till-says').textContent = 'Tick the box first.';
       sure.focus();
       return;

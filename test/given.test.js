@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Parser } from 'htmlparser2';
-import { ABOUT_MAX, backSays, backWhen, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, joinedSize, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, backWhen, base64Of, besideLinks, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, joinedSize, languageFor, linksAmong, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -92,6 +92,13 @@ describe('what someone gives the page', () => {
     assert.equal(linksSay('explain https://www.bbc.co.uk/news/1, simply'), closed);
     assert.equal(linksSay('compare https://www.gov.uk/x with https://example.com/y'), null);
     assert.match(linksSay('youtu.be/x'), /cannot watch a video/);
+  });
+
+  it('finds the web addresses in some words, each with its own bracket and without the sentence\'s', () => {
+    const planet = 'https://en.wikipedia.org/wiki/Mercury_(planet)';
+    for (const [said, link, beside] of [[`what does ${planet} say`, planet, 'what does say'], [`It is hot (see ${planet}).`, planet, 'It is hot (see ).'], ['(www.example.org/a)', 'www.example.org/a', '( )'],
+      ['Read https://a.example/x, please', 'https://a.example/x', 'Read , please'], ['https://a.example/[z]]!', 'https://a.example/[z]', ']!'], ['"https://a.example/x"', 'https://a.example/x', '" "']]) assert.deepEqual([linksAmong(said), besideLinks(said)], [[link], beside], said);
+    assert.deepEqual([linksAmong('https://a.example/1 and www.b.example/2.'), linksAmong('no link'), linksAmong(null), besideLinks()], [['https://a.example/1', 'www.b.example/2'], [], [], '']);
   });
 
   it('knows a PDF and a picture by how they begin', () => {

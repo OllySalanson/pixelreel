@@ -191,6 +191,18 @@ describe('accounts', () => {
     assert.equal(await accounts.take('x'.repeat(32), day), null, 'no such account');
   });
 
+  it('gives a reel back to the month it was counted in, and to no other', async () => {
+    // begun on the last night of December and failed in January, it was taken off January's (bug hunt, 24 Dec 2026)
+    let at = Date.parse('2026-12-31T23:59:50Z');
+    const accounts = new Accounts({ db: new MemoryDb(), now: () => at }), { id } = await accounts.signIn(emailOf('jo@example.org'), 'email'), month = { most: 2, period: 'month' };
+    const made = async () => accounts.made(await accounts.find(id), month), december = { ...month, at };
+    await accounts.take(id, december);
+    at = Date.parse('2027-01-01T00:00:10Z');
+    await accounts.take(id, { ...month, at });
+    assert.deepEqual([await accounts.giveBack(id, december), await accounts.stopped(id, december), await made()], [false, null, 1]);
+    assert.deepEqual([await accounts.giveBack(id, { ...month, at }), await made()], [true, 0]);
+  });
+
   it('keep the last day a reel was made, and whether one was in the week after they joined and in the fourth, for the owner\'s numbers', async () => {
     let now = DAY;   // a Friday
     const db = new MemoryDb(), accounts = new Accounts({ db, now: () => now }), { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
@@ -338,10 +350,21 @@ describe('sign-in links', () => {
     const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
     const email = emailOf('jo@example.org');
     await signIns.ask(email);
-    await assert.rejects(signIns.ask(email), AccountError, 'not twice in 30 seconds');
+    await assert.rejects(signIns.ask(email), { message: EMAIL_SAYS.often, sent: true }, 'not twice in 30 seconds');
     for (let i = 0; i < 2; i++) { now += 60_000; await signIns.ask(email); }
+    const no = async (message, sent) => assert.rejects(signIns.ask(email), (err) => { assert.ok(err instanceof AccountError); assert.deepEqual([err.message, err.sent], [message, sent]); return true; });
     now += 60_000;
-    await assert.rejects(signIns.ask(email), AccountError, 'three an hour');
+    await no('We sent 3 emails. Use the newest, or try again in 57 minutes.', true);
+    now += 35 * 60_000;
+    await no('We sent 3 emails. Try again in 22 minutes.', undefined);   // the newest has run out
+    now += 21 * 60_000 + 30_000;
+    await no('We sent 3 emails. Try again in 1 minute.', undefined);
+    now += 30_000;
+    // and the next as soon as it said
+    for (let i = 0; i < 3; i++) { await signIns.ask(email); now += 60_000; }
+    await no('Too many emails to that address today. Use the newest.', true);
+    now += 2 * 60 * 60_000;
+    await no('Too many emails to that address today.', undefined);
   });
 });
 
@@ -385,11 +408,11 @@ describe('a signed-in browser', () => {
 });
 
 describe('Resend\'s free hundred emails a day', () => {
-  it('go to what matters most: news and notes stop first, then welcomes, then those about money, and the last are to sign in with', async () => {
+  it('go to what matters most: news and notes stop first, then welcomes, then those to sign in with, and the last are about money', async () => {
     const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY }), went = [];
-    for (const kind of ['other', 'welcome', 'money', 'sign-in']) { let sent = 0; for (let i = 0; i < 101; i++) if (await budget.take(kind)) sent++; went.push(sent); }
+    for (const kind of ['other', 'welcome', 'sign-in', 'money']) { let sent = 0; for (let i = 0; i < 101; i++) if (await budget.take(kind)) sent++; went.push(sent); }
     assert.deepEqual(went, [60, 20, 15, 5]);
-    assert.equal(await budget.take('sign-in'), false, 'and none is ever over the hundred');
+    assert.deepEqual([await budget.room('money'), await budget.take('money')], [false, false], 'and none is ever over the hundred');
     const sent = [];
     await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today \(Resend's free 100 a day, the last 40 kept for what matters more\)/);
     assert.equal(sent.length, 0);
@@ -411,10 +434,10 @@ describe('Resend\'s free hundred emails a day', () => {
     assert.deepEqual(told.at(-1), ['one', 60], 'and again on another day');
   });
 
-  it('leave all of them for signing in on a day nothing else is sent', async () => {
+  it('always leave room for those about money, however many sign in', async () => {
     const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY });
-    for (let i = 0; i < 100; i++) assert.ok(await budget.take('sign-in'));
-    assert.equal(await budget.take('money'), false);
+    for (let i = 0; i < 95; i++) assert.ok(await budget.take('sign-in'));
+    assert.deepEqual([await budget.take('sign-in'), await budget.room('money'), Boolean(await budget.take('money'))], [false, true, true]);
   });
 });
 
@@ -1006,7 +1029,7 @@ describe('the website with the front door off', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { values: { here: 'on' } });
     assert.match(privacy, /there are no accounts, so no names or email addresses\./);
     assert.match(privacy, /your internet address is counted for up to a day\. It is never\s+written down\./);
-    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account/);
+    assert.doesNotMatch(privacy, /Cloudflare|Resend|Two small cookies|An account|sign back in/);
   });
 
   it('keeps its privacy page\'s words exactly where they were', () => {
@@ -1100,7 +1123,7 @@ describe('the website with the front door on', () => {
 
   it('says on the privacy page what is new, in plain words', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
-    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
+    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'A code', 'does not say which reels they were', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
     assert.match(privacy, /One more cookie keeps the keys to the reels you made without an account, so that you can still\s+delete them if your browser forgets your list/);
@@ -1499,7 +1522,7 @@ describe('the website with the front door on', () => {
   describe('somebody who signed out on another device', () => {
     const soon = () => new Promise((done) => { setTimeout(done, 60); });
     const reel = (id, more) => ({ id, title: 'Why the sky is blue', name: '', key: 'its-key', made: Date.now(), seen: 0, ...more });
-    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw'), box = `${WORDS_AT.box}make`;
+    const theirs = reel('abcdefghijklmnopqrstuv'), only = reel('bcdefghijklmnopqrstuvw', { made: theirs.made - 1000 }), box = `${WORDS_AT.box}make`;   // the older of the two, however fast this goes: the list is newest first
     /** Opens the page on a device with theirs on it, and one reel their account has not got, and says what is there after `work`. */
     const after = async (answer, { work = async () => {}, ...given } = {}) => {
       const page = accountPage(answer, { seen: 'in', ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
@@ -1604,6 +1627,15 @@ describe('the website with the front door on', () => {
       }
     });
   }
+
+  it('says, once an account that paid is closed, that nothing more is taken and how to have it back', async () => {
+    const refund = Date.parse('2099-01-07T12:00:00Z'), page = accountPage((path) => (path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false, ended: { refund, seller: 'help@reels.example', zone: 'Europe/London' } })), { seen: 'in' });
+    try {
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.' });
+    } finally {
+      page.put();
+    }
+  });
 
   // tabs hunt F4, 18 Dec 2026: Close account in a page opened before a sign-out in another tab said it had closed the
   // account, and nothing was closed: the address was kept
@@ -2267,6 +2299,25 @@ describe('sign-in emails while Resend has trouble', () => {
     assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Sign-in emails from here have run out for today. Come back tomorrow.' }]);
     assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
   });
+
+  it('counts a connection\'s emails as they are asked for, so that many asked for at one moment are no more than its day\'s', async () => {
+    const was = [door.budget, answer], from = '203.0.113.17', slow = (door.budget = new MailBudget({ db: new MemoryDb(), now: () => DAY })), takes = slow.take.bind(slow);
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    // a database that answers after every one of them has been asked for, as a real one may
+    slow.take = async (kind) => { await new Promise((done) => { setTimeout(done, 60); }); return takes(kind); };
+    const burst = (many, name, at) => Promise.all(Array.from({ length: many }, async (_, i) => (await post('/account/email', { email: `${name}${i}@example.org` }, at)).status));
+    try {
+      const sent = await burst(50, 'burst', from);
+      assert.deepEqual([sent.filter((status) => status === 200).length, sent.filter((status) => status === 422).length], [40, 10]);
+      assert.equal((await post('/account/email', { email: 'elsewhere@example.org' }, '203.0.113.18')).status, 200, 'and there are some left for everybody else');
+      // where none was sent, none is counted
+      slow.take = async () => null;
+      assert.deepEqual(await burst(3, 'none', '203.0.113.19'), [422, 422, 422]);
+      slow.take = async () => { throw new Error('the database is away'); };
+      assert.deepEqual(await burst(2, 'away', '203.0.113.19'), [503, 503]);
+      assert.equal(door.emailsBy.count('203.0.113.19'), 0);
+    } finally { [door.budget, answer] = was; }
+  });
 });
 
 describe('a new reel through the front door', () => {
@@ -2383,6 +2434,56 @@ describe('a new reel through the front door', () => {
     assert.equal(device.split('.').length, 4, 'the day and three reels');
     assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that were made do');
     await written();
+  });
+
+  /** Stop, on a reel's page: whoever has `key` deletes reel `id`. */
+  const stop = async ({ id, key }, headers = {}) => {
+    const res = await fetch(`${local}/r/${id}`, { method: 'DELETE', headers: { origin: BASE, 'x-reel-key': key, ...headers } });
+    return { status: res.status, device: cookieOf(res, MADE_COOKIE), ...(await res.json()) };
+  };
+
+  it('gives back a reel stopped before it was written, to the device it was made on, so that the changed question can be asked', async (t) => {
+    // "Stop and change my question", pressed, used the one free reel, and the changed question was asked to sign in (24 Dec 2026)
+    const at = { 'x-forwarded-for': '198.51.100.201' };
+    let device = null, fails = null;
+    t.after(() => fails?.(new TryError('Over.')));   // nothing waits for its writer, whatever went wrong here
+    for (const [, left] of [[1, 2], [2, 1]]) {
+      answers = [new Promise((ok, no) => { fails = no; })];
+      const begun = await ask({ ...at, 'x-reel-check': token(), ...(device ? { cookie: device } : {}) }), reel = await begun.json();
+      device = cookieOf(begun, MADE_COOKIE);
+      if (left === 1) assert.equal(reel.last, dayEnds(now), 'their last, until it is stopped');
+      const stopped = await stop(reel, { ...at, cookie: device });
+      assert.deepEqual([stopped.status, stopped.deleted, stopped.stopped, stopped.last], [200, true, { back: true, left }, null]);
+      assert.ok(!stopped.device.includes(reel.id), 'their device no longer lists it');
+      device = stopped.device;
+      fails(new TryError('That link did not open.', { unread: true }));   // its writer gives up only now, and it is given back once
+      await written();
+      assert.equal((await stop(reel, at)).status, 404);
+      const next = await ask({ ...at, 'x-reel-check': token(), cookie: device });
+      if (left === 2) { assert.equal(next.status, 200); device = cookieOf(next, MADE_COOKIE); await written(); }
+      else assert.equal(next.status, 401, 'the connection it came from still counts each: three a day here');
+    }
+  });
+
+  it('gives an account back a reel stopped before it was written, three a day, and says how many are left', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('stops@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.202', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    const made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' }), said = [];
+    let fails = null;
+    t.after(() => fails?.(new TryError('Over.')));
+    for (let i = 0; i < 4; i++) {
+      answers = [new Promise((ok, no) => { fails = no; })];
+      const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+      const [one, other] = await Promise.all([stop(reel, from), stop(reel, from)]);   // pressed twice
+      said.push([one, other].find((each) => each.stopped)?.stopped);
+      fails(new TryError('That link did not open.', { unread: true }));
+      await written();
+    }
+    assert.deepEqual(said, [...Array(3).fill({ back: true, left: 3 }), { back: false, most: 3, left: 2 }]);
+    assert.equal(await made(), 1, 'the fourth is one of theirs');
+    // one that is written is theirs, deleted or not
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    await written();
+    assert.deepEqual([(await stop(reel, from)).stopped, await made()], [undefined, 2]);
   });
 
   it('gives back a reel that was written and could not be heard, to their device and their connection', async () => {
@@ -3037,6 +3138,14 @@ describe('the service as it starts', () => {
     });
   };
   const DOOR = { PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_FREE_POT: '10' };
+
+  // a finder, 24 Dec 2026: with 60 emails gone, nothing told the owner that the day's money was nearly spent, or then spent
+  it('emails the owner what needs them as emails about money go, and never as the least of them', () => {
+    const main = readFileSync(new URL('../service/main.mjs', import.meta.url), 'utf8');
+    const own = main.indexOf("const ownerMail = mailBudget && bottle.mail ? mailBudget.wrap(bottle.mail, 'money') : bottle.mail;");
+    assert.ok(own > 0 && own < main.indexOf("bottle.mail = mailBudget.wrap(bottle.mail, 'other');"), 'held to one count, not to both');
+    assert.match(main, /tellOwner = \(subject, text\) => during\('the owner being told', ownerMail\(/);
+  });
 
   it('holds everybody to 30 reels a day, until the front door is on with a safety stop, and always to a number that is set', async () => {
     const [live, open, noStop, set] = await Promise.all([{}, { ...DOOR, PIXELREEL_STOP: '50' }, DOOR, { ...DOOR, PIXELREEL_STOP: '50', PIXELREEL_TRIES_PER_DAY: '400' }].map((env) => starts(env)));

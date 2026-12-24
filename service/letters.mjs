@@ -3,8 +3,8 @@
 // and what the site's owner asked to be told by email (owner.mjs). Each is
 // { subject, text, html, headers }: a few words, one button, the site's own look, and the same said in plain text. Nothing in them says whether they
 // were opened. Every one but those to sign in and about money has a way to stop them all in one press. Post sends them: what
-// is sent holds up nobody, and one that cannot go is a line in the log.
-import { createHmac, timingSafeEqual } from 'node:crypto';
+// is sent holds up nobody, and one that cannot go is a line in the log, but for one about money, which waits until it can.
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { periodEnds } from '../site/js/given.js';
 import { asItIs } from './keep-awake.mjs';
 import { daySays, WHO_AT, WHO_SAYS } from '../site/js/till.js';
@@ -31,7 +31,7 @@ export const EMAIL_PICTURES = {
  * (LETTERS, numbers.mjs), which Resend is told, and its button's address says (`?mail=`), so that how many are pressed can be counted (site/js/came.js).
  */
 function letter(baseUrl, { subject, before, picture = '', title, mark = '', number = '', lines = [], lead = false, button = null, after = [], why, who = false, stops = null, tag = null }) {
-  if (tag && tag !== 'signin') { const to = new URL(button.to); to.searchParams.set('mail', tag); button = { ...button, to: to.href }; }
+  if (button && tag && tag !== 'signin') { const to = new URL(button.to); to.searchParams.set('mail', tag); button = { ...button, to: to.href }; }
   const stop = stops && `${baseUrl}/stop#${stops}`, from = who && `${baseUrl}${WHO_AT}`;
   const p = (words, more = '') => `<p style="margin:0 0 14px;${FONT}font-size:18px;line-height:1.5;color:#141b2d;${more}">${words}</p>`;
   const html = `<!doctype html>
@@ -107,6 +107,12 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until, zone))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
       after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who, tag: 'money'
     }),
+    /** Closed, by somebody who paid: that it has ended, as they can look no more, and until when they may have it all back (`refund`), if they still may. */
+    closed: ({ refund = null, zone = null }) => letter(baseUrl, {
+      subject: 'Your account is closed', before: 'Nothing more will be taken.', picture: 'ended', title: 'Your account is closed.',
+      lines: ['Nothing more will be taken.', ...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Your reels still play at their own links.'],
+      after: ['This is the last email we send you.'], why: `You paid for Pixel Reel by the month.${seller ? ` Sold by ${seller.name}. Questions? ${seller.email}` : ''}`, who, tag: 'money'
+    }),
     /** What the site's owner asked to be told (owner.mjs): `title`, and a few `lines`. */
     owner: ({ title, lines, numbers = false }) => letter(baseUrl, { subject: title, before: lines[0] ?? '', title, lines, lead: numbers, button: numbers ? { words: 'All your numbers', to: `${baseUrl}/owner` } : { words: 'Your alerts', to: `${baseUrl}/owner#alerts` }, why: 'You are told this because Pixel Reel is yours. Choose what you are told on that page.' }),
     /** Ended, as the card never paid. */
@@ -127,14 +133,31 @@ export function stopsWho(secret, words) {
   return id && timingSafeEqual(Buffer.from(stopsOf(secret, id)), Buffer.from(words)) ? id : null;
 }
 
+/** The emails that must arrive, late if not at once, by what each is called in the log. */
+const SURELY = { paid: 'that a plan was paid', failed: 'that a plan was not paid for', stopped: 'that a plan was stopped', ended: 'that a plan was ended', owner: 'what the owner asked to be told' };
+
+/** Whether one that waited is still so of `account`: nobody is told to change a card that has paid since, nor that they have stopped once they have started again. A payment stays paid. */
+const STILL = {
+  paid: () => true, failed: ({ pay }) => pay?.state === 'late', stopped: ({ pay }) => !['on', 'late'].includes(pay?.state), ended: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state)
+};
+
+/** How long one waits before it is tried again, and how long it is kept: after two weeks it is news to nobody. */
+const AGAIN_MS = 10 * 60_000, KEEP_MS = 14 * 86_400_000;
+
 /**
  * Sends them, by `mail(message)`, each held to `budget` (MailBudget) by how much it matters. `accounts` says who wants which,
  * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). `owner` (Owner, owner.mjs), where there is one,
  * is told of a new account and of what became of a payment, as these are where each is known. Each of its own calls is over when the email has gone, or cannot, and none ever throws.
+ *
+ * One about money that cannot go, as the day's emails have gone or Resend would not take it, is kept in the database (waiting/<id>: { at, account,
+ * which, given, held }, and never an address) and sent as soon as it can be (look): on a busy day whoever paid, stopped or had a card refused was told nothing,
+ * then or later (24 Dec 2026). So is one to the owner about something that needs them (`account` null).
  */
 export class Post {
   constructor({ letters, accounts, mail, budget, secret, plan = () => null, owner = null, during = asItIs, now = () => Date.now(), log = () => {} }) {
     Object.assign(this, { letters, accounts, mail, budget, secret, plan, tells: owner, during, now, log });
+    this.next = 0;      // when what waits is looked at again
+    this.toldOf = '';   // the day the owner was last told that some wait
   }
 
   /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. Nobody waits for it, so the service stays awake until it has (`during`, keep-awake.mjs). */
@@ -205,9 +228,9 @@ export class Post {
     return this.#send(to, { ...this.letters.news({ ...given, stops: 'nobody' }), tag: null }, 'other', 'a trial of something new');
   }
 
-  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that. */
+  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that, and waits once all have. */
   owner(to, given, { now = false } = {}) {
-    return this.#send(to, this.letters.owner(given), now ? 'money' : 'other', 'what the owner asked to be told');
+    return now ? this.#surely({ to, which: 'owner', given }) : this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
   }
 
   /** Whoever pays had stopped, and started again (Till.keep): no email, as the page said so as they pressed. */
@@ -215,9 +238,62 @@ export class Post {
     this.tells?.kept(account);
   }
 
-  /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. */
+  /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. One that cannot go now goes later. */
   money(account, which, given) {
     this.tells?.paid(account, which, given);
-    return this.#send(account.email, this.letters[which]({ zone: account.pay?.zone, ...given }), 'money', `that a plan was ${which === 'failed' ? 'not paid for' : which}`);
+    return this.#surely({ to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, ...given } });
+  }
+
+  /** To somebody who paid, whose `account` is closed now: its address is in no list any more, so this is not kept to go later, and the page says the same (closedSays, site/js/till.js). */
+  closed(account, given) {
+    return this.#send(account.email, this.letters.closed({ zone: account.pay?.zone, ...given }), 'money', 'that a plan ended with its account');
+  }
+
+  /** Sends one of the emails that must arrive, or keeps it to go later. */
+  #surely(one) {
+    return this.during('an email being sent', this.#sent(one.to, this.letters[one.which](one.given), 'money', SURELY[one.which]).then((went) => went || this.#keep(one)));
+  }
+
+  async #keep({ account = null, which, given }) {
+    try {
+      const now = this.now();
+      await this.accounts.db.create(`waiting/${randomUUID()}`, { at: now, account, which, given, held: now + AGAIN_MS });
+      this.log(`post: ${SURELY[which]} waits, and goes as soon as it can`);
+      const day = new Date(now).toISOString().slice(0, 10);
+      if (account && this.toldOf !== day && !(await this.budget.room('money'))) {
+        this.toldOf = day;
+        this.tells?.trouble('Emails about money wait', 'All of today\'s emails have gone, so whoever pays, stops or has a card refused is told tomorrow. It is time for the bigger email plan.');
+      }
+    } catch (err) {
+      this.log(`post: ${SURELY[which]} could not be kept to go later: ${err.message}`);
+    }
+    return false;
+  }
+
+  /** Sends what waits, once it can go: asked with each request, as the service's clock may stop between them, and nearly always there is nothing. */
+  look() {
+    if (this.now() < this.next) return undefined;
+    this.next = this.now() + AGAIN_MS;
+    return this.during('an email that waited being sent', this.#late().catch((err) => this.log(`post: whether an email waits could not be read: ${err.message}`)));
+  }
+
+  /** Account `id`, or the one it has gone into since (stopMails, accounts.mjs), or null for one that is closed. */
+  async #payer(id) {
+    return await this.accounts.find(id) ?? this.accounts.find((await this.accounts.db.get(`accounts/${id}`))?.data.to);
+  }
+
+  async #late() {
+    const { db } = this.accounts, all = await db.having('waiting', 'at');
+    if (!all.length || !(await this.budget.room('money'))) return;
+    for (const { id } of all.sort((a, b) => a.data.at - b.data.at)) {
+      const doc = `waiting/${id}`, found = await db.get(doc), now = this.now();
+      // one copy of the service sends each: whichever marks it first
+      if (!found || found.data.held > now || !(await db.put(doc, { ...found.data, held: now + AGAIN_MS }, { version: found.version }))) continue;
+      const { at, account, which, given } = found.data, payer = account && await this.#payer(account), to = account ? payer?.email : this.tells?.to;
+      if (to && now - at < KEEP_MS && (!account || STILL[which](payer))) {
+        if (!(await this.#sent(to, this.letters[which](given), 'money', SURELY[which]))) return;   // and the rest wait too
+      }
+      await db.remove(doc);
+    }
   }
 }

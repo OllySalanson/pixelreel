@@ -94,6 +94,8 @@ describe('an account\'s own page', () => {
   it('signs out at one press and closes the account at two, says which was done, and what stays', async () => {
     for (const closing of [false, true]) await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}) }, async ({ $, document }) => {
       const door = doorWith(JO);
+      const shownFrom = [];
+      $('you-title').scrollIntoView = () => { shownFrom.push('you-title'); };
       startYou(door);
       await settle();
       if (closing) {
@@ -107,6 +109,7 @@ describe('an account\'s own page', () => {
       assert.deepEqual(door.asked.at(-1), ['leave', { closing }]);
       assert.equal($('you-out-says').textContent, 'Signed out.');
       assert.equal(document.activeElement, document.querySelector('.you-out [data-open="account"]'), 'the keyboard on the way back in');
+      assert.deepEqual(shownFrom, ['you-title'], 'and the page from its title, so that all of what was done is in sight on a small phone');
     });
   });
 
@@ -356,6 +359,7 @@ describe('the page of plans', () => {
       await choose(document, 'big').press();
       await settle();
       assert.deepEqual([$('till-sure').disabled, $('till-sure-card').textContent], [true, 'Today\'s sum did not come. Press Pay to ask for it again.']);
+      $('till-sure-card').textContent = 'La suma de hoy no llegó.';   // as a browser that translates the page has it
       came = { today: '£3.13', at: 1766, card: null };
       await $('till-go').press();
       await settle();
@@ -499,6 +503,8 @@ describe('the page of plans', () => {
       assert.deepEqual([$('till-pay').hidden, $('till-go').textContent], [false, 'Pay £4 a month']);
       assert.deepEqual(await at(none), [[], 'Paid plans are only in the United Kingdom and the United States for now.']);
       assert.deepEqual([$('till-pay').hidden, $('plans-pick').hidden], [true, false], 'nothing to pay for there');
+      $('plans-says').children[0].textContent = 'Los planes de pago solo están en el Reino Unido por ahora.';   // as a browser that translates the page has it
+      assert.equal((await at(home))[1], '');
     });
   });
 

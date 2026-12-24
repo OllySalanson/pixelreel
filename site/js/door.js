@@ -793,7 +793,7 @@ export function startDoor() {
       // no room for it today: the company's button is there to press, with nothing under it that cannot work
       const instead = sent.answer.instead && $(`account-${sent.answer.instead}`);
       if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
-      // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
+      // sent a moment ago (sent: "Sent already. Wait a minute."), or as many as may be, the last still good: its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
         addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
         questioned = sent.answer.meant ? address.value : null;
@@ -861,7 +861,8 @@ export function startDoor() {
     const gone = done?.status === 401 && done.answer.signedIn === false;
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     const left = letGo(reels, { closing: closing && !gone });
-    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
+    const ended = closing && !gone && done.answer.ended, closed = ended && await import('./till.js').then(({ closedSays }) => closedSays(ended), () => null);
+    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step
