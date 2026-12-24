@@ -54,13 +54,13 @@ function paintEnd(px, x, end, top, title) {
 
 /**
  * Draws it onto pixel kit `px`, `t` seconds after the last of `n` scenes, each drawn by `picture(i, x, y, w, h)` (filmOf), with the reel's own
- * `title`. Reelie stands on row `foot`, a gold line where there is a `stage` (else he is on the plain dark a video ends on), and ends with his left side at `home.x` and his feet on `home.foot`.
+ * `title`. Reelie stands on row `foot`, a gold line where there is a `stage` (else he is on whatever is drawn already, as a video's own night is), and ends with his left side at `home.x` and his feet on `home.foot`.
  */
 export function paintWindUp(px, { t, n, picture, title = '', foot = 128, stage = true, home = { x: 133, foot } }) {
   const back = smooth(t / BACK_S), run = Math.max(0, t - BACK_S), away = gone(run, n), done = run - RUN_S - READ_S - IN_S, going = smooth(done / HOME_S);
   const top = foot - UP - TALL / 2, y = top + (TALL - PIC.h) / 2, near = px.lerp(W / PIC.w, 1, back);
-  // the night the bow is taken in, or the plain dark a video's name is on
-  if (stage) { px.sky(DARK, '#24476b'); px.stars(3); px.rect(DARK, 0, foot, W, H - foot); px.rect(GOLD, 0, foot, W, 2); } else px.rect(DARK, 0, 0, W, H);
+  // the night the bow is taken in; a video has drawn its own
+  if (stage) { px.sky(DARK, '#24476b'); px.stars(3); px.rect(DARK, 0, foot, W, H - foot); px.rect(GOLD, 0, foot, W, 2); }
   // the last picture fills the whole of this one, and is then further and further off
   px.view(back < 1 ? { k: near, x: -FIRST * (W / PIC.w) * (1 - back), y: -y * (W / PIC.w) * (1 - back) } : { k: 1, x: 0, y: 0 }, () => {
     const white = FIRST + n * EVERY - away, end = white + END;

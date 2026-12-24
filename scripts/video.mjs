@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { COLOURS, drawEnding, drawName, frameLayout, NAMED_BY, PICTURE_FONT } from '../site/js/ending.js';
+import { COLOURS, drawEnding, drawName, drawNight, frameLayout, NAMED_BY, PICTURE_FONT } from '../site/js/ending.js';
 import { sad } from '../site/js/gentle.js';
 import { filmOf, paintWindUp, WINDUP_S } from '../site/js/windup.js';
 import { createKit, H, W } from '../src/kit.js';
@@ -187,8 +187,8 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
       if (n % (fps * 2) === 0) progress(n / frames);
       const at = (n * 1000) / fps;
       if (winds && at >= line.total && at < line.total + winds) {
+        drawNight(g, px, layout, scale);
         g.setTransform(scale, 0, 0, scale, 0, 0);
-        g.imageSmoothingEnabled = false;
         paintWindUp(px, { t: (at - line.total) / 1000, ...film });
         drawCaption(g, layout, reel.scenes, reel.scenes.length - 1, Infinity);
         await write(canvas.data());
