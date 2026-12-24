@@ -1230,7 +1230,7 @@ export function postersHtml({ links = false, except = null } = {}) {
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>
-          <span class="poster-meta"><span class="poster-kind">${kind}</span><span class="poster-length" data-length="${name}">About a minute</span></span>
+          <span class="poster-meta"><span class="poster-kind">${kind}</span> <span class="poster-length" data-length="${name}">About a minute</span></span>
         ${links ? '</a>' : '</button>'}
       </li>`;
   }).join('\n');
