@@ -447,6 +447,13 @@ describe('a reel and the bank', () => {
       assert.deepEqual(fill(asked('A question', 'The Egyptians told the time by water, with a water clock.', stage([{ id: 'a', is: 'clock', spot: 'left', label: 'Time' }])), real).narrowed, ['clock as water-clock']);
     });
 
+    it('leaves a plain car labelled "Electric car" plain, as the bank\'s own electric car is always plugged in, and gives any other its kind', () => {
+      // 24 Dec 2026: Claude drew a plain car for a trip on the motorway, and it drove off with a charging post, put there by its label
+      const cars = [['car', 'Electric car'], ['car', 'Police car']].map(([is, label], i) => ({ id: `c${i}`, is, spot: i ? 'right' : 'left', label }));
+      const driving = asked('Why an electric car goes less far on the motorway', 'An electric car pushes more air out of its way at speed.', stage(cars), stage([{ id: 'c', is: 'electric-car', spot: 'left', label: 'Plugged in' }]));
+      assert.deepEqual(shown(fill(driving, real).raw), [['car', 'police-car'], ['electric-car']], 'and one the writer asked for by its name is plugged in still');
+    });
+
     it('leaves a general picture alone where the reel names no one kind of it, or a word that is no thing of its own', () => {
       const ball = [{ id: 'b', is: 'ball', spot: 'middle', label: 'Ball' }];
       for (const [title, say] of [

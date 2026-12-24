@@ -147,6 +147,16 @@ const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|
 const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
 const NOT_DONE = new RegExp(`^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
+/**
+ * When each of picture `p`'s `n` items arrives, in seconds into the scene: at its own of `times`, as the narrator names it
+ * (service/pacing.mjs), or one `every` so often. And which of them is the newest at `t`, lit until the next, or for a second and a beat.
+ */
+function arrivals(p, n, t, usual) {
+  const every = p.every ?? usual, start = p.start ?? 0.6, at = p.times ?? Array.from({ length: n }, (_, i) => start + i * every);
+  const latest = at.findLastIndex((from) => t >= from);
+  return { at, lit: latest >= 0 && t < at[latest] + every + 1 ? latest : -1 };
+}
+
 function list(t, px, p) {
   const { W, H } = px;
   dotted(px);
@@ -155,10 +165,9 @@ function list(t, px, p) {
   const n = p.items.length, rowH = Math.min(30, Math.floor(room / n));
   const size = Math.max(10, Math.min(20, rowH - 8) & ~1);
   const first = top + Math.floor((room - rowH * n) / 2);   // the list sits in the middle of the space left
-  const every = p.every ?? 1.4, start = p.start ?? 0.6;
-  const latest = Math.floor((t - start) / every);
+  const { at: times, lit } = arrivals(p, n, t, 1.4);
   p.items.forEach((item, i) => {
-    const at = start + i * every;
+    const at = times[i];
     if (t < at) return;
     const x = 26 + Math.round(px.tween(t, at, 0.35, -70, 0, 'out'));
     const y = first + i * rowH + Math.floor((rowH - 13) / 2);
@@ -171,7 +180,7 @@ function list(t, px, p) {
     }
     const s = fit(px, item, size, W - 56), lines = inLines(px, item, s, W - 56), most = Math.max(1, Math.floor(rowH / s));
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never into the row under it
-    lines.forEach((line, n) => px.text(line, x + 20, y + 7 - Math.round(s * 0.55 + ((lines.length - 1) * s) / 2) + n * s, s, i === latest && t < at + every + 1 ? GOLD : CREAM, 'left', INK));
+    lines.forEach((line, n) => px.text(line, x + 20, y + 7 - Math.round(s * 0.55 + ((lines.length - 1) * s) / 2) + n * s, s, i === lit ? GOLD : CREAM, 'left', INK));
   });
 }
 
@@ -397,10 +406,9 @@ function iconRow(t, px, p, arrows) {
   const labelSize = memo(p, 'labelSize', () => Math.min(16, ...p.items.map((it) => (it.label ? fit(px, it.label, 16, slot - 10) : 16))));
   const labels = memo(p, 'labels', () => p.items.map((it) => (it.label ? inLines(px, it.label, labelSize, slot - 10) : [])));
   const y0 = top + Math.round((H - top - 6 - size - (labelled ? 8 + labelSize * Math.max(...labels.map((lines) => lines.length)) : 0)) / 2);
-  const every = p.every ?? 1.4, start = p.start ?? 0.6;
-  const latest = Math.floor((t - start) / every);
+  const { at: times, lit } = arrivals(p, p.items.length, t, 1.4);
   p.items.forEach((item, i) => {
-    const at = start + i * every, cx = Math.round(slot * (i + 0.5));
+    const at = times[i], cx = Math.round(slot * (i + 0.5));
     if (arrows && i > 0 && t >= at - 0.4) {
       const from = Math.round(cx - slot + size / 2 + 5), to = Math.round(cx - size / 2 - 5);
       const len = Math.round((to - from) * px.clamp((t - at + 0.4) / 0.3, 0, 1));
@@ -409,7 +417,7 @@ function iconRow(t, px, p, arrows) {
     if (t < at) return;
     const drop = Math.round(px.tween(t, at, 0.6, -size - y0, 0, 'bounce'));
     px.sprite(ICONS[item.icon], cx - size / 2, y0 + drop + (t > at + 0.6 ? px.bob(t + i, 2, 1) : 0), sc, false, personLook(item, i));
-    labels[i].forEach((line, n) => px.text(line, cx, y0 + size + 8 + n * labelSize, labelSize, i === latest && t < at + every + 1 ? GOLD : CREAM, 'center', INK));
+    labels[i].forEach((line, n) => px.text(line, cx, y0 + size + 8 + n * labelSize, labelSize, i === lit ? GOLD : CREAM, 'center', INK));
   });
 }
 
@@ -422,10 +430,10 @@ function compare(t, px, p) {
   dotted(px);
   const top = p.heading ? 34 : 12;
   if (p.heading) px.sign(p.heading, W / 2, 9, fit(px, p.heading, 16, W - 40), GOLD);
-  const w = 128, h = H - top - 10, every = p.every ?? 2, start = p.start ?? 0.6;
+  const w = 128, h = H - top - 10, { at: times } = arrivals(p, 2, t, 2);
   const labelSize = memo(p, 'labelSize', () => Math.min(fit(px, p.bad.label, 16, w - 12), fit(px, p.good.label, 16, w - 12)));
   [[p.bad, 'cross', '#d63a3a', 0], [p.good, 'tick', '#3fa34d', 1]].forEach(([side, mark, colour, i]) => {
-    const at = start + i * every;
+    const at = times[i];
     if (t < at) return;
     const x = i ? W - 22 - w : 22, y = top + Math.round(px.tween(t, at, 0.5, H, 0, 'back'));
     px.rect('#0b1220', x + 3, y + 3, w, h);
@@ -439,6 +447,12 @@ function compare(t, px, p) {
     px.sprite(ICONS[side.icon], x + w / 2 - size / 2, iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i));
     lines.forEach((line, n) => px.text(line, x + w / 2, y + h - labelSize * (lines.length - n) - 8, labelSize, INK, 'center'));
   });
+}
+
+/** What is wrong with the moments given to a picture's items: one for each. */
+function timesShape(p) {
+  const n = (p.items ?? p.rows ?? [p.bad, p.good]).length;
+  return p.times && p.times.length !== n ? [`picture.times has ${p.times.length} moments for ${n} things: give one for each`] : [];
 }
 
 /** The most rows and columns a table picture can have, the fewest columns, and the most letters in a cell and across a row. */
@@ -468,12 +482,12 @@ function table(t, px, p) {
   });
   const { rowH, size, colW, width } = lay, height = rowH * lines.length;
   const x0 = Math.round((W - width) / 2), y0 = top + Math.floor((room - height) / 2);
-  const every = p.every ?? 1.4, start = p.start ?? 0.6, latest = Math.floor((t - start) / every);
+  const { at: times, lit: newest } = arrivals(p, p.rows.length, t, 1.4);
   px.rect(NIGHT, x0 + 2, y0 + 2, width + 2, height + 2);
   px.window(x0 - 1, y0 - 1, width + 2, height + 2, LIGHT);
   lines.forEach((line, r) => {
-    const y = y0 + r * rowH, i = r - head, at = start + i * every;
-    const heading = r < head, here = heading || t >= at, lit = !heading && i === latest && t < at + every + 1;
+    const y = y0 + r * rowH, i = r - head, at = times[i];
+    const heading = r < head, here = heading || t >= at, lit = !heading && i === newest;
     px.rect(heading ? BLUE : lit ? GOLD : i % 2 ? '#f1e7cb' : LIGHT, x0, y, width, rowH);
     if (r) px.rect(heading || r === head ? INK : '#cfc3a0', x0, y, width, 1);
     if (!here) return;
@@ -492,6 +506,7 @@ function table(t, px, p) {
 
 /** What is wrong with a table's rows and columns, beyond their being lists of text. */
 function tableShape(p) {
+  if (timesShape(p).length) return timesShape(p);
   const cols = p.rows[0].length;
   if (p.rows.some((row) => row.length !== cols)) return ['picture.rows must all have the same number of cells'];
   if (p.columns && p.columns.length !== cols) return [`picture.columns has ${p.columns.length} headings for rows of ${cols} cells: give one for each column`];
@@ -675,16 +690,16 @@ function stageCheck(p, drawn) {
  */
 export const PICTURES = {
   title: { fields: { text: 'text', sub: 'text?', scene: 'whole?' }, draw: title },
-  list: { fields: { items: 'list', heading: 'text?', numbered: 'flag?', every: 'number?', start: 'number?' }, draw: list },
+  list: { fields: { items: 'list', heading: 'text?', numbered: 'flag?', every: 'number?', start: 'number?', times: 'times?' }, draw: list, check: timesShape },
   terminal: { fields: { lines: 'list', title: 'text?' }, draw: terminal },
   code: { fields: { lines: 'list', title: 'text?' }, draw: code },
   chat: { fields: { messages: 'messages', title: 'text?', every: 'number?', start: 'number?' }, draw: chat },
   big: { fields: { text: 'text', sub: 'text?' }, draw: big },
   image: { fields: { name: 'image' }, draw: image },
-  icons: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?' }, draw: icons },
-  flow: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?' }, draw: flow },
-  compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?' }, draw: compare },
-  table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?' }, draw: table, check: tableShape },
+  icons: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: icons, check: timesShape },
+  flow: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: flow, check: timesShape },
+  compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: compare, check: timesShape },
+  table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: table, check: tableShape },
   ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', between: 'text?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
   waves: { fields: { waves: 'waves?', taps: 'flag?', bars: 'flag?', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
@@ -724,6 +739,7 @@ const KINDS = {
   list: [(v) => Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === 'string'), 'must be a list of text, for example ["One", "Two"]'],
   messages: [(v) => Array.isArray(v) && v.length > 0 && v.every((m) => m && isText(m.from) && isText(m.text)), 'must be a list of { from: "Name", text: "Hello" }'],
   number: [(v) => typeof v === 'number' && Number.isFinite(v) && v >= 0, 'must be a number of seconds'],
+  times: [(v) => Array.isArray(v) && v.length > 0 && v.every((s, i) => typeof s === 'number' && Number.isFinite(s) && s >= (v[i - 1] ?? 0)), 'must be a list of seconds, none before the one it follows, such as [0.6, 2.1]'],
   flag: [(v) => typeof v === 'boolean', 'must be true or false'],
   items: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every((it) => isIconItem(it, false)),
     `must be a list of 1 to 4 { icon, label }, such as [{ "icon": "house", "label": "Home" }], with ${iconHelp}`],

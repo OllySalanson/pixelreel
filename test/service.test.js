@@ -70,7 +70,7 @@ const thriftyRecord = (recorded = []) => async (dir) => {
  * them over: the recording is in the folder, then onLine is told of it. `hold()` in the
  * returned pair resolves when it is waiting; `letGo()` lets it record the next line (or finish).
  */
-function steppedRecord(seconds = 6) {
+function steppedRecord(seconds = 6, saidIn = () => null) {
   const held = [];
   let arrived = () => {};
   const hold = () => new Promise((ok) => { held.push(ok); arrived(); });
@@ -84,7 +84,7 @@ function steppedRecord(seconds = 6) {
     const clips = [];
     for (const [i, scene] of reel.scenes.entries()) {
       await hold();
-      const clip = { text: scene.say ?? scene.caption, file: `${createHash('sha256').update(scene.say ?? scene.caption).digest('hex').slice(0, 16)}.mp3`, seconds };
+      const clip = { text: scene.say ?? scene.caption, file: `${createHash('sha256').update(scene.say ?? scene.caption).digest('hex').slice(0, 16)}.mp3`, seconds, ...(saidIn(scene.say) ? { said: saidIn(scene.say) } : {}) };
       writeFileSync(join(dir, 'audio', clip.file), `said: ${clip.text}`);
       clips.push(clip);
       onLine(i + 1, reel.scenes.length, clip);
@@ -474,6 +474,20 @@ describe('the reels service', () => {
     for (let line = 2; line <= 4; line++) await letGo();
     await reels.idle();
     assert.equal(new Reels({ store, record, video: fakeVideo }).firstLineIn({ state: 'recording', since: clock }), null, 'with none gone before, none is said');
+  });
+
+  it('times each picture by when its words are said, where the voice says so, from the first line played', async () => {
+    const say = 'Warm the pot, then the cups, and milk.', said = [0, 0.3, 0.5, 2.9, 3.2, 3.4, 5.1, 5.3];   // "cups" at 3.4: they linger over the pot
+    const { record, letGo } = steppedRecord(8, (line) => (line === say ? said : null)), reels = new Reels({ store: freshStore(), record, video: fakeVideo });
+    const { id } = await reels.create({ ...tea, scenes: [{ title: 'Pot', caption: 'Warm it.', say, picture: { type: 'list', items: ['The pot', 'The cups', 'The milk'] } }, tea.scenes[1]] });
+    await letGo();
+    while ((await reels.status(id)).recorded !== 1) await new Promise((ok) => setImmediate(ok));
+    const times = ({ picture: p }) => p.items.map((_, i) => p.times?.[i] ?? p.start + i * p.every), wanted = [0.3, 3.2, 5.1];
+    const near = (scene, when) => times(scene).forEach((t, i) => assert.ok(Math.abs(t - wanted[i]) < 0.11, `${when}: ${times(scene)}`));
+    near((await reels.early(id)).reel.scenes[0], 'while the rest is read');
+    await letGo(); await letGo();
+    await reels.idle();
+    near((await reels.reel(id)).scenes[0], 'once it is ready');
   });
 
   it('has each line ready to play as soon as it is recorded, and says when a player may start', async () => {
