@@ -23,7 +23,8 @@ describe('the two answers on Add to Claude', () => {
     const words = [OPENS, ...GOES_ON, ...ENDS].join(' ').split(/\s+/).filter((word) => /\w/.test(word)).length;
     assert.ok(Math.abs(words / 238 - LONG_MINUTES) < 0.5, `${words} words in ${LONG_MINUTES} minutes`);
     assert.ok(LONG_MINUTES * 60 > ASKED.seconds * 4, 'or there is no joke');
-    assert.ok(main.includes(`Claude <span>${LONG_MINUTES} minutes to read</span>`) && main.includes(`And so on, for ${LONG_MINUTES} minutes.`));
+    assert.ok(main.includes(`Claude without Pixel Reel <span>${LONG_MINUTES} minutes to read</span>`) && main.includes(`And so on, for ${LONG_MINUTES} minutes.`));
+    assert.match(wordsOf(main), new RegExp(`${ASKED.seconds} seconds to watch\\. Not ${LONG_MINUTES} minutes to read\\.`));
   });
 
   it('marks the long one where a reader has got to when the cartoon ends: once, and well before its end', () => {
@@ -66,8 +67,10 @@ describe('the presses on Add to Claude', () => {
     assert.match(top, /<div class="add-phone" data-on-phone hidden>\s*<p>You add it on a computer, once\. Then it works in the Claude app on your phone too\.<\/p>\s*<button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude"/);
   });
 
-  it('has only a picture of the key that opens Claude on a phone, where pressing it would open it with nothing to press', () => {
-    assert.match(main, /rel="noopener" data-not-phone>Open Claude<\/a><b class="cue-key" aria-hidden="true" data-on-phone hidden>Open Claude<\/b>/);
+  it('keeps the presses for the computer they are pressed on, and offers a phone a reel with no computer at all', () => {
+    assert.match(main, /<section class="section section-tint add-how" aria-labelledby="presses-title" data-not-phone>/);
+    assert.doesNotMatch(page, /No computer\?/);
+    assert.match(here, /id="claude-sent" role="status"><\/p>\s*<p class="add-none">No computer\? <a href="\/#make">Make a reel right here<\/a>\.<\/p>/);
   });
 
   it('tells whoever has never used Claude that they need not, where a reel can be made on the site', () => {

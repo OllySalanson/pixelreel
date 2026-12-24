@@ -27,7 +27,11 @@
 
 /* and the short one: the cartoon beside what was asked for, or under it where there is no room */
 .shorter { display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; align-items: flex-start; gap: 0.75rem 1.25rem; margin-top: 1.75rem; }
-.shorter .chat-you { flex: none; margin: 0; font-size: 1.25rem; }
+.shorter-ask { flex: none; }
+.shorter .chat-you { width: fit-content; margin: 0; font-size: 1.25rem; }
+/* why the one and not the other, pointing at the one */
+.shorter .shorter-time { position: relative; max-width: 14rem; margin: 1.4rem 0 0; padding-left: 1.6rem; font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
+.shorter-time::before { content: ''; position: absolute; left: 0; top: 0.3rem; width: 1.05rem; height: 1.3rem; background: var(--ink); clip-path: polygon(100% 0, 75% 0, 75% 14%, 50% 14%, 50% 29%, 25% 29%, 25% 43%, 0 43%, 0 57%, 25% 57%, 25% 71%, 50% 71%, 50% 86%, 75% 86%, 75% 100%, 100% 100%); }
 .shorter-reel { flex: 1 1 19rem; min-width: 0; max-width: 25rem; }
 .shorter .poster { --cast: transparent; --foot: 0.8rem; }
 
@@ -66,6 +70,7 @@
   .long .long-opens { max-width: 40rem; margin-bottom: 0; mask-image: linear-gradient(#000 25%, #0003); }
   .long .long-more { display: block; margin: 0.35rem 0 0; font-weight: 700; }
   .shorter { flex-flow: column; align-items: flex-end; margin-top: 0.9rem; }
+  .shorter .shorter-time { display: none; }
   .shorter-reel { align-self: flex-start; flex: none; width: 100%; max-width: 34rem; }
 }
 @media (max-width: 860px) {
@@ -74,8 +79,8 @@
   .chatty h1 { font-size: clamp(1.75rem, 9.6vw, 3rem); }
   /* its words go under it where the longest of them has no room beside it: no word is cut in two, however big the letters */
   .cue > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-  .cue > li:first-child:has(> [data-on-phone][hidden]) { display: block; }
-  .cue > li:first-child:has(> [data-on-phone][hidden]) p { margin-top: 0.75rem; }
+  .cue > li:first-child { display: block; }
+  .cue > li:first-child p { margin-top: 0.75rem; }
   .cue p { flex: 1 1 9rem; min-width: min-content; margin-top: 0; }
   .cue-key { flex: none; min-width: 9.5rem; text-align: center; padding-inline: 0.5rem; }
 }

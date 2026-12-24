@@ -76,7 +76,7 @@ export function longHtml(safe) {
     return `${mark}<p${kind}>${safe(said)}</p>`;
   };
   return `
-      <p class="long-top"><span class="sr-only">A chat with </span>Claude <span>${LONG_MINUTES} minutes to read</span></p>
+      <p class="long-top">Claude without Pixel Reel <span>${LONG_MINUTES} minutes to read</span></p>
       <p class="chat-you"><span class="sr-only">You ask: </span>${safe(ASKED.ask)}</p>
       <p class="long-opens"><span class="sr-only">Claude says: </span>${safe(OPENS)}</p>
       <div class="long-on" aria-hidden="true">${GOES_ON.map(line).join('')}</div>

@@ -17,21 +17,26 @@ module: /site/js/chat.js
         <p>You add it on a computer, once. Then it works in the Claude app on your phone too.</p>
         <button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button>
         <p class="said" id="claude-sent" role="status"></p>
+        {{nocomputer}}
       </div>
     </div>
     <div class="long">{{long}}</div>
     <div class="shorter">
-      <p class="chat-you"><span class="sr-only">You say: </span><span class="whole">Shorter.</span> <span class="whole">Make it a pixel reel.</span></p>
+      <div class="shorter-ask">
+        <p class="chat-you"><span class="sr-only">You say: </span><span class="whole">Shorter.</span> <span class="whole">Make it a pixel reel.</span></p>
+        <p class="shorter-time">{{watched}} to watch. <span class="whole">Not {{longread}} to read.</span></p>
+      </div>
       <div class="shorter-reel">{{shown}}</div>
     </div>
   </div>
 </section>
 
-<section class="section section-tint add-how" aria-labelledby="presses-title">
+<!-- the presses are a computer's, and so is the page they are read on: a phone sends itself there -->
+<section class="section section-tint add-how" aria-labelledby="presses-title" data-not-phone>
   <div class="wrap">
-    <h2 id="presses-title">What you press<span data-on-phone hidden> on the computer</span></h2>
+    <h2 id="presses-title">What you press</h2>
     <ol class="cue">
-      <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener" data-not-phone>Open Claude</a><b class="cue-key" aria-hidden="true" data-on-phone hidden>Open Claude</b><p>It opens in a new tab, with Pixel Reel filled in.</p></li>
+      <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Open Claude</a><p>It opens in a new tab, with Pixel Reel filled in.</p></li>
       <li><b class="cue-key" aria-hidden="true">Continue</b><p>Press <strong>Continue</strong>.</p></li>
       <li><b class="cue-key" aria-hidden="true">Add</b><p>Press <strong>Add</strong>. You only do this once.</p></li>
     </ol>
