@@ -40,7 +40,8 @@ export function startWall(wall) {
   wall.addEventListener('pointerleave', stop);
   wall.addEventListener('focusin', (e) => { const one = oneOf(e); if (one?.matches(':focus-visible')) play(one); });
   wall.addEventListener('focusout', stop);
-  wall.addEventListener('click', (e) => { const one = oneOf(e); if (one) keepWords(tabStorage(), WALL_ASKED, [one.dataset.asked, one.dataset.still]); });
+  // opened in a tab or a window of its own (Ctrl, Cmd, Shift), it is not asked for here: kept, it went into the box by itself the next time this tab came home (24 Dec 2026)
+  wall.addEventListener('click', (e) => { const one = e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ? null : oneOf(e); if (one) keepWords(tabStorage(), WALL_ASKED, [one.dataset.asked, one.dataset.still]); });
 
   // Nobody can point on a phone, and nobody knows to on a laptop. So each big one plays by itself, once, as it first comes to the middle of the screen: one
   // at a time, the popcorn as the page opens. Never where movement or data is to be kept down
