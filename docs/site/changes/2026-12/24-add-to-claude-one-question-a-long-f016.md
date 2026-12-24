@@ -10,6 +10,8 @@
   The gold key there opened Claude on the phone, where it cannot be added, and the page only said so three screens down: four made-up readers of four
   on a phone met it. The computer's presses are on the computer's page alone, so on a phone it is 4.2 screens long. It was 5.6.
 - **Somebody who listens hears only how the long answer opens.** The rest is hidden from a screen reader, and from Read this page to me.
+- **In a test of our own, not a survey of visitors, eight new made-up readers saw this page and the one before, and were not told which was which.** All eight
+  chose this one. How likely they were to show it to somebody went from 2.4 to 5.8 out of 10.
 - The chat with its four questions has gone, and so has the script that asked them.
 
 | Add to Claude on a laptop and a phone, before on top and now under it |
