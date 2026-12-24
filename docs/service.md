@@ -776,8 +776,8 @@ new one: simpler words and smaller ideas, or about half as long. It is a new ree
 page of its own, and the first stays as it is. The service names it for what it is, from the
 first's title, whatever Claude calls it ("Why leap years? Simpler", "Tea: Shorter", "Tea:
 Simpler and shorter"; `againTitle` in `service/try.mjs`), so the two are told apart in Your
-reels, and its page leads back to the first as a next reel's does (`play.json`'s `follows`,
-from its status's `again`, which is never part of a chain of notes). It
+reels, and its page leads whoever asked for it back to the first, as a next reel's does (`play.json`'s
+`follows`, from its status's `again`, which is never part of a chain of notes). It
 counts as one of the visitor's reels for the hour, and costs about as much as a reel from a
 few words.
 
@@ -1368,7 +1368,7 @@ visitor nothing. The reel's page says that alone, with "Your words are kept for 
 once what the reel was asked with is back in the home page's box (`failedSays`, `KEPT_SAYS` in
 `site/js/notes.js`), and its button is **Watch this one instead**, with the question of the reel
 kept ready nearest to what was asked under it: the one sharing the most of its key words
-(`Saved.nearest` in `service/saved.mjs`, Claude not asked; `instead` in `play.json`). A press
+(`Saved.nearest` in `service/saved.mjs`, Claude not asked; `instead` in `play.json`, for whoever asked for it alone). A press
 gives the visitor a reel of their own from it, as a thing to try does, which plays at once
 (`playInstead` in `site/js/watch.js`). Where none shares a key word, nothing is offered in its
 place: a reel about cats offered for a school letter was marked a poor next step (flow round
@@ -1777,6 +1777,25 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   given each reel's title and what is said in each scene, oldest first, with the notes each
   was made from, then the new notes to answer (`nextAsk` in `service/writer.mjs`). It
   carries on in the language and the voice of the reel it follows.
+- **What somebody typed is theirs.** A reel's link lets anybody watch it. What was typed to make it,
+  and which reel it was made from, are told only to an ask that brings the key its maker was given
+  (`x-reel-key`, as Delete and a changed line do; `Reels.owns`). The page of whoever made it sends
+  it with everything it asks of that reel (`keyHeaders` in `site/js/mine.js`). So, without the right key:
+  - **The next reel** is written from the reel's title and scenes, as anybody has watched them,
+    with none of the notes and no reel before it. Whoever asked still gets their reel. The walk
+    back also stops at the first reel whose asker did not hold the key of the one it follows
+    (`sameMaker` in its status, kept by `Reels.begin`), so nobody gets a maker's words by making a
+    reel of their own from hers and asking after that with their own good key. A reel from before
+    24 December 2026 has no such mark, and counts as somebody else's.
+  - **`play.json`** has no `follows`, no `instead` (chosen by what was typed), no `cannot`, no
+    pictures chosen for the question before there is a scene, and for a reel that was not made,
+    not the writer's own words of why (`whyNot` in `service/reels.mjs`), which may say it again.
+  - **`next.json`** goes by what the reel shows (`service/next.mjs`), and **`get_reel`** says
+    only the fields it names (`TOLD` in `service/mcp.mjs`), never the whole status.
+
+  Before that day anybody with a link could ask for the next reel and be told, in a reel, what its
+  maker had typed, and somebody sent a second reel was led on to the first by its own page. **A new
+  answer that says anything worked out from `notes.json`, or names another reel, goes behind the key too.**
 - **A file with the notes.** The request may carry one PDF, Word document or picture with the notes:
   `{ notes, file: { data } }` for a first reel, `{ next, notes, file: { data } }` for the
   next, `data` being the file's bytes in base64. What it is is told from how its bytes
@@ -1789,8 +1808,8 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   nothing a document says can send Claude off to fetch one. The page sends a file by `sendWatched`
   (`site/js/notes.js`), so the box says how much has gone ("Sending your PDF: 40%"), as a scanned letter takes minutes
   on a phone's signal, and the file's X stops it (18 Dec 2026).
-- **Back to the one before.** `play.json` gives `follows` (`id`, `title`, `watch`) while the
-  earlier reel is there, and the page shows "< Before this: <title>" over the player.
+- **Back to the one before.** `play.json` gives whoever made it `follows` (`id`, `title`, `watch`) while
+  the earlier reel is there, and their page shows "< Before this: <title>" over the player.
 - **What it costs.** Measured on 25 November 2026 with `claude-sonnet-5-5`: the next reel
   after the site's blue sky reel, from four notes, took 4,334 tokens in and 979 out, about
   2 cents, and answered every note in order. What one reel can cost is bounded: only the
@@ -1996,8 +2015,9 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
   `TRY_MORE` only, and only those kept ready for the visitor's place (`Saved.offered`). The page
   asks for it once the reel plays, so a link opens as fast as it did, and shows the first of each
   this device has had no reel of (`nextOf`, `startNext` in `site/js/watch.js`).
-- **The subject is told from the reel's own words**, with no call to Claude: its question and
-  its name, then its captions and what it is filed under. Each thing to try is under one
+- **The subject is told from the reel's own words**, with no call to Claude: its name,
+  then its captions and what it is filed under. What was typed for it is its maker's, and chooses nothing,
+  unless it is one of the site's own questions, word for word. Each thing to try is under one
   subject in `SUBJECTS`; one added to the lists goes there too (`test/next.test.js`). Where it
   cannot tell, both are on other subjects, and different ones.
 - **None after a reel about loss, illness, the law or somebody's papers**, or one in another
@@ -2670,7 +2690,7 @@ their reels are there, and then what a free account gets (`then`, `Door.allowanc
 until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me to Big:
-£6.13 today, then £8 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
+£3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
 opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is
 left of the old month is worked out once (`leftOf`, to the second, as Stripe does it) and taken off as a line of its own, as Stripe will not hold
 its own sum still where a new month begins. With no sum there is no tick, and Pay asks for it again; where Stripe does not say the card, the step says

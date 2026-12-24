@@ -536,6 +536,29 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    after the player, which the player moves here. It is as tall as the picture, or as its
    own words need with large letters. */
 .reel-end { position: absolute; inset: 0 0 auto; z-index: 2; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 0.25rem; padding: 0.75rem 1rem; text-align: center; background: rgb(11, 18, 32); }
+/* over a picture of its own (show.after: bow.js), which shows through it: the words over the sky and the buttons over the dark
+   stage under everybody's feet, 52 of the picture's 180 lines. Taller than the picture, or with more to offer, it is plain again */
+.reel.has-after:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { background: none; align-content: start; }
+/* as large as the picture and in its middle, where the screen round it is larger, its second row the stage under their feet */
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { inset: 0; margin-block: auto; min-height: 0; height: min(100%, 56.25cqw); grid-template-rows: minmax(0, 1fr) 28.9%; gap: 0; padding: 0; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do { grid-row: 2; align-self: center; gap: 0.4rem 0.75rem; padding: 0 1rem 2px; }
+.reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { position: relative; margin-block: 0; min-height: 2.75rem; padding-block: 0.3rem; }
+/* on a phone the stage is not as tall as a button with room round it: a slimmer one, still 44 pixels to a finger. As tall as the
+   stage, Make another looked "plonked on the edge" (six of eight fresh readers, 24 December 2026) */
+@container (max-width: 24rem) {
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do { padding-inline: 0; }
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 2.1rem; padding: 0.1rem 0.9rem; font-size: 1rem; }
+  .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn::after { content: ''; position: absolute; inset: -0.5rem -0.25rem -0.4rem; }
+}
+@container (max-width: 19rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.7rem; font-size: 0.9375rem; } }
+/* and clear of the key out of a full screen, on the narrowest */
+@container (max-width: 21rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do { translate: -0.6rem; } .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.6rem; font-size: 0.9375rem; } }
+/* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
+.watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
+.end-over-says { display: none; }
+.reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
 /* taller than the picture, it lies over the words and the buttons under it: those go, rather
    than be cut through by its edge, and it stands over the button that fills the screen, except
    on a full screen, where that button is the way back */
@@ -2061,6 +2084,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 #plans-pick > .account-says:empty { display: none; }
 #plans-pick .account-buttons:has(> :not([hidden])) { margin-top: 1.25rem; }
 #plans-says { font-size: 1.125rem; }
+.plans-what { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
 .plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; min-height: 6.25rem; padding: 0.75rem 0; }
 .plan b { font-size: 2.75rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
 .plan p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.3; }
@@ -2078,7 +2102,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plans-facts a { color: inherit; }
 @media (width >= 75rem) {
   #plans-pick { grid-template-columns: minmax(0, 1fr) auto; }
-  #plans-pick > :is(.account-says, .plans-facts) { grid-column: 1 / -1; }
+  #plans-pick > :is(.account-says, .plans-what, .plans-facts) { grid-column: 1 / -1; }
 }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
@@ -2101,7 +2125,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .you-list p { font-size: 1.0625rem; }
   .you-ends .btn { min-width: 6.9rem; padding-inline: 0.6rem; }
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
-  #plans-pick { margin-top: 0.75rem; }
+  #plans-pick { gap: 0.75rem; margin-top: 0.5rem; }
+  .plans-what { font-size: 1.125rem; }
+  .plans-wall, .plans-facts { margin-top: 0.75rem; }
   .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
   .plan b { min-width: 1.85em; font-size: 2rem; }
   .plan p { font-size: 1.0625rem; }

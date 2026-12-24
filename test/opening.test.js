@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { showOf } from '../site/js/reels.js';
 import { createKit } from '../src/kit.js';
-import { titleFoot } from '../src/pictures.js';
+import { samePeople, stageLook, titleFoot } from '../src/pictures.js';
 import { normalizeReel, openingOf } from '../src/reel.js';
 import { GROUND, openingStage } from '../src/stage.js';
 import { fakeContext } from './fake-canvas.js';
@@ -25,6 +25,19 @@ describe('what a reel opens on', () => {
     assert.deepEqual(over.things.map((th) => th.id), ['mum'], 'not the van, which comes in later, nor the sun, up where the words are');
     assert.equal(over.things[0].label, 'Mum', 'who she is goes by her label, so she looks the same in the scene itself');
     assert.deepEqual(over.moves, []);
+  });
+
+  it('has everybody on it as they are in the reel, with a face, whatever they are dressed for', () => {
+    // 24 Dec 2026: a cheesemaker opened his reel as an outline all one colour, his head the green of his shirt, and had a face in the next scene
+    const maker = { id: 'maker', is: 'person', wears: 'overalls', label: 'Cheesemaker', spot: 'left' };
+    for (const line of ['He stirs the milk.', 'She stirs the milk.']) {
+      const raw = reelOf({ ...street, things: [maker], moves: [] });
+      raw.scenes[1].say = line;
+      const [th] = openingOf(raw).over.things, [seen] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption))[1].things;
+      assert.equal(th.is, line[0] === 'H' ? 'man' : 'woman');
+      assert.deepEqual(stageLook(th), stageLook(seen), 'and the same somebody');
+    }
+    assert.equal(openingOf(reelOf({ ...street, things: [{ ...maker, wears: undefined, label: 'You' }], moves: [] })).over.things[0].is, 'person', 'an outline of nobody in particular stays one');
   });
 
   it('is the hills for a reel set nowhere, and nothing at all for one that opens on something else', () => {
@@ -76,8 +89,8 @@ describe('what a reel opens on', () => {
     const boy = 222 + 25 + people;
     assert.ok(boy < 320, `the boy on the right is still in the picture (${boy})`);
     for (let t = 1; t < 10; t += 1) assert.ok(moved(t).at(-1) - moved(t - 1).at(-1) <= 5, 'slowly, with no jump');
-    const scene2 = fakeContext(); normalizeReel(raw).scenes[1].draw(9.9, createKit(scene2, {}));
-    assert.ok(!scene2.transforms.some(([what]) => what === 'translate'), 'and only in the picture it opens on');
+    const second = (t) => { const g = fakeContext(); normalizeReel(raw).scenes[1].draw(t, createKit(g, {})); return g.transforms; };
+    assert.deepEqual(second(9.9), second(4), 'and only in the picture it opens on');
   });
 
   it('leaves every other title as it was, and cannot be asked for by a reel', () => {

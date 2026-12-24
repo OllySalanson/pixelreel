@@ -8947,3 +8947,27 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A link with nothing at it, on a laptop and a phone: before, then now. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: There is no page at this address, beside a television test card that says No signal. Now: There is no page here, The link may not be quite right, Back to the start in gold, Or watch one of our cartoons, and beside them a hatch signed Lost property, with shelves of odd things and a set of giant false teeth on its counter, labelled Are these your teeth? Found in an apple.](log/v433-lost-property.jpg) |
+
+### Version 434
+
+- **Everybody comes back on at the end of a reel, under its answer.** The end was a black box with "That is your reel." in it. Now what the reel taught
+  goes across the night sky in large letters, and everybody and everything that was in it walks on again, Reelie first, and takes a bow, with Send it and
+  Make another on the dark stage under their feet (`site/js/bow.js`). It takes four seconds and rests; with movement off they are simply there. Three
+  ends were shown to eight fresh readers, side by side, twice each and in both orders: this one was chosen over the black box by all eight, on a phone and
+  on a laptop, over the same cast without the answer by all eight, and no press was harder to find. Of the black box they said that it looked switched off.
+  A maker's own ending is still all theirs, and in the biggest letters, where the buttons need the whole picture, it is plain as before.
+
+| The end of a reel on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: a black box that says That is your reel. Now: the answer, such as Tiny germs blow gas bubbles in the cheese, across a night sky, over Reelie and everything from the reel standing in a row on a stage](log/v434-everybody-back-on.jpg) |
+
+### Version 435
+
+- **Somebody sent a reel is shown that reel, and nothing of how it came to be.** Bea asked for one reel for herself, then another beside it to send to
+  her dad. The page she sent him said "< Before this:" over the player, with the name of the first one, and led him to it. Now only whoever made a reel is
+  led back to the one before it, on the devices that have its key. What was typed for a reel is kept to whoever typed it in the same way
+  (docs/service.md, "What somebody typed is theirs"). For whoever made it nothing has changed.
+
+| The second of two reels, opened by somebody it was sent to, on a laptop and a phone: before, then now |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: over the player, Before this: How a volcano works, underlined, as a way to it. Now: the player alone under A pixel reel: a short cartoon, read aloud](log/v435-sent-the-second.jpg) |
