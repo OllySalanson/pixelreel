@@ -1376,6 +1376,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/add') { res.writeHead(302, { ...SAFE, ...UNLISTED, location: addToClaudeLink(context.baseUrl), 'cache-control': 'no-store' }).end(); return; }
       const reading = req.method === 'GET' || req.method === 'HEAD';
       const page = reading && pagesAt(context.door?.page ?? null)[path];
+      // the wall of questions plays reels made here: with none made, the examples are the posters on the home page
+      if (page === 'examples' && !context.writer) { res.writeHead(302, { ...SAFE, location: '/#examples', 'cache-control': 'no-store' }).end(); return; }
       if (page) { sendSitePage(req, res, 200, page, context, {}, { cartoon: page === 'bank' ? daftFrom(new URL(req.url, 'http://localhost').searchParams.get('cartoon')) : null }); return; }
       const shelf = /^\/bank\/([a-z0-9-]+)\.json$/.exec(path);
       if (reading && shelf && GROUP_NAME.test(shelf[1])) { sendShelf(req, res, shelf[1], context); return; }

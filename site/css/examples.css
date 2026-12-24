@@ -1,8 +1,11 @@
-/* The examples page: a wall of films (service/examples.mjs) */
+/* The examples page: a wall of questions with their films, side to side of the screen (service/examples.mjs). Its paper is the dark of a
+   cinema whatever paper somebody reads on, as a reel's own is. */
 .asked { --side: max(var(--gutter), (100% - var(--page)) / 2); container: asked / inline-size; overflow: hidden; background: #0b1322; }
-.asked-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.5rem var(--side) 0; background: var(--sky); }
-.asked-head h1 { max-width: none; margin: 0; padding-bottom: 0.9rem; font-size: clamp(1.75rem, 5vw, 3.875rem); line-height: 1.05; color: #111a2c; }
-.asked-reelie { flex: none; width: clamp(3.5rem, 7.2vw, 5.75rem); height: auto; image-rendering: pixelated; }
+.asked-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.5rem var(--side) 0; background: var(--sky); color: var(--ink); }
+html[data-paper="night"] .asked-head { background: var(--night); }
+.asked-head h1 { max-width: none; margin: 0; padding-bottom: 0.9rem; font-size: clamp(1.75rem, 5vw, 3.875rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+.asked-reelie { display: block; flex: none; width: clamp(3.875rem, 7.27vw, 5.8125rem); height: auto; aspect-ratio: 31 / 33; margin-bottom: calc(var(--u) * -1); image-rendering: pixelated; }
+:root:not([data-scripts]) .asked-reelie { display: none; }
 .asked-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 3px; margin: 0; padding: 3px 0; list-style: none; }
 .asked-wall > li { display: grid; margin: 0; }
 .asked-big { grid-column: span 2; }
@@ -19,3 +22,6 @@
 @container asked (min-width: 36rem) { .asked-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } .asked-big { grid-row: span 2; } }
 @container asked (min-width: 64rem) { .asked-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .asked-line { font-size: 3.5rem; } .asked-big .asked-one span { padding-inline: 1.25rem; font-size: 2.875rem; } }
 @container asked (min-width: 100rem) { .asked-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+/* a phone set to 200%, or the biggest letters on a small one: one film to a row, and the room is for the words */
+@container asked (max-width: 17rem) { .asked-wall { grid-template-columns: minmax(0, 1fr); } .asked-big { grid-column: auto; } .asked-reelie { display: none; } }
+@media (forced-colors: active) { .asked-wall > li { outline: 1px solid; } }

@@ -3,11 +3,13 @@ title: Examples - Pixel Reel
 description: Questions somebody had to ask, each answered as a short cartoon with a warm voice. Press one to watch it.
 -->
 
-<section class="asked" id="examples" aria-labelledby="asked-title">
+<!-- Every question the site has a drawn answer to, on a wall from side to side of the screen, and one frame that is empty, for whoever
+     is looking (service/examples.mjs, examples.js). It is where Examples in the bar leads. -->
+<section class="asked" aria-labelledby="asked-title">
   <link rel="stylesheet" href="/site/css/examples.css">
   <div class="asked-head">
     <h1 id="asked-title">Somebody had to ask.</h1>
-    <img class="asked-reelie" src="/site/art/reelie.svg" alt="" width="26" height="24">
+    <canvas class="asked-reelie" width="31" height="33" aria-hidden="true"></canvas>
   </div>
   {{wall}}
   <script type="module" src="/site/js/examples.js"></script>
