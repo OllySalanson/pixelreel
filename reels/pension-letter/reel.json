@@ -329,7 +329,7 @@
           {"id": "long", "is": "long-letter", "spot": "middle", "label": "Once a year"}
         ],
         "moves": [
-          {"do": "send", "what": "letter", "from": "post", "to": "you", "cue": "sends you a letter", "at": 1.1},
+          {"do": "send", "what": "letter", "from": "post", "to": "you", "cue": "sends you a letter", "at": 1.3},
           {"do": "grow", "who": "long", "cue": "It's long", "at": 2.4},
           {"do": "mark", "on": "long", "with": "warning", "cue": "important", "at": 3.4}
         ]
@@ -348,7 +348,7 @@
         ],
         "moves": [
           {"do": "pile", "on": "pot", "count": 8, "cue": "your pot today", "at": 1.6},
-          {"do": "cheer", "who": "you", "cue": "saved", "at": 3.5}
+          {"do": "cheer", "who": "you", "cue": "saved", "at": 3.9}
         ]
       }
     },
@@ -367,7 +367,7 @@
         "moves": [
           {"do": "send", "what": "coin", "from": "you", "to": "pot", "cue": "your money", "at": 2.2},
           {"do": "send", "what": "coin-stacks", "from": "boss", "to": "pot", "cue": "your employer added", "at": 3.6},
-          {"do": "glow", "on": "pot", "cue": "on top", "at": 4.4}
+          {"do": "glow", "on": "pot", "cue": "on top", "at": 4.6}
         ]
       }
     },
@@ -407,9 +407,9 @@
           {"id": "files", "is": "filing-cabinet", "spot": "far-right", "label": "Keep it safe"}
         ],
         "moves": [
-          {"do": "put", "what": "you", "on": "chair", "cue": "nothing at all", "at": 1.8},
-          {"do": "mark", "on": "long", "with": "tick", "cue": "your name and address", "at": 3.3},
-          {"do": "put", "what": "long", "on": "files", "cue": "somewhere safe", "at": 5.1}
+          {"do": "put", "what": "you", "on": "chair", "cue": "nothing at all", "at": 2},
+          {"do": "mark", "on": "long", "with": "tick", "cue": "your name and address", "at": 3.6},
+          {"do": "put", "what": "long", "on": "files", "cue": "somewhere safe", "at": 5.5}
         ]
       }
     },
@@ -427,9 +427,9 @@
           {"id": "help", "is": "man", "wears": "suit", "skin": "deep", "hair": "black", "spot": "far-right", "label": "Your pension"}
         ],
         "moves": [
-          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 0.5},
-          {"do": "wave", "from": "phone", "to": "help", "cue": "ring the number", "at": 1.2},
-          {"do": "say", "who": "help", "text": "Happy to help", "cue": "exactly", "at": 3.1}
+          {"do": "mark", "on": "long", "with": "question", "cue": "looks wrong", "at": 0.7},
+          {"do": "wave", "from": "phone", "to": "help", "cue": "ring the number", "at": 1.4},
+          {"do": "say", "who": "help", "text": "Happy to help", "cue": "exactly", "at": 3.4}
         ]
       }
     }

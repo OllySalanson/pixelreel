@@ -116,8 +116,7 @@
           }
         ],
         "heading": "IF YOU PAY",
-        "start": 1.6,
-        "every": 3.2
+        "times": [2.8, 3.8, 8.7]
       }
     }
   ]
