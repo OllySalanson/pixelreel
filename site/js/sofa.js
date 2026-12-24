@@ -305,13 +305,18 @@ export async function startSofa(room) {
     screen.style.transform = `translate(${Math.round(Math.max(6, Math.min(W * u - wide * k - 6, x * u - (wide * k) / 2)) - left * u)}px, ${Math.round(Math.max(6, Math.min(top * u, seat * u - high * k - 6)) - top * u)}px) scale(${k})`;
     again();
   };
+  /** Whether something is open over the page, as where they sign in: nobody asks for anything behind it. */
+  const under = () => Boolean(document.querySelector('dialog[open]'));
   const ask = (name) => {
-    if (!L || !L.up[name] || L.late || (asking === name && !going)) return;
+    if (!L || !L.up[name] || L.late || (asking === name && !going) || under()) return;
     const many = pileFor(name);
     if (!many.length) return;
     shut(); hg.clearRect(0, 0, heap.width, heap.height); byItself = false; shown.add(name); if (TURN[name]) turn = name; asking = name; going = 0; over = null; pile = many; began = performance.now(); load(many.length); again();
   };
   const hush = () => { shut(); over = null; room.style.cursor = ''; if (!asking || going) return; if (calm()) { asking = null; pile = []; hg.clearRect(0, 0, heap.width, heap.height); } else going = performance.now(); again(); };
+
+  /** A key is pressed: all that was flying is gone at once, so that nothing is in the way of what comes next. */
+  const stop = () => { shut(); over = null; asking = null; going = 0; byItself = false; pile = []; hg.clearRect(0, 0, heap.width, heap.height); again(); };
 
   /** Where a press or a pointer is, in cells; whose part of the sofa that is, and which reel of the pile, if any. */
   const at = (e) => { const b = room.getBoundingClientRect(); return { x: (e.clientX - b.left) / L.u, y: (e.clientY - b.top) / L.u }; };
@@ -320,7 +325,7 @@ export async function startSofa(room) {
   const inScreen = (e) => { if (!L.screen) return false; const b = screen.getBoundingClientRect(); return e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom; };
 
   addEventListener('pointermove', (e) => {
-    if (!L) return;
+    if (!L || under()) return;
     look = at(e); moved = performance.now();
     if (e.pointerType === 'touch') return;
     if (!inScreen(e)) { const who = whose(look); if (who && L.up[who] && !(asking && reelAt(look))) ask(who); else if (!who && !byItself) hush(); }
@@ -330,6 +335,7 @@ export async function startSofa(room) {
   }, { passive: true });
   addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; if (L) { look = at(e); moved = performance.now(); again(); } }, { passive: true });   // his eyes go to a finger too
   room.addEventListener('click', (e) => {
+    if (L && e.target.closest('a, button')) stop();
     if (!L || e.target.closest('a, button')) return;
     const here = at(e), reel = inScreen(e) ? null : reelAt(here);
     if (reel) { play(reel.film, reel.x + reel.w / 2); return; }

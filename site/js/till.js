@@ -5,12 +5,13 @@
 // service's too.
 
 import { count, countPaid, mention } from './count.js';
-import { zoneHere } from './given.js';
+import { backWhen, dayEnds, zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
 import { hears, restsOn } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
+import { toStop } from './stored.js';
 import { tearOff, ticketOf } from './ticket.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -36,9 +37,10 @@ const lateKey = ({ asks }) => (asks ? 'Go to the check' : 'Change card');
 
 /**
  * What the step before Pay says where nobody can have a new reel made just now (`none`, Door.noneNow). Told "That is all the new reels for today", somebody
- * paid for ten more, and was told the same again (24 Dec 2026).
+ * paid for ten more, and was told the same again (24 Dec 2026). When the day ends is said on their own clock, as the box says it:
+ * midnight here is 7 in the evening in New York, and "from midnight" had somebody there wait five hours too long.
  */
-export const NONE_SAYS = { stop: 'All of today\'s new reels are made. You can make yours from midnight.', paused: 'Sorry, no new reels can be made just now. Yours will wait for you.' };
+export const noneSays = (none, { now = Date.now(), zone = undefined } = {}) => ({ stop: `All of today's new reels are made. You can make yours ${backWhen(dayEnds(now), { now, zone })}.`, paused: 'Sorry, no new reels can be made just now. Yours will wait for you.' })[none] ?? '';
 
 /**
  * A day in words, "23 January", in time zone `zone`, or on the visitor's own clock. A day about money is always said in the zone it
@@ -77,8 +79,14 @@ export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = fals
   return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
 }
 
-/** Until when somebody may have what they paid back, and whom to ask: said wherever they stop, as long as they still may (`refund`). */
-export const backSays = ({ refund = null, seller, zone }, now = Date.now()) => (refund > now ? ` Want your money back? Email ${seller} by ${daySays(refund, zone)}.` : '');
+/**
+ * How long whoever changed their mind has to ask for their money back, from the moment they pressed Pay: for a first plan, and for a dearer one. It was
+ * counted from the first alone, so somebody who had paid for three weeks was promised it back as they moved up, and never could have it (24 Dec 2026).
+ */
+export const MIND_MS = 14 * 86_400_000;
+
+/** Until when somebody may have what they paid back (`back`, the sum), and whom to ask: said wherever they stop, as long as they still may (`refund`). */
+export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now()) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.` : '');
 
 /** What is said once somebody who paid has deleted their account, with what Till.close gave, and until when they may have the money back: they can look no more, so all of it is said here, and by email. */
 export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now).trim() });
@@ -108,7 +116,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
     lines: [
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       ...(plan.own ? OWN_FACTS : []),
-      'Changed your mind? Email us in the first 14 days and you get it all back.'
+      `Changed your mind? Email us by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
     ]
   };
 }
@@ -211,9 +219,9 @@ export async function startThanks() {
  * The till's keys in `area`, which says how a press goes in its line `says`: press(what, body, done) asks for `what`
  * (/account/plan/<what>), one thing at a time with every key off meanwhile, and `done(answer)` when it is done. Said if it is
  * not, and `stale(answer, lost)` where what was shown no longer holds: `lost` says that the answer to a press before this one never
- * came, so it may have been done all the same.
+ * came, so it may have been done all the same. Where nobody is signed in any more, `out(what)` is the way in, and whether it is.
  */
-function tillKeys(area, says, stale = () => {}) {
+function tillKeys(area, says, stale = () => {}, out = async () => false) {
   let busy = false, lost = false;
   const off = (is) => { for (const key of area.querySelectorAll('button')) key.disabled = is; };
   // come back to with the browser's Back from Stripe's page, a page kept as it was has its keys off still
@@ -235,7 +243,7 @@ function tillKeys(area, says, stale = () => {}) {
       answer = res.answer ?? {};
       leaving = ok && Boolean(answer.go);
       if (!leaving) says.textContent = ok ? '' : answer.error || TILL_SAYS.lost;
-      if (!ok) await stale(answer, lost);
+      if (!ok && !(res.status === 401 && await out(what))) await stale(answer, lost);
     } catch {
       lost = true;
       says.textContent = unreached(navigator.onLine);
@@ -248,13 +256,15 @@ function tillKeys(area, says, stale = () => {}) {
 }
 
 /**
- * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show() }, which asks how it stands. `changed()` is told as they
- * stop, or start again, for what the page says of the reels left.
+ * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(), stop() }: `show` asks how it stands, and `stop` stops it, as its
+ * key does, where there is anything to stop. `changed()` is told as they stop, or start again, for what the page says of the reels left, and `out(what)`
+ * of a press of `what` where they are signed in no more: whether it has them sign in.
  */
-export function startPlan({ changed = () => {} } = {}) {
+export function startPlan({ changed = () => {}, out = async () => false } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
-  const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') }, press = tillKeys(area, says);
-  let shown = null;
+  const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') };
+  const signIn = (what) => out(what).then((is) => { if (is) says.textContent = ''; return is; }), press = tillKeys(area, says, undefined, signIn);
+  let shown = null, turn = 0;
   // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
   const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
   for (const key of why?.querySelectorAll('[data-why]') ?? []) key.addEventListener('click', () => {
@@ -264,7 +274,7 @@ export function startPlan({ changed = () => {} } = {}) {
     restsOn(says);
   });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
-  const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
+  const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; }, out: () => signIn('ending') }));
   const plan = $('you-plan'), title = $('you-band-title'), first = plan.parentElement, cardAt = keys.card?.parentElement;
 
   const paint = (now) => {
@@ -284,9 +294,11 @@ export function startPlan({ changed = () => {} } = {}) {
     plan.hidden = !pay;
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
     $('till-plans').hidden = !pay || late || !now.plans.length;
-    keys.card.hidden = !pay;
+    keys.card.hidden = !pay && !now.receipts;
     if (late) $('you-offer').after(keys.card); else cardAt.append(keys.card);   // on the first line, as nothing else there matters until it pays
-    $('till-card-line').hidden = !pay || late;
+    // whoever has paid keeps the way to their receipts, and to take their card away, once the plan has ended (24 Dec 2026)
+    $('till-card-line').hidden = late || keys.card.hidden;
+    $('till-card-line').classList.toggle('you-pays', !now.receipts);
     keys.card.textContent = late ? lateKey(pay) : 'Open';
     keys.card.classList.toggle('btn-gold', late);   // the one thing to press, then
     keys.card.classList.toggle('btn-paper', !late);
@@ -297,20 +309,22 @@ export function startPlan({ changed = () => {} } = {}) {
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
   for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));
   keys.card.addEventListener('click', () => press('card', {}, (answer) => location.assign(answer.go)));
-  for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => press(what, {}, async (now) => {
+  const change = (what) => press(what, {}, async (now) => {
+    turn++;   // how it stood before this press is not put over how it stands now
     paint(now);
     // a month its card never paid for is over at once, with nothing left to start again: said, as there is no plan to say it of
     if (!now.pay) { first.append(says); says.textContent = STOPPED_SAYS; }
     restsOn(now.pay ? title : says);   // the big words, with how it stands under them read out too (TOLD in member.mjs)
     ask(what === 'stop');
     await changed();
-  }));
+  });
+  for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => change(what));
   says.textContent = paidNow();
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
   // asked at once where the page came signed in, and not after who they are: the page is still until this is in it (you.js)
   let early = document.documentElement.dataset.account === 'in' ? tillNow() : null;
-  const show = () => { const asking = early ?? tillNow(); early = null; return asking.then(async (now) => {
-    if (!now?.signedIn) return;
+  const show = () => { const asking = early ?? tillNow(), mine = turn; early = null; return asking.then(async (now) => {
+    if (!now?.signedIn || mine !== turn) return;
     const asked = shown?.pay?.asks;
     await paint(now);
     if (!asked || now.pay?.state !== 'on') return;
@@ -319,7 +333,11 @@ export function startPlan({ changed = () => {} } = {}) {
   }).finally(() => { delete document.documentElement.dataset.paying; }); };   // boot.js
   // come back to with the browser's Back, as Stripe's page to say yes to their bank on leads nowhere
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) show(); });
-  return { show };
+  return { show, stop: async () => {
+    if (!['on', 'late'].includes(shown?.pay?.state)) return;
+    first.append(says);
+    await change('stop');
+  } };
 }
 
 /** How often, and how many times, it is asked whether a payment their bank was asked about is paid, once they are back from saying yes (startPlans). */
@@ -452,7 +470,7 @@ export function startPlans(door) {
     payable();
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
-    $('till-says').textContent = plan ? NONE_SAYS[shown.none] ?? '' : '';
+    $('till-says').textContent = plan ? noneSays(shown.none) : '';
     // back on what was pressed, or, where that is for them no longer, on the way to their account
     if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);
@@ -468,6 +486,19 @@ export function startPlans(door) {
     if (!plan || !shown.signedIn || shown.unchecked) return;
     keep(null);
     choose(plan);
+  };
+  /** Opens the way in, over the page, with the ticket for what they are signing in to buy at its head. */
+  const askIn = (plan, opener) => {
+    const ticket = ticketOf(seatOf(plan));
+    door.signUp('', { from: opener, said: 'Sign in first. Nothing is paid yet.', to: ticket });
+    tearOff(opener.getBoundingClientRect(), ticket, seatOf(plan));
+  };
+  // signed out on another device as this page stood open: Pay said "Sign in first.", and there was nothing to sign in by (24 Dec 2026). In, they are back on this step
+  const wayIn = async () => {
+    const plan = chosen;
+    if ((await door.now({ fresh: true }))?.signedIn !== false) return false;
+    if (plan) { keep(plan); askIn(plan, go); } else door.signUp('', { from: card, said: TILL_SAYS.out });
+    return true;
   };
   const load = () => { const turn = ++asked; return tillNow().then((now) => { if (now && turn === asked) paint(now); return now; }); };   // two asked for at once: the last is what is shown
   let asking = true;
@@ -488,11 +519,7 @@ export function startPlans(door) {
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
-    else {
-      const ticket = ticketOf(one);
-      door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: ticket });
-      tearOff(from.getBoundingClientRect(), ticket, one);
-    }
+    else askIn(plan, from);
   }, says);   // on a slow line what they cost is not here yet, and the press said nothing: the key says One moment. until it is
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
   // their country put right, or another chosen: what is sold there, in its money, on the step before Pay too. Somebody taken to be abroad put it
@@ -515,7 +542,7 @@ export function startPlans(door) {
     if (paid) countPaid(now);
     (plan ? $('till-says') : says).textContent = paid ? PAID_SAYS.yes : answer.error;
     if (!plan) account.scrollIntoView?.({ block: 'end' });   // with what was said over it in sight too, and not under the bar: Pay was further down the page than this
-  });
+  }, wayIn);
   document.addEventListener('pointerup', (e) => {
     hand.press(!e.target.closest?.('a, button, input, label, summary'));
     if (hand.says() && sure.checked) { sure.checked = false; waits(); }
@@ -534,6 +561,7 @@ export function startPlans(door) {
       return;
     }
     $('till-ticket').firstElementChild.dispatchEvent(new Event('cheer'));
+    toStop.done();   // what they last asked for is this
     press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
       // the words first: said after, they would push the key it goes to off a small screen
       if (answer.bank) { $('till-says').textContent = TILL_SAYS.bank; asksBank(answer.bank); return; }
@@ -542,7 +570,7 @@ export function startPlans(door) {
     });
   });
   change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
-  const pressOver = tillKeys(pick, says);
+  const pressOver = tillKeys(pick, says, undefined, wayIn);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) load(); });   // as on the account page (startPlan)
   $('till-back').addEventListener('click', () => choose(null));

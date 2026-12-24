@@ -128,8 +128,7 @@
             "label": "Pass it on"
           }
         ],
-        "start": 0.3,
-        "every": 2.4
+        "times": [0.3, 0.8, 4.9]
       }
     },
     {

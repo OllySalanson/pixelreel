@@ -183,7 +183,7 @@
         ],
         "moves": [
           {"do": "send", "what": "water-drop", "from": "tap", "to": "kettle", "cue": "fresh water", "at": 0.5},
-          {"do": "rise", "on": "kettle", "cue": "Properly boiling", "at": 1.5}
+          {"do": "rise", "on": "kettle", "cue": "Properly boiling", "at": 3.2}
         ]
       }
     },
@@ -201,7 +201,7 @@
         ],
         "moves": [
           {"do": "put", "what": "bag", "on": "mug", "cue": "in the mug", "at": 0.9},
-          {"do": "pour", "from": "kettle", "to": "mug", "what": "tea", "cue": "pour the water", "at": 2}
+          {"do": "pour", "from": "kettle", "to": "mug", "what": "tea", "cue": "pour the water", "at": 2.6}
         ]
       }
     },
@@ -219,8 +219,8 @@
         ],
         "moves": [
           {"do": "count", "on": "clock", "to": 3, "after": " min", "cue": "Three whole minutes", "at": 0.7},
-          {"do": "say", "who": "maker", "text": "Not yet", "cue": "I know", "at": 2.1},
-          {"do": "rise", "on": "mug", "cue": "a sad cup", "at": 4}
+          {"do": "say", "who": "maker", "text": "Not yet", "cue": "I know", "at": 1.9},
+          {"do": "rise", "on": "mug", "cue": "a sad cup", "at": 4.3}
         ]
       }
     },
@@ -237,7 +237,7 @@
           {"id": "bin", "is": "wastepaper-bin", "spot": "right", "label": "The bin"}
         ],
         "moves": [
-          {"do": "shake", "who": "bag", "cue": "gentle squeeze", "at": 1.1},
+          {"do": "shake", "who": "bag", "cue": "gentle squeeze", "at": 1.6},
           {"do": "put", "what": "bag", "on": "bin", "cue": "into the bin", "at": 3.4}
         ]
       }
@@ -256,7 +256,7 @@
         ],
         "moves": [
           {"do": "pour", "from": "milk", "to": "mug", "what": "milk", "cue": "the milk", "at": 0.3},
-          {"do": "say", "who": "maker", "text": "No questions", "cue": "questions", "at": 3.1}
+          {"do": "say", "who": "maker", "text": "No questions", "cue": "questions", "at": 3.6}
         ]
       }
     },
@@ -274,9 +274,9 @@
           {"id": "mug", "is": "cup-of-tea", "spot": "right"}
         ],
         "moves": [
-          {"do": "put", "what": "maker", "on": "chair", "cue": "Sit down", "at": 0.8},
-          {"do": "rise", "on": "mug", "cue": "feet up", "at": 1.8},
-          {"do": "mark", "on": "mug", "with": "heart", "cue": "earned it", "at": 2.8}
+          {"do": "put", "what": "maker", "on": "chair", "cue": "Sit down", "at": 1.2},
+          {"do": "rise", "on": "mug", "cue": "feet up", "at": 2.4},
+          {"do": "mark", "on": "mug", "with": "heart", "cue": "earned it", "at": 3.2}
         ]
       }
     }

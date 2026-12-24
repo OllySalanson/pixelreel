@@ -19,6 +19,7 @@ import { parseArgs } from 'node:util';
 import { REEL_NAME } from '../src/reel.js';
 import { wordTimes } from '../src/said.js';
 import { asRead } from './as-read.mjs';
+import { heardTimes, speechIn } from './heard.mjs';
 import { LOUD, levelled, loudnessOf } from './loudness.mjs';
 import { readReel, REEL_FILES, reelFile } from './reel-file.mjs';
 
@@ -463,9 +464,11 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
       billed += characters;
       const clip = byWav.get(wav);
       const level = levelled(await loudnessOf(ffmpeg, wav));   // no narrator is quieter than the next
+      // when each of its words is said: as whoever read it says, or as it is heard, while it is encoded
+      const told = wordTimes(clip.text, marks), listened = told ? null : speechIn(ffmpeg, wav);
       await runFfmpeg(ffmpeg, ['-y', '-i', wav, ...(level ? ['-af', level] : []), '-ac', '1', '-b:a', values.bitrate, join(audioDir, clip.file)], `ffmpeg could not encode ${clip.file}`);
       clip.seconds = seconds ?? await audioSeconds(ffmpeg, wav);
-      const said = wordTimes(clip.text, marks);   // when each of its words is said, where whoever read it says so
+      const said = told ?? heardTimes(clip.text, await listened);
       if (said) clip.said = said;
       log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"`);
       onClip(clip, { done: ++done, of: todo.length, characters });
