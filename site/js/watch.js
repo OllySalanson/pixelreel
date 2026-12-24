@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, mention } from './count.js';
-import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
@@ -258,7 +258,7 @@ export function startWatching() {
   if (!maker) addEventListener(MINE_TOGETHER, () => {
     if (!madeHere(mine, id)) return;
     if (touched === cameAt && performance.getEntriesByType?.('navigation')[0]?.type !== 'reload') location.reload();
-    else if ('away' in holder.dataset) onNoList();
+    else if (readAway(mine).some((reel) => reel.id === id)) onNoList();   // the service told this page nothing of that, as it had no key to ask with
   });
   // a reel about somebody's own trouble ends on who to ring too, for whoever made it and whoever is sent it, with nothing but Play
   // again beside it: what else its end offers, and what is gold under it, goes by site.css (data-care)

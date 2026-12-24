@@ -124,7 +124,7 @@ describe('the keys to the reels made here', () => {
 describe('a reel\'s own page, the first opened by a browser that has forgotten who made it', () => {
   const id = idOf(7), reel = { id, key: keyOf(7), made: NOW, away: true };
   const scenes = [{ title: 'Tell', caption: 'Tell somebody.', say: 'Tell somebody you trust.', picture: { type: 'big', text: 'TELL' } }];
-  /** The page of a reel that showed who to ring, in a browser that keeps nothing of it: { device, heard, loads }, `heard(kind)` an event on the window. */
+  /** The page of a reel that showed who to ring, in a browser that keeps nothing of it, so the service, asked with no key, says nothing of that: { device, heard, loads }, `heard(kind)` an event on the window. */
   async function opened(work, navigation = 'navigate') {
     const device = store(), on = new Map(), loads = [];
     const heard = (kind) => { for (const each of on.get(kind) ?? []) each(new Event(kind)); };
@@ -133,7 +133,7 @@ describe('a reel\'s own page, the first opened by a browser that has forgotten w
       performance: { now: () => Date.now(), getEntriesByType: () => [{ type: navigation }] },
       location: { pathname: `/r/${id}`, hash: '', search: '', href: `https://reels.example/r/${id}`, origin: 'https://reels.example', assign() {}, reload: () => loads.push('again') }
     };
-    await watching({ id, state: 'ready', browser, answer: () => ({ state: 'ready', title: 'Tell somebody', moment: 'harm', reel: { format: 'pixelreel/1', title: 'Tell somebody', scenes }, clips: [] }) }, async ({ pass }) => {
+    await watching({ id, state: 'ready', browser, answer: () => ({ state: 'ready', title: 'Tell somebody', reel: { format: 'pixelreel/1', title: 'Tell somebody', scenes }, clips: [] }) }, async ({ pass }) => {
       await pass(1000);
       await work({ device, heard, loads, pass, keep: () => !globalThis.document.getElementById('watch-away').hidden });
     });
