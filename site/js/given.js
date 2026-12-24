@@ -179,6 +179,17 @@ export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
 export const fewWords = (words) => String(words ?? '').trim().length <= ABOUT_MAX && !String(words ?? '').trim().includes('\n');
 
 /**
+ * Some words as the notes they are: a question, or a few words, with links on lines of their own beside it is that line and each link, as the box sends a link
+ * it was given and what is asked of it; anything else is one note, as it came. With Shift and Enter before the link, "What does this page want from me?" was
+ * taken for a piece of writing, no page was opened, and nobody was told (24 Dec 2026). Two lines or more beside the links are writing: a pasted message,
+ * whose links are part of it.
+ */
+export function apartFromLinks(words) {
+  const lines = String(words ?? '').split('\n').map((line) => line.trim()).filter(Boolean), said = lines.filter((line) => !isLink(line));
+  return said.length < 2 && said.length < lines.length && fewWords(said[0]) ? lines : [words];
+}
+
+/**
  * `link` as it stood in a sentence, without the full stop, comma or bracket that is the sentence's own. A closing bracket the link opened itself
  * stays: shared from a phone, Wikipedia's Mercury_(planet) lost its last letter, and its page would not load (24 Dec 2026).
  */
