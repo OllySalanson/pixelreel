@@ -11,15 +11,11 @@ import { CAST as cast } from './sofa-cast.js';
 const INK = '#1a1a24', PAPER = '#fffdf4', SEATS = ['cat', 'adult', 'child', 'reelie'];
 /** What is asked, in the order it falls. The list goes round where there are more than it holds. */
 const ASKS = {
-  cat: ['FOOD?', 'OUT?', 'IN?'],
-  adult: ['LOCKED?', 'BINS?', 'WHO?', 'TAX?', 'EGGS?', 'WHEN?', 'DAVE?', 'MOLE?', 'DAMP?', '2009?', 'KEYS?', 'WHY?', 'MOTHS?', 'OVEN?', 'BONES?', 'SPACE?', 'MUM?', 'RENT?', 'OWLS?', 'THEN?', 'FEET?', 'CHEESE?', 'NOISE?', 'WI-FI?', 'BEES?', 'SOUP?', 'KNEES?', 'HOW?', 'SHARKS?', 'MILK?', 'ROOF?', 'DAVE??', 'TIME?', 'WASPS?', 'DREAMS?', 'TEETH?', 'GHOSTS?', 'LIFE?', 'BINS??', '3AM?'],
-  child: ['ME FIRST!', 'WHY?', 'BUT WHY?', 'WHY?', 'WHY?', 'HOW?', 'WHY?', 'WHY?', 'WORMS?', 'WHY?', 'WHY?', 'WHY?', 'MOON?', 'WHY?', 'WHY?', 'POO?', 'WHY?', 'WHY?', 'WHY?', 'BUT WHY?'],
-  reelie: ['WHY?', 'HOW?', 'WHO?', 'WHEN?']
+  cat: ['Food?', 'Out?', 'In?'],
+  adult: ['Locked?', 'Bins?', 'Who?', 'Tax?', 'Eggs?', 'When?', 'Dave?', 'Mole?', 'Damp?', '2009?', 'Keys?', 'Why?', 'Moths?', 'Oven?', 'Bones?', 'Space?', 'Mum?', 'Rent?', 'Owls?', 'Then?', 'Feet?', 'Cheese?', 'Noise?', 'Wi-Fi?', 'Bees?', 'Soup?', 'Knees?', 'How?', 'Sharks?', 'Milk?', 'Roof?', 'Dave??', 'Time?', 'Wasps?', 'Dreams?', 'Teeth?', 'Ghosts?', 'Life?', 'Bins??', '3am?'],
+  child: ['Me first!', 'Why?', 'But why?', 'Why?', 'Why?', 'How?', 'Why?', 'Why?', 'Worms?', 'Why?', 'Why?', 'Why?', 'Moon?', 'Why?', 'Why?', 'Poo?', 'Why?', 'Why?', 'Why?', 'But why?'],
+  reelie: ['Why?', 'How?', 'Who?', 'When?']
 };
-const FONT = { A: '.#.,#.#,###,#.#,#.#', B: '##.,#.#,##.,#.#,##.', C: '.##,#..,#..,#..,.##', D: '##.,#.#,#.#,#.#,##.', E: '###,#..,##.,#..,###', F: '###,#..,##.,#..,#..', G: '.##,#..,#.#,#.#,.##', H: '#.#,#.#,###,#.#,#.#', I: '#,#,#,#,#', J: '..#,..#,..#,#.#,.#.', K: '#.#,#.#,##.,#.#,#.#', L: '#..,#..,#..,#..,###', M: '#...#,##.##,#.#.#,#...#,#...#', N: '#..#,##.#,#.##,#..#,#..#', O: '.#.,#.#,#.#,#.#,.#.', P: '##.,#.#,##.,#..,#..', R: '##.,#.#,##.,#.#,#.#', S: '.##,#..,.#.,..#,##.', T: '###,.#.,.#.,.#.,.#.', U: '#.#,#.#,#.#,#.#,###', V: '#.#,#.#,#.#,#.#,.#.', W: '#...#,#...#,#.#.#,##.##,#...#', X: '#.#,#.#,.#.,#.#,#.#', Y: '#.#,#.#,.#.,.#.,.#.', 0: '###,#.#,#.#,#.#,###', 2: '##.,..#,.#.,#..,###', 3: '##.,..#,.#.,..#,##.', 9: '###,#.#,###,..#,##.', '?': '##.,..#,.#.,...,.#.', '-': '...,...,###,...,...', '!': '#,#,#,.,#', Z: '###,..#,.#.,#..,###', ' ': '..,..,..,..,..' };
-const glyphs = Object.fromEntries(Object.entries(FONT).map(([k, v]) => [k, v.split(',')]));
-const wide = (text) => [...text].reduce((n, ch) => n + glyphs[ch][0].length + 1, -1);
-
 const rect = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 /** A block with its corners taken off by `r` cells, in steps, and its edge in ink. */
 function block(g, x, y, w, h, c, { r = 2, edge = INK } = {}) {
@@ -28,25 +24,31 @@ function block(g, x, y, w, h, c, { r = 2, edge = INK } = {}) {
   if (edge) { rect(g, x + row(0), y - 1, w - 2 * row(0), 1, edge); rect(g, x + row(0), y + h, w - 2 * row(0), 1, edge); }
   for (let i = 0; i < h; i++) { const o = row(i); rect(g, x + o, y + i, w - 2 * o, 1, c); }
 }
-function letters(g, text, x, y, c, k = 1) {
-  for (const ch of text) { const rows = glyphs[ch]; rows.forEach((r, j) => [...r].forEach((on, i) => { if (on === '#') rect(g, x + i * k, y + j * k, k, k, c); })); x += (rows[0].length + 1) * k; }
-}
-/** What somebody says, in a bubble `k` cells to a dot, whose tail points down at (tx, ty) from its bottom edge. Its middle is over `x`, its bottom at `y`. */
-function bubble(g, text, x, y, k, tail = null) {
-  const w = wide(text) * k + 4 * k + 2, h = 5 * k + 4 * k, left = Math.round(x - w / 2), top = y - h;
+const LETTERS = 'Lexend, Verdana, sans-serif';
+/** How wide and high a bubble is, in cells, whose words are `size` cells high. */
+const roomFor = (g, text, size) => { g.font = `700 ${size}px ${LETTERS}`; return { w: Math.ceil(g.measureText(text).width) + 2 * Math.round(size * 0.55) + 2, h: Math.round(size * 1.45) + 2 }; };
+/** What somebody says, in words `size` cells high: its middle over `x`, its bottom at `y`, and, with a `tail`, that points down from `tail[0]`, to the right (1) or the left (-1). */
+function bubble(g, text, x, y, size, tail = null) {
+  const { w, h } = roomFor(g, text, size), left = Math.round(x - w / 2), top = y - h;
+  let k = Math.max(1, Math.round(size / 6));
   block(g, left, top, w, h, PAPER, { r: k + 1 });
-  if (tail) { const [tx, side] = tail; for (let i = 0; i < 3 * k; i++) { const n = 3 * k - i; rect(g, tx + (side > 0 ? i : -i) - (side > 0 ? 1 : n), y + i, n + 1, 1, INK); rect(g, tx + (side > 0 ? i : -i) - (side > 0 ? 0 : n - 1), y + i - 1, Math.max(0, n - 1), 1, PAPER); } }
+  if (tail) { const [tx, side, long = k] = tail; k = long; for (let i = 0; i < 3 * k; i++) { const n = 3 * k - i; rect(g, tx + (side > 0 ? i : -i) - (side > 0 ? 1 : n), y + i, n + 1, 1, INK); rect(g, tx + (side > 0 ? i : -i) - (side > 0 ? 0 : n - 1), y + i - 1, Math.max(0, n - 1), 1, PAPER); } }
   rect(g, left + k, y - 1, w - 2 * k, 1, '#d9d3bd');
-  letters(g, text, left + 2 * k + 1, top + 2 * k, INK, k);
+  g.fillStyle = INK; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(text, left + w / 2, top + h / 2 + size * 0.34);
 }
-const small = new Map();
-/** A small one, for the pile, drawn once for each word. */
-function chip(text) {
-  if (small.has(text)) return small.get(text);
-  const w = wide(text) + 6, h = 10, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
-  block(g, 1, 1, w - 2, h - 2, PAPER, { r: 2 }); rect(g, 2, h - 2, w - 4, 1, '#d9d3bd'); letters(g, text, 3, 2, INK);
-  small.set(text, c); return c;
+const thrown = new Map();
+/** A question as it is thrown, drawn once for each `text`, `s` of the screen's dots to a cell: { im, w, h }, in cells. */
+function chip(text, size, s) {
+  const key = `${text} ${size} ${s}`;
+  if (!thrown.has(key)) {
+    const im = document.createElement('canvas'), g = im.getContext('2d'), { w, h } = roomFor(g, text, size);
+    im.width = Math.ceil((w + 2) * s); im.height = Math.ceil((h + 2) * s); g.setTransform(s, 0, 0, s, 0, 0); bubble(g, text, w / 2 + 1, h + 1, size);
+    thrown.set(key, { im, w: w + 2, h: h + 2 });
+  }
+  return thrown.get(key);
 }
+/** A z, out of somebody asleep. */
+const zed = (g, x, y, k) => { for (const [i, j, n] of [[0, 0, 4], [2, 1, 2], [1, 2, 2], [0, 3, 2], [0, 4, 4]]) rect(g, x + i * k, y + j * k, n * k, k, PAPER); };
 
 const VELVET = { deep: '#123c33', low: '#1a5245', base: '#24705c', mid: '#2e8a70', high: '#48ab8b', shine: '#7ccdae' };
 
@@ -82,6 +84,16 @@ function front(g, W, { seat, floor, ends, parts, lip, seams }) {
   }
 }
 
+/** Reelie's light, from his lens at (`x`, `y`) to the screen (`to`, in cells): across the room to its near side, or, where it is over him, up to its foot. */
+function beam(g, x, y, to, dim) {
+  const over = y > to.b, from = Math.round(over ? y : x), end = Math.round(over ? to.b : to.r);
+  g.fillStyle = `rgba(255,248,205,${(over ? 0.2 : 0) + (dim ? 0.44 : 0.5)})`;
+  for (let at = from; at >= end; at--) {
+    const f = (from - at) / Math.max(1, from - end), a = Math.round((over ? x - 4 : y - 3) * (1 - f) + (over ? to.x : to.y) * f), b = Math.round((over ? x + 4 : y + 3) * (1 - f) + (over ? to.r : to.b) * f);
+    if (over) g.fillRect(a, at, b - a, 1); else g.fillRect(at, a, 1, b - a);
+  }
+}
+
 /** From what Reelie says, which is the page's own words (their box ends at `from`), down to his head at `to`. */
 function tail(g, x, from, to) {
   const top = Math.floor(from) - 2, h = Math.max(4, Math.round(to) - top);
@@ -93,9 +105,11 @@ const FLIES = 520, LIES = 170, TURNS = 280, NEXT = 700, ALL = 2100;
 /** Where each of them is cut in two to breathe: what is over it goes up a cell. */
 const CHEST = { cat: 0.62, adult: 0.6, child: 0.6, reelie: 0.7 };
 /** Who asks for what is on the screen over them, in turn: which of the reels it is (the first three, films.js), and what they say. */
-const TURN = { child: [0, 'WHY?'], cat: [1, 'FOOD?'], adult: [2, '3AM?'] };
+const TURN = { child: [0, 'Why?'], cat: [1, 'Food?'], adult: [2, '3am?'] };
 /** How long, in ms, a reel stays on the screen: as long as it plays, and as long again as its question takes to read. */
 const STAYS = 7600;
+/** Nobody knew that there was anything to touch. So once round, with nobody touching it, each of them has all that their price is for come out: so long after their reel began, and for so long. */
+const SHOWS = 4700, LASTS = 6400;
 
 /**
  * How big the reels of a pile are, in cells, and how many go beside each other: as big as they can be with `many` of them on a sofa `across` wide and the
@@ -134,7 +148,8 @@ export async function startSofa(room) {
   people.after(heap, air, near);
   const [g, hg, ag, ng, bg] = [people, heap, air, near, back].map((one) => one.getContext('2d'));
   const screen = room.querySelector('.sofa-screen'), shows = screen.querySelector('canvas'), asks = screen.querySelector('figcaption');
-  let L = null, look = null, asking = null, pile = [], began = 0, going = 0, over = null, big = null, seen = true, frame = 0, timer = 0, drawn = '', finger = false, moved = -1e6;
+  let L = null, look = null, asking = null, pile = [], began = 0, going = 0, over = null, big = null, seen = true, said = [], frame = 0, timer = 0, drawn = '', finger = false, moved = -1e6, byItself = false, words = '';
+  const shown = new Set();
   let on = { film: null, began: 0, moment: -1 }, turn = 'child', turning = false;   // what is on the screen, and whose turn it is
   const blinks = {};
   const { films, load } = startFilms(() => again());
@@ -159,16 +174,17 @@ export async function startSofa(room) {
     for (let y = floor + 2, k = 0; y < H; y += 6, k++) { rect(bg, 0, y, W, 1, 'rgba(40,14,24,0.22)'); for (let x = (k * 37) % 60; x < W; x += 60) rect(bg, x, y - 6, 1, 6, 'rgba(40,14,24,0.22)'); }
     sofa(bg, W, L);
     ng.clearRect(0, 0, W, H); front(ng, W, { ...L, parts: low });
-    drawn = '';
+    drawn = words = '';
   };
 
+  const howMany = (name) => Number(seatOf(name)?.querySelector('b')?.textContent) || 0;
   /** All that `name` asks, and where each comes to rest: as big as they can be, the fewer the bigger, and no higher than the four-year-old's chin. */
   const pileFor = (name) => {
-    const { W, ends, seat, mid, thin } = L, from = ends - 2, across = W - 2 * from, many = Number(seatOf(name)?.querySelector('b')?.textContent) || 0, most = pileOf(100, across, thin ? 84 : 64);
+    const { W, ends, seat, mid, thin } = L, from = ends - 2, across = W - 2 * from, many = howMany(name), most = pileOf(100, across, thin ? 84 : 64);
     const w = many > 60 ? 0 : Math.round(most.w * (many > 12 ? 1.25 : 2.1)), how = w ? { beside: Math.floor(across / w), w, h: Math.round((w - 1) / SHAPE) + 1, rows: 9 } : pileOf(many, across, thin ? 84 : 64);
     const left = from + (across - how.beside * how.w) / 2, asked = ASKS[name];
     let seed = 7; const chance = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    return restOf(many, how, (mid[name] - left) / how.w, many > 60 ? 1.1 : many > 12 ? 1.5 : 0.9).map(({ row, x }, i) => ({ film: films[i % films.length], im: chip(asked[i % asked.length]), x: Math.round(left + x * how.w), y: seat - (row + 1) * how.h, w: how.w, h: how.h, wait: i * Math.min(NEXT, ALL / many), spin: chance(), holds: i % 3 ? 8400 : 1400, turned: 0, moment: -1 }));
+    return restOf(many, how, (mid[name] - left) / how.w, many > 60 ? 1.1 : many > 12 ? 1.5 : 0.9).map(({ row, x }, i) => ({ film: films[i % films.length], im: chip(asked[i % asked.length], thin ? 8 : 6, L.s), x: Math.round(left + x * how.w), y: seat - (row + 1) * how.h, w: how.w, h: how.h, wait: i * Math.min(NEXT, ALL / many), spin: chance(), holds: i % 3 ? 8400 : 1400, turned: 0, moment: -1 }));
   };
 
   const who = (name, x, feet, pose, eyes, breath = 0) => {
@@ -188,7 +204,7 @@ export async function startSofa(room) {
     const landed = busy ? pile.filter((p) => still || t > p.wait + FLIES).length / pile.length : 0, high = busy ? seat - Math.min(...pile.filter((p) => Math.abs(p.x + p.w / 2 - mid[asking]) < p.w).map((p) => p.y), seat) : 0;
     // whoever is under the pile climbs as it grows, so that nobody is lost in it
     const climbs = (over, most) => Math.round(landed * Math.max(0, Math.min(most, high - over)));
-    const reelie = { x: thin || !L.screen ? mid.cat - 2 : Math.max(mid.cat + 34, Math.min(mid.adult - 44, Math.round(L.screen.r) + 13)), feet: top + (thin ? 4 : 8) - climbs(L.back - 4, 40) };
+    const reelie = { x: thin ? mid.cat - 2 : Math.round((mid.adult + (mid.child ?? W - L.ends)) / 2) - 5, feet: top + (thin ? 9 : 8) - climbs(L.back - 4, 40) };
     const speaks = (name) => busy && asking === name && (still || t < pile.at(-1).wait + FLIES);
     const people = there.map((name) => {
       const x = mid[name], o = cast[name], asks = !busy && L.screen && name === turn, breath = still ? 0 : Number(Math.floor(now / 1500 + there.indexOf(name) * 0.37) % 2 === 0);
@@ -198,18 +214,18 @@ export async function startSofa(room) {
       const pose = speaks(name) ? (name === 'child' ? 'jump' : Math.floor(t / 110) % 2 && !still ? 'rest' : 'ask') : busy && asking === 'cat' && name === 'cat' && t > ALL + 700 ? 'sleep' : busy && asking === 'child' && name === 'adult' && t > 300 ? 'shut' : busy && asking === 'child' && name === 'child' ? 'ask' : asks && (still || now - on.began < 1500 && Math.floor(now / 160) % 3) ? 'ask' : shut && o.poses.blink !== undefined ? 'blink' : 'rest';
       return [name, x, seat + (name === 'adult' ? 4 : 3) - lift - (speaks(name) && name === 'child' && !still ? Math.floor(t / 130) % 2 * 3 : 0), pose, eyes, pose === 'jump' ? 0 : breath];
     });
-    const eyes = eyesOf(reelie.x, reelie.feet - 18), mouth = busy && asking === 'child' && t > 900 ? 'oh' : 'rest', zed = still ? 1 : Math.floor(now / 700) % 3;
+    const eyes = eyesOf(reelie.x, reelie.feet - 18), mouth = busy && asking === 'child' && t > 900 ? 'oh' : 'rest', zs = still ? 1 : Math.floor(now / 700) % 3, light = L.screen && on.film ? (still ? 1 : 1 + Math.floor(now / 330) % 2) : 0;
     // whoever asked for what is on the screen says so, in a word
-    const [x, y, k, off, lean] = (thin ? { child: [mid.child - 4, -97, 2, 6, 1], adult: [mid.adult - 36, -54, 1, 6, 1], cat: [mid.cat + 25, -51, 1, -7, -1] } : { child: [mid.child - 42, -64, 1, 7, 1], adult: [mid.adult + 40, -52, 1, -7, -1], cat: [mid.cat + 39, -34, 1, -8, -1] })[turn];
-    const said = busy || !L.screen || !up[turn] ? [] : [[TURN[turn][1], x, seat + y, k, off, lean], ...(thin && turn === 'child' ? [['HELLO!', reelie.x + 27, reelie.feet - 12, 1, -9, -1]] : [])];
-    const now_ = JSON.stringify([people, reelie, eyes, mouth, said, zed]);
+    const [x, y, size, off, lean, long] = (thin ? { child: [mid.child - 4, -97, 10, 6, 1], adult: [mid.adult - 34, -57, 7, 6, 1, 2], cat: [mid.cat + 28, -50, 7, -9, -1, 2] } : { child: [mid.child + 49, -66, 6, -7, -1], adult: [mid.adult - 44, -44, 6, 7, 1], cat: [mid.cat + 40, -34, 6, -8, -1] })[turn];
+    said = busy || !L.screen || !up[turn] ? [] : [[TURN[turn][1], Math.min(x, W - 13), seat + y, size, [Math.min(x, W - 13) + off, lean, long]], ...(thin && turn === 'child' ? [['Hello!', reelie.x + 29, reelie.feet - 12, 7, [reelie.x + 18, -1]]] : [])];
+    const now_ = JSON.stringify([people, reelie, eyes, mouth, zs, light]);
     if (now_ === drawn) return;
     drawn = now_;
     g.clearRect(0, 0, W, L.H); g.drawImage(back, 0, 0);
+    if (light) beam(g, reelie.x - (thin ? 0 : 9), reelie.feet - (thin ? 27 : 17), L.screen, light > 1);
     if (!there.includes('reelie')) { who('reelie', reelie.x, reelie.feet, mouth, eyes); g.drawImage(back, 0, top + 2, W, 40, 0, top + 2, W, 40); }
     if (L.says) tail(g, reelie.x, L.says.b, reelie.feet - 30);
-    for (const one of people) { who(...one); if (one[3] === 'sleep' && !up[one[0]]) for (let i = 0; i <= zed; i++) letters(g, 'Z', one[1] + (one[0] === 'cat' ? 8 : 20) + i * 7, one[2] - (one[0] === 'adult' ? 74 : one[0] === 'cat' ? 34 : 48) - i * 9, PAPER, i > 1 ? 2 : 1); }
-    for (const [text, x, y, k, off, lean] of said) bubble(g, text, x, y, k, [x + off, lean]);
+    for (const one of people) { who(...one); if (one[3] === 'sleep' && !up[one[0]]) for (let i = 0; i <= zs; i++) zed(g, one[1] + (one[0] === 'cat' ? 8 : 20) + i * 7, one[2] - (one[0] === 'adult' ? 74 : one[0] === 'cat' ? 34 : 48) - i * 9, i > 1 ? 2 : 1); }
   };
 
   /** One reel of the pile where it lies, at the moment of it that it is at: drawn by itself, over what it was. */
@@ -222,25 +238,28 @@ export async function startSofa(room) {
   };
   /** The pile at `now`: whether any of it is still on its way. */
   const paintPile = (now) => {
-    const { s, seat, mid } = L, still = calm(), t = now - began;
+    const { s, seat, mid } = L, still = calm(), t = now - began, at = asking ? '' : JSON.stringify(said);
+    if (at && at === words) return false;
+    words = at;
     ag.setTransform(1, 0, 0, 1, 0, 0); ag.clearRect(0, 0, air.width, air.height); ag.setTransform(s, 0, 0, s, 0, 0); ag.imageSmoothingEnabled = false;
+    if (!asking) { for (const one of said) bubble(ag, ...one); return false; }
     if (going) {
       const left = Math.ceil(pile.length * (1 - (now - going) / 420));
       for (const p of pile.splice(Math.max(0, left))) hg.clearRect(Math.floor(p.x * s) - 1, Math.floor(p.y * s) - 1, Math.ceil(p.w * s) + 2, Math.ceil(p.h * s) + 2);
       if (pile.length) return true;
-      hg.clearRect(0, 0, heap.width, heap.height); going = 0; asking = null; return false;
+      hg.clearRect(0, 0, heap.width, heap.height); going = 0; asking = null; words = ''; again(); return false;
     }
     let moving = false;
     for (const p of pile) {
-      const a = still ? 1 : (t - p.wait) / FLIES, ready = Boolean(p.film.strip), rx = p.x + p.w / 2, ry = p.y + p.h / 2, { width: w, height: h } = p.im;
+      const a = still ? 1 : (t - p.wait) / FLIES, ready = Boolean(p.film.strip), rx = p.x + p.w / 2, ry = p.y + p.h / 2, { im, w, h } = p.im;
       if (a < 1) moving = true;
       if (a < 0) continue;
-      if (a < 1) { const mx = mid[asking], my = seat - cast[asking].h * 0.62; ag.drawImage(p.im, Math.round(mx + (rx - mx) * a - w / 2), Math.round(my + (ry - my) * a - Math.sin(Math.PI * a) * 34 * (0.6 + p.spin * 0.7) - h / 2)); continue; }
+      if (a < 1) { const mx = mid[asking], my = seat - cast[asking].h * 0.62; ag.drawImage(im, Math.round(mx + (rx - mx) * a - w / 2), Math.round(my + (ry - my) * a - Math.sin(Math.PI * a) * 34 * (0.6 + p.spin * 0.7) - h / 2), w, h); continue; }
       if (ready && !p.turned) p.turned = still ? 1 : Math.max(now, began + p.wait + FLIES + LIES);
       const f = p.turned ? (still ? 1 : (now - p.turned) / TURNS) : -1;
       if (f >= 1) { const moment = still ? p.film.frames - 1 : momentOf(now - p.turned, p.film.frames, { holds: p.holds }); if (moment !== p.moment || p.gold !== (p === over)) lay(p, moment); continue; }
       if (ready) moving = true;   // turning over: the question, thinner and thinner, and then the reel on its other side
-      if (f < 0.5) { const thin = f > 0 ? 1 - 2 * f : 1; ag.drawImage(p.im, rx - (w * thin) / 2, Math.round(ry - h / 2), w * thin, h); continue; }
+      if (f < 0.5) { const thin = f > 0 ? 1 - 2 * f : 1; ag.drawImage(im, rx - (w * thin) / 2, Math.round(ry - h / 2), w * thin, h); continue; }
       const thin = 2 * f - 1; ag.fillStyle = INK; ag.fillRect(rx - (p.w * thin) / 2, p.y, p.w * thin, p.h); paintFilm(ag, p.film, { x: rx - ((p.w - 1) * thin) / 2, y: p.y + 0.5, w: (p.w - 1) * thin, h: p.h - 1 }, 0, { quick: true }); ag.imageSmoothingEnabled = false;
     }
     return moving;
@@ -256,7 +275,9 @@ export async function startSofa(room) {
   };
   /** What is on the screen at `now`: the reel somebody pressed, or points at, and else what the one whose turn it is has asked, and then the next. */
   const paintScreen = (now) => {
-    if (!big && !over && on.film === films[TURN[turn][0]] && now - on.began > STAYS && !calm()) { const all = Object.keys(TURN).filter((who) => L.up[who]); turn = all[(all.indexOf(turn) + 1) % all.length] ?? turn; }
+    if (byItself && asking && !going && now - began > LASTS) { byItself = false; hush(); }
+    else if (!asking && !shown.has(turn) && !calm() && on.film === films[TURN[turn][0]] && now - on.began > SHOWS && films[Math.min(films.length, howMany(turn)) - 1]?.strip) { ask(turn); byItself = Boolean(asking); }
+    if (!asking && !big && on.film === films[TURN[turn][0]] && now - on.began > STAYS && !calm()) { const all = Object.keys(TURN).filter((who) => L.up[who]); turn = all[(all.indexOf(turn) + 1) % all.length] ?? turn; }
     put(big ?? over?.film ?? films[TURN[turn][0]]);
     if (!on.film) return;
     const moment = calm() ? on.film.frames - 1 : momentOf(now - on.began, on.film.frames);
@@ -266,8 +287,8 @@ export async function startSofa(room) {
   const step = (now) => {
     frame = 0;
     if (!L) return;
-    const moving = asking ? paintPile(now) : false;
     paint(now);
+    const moving = paintPile(now);
     if (L.screen) paintScreen(now);
     if (moving) again(); else if (seen && !calm()) { clearTimeout(timer); timer = setTimeout(again, 110); }
   };
@@ -287,7 +308,7 @@ export async function startSofa(room) {
     if (!L || !L.up[name] || L.late || (asking === name && !going)) return;
     const many = pileFor(name);
     if (!many.length) return;
-    shut(); hg.clearRect(0, 0, heap.width, heap.height); asking = name; going = 0; over = null; pile = many; began = performance.now(); load(many.length); again();
+    shut(); hg.clearRect(0, 0, heap.width, heap.height); byItself = false; shown.add(name); if (TURN[name]) turn = name; asking = name; going = 0; over = null; pile = many; began = performance.now(); load(many.length); again();
   };
   const hush = () => { shut(); over = null; room.style.cursor = ''; if (!asking || going) return; if (calm()) { asking = null; pile = []; hg.clearRect(0, 0, heap.width, heap.height); } else going = performance.now(); again(); };
 
@@ -301,7 +322,7 @@ export async function startSofa(room) {
     if (!L) return;
     look = at(e); moved = performance.now();
     if (e.pointerType === 'touch') return;
-    if (!inScreen(e)) { const who = whose(look); if (who && L.up[who] && !(asking && reelAt(look))) ask(who); else if (!who) hush(); }
+    if (!inScreen(e)) { const who = whose(look); if (who && L.up[who] && !(asking && reelAt(look))) ask(who); else if (!who && !byItself) hush(); }
     const was = over; over = inScreen(e) ? null : reelAt(look);
     if (was !== over) room.style.cursor = over ? 'pointer' : '';
     again();
@@ -328,6 +349,8 @@ export async function startSofa(room) {
   new IntersectionObserver(([one]) => { seen = one.isIntersecting; if (seen) again(); }).observe(room);
   onComfortChange(anew);
   anew();
+  // whoever's price somebody chose goes with them on the ticket they sign in with (door.js)
+  room.portrait = (name) => { const o = cast[name], one = Object.assign(canvas(), { width: o.w, height: o.h }); one.getContext('2d').drawImage(art, o.x + 4 * o.w, o.y, o.w, o.h, 0, 0, o.w, o.h); return one; };
   room.dataset.drawn = '';
   // the prices wait for none of the reels: three come now, and the rest once all is quiet, or, on a slow or a counted line, only as they are asked for
   await load(3);

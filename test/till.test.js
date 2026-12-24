@@ -24,7 +24,6 @@ import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
-import { PLAN_WALL } from '../service/member.mjs';
 import { closedSays, daySays, monthOn, NONE_SAYS, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
@@ -1132,24 +1131,19 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([null, off, on].map((door) => [pagesAt(door)['/you'], pagesAt(door)['/plans']]), [[undefined, undefined], ['you', undefined], ['you', 'plans']]);
     assert.deepEqual([null, off, on].map((door) => sitemapXml(BASE, door).includes('/plans<')), [false, false, true]);
     assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
-    const html = page('plans', on), cards = html.split('<li class="plan" data-plan=').slice(1).map((card) => card.split('</li>')[0]);
-    assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
-    assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
+    const html = page('plans', on), seats = html.split('<li class="seat').slice(1).map((seat) => seat.split('</li>')[0]), cards = seats.filter((seat) => seat.includes(' data-plan="'));
+    assert.deepEqual(cards.map((card) => [/data-plan="([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
+    assert.deepEqual(cards.map((card) => [card.includes('Your name and logo. Made first.'), card.includes('Stop any time.')]), [[false, true], [true, false]], 'what the big one gives, on it alone, and one short line on each');
     // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
-    assert.match(html, /<div class="plans-free for-out"><h2>2 free a month<\/h2><p>No card needed\.<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><div class="plan-films" aria-hidden="true">.*?<\/div><\/div>\s*<div class="plans-more"><h2 class="for-out" id="plans-more">Want more\?<\/h2><p>Stop any time, in one press\.<\/p><\/div>\s*<ul class="plans" id="plans-list"/, 'the free ones first, on their own, for somebody signed out');
+    assert.match(seats[0], /^ for-out" data-seat="cat"><p class="seat-many"><b>2<\/b> reels<\/p><p class="seat-price"><strong>Free<\/strong> every month<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><p class="seat-more">No card\.<\/p>$/, 'the free ones first, for somebody signed out');
+    assert.deepEqual(seats.map((seat) => /data-seat="(\w+)"/.exec(seat)?.[1]), ['cat', 'cat', 'adult', 'child', undefined], 'each price is somebody\'s seat on the sofa');
     assert.match(html, /Email us in the first 14 days and you get it all back/);
-    // each number has its own pictures, on its own line: apart from the prices, four judges could not tell which they were for (24 Dec 2026)
-    const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, films = (part) => [...part.matchAll(/class="wall-(\d+)"[^>]*><svg y="0" width="(\d+)"/g)].map(([, size, width]) => [Number(size), Number(width)]);
-    assert.deepEqual([html.split('class="plans-free')[1].split('id="plans-more"')[0], ...cards].map(films), [2, 3, 9].map((n) => [[across, long(n)], [across / 2, long(n)]]), 'the free ones too, twenty across and ten on a phone');
-    assert.doesNotMatch(html.split('id="plans-now"')[1].split('</li>')[0], /plan-films/, 'and none where the number is not known yet');
-    // they stand beside the words by the room there is in the reader's own letters, never by the browser's width: "month" was cut in two (24 Dec 2026)
-    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n\.plans-page > \.wrap \{ container: plans \/ inline-size; \}\n@container plans \(width >= 69rem\) \{\n {2}\.plan \{ grid-template-columns: 5\.5rem 13\.5rem minmax\(0, 1fr\) auto; \}/);
-    assert.match(css, /\n@container \(width < 28rem\) \{ :root\[data-font="opendyslexic"\] \.plan > p \{ grid-row: 2;/, 'and in OpenDyslexic, which is wider, the words go under sooner');
+    // of 22 who saw the prices alone nobody could say what they would be buying: a reel plays over them, with its question, and the question is there before any script (a test of our own, 24 Dec 2026)
+    assert.match(html, /<figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"><\/canvas><figcaption>Why does popcorn pop\?<\/figcaption><\/figure>/);
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
-    assert.match(html, /id="plans-now" hidden data-styled><b><span data-plan-most>2<\/span><\/b><p>new reels a <span data-plan-period>month<\/span> <strong><span data-plan-name>Free<\/span><\/strong> <small>You have this now\.</, 'what somebody signed in has already, one of the same list, so not as well as it');
+    assert.match(html, /id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>2<\/b> reels<\/p><p class="seat-price"><strong id="plans-now-price">Free<\/strong> <span id="plans-now-each">every month<\/span><\/p><p class="seat-have">You have this now\./, 'what somebody signed in has already, one of the same seats, so not as well as it');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });
 

@@ -2242,7 +2242,7 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 /* the screen on the wall over the cat: what somebody on the sofa asked, playing, with their question under it. In its place, whatever there is to say */
 .sofa-screen { grid-row: 3; z-index: 3; align-self: start; justify-self: start; width: calc(var(--film) * 107); margin: calc(0.6rem + var(--u)) var(--u) calc(var(--cell) * 80); color: #1a1a24; background: var(--cream-on); box-shadow: 0 0 0 var(--u) #1a1a24; transform-origin: 0 0; }
 .sofa-screen > canvas { display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; background: var(--velvet); image-rendering: pixelated; }
-.sofa-screen > figcaption { display: grid; place-items: center; box-sizing: border-box; min-height: 3.05rem; padding: 0.3rem 0.4rem 0.35rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
+.sofa-screen > figcaption { display: grid; place-items: center; box-sizing: border-box; min-height: 2.85rem; padding: 0.2rem 0.4rem 0.3rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
 .sofa:has(> #plans-says:not(:empty)) > .sofa-screen { display: none; }
 .seats { position: relative; z-index: 1; grid-row: 4; display: grid; grid-template: auto auto auto 1fr / repeat(var(--seats), minmax(0, 1fr)); min-height: 13.25rem; margin: 0; padding: 0; list-style: none; }
 .sofa:not([data-drawn]) > .seats { background: var(--velvet); }
@@ -2257,7 +2257,7 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 .seat-many b { font-size: 1.6em; font-weight: 800; letter-spacing: -0.02em; }
 .seat-price { margin-top: 0.85rem; font-size: 1rem; line-height: 1.2; }
 .seat-price strong { display: block; font-size: min(2.6rem, 10.6cqi); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
-html[data-priced="wait"] [data-prices] .seat-price strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
+html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
 .seat > :is(.btn, .seat-have) { grid-row: 3; margin-top: 0.75rem; min-width: 0; width: calc(100% - 0.4rem); max-width: 13rem; padding-inline: 0.25rem; justify-content: center; text-align: center; }
 .seat-have { display: grid; place-items: center; min-height: 3.6rem; padding-block: 0.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; border: 2px dashed; }   /* what they have already: a patch sewn on, where the others have a key */
 .seat-more { grid-row: 4; margin: 0.7rem -0.3rem 0; font-size: 0.875rem; line-height: 1.3; }
