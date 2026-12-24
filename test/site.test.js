@@ -2979,6 +2979,14 @@ describe('the whole reel on one page', () => {
     for (const [i, { at }] of page.entries()) assert.equal(at, show.durations[i] / 1000, 'the end of the scene, when everything in its picture has arrived');
   });
 
+  it('has every word said in it, for somebody who chose that in Easier reading', () => {
+    const source = readFileSync(root('reels/gas-meter/reel.json'), 'utf8'), manifest = JSON.parse(readFileSync(root('reels/gas-meter/audio/manifest.json'), 'utf8'));
+    const show = showOf('gas-meter', source, manifest, '/reels/gas-meter/audio/'), few = sheetOf(show), all = sheetOf(show, true);
+    assert.deepEqual(all.map(({ words }) => words), show.reel.scenes.map((scene) => scene.say), 'what cannot be heard can be read, and printed');
+    assert.notDeepEqual(all.map(({ words }) => words), few.map(({ words }) => words));
+    assert.deepEqual(sheetOf({ reel: { scenes: [{ title: 'Tea', caption: 'Boil it.' }] }, durations: [1000] }, true)[0].words, 'Boil it.', 'a scene with nothing said keeps its few words');
+  });
+
   it('is on the page a reel is watched on, with a button to print it', () => {
     for (const name of ['reel', 'watch/offside-rule']) assert.match(html[name], /<button class="btn btn-paper" type="button" id="sheet-print">Print it<\/button>/, name);
     // a made reel's page knows nothing of the reel until it asks, so the part is out of sight until the reel is ready
