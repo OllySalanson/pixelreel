@@ -1668,7 +1668,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       for (const fn of page.heard['window:pagehide'] ?? []) fn({ persisted: true });
       assert.deepEqual([box.value, urgent.hidden], ['', true], 'but is not there for whoever presses Back');
     } finally { page.put(); }
-    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : ringsAbove\(\) \? `own-\$\{moment\.trouble\}` : null\);/);
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : moment\.trouble && !moment\.quietly \? `own-\$\{moment\.trouble\}` : moment\.danger\);/);
   });
 
   it('keeps nothing typed under a reel that is on no list, whatever the words are, till its maker puts it on one', async () => {
