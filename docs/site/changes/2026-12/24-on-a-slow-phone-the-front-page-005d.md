@@ -12,5 +12,5 @@
 - **Step**: 2. Understanding it
 - **Who and where**: somebody on a slow line (0.5 megabits) and a slow phone, 390 wide, in Chrome's engine, each key pressed half a second after it is
   drawn.
-- **Before**: seven keys pressed, seven presses lost.
+- **Before**: the camera, who reads, Easier reading, the arrow and "What does this letter want?": five keys pressed, and five presses lost.
 - **After**: the panel, the reel or the photo they pressed for, when the page wakes; and the key says meanwhile that it heard.
