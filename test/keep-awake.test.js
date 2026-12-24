@@ -13,6 +13,7 @@ import { Readable } from 'node:stream';
 import { setTimeout as wait } from 'node:timers/promises';
 import { HELLO_PATH } from '../service/hello.mjs';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
+import { oneFree } from '../service/one-free.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -430,6 +431,28 @@ describe('the service itself, started as it is', () => {
     assert.ok(await copy.heard('is loaded and ready', 9000), copy.said.join(''));
     assert.ok(await copy.heard('after the copy before stopped', 6000), copy.said.join(''));
     assert.ok(await until(() => copy.stopped, 5000));
+  });
+
+  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: !oneFree().length }, async () => {
+    const voice = join(tmp, 'quick-voice.sh');
+    writeFileSync(voice, `#!/bin/sh\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
+    // says what it starts, which begins as it would
+    const tells = `data:text/javascript,${encodeURIComponent(`
+      import child from 'node:child_process';
+      import { syncBuiltinESMExports } from 'node:module';
+      const { spawn, fork } = child;
+      child.spawn = (program, args, ...rest) => { console.log('starts: ' + [program, ...args].join(' ')); return spawn(program, args, ...rest); };
+      child.fork = (file, ...rest) => { console.log('starts: ' + file); return fork(file, ...rest); };
+      syncBuiltinESMExports();`)}`;
+    const started = async (keep) => {
+      const front = await host(), copy = await front.start('service/main.mjs', { PIXELREEL_DATA: front.store, PIXELREEL_PYTHON: voice, FAKE_VOICE: 'silence', ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}) }, { answers: '; answering ', args: ['--import', tells], always: true });
+      await front.give();
+      assert.ok(await until(() => /starts: .*video-worker/.test(copy.said.join(''))), copy.said.join(''));
+      const all = copy.said.join('').split('\n').filter((line) => line.startsWith('starts: '));
+      copy.kill();
+      return ['--serve', 'video-worker'].map((what) => all.find((line) => line.includes(what)).startsWith(`starts: ${oneFree().join(' ')} `));
+    };
+    assert.deepEqual(await Promise.all([started(true), started(false)]), [[true, true], [false, false]]);
   });
 });
 
