@@ -230,6 +230,27 @@ export function ownWords(words) {
   return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
 }
 
+// An office's promise that nobody will be left out ("No pupil will be left out if their parents cannot pay") had Call 999 over a school's letter about a
+// trip (24 Dec 2026). Only the two words are taken out of it, so whoever it is about is still there for the rules, and only where nothing said beside
+// it tells of somebody left out or hurt all the same: "nobody is left out except me", "my son is not left out, he is hit". As `mended` leaves the words.
+const ONES = '(?:child|children|pupils?|students?|kids?|family|families|young person)', THEIR_OWN = '(?:child|children|son|sons|daughter|daughters|kids?)', FEELS = '(?:(?:made to|have to|has to|need|to|be|being|feel|feels|ever|get|gets) )';
+const PROMISED = new RegExp(`( (?:${[
+  `no ${ONES} (?:(?:will|would|should|must|can|is|are) )?${FEELS}{0,3}`, `(?:nobody|no one|none) (?:will|would) ${FEELS}{0,3}`, `(?:sure|so|so that|sure that) (?:nobody|no one) (?:(?:will|is) )?${FEELS}{0,3}`,
+  `(?:your|my|every) ${THEIR_OWN} (?:will not|will never|wont|is not|isnt|is never|are not|arent|are never) ${FEELS}{0,3}`, `(?:children|pupils|students|kids) (?:will not|will never|wont|should not|should never|shouldnt|must not|must never|are not|arent|are never) ${FEELS}{0,3}`,
+  `${ONES} (?:of|whose|who|with) (?:[a-z0-9]+ ){1,9}(?:will not|will never|wont|are not|arent|are never) ${FEELS}{0,3}`, `(?:dont|do not|never|would not|wouldnt) want any ${ONES} ${FEELS}{1,3}`, `we (?:dont|do not|never|would not|wouldnt) want (?:your|my) ${THEIR_OWN} ${FEELS}{1,3}`
+].join('|')}))left out(?= )`, 'g');
+/** What is said beside such a promise by somebody it was not kept for, or who is telling of worse. */
+const HURT_BY = 'hit|hurt|kicked|punched|pushed|slapped|beaten|bullied|touched|shouted at|screamed at|laughed at|picked on|locked|threatened|ignored|excluded|scared|frightened|afraid|terrified|alone|lonely|angry|crying|starving';
+const NOT_KEPT = new RegExp([
+  ' left out (?:[a-z]+ ){0,3}(?:again|anymore|all the time|every day|always|like (?:this|that|i|me|my|mine|he|him|she|her|they|them))(?= )',
+  ` (?:except|apart from|besides|only|just|not) (?:for )?(?:me|mine|him|her|them|us|my (?:${THEIR_OWN}|boy|girl|brother|sister|little))(?= )`, ' but (?:not )?(?:for )?(?:me|mine|him|her|them|us)(?= )', ' but (?:\\.|$)',
+  ` (?:i|he|she|they|mine|(?:my|your) ${THEIR_OWN}) (?:always |still |just |really )*(?:is|am|are|was|were|does|do|did|has|have|gets?)(?: always| still)? (?:\\.|$)`,
+  ` (?:he|she|hes|shes|mine|but i|but im|my ${THEIR_OWN}) (?:is |was |am |just )*(?:always|still)(?= )(?! welcome)`, ' (?:lied|lies|lying|liars?|not true|isnt true|never true)(?= )',
+  ` (?:i|im|ive|he|hes|she|shes|they|theyre|we|who|dad|mum|everyone|everybody|others)(?: [a-z0-9]+){0,3} (?:(?:hit|hits|hitting|hurt|hurts|hurting|kick|kicks|kicking|punch|punches|push|pushes|pushing|slap|slaps|beat|beats|bully|bullies|touch|touches|ignore|ignores|lock|locks|locked|shout at|shouts at|scream at|screams at|laugh at|laughs at|threaten|threatens) (?:me|him|her|us|them|my)|cry|cries|cried|hate|hates|${HURT_BY})(?= )`,
+  ' (?:left|leave|leaves|leaving) (?:me|him|her|us|them|my [a-z]+) out(?= )', ' (?:on (?:my|his|her) own|by (?:myself|himself|herself))(?= )'
+].join('|'));
+/** `said` with "left out" gone from every such promise in it, where nothing in it says the promise was not kept. */
+const unpromised = (said) => (NOT_KEPT.test(said) ? said : said.replace(PROMISED, '$1'));
 /** What somebody says who has been hurt, and told that it was for fun: "he hits me as a joke" was play. */
 const AS_JOKE = / (?:as|for|just|only|its|it was|says? its|said it was|thinks? its) (?:just |only )?a (?:joke|laugh)(?= )/g;
 /** A note to school about a day off, or a lesson missed: nobody who may want to talk. */
@@ -241,7 +262,7 @@ const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|
  */
 export function troubleIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
-  const own = ownWords(words), said = mended(own).replace(AS_JOKE, ' ');
+  const own = ownWords(words), said = unpromised(mended(own).replace(AS_JOKE, ' '));
   if (isTold(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
   for (const { kind, must = [], says, not = [] } of RULES) {
