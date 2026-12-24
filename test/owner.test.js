@@ -8,7 +8,7 @@ import { CHECK_TITLE, entryOf, isOurs, madeOf } from '../service/daybook.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
 import { createLetters, Post } from '../service/letters.mjs';
-import { KINDS, Owner, quietUntil } from '../service/owner.mjs';
+import { KINDS, lastMonday, Owner, quietUntil } from '../service/owner.mjs';
 import { createService } from '../service/server.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { HERE_SAYS, OUT_SAYS, SLOW_SAYS, startOwner, TRIED_SAYS } from '../site/js/owner.js';
@@ -150,6 +150,44 @@ describe('what the owner is told', () => {
     assert.doesNotMatch(emails[0].text, /typed/);
     await later(24 * HOUR);
     assert.equal(alerts.length, 1, 'a day with nothing in it says nothing');
+  });
+
+  it('is their week in six lines on Monday at half past nine, by alert and by email, once whatever happens, or never', async () => {
+    const store = { list: async () => [], get: async () => null }, { owner, alerts, emails, world, press, later, db, one } = await owned({ store });
+    await owner.look();
+    for (const step of ['came', 'came', 'pressed']) owner.numbers.came({ step, gap: 30 });
+    await settle();
+    const on = async (time, day) => { world.now = at(time, day); await later(0); return [alerts.length, emails.length]; };
+    assert.deepEqual([await on('19:01'), await on('09:29', '2026-12-28')], [[0, 0], [0, 0]]);
+    assert.deepEqual(await on('09:31', '2026-12-28'), [1, 1]);
+    const [[title, body]] = alerts;
+    assert.equal(title, 'Your week, 21 to 27\u00a0December');
+    assert.deepEqual(body.split('\n'), ['Look at this: nothing stands out this week.', '2 people came, counted from 24\u00a0December.', 'No reels were made, the same as the week before.', 'No new accounts, the same as the week before.', 'No money came in. Reels cost £0.00.', 'Nobody pays now. None started, and none stopped.']);
+    assert.deepEqual([emails[0].to, emails[0].subject], [OWNER, title]);
+    for (const line of body.split('\n')) assert.ok(emails[0].text.includes(line));
+    assert.match(emails[0].text, /All your numbers:\nhttps:\/\/reels\.example\/owner\n/);
+    // told to nobody again: not later that week, nor by a copy of the service that wakes then
+    assert.deepEqual([await on('09:45', '2026-12-28'), await on('12:00', '2026-12-31')], [[1, 1], [1, 1]]);
+    const copy = new Owner({ email: OWNER, db, store, baseUrl: BASE, fetch: async () => { alerts.push('again'); return new Response(null, { status: 201 }); }, now: () => world.now });
+    await copy.look();
+    assert.equal(alerts.length, 1);
+    // in quiet hours it waits for their end, and one who turns it off is told nothing, nor of the weeks gone by once it is on again
+    await press('/owner/alerts', { quiet: { to: 10 }, kinds: { week: { when: 'day', email: false } } });
+    assert.equal((await press('/owner/now')).kinds.at(-1).when, 'each', 'it has no once a day');
+    assert.deepEqual([await on('09:31', '2027-01-04'), await on('10:01', '2027-01-04')], [[1, 1], [2, 1]]);
+    assert.equal(alerts[1][0], 'Your week, 28\u00a0December to 3\u00a0January');
+    await press('/owner/alerts', { kinds: { week: { when: 'off' } } });
+    await on('11:00', '2027-01-11');
+    await press('/owner/alerts', { kinds: { week: { when: 'each' } } });
+    assert.deepEqual(await on('12:00', '2027-01-11'), [2, 1]);
+    assert.deepEqual([(await press('/owner/device', { device: one.given, off: true })).devices, await on('11:00', '2027-01-18')], [[], [2, 1]], 'nor is anybody with no device and no email for it');
+  });
+
+  it('knows Monday, half past nine, by the clock on their wall, and through the clocks changing', () => {
+    const last = (when) => new Date(lastMonday(Date.parse(when))).toISOString().slice(0, 16);
+    assert.deepEqual(['2026-12-28T09:29Z', '2026-12-28T09:30Z', '2027-01-03T23:59Z', '2026-07-06T08:29Z', '2026-07-06T08:30Z'].map(last), ['2026-12-21T09:30', '2026-12-28T09:30', '2026-12-28T09:30', '2026-06-29T08:30', '2026-07-06T08:30']);
+    // back an hour on 25 October 2026, and on an hour on 28 March 2027, both a Sunday
+    assert.deepEqual(['2026-10-25T12:00Z', '2026-10-26T09:29Z', '2026-10-26T09:30Z', '2027-03-28T12:00Z', '2027-03-29T08:30Z'].map(last), ['2026-10-19T08:30', '2026-10-19T08:30', '2026-10-26T09:30', '2027-03-22T09:30', '2027-03-29T08:30']);
   });
 
   it('is told of a new note as it is kept, once, and of none of the owner\'s own', async () => {
@@ -311,7 +349,7 @@ describe('the owner\'s page', () => {
   it('keeps what they choose, from the site itself only', async () => {
     const who = 'the.owner@example.org', post = (path, body, origin = BASE) => ask(path, who, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const first = await (await ask('/owner/now', who)).json();
-    assert.deepEqual(first.kinds.map(({ id, when, email }) => [id, when, email]), [['accounts', 'each', false], ['reels', 'each', false], ['payments', 'each', false], ['stops', 'each', false], ['notes', 'each', false], ['trouble', 'each', true]]);
+    assert.deepEqual(first.kinds.map(({ id, when, email }) => [id, when, email]), [['accounts', 'each', false], ['reels', 'each', false], ['payments', 'each', false], ['stops', 'each', false], ['notes', 'each', false], ['trouble', 'each', true], ['week', 'each', true]]);
     assert.equal((await post('/owner/alerts', { quiet: { on: false } }, 'https://elsewhere.example')).status, 403);
     const then = await (await post('/owner/alerts', { kinds: { reels: { when: 'day', email: true }, notes: { when: 'often' }, constructor: { when: 'off' } }, quiet: { from: 23, to: 99 } })).json();
     assert.deepEqual(then.kinds.slice(1, 2), [{ id: 'reels', name: 'Reels made', when: 'day', email: true }]);

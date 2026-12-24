@@ -293,19 +293,28 @@ export class Numbers {
   }
 
   /**
+   * The last whole week, its Monday to its Sunday, and the one before it, each added up as the page does (rangeOf): { from, to, earlier, since, unread, paying, last, before },
+   * `earlier` the Monday that the one before it began on. For what is told on a Monday (weekSays, week.mjs).
+   */
+  async week() {
+    const { each, since, accounts, unread } = await this.#days(), monday = Date.parse(weekOf(dayAt(this.now())));
+    const [earlier, from, then] = [2, 1, 0].map((back) => dayAt(monday - back * 7 * DAY)), week = (first, after) => rangeOf(each.filter(({ day }) => day >= first && day < after));
+    return { from, to: dayAt(monday - DAY), earlier, since, unread, paying: payingOf(accounts), last: week(from, then), before: week(earlier, from) };
+  }
+
+  /**
    * What the page shows: { days, since, unread, accounts, paying, ranges, lines }: `days` the last 30, the oldest first, `since` the first day people were
    * counted, `mails` how many emails went and came on each day, of the `most` there may be, `months`, `worth` and `why` how the money lasts (lasting), `weeks` whether those who joined in each of the last weeks came back (again), `each` the reels of 30 days by whoever made them, free and paying, `unread` how many days' reels could not be read just now, how many accounts there are and how many pay now, `ranges` each number for 1, 7 and 30 days (rangeOf), and `lines` some of them for each day.
    */
   async show() {
-    const { days, since, each, counted, mails, accounts, unread } = await this.#days(), now = this.now();
-    const paying = accounts.filter(({ data }) => ['on', 'late'].includes(data.pay?.state)).length;
+    const { days, since, each, counted, mails, accounts, unread } = await this.#days(), now = this.now(), paying = payingOf(accounts);
     return {
       days, since, unread, accounts: accounts.length, paying,
       ...lasting(counted),
       mails: { most: MAILS_A_DAY, days: days.map((day) => mails.get(day) ?? 0) },
       weeks: again(accounts.map(({ data }) => data), counted, dayAt(now)),
       each: Object.fromEntries(['free', 'payer'].map((kind) => [kind, { people: stepped(each, kind), reels: sum(each.map((one) => one.counted[`${kind}_reels`] ?? 0)) }])),
-      ranges: Object.fromEntries([1, 7, GAP_MOST].map((many) => [many, rangeOf(each, many)])),
+      ranges: Object.fromEntries([1, 7, GAP_MOST].map((many) => [many, rangeOf(each.slice(-many))])),
       lines: {
         came: each.map((one) => stepped([one], 'came')), reels: each.map((one) => one.reels), joined: each.map((one) => one.accounts.length),
         taken: each.map((one) => one.counted.pence ?? 0), spent: each.map((one) => Math.round(one.spent))
@@ -313,6 +322,12 @@ export class Numbers {
     };
   }
 }
+
+/** How many of `accounts` pay now: one whose card did not pay is still asked for a while. */
+const payingOf = (accounts) => accounts.filter(({ data }) => ['on', 'late'].includes(data.pay?.state)).length;
+
+/** How many stopped paying, in days of which `of(name)` says how many of each were counted: but for those who started again. */
+const stoppedOf = (of) => Math.max(0, of('plan_stopped') + of('plan_ended') - of('plan_kept'));
 
 /** How many devices did `step` in `days`, each once: on each day, those whose time before was earlier than the first of them. `days` begin at `first`. */
 function stepped(days, step) {
@@ -340,7 +355,7 @@ function lasting(counted) {
   const of = (days, name) => sum(days.map((one) => one[name] ?? 0)), all = [...counted.values()], by = {};
   for (const [day, one] of counted) (by[day.slice(0, 7)] ??= []).push(one);
   const months = Object.entries(by).map(([month, days]) => ({
-    month, taken: of(days, 'pence'), fresh: of(days, 'buyers'), stopped: Math.max(0, of(days, 'plan_stopped') + of(days, 'plan_ended') - of(days, 'plan_kept')), failed: of(days, 'plan_failed')
+    month, taken: of(days, 'pence'), fresh: of(days, 'buyers'), stopped: stoppedOf((name) => of(days, name)), failed: of(days, 'plan_failed')
   })).filter(({ taken, fresh, stopped, failed }) => taken || fresh || stopped || failed).sort((a, b) => b.month.localeCompare(a.month)).slice(0, MONTHS);
   return { months, worth: { people: of(all, 'buyers'), payments: of(all, 'payments'), taken: of(all, 'pence') }, why: top(Object.fromEntries(Object.keys(WHY).map((why) => [why, of(all, `why_${why}`)])), WHY) };
 }
@@ -388,9 +403,9 @@ function pagesOf(named) {
   };
 }
 
-/** The last `many` of `each` day, added up. */
-function rangeOf(each, many) {
-  const days = each.slice(-many), accounts = days.flatMap((one) => one.accounts), named = (kind, where = 'counted') => {
+/** `days`, one after another (#days), added up. */
+function rangeOf(days) {
+  const accounts = days.flatMap((one) => one.accounts), named = (kind, where = 'counted') => {
     const all = {};
     for (const { [where]: counted } of days) for (const [name, n] of Object.entries(counted)) if (name.startsWith(`${kind}_`)) all[name.slice(kind.length + 1)] = (all[name.slice(kind.length + 1)] ?? 0) + n;
     return all;
@@ -400,7 +415,7 @@ function rangeOf(each, many) {
   const { unknown, other, ...topics } = added('topics'), all = (name) => sum(days.map(({ counted }) => counted[name] ?? 0));
   return {
     came, robots: Math.max(0, stepped(days, 'opened') - came), pressed: stepped(days, 'pressed'), watched: stepped(days, 'watched'),
-    reels: sum(days.map(({ reels }) => reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'),
+    reels: sum(days.map(({ reels }) => reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
     taken, spent, left: taken - spent,
     // reels sent, who opened one, and what those of them who were never here before did
     sent: { sent: all('reel_sent'), opened: stepped(days, 'guest'), fresh: all('reel_new'), made: all('reel_made'), joined: accounts.filter(({ sent }) => sent).length, paid: all('reel_paid') },
