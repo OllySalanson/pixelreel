@@ -720,7 +720,7 @@ describe('a page for each example reel', () => {
       assert.ok(page.includes('<meta property="og:type" content="website">') && !page.includes('og:video'), `${name}: no video for a link's preview, as an example has no MP4`);
       // the others, as links to their own pages, and never itself
       const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)" aria-label="[^"]+">/g)].map((found) => found[1]);
-      assert.equal(new Set(links).size, 8, name);
+      assert.deepEqual([links.length, new Set(links).size], [6, 6], `${name}: whole rows of three, and of two on a phone: eight left a hole at the end of the last`);
       assert.ok(!links.includes(name) && !links.includes('dracula-letter'), name);
       assert.equal(links[0], name === 'pixel-reel' ? EXAMPLES[0].name : 'pixel-reel', `${name}: the reel that explains Pixel Reel comes first`);
       for (const other of links) shown.add(other);
