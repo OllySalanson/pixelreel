@@ -1,6 +1,6 @@
 // A line as the voice is given it: the figures it would stumble over are put in words. Asked to read "Call 999 now", Peter
 // said "nine hundred and" something, "0800 111 999" came out as a jumble, "2½ tablets" as "two half tablets", and -5°C lost
-// its minus; and at "Pay £212.40 by 10 January, or the bailiffs may come" Peter stopped dead after a word (24 Dec 2026). What is on the screen stays as it was written. Only for English. Pure: no clock.
+// its minus; and at "Pay £212.40 by 10 January, or the bailiffs may come" Peter stopped dead after a word (24 Dec 2026). What is on the screen stays as it was written. Only for English, and for the free voices. Pure: no clock.
 import { figuresSaid, inWords } from '../src/figures.js';
 
 const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';

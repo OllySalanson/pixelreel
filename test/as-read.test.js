@@ -58,8 +58,10 @@ describe('a line as the voice is given it', () => {
 
 describe('the recording of such a line', () => {
   const peter = { engine: 'pocket', voice: 'peter_yearsley' };
-  it('is a new one, and one in another language is left as it is', () => {
+  it('is a new one, and one in another language, or by a voice that reads figures well, is left as it is', () => {
     assert.equal(clipFile('Call 999.', peter), clipFile('Call nine nine nine.', peter));
+    const imogen = { engine: 'speechify', voice: 'imogen_32', model: 'simba-3.5' };
+    assert.notEqual(clipFile('Call 999.', imogen), clipFile('Call nine nine nine.', imogen));
     assert.notEqual(clipFile('Appelez le 112.', { ...peter, lang: 'french' }), clipFile('Appelez le one one two.', { ...peter, lang: 'french' }));
   });
 });

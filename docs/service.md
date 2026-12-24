@@ -298,8 +298,8 @@ voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `ev
   pause for each comma and full stop. Against the timings set by hand on the site's own reels
   (from the recordings' real word timings) it lands about half a second away on average.
   A figure takes as long as the words it is said in (`src/figures.js`): "3,215" was counted as five
-  letters, and what came after one arrived 0.69 seconds early on average, by the real word times
-  of 24 recordings, and 0.27 since (24 December 2026). With no figure in the line it is 0.22.
+  letters, and what came after one arrived 0.69 seconds early on average with Peter and 0.51 with
+  Imogen, by the real word times of 56 recordings, and 0.27 and 0.26 since (24 December 2026).
 - Items he does not name fall in step with the ones he does; with none named they keep an
   even pace.
 - The first item never waits more than a few seconds, and the last is always in before the

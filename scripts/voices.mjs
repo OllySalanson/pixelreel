@@ -41,11 +41,11 @@ export function clipFile(text, { engine, voice, speed, lang, model }) {
   // Kokoro and --command clips keep the names they had before there was a choice of engine
   // (and Pocket TTS's English clips the names they had before it spoke anything else)
   const narrator = engine === 'pocket' ? `pocket|${voice}${lang ? `|${lang}` : ''}` : engine === 'speechify' ? `speechify|${voice}|${model}` : `${voice}|${speed}|${lang}`;
-  return createHash('sha256').update(`${narrator}|${readsEnglish({ lang }) ? asRead(text) : text}`).digest('hex').slice(0, 16) + '.mp3';
+  return createHash('sha256').update(`${narrator}|${stumbles({ engine, lang }) ? asRead(text) : text}`).digest('hex').slice(0, 16) + '.mp3';
 }
 
-/** Whether the voice of `settings` reads English, whose figures are put in words for it (asRead). */
-const readsEnglish = ({ lang }) => !lang || /^en/i.test(lang);
+/** Whether the voice of `settings` stumbles over figures, so that they are put in words for it (asRead): in English, and never Speechify's, who say 999 and £212.40 right as they are written (listened to on 24 Dec 2026). */
+const stumbles = ({ engine, lang }) => engine !== 'speechify' && (!lang || /^en/i.test(lang));
 
 /** The narrator a manifest says its clips were recorded with, or null when it was --command or unknown. */
 function recordedWith(manifest) {
@@ -447,7 +447,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     const ffmpeg = findFfmpeg();
     const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-'));
     const byWav = new Map(todo.map((c, i) => [join(tmp, `${i}.wav`), c]));
-    const lines = [...byWav].map(([wav, c]) => ({ text: readsEnglish(settings) ? asRead(c.text) : c.text, wav }));
+    const lines = [...byWav].map(([wav, c]) => ({ text: stumbles(settings) ? asRead(c.text) : c.text, wav }));
     let done = 0;
     const encodeOne = async (wav, seconds, { characters = 0 } = {}) => {
       billed += characters;

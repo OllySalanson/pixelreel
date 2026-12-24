@@ -97,11 +97,12 @@ Kokoro. Choosing another voice or engine records every clip again.
 
 ## What it is given to read
 
-A voice is given the words of the line, with the figures it would stumble over put in words
+A free voice is given the words of the line, with the figures it would stumble over put in words
 (`scripts/as-read.mjs`): "Call 999" is "call nine nine nine", "£212.40" is "two hundred and twelve
 pounds forty", and "at 8.45" is "at eight forty-five". What is on the screen stays as it was
 written. As they were written, Peter stopped dead at some sums of money, so that the rest of the
-line was lost, and a phone number came out as a jumble (24 December 2026). Plain numbers and years
+line was lost, and a phone number came out as a jumble (24 December 2026). Speechify's voices say all of
+these right as they are written, and are given them so. Plain numbers and years
 are left to the voice, which reads them well. So is a line in another language.
 
 A line Pocket TTS still stops dead in, which is one read in under 0.03 seconds a letter, is read again, three times
