@@ -1943,7 +1943,10 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { display: flex; flex-direction: column; gap: 0.75rem; }
 html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }
 .mynotes-wait:not([data-said]) > * { visibility: hidden; }
-@media screen and (max-width: 61.99rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
+@media screen and (max-width: 61.99rem) {
+  html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot:not(:has(> .urgent:not([hidden]))), html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot > :not(.urgent) { display: none; }
+  html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { min-height: 0; }   /* but who to ring is there from the first moment: it was in the page and out of sight for as long as a reel took (24 Dec 2026) */
+}
 /* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
    something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
 .mynotes-ask { display: none; grid-template-columns: minmax(0, 1fr); }   /* no wider than its box, however large the reader's letters: "3 free reels every mont" (24 December 2026) */

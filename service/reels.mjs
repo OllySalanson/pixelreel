@@ -21,7 +21,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmTrouble, isFine, noSignYet, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -1259,6 +1259,7 @@ export class Reels {
     if (!given || !this.momentOf || KINDS.includes(said)) return said;
     // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
     const kind = said && filmDanger({ scenes: [{ say: words }] }) ? DANGER : said, rule = filmTrouble(words);
+    if (isFine(kind) && filmPromise(words)) return kind;   // a school's promise that nobody will be left out is nobody's cry, once Claude has read it and says so
     return rule && (kind !== DANGER || goesAway(rule, true)) ? rule : kind;
   }
 

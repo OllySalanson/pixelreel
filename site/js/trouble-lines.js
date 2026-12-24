@@ -167,8 +167,9 @@ export function sayMaybe(holder, place = ANYWHERE, [asks, leads] = MAYBE_SAYS) {
   });
   holder.dataset.kind = 'own-maybe';
   holder.hidden = false;
-  holder.replaceChildren(Object.assign(doc.createElement('p'), { className: 'urgent-maybe' }));
-  holder.firstElementChild.append(says, ' ', key);
+  const line = Object.assign(doc.createElement('p'), { className: 'urgent-maybe' });
+  line.append(says, ' ', key);
+  holder.replaceChildren(line);
 }
 
 /** Each page a line was read on, as everyAddress (service/official.mjs) lists them: { url, numbers, hours }. */

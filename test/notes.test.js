@@ -8,6 +8,7 @@ import { INSTEAD_LINK } from '../site/js/watch.js';
 import { peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
+import { urgentOf } from '../site/js/urgent.js';
 import { printed } from './printed.js';
 import { holdsWords } from './small-page.js';
 
@@ -1640,6 +1641,28 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(globalThis.sessionStorage.getItem('pixelreel-notes:make'), null);
       leave();
       assert.deepEqual([box.value, page.parts['mynotes-urgent'].hidden], ['', true]);
+    } finally { page.put(); }
+  });
+
+  it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {
+    // "In danger now? Call 999" stood over a letter about a trip to the zoo (24 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), rings = [];
+    try {
+      page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute: (_, on) => rings.push(on) } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], over = page.parts['mynotes-urgent'], letter = 'The trip costs £9. No pupil will be left out if their parents cannot pay.';
+      const type = async (words) => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); await new Promise((done) => { setTimeout(done, 1700); }); return [over.hidden, over.dataset.kind, rings.at(-1), globalThis.sessionStorage.getItem('pixelreel-notes:make')]; };
+      assert.deepEqual(await type(letter), [false, 'own-maybe', false, null], 'one line, and the words are kept nowhere yet');
+      assert.deepEqual(await type(`${letter} Sam hides at break.`), [false, 'own-child', true, null]);
+      assert.deepEqual(await type(letter), [false, 'own-maybe', false, null], 'and back');
+      assert.deepEqual((await type('How do trams work')).slice(0, 3), [true, undefined, false]);
+      // and the page of its reel is told, by its kind alone: it has not all of a long letter
+      globalThis.fetch = async (path, asked) => (path === '/try' && asked?.body ? Response.json({ id: 'aaaaaaaaaaaa', key: 'k', watch: '/r/aaaaaaaaaaaa' }) : Response.json({ ready: [] }));
+      globalThis.location.assign = () => {};
+      box.value = letter;
+      await page.press();
+      for (let i = 0; i < 150 && !urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'); i += 1) await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'), 'own-promised', page.parts['mynotes-says'].textContent);
     } finally { page.put(); }
   });
 
