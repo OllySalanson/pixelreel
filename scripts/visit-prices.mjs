@@ -14,14 +14,14 @@ for (let n = 0; n < 5; n++) for (const [name, site] of [['was', WAS], ['now', NO
   await page.addInitScript(() => {
     window.seen = {}; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.seen.lcp = Math.round(e.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true });
     let shift = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) { shift += e.value; window.seen.shift = shift; } }).observe({ type: 'layout-shift', buffered: true });
-    const look = () => { const b = document.querySelector('[data-price]'); if (b && getComputedStyle(b).visibility === 'visible' && performance.getEntriesByName('first-contentful-paint')[0]) window.seen.price ??= Math.round(performance.now()); if (document.querySelector('.sofa')?.dataset.drawn !== undefined) window.seen.sofa ??= Math.round(performance.now()); if (performance.now() < 25000) requestAnimationFrame(look); }; requestAnimationFrame(look);
+    const look = () => { const b = document.querySelector('[data-price]'); if (b && getComputedStyle(b).visibility === 'visible' && performance.getEntriesByName('first-contentful-paint')[0]) window.seen.price ??= Math.round(performance.now()); if (document.querySelector('.sofa')?.dataset.drawn !== undefined) window.seen.sofa ??= Math.round(performance.now()); const s = document.querySelector('.sofa-screen > canvas'); if (window.seen.sofa && s?.getContext('2d').getImageData(50, 30, 1, 1).data[3]) window.seen.reel ??= Math.round(performance.now()); if (document.querySelector('[data-choose]')?.disabled === false && window.pixelreelAwake) window.seen.awake ??= Math.round(performance.now()); if (performance.now() < 25000) requestAnimationFrame(look); }; requestAnimationFrame(look);
   });
-  await page.goto(`${site}/plans`, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(9000);
+  await page.goto(`${site}/plans`, { waitUntil: 'load', timeout: 60000 }); await page.waitForTimeout(n === 0 ? 14000 : 9000);
   const seen = await page.evaluate(() => ({ ...window.seen, fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0) }));
   rows[name].push({ ...seen, kb: Math.round(bytes / 1024) }); if (n === 0) say(`${name} files, KB: ${files.toSorted((a, b) => b[0] - a[0]).slice(0, 14).map((f) => f.join(' ')).join(', ')}`);
   await c.close();
 }
-for (const name of ['was', 'now']) say(`${name}: ${['fcp', 'price', 'lcp', 'sofa', 'shift', 'kb'].map((k) => `${k} ${middle(rows[name].map((r) => r[k] ?? 0))}`).join(', ')}   (${rows[name].map((r) => r.price).join(' ')})`);
+for (const name of ['was', 'now']) say(`${name}: ${['fcp', 'price', 'lcp', 'sofa', 'reel', 'shift', 'kb'].map((k) => `${k} ${middle(rows[name].map((r) => r[k] ?? 0))}`).join(', ')}   (${rows[name].map((r) => r.price).join(' ')})`);
 // 2. how each of the words on the velvet stands out, and how big each key is
 {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', timezoneId: 'Europe/London' }); await quiet(c); const page = await c.newPage(); await page.goto(`${NOW}/plans`); await page.waitForTimeout(1500);
