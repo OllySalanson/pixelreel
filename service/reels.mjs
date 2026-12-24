@@ -247,7 +247,7 @@ const SOON = 3;
 /** How long after Claude could not say what kind of moment a reel is it is first asked again, and then after twice as long each time (judgeLate). */
 const LATE_MS = 5000;
 /** What of a reel's moment (Reels.judge) goes in its status. */
-const momentKept = ({ asked, made } = {}) => ({ ...(asked ? { momentAsked: asked } : {}), ...(made ? { momentMade: made } : {}) });
+const momentKept = ({ asked, made, bow } = {}) => ({ ...(asked ? { momentAsked: asked } : {}), ...(made ? { momentMade: made } : {}), ...(bow ? { momentBow: bow } : {}) });
 
 /** The words of reel `raw`, for what kind of moment it is (moment.mjs): its name, and what is said in it. */
 export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((scene) => scene.say)].filter(Boolean).join('. ');
@@ -1404,9 +1404,9 @@ export class Reels {
     return this.tellMoment(id, 'asked', this.moments.get(id)?.asked ?? null).catch(() => {});
   }
 
-  /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
+  /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined, and whether there may be a `bow` at its end ('yes' or 'no', ASK_BOW). */
   moment(status) {
-    return { asked: status.momentAsked, made: status.momentMade, ...this.moments.get(status.id) };
+    return { asked: status.momentAsked, made: status.momentMade, bow: status.momentBow, ...this.moments.get(status.id) };
   }
 
   /** True for reel `status` where what was asked, or the cartoon it became, was said to be somebody's own trouble. */

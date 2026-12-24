@@ -243,12 +243,12 @@ const WONDERS_MOST = 120;
  * (no faces to choose from, no jokes, no story wound back on to its reel). A child who asked about their uncle was shown him bowing (24 Dec 2026), so
  * nobody's word is enough by itself. It must be short, typed alone, and of the world, not of anybody they know or anything they want to do (aboutTheirs);
  * filed under what people wonder about (WONDERS), with no word that is ever asked in the dark (DARK); Claude must have said that what was asked and what
- * the reel says are both ordinary; and no rule there is may hear anything in it: trouble, danger, sadness, a death, a real person. Any one of them says
+ * the reel says are both ordinary, and, asked once more of the bow alone, yes (ASK_BOW, moment.mjs); and no rule there is may hear anything in it: trouble, danger, sadness, a death, a real person. Any one of them says
  * no, and it ends plainly, as every typed one did, which loses nobody anything.
  */
 export async function mayBow(reels, id, status) {
-  const { asked: heard, made } = reels.moment(status);
-  if (status.state !== 'ready' || heard !== ORDINARY || made !== ORDINARY || status.changed || status.follows || status.careful || [status.help, status.reads].some((help) => help && !help.wonders) || status.cannot || status.checked || reels.private.has(id)) return false;
+  const { asked: heard, made, bow } = reels.moment(status);
+  if (status.state !== 'ready' || heard !== ORDINARY || made !== ORDINARY || bow !== 'yes' || status.changed || status.follows || status.careful || [status.help, status.reads].some((help) => help && !help.wonders) || status.cannot || status.checked || reels.private.has(id)) return false;
   if (status.from?.what !== 'question' || (status.language && status.language !== 'english') || !WONDERS.has(status.topic)) return false;
   if (!LIGHT.has(id)) {
     const asked = (await reels.notesOf(id)).join('\n');

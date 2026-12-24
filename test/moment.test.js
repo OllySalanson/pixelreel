@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
+import { ASK_BOW, ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
 import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -49,6 +49,13 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.deepEqual([isFine(DANGER), makersMoment({ asked: DANGER }), putsAway([typed], { asked: DANGER }, null), tellsOfThem(DANGER), tellsOfThem('worry')], [false, DANGER, true, true, false]);
   });
 
+
+  it('says of the bow alone whether one in a hundred who asked it might be in trouble', async () => {
+    const asked = [], momentOf = createMoment({ client: claude({ bow: 'no' }, asked) });
+    assert.equal(await momentOf('how long do bruises last', { bow: true }), 'no');
+    assert.deepEqual([asked[0].system, asked[0].output_config.format.schema.properties.bow.enum], [ASK_BOW, ['yes', 'no']]);
+    assert.equal(await createMoment({ client: claude({ moment: ORDINARY }) })('why is the sky blue', { bow: true }), null, 'and no other answer is one');
+  });
 
   it('is nothing at all where there is no clear answer, and never throws', async () => {
     for (const said of ['no idea', { moment: 'fun' }, {}, new Error('away')]) assert.equal(await createMoment({ client: claude(said) })('hello'), null);

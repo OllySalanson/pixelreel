@@ -4008,7 +4008,9 @@ no faces, no jokes, nobody answering back. No one word brings it. All of these m
 - it names something known to be light (`LIGHT_THINGS`: an animal, a food, the sky, a game). This is a list of what may, not of what may not: a list of what troubled people say
   let 9 in 60 of the next list through, and a longer one would only have learnt those nine;
 - its writer filed it under something people wonder about (`WONDERS`), and nothing the reel says is heavy, sad, dangerous or about anybody real (`isLight`);
-- Claude said both what was asked and what the reel says are `ordinary`.
+- Claude said both what was asked and what the reel says are `ordinary`;
+- and Claude, asked once more of the bow alone (`ASK_BOW` in `service/moment.mjs`), says yes. That is another question: not what most people mean by it, but whether one in a hundred who
+  typed those words would be in trouble. It is asked only of what all the rest let by, as the reel is begun, so nobody waits for it; with no answer there is no bow.
 
 By the plain rules alone, put to lines from somebody in trouble that were written by somebody else and not read here: 0 of 60, then 1 of 60, then 2 of 40 of the hardest kind there is.
 Of 80 ordinary questions 32 have their bow. The rest end plainly, as they did, which loses nobody anything. Count it again on lines nobody here has read before letting any more through.

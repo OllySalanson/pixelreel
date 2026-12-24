@@ -12,7 +12,7 @@ const POP = { format: 'pixelreel/1', title: 'Why does popcorn pop?', scenes: [
 ] };
 const FINE = { state: 'ready', from: { what: 'question' }, topic: 'science', help: { wonders: true } };   // as the service keeps an ordinary one (official.mjs)
 /** Reels as mayBow asks them: one, made from `asked`. */
-const reelsOf = ({ asked = 'why does popcorn pop in the pan', moment = { asked: 'ordinary', made: 'ordinary' }, reel = POP } = {}) =>
+const reelsOf = ({ asked = 'why does popcorn pop in the pan', moment = { asked: 'ordinary', made: 'ordinary', bow: 'yes' }, reel = POP } = {}) =>
   ({ moment: () => moment, private: new Set(), notesOf: async () => [asked], written: async () => reel });
 let turn = 0;
 const bows = (given = {}, status = {}) => { const id = `reel-${++turn}`, reels = reelsOf(given); if (given.hidden) reels.private.add(id); return mayBow(reels, id, { ...FINE, ...status }); };
@@ -24,8 +24,9 @@ describe('a bow at the end of what somebody typed', () => {
 
   it('is for no other: any one thing against it is enough', async () => {
     for (const [why, given, status] of [
-      ['nobody has said what was asked', { moment: { made: 'ordinary' } }], ['nor what the reel says', { moment: { asked: 'ordinary' } }],
-      ['it is somebody\'s own day', { moment: { asked: 'everyday', made: 'ordinary' } }], ['Claude is unsure of the reel', { moment: { asked: 'ordinary', made: 'unsure' } }],
+      ['nobody has said what was asked', { moment: { made: 'ordinary', bow: 'yes' } }], ['nor what the reel says', { moment: { asked: 'ordinary', bow: 'yes' } }],
+      ['one in a hundred who asked it might be in trouble', { moment: { asked: 'ordinary', made: 'ordinary', bow: 'no' } }], ['nor has anybody said of the bow', { moment: { asked: 'ordinary', made: 'ordinary' } }],
+      ['it is somebody\'s own day', { moment: { asked: 'everyday', made: 'ordinary', bow: 'yes' } }], ['Claude is unsure of the reel', { moment: { asked: 'ordinary', made: 'unsure', bow: 'yes' } }],
       ['it is on no list', { hidden: true }], ['two notes', { asked: 'why does popcorn pop\nand say it for a child' }],
       ['it is not ready', {}, { state: 'recording' }], ['a letter or a photo', {}, { from: { what: 'writing' } }], ['nobody knows from what', {}, { from: null }], ['a line of it was changed', {}, { changed: 1 }], ['more about another reel', {}, { follows: 'y' }],
       ['a careful paper\'s', {}, { careful: true }], ['it says who to ring', {}, { help: { about: 'health' } }], ['or its words do', {}, { reads: { about: 'debt' } }], ['it asked for what cannot be done', {}, { cannot: 'photo' }], ['the news', {}, { checked: { on: '2026-12-24', from: [] } }],

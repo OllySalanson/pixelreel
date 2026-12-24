@@ -24,7 +24,7 @@ import { createMcpServer } from './mcp.mjs';
 import { deviceName } from '../site/js/app.js';
 import { BusyError, FILM_KINDS, FILMS, isId, languageName, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
-import { isFine, makersMoment, mayName, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
+import { isFine, makersMoment, mayName, ORDINARY, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
@@ -34,7 +34,7 @@ import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
 import { guessFor, starsFor } from './guess.mjs';
-import { isOurOwn, isPlayful, mayBow, nextQuestions } from './next.mjs';
+import { isOurOwn, isPlayful, isWonder, mayBow, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
 import { wishIn } from './wishes.mjs';
@@ -739,7 +739,13 @@ async function letIn(req, res, context, { source, button, press }) {
 function askedMoment({ reels, during }, source, { free = false } = {}) {
   const given = wordsGiven(source, { most: Infinity }), words = reels.momentOf && source.kind !== 'reel' ? given : '';   // all of it, as somebody's own line may be at its foot
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
-  const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
+  const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => {
+    const moment = await said;
+    if (!moment) return;
+    await reels.tellMoment(id, 'asked', moment);
+    // of one that every rule and Claude's first word let by, once more whether anybody may bow at its end: asked now, so that nobody waits for it
+    if (moment === ORDINARY && isWonder(given)) { const bow = await reels.momentOf(given, { bow: true, free }); if (bow) await reels.tellMoment(id, 'bow', bow); }
+  })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
   const away = async (id) => { if (putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(given, { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
   return Object.assign(note, { away });
