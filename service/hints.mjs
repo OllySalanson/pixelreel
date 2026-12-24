@@ -246,7 +246,7 @@ export const CHOOSE_WITHIN_MS = 3000;
  * it cost in US cents and how long it took, or null when nothing was chosen: no words, none left
  * today (perDay), or it failed, took longer than `within` ms or was stopped. Its answer comes a word
  * at a time: what it has given so far is choose(words).soFar(), the names it has finished, and
- * choose(words).stop() stops it, for a writer that will not wait longer (createHints). Never throws.
+ * choose(words).stop() stops it, for a reel that will not be written after all (hints.ahead). Never throws.
  * `spend(cents)` is told what each costs (money.mjs), a stopped one's as near as can be told.
  */
 export function createChooser({ client = new Anthropic({ timeout: CHOOSE_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', names, within = CHOOSE_WITHIN_MS, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
@@ -281,7 +281,7 @@ export function createChooser({ client = new Anthropic({ timeout: CHOOSE_WITHIN_
         // what it had read is paid for, and what it had said: about four letters a token
         const usage = stream?.currentMessage?.usage, cents = usage ? centsOf({ ...usage, output_tokens: Math.max(usage.output_tokens ?? 0, Math.ceil(said.length / 4)) }, model) : 0;
         if (cents) spend(cents);
-        log(stopped ? `hints: stopped after ${namesIn(false).length} pictures in ${now() - started} ms, as its writer would wait no longer, ${cents} cents` : `hints: no pictures chosen: ${err.message ?? err}`);
+        log(stopped ? `hints: stopped after ${namesIn(false).length} pictures in ${now() - started} ms, as its reel is not to be written, ${cents} cents` : `hints: no pictures chosen: ${err.message ?? err}`);
         return null;
       }
     })();
@@ -308,7 +308,7 @@ const AHEAD_MOST = 64;
  * the writer is shown of it, such as a PDF's words read here, and of the `pages` read for it), at most
  * `most`: what Claude Haiku chose first, with a `choose` (createChooser), then what `lookUp` finds
  * (createLookUp). Claude Haiku's choice is waited for at most `wait` ms, and then what it has chosen
- * so far is taken, and it is stopped: how long the visitor waits is not in the reel maker's print, so
+ * so far is taken, and it goes on, for the reel's page (hints.picked): how long the visitor waits is not in the reel maker's print, so
  * the command that makes the reels kept ready, which nobody waits for, may wait longer. hints.ahead(source) begins it before the reel is
  * written, as soon as the visitor is let in (server.mjs), so that its seconds pass while the service
  * gets ready to write, and gives back what stops it if the reel is not written after all; only for
@@ -317,7 +317,7 @@ const AHEAD_MOST = 64;
  * the first time, asking nothing again. Never throws.
  */
 export function createHints({ lookUp = null, choose = null, most = HINTS_MOST, wait = CHOOSE_WAIT_MS }) {
-  const given = new WeakMap(), ahead = new Map(), answered = new WeakMap();
+  const given = new WeakMap(), ahead = new Map(), answered = new WeakMap(), picks = new WeakMap();
   /** What decides which names a writer is told, for the reel maker's print (printOf in saved.mjs): never the bank's pictures, which grow every week. */
   hints.made = { told: hintLine(['…']), most, ...(lookUp ? { lookUp: { shared: SHARED_MOST, least: SHARED_LEAST } } : {}), ...(choose ? { choose: choose.made } : {}) };
   /** Claude Haiku's choice for `words`, begun ahead or now, once. */
@@ -343,6 +343,11 @@ export function createHints({ lookUp = null, choose = null, most = HINTS_MOST, w
   };
   /** Whether Claude Haiku answered for `source` in time, for the reel's line in the log (sayChecks in reels.mjs): null where it was not asked. */
   hints.answered = (source) => answered.get(source) ?? null;
+  /**
+   * All that Claude Haiku chose for `source`, once it has, without the lookup's: none where it was not asked, or chose nothing. These may be shown to
+   * whoever asked (Reels.pick): the lookup's share a word with what they wrote, and may be no more than that (an ox for a vaccine, 24 Dec 2026).
+   */
+  hints.picked = async (source) => (await given.get(source), await picks.get(source)) ?? [];
   return hints;
   function hints(source, { pages = [], shown = source } = {}) {
     if (!given.has(source)) {
@@ -358,15 +363,13 @@ export function createHints({ lookUp = null, choose = null, most = HINTS_MOST, w
           let late;
           const answer = await Promise.race([Promise.resolve(choosing).catch(() => null), new Promise((resolve) => { late = setTimeout(resolve, wait, LATE); })]);
           clearTimeout(late);
-          if (answer === LATE) {
-            picked = choosing.soFar?.() ?? [];
-            choosing.stop?.();
-          } else picked = answer?.names ?? [];
+          picked = (answer === LATE ? choosing.soFar?.() : answer?.names) ?? [];
           answered.set(source, answer === LATE ? picked.length > 0 : Boolean(answer));
         }
         // Claude Haiku too gave the traffic light for The Great Gatsby's green light, 6 times in 10, and 10 in 10 told not to
-        const wrong = lookUp?.oneMeaning?.(words);
-        return [...new Set([...picked.filter((name) => !wrong?.has(name) || found.includes(name)), ...found])].slice(0, most);
+        const wrong = lookUp?.oneMeaning?.(words), right = (names) => names.filter((name) => !wrong?.has(name) || found.includes(name));
+        picks.set(source, Promise.resolve(choosing).then((answer) => right(answer?.names ?? []), () => []));
+        return [...new Set([...right(picked), ...found])].slice(0, most);
       })().catch(() => []));
     }
     return given.get(source);

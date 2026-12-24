@@ -8,8 +8,10 @@ import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
+import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
+import { drawingOf } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
@@ -335,12 +337,40 @@ export async function drawPicture(raw) {
 const VIDEO_SCALE = 4;
 export const VIDEO_SIZE = (({ width, height }) => ({ width, height }))(frameLayout(VIDEO_SCALE));
 
+/** What a page says it has of the pictures it was given (`?seen=`): different whenever they are. */
+const markOf = (pictures) => createHash('sha256').update(JSON.stringify(pictures)).digest('base64url').slice(0, 12);
+
 /** What a reel's page needs to draw its pictures while it waits (Reels.sketches): each scene's title, caption and picture, the drawings they name, and a mark of them all. */
 export function sketchOf(raw) {
   const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).filter((scene) => scene && typeof scene === 'object').map(({ title, caption, picture }) => ({ title, caption, picture }));
   if (!scenes.length) return null;
   const drawings = raw.drawings && typeof raw.drawings === 'object' && !Array.isArray(raw.drawings) ? raw.drawings : {};
-  return { mark: createHash('sha256').update(JSON.stringify([scenes, drawings])).digest('base64url').slice(0, 12), scenes, drawings };
+  return { mark: markOf([scenes, drawings]), scenes, drawings };
+}
+
+/** The most pictures a reel's page is given of those that fit what was asked: what stands in a row under it (rowOf in site/js/making.js). */
+const PICKS_MOST = 6;
+
+/**
+ * The pictures Claude chose for what a reel was asked for (hints.picked in hints.mjs), for its page to show until there is a scene to draw: { mark,
+ * scenes: [], things, drawings }, the names of the first few of `names` that are things, and the drawings of those that are the bank's
+ * (`find`), not the player's own; or null for none. Never two that share a word (a radiator, its key and its valve: the first says
+ * it, and the further down the list, the oftener one was there for its word alone: a lava lamp for a volcano), nor anybody.
+ */
+export async function picksOf(names, find) {
+  const things = [], drawings = {}, said = new Set();
+  for (const name of names) {
+    if (things.length === PICKS_MOST) break;
+    const words = name.split('-');
+    if (words.some((word) => said.has(word)) || Object.hasOwn(PEOPLE, name)) continue;
+    const own = drawingOf(name), drawn = own ? null : await find(name);
+    if (!own && !drawn) continue;
+    if (drawn) drawings[name] = { rows: drawn.rows, ...(drawn.colours ? { colours: drawn.colours } : {}) };
+    for (const word of words) said.add(word);
+    things.push(name);
+  }
+  if (!things.length) return null;
+  return { mark: markOf([things, drawings]), scenes: [], things, drawings };
 }
 
 /**
@@ -490,6 +520,7 @@ export class Reels {
     this.turns = new Map();   // the changes being made to each reel's status, one after another: update()
     this.notes = new Map();   // how far each reel that is still being written has got: note()
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
+    this.picks = new Map();   // and before there are any, the pictures that fit what was asked: pick()
     this.changing = new Map(); // the lines being changed in each ready reel, one after another: change()
     this.checks = new Map();  // and what the fact check says of each whose words are written: checkFacts()
     this.website = new Map(); // and, of each the website wrote, what its line in the log says of what came before its voice: sayChecks()
@@ -955,6 +986,7 @@ export class Reels {
     if ((await this.status(id))?.state !== 'writing') {
       this.notes.delete(id);
       this.drafts.delete(id);
+      this.picks.delete(id);
       this.writing.delete(id);
       return null;
     }
@@ -985,6 +1017,7 @@ export class Reels {
     this.checkFacts(id, formatted, { asked, place, given: from, language: this.languages.includes(language) && language !== 'english' ? languageName(language) : null, taught: taughtOf(taught) });
     this.notes.delete(id);
     this.drafts.delete(id);
+    this.picks.delete(id);
     const written = { ...status, ...this.measure(reel), state: 'queued' };
     if (language && language !== 'english' && this.languages.includes(language)) written.language = language;
     const reader = this.reader(narrator, written.language ?? null);
@@ -1165,6 +1198,7 @@ export class Reels {
     this.beside.delete(id);
     this.notes.delete(id);
     this.drafts.delete(id);
+    this.picks.delete(id);
     this.checks.delete(id);
     this.website.delete(id);
     if (this.handed.has(id)) return;
@@ -1185,8 +1219,22 @@ export class Reels {
 
   /** Forgets how far the writing of a reel had got (note()), for a reel another writer starts again (writeChecked in writer.mjs). */
   unnote(id) {
-    this.drafts.delete(id);
+    this.drafts.delete(id);   // but not its picks: what was asked is the same
     if (this.notes.has(id)) this.notes.set(id, { title: null, scenes: 0, done: [] });
+  }
+
+  /**
+   * Notes the pictures Claude chose for what a reel still being written was asked for (`names`, the best first: hints.picked in hints.mjs), for its page to show
+   * until there is a scene to draw (picksOf). They are chosen for its writer anyway, so they cost nothing more. Never throws.
+   */
+  async pick(id, names) {
+    if (!this.bank || this.pictures === 'cards') return;
+    try {
+      const picks = await picksOf(names, (name) => this.bank.find(name));
+      if (picks && this.writing.has(id)) this.picks.set(id, picks);
+    } catch (err) {
+      this.log(`${id}: the pictures that fit it could not be found for its page: ${err.message}`);
+    }
   }
 
   /**
@@ -1211,11 +1259,11 @@ export class Reels {
    * The pictures of a reel that is not ready, as far as they are known, for its page to draw
    * while it waits: { mark, scenes, drawings }, each scene's title, caption and picture, the
    * drawings they name, and a mark that changes whenever they do. While it is written, those of
-   * the scenes written whole so far; once it is written, all of them, as the critic and the
+   * the scenes written whole so far, and before the first, the pictures that fit what was asked (pick()); once it is written, all of them, as the critic and the
    * drawer leave them. Null when none are known.
    */
   async sketches(id, state) {
-    if (state === 'writing') return this.drafts.get(this.beside.get(id) ?? id) ?? null;
+    if (state === 'writing') { const as = this.beside.get(id) ?? id; return this.drafts.get(as) ?? this.picks.get(as) ?? null; }
     if (state !== 'queued' && state !== 'recording') return null;
     try {
       return sketchOf(await this.reel(id));

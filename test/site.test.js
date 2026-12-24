@@ -12,7 +12,7 @@ import { sentenceAt, sentencesOf } from '../site/js/follow.js';
 import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, voiceFor, wordsOf } from '../site/js/aloud.js';
 import { startComfort } from '../site/js/comfort.js';
 import { chime, madeBar, sendInSight, STOP_SAYS, watched, WATCHED_MS } from '../site/js/watch.js';
-import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking } from '../site/js/making.js';
+import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, SCREEN, SKY_ROOM, skyWords, STRIP, thingsOf } from '../site/js/making.js';
 import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
@@ -4044,7 +4044,49 @@ describe('a reel being made', () => {
     assert.equal(late.at(2, 100).placed, 2, 'fewer than before (a reel written again): no more than there are');
   });
 
-  it('draws Reelie at the easel, the strip with a frame for each scene written, and the one being recorded framed in gold', () => {
+  it('writes what was asked across the sky, as big as it goes in whole, until there is a scene to draw', () => {
+    const px = createKit(fakeContext()), [, , w, h] = SKY_ROOM;
+    const sizes = ['mitosis', 'Why do volcanoes erupt?', 'my landlord wants to keep my deposit because of a stain on the carpet', 'x'.repeat(200), 'why '.repeat(60).trim(), 'なぜ空は青いのですか'.repeat(9)].map((words) => {
+      const { size, lines } = skyWords(px, words);
+      assert.ok(lines.length * (size - 1) <= h, `${words.slice(0, 20)}: no taller than its room`);
+      for (const line of lines) assert.ok(px.textW(line, size) <= w, `${line}: no wider`);
+      return size;
+    });
+    assert.deepEqual(sizes.slice(0, 3), [40, 32, 20], 'the longer, the smaller');
+    assert.match(skyWords(px, 'why '.repeat(90)).lines.at(-1), /why\u2026$/, 'longer than there is room for ends at a word');
+    // as even as the lines go: one word was left on a line of its own
+    const { lines } = skyWords(px, 'Why has my gas bill gone up?');
+    assert.ok(lines.length === 1 || lines.at(-1).split(' ').length > 1, lines.join(' / '));
+    // the light goes along the words, one at a time, and leaves them lit
+    const colours = (t, still = false) => { const g = fakeContext(); paintMaking(createKit(g), { t, words: 'Why is it blue?', easel: new Easel(), still }); return Object.fromEntries(g.texts.filter(({ c }) => c !== '#141b2d').map(({ str, c }) => [str, c])); };
+    assert.deepEqual(colours(0), { Why: '#ffcc4d', is: '#8ea3c4', it: '#8ea3c4', 'blue?': '#8ea3c4' });
+    assert.deepEqual(colours(0.3), { Why: '#fdf6e3', is: '#ffcc4d', it: '#8ea3c4', 'blue?': '#8ea3c4' });
+    for (const lit of [colours(60), colours(0, true)]) assert.deepEqual([...new Set(Object.values(lit))], ['#fdf6e3'], 'all of them, read or held still');
+    const arabic = fakeContext();
+    paintMaking(createKit(arabic), { t: 0.3, words: 'لماذا السماء زرقاء؟', easel: new Easel() });
+    assert.ok(arabic.texts.some(({ str }) => str.includes(' ')), 'words read from right to left are drawn a line at a time, in their own order');
+  });
+
+  it('stands the pictures picked for it in a row with Reelie, and clears them away for the first scene', () => {
+    const things = thingsOf({ things: ['house', 'spoon-rest', 'zorblax', 'sun'], drawings: { 'spoon-rest': { rows: ['kk', 'kk'] } } });
+    assert.equal(things.length, 3, "the player's own, and those it is given a drawing of");
+    assert.deepEqual(thingsOf({ things: null }), []);
+    assert.deepEqual(thingsOf(null), []);
+    const many = rowOf(Array.from({ length: 30 }, () => things[0]));
+    assert.ok(many.row.length > 1 && many.row.length < 30 && many.wide <= 306, 'only as many as there is room for');
+    const low = (g) => g.rects.filter((r) => r.y + r.h > STRIP.y).length, draw = (easel, t, more = {}) => { const g = fakeContext(); paintMaking(createKit(g), { t, words: 'Why?', things, easel, ...more }); return g; };
+    const easel = new Easel(), bare = draw(easel, 1, { things: [] }), first = draw(easel, 2), later = draw(easel, 6);
+    assert.ok(later.rects.length > first.rects.length && draw(easel, 2.7).rects.length > first.rects.length, 'one after another');
+    assert.equal(low(later) - low(bare), 0, 'on the strip, never over it');
+    assert.equal(draw(new Easel(), 0, { still: true }).rects.length, later.rects.length, 'held still, they stand there at once');
+    // the first scene: the words and the pictures go, as the big screen comes down
+    const change = draw(easel, 7, { draws: draws.slice(0, 1), written: 1 }), after = draw(easel, 8, { draws: draws.slice(0, 1), written: 1 });
+    assert.ok(change.texts.some(({ str }) => str === 'Why?'));
+    assert.ok(!after.texts.some(({ str }) => str === 'Why?'));
+    assert.ok(after.rects.some((r) => r.x === SCREEN[0] && r.y === SCREEN[1] && r.w === SCREEN[2] && r.h === SCREEN[3]), 'and the first scene is drawn there');
+  });
+
+  it('draws each scene on the big screen, the strip with a frame for each written, and the one being recorded framed in gold', () => {
     const draw = (opts) => { const g = fakeContext(); paintMaking(createKit(g), opts); return g; };
     const writing = draw({ t: 1, step: 1, draws: draws.slice(0, 2), written: 3, easel: new Easel() });
     const strip = framesOf(5);

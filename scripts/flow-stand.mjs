@@ -61,6 +61,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
+import { createBank, keptBank } from '../service/bank.mjs';
 import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit, UNHEARD_PER_HOUR } from '../service/limits.mjs';
 import { createService, keptReady } from '../service/server.mjs';
@@ -89,6 +90,15 @@ const EXAMPLES = [
   ['blue-sky', /sky|blue|light|sun|colour|color|why/i],
   ['pension-letter', /pension|letter|statement|money|tax/i]
 ];
+/** The pictures that fit each, as Claude chose them for a question like it (service/hints.mjs), for the wait to show before the first scene. */
+const PICKED = {
+  'gas-meter': ['gas-meter', 'house', 'boiler', 'thermostat', 'bill', 'calculator'],
+  volcano: ['volcano', 'lava', 'tectonic-plates', 'earth-layers'],
+  'cup-of-tea': ['teapot', 'kettle', 'tea-bag', 'milk-jug', 'biscuit'],
+  'offside-rule': ['football-pitch', 'referee-shirt', 'goalpost', 'corner-flag', 'whistle'],
+  'blue-sky': ['sunbeams', 'night-sky', 'prism', 'rainbow', 'cloud'],
+  'pension-letter': ['letter', 'pen', 'calculator', 'house', 'money-bag', 'banknote']
+};
 /** The one thing each example teaches, as the real writer adds it beside its topic for the reel's end to say (taughtOf, service/reels.mjs). */
 const TAUGHT = {
   volcano: 'Melted rock pushes up and out.',
@@ -104,7 +114,7 @@ const read = async (name, file) => JSON.parse(await readFile(new URL(file, folde
 const askedIn = (source) => [source.about, source.text, ...(source.notes ?? [])].filter(Boolean).join(' ') || source.kind;
 
 /** Stands in for Claude: the scenes arrive a few at a time, as they do from the real writer. */
-async function writer(source, { onProgress = () => {} } = {}) {
+async function writer(source, { onProgress = () => {}, onPicked = () => {} } = {}) {
   if (process.env.PIXELREEL_FLOW_AWAY === '1' && !hurry) {
     await wait(1500);
     throw new TryError(PAUSED_SAYS, { free: true, paused: true });   // as the writer says it of an account with no credit left (turnedAway)
@@ -116,10 +126,12 @@ async function writer(source, { onProgress = () => {} } = {}) {
   const name = examplePicked(askedIn(source));
   const reel = await read(name, 'reel.json');
   log(`writing "${askedIn(source).slice(0, 60)}" as ${name}`);
-  await wait(4000);
+  await wait(1000);
+  onPicked(PICKED[name] ?? []);
+  await wait(6000);   // the first scene, as long after it was asked for as the real writer's
   for (let i = 1; i <= reel.scenes.length; i++) {
     onProgress({ title: reel.title, scenes: i, done: reel.scenes.slice(0, i) });   // and the scenes written whole, for their pictures
-    await wait(11000 / reel.scenes.length);
+    await wait(8000 / reel.scenes.length);
   }
   // as the real writer gives back a reel whose search found pages (service/writer.mjs): the day in Britain, and those it named
   if (/\b(today|tonight|latest|scores|news)\b/i.test(askedIn(source))) {
@@ -215,11 +227,14 @@ const picture = (raw) => {
   return drawn.get(key);
 };
 
+// the picture bank, as live has it, for the pictures that fit what was asked, which its page shows until there is a scene to draw
+const bank = keptBank(new DiskStore(data), createBank(), { log });
+
 const reelsHere = () => new Reels({
   store: new DiskStore(data), record, log, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
-  languages: listed('PIXELREEL_LANGUAGES', [])
+  languages: listed('PIXELREEL_LANGUAGES', []), bank
 });
 const reels = reelsHere();
 const limits = {
