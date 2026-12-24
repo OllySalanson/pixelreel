@@ -62,6 +62,36 @@ export const MENDS = [
     say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
     title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
 
+  // how do woodpeckers avoid headaches: slow-motion films in 2022 (Van Wassenbergh and others, Current Biology) found no cushion in the skull; what spares them is a brain so small and light
+  { was: 'Woodpeckers avoid headaches because their small, tight brain takes each blow well. The force spreads safely through the skull.',
+    say: 'Woodpeckers seem to avoid headaches because their brain is so small and light. A jolt that would knock us out does it little harm.',
+    caption: 'A small, light brain takes the jolt well.' },
+  { was: "Spongy bone at the base of the beak soaks up some shock, and the beak's two parts differ in length. Together they soften every hit.",
+    say: 'People thought spongy bone in the skull worked like a cushion. But slow-motion films in 2022 showed the whole head stays stiff, so no push is wasted.',
+    title: 'Stiff, not soft', caption: 'The skull stays stiff. It is no cushion.' },
+
+  // why do floorboards creak at night: a gate shrinks in the dry and swells in the damp, and a warm house by day is quiet only because nobody can hear it
+  { was: 'Wood shrinks a little as it dries, the way a wooden gate pulls in during dry winter weather. That small change matters.',
+    say: "Wood swells when it's damp and shrinks as it dries, the way a garden gate sticks in wet weather and swings free in dry.",
+    caption: 'Damp wood swells, dry wood shrinks.' },
+  { was: 'When you step, the board bends and presses down. Friction holds it briefly, then it slips, and that sudden slip makes the creak.',
+    caption: 'The board sticks, then slips.' },
+  { was: 'By morning, warmth lets the wood settle. A creak alone usually means movement, not a floor about to fall.',
+    say: "By morning the house is warm and full of noise, so you don't hear it. A creak alone usually means movement, not a floor about to fall.",
+    caption: 'By day, nobody hears the creaks.' },
+
+  // why does music give you goosebumps: not every hair has the muscle; an eyelash has none
+  { was: 'At every hair sits a tiny muscle, like a drawstring gathering cloth. When it tightens, it pulls the hair upright.',
+    say: 'At nearly every body hair sits a tiny muscle, like a drawstring gathering cloth. When it tightens, it pulls the hair upright.' },
+
+  // why do dreams vanish: the part that stores memories works on in dreams; it is a chemical it needs, noradrenaline, that is nearly gone
+  { was: 'In dreams, your brain makes pictures and feelings fast. The part that files memories stays quiet, so little gets stored.',
+    say: 'In dreams, your brain makes pictures and feelings fast. But a brain chemical that helps file memories runs very low, so little gets stored.' },
+
+  // why does your voice sound odd recorded: it is the thump, not all low sound, that a recording leaves behind
+  { was: "It's a bit like feeling a drum right beside you, not just hearing it from across the room. Much of the deep thump is left behind.",
+    caption: 'You only feel the thump close up.' },
+
   // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
   { was: 'Planes have a tiny hole to let cabin pressure reach the middle window pane. It stops pressure building up there.',
     say: 'The tiny hole lets cabin air through the middle pane, so only the outer pane takes the push. The middle one rests, as a spare.',
