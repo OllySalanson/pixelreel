@@ -12,6 +12,7 @@ import { startPerson } from './menu.js';
 import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
+import { forgetWords } from './unsent.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -784,6 +785,7 @@ export function startDoor() {
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     step = null;
     mark(false);
+    forgetWords();   // and what they typed and did not send
     // the reels their account has leave this device with them, and any copy of one kept here to play with no internet
     const left = gone ? [] : reels?.endTogether({ closed: closing }) ?? [];
     if (!gone && !closing) writePresses([]);   // what became of a press of theirs is on their account's list, not for whoever is next here

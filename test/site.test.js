@@ -727,7 +727,7 @@ describe('making a reel starts on the home page', () => {
   it('is the box, alone at the top of the home page under its words, as in a chat', () => {
     // the site flow report's Direction A, chosen on 11 December 2026: the box is the first screen
     assert.match(html.home, /<section class="hero sky" aria-labelledby="hero-title">\s*<canvas class="scene" data-scene="hero" aria-hidden="true"><\/canvas>\s*<div class="wrap hero-in" id="make" data-here="off" data-mic="off">\s*<div class="hero-words" data-quiet>\s*<h1 id="hero-title">Ask anything\. <span>Watch the answer\.<\/span><\/h1>\s*<p class="hero-lead">[^<]{20,}<\/p>\s*<\/div>\s*<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/, 'hidden until the script wakes it');
-    assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="60000"/, 'one line, with room for a pasted transcript');
+    assert.match(html.home, /<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="60000"/, 'one line, with room for a pasted transcript');
     assert.match(html.home, /<input id="mynotes-files" type="file" accept="application\/pdf,image\/\*,application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document,\.docx" hidden>/);
     assert.equal((html.home.match(/<aside class="mynotes"/g) ?? []).length, 1, 'one box on the page');
     // the old form and the page of its own have gone
@@ -4648,7 +4648,7 @@ describe('the box', () => {
       const box = panel(page).replace(/\n {2}<div class="mynotes-(?:try|again)" id="(?:mynotes-try|watch-again)"[^>]*>[\s\S]*?\n {2}<\/div>/, '').replace(/\n {2}<ul class="promises[^"]*"[^>]*>[\s\S]*?\n {2}<\/ul>/, ''), form = /<form class="mynotes-add" id="mynotes-add">([\s\S]*?)<\/form>/.exec(box)[1];
       // in the order they are seen: what was given with it, the line, then the paperclip, the microphone and the one button
       assert.deepEqual([...form.matchAll(/<(?:ul|button|textarea|input)[^>]* id="([a-z-]+)"/g)].map(([, id]) => id), ['mynotes-list', 'mynotes-box', 'mynotes-file', 'mynotes-mic', 'mynotes-make', 'mynotes-files'], name);
-      assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${most}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${hint}"></textarea>`), name);
+      assert.match(form, new RegExp(`<textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${most}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${hint}"></textarea>`), name);
       // each key is a small picture with no word on it, named for a screen reader and for a mouse held over it
       // (by its title alone: an aria-label of the same words as well made Chrome describe it by its name, said twice)
       const keys = [...form.matchAll(/<button class="mynotes-key mynotes-[a-z]+" id="mynotes-([a-z]+)" title="([^"]+)" type="(button|submit)"([^>]*)><svg class="ico"[^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>/g)];
@@ -6037,7 +6037,7 @@ describe('the sound switched off, kept for the next reel', () => {
   });
 
   it('is said on the privacy page, with the other choices kept on the device', () => {
-    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- These stay on your own device: [^.]*how\s+you like the site to look and sound/);
+    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- These stay on your own device: [^.]*what\s+is in the box \(until you send it, sign out, or a day goes by\), how you like the site to\s+look and sound/);
   });
 });
 
