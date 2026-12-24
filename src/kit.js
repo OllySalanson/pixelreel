@@ -40,6 +40,23 @@ export function rand(n) {
 }
 
 const mod = (a, n) => ((a % n) + n) % n;
+
+const inks = new WeakMap();
+/** Where the letters of a drawing's rows are: its first and last columns, its top row and its foot, and how wide its rows are. */
+function inkOf(rows) {
+  if (!inks.has(rows)) {
+    const ink = { from: Infinity, to: 0, top: Infinity, foot: 0, wide: 0 };
+    rows.forEach((row, j) => {
+      const first = row.search(/[^. ]/);
+      ink.wide = Math.max(ink.wide, row.length);
+      if (first < 0) return;
+      ink.from = Math.min(ink.from, first); ink.to = Math.max(ink.to, row.length - row.match(/[. ]*$/)[0].length);
+      ink.top = Math.min(ink.top, j); ink.foot = j + 1;
+    });
+    inks.set(rows, ink);
+  }
+  return inks.get(rows);
+}
 const CONFETTI = ['#ffcc4d', '#55d6be', '#d63a3a', '#8e5bd6', '#ff8c2a', '#fdf6e3', '#3fa34d'];
 
 /**
@@ -76,6 +93,24 @@ export function createKit(g, images = {}) {
     return patterns.get(key);
   }
 
+  /**
+   * How big a picture pixel is on the canvas, and where the picture's corner is, while something is drawn closer (px.view): a
+   * box's edges are then put on whole pixels of the canvas, so one 5 and a third of them wide has no pale seam beside it.
+   */
+  let canvas = null, seen = null;
+  const seat = () => { const m = canvas && g.getTransform?.(); return m && !m.b && !m.c ? { k: m.a, x: m.e, y: m.f } : canvas && {}; };
+  const box = (x, y, w, h) => {
+    if (!canvas?.k) { g.fillRect(x, y, w, h); return; }
+    const { k, x: dx, y: dy } = canvas, left = Math.round(dx + x * k), top = Math.round(dy + y * k);
+    g.fillRect((left - dx) / k, (top - dy) / k, (Math.round(dx + (x + w) * k) - left) / k, (Math.round(dy + (y + h) * k) - top) / k);
+  };
+  /** Runs `draw` with the canvas moved or scaled by `how`, and puts it back. */
+  const moved = (how, draw) => {
+    const was = canvas;
+    g.save(); how(); canvas = seat();
+    try { draw(); } finally { g.restore(); canvas = was; }
+  };
+
   const px = {
     W, H, PAL: PALETTE, EASE,
 
@@ -86,7 +121,7 @@ export function createKit(g, images = {}) {
     still: false,
 
     /** A filled rectangle. */
-    rect(c, x, y, w, h) { g.fillStyle = paint(c); g.fillRect(Math.round(x), Math.round(y), w, h); },
+    rect(c, x, y, w, h) { g.fillStyle = paint(c); box(Math.round(x), Math.round(y), w, h); },
 
     /** Runs `draw` with every plain colour it paints `k` (0 to 1) of the way to colour `to`: how something steps back without being seen through. */
     toned(to, k, draw) {
@@ -105,7 +140,7 @@ export function createKit(g, images = {}) {
           const ch = rows[j][flip ? rows[j].length - 1 - i : i];
           if (ch === '.' || ch === ' ') continue;
           g.fillStyle = paint(colours?.[ch] || PALETTE[ch] || ch);
-          g.fillRect(Math.round(x + i * sc), Math.round(y + j * sc), sc, sc);
+          box(Math.round(x + i * sc), Math.round(y + j * sc), sc, sc);
         }
       }
     },
@@ -117,6 +152,12 @@ export function createKit(g, images = {}) {
       g.fillStyle = col;
       g.fillText(str, Math.round(x), Math.round(y));
       g.textAlign = 'left';
+    },
+
+    /** Pixel-font text with a line of colour `ring` all round its letters, for what is read on anything behind it. */
+    ringed(str, x, y, size = 12, col = '#fdf6e3', align = 'left', ring = '#1a1a1a') {
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, 1], [1, -1], [-1, -1], [1, 1]]) px.text(str, x + dx, y + dy, size, ring, align);
+      px.text(str, x, y, size, col, align);
     },
 
     /** The width `str` takes in the pixel font. */
@@ -252,6 +293,50 @@ export function createKit(g, images = {}) {
         }
       }));
       return { w: W, h: H, cells, colours };
+    },
+
+    /** Runs `draw`, which draws what spreads out round something rather than stands there: rings, a glow, steam (px.reach). */
+    around(draw) { draw(); },
+
+    /**
+     * Where all that draw(kit) draws is inside the picture, and not on it: { near, all }, each { x0, y0, x1, y1 } in picture pixels or
+     * null for nothing. `all` is everything, and `near` is without what kit.around draws. Its words are as wide as they are here.
+     */
+    reach(draw) {
+      const boxes = [0, 1].map(() => ({ x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity })), was = [], widths = new Map();
+      let k = 1, dx = 0, dy = 0, spread = false;
+      const drawn = (x, y, w, h) => {
+        const x0 = Math.max(0, dx + x * k), x1 = Math.min(W, dx + (x + w) * k), y0 = Math.max(0, dy + y * k), y1 = Math.min(H, dy + (y + h) * k);
+        if (!(x1 > x0 && y1 > y0)) return;
+        for (const one of spread ? [boxes[1]] : boxes) {
+          if (x0 < one.x0) one.x0 = x0;
+          if (x1 > one.x1) one.x1 = x1;
+          if (y0 < one.y0) one.y0 = y0;
+          if (y1 > one.y1) one.y1 = y1;
+        }
+      };
+      const own = createKit({
+        font: '', textAlign: 'left',
+        fillRect: drawn,
+        measureText(str) {   // each once: measuring them again at every moment was most of the work
+          const key = `${this.font} ${str}`;
+          if (!widths.has(key)) { g.font = this.font; widths.set(key, { width: g.measureText(str).width }); }
+          return widths.get(key);
+        },
+        fillText(str, x, y) { const w = this.measureText(str).width; drawn(this.textAlign === 'center' ? x - w / 2 : this.textAlign === 'right' ? x - w : x, y, w, parseFloat(this.font)); },
+        save() { was.push([k, dx, dy]); }, restore() { [k, dx, dy] = was.pop(); },
+        translate(x, y) { dx += x * k; dy += y * k; }, scale(by) { k *= by; },
+        beginPath() {}, rect() {}, clip() {}
+      });
+      own.around = (one) => { const before = spread; spread = true; try { one(); } finally { spread = before; } };
+      // a drawing is as wide and as high as its letters go: looked at once, and not a letter at a time
+      own.sprite = (rows, x, y, sc = 1, flip = false) => {
+        const { from, to, top, foot, wide } = inkOf(rows);
+        if (foot > top) drawn(Math.round(x + (flip ? wide - to : from) * sc), Math.round(y + top * sc), (to - from) * sc, (foot - top) * sc);
+      };
+      draw(own);
+      const [near, all] = boxes.map((one) => (one.x0 < one.x1 ? one : null));
+      return { near, all };
     },
 
     /** A filled circle. */
@@ -392,15 +477,33 @@ export function createKit(g, images = {}) {
     },
 
     /** Draws whatever fn() draws moved by dx, dy (whole pixels). */
-    shift(dx, dy, fn) {
-      g.save(); g.translate(Math.round(dx), Math.round(dy));
-      try { fn(); } finally { g.restore(); }
-    },
+    shift(dx, dy, fn) { moved(() => g.translate(Math.round(dx), Math.round(dy)), fn); },
 
     /** Draws whatever fn() draws magnified `k` times around cx, cy. Whole numbers keep the pixels square. */
-    zoom(k, cx, cy, fn) {
-      g.save(); g.translate(cx, cy); g.scale(k, k); g.translate(-cx, -cy);
-      try { fn(); } finally { g.restore(); }
+    zoom(k, cx, cy, fn) { moved(() => { g.translate(cx, cy); g.scale(k, k); g.translate(-cx, -cy); }, fn); },
+
+    /** How far up what is being drawn is seen: the top of the picture, or lower down while it is drawn closer (px.view). */
+    top: 0,
+
+    /**
+     * Draws whatever fn() draws `k` times as big and then moved by x, y, as from a camera closer to it, inside the picture and
+     * with its boxes on whole pixels of the canvas whatever `k` is.
+     */
+    view({ k, x, y }, fn) {
+      if (k === 1 && !x && !y) { fn(); return; }
+      const was = [canvas, seen, px.top];
+      px.clip([[0, 0, W, H]], () => {
+        canvas = {}; seen = { k, x, y }; px.top = -y / k;
+        try { moved(() => { g.translate(x, y); g.scale(k, k); }, fn); } finally { [canvas, seen, px.top] = was; }
+      });
+    },
+
+    /** Inside px.view, draws whatever fn() draws as if it were not: what fills the picture, such as rain, wherever the camera is. */
+    unmoved(fn) {
+      if (!seen) { fn(); return; }
+      const { k, x, y } = seen, top = px.top;
+      px.top = 0;
+      try { moved(() => { g.scale(1 / k, 1 / k); g.translate(-x, -y); }, fn); } finally { px.top = top; }
     },
 
     /** Draws whatever fn() draws only inside `rects`, a list of [x, y, w, h]. */

@@ -3,6 +3,7 @@
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
+import { framed, gliding as towards, GLIDES, WHOLE } from './camera.js';
 import { between, boxesOf, calmed } from './calm.js';
 import { ICONS } from './icons.js';
 import { LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
@@ -605,15 +606,15 @@ function settled(t, p, things) {
   return Math.round(k * k * (3 - 2 * k) * SETTLES.steps) / SETTLES.steps;
 }
 
-/** Draws place `kind` behind the things, `calm` 0 to 1 of the way settled. Given a `strip` ([from, to] across the picture), only what reaches into that is drawn. */
-function drawPlace(px, kind, calm, { strip = [-Infinity, Infinity], ...sky }) {
-  const { boxes, scale, x: x0, y: y0 } = drawnPlace(px, kind, sky), mixed = new Map();
+/** Draws place `kind` behind the things, `calm` 0 to 1 of the way settled. Given a `strip` ([from, to] across the picture), only what reaches into that is drawn. What is at its foot goes on `under` that by so many rows. */
+function drawPlace(px, kind, calm, { strip = [-Infinity, Infinity], under = 0, ...sky }) {
+  const { boxes, scale, x: x0, y: y0, calm: { h: foot } } = drawnPlace(px, kind, sky), mixed = new Map();
   for (const [clear, quiet, x, y, w, h] of boxes) {
     const left = x0 + x * scale;
     if (left >= strip[1] || left + w * scale <= strip[0]) continue;
     let colour = quiet;
     if (calm < 1) { const both = clear + quiet; colour = mixed.get(both) ?? between(clear, quiet, calm); mixed.set(both, colour); }
-    px.rect(colour, left, y0 + y * scale, w * scale, h * scale);
+    px.rect(colour, left, y0 + y * scale, w * scale, h * scale + (y + h === foot ? under : 0));
   }
 }
 
@@ -1186,6 +1187,7 @@ function pose(t, th, things, drawn, still = false) {
       const { wide, dir, rumble } = liftOff(th, drawn), climb = since - rumble;
       if (climb < 0) { out.dx += jitter(1); continue; }
       out.labelled = false;
+      out.flies = true;
       const k = climb / LASTS.climb;
       if (wide) {
         out.dx += Math.round(dir * k * k * 220);
@@ -1838,6 +1840,21 @@ function paleBehind(px, kind, where, sky) {
   return place.pale[where];
 }
 
+/** How well a label's letters must stand out from what is behind them, and how much of that may be worse. */
+const READS = { [INK]: 7, light: 3.5, share: 0.12 };
+/**
+ * Whether letters of `colour` in box { x, y, w, h } on a stage are lost in part of place `kind`, as the camera (`shot`) has it behind
+ * them: half on a pavement and half on the road under it, or on grass, which neither dark letters nor light ones stand out from well.
+ */
+function lostOn(px, kind, sky, { cast, place: far }, colour, { x, y, w, h }) {
+  const place = drawnPlace(px, kind, sky), { w: cols, h: rows, cells, colours } = place.calm, lights = (place.lights ??= colours.map(lightness)), mine = lightness(colour), least = READS[colour] ?? READS.light;
+  const cell = (v, by, back, from, most) => Math.max(0, Math.min(most - 1, Math.floor(((v * cast.k + by - back) / far.k - from) / place.scale)));
+  const x0 = cell(x, cast.x, far.x, place.x, cols), x1 = cell(x + w, cast.x, far.x, place.x, cols), y0 = cell(y, cast.y, far.y, place.y, rows), y1 = cell(y + h, cast.y, far.y, place.y, rows);
+  let lost = 0;
+  for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (apart(lights[cells[j * cols + i]], mine) < least) lost++;
+  return lost > (x1 - x0 + 1) * (y1 - y0 + 1) * READS.share;
+}
+
 /** The least gap between a label and the picture's edge. */
 const LABEL_MARGIN = 3;
 
@@ -1851,8 +1868,8 @@ function labelSize(px, label, room) {
 function drawThing(t, px, th, look, index) {
   if (t < th.from) return;
   const fade = th.gone === Infinity ? 0 : px.clamp((t - th.gone) / 0.6, 0, 1), pz = th.pose;
-  if (fade >= 1 || !pz.shown) return;
-  const drop = th.grows === undefined ? Math.round(px.tween(t, th.from, 0.55, -th.feet - 8, 0, 'bounce')) : 0;
+  if (fade >= 1 || !pz.shown || (pz.flies && px.measuring)) return;
+  const drop = th.grows === undefined && !px.measuring ? Math.round(px.tween(t, th.from, 0.55, -th.feet - 8, 0, 'bounce')) : 0;
   const bob = th.walking ? -Math.abs(Math.round(Math.sin(t * 14) * 2)) : 0;
   const x = Math.round(th.x - th.w / 2) + pz.dx, y = th.top + drop + bob + pz.dy;
   // a shadow, so it stands on the ground: as wide as it is drawn, and none while it is up off it
@@ -1898,7 +1915,7 @@ function drawThing(t, px, th, look, index) {
  */
 function falling(t, px, m, i, since, from, drawn) {
   const kind = weatherOf(m.what), drawing = kind ? null : drawingOf(m.what, drawn);
-  if (!kind && !drawing) return;
+  if ((!kind && !drawing) || (px.measuring && !from)) return;
   const cols = drawing ? Math.max(...drawing.rows.map((r) => r.length)) : 1, rowsN = drawing ? drawing.rows.length : 1;
   const heavy = kind === 'rain' || (drawing && rowsN > cols * 1.15), speed = kind === 'rain' ? 230 : heavy ? 140 : kind === 'snow' ? 34 : 44;
   const many = Math.round((kind === 'rain' ? 42 : kind ? 34 : 11) * (from ? 0.4 : 1));
@@ -1927,6 +1944,11 @@ function falling(t, px, m, i, since, from, drawn) {
   }
 }
 
+/** The least that steam, or whatever rises from a thing, may rise and still be seen to. */
+const LEAST = 24;
+/** How far up something that would go `far` over row `from` may go, `big` itself: all the way in the whole picture, and drawn closer no further than is seen. */
+const roomOver = (px, from, far, big) => (px.measuring && !px.checking ? LEAST : px.top > 0 ? Math.max(LEAST, Math.min(far, from - px.top - big)) : far);
+
 /**
  * Draws what happens to thing `th` behind it (`behind`, true) or over it: the moves `on` it
  * whose pictures are not the thing itself (a glow, flames, a burst, puffs rising), and the
@@ -1937,7 +1959,7 @@ function drawEvents(t, px, p, times, things, behind, drawn, still) {
     const at = times[i], since = t - at, rests = still ? Infinity : restsAt(p, times, i);
     if (since < 0) return;
     const th = things.get(m.on ?? m.who);
-    if (m.do === 'fall' && !behind) falling(t, px, m, i, since, th ?? null, drawn);
+    if (m.do === 'fall' && !behind) { if (th) falling(t, px, m, i, since, th, drawn); else px.unmoved(() => falling(t, px, m, i, since, null, drawn)); }
     if (m.do === 'cheer' && m.who === undefined) {
       if (!behind) for (const one of things.values()) if (isSomeone(one)) cheered(t, px, one, at, rests);
       return;
@@ -1955,10 +1977,11 @@ function drawEvents(t, px, p, times, things, behind, drawn, still) {
     if (m.do === 'rise' && behind) {
       // a picture rises fewer at a time and further, so each is seen by itself
       const drawing = m.what === undefined ? null : drawingOf(m.what, drawn), seed = seedOf(th.id), many = drawing ? 4 : 7, sway = drawing ? 9 : 6, on = whereItIs(th);
+      const up = roomOver(px, on.top, drawing ? 64 : 46, drawing ? 16 : 10);
       for (let n = 0; n < many; n++) {
         const life = (since * 0.55 + n / many) % 1, born = since - life / 0.55;
         if (born < 0 || born > rests) continue;
-        const px0 = on.x + (noise(seed + n) - 0.5) * on.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = on.top + 2 - life * (drawing ? 64 : 46);
+        const px0 = on.x + (noise(seed + n) - 0.5) * on.w * (drawing ? 0.7 : 0.4) + Math.sin(life * 5 + n) * sway, py0 = on.top + 2 - life * up;
         if (drawing) {
           // as small as what falls or bursts out: eight of its pixels at most, two to one, as a send's icon is
           const cols = Math.max(...drawing.rows.map((r) => r.length)), rowsN = drawing.rows.length, k = Math.min(1, 8 / Math.max(cols, rowsN));
@@ -1966,6 +1989,7 @@ function drawEvents(t, px, p, times, things, behind, drawn, still) {
         } else puff(px, Math.round(px0), Math.round(py0), Math.round(3 + life * 7), 1 - life);
       }
     }
+    if (m.do === 'launch' && th.pose.flies && px.measuring) return;
     if (m.do === 'launch' && behind && th.pose.shown !== false) {
       const { wide, fire, dir, rumble } = liftOff(th, drawn), climbing = since > rumble, seed = seedOf(th.id);
       if (fire) {
@@ -2442,26 +2466,61 @@ function wayOver(a, b, p0, p1, things, t, clear) {
   return points;
 }
 
+/** Stage `stage` at time t: what is on it, and the moves that are on. */
+function staged(t, px, stage, drawn) {
+  const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
+  // a moon or a sun of the reel's own takes the sky's place, so there are never two
+  return { still, p, times, things, sky: { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide: p.opens && !still ? gliding(t, p.place, things, drawn) : null };
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
  * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
  */
 export function drawStage(t, px, stage, look = () => null, drawn = {}) {
-  const still = px.still === true, { p, times } = still ? heldStill(stage) : { p: stage, times: moveTimes(stage.moves) }, things = layout(t, p, times, drawn, still);
+  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
+  // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
+  const calm = still ? 1 : settled(t, p, things);
+  px.view(shot.place, () => {
+    if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
+    else drawPlace(px, p.place, calm, { ...sky, under: Math.max(0, -shot.place.y) });
+  });
+  if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
+  px.view(shot.cast, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+}
+
+/** How often a scene is looked at to tell how much of the picture it takes, in seconds. */
+const LOOKS = 0.2;
+const shots = new WeakMap();
+/** Where the camera stands for all of stage `stage` (framed, camera.js): worked out once, from everything that happens in the `lasts` seconds it is seen for, moving and held still. One that is not told how long it is seen has all the picture. */
+export function shotOf(px, stage, look, drawn) {
+  if (!stage.lasts || stage.shade) return WHOLE;
+  const wide = px.textW('Mm', 12), kept = shots.get(stage);   // how wide its words are is only known once the font has come
+  if (kept?.wide === wide) return kept.shot;
+  const flung = moveTimes(stage.moves).filter((_, i) => ['burst', 'crash'].includes(stage.moves[i].do));   // looked at more closely: bits fly
+  const { near, all } = px.reach((own) => {
+    Object.assign(own, { measuring: true, confetti() {} });
+    for (own.still of [true, false]) for (let t = own.still ? stage.lasts : 0; t <= stage.lasts; t += flung.some((at) => t >= at && t < at + 2) ? LOOKS / 3 : LOOKS) drawActed(t, own, stage, staged(t, own, stage, drawn), look, drawn);
+  });
+  const shot = near ? framed({ near, all, grounded: stage.things.some((th) => !th.up) }, stage.after && stage.stands?.length ? shotOf(px, stage.after, look, drawn) : null) : WHOLE;
+  shots.set(stage, { wide, shot });
+  return shot;
+}
+/** Where it stands at time t: held still, or once it is there, in one place all scene long. Where somebody is there still from the scene before (`after`), it goes from where that had it. */
+function shotAt(t, px, stage, look, drawn, still) {
+  const shot = shotOf(px, stage, look, drawn);
+  return still || t >= GLIDES || !stage.glides ? shot : towards(shotOf(px, stage.after, look, drawn), shot, t);
+}
+
+/** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
+function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, drawn, shot = null) {
   const live = (i) => t >= times[i], rests = p.moves.map((_, i) => (still ? Infinity : restsAt(p, times, i)));
   const blocked = (m) => p.moves.some((o, j) => o.do === 'block' && live(j) &&
     ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from)));
-  // a moon or a sun of the reel's own takes the sky's place, so there are never two
-  const sky = { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide = p.opens && !still ? gliding(t, p.place, things, drawn) : null, by = glide?.place ?? 0;
-  // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
-  const calm = still ? 1 : settled(t, p, things);
-  if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
-  else drawPlace(px, p.place, calm, sky);
-  if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
 
   // behind the things: streams and waves
-  p.moves.forEach((m, i) => {
+  px.around(() => p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
@@ -2491,17 +2550,17 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
       if (over) over.slice(0, Math.ceil(over.length * reach)).forEach(([x, y], n) => bar(dir * n * 4, Math.round(x), y - back));
       else for (let d = 0; Math.abs(d) < Math.abs(span); d += dir * 4) bar(d, x0 + d, px.lerp(a.cy, b.cy, d / (x1 - x0 || 1)) + back);
     }
-  });
+  }));
 
   drawMarbles(t, px, p, times, things, still);
   // behind the things: a glow, puffs rising, a launch's smoke
-  drawEvents(t, px, p, times, things, true, drawn, still);
+  px.around(() => drawEvents(t, px, p, times, things, true, drawn, still));
   drawDeeds(t, px, p, times, things, true, { look, drawn, still });
   const { tone } = drawnPlace(px, p.place, sky), cast = () => { for (const th of inDepth([...things.values()])) px.toned(tone, th.back ?? 0, () => drawThing(t, px, th, look, th.index)); };
   if (glide) px.shift(glide.things, 0, cast);
   else cast();
   // over the things, under the labels: what falls, flames, a burst, a bang, a shake's lines, a cheer's stars, a stream, a meal
-  drawEvents(t, px, p, times, things, false, drawn, still);
+  px.around(() => drawEvents(t, px, p, times, things, false, drawn, still));
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
@@ -2518,8 +2577,9 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never below the picture
     lines.forEach((line, i) => {
       const half = px.textW(line, size) / 2, x = Math.round(px.clamp(th.x, LABEL_MARGIN + half, px.W - LABEL_MARGIN - half));
-      if (paleBehind(px, p.place, th.up ? 'air' : 'ground', sky)) px.text(line, x, y + i * size, size, INK, 'center', LIGHT);
-      else px.text(line, x, y + i * size, size, th.up ? LIGHT : CREAM, 'center', INK);
+      const inkOn = paleBehind(px, p.place, th.up ? 'air' : 'ground', sky), light = th.up ? LIGHT : CREAM;
+      if (shot && lostOn(px, p.place, sky, shot, inkOn ? INK : light, { x: x - half, y: y + i * size, w: half * 2, h: size - 2 })) px.ringed(line, x, y + i * size, size, light, 'center', INK);
+      else px.text(line, x, y + i * size, size, inkOn ? INK : light, 'center', inkOn ? LIGHT : INK);
     });
   }
 
@@ -2569,3 +2629,5 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
     }
   });
 }
+/** TRIAL */
+export const reachAt = (px, t, stage, look, drawn) => px.reach((own) => { Object.assign(own, { confetti() {}, checking: true, measuring: true }); const { cast } = shotOf(px, stage, look, drawn); own.top = -cast.y / cast.k; drawActed(t, own, stage, staged(t, own, stage, drawn), look, drawn); });

@@ -104,7 +104,13 @@ export function normalizeReel(raw, { base = '' } = {}) {
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
   const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
-  shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
+  const ends = told.map((p, i) => seenFor(p, scenes[i].say));
+  // and each stage told how long it is seen, which stage it follows in the same place, and whether the camera is seen to go from the one to the other (stage.js)
+  for (const [i, p] of carriedOn(told, ends, drawn).entries()) {
+    const after = p?.type === 'stage' && !p.arrives ? shown[i - 1]?.type === 'stage' ? shown[i - 1] : opening?.over : null;
+    shown.push(p?.type === 'stage' ? { ...p, lasts: ends[i], ...(after ? { after, glides: scenes[i].transition === 'cut' && p.stands?.length > 0 } : {}) } : p);
+    if (p?.type === 'stage') scenes[i].stage = shown[i];   // TRIAL
+  }
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
   return {
     title: raw.title.trim(),
