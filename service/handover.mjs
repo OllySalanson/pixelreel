@@ -1,6 +1,6 @@
 // A release while somebody waits for their reel. Cloud Run wakes the new copy of the service, sends every visitor to it, and then tells
 // the old copy to stop, which has ten seconds. A reel it had begun to write takes thirty, so it was failed, and its visitor told
-// to make it again: Olly's was, eight seconds after a release (23 December 2026). Now the old copy hands what is not written by
+// to make it again: one was, eight seconds after a release (23 December 2026). Now the old copy hands what is not written by
 // then to the new one, which writes it from the start under the same id: its page, waiting on it, never knows.
 //
 // It goes from the memory of one to the memory of the other, in a request to the site's own address: what a visitor gave may be a

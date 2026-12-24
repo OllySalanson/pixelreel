@@ -3850,7 +3850,8 @@ in `site/js/danger.js` hears a fire, gas, carbon monoxide, a power line down, so
 asks it first, as it says what to do as well as who to ring. What is said is in `site/js/danger-words.js`, each kind apart by what to do about it: water is never
 thrown on a pan, somebody whose clothes are alight should not run, somebody in a car that a wire is lying on must not get out, and "don't go in after them" is nothing to
 whoever is in the water. The wrong kind can do harm, so where the words do not say which it is (smoke on the stairs, a wire on a car), what is said is right for
-both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Every number and every
+both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Somebody shut in with a car's
+engine running (`engine`) may mean to be, and whoever finds them needs somebody too, so after 999 it has Samaritans. Every number and every
 word of it is from the official page named beside it, read on the day given there, and `npm run official` opens each again: add nothing that is not on one. Gas has its own number in Great
 Britain, in Northern Ireland and in Ireland, and a visitor whose nation is not known is told of both; a power line has 105, and others there. A country whose own gas or power line was never read is given its emergency
 number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`callsNow`): its reel is on no list, is not counted, and is made with none left.
