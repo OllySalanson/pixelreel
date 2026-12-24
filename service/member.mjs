@@ -150,7 +150,7 @@ const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-f
 export function plansHtml({ free, till }, { escape }) {
   const size = ({ reels, price, more = '', key }) => `<b>${reels}</b><p>reels <strong>${price}</strong></p>${more && `<small>${more}</small>`}${key}`;
   const offer = ({ id, reels, price, prices, own }) => `
-        <li class="size" data-plan="${escape(id)}" data-reels="${reels}"${own ? ' data-own' : ''}${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${size({ reels, price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', key: `<button class="btn" type="button" data-choose>Get ${reels}</button>` })}</li>`;
+        <li class="size" data-plan="${escape(id)}" data-reels="${reels}"${own ? ' data-own' : ''}${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${size({ reels, price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time.', key: `<button class="btn" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <div class="wall" id="wall" aria-hidden="true" data-films="${escape(JSON.stringify(WALL.map((film, i) => [film.words, `/site/art/${stripName(film)}.png`, momentsOf(i)])))}"><canvas></canvas><canvas class="wall-reelie" width="31" height="33"></canvas></div>
       <p class="account-says" id="plans-says" role="status"></p>
