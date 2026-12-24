@@ -26,6 +26,7 @@ const PAGES = {
   cab: { url: 'https://www.hse.gov.uk/electricity/information/overhead.htm', numbers: [] },   // "you should remain in the cab ... Try to drive clear ... to escape fire, JUMP CLEAR"
   wireUS: { url: 'https://www.weather.gov/safety/wind-after', numbers: [] },   // "Do not go near downed power lines"
   // "encourage the person in the water to try and float on their back and if there is rescue equipment nearby, throw it to them; never enter the water"
+  // and, for whoever is in it, "lie on your back and float ... fight the instinct to panic or swim"
   water: { url: 'https://www.nidirect.gov.uk/articles/keeping-safe-waterways-and-coast', numbers: ['999'] },
   crash: { url: 'https://www.gov.uk/guidance/the-highway-code/breakdowns-and-incidents-274-to-287', numbers: ['999'] },   // rule 283
   lane: { url: 'https://www.gov.uk/guidance/the-highway-code/breakdowns-and-incidents-274-to-287', numbers: ['999'] },   // rule 277: who cannot get out safely stays in, with seat belts and hazard lights on
@@ -36,8 +37,8 @@ const PAGES = {
 /** Every page a number or a word here was read on, for `npm run official` to open again. */
 export const dangerPages = () => Object.values(PAGES).map(({ url, numbers }) => ({ url, numbers, hours: [] }));
 
-/** The kinds dangerIn (danger.js) tells: a pan, clothes, somebody shut in by a fire, one out of doors, any other fire; gas, fumes, and somebody passed out in them; a power line down, somebody touching it, and somebody in a car it touches; and the rest. */
-export const DANGERS = ['pan', 'clothes', 'shutin', 'blaze', 'fire', 'gas', 'fumes', 'faint', 'wire', 'live', 'cab', 'water', 'crash', 'lane', 'crossing', 'crime', 'trapped'];
+/** The kinds dangerIn (danger.js) tells: a pan, clothes, somebody shut in by a fire, one whose way out may be blocked by it, one out of doors, any other fire; gas, fumes, and somebody passed out in them; a power line down, somebody touching it, somebody in a car it touches, and a car it touches with nobody known to be in it; somebody else in the water, and whoever is typing in it; and the rest. */
+export const DANGERS = ['pan', 'clothes', 'shutin', 'wayout', 'blaze', 'fire', 'gas', 'fumes', 'faint', 'wire', 'live', 'cab', 'onto', 'water', 'adrift', 'crash', 'lane', 'crossing', 'crime', 'trapped'];
 
 /** The gas emergency line, by place: Northern Ireland has its own. A visitor whose nation is not known is told of both. */
 const GAS = { 'GB-NIR': '0800 002 001', GB: '0800 111 999', IE: '1800 20 50 50' };
@@ -60,6 +61,8 @@ export function dangerWords(kind, place = ANYWHERE, number = undefined) {
     case 'pan': return { first: ['Never throw water over it. Get out, stay out and ', call()], then: ['Turn off the heat only if it is safe to. Don\u2019t tackle the fire yourself.'] };
     case 'clothes': return { first: ['Stop, drop and roll. Then ', call()], then: ['Lie down and roll around. Smother the flames with something heavy, like a coat or a blanket.'] };
     case 'shutin': return { first: [Call, ' now and say that you can\u2019t get out'], then: ['Get everyone into one room with a window. Put bedding along the bottom of the door. Then open the window and shout \u201cHELP, FIRE\u201d.'] };
+    // said so that it is right for whoever can leave and whoever cannot, as the words typed seldom say which
+    case 'wayout': return { first: ['Way out blocked? Stay in a room with a window and ', call()], then: ['Put bedding along the bottom of the door. Open the window and shout \u201cHELP, FIRE\u201d. Way out clear? Get out and stay out.'] };
     case 'blaze': return { first: ['Get everyone well away and ', call()], then: ['Don\u2019t tackle the fire yourself. Leave it to the firefighters.'] };
     case 'fire': return { first: ['Get out, stay out and ', call()], then: ['Can\u2019t get out? Get everyone into one room with a window. Put bedding along the bottom of the door.'] };
     case 'gas': return gas
@@ -73,8 +76,10 @@ export function dangerWords(kind, place = ANYWHERE, number = undefined) {
       ? { first: [countryOf(place) === 'GB' && place !== 'GB-NIR' ? 'Stay at least 10 metres away and ' : 'Stay well away and ', line(wire)], then: ['Treat it as live. In a car it is touching? Stay in the car. If anybody is hurt or in danger, ', call()] }
       : { first: ['Stay well away and ', call()], then: ['Treat it as live. In a car it is touching? Stay in the car.'] };
     case 'cab': return { first: ['Stay inside and ', call()], then: ['Drive clear of it if you can. Only if there is a fire, jump well clear: never touch the car and the ground at once.'] };
+    case 'onto': return { first: ['In the car? Stay in it. Outside? Keep well away. ', Call, ' now'], then: ['Inside, drive clear of it if you can. Only if there is a fire, jump well clear: never touch the car and the ground at once.'] };
     case 'live': return { first: ['Stay well away from the wire and ', call()], then: ['Keep everybody else away. In a car it is touching? Stay in the car.', ...(wire ? [' Then, for the power, ', line(wire)] : [])] };
     case 'water': return { first: ['Don\u2019t go in after them. ', Call, ' now'], then: ['Tell them to float on their back. Throw them anything that floats. At the coast, ask for the coastguard.'] };
+    case 'adrift': return { first: [Call, ' now. At the coast, ask for the coastguard'], then: ['In the water? Don\u2019t try to swim. Lie on your back and float.'] };
     case 'crash': return { first: [Call, ' now'], then: ['Don\u2019t move anybody who is hurt, unless they are in danger where they are. Turn off the engine and put the hazard lights on.'] };
     case 'lane': return { first: ['Hazard lights on, and ', call()], then: ['If you can, get out on the side away from the traffic and well away from the car. If you can\u2019t do that safely, stay in with your seat belt on.'] };
     case 'crossing': return { first: ['Get everybody off the crossing now'], then: ['Use the railway phone beside it if there is one, or ', call(), '. Leave the car.'] };
