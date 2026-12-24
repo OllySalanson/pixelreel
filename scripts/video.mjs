@@ -12,8 +12,8 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { SPRITES } from '../site/js/sprites.js';
-import { createKit, H, rand, W } from '../src/kit.js';
+import { COLOURS, drawEnding, drawName, frameLayout, PICTURE_FONT } from '../site/js/ending.js';
+import { createKit, H, W } from '../src/kit.js';
 import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
 import { transitionMs } from '../src/transitions.js';
@@ -21,25 +21,13 @@ import { readReel } from './reel-file.mjs';
 import { findFfmpeg, reelDir } from './voices.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PICTURE_FONT = "'Orange Kid'";
 const CAPTION_FONT = "Verdana, 'DejaVu Sans', sans-serif";
-const COLOURS = { band: '#13203a', edge: '#ebeac5', title: '#ffcc4d', words: '#f8f7dd', dot: '#33506e', night: '#0b1220', star: '#fdf6e3', faint: '#7f93b8' };
 /** Loudness the voice is brought to: about what phones and video sites expect. */
 const LOUDNESS = 'I=-16:TP=-1.5:LRA=11';
 
 /** How long a video's end, saying what made it, is held after the reel: long enough to read six words. */
 export const NAME_MS = 2000;
-/** The words over "Pixel Reel" there, in each language a reel can be in. Nobody who speaks the others has read them over. */
-export const MADE_WITH = {
-  english: 'Made with', french: 'Fait avec', german: 'Erstellt mit', spanish: 'Hecho con',
-  italian: 'Creato con', portuguese: 'Feito com', dutch: 'Gemaakt met'
-};
-
-/** Where everything goes in a frame `scale` times the picture's size: the picture on top, the caption under it. */
-export function frameLayout(scale) {
-  const width = W * scale, picture = H * scale, band = Math.round(picture / 2);
-  return { width, height: picture + band, picture, band, pad: Math.round(width / 32) };
-}
+export { frameLayout, MADE_WITH } from '../site/js/ending.js';
 
 /** The lines of `text` that fit `maxW` with the context's current font. */
 function wrapLines(g, text, maxW) {
@@ -92,35 +80,6 @@ function drawCaption(g, layout, scenes, index, shown) {
   });
 }
 
-/**
- * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and the address where the
- * caption was, as big as it goes. It stands still, so it adds next to nothing to the file.
- */
-function drawName(g, px, layout, scale, language) {
-  const { width, picture, band } = layout, edge = Math.max(2, Math.round((6 * width) / 1280));
-  g.setTransform(scale, 0, 0, scale, 0, 0);
-  g.imageSmoothingEnabled = false;
-  px.rect(COLOURS.night, 0, 0, W, H);
-  for (let i = 0; i < 60; i++) {
-    const x = Math.floor(rand(i * 1.37 + 3) * W), y = Math.floor(rand(i * 2.71 + 8) * H);
-    if (x < 52 || x > 268) px.rect(i % 4 ? COLOURS.star : COLOURS.faint, x, y, 1, 1);   // none among the letters, where it looks like dirt
-  }
-  const { rows, colours } = SPRITES.reelie, size = 2;
-  px.sprite(rows, (W - rows[0].length * size) / 2, 14, size, false, colours);
-  px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78, 32, COLOURS.star, 'center');
-  px.text('Pixel Reel', W / 2, 106, 64, COLOURS.title, 'center');
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = COLOURS.edge;
-  g.fillRect(0, picture, width, edge);
-  g.fillStyle = COLOURS.band;
-  g.fillRect(0, picture + edge, width, band);
-  g.font = `${Math.round((264 * width) / 1280)}px ${PICTURE_FONT}`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillStyle = COLOURS.words;
-  g.fillText('pixelreel.pro', width / 2, picture + edge + (band - edge) / 2);
-}
-
 /** Runs ffmpeg with `args`, failing with what it said. Returns its stderr. */
 function ffmpegSync(ffmpeg, args) {
   const run = spawnSync(ffmpeg, ['-hide_banner', ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -152,10 +111,11 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
  * Renders the reel in folder `dir` to the MP4 `out`. Returns { frames, seconds, silent }:
  * how many frames, how long in all, and which scenes (numbered from 1) had no recording.
  * `named` false leaves off the end that says what made it (drawName); `language` is the one that
- * end is in, where the reel does not name its own.
+ * end is in, where the reel does not name its own. `end` is an ending of its maker's own in its place (drawEnding), its logo
+ * `end.png` in the folder: one with nothing in it leaves the video to end as the reel does.
  * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
  */
-export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, language = null, log = () => {}, progress = () => {} } = {}) {
+export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true, language = null, end: theirs = null, log = () => {}, progress = () => {} } = {}) {
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
   const { createCanvas, GlobalFonts, loadImage } = canvasLib;
@@ -173,13 +133,16 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
   });
   const durations = reel.scenes.map((s, i) => narrationMs(s, clips[i]));
   const line = timeline(durations, GAP_MS);
-  const total = line.total + (named ? NAME_MS : 0);
+  const ending = theirs ? Boolean(theirs.name || theirs.web || theirs.logo) : named;
+  const total = line.total + (ending ? NAME_MS : 0);
   const silent = clips.map((c, i) => (c ? null : i + 1)).filter(Boolean);
 
   const images = {};
   for (const [name, src] of Object.entries(reel.images)) {
     images[name] = await loadImage(/^[a-z][a-z0-9+.-]*:/i.test(src) ? src : resolve(dir, src));
   }
+
+  const logo = theirs?.logo ? await loadImage(join(dir, 'end.png')) : null;
 
   const layout = frameLayout(scale);
   const canvas = createCanvas(layout.width, layout.height), g = canvas.getContext('2d');
@@ -218,8 +181,11 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
       if (n % (fps * 2) === 0) progress(n / frames);
       const at = (n * 1000) / fps;
-      if (named && at >= line.total) {
-        if (!end) { drawName(g, px, layout, scale, reel.language ?? language); end = canvas.data(); }
+      if (ending && at >= line.total) {
+        if (!end) {
+          if (theirs) drawEnding(g, px, layout, scale, theirs, logo); else drawName(g, px, layout, scale, reel.language ?? language);
+          end = canvas.data();
+        }
         await write(end);
         continue;
       }

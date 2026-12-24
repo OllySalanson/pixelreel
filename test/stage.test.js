@@ -5,7 +5,7 @@ import { createKit } from '../src/kit.js';
 import { LEGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
-import { AIR, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PALE_BEHIND, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { AIR, countSays, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
 import { readPictures } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -111,7 +111,7 @@ describe('the stage', () => {
     for (const move of all) {
       const m = { do: move, ...{ arrive: { who: 'a' }, send: { what: 'letter', from: 'a', to: 'b' }, flow: { from: 'a', to: 'b' }, wave: { from: 'a', to: 'b' }, block: { from: 'a', to: 'b' }, pile: { on: 'a', count: 10 }, meter: { on: 'a', to: 0.5 }, count: { on: 'a', to: 3, after: ' days' }, mark: { on: 'a', with: 'tick' }, pulse: { on: 'a' }, say: { who: 'a', text: 'Hello' }, walk: { who: 'a', to: 'far-right' }, leave: { who: 'a' },
         fall: { what: 'letter' }, rise: { on: 'a' }, grow: { who: 'a' }, shrink: { who: 'a' }, burst: { on: 'a', again: true }, launch: { who: 'a' }, burn: { on: 'a' }, break: { who: 'a' }, shake: { who: 'a', again: true }, crash: { who: 'a', to: 'b' }, glow: { on: 'a' }, spin: { who: 'a' }, beat: { who: 'a' }, cheer: {},
-        fight: { who: 'a', to: 'b' }, change: { who: 'a', what: 'star' }, eat: { who: 'a', what: 'apple' }, pour: { from: 'a', to: 'b' }, orbit: { who: 'a', to: 'b' } }[move] };
+        fight: { who: 'a', to: 'b' }, change: { who: 'a', what: 'star' }, eat: { who: 'a', what: 'apple' }, pour: { from: 'a', to: 'b' }, orbit: { who: 'a', to: 'b' }, put: { what: 'a', on: 'b' }, join: { from: 'a', to: 'b' } }[move] };
       assert.ok(Object.keys(m).length > 1 || move === 'cheer', `${move} is tried`);
       for (const things of [[{ id: 'a', is: 'phone', spot: 'left' }, { id: 'b', is: 'computer', spot: 'right' }, { id: 'c', is: 'reelie', spot: 'far-left' }], [{ id: 'a', is: 'cloud', spot: 'far-left', up: true }, { id: 'b', is: 'woman', spot: 'right', flip: true, label: 'Ana' }]]) {
         const p = stage({ things, moves: [m] });
@@ -161,20 +161,18 @@ describe('the stage', () => {
   });
 
   it('leaves a sky\'s own moon or sun out when the reel brings one, whichever of the bank\'s it is, so there are never two', () => {
-    // what the sky draws of its own: the night's moon, the bedroom window's and the day's sun, by where each is
+    // what the sky draws of its own: the night's moon, the bedroom window's and the day's sun, by a pixel of it and one of the sky beside it
+    const SEEN = { night: [[278, 26], [300, 26]], bedroom: [[71, 28], [90, 28]], outside: [[284, 30], [305, 30]] };
     const own = (place, things, moves = [{ do: 'glow', on: 'h', at: 0.5 }]) => {
-      const px = createKit(fakeContext()), { moon, circle } = px;
-      let drawn = 0;
-      px.moon = (...at) => { drawn++; return moon.apply(px, at); };
-      px.circle = (c, x, y, r) => { if ((place === 'outside' && x === 284 && y === 26) || (place === 'bedroom' && x === 76 && y === 26)) drawn++; return circle.apply(px, [c, x, y, r]); };
       const drawings = Object.fromEntries(things.filter((th) => bank.has(th.is)).map((th) => [th.is, bank.get(th.is)]));
-      px.picture(stage({ place, things: [{ id: 'h', is: 'house', spot: 'middle' }, ...things], moves }), 1, drawings);
-      return drawn;
+      const { w, cells, colours } = createKit(fakeContext()).cells((px) => px.picture(stage({ place, things: [{ id: 'h', is: 'house', spot: 'middle' }, ...things.map((th) => ({ ...th, label: undefined }))], moves }), 1, drawings));
+      const [it, sky] = SEEN[place].map(([x, y]) => [1, 3, 5].map((i) => parseInt(colours[cells[y * w + x]].slice(i, i + 2), 16)));
+      return Math.hypot(...it.map((v, i) => v - sky[i])) > 20 ? 1 : 0;
     };
-    const up = (is) => [{ id: 'm', is, spot: 'left', up: true, label: is }];
+    const up = (is, spot = 'left') => [{ id: 'm', is, spot, up: true, label: is }];
     for (const [place, body] of [['night', 'moon'], ['bedroom', 'moon'], ['outside', 'sun']]) {
       assert.equal(own(place, []), 1, `${place} has a ${body} of its own`);
-      for (const is of [...SKY[body].is, ...SKY[body].shows]) assert.equal(own(place, up(is)), 0, `${place} lets the reel's ${is} be the only ${body}`);
+      for (const is of [...SKY[body].is, ...SKY[body].shows]) assert.equal(own(place, up(is, place === 'bedroom' ? 'right' : 'left')), 0, `${place} lets the reel's ${is} be the only ${body}`);
     }
     // one that turns up part of the way through takes the sky's place from the start, so nothing jumps
     assert.equal(own('night', up('cloud'), [{ do: 'change', who: 'm', what: 'moon', at: 3 }]), 0);
@@ -314,8 +312,9 @@ describe('a reel\'s own drawings', () => {
     assert.deepEqual(problemsOf(raw), []);
     const g = fakeContext();
     reelFromData(raw).scenes[0].draw(6, createKit(g));
-    const first = g.rects.findIndex((r) => r.c === '#cfe6f2'), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
-    assert.deepEqual(g.rects[first], { x: PLACE_SIZE.x, y: PLACE_SIZE.y, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: PLACE_SIZE.scale, c: '#cfe6f2' }, 'each run of one colour along a row is one rectangle, from just off the top left corner');
+    const sky = { x: PLACE_SIZE.x, y: PLACE_SIZE.y, w: PLACE_SIZE.cols * PLACE_SIZE.scale, h: 49 * PLACE_SIZE.scale };
+    const first = g.rects.findIndex((r) => r.w === sky.w), wings = g.rects.findIndex((r) => r.c === '#dff3ff');
+    assert.deepEqual({ ...g.rects[first], c: null }, { ...sky, c: null }, 'each plain stretch of it is one rectangle, from just off the top left corner');
     assert.ok(first < wings, 'behind the bee');
     assert.ok(!g.rects.some((r) => r.c === '#d8c49a'), 'and in place of the park, whose path is not drawn');
   });
@@ -398,18 +397,21 @@ describe('a stage label on its place', () => {
   const apart = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
   it('is in ink where the place is pale behind it, and cream where it is dark, where ink stands out at least twice as well', { skip: !realCanvas && 'needs @napi-rs/canvas (npm install)' }, () => {
-    const ink = lum(hex('#1a1a1a'));
+    const ink = lum(hex('#1a1a1a')), inks = [];
     for (const place of Object.keys(PLACES)) {
-      const c = realCanvas.createCanvas(320, 180), g = c.getContext('2d');
-      createKit(g).picture({ type: 'stage', place, things: [{ id: 'a', is: 'phone', spot: 'far-left' }], moves: [{ do: 'pulse', on: 'a' }] }, 5);
-      for (const [where, top, light] of [['ground', GROUND + 4, '#ebeac5'], ['air', AIR + 3, '#fdf6e3']]) {
+      const c = realCanvas.createCanvas(320, 180), g = c.getContext('2d'), said = fakeContext(), things = [{ id: 'a', is: 'phone', spot: 'far-left', label: 'Low' }, { id: 'b', is: 'cloud', spot: 'far-right', up: true, label: 'High' }];
+      createKit(g).picture({ type: 'stage', place, things: [], moves: [] }, 5);
+      createKit(said).picture({ type: 'stage', place, things, moves: [] }, 5);
+      for (const [where, label, top, light] of [['on the ground', 'Low', GROUND + 4, '#ebeac5'], ['in the air', 'High', AIR + 3, '#fdf6e3']]) {
         const behind = [];   // the middle lightness of the rows a label is written on, right across
         for (let x = 0; x < 320; x += 2) for (let y = top; y < top + 10; y += 2) behind.push(lum(g.getImageData(x, y, 1, 1).data));
         behind.sort((a, b) => a - b);
         const mid = behind[behind.length >> 1], inInk = apart(mid, ink) >= 2 * apart(mid, lum(hex(light)));
-        assert.equal(PALE_BEHIND[where].has(place), inInk, `a label ${where === 'air' ? 'in the air' : 'on the ground'} in the ${place} reads ${inInk ? 'better in ink' : 'as well in cream'}`);
+        assert.equal(said.texts.filter((t) => t.str === label).at(-1).c, inInk ? '#1a1a1a' : light, `a label ${where} in the ${place} reads ${inInk ? 'better in ink' : 'as well in cream'}`);
+        inks.push(inInk);
       }
     }
+    assert.ok(inks.includes(true) && inks.includes(false), 'some are pale and some are dark');
   });
 
   it('is in ink or cream on a place the reel brings by the same measure, read from its own pixels', () => {
@@ -430,7 +432,9 @@ describe('what happens on a stage: the events', () => {
   // a drawing of the reel's own, in a colour nothing else on the stage is, so what is drawn of it can be found
   const TALL = { rows: Array.from({ length: 10 }, () => 'zzzzzz'), colours: { z: '#123456' } };
   const WIDE = { rows: Array.from({ length: 4 }, () => 'zzzzzzzzzzzz'), colours: { z: '#123456' } };
-  const drawn = { tall: TALL, wide: WIDE };
+  // one that faces left, as all the bank's do: its front is higher than its back
+  const BIRD = { rows: ['zz......', 'zz......', 'zzzzzzzz', 'zzzzzzz.', 'zzzzzz..', '..z.z...', '..z.z...'], colours: { z: '#123456' } };
+  const drawn = { tall: TALL, wide: WIDE, rocket: TALL, 'jet-plane': WIDE, duck: BIRD };
   const scene = (moves, things = [{ id: 'a', is: 'tall', spot: 'middle', label: 'Rocket' }, { id: 'b', is: 'woman', spot: 'right' }]) => ({ type: 'stage', place: 'outside', things, moves });
   /** What is drawn of the thing in its own colour at time t: { n } rects, and the box round them, or null where none is. */
   const drawnAt = (p, t) => {
@@ -511,18 +515,32 @@ describe('what happens on a stage: the events', () => {
     assert.equal(both('shrink', 'leave'), 0, 'but one that walks off is gone, as its words say');
   });
 
-  it('launches a tall thing straight up on its fire, and a wide one away like a plane, until it is gone', () => {
-    const up = [{ do: 'launch', who: 'a', at: 1 }];
-    const climbing = drawnAt(scene(up), 2.3);
+  it('launches a rocket straight up on its fire, and a wide thing away like a plane, front first, until it is gone', () => {
+    const up = [{ do: 'launch', who: 'a', at: 1 }], rocket = [{ id: 'a', is: 'rocket', spot: 'middle', label: 'Rocket' }];
+    const climbing = drawnAt(scene(up, rocket), 2.3);
     assert.ok(climbing.box.top < still.box.top - 10 && Math.abs(climbing.box.left - still.box.left) <= 1, 'straight up');
     assert.ok(climbing.g.rects.some((r) => r.c === '#d63a3a' && r.y >= climbing.box.bottom - 3), 'on its fire');
     assert.ok(!labelled(climbing), 'its label stays behind no more');
-    assert.equal(drawnAt(scene(up), 4).n, 0, 'and gone out of the top');
+    assert.equal(drawnAt(scene(up, rocket), 4).n, 0, 'and gone out of the top');
     const plane = drawnAt(scene(up, [{ id: 'a', is: 'wide', spot: 'left' }]), 2.2), parked = drawnAt(scene([{ do: 'pulse', on: 'a', at: 9 }], [{ id: 'a', is: 'wide', spot: 'left' }]), 3);
-    assert.ok(plane.box.left > parked.box.left + 20 && plane.box.top < parked.box.top, 'forward and up');
-    const billow = (things) => drawnAt(scene(up, things), 1.4).g.rects.filter((r) => String(r.c).startsWith('rgba(236,240,244')).length;
-    assert.ok(billow() > 0, 'smoke billows along the ground as it starts');
-    assert.equal(billow([{ id: 'a', is: 'tall', spot: 'middle', up: true }]), 0, 'but not in the air, where one up in the sky starts');
+    assert.ok(plane.box.right < parked.box.right - 20 && plane.box.top < parked.box.top, 'forward, which is left for a picture the reel brings, and up');
+    const turned = drawnAt(scene(up, [{ id: 'a', is: 'wide', spot: 'left', flip: true }]), 2.2);
+    assert.ok(turned.box.left > parked.box.left + 20, 'and right for one turned round');
+    const billow = (things, t = 1.4) => drawnAt(scene(up, things), t).g.rects.filter((r) => String(r.c).startsWith('rgba(236,240,244')).length;
+    assert.ok(billow(rocket) > 0, 'smoke billows along the ground as it starts');
+    assert.equal(billow([{ ...rocket[0], up: true }]), 0, 'but not in the air, where one up in the sky starts');
+    assert.ok(billow([{ id: 'a', is: 'jet-plane', spot: 'middle' }], 1.8) > 0, 'and a little behind what has an engine');
+  });
+
+  it('puts no fire or smoke under what does not go on them: a duck, a cat, a balloon (23 Dec 2026)', () => {
+    const up = [{ do: 'launch', who: 'a', at: 1 }];
+    for (const [is, forward] of [['duck', true], ['tall', false], ['wide', true]]) {
+      const before = drawnAt(scene([{ do: 'pulse', on: 'a', at: 9 }], [{ id: 'a', is, spot: 'middle' }]), 3), going = drawnAt(scene(up, [{ id: 'a', is, spot: 'middle' }]), 2);
+      assert.equal(going.g.rects.filter((r) => r.c === '#d63a3a' || String(r.c).startsWith('rgba(236,240,244')).length, 0, `${is}: no fire, no smoke`);
+      assert.ok(going.box.top < before.box.top, `${is}: up it goes`);
+      assert.equal(going.box.left < before.box.left - 10, forward, `${is}: ${forward ? 'and forward, the way it faces' : 'straight up, as it is the same on both sides'}`);
+      assert.equal(drawnAt(scene(up, [{ id: 'a', is, spot: 'middle' }]), 4).n, 0, `${is}: and is gone`);
+    }
   });
 
   it('cracks a thing and breaks it into pieces that lie on the ground, keeping every bit of it', () => {
@@ -623,6 +641,14 @@ describe('what happens on a stage: the events', () => {
 
   });
 
+  it('marks the thousands as the words beside it do, but not in a year (£12570, 23 Dec 2026)', () => {
+    const says = (to, before, after, cue) => countSays({ to, ...(before ? { before } : {}), ...(after ? { after } : {}), ...(cue ? { cue } : {}) });
+    for (const [got, want] of [[says(12570, '£'), '£12,570'], [says(1200, '£'), '£1,200'], [says(3253.9, 'Rs '), 'Rs 3,253.90'], [says(1000000, '', ' copies'), '1,000,000 copies'], [says(1912, '', ' kWh'), '1,912 kWh'],
+      [says(18452), '18,452'], [says(-12000, '£'), '£-12,000'], [says(999, '£'), '£999'], [says(1863), '1863'], [says(1066, '', ' AD'), '1066 AD'], [says(1948, 'in '), 'in 1948'], [says(38.5, '', ' C'), '38.5 C'],
+      [says(12570, '', ' Euro', 'bei 12.570 Euro'), '12.570 Euro'], [says(12570, '', ' €', 'à 12 570 euros'), '12 570 €'], [says(1500, '', '', '1,500 people'), '1,500'], [says(1863, '', '', 'in 1863'), '1863'],
+      [says(24, '', '', '1,024 of the 24'), '24']]) assert.equal(got, want);
+  });
+
   it('goes straight from the number a thing showed to its next, up or down, in the same scene or a later one', () => {
     // programmers F7, 23 Dec 2026: a balance of £100 going to £110 ran through £0, £37 and £102, "like the bug" the reel was about
     const balance = { id: 'balance', is: 'bank', label: 'Balance', spot: 'middle' };
@@ -664,11 +690,10 @@ describe('what happens on a stage: the events', () => {
   it('turns round on the way left only what has a front, and never a digit, a sign or money', () => {
     // reels-judged F7, 23 Dec 2026: "bring down the last digit", and a 2 from the bank slid across back to front, then flipped
     const pictures = Object.fromEntries(['number-two', 'sheep', 'letter-e'].map((name) => [name, { rows: bank.get(name).rows, ...(bank.get(name).colours ? { colours: bank.get(name).colours } : {}) }]));
-    const tree = { id: 'tree', is: 'tree', spot: 'far-left' };
     // what is drawn of the thing itself at time t, wherever it is by then
     const shape = (thing, moves, t) => {
-      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length > 1 ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
-      const without = new Set(drawnBy([tree]).map((r) => JSON.stringify(r))), its = drawnBy([tree, thing]).filter((r) => !without.has(JSON.stringify(r)));
+      const drawnBy = (things) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'plain', things, moves: things.length ? moves : [] }, t, pictures); return g.rects.map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h, c: r.c })); };
+      const without = new Set(drawnBy([]).map((r) => JSON.stringify(r))), its = drawnBy([thing]).filter((r) => !without.has(JSON.stringify(r)));
       const x = Math.min(...its.map((r) => r.x)), y = Math.min(...its.map((r) => r.y));
       return JSON.stringify(its.map((r) => ({ ...r, x: r.x - x, y: r.y - y })));
     };
@@ -680,8 +705,22 @@ describe('what happens on a stage: the events', () => {
     };
     for (const is of ['number-two', 'letter-e', 'money', 'question']) for (const [spot, to] of [['far-right', 'middle'], ['left', 'right']]) assert.equal(facing(is, spot, to), 'as drawn', `${is} to the ${to}`);
     assert.deepEqual([facing('car', 'far-right', 'middle'), facing('car', 'left', 'right')], ['turned', 'as drawn'], 'the player\'s own car faces right');
+    for (const is of ['cat', 'dog']) assert.deepEqual([facing(is, 'far-right', 'middle'), facing(is, 'left', 'right')], ['turned', 'as drawn'], `and so does its own ${is}, which is no longer only a face`);
     assert.deepEqual([facing('sheep', 'far-right', 'middle'), facing('sheep', 'left', 'right', { flip: true })], ['as drawn', 'turned'], 'and the bank\'s sheep left, turned round by whoever hands it over to walk right (service/bank.mjs)');
     assert.equal(facing('sheep', 'far-right', 'middle', { flip: true }), 'as drawn', 'even one that had come from the left');
+  });
+
+  it('shows the whole of a thing in the air, however tall: the top star of a Southern Cross was past the top', () => {
+    const box = (rows) => {
+      const g = fakeContext();
+      createKit(g).picture({ type: 'stage', place: 'night', things: [{ id: 'a', is: 'tall-flag', spot: 'middle', up: true, label: 'Flag' }], moves: [{ do: 'pulse', on: 'a', at: 9 }] }, 3, { 'tall-flag': { rows, colours: { z: '#123456' } } });
+      const own = g.rects.filter((r) => r.c === '#123456');
+      return [Math.min(...own.map((r) => r.y)), Math.max(...own.map((r) => r.y + r.h))];
+    };
+    const row = 'z'.repeat(12), none = '.'.repeat(12);
+    for (const n of [21, 24, 26]) { const [top, foot] = box(Array(n).fill(row)); assert.ok(top >= 0 && foot - top === n * 3, `${n} rows, from ${top} to ${foot}`); }
+    for (const n of [8, 16, 20]) assert.equal(box(Array(n).fill(row))[1], AIR, 'and one that fits is where it was');
+    assert.equal(box([...Array(8).fill(none), ...Array(16).fill(row)])[1], AIR, 'as is one whose top rows are empty');
   });
 
   it('cheers everyone on the stage, each jumping in turn, when a cheer names nobody', () => {
@@ -706,5 +745,50 @@ describe('what happens on a stage: the events', () => {
     const things = [{ id: 'a', is: 'tall', spot: 'middle' }, { id: 'b', is: 'woman', spot: 'right' }];
     assert.equal(pictureProblems(scene([{ do: 'walk', who: 'b', to: 'middle' }], things), [], drawn).length, 1);
     for (const go of ['launch', 'shrink', 'leave']) assert.deepEqual(pictureProblems(scene([{ do: go, who: 'a' }, { do: 'walk', who: 'b', to: 'middle' }], things), [], drawn), [], go);
+  });
+});
+
+// Three things in a row (24 Dec 2026): the brain stood over the end of the bath, and a wave and a pulse were drawn behind them,
+// so that all there was to see of either was a gold line or two poking out.
+describe('things in a row', () => {
+  const GOLD = '#ffcc4d', block = (cols, rows, z) => ({ rows: Array.from({ length: rows }, () => 'z'.repeat(cols)), colours: { z } });
+  const drawn = { bath: block(24, 16, '#111111'), brain: block(20, 16, '#222222'), tap: block(4, 10, '#333333'), post: block(8, 20, '#444444') };
+  const row = [{ id: 'you', is: 'post', spot: 'left' }, { id: 'bath', is: 'bath', spot: 'middle' }, { id: 'brain', is: 'brain', spot: 'right' }];
+  const at = (things, moves, t) => { const g = fakeContext(); createKit(g).picture({ type: 'stage', place: 'inside', things, moves }, t, drawn); return g.rects; };
+  const box = (rects) => ({ left: Math.min(...rects.map((r) => r.x)), right: Math.max(...rects.map((r) => r.x + r.w)), top: Math.min(...rects.map((r) => r.y)), bottom: Math.max(...rects.map((r) => r.y + r.h)) });
+  const of = (rects, c) => box(rects.filter((r) => r.c === c)), waits = [{ do: 'glow', on: 'you', at: 9 }];
+
+  it('stands them clear of each other, in the order they stood', () => {
+    const rects = at(row, waits, 1), [you, bath, brain] = ['#444444', '#111111', '#222222'].map((c) => of(rects, c));
+    assert.ok(brain.left - bath.right >= 2, `the brain is off the end of the bath: ${bath.right} to ${brain.left}`);
+    assert.ok(bath.left - you.right >= 2, 'and the bath is not pushed onto who stands beside it');
+    assert.ok(Math.abs((brain.left + brain.right) / 2 - SPOTS.right) <= 7, 'as little as will do');
+  });
+
+  it('keeps one at the edge inside the picture, and leaves alone what has room, or is eating', () => {
+    const edge = at([{ id: 'a', is: 'bath', spot: 'far-right' }, { id: 'b', is: 'brain', spot: 'right' }, { id: 'you', is: 'post', spot: 'left' }], waits, 1);
+    assert.ok(of(edge, '#111111').right <= 320, 'inside it');
+    assert.ok(of(edge, '#111111').left - of(edge, '#222222').right >= 2, 'and clear');
+    const room = of(at([{ id: 'you', is: 'post', spot: 'left' }, { id: 'tap', is: 'tap', spot: 'middle' }], waits, 1), '#333333');
+    assert.equal((room.left + room.right) / 2, SPOTS.middle);
+    const meal = of(at(row.slice(1), [{ do: 'eat', who: 'brain', what: 'bath', at: 9 }], 1), '#222222');
+    assert.equal((meal.left + meal.right) / 2, SPOTS.right, 'its nose is in its food');
+  });
+
+  it('takes a wave, or a stream, over what hides it, and straight on past what does not', () => {
+    for (const [move, colour] of [['wave', GOLD], ['flow', '#55d6be']]) {
+      const seen = at(row, [{ do: move, from: 'you', to: 'brain', at: 0 }], 2.5).filter((r) => r.c === colour), bath = of(at(row, waits, 1), '#111111');
+      const over = seen.filter((r) => r.x >= bath.left && r.x + r.w <= bath.right);
+      assert.ok(over.length >= 2, `a ${move} is seen going over the bath`);
+      assert.ok(over.every((r) => r.y + r.h <= bath.top), `all of the ${move} is clear of the top of it`);
+    }
+    const thin = [row[0], { id: 'tap', is: 'tap', spot: 'middle' }, row[2]], past = of(at(thin, [{ do: 'wave', from: 'you', to: 'brain', at: 0 }], 2.5), GOLD);
+    assert.ok(past.top > 146 - 60, 'past a tap it can be seen on both sides, so it goes straight there');
+  });
+
+  it('puts a pulse round the thing, not behind it, and none of it under the ground', () => {
+    const rects = at(row, [{ do: 'pulse', on: 'brain', at: 0 }], 2), rings = of(rects, GOLD), brain = of(rects, '#222222');
+    assert.ok(rings.left < brain.left && rings.right > brain.right && rings.top < brain.top, 'it goes all round it');
+    assert.ok(rings.bottom <= GROUND, 'and stops at the floor');
   });
 });

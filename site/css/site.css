@@ -3,10 +3,10 @@
    Pixel art is for pictures; words are always in plain letters. One pixel of the page's
    pixel art is --u wide, everywhere, so the whole page sits on one grid. */
 
-@font-face { font-family: 'Lexend'; src: url('../fonts/lexend.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../fonts/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'OpenDyslexic'; src: url('../fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: 'Lexend'; src: url('/site/fonts/lexend.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('/site/fonts/atkinson-hyperlegible-next.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'OpenDyslexic'; src: url('/site/fonts/opendyslexic-bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
 @font-face { font-family: 'Orange Kid'; src: url('/fonts/orange-kid.woff2') format('woff2'); font-display: swap; }
 
 :root {
@@ -65,12 +65,12 @@ html[data-paper="night"], .theatre { --scroll: var(--night); --scroll-thumb: var
   :is(html, .theatre)::-webkit-scrollbar { width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: var(--scroll); }
   :is(html, .theatre)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--scroll-thumb); border: var(--u) solid var(--scroll); }
   :is(html, .theatre)::-webkit-scrollbar-thumb:hover, :is(html, .theatre)::-webkit-scrollbar-thumb:active { background: var(--scroll-lit); }
-  :is(html, .theatre, .comfort, .menu, .send, .place-list)::-webkit-scrollbar-button { display: none; }
+  :is(html, .theatre, .comfort, .send, .person-menu, .place-list)::-webkit-scrollbar-button { display: none; }
   :is(html, .theatre)::-webkit-scrollbar-corner { background: var(--scroll); }
-  :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
-  :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
-  :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb:hover, :is(.comfort, .menu, .send, .place-list)::-webkit-scrollbar-thumb:active { background: var(--ink); }
-  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .menu, .send, .place-list { scrollbar-color: var(--ink-soft) var(--card); } }
+  :is(.comfort, .send, .person-menu, .place-list)::-webkit-scrollbar { width: calc(var(--u) * 4); background: var(--card); }
+  :is(.comfort, .send, .person-menu, .place-list)::-webkit-scrollbar-thumb { min-height: calc(var(--u) * 12); background: var(--ink-soft); border: var(--u) solid var(--card); }
+  :is(.comfort, .send, .person-menu, .place-list)::-webkit-scrollbar-thumb:hover, :is(.comfort, .send, .person-menu, .place-list)::-webkit-scrollbar-thumb:active { background: var(--ink); }
+  @supports not selector(::-webkit-scrollbar) { html, .theatre { scrollbar-color: var(--scroll-thumb) var(--scroll); } .comfort, .send, .person-menu, .place-list { scrollbar-color: var(--ink-soft) var(--card); } }
 }
 /* a part of the page a link leads to (the bar's How it works, Examples and Questions) starts right under the bar and its
    shadow, as tall as boot.js measures it (--bar): with the room kept over anything brought into sight, a strip of the part
@@ -163,77 +163,89 @@ html[data-paper="night"] .btn-paper:not(.night .btn-paper, .sky .btn-paper, .the
 .top { --focus: var(--ink); --bar: var(--sky); --bar-ink: var(--ink); --bar-soft: var(--ink); --bar-mark: var(--ink); --bar-line: var(--sky); --bar-key: #ffffff; --bar-key-edge: var(--line); --bar-key-lit: #d4f0fd; }
 html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink: var(--cream); --bar-soft: var(--mist); --bar-mark: var(--gold); --bar-line: var(--deep); --bar-key: transparent; --bar-key-edge: #3b5173; --bar-key-lit: var(--navy); }
 .top { position: sticky; top: 0; z-index: 50; background: var(--bar); color: var(--bar-ink); box-shadow: 0 var(--u) 0 0 var(--bar-line); letter-spacing: 0.012em; word-spacing: 0.06em; }
-.top-in { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; min-height: 4.5rem; }
+.top-in { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; min-height: 4.5rem; }
 .logo { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; color: inherit; margin-right: auto; }   /* the bar's, or the night's at the foot */
 .logo .px { width: 2.5rem; height: auto; }
-/* When the bar would not fit on one row, boot.js lets go of one thing at a time: the "now"
-   of "Make a pixel reel now", then the country's name gets a little smaller, then the links (a Menu button
-   takes their place, and opens them as a list), the name beside Reelie, the "pixel", then the rest but "Make", then the
-   country's picture; then Reelie and the Menu button take a little less room, and last of all the country's button goes
-   (the menu holds it). Each but the "pixel" is still there for a screen reader. The country stays as long as it can, as
-   Aa did (round P11 on a phone, Maureen): Easier reading was here until the country took its place, and is in the menu
-   and at the foot (16 Dec 2026). There were nine steps while a plug in the bar added Pixel Reel to Claude: it went
-   to the menu and the foot (the site flow report, 11 Dec 2026), and its two steps with it. Aa had its words since all
-   three markers of the flow round did not know what it meant (15 Dec 2026): two steps more, which the country keeps */
-.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-nav, .top-in[data-tight="9"] .top-place { display: none; }
-.top-in[data-tight] .top-make-now,
-.top-in:is([data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo span,
-.top-in:is([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-make-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* the "pixel" goes for a screen reader too, so that the words on the button are its name's first words: seen as Make a reel,
-   it was named Make a pixel reel now, and someone who presses by saying what they see ("Tap Make a reel") missed it
-   (round P5 on a phone). Named Make a reel now, it starts with them, and with Make, all that is left of them last of all */
-.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-make-more { display: none; }
-.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo { padding-right: 0; }
-.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .logo .px { width: 1.5rem; }
-.top-in:is([data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) :is(.top-menu, .top-place, .top-make) { padding-inline: 0.25rem; }
-.top-menu { display: none; }
-.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-menu { display: inline-flex; }
-/* The free account (door.js), where the front door is on: a person, and a tick beside them once signed in. It goes as the
-   links do, and the Menu key comes in their place, which holds it, so one way to it is always in sight: in the menu alone,
-   a computer never showed it, and nobody signed in there could sign out or close their account (access hunt F1, 18 Dec 2026) */
-.top-account { position: relative; display: inline-flex; min-width: 2.75rem; white-space: nowrap; }
-.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-account { display: none; }
-.top-account .px { flex: none; width: 1.5rem; height: auto; }
-/* the tick lies on the person's shoulder, so the key is as wide signed in as not, and the bar boot.js fitted still fits */
-.top-account .account-tick { position: absolute; right: 0.3rem; bottom: 0.35rem; display: flex; }
-.top-account .account-tick .px { width: 1rem; }
-[data-open="account"]:not([data-in]) .account-in, [data-open="account"][data-in] .account-out { display: none; }
-/* The country reels are made for (place.js): a picture of the world and the country's short name, UK, France, Scotland,
-   which the button's name (Your country: United Kingdom. Change it) says whole. A little smaller where there is less room,
-   Make's size on a phone, and then the name alone */
-.top-place-name:empty { display: none; }
-.top-in:is([data-tight="2"], [data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-place-name { font-size: 0.9375rem; }
-.top-in:is([data-tight="7"], [data-tight="8"], [data-tight="9"]) .top-place:has(.top-place-name:not(:empty)) .px { display: none; }
-.top-nav { display: flex; gap: 0.25rem; }
-.top-nav a { padding: 0.5rem 0.8rem; font-size: 1.0625rem; font-weight: 500; text-decoration: none; color: var(--bar-soft); }
-@media (hover: hover) { .top-nav a:hover { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); } }
-.top-place, .top-menu, .top-account { align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.25rem 0.8rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--bar-ink); background: var(--bar-key); border: 0; cursor: pointer;
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--bar-key-edge), 0 var(--u) 0 0 var(--bar-key-edge), calc(var(--u) * -1) 0 0 0 var(--bar-key-edge), var(--u) 0 0 0 var(--bar-key-edge); margin: var(--u); }
-.top-place { display: inline-flex; min-width: 2.75rem; white-space: nowrap; }   /* its words as wide apart from its frame as Menu's */
-.top-place .px { flex: none; width: 1.5rem; height: auto; }
-@media (hover: hover) { .top-place:hover, .top-menu:hover, .top-account:hover { background: var(--bar-key-lit); } }
-/* the page someone is on, marked where the page is drawn (markHere in service/site.mjs): Your reels
-   underlined in the bar's mark, and on the home page, where the box is, Make a pixel reel is not a second gold
-   thing to press beside Make it, but the same button in the bar's own quiet colours */
+/* Four things at most, each a way to make, watch, send or buy (23 Dec 2026: it had seven, and the way to pay was not one of
+   them). Somebody new has Examples, Prices and Sign in; somebody signed in, or with reels on this device, Your reels in the
+   place of Examples; whoever could buy more, Get more reels, the one gold thing in the bar; whoever pays, nothing to buy.
+   Everything else is in the one menu under the little person, or at the foot. boot.js says who it is before it is drawn */
+.top-nav { display: flex; align-items: center; gap: inherit; }
+.top-nav a { padding: 0.5rem 0.2rem; font-size: 1.125rem; font-weight: 600; white-space: nowrap; text-decoration: none; color: var(--bar-soft); }
+@media (hover: hover) { .top-nav a:hover { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.3em; } }
+/* the page someone is on, marked where the page is drawn (markHere in service/site.mjs) */
 .top-nav a[aria-current="page"] { color: var(--bar-ink); text-decoration: underline; text-decoration-color: var(--bar-mark); text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.3em; }
-/* On the home page, Make a pixel reel is the bar's white key with ink words, as Aa is: navy, as on the night, was the
-   heaviest thing on the morning's sky (12 Dec 2026). On Dark paper it is navy with gold words and a gold frame (Version
-   157). The frame is drawn inside it, with the notched corners of every button, so it shows where its gold does on every
-   other page: drawn as its edge, outside it, it stood 4 pixels larger on every side than on any other page, its foot on
-   the bar's bottom line (round 124). So it is on every page with a sky, a reel's too: there, gold, it was the brightest
-   thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
-   (the usability test of 12 Dec 2026, Kayla). And on Your reels, whose own gold is Make another reel: two golds that did the
-   same thing had fresh markers ask which to press (flow round, 16 Dec 2026). On any other page of paper, with nothing gold
-   of its own up top, it stays gold */
-.top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
-html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *) { --bg: var(--navy); --fg: var(--gold); }
-html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
+.top-yours, .top-more, :root:is([data-mine], [data-account="in"]) .top-examples, :root[data-account="in"] .top-prices { display: none; }
+:root:is([data-mine], [data-account="in"]) .top-yours { display: block; }
+/* Get more reels: not on the account's page, which begins with it, nor on the plans, where it leads, nor over the home page's own
+   Get more now, there with none left (front.mjs) */
+:root[data-account="in"][data-more] body:not(.page-you, .page-plans) .top-more { display: inline-flex; }
+:root[data-account="in"][data-left="none"]:not([data-make="bar"]) body.page-home .top-more { display: none; }
+/* Make a reel joins the bar as the box goes off the screen, and is not there while the page itself says it (startMakeKey,
+   menu.js): said twice on one screen, one of the two looked like something else to do. With no new reels left it leads nowhere */
+:root[data-make="page"] .top-make, :root[data-scripts]:not([data-make="bar"]) :is(.page-home, .page-yours) .top-make, :root[data-account="in"][data-left="none"] .top-make { display: none; }
+:root[data-make="bar"] :is(.page-home, .page-yours) .top-make { animation: bar-in 0.18s steps(4, end); }
+@keyframes bar-in { from { translate: 0 -4rem; } }
+.top .btn { flex: none; gap: 0; width: auto; min-height: 2.75rem; margin: 0 var(--u); padding: 0.35rem 1.1rem; font-size: 1.0625rem; white-space: pre; }
+/* It is white beside Get more reels, so the bar has one gold thing; and on a page with a sky, a reel's, where gold it was the
+   brightest thing on the screen while a reel was made, and someone waiting for theirs asked "Did it not work? Do I press that?"
+   (the usability test of 12 Dec 2026, Kayla). On Dark paper it is navy then, with gold words and a gold frame (Version 157), drawn
+   inside it, with the notched corners of every button: as its edge, outside it, it stood 4 pixels larger on every side (round 124) */
+.top .top-make:is(:root[data-account="in"][data-more] *, body:has(.sky):not(.page-home) *) { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:has(.sky):not(.page-home) *) { --bg: var(--navy); --fg: var(--gold); }
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:has(.sky):not(.page-home) *)::before { content: ''; position: absolute; inset: var(--u); pointer-events: none;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold),
     calc(var(--u) * -1) var(--u) 0 0 var(--gold), var(--u) var(--u) 0 0 var(--gold), 0 calc(var(--u) * 2) 0 0 var(--gold); }
-html[data-paper="night"] .top .top-make:is([aria-current="page"], body:has(.sky) *, .page-yours *):active::before {
+html[data-paper="night"] .top .top-make:is(:root[data-account="in"][data-more] *, body:has(.sky):not(.page-home) *):active::before {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--gold), calc(var(--u) * -1) 0 0 0 var(--gold), var(--u) 0 0 0 var(--gold), 0 var(--u) 0 0 var(--gold); }
-.top-menu { text-decoration: none; }   /* it is written as a link (to the foot's links, for a page whose scripts never ran) */
-.top .top-make { margin-block: 0; white-space: nowrap; }   /* its lip hangs into the bar, so its words line up with Menu, Claude and Aa */
+/* The account: Sign in, in words, or a little person with a tick on their shoulder, whose key opens the menu under it */
+/* how tall the bar is (boot.js), said here as well, as in the bar itself --bar is its colour */
+:root { --bar-tall: var(--bar, 4.5rem); }
+.top-person { display: flex; }   /* the menu hangs from the bar, not from this: held to a page's side however the bar is laid */
+.top-account { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-width: 2.75rem; min-height: 2.75rem; margin: var(--u); padding: 0.25rem 0.8rem; font: 700 1.0625rem/1.2 var(--font); letter-spacing: inherit; white-space: nowrap; text-decoration: none; color: var(--bar-ink); background: var(--bar-key); cursor: pointer;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--bar-key-edge), 0 var(--u) 0 0 var(--bar-key-edge), calc(var(--u) * -1) 0 0 0 var(--bar-key-edge), var(--u) 0 0 0 var(--bar-key-edge); }
+@media (hover: hover) { .top-account:hover { background: var(--bar-key-lit); } }
+.top-account[aria-expanded="true"] { background: var(--bar-key-lit); }
+.top-account .px { flex: none; width: 1.5rem; height: auto; }
+.top-account .account-tick { position: absolute; right: 0.3rem; bottom: 0.35rem; display: flex; }
+.top-account .account-tick .px { width: 1rem; }
+:root:not([data-account="in"]) [data-open="account"] .account-in, :root[data-account="in"] [data-open="account"] .account-out, :root:not([data-account="in"]) .top-account > .px { display: none; }
+.person-menu { position: absolute; z-index: 1; right: var(--u); top: 100%; width: min(19rem, 100vw - 2 * var(--gutter) - 2 * var(--u)); max-height: calc(100dvh - var(--bar-tall) - 1rem); padding: 1rem; overflow-y: auto; overscroll-behavior: contain; background: var(--card); color: var(--ink); letter-spacing: var(--tracking); word-spacing: normal;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), calc(var(--u) * 2) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.25); }
+.person-menu[hidden], .person-menu [hidden] { display: none; }
+.person-left { max-width: none; margin: 0 0 0.75rem; padding: 0 0.4rem; font-size: 1.0625rem; line-height: 1.4; }
+.person-left > * { display: block; }
+.person-menu ul { margin: 0; padding: 0; list-style: none; border-top: calc(var(--u) / 2) solid var(--tint); }
+.person-menu li { margin: 0; max-width: none; }
+.person-menu li > * { display: flex; align-items: center; width: 100%; min-height: 2.9rem; padding: 0.3rem 0.4rem; font: 600 1.0625rem/1.3 var(--font); letter-spacing: inherit; text-align: left; text-decoration: none; color: inherit; background: none; border: 0; cursor: pointer; }
+.person-menu li > [aria-current="page"] { box-shadow: inset var(--u) 0 0 0 var(--gold); padding-left: 0.8rem; }
+.person-menu li > :focus-visible { outline-offset: calc(var(--u) * -1); }
+@media (hover: hover) { .person-menu li > :hover { background: var(--gold); color: #141b2d; } }
+.person-menu .account-says { padding: 0.3rem 0.4rem 0; }
+/* Where the bar would not fit on one row, boot.js lets go of one thing at a time (data-tight): the "reels" of Get more reels; the
+   name beside Reelie; then a way that is somewhere else too, Examples (under the box) or, for somebody signed in, Your reels (in
+   their menu), or Prices (at the foot) where Your reels took the place of Examples; then the last of those ways; "a reel" of Make a
+   reel, and some of every key's room; Sign in's words, for a picture of a person; and last of all Make. What goes from a key's words
+   is still there for a screen reader, so its name begins with the words on it (round P5 on a phone) */
+.top-in[data-tight] { gap: 0.5rem 0.8rem; }
+.top-in:is([data-tight="3"], [data-tight="4"]) { gap: 0.5rem 0.55rem; }
+.top-in[data-tight] .top-more-what,
+.top-in[data-tight]:not([data-tight="1"]) .logo span,
+.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-make-what,
+.top-in:is([data-tight="6"], [data-tight="7"]) .top-account .account-out { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-examples,
+:root[data-account="in"] .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-nav,
+:root[data-mine] .top-in:is([data-tight="3"], [data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-prices,
+.top-in:is([data-tight="4"], [data-tight="5"], [data-tight="6"], [data-tight="7"]) .top-nav,
+.top-in[data-tight="7"] .top-make { display: none; }
+.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"]) { gap: 0.5rem 0.25rem; }
+.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"]) .logo { padding-right: 0; }
+.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"]) .logo .px { width: 1.5rem; }
+.top-in:is([data-tight="5"], [data-tight="6"], [data-tight="7"]) :is(.btn, .top-account) { padding-inline: 0.35rem; }
+:root .top-in:is([data-tight="6"], [data-tight="7"]) .top-account > .px { display: block; }
+.top-in:is([data-tight="6"], [data-tight="7"]) > * { letter-spacing: normal; word-spacing: normal; }
+.top-in[data-tight="7"] .btn { font-size: 0.875rem; }   /* OpenDyslexic at its biggest and roomiest, at 320: Get more and the person on one row */
+.top-in:is([data-tight="6"], [data-tight="7"]) .top-account { min-width: 44px; }   /* a finger's width, however big the letters */
 
 /* ---------------------------------------------------------------- night bands, and their scenery */
 .night { position: relative; background: var(--night); color: var(--cream); }
@@ -277,6 +289,8 @@ h1 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-
 .hero h1 span { display: block; width: fit-content; max-width: calc(100% + var(--u) * 2); margin: calc(var(--u) * 2) 0 var(--u) calc(var(--u) * -2); padding: 0 calc(var(--u) * 2) var(--u);
   color: var(--ink); background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
 html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0; padding: 0; color: var(--gold); background: none; box-shadow: none; }
+/* OpenDyslexic's letters are half as wide again: a size smaller, so that answer. is not left on a line of its own beside the example */
+@media (min-width: 40.0625rem) and (min-height: 31.3125rem) { html[data-font="opendyslexic"] .hero h1 { font-size: min(max(2.6rem, 3.6vw + 1rem), 3.4rem, 6.6vw); } }
 .hero-lead { margin-top: 1rem; font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.5rem); line-height: 1.45; max-width: 24em; color: inherit; }
 .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2);
   box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
@@ -331,6 +345,122 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero h1 { font-size: min(clamp(2.6rem, 3.6vw + 1rem, 4.75rem), 11svh); }
   .hero-lead { margin-top: 0.75rem; }
 }
+/* Somebody signed in (front.mjs): the same box asks what to make next, wide, and beside it stands their newest reel, or four ways to
+   begin where none was made here; with no new reels left, when more come in place of the box, and beside it that same reel (four of ours stood there, as if theirs
+   had gone: fresh eyes 10, 23 Dec 2026), or, where none was made here, some to watch. boot.js says
+   which before the page is drawn (data-account, data-newest and data-left on <html>). What Pixel Reel is, its promises and the
+   example are for somebody new to it */
+#hero-title > :is(.for-out, .for-in, .for-used, .for-paid) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Watch the answer. has the gold mark */
+:root:not([data-account="in"]) .for-in, #hero-title > :is(.for-used, .for-paid), .just-paid, .next-reel, .starters, .used-now, .watch-joined { display: none; }
+:root[data-account="in"] :is(.for-out, #make > .hero-peek, #make > .make-newest, #make .hero-lead, #make .promises, #make .mynotes-title, #make .mynotes-head) { display: none; }
+:root[data-account="in"][data-left="none"] :is(#hero-title > .for-in, #make > .mynotes, #make > .front-start) { display: none; }
+:root[data-account="in"][data-left="none"] #hero-title > .for-used { display: block; }
+:root[data-account="in"][data-newest] #make > .next-reel,
+:root[data-account="in"]:not([data-newest]):not([data-left="none"]) #make > .front-start,
+:root[data-account="in"][data-left="none"] #make > .used-now,
+:root[data-account="in"][data-left="none"]:not([data-newest]) #make > .front-watch { display: grid; }
+/* straight after paying, once (boot.js, startThanks in till.js): that it is paid is the first thing on the page, in the place of its big
+   words, and what they have under it, with room kept for both as they come. How many are left beside Make it would say it twice, and
+   the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026) */
+:root[data-account="in"][data-paying="yes"] #hero-title > .for-in, :root[data-account="in"][data-paying="yes"] #make :is(.left-tag, .mynotes-more) { display: none; }
+:root[data-account="in"][data-paying="yes"] #hero-title > .for-paid { display: block; }
+:root[data-account="in"][data-paying="yes"] #make > .just-paid { display: grid; gap: 0.35rem; margin-bottom: 0.35rem; }
+.just-paid p { max-width: none; margin: 0; font-size: clamp(1rem, 0.6vw + 0.85rem, 1.25rem); text-wrap: pretty; }
+.just-paid .just-paid-has { min-height: 1.3em; font-weight: 700; font-size: clamp(1.25rem, 1vw + 1.05rem, 1.5rem); line-height: 1.3; }
+/* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026) */
+.left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; }
+.left-tag:empty { display: none; }
+.left-tag:not(:empty) + .mynotes-make { margin-inline-start: 0; }
+/* their newest reel and the key that sends it, in one card framed as a poster is, as wide as its column and as tall as the box beside
+   it. Its place is kept until it comes (startNext, mine.js). The key hung under it, narrower than it, belonging to nothing (23 Dec 2026) */
+.next-reel { grid-template-rows: auto 1fr auto; margin: calc(var(--u) * 2); color: var(--cream); background: var(--navy);
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
+.next-reel .poster { --foot: 0.35rem; width: 100%; margin: 0; box-shadow: none; }
+.next-reel .poster:has(> .shot[data-reel])::before, .next-reel .poster:has(> .shot[data-reel])::after { display: none; }   /* a small Play in its foot: Watch, under it, is the same in words */
+.next-reel .poster .poster-meta { font: 400 1.0625rem/1.3 var(--font); }
+.next-reel .poster:has(> .shot[data-reel]) > .poster-meta { margin-right: var(--side); min-height: 0; }
+.next-reel .poster-meta > :empty { display: none; }
+.next-reel .poster:focus-visible { transform: none; box-shadow: none; }
+@media (hover: hover) { .next-reel .poster:hover { transform: none; box-shadow: none; } }
+.next-reel .poster:focus-visible { outline: var(--u) solid var(--gold); outline-offset: calc(var(--u) * -1); }
+/* its two keys, one size: Send was as wide as the card and Play a small square, and all four wanted to watch it first */
+.next-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr)); align-self: end; gap: 0.5rem 0.75rem; margin: 0 1rem 0.75rem; }
+.next-keys .btn { width: auto; padding-inline: 0.75rem; }
+#next-watch::before { content: ''; flex: none; width: 0.7em; height: 0.8em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
+.next-reel .poster-kind { color: var(--cream); }
+#next-poster:empty { aspect-ratio: 4 / 3; background: var(--night); }
+.next-reel .btn .px { width: 1.75rem; height: auto; }
+.next-says { max-width: none; margin: 0 1.1rem 1rem; scroll-margin-bottom: 2rem; font-weight: 700; }   /* the card's edge comes into sight with it */
+.next-says:empty { display: none; }
+/* small moving pictures to press, two by two: the ways to begin, and what to watch until more reels come */
+.starters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin: var(--u); padding: 0; list-style: none; align-content: start; }
+.starters li { display: grid; grid-template-columns: minmax(0, 1fr); }
+.starter { display: grid; grid-template-rows: auto 1fr; margin: 0; padding: 0; border: 0; font: inherit; font-weight: 700; font-size: 1.125rem; line-height: 1.25; text-align: left; color: var(--ink); background: var(--card); cursor: pointer; box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.starter .shot { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.starter span { display: grid; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.8rem; }
+.used-now { gap: 1rem; justify-items: start; align-content: start; }
+.used-now p { margin: 0; font-size: 1.375rem; }
+:root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has: their own reels come next */
+:root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
+:root[data-account="in"] #make > .mynotes { gap: 0.6rem; margin: calc(var(--u) * 2); padding: 0.9rem 1rem 1rem; }
+/* theirs is the one thing to press, so Make it is gold from the first, and the line it waits for is framed in ink alone: gold round the
+   line and none on the key, the key looked switched off (four fresh readers, 23 Dec 2026). Pressed with nothing in, it puts them in the line */
+:root[data-account="in"] #make .mynotes-make.is-empty:not(:disabled) { --bg: var(--gold); --lip: var(--gold-lip); --fg: #141b2d; --edge: #141b2d; }
+:root[data-account="in"] #make .mynotes-add { margin: var(--u) var(--u) calc(var(--u) * 2); }
+/* at the end of their row, and of a row of its own where big letters send it there */
+:root[data-account="in"] #make .mynotes-keys { justify-content: flex-end; }
+:root[data-account="in"] #make .mynotes-keys > :has(+ .left-tag) { margin-inline-end: auto; }
+:root[data-account="in"] #make .mynotes-keys > :is(.left-tag, .mynotes-make) { margin-inline-start: 0; }
+:root[data-account="in"] #make .mynotes-keys > .mynotes-make { margin-block-end: calc(var(--u) * 4); margin-inline-end: calc(var(--u) * 3); }   /* clear of the frame, as the keys before it are */
+:root[data-account="in"] #make .mynotes-comfort { margin-inline-end: -0.25rem; }
+/* and the things to try are their questions alone, with a tick at the end of the one put in: an arrow up said nothing to any of them */
+:root[data-account="in"] #make .mynotes-try-one { position: relative; padding-inline: 0.9rem 2.5rem; }
+:root[data-account="in"] #make .mynotes-try-one::before { display: none; position: absolute; inset: 0 0 0 auto; min-inline-size: 2.5rem; }
+:root[data-account="in"] #make .mynotes-try-one[aria-pressed='true']::before { display: block; }
+/* two of them where they stand one over another: with four the box was far taller than the reel beside it, whose card had a gap in its middle */
+@container (width < 32rem) {
+  :root[data-account="in"] #make .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; }
+  :root[data-account="in"] #make .mynotes-try-list > li:nth-child(odd) { grid-area: 1 / 1; }
+  :root[data-account="in"] #make .mynotes-try-list > li:nth-child(even) { grid-area: 2 / 1; }
+}
+@container hero (min-width: 60rem) {
+  /* the big words over both, and the box and what is beside it one height, level at the top and at the foot */
+  :root[data-account="in"] #make { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 2rem; }
+  :root[data-account="in"] #make > :is(:first-child, .just-paid) { grid-column: 1 / 3; }
+  :root[data-account="in"] #make > :is(.mynotes, .used-now, .next-reel, .starters) { grid-column: 1; grid-row: 2; }
+  :root[data-account="in"] #make > :is(.next-reel, .starters) { grid-column: 2; }
+  :root[data-account="in"][data-paying="yes"] #make > :is(.mynotes, .used-now, .next-reel, .starters) { grid-row: 3; }
+  :root[data-account="in"] #make :is(.mynotes-add, .mynotes-box) { flex: 1 0 auto; }
+  :root[data-account="in"] #make .mynotes-box { min-height: 7.5rem; font-size: 1.75rem; }
+  :root[data-account="in"]:not([data-newest]) #make .mynotes-box { min-height: 17rem; }
+  :root[data-account="in"] #make .mynotes-make { min-width: 9rem; }
+  /* who reads, in words: a name alone was nobody they knew (all four, twice) */
+  .mynotes-voice.for-in { margin-inline-start: var(--u); gap: 0.4em; }
+  .mynotes-voice.for-in > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; }
+}
+/* the ways to begin are instead of the things to try, but for the reels that are ready once none can be made (offerReady, notes.js) */
+:root[data-account="in"]:not([data-newest]) #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
+@container hero not (min-width: 60rem) {
+  :root[data-account="in"] #make { padding-block: 0.75rem calc(15rem + var(--u) * 2); row-gap: 0.5rem; }
+  :root[data-account="in"] #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
+  :root[data-account="in"] #make > .mynotes { padding: 0.6rem; }
+  :root[data-account="in"] #make .mynotes-box { min-height: 4.25rem; font-size: 1.25rem; }
+  .mynotes-voice.for-in { padding: 0; justify-content: center; background: none; box-shadow: none; }   /* who reads, a picture alone, as the two beside it: its name is read aloud */
+  .mynotes-voice.for-in > :not(.ico) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :root[data-account="in"] #make .mynotes-make { flex: 1 0 auto; min-height: 2.75rem; padding-inline: 0.8rem; white-space: nowrap; }   /* the rest of the keys' row, or a row of its own on the narrowest */
+  :root[data-account="in"] #make .left-tag { margin-inline-end: 0.4rem; padding-inline-start: 0.6rem; font-size: 1rem; }
+  :root[data-account="in"] #make .mynotes-keys > .mynotes-make { max-width: 20rem; margin-inline: calc(var(--u) * 2); }   /* clear of the frame on both sides, on a row of its own */
+  .next-reel { gap: 0.5rem; margin: 1rem calc(var(--u) * 2) calc(var(--u) * 2); }   /* clear of the box over it, and its shadow */
+  :root[data-account="in"][data-paying="yes"] #make > .just-paid { margin-bottom: 0; }
+  .just-paid p { line-height: 1.45; }   /* Make it whole on the first screen of the smallest phone */
+  .next-reel .poster { --foot: 0.4rem; }
+  .next-reel .btn { width: auto; min-height: 2.75rem; }
+  .starters { --wide: 7.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--wide), 40%)), 1fr)); gap: 0.6rem; margin: var(--u); }   /* one under another where big letters need the room */
+  :root[data-font="opendyslexic"] .starters { --wide: 10rem; }   /* its letters are wider */
+  .starter { font-size: 1rem; }
+  .starter span { min-height: 3rem; padding: 0.35rem 0.5rem; }
+}
+
 /* Under the box: someone's own reels where they have some, or one reel to watch first where they have none, never both
    (boot.js says which before the page is drawn, so nothing comes late and moves the page); then the examples, more to
    watch after the first, or something new to someone coming back */
@@ -406,8 +536,25 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel:not(.keys-under) .reel-end [data-again] { display: none; }
 .reel-end p { max-width: none; margin-bottom: 0.4rem; font: 2.25rem/1.1 var(--pixel); color: var(--gold); }
 .reel-end .btn { width: auto; margin-block: var(--u) calc(var(--u) * 2); }
+/* where its maker has an ending of their own (ending.mjs): their logo, on a white card but for one made for the dark, their name
+   and their address, as at the end of the video, smaller on a phone, so that the buttons under them still show */
+.reel-by { display: grid; justify-items: center; gap: 0.25rem; max-width: 100%; margin-bottom: 0.4rem; color: var(--cream); overflow-wrap: anywhere; }
+.reel-by img { max-width: min(14rem, 60vw); max-height: 5.5rem; padding: 0.4rem; background: #ffffff; }
+.reel-by img.is-light { padding: 0; background: none; }
+.reel-by strong { font: 1.75rem/1.1 var(--pixel); }
+.reel-by span { font-size: 1.0625rem; }
 /* what to do next side by side, the first gold, where they fit; Play again under them */
 .reel-end-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.75rem; }
+/* over them, for whoever was sent it, two questions whose reels are ready, one under the other and as wide as each other, each
+   whole and on two lines at most; and under them all what is free, in plain letters, or why one could not be had (startNext, watch.js) */
+.reel-end-next { display: grid; width: min(100%, 25rem); margin: 0; padding: 0; list-style: none; }
+.reel-end-next[hidden] { display: none; }
+.reel-end .reel-end-next .btn { width: calc(100% - var(--u) * 2); }
+.reel-end .reel-end-says { margin: 0; font: 500 1rem/1.4 var(--font); color: var(--cream); text-wrap: balance; }
+/* all of it over a small laptop's picture, 32rem wide, with both questions on two lines: taller, it covered the bar and the words under it */
+.reel-end:has(> .reel-end-next:not([hidden])) { gap: 0; padding: 0.5rem 0.75rem; }
+.reel-end:has(> .reel-end-next:not([hidden])) > p:first-child { margin-bottom: 0.15rem; font-size: 1.75rem; }
+.reel-end:has(> .reel-end-next:not([hidden])) .btn { min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1.0625rem; line-height: 1.25; }
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
@@ -435,6 +582,10 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 .reel-full .ico { width: 1.125rem; height: 1.125rem; fill: currentColor; }
 .reel-full .ico:not(.on) { display: none; }
 .reel.is-waiting .reel-full, .reel.is-sorry .reel-full { display: none; }
+/* over the picture it goes while the reel plays, once the pointer rests (stir, player.js), as it lay on the last thing's name;
+   gone, a press there is the picture's own, which pauses it and so brings it back */
+.reel-full { transition: opacity 0.3s; }
+.reel.is-rested .reel-full:not(:focus-visible) { opacity: 0; pointer-events: none; }
 /* Stop and change my question (STOP_WORDS): under the wait's picture, under what the wait says, while Claude writes a reel
    asked for on this device (watch.js), on a phone's first screen (usability test N1, Maureen). Over the picture's corner, as
    Stop alone, it read as losing the reel ("Stop what? Would she lose her reel?"), and longer words there covered Reelie's head
@@ -475,6 +626,7 @@ html[data-scripts][data-made] #watch[data-state="writing"] .reel-stop[hidden] { 
   .reel:not(.is-full) .reel-full { box-shadow: inset 0 var(--u) 0 0 var(--frame), inset 0 calc(var(--u) * -1) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
   .reel:not(.is-full) .reel-full:disabled { opacity: 1; background: var(--night); }
   .reel:not(.is-full) .reel-full:disabled .ico { opacity: 0.4; }
+  .reel.is-rested:not(.is-full) .reel-full:not(:focus-visible) { opacity: 1; pointer-events: auto; }   /* here it is over nothing, so it stays */
   /* (as tall and as short while a reel is still being made, when it shows how far that has got, with the button there,
      off, as the keys are: so nothing moves once it is ready. The bar was as wide as the picture until then, and grew
      shorter as the button joined it, just as it filled to its end: round 50) */
@@ -534,6 +686,8 @@ html.reel-filling { overflow: hidden; }
 /* the name a reel being made has while Claude writes it, unseen, as its script puts what was asked for there (watch.js), in the
    room the title keeps */
 .reel-title[data-naming] { visibility: hidden; }
+/* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
+.reel-title, .reel-words p { unicode-bidi: plaintext; }
 /* a made reel's player keeps room for words as long as its longest scene's, unseen (`held`, art in service/site.mjs), and
    for two lines, so its script putting them in moves nothing (round 80, Lee; round 108). Only where the box stands beside
    the player: on a narrower screen the box stands under it, so the page changes shape anyway, and the room would be empty */
@@ -550,8 +704,8 @@ html.reel-filling { overflow: hidden; }
 .reel-seek-made { transition: width 0.4s ease-out, opacity 0.6s ease-in; }
 .reel-seek-made.is-going { opacity: 0; }
 .reel-seek .tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--night); opacity: 0.6; pointer-events: none; }
-.reel-cap { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; column-gap: 1rem; padding: 0.9rem 1.25rem 1.1rem; }   /* start: the room it keeps for its tallest name (holdCaption, player.js) is after its words */
-.reel-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); max-width: none; overflow-wrap: anywhere; text-wrap: balance; }   /* balanced, not "Your pension letter, in / plain words" on a phone (round P4); anywhere: a link it is named by while it is written must not widen the player */
+.reel-cap { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; column-gap: 1rem; padding: calc(0.9rem - var(--snug, 0px) / 6) 1.25rem calc(1.1rem - var(--snug, 0px) / 3); }   /* start: the room it keeps for its tallest name (holdCaption, player.js) is after its words */
+.reel-title { font: calc(2.125rem - var(--less, 0rem))/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); max-width: none; overflow-wrap: anywhere; text-wrap: balance; }   /* balanced, not "Your pension letter, in / plain words" on a phone (round P4); anywhere: a link it is named by while it is written must not widen the player */
 .reel-time { min-width: 4ch; font: 1.5rem/1.1 var(--pixel); color: #9cafc7; text-align: right; white-space: nowrap; }   /* room for the reel's length (0:39) before the script writes it, so the title beside it wraps the same before and after */
 /* a name that would take three lines beside its time has the whole width, the time under it (holdCaption, player.js) */
 .reel-cap.time-under { grid-template-columns: minmax(0, 1fr); }
@@ -571,7 +725,45 @@ html.reel-filling { overflow: hidden; }
    made from ("From your document."), never taller than the room its other words keep; a question's reel has "Your
    answer:" in front of it instead, quieter too */
 .reel-words > p[data-end] :is(.end-label, .end-from) { color: var(--mist); }
-.reel-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u)); }
+/* the words changed by whoever made it (line.js): a dotted line under them says they can be pressed, and the pencil's key says
+   so in words. The box stands in the words' place, on paper, with its two keys where the player's own were */
+.reel.can-change:not(.is-full) .reel-words > p.on { text-decoration: underline dotted var(--mist) 2px; text-underline-offset: 0.3em; cursor: text; }
+/* it lies over the room under the words (--under), and is no taller for a mouse than its words are (--tall), so that Send it and what is beside it stay on the first screen of a laptop, 1280 x 720, and of a short phone. Its room is there before it is, for whoever made the reel (data-made, boot.js), so nothing under it moves as it comes */
+.reel-cap { --under: calc(1.1rem - var(--snug, 0px) / 3); --tall: 2.75rem; }
+@media (hover: hover) and (pointer: fine) { .reel-cap { --tall: 2rem; } }
+.reel-change-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: calc(var(--under) * -1); }
+html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .reel-change-row))::after { content: ''; grid-column: 1 / -1; height: var(--tall); margin-bottom: calc(var(--under) * -1); }
+.reel-change-row.is-off { visibility: hidden; }
+.reel.is-full .reel-change-row { display: none; }
+.reel-change-says { flex: 1 0 100%; margin-bottom: var(--under); text-wrap: balance; font-size: 1.0625rem; line-height: 1.4; font-weight: 700; color: var(--gold); }
+.reel-change-says:empty { display: none; }
+/* on a computer what it says shares the keys' line, where the pencil stands without its words meanwhile: a line of its own made the player too tall for a
+   1366 x 768 laptop's page, about 650, and the box fell from beside the reel to a screen further down as a line was changed (23 Dec 2026) */
+@media (min-width: 62rem) and (orientation: landscape) {
+  html:not([data-short]) .reel:not(.is-changing) .reel-change-row.is-told { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 0.5rem; }
+  html:not([data-short]) .is-told > .reel-change-says { grid-area: 1 / 2; align-self: center; margin: 0; padding-block: 0.3rem; font-size: 0.9375rem; line-height: 1.35; }
+  html:not([data-short]) .is-told > .reel-putback { grid-area: 1 / 3; }
+  html:not([data-short]) .is-told > .reel-change > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.reel-change, .reel-putback { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tall); margin-inline: -0.375rem; padding: 0.25rem 0.375rem; font: 700 1.0625rem/1.2 var(--font); color: var(--mist); background: none; border: 0; cursor: pointer; }
+:is(.reel-change, .reel-putback):focus-visible { outline-offset: calc(var(--u) * -1); }   /* the keyboard's ring inside the key, clear of what it says under it */
+.reel-pencil { width: 1.25rem; height: 1.25rem; flex: none; fill: var(--gold); shape-rendering: crispEdges; }
+.reel.is-changing .reel-change-row, .reel.is-changing .reel-keys, .reel.is-changing .reel-words { display: none; }
+.watch-in.is-typing > .watch-foot > .row { visibility: hidden; }   /* Send it, Save to Your reels: gone, their room kept, until the line is changed or left */
+.line-form { grid-column: 1 / -1; display: grid; gap: 0.75rem; margin-top: 0.6rem; }
+.line-box { display: block; width: calc(100% - 2 * var(--u)); margin: var(--u); padding: 0.6rem 0.7rem; resize: none; overflow: hidden; font: 500 1.1875rem/1.45 var(--font);
+  color: #141b2d; background: #fffcf2; border: 0; border-radius: 0; box-shadow: 0 0 0 var(--u) var(--gold); outline: none; }
+.line-says { color: var(--gold); font-size: 1.0625rem; }
+.line-says:empty { display: none; }
+.line-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u); }
+.line-keys button { flex: 1 1 0; min-height: 3rem; white-space: nowrap; font: 700 1.125rem/1.2 var(--font); color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
+.line-keys .line-go { flex-grow: 2; color: #141b2d; background: var(--gold); }
+.line-form.is-going .line-leave { display: none; }
+.sheet-line { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.5rem; width: 100%; min-height: 2.75rem; padding: 0.4rem 0 0; font: inherit; letter-spacing: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: text; }
+.sheet-line span { text-decoration: underline dotted var(--ink-soft) 2px; text-underline-offset: 0.3em; }
+.sheet-line .reel-pencil { margin-top: 0.2rem; fill: var(--gold-lip); }
+.reel-keys { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 3); padding: var(--u) calc(1.25rem + var(--u)) calc(1.25rem + var(--u) - var(--snug, 0px) / 2); }
 /* the buttons share out each row between them, so they are big, and tidy on one row, two and
    two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three. Their
    sides are a little slimmer than other buttons', so that Turn sound off, with its picture, still shares one row with the
@@ -1014,17 +1206,21 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 
 /* the foot of the page */
 .foot { padding-block: 3.25rem clamp(11rem, 16vw, 13rem); overflow: hidden; }   /* room over the rule for the moon (four of the night's pixels above it and below it, landscape.js), and under the words for the hills, Reelie asleep and a few Zs */
-.foot-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 2rem 4rem; border-top: var(--u) solid #22344f; padding-top: 3rem; }
+.foot-in { position: relative; display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 2rem 4rem; border-top: var(--u) solid #22344f; padding-top: 3rem; }
 .foot-brand p { margin-top: 0.5rem; color: var(--mist); }
-/* Easier reading, under the site's own words: a key framed in cream on the night, Aa in gold, as the bar's Aa was where it
-   stood until the country took its place (16 Dec 2026), big enough to find and press */
-.foot-comfort { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin: calc(1.25rem + var(--u)) var(--u) var(--u); padding: 0.35rem 1rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; color: var(--cream); background: transparent; border: 0; cursor: pointer;
-  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--cream), 0 var(--u) 0 0 var(--cream), calc(var(--u) * -1) 0 0 0 var(--cream), var(--u) 0 0 0 var(--cream); }
-.foot-comfort .aa { font-weight: 800; font-size: 1.25rem; color: var(--gold); letter-spacing: 0; }
-.foot-comfort:focus-visible { outline: var(--u) solid #ffffff; outline-offset: calc(var(--u) * 2); }
-@media (hover: hover) { .foot-comfort:hover { background: var(--navy); } }
+/* Easier reading and the country, under the site's own words: keys framed in cream on the night, big enough to find and press */
+.foot-keys { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+.foot-key, .place-key { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; margin: var(--u); padding: 0.35rem 1rem; font: 500 1.0625rem/1.2 var(--font); letter-spacing: inherit; text-align: left; color: var(--cream); background: transparent; border: 0; cursor: pointer;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 currentColor, 0 var(--u) 0 0 currentColor, calc(var(--u) * -1) 0 0 0 currentColor, var(--u) 0 0 0 currentColor; }
+.foot-key .aa { font-weight: 800; font-size: 1.25rem; color: var(--gold); letter-spacing: 0; }
+.foot-key .px, .place-key .px { flex: none; width: 1.5rem; height: auto; }
+.foot-key:focus-visible { outline: var(--u) solid #ffffff; outline-offset: calc(var(--u) * 2); }
+@media (hover: hover) { .foot-key:hover { background: var(--navy); } }
+/* and the country with the voices, as who reads is somebody near there (nearer.js) */
+.place-key { justify-self: start; color: var(--ink); background: var(--paper); }
+@media (hover: hover) { .place-key:hover { background: var(--gold); color: #141b2d; } }
 /* three across where there is room, so its nine links make three rows with none left over, and none of them runs to two lines */
-.foot-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem 1.5rem; align-content: start; }
+.foot-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(13rem, (100% - 3rem) / 3 - 1px), 1fr)); gap: 0.25rem 1.5rem; align-content: start; }   /* three across at most, so its rows are whole */
 .foot-nav a { padding: 0.4rem 0; font-weight: 500; color: var(--cream); text-decoration: none; }
 .foot-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--gold); }
 @media (hover: hover) { .foot-nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); } }
@@ -1035,6 +1231,8 @@ html[data-paper="night"] .letter-title { color: #25272c; }
 .doc h1 { margin-bottom: 1.5rem; }
 .doc h2 { font-size: 1.875rem; margin-top: 3rem; margin-bottom: 0.75rem; }
 .doc p, .doc ul, .doc ol { margin-top: 1rem; }
+.doc #who { margin-top: 3rem; font-size: 1.125rem; }   /* who sells, small and last */
+.doc #who + p { margin-top: 0.25rem; font-size: 1rem; color: var(--ink-soft); }
 .doc ul, .doc ol { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 34em; }   /* a column no wider than the page, whatever the longest word in it */
 .doc ul { list-style: square; }
 .doc ol { list-style: decimal; }
@@ -1114,7 +1312,7 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
    (.watch-what), which put Send 12 pixels under the screen's foot at 1280 x 800 (round P8 on a phone, Jo). And less by
    as much as the page measures it needs where the letters, their spacing or a reel's names take more (--fit, fitScreen in
    player.js) */
-.watch-in { --room: 28.25rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem, (100svh - var(--room) - var(--fit, 0px)) * 16 / 9)); }
+.watch-in { --room: 28.25rem; width: min(100% - 2 * var(--gutter), 60rem, max(32rem + var(--u) * 4, (100svh - var(--room) - var(--fit, 0px)) * 16 / 9)); }   /* and 4 for its frame, so an example's player is as wide as one with the box beside it: 16 pixels narrower, its words took a line more, and on a 1366 x 650 screen its page moved as its reel came (23 Dec 2026) */
 /* where the screen's height sizes the player, less room above it, which is what is left to give
    (at 1280 x 800 it was 45 pixels); on a short screen (a 1366 x 768 laptop's, less the browser's
    bars) the player is as narrow as it goes, and there its foot and its frame were under the foot
@@ -1122,6 +1320,25 @@ html[data-paper="night"] .handset .px { filter: drop-shadow(var(--u) 0 0 var(--l
 @media (max-height: 60rem) { .watch { padding-top: 1.75rem; } }
 @media (max-height: 42.5rem) { .watch { padding-top: 1.25rem; } }
 .watch .reel { margin: calc(var(--u) * 2) calc(var(--u) * 4) calc(var(--u) * 4) calc(var(--u) * 2); }
+/* On a computer's screen with only just the height for the player, the names under its picture, the reel's and its scenes', are
+   in letters as big as the time's beside them (--less, all of it or none), and what it is still short of what the player needs
+   in the letters chosen (--need, and --name more for a very long name) is taken from the room over and under its words and
+   under its buttons (--snug). Without it the page was drawn with the box beside the reel, as boot.js says from 640 tall with
+   the usual letters, and as the reel came the player was measured (fitScreen, player.js), found 12 pixels too tall, or 49
+   with a name on two lines, and put its words beside its picture and the box a screen further down: at up to 652 tall, or
+   688, where a 1366 x 768 laptop's page is about 650 (23 Dec 2026). The rule in boot.js and --need are never further apart
+   than the room can give (test/site.test.js). Said here, before anything is drawn, so nothing moves */
+@media (min-width: 62rem) and (orientation: landscape) {
+  .watch-in { --need: 40.1rem; --snug: clamp(0px, var(--need) + var(--name, 0rem) + var(--row, 0rem) - 100svh, 1.25rem); --less: clamp(0rem, (var(--need) + var(--row, 0rem) + 3.1rem - 100svh) * 100, 0.625rem); }
+  html[data-space="2"] .watch-in { --need: 40.85rem; }
+  html[data-space="3"] .watch-in { --need: 43.35rem; }
+  html[data-font="opendyslexic"] .watch-in { --need: 45.5rem; }
+  html[data-font="opendyslexic"][data-space="2"] .watch-in { --need: 46.65rem; }
+  html[data-font="opendyslexic"][data-space="3"] .watch-in { --need: 48rem; }
+  html[data-named="long"] .watch-in { --name: 1.65rem; }
+  html[data-made] .watch-in { --row: 0.9rem; }   /* Change the words, for whoever made it: as much of it as is not over the room under the words */
+  html[data-short] .watch-in { --snug: 0px; --less: 0rem; }   /* with its words beside its picture it has the room */
+}
 /* On a computer's screen too short for a reel's player one part under another, its buttons under the screen's foot in the
    letters chosen (data-short, boot.js: a 1366 x 768 laptop's, less the browser's bars, with bigger letters; or shorter),
    its words and its buttons go in a column beside its picture, and the picture is as big as leaves the whole player on
@@ -1168,6 +1385,13 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    the frame at its right (round 131, Lee, at 768 x 730) */
 .watch-foot { container-type: inline-size; --frame-room: calc(var(--u) * 4); }   /* the room the frame keeps at its right: a computer's 4, a phone's 3 */
 @container (width < 40rem) { .watch-foot .btn { width: calc(100% - var(--frame-room)); } }
+/* but under a reel somebody made, Send it is the big one, and the two few people want at once are smaller, side by side under it, where
+   the reader's letters let them be: one under another, the three put the box to make another off a phone's screen (23 Dec 2026) */
+@container (width < 40rem) {
+  .watch-foot > .row:has(> [data-website]) { margin-right: calc(var(--frame-room) - var(--u) * 2); }   /* and each keeps its own room for its edge */
+  .watch-foot > .row:has(> [data-website]) > .btn { width: 100%; }
+  .watch-foot > .row > :is(#watch-keep, [data-website]) { flex: 1 1 7rem; align-self: stretch; width: auto; min-width: min-content; min-height: 3rem; padding: 0.35rem 0.6rem; font-size: 1.0625rem; line-height: 1.2; }
+}
 /* until its script wakes it the send button is not seen, but keeps its place, so nothing moves when it is */
 .watch-foot :is(button[data-send], button[data-website])[hidden] { display: inline-flex !important; visibility: hidden; }
 /* a button with two things to say, one at a time (Save, kept.js): both in one place, the one not said unseen, so it is
@@ -1191,7 +1415,7 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 /* and under a made reel its place is the same whatever is said in it: as wide as its words, a short one sat beside the
    last button where it fitted, and a long one under them, so the room moved. In OpenDyslexic at 1280 x 800 Kept on this
    computer (Save's words then) pushed Too much to take in? 35 pixels down; spaced widest, Taken off this computer sat on Make another reel's
-   row and pulled it 57 pixels up (round 149, Maureen). A row of its own, though, put Saved in Your reels under the foot of a
+   row and pulled it 57 pixels up (round 149, Maureen). A row of its own, though, put what Save says under the foot of a
    laptop's screen, Save turned to Take it off and nothing seemed to say why (round U5, Dev and Maureen at 1280 x 800):
    so it is beside the buttons wherever the rest of their row has room for it at its own width, its words breaking inside
    it, and under them where it has not, which the window decides, never the words. Not an example's, Send alone, where its
@@ -1213,6 +1437,12 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
    into its shadow, it stood on one line 1 to 11 pixels past the frame from 410 to 420 wide (round P13 on a phone) */
 .watch-what { max-width: none; margin: 0 calc(var(--u) * 4) 0 calc(var(--u) * 2); color: inherit; }
 .watch:has(.watch-what) { padding-top: 0.5rem; }
+/* and in its place, that once, over a reel made straight after signing in (front.mjs; boot.js says when) */
+.watch-joined { max-width: none; margin: 0 calc(var(--u) * 2); font-weight: 700; color: inherit; }
+:root[data-joined] .watch-joined { display: flex; align-items: center; gap: 0.5rem; }
+:root[data-joined] .watch-what { display: none; }
+:root[data-joined] .watch { padding-top: 0.75rem; }
+.watch-joined .px { flex: none; width: 1.5rem; height: auto; }
 /* over the box on the home page, the way back to the newest reel made here (notes.js): Back, pressed while it was written
    or once it was made, came to an empty box with no word of it, as if it had gone, and Make it ready to make it again
    (round 155, Priya). Over the box's frame, not in it: in it, it squeezed Try one into a strip that scrolled. Its words
@@ -1236,14 +1466,12 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 @media (max-width: 40rem) and (orientation: portrait) and (max-height: 42.5rem) {
   html:is([data-size="3"], [data-size="2"]:is([data-space="2"], [data-space="3"], [data-font="opendyslexic"]), [data-font="opendyslexic"]:is([data-space="2"], [data-space="3"])) .watch:has(.watch-what) { padding-top: 1.25rem; }
 }
-/* and on a short phone held upright, for whoever made the reel: Send it under the reel, which stands for the end's own on
-   a phone where it is on the screen as the reel ends (watch.js), ended 14 pixels under the foot of a 320 x 700 screen and
-   40 under a 360 x 640 one (flow round 1216e). Whoever made it has seen the site say what a reel is, as whoever chose
-   bigger letters has; whoever was sent it keeps the line */
-@media (max-width: 40rem) and (orientation: portrait) and (max-height: 45rem) {
-  html[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
-}
+/* and for whoever made the reel, on any screen: they have seen the site say what a reel is, as whoever chose bigger letters has,
+   and it took the room of what they can do with it. On a short phone Send it, which stands for the end's own on a phone where it is on
+   the screen as the reel ends (watch.js), ended 14 pixels under the foot of a 320 x 700 screen and 40 under a 360 x 640 one (flow
+   round 1216e), and on a laptop all three buttons did at 1280 x 720 (23 Dec 2026). Whoever was sent it keeps the line */
+html[data-made] .watch-what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 /* and the same on a short screen wider than it is tall, a laptop's (a 1366 x 768 one leaves a page about 650 tall): there
    the player is as narrow as it goes, and the line over it pushed the line under the reel's name (Claude is writing it,
    then Your reel is ready. Press Play to watch it.) half under the screen's foot with the biggest letters, its letters cut
@@ -1455,6 +1683,14 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
    reaches over the gaps above and below its row, so the row is no taller than its words */
 .mynotes-try-head { display: flex; align-items: center; justify-content: space-between; gap: var(--u); }
 .mynotes-turn { margin-block: -0.6rem; margin-inline-end: -0.25rem; }
+/* Easier reading, at the end of the same row, for somebody who has just met all these words: the box is where they look first, and the
+   account's menu, which has it too, is not theirs yet. No taller than the row either */
+.mynotes-try-head { flex-wrap: wrap; justify-content: flex-start; }
+.mynotes-comfort { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; margin-block: -0.6rem; margin-inline-start: auto; padding: 0 0.25rem; font: 700 1.0625rem/1.2 var(--font); letter-spacing: var(--tracking); color: var(--box-ink); background: none; border: 0; cursor: pointer; }
+.mynotes-comfort .aa { font-weight: 800; font-size: 1.25rem; letter-spacing: 0; }
+.mynotes-comfort .aa + span { text-decoration: underline; text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.25em; }
+.mynotes-comfort:focus-visible { outline-offset: calc(var(--u) * -1); }
+@media (hover: hover) { .mynotes-comfort:hover { background: var(--box-lit); } }
 .mynotes-turn .ico { width: 1.25rem; height: 1.25rem; padding: 0.5rem; }
 .mynotes-turn .ico path { transform-box: view-box; transform-origin: center; }   /* it goes round in its own middle, the square a mouse lights behind it still */
 .mynotes-try-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
@@ -1575,15 +1811,17 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 /* the home page's line keeps room round it for its gold, lit or not, so nothing moves when it goes, and the gold's
    outer edge is the column's, the heading's and the things to try's; pressed into, it is the keyboard's blue alone */
 .mynotes[data-first] .mynotes-add { margin: var(--u) calc(var(--u) * 3) calc(var(--u) * 2); }
-.mynotes[data-first]:not(.is-listening) .mynotes-add:has(.mynotes-make.is-empty:not(:disabled)):not(:focus-within) {
+.mynotes[data-first]:not(.is-listening) .mynotes-add:has(.mynotes-make.is-empty:not(:disabled)):not(:focus-within):not(:root[data-account="in"] *) {
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--box-line), 0 var(--u) 0 0 var(--box-line), calc(var(--u) * -1) 0 0 0 var(--box-line), var(--u) 0 0 0 var(--box-line),
     0 calc(var(--u) * -3) 0 0 var(--gold), 0 calc(var(--u) * 3) 0 0 var(--gold), calc(var(--u) * -3) 0 0 0 var(--gold), calc(var(--u) * 3) 0 0 0 var(--gold),
     calc(var(--u) * -2) calc(var(--u) * -2) 0 0 var(--gold), calc(var(--u) * 2) calc(var(--u) * -2) 0 0 var(--gold), calc(var(--u) * -2) calc(var(--u) * 2) 0 0 var(--gold), calc(var(--u) * 2) calc(var(--u) * 2) 0 0 var(--gold); }
 .mynotes-says { max-width: none; font-weight: 700; color: var(--box-mark); scroll-margin-bottom: 1rem; }   /* brought into sight with room under it (a file turned away, notes.js) */
 .mynotes-says:empty { display: none; }
+.mynotes-says .mynotes-ready { display: inline-block; margin-inline-end: 0.75rem; }   /* two ways on, each whole: side by side they read as one, broken in the middle */
 /* what is good to know at the moment of making, in a word or three each with its picture, one line straight under the box
    (usability test, 12 Dec 2026: they were three to six screens down the home page, and Sam, Jo and Maureen looked for them here) */
 .promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+:root[data-last]:not([data-account="in"]) .promise-start, .promises li[hidden] { display: none; }   /* No sign-up to start: not once it has asked for one (LAST, door.js) */
 .promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
 .promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */
 /* What the box says is under it, beside the player as under it: the panel grows downwards from its name,
@@ -1594,6 +1832,34 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 .mynotes-again .btn { flex: 1 1 auto; width: auto; min-height: 2.75rem; padding: 0.3rem 0.8rem; font-size: 1rem; }
 .mynotes-again-says { flex-basis: 100%; max-width: none; font-weight: 700; color: var(--box-mark); }
 .mynotes-again-says:empty { display: none; }
+/* While there is nothing to play yet, what whoever asked for it asked, and what the reel will do for them, in place of the box
+   that asks more about it, which comes as the reel starts to play. Beside the player it lies over the box, there out of sight, so
+   nothing moves; on a phone it stands straight under the player, where Send it and the rest come once it plays (that room was kept
+   empty, and pushed the box off the screen). Its words come all at once, as the page's script knows the question (waitSide, notes.js) */
+.mynotes-wait { display: none; }
+html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { display: flex; flex-direction: column; gap: 0.75rem; }
+html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }
+.mynotes-wait:not([data-said]) > * { visibility: hidden; }
+@media screen and (width < 62rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
+/* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
+   something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
+.mynotes-ask { display: none; }
+html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes > .mynotes-ask { display: grid; align-content: start; gap: 0.6rem; }
+html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes:has(> .mynotes-ask) > :not(.mynotes-ask) { display: none; }
+.mynotes-ask-says { margin: 0; max-width: none; font-size: 1.375rem; font-weight: 800; }
+.mynotes-ask-says:empty { display: none; }
+.mynotes-ask .btn.join-way { width: auto; gap: 0.7rem; padding-inline: 0.8rem; }
+.mynotes-ask .join-way > span { white-space: nowrap; }
+.mynotes-ask .join-way > .px { flex: none; width: 1.5rem; height: auto; }
+.mynotes-ask .join-small { margin: 0; }
+@media (min-width: 62rem) {
+  html[data-made]:not([data-short]) .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { position: absolute; inset: 0; padding: 1rem 1.25rem 1.25rem; overflow-y: auto; }
+}
+.mynotes-wait-asked { max-width: none; font-size: 1.5rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+.mynotes-wait-asked[hidden] { display: none; }
+.mynotes-wait > ul { display: grid; gap: 0.75rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.mynotes-wait li { display: flex; align-items: center; gap: 0.75rem; font-size: 1.125rem; line-height: 1.35; }
+.mynotes-wait li > .px { flex: none; width: 2rem; height: auto; }
 
 /* ---------------------------------------------------------------- adding it to Claude, step by step */
 .walk { display: grid; gap: clamp(2.75rem, 5vw, 4.5rem); }
@@ -1724,7 +1990,7 @@ dialog { color: var(--ink); }
    first turn of the wheel (round 113, Maureen). From edge to edge of the panel, on its paper, where it was; a line under it
    once something has gone under it (lineUnderHead, menu.js). A key reached from the keyboard is brought into sight below it. */
 .comfort-head { position: sticky; top: 0; z-index: 2; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) -0.75rem; padding: var(--pad) var(--pad) 0.75rem; background: var(--card); }
-.comfort, .menu, .send { scroll-padding-top: 9rem; }
+.comfort, .send { scroll-padding-top: 9rem; }
 .comfort { overflow-anchor: none; }   /* comfort.js keeps the choice pressed where it was, and the browser's own keeping would add to it */
 .comfort-head[data-under] { box-shadow: 0 var(--u) 0 0 var(--line); }
 .comfort-head h2 { font-size: min(2rem, 100cqi / 4); }   /* as big as the panel has room for its longest word in (3.2 to 3.9 of its letters across): on a phone zoomed to 200% with the biggest letters, it held the panel wider than the screen (round P20 on a phone) */
@@ -1742,34 +2008,131 @@ dialog { color: var(--ink); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 { min-width: calc(1.125rem * 5.4); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 > span { font-size: min(1.4rem, 100cqi / 5.4); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
-/* The free account panel, where the front door is on (door.js): Continue with Google, an email to send and the number from
-   it, as Your country's line to write in; once signed in, who, Sign out and Close account. Labels and buttons only. */
-.account .comfort-in { gap: 1.25rem; }
-.account-ways, .account-in { display: grid; gap: 1.25rem; }
-.account-ways[hidden], .account-in[hidden], .account-form[hidden], .account-check[hidden] { display: none; }
-.account-google { justify-self: stretch; text-align: center; }
+/* The account panel, where the front door is on (door.js, service/joining.mjs): a button for each company, white on every
+   paper with the company's own mark as it gives it out, all as big as each other; or an email to send and the number from it,
+   as Your country's line to write in, and what joining is, small, under them. The account's own page has its colours (you-card) */
+:is(.account, .you, .plans-page) { --box-ink: var(--ink); --box-mark: var(--ink); --box-well: #ffffff; --box-lit: var(--tint); }
+html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cream); --box-mark: var(--gold); --box-well: var(--night); --box-lit: var(--dusk); }
+.account .comfort-in { gap: 1rem; }
+.account-ways { display: grid; gap: 1rem; }
+:is(.account-ways, .account-form, .account-check, .account-companies, .account-joining)[hidden] { display: none; }
+#account-title:focus { outline: none; }   /* only for a screen reader to begin at */
+.account-companies { display: grid; gap: 0.35rem; }
+.btn.join-way { --bg: #ffffff; --lip: #c9c4a3; --fg: #1f1f1f; justify-content: flex-start; gap: min(0.9rem, 4.3cqi); min-height: 3.25rem; padding-inline: min(1.1rem, 5.3cqi); margin-bottom: calc(var(--u) * 2.5); font-size: min(1.125rem, 8cqi); text-align: left; }   /* Microsoft on one line, however big the letters and small the phone */
+.join-mark { flex: none; width: 1.5rem; height: 1.5rem; }
+.join-or { display: flex; align-items: center; gap: 0.75rem; margin: 0.1rem 0 -0.35rem; max-width: none; font-weight: 500; color: var(--ink-soft); }
+.join-or::before, .join-or::after { content: ''; flex: 1; height: calc(var(--u) / 2); background: var(--tint-line); }
+.account-news { margin: 0; }
+.join-small { margin: 0.25rem 0 0; max-width: none; font-size: 1rem; line-height: 1.5; color: var(--ink-soft); }
 .account-form { display: grid; gap: 0.75rem; }
 .account-form label { font-weight: 700; font-size: 1.125rem; }
 .account-field { box-sizing: border-box; min-height: 2.75rem; margin: var(--u); width: calc(100% - 2 * var(--u)); padding: 0.4rem 0.75rem; font: 500 1.125rem/1.3 var(--font); letter-spacing: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 0;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .account-field:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
 .account-digits { width: calc(8ch + 1.5rem); font-variant-numeric: tabular-nums; letter-spacing: 0.2em; }
-.account-form .btn { justify-self: start; }
-.account-who { margin: 0; font-weight: 700; font-size: 1.125rem; overflow-wrap: anywhere; }
+.account-form > .btn { justify-self: stretch; }
 .account-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
 .account-says:empty { display: none; }
-/* The till in it, where there is one (till.js): how what is paid stands, a key for each plan (its name, its reels, its price),
-   and the step before paying, said line by line */
-.till, .till-pay, .till-plans { display: grid; gap: 1rem; }
-:is(.till, .till-pay)[hidden], .till :empty:is(.till-says, .till-plans) { display: none; }
-.till-says { margin: 0; max-width: none; font-size: 1.125rem; }
-.till-plan > :first-child { flex-basis: 100%; }
-.till-plan { justify-content: space-between; flex-wrap: wrap; gap: 0.15rem 1rem; text-align: left; font-weight: 500; font-size: 1.125rem; }
-.till-pay h3 { margin: 0; font-size: 1.5rem; }
-.till-pay h3:focus { outline: none; }   /* only for a screen reader to begin at */
+.account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
+/* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
+   more to buy, then a card each for their emails, reels and way in, side by side where there is room. The step before paying
+   (/plans) and Your ending are such a card too */
+.section:is(.you, .plans-page) { padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
+.you-out { display: grid; gap: 1rem; justify-items: start; margin-top: 1rem; font-size: 1.25rem; }
+.you-band { --focus: #ffffff; --box-mark: var(--gold); display: flex; align-items: stretch; justify-content: space-between; gap: 1rem 2rem; margin: 1.25rem calc(var(--u) * 2) 0; padding-left: clamp(1.25rem, 3vw, 2rem); overflow: hidden; background: var(--night); color: var(--cream);
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
+.you-band-words { display: grid; align-content: center; justify-items: start; gap: 0.4rem; min-width: 0; padding-block: clamp(1.1rem, 2.5vw, 1.75rem); }
+.you-band h2 { min-height: 1.25em; font-size: 1.875rem; line-height: 1.25; }   /* its line is there before its number is */
+.you-band p { max-width: none; font-size: 1.1875rem; text-wrap: balance; }
+.you-band p:empty { display: none; }
+.you-offer { display: grid; justify-items: start; gap: 1rem; }
+.you-band .account-buttons { gap: 0.25rem 0.5rem; margin: 0.6rem var(--u) 0; }
+:root:not([data-more]) .you-offer, :root:not([data-paid]) .you-pays { display: none; }
+.you-band svg { flex: none; align-self: end; width: 22.5rem; height: auto; }
+.you-cards { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.75rem; }
+.you-cards > .you-card { flex: 1 1 min(100% - 2 * var(--u), 19rem); }   /* the last alone fills its row */
+.you-card { display: grid; align-content: start; justify-items: start; gap: 0.75rem; min-width: 0; margin: var(--u); padding: 1.1rem 1.25rem 1.25rem; background: var(--card);
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.you-card h2 { font-size: 1.5rem; }
+.you-card p { font-size: 1.125rem; }
+.you-card .account-buttons { gap: 0.25rem 0.5rem; }
+.you-card .mynotes-more { margin: 0 var(--u); }
+.you-card .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
+.you-card .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
+#you-emails, #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
+.you-reels { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; min-width: 0; }
+.you-reels a { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; color: inherit; }
+.you-reels .px { flex: none; width: 1.75rem; height: auto; }
+.you-who { overflow-wrap: anywhere; min-height: 3.3em; }   /* who it is comes a moment after the page does */
+.you-who span { display: block; color: var(--ink-soft); }
+.you-card .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+:is(.own-end, .till-pay) { width: min(100% - 2 * var(--u), 40rem); margin-top: 1.25rem; justify-items: stretch; }
+:is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay ul { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; font-size: 1.125rem; }
-.till-seller { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
+/* The plans (/plans: plansHtml, service/member.mjs), side by side, and one under another on a phone, where the free one is a line over them */
+.plan-now { margin-top: 0.5rem; max-width: none; font-size: 1.25rem; }
+#plans-says { margin-top: 0.75rem; font-size: 1.125rem; }
+#plans-pick > .account-buttons:has(> :not([hidden])) { margin-top: 0.75rem; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.75rem; margin: 1.25rem 0 0; padding: 0; list-style: none; }
+.plan { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr auto; gap: 0.35rem; margin: calc(var(--u) * 2); padding: 0 1.25rem 1rem; background: var(--card); color: var(--ink);
+  box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
+.plan-picture { display: flex; justify-content: center; align-items: center; height: 104px; margin-inline: -1.25rem; overflow: hidden; background: var(--night); }
+.plan-picture svg { flex: none; }
+.plan-ending { text-align: center; }
+.plan-ending p { max-width: none; font: 1.375rem/1.1 var(--pixel); color: var(--cream); }
+.plan-ending p:first-child { font-size: 2.5rem; color: var(--gold); }
+.plan-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-top: 0.9rem; }   /* the price under the name where big letters leave no room beside it */
+.plan-name { font-size: 1.625rem; }
+.plan-price { font-size: 1.125rem; }
+.plan-price strong { font-size: 1.625rem; font-weight: 800; }
+.plan-count { display: flex; align-items: center; gap: 0.75rem; max-width: none; font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+.plan-count strong { font-size: 3.25rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; }
+.plan-count span { max-width: 7em; }
+.plan-instead { max-width: none; font-size: 1.125rem; line-height: 1.4; color: var(--ink-soft); }
+.plan-gives { display: grid; align-content: start; gap: 0.5rem; margin: 0.25rem 0 0.75rem; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.4; }
+.plan-gives li { display: flex; gap: 0.6rem; text-wrap: balance; }
+.plan-gives .px { flex: none; width: 1.25rem; height: auto; margin-top: 0.3rem; }
+.plan > .btn { justify-self: stretch; }
+.who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
+.who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
+.till-pay .who-from { margin-top: 0; }
+.plans-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem 1.75rem; margin: 2.5rem 0 0; padding: 0; list-style: none; font-size: 1.125rem; line-height: 1.45; }
+.plans-facts li { display: flex; align-items: center; gap: 0.9rem; }
+.plans-facts strong { display: block; }
+.plans-facts .px { flex: none; width: 2.5rem; height: auto; }
+@media (width < 40rem) {
+  .section:is(.you, .plans-page) { padding-top: 1rem; }
+  .you-band { margin-top: calc(0.75rem + var(--u) * 2); padding-inline: 1.1rem; }   /* its frame is outside it: clear of it, the title and the cards each have what two cards have between them */
+  .you-band h2 { font-size: 1.5rem; }
+  .you-band svg { display: none; }
+  .you-band-words, .you-offer { justify-items: stretch; }
+  .you-pays { display: grid; }
+  .you-cards { gap: 0.75rem; margin-top: calc(0.75rem + var(--u) * 2); }
+  .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
+  .plans { gap: 0.9rem; margin-top: 0.75rem; }
+  .plan-picture { display: none; }
+  .plan { gap: 0.1rem; padding: 0 1rem 0.5rem; }
+  .plan-top { margin-top: 0.6rem; }
+  .plan-count { gap: 0.4rem; font-size: 1.125rem; }
+  .plan-count strong { font-size: 1.75rem; }
+  .plan-count span { max-width: none; }
+  .plan-gives { gap: 0.1rem; margin: 0.1rem 0 0.4rem; }
+  .plan > .btn { min-height: 2.75rem; padding-block: 0.4rem; }
+}
+/* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that each plan's button is
+   whole on the first screen */
+@media (max-height: 51rem) and (width >= 40rem) {
+  .plans-page.section { padding-top: 1.25rem; }
+  .plans { margin-top: 0.75rem; }
+  .plan { gap: 0.2rem; }
+  .plan-top { margin-top: 0.6rem; }
+}
+/* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
+   typed, so that the line being typed in stays where it is as the picture comes */
+.own-end .account-field + .account-buttons { margin-top: 0.5rem; }
+.own-end canvas { display: block; width: 100%; max-width: 24rem; height: auto; }
+.own-end canvas[hidden] { display: none; }
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
 .mynotes-check[hidden] { display: none; }
@@ -1847,13 +2210,12 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 .website-again { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .website-again > .watch-sent { margin: 0; }
 
-/* ---------------------------------------------------------------- the menu */
-/* Where the bar across the top has no room for its links, they are here: a list of big rows,
-   a picture and a few words each, in a panel like Easier reading's. */
-:is(.menu, .send) { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
-:is(.menu, .send)::backdrop { background: rgba(4, 7, 14, 0.55); }
-:is(.menu-in, .send-in) { --pad: 1.5rem; display: grid; gap: 1.25rem; padding: var(--pad); }
-/* Send it's panel (sendit.js) is the menu's, from the same side, its ways on its rows: what it could not do, said under its
+/* ---------------------------------------------------------------- a list of big rows */
+/* The ways to send a reel (sendit.js): a picture and a few words each, in a panel like Easier reading's. */
+.send { position: fixed; width: min(26rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: clamp(0px, (100vw - 26rem) * 100, var(--u)) solid var(--line); background: var(--card); color: var(--ink); overflow: auto; }
+.send::backdrop { background: rgba(4, 7, 14, 0.55); }
+.send-in { --pad: 1.5rem; display: grid; gap: 1.25rem; padding: var(--pad); }
+/* Send it's panel: what it could not do, said under its
    name, and the code for a phone's camera under them, where there is a mouse */
 .send-says { max-width: none; font-weight: 700; overflow-wrap: anywhere; }
 .send-says:empty { display: none; }
@@ -1868,17 +2230,11 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 .menu-list > * { flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; min-height: 3.75rem; padding: 0.5rem 1rem; font: 700 1.25rem/1.25 var(--font); letter-spacing: var(--tracking); text-align: left; text-decoration: none; color: var(--ink); background: var(--paper); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 @media (hover: hover) { .menu-list > *:hover { background: var(--gold); color: #141b2d; } }
-/* the page they are on: a gold edge down its side, and "You are here" after its name */
-.menu-list [aria-current="page"] { background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), inset calc(var(--u) * 2) 0 0 0 var(--gold); }
-.menu-list [aria-current="page"]::after { content: 'You are here'; content: 'You are here' / ''; flex: none; padding: 0.2rem 0.5rem 0.25rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; text-transform: uppercase; color: #141b2d; background: var(--gold); }
 /* the words sit beside the picture while their longest one has room there, and go under it when it has not */
 .menu-list span:last-child { flex: 1 1 9ch; text-wrap: balance; }   /* as Easier reading's: not "Make a pixel / reel" or "Add to your / phone" at the biggest letters on a phone (round P7) */
 /* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */
 .menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
-.menu-list .menu-place { display: block; font-weight: 500; font-size: 1.0625rem; }   /* the country reels are made for (place.js), under Your country */
-.menu-list .aa { flex: none; width: 2.25rem; text-align: center; font-weight: 800; font-size: 1.5rem; letter-spacing: 0; }
-.menu .btn-big { width: calc(100% - var(--u) * 2); padding-inline: 1rem; }   /* the menu's width whatever its room, which only says when its words break: at 1.75rem a side, Add Pixel Reel to Claude kept one line by less than a pixel beside a scrollbar 15 pixels wide, and broke beside Windows' 17 or this site's 16 (round 131, Lee) */
 
 /* ---------------------------------------------------------------- press words to hear them */
 /* With it on (Easier reading), words that a press reads show a hand to a mouse, which is also
@@ -1924,6 +2280,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   #ways, #examples, #first, #mine-here, .voices, .specimen { display: none !important; }
   /* and the box: there is nothing to type in on paper */
   .mynotes, .make-elsewhere, .hero-peek { display: none !important; }
+  .sheet-line { display: block !important; min-height: 0; padding: 0; }   /* a scene's words are a button to whoever made the reel (line.js), and words on their paper too */
+  .sheet-line .reel-pencil { display: none; }
+  .sheet-line span { text-decoration: none; }
   .watch-pair { display: none !important; }   /* the frame round the player and the notes, with nothing left in it */
   :root:root { --paper: #fff; --tint: #fff; --card: #fff; --ink: #000; --ink-soft: #222; --line: #000; color-scheme: light; }
   html { font-size: calc(75% * var(--size)); }   /* the reader's own size on paper too: at the biggest letters a reel's sheet printed as small as anyone's (round 147) */
@@ -1996,7 +2355,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the top of the home page: the big words on one line, and the line under them smaller, so the box and Make it are on
      the first screen under the bar, clear of its foot at 740 x 360 (Make it was 50 pixels under it at 844 x 390) */
   .hero-in { padding-top: 0.5rem; row-gap: 0.625rem; }
-  .hero h1 { font-size: 2.25rem; }
+  .hero .hero-in h1 { font-size: clamp(1.75rem, 5.5vw, 2.25rem); }   /* over a narrow one's size, further down */
   .hero h1 span { display: inline; }
   .hero-lead { margin-top: 0.25rem; font-size: 1.125rem; }
   /* a reel's own page: its whole picture, and Play, on the first screen under the bar (4.5rem, then 1.25rem and the frame's
@@ -2026,9 +2385,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 
 /* ---------------------------------------------------------------- smaller screens */
 @media (max-width: 68rem) {
-  .top-nav { display: none; }
-  .top-menu { display: inline-flex; }
-  .top-account { display: none; }   /* the menu holds it */
   .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* in one column, Reelie stands under the last of the words, at the foot of the top of the home page: 16 more pixels
@@ -2053,14 +2409,14 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   body { font-size: 1.125rem; }
   .section { padding-block: 3.75rem; }
   .head { margin-bottom: 2.25rem; }
-  .top-in { min-height: 4rem; gap: 0.25rem; }
+  .top-in { min-height: 4rem; }
   .logo { font-size: 1.0625rem; gap: 0.4rem; padding-right: 0.375rem; }
   .logo .px { width: 1.875rem; }
-  .top-place, .top-menu { padding-inline: 0.5rem; min-height: 2.75rem; }
-  .top .top-make { min-height: 2.75rem; padding: 0.3rem 0.45rem; font-size: 0.9375rem; white-space: nowrap; }
+  .top .btn { padding-inline: 0.7rem; font-size: 1rem; }
+  .top-nav a { font-size: 1.0625rem; }
   .btn { width: calc(100% - var(--u) * 2); font-size: 1.125rem; padding-inline: 1rem; }
   .btn-big { font-size: 1.25rem; min-height: 4rem; }
-  .btn-small, .top-make { width: auto; }
+  .btn-small { width: auto; }
   .people { --across: 1; }
   .facts, .points, .sheet, .names, .downloads { grid-template-columns: minmax(0, 1fr); }
   /* posters go two across on a phone, like posters on a wall, while their words have room: with bigger letters, one */
@@ -2094,6 +2450,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .tile { flex: none; width: 4rem; height: 4rem; margin: var(--u); }
   .tile .px { width: 3rem; height: auto; }
   .reel-cap { padding: 0.7rem 0.9rem 0.8rem; }
+  .reel-cap { --under: 0.8rem; }
   .reel-title { font-size: 1.75rem; }
   .reel-time { font-size: 1.25rem; }
   .reel-words { font-size: 1.1875rem; }
@@ -2111,7 +2468,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      at its right, for its shadow (round 86, Sam) */
   .make-elsewhere .btn { width: calc(100% - var(--u) * 3); }
   /* the big words as wide as the screen, on a line each: at a computer's size answer. fell onto a third line, and pushed the box down */
-  .hero h1 { font-size: min(2.6rem, 9.4vw); }
+  .hero h1 { font-size: min(2.6rem, 9vw); }
   /* and the box at the top of the home page keeps a phone's room for its shadow, as the reel under it does */
   .hero .mynotes { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(3, 6, 12, 0.55); }
@@ -2125,6 +2482,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-end { padding: 0.5rem 0.75rem; }
   .reel-end p { margin-bottom: 0.15rem; font-size: 1.625rem; }
   .reel-end .btn { width: auto; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
+  .reel-by { gap: 0.1rem; margin-bottom: 0.15rem; }
+  .reel-by img { max-height: 3.25rem; padding: 0.25rem; }
+  .reel-by strong { font-size: 1.375rem; }
+  .reel-by span { font-size: 1rem; }
   .reel-then { width: max-content; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .specimen-cap { padding-inline: 0.9rem; }
@@ -2155,7 +2516,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .ask { padding-inline: 0.75rem; }
   .ask-words { font-size: 1.125rem; }
   h1 { font-size: 2.25rem; }   /* so "Credits" fits the page at the biggest, widest letters */
-  .menu-in, .comfort-in, .send-in { --pad: 1.125rem; }
+  .comfort-in, .send-in { --pad: 1.125rem; }
   .doc h2 { font-size: 1.5rem; }   /* so "Questions" fits the privacy page at the biggest, widest letters */
   .brief h2, .press-h { font-size: 1.5rem; }   /* and "paragraph" the press kit */
   /* and "Homework." a scene under a reel: a little less room at its sides, and slightly smaller letters */
@@ -2190,12 +2551,11 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
    blue go too, so what is chosen (a Easier reading option, a narrator, a way to try) is shown in
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
-  .btn, .top-menu, .top-place, .top-account, .foot-comfort, .reel-big, .reel-full, .reel-keys button, .poster,
+  .btn, .top-account, .person-menu, .foot-key, .place-key, .reel-big, .reel-full, .reel-keys button, .poster,
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field { border: 2px solid ButtonText; }
   .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }
-  .top .top-make[aria-current="page"] { border-color: Highlight; }   /* the page someone is on: its gold frame is gone here */
   .pick input:checked + span, .voice-pick input:checked + span, .voicing-one input:checked + span { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .reel-seek { border: 1px solid CanvasText; }
   .reel-seek-fill, .reel-seek-made { forced-color-adjust: none; background: Highlight; }

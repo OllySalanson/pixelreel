@@ -80,11 +80,7 @@ A draft of the email for choice 1 (to change as needed):
 - **A company name, its website and a primary contact** for review emails (the form's
   Company step). The website can be `https://pixelreel.pro`.
 - **A support contact**: an email address people can use, for questions and for security
-  reports. The privacy page still says "[contact to be added]" for this too
-  (`site/pages/privacy.md`).
-- **Approval of the privacy and terms pages.** Both still say "Draft: not final yet". The
-  form needs a privacy policy link, and Anthropic says a missing or incomplete one means
-  instant rejection. Taking the draft lines out is the owner's call.
+  reports: hello@pixelreel.pro, which the privacy and terms pages give.
 - **The final say on the words** in [The form, filled in](#the-form-filled-in).
 - **Whether to raise the limits** (see rule 5B below): the directory could bring far more
   people than the shared allowance now lets in.
@@ -137,9 +133,9 @@ The policy's sections, and the portal's own checks. "Done" means Pixel Reel meet
 | 5A Errors | Helpful messages, never a bare "Internal Server Error" | A reel with problems comes back listing each one. Limits say when to try again. Anything unexpected now says what happened and what to do, and the detail goes to the log | Done (this change) |
 | 5B Token-frugal | Answers sized to the task | Results are a sentence or two. The tool list is large (about 27,000 characters, mostly `make_reel`'s schema), and `reel_format` is about 18,000 characters, read only when Claude wants the full guide | Watch: a reviewer may ask |
 | 1E, 1G Conversation data | Take only what the tool needs; never read Claude's memory, chat history or files | Pixel Reel gets only the reel Claude writes. One of its ready-made prompts is "A reel of this chat": Claude writes the reel from the chat, at the person's request, and Pixel Reel never sees the chat itself. The privacy page now says this | Done; be ready to explain the prompt |
-| 1D, 3A Privacy policy | A clear link, covering what is collected, how it is used and kept, who it is shared with, how long, and a contact | [pixelreel.pro/privacy](https://pixelreel.pro/privacy). Says what is kept and for how long, the note kept for each reel, how to delete one, and each company that handles a visitor's words, with a link to its own policy | Needs the owner: still marked draft, no contact |
-| 3I Terms | Agree to Anthropic's Software Directory Terms; Pixel Reel's own terms page | [pixelreel.pro/terms](https://pixelreel.pro/terms) | Needs the owner: still marked draft |
-| 3B Support | Verified contact and support channels, including for security | None yet | Needs the owner |
+| 1D, 3A Privacy policy | A clear link, covering what is collected, how it is used and kept, who it is shared with, how long, and a contact | [pixelreel.pro/privacy](https://pixelreel.pro/privacy). Says what is kept and for how long, the note kept for each reel, how to delete one, and each company that handles a visitor's words, with a link to its own policy | Done, once email to hello@pixelreel.pro is answered |
+| 3I Terms | Agree to Anthropic's Software Directory Terms; Pixel Reel's own terms page | [pixelreel.pro/terms](https://pixelreel.pro/terms) | Done |
+| 3B Support | Verified contact and support channels, including for security | hello@pixelreel.pro, given on the privacy and terms pages | Done, once email to it is answered |
 | 3C Documentation | How it works, what it is for, how to sort out problems | [pixelreel.pro/claude](https://pixelreel.pro/claude): how to add it, what Claude can do with it, and "If it goes wrong" (added in this change) | Done |
 | 3D Test account | A test account with sample data | Nothing to sign in to. "Community listings don't need a test account" ([Testing](https://claude.com/docs/connectors/building/testing)) | Done |
 | 3E Examples | At least three working example prompts | Six, in [Use cases](#4-use-cases) | Done |
@@ -160,9 +156,8 @@ and once the hour's 60 are made, the next person is told to wait. Raising
 the service's own computer, and the critic's look costs about 5 US cents a reel (capped at
 `PIXELREEL_CRITIC_PER_DAY`, 100). The owner's call, before publishing.
 
-**Listed in search engines.** The website still asks search engines not to list it
-(`PIXELREEL_LISTED` is off) until it is chosen to be listed, though Pixel Reel is open to
-everyone. The directory needs the privacy and documentation pages to be public, which they are
+**Listed in search engines.** They may list the website (`PIXELREEL_LISTED` is on, 24 Dec 2026),
+and never a reel. The directory needs the privacy and documentation pages to be public, which they are
 (anyone can open them); being listed in search engines is not asked for.
 
 ## The form, filled in
@@ -214,7 +209,7 @@ If any is flagged, stop and fix it in `service/mcp.mjs` first.
   offers these names; pick the nearest the portal offers.)
 - **Documentation URL:** `https://pixelreel.pro/claude`
 - **Privacy policy URL:** `https://pixelreel.pro/privacy`
-- **Support contact:** the owner's support email (to choose).
+- **Support contact:** hello@pixelreel.pro.
 - **Icon:** `site/art/icon-512.png` (512 by 512 PNG, Reelie on the night sky). Anthropic gives
   no size; if the portal wants something smaller, `site/art/icon-192.png` or
   `site/art/icon-128.png`.
@@ -314,9 +309,8 @@ For the owner, in order:
 
 1. Decide about the voice ([The one big problem](#the-one-big-problem-the-voice)). If asking
    Anthropic first, send the email and wait for the answer.
-2. Choose a support email. Put it in the privacy page's Questions, and approve the privacy and
-   terms pages (take out the "Draft" lines). A worker can make that change once the address is
-   known.
+2. Check that an email to hello@pixelreel.pro, the address the privacy and terms pages give, is
+   answered.
 3. Decide whether to raise the limits for Claude ([Every rule](#every-rule-and-where-pixel-reel-stands)).
 4. Make sure the live service runs the newest `main` (`npm run deploy`, docs/deploy.md), so
    the tools and icon the portal reads are the ones described here.

@@ -35,6 +35,7 @@ export function startSheet() {
     part.hidden = false;
   };
   document.addEventListener('reelopen', (e) => { if (e.target === holder) fill(); });
+  document.addEventListener('reelline', () => { shown = null; fill(); });   // a line of it was changed (line.js)
   fill();   // the reel may have been ready before this was
   document.getElementById('sheet-print')?.addEventListener('click', () => print());
   // the pixel font may arrive after the pictures are drawn: draw them again with it

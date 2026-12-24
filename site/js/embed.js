@@ -6,7 +6,7 @@
 // where the browser lets a frame know (boot.js).
 import { reelie } from './landscape.js';
 import { fitCanvas, ReelPlayer } from './player.js';
-import { CANNOT_PLAY, readable, showOf } from './reels.js';
+import { CANNOT_PLAY, readable, showOf, tellUnheard } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { LANG_CODES } from '../../src/words.js';
 
@@ -65,6 +65,7 @@ export function startEmbed() {
     paint(now.sign);
   };
 
+  root.addEventListener('reelmissing', ({ detail }) => { if (detail.how !== 'asked') tellUnheard(id, detail); });   // a line with no recording to play
   const play = (said) => {
     held = null;
     root.classList.remove('is-sorry', 'is-waiting');

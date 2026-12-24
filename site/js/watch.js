@@ -7,17 +7,19 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, PAUSED_HREF, pausedLink, readyHref, sayWithReady, settleAsked, startNotes, startOwn, stopAsked } from './notes.js';
-import { SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
+import { deleteMine, deviceStorage, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
+import { startLines } from './line.js';
 import { drawersOf, Easel, paintMaking } from './making.js';
-import { fitCanvas, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, waitingFor, wholeSentences } from './reels.js';
+import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
+import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
+import { reelFromData } from '../../src/format.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -72,6 +74,9 @@ function whenSeen(fn) {
  */
 export const WATCHED_MS = 60000;
 
+/** What a reel's page says to a member who asked for their logo in it and has not chosen one yet (cannotOf in service/ending.mjs). */
+export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your ending in your account, and your next reel ends with it.';
+
 /**
  * What the page says when Stop did not work, in the wait's words while it is shown: each no longer than what the wait says
  * while it writes, so the line kept free under them for Stop stays free (.reel-stop in site.css).
@@ -82,6 +87,22 @@ export const WATCHED_MS = 60000;
  * ready" over How does a plane stay up?, having asked how planes land in fog (flow round, 16 Dec 2026).
  */
 export const INSTEAD_LINK = 'Watch this one instead';
+
+/**
+ * The questions the end of a reel somebody was sent offers to tap, one for each of the service's places (`next`, nextQuestions in
+ * service/next.mjs): the first of each this device has had no reel of (`tried`), and never the same one twice. [{ on, question }].
+ */
+export function nextOf(next, tried = []) {
+  const picked = [];
+  for (const place of Array.isArray(next) ? next : []) {
+    const question = (Array.isArray(place?.questions) ? place.questions : []).find((one) => typeof one === 'string' && !tried.includes(one) && !picked.some((had) => had.question === one));
+    if (question) picked.push({ on: place.on === 'same' ? 'same' : 'other', question });
+  }
+  return picked;
+}
+
+/** What the end of a reel somebody was sent says over its questions to tap, and its way to the box under them. */
+export const NEXT_SAYS = { title: 'Your turn.', own: 'Ask my own' };
 
 /**
  * Whether the end of a reel may leave Send it to the one under the reel (`box`, where it is on a screen `width` by `height`):
@@ -193,6 +214,7 @@ export function startWatching() {
       e.preventDefault();
       player.leaveFull().then(() => notes.focus());
     });
+    startNext();
   }
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
   startSendIt(holder, { leaveFull: () => player.leaveFull() });
@@ -257,6 +279,8 @@ export function startWatching() {
     spoken = code;
     for (const words of [heading, name, document.getElementById('sheet-title'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
+  let said = '';   // what it was asked, for the panel beside it while there is nothing to play
+  try { said = saidFor(sessionStorage, mine, id); } catch { /* a browser that keeps nothing: the panel says what the reel will do */ }
   const keys = root.querySelectorAll('.reel-keys button, .reel-full');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
   // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines. The page comes
   // so from the service (playerHtml), for a reel being made; a reel the page says is made looks ready to play from the first,
@@ -265,6 +289,7 @@ export function startWatching() {
     big.hidden = true;
     root.classList.toggle('is-waiting', !on);
     for (const key of keys) key.disabled = !on;
+    if (maker) waitSide(said, !on);
   };
   const ready = holder.dataset.state === 'ready';
   if (!ready) playable(false);
@@ -308,6 +333,85 @@ export function startWatching() {
     say(stopSays);
   });
 
+  // Gives the visitor a reel of their own from the one kept ready for `question`, as a thing to try does, and its page plays it
+  // as it comes. Kept ready, it costs nothing, and is given while new ones are limited; no longer kept, it is made from their
+  // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
+  async function givenReady(question) {
+    // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
+    const door = startDoor();
+    const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ notes: [question] }) }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true });
+    if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
+    rememberMine(mine, answer);
+    keepLast(answer);
+    try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
+    return answer;
+  }
+
+  // At the end of a reel somebody was sent, two questions to tap, each with its reel ready: one on the same subject, one not
+  // (service/next.mjs). Ending on "The end." and Make your own now, none of ten made-up friends watched another, having nothing
+  // they wanted to make; with two to tap 6 and then 7 of them did (23 Dec 2026). They are asked for once it plays, so a link
+  // opens as fast as it did, and put in while the end is out of sight, so nothing on it moves under a finger. With none to
+  // offer, or none that could be asked for, it ends as it did
+  function startNext() {
+    const end = holder.querySelector('.reel-end'), list = document.getElementById('watch-next'), free = document.getElementById('watch-next-says');
+    const own = end?.querySelector('[data-own]');
+    if (!list || !free || !own || end.querySelector('.reel-by')) return;   // nor under its maker's own name or logo (reelBy, service/site.mjs): that end is theirs
+    const freeSaid = free.textContent;
+    let asking = false, offers = null, going = null;
+    const starting = (button, on) => { for (const [i, words] of [...button.children].entries()) words.classList.toggle('on', i === (on ? 1 : 0)); };
+    // why one could not be had may take a line more, and the end then reaches further over what is under the picture
+    const sayFree = (words) => { free.textContent = words; player.markEndOver(); };
+    const put = () => {
+      if (!offers || !end.hidden) return;
+      root.removeEventListener('reelplay', ask);
+      if (!offers.length) return;
+      list.replaceChildren(...offers.map(({ on, question }) => {
+        const button = Object.assign(document.createElement('button'), { className: 'btn btn-paper btn-two', type: 'button' });
+        button.append(Object.assign(document.createElement('span'), { className: 'on', textContent: question }), Object.assign(document.createElement('span'), { textContent: PRESSED.button }));
+        button.addEventListener('click', () => press(button, on, question));
+        const item = document.createElement('li');
+        item.append(button);
+        return item;
+      }));
+      end.querySelector('p').textContent = NEXT_SAYS.title;
+      own.textContent = NEXT_SAYS.own;
+      list.hidden = free.hidden = false;
+    };
+    const press = async (button, on, question) => {
+      if (going) return;
+      going = button;
+      starting(button, true);
+      sayFree(freeSaid);
+      count('make_step', { step: 'next_pressed', how: on });
+      try {
+        const answer = await givenReady(question);
+        rememberTried(mine, [question], [...triedHere(mine), question]);
+        location.assign(answer.watch);
+      } catch (err) {
+        going = null;
+        starting(button, false);
+        // no longer ready, and their free ones used up, or the day's: to the ones that are ready, on the home page, with why
+        if (err.answer?.full) location.assign(readyHref(err.answer));
+        else sayFree(err instanceof TypeError ? unreached(navigator.onLine) : err.message);
+        if (err.answer?.signup) startDoor()?.signUp(err.message, { from: button });
+      }
+    };
+    async function ask() {
+      if (offers) queueMicrotask(put);   // once the player has put the end away
+      if (asking || offers) return;
+      asking = true;
+      try {
+        const res = await fetch(`/r/${id}/next.json`, { cache: 'no-store', headers: placeHeaders() });
+        if (res.ok) offers = nextOf((await res.json()).next, triedHere(mine));
+      } catch { /* not reached: asked for again the next time it plays */ }
+      asking = false;
+      put();
+    }
+    root.addEventListener('reelplay', ask);
+    // come back to with Back, each is a question again
+    addEventListener('pageshow', (e) => { if (e.persisted && going) { starting(going, false); going = null; } });
+  }
+
   // Watch one that is ready, once no reel could be made for anyone (no credit left): it named nothing and went back to the
   // home page, where the things to try had nothing to do with what was asked, and a second press was needed there (flow
   // round, 16 Dec 2026, Tia). Now it names the reel kept ready nearest to what was asked (`instead`, from the service), and
@@ -323,13 +427,7 @@ export function startWatching() {
       going = true;
       count('make_step', { step: 'instead_pressed' });
       try {
-        // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
-        const door = startDoor();
-        const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ notes: [question] }) }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true });
-        if (!res.ok || !answer.watch) throw new Error(answer.error || 'none');
-        rememberMine(mine, answer);
-        try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
-        location.assign(answer.watch);
+        location.assign((await givenReady(question)).watch);
       } catch {
         location.assign(PAUSED_HREF);
       }
@@ -448,7 +546,17 @@ export function startWatching() {
   // each is a new reel, so it carries a robot check where the front door is on (door.js): the box's, shown under it
   const door = startDoor(), check = remakes.length ? door?.check(document.getElementById('mynotes-check')) ?? null : null;
   // signed in after they asked for it: what was said is done with, for the next press
-  addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn && Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = ''; });
+  // (and where one of these was pressed, theirs is made now: takeWanted, notes.js)
+  const wantedAs = (button) => `${id} ${button.dataset.remake}`;
+  let joining = false;
+  addEventListener('pixelreel-account', (e) => {
+    if (!e.detail?.signedIn) return;
+    if (Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = '';
+    const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one)));
+    if (!button) return;
+    joining = true;
+    button.click();
+  });
   for (const button of remakes) {
     for (const near of ['pointerenter', 'focus']) button.addEventListener(near, () => check?.warm());
     button.addEventListener('click', async () => {
@@ -457,17 +565,24 @@ export function startWatching() {
       count('make_step', { step: 'make_pressed', from: 'again', how: button.dataset.remake });
       try {
         const { res, answer } = await throughDoor((headers) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: JSON.stringify({ again: id, how: button.dataset.remake }) }), { check });
-        if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, signUp: answer.signup === true });
+        if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, account: answer.account === true, signUp: answer.signup === true });
         rememberMine(mine, answer);
+        keepLast(answer);
         try { noteUrgent(sessionStorage, answer.id, urgent); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
+        if (joining) sayJoined(answer.id);
         try { askToPlay(sessionStorage, answer.id); } catch { /* it waits for Play */ }   // pressed to see it: it plays as it comes
         location.assign(answer.watch);
       } catch (err) {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
         else remakeSays.textContent = err instanceof TypeError ? unreached(navigator.onLine) : err.message;
-        if (err.signUp) door?.signUp(err.message, { from: button });
+        if (err.account) sayPlans(remakeSays);
+        joining = false;
+        if (err.signUp && door) {
+          keepWanted(deviceStorage(), wantedAs(button));
+          door.signUp(err.message, { from: button });
+        }
         for (const each of remakes) each.disabled = false;
         // off while it asked, it had let go of the keyboard: back on it, unless the account panel has it (access hunt F2, 18 Dec 2026)
         if (!err.signUp && (!document.activeElement || document.activeElement === document.body)) button.focus({ preventScroll: true });
@@ -523,6 +638,29 @@ export function startWatching() {
     say(words);
   };
 
+  // Whoever made a reel may change a line of it while somebody watches it (line.js). They hear it out as it began, every line of
+  // it, and as it ends the page asks for it once more, so that Play again has the new line. Whoever made it has it already.
+  let changes = 0;
+  root.addEventListener('reelend', async () => {
+    try {
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
+      changes = play.changed ?? 0;
+      player.takeScenes(reelFromData(play.reel).scenes, local(play.clips));
+      root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
+    } catch { /* no internet for now: it plays again as it was */ }
+  });
+  // A line with no recording to play (narrator.js): the reel is asked for again, as what it says may have changed since this page
+  // looked, or a recording come. How it went is told to the service (tellUnheard).
+  root.addEventListener('reelmissing', async ({ detail }) => {
+    if (detail.how !== 'asked') { tellUnheard(id, detail); return; }
+    try {
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
+    } catch { /* the narrator looks again for what it had */ }
+  });
+  root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
+
   async function look() {
     let play;
     try {
@@ -537,7 +675,11 @@ export function startWatching() {
     called(play.title);
     leadBack(play.follows);
     sayChecked(play.checked);
-    if (maker && play.cannot === 'logo') document.getElementById('watch-logo')?.removeAttribute('hidden');
+    if (maker && play.cannot) {
+      const line = document.getElementById('watch-logo');
+      if (play.cannot === 'addlogo') line.textContent = ADD_LOGO;
+      line.hidden = false;
+    }
     speaks(play.language ?? play.reel?.language);
     // if whoever is watching made this reel, their list of reels learns its name; one that came to nothing comes off it
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
@@ -557,16 +699,18 @@ export function startWatching() {
     }
     if (play.state === 'ready') {
       waiting = false;
+      changes = play.changed ?? 0;
       openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
       if (started) {
-        player.takeClips(local(play.clips), false);   // the last of Peter's lines, for a reel already playing
-        player.takePictures(play.reel);
+        player.takeReel(play.reel, local(play.clips), false);   // the last of Peter's lines, for a reel already playing, and what has been put right in it
       } else begin(play, false);
       for (const send of sends) send.hidden = false;
       // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has
       // heard Peter's last line): the room kept for anything that is not, goes
       for (const coming of document.querySelectorAll('.watch-foot [data-coming]:not(#watch-keep)')) { coming.hidden = true; delete coming.dataset.coming; }
       document.getElementById('watch-kept').hidden = false;
+      // and whoever made it can change a line of it, once every line of it is read
+      if (own) startLines({ player, id, key: own.key, raw: play.reel, local });
       if (holder.dataset.here === 'on') {
         notes?.ready();
         const again = document.getElementById('watch-again');   // for whoever made it (site.css), in the room it kept
@@ -597,8 +741,7 @@ export function startWatching() {
     for (const send of sends) send.hidden = soon;
     if (started) {
       if (play.state === 'recording' && play.clips) {
-        player.takeClips(local(play.clips), true, play.guesses);
-        player.takePictures(play.reel);   // and any picture put right since it was opened
+        player.takeReel(play.reel, local(play.clips), true, play.guesses);   // the lines read since, and any words or picture put right
       }
     } else if (play.state === 'recording' && play.playable && readable(play.reel) && play.clips) {
       started = true;

@@ -1,8 +1,31 @@
 // Runs before the page is drawn, so that nothing jumps once it is. It puts back the comfort
 // settings chosen last time (see comfort.js), says whether this device has reels of its own,
-// shows the place reels were made for last (place.js), and keeps the bar across the top on one row.
+// and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
+  // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
+  // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
+  // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
+  // service that has not got them yet. As it was, the new page ran an old script, and its Sign in button did nothing when pressed
+  // (23 Dec 2026). Once for each version, and never where that cannot be remembered, so none goes round and round.
+  const loadAnew = () => {
+    if (navigator.onLine === false) return;   // there is no newer one to be had
+    try {
+      const code = root.dataset.code ?? 'none';
+      if (sessionStorage.getItem('pixelreel-anew') === code) return;
+      sessionStorage.setItem('pixelreel-anew', code);
+      location.reload();
+    } catch {
+      // nowhere to remember it
+    }
+  };
+  if (!root.dataset.code || globalThis.pixelreelGone) loadAnew();
+  // a script that did not come, or one it imports, says so here and nowhere else; so does one the page fetches as it opens
+  addEventListener('error', ({ target }) => {
+    if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) loadAnew();
+  }, true);
+  addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) loadAnew(); });
+  let left = null;   // how many new reels the account signed in here had left, as last seen (below)
   try {
     const saved = JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}');
     for (const key of ['font', 'size', 'space', 'paper', 'motion', 'pace', 'words', 'ruler', 'aloud']) {
@@ -66,6 +89,8 @@
     if (kept.length) root.dataset.mine = 'yes';
     // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
     if (kept.length >= 7) root.dataset.many = 'yes';
+    // and whether any was made here, the newest of which is beside the home page's box for somebody signed in (startNewest, mine.js)
+    if (root.dataset.door && kept.some((reel) => reel.key)) root.dataset.newest = 'yes';
     // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,
     // or in the address the page was opened at, which its script keeps (takeKey, mine.js). From
     // the first moment, its page's box asks them more about it, with Make a simpler one and Make
@@ -90,6 +115,35 @@
   } catch {
     // nothing asked
   }
+  // And whether this device was signed in last, where the front door is on (ACCOUNT_SEEN, door.js, which asks the service as it
+  // wakes): the bar says Sign in, or shows a person with a tick, from the first moment, and the bar is fitted to it.
+  if (root.dataset.door) {
+    try { root.dataset.account = localStorage.getItem('pixelreel-account') === 'in' ? 'in' : 'out'; } catch { root.dataset.account = 'out'; }
+    // and how many new reels they had left (REELS_LEFT, door.js, which asks again as it wakes), put on the page as it is read: with
+    // none, until more come, the home page says when that is in the place of its box
+    // (never as they come back from paying, when what was kept is from before: their plan and count wait for the service, till.js; and
+    // how that went, `yes` where it is paid, is the first thing the home page says)
+    const paying = /^#paid=([a-z]+)/.exec(globalThis.location?.hash ?? '')?.[1];
+    if (paying) root.dataset.paying = paying;
+    try {
+      const kept = JSON.parse(localStorage.getItem('pixelreel-left') || 'null');
+      if (!root.dataset.paying && root.dataset.account === 'in' && kept?.until > Date.now()) left = kept;
+      if (left?.none) root.dataset.left = 'none';
+      if (left?.paid) root.dataset.paid = 'yes';
+      if (left?.more) root.dataset.more = 'yes';   // there is more to buy, and they pay for nothing (markLeft, door.js)
+      // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
+      if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
+    } catch {
+      // nothing kept: door.js says
+    }
+    // This page's reel was made straight after signing in, a moment ago (JOINED, door.js): said over it, this once
+    try {
+      const joined = sessionStorage.getItem('pixelreel-joined');
+      if (joined && globalThis.location?.pathname === `/r/${joined}`) { root.dataset.joined = 'yes'; sessionStorage.removeItem('pixelreel-joined'); }
+    } catch {
+      // nothing kept: not said
+    }
+  }
   // Whether the browser has a voice, for what reads the page aloud (aloud.js): said here, before
   // the page is drawn, so that "Read this page to me" is there from the start, rather than
   // appearing once the scripts have run and pushing everything under it down. Without the
@@ -109,7 +163,7 @@
   // The bar across the top. Bigger letters and wider typefaces need more room than a fixed
   // rule can know, so this measures: it lets go of one thing at a time (site.css says what
   // goes at each step, under "the bar across the top") until what is left sits on one row.
-  const STEPS = 9;
+  const STEPS = 7;
   const fit = () => {
     const bar = document.querySelector('.top-in');
     if (!bar) return;
@@ -130,14 +184,9 @@
   const read = new MutationObserver(() => {
     if (!document.getElementById('main')) return;
     read.disconnect();
-    // where reels are made for, as the bar's button showed it last (place.js shows it again, guessed afresh or as chosen): so
-    // the bar is fitted to it from the first moment, rather than to a bare picture that grows its name once the scripts run
-    try {
-      const shown = localStorage.getItem('pixelreel-place-shown');
-      const name = document.querySelector('.top-place-name');
-      if (name && shown && shown.length <= 16) name.textContent = shown;
-    } catch {
-      // never shown here: place.js names it
+    // what is left, in its places on the page, as showLeft (door.js) puts it there
+    for (const [name, words] of Object.entries(left?.says ?? {})) {
+      if (typeof words === 'string' && /^[a-z-]{1,16}$/.test(name)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     }
     fit();
   });
@@ -150,24 +199,28 @@
   // words take two lines; in rem, as the letters chosen grow it (a rule of the stylesheet's own measures in the browser's
   // rem, whatever is chosen). With the usual letters at 1366 x 650 it all fits one part under another, the box beside it,
   // which is kept: a fresh marker put the box beside the reel before a bigger picture with it under (Dev, who asks more).
+  // Just over this height it fits by giving up a little of the room round its words and buttons (--snug, site.css).
   // A page opened while its reel is made needs up to 5rem more (WAIT_REM): the wait's words and the making's steps under
   // them, and its words' room kept as the reel begins, so nothing moves. With the usual letters at 1366 x 650 its steps
   // were 26 pixels under the foot, and Back, Pause and Next 2 as it played, the frame under them cut (flow round 1216c,
   // Priti). Measured at all 27 settings at 1366 x 650, 0.2 to 4.9rem more than the room a page opened once made is given.
-  const SHORT_REM = 40, WAIT_REM = 5;
+  // A name of two lines even in a small laptop's smaller letters (namedLong in service/site.mjs) needs a line more (NAME_REM).
+  // Whoever made the reel has Change the words under its words too (--row, site.css), which the room round them can give with the
+  // usual letters, or OpenDyslexic, but not where the lines are further apart as well (ROW_REM).
+  const SHORT_REM = 40, WAIT_REM = 5, NAME_REM = 1.65, ROW_REM = 0.9;
   const short = () => {
     const rem = parseFloat(globalThis.getComputedStyle?.(root).fontSize) || 16;
-    const room = SHORT_REM + (root.dataset.opened === 'making' ? WAIT_REM : 0) + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);
+    const room = SHORT_REM + (root.dataset.opened === 'making' ? WAIT_REM : 0) + (root.dataset.named === 'long' ? NAME_REM : 0) + (root.dataset.made && root.dataset.space > 1 ? ROW_REM : 0) + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);
     if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && innerHeight < room * rem) root.dataset.short = '';
     else delete root.dataset.short;
   };
   short();
-  // Then whenever the room or the letters change, or the space between them, or the place reels are made for (its name is
-  // on a button in the bar): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
+  // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has
+  // reels here, could buy more or pays, or Make a reel joins it: menu.js): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
-  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-place'] });
+  new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,

@@ -1,5 +1,6 @@
 // Getting things out of the page and into someone's hands: copying words, and passing a
 // reel on. Nothing here touches the page until it is asked to, so Node can test it.
+import { calm } from './calm.js';
 import { count, reelName } from './count.js';
 
 /** Puts `text` on the clipboard. Resolves to whether it worked. */
@@ -80,7 +81,8 @@ export const phoneShare = () => (navigator.share && matchMedia('(pointer: coarse
  * Wakes every <button data-send="A reel's name" data-says="#where-to-say-so">: pressed, it
  * passes on the page it is on, or the page at data-path, with the words in data-words if it
  * has any, and says how that went. One with data-copy-link (Copy link, under an example) always
- * copies the link, as it says, where the others hand it to a phone's own way of sending. Send it,
+ * copies the link, as it says, where the others hand it to a phone's own way of sending. What it says is brought into sight where
+ * it is under the bottom of the window: Send looked dead on a laptop (24 Dec 2026). Send it,
  * on a made reel's page, is sendit.js's (data-send-it).
  */
 export function startSending() {
@@ -94,7 +96,9 @@ export function startSending() {
       const path = button.dataset.path ?? location.pathname, url = location.origin + path;
       const how = await sendReel(button.dataset.send, url, { share: share(), words: button.dataset.words ?? null });
       countSent(how, path);
-      sayInRow(says, sentWords(how, url));
+      const words = sentWords(how, url);
+      sayInRow(says, words);
+      if (words) says.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
     });
   }
 }

@@ -96,6 +96,9 @@ export function limitSet(env, name, usual, log = () => {}) {
  */
 export const KEPT_PER_HOUR = 600;
 
+/** How many lines with no recording to play one visitor's pages may tell the log of in an hour (POST /r/<id>/unheard): more than a page with a real fault says, and too few to fill the log. */
+export const UNHEARD_PER_HOUR = 30;
+
 /**
  * How many reels Make it right here writes in a day for everyone together, unless PIXELREEL_TRIES_PER_DAY says: 30, which is
  * all that holds what they cost. Where the front door is on with a safety stop (`stop`, in pence; null for none), that holds
@@ -245,10 +248,18 @@ export class EachDay {
   }
 
   take(caller) {
-    const at = this.now(), key = isIP(String(caller ?? '')) ? connectionOf(caller) : String(caller ?? '');
-    if (this.counter.since(dayStart(at) - 1, key) >= allowed(this.perDay, this.counter)) return false;
-    this.counter.add(key, at);
+    if (!this.room(caller)) return false;
+    this.counter.add(this.#key(caller), this.now());
     return true;
+  }
+
+  /** Whether take(caller) would be true, counting nothing. */
+  room(caller) {
+    return this.counter.since(dayStart(this.now()) - 1, this.#key(caller)) < allowed(this.perDay, this.counter);
+  }
+
+  #key(caller) {
+    return isIP(String(caller ?? '')) ? connectionOf(caller) : String(caller ?? '');
   }
 }
 

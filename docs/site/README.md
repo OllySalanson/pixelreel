@@ -25,7 +25,7 @@ People who find reading hard work. Every choice follows from that:
 - **Paper.** Dark ink on cream rather than black on white, which dazzles some readers.
   Words never sit on a pattern or a picture: even the stars keep clear of them.
 - **Buttons.** Every main thing to do is a big button that says what it does.
-- **Make it comfy.** A panel on every page, opened by Easier reading at the foot (and in the menu), changes the letters (Lexend, Atkinson
+- **Make it comfy.** A panel on every page, opened by Easier reading at the foot (and by the box on the home page, and in the account's menu), changes the letters (Lexend, Atkinson
   Hyperlegible Next or OpenDyslexic), their size and spacing, the colour of the paper (cream,
   five tints or dark),
   whether pictures move, how fast a reel is read, whether every word he says is written
@@ -82,12 +82,13 @@ narrator ([Who reads](#who-reads)).
 | `site/pages/*.html`, `*.md` | A page each. The comment at the top holds its `title` and `description`. Plain pages are Markdown. `reel.html` is the page every shared reel is watched on (`/r/<id>`), and `watch.html` the page each of the site's own reels has to be sent by (`/watch/<name>`: the examples in `EXAMPLES`, in `service/site.mjs`, which also writes their posters). |
 | `site/css/site.css` | The whole look. |
 | `site/js/` | `main.js` wakes the page up; `player.js` is the player; `theatre.js` plays a reel over the page; `shots.js` draws reel pictures as illustrations; `scenery.js` and `landscape.js` draw the scenes behind the bands of sky and night (a morning on every paper but Dark); `comfort.js` is Make it comfy; `boot.js` runs before the page is drawn, to put its settings back, to say whether this device has reels of its own (for the home page's greeting), and to keep the bar across the top on one row; `signal.js` is the test card on a page that is not there; `maker.js` writes what to say to Claude; `watch.js` is the page a shared reel is watched on; `send.js` copies words and passes a reel on; `count.js` counts visits with Google Analytics, where the service says to; `ruler.js` is the reading ruler; `pace.js` is the clock that lets Peter read slower or quicker; `sprites.js` is the site's own pixel art. |
-| `site/js/menu.js` | The menu a Menu button opens, where the bar across the top has no room for its links (`boot.js` decides): the same links as big rows, with Make it comfy and the way to add Pixel Reel to Claude. A link added to the bar goes in the menu too (a test says so). |
+| `site/js/menu.js` | The bar across the top: the one menu, under the little person of somebody signed in, and Make a reel, which joins the bar once nothing on the screen says so. Four things at most are in the bar, each a way to make, watch, send or buy; anything else goes in that menu or at the foot (`test/bar.test.js`). `boot.js` keeps it on one row. |
 | `site/js/aloud.js` | Press words to hear them: works out what a press reads (never a button, a link or a player), and says it with the browser's own voice a sentence at a time, at the pace chosen. It takes its turn with the players, so only one thing talks. |
 | `site/js/bank.js`, `service/shelf.mjs` | The picture bank's page (`/bank`): every picture drawn so far, searched, each group's pictures fetched as the page comes near it ([bank.md](../bank.md#on-the-website)). |
 | `site/js/qr.js` | Makes a QR code from an address, with nothing loaded from anywhere else. The service draws it into a page where the page says `{{scan}}`: the code that opens the page about the phone. |
 | `site/js/app.js`, `site/js/sw.js` | Pixel Reel as an app on a phone: [below](#on-a-phones-home-screen). |
 | `site/js/sheet.js` | The whole reel on one page, under the player on a reel's page: every scene's finished picture with its few words, to glance over and to print. The print rules at the foot of `site.css` leave nothing else on the paper. |
+| `site/js/line.js`, `src/line.js` | Changing a line of a reel, for whoever made it: the words pressed under the picture or on a scene under the reel, the box they are typed over in, and what the scene shows following the new words as they are typed. What the service does with a line is in [service.md](../service.md#a-line-changed). |
 | `site/js/follow.js` | Following the words: splits a line into its sentences and works out which is being said, for the player to mark where every word is written. |
 | `site/fonts/`, `site/art/` | The fonts (with their licences), and the icons, logos and share picture. |
 | `service/site.mjs` | Puts a page together: the layout, the page, and the `{{names}}` in them. |
@@ -122,8 +123,10 @@ nothing: an address that is not near one of the site's own gets the usual "Nothi
 and anything else under `/r/` gets "No reel here", which says the link may not be right.
 
 Search engines are asked to keep out (`noindex`, and `/robots.txt`) until it is chosen to
-have the website listed. Pixel Reel is open to everyone; `PIXELREEL_LISTED=1` lets them list it. Reels are never
-listed: every `/r/` answer says `noindex`. The robots that draw a link's picture where somebody
+have the website listed. `PIXELREEL_LISTED=1` lets them list it, and is on at pixelreel.pro (24 Dec 2026). Reels are never
+listed: every `/r/` answer says `noindex`, which a search engine obeys only on a page it may read, so `/robots.txt` lets
+the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from them. The pages about somebody's own account
+(`UNLISTED_PAGES`) and an address with nothing there say `noindex` too. The robots that draw a link's picture where somebody
 posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
 by name, listed or not, as X shows a bare address for a page its robot may not read.
 
@@ -142,16 +145,16 @@ any other app (an installable web app). Three things make it one:
   own recordings that has been played. With a connection everything still comes from the
   service, as fresh as ever, so a change to the site shows on the next visit: a kept copy
   is only for when there is no connection, when the service is in trouble, or when it has
-  not answered in four seconds. Scripts and styles are the exception to the four seconds:
-  their addresses carry no version, so a kept one may be from any earlier release, and a
-  page given some old and some new stops working. They are waited for however slow the
-  line, and come from the kept copies only with no connection, or for a page that was
-  itself shown from its kept copy, so a page always runs one version of the site. For the
-  same reason the service has a browser check every page, script and styles with it each
-  time (`no-cache`, answered "you have it" while unchanged; `service/static.mjs`), and the
-  worker asks for them past the browser's own copy: kept for an hour, a visitor back within
-  the hour of a deploy got the new page with the old scripts, and the new Your country key
-  did nothing when pressed (16 Dec 2026). A page
+  not answered in four seconds. Scripts and styles
+  have their version in their address, `/v/<version>/site/js/main.js` (`codeVersion` in `service/static.mjs`, one for all of them
+  together), so they are kept for good, a kept one is the very one a page asks for, and no page is ever given another
+  version's. Named the same from one version to the next, they failed twice: the new page ran an old script from the
+  browser's own copy, and the new Your country key did nothing when pressed (16 Dec 2026); and it ran the kept one, given
+  where the new could not be fetched that moment, and the new Sign in button did nothing (23 Dec 2026). The worker keeps the last
+  three versions, and any that a kept reel runs. The first script of a page, `boot.js`, loads the page anew, once, where the page is
+  from before pages said their version, where its version is gone, or where its scripts or styles did not come. So name a script
+  or styles in a page by its plain address, as ever (`ofVersion` puts the version in), and in a script by where it stands beside
+  it (`./door.js`), never from the root. A page
   never kept is answered with `/offline`. It never
   keeps what the service says not to (`no-store`, as a made reel's page is), and leaves
   `/mcp`, `/try` and video alone. Change how it keeps things, and change the number at the
@@ -251,11 +254,11 @@ scenes (the morning's clouds and sun, the night's stars), where the page is wide
 screen, and where a part held to a size (`contain: size`, as the box beside a player is held to
 the player's height) runs its words out past its foot. On a reel's page, fill the box with
 2,000 letters first, or the box beside it is never full. It opens each panel that lies
-over the page (the menu, Make it comfy, a reel over the page) and checks those the same way. Fix a layout it complains about by letting it reflow (a `flex-basis` or a column
+over the page (Make it comfy, Your country, a reel over the page), and the account's menu under the bar, and checks those the same way. Fix a layout it complains about by letting it reflow (a `flex-basis` or a column
 width in `ch`, which grows with the letters), not by a rule for one size of screen.
 
 It only looks. [`scripts/site-press.js`](../../scripts/site-press.js) presses: run the same
-way on any page, it works whatever that page has (the menu, Make it comfy through its key
+way on any page, it works whatever that page has (Make a reel coming and going in the bar, the account's menu by mouse and by keyboard, Make it comfy through its key
 at the foot, Your country, pressing words to hear them, "Read this page to me", a reel over the page, the big
 Play button) and says what did not do what it should. It makes no sound, and puts back what it changed. Run it after changing
 any of the site's scripts, since no test runs a page.
@@ -8675,3 +8678,116 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   for a website, which few visitors have, and saving came last. Now it is Send it, Save to Your
   reels, Put it on my website, in the same order on a computer, on a phone and by the keyboard. What
   Save says keeps its place: beside the buttons on a computer, under them all on a phone.
+
+### Version 418
+
+- **While a reel is made, the panel beside it says what was asked.** It held only Ask more about it,
+  with nothing yet to ask about, over an empty cream card. Now it says You asked, the whole question,
+  and what the reel will do: it plays here when it is ready, it can be sent to anybody, and it stays
+  in Your reels. The box takes its place as the reel starts to play, and nothing moves.
+- **On a phone it stands straight under the player.** The room kept there for Send it was empty until
+  the reel played, and the box was off the screen.
+
+| A reel being made, on a laptop and on a phone: before, then now. |
+| --- |
+| ![Four pictures of a reel's page while the reel is made. A laptop before: beside the player, Ask more about it with an empty box, and nothing under it. Now: You asked, Why does the sky look blue in the daytime?, then a star with It plays here when it is ready, a letter with Then send it to anybody, and a book with It stays in Your reels. A phone before: empty sky under the player. Now: the same card straight under it.](log/v418-you-asked.jpg) |
+
+### Version 419
+
+- **Under a reel somebody made, on a phone, Send it is the big button and the other two are small, side
+  by side.** Save to Your reels and Put it on my website each took a row as big as Send it, which put
+  the box that makes another reel off the screen. With the biggest letters they go one under the
+  other, as before.
+- **The line that says what a reel is is gone from over a reel, for whoever made it.** They have seen
+  it on the way. Whoever was sent the reel still has it. On a laptop at 1280 x 720 the three buttons
+  now stand whole on the first screen.
+
+| Under a reel somebody made, on a phone: before, then now. |
+| --- |
+| ![Two phone pictures of a made reel's page. Before: under the player, Send it, Save to Your reels and Put it on my website, three buttons each a row wide, down to the foot of the screen. Now: Send it a row wide, the other two side by side under it, and the box that makes another coming in under them.](log/v419-small-buttons.jpg) |
+
+### Version 420
+
+- **Whoever made a reel can change a line of it.** They press the words under the picture, type the right ones and press Change
+  it, and hear that one line again in the same voice. Everything else stays as it was, and the link they sent plays the new line.
+  Nobody else's page has any of this: their device has the reel's key ([service.md](../service.md#a-line-changed)).
+- **The word pressed is the word picked out**, to be typed straight over: under the picture, in the box, and on the scenes under
+  the reel, whose words are pressed too. A second tap on it puts the caret where the finger is. The picture says the new word as it is typed,
+  so what everybody will see is seen before anything is sent. A line written anew has no one word to follow, so once it is sent the words
+  under the picture are written to go with it, and are never the old line's.
+- **Three ways were built and tried on made-up people who had never seen one**, as somebody whose reel says Monday for Tuesday. The words
+  under the picture: 3 of 3 pressed Change the words first. The line as a row of words, each its own key: as many found it, and it took
+  a press more. Every line in a box of its own under the reel: all three pressed the words under the picture anyway, took 15 wrong turns
+  between them, and one never got there. So it is the first, with the best of the second: a tap picks up one whole word.
+- **It says the link has it.** None of the nine could be sure that the link they had sent said Tuesday, and two sent it again to be safe.
+  Now the page says "Done. Your link has it. Nothing to send again.", the one of four ways of saying it that left nobody
+  wondering in twelve goes (each of the others left five), and Undo is beside it: "Put it back" was asked "Put what back?".
+- **The line meant.** By the time a thumb is there the next line has often begun, so in its first moments Change the words opens the one just gone,
+  unless they went to it by a press. Two keys for the line before and the line after were built, and nobody pressed them: they pressed
+  Back. So they are gone.
+- **A phone's keyboard** covers the foot of the page, and the page moves just enough to keep the box and its keys over it, as the box a question
+  is typed in does. On paper, the scenes' words print as they did.
+- **While a line is typed the picture holds still**, and so do the strip under it and the player's keys: a stray thumb played the reel on behind
+  the box. Words typed and not sent are never thrown away for another line: a press on one goes back to them. Send it and Save to Your
+  reels go until it is done: one of 31 who tried it typed Tuesday and pressed Save to Your reels, and their staff would still have heard Monday.
+
+| A reel's page for whoever made it, on a phone: before, then now, then with a word pressed, then once it is changed. |
+| --- |
+| ![Four phone pictures of the same moment of a reel for a cafe's new staff, a fridge and a calendar in a kitchen. Before: under the picture, Clean fridge two every Monday, and the player's keys. Now: the same words with a dotted line under them, and a pencil with Change the words. With Monday pressed: the whole line in a white box, Monday picked out in blue, and two keys, Change it and Leave it. Changed: the calendar and the words say Tuesday, and under them Undo, and Done. Your link has it. Nothing to send again.](log/v420-change-a-line.jpg) |
+
+### Version 421
+
+- **The account's page begins with the plan, and the way to more.** With paying switched on, the only way to it was a small white key, See the
+  plans, in the first of four cards, with no price by it: somebody signed in for the first time looked for it and could not find it. Now the
+  first thing under Your account is a band of night: how many reels are left, when more come, what more costs,
+  and one gold key, Get more reels. It is the only gold key in the page itself.
+- **Nobody who pays is sold to.** The same band says what they have, when the next reels come and for how much, with Card and receipts,
+  Change plan and Stop paying beside each other.
+- **With paying switched off there is no price and no such key**, only how many are left and when more come. The price is never written in the
+  page: it comes with the account, from the plans as they are set, in the money of where they are.
+- **Three cards, not four**, as what is left and Your plan are one thing: side by side on a laptop, and the last fills its row on a tablet.
+
+| The account page of somebody with 2 free reels left: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Your account, 2 reels left this month, 3 more on 1 January, and four cards, the first Your plan with a small white key, See the plans. Now: a dark band first, with 2 free reels left this month, 3 more on 1 January, Get 10 a month for £1 (the plans of a made-up shop), Stop any time, in one press, a gold key, Get more reels, and a heap of six smiling Reelies; then three cards, Emails, Your reels and Signed in.](log/v421-account-page.jpg) |
+
+### Version 422
+
+- **The bar holds four things at most, each a way to make, watch, send or buy.** It held seven: How it works, Examples, Questions, Your reels,
+  Make a pixel reel now, the country, and a person. None of them was the way to more reels, and on a phone all of them but three were behind
+  Menu, beside a second button for the account.
+- **What it holds is by who is looking.** Somebody new has Examples, Prices and Sign in. Somebody signed in has Your reels, and Get more reels,
+  the one gold thing in it. Somebody who pays has Your reels and nothing to buy. A phone has the same, and lets go of one thing at a time where
+  there is no room, each of which is somewhere else too.
+- **Make a reel is never said twice on a screen.** It joins the bar as the box goes off the top, and goes as the box comes back.
+- **One menu, under the little person**: how many reels are left, Your reels, Your plan, How it works and questions, Easier reading, Sign out. There
+  is no Menu button.
+- **How it works and the questions are one page**, with a way straight to the questions at its top. The old addresses still work.
+- **Easier reading is by the box** on the home page, with its words, for somebody who has just met all of them, and first at the foot of every
+  page. **The country** is beside it there, and with the voices, as who reads is somebody near there.
+- **A phone held sideways** scrolls the menu to its last row.
+
+| The bar for somebody signed in, on a laptop and a phone: before, then now with the menu open. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: How it works, Examples, Questions, Your reels, a globe with UK, and a person; on the phone Menu, the globe and the person. Now: Your reels, a gold Get more reels, and the person with a menu open under it: 3 free reels left this month, 3 more on 1 January, then Your reels, Your plan, How it works and questions, Easier reading and Sign out.](log/v422-one-bar.jpg) |
+
+### Version 423
+
+- **Straight after paying, the first thing on the page is that it worked.** "Paid. Thank you." is the page's big words, once, and under them what was
+  taken, how many new reels there are and by which day, what a month costs from then, where to stop, and that a receipt is coming. It was one small
+  line under the box, "Thank you. That is paid.", which four fresh readers took five seconds to find, and none of them could then say what they had
+  bought, until when, or whether more would be taken.
+- **One screen for everybody signed in**: just paid, paying and back another day, and free. The box and what is beside it start and end on one line,
+  and are as wide together as the bar. Two things to try, not four, where they stand one over another.
+- **Make it is gold from the first**, and the line to write in is framed in ink. Gold round the line and white on the key, the key looked switched off.
+- **"10 reels left", in words.** "10 left" in a box of its own looked like a key, and did not say of what.
+- **The newest reel is one card with two keys in it, Watch and Send**, one size. Send it hung under the card, narrower than it, and Play was a small
+  square in its corner. Pressed on a computer, Send copies the link and says so under the keys, and the page moves up just far enough to show it: on
+  a laptop the words were under the bottom of the window, and the key looked dead.
+- **The things to try are their questions alone**, with a tick on the one put in: the arrow up said nothing to anybody. **Read by Imogen** says what the
+  name is.
+- **The round fellow on the hill stands clear of the key in the window's corner**, at the top of the page and at its foot.
+
+| Straight after paying, on a laptop and a phone: before, then now. The plan and its price are made up. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: What shall we make?, a box framed in gold with a white Make it, Thank you, that is paid, small under it, and a reel beside it that starts higher and ends sooner, with Send it hanging under it. Now: Paid. Thank you, then You paid 1 pound, you have 10 new reels to make by 24 January, and what it is a month from then; under it a box with a gold Make it, and level with it the newest reel in one card with Watch and Send.](log/v423-just-paid.jpg) |

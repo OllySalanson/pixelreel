@@ -12,14 +12,14 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
   <canvas class="scene" data-scene="hero" aria-hidden="true"></canvas>
   <div class="wrap hero-in" id="make" data-here="{{here}}" data-mic="{{mic}}">
     <div class="hero-words" data-quiet>
-      <h1 id="hero-title">Ask anything. <span>Watch the answer.</span></h1>
+      <h1 id="hero-title">{{herotitle}}</h1>
       <p class="hero-lead">Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice.</p>
-    </div>
+    </div>{{heropaid}}
     {{mynotes:first}}
     <p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="/claude">Add Pixel Reel to Claude</a></p>
     <!-- the reel to watch first, playing once with no sound, to show what comes back: on a computer beside the box, on a
          phone over it, smaller (site.css); pressed, it plays with its sound over the page -->
-    {{peek:pension-letter}}
+    {{peek:pension-letter}}{{herosignedin}}
     <!-- on paper, where there is nothing to type in: where to make one -->
     <div class="on-paper">
       <h2>Make a pixel reel</h2>
@@ -79,6 +79,6 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
     <ul class="posters">
 {{posters}}
     </ul>
-    <p class="home-all" data-quiet><a href="/how">How it works <span aria-hidden="true">&gt;</span></a></p>
+    <p class="home-all" data-quiet><a href="/how">How it works and questions <span aria-hidden="true">&gt;</span></a></p>
   </div>
 </section>

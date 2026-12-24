@@ -111,7 +111,8 @@ plain data, so a script or an AI agent can write a whole reel of them. A kit hel
 `px.picture(spec, t)`, draws one inside your own `draw` too.
 
 **title**: a big title dropping in over a night sky, with a line typed underneath. The one a reel opens on is drawn over the
-reel's own first place instead, with who and what stands there, so a reel and its link show what it is about.
+reel's own first place instead, with who and what stands there, so a reel and its link show what it is about. They come on
+one after another and the place goes slowly by behind them, so it never looks stuck; it holds still for whoever asks for less motion.
 
 ```js
 picture: { type: 'title', text: 'TEA', sub: 'From the bush to the cup' }
@@ -291,12 +292,16 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   a scene calls them, by their label or their `id` (`samePeople` in `src/pictures.js`): so give one
   person one `id` that says who they are (`son`, not `a`), and two people two. Skin and hair said
   in one scene hold in all of them, and an outline who is a woman in another scene is her there too.
+  And an outline who `wears` something for a job in any scene is a woman or a man all through the reel, with a
+  face, skin and hair of their own: all one colour, a nurse had a blue head and no eyes (24 Dec 2026). They are who
+  the lines call them ("she", "his"), or as often a woman as a man, by their label.
 - `moves`: each `{ "do", ... }`, in the order they happen. `arrive` (`who`) drops a thing in;
   `send` (`what`, `from`, `to`, `again?`) flies something small across, and bounces it back
   off a `block` (`from`, `to`), a barrier that rises between two things; `flow` (`from`, `to`)
   is a steady stream of dots; `wave` (`from`, `to`) a sound wave; `pile` (`on`, `count` 1 to
   10) coins; `meter` (`on`, `to` 0 to 1) a bar that fills; `count` (`on`, `to`, `before?`,
-  `after?`) a number, shown whole; `mark` (`on`, `with`: `tick`, `cross`, `question`,
+  `after?`) a number, shown whole, its thousands marked as its `cue` marks them or with a comma
+  (£12,570, but 1863 for a year); `mark` (`on`, `with`: `tick`, `cross`, `question`,
   `warning`, `lock`, `clock`, `heart` or `star`) a badge; `pulse` (`on`) rings; `say`
   (`who`, `text` of four words at most) a speech bubble; `walk` (`who`, `to` a spot; what has a front faces the way it goes, and a digit, a sign or
   money is never turned round); and
@@ -311,8 +316,10 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   (`who`) takes it away to nothing. `burst` (`on`, `what?`, `again?`): on the ground a flash
   at its top, a fountain thrown up and dark smoke (a volcano), and it stays; in the air a
   firework's ring of sparks, and it is gone (a firework, a balloon), unless `again`. `launch`
-  (`who`): a thing taller than it is wide lifts straight off on its fire and smoke, a wider one
-  takes off forwards like a plane, and either is gone out of the picture. `burn` (`on`)
+  (`who`): a rocket, a missile or a firework lifts straight off on its fire and smoke; anything wider
+  than it is tall takes off forwards like a plane, the way it faces; anything else springs up and
+  away (a duck, a cat), or straight up if it faces neither way (a balloon). Each is then gone out
+  of the picture. `burn` (`on`)
   flames and dark smoke over it; `break` (`who`) a crack down and across it, then four pieces
   tumbling to lie on the ground; `shake` (`who`, `again?`) a moment's shaking with lines
   either side; `crash` (`who`, `to`) runs one into the other with a bang, shakes both and
@@ -335,6 +342,31 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   (or anything else, in the colours of its picture). `orbit` (`who`, `to`): it goes round and
   round the other on a dotted path, behind it and then in front, smaller than what it goes
   round; a moon can go round a planet that itself goes round a sun.
+- Two more leave a thing where it goes, where `send` flies across and is gone. `put` (`what`,
+  `on`): `what` (a thing or a person on the stage by its `id`, which hops over, or any thing by
+  name, which drops in) comes to rest on `on` and goes wherever that goes. Where is worked out
+  from what the two are (`restsOn` in `src/stage.js`): somebody lies in a bed with the covers up
+  and sits in a chair, a hat goes on a head and goggles over a face, what is put in a bin or a
+  bowl shows over the rim, a cloth, a plaster or a stamp lies flat, and anything else stands on
+  top, never wider than what it is on. A `walk` afterwards takes it off again. `join` (`from`,
+  `to`, `what?`): a `cable`, or `leads` (jump leads: two, red and black, each to its own
+  terminal, or under a car's bonnet), a `rope`, a `chain`, a `pipe` or a `hose` runs from one to
+  the other and stays, behind anything between them; what flows between the two then runs along it.
+- A thing may have a `stain` (`wine`, `coffee`, `mud`, `mould` and so on: `STAINS`): a patch of
+  it on the thing from the start. What is poured on something that soaks it up (a rug, a sofa, a
+  shirt) stains it as it lands; anything else it runs down and off, as before.
+- One thing at a time, so there is one place to look, and nobody has to do anything to get it. What stood in the scene
+  before, in the same place and at the same spot, is there already and does not drop in again (`arrivals`); what is new
+  lands one thing after another, in time for the first move it is in (`landings`). A move that goes on (`pulse`, `wave`,
+  `flow`, `glow`, `rise`, `spin`, `beat`, `cheer`, and whatever is done `again`) rests when the next one begins, once it has
+  been seen for a moment, and the last of them goes on (`restsAt`); rain, a fire, a fight and an orbit go on as they were.
+  And what the last moves are not about steps back for three seconds, and then slowly comes forward again: solid, still named,
+  its colours part of the way to the place's (`stepBack`). A move about nobody, such as rain, puts nobody back, and two within a second are taken together.
+  A thing comes forward again as the voice says its name (its label, what it is, or what it turns into; a word that two of them share
+  names neither), or stays there if it was named within a second before the move. When each word is said is worked out from the
+  line and its moves' cues (`withNames` in `src/said.js`), so nothing is written for it.
+  And a scene in the same place opens as the last one closed: what had stepped back is as quiet still, and comes forward from
+  there (`carriedOn`), as its snapping bright at the change would be something to look at for nothing said.
 - Held still (before Play, or for somebody whose device asks for less motion), a scene shows
   its finished picture. A fight, a meal and a pour are plain only part of the way through, so
   they are held there (`HELD` in `src/stage.js`, `px.still` in `src/kit.js`), whoever leaves or
@@ -358,9 +390,20 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   as nothing behind the things is see-through, named as the stage's `place`. It fills the
   whole picture at the one pixel size, three picture pixels to one of its own, and its row 49
   is the ground, where things stand (row 21 is where a thing in the air has its feet). A reel
-  carries 4 places at most. The labels on it are in ink or cream, whichever its own pixels
+  carries 4 places at most. Draw it as boldly as you like: it is made calm like any other. The
+  labels on it are in ink or cream, whichever its own pixels
   behind them show best. The picture bank has places drawn this way ([bank.md](bank.md),
   "Places"), which the service hands a reel that names one.
+
+- Every place, the player's own or one the reel brings, is calm behind what stands in it, so
+  the story is seen first, above all by somebody easily pulled away by what they see. Only what
+  the story is about has an outline, and only that moves: the place's lines take the colour of
+  what they go round, its small bits (books, tiles, windows) go most of the way towards what is
+  round them, and all of it is a little paler and closer together, most where things stand and
+  are named. No shape is moved or smoothed away, as that turned shelves of books into blots
+  (`src/calm.js`, where `CALM` says how much of each). When a reel comes to a place it shows
+  itself clearly for half a second and then settles back; the scenes after it in the same place
+  start calm, and so does every scene for anybody who asks for less motion.
 
 ```js
 picture: { type: 'stage', place: 'street',

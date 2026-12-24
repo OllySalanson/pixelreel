@@ -2,12 +2,13 @@
 // figures (what was spent, how many emails went). Live, it is Google's Firestore, a database of Pixel Reel's own in
 // europe-west1 (`pixelreel`), which costs pennies at this size, read and written through its
 // web address with the token the server is given by Google (FirestoreDb); on this machine and in the tests, a
-// stand-in kept in memory (MemoryDb). Both do the same five things:
+// stand-in kept in memory (MemoryDb). Both do the same six things:
 //   get(doc)                        { data, version } or null
 //   create(doc, data)               true, or false if there is one already
 //   put(doc, data, { version })     replaces it, only if it is still the version read (or with no version, always): true, or false if it changed meanwhile
 //   add(doc, counts)                adds to numbers in it, making it if there is none: two at once never lose one, and each is given what its own came to
 //   remove(doc)
+//   having(collection, field, fields)   every doc of the collection that has `field`: { id, data }, its data only `field` and `fields`
 // A doc is "collection/id". Values are strings, numbers, true or false, null, lists and objects of those.
 
 const DOC = /^[a-z][a-z-]{0,30}\/[A-Za-z0-9_.-]{1,200}$/;
@@ -108,6 +109,12 @@ export class MemoryDb {
   async remove(doc) {
     this.#check();
     this.docs.delete(checkDoc(doc));
+  }
+
+  async having(collection, field, fields = []) {
+    this.#check();
+    return [...this.docs].filter(([doc, { data }]) => doc.startsWith(`${collection}/`) && (data[field] ?? null) !== null)
+      .map(([doc, { data }]) => ({ id: doc.split('/')[1], data: copy(Object.fromEntries([field, ...fields].filter((name) => name in data).map((name) => [name, data[name]]))) }));
   }
 }
 
@@ -228,5 +235,13 @@ export class FirestoreDb {
   async remove(doc) {
     const res = await this.#ask(`${this.root}/${checkDoc(doc)}`, { method: 'DELETE' });
     if (!res.ok && res.status !== 404) throw await failed(res, `remove one from ${doc.split('/')[0]}`);
+  }
+
+  async having(collection, field, fields = []) {
+    const named = (fieldPath) => ({ fieldPath });
+    const query = { select: { fields: [field, ...fields].map(named) }, from: [{ collectionId: collection }], where: { unaryFilter: { field: named(field), op: 'IS_NOT_NULL' } }, orderBy: [{ field: named(field) }] };
+    const res = await this.#ask(`${this.root}:runQuery`, { method: 'POST', body: { structuredQuery: query } });
+    if (!res.ok) throw await failed(res, `look through ${collection}`);
+    return (await res.json()).filter((one) => one.document).map(({ document }) => ({ id: document.name.split('/').at(-1), data: fromFields(document.fields) }));
   }
 }

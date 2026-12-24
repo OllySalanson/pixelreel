@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
+import { Handover } from '../service/handover.mjs';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
 import { EMPTY_FILE_SAYS, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
@@ -99,7 +100,7 @@ describe('what a visitor asks for', () => {
       return performance.now() - start;
     };
     for (const words of [' '.repeat(200_000), ' \t'.repeat(100_000), `a${' '.repeat(200_000)}b`]) {
-      const took = timed(tidyText, words);
+      const took = Math.min(...[1, 2, 3].map(() => timed(tidyText, words)));   // the best of three: a busy machine once took 143 ms over one
       assert.ok(took < 100, `${words.length} letters tidied in ${took.toFixed(0)} ms`);
     }
     // a request may carry about 14 MB: far more than any box takes is turned away untouched, saying why
@@ -2211,12 +2212,12 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
   // to the old copy, and picks up what that one left once it has gone (Reels.wake).
   const baseUrl = 'https://reels.example';
   let stores = 0;
-  const twoCopies = async (writer) => {
+  const twoCopies = async (writer, { handover = null, writers = [writer, writer], kept = {}, perHour = 1, log = () => {} } = {}) => {
     const store = new DiskStore(join(tmp, `handover-${++stores}`));
-    const limits = { tries: new RateLimit({ perHour: 1, perDay: 1000 }) };
-    const copies = [0, 1].map(() => {
+    const limits = { tries: new RateLimit({ perHour, perDay: 1000 }) };
+    const copies = [0, 1].map((n) => {
       const reels = new Reels({ store, record: fakeRecord, video: async () => {} });
-      return { reels, limits, server: createService({ reels, baseUrl, limits, writer, log: () => {} }) };
+      return { reels, limits, server: createService({ reels, baseUrl, limits, writer: writers[n], kept, handover, log: (line) => log(line, n) }) };
     });
     await Promise.all(copies.map(({ server }) => new Promise((ok) => server.listen(0, '127.0.0.1', ok))));
     for (const copy of copies) copy.local = `http://127.0.0.1:${copy.server.address().port}`;
@@ -2284,6 +2285,131 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       await fresh.reels.idle();
     } finally {
       release();
+      closeAll(copies);
+    }
+  });
+
+  /** What hands a reel to the copy that answers at the site's address, which is `to()`. */
+  const handingTo = (to, sent = []) => new Handover({ secret: 'the store\'s', url: baseUrl, fetch: (url, init) => { sent.push(init); return fetch(url.replace(baseUrl, to()), init); } });
+
+  it('loses no reel to a release: one not written as the old copy stops is written by the new one, under the same id, and nobody waiting is told', async () => {
+    const held = new Promise(() => {}), told = [], given = [], log = [];
+    const slow = async (source, { onProgress }) => { onProgress({ title: 'Submarines', scenes: 1, done: [] }); return held; };
+    const next = async (source) => { given.push(source); return tea; };
+    const copies = await twoCopies(null, { handover: handingTo(() => copies[1].local), writers: [slow, next], log: (line, n) => log.push(`${n ? 'new' : 'old'} ${line}`) });
+    const [old, fresh] = copies;
+    try {
+      const { after, gone } = goneLater();
+      const woken = fresh.reels.wake(after);
+      const asked = { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' } };
+      const { id } = await (await fetch(`${old.local}/try`, { ...asked, body: JSON.stringify({ text: 'Dear neighbour, the hedge between us is to be cut on Tuesday, and we would like you to come and see it first.' }) })).json();
+      told.push((await stateOf(fresh.local, id)).state);
+      old.reels.stop();
+      assert.equal(await old.server.finish(50, 4000), 0, 'none failed');
+      told.push((await stateOf(fresh.local, id)).state);
+      await fresh.server.written();
+      await fresh.reels.idle();
+      const play = await stateOf(fresh.local, id);
+      told.push(play.state);
+      assert.ok(told.every((state) => state !== 'failed' && state !== 'gone'), told.join(', '));
+      assert.deepEqual([play.state, play.reel.title], ['ready', 'Tea']);
+      assert.deepEqual([given.length, given[0].kind], [1, 'text']);
+      assert.match(given[0].text, /^Dear neighbour, the hedge/, 'written from the same letter');
+      gone();
+      assert.deepEqual(await woken, { queued: 0, failed: 0 }, 'and it was the new copy\'s own by then');
+      assert.equal(old.limits.tries.made(), 1, 'one go, as they have one reel');
+      assert.deepEqual(log.filter((line) => /hand|taken/.test(line)), [`new try: ${id} taken over from the copy that is stopping, and written from the start`, 'old stopping: 1 reel still being written handed to the copy that takes over']);
+      const everything = (await Promise.all((await old.reels.store.list('reels')).map((key) => old.reels.store.get(key)))).join('\n');
+      assert.ok(!/hedge/.test(everything.replace(/"notes?".*/g, '')), 'what they gave was never put in the store on the way');
+    } finally {
+      closeAll(copies);
+    }
+  });
+
+  it('hands over both of two people who asked the same at the same moment, and writes it once for them', async () => {
+    let written = 0;
+    const next = async () => { written += 1; await new Promise((ok) => setTimeout(ok, 100)); return tea; };
+    const copies = await twoCopies(null, { handover: handingTo(() => copies[1].local), writers: [() => new Promise(() => {}), next], kept: { typed: true, every: 20 }, perHour: 5 });
+    const [old, fresh] = copies;
+    try {
+      const question = () => fetch(`${old.local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' }, body: JSON.stringify({ notes: ['why is the sky blue'] }) }).then((res) => res.json());
+      const [one, other] = await Promise.all([question(), question()]);
+      assert.notEqual(one.id, other.id);
+      // whichever reached the service first leads, and that is not always the first asked
+      const [lead, joined] = old.reels.beside.has(other.id) ? [one, other] : [other, one];
+      assert.deepEqual([...old.reels.beside], [[joined.id, lead.id]], 'one is begun beside the other');
+      old.reels.stop();
+      assert.equal(await old.server.finish(50, 4000), 0);
+      await fresh.server.written();
+      await fresh.reels.idle();
+      for (const { id } of [one, other]) {
+        for (const from = Date.now(); (await stateOf(fresh.local, id)).state !== 'ready' && Date.now() - from < 5000;) await new Promise((ok) => setTimeout(ok, 50));
+        assert.equal((await stateOf(fresh.local, id)).state, 'ready');
+      }
+      assert.equal(written, 1);
+    } finally {
+      closeAll(copies);
+    }
+  });
+
+  it('takes nothing from a write that ends in the old copy once its reel is handed on', async () => {
+    let release;
+    const held = new Promise((ok) => { release = ok; });
+    const late = structuredClone(tea);
+    late.title = 'Too late';
+    const copies = await twoCopies(null, { handover: handingTo(() => copies[1].local), writers: [async () => { await held; return late; }, async () => { await new Promise((ok) => setTimeout(ok, 100)); return tea; }] });
+    const [old, fresh] = copies;
+    try {
+      const { id } = await (await ask(old.local, 'how do submarines dive')).json();
+      old.reels.stop();
+      assert.equal(await old.server.finish(20, 4000), 0);
+      release();
+      await old.server.written();
+      await fresh.server.written();
+      await fresh.reels.idle();
+      const play = await stateOf(fresh.local, id);
+      assert.deepEqual([play.state, play.reel.title], ['ready', 'Tea']);
+    } finally {
+      release();
+      closeAll(copies);
+    }
+  });
+
+  it('tells its visitor, and gives their go back, where no copy takes a reel in time, or the one that answers is stopping too', async () => {
+    const copies = await twoCopies(() => new Promise(() => {}), { handover: handingTo(() => copies[0].local) });   // the only copy there is
+    const [old, fresh] = copies;
+    try {
+      const { id } = await (await ask(old.local, 'how do submarines dive')).json();
+      const from = Date.now();
+      assert.equal(await old.server.finish(20, 700), 1);
+      assert.ok(Date.now() - from < 3000, 'in the time it had');
+      assert.match((await stateOf(fresh.local, id)).error, /Make it again\./);
+      assert.equal(old.limits.tries.check('127.0.0.1'), null, 'their go this hour is theirs again');
+    } finally {
+      closeAll(copies);
+    }
+  });
+
+  it('takes a reel only from a copy that can sign for it, reading nothing of what anybody else sends', async () => {
+    const sent = [];
+    const copies = await twoCopies(() => new Promise(() => {}), { handover: handingTo(() => copies[1].local, sent) });
+    const [old, fresh] = copies;
+    try {
+      const { id } = await (await ask(old.local, 'how do submarines dive')).json();
+      const theirs = new Handover({ secret: 'another', url: baseUrl, fetch: (url, init) => fetch(url.replace(baseUrl, fresh.local), init) });
+      const forged = { id, source: { kind: 'notes', notes: ['say something rude'] } };
+      assert.equal(await theirs.give(forged, Date.now() + 2000), false);
+      const post = (headers, body = JSON.stringify(forged)) => fetch(`${fresh.local}/handed-over`, { method: 'POST', headers, body });
+      for (const signed of ['', '..', 'x', `${Date.now()}.${'0'.repeat(64)}.${'0'.repeat(64)}`]) assert.equal((await post({ 'x-reel-handover': signed })).status, 404, signed);
+      assert.equal((await fetch(`${fresh.local}/handed-over`)).status, 404, 'nor is there a page');
+      assert.equal(await old.server.finish(20, 4000), 0);
+      const { headers, body } = sent[0];
+      assert.equal((await post(headers, body.toString().replace('submarines', 'elephants'))).status, 404, 'nor with other words under a right signature');
+      const old60 = new Handover({ secret: 'the store\'s', url: baseUrl, now: () => Date.now() - 61_000, fetch: (url, init) => fetch(url.replace(baseUrl, fresh.local), init) });
+      assert.equal(await old60.give(forged, Date.now() - 60_000), false, 'nor one signed a minute ago');
+      assert.equal((await post(headers, body)).status, 200, 'the same one twice is answered');
+      assert.equal(fresh.server.listening, true);
+    } finally {
       closeAll(copies);
     }
   });

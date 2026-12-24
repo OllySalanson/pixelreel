@@ -18,7 +18,7 @@ import { PEOPLE, THINGS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
-import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, weatherOf } from '../src/stage.js';
+import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, lineOf, liquidOf, PLACE_SIZE, PLACES, SPOTS, STAGE_MAX, stainLost, stainOf, stainOn, weatherOf } from '../src/stage.js';
 import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { colourIn, tinted } from './tint.mjs';
@@ -564,6 +564,8 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
     clashes: [...new Set(clashes)],
     named,
     twoMeanings: twoMeaning,
+    /** Which way the picture called `wanted` faces: 'left', as every animal and vehicle in the bank does, or null for what has no front. */
+    front(wanted) { return FACES_LEFT.has(this.find(wanted)?.group) ? 'left' : null; },
     senses: (wanted) => meant.get(keysOf(wanted).find((key) => meant.has(key))) ?? [],
     places: pictures.filter(isPlace).map((picture) => ({ name: picture.name, says: picture.says ?? picture.name.replace(/-/g, ' ') })).sort((a, b) => (a.name < b.name ? -1 : 1)),
     /** Takes one more picture ({ name, says, rows, colours? }), unless its name finds one already or means two things. True if it was taken. */
@@ -769,7 +771,7 @@ export function senseIn(senses, text, least = 1) {
  * says the word itself of it: a bank labelled "The council" is no bank of a river, whatever is said there, and a
  * picture the reel brought itself (`own`) is its own business.
  */
-function meanings(raw, bank, own) {
+export function meanings(raw, bank, own = {}) {
   const title = typeof raw?.title === 'string' ? raw.title : '', whole = reelTexts(raw).join('. ');
   return (value, label, said) => {
     const senses = typeof value === 'string' && !Object.hasOwn(own, value) ? bank.senses?.(value) ?? [] : [];
@@ -909,7 +911,9 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     const gaveWay = new Map();   // in this stage, a general name a thing gave way to its kind: a move of it sends that kind too
     const was = new Map(things.map((thing) => [thing, thing?.is]));   // and what each thing was called, which is what a move may call it
     for (const thing of things) {
-      if (thing === null || typeof thing !== 'object' || thing.rows !== undefined) continue;
+      if (thing === null || typeof thing !== 'object') continue;
+      if (thing.stain !== undefined) { thing.stain = stainOf(thing.stain) ?? undefined; if (thing.stain === undefined || CAST.includes(thing.is)) delete thing.stain; }   // as the player knows it, and none for what it does not
+      if (thing.rows !== undefined) continue;
       const sense = meant(thing.is, thing.label, said);
       if (sense) { gaveWay.set(thing.is, sense); means(thing, noted(thing.is, sense), bank); }
       const who = whoIs(thing.is);
@@ -925,15 +929,22 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
       if (move === null || typeof move !== 'object') continue;
       // somebody who only changes their clothes is who they were
       if (move.do === 'change' && move.what === undefined && move.wears !== undefined) move.what = things.find((thing) => thing?.id === move.who && Object.hasOwn(PEOPLE, thing.is))?.is;
-      if (move.what === undefined) continue;
+      // what joins two is drawn by the stage itself; and where only one of a pair of jump leads is spoken of, that one, as the red one on bare metal is a short
+      if (move.do === 'join' && move.what !== undefined) {
+        const one = ['red', 'black'].filter((colour) => wordsIn(said).includes(colour));
+        move.what = lineOf(move.what);
+        if (move.what === 'leads' && one.length === 1) move.what = `${one[0]}-lead`;
+      }
+      if (move.what === undefined || move.do === 'join') continue;
       const sense = move.do === 'change' || move.do === 'send' ? meant(move.what, move.label, said) : null;
       if (sense) { const what = { is: move.what, label: move.label }; means(what, noted(move.what, sense), bank); move.what = what.is; if (move.do === 'change' && what.label !== undefined) move.label = what.label; }
-      const eaten = move.do === 'eat' ? things.find((thing) => thing?.id !== move.who && typeof move.what === 'string' && [thing?.id, thing?.is, was.get(thing)].includes(move.what)) : null;
+      const doer = { eat: move.who, put: move.on }[move.do];
+      const there = doer !== undefined && typeof move.what === 'string' ? things.find((thing) => thing?.id !== doer && (move.what === thing?.id || (bankName(move.what) !== null && [thing?.is, was.get(thing)].some((is) => bankName(is) === bankName(move.what))))) : null;
       const who = move.do === 'change' ? whoIs(move.what) : null;
       // rain, snow and confetti fall as the weather does, and water, milk or tea is poured in its own colour, drawn by the stage itself: no picture is wanted for them
       if (move.do === 'fall' && weatherOf(move.what)) move.what = weatherOf(move.what);
       else if (move.do === 'pour' && liquidOf(move.what)) move.what = liquidOf(move.what);
-      else if (eaten) move.what = eaten.id;   // food that stands on the stage is that very thing, not another of it
+      else if (there) move.what = there.id;   // food that stands on the stage is that very thing, not another of it, and so is what is put on something
       else if (who) turnsInto(move, who);
       else {
         const kind = gaveWay.get(move.what) ?? kindOf(move.what, move.do === 'change' ? move.label : undefined);
@@ -946,8 +957,27 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     // the bank's animals and vehicles face left, so one that walks to the right is turned round: a bee flew in backwards
     for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
   }
-  if (found.length || missing.length || coloured) raw.drawings = drawings;
+  const pale = paleUnderStains(raw, drawings);
+  if (found.length || missing.length || coloured || pale) raw.drawings = drawings;
   return { raw, found, missing, unplaced, narrowed };
+}
+
+/**
+ * Gives a reel (`raw`, whose `drawings` are changed) a white one of whatever is stained where the stain would hardly show, in
+ * every scene it is in: wine spilt on the bank's red rug looked like part of its pattern (23 Dec 2026). True where it gave any.
+ */
+function paleUnderStains(raw, drawings) {
+  let gave = false;
+  for (const { things, moves } of stagesOf(raw)) for (const thing of things) {
+    if (thing === null || typeof thing !== 'object' || typeof thing.is !== 'string' || Object.hasOwn(PEOPLE, thing.is) || CAST.includes(thing.is)) continue;
+    const kind = stainOn({ things, moves }, thing), drawing = kind ? drawingOf(thing.is, drawings) : null;
+    if (!drawing || !stainLost(drawing, kind) || (!Object.hasOwn(drawings, thing.is) && Object.keys(drawings).length >= DRAWN_MAX.count)) continue;
+    const white = tinted(drawing, 'white');
+    if (!white || stainLost(white, kind)) continue;
+    drawings[thing.is] = white;
+    gave = true;
+  }
+  return gave;
 }
 
 /**
@@ -1278,6 +1308,7 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     named: (wanted) => bank.named?.(wanted) ?? null,
     barredAs: (key) => bank.barredAs?.(key) ?? false,
     senses: (wanted) => bank.senses?.(wanted) ?? [],
+    front: (wanted) => bank.front?.(wanted) ?? null,
     findPlace: (wanted) => bank.findPlace?.(wanted) ?? null,
     get places() { return bank.places ?? []; },
     things: () => [...(bank.things?.() ?? []), ...[...waiting].map((name) => ({ name, says: name.replace(/-/g, ' '), words: [] }))],

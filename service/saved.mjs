@@ -53,6 +53,7 @@ import { createHash } from 'node:crypto';
 import { likely, wordsOf } from './alike.mjs';
 import { plainCards } from './bank.mjs';
 import { everyday } from './everyday.mjs';
+import { asItIs } from './keep-awake.mjs';
 import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
 import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
@@ -206,11 +207,12 @@ export class Saved {
    * @param {number} [o.every]        how often to look whether it is, in ms
    * @param {Function} [o.judge]      says which kept question, if any, asks the same as one typed (createJudge in
    *   alike.mjs): with it, and where typed questions are kept, a question is given a reel kept for one that means the same
+   * @param {Function} [o.during]     told of what it does after returning, during(what, promise), so that the service stays awake until it is done (keep-awake.mjs)
    * @param {object} [o.money]        the day's money (money.mjs), where the front door is on: past its safety stop, a kept
    *   reel is handed out in the voice it has (hand())
    */
-  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, again = null, weak = weakness, marks = MARKS, betterPerDay = BETTER_PER_DAY, readPerDay = READ_PER_DAY, patience = 600_000, every = 1000, judge = null, money = null, now = () => Date.now(), wait = waitFor, log = () => {} }) {
-    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, again, weak, marks, betterPerDay, readPerDay, patience, every, judge, money, now, wait, log });
+  constructor({ reels, examples = [], print = '', make = null, perDay = 16, typed = false, typedPerDay = 200, again = null, weak = weakness, marks = MARKS, betterPerDay = BETTER_PER_DAY, readPerDay = READ_PER_DAY, patience = 600_000, every = 1000, judge = null, money = null, now = () => Date.now(), wait = waitFor, during = asItIs, log = () => {} }) {
+    Object.assign(this, { reels, store: reels.store, examples, print, make, perDay, typed, typedPerDay, again, weak, marks, betterPerDay, readPerDay, patience, every, judge, money, now, wait, during, log });
     this.making = null;
     this.looking = null;   // a look at which are ready, while it is going on (state())
     this.keeping = new Set();
@@ -457,19 +459,19 @@ export class Saved {
    * to before is known, for a visitor not yet let in to be given what costs nothing. `free`: the asker has no account,
    * so what checking or reading it afresh costs comes out of the day's free pot (money.mjs). Never throws.
    */
-  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true, free = false } = {}) {
+  async give(question, { notes = [question], place = null, made = null, narrator = this.reels.usual, chosen = true, onCheck = () => {}, judge = true, free = false, own = null } = {}) {
     try {
-      const own = await this.found(question, place);
-      if (own) {
-        const given = await this.hand(own.entry, own.copy, narrator, { notes, owned: true, made, kept: { match: 'same words' } }, chosen, free);
-        if (given) this.improve(own.entry, own.copy.reel, narrator, question);
+      const mine = await this.found(question, place);
+      if (mine) {
+        const given = await this.hand(mine.entry, mine.copy, narrator, { notes, owned: true, own, made, kept: { match: 'same words' } }, chosen, free);
+        if (given) this.improve(mine.entry, mine.copy.reel, narrator, question);
         return given;
       }
       const meant = await this.alike(question, place, { judge, free });
       // as it is in the store now: a thing to try may have been made again since it was listed (build(), on another machine)
       const now = meant?.entry ? await this.entryAt(meant.entry.key) : null, same = now && this.givable(now, place, question) ? await this.sound(now) : null;
       if (meant?.entry && !now) this.unlist(meant.entry.key);
-      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
+      const given = same ? await this.hand(now, same, narrator, { notes, owned: true, own, made, kept: { match: 'same meaning', ...(meant.cents ? { cents: meant.cents } : {}) } }, chosen, free) : null;
       if (given) {
         this.improve(now, same.reel, narrator, question);
         return given;
@@ -498,11 +500,11 @@ export class Saved {
    * A reading for somebody without an account (`free`) is held against the free pot, and past it is handed out as it is.
    */
   async hand(entry, copy, narrator, options, chosen = true, free = false) {
-    const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.reels.adopt(at, entry, options);
+    const at = `${SAVED}/${entry.key}/${entry.at}`, asIs = () => this.handOut(entry, at, entry, options);
     const own = readerOf(copy.manifest);
     if (narrator === own) return asIs();
     const read = await this.json(`${at}.${narrator}/${READING}`);
-    const before = read ? await this.reels.adopt(`${at}.${narrator}`, read, options) : null;
+    const before = read ? await this.handOut(entry, `${at}.${narrator}`, read, options) : null;
     if (before) return before;
     const name = new RegExp(`\\b${languageName(own)}\\b`);
     if (copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
@@ -528,6 +530,17 @@ export class Saved {
       if (!given && this.reading.get(under) === lead) this.reading.delete(under);
       begun(given?.id ?? null);
     }
+  }
+
+  /**
+   * A reel from the copy or reading of kept `entry` at `at` just as it is, `of` being what is known of it (Reels.adopt). Where that
+   * has no video, as one kept from a reel that ends with its maker's own name has not, the one now made of this reel is kept with
+   * it, so that it is drawn once and not for everybody who asks.
+   */
+  async handOut(entry, at, of, options) {
+    const given = await this.reels.adopt(at, of, options);
+    if (given?.video === 'queued' && !given.end) this.afterwards(() => this.addVideo(given.id, entry, at), "a kept reel's video could not be kept with it");
+    return given;
   }
 
   /** hand()'s reading afresh of kept `entry`, kept at `at` (`copy` is what sound() gave of it), by `narrator`: the reel being read, or null where it cannot be read now. */
@@ -653,6 +666,7 @@ export class Saved {
   afterwards(work, what, then = () => {}) {
     const job = work().catch((err) => { this.log(`saved: ${what}: ${err.stack ?? err}`); }).finally(() => { this.keeping.delete(job); then(); });
     this.keeping.add(job);
+    this.during('a reel being kept', job);
   }
 
   /** The JSON kept under `key` in the store, parsed, or null. */
@@ -822,8 +836,8 @@ export class Saved {
    * What the service does at each start: takes away the kept reels that are faulty (sweep()), and no
    * others, and says in the log which things to try were made by the reel maker as it was, or are
    * not kept at all. It makes none of them: each one kept goes on being handed out as it is, and
-   * one not kept is written as anything typed is, until `npm run ready -- make` keeps them
-   * (scripts/ready.mjs). The things to try it found so; never throws.
+   * one not kept is written as anything typed is. They are made again only when a maintainer asks
+   * for it by name (scripts/ready.mjs), never because this says so. The things to try it found so; never throws.
    */
   async review() {
     await this.sweep();
@@ -832,7 +846,7 @@ export class Saved {
       if (stale.length) {
         const each = stale.slice(0, NAMED).map((one) => `"${one.question}" (${Saved.why(one)})`);
         if (stale.length > NAMED) each.push(`and ${stale.length - NAMED} more`);
-        this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. npm run ready -- make makes them on a Claude Code login; until then each kept one plays as it is`);
+        this.log(`saved: ${stale.length} of the ${this.examples.length} things to try ${stale.length === 1 ? 'is' : 'are'} not made by the reel maker as it is now (${this.print}): ${each.join(', ')}. Each kept one plays as it is: nothing need be done`);
       }
       return stale;
     } catch (err) {
@@ -973,8 +987,7 @@ export class Saved {
    * the copy is handed out from the moment it can be played, as in a rush a video nobody is waiting for is made long after.
    */
   async addVideo(id, entry, at = `${SAVED}/${entry.key}/${entry.at}`) {
-    if (!(await this.reels.filmed(id)) || (await this.store.size(`${at}/video.mp4`)) !== null) return;
-    const bytes = await this.reels.file(id, 'video.mp4');
+    const bytes = (await this.store.size(`${at}/video.mp4`)) === null ? await this.reels.lendVideo(id) : null;
     if (bytes && (await this.entryAt(entry.key))?.at === entry.at) await this.store.put(`${at}/video.mp4`, bytes);   // not if another took its place meanwhile
   }
 

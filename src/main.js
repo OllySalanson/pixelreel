@@ -6,6 +6,7 @@ import { createNarrator } from './narrator.js';
 import { noSignal } from './pictures.js';
 import { Player, sceneNews } from './player.js';
 import { INTRO } from './reel.js';
+import { saidNow, scenesOf, takeScenes } from './late.js';
 import { clockTime, narrationMs, typedLength } from './timing.js';
 import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
 import { filled, LANG_CODES, wordsFor } from './words.js';
@@ -60,6 +61,8 @@ async function start() {
   // { clips: [{ text, file, seconds }], more, guesses }, and says so with a "pixelreel:clips"
   // event. `more` is true while others are still on their way, and `guesses` ([{ text,
   // seconds }]) say about how long those will last, for the reel's clock until they come.
+  // `reel` is the reel as it is by then, as what it says and shows may have been put right
+  // since it began: each scene's words, picture and recording are taken together (late.js).
   const late = new Map(), guessed = new Map();
   let coming = false;   // true while recordings are still on their way
   const clipNow = (scene) => late.get(scene.say) ?? clipFor(scene);
@@ -102,6 +105,8 @@ async function start() {
   }
   canvas.setAttribute('aria-label', filled(words.pictures, { title: reel.title }));
 
+  let sounded = false;        // a recording has been heard
+  const unsaid = new Set();   // the scenes whose recording could not be had, by number: every word of theirs is shown
   const narrator = createNarrator({
     scenes,
     clipFor: clipNow,
@@ -110,9 +115,18 @@ async function start() {
     Utterance: window.SpeechSynthesisUtterance,
     ...(code && code !== 'en' ? { lang: code } : {}),   // English keeps the narrator's own choice of a British voice
     expecting: (scene) => coming && !clipNow(scene),
+    // once a recording has been heard in a chat, no other voice reads a line: a frame that lets none play at all still has the device's
+    only: () => sounded && Boolean(window.pixelreelClips),
+    onMissing: (index, how) => {
+      if (how !== 'asked' && unsaid.has(index) !== (how === 'unsaid')) {
+        if (how === 'unsaid') unsaid.add(index); else unsaid.delete(index);
+        fitCaption();
+      }
+      document.dispatchEvent(new CustomEvent('pixelreel:missing', { detail: { scene: index + 1, how } }));   // the chat's page asks for the reel again (service/app-bridge.js)
+    },
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
-    onSound: (ms) => player.resync(ms),   // a recording slow to come: the pictures wait for the words
+    onSound: (ms) => { if (narrator.lastSource === 'clip') sounded = true; player.resync(ms); },   // a recording slow to come: the pictures wait for the words
     onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
@@ -132,11 +146,30 @@ async function start() {
   }
   markScenes();
 
-  // Takes the recordings left in window.pixelreelClips: scenes they are for now last as long as their recordings.
+  let now = null;   // the scenes as they are by now, once they have changed since the reel began
+
+  /** Gives every scene but those `held` what it is by now, words, picture and all, and its dot its name. True if what any says is different. */
+  function catchUp(but) {
+    if (!takeScenes(scenes, now, but)) return false;
+    [...dots.children].forEach((d, i) => { d.title = filled(words.dot, { n: i + 1, title: scenes[i].title }); });
+    return true;
+  }
+
+  /** Makes each scene as long as its line is now. */
+  function retime() {
+    durations = lengths();
+    player.retime(durations);
+    markScenes();
+    shownSecond = -1;   // the time shown is out of date
+  }
+
+  // Takes the recordings left in window.pixelreelClips, and the reel they are of as it is by now: scenes they are for now last as long as their recordings.
   function takeClips() {
     const box = window.pixelreelClips;
     if (!box) return;
     coming = Boolean(box.more);
+    now = scenesOf(box.reel, scenes.length) ?? now;
+    const other = catchUp({ held: [saidNow(player, narrator), fade?.from], shown: player.index });
     for (const clip of box.clips ?? []) {
       if (typeof clip?.text === 'string' && typeof clip.file === 'string') late.set(clip.text.trim(), { url: clip.file, seconds: Number(clip.seconds) || 0 });
     }
@@ -144,10 +177,8 @@ async function start() {
     for (const guess of box.guesses ?? []) {
       if (typeof guess?.text === 'string' && guess.seconds > 0) guessed.set(guess.text.trim(), { seconds: Number(guess.seconds) });
     }
-    durations = lengths();
-    player.retime(durations);
-    markScenes();
-    shownSecond = -1;   // the time shown is out of date
+    retime();
+    if (other) fitCaption();
   }
   document.addEventListener('pixelreel:clips', takeClips);
 
@@ -196,7 +227,9 @@ async function start() {
 
   function render(state) {
     const now = performance.now();
+    let other = false;   // whether any scene has other words from now on, and so another length
     if (state.index !== shownIndex) {
+      other = catchUp({ held: [shownIndex] });   // the scene that was being said is only drawn on its way out now, and taken after that
       const kind = calm.matches || scrubbing || shownIndex < 0 ? 'cut' : scenes[state.index].transition;
       fade = transitionMs(kind) ? { from: shownIndex, kind, start: now, ms: transitionMs(kind), t: lastT, still: lastStill } : null;
       shownIndex = state.index;
@@ -215,8 +248,12 @@ async function start() {
     showLabel(muteBtn, state.muted ? words.soundOn : words.soundOff);
     bigPlay.hidden = !(intro || state.ended);
     $('bigplay-label').textContent = state.ended ? words.again : words.play;
+    if (other) { retime(); fitCaption(); }
     paintCaption();
   }
+
+  /** What is written under scene `s`: its caption, or every word of a line that could not be heard. */
+  const shownOf = (s, i) => (unsaid.has(i) ? s.say : s.caption);
 
   // The caption, typed out as the narrator speaks when the scene asks for it. It never
   // un-types, and shows in full whenever the reel is not playing, so it can be read.
@@ -226,7 +263,7 @@ async function start() {
     // a scene skipped to before its recording has come, or waiting for the internet to come back: say why it is quiet,
     // until the voice begins
     const quiet = player.playing && { waiting: words.still, offline: words.offline }[narrator.lastSource];
-    const text = intro ? introWords() : quiet || s.caption;
+    const text = intro ? introWords() : quiet || shownOf(s, player.index);
     if (text !== typedText) { typedText = text; typed = 0; }
     let n = text.length;
     if (!intro && s.captions === 'typewriter' && !calm.matches && player.playing) {
@@ -271,7 +308,7 @@ async function start() {
     cap.style.minHeight = '';
     const least = parseFloat(getComputedStyle(cap).minHeight) || 0;
     const before = reel.intro === INTRO ? [words.intro, words.quiet] : [reel.intro];
-    const all = [...before.map((text) => [words.press, text]), ...(coming ? [[words.press, words.still]] : []), ...scenes.map((s, i) => [`${i + 1}. ${s.title}`, s.caption])];
+    const all = [...before.map((text) => [words.press, text]), ...(coming ? [[words.press, words.still]] : []), ...scenes.map((s, i) => [`${i + 1}. ${s.title}`, shownOf(s, i)])];
     cap.classList.remove('typing');
     $('cap-rest').textContent = '';
     // Sizes the caption for the player as wide as it can be with `more` pixels taken off the

@@ -5,7 +5,7 @@
 import { HAIRS, ICON_NAMES, PERSON_ICONS, personLook, PICTURES, SKINS, SPRITE_MAX, TABLE_MAX } from './pictures.js';
 import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
-import { CAST, DRAWN_MAX, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, WEATHER } from './stage.js';
+import { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } from './stage.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from './reel.js';
 import { TRANSITIONS } from './transitions.js';
 
@@ -198,9 +198,10 @@ const STAGE_SCHEMAS = {
         is: { anyOf: [{ enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or one of the reel's own drawings.` },
         spot: { enum: Object.keys(SPOTS), description: 'Where it stands, left to right.' },
         up: { type: 'boolean', description: 'True to have it in the air (a cloud, the sun, a plane), not on the ground.' },
-        size: { enum: Object.keys(SIZES), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
+        size: { enum: Object.keys(SIZES).filter((size) => size !== 'small'), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
         label: { ...TEXT, description: `${STAGE_MAX.label} words at most.` },
         flip: { type: 'boolean', description: 'True to face it the other way.' },
+        stain: { enum: Object.keys(STAINS), description: 'What it is stained with, from the start: a patch of it is drawn on the thing.' },
         wears: { enum: Object.keys(WEARS), description: `For a person: what they wear, which says what they do (${Object.entries(WEARS).filter(([, w]) => w).map(([name, w]) => `${name}: ${w.says}`).join('; ')}).` },
         skin: { ...LOOK_SCHEMAS.skin, description: 'For a person: their skin. Leave it out when you do not know, and they get a look of their own.' },
         hair: { ...LOOK_SCHEMAS.hair, description: 'For a person: their hair. Leave it out when you do not know.' }
@@ -224,7 +225,7 @@ const STAGE_SCHEMAS = {
         on: { type: 'string', description: 'The id of the thing it happens on.' },
         from: { type: 'string', description: 'The id of the thing it starts from.' },
         to: { type: ['string', 'number'], description: 'The id of the thing it goes to; a spot for walk; a number for count, or 0 to 1 for meter.' },
-        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES, ...Object.keys(WEATHER)])] }, DRAWN], description: `The thing that is sent, falls, rises, bursts out or is eaten, or that a change turns its thing into: a thing in the library, an icon, or one of the reel's own drawings; or, for fall, rain, snow or confetti; for pour, ${Object.keys(LIQUIDS).join(', ')}; for eat, the id of a thing on the stage; for change, a person.` },
+        what: { anyOf: [{ enum: [...new Set([...Object.keys(THINGS), ...ICON_NAMES, ...Object.keys(WEATHER), ...Object.keys(LINES)])] }, DRAWN], description: `The thing that is sent, falls, rises, bursts out, is eaten or is put on another, or that a change turns its thing into: a thing in the library, an icon, or one of the reel's own drawings; or, for fall, rain, snow or confetti; for pour, ${Object.keys(LIQUIDS).join(', ')}; for eat, the id of a thing on the stage; for change, a person.` },
         wears: { enum: Object.keys(WEARS), description: 'For a change into a person: what they wear from then on, as a thing\'s "wears".' },
         label: { ...TEXT, description: `For a change: what the thing is called from then on, ${STAGE_MAX.label} words at most.` },
         count: { type: 'integer', minimum: 1, maximum: STAGE_MAX.coins, description: 'How many coins.' },

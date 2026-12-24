@@ -35,6 +35,14 @@ is not a person (a statue, a scarecrow, an astronaut in a suit) is drawn so that
 shows, and a part of the body drawn alone (a hand, an ear) is an outline in pale cream, so
 that it is nobody's in particular.
 
+An animal is drawn so that it can be told from its nearest look-alike when it is small. Its eyes
+show against the colour round them. A face with both cheeks, both nostrils, or an ear or a horn
+on each side has two eyes; only a true side view, the nose sticking out to one side, has one. It
+has two pairs of legs, with a gap between them, that reach the bottom row. The one or two parts
+that say which animal it is (a beaver's teeth and flat tail, a raccoon's mask) are drawn bigger
+than life. There are no black lines inside it but where one part passes in front of another, and
+nothing else is in the picture unless its name says so.
+
 ## Finding a picture
 
 `createBank()` in `service/bank.mjs` reads the pictures, and `find('Tea bags')` answers with
@@ -337,6 +345,17 @@ On 22 Dec 2026 came the places the study of real questions still wanted most, dr
 Opus 5.6: a rooftop at night, a Mexican courtyard, a street parade, a Durga Puja pandal, the
 White House. Near twins share one: a South Indian village yard is found as a "village house"
 and a "house courtyard" too.
+On 23 Dec 2026 156 of them were mended: things left hanging in the air, a strip of sky under a
+street, a crowd that was only brown blocks, or something the name says that was not there (a
+swimming pool's lanes, a classroom's stove). Look at a new place that way before it goes in:
+does everything stand on something, is anything cut off or broken, and is all that its list
+says in it?
+The same day 27 were drawn again, twelve too full or too broken to mend (a moor that was brown
+and purple dots, a hospital corridor with a floating bed) and fifteen still muddled (an exam
+hall, a museum's skeleton, a cricket ground's stumps). They are plainer than the rest on
+purpose, and a new place is best drawn the same way: a few big shapes, with what says the place
+high up and at the two sides, and the middle, from about a fifth of the way across to four
+fifths, quiet, flat colour, as people and things stand there.
 
 ## When the bank has no picture
 

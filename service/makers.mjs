@@ -3,15 +3,16 @@
 // makes the reels kept ready on a Claude Code login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
-import { createBank, keptBank, readTwoMeanings } from './bank.mjs';
+import { createBank, keptBank, meanings, readTwoMeanings } from './bank.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { limitSet, SearchAllowance } from './limits.mjs';
+import { createRefresh, REFRESH_HOURS } from './refresh.mjs';
 import { DAY } from './tally.mjs';
 
 /**
  * The reel makers, from `env` (the settings: process.env, or the live service's own, for
- * scripts/ready.mjs): { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay }. Each of the
- * eight is null where it is off, or could not be made, which `log` is told (no credential for
+ * scripts/ready.mjs): { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, searchesPerDay }. Each of the
+ * nine is null where it is off, or could not be made, which `log` is told (no credential for
  * the Claude API, most likely). `store` is where the pictures drawn here are kept (keptBank).
  * `client(stage)`, if given, is what the critic, the swapper, the matcher, the picker, the drawer, the writer and the fact check each ask Claude
  * through ('critic', 'swapper', 'matcher', 'picker', 'drawer', 'writer', 'facts'); otherwise each asks the Claude API with the
@@ -68,7 +69,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
         if (things.length !== size) { size = things.length; all = chooserNames(things); shows = new Map(picturesThere(things).map(({ name, says }) => [name, says])); }
         return { all, shows };
       };
-      swapper = createSwapper({ ...asks('swapper'), spend, counter: counter('swapper'), model: env.PIXELREEL_SWAP_MODEL || undefined, perDay, names: () => there().all, says: (name) => there().shows.get(name) ?? name.replace(/-/g, ' '), senses: (name) => bank.senses(name).map(({ is }) => is), filled: async (raw) => (await bank.fill(raw, { chosen: true })).raw, log });
+      swapper = createSwapper({ ...asks('swapper'), spend, counter: counter('swapper'), model: env.PIXELREEL_SWAP_MODEL || undefined, perDay, names: () => there().all, says: (name) => there().shows.get(name) ?? name.replace(/-/g, ' '), senses: (name) => bank.senses(name).map(({ is }) => is), meanings: (raw) => meanings(raw, bank), front: (name) => bank.front(name), filled: async (raw) => (await bank.fill(raw, { chosen: true })).raw, log });
       log(`a picture that shows something else than its reel means is put right where there is one that shows it, at most ${perDay} reels a day`);
     } catch (err) {
       log(`wrong pictures are left to the critic: ${err.message}`);   // no credential for the Claude API, most likely
@@ -119,7 +120,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
     }
   }
   // Make it right here: off unless asked for, because each reel it writes is paid for
-  let writer = null;
+  let writer = null, refresh = null;
   // each search is paid for (about a cent), so everyone's together are capped in a day; 0 turns searching off
   const searchesPerDay = limitSet(env, 'PIXELREEL_SEARCHES_PER_DAY', 100, log);
   if (env.PIXELREEL_TRY === '1') {
@@ -127,7 +128,8 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       const { createWriter, eitherWriter } = await import('./writer.mjs');
       const searches = searchesPerDay ? new SearchAllowance({ perDay: searchesPerDay, counter: counter('searches') }) : null;
       const hints = banked ? await writerHints(env, { bank: banked, asks, spend, counter, log }) : null;
-      writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, log, searches, hints });
+      writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, log, searches, hints, onKept: (told) => refresh?.used(told) });
+      const claude = writer;
       // PIXELREEL_WRITER=openrouter:<model> has another writer, through OpenRouter, write what it may, and Claude the rest
       // and whatever it gives up (eitherWriter): only with PIXELREEL_OPENROUTER_KEY. Unset (or "claude"), Claude writes all.
       const other = await otherWriter(env, { createWriter, pictures, log, fetch, searches, hints });
@@ -135,7 +137,14 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       const first = env.PIXELREEL_FIRST || null;
       if (first && first !== 'claude') log(`PIXELREEL_FIRST: "${first}" is not claude, so it does nothing`);
       if (first === 'claude') log(other ? `Claude writes first (PIXELREEL_FIRST), told words kept to hand for an hour: ${other.looks ? 'what it needs to know about now is looked up here for it, ' : ''}and ${other.made.model} writes whatever Claude cannot, all of it while the Claude API turns the service away` : 'PIXELREEL_FIRST does nothing: Claude writes every reel already');
-      if (other) writer = eitherWriter({ other, claude: writer, first: first === 'claude' ? first : null, log });
+      if (other) writer = eitherWriter({ other, claude, first: first === 'claude' ? first : null, log });
+      // Claude's words, kept for an hour after each reel, are read again before that hour is out while the site is in use anyway
+      // (refresh.mjs), for PIXELREEL_REFRESH_HOURS after a reel (default 4; 0 turns it off)
+      const hours = limitSet(env, 'PIXELREEL_REFRESH_HOURS', REFRESH_HOURS, log);
+      if (other && first === 'claude' && hours) {
+        refresh = createRefresh({ ...asks('writer'), words: claude.standing(), model: claude.made.model, effort: claude.made.effort, hours, tally, spend, log });
+        log(`what Claude is told is kept to hand for ${hours} hour${hours === 1 ? '' : 's'} after a reel, while the site is in use`);
+      }
     } catch (err) {
       log(`Make it right here stays off: ${err.message}`);   // no credential for the Claude API, most likely
     }
@@ -155,7 +164,21 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       log(`no reel's facts are checked: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  return { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay };
+  // A line changed by whoever made the reel (Reels.change) is read for harm before anybody hears it (line.mjs), and says what
+  // else the scene shows must change with it. It needs a credential for the Claude API; PIXELREEL_LINES=0 turns it off, and with
+  // it the changing of lines, and PIXELREEL_LINES_PER_DAY (default 2000) bounds what it costs.
+  let lines = null;
+  if (writer && env.PIXELREEL_LINES !== '0') {
+    try {
+      const { createLineCheck } = await import('./line.mjs');
+      const perDay = limitSet(env, 'PIXELREEL_LINES_PER_DAY', 2000, log);
+      lines = createLineCheck({ ...asks('line'), perDay, spend, counter: counter('lines'), model: env.PIXELREEL_LINES_MODEL || undefined, log });
+      log(`whoever makes a reel may change a line of it, at most ${perDay} a day for everybody`);
+    } catch (err) {
+      log(`no line of a reel can be changed: ${err.message}`);   // no credential for the Claude API, most likely
+    }
+  }
+  return { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay };
 }
 
 /**

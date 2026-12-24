@@ -3,7 +3,7 @@
 // nothing else in the project can be asked for. Text is sent compressed, and everything
 // carries a tag, so a browser that already has a file is told so instead of sent it again.
 import { createHash } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
@@ -26,11 +26,8 @@ const NAME = '[A-Za-z0-9][A-Za-z0-9._-]*';
  * and recordings never change under the same name (a clip is named after its words), so
  * they are kept for good, and pictures are checked again after a day. Scripts, styles and a
  * reel's words and the list of its recordings (0) are checked with the service every time
- * (a tag that has not changed costs only a "you have it"), as they must be of one version
- * with the page and with each other: kept for an hour, a visitor back within the hour of a
- * deploy got the new page with the old scripts, and the new Your country key in the bar did
- * nothing when pressed (16 Dec 2026). Every page names all its scripts ahead (modulepreload),
- * so they are all checked at once.
+ * (a tag that has not changed costs only a "you have it"). Every page asks for its scripts and
+ * styles by an address with their version in it (CODE_AT, below), where they are kept for good.
  */
 const RULES = [
   [new RegExp(`^/site/fonts/${NAME}\\.woff2$`), YEAR],
@@ -101,6 +98,34 @@ export function bareCss(css) {
   return out.replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n');
 }
 
+/**
+ * A script or styles, at the address every page asks for it by: `/v/<version>/site/js/main.js`, the version that of all of them
+ * together (codeVersion). They have to be of one version with the page and with each other, and an address that never
+ * means anything else is the one thing no browser, and no keeper of pages (site/js/sw.js), can get wrong. Named the
+ * same from one version to the next, a new page was given an old script twice: from the browser's own copy (16 Dec 2026), and from
+ * the kept one where the new could not be fetched that moment, which left the new Sign in button dead (23 Dec 2026). A
+ * script that imports another does so by where it stands beside it, so that one is of the same version too.
+ */
+const CODE = new RegExp(`^/(?:site/css/${NAME}\\.css|(?:site/js|src)/${NAME}\\.js)$`), CODE_AT = /^\/v\/([A-Za-z0-9_-]{12})(\/.+)$/;
+const CODE_IN = ['/site/css', '/site/js', '/src'];
+
+/** The version last worked out, and when: every page and script asks for it, and it takes a look at every one of the files. */
+let known = null;
+
+/** The version of the site's scripts and styles, all of them together: it changes as any one of them does, within a second. */
+export function codeVersion() {
+  if (known && performance.now() - known.at < 1000) return known.version;
+  const tags = CODE_IN.flatMap((folder) => readdirSync(join(ROOT, folder)).sort().map((name) => `${folder}/${name}`).filter((path) => CODE.test(path)).map((path) => path + staticFile(path).tag));
+  known = { version: createHash('sha256').update(tags.join('\n')).digest('base64url').slice(0, 12), at: performance.now() };
+  return known.version;
+}
+
+/** `html`, a page's, with each script and style it names asked for by `version`. */
+export const ofVersion = (html, version) => html.replace(/(\s(?:href|src)=")(\/[^"?#]+)(?=")/g, (all, before, path) => (CODE.test(path) ? `${before}/v/${version}${path}` : all));
+
+/** What boot.js, the first script of a page, begins with where that page is of another version than this copy of the service: it loads the page anew (loadAnew there). */
+const GONE = 'globalThis.pixelreelGone = true;\n';
+
 /** A tag that changes when the bytes do, for a browser to say which copy it has. */
 export const tagOf = (bytes) => `"${createHash('sha256').update(bytes).digest('base64url').slice(0, 20)}"`;
 
@@ -126,9 +151,17 @@ export function sendSqueezed(req, res, status, entry, headers) {
  * on the site). Returns false, having sent nothing, if `path` is not one of the site's files.
  */
 export function sendStatic(req, res, path, safe = {}, fresh = false) {
-  const file = staticFile(path);
+  const [, version, code] = CODE_AT.exec(path) ?? [];
+  if (version && !CODE.test(code)) return false;
+  const file = staticFile(code ?? path);
   if (!file) return false;
-  const keep = fresh || !file.keep ? 'no-cache' : `public, max-age=${file.keep}${file.keep >= YEAR ? ', immutable' : ''}`;
+  if (version && version !== codeVersion()) {
+    // a page kept or open since before this version, or of the next, as a deploy hands over: never a script of this one in its place
+    if (code !== '/site/js/boot.js') return false;
+    sendSqueezed(req, res, 200, squeezed(GONE + file.bytes), { ...safe, 'content-type': file.type, 'cache-control': 'no-store' });
+    return true;
+  }
+  const most = version ? YEAR : file.keep, keep = fresh || !most ? 'no-cache' : `public, max-age=${most}${most >= YEAR ? ', immutable' : ''}`;
   const headers = { ...safe, 'content-type': file.type, etag: file.tag, 'cache-control': keep };
   if (req.headers['if-none-match'] === file.tag) { res.writeHead(304, headers).end(); return true; }
   if (file.br) sendSqueezed(req, res, 200, file, headers);

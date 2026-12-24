@@ -45,16 +45,22 @@
 // PIXELREEL_BOTTLE_REPLY_TO is the owner's own address: replies to its emails go there, and so does word of new notes.
 // PIXELREEL_RESEND_WEBHOOK_SECRET is the signing secret of the Resend webhook that says when
 // an email bounced (docs/deploy.md).
+// PIXELREEL_HELLO_KEY, PIXELREEL_HELLO_HOOK and PIXELREEL_HELLO_TO have what is written to hello@ passed on (docs/service.md, "Email to hello@").
 // PIXELREEL_DOOR=1 switches on the front door (docs/service.md, "The front door"; its settings in door.mjs, doorSettings).
 // PIXELREEL_TILL=1 switches on the till behind it (docs/service.md, "The till"; its settings in till.mjs, tillSettings).
+// PIXELREEL_KEEP_AWAKE=1 is for a host that stops the processor between requests (docs/deploy.md, "Paid for only while it works").
 // Every limit above is counted in the store under counts/ (tally.mjs), so a restart keeps the day's counts.
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { resend } from 'message-in-a-bottle/mail';
 import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
+import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
 import { Door, doorSettings } from './door.mjs';
+import { Handover } from './handover.mjs';
 import { Hearing } from './hear.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay } from './limits.mjs';
+import { KeepAwake, REPLACED_MS } from './keep-awake.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -65,26 +71,35 @@ import { DiskStore, S3Store } from './store.mjs';
 import { Till, tillSettings } from './till.mjs';
 import { POCKET_LANGUAGES } from '../scripts/voices.mjs';
 import { WarmVoice } from './voice.mjs';
+import { COMPANIES } from './ways.mjs';
 
-/** How long a stopping copy waits for the reels being written: Cloud Run gives it ten seconds after SIGTERM. */
-const STOP_WRITING_MS = 8_000;
+/**
+ * How long a stopping copy waits for the reels being written, and then how long it tries to hand those that are not to the
+ * copy that takes over (handover.mjs): Cloud Run gives it ten seconds after SIGTERM, for this and all else it finishes.
+ */
+const STOP_WRITING_MS = 4_000;
+const HAND_OVER_MS = 4_500;
 
 const port = Number(process.env.PORT) || 8787;
 const baseUrl = process.env.PIXELREEL_URL || `http://localhost:${port}`;
 const data = process.env.PIXELREEL_DATA || join(process.cwd(), '.service-data');
 const log = (line) => console.log(`${new Date().toISOString()} ${line}`);
 
-const store = process.env.PIXELREEL_S3_BUCKET ? S3Store.fromEnv(process.env) : new DiskStore(data);
+// Where the host stops the processor between requests (docs/deploy.md, "Paid for only while it works"), what is still going on once
+// everybody has been answered keeps a request open to itself until it is done (keep-awake.mjs): off, and nothing here, unless PIXELREEL_KEEP_AWAKE=1
+const keepAwake = new KeepAwake({ url: baseUrl, on: process.env.PIXELREEL_KEEP_AWAKE === '1', log }), { during } = keepAwake;
+if (keepAwake.on) log('it keeps itself awake while it has work, and lets the processor stop once it has none');
+const store = keepAwake.over('something being kept', process.env.PIXELREEL_S3_BUCKET ? S3Store.fromEnv(process.env) : new DiskStore(data));
 // Every cap's count is kept in the store, so a restart goes on where the last copy left off (tally.mjs): read while the rest
 // starts, and waited for (at most a few seconds) before the service answers.
-const tally = new Tally({ store, log });
+const tally = new Tally({ store, during, log });
 const tallied = tally.load();
 // The voice is loaded as soon as the service wakes, and kept: by the time Claude has written
 // a reel's scenes, Peter is ready to read them. PIXELREEL_WARM_VOICE=0 loads it for each reel instead.
 // Another language's model is loaded the first time a reel is in it, and kept for the next:
 // PIXELREEL_KEEP_LANGUAGES says how many are held at once (2 unless told; each is about 220 MB to hold).
 const voice = process.env.PIXELREEL_WARM_VOICE === '0' ? null : new WarmVoice({ log, keep: Number(process.env.PIXELREEL_KEEP_LANGUAGES) || 2 });
-voice?.start();
+if (voice) during('the voice loading', voice.start());
 // Peter reads English. PIXELREEL_LANGUAGES names the other languages he may read here (french, german,
 // spanish, italian, portuguese, dutch): only ones whose voice models are to hand (docs/deploy.md).
 const asked = (process.env.PIXELREEL_LANGUAGES ?? '').split(',').map((l) => l.trim().toLowerCase()).filter(Boolean);
@@ -113,15 +128,15 @@ try {
 } catch (err) {
   log(`the front door stays off: ${err.message}`);
 }
-const doorDb = doorSet ? (doorSet.db.memory ? new MemoryDb() : new FirestoreDb({ project: doorSet.db.project, token: metadataToken() })) : null;
+const doorDb = doorSet ? keepAwake.over('something being counted', doorSet.db.memory ? new MemoryDb() : new FirestoreDb({ project: doorSet.db.project, token: metadataToken() })) : null;
 const replyTo = process.env.PIXELREEL_BOTTLE_REPLY_TO ?? '';
 let tellOwner = async () => {};   // the alarm and the stop, emailed to the owner once email is set up (below)
 const money = doorSet && (doorSet.stop !== null || doorSet.pot !== null)
   ? new Money({ stop: doorSet.stop, pot: doorSet.pot, db: doorDb, log, tell: (subject, words) => tellOwner(subject, words) })
   : null;
 const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
-const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, facts, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
-const reels = new Reels({ store, log, languages, narrators, usual, pictures, critic, facts, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
+const { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay } = await reelMakers(process.env, { store, log, spend, tally });
+const reels = new Reels({ store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, spend, ended: (id) => money?.end(id), atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0' }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance
@@ -148,6 +163,9 @@ const limits = {
   tries: new RateLimit({ perHour: setting('PIXELREEL_TRIES_PER_HOUR', 5), perDay: triesADay, campaign, tally, name: 'tries', db: doorDb, log }),
   // reels given from one kept ready, which cost nothing and are not the tries' (saved.mjs): only so a script cannot fill the store with copies
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity, tally, name: 'kept' }),
+  unheard: new RateLimit({ perHour: UNHEARD_PER_HOUR, perDay: 2000, tally, name: 'unheard' }),
+  // lines changed by whoever made the reel: each is checked and read aloud, about a fifth of a US cent together as a rule (Reels.change)
+  lines: new RateLimit({ perHour: setting('PIXELREEL_LINES_PER_HOUR', 60), perDay: setting('PIXELREEL_LINES_PER_DAY', 2000), tally, name: 'lines' }),
   // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
   refusedChecks: new EachDay({ perDay: REFUSED_CHECKS, counter: tally.counter('refused-checks', DAY) }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor
@@ -171,14 +189,14 @@ const hearFor = (process.env.PIXELREEL_HEAR_FOR ?? '').split(',').map((o) => o.t
 
 const bottle = { key: process.env.PIXELREEL_BOTTLE_KEY ?? '', reader: process.env.PIXELREEL_BOTTLE_READER ?? '', replyTo, notify: replyTo, hook: process.env.PIXELREEL_RESEND_WEBHOOK_SECRET ?? '' };
 const resendKey = process.env.PIXELREEL_RESEND_KEY ?? '', mailFrom = process.env.PIXELREEL_BOTTLE_MAIL_FROM ?? '';
-if (resendKey && mailFrom) bottle.mail = resend({ key: resendKey, from: mailFrom, log });
+if (resendKey && mailFrom) bottle.mail = keepAwake.over('an email being sent', resend({ key: resendKey, from: mailFrom, log }));
 else if (resendKey || mailFrom) log(`Message in a Bottle sends no email: ${resendKey ? 'PIXELREEL_BOTTLE_MAIL_FROM' : 'PIXELREEL_RESEND_KEY'} is not set, so each one is kept in its outbox`);
 if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ? '' : ', but only the owner can read the notes: PIXELREEL_BOTTLE_READER is not set'}, ${bottle.mail ? 'sending email through Resend' : 'keeping its emails in the outbox'}`);
 // where the front door is on, every email counts against Resend's free day (MailBudget), and sign-in links come first: the
 // rest may use 60 of the 100, so at least 40 are always left for people signing in
 const mailBudget = doorSet ? new MailBudget({ db: doorDb, log }) : null;
 if (mailBudget && bottle.mail) bottle.mail = mailBudget.wrap(bottle.mail, 'other');
-if (bottle.mail && replyTo) tellOwner = (subject, text) => bottle.mail({ to: replyTo, subject, text });
+if (bottle.mail && replyTo) tellOwner = (subject, text) => during('the owner being told', bottle.mail({ to: replyTo, subject, text }));
 // The day's summary for the admin (service/daybook.mjs): a page at /day for whoever holds the admin
 // key, and, where email is set up, an email each evening after 21:00 UTC, once a day. The service
 // may be asleep then (it sleeps when nobody uses it), so POST /day/send does the same for a schedule.
@@ -188,7 +206,9 @@ if (bottle.mail && replyTo) {
     const { dayOf, sendSummary } = await import('./daybook.mjs');
     await sendSummary(store, dayOf(Date.now()), { mail: bottle.mail, to: replyTo }).catch((err) => log(`the day's summary could not be sent: ${err.message}`));
   };
-  setInterval(evening, 15 * 60_000).unref();
+  const look = () => during('the day\'s summary', evening());
+  setInterval(look, 15 * 60_000).unref();
+  if (keepAwake.on) look();   // its clock stops between requests, so a visit of an evening that starts the service has it sent too
 }
 // counting visits with Google Analytics: never from a checkout unless asked, so that working on the site is not counted
 const counting = measurementOf(process.env.PIXELREEL_ANALYTICS ?? '');
@@ -222,24 +242,48 @@ if (doorSet && writer) {
   } catch (err) {
     log(`the till stays off: ${err.message}`);
   }
-  const till = tillSet && ((accounts) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, mail: signInMail, budget: mailBudget, tell: (subject, words) => tellOwner(subject, words), log }));
-  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: signInMail, budget: mailBudget, till, tally, log });
+  const till = tillSet && ((accounts, post) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, post, tell: (subject, words) => tellOwner(subject, words), during, log }));
+  // a member's logo is looked at as it is added (fit.mjs); where nothing can look, for want of a credential for the Claude API, none is taken
+  let fit = null;
+  if (tillSet?.plans.some((plan) => plan.own)) {
+    try {
+      fit = (await import('./fit.mjs')).createFitLook({ model: process.env.PIXELREEL_CRITIC_MODEL || undefined, spend, counter: tally.counter('logos', DAY), log });
+    } catch (err) {
+      log(`no logo is taken: ${err.message}`);
+    }
+  }
+  door = new Door({ settings: doorSet, db: doorDb, money, reels, baseUrl, mail: keepAwake.over('an email being sent', signInMail), budget: mailBudget, till, fit, during, tally, log });
   if (tillSet) log(`the till is on: ${tillSet.plans.filter((plan) => plan.sale).map((plan) => `${plan.name}, ${plan.reels} reels a month`).join('; ')}; sold in ${Object.keys(tillSet.places).join(', ')}`);
   const allowance = (one) => (one ? `${one.most} a ${one.period}` : 'no limit of its own');
-  log(`the front door is on: a robot check on every new reel, ${door.google ? 'Google and ' : ''}email sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);
+  log(`the front door is on: a robot check on every new reel, ${[...[...door.ways.keys()].map((way) => COMPANIES[way]), 'email'].join(', ')} sign-in${resendKey && doorSet.mailFrom ? '' : ' (no email is set up: links are written in the log, or refused)'}; without an account ${allowance(doorSet.without)}${doorSet.without ? `, ${doorSet.perConnection} a connection a day` : ''}; a free account ${allowance(doorSet.plans.free)}; ${money ? `money: ${doorSet.pot !== null ? `a free pot of ${moneySaid(doorSet.pot)} a day` : 'no free pot'}, ${doorSet.stop !== null ? `a safety stop at ${moneySaid(doorSet.stop)} a day` : 'no safety stop'}` : 'no money limits'}`);
 } else if (doorSet) {
   log('the front door stays off: Make it right here is off (PIXELREEL_TRY)');
 }
-const server = createService({ reels, baseUrl, log, limits, writer, door, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
+// What people write to hello@ is passed on to whoever looks after the site (hello.mjs), where all three of its settings are there: else it
+// is off, and says what is missing.
+let hello = null;
+try {
+  const set = helloSettings(process.env, baseUrl);
+  if (set) hello = createHello({ ...set, counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.take('other'); }, during, log });
+  if (hello) log(`what is written to ${set.address} is passed on, at most ${HELLO_MOST.day} a day`);
+} catch (err) {
+  log(`what is written to hello@ is not passed on: ${err.message}`);
+}
+// a reel being written as a release stops this copy goes to the next one, signed with the store's secret, which every copy has (handover.mjs)
+const handover = process.env.PIXELREEL_S3_SECRET ? new Handover({ secret: process.env.PIXELREEL_S3_SECRET, url: baseUrl }) : null;
+const server = createService({ reels, baseUrl, log, limits, writer, refresh, hello, door, handover, keepAwake: keepAwake.on ? keepAwake : null, money: door ? money : null, kept: { typed: process.env.PIXELREEL_READY === '1', judge }, hearing, hearFor, bottle, counting, extensions: extensions.filter((id) => /^[a-p]{32}$/.test(id)), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0, listed: process.env.PIXELREEL_LISTED === '1', fresh: process.env.NODE_ENV !== 'production' });
 // It answers as soon as it can: the service sleeps when nobody uses it, so the visitor who wakes it is waiting.
 // What it does on waking that reads every reel in the store (picking up the jobs a restart cut short) comes later, and the
 // voice loads while it answers (voice.mjs).
 await tallied;
 const answering = performance.now();
-server.listen(port, () => log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}; answering ${(performance.now() / 1000).toFixed(1)} seconds after starting`));
+server.listen(port, () => {
+  log(`Pixel Reel is at ${baseUrl}: connector ${baseUrl}/mcp, reels kept in ${store}; answering ${(performance.now() / 1000).toFixed(1)} seconds after starting`);
+  keepAwake.start();
+});
 if (bank) {
   const seed = bank.size;
-  bank.ready().then(() => log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`));
+  during('its pictures loading', bank.ready()).then(() => log(`the picture bank has ${bank.size} pictures${bank.size > seed ? `, ${bank.size - seed} of them drawn here and kept` : ''}`));
 }
 // what the copy before left, counted, so the log shows when a restart or a deploy really did cut something short
 const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;
@@ -255,24 +299,36 @@ log(`awake: ${((performance.now() - answering) / 1000).toFixed(1)} seconds after
 // with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
 // they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
 // saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
-if (writer && process.env.PIXELREEL_READY === '1') server.review();
+if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', server.review());
 
 // A deploy wakes this copy before the one it replaces is told to stop, and that one goes on writing and recording until it
 // has (ten seconds on Cloud Run): what it leaves, a reel written as it stopped but not recorded, or one cut short, is picked
 // up once it has gone (Reels.wake). Picked up at once, a reel it was writing failed under it, and one it was recording was
 // recorded twice (bug hunt, 18 Dec 2026).
-reels.wake().then((again) => { if (again) log(`after the copy before stopped: ${cutShort(again)}`); },
+during('what the copy before left', reels.wake()).then((again) => { if (again) log(`after the copy before stopped: ${cutShort(again)}`); },
   (err) => log(`after the copy before stopped, what it left could not be picked up: ${err.stack ?? err}`));
 
-const stop = () => {
+let stopping = false;
+/**
+ * Finishes the job in hand, hands on the rest, and goes. Resolves once no reel is being written here any more. `most` is where the
+ * host has not said to stop, and so sets no end itself: the longest the work has, in ms, and then the longest whoever is being answered has.
+ */
+const stop = (most) => {
+  if (stopping) return null;   // replaced, and then told to stop as well
+  stopping = true;
   log('stopping: finishing the job in hand first');
+  // where it knew before the host said so, its processor is its own only while its requests to itself are open: they go as it does
+  if (!most) keepAwake.stop();
   server.close();
-  // no job is started, and the reels being written are waited for a moment, as no other copy can pick those up: whoever
-  // waits on one still not written by then is told to make it again (server.finish), not left watching "Writing it"
+  // no job is started, and the reels being written are waited for a moment, then handed to the copy that takes over, which writes them
+  // from the start. Only where none takes one is whoever waits on it told to make it again (server.finish), not left watching "Writing it"
   const jobs = reels.stop();
-  server.finish(STOP_WRITING_MS)
-    .then((cut) => { if (cut) log(`stopping: ${cut} reel${cut === 1 ? '' : 's'} still being written failed, and ${cut === 1 ? 'its visitor was' : 'their visitors were'} told to make it again`); })
-    .then(() => jobs).then(() => tally.stop()).then(() => { voice?.stop(); hearing?.stop(); process.exit(0); });
+  const handed = server.finish(STOP_WRITING_MS, HAND_OVER_MS)
+    .then((cut) => { if (cut) log(`stopping: ${cut} reel${cut === 1 ? '' : 's'} still being written failed, and ${cut === 1 ? 'its visitor was' : 'their visitors were'} told to make it again`); });
+  const done = handed.then(() => jobs).then(() => tally.stop());
+  (most ? Promise.race([done, wait(most)]).then(() => keepAwake.answered(most)) : done).then(() => { voice?.stop(); hearing?.stop(); process.exit(0); });
+  return handed;
 };
-process.on('SIGINT', stop);
-process.on('SIGTERM', stop);
+process.on('SIGINT', () => stop());
+process.on('SIGTERM', () => stop());
+keepAwake.replaced = () => stop(REPLACED_MS);

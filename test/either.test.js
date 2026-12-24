@@ -14,7 +14,7 @@ import { createLookup, EXCERPT_MOST, foundNotes, LookupError, pagesFound, READ_L
 import { RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { TryError } from '../service/try.mjs';
 import { HOSTS, OPENROUTER_URL, OpenRouterError, openRouterClient, PRIVATE, requestOf, writerModel } from '../service/openrouter.mjs';
-import { Reels } from '../service/reels.mjs';
+import { languageName, NARRATORS, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage, writersSaid } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -966,8 +966,8 @@ describe('over HTTP', () => {
     writeFileSync(join(dir, 'audio', 'manifest.json'), JSON.stringify({ engine: 'pocket', voice: 'peter_yearsley', clips }));
   };
   /** The service with `writer`, and how to ask it for a reel (`body` as the box sends it) and read whether one can be asked for, as the box does as it comes. */
-  const serving = async (writer, name, log, { languages = [] } = {}) => {
-    const reels = new Reels({ store: new DiskStore(join(tmp, name)), record, video: async () => {}, languages });
+  const serving = async (writer, name, log, { languages = [], ...voices } = {}) => {
+    const reels = new Reels({ store: new DiskStore(join(tmp, name)), record, video: async () => {}, languages, ...voices });
     const server = createService({ reels, baseUrl: 'https://reels.example', writer, log });
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     const local = `http://127.0.0.1:${server.address().port}`;
@@ -984,6 +984,30 @@ describe('over HTTP', () => {
   // the Claude account out of credit: a 402, as the API says it (writer.mjs, turnedAway)
   const noCredit = () => Object.assign(Object.create(Anthropic.APIError.prototype), { status: 402, message: 'billing', error: { type: 'error', error: { type: 'billing_error', message: 'billing' } } });
   const letter = { text: 'Dear Sam,\nYour hospital appointment is on 3 January.\nDo not eat for six hours before it.' };
+
+  it('has one set of words kept for an hour for a reel read by Imogen, the live site\'s usual narrator, or by any other, where Claude writes first', async () => {
+    // the hour was only for a reel read by Peter, and the live site's usual narrator is Imogen (main.mjs): none of its first reels by Claude had it (23 Dec 2026)
+    const everyone = Object.keys(NARRATORS), claude = fakeClaude(...Array.from({ length: everyone.length + 4 }, () => JSON.stringify(tea))), log = () => {};
+    assert.ok(SPEECHIFY_NARRATORS.includes('imogen') && SPEECHIFY_NARRATORS.every((name) => everyone.includes(name)));
+    const service = await serving(eitherWriter({ other: ember(fakeFetch()), claude: sonnet(claude), first: 'claude', log }), 'voices', log, { narrators: everyone, usual: 'imogen' });
+    try {
+      const tea2 = { notes: ['How do I make tea?'] }, ways = [
+        ['Imogen', tea2], ['Imogen', letter], ['Harper', tea2, { 'x-reel-place': 'US' }],   // nobody chosen: the usual one, or one from nearer home
+        ['Peter', { ...tea2, narrator: 'peter' }], ...everyone.map((name) => [languageName(name), { ...tea2, narrator: name }])
+      ];
+      for (const [reader, body, headers] of ways) {
+        const before = claude.asked.length;
+        assert.equal((await service.ask(body, headers)).play.state, 'ready', reader);
+        assert.equal(claude.asked.length, before + 1, reader);
+        const { system, messages } = claude.asked.at(-1), said = messages[0].content;
+        assert.deepEqual(system, [{ type: 'text', text: instructions(null, null), cache_control: { type: 'ephemeral', ttl: '1h' } }], `read by ${reader}`);
+        if (reader === 'Peter') assert.doesNotMatch(said, /This reel will be read by/, 'the words it is always told name him already');
+        else assert.match(said, new RegExp(`\\n\\nThis reel will be read by ${reader}, not Peter, .*Never have the narrator say they are Peter\\.\\n`), 'said with the request');
+      }
+    } finally {
+      service.close();
+    }
+  });
 
   it('goes on writing what the other may while the Claude account is out of credit: only a reel that needs Claude fails, and the box is never paused', async () => {
     // a hospital letter, then a plain question (logs hunt F1, 18 Dec 2026): one turned-away letter paused every visitor's box for 10 minutes

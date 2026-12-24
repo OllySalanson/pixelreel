@@ -8,20 +8,27 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { ReelError } from '../src/reel.js';
 import { LANG_CODES } from '../src/words.js';
 import { createBottle } from 'message-in-a-bottle';
+import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
+import { asItIs } from './keep-awake.mjs';
 import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
-import { HOLD, websiteHold } from './money.mjs';
+import { LineError, NOT_NOW } from './line.mjs';
+import { HOLD, voiceHold, websiteHold } from './money.mjs';
+import { unpacedPicture } from './pacing.mjs';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
-import { BusyError, isId, languageName, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
+import { BusyError, isId, languageName, LOGO, RESTARTED_SAYS, VIDEO_SIZE } from './reels.mjs';
 import { printOf, Saved } from './saved.mjs';
-import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, robotsTxt, SITE_PAGES, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
+import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, tagOf } from './static.mjs';
+import { nextQuestions } from './next.mjs';
+import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
 
@@ -125,7 +132,7 @@ async function handleReel(req, res, id, rest, context) {
   if (rest === 'embed') {
     // the reel on another website, in that website's frame (Put it on my website): the one page any website may frame
     // (EMBED_POLICY). One deleted says so there, in its place, rather than leaving a hole in that website's page
-    const page = embedPage(baseUrl, { id, title: status?.title ?? 'A pixel reel', lang: status && status.language !== 'english' ? LANG_CODES[status.language] ?? null : null });
+    const page = embedPage(baseUrl, { id, title: status?.title ?? 'A pixel reel', lang: status && status.language !== 'english' ? LANG_CODES[status.language] ?? null : null, end: status?.end ?? null });
     sendSqueezed(req, res, status ? 200 : 404, squeezed(page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': EMBED_POLICY });
     return;
   }
@@ -140,10 +147,11 @@ async function handleReel(req, res, id, rest, context) {
     // its own picture, so a link sent in a message shows what it is, but holds none of its words.
     const page = sitePage('reel', baseUrl, {
       values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked) }, title: `${status.title} - Pixel Reel`, path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
-      image: `${baseUrl}/r/${id}/card.png`, imagealt: reelPictureAlt(status.title),
+      end: status.end ?? null,
+      image: `${baseUrl}/r/${id}/card.png${asChanged(status)}`, imagealt: reelPictureAlt(status.title),
       // and its MP4 once it is made, for an app that plays a video in a link's preview; never before, as an app keeps the
       // preview it first draws, and one drawn from a video still being made would point at nothing
-      ...(status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4`, ...VIDEO_SIZE } } : {}),
+      ...(status.video === 'ready' ? { video: { url: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`, ...VIDEO_SIZE } } : {}),
       // what a link sent in a message says under its picture: who reads it, when it is not Peter
       ...(status.narrator ? { description: `A pixel reel: a short cartoon with a warm voice. Press Play, and ${languageName(status.narrator)} will read it to you.` } : {})
     });
@@ -154,7 +162,7 @@ async function handleReel(req, res, id, rest, context) {
     // what a player needs: the reel's own page asks for it, and so does the player inside a
     // chat, from another origin (the chat's frame)
     const play = { state: status.state, title: status.title, watch: `${baseUrl}/r/${id}` };
-    const clipAt = (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
+    const clipAt = clipsOf(baseUrl, id);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     if (status.state === 'failed') Object.assign(play, { error: status.error }, status.paused ? { paused: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
@@ -167,6 +175,7 @@ async function handleReel(req, res, id, rest, context) {
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
     // a reel that looked something up on the web: the day, and the pages it took its facts from, for its page to say (watch.js)
     if (status.checked) play.checked = status.checked;
+    if (status.changed) play.changed = status.changed;   // how many times whoever made it has changed a line of it
     if (status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
@@ -193,11 +202,18 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state === 'ready') {
       play.reel = await reels.reel(id);
       play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
-      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4`;
+      if (status.end?.logo) play.logo = `${baseUrl}/r/${id}/${LOGO}`;   // on its page, for whoever keeps the reel offline (kept.js)
+      if (status.video === 'ready') play.video = `${baseUrl}/r/${id}/video.mp4${asChanged(status)}`;
       // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
       else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
     }
     res.writeHead(200, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }).end(JSON.stringify(play));
+    return;
+  }
+  if (rest === 'next.json') {
+    // what to offer whoever was sent it at its end: questions whose reels are ready where they are (next.mjs). Asked for by
+    // its page as it is played (watch.js), so opening a link waits for none of it. Nothing where there is nothing to offer
+    sendJson(res, 200, { next: await nextFor(context, id, status, whereOf(req.headers).place) }, UNLISTED);
     return;
   }
   if (rest === 'card.png') {
@@ -207,6 +223,11 @@ async function handleReel(req, res, id, rest, context) {
     sendBytes(req, res, png, { ...SAFE, ...UNLISTED, 'content-type': 'image/png', 'cache-control': 'private, max-age=3600' });
     return;
   }
+  if (rest === LOGO && status.end?.logo) {
+    // the logo its maker has at its end (ending.mjs), for its page
+    const png = await reels.file(id, LOGO, status);
+    if (png) { sendBytes(req, res, png, { ...SAFE, ...UNLISTED, 'content-type': 'image/png', 'cache-control': 'private, max-age=3600' }); return; }
+  }
   const audio = /^audio\/(.+)$/.exec(rest);
   // its own, or the copy's it was handed out from (Reels.file)
   const name = audio && AUDIO_FILE.test(audio[1]) ? `audio/${audio[1]}` : rest === 'video.mp4' ? 'video.mp4' : null;
@@ -215,7 +236,24 @@ async function handleReel(req, res, id, rest, context) {
   sendBytes(req, res, bytes, { ...SAFE, ...UNLISTED, 'content-type': name.endsWith('.mp4') ? 'video/mp4' : 'audio/mpeg', 'cache-control': 'private, max-age=3600' });
 }
 
+/**
+ * After the address of what says every line of a reel (its video, its picture for a link): a new one each time a line of it is changed, as a
+ * browser, or an app that drew a link's preview, keeps what it had at the old one, which says the old line.
+ */
+const asChanged = (status) => (status.changed ? `?changed=${status.changed}` : '');
+
+/** How a page is given a recording of reel `id`: { text, file, seconds }, `file` its whole address. */
+const clipsOf = (baseUrl, id) => (c) => ({ text: c.text, file: `${baseUrl}/r/${id}/audio/${c.file}`, seconds: c.seconds });
+
 const sendJson = (res, status, value, extra = {}) => res.writeHead(status, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store', ...extra }).end(JSON.stringify(value));
+
+/** What to offer at the end of reel `id`, for somebody in `place` (nextQuestions): nothing in a language the ready reels are not in, nor where none are kept. */
+async function nextFor({ reels, saved }, id, status, place) {
+  if (!saved || status.state !== 'ready' || (status.language && status.language !== 'english')) return [];
+  const [ready, asked, reel] = await Promise.all([saved.offered(place), reels.notesOf(id), reels.reel(id)]);
+  const captions = (reel?.scenes ?? []).map((scene) => scene.caption ?? '').join('\n');
+  return nextQuestions({ id, asked: asked.join('\n'), title: status.title, captions, topic: status.topic ?? null, careful: status.careful === true }, ready ?? []);
+}
 
 /**
  * The notes kept with a reel that was made from them, for the reels after it to be told
@@ -355,6 +393,8 @@ async function handleTry(req, res, context) {
   // away, when a few a day are allowed (below: keptInstead).
   let matched = 0;
   const keepable = oneQuestion(source) && context.saved;
+  // what a member's plan gives every reel of theirs, a kept one too: read before the others waiting, and an ending of their own
+  const own = context.door && !button ? await context.door.ownOf(req) : null;
   // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
   // somebody without an account, as the browser button's are (door.mjs). Only a signed cookie is looked up.
   const free = keepable && context.door ? Boolean(button) || !(await context.door.who(req).catch(() => null)) : false;
@@ -362,7 +402,7 @@ async function handleTry(req, res, context) {
     const tooMany = limits?.kept?.check(caller, { daily: false });
     if (tooMany) return { tooMany };
     const took = limits?.kept?.count(caller, { daily: false });
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, own, onCheck: (cents) => { matched += cents; } });
     if (!kept) limits?.kept?.undo(took, { daily: false });   // none is kept: it is written, and counted, as anything else is
     return { kept };
   };
@@ -390,10 +430,10 @@ async function handleTry(req, res, context) {
     if (leader && ['writing', 'queued', 'recording', 'ready'].includes((await reels.status(leader))?.state)) {
       const tooMany = limits?.kept?.hit(caller, { daily: false });
       if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
-      const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader });
+      const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader, own });
       sendJson(res, 200, { id: beside.id, watch: `/r/${beside.id}`, title: beside.title, key: beside.key });
-      const job = writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job));
-      context.writing.set(job, () => reels.fail(beside.id, RESTARTED_SAYS));
+      const job = context.during('a reel being written', writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job)));
+      context.writing.set(job, cutBeside(context, beside.id, leader, joins));
       return;
     }
     if (context.saved.leading(...joins) === lead) break;   // that one has failed or gone since: this one is written in its place
@@ -479,7 +519,7 @@ async function handleTry(req, res, context) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      owned: true, from, made, language: source.language, narrator: source.narrator, cannot: cannotDo(source), ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
+      owned: true, own, from, made, language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again } : {})
     });
   } catch (err) {
     notWritten?.();
@@ -498,14 +538,60 @@ async function handleTry(req, res, context) {
   // watch. Claude writes the scenes after this request has been answered.
   // `key` is theirs alone, to delete the reel with: the page keeps it on their device, with the list of their reels.
   led?.(begun.id);
-  sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key }, admitted ? context.door.begun(admitted, begun.id) : {});
-  const job = writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job));
-  // what is done if the service stops before it is written (server.finish): its visitor is told, and has their go back
-  context.writing.set(job, async () => {
+  sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
+  const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
+  context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
+}
+
+/**
+ * What is done with reel `id` if the service stops before it is written (server.finish): `given` is what the copy that takes over needs to
+ * write it (takeOver); where none does, its visitor is told, and has their go (`tried`) back.
+ */
+const cutOff = ({ limits, door, reels }, id, { source, matched, joins, admitted }, tried) => ({
+  id,
+  given: { source, matched, joins, admitted: admitted && { account: admitted.account, member: admitted.member, taken: admitted.taken, counted: admitted.counted } },
+  async fail() {
     limits?.tries.undo(tried, { daily: false });
-    if (admitted) context.door.giveBack(admitted);
-    await reels.fail(begun.id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
-  });
+    if (admitted) door.giveBack(admitted);
+    await reels.fail(id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
+  }
+});
+
+/** The same of reel `id`, begun beside reel `leader`, or whichever it has been begun beside since (writeBeside). */
+const cutBeside = ({ reels }, id, leader, joins) => ({
+  id,
+  get given() { return { beside: reels.beside.get(id) ?? leader, joins }; },
+  fail: () => reels.fail(id, RESTARTED_SAYS)
+});
+
+/**
+ * POST /handed-over: a reel the copy before was writing as a release stopped it (handover.mjs), written here from the start, under the same id, so
+ * the page waiting on it goes on waiting, and is told nothing. It was let in, and counted, by that copy. Only a copy of this service
+ * can sign for one; to anybody else there is nothing here.
+ */
+async function takeOver(req, res, context) {
+  const { reels, writer, handover, money, saved, log } = context;
+  if (context.stopping) { req.resume(); res.writeHead(503, SAFE).end(); return; }   // stopping too: asked again, the next copy answers
+  const given = writer ? await handover.take(req) : (req.resume(), null);
+  if (!given || !isId(given.id)) { res.writeHead(404, SAFE).end(); return; }
+  const { id, source = null, matched = 0, admitted = null, joins = null, beside = null } = given;
+  const status = await reels.takeOn(id, { beside, reader: reels.reader(source?.narrator ?? null, source?.language ?? null) });
+  res.writeHead(200, SAFE).end();
+  if (!status) return;   // deleted since, or in hand here already: the asking copy did not hear the first answer
+  log(`try: ${id} taken over from the copy that is stopping${beside ? '' : ', and written from the start'}`);
+  if (beside) {
+    const job = context.during('a reel being written', writeBeside(context, id, beside, joins).finally(() => context.writing.delete(job)));
+    context.writing.set(job, cutBeside(context, id, beside, joins));
+    return;
+  }
+  if (joins && saved && !saved.leading(...joins)) saved.lead(...joins)(id);   // whoever asks the same now is given it too
+  if (admitted && money) {
+    // what it may cost is held again here, as the other copy lets its own go; written all the same if it cannot be, as it was let in
+    const held = await money.hold(websiteHold(source.kind === 'reel' ? null : status.from ?? null, { careful: source.careful === true }), { free: !admitted.account }).catch(() => null);
+    if (held?.ticket) money.bind(held.ticket, id);
+  }
+  const job = context.during('a reel being written', writeReel(context, id, source, null, matched, admitted).finally(() => context.writing.delete(job)));
+  context.writing.set(job, cutOff(context, id, { source, matched, joins, admitted }, null));
 }
 
 /**
@@ -516,7 +602,7 @@ async function handleTry(req, res, context) {
  * Bottle's Speak on any site it is on (`welcome` says which sites those are). Only where the
  * service was given a Hearing, and each caller only so often.
  */
-async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log }, welcome) {
+async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, during, log }, welcome) {
   if (!hearing) { sendJson(res, 404, { error: 'Nothing here hears.' }); return; }
   const origin = req.headers.origin, own = origin === new URL(baseUrl).origin;
   // a page of one of Message in a Bottle's sites may ask from its own address
@@ -535,7 +621,7 @@ async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log 
   if (pcm.length % 2) { sendJson(res, 400, { error: 'Not sound.' }); return; }
   const caller = callerOf(req, trustProxy);
   if (limits?.hearing?.hit(caller)) { sendJson(res, 429, { error: 'busy' }); return; }
-  if (!pcm.length) { hearing.warm?.(); res.writeHead(204, SAFE).end(); return; }
+  if (!pcm.length) { during('the box getting ready to hear', hearing.warm?.()); res.writeHead(204, SAFE).end(); return; }
   try {
     sendJson(res, 200, { text: await hearing.hear(pcm) });
   } catch (err) {
@@ -553,7 +639,7 @@ async function handleHear(req, res, { hearing, limits, trustProxy, baseUrl, log 
  */
 const unpaced = ({ drawings: _handed, ...reel }) => ({
   ...reel,
-  scenes: reel.scenes.map((scene) => (scene.picture ? { ...scene, picture: Object.fromEntries(Object.entries(scene.picture).filter(([key]) => key !== 'every' && key !== 'start')) } : scene))
+  scenes: reel.scenes.map((scene) => (scene.picture ? { ...scene, picture: unpacedPicture(scene.picture) } : scene))
 });
 
 /**
@@ -569,6 +655,59 @@ async function handleForget(req, res, id, { reels, baseUrl, log }) {
   await reels.remove(id);
   log(`${id}: deleted by whoever made it`);
   sendJson(res, 200, { deleted: true });
+}
+
+/** The most a line sent to be changed may weigh, with the line it was: far more than a scene has room to say, in any alphabet. */
+const LINE_MAX_BYTES = 16 * 1024;
+
+/**
+ * One line of a reel changed by whoever made it (Reels.change): `{ scene, say, was }`, scenes from 1, with the reel's key. Answers with the
+ * reel and its recordings as play.json gives them, or { error } in words for the page. Its words are read for harm and it is read aloud
+ * again, both paid for, so what it may cost is held against the day's safety stop where there is one (money.mjs).
+ */
+async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustProxy, log }) {
+  if (req.headers.origin !== new URL(baseUrl).origin) { req.resume(); sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+  const text = await readBody(req, LINE_MAX_BYTES);
+  if (text === null) { sendJson(res, 413, { error: 'That is too much for one line. Make it shorter.' }); return; }
+  let asked = null;
+  try { asked = JSON.parse(text); } catch { /* not an answer from the page */ }
+  if (!asked || typeof asked.say !== 'string' || !Number.isInteger(asked.scene)) { sendJson(res, 400, { error: 'That did not come through. Try again.' }); return; }
+  if (!(await reels.status(id))) { sendJson(res, 404, { error: 'This reel has gone.' }); return; }
+  if (!(await reels.owns(id, req.headers['x-reel-key']))) { sendJson(res, 403, { error: 'Only whoever made a reel can change it.' }); return; }
+  const refused = limits?.lines?.hit(callerOf(req, trustProxy));
+  if (refused) { sendJson(res, 429, { error: `No more changes for now. ${refused}` }); return; }
+  const held = money ? await money.hold(voiceHold([{ say: asked.say }])) : null;
+  if (held?.refused) { sendJson(res, 503, { error: NOT_NOW }); return; }
+  try {
+    const { reel, clips, changed, scene } = await reels.change(id, asked);
+    sendJson(res, 200, { reel, clips: clips.map(clipsOf(baseUrl, id)), changed, scene });
+  } catch (err) {
+    if (!(err instanceof LineError)) throw err;
+    log(`${id}: scene ${asked.scene} was not changed: ${err.kind ?? err.message}`);
+    sendJson(res, err.status, { error: err.message, ...(err.kind ? { kind: err.kind } : {}) });
+  } finally {
+    if (held) money.end(held.ticket);
+  }
+}
+
+/** What a reel's page says became of a line with no recording to play (src/narrator.js), as the log has it: `how` it went. */
+const UNHEARD = { found: 'had no recording to play until it was asked for again', unsaid: 'went unsaid, with its words on the screen: its recording could not be had', device: 'was read in the device\'s own voice' };
+
+/**
+ * POST /r/<id>/unheard: the page playing a reel had no recording of one of its lines to play. One line of the log, `unheard: <id> scene 5 of 6 ...`,
+ * so that whoever runs the service hears of it before somebody watching has to say so (Olly did, 23 December 2026). The reel's id, the
+ * scene's number and how it went, never a word of it, nor who was watching. A chat's page says it from an origin of its own, so any may, a
+ * few times an hour each; nothing is answered.
+ */
+async function handleUnheard(req, res, id, { reels, limits, trustProxy, log }) {
+  const text = await readBody(req, 200);
+  let said = null;
+  try { said = JSON.parse(text); } catch { /* not from a page of ours */ }
+  if (Object.hasOwn(UNHEARD, said?.how ?? '') && Number.isInteger(said.scene) && said.scene > 0 && !limits?.unheard?.hit(callerOf(req, trustProxy))) {
+    const scenes = (await reels.status(id))?.scenes;
+    if (scenes >= said.scene) log(`unheard: ${id} scene ${said.scene} of ${scenes} ${UNHEARD[said.how]}`);
+  }
+  res.writeHead(204, SAFE).end();
 }
 
 /**
@@ -588,7 +727,7 @@ async function handleVideo(req, res, id, { reels, baseUrl, limits, trustProxy })
     if (refused) { sendJson(res, 429, { error: `No more videos for now. ${refused}` }); return; }
   }
   const status = await reels.requestVideo(id);
-  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4` } : { videoState: status.video });
+  sendJson(res, 200, status.video === 'ready' ? { video: `${baseUrl}/r/${id}/video.mp4${asChanged(status)}` } : { videoState: status.video });
 }
 
 /** What a reel is called on its page until Claude has given it a title. */
@@ -715,6 +854,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
         reels.unnote?.(id);   // what its page showed of the first writer's scenes is gone: the next starts again
       }
     });
+    if (written) door?.written(admitted, source.where?.place);
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)
@@ -723,6 +863,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       log(`try: ${id} is written in English, as Claude is away and nobody chose ${source.language}`);
       return writeReel(context, id, { ...source, language: null, guessed: undefined }, tried, matched, admitted);
     }
+    if (reels.handed?.has(id)) return;   // another copy is writing it now
     saved?.unlead?.(id);
     if (err instanceof TryError && err.free) limits?.tries.undo(tried);   // what never reached Claude is not one of the visitor's goes
     // Claude wrote it wrongly twice, or could not answer a question about now as today's web searches were used up (time hunt F3,
@@ -888,10 +1029,14 @@ const DEPLOYED = (() => {
  * `door` (a Door, door.mjs) is the front door, where it is switched on: the robot check, accounts and allowances in front
  * of every new reel the website pays for; `money` (a Money, money.mjs) counts what is spent against the day's safety stop,
  * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was.
+ * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
+ * `keepAwake` (keep-awake.mjs) keeps the service awake while it has work nobody waits for, where its processor stops between requests.
+ * `refresh` (createRefresh, refresh.mjs) may have what Claude is told read again as anything at all is asked for; nobody waits for it.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, refresh = null, keepAwake = null }) {
+  const during = keepAwake?.during ?? asItIs;
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, pages: new Map(), cards: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, pages: new Map(), cards: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
@@ -899,27 +1044,31 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   // print of what decides a reel (what the writer, the drawer, the critic and the matcher say of themselves). The service never makes
   // them: `npm run ready -- make` does, on a Claude Code login (keptReady). `kept` is for typed questions, and a test to hurry it.
   // A weak typed one from before has a better one made behind it, one of the day's as a visitor's is (makeBetter).
-  context.saved = writer ? keptReady({ reels, writer, log, again: (question, how) => makeBetter(context, question, how), money, ...kept, make: false }) : null;
+  context.saved = writer ? keptReady({ reels, writer, log, again: (question, how) => makeBetter(context, question, how), money, during, ...kept, make: false }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
   const bottles = createBottle({
     home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
     // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as the box does
     ...(hearing ? { hear: '/hear' } : {}),
-    ...bottle, store: reels.store, origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
+    ...bottle, store: untilTold(reels.store, during, { ...bottle, log }), origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));
   const secure = context.baseUrl.startsWith('https:');
-  const server = createServer(async (req, res) => {
+  const answer = async (req, res) => {
     try {
       if (secure) res.setHeader('strict-transport-security', HSTS);
       const path = new URL(req.url, 'http://localhost').pathname;
+      if (!context.stopping) during('what Claude is told being read again', refresh?.look());
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
       if (await bottles.handle(req, res)) return;
-      if (path === '/try') { await handleTry(req, res, context); return; }
+      // an answer here leaves a reel to be written, so it waits, where the processor stops between requests, for one to be held open (keep-awake.mjs)
+      if (path === '/try') { await (req.method === 'POST' ? during('a reel asked for', handleTry(req, res, context)) : handleTry(req, res, context)); return; }
       if (context.door && (await context.door.handle(req, res, path, { caller: callerOf(req, context.trustProxy) }))) return;
+      if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await during('a reel handed over', takeOver(req, res, context)); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
+      if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (path === '/version') {
         // and how many of the things to try are kept ready, made by the reel maker as it is now, and its print (saved.mjs):
@@ -931,7 +1080,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       // a short address to say, type on a phone or print: straight to Claude's own box for adding a connector, with Pixel Reel filled in
       if (path === '/add') { res.writeHead(302, { ...SAFE, ...UNLISTED, location: addToClaudeLink(context.baseUrl), 'cache-control': 'no-store' }).end(); return; }
       const reading = req.method === 'GET' || req.method === 'HEAD';
-      if (reading && SITE_PAGES[path]) { sendSitePage(req, res, 200, SITE_PAGES[path], context); return; }
+      const page = reading && pagesAt(context.door?.page ?? null)[path];
+      if (page) { sendSitePage(req, res, 200, page, context); return; }
       const shelf = /^\/bank\/([a-z0-9-]+)\.json$/.exec(path);
       if (reading && shelf && GROUP_NAME.test(shelf[1])) { sendShelf(req, res, shelf[1], context); return; }
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json)?$/.exec(path);
@@ -946,7 +1096,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
         return;
       }
       if (reading && path === '/sitemap.xml' && listed) {
-        res.writeHead(200, { ...SAFE, 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }).end(sitemapXml(context.baseUrl));
+        res.writeHead(200, { ...SAFE, 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=3600' }).end(sitemapXml(context.baseUrl, context.door?.page ?? null));
         return;
       }
       // What a phone is told about Pixel Reel as an app is a file like any other, except where
@@ -973,7 +1123,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reading && sendStatic(req, res, context.door?.till ? tillFile(path) : path, SAFE, fresh)) return;
       // An address that is nearly right goes to the one that was meant: a link is often copied
       // with the full stop after it, or typed with a capital, or with a slash on the end.
-      const meant = reading ? addressMeant(path, isId) : null;
+      const meant = reading ? addressMeant(path, isId, context.door?.page ?? null) : null;
       if (meant) {
         res.writeHead(302, { ...SAFE, ...UNLISTED, location: meant + new URL(req.url, 'http://localhost').search, 'cache-control': 'no-store' }).end();
         return;
@@ -981,6 +1131,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const reel = /^\/r\/([^/]+)(?:\/(.*))?$/.exec(path);
       if (reel && isId(reel[1]) && reading) { await handleReel(req, res, reel[1], reel[2] ?? '', context); return; }
       if (reel && isId(reel[1]) && !reel[2] && req.method === 'DELETE') { await handleForget(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && reel[2] === 'line' && req.method === 'POST') { await handleLine(req, res, reel[1], context); return; }
+      if (reel && isId(reel[1]) && reel[2] === 'unheard' && req.method === 'POST') { await handleUnheard(req, res, reel[1], context); return; }
       if (reel && isId(reel[1]) && reel[2] === 'video' && req.method === 'POST') { req.resume(); await handleVideo(req, res, reel[1], context); return; }
       // anything else that was meant for a reel is told so: its link is not quite right
       if (reading && /^\/r(?:\/|$)/i.test(path)) { sendSitePage(req, res, 404, 'reel-gone', context, UNLISTED); return; }
@@ -989,21 +1141,41 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       log(`${req.method} ${req.url}: ${err.stack ?? err}`);
       if (!res.headersSent) sendPage(res, 500, notice('Something went wrong', 'Try again in a while.'));
     }
-  });
+  };
+  const server = createServer(keepAwake ? (req, res) => keepAwake.answer(req, res, answer) : answer);
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing.keys()); };
   /**
-   * As the service stops (main.mjs): waits at most `ms` for the reels being written, then fails those that are not, as no
-   * other copy can pick up a reel part written, and gives their visitors their go back. Cloud Run's new copy is awake before the
-   * old one is told to stop, and leaves these to it until it has gone (Reels.wake). Resolves with how many it failed.
+   * As the service stops (main.mjs): waits at most `ms` for the reels being written, then hands those that are not to the copy
+   * that takes over, for at most `handing` ms (handover.mjs). Cloud Run's new copy is awake before the old one is told to stop,
+   * and leaves these to it until it has gone (Reels.wake). One that nobody takes is failed, as no other copy can pick up a
+   * reel part written, and its visitor has their go back. Resolves with how many it failed.
    */
-  server.finish = async (ms) => {
-    let timer;
-    await Promise.race([server.written(), new Promise((ok) => { timer = setTimeout(ok, ms); })]);
-    clearTimeout(timer);
-    const cut = [...context.writing.values()];
-    await Promise.all(cut.map((fail) => fail().catch((err) => log(`stopping: a reel being written could not be marked as failed: ${err.stack ?? err}`))));
-    return cut.length;
+  server.finish = async (ms, handing = 0) => {
+    context.stopping = true;
+    const within = async (what, most) => {
+      let timer;
+      await Promise.race([what, new Promise((ok) => { timer = setTimeout(ok, most); })]);
+      clearTimeout(timer);
+    };
+    await within(server.written(), ms);
+    const until = Date.now() + handing;
+    /** True if reel `one`, being written by `job`, is not lost: it was written after all, or another copy has it. */
+    const handOver = async (one, job) => {
+      if (!context.handover) return false;
+      if (!reels.handOn(one.id)) { await within(job, until - Date.now()); return !context.writing.has(job); }
+      if (!(await context.handover.give({ id: one.id, ...one.given }, until))) { reels.handOn(one.id, true); return false; }
+      context.money?.end(one.id);   // the other holds what it may cost now
+      return true;
+    };
+    const kept = await Promise.all([...context.writing].map(async ([job, one]) => {
+      if (await handOver(one, job).catch((err) => { reels.handOn(one.id, true); log(`stopping: ${one.id} could not be handed over: ${err.stack ?? err}`); return false; })) return reels.handed.has(one.id) ? 'handed' : 'written';
+      await one.fail().catch((err) => log(`stopping: a reel being written could not be marked as failed: ${err.stack ?? err}`));
+      return 'failed';
+    }));
+    const handed = kept.filter((how) => how === 'handed').length;
+    if (handed) log(`stopping: ${handed} reel${handed === 1 ? '' : 's'} still being written handed to the copy that takes over`);
+    return kept.filter((how) => how === 'failed').length;
   };
   /** Resolves once every typed question's reel that is to be kept is kept, or not (Saved.later). */
   server.kept = async () => { await server.written(); await context.saved?.settled(); };

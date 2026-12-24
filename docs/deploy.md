@@ -31,9 +31,18 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   `after the copy before stopped:` in the log). Picked up at once, a reel the old copy was still
   writing failed under it, its visitor's go kept, and one it was recording was recorded twice
   (bug hunt, 18 Dec 2026). The old copy starts no more jobs, finishes the one in hand, and waits up
-  to 8 seconds for the reels being written; any still not written fail, with their visitors told
-  to make them again and given their go back (`stopping: ... still being written failed`). After a
-  crash, with no old copy, what it was making waits those 30 seconds too. It finds what was left
+  to 4 seconds for the reels being written.
+- **A reel still being written then goes to the new copy**, which writes it from the start under the
+  same id (`service/handover.mjs`, 23 Dec 2026): the page waiting on it still says "Writing it", and is
+  told nothing. In the log, the old copy says `stopping: ... handed to the copy that takes over`, and
+  the new one `try: <id> taken over from the copy that is stopping`. What was asked goes in one request to the
+  site's own address (`PIXELREEL_URL`), signed with the reel store's secret (`PIXELREEL_S3_SECRET`), and is
+  never put in the store or the log, as it may be somebody's photo or letter. It costs the writing begun
+  by the old copy, a few pence at most. The visitor's go is counted once.
+- One that nobody takes within 4.5 seconds fails, with its visitor told to make it again and given their go
+  back (`stopping: ... still being written failed`). So do those where the store is a folder, not a bucket;
+  where that release changes `PIXELREEL_S3_SECRET`; or where the new copy is of a build from before 23 Dec 2026.
+- After a crash, with no old copy, what it was making waits those 30 seconds too. It finds what was left
   by the marks under `making/` in the store, one for each reel not finished (`MAKING` in
   `service/reels.mjs`), never by reading every reel: that took 43 ms a reel kept, 21 minutes at
   30,000 (scale hunt, 18 Dec 2026). The first start of a build with the marks reads every reel
@@ -148,10 +157,9 @@ wrong:
    that does not get through at all is asked again twice, ten seconds apart, as a revision that
    has just taken the traffic can drop a connection. It also notes how many of the make
    page's things to try are kept ready (`/version`): after a deploy that changes the reel
-   maker the ones kept before play on, out of date, which is never a failure, until
-   `npm run ready -- make` makes them again on a Claude Code login
-   ([service.md](service.md#things-to-try-kept-ready)). Run it then, from a checkout of the
-   commit deployed. The reels saved for questions people typed are never deleted by a deploy
+   maker the ones kept before play on as they are, which is never a failure and needs nothing
+   done. Never make them again as a part of a deploy: that is a job of its own, hours long, for
+   when a maintainer asks for it by name ([service.md](service.md#things-to-try-kept-ready)). The reels saved for questions people typed are never deleted by a deploy
    unless the change marks them faulty
    ([service.md](service.md#when-the-reel-maker-changes)).
 7. It visits the live site in Safari's engine as it was in iOS 15.4 and in 17.4, on GitHub's machine
@@ -239,7 +247,7 @@ Why these:
 - `--no-cpu-throttling`: the voice and video are made in the background after the request
   that asked for them has been answered. Without it Cloud Run stops the processor between
   requests and jobs stall. It also means an awake copy is paid for until Cloud Run puts it to
-  sleep, about 15 minutes after the last request.
+  sleep, about 15 minutes after the last request ("Paid for only while it works", below, is the other way).
 - `--max-instances 1`: the queue is in memory, so one copy (see above).
 - `--memory 4Gi`: the voice model needs about 1.3 GB, and a Cloud Run copy's `/tmp`, where
   jobs work, is in memory too.
@@ -249,6 +257,48 @@ Why these:
 Callers' addresses are kept out of the logs: the project's `_Default` log sink excludes Cloud
 Run's request logs (`pixelreel-request-logs`), as the privacy page says. The image repository
 keeps the latest two images.
+
+### Paid for only while it works
+
+With `--no-cpu-throttling`, as above, a copy is paid for from its first request until about 15 minutes after its last, whether or
+not it is doing anything. In the week to 23 December 2026 it was paid for for 123 hours, and had a request open for an hour and
+a quarter of them. With `--cpu-throttling` it is paid for only while a request is open, and stays as ready to answer: but the
+processor stops between requests, so a reel begun by somebody who then shut the page would stay half made.
+
+`PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
+service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
+to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most 17 seconds, with
+the next begun five seconds in, and the last one ends a second after the work does. So:
+
+- **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
+  second at the most whatever happens.
+- **At a release** its next request reaches the copy that takes over, which says it is the newer (by `K_REVISION`). So the old one
+  hands on what it has in hand and goes, within ten seconds, without waiting to be told: the request before is open still, so it
+  has its processor meanwhile. The host is not always quick to say so. On a throwaway copy on 24 December 2026 it took ten
+  seconds at two releases and five minutes at two, when a copy with no request open had no processor, and the other fails a reel
+  half written once 30 seconds are up. Whoever it is still answering has another ten seconds. One who begins a reel there just as
+  the traffic moves is answered once that reel is handed over, a few seconds later.
+- **One of its requests lost on the way** changes nothing: those before it are open still, and it asks again a second later, or as soon
+  as somebody's request reaches it: a new copy's first may come before the traffic does.
+- **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
+  anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
+- **One copy at most** (`--max-instances 1`): with more, its request might reach another.
+- **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
+  is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
+  finished all the same (`Till.fresh`).
+- **An email that goes by a clock is waited for**: word of new notes, ten quiet minutes after the last (`service/notes-told.mjs`),
+  which keeps the service up for about 11 minutes for each lot of notes. The evening summary goes as a copy starts too, once a day.
+- Nothing that has to be right waits until after an answer: the number to sign in with has gone before the page says so, and a reel
+  is counted against somebody's plan before it is begun.
+
+Both are switched on together, never `--cpu-throttling` alone, and go back together:
+
+```sh
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --cpu-throttling --update-env-vars PIXELREEL_KEEP_AWAKE=1
+gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+  --no-cpu-throttling --update-env-vars PIXELREEL_KEEP_AWAKE=0
+```
 
 ### The address
 
@@ -435,11 +485,24 @@ each step changing nothing a visitor sees until the last:
    consent screen (External, app name Pixel Reel, scopes `openid` and `email` only, the privacy page's address), then
    an OAuth client of type Web application with the redirect URI `https://pixelreel.pro/account/google/back`. Keep its
    client ID and secret.
+
+   **Facebook sign-in** (optional): at developers.facebook.com, an app with the use case "Authenticate and request data
+   from users with Facebook Login", asking for `email` and nothing else (`public_profile` comes with it). Under Facebook
+   Login's settings, the redirect URI `https://pixelreel.pro/account/facebook/back`, and Client OAuth, Web OAuth and
+   strict redirect URIs on. In its basic settings, the privacy page's address, an icon and a category, then set it Live:
+   until then only the app's own people can use it. Keep its app ID and app secret.
+
+   **Microsoft sign-in** (optional): at entra.microsoft.com, an app registration for accounts in any organisation and
+   personal Microsoft accounts, with the web redirect URI `https://pixelreel.pro/account/microsoft/back`. Under Token
+   configuration add the optional ID token claims `email` and `xms_edov` (the second says the address was checked; where the
+   list does not offer it, add it to the manifest's `optionalClaims.idToken`). Without `xms_edov` it still works, with every
+   address taken as unchecked. Keep its client ID and a client secret, which runs out: write down when.
 4. **Resend**: verify the sending domain (its DNS records) and choose the sign-in address, such as
    `Pixel Reel <signin@pixelreel.pro>`. The key is Message in a Bottle's `PIXELREEL_RESEND_KEY`, already a secret
    where it is set; sign-in emails come first on its free 100 a day.
 5. **Secrets**, each from a file so that it is never typed or shown (as above): `pixelreel-turnstile-secret`,
-   `pixelreel-google-secret`, and `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
+   `pixelreel-google-secret`, `pixelreel-facebook-secret` and `pixelreel-microsoft-secret` where those are used, and
+   `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
    links (`openssl rand -base64 36 | tr -d '\n' > <file>`), each with `roles/secretmanager.secretAccessor` for the
    service's account.
 6. **The privacy page's reel**: the pages and reels that said there are no accounts, or nothing to sign up for, say
@@ -455,13 +518,18 @@ each step changing nothing a visitor sees until the last:
      --update-secrets PIXELREEL_TURNSTILE_SECRET=pixelreel-turnstile-secret:latest,PIXELREEL_GOOGLE_SECRET=pixelreel-google-secret:latest,PIXELREEL_DOOR_SECRET=pixelreel-door-secret:latest
    ```
 
+   For Facebook and Microsoft add `PIXELREEL_FACEBOOK_APP_ID` and `PIXELREEL_MICROSOFT_CLIENT_ID` to the first, and
+   `PIXELREEL_FACEBOOK_SECRET=pixelreel-facebook-secret:latest` and
+   `PIXELREEL_MICROSOFT_SECRET=pixelreel-microsoft-secret:latest` to the second. A company set up only in part keeps the
+   whole door off, and the log says what is missing.
+
    Add `PIXELREEL_REELS_WITHOUT_ACCOUNT`, `PIXELREEL_REELS_PLAN_FREE` (`3/day`, `40/month`) and
    `PIXELREEL_REELS_PER_CONNECTION` (5 unless set) once their numbers are chosen; unset, nobody has an allowance of
    their own, as today. With `PIXELREEL_STOP` set, the day's money says when the day is full and the count of 30 reels
    goes, unless `PIXELREEL_TRIES_PER_DAY` is set. The log says at the start what is on (`the front door is on: ...`), or what is missing or
    wrong: live, the door stays off rather than take Cloudflare's test keys (they pass everyone) or
    `PIXELREEL_DOOR_DB=memory` (`doorSettings`).
-   Then make a reel on the website from a phone and a computer, sign in both ways, and check `npm run live-check`.
+   Then make a reel on the website from a phone and a computer, sign in each way, and check `npm run live-check`.
 
 To switch it off again: `--update-env-vars PIXELREEL_DOOR=0`. Accounts and sums stay in Firestore for when it is on.
 
@@ -473,31 +541,36 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 2. **A Stripe account**, with the business's details, the bank account money is paid into, and proof of who owns it. Under
    Settings, Business, the public details: the name on a card statement and an address to write to.
 3. **Stripe's settings**, on its practice side and again on its live side, which keep their own:
-   - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan. Press Save:
+   - Settings, Billing, Customer portal: let customers change their card and see their invoices, not change plan nor cancel (Stripe has
+     cancelling on: *Stop paying* on the account's own page does that, and says until when they have their reels). Press Save:
      until it is saved once, *Card and receipts* cannot open.
-   - Settings, Billing, Subscriptions and emails: send emails about upcoming renewals, and when a card payment fails; and once every
-     try of a failed payment is used up, cancel the subscription.
-   - Settings, Business, Customer emails: successful payments, for receipts.
+   - Stripe's own emails, only where Pixel Reel's (`service/letters.mjs`) do not say the same. **Off**: when a card payment fails
+     (Billing, Revenue recovery, Emails), and successful payments (Business, Customer emails: its bill is always under *Card and
+     receipts*). Never send `receipt_email`, which sends that receipt whatever this says. **On**: refunds, cards about to run out,
+     renewals coming up, and the link to confirm a payment with its reminders, as some banks ask for that and nothing else answers them.
+   - Billing, Revenue recovery, Retries: once every try of a failed payment is used up, cancel the subscription.
 4. **Practise**, with a restricted practice key (`rk_test_`) that may do just what the live one below may, which takes no money:
 
    ```sh
    PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=stripe PIXELREEL_STOP=5 PIXELREEL_STRIPE_KEY=$(cat <file>) node scripts/flow-stand.mjs
    ```
 
-   Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused. Then stop, start
-   again, take the dearer plan, and close the account.
-5. **The live key**: a restricted one (`rk_live_`), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
+   Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused, and 4000 0000 0000 0341
+   is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
+   the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
+5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
    Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
    typed or shown (as above).
 6. **The webhook**: Workbench, Webhooks, Create an event destination, for your own account, with the payload **Snapshot** (not
    Thin), to `https://pixelreel.pro/account/stripe`, for `checkout.session.completed`, `customer.subscription.created`,
-   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Its signing
+   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid` and `invoice.payment_failed`. Any API version
+   of the same name as the till's own (`endive`, in `service/stripe.mjs`) will do: Stripe breaks nothing between them. Its signing
    secret (`whsec_`) goes in Secret Manager as `pixelreel-stripe-hook`.
 7. **Switch it on**, with the plans decided. The setting for the plans has commas in it, so the list is parted by `|`:
 
    ```sh
    gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
-     --update-env-vars '^|^PIXELREEL_TILL=1|PIXELREEL_PLANS=<plans>|PIXELREEL_SELLER=<name, address>|PIXELREEL_SELLER_EMAIL=<address>' \
+     --update-env-vars '^|^PIXELREEL_TILL=1|PIXELREEL_PLANS=<plans>|PIXELREEL_SELLER=<name>|PIXELREEL_SELLER_WHO=<whose name and address that is>|PIXELREEL_SELLER_EMAIL=<address>' \
      --update-secrets PIXELREEL_STRIPE_KEY=pixelreel-stripe-key:latest,PIXELREEL_STRIPE_HOOK=pixelreel-stripe-hook:latest
    ```
 
@@ -541,10 +614,10 @@ Questions about today or lately alone go back to Claude with `--update-env-vars 
 and while they are on the privacy page names Perplexity, whose search it is.
 
 **To have Claude write first**, and Muse Ember only whatever Claude cannot ([service.md](service.md#claude-first)):
-one setting, `--update-env-vars PIXELREEL_FIRST=claude`, with `PIXELREEL_WRITER` and its key left as they are. It
+`--update-env-vars PIXELREEL_FIRST=claude,PIXELREEL_TRY_MODEL=claude-sonnet-5-6`, with `PIXELREEL_WRITER` and its key left as they are. It
 costs about twice as much a reel, so check the credit on the Claude key first; if that runs out, Muse Ember writes
-by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). Then make the things to
-try again (`npm run ready -- make`). To go back: `--remove-env-vars PIXELREEL_FIRST`.
+by itself and the log says `Claude is away`. The first lines of the log say it is on ("Claude writes first (PIXELREEL_FIRST)"). The things to
+try play on as they are, and are not made again for this. To go back: `--remove-env-vars PIXELREEL_FIRST,PIXELREEL_TRY_MODEL`.
 
 ### Campaign days
 
@@ -743,6 +816,23 @@ email in its outbox (`npm run bottles -- outbox`); its log says which when it st
    secret `pixelreel-resend-webhook` the same way, given to the service as
    `--update-secrets PIXELREEL_RESEND_WEBHOOK_SECRET=pixelreel-resend-webhook:latest`.
 
+To have what people write to hello@pixelreel.pro passed on to an inbox elsewhere ([service.md](service.md#email-to-hello)):
+
+1. In Resend, open the domain and switch on **Receiving**. Add the MX record it shows, on the domain's bare name, where its DNS
+   is kept. It must be the only MX record there, or the one with the lowest number.
+2. Under API Keys, make a second key, with **Full access**: the one that may only send cannot read what arrives.
+3. Under Webhooks, add `https://pixelreel.pro/hello/resend` for `email.received` only, and copy its signing secret.
+4. Keep the three as secrets, each pasted at the prompt as above: `pixelreel-hello-key`, `pixelreel-hello-hook` and `pixelreel-hello-to`
+   (the address it goes on to), each with `roles/secretmanager.secretAccessor` for the service's account. Then:
+
+   ```sh
+   gcloud run services update pixelreel --region europe-west1 --project pixelreel-515501 \
+     --update-secrets PIXELREEL_HELLO_KEY=pixelreel-hello-key:latest,PIXELREEL_HELLO_HOOK=pixelreel-hello-hook:latest,PIXELREEL_HELLO_TO=pixelreel-hello-to:latest
+   ```
+
+5. The log says `what is written to hello@pixelreel.pro is passed on`. Write to it from another address, with a file, and answer
+   what arrives. To stop, `--remove-secrets PIXELREEL_HELLO_KEY,PIXELREEL_HELLO_HOOK,PIXELREEL_HELLO_TO`.
+
 If replies should one day land in an inbox at pixelreel.pro itself (`notes@pixelreel.pro`), that
 needs mail hosting for the domain (its MX records, from a provider such as Fastmail or Google
 Workspace, or Cloudflare Email Routing to forward to your own address); then set
@@ -768,7 +858,7 @@ $210, against about $115 for this one, or about $7 a day against $4 for a launch
 The home page's things to try are kept ready
 ([service.md](service.md#things-to-try-kept-ready)), made with `npm run ready -- make` on
 a developer machine and a Claude Code login, never the website's Claude key: they cost the key and
-Cloud Run nothing, once after each deploy that changes what Claude is told or a model, and
+Cloud Run nothing. They are made again only when a maintainer asks for it by name, and
 every press of one costs nothing either. (Until 15 Dec 2026 the service made them itself,
 on the key, and that day the key's credit ran out with four of them still to make.)
 

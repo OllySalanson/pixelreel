@@ -42,6 +42,7 @@ const amongWords = (quiet, x, y, run = 1) => quiet.some(([qx, qy, qw, qh]) => x 
  * row along the bar's foot, the only ones over the words (round 149, Maureen, with Chrome's
  * letters at Very large). Not where a sky goes on from the one above it, as the foot's does.
  */
+const nearer = ([x, y, w, h]) => [x + ROOM - CLEAR, y + ROOM - CLEAR, w - 2 * (ROOM - CLEAR), h - 2 * (ROOM - CLEAR)];
 const plainUnderTheTop = (quiet) => quiet.map(([qx, qy, qw, qh]) => (qy > 2 && qy - 2 < ROOM ? [qx, 0, qw, qy + qh] : [qx, qy, qw, qh]));
 
 function stars(px, w, h, t, seed, quiet = [], y0 = 0) {
@@ -118,13 +119,15 @@ const clearOf = (quiet, x, y, w, h) => Array.from({ length: h }, (_, k) => y + k
 /**
  * The morning's clouds, still, in a sky w wide from `top` to `bottom`: each where all of it stands clear of the words
  * (`quiet`), and none on the sky's top two rows, as no star is. Not drifting: one going behind the words would vanish.
+ * Over the screen's edge, at least half of it shows: a sliver looked like a speck of dust. And none touches another.
  */
 function clouds(px, w, top, bottom, seed, quiet = []) {
-  const most = Math.max(1, Math.round(w / 60));
-  for (let i = 0, drawn = 0; i < 40 && drawn < most; i++) {
+  const most = Math.max(1, Math.round(w / 60)), taken = [...quiet];
+  for (let i = 0, drawn = 0; i < 200 && drawn < most; i++) {
     const cw = 12 + Math.floor(rand(seed + i * 3.1) * 14), x = Math.floor(rand(seed + i * 1.7) * (w + cw)) - cw;
     const y = top + 3 + Math.floor(rand(seed + i * 2.3 + 1) * Math.max(1, bottom - top - 9));
-    if (!clearOf(quiet, x - 1, y - 2, cw + 2, 8)) continue;
+    if (Math.min(w, x + cw) - Math.max(0, x) < cw / 2 || !clearOf(taken, x - 1, y - 2, cw + 2, 8)) continue;
+    taken.push([x - 4, y - 4, cw + 8, 12]);
     px.rect(CLOUD, x, y + 2, cw, 3);
     px.rect(CLOUD, x + 2, y, Math.floor(cw * 0.55), 3);
     px.rect(CLOUD, x + Math.floor(cw * 0.45), y - 1, Math.floor(cw * 0.35), 3);
@@ -152,6 +155,14 @@ export const REELIE = { w: SPRITES.reelie.rows[0].length, h: SPRITES.reelie.rows
 
 /** Which way Reelie's eyes turn for something at (px, py), seen from its face at (cx, cy): -1, 0 or 1 across and down. */
 export const lookAt = (cx, cy, px, py) => [px - cx, py - cy].map((d) => (Math.abs(d) < 10 ? 0 : Math.sign(d)));
+
+/**
+ * How far in from the left Reelie stands in a scene `w` wide: `part` of the way across, but on a computer clear of the key that stands
+ * in the window's bottom corner (Suggest a change, 212 of the page's pixels wide), which it stood behind (23 Dec 2026). A phone's
+ * screen has no room beside that key, and never stops at a scene's foot with it there as it opens.
+ */
+const CORNER = 58;
+export const clearOfCorner = (w, part) => Math.max(w < 240 ? 12 : CORNER, w * part);
 
 /** How far off the ground Reelie is `s` seconds after it is pressed: one hop, of about half a second. */
 export const hopHeight = (s) => (s >= 0 && s < 0.5 ? Math.round(7 * Math.sin((Math.PI * s) / 0.5)) : 0);
@@ -253,7 +264,8 @@ export const SCENES = {
       px.rect(SKY, 0, 0, w, horizon - glow);
       sky(px, w, horizon - glow, horizon + 2, [[0, SKY], [0.4, '#a3dbf8'], [0.75, '#bce6fb'], [1, '#d4f0fd']]);
       sun(px, w, plainUnderTheTop(quiet));
-      clouds(px, w, 0, horizon - 16, 3, plainUnderTheTop(quiet));
+      // nearer to a box than to words, which have the tallest letters to clear: beside a member's box there is little sky
+      clouds(px, w, 0, horizon - 12, 3, plainUnderTheTop(quiet.map((zone) => (said.includes(zone) ? zone : nearer(zone)))));
     } else {
       px.rect(NIGHT, 0, 0, w, horizon - glow);
       sky(px, w, horizon - glow, horizon + 2, [[0, NIGHT], [0.26, '#152748'], [0.46, '#2c4c84'], [0.62, '#544b8d'], [0.76, '#a2587e'], [0.9, '#ee8a5f'], [1, '#ffc46b']]);
@@ -268,7 +280,7 @@ export const SCENES = {
     pines(px, mid, hills.mid, 5);
     // the cottage stands clear of Reelie and of the widest thing it says over its head (a narrow screen has no room for
     // a bubble beside it), its chimney on the screen
-    const at = Math.round(Math.min(w - 40, Math.max(12, w * 0.06))), widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
+    const at = Math.round(Math.min(w - 40, clearOfCorner(w, 0.06))), widest = Math.max(...SAYINGS.map((one) => px.textW(one, 12))) + 10;
     const home = Math.min(w - 13, Math.max(Math.round(w * 0.36), at + widest + 2));
     cottage(px, home, mid[home + 7] + 2, t, hills.house, still, quiet);
     ground(px, near, hills.near, h);
@@ -313,7 +325,7 @@ export const SCENES = {
     ground(px, far, '#17294a', h);
     pines(px, far, '#17294a', 3);
     ground(px, near, '#0d1930', h);
-    const at = Math.round(Math.min(w - 44, Math.max(12, w * 0.07))), top = near[at + 13] - 27;
+    const at = Math.round(Math.min(w - 44, clearOfCorner(w, 0.07))), top = near[at + 13] - 27;
     // pressed, Reelie wakes for a moment, says goodnight, and goes back to sleep
     const woken = !still && poked !== null && poked < WAKE_S;
     reelie(px, at, top, t, { asleep: !woken, still, quiet });

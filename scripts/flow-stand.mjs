@@ -38,28 +38,35 @@
 // PIXELREEL_FLOW_HEAR=1 has the box's microphone heard as live hears it where the browser cannot
 // (Brave, Firefox): by the real Whisper model (service/hear.mjs; faster-whisper must be installed
 // for PIXELREEL_PYTHON), so the wait for words said aloud can be timed.
+// PIXELREEL_FLOW_MEND=1 has a stand-in fact check change what two scenes of the cafe's reel say (ask for "my first morning at the cafe") while
+// it is being recorded and plays: scene 3, read already, and the last, which is not, as on pixelreel.pro at 20:51 on 23 December 2026.
 // PIXELREEL_TRUST_PROXY=1 takes each visitor's address from X-Forwarded-For, as live does behind its proxy, to try the limits from many addresses.
 // PIXELREEL_FLOW_DOOR=1 has the front door on (service/door.mjs), as it is switched on: the robot check with Cloudflare's
 // published test keys (its script loaded from Cloudflare, and its siteverify asked, which with a test key passes, costs
 // nothing and needs no account; PIXELREEL_FLOW_DOOR_KEY=asks has it want a press first, =blocks never pass), accounts in
-// memory, each sign-in email written in the log, and Continue with Google answered by a stand-in on the next port up,
-// where any address may be typed. Its allowances are live's settings, PIXELREEL_REELS_WITHOUT_ACCOUNT (here 1/day unless
-// set), PIXELREEL_REELS_PLAN_FREE (3/day), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
+// memory, each sign-in email written in the log, and Continue with Google, Facebook and Microsoft answered by a stand-in on the
+// next port up, where any address may be typed, or none, and Cancel pressed. Its allowances are live's settings, PIXELREEL_REELS_WITHOUT_ACCOUNT (here 1/day unless
+// set), PIXELREEL_REELS_PLAN_FREE (3/day; with the till 2/month, as a plan must give more), PIXELREEL_REELS_PER_CONNECTION, PIXELREEL_FREE_POT and PIXELREEL_STOP.
 // PIXELREEL_FLOW_TILL=1, with it, has the till on too (service/till.mjs), against a pretend Stripe two ports up that takes no
 // money (scripts/stripe-stand-in.mjs), whose page to pay on asks only whether the card pays or is refused. Its plans are made
-// up unless PIXELREEL_PLANS says others. Its /month
+// up unless PIXELREEL_PLANS says others, the big one with an ending of its payer's own, and the day's stop £20. Its /month
 // ends the month of everybody who pays, and asks their cards for the next. PIXELREEL_FLOW_TILL=stripe asks Stripe itself, with
 // a practice key in PIXELREEL_STRIPE_KEY (sk_test_...), which takes no money either: docs/deploy.md, "Opening the till".
+// `kill -USR2 <its pid>` (said as it opens) is a release, as Cloud Run makes one: a new copy of the service answers from then on,
+// and the old one is told to stop, with whatever it was writing to hand over (service/handover.mjs).
 // Used by the best-of-year-flow skill (.claude/skills/best-of-year-flow/SKILL.md).
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createJudge, wordsOf } from '../service/alike.mjs';
 import { drawPicture, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
-import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit } from '../service/limits.mjs';
+import { campaignDays, KEPT_PER_HOUR, limitSet, RateLimit, UNHEARD_PER_HOUR } from '../service/limits.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import { TryError } from '../service/try.mjs';
 import { PAUSED_SAYS } from '../site/js/given.js';
+import { Handover } from '../service/handover.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Hearing } from '../service/hear.mjs';
 
@@ -74,6 +81,7 @@ const listed = (name, all) => (process.env[name] === undefined ? all : process.e
 
 /** The examples it can hand back, and words that pick each one. */
 const EXAMPLES = [
+  ['first-morning', /first morning|new staff|cafe/i],   // the stand's own (scripts/stand/), for changing a line of a reel: it has a few of its lines changed, read by Peter too
   ['gas-meter', /gas|meter|bill|energy|read/i],
   ['volcano', /volcano|erupt|lava|mountain|earth/i],
   ['cup-of-tea', /tea|kettle|drink|cook|make a/i],
@@ -91,7 +99,8 @@ const TAUGHT = {
 };
 let turn = 0;
 const examplePicked = (asked) => (EXAMPLES.find(([, words]) => words.test(asked)) ?? EXAMPLES[turn++ % EXAMPLES.length])[0];
-const read = async (name, file) => JSON.parse(await readFile(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8'));
+const folderOf = (name) => new URL(name === 'first-morning' ? `./stand/${name}/` : `../reels/${name}/`, import.meta.url);
+const read = async (name, file) => JSON.parse(await readFile(new URL(file, folderOf(name)), 'utf8'));
 const askedIn = (source) => [source.about, source.text, ...(source.notes ?? [])].filter(Boolean).join(' ') || source.kind;
 
 /** Stands in for Claude: the scenes arrive a few at a time, as they do from the real writer. */
@@ -131,20 +140,55 @@ async function sameWords(question, before) {
 /** Stands in for Peter: each line's own recording from reels/<name>/audio, one at a time. */
 async function record(dir, _log, onLine, { voice = null } = {}) {
   const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
+  if (reel.scenes.length === 1) return recordChanged(dir, reel.scenes[0], onLine, voice);
   const name = EXAMPLES.map(([n]) => n).find((n) => n === reel.name) ?? (await whichExample(reel));
   const manifest = await read(name, 'audio/manifest.json');
   await mkdir(join(dir, 'audio'), { recursive: true });
   const clips = [];
   for (const [i, scene] of reel.scenes.entries()) {
     const text = scene.say ?? scene.caption, clip = manifest.clips.find((c) => c.text === text);
+    if (clip && existsSync(join(dir, 'audio', clip.file))) { clips.push(clip); continue; }   // read already, before the fact check answered
     await wait(clip ? clip.seconds * 500 : 2000);
     if (clip) {
-      await copyFile(new URL(`../reels/${name}/audio/${clip.file}`, import.meta.url), join(dir, 'audio', clip.file));
+      await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
       clips.push(clip);
     }
     onLine(i + 1, reel.scenes.length, clip ?? null);
+    if (clips.length === 4) factsBack();
   }
   await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips }));   // as if whoever was asked for had read it
+}
+
+/**
+ * And for one line changed by whoever made the reel (Reels.change): that very line's recording, where an example has it (first-morning has a
+ * few of its own lines changed), or else the one nearest its length, so that something is heard, and the log says it is not the words typed.
+ */
+async function recordChanged(dir, { say }, onLine, voice) {
+  const all = (await Promise.all(EXAMPLES.map(async ([name]) => (await read(name, 'audio/manifest.json')).clips.map((clip) => ({ ...clip, name }))))).flat();
+  const { name, ...clip } = all.find((one) => one.text === say) ?? all.toSorted((a, b) => Math.abs(a.text.length - say.length) - Math.abs(b.text.length - say.length))[0];
+  if (clip.text !== say) log(`no recording of "${say}": "${clip.text}" is heard in its place`);
+  await wait(clip.seconds * 400);
+  await mkdir(join(dir, 'audio'), { recursive: true });
+  await copyFile(new URL(`audio/${clip.file}`, folderOf(name)), join(dir, 'audio', clip.file));
+  onLine(1, 1, { ...clip, text: say });
+  await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...(voice ?? { engine: 'pocket', voice: 'peter_yearsley' }), clips: [{ ...clip, text: say }] }));
+}
+
+/** Stands in for the fact check (service/facts.mjs) of the cafe's reel: it answers once four of its five lines are read, with other words for the third and the last (PIXELREEL_FLOW_MEND=1). */
+let factsBack = () => {};
+async function facts(raw) {
+  if (raw.scenes[0].say !== (await read('first-morning', 'reel.json')).scenes[0].say) return { words: [], questioned: 0, cents: 0 };
+  if (!hurry) await new Promise((ok) => { factsBack = ok; });
+  return { words: [
+    { scene: 3, caption: 'Clean fridge two every Tuesday.', say: 'Fridge two gets cleaned every Tuesday, before the milk comes. Take everything out, and wipe it down.', shows: { Monday: 'Tuesday' } },
+    { scene: 5, caption: 'Ask Priya, in the kitchen.', say: 'If you get stuck, ask Priya. He is in the kitchen until three.', shows: { Dave: 'Priya' } }
+  ], questioned: 0, cents: 0 };
+}
+
+/** Stands in for Claude reading a changed line for harm (service/line.mjs): turns away a few plain words, so that being turned away can be seen. */
+async function checkLine(_raw, { scene }) {
+  await wait(1200);
+  return /\b(kill|bomb|drink the bleach|mix bleach with)\b/i.test(scene.say.replace(/never mix/gi, '')) ? { ok: false, kind: 'danger', mend: {}, cents: 0 } : { ok: true, kind: '', mend: {}, cents: 0 };
 }
 
 /** Which example a written reel came from, by its first line. */
@@ -171,24 +215,40 @@ const picture = (raw) => {
   return drawn.get(key);
 };
 
-const reels = new Reels({
-  store: new DiskStore(data), record, log, picture,
+const reelsHere = () => new Reels({
+  store: new DiskStore(data), record, log, picture, lines: checkLine, ...(process.env.PIXELREEL_FLOW_MEND === '1' ? { facts } : {}),
   ...(process.env.PIXELREEL_FLOW_VIDEO === 'real' ? {} : { video: standInVideo }),
   narrators: listed('PIXELREEL_NARRATORS', SPEECHIFY_NARRATORS), usual: process.env.PIXELREEL_NARRATORS === undefined ? 'imogen' : 'peter',
   languages: listed('PIXELREEL_LANGUAGES', [])
 });
+const reels = reelsHere();
 const limits = {
   reels: new RateLimit({ perHour: 1000, perDay: 10000 }),
   videos: new RateLimit({ perHour: 1000, perDay: 10000 }),
+  lines: new RateLimit({ perHour: 1000, perDay: 10000 }),
   tries: new RateLimit({ perHour: limitSet(process.env, 'PIXELREEL_TRIES_PER_HOUR', 1000), perDay: limitSet(process.env, 'PIXELREEL_TRIES_PER_DAY', 10000), campaign: campaignDays(process.env.PIXELREEL_CAMPAIGN_DAYS, process.env.PIXELREEL_CAMPAIGN_TRIES_PER_DAY) }),
   kept: new RateLimit({ perHour: KEPT_PER_HOUR, perDay: Infinity }),
+  unheard: new RateLimit({ perHour: UNHEARD_PER_HOUR, perDay: Infinity }),
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };
 const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
+let companies = null;   // the page the companies to sign in with stand in on (frontDoor)
 const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
-const server = createService({ reels, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
+const handover = new Handover({ secret: 'the flow stand\'s own', url: baseUrl });
+const serviceOf = (made) => createService({ reels: made, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, handover, money: door?.money ?? null, trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
+let copy = { reels, service: serviceOf(reels) };   // the one that answers
+const server = createServer((req, res) => copy.service.emit('request', req, res));
+process.on('SIGUSR2', async () => {
+  const old = copy, next = reelsHere();
+  copy = { reels: next, service: serviceOf(next) };
+  log('a release: a new copy answers, and the old one is told to stop');
+  next.wake().catch((err) => log(`what the old copy left could not be picked up: ${err.stack ?? err}`));
+  const jobs = old.reels.stop(), cut = await old.service.finish(4_000, 4_500);
+  await jobs;
+  log(`the old copy has stopped${cut ? `, and ${cut} still being written failed` : ''}`);
+});
 // the things to try, made before the stand opens (about 20 seconds, for all of them) and without its waits, so that a press of one plays at once: by the
 // stand-in writer, as npm run ready makes live's on a Claude Code login (keptReady), never by the service itself
 const readied = process.env.PIXELREEL_FLOW_READY ?? (process.env.PIXELREEL_FLOW_VIDEO === 'real' ? '0' : '1');
@@ -199,64 +259,68 @@ if (readied !== '0') {
   hurry = false;
   log(`${made} things to try are kept ready: a press of one plays at once`);
 }
-server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data})`));
-const stop = async () => { server.close(); door?.google?.server?.close(); door?.till?.pages?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
+server.listen(port, () => log(`Pixel Reel as a visitor meets it: ${baseUrl} (reels kept in ${data}; pid ${process.pid})`));
+const stop = async () => { server.close(); companies?.close(); door?.till?.pages?.close(); hearing?.stop(); await rm(data, { recursive: true, force: true }); process.exit(0); };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 
-/** The front door, as it is switched on, with Cloudflare's test keys and stand-ins for the database, the email and Google (PIXELREEL_FLOW_DOOR=1). */
+/** The front door, as it is switched on, with Cloudflare's test keys and stand-ins for the database, the email and the companies to sign in with (PIXELREEL_FLOW_DOOR=1). */
 async function frontDoor() {
-  const { AccountError, MailBudget } = await import('../service/accounts.mjs');
+  const { MailBudget } = await import('../service/accounts.mjs');
   const { MemoryDb } = await import('../service/db.mjs');
   const { Door, doorSettings } = await import('../service/door.mjs');
   const { Money } = await import('../service/money.mjs');
   const { TURNSTILE_TEST } = await import('../service/robot.mjs');
-  const { createServer } = await import('node:http');
+  const { GOOGLE_UNCHECKED } = await import('../service/google.mjs');
+  const { COMPANIES, WayError } = await import('../service/ways.mjs');
   const key = { asks: TURNSTILE_TEST.asks, blocks: TURNSTILE_TEST.blocks }[process.env.PIXELREEL_FLOW_DOOR_KEY] ?? TURNSTILE_TEST.passesUnseen;
   const settings = doorSettings({
-    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...process.env,
+    PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '3/day', ...(process.env.PIXELREEL_FLOW_TILL ? { PIXELREEL_STOP: '20', PIXELREEL_REELS_PLAN_FREE: '2/month' } : {}), ...process.env,
     PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: key, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses,
     PIXELREEL_DOOR_SECRET: 'the flow stand\'s own secret, of more than 32 letters', PIXELREEL_DOOR_DB: 'memory'
   });
   const db = new MemoryDb();
   const money = settings.pot !== null || settings.stop !== null ? new Money({ stop: settings.stop, pot: settings.pot, db, log }) : null;
-  // Google, standing in: a page on the next port up that asks for any address, and sends it back as Google would
-  const googlePort = port + 1;
-  const google = {
-    start: (back) => ({ location: `http://localhost:${googlePort}/?back=${encodeURIComponent(back ?? '/#make')}`, cookie: 'pixelreel_google=stand; Path=/; HttpOnly; SameSite=Lax' }),
-    done: () => 'pixelreel_google=; Path=/; Max-Age=0',
+  // Google, Facebook and Microsoft, standing in: a page on the next port up that asks who you are there, by any address or
+  // none, whether that company has checked it, and sends that back as the company would; Cancel is a no there
+  const waysPort = port + 1, trip = (company, value, age) => `pixelreel_${company}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}`;
+  const standIn = (company) => ({
+    start: (back, { news = false } = {}) => ({ location: `http://localhost:${waysPort}/?${new URLSearchParams({ company, back: back ?? '/#make', news: news ? '1' : '' })}`, cookie: trip(company, 'stand', 600) }),
+    done: () => trip(company, '', 0),
     finish: async (req, query) => {
-      if (!query.get('code')?.includes('@')) throw new AccountError('Google did not sign you in. Try again.');
-      return { email: query.get('code'), back: query.get('state') || '/#make' };
+      const back = query.get('back') || '/#make', email = query.get('email') ?? '', checked = query.has('checked');
+      if (query.has('cancel') || !query.has('email')) throw new WayError(company, { cancelled: query.has('cancel'), back });
+      if (company === 'google' && !checked) throw new WayError(company, { back, words: GOOGLE_UNCHECKED });
+      return { company, sub: `stand-${email.replace(/@/g, '-at-') || 'nobody'}`, email, checked: checked && company !== 'facebook', back, news: query.get('news') === '1' };
     }
-  };
-  google.server = createServer((req, res) => {
-    const asked = new URL(req.url, `http://localhost:${googlePort}`);
-    const back = asked.searchParams.get('back') ?? '/#make';
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><title>Google (stand-in)</title><form action="${baseUrl}/account/google/back"><p>Google, standing in</p><input type="hidden" name="state" value="${back.replace(/"/g, '&quot;')}"><label>Google account <input name="code" type="email" required autofocus></label> <button>Continue</button></form>`);
-  }).listen(googlePort);
-  const mail = async (message) => { log(`door: ${/sign-in/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
-  const made = new Door({ settings, db, money, reels, baseUrl, google, budget: new MailBudget({ db, log }), log, mail, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db, mail }) : null });
-  log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google stands in at http://localhost:${googlePort}`);
+  });
+  companies = createServer((req, res) => {
+    const asked = new URL(req.url, `http://localhost:${waysPort}`).searchParams, company = COMPANIES[asked.get('company')] ? asked.get('company') : 'google';
+    const hidden = (name) => `<input type="hidden" name="${name}" value="${(asked.get(name) ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">`;
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(`<!doctype html><meta name="viewport" content="width=device-width"><title>${COMPANIES[company]} (stand-in)</title><form action="${baseUrl}/account/${company}/back"><h1>${COMPANIES[company]}, standing in</h1>${hidden('back')}${hidden('news')}<p><label>Your email address there, or none <input name="email" type="email" autofocus></label></p>${company === 'facebook' ? '<p>Facebook never says an address is checked.</p>' : '<p><label><input type="checkbox" name="checked" checked> The company has checked it</label></p>'}<button>Continue</button> <button name="cancel" value="1" formnovalidate>Cancel</button></form>`);
+  }).listen(waysPort);
+  const mail = async (message) => { log(`door: ${/^\d{6} is your/.test(message.subject) ? 'the sign-in' : 'an'} email to ${message.to}:\n${message.text}`); return { id: 'log' }; };
+  const made = new Door({ settings, db, money, reels, baseUrl, ...Object.fromEntries(Object.keys(COMPANIES).map((company) => [company, standIn(company)])), budget: new MailBudget({ db, log }), log, mail, fit: async () => true, till: ['1', 'stripe'].includes(process.env.PIXELREEL_FLOW_TILL) ? await pretendTill({ settings, db }) : null });
+  log(`the front door is on: Cloudflare's ${process.env.PIXELREEL_FLOW_DOOR_KEY ?? 'unseen'} test key, ${settings.without ? `${settings.without.most} a ${settings.without.period}` : 'no limit'} without an account, ${settings.plans.free ? `${settings.plans.free.most} a ${settings.plans.free.period}` : 'no limit'} with one; Google, Facebook and Microsoft stand in at http://localhost:${waysPort}`);
   return made;
 }
 
 /** The till behind it, against a pretend Stripe on the port two up, whose messages come to the stand as Stripe's do (PIXELREEL_FLOW_TILL=1). */
-async function pretendTill({ settings, db, mail }) {
+async function pretendTill({ settings, db }) {
   const { createStripe } = await import('../service/stripe.mjs');
   const { Till, tillSettings } = await import('../service/till.mjs');
   const { pretendStripe, stripePages } = await import('./stripe-stand-in.mjs');
   const real = process.env.PIXELREEL_FLOW_TILL === 'stripe';   // Stripe's own practice side
   const set = tillSettings({
-    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3', PIXELREEL_SELLER: 'The Flow Stand, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
+    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3, own', PIXELREEL_SELLER: 'The Flow Stand', PIXELREEL_SELLER_WHO: 'Jo Example, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
     PIXELREEL_TILL: '1', ...(real ? {} : { PIXELREEL_STRIPE_KEY: 'sk_test_stand' }), NODE_ENV: ''
   }, settings);
   if (real) {
     log('the till is on, against Stripe itself with a practice key: no money is taken');
-    return (accounts) => new Till({ settings: set, db, accounts, baseUrl, mail, log });
+    return (accounts, post) => new Till({ settings: set, db, accounts, baseUrl, post, log });
   }
   const stripe = pretendStripe({ secret: set.hook });
   stripe.hook = (raw, signature) => fetch(`${baseUrl}/account/stripe`, { method: 'POST', headers: { 'stripe-signature': signature }, body: raw }).then((res) => res.status, () => 0);
   log(`the till is on, against a pretend Stripe at http://localhost:${port + 2} that takes no money`);
-  return (accounts) => Object.assign(new Till({ settings: set, db, accounts, baseUrl, mail, log, stripe: createStripe({ key: set.key, fetch: stripe.fetch }) }), { pages: stripePages(stripe, port + 2) });
+  return (accounts, post) => Object.assign(new Till({ settings: set, db, accounts, baseUrl, post, log, stripe: createStripe({ key: set.key, fetch: stripe.fetch }) }), { pages: stripePages(stripe, port + 2) });
 }

@@ -50,12 +50,16 @@ export async function keepReel(id, { store = caches, get = fetch, opens = true }
   const asked = await get(`/r/${id}/play.json`, { cache: 'no-store' });
   const play = await asked.clone().json();
   if (asked.status !== 200 || play.state !== 'ready') throw new Error('this reel is not ready to be kept');
-  const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file))];
+  const files = [`/r/${id}`, ...play.clips.map((clip) => pathOf(clip.file)), ...(play.logo ? [pathOf(play.logo)] : [])];
   const got = await Promise.all(files.map(async (file) => {
     const res = await get(file);
     if (res.status !== 200) throw new Error(`${file} could not be fetched`);
     return [file, res];
   }));
+  // its page is of the version the site is now, which this page may not be: each script and style it names is asked for, so that the
+  // service worker keeps that one too (site/js/sw.js), or the reel would open with no internet and do nothing when pressed
+  const named = [...(await got[0][1].clone().text()).matchAll(/ (?:href|src)="(\/v\/[^"?#]+)"/g)].map(([, file]) => file);
+  await Promise.all([...new Set(named)].map(async (file) => { if ((await get(file)).status !== 200) throw new Error(`${file} could not be fetched`); }));
   if (!(await opens)) throw new Error('nothing on this device can open it with no internet yet');
   await forgetReel(id, { store });
   const cache = await store.open(KEPT);
@@ -96,11 +100,11 @@ export async function keptReels({ store = caches } = {}) {
 export const keptWords = (ms) => lengthWords(ms);
 
 /**
- * What a reel's page says once Save has kept it on `here` ("this computer"): where it went. Keep it on this computer was a
- * puzzle, so it is Save to Your reels (KEEP_WORDS), and this says where to find it again (11 December 2026). Reels are no longer deleted after
- * 30 days (13 December 2026), so it names no day: the copy stays until it is taken off.
+ * What a reel's page says once Save has kept it: what that did. Whoever made the reel has it in Your reels already, and was
+ * told only that it was saved there (fresh eyes 12, 23 December 2026). It names no day, as the copy stays until it is taken
+ * off, and fits a phone's one line.
  */
-export const keptSays = (here) => `Saved in Your reels on ${here}.`;
+export const KEPT_HERE_SAYS = 'Saved. It plays here with no internet.';
 
 /**
  * What the button that keeps a reel says: where it goes. Save alone had fresh markers ask where to, and whether it was
@@ -126,12 +130,12 @@ function startKeeping(holder) {
   }
   const [keepIt, takeIt] = button.children;
   keepIt.textContent = KEEP_WORDS;
-  takeIt.textContent = 'Take it off';   // beside the line that says where: Saved in Your reels on this computer
+  takeIt.textContent = 'Take it off';   // beside the line that says what it does here (KEPT_HERE_SAYS)
   const show = () => { keepIt.classList.toggle('on', !kept); takeIt.classList.toggle('on', kept); };
   const keep = async () => {
     await keepReel(id, { opens: opensOffline() });   // Saved only once it opens with no internet
     kept = true;
-    sayInRow(says, keptSays(here));
+    sayInRow(says, KEPT_HERE_SAYS);
   };
   holder.addEventListener('reelready', async () => {   // once Peter has recorded every line: a reel can play before
     try {
@@ -141,11 +145,13 @@ function startKeeping(holder) {
     } catch {
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
-    if (kept) sayInRow(says, keptSays(here));
+    if (kept) sayInRow(says, KEPT_HERE_SAYS);
     show();
     button.hidden = false;
     delete button.dataset.coming;   // on the page of a reel that was being made, it was there out of sight, keeping its room
   }, { once: true });
+  // a line of it changed here (line.js): the copy kept says the old one, so it is kept again
+  holder.addEventListener('reelline', () => { if (kept) keep().catch(() => { /* no internet just now: kept again the next time its page is opened */ }); });
   button.addEventListener('click', async () => {
     if (busy) return;
     busy = true;

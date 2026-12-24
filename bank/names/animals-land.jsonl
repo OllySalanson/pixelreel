@@ -156,7 +156,7 @@
 {"name":"den","says":"an animal's den","words":["fox den","animal den","lair","wolf den"]}
 {"name":"beaver-dam","says":"a beaver's dam of sticks","words":[]}
 {"name":"dung","says":"a pile of animal dung","words":["manure","cowpat","droppings","animal poo","animal poop","animal dung","pile of dung","cow dung"]}
-{"name":"feeding-trough","says":"a feeding trough","words":["water trough","pig trough","animal trough","livestock trough"]}
+{"name":"feeding-trough","says":"a feeding trough","words":["pig trough","animal trough","livestock trough"]}
 {"name":"udder","says":"a cow's udder","words":["cow udder"]}
 {"name":"flock-of-sheep","says":"a flock of sheep","words":["sheep flock","herd of sheep","group of sheep","sheep herd"]}
 {"name":"herd-of-cows","says":"a herd of cows","words":["cattle","herd of cattle","cow herd","cattle herd","group of cows","dairy herd"]}

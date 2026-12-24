@@ -3,12 +3,10 @@ title: Privacy - Pixel Reel
 description: What Pixel Reel keeps, for how long, and who can see it. In plain words.
 reel: site-privacy
 -->
-<!-- Draft: to be approved before Pixel Reel is public. The contact address is still to choose. -->
 # Privacy
 
-*Draft: not final yet.*
-
-Pixel Reel keeps as little about you as it can.
+Pixel Reel is run by one person in the UK{{whoruns}}. Write to
+[hello@pixelreel.pro](mailto:hello@pixelreel.pro). It keeps as little about you as it can.
 
 ## What it keeps
 
@@ -29,8 +27,11 @@ A photo, a file or a recording of you speaking is never kept. Nor is a page you 
 ## How long, and how to delete
 
 A reel is kept until whoever made it deletes it. Delete it under Your reels, on the device it
-was made on, or ask Claude in the chat where it was made. It is gone at once, with its
+{{deletehere}}, or ask Claude in the chat where it was made. It is gone at once, with its
 recordings and video. A copy kept to share stays.
+
+If you change a line of your reel, the line as it was is kept with it, so you can put it
+back. It goes when the reel does.
 
 ## Who can see a reel
 
@@ -70,6 +71,14 @@ The button sees only the address of the page you press it on, and only when you 
 sends that address, and your browser's languages, which hint at your country. It never reads the
 page, your other tabs or your history, and it keeps nothing.
 
+## Your rights
+
+You can ask what Pixel Reel keeps about you, and have it put right or deleted. Write to
+[hello@pixelreel.pro](mailto:hello@pixelreel.pro). If you are not happy with the answer, you can
+complain to the [ICO](https://ico.org.uk/make-a-complaint/), which looks after privacy in the UK.
+
 ## Questions
 
-Ask at: [contact to be added].
+Write to [hello@pixelreel.pro](mailto:hello@pixelreel.pro).
+
+This page last changed on 24 December 2026.

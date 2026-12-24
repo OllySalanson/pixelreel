@@ -1,5 +1,6 @@
 // The pixel kit: the drawing helpers every scene's draw(t, px) receives.
 // Scenes draw on a 320x180 grid of logical pixels; the player scales it up crisply.
+import { between } from './calm.js';
 import { BAYER, PALETTE as SPRITE_PALETTE } from './palette.js';
 import { drawPicture } from './pictures.js';
 import { transitionFrame } from './transitions.js';
@@ -7,6 +8,9 @@ import { transitionFrame } from './transitions.js';
 export const W = 320;
 export const H = 180;
 export const FONT = "'Orange Kid', monospace";
+
+/** Which way `str` is read, by its first letter, as a browser tells it: 'rtl' for Arabic, Hebrew and their like. Drawn the other way, its full stop or "?" stands at its start. */
+export const directionOf = (str) => (/^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u.test(str) ? 'rtl' : 'ltr');
 
 /** Palette letters for px.sprite(), from palette.js. Any other character is used as a CSS colour. */
 export const PALETTE = SPRITE_PALETTE;
@@ -43,7 +47,15 @@ const CONFETTI = ['#ffcc4d', '#55d6be', '#d63a3a', '#8e5bd6', '#ff8c2a', '#fdf6e
  * @param {Record<string, HTMLImageElement>} images   the reel's pictures, by name
  */
 export function createKit(g, images = {}) {
-  const patterns = new Map();
+  const patterns = new Map(), toned = new Map();
+  let tone = null;   // while px.toned draws: the colour everything goes towards, and how far
+  /** Plain colour `c` as it is painted: itself, or part of the way to the tone. */
+  const paint = (c) => {
+    if (!tone || typeof c !== 'string' || c[0] !== '#') return c;
+    const key = `${c}${tone.to}${tone.k}`;
+    if (!toned.has(key)) toned.set(key, between(c, tone.to, tone.k));
+    return toned.get(key);
+  };
 
   /** A repeating 4x4 dither tile at the canvas's real resolution, so it stays crisp when scaled. */
   function ditherPattern(colour, steps) {
@@ -74,7 +86,14 @@ export function createKit(g, images = {}) {
     still: false,
 
     /** A filled rectangle. */
-    rect(c, x, y, w, h) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); },
+    rect(c, x, y, w, h) { g.fillStyle = paint(c); g.fillRect(Math.round(x), Math.round(y), w, h); },
+
+    /** Runs `draw` with every plain colour it paints `k` (0 to 1) of the way to colour `to`: how something steps back without being seen through. */
+    toned(to, k, draw) {
+      const was = tone;
+      tone = k > 0 ? { to, k } : null;
+      try { draw(); } finally { tone = was; }
+    },
 
     /**
      * Draws rows of palette letters ('.' or ' ' is see-through), each letter `sc` pixels big.
@@ -85,7 +104,7 @@ export function createKit(g, images = {}) {
         for (let i = 0; i < rows[j].length; i++) {
           const ch = rows[j][flip ? rows[j].length - 1 - i : i];
           if (ch === '.' || ch === ' ') continue;
-          g.fillStyle = colours?.[ch] || PALETTE[ch] || ch;
+          g.fillStyle = paint(colours?.[ch] || PALETTE[ch] || ch);
           g.fillRect(Math.round(x + i * sc), Math.round(y + j * sc), sc, sc);
         }
       }
@@ -93,7 +112,7 @@ export function createKit(g, images = {}) {
 
     /** Pixel-font text. `align` is 'left', 'center' or 'right'; `shadow`, a colour, adds a drop shadow. */
     text(str, x, y, size = 12, col = '#fdf6e3', align = 'left', shadow = null) {
-      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align;
+      g.font = size + 'px ' + FONT; g.textBaseline = 'top'; g.textAlign = align; g.direction = directionOf(str);
       if (shadow) { g.fillStyle = shadow; g.fillText(str, Math.round(x) + 1, Math.round(y) + 1); }
       g.fillStyle = col;
       g.fillText(str, Math.round(x), Math.round(y));
@@ -218,6 +237,23 @@ export function createKit(g, images = {}) {
       for (let x = from; x < W; x += width) draw(x);
     },
 
+    /**
+     * What draw(kit) draws, as a grid of colours and not on the picture: { w, h, cells, colours }, each cell a number in
+     * `colours`, one a picture pixel. For what is made of plain boxes, as a stage's place is: no words, and nothing see-through.
+     */
+    cells(draw) {
+      const cells = new Int32Array(W * H), colours = ['#000000'], at = new Map([['#000000', 0]]);
+      draw(createKit({
+        fillStyle: '#000000',
+        fillRect(x, y, w, h) {
+          if (!at.has(this.fillStyle)) { at.set(this.fillStyle, colours.length); colours.push(this.fillStyle); }
+          const from = Math.max(0, Math.round(x)), to = Math.min(W, Math.round(x + w));
+          if (to > from) for (let j = Math.max(0, Math.round(y)); j < Math.min(H, Math.round(y + h)); j++) cells.fill(at.get(this.fillStyle), j * W + from, j * W + to);
+        }
+      }));
+      return { w: W, h: H, cells, colours };
+    },
+
     /** A filled circle. */
     circle(c, cx, cy, r) {
       cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
@@ -227,11 +263,11 @@ export function createKit(g, images = {}) {
       }
     },
 
-    /** A circle outline, `w` pixels thick. */
-    ring(c, cx, cy, r, w = 1) {
+    /** A circle outline, `w` pixels thick, or as much of it as is above row `foot`. */
+    ring(c, cx, cy, r, w = 1, foot = Infinity) {
       cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
       const inner = r - w;
-      for (let dy = -r; dy <= r; dy++) {
+      for (let dy = -r; dy <= r && cy + dy < foot; dy++) {
         const half = Math.floor(Math.sqrt((r + 0.5) ** 2 - dy * dy));
         if (inner < 0 || Math.abs(dy) > inner) { px.rect(c, cx - half, cy + dy, half * 2 + 1, 1); continue; }
         const hole = Math.floor(Math.sqrt((inner + 0.5) ** 2 - dy * dy));

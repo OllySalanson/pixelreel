@@ -69,8 +69,8 @@ export const readerHere = () => chosen ?? unchosen;
 export function startVoice() {
   const group = document.getElementById('voices');
   if (!group) return;   // nobody but Peter is offered here
-  // How it works says who was chosen in a line under the voices; the home page, on the key of its box
-  const says = document.getElementById('voices-said'), shown = document.querySelector('[data-reader]'), picks = [...group.querySelectorAll('input[type="radio"]')];
+  // How it works says who was chosen in a line under the voices; the home page, on the keys of its box (one for somebody signed in too)
+  const says = document.getElementById('voices-said'), shown = document.querySelectorAll('[data-reader]'), picks = [...group.querySelectorAll('input[type="radio"]')];
   const usual = group.dataset.usual || 'peter', offered = picks.map((pick) => pick.value);   // who reads unless somebody nearer does, or another is chosen
   const accents = [...group.querySelectorAll('[data-accent]')], voicesOf = (accent) => document.getElementById(accent.dataset.accent);
   /** Puts one accent's voices in sight, under the buttons, and no others. */
@@ -86,7 +86,7 @@ export function startVoice() {
   const say = () => {
     const name = narratorName(readerHere()), words = `${name} will read the reels you make.`;
     if (says && says.textContent !== words) says.textContent = words;
-    if (shown && shown.textContent !== name) shown.textContent = name;
+    for (const key of shown) if (key.textContent !== name) key.textContent = name;
     for (const pick of picks) pick.checked = pick.value === readerHere();   // each accent's are a set of their own (pickHtml), and only one is chosen
     for (const accent of accents) accent.toggleAttribute('data-mine', Boolean(voicesOf(accent).querySelector('input:checked')));   // ticked, whichever is in sight
   };

@@ -3,7 +3,7 @@
 // an AI agent can write a whole reel without a line of drawing code.
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
-import { outfitOn, PEOPLE, TOPS, LEGS } from './library.js';
+import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
 import { drawStage, stageProblems } from './stage.js';
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
@@ -483,6 +483,8 @@ const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
 const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
 /** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
+/** The words a line calls a woman and a man by. */
+const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
 /** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
 const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
 const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
@@ -496,31 +498,43 @@ function namesake(id, a, b) {
   return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
 }
 
+/** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
+const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
+
 /**
  * A reel's pictures (one a scene, or undefined) with each person on its stages known for who
  * they are all through: the same label, or the same id where it tells who (tellsWho), is the
  * same person, whatever else a scene calls them. They keep the look they were first seen in,
  * with any skin and hair a scene says, and are not a faceless outline in one scene and a woman
  * in another. A label changes with what is said, and a look chosen from it alone gave "Your son"
- * another face and another shirt when he was "Feels better" (23 December 2026). Clothes a scene
+ * another face and another shirt when he was "Feels better" (23 December 2026). "Your daughter" and "Daughter",
+ * as a crowded scene shortens it, are one too, but not "Your mum" and "His mum". Clothes a scene
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
+ *
+ * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
+ * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
+ * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
  */
-export function samePeople(pictures) {
+export function samePeople(pictures, says = []) {
   const byLabel = new Map(), byId = new Map();
-  const cast = pictures.map((p) => {
+  const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
     const here = new Set(labels.map((label) => byLabel.get(label)));   // whoever is here by their label is them, before anybody is by their id
     return p.things.map((th, j) => {
       if (!Object.hasOwn(PEOPLE, th.is)) return null;
       const label = labels[j], first = tellsWho(th.id) ? byId.get(th.id) : undefined;
-      let who = byLabel.get(label) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
-      who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
+      const short = bare(label), whose = short === label ? [...byLabel.keys()].filter((one) => one !== label && bare(one) === label) : [short];
+      const same = whose.length === 1 ? byLabel.get(whose[0]) : undefined;
+      let who = byLabel.get(label) ?? (same && !here.has(same) ? same : undefined) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
+      who ??= { as: ownName(th), kinds: new Set(), called: new Set(), named: Boolean(label) || tellsWho(th.id) };
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
       who.skin ??= th.skin;
       who.hair ??= th.hair;
+      if (th.wears && WEARS[th.wears]) who.dressed = true;
+      for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
       return who;
     });
@@ -530,7 +544,9 @@ export function samePeople(pictures) {
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
-      const [kind] = who.kinds, seen = PEOPLE[th.is].outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : th.is;
+      const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
+      const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
+      const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
     })
   }));

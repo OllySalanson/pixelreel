@@ -14,7 +14,7 @@ import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
 import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
-import { bareCss, staticFile } from '../service/static.mjs';
+import { bareCss, codeVersion, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
 import { fakeS3 } from './fake-s3.js';
 import { INTRO, QUIET_INTRO, ReelError } from '../src/reel.js';
@@ -2512,11 +2512,35 @@ describe('the service over HTTP', async () => {
     }
   });
 
+  it('writes a line in the log when a page had no recording to play, by the scene\'s number, and nothing for anything else', async () => {
+    const log = [], mine = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, picture: fakePicture });
+    const limits = { unheard: new RateLimit({ perHour: 3, perDay: 100 }) };
+    const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits, log: (line) => log.push(line) });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    try {
+      const { id } = await mine.create(tea);
+      await mine.idle();
+      const tell = async (body, of = id) => (await fetch(`http://127.0.0.1:${other.address().port}/r/${of}/unheard`, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })).status;
+      const lines = () => log.filter((line) => line.startsWith('unheard:'));
+      for (const wrong of ['', 'null', '{', 'x'.repeat(5000), { scene: 1 }, { scene: 1, how: 'constructor' }, { scene: 1, how: 'asked' }, { scene: '1', how: 'device' }, { scene: 0, how: 'device' }]) assert.equal(await tell(wrong), 204);
+      assert.deepEqual(lines(), []);
+      await tell({ scene: 2, how: 'device', words: 'Pour it.' });
+      await tell({ scene: 1, how: 'unsaid' });
+      await tell({ scene: 3, how: 'found' });   // it has two
+      assert.deepEqual(lines(), [`unheard: ${id} scene 2 of 2 was read in the device's own voice`, `unheard: ${id} scene 1 of 2 went unsaid, with its words on the screen: its recording could not be had`]);
+      await tell({ scene: 1, how: 'found' });
+      assert.equal(lines().length, 2, 'no more than the hour allows');
+    } finally {
+      other.close();
+      other.closeAllConnections();
+    }
+  });
+
   it('starts the player in the chat as soon as it may, and hands it the later lines as they come', async () => {
     const bridge = readFileSync(new URL('../service/app-bridge.js', import.meta.url), 'utf8');
     assert.match(bridge, /state\.playable && state\.reel && state\.clips/, 'it starts when the service says a player would stay behind the recorder');
-    assert.match(bridge, /if \(started\) hand\(state\.clips, false\); else play\(state\);/, 'and when the last line is in, says there are no more to wait for');
-    assert.match(bridge, /window\.pixelreelClips = \{ clips, more, guesses \};/);
+    assert.match(bridge, /if \(started\) hand\(state\.clips, false, \[\], state\.reel\); else play\(state\);/, 'and when the last line is in, says there are no more to wait for');
+    assert.match(bridge, /window\.pixelreelClips = \{ clips, more, guesses, reel \};/, 'each time with the reel as it is by then, as its words may have been put right');
     const page = playerHtml('https://reels.example');
     assert.match(page, /document\.addEventListener\('pixelreel:clips', takeClips\);/, 'which the player takes');
     assert.match(page, /expecting: \(scene\) => coming && !clipNow\(scene\)/, 'waiting for a line that is on its way, rather than reading it in another voice');
@@ -2849,14 +2873,28 @@ describe('the service over HTTP', async () => {
     }
   });
 
-  it('has a browser check every page, script and styles with the service each time, so a page never runs with an older copy of its scripts', async () => {
-    // kept for an hour, a visitor back within the hour of a deploy got the new page with the old
-    // scripts, and the new Your country key in the bar did nothing when pressed (16 Dec 2026)
-    const page = await fetch(`${local}/`);
-    const named = [...(await page.text()).matchAll(/(?:href|src)="(\/(?:site|src)\/[^"]+\.(?:js|css))"/g)].map(([, file]) => file);
-    assert.ok(named.includes('/site/js/main.js') && named.includes('/site/js/place.js') && named.includes('/src/kit.js') && named.includes('/site/css/site.css'),
-      'the page names every script it runs ahead, so checking them all costs one round, not one for each step of imports');
-    for (const path of ['/', '/how', '/watch/gas-meter', ...named, '/sw.js', '/reels/pixel-reel/reel.json', '/reels/pixel-reel/audio/manifest.json']) {
+  it('has every page ask for its scripts and styles by their version, kept for good, so that it never runs with those of another', async () => {
+    // named the same from one version to the next, a new page ran an old script twice: the Your country key did nothing when
+    // pressed (16 Dec 2026), and then the Sign in button (23 Dec 2026)
+    const page = await (await fetch(`${local}/`)).text(), code = codeVersion(), files = /(?:href|src)="(\/[^"]+\.(?:js|css))"/g;
+    assert.match(page, new RegExp(`<html lang="en-GB" data-code="${code}"`), 'and it says which it is of');
+    const named = [...page.matchAll(files)].map(([, file]) => file).filter((file) => file !== '/bottle/bottle.js');
+    for (const file of named) assert.ok(file.startsWith(`/v/${code}/`), file);
+    for (const file of ['/site/js/boot.js', '/site/js/main.js', '/site/js/place.js', '/src/kit.js', '/site/css/site.css']) assert.ok(named.includes(`/v/${code}${file}`), `${file}: every one it runs is named ahead`);
+    for (const path of named) {
+      const res = await fetch(`${local}${path}`), plain = await fetch(`${local}${path.slice(`/v/${code}`.length)}`);
+      assert.deepEqual([res.status, res.headers.get('cache-control')], [200, 'public, max-age=31536000, immutable'], path);
+      assert.equal(await res.text(), await plain.text(), `${path}: and the same as at its plain address, which a page from before still asks for`);
+    }
+    const gone = `/v/${'x'.repeat(12)}`, boot = await fetch(`${local}${gone}/site/js/boot.js`);
+    assert.deepEqual([boot.status, boot.headers.get('cache-control')], [200, 'no-store'], 'the first script of a page of a version that is gone');
+    assert.match(await boot.text(), /^globalThis\.pixelreelGone = true;/, 'has it loaded anew');
+    for (const file of ['/site/js/door.js', '/src/kit.js', '/site/css/site.css']) assert.equal((await fetch(`${local}${gone}${file}`)).status, 404, `${file}: never this version's in its place`);
+    for (const bad of [`/v/${code}/site/art/logo.png`, `/v/${code}/site/pages/home.html`, `/v/${code}/package.json`, `/v/${code}/src/pixelreel.css`, `/v/${code}`]) assert.equal((await fetch(`${local}${bad}`)).status, 404, bad);
+  });
+
+  it('has a browser check every page, and what a reel is made of, with the service each time', async () => {
+    for (const path of ['/', '/how', '/watch/gas-meter', '/site/js/main.js', '/site/css/site.css', '/sw.js', '/reels/pixel-reel/reel.json', '/reels/pixel-reel/audio/manifest.json']) {
       const res = await fetch(`${local}${path}`);
       assert.equal(res.headers.get('cache-control'), 'no-cache', path);
       assert.equal((await fetch(`${local}${path}`, { headers: { 'if-none-match': res.headers.get('etag') } })).status, 304, `${path}: and a browser that has it is only told so`);
@@ -2910,6 +2948,12 @@ describe('the service over HTTP', async () => {
     const at = `http://127.0.0.1:${open.address().port}`;
     try {
       assert.match(await (await fetch(`${at}/`)).text(), /<meta name="robots" content="index, follow">/);
+      // an address with nothing there, and somebody's reel, say so themselves
+      for (const path of ['/sign-in', '/no-such-page', '/watch/no-such-reel', `/r/${newId()}`]) {
+        const res = await fetch(`${at}${path}`);
+        assert.equal(res.status, 404, path);
+        assert.match(await res.text(), /<meta name="robots" content="noindex, nofollow">/, path);
+      }
       assert.equal(await (await fetch(`${at}/robots.txt`)).text(), robotsTxt('https://reels.example', true));
       const map = await (await fetch(`${at}/sitemap.xml`)).text();
       // every page but the one shown when there is no internet, which is no use to anyone searching

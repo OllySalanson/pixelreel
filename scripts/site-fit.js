@@ -96,6 +96,15 @@
         if (over.length) wrong.push(`words run out past the foot of ${over.slice(0, 4).join(', ')}`);
         const patterned = onPattern();
         if (patterned.length) wrong.push(`on a pattern: ${patterned.slice(0, 5).join(' | ')}`);
+        // the menu under the little person, for somebody signed in: opened, measured, and closed again
+        const menu = document.getElementById('person-menu');
+        if (menu && root.dataset.account === 'in') {
+          menu.hidden = false;
+          const at = menu.getBoundingClientRect(), cutIn = cutWords(menu);
+          if (at.left < 0 || at.right > root.clientWidth || at.bottom > innerHeight) wrong.push('the menu under the little person runs off the screen');
+          if (cutIn.length) wrong.push(`cut in two in the menu: ${cutIn.slice(0, 6).join(' ')}`);
+          menu.hidden = true;
+        }
         // each panel that opens over the page: opened, measured, and closed again
         for (const panel of document.querySelectorAll('dialog[id]')) {
           if (panel.open) continue;

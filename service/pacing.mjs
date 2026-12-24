@@ -6,7 +6,10 @@
 // picture's `start` and `every` to bring each item in as the narrator names it, and each of a
 // stage's moves its `at`, to start as the narrator says its cue. Pure: no files, no clock.
 import { clipLookup } from '../src/reel.js';
-import { BRINGS, takenBy } from '../src/stage.js';
+import { LEAD, spokenAt, spokenWords } from '../src/said.js';
+import { BRINGS, leftBy, takenBy } from '../src/stage.js';
+
+export { spokenAt, spokenWords };
 
 /** A picture's items never arrive closer together than this, or further apart than SLOWEST, in seconds. */
 const QUICKEST = 0.45, SLOWEST = 4;
@@ -14,12 +17,8 @@ const QUICKEST = 0.45, SLOWEST = 4;
 const EARLIEST = 0.3;
 /** The last item is in at least this long before the narrator finishes, so it can be taken in. */
 const TAIL = 0.9;
-/** An item lands this long before its word is said: the eye is there when the ear arrives. */
-const LEAD = 0.25;
 /** The first item never waits longer than this, or this share of the line, whichever is sooner. */
 const LONGEST_WAIT = 3.5, WAIT_SHARE = 0.55;
-/** The silence at the start of a recording. */
-const CLIP_LEAD = 0.12;
 /** Two of a stage's moves never start closer together than this, so each is seen. */
 const BEAT = 0.2;
 
@@ -27,64 +26,6 @@ const BEAT = 0.2;
 const USUAL = { list: 1.4, icons: 1.4, flow: 1.4, compare: 2, chat: 1.8, table: 1.4 };
 /** A chat shows its typing dots for most of a second before each message. */
 const CHAT_QUICKEST = 1;
-
-/** Words too common to tell where in a line a label is spoken. */
-const SMALL_WORDS = new Set(('a an and are as at be but by can do for from get go has have how if in into is it its just no not of ' +
-  'off on one or our out so than that the their them then there they this to too up was we what when who will with you your').split(' '));
-
-const NUMBER_WORDS = { 0: 'zero', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten',
-  11: 'eleven', 12: 'twelve', 13: 'thirteen', 14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen', 19: 'nineteen',
-  20: 'twenty', 30: 'thirty', 40: 'forty', 50: 'fifty', 60: 'sixty', 70: 'seventy', 80: 'eighty', 90: 'ninety' };
-
-/**
- * A number as it is compared: the word it starts with when it is said (30 is "thirty", 75
- * "seventy", 142 "one"), or its digits for one too big to guess, which find the same digits in a line.
- */
-function numberWord(digits) {
-  const n = Number(digits);
-  if (n >= 1000) return digits;   // "two thousand", or "twenty twenty-six": it depends what it is
-  return NUMBER_WORDS[n >= 100 ? Math.floor(n / 100) : n > 20 ? n - (n % 10) : n];
-}
-
-/**
- * A word as it is compared: lower case, and without the endings that differ between a label
- * and speech; and a number, "1,863" or "30th", as numberWord has it, so "30" finds "thirty".
- */
-function plain(word) {
-  const number = /^\d[\d,]*/.exec(word);
-  if (number) return numberWord(number[0].replace(/,/g, ''));
-  const w = word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-  return w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w;
-}
-
-/** The words of a label that tell where in a line it is said: its numbers as they are spoken, and its words that are not small ones. */
-function tellingWords(label) {
-  const words = String(label).split(/\s+/).map((word) => {
-    const number = /^\D*(\d[\d,]*)/.exec(word);
-    if (number) return numberWord(number[1].replace(/,/g, ''));
-    const w = plain(word);
-    return w.length > 2 && !SMALL_WORDS.has(w) ? w : null;
-  });
-  return [...new Set(words.filter(Boolean))];
-}
-
-/**
- * The words of a line of narration, each with the share of the line (0 to 1) said before it.
- * A letter takes one beat, the gap between words a little, and a comma or a full stop a
- * pause, which is close to how a steady narrator spends the time.
- */
-export function spokenWords(say) {
-  const words = [];
-  let beats = 0;
-  // letters of any alphabet: a word with an accent in it is one word, and so is a number with commas in it
-  for (const [, word, after] of String(say ?? '').matchAll(/(\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’]*)/gu)) {
-    words.push({ word: plain(word), at: beats });
-    beats += word.length + 0.6;
-    if (/[.!?]/.test(after)) beats += 7;
-    else if (/[,;:]|\s-\s/.test(after)) beats += 3.5;
-  }
-  return words.map((w) => ({ word: w.word, at: beats ? w.at / beats : 0 }));
-}
 
 /** What each item of a picture says, in the order they arrive, or null for a picture with nothing to time. */
 function labelsOf(picture) {
@@ -97,52 +38,6 @@ function labelsOf(picture) {
     case 'chat': return picture.messages.map(() => '');   // a chat is not read out: its messages keep a steady beat
     default: return null;
   }
-}
-
-/**
- * When each label is said, in seconds into a line lasting `seconds`, or null for one the
- * narrator never names: where as many of its telling words together as can be found are
- * said, and where that leaves a choice, the earliest. A picture's items are said in the order
- * they arrive, so their places run forwards through the line. A stage's moves (`inOrder`
- * false) are each where their own words are, and the order they are listed in only settles
- * a choice between places as good as each other.
- */
-export function spokenAt(labels, say, seconds, { inOrder = true } = {}) {
-  const words = spokenWords(say), speech = Math.max(0, seconds - CLIP_LEAD - 0.3);
-  // a word that several labels share ("Red numbers", "Black numbers") tells less about where each one is said
-  const wanted = labels.map(tellingWords), shared = new Map();
-  for (const word of wanted.flat()) shared.set(word, (shared.get(word) ?? 0) + 1);
-  // for each label, every place it could be: [index of the word, how much of the label is said there]
-  const places = wanted.map((mine) => {
-    const found = [];
-    words.forEach(({ word }, i) => {
-      if (!mine.includes(word)) return;
-      const near = new Set(words.slice(i, i + mine.length + 2).map((w) => w.word));
-      found.push([i, mine.filter((w) => near.has(w)).reduce((sum, w) => sum + 1 / shared.get(w), 0)]);
-    });
-    return found;
-  });
-  // the best way through: each state is the last word used, with its score, how many labels are
-  // placed at or before the one before them, how early it is, and the places chosen
-  const better = (a, b) => (a.score !== b.score ? a.score > b.score : a.back !== b.back ? a.back < b.back : a.early < b.early);
-  let ways = [{ last: -1, score: 0, back: 0, early: 0, picks: [] }];
-  for (const found of places) {
-    const next = new Map();
-    const keep = (way) => {
-      const held = next.get(way.last);
-      if (!held || better(way, held)) next.set(way.last, way);
-    };
-    for (const way of ways) {
-      keep({ ...way, picks: [...way.picks, null] });
-      for (const [i, weight] of found) {
-        if (inOrder && i <= way.last) continue;
-        keep({ last: i, score: way.score + weight, back: way.back + (i > way.last ? 0 : 1), early: way.early + i, picks: [...way.picks, i] });
-      }
-    }
-    ways = [...next.values()];
-  }
-  const best = ways.reduce((a, b) => (better(b, a) ? b : a));
-  return best.picks.map((i) => (i === null ? null : CLIP_LEAD + words[i].at * speech));
 }
 
 const round = (n) => Math.round(n * 10) / 10;
@@ -187,8 +82,8 @@ export function fitPace(said, seconds, { every, start, quickest = QUICKEST } = {
 const EMPTY_WAIT = 1.5, WITH_SCENE = 0.6;
 
 /** The things a move happens to, or goes between, by their ids: a walk's `to` is a spot, not a thing, and an eat's `what` is one where its food stands on the stage. */
-const movesOn = (m) => [m.who, m.on, m.from, m.do === 'walk' ? null : m.to, m.do === 'eat' ? m.what : null].filter((id) => typeof id === 'string');
-const placing = (m) => m.do === 'walk' || takenBy(m) !== undefined;
+const movesOn = (m) => [m.who, m.on, m.from, m.do === 'walk' ? null : m.to, ['eat', 'put'].includes(m.do) ? m.what : null].filter((id) => typeof id === 'string');
+const placing = (m) => m.do === 'walk' || leftBy(m) !== undefined;
 
 /**
  * True when move `b`, listed after `a`, has to start after it whenever their cues are said:
@@ -250,6 +145,9 @@ export function pacePicture(picture, say, seconds) {
   });
   return { ...picture, ...pace };
 }
+
+/** A picture as it was written, before a recording timed it: a list's or a row's own timings are the recording's, not the picture's. */
+export const unpacedPicture = (picture) => Object.fromEntries(Object.entries(picture).filter(([key]) => key !== 'every' && key !== 'start'));
 
 /**
  * A reel (reel.json, parsed) with every picture timed to its recording. `manifest` is the

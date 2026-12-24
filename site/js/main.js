@@ -1,4 +1,4 @@
-// Wakes the website up: the players, the theatre, the scenery and pictures, Easier reading, the country reels are made for, the menu,
+// Wakes the website up: the players, the theatre, the scenery and pictures, Easier reading, the country reels are made for, the bar,
 // the box that writes what to say to Claude (or makes the reel), the list of reels made here,
 // the page a shared reel is watched on, the picture bank, what makes it an app on a phone, the front door where the service has one, and counting visits where the service says to. Without it the pages still read and link.
 import { startAloud } from './aloud.js';
@@ -9,7 +9,7 @@ import { startCounting } from './count.js';
 import { startKept } from './kept.js';
 import { startDoor } from './door.js';
 import { startCopying } from './maker.js';
-import { holdPart, lineUnderHead, startMenu } from './menu.js';
+import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
 import { startPlace } from './place.js';
@@ -31,9 +31,9 @@ startOnePress();   // before anything hears a click: the second of a double-clic
 startCounting();   // first, so that it hears every reel played
 startComfort();
 startPlace();
-startMenu();
+startMakeKey();
 holdPart();
-for (const panel of ['comfort', 'place', 'menu', 'account']) lineUnderHead(document.getElementById(panel));
+for (const panel of ['comfort', 'place', 'account']) lineUnderHead(document.getElementById(panel));
 startApp();
 startRuler();
 startAloud();

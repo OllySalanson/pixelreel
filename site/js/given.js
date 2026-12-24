@@ -198,7 +198,13 @@ export const periodEnds = (period, at) => (period === 'month' ? monthEnds(at) : 
  * monthEnds) as a time on the visitor's own clock (`zone`, their browser's unless given), "midnight", "4 pm", "11 am
  * tomorrow" or "on 1 January", so that "for today" never seems to mean a day that is not theirs. Empty for no `back`.
  */
-export function backSays(back, { now = Date.now(), zone = undefined } = {}) {
+export function backSays(back, at = {}) {
+  const when = backWhen(back, at);
+  return when && `More ${when}.`;
+}
+
+/** When that is, alone: "on 1 January", "from midnight", "from 11 am tomorrow". Empty for no `back`. */
+export function backWhen(back, { now = Date.now(), zone = undefined } = {}) {
   if (!Number.isFinite(back)) return '';
   const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(back).map((part) => [part.type, part.value]));
@@ -206,11 +212,11 @@ export function backSays(back, { now = Date.now(), zone = undefined } = {}) {
   const midnight = hour === 0 && minute === 0;
   const time = midnight ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
   // midnight is the start of the day after the one it ends, and needs no word for it tonight; any other time on the
-  // visitor's next day says tomorrow; past that (a month's end) the date, from its very start only the date
+  // visitor's next day says tomorrow; past that (a month's end) the date alone, its hour said once it is near: a month paid for
+  // at 10:13 pm said "from 10:13 pm on 23 January" for all of that month
   const ends = midnight ? day(back - 60_000) : day(back);
-  if (ends === day(now) || (!midnight && ends === day(now + DAY_MS))) return `More from ${time}${ends === day(now) ? '' : ' tomorrow'}.`;
-  const date = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'long' }).format(back);
-  return midnight ? `More on ${date}.` : `More from ${time} on ${date}.`;
+  if (ends === day(now) || (!midnight && ends === day(now + DAY_MS))) return `from ${time}${ends === day(now) ? '' : ' tomorrow'}`;
+  return `on ${new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'long' }).format(back)}`;
 }
 
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */

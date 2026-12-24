@@ -21,6 +21,7 @@
 // never every reel stopped. A counter made without a tally (memoryCounter) counts in memory only, as tests and the
 // tools that make reels by hand want.
 import { createHmac, randomBytes } from 'node:crypto';
+import { asItIs } from './keep-awake.mjs';
 
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
@@ -143,10 +144,13 @@ export const memoryCounter = (keep, now = () => Date.now()) => new Counter({ kee
 /** A tally's counter `name`, kept `keep` ms, or one in memory only where there is no tally. */
 export const counterOf = (tally, name, keep, now = () => Date.now()) => (tally ? tally.counter(name, keep) : memoryCounter(keep, now));
 
-/** The counts of every copy of the service, kept in `store` under counts/ (see the top of this file). */
+/**
+ * The counts of every copy of the service, kept in `store` under counts/ (see the top of this file). `during(what, promise)` is told of
+ * what is still to be written, so that the service stays awake until it is (keep-awake.mjs).
+ */
 export class Tally {
-  constructor({ store, now = () => Date.now(), log = () => {}, copy = null, writeMs = WRITE_MS, lookMs = LOOK_MS, readMs = READ_MS, retryMs = RETRY_MS }) {
-    Object.assign(this, { store, now, log, writeMs, lookMs, readMs, retryMs });
+  constructor({ store, now = () => Date.now(), log = () => {}, copy = null, writeMs = WRITE_MS, lookMs = LOOK_MS, readMs = READ_MS, retryMs = RETRY_MS, during = asItIs }) {
+    Object.assign(this, { store, now, log, writeMs, lookMs, readMs, retryMs, during });
     this.copy = copy ?? `${now().toString(36)}-${randomBytes(4).toString('hex')}`;
     this.file = `${FOLDER}/${this.copy}.json`;
     this.counters = new Map();
@@ -158,6 +162,7 @@ export class Tally {
     this.dirty = false;
     this.failing = false;
     this.written = 0;
+    this.taken = false;          // whether another copy has taken this one's file into its own counts
     this.timer = null;
     this.looking = null;
     this.flushing = Promise.resolve();
@@ -212,6 +217,7 @@ export class Tally {
 
   async #read() {
     const files = await this.store.list(FOLDER);
+    this.taken = this.written > 0 && !files.includes(this.file);
     if (!this.keyRead) {
       const saved = await this.store.get(KEY_FILE);
       if (saved?.length === 32) this.key = Buffer.from(saved); else await this.store.put(KEY_FILE, this.key);
@@ -239,16 +245,24 @@ export class Tally {
     if (this.dirty) await this.flush();
   }
 
+  /** Reads the other copies' counts again, and says that this one is still running, if it has not for a while. */
   async #look() {
     this.looking = null;
     if (this.closed) return;
+    const quiet = () => this.now() - this.written > LIVE_MS / 3;
+    await (quiet() ? this.during('counts to save', this.#lookNow(quiet)) : this.#lookNow(quiet));
+    this.#later(() => this.#look(), this.lookMs);
+  }
+
+  async #lookNow(quiet) {
     try {
       await within(this.#read(), this.readMs);
     } catch {
       // what was known stays counted, and the next look tries again
     }
-    if (this.now() - this.written > LIVE_MS / 3) { this.dirty = true; await this.flush(); }   // still running, for the others to see
-    this.#later(() => this.#look(), this.lookMs);
+    // still running, for the others to see; unless one took it for gone, and its counts for its own, as it may one whose processor
+    // was stopped for a while (keep-awake.mjs): written again, each count would be there twice
+    if (quiet() && !this.taken) { this.dirty = true; await this.flush(); }
   }
 
   #later(job, ms) {
@@ -262,7 +276,9 @@ export class Tally {
   changed() {
     this.dirty = true;
     if (this.timer || this.closed) return;
-    this.timer = setTimeout(() => { this.timer = null; this.flush(); }, this.writeMs);
+    let written;
+    this.during('counts to save', new Promise((ok) => { written = ok; }));
+    this.timer = setTimeout(() => { this.timer = null; this.flush().then(written); }, this.writeMs);
     this.timer.unref?.();
   }
 

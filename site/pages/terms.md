@@ -3,10 +3,7 @@ title: Terms - Pixel Reel
 description: The terms for using Pixel Reel. Short, and in plain words.
 reel: site-terms
 -->
-<!-- Draft: to be approved before Pixel Reel is public. -->
 # Terms
-
-*Draft: not final yet.*
 
 {{freeterms}}
 
@@ -21,3 +18,11 @@ reel: site-terms
 - **No promises.** Pixel Reel may be slow, may be down, and may delete a reel if it breaks
   these terms.
 - **Fair use.** There are limits on how many reels anyone can make in an hour, {{freefair}}{{payterms}}
+
+## Questions
+
+Write to [hello@pixelreel.pro](mailto:hello@pixelreel.pro).
+
+These terms last changed on 23 December 2026.
+
+{{whosells}}

@@ -2,7 +2,7 @@
      there are Put it on my website's, site/js/website.js). Only the player and a line that leads to Pixel Reel: no bar,
      no foot, no counting. service/site.mjs fills in the {{names}} (embedPage). -->
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" data-code="{{code}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,9 +20,8 @@
 </head>
 <body class="page-embed">
 <main class="embed-in" id="embed" data-embed="{{reelid}}">
-{{player}}
-<!-- the way to Pixel Reel, for whoever watches it there and would like one of their own: in a tab of its own, as the website stays where it is -->
-<p class="embed-from"><a href="{{home}}" target="_blank" rel="noopener">{{sprite:reelie:1}}<span>Made with Pixel Reel</span></a></p>
+{{player}}{{reelend}}
+{{from}}
 </main>
 </body>
 </html>
