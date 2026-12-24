@@ -130,6 +130,11 @@ the search engines (`SEARCH_ROBOTS`) read reels and keeps every other robot from
 posts it (X, LinkedIn, Facebook and the rest: `PREVIEW_ROBOTS` in `service/site.mjs`) are let in
 by name, listed or not, as X shows a bare address for a page its robot may not read.
 
+**What a search and a shared link show** is a page's title and description, so they say what this is in the word people use for it: a cartoon. In a test of our own (24 Dec 2026)
+95 searches in 96 for the site, the day after, had that word in them, and no title did. A public reel's title says it by itself (`watchTitle` in `service/site.mjs`), but
+not where the reel is serious (`SERIOUS`): on a pension letter it read as a joke. A title is at most 600 pixels wide in Arial at 20, where a search on a laptop cuts it
+short, and says "cartoon" the once (`test/site.test.js`).
+
 ## On a phone's home screen
 
 Pixel Reel can be added to a phone's home screen, where it opens on a screen of its own like
@@ -285,23 +290,25 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 
 | Reel | Where |
 | --- | --- |
-| `pixel-reel` | "Start here", the first poster among the examples under a reel, and a picture on How it works. |
-| `site-how`, `site-how-here` | The pictures of How it works' three steps: `site-how-here` where the service makes reels itself (the first step is asking right here, not adding it to Claude), and the page's own words say the same (`howStepsHtml` in `service/site.mjs`). `site-how` is also "Make a pixel reel about this" on Add to Claude. |
-| `site-how-more` | The rest of How it works, after its steps: "Explain this page as a pixel reel" under its heading plays `site-how` or `site-how-here`, then this, one after the other in the theatre over the page (`howreels` in `service/site.mjs`). Change a part of that page, and change this reel to match. |
-| `site-peter` | Peter's hello on How it works ("Hear Peter say hello"). |
+| `pixel-reel` | "Start here", the first poster among the examples under a reel. |
+| `site-house` | How it works as a reel ("Explain this page as a pixel reel"): the same letter, down through the same rooms. Its places and most of its things are drawn by `npm run house-art`, from the page's own rooms. Change what a room says, and change its scene to match. |
+| `site-how` | "Make a pixel reel about this" on Add to Claude, and that page's pictures. |
+| `site-peter` | Peter's hello, among the voices in the recording room of How it works and beside the box. |
 | `site-phone` | "Make a pixel reel about this" on the phone page. |
-| `site-open` | The picture for "It is all open" on How it works, and the code typing out beside it. |
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
-| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and is what comes out in the cinema on How it works, whose letter goes in at the top. |
 | `dracula-letter` | The letter beside the box on the home page, as a reel: Watch it, once Reelie has eaten it (`service/letter.mjs`). It says what that letter says and no more; its bridge is the picture from the letter's own film. |
-| `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
+| `electric-wire`, `time-slows-down`, `the-big-bang`, `how-chatgpt-talks` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
 `start` and `every` are set to when Peter says the words, so check them after re-recording.
 
 ## Design log
+
+**It goes on in [changes/](changes/README.md), a file for each change.** Add nothing at the end of this page: two who both did clashed every time.
+`npm run changes -- new "<what changed>"` makes yours, and `npm run changes` makes the page of them all.
 
 ### Before (22 November 2026)
 
@@ -9216,27 +9223,3 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | "my uncle keeps coming into my room", on a phone, while it is made and at its end: before, then now |
 | --- |
 | ![Two pairs of pictures of a phone. Before, while it is made: Reelie and a volcano under the words of the question, and Which one is you over rows of cartoon faces; and at its end Reelie, a clock and a star take a bow over Make another. Now: In danger now? Call 999, Childline 0800 1111, Samaritans 116 123, NSPCC 0808 800 5000, It is not your fault, You can tell them anything, over a still night sky; and at its end the same with Childline's number again over Play again](log/v447-who-to-ring.jpg) |
-
-### Version 448
-
-- **At its end, a reel's story is wound back on to its reel.** In tests of our own, readers kept what a reel had told them the day
-  after, and lost whose it was: "Pixel something". And none of eight saw that Reelie is a reel of film. Now its pictures run back past on a strip of film, the last first, and are wound on to Reelie where he stands for the
-  bow. The film's white end comes last, with what this is written on it by hand: "a pixel reel". Then everybody else walks on, as before
-  (`site/js/windup.js`). It is two seconds, under the answer, which is up from the start, and nothing waits for it: the buttons are there and work.
-- **At the end of its film too**, over "Made with Pixel Reel", with the reel's own title on the white end. A film made before this keeps its old end, and so does
-  one handed out from a kept copy, until that copy is filmed again.
-- **Only where a reel may be played with**: one of the site's own questions, word for word, and nothing sad (`isPlayful`, `service/next.mjs`, one rule for the page and
-  the film). Any other ends as it did, still. With pictures held still there is only the bow, and at the biggest letters on a phone the plain card.
-- **Somebody sent a link does not see it yet** where their page offers other reels to watch: the card with those keys covers the picture at the end, and this and
-  the bow with it.
-- **Whoever is pressed is there to speak.** Pressing one of the cast while the film is still being wound brings everybody on at once.
-- **What tests of our own found, not a survey of visitors.** The larger: 48 readers, the day after a reel on the site. 25 gave the whole name, from 18, nobody lost it, and as
-  many would tell somebody. Most were half sure of it ("Pixel something... Pixel Reel?"), so it is a nudge and not a cure. In a smaller one, of eight readers a day after a film passed on in
-  a chat, all eight said whose it was, from five. In a blind choice all eight readers, each asked twice, chose this end both times. The answer and Send it were as easy to find. It felt a little longer: 2 of 5, from 1. No more of
-  them would tell somebody about it than before.
-- **Two went before it.** The first ran the film past before the answer came, and readers did not care to wait. The second began as the last picture and shrank
-  over the answer to a large PIXEL REEL: 11 answers in 15 chose the old end, "like an advert". This one is never over the answer, and says what it is, not who we are.
-
-| The end of a reel on a phone, and of its film: before, then now |
-| --- |
-| ![Three rows of four pictures. Before: Air bounces blue light the most, in the night sky, and Reelie, a bulb and a star walking on under it. Now: under the same words the reel's pictures on a strip of film run back to Reelie, then its white end, a pixel reel, then the same three. The end of its film: the strip runs in over Made with Pixel Reel, its white end saying Why honey lasts](log/v448-wound-on.jpg) |
