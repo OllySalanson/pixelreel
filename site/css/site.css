@@ -2221,63 +2221,40 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
 .till-more > p:empty { display: none; }
-/* The plans (/plans: plansHtml, service/member.mjs): one list, each line its own key, how many, what and the price. Beside it the wall, a small
-   picture for each reel, which is under it on a phone */
-#plans-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; align-items: start; margin-top: 1rem; }
+/* The plans (/plans: plansHtml, service/member.mjs): a cat, somebody who cannot sleep and a four-year-old on one long sofa, and each seat is a price.
+   Who they are, and all they ask, is drawn over the whole of it (site/js/sofa.js); the words and keys on its seats are the page's own */
+.plans-page { --wall: #f7b79c; --wall-line: #f3a98b; --velvet: #24705c; padding-block: 0 !important; overflow: clip; background: repeating-linear-gradient(90deg, var(--wall) 0 calc(var(--u) * 12), var(--wall-line) calc(var(--u) * 12) calc(var(--u) * 13)); }
+html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
+.plans-page > .wrap { position: relative; width: 100%; max-width: none; container: plans / inline-size; }
+#plans-title { position: absolute; z-index: 2; inset: clamp(0.9rem, 3vh, 2.25rem) var(--gutter) auto; max-width: none; font-size: clamp(2.75rem, 6.4vw, 7rem); line-height: 0.95; letter-spacing: -0.04em; }
 #plans-pick > .account-says:empty { display: none; }
-:root:not([data-account="in"]) #plans-pick:has(#plans-more[hidden]) > .account-says { order: 1; }   /* where nothing is sold: what they can have for nothing first, and then that */
-#plans-pick .account-buttons:has(> :not([hidden])) { margin-top: 1.25rem; }
 #plans-says { font-size: 1.125rem; }
-.plans-what { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.4; text-wrap: balance; }
-.plan { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: 0 0.9rem; min-height: 6.25rem; padding: 0.75rem 0; }
-.plan b { font-size: 2.75rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
-.plan p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.3; }
-.plan strong { display: block; font-size: 1.5rem; line-height: 1.25; font-weight: 800; }
-html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
-.plan small { display: block; font-size: 1rem; line-height: 1.35; color: var(--ink-soft); text-wrap: balance; }
-.plan .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
-@container (width < 20rem) { .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } .plan > .btn { grid-column: 3; } }   /* a small phone, or big letters: the words under the number and the key */
-@container (width < 28rem) { :root[data-font="opendyslexic"] .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } :root[data-font="opendyslexic"] .plan > .btn { grid-column: 3; } }   /* its letters are wider */
-/* An iPhone 6s, 7 or first SE stops at iOS 15, which cannot ask how wide a list is: there the same goes by the screen, which is the list and its two edges */
-@supports not (container-type: inline-size) {
-  @media (max-width: 32.49rem) { #you-in-line { grid-template-columns: minmax(0, 1fr); } #you-in-line .you-ends { display: flex; flex-wrap: wrap; } }
-  @media (max-width: 30.49rem) { :root[data-font="opendyslexic"] .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } :root[data-font="opendyslexic"] .plan > .btn { grid-column: 3; } }
-  @media (max-width: 22.49rem) {
-    .you-list > li { grid-template-columns: minmax(0, 1fr); }
-    .you-ends { justify-items: start; }
-    .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; }
-    .plan > .btn { grid-column: 3; }
-  }
-}
-/* the free ones, first and on their own, as they are the way in, and nobody signed out saw them in the list; then the rest */
-.plans-free { margin: calc(var(--u) * 2); background: var(--night); color: var(--cream); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2);
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 0.5rem; padding: 0.9rem; }
-.plans-free h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; color: inherit; }
-.plans-free p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
-.plans-free .btn { grid-area: 1 / 2 / 3; justify-content: center; text-align: center; }
-.plans-more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.9rem; margin: 1.5rem 0 0.6rem; }
-.plans-more h2 { max-width: none; margin: 0; font-size: 1.375rem; line-height: 1.2; }
-.plans-more p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; }
-.plans-more > [hidden] + p { display: none; }   /* nothing is sold */
-@container plans (width < 22rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } }   /* a small phone, or big letters: its key under it */
-@supports not (container-type: inline-size) { @media (max-width: 24.49rem) { .plans-free { grid-template-columns: minmax(0, 1fr); } .plans-free .btn { grid-area: auto; order: 1; margin-top: 0.6rem; } } }
-/* what a number buys, drawn: a small picture for each reel, twenty across, and ten on a phone, beside its words where there is room */
-.plan-films { grid-column: 1 / -1; margin-top: 0.6rem; }
-@container (width >= 22rem) { .plan > .plan-films { grid-column: 2 / -1; } }   /* under the words, and the number stands clear */
-.plan-films svg { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
-.plan-films .wall-10 { display: none; }
-.plans-facts { max-width: 60rem; font-size: 1.125rem; line-height: 1.5; }
-.plans-facts a { color: inherit; }
-/* The wall stands beside the list only where there is room for both in the reader's own letters, so it is a container that says so and not
-   the browser's width: at 1280, in OpenDyslexic at its biggest, the list was left so little that "reels" and "month" were cut in two */
-.plans-page > .wrap { container: plans / inline-size; }
-@container plans (width >= 69rem) {
-  .plan { grid-template-columns: 5.5rem 13.5rem minmax(0, 1fr) auto; }
-  .plan > .btn { grid-column: 4; }
-  .plan > .plan-films { grid-area: 1 / 3; margin-top: 0; }
-  .plans-free { grid-template-columns: 18.9rem minmax(0, 1fr) auto; }   /* its pictures begin where those of the list do */
-  .plans-free > .btn { grid-column: 3; }
-  .plans-free > .plan-films { grid-area: 1 / 2 / 3; margin-top: 0; }
+.sofa { --cell: 2px; --room: calc(var(--cell) * 108 + 7.75rem); --ends: 1.1rem; position: relative; padding: var(--room) var(--ends) 3.25rem; }
+.sofa > canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; pointer-events: none; }
+.seats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.seat { display: grid; grid-template-rows: auto auto auto 1fr; justify-items: center; align-content: start; gap: 0; padding: 1.15rem 0.35rem 0.75rem; text-align: center; color: #fdf6e3; --focus: #fdf6e3; }
+.seat > * { max-width: none; margin: 0; }
+.seat[data-seat="cat"] { grid-area: 1 / 1; }
+.seat[data-seat="adult"] { grid-area: 1 / 2; }
+.seat[data-seat="child"] { grid-area: 1 / 3; }
+.seat[hidden] { display: none; }
+.seat-many { font-size: 1rem; line-height: 1.2; font-weight: 700; }
+.seat-many b { font-size: 1.6em; font-weight: 800; letter-spacing: -0.02em; }
+.seat-price { margin-top: 0.85rem; font-size: 1rem; line-height: 1.2; }
+.seat-price strong { display: block; font-size: 2.6rem; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+html[data-priced="wait"] [data-prices] .seat-price strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
+.seat .btn { margin-top: 0.75rem; min-width: 0; width: calc(100% - 0.4rem); max-width: 13rem; padding-inline: 0.25rem; justify-content: center; text-align: center; }
+.seat-more { margin-top: 0.7rem; font-size: 0.9375rem; line-height: 1.3; text-wrap: balance; }
+@media (min-width: 40rem) { .sofa { --cell: 3px; --room: calc(var(--cell) * 108 + 4rem); --ends: 3.5rem; } }
+@media (min-width: 64rem) { .sofa { --cell: 4px; --room: calc(var(--cell) * 101); --ends: 4.75rem; } }
+@media (min-width: 94rem) and (min-height: 60rem) { .sofa { --cell: 5px; } }
+@media (min-width: 40rem) {
+  .seat { padding: 2.5rem 1rem 0.25rem; }
+  .seat-many { font-size: 1.375rem; }
+  .seat-price { font-size: 1.25rem; }
+  .seat-price { margin-top: 0.35rem; }
+  .seat-price strong { display: inline; font-size: 3.25rem; }
+  .seat-more { font-size: 1.0625rem; }
 }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
@@ -2301,17 +2278,6 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .you-list p { font-size: 1.0625rem; }
   .you-ends .btn { min-width: 6.9rem; padding-inline: 0.6rem; }
   .you-card { padding: 0.75rem 1rem 0.9rem; gap: 0.4rem; }
-  #plans-pick { gap: 0.75rem; margin-top: 0.5rem; }
-  .plans-what { font-size: 1.125rem; }
-  .plans-facts { margin-top: 0.75rem; }
-  .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
-  .plan b { min-width: 3.7rem; font-size: 1.875rem; }   /* three figures are no wider than the column, so every line's words begin in one place */
-  .plan p { font-size: 1.0625rem; }
-  .plan strong { font-size: 1.25rem; }
-  .plan small { font-size: 0.9375rem; }
-  .plan .btn { min-width: 6.9rem; padding-inline: 0.4rem; }
-  .plan-films .wall-20 { display: none; }
-  .plan-films .wall-10 { display: block; }
   .till-pay { gap: 1rem; }
   .till-move { padding: 0; }
   .till-any { font-size: 1.3125rem; }   /* in one line, on most phones */

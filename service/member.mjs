@@ -147,24 +147,23 @@ const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-f
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
-  const line = ({ reels, called = CALLED, period, price, more = '', end = '', films = '' }) => `<b>${reels}</b><p>new ${called} a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}${films}`;
-  const offer = ({ id, reels, price, prices, own }) => `
-        <li class="plan" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>`, films: filmsHtml(reels) })}</li>`;
+  // whose seat a price is: the cat asks least and pays nothing, and the four-year-old asks most
+  const seats = ['cat', 'adult', 'child'], note = (says) => (says ? `<p class="seat-more">${says}</p>` : '');
+  const offer = ({ id, reels, price, prices, own }, n) => `
+        <li class="seat" data-seat="${seats[Math.min(n + 1, 2)]}" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> reels</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time.')}</li>`;
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
-      <div>
-      <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a>${filmsHtml(free.most)}</div>
-      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p>Stop any time, in one press.</p></div>
-      <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
+      <div class="sofa" id="sofa">
+      <canvas aria-hidden="true"></canvas>
+      <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
+        <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> reels</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
+        <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> reels</p><p class="seat-price"><strong data-plan-name>Free</strong> every <span data-plan-period>${free.period}</span></p>${note('You have this now.')}</li>${till.plans.map(offer).join('')}
       </ul>
+      </div>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
-      </div>
-      <p class="plans-facts">Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
     </div>
     <div class="till-pay" id="till-pay" hidden>
       <h1 id="till-title" tabindex="-1"></h1>

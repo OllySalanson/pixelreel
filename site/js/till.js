@@ -351,14 +351,13 @@ export function startPlans(door) {
     }
     delete document.documentElement.dataset.priced;   // known now (boot.js)
     title.replaceChildren(...(late ? [lateSays(pay)] : asks));
-    pick.querySelector('.plans-facts').hidden = Boolean(now.sold);   // how to stop and who sells, where nothing is sold to them
     account.hidden = !pay;
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
-    $('plans-more').hidden = cards.every((one) => one.hidden);
-    $('plans-list').hidden = cards.every((one) => one.hidden) && (!now.signedIn || $('plans-now').hidden);
+    // whose seat on the sofa what they have is: the one it is sold from, or the first for the free ones, and none where there is nothing to sit
+    $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('b').textContent === String(pay.reels))?.dataset.seat ?? 'cat';
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)
