@@ -801,10 +801,10 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([null, off, on].map((door) => [pagesAt(door)['/you'], pagesAt(door)['/plans']]), [[undefined, undefined], ['you', undefined], ['you', 'plans']]);
     assert.deepEqual([null, off, on].map((door) => sitemapXml(BASE, door).includes('/plans<')), [false, false, true]);
     assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
-    const html = page('plans', on), cards = html.split('<li data-plan=').slice(1).map((card) => card.split('</li>')[0]);
-    assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose><b>(\d+)/].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
+    const html = page('plans', on), cards = html.split('<li class="plan" data-plan=').slice(1).map((card) => card.split('</li>')[0]);
+    assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
-    assert.match(html, /<a class="btn btn-paper plan" href="\/#make"><b>2<\/b><span>new reels a month<\/span><strong>Free</, 'and the free one, in the same list');
+    assert.match(html, /<b>2<\/b><p>new reels a month <strong>Free<\/strong><\/p><a class="btn btn-paper" href="\/#make">Start free</, 'and the free one, in the same list');
     assert.match(html, /Email us in the first 14 days and you get it all back/);
     // the wall has a picture for each reel: three, then the six more that the big one gives, twenty across and ten on a phone
     const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, wall = html.split('id="plans-wall"')[1].split('</div>')[0];
@@ -813,7 +813,7 @@ describe('the pages, with the till off and on', () => {
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>\s*<a class="btn btn-gold btn-big" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
-    assert.match(html, /id="plans-now"><b><span data-plan-most>2<\/span><\/b><span>new reels a <span data-plan-period>month<\/span><small>You have this now\.<\/small><\/span><strong><span data-plan-name>Free</, 'what somebody signed in has already, one of the same list, so not as well as it');
+    assert.match(html, /id="plans-now"><b><span data-plan-most>2<\/span><\/b><p>new reels a <span data-plan-period>month<\/span> <strong><span data-plan-name>Free<\/span><\/strong> <small>You have this now\.</, 'what somebody signed in has already, one of the same list, so not as well as it');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });
 

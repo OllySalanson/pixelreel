@@ -145,15 +145,15 @@ function wallHtml(plans) {
  * pays another, or may not buy it.
  */
 export function plansHtml({ free, till }, { escape }) {
-  const line = ({ reels, period, more = '', price }) => `<b>${reels}</b><span>new reels a ${period}${more && `<small>${more}</small>`}</span><strong>${price}</strong>`;
-  const key = ({ id, reels, price, own }) => `
-        <li data-plan="${escape(id)}"><button class="btn btn-gold plan" type="button" data-choose>${line({ reels, period: 'month', more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', price: `<span data-price>${escape(price)}</span><small>a month</small>` })}</button></li>`;
+  const line = ({ reels, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new reels a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
+  const offer = ({ id, reels, price, own }) => `
+        <li class="plan" data-plan="${escape(id)}">${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
       <div>
       <ul class="plans" id="plans-list" role="list">
-        <li class="for-out"><a class="btn btn-paper plan" href="/#make">${line({ reels: free.most, period: free.period, price: 'Free' })}</a></li>
-        <li class="plan plan-now for-in" id="plans-now">${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(key).join('')}
+        <li class="plan for-out">${line({ reels: free.most, period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
+        <li class="plan for-in" id="plans-now">${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
