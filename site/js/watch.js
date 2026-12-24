@@ -228,14 +228,16 @@ export function startWatching() {
     quieten(moment.cares);
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
-    if (moment.trouble || moment.unsure || own999) onNoList();
+    if (moment.told || own999) onNoList();
   };
   // A reel that showed who to ring is on no list, here or with an account, so nobody who opens Pixel Reel next comes across it: not until whoever
-  // made it presses Keep it, under it. Nor do the words it was asked with wait on this device, past what this tab knows (24 Dec 2026)
+  // made it presses Keep it, under it. Only where the rules or Claude have said so, never while nobody has yet: "How do I stop my bike from squeaking"
+  // was off every list for good because an answer took 3 seconds. Till then it is listed as Your reel, with no name and no picture (`unsaid`).
+  // Nor is one saved for a flight taken off by being watched on it. Nor do the words it was asked with wait on this device, past what this tab knows (24 Dec 2026)
   const noList = document.getElementById('watch-away');
   let wordsRead = false;   // whether what this page needs of those words has been read
   function onNoList() {
-    if (!putAway(mine, id)) return;
+    if (globalThis.navigator?.onLine === false || !putAway(mine, id)) return;
     holder.dataset.away = '';
     if (noList) noList.hidden = !maker;
     if (wordsRead) settleAsked(mine, id, true);
@@ -904,7 +906,7 @@ export function startWatching() {
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     const settled = play.state === 'ready' || play.state === 'failed' || play.state === 'gone';
     const back = settled ? settleAsked(mine, id, play.state === 'ready', { paused: play.paused === true }) : [];
-    if (!settled && play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title });
+    if (!settled && play.state !== 'unreachable' && play.state !== 'writing' && !play.unsaid) updateMine(mine, id, { title: play.title });   // by name only once it is known to be nobody's trouble
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.
     if (play.about && maker && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));

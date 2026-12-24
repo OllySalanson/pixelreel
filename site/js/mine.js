@@ -244,9 +244,10 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
     try {
       const res = await get(`/r/${reel.id}/play.json`, { headers: reel.key ? { 'x-reel-key': reel.key } : {} });
       if (!res.ok) continue;
-      const { title, moment } = await res.json();
+      const { title, moment, unsaid } = await res.json();
       // its page was closed before Claude had said that it is somebody's own trouble: it is on no list, and never named here
       if (moment && !FINE.includes(moment) && putAway(storage, reel.id, now)) { changed = true; continue; }
+      if (unsaid) continue;   // nor is it known yet: it is asked again, and stays Your reel
       if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
     } catch { /* not online, or the service is busy: it is asked again next time */ }
   }
@@ -306,9 +307,9 @@ export async function deleteMine(storage, reel, { ask = fetch } = {}) {
  * another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,
  * which draws it again: its poster said WRITING until the page was reloaded.
  */
-function askPlay(plays, id) {
+export function askPlay(plays, id) {
   if (!plays.has(id)) {
-    const asked = fetch(`/r/${id}/play.json`).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
+    const asked = fetch(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
     plays.set(id, asked);
     asked.then((play) => { if ((!play || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
     asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
@@ -326,7 +327,10 @@ const NEXT_MS = 5000;
 function drawPicture(poster, id, plays) {
   return askPlay(plays, id).then((play) => {
     const canvas = poster.querySelector('canvas');
+    // one nobody has said is an ordinary question yet has no name here (freshTitles), nor a picture, which says as much
+    const hushed = play?.unsaid === true && readMine(mineStorage()).some((reel) => reel.id === id && calledMine(reel) === WRITING_TITLE);
     try {
+      if (hushed) throw new TypeError('nobody has said what it is about');
       haveReel(showOf(id, play.reel, { clips: play.clips ?? [] }, '', play.playful === true));
     } catch {
       // still being made, gone, made but not one the player can read, or out of reach with no copy kept here: Reelie stands
@@ -338,7 +342,7 @@ function drawPicture(poster, id, plays) {
       px.stars(3);
       px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, 3, { still: true }));
       const sign = !play ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
-        : play.state === 'ready' ? CANNOT_PLAY.sign : MAKING.includes(play.state) ? waitingFor(play).sign : null;
+        : play.state === 'ready' ? (hushed ? null : CANNOT_PLAY.sign) : MAKING.includes(play.state) ? waitingFor(play).sign : null;
       if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed', 'ready'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
       return;
     }
