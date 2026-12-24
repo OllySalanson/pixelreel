@@ -2024,6 +2024,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   #you-mail-line { break-before: column; }
   .you-list > li:not(.you-top) > .you-ends { grid-auto-flow: column; }
   .you-reels a { padding-block: 0; }
+  .you-list > li:has(#you-keep:not([hidden])) { grid-template-columns: minmax(0, 1fr); justify-items: start; }   /* much to say: its keys under it */
 }
 @container (width < 20rem) { .you-list > li { grid-template-columns: minmax(0, 1fr); } .you-ends { justify-items: start; } }   /* a small phone, or big letters: the key under its words */
 .you-card { display: grid; align-content: start; justify-items: start; gap: 0.75rem; min-width: 0; margin: var(--u); padding: 1.1rem 1.25rem 1.25rem; background: var(--card);
