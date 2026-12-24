@@ -3262,6 +3262,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
 - A mark under `making/` for each reel not finished (its id alone), taken away once it is done
   ([deploy.md](deploy.md)), and one file of the kept questions,
   `saved/index.json` ([A question somebody typed](#a-question-somebody-typed)).
+- A mark under `going/` for each reel being deleted (its id alone), from before the first of it goes until all of it has
+  (`Reels.clear`): what the bucket will not give up just then is asked for again every ten minutes, and by the next copy
+  of the service, so no file of a deleted reel is ever left behind.
 - Each reel has a random 22-character id, so only people with its link can watch it.
 - A reel is kept until whoever made it deletes it: with `delete_reel` in Claude, or under Your
   reels on the website (`DELETE /r/<id>` with its key). Nothing deletes reels by time. Until
