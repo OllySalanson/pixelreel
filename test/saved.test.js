@@ -126,6 +126,62 @@ describe('a question, as it is compared', () => {
   });
 });
 
+describe('the page of a kept reel, handed to whoever asked', () => {
+  /** What `work` asks of `store`: how many times it had to wait for an answer before it could ask for more, and each thing asked for, in order. */
+  const waits = async (store, work) => {
+    const real = store.get.bind(store), asked = [];
+    const held = [];
+    let rounds = 0, done = false;
+    store.get = (key) => { asked.push(key); return new Promise((ok) => { held.push(ok); }).then(() => real(key)); };
+    const working = work().finally(() => { done = true; });
+    while (!done) {
+      const before = held.length;
+      await new Promise((ok) => { setTimeout(ok, 15); });
+      if (held.length === before && before) { rounds++; for (const go of held.splice(0)) go(); }   // nothing more is asked for until these are answered
+    }
+    store.get = real;
+    return { rounds, asked, gave: await working };
+  };
+
+  it('asks the store for all it needs at once, and for nothing twice, once it knows what state it is in', async () => {
+    const { store, server, makeReady } = service('all-at-once');
+    await makeReady();
+    const local = await listening(server), { id, key } = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json();
+    for (const headers of [{}, { 'x-reel-key': key }]) {
+      const { rounds, asked, gave } = await waits(store, async () => (await fetch(`${local}/r/${id}/play.json`, { headers })).json());
+      assert.deepEqual([gave.state, gave.playful, gave.reel.scenes.length, gave.clips.length], ['ready', true, 2, 2]);
+      assert.equal(asked[0], `reels/${id}/status.json`);
+      assert.deepEqual(asked.filter((one, i) => asked.indexOf(one) !== i), [], 'nothing twice');
+      assert.equal(rounds, 2, 'thirteen, one after another, stood between Play and the first word');
+    }
+    const line = await waits(store, async () => (await fetch(`${local}/r/${id}/audio/clip0.mp3`)).text());
+    assert.deepEqual([line.rounds, line.gave.startsWith('ID3 ')], [2, true]);
+  });
+
+  it('plays from what is its own though the copy it came from cannot be reached', async () => {
+    const { store, reels, server, makeReady } = service('its-own');
+    await makeReady();
+    const local = await listening(server), { id } = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json(), status = await reels.status(id), real = store.get.bind(store);
+    await store.put(`reels/${id}/audio/clip0.mp3`, 'its own');
+    store.get = (key) => (key.startsWith('saved/') ? Promise.reject(new Error('not reached')) : real(key));
+    assert.equal(String(await reels.file(id, 'audio/clip0.mp3', status)), 'its own');
+    assert.equal(String(await reels.file(id, 'audio/clip0.mp3')), 'its own');
+    await assert.rejects(reels.file(id, 'audio/clip1.mp3', status), /not reached/, 'and what is only the copy\'s is not said to be nothing');
+  });
+
+  it('is asked to guess with the pictures of the bank the service has, not of a second one read for it', async () => {
+    const asks = 'Why does popcorn pop?', scenes = ['Water inside turns to steam.', 'A kernel has a shell.', 'It splits.', 'Pop.'].map((say, i) => ({ title: `Part ${i}`, caption: 'So.', say, picture: { type: 'big', text: 'POP' } }));
+    const { reels, server } = service('one-bank', { written: () => ({ format: 'pixelreel/1', title: 'Why popcorn pops', topic: 'science', scenes }) }), found = [];
+    const local = await listening(server), { id } = await (await tryWith(local, { notes: [asks] })).json();
+    await server.written();
+    await reels.idle();
+    reels.bank = { committed: { find: (name) => { found.push(name); return { name: name.replace(/ /g, '-'), rows: ['1'] }; } } };
+    const { guess } = await (await fetch(`${local}/r/${id}/play.json`)).json();
+    assert.equal(guess.asks, asks);
+    assert.ok(found.length && found.every((name) => guess.drawings[name.replace(/ /g, '-')]), found.join());
+  });
+});
+
 describe('a reel made from a kept copy', () => {
   const store = new DiskStore(join(tmp, 'copies'));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture });
