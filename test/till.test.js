@@ -1197,7 +1197,7 @@ describe('the pages, with the till off and on', () => {
     // none of 22 readings of the prices alone said what is sold: a reel plays over them, with its question, which is there before any script (a test of our own, 24 Dec 2026)
     assert.match(html, /<figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"><\/canvas><figcaption>Why does popcorn pop\?<\/figcaption><\/figure>/);
     assert.match(html, /<link rel="ahead" as="image" fetchpriority="high" href="[^"]*\/site\/art\/sofa\.png">\n<link rel="ahead" as="fetch" crossorigin fetchpriority="high" href="[^"]*\/site\/art\/wall-3\.films">\n<link rel="ahead"[\s\S]*<script type="module" src="[^"]*\/site\/js\/sofa\.js"><\/script>\n<script type="module" src="[^"]*\/site\/js\/main\.js">/, 'and everybody on it is asked for before the rest of the page is awake');
-    // the numbers, the prices and the keys, and nothing about us: the money back and who sells are said on the step before Pay, and in the terms (24 Dec 2026)
+    // the numbers, the prices and the keys, and nothing about us: the money back, Stripe and who sells are said on the step before Pay, and in the terms (24 Dec 2026)
     const [pick, step] = html.split('id="plans-pick"')[1].split('id="till-pay"');
     assert.doesNotMatch(pick, /14 days|Stripe|who you buy|\bfilms?\b|<svg|<img/i);
     assert.match(step, /Stop any time, in one press\./);
