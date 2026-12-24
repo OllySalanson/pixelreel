@@ -1,6 +1,6 @@
 # Whoever wakes the site is answered first
 
-- **After a quiet spell the site opens a second or two sooner.** It sleeps when nobody is on it, about twenty times on an ordinary day, and whoever came next looked at an empty page while it
+- **After a quiet spell the site opens a second or more sooner.** It sleeps when nobody is on it, about twenty times on an ordinary day, and whoever came next looked at an empty page while it
   woke: four and a half seconds as a rule, and up to ten. Before it answered them it read all 6,800 pictures of the bank, and put every word of them in a list for whoever writes a reel.
   A page needs neither. They are read once that visitor has their page and all it asks for, or as the first reel wants them.
 - **Nothing races their page any more.** The spare voice began to load, and every reel kept was looked over, just as their page asked for its 97 scripts and styles. Both wait for it now.
