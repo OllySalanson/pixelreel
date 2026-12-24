@@ -599,10 +599,12 @@ function keyIcon(rows, more = '') {
 }
 
 /**
- * The keys of the box: a paperclip, a microphone, and the X that takes what was given with it (a link, a photo or a PDF)
+ * The keys of the box: a paperclip (on a phone a camera, as what somebody there wants to show it is on paper in their hand),
+ * a microphone, and the X that takes what was given with it (a link, a photo or a PDF)
  * out of it again; and beside Try one, an arrow round, that shows other things to try (12 Dec 2026).
  */
 const NOTE_KEYS = {
+  camera: ['....XXXX....', '...XXXXXX...', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX', 'XXXX....XXXX', 'XXX..XX..XXX', 'XX..XXXX..XX', 'XX..XXXX..XX', 'XXX..XX..XXX', 'XXXX....XXXX', 'XXXXXXXXXXXX', 'XXXXXXXXXXXX'],
   clip: ['..XXXXXX..', '.XXXXXXXX.', 'XX......XX', 'XX......XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', 'XX..XX..XX', '....XX..XX', '....XXXXXX', '.....XXXX.'],
   x: ['XX......XX', 'XXX....XXX', '.XXX..XXX.', '..XXXXXX..', '...XXXX...', '...XXXX...', '..XXXXXX..', '.XXX..XXX.', 'XXX....XXX', 'XX......XX'],
   turn: ['...XXXX..X', '.XXXXXXXXX', '.XX...XXXX', 'XX...XXXXX', 'XX........', 'XX......XX', 'XX......XX', '.XX....XX.', '.XXXXXXXX.', '...XXXX...'],
@@ -935,6 +937,14 @@ const payTerms = (till) => `
 - **If your reels end with your own name.** Only give a name and a logo that are yours to use.` : ''}`;
 
 /**
+ * The big words of the home page, which its box is made of (24 Dec 2026): `ask` is what stands in the line to write in, as
+ * large, until something is, and `watch` is on its key. So a question typed there is the page's big words: "Why do cats
+ * purr?" and, on the key, "Watch the answer". And, small under the first, what may go in it.
+ */
+const BIG_WORDS = { ask: 'Ask anything.', watch: 'Watch the answer' };
+const BOX_HINT = 'Type a question, paste a link, or add a photo of a letter.';
+
+/**
  * The box, as it stands before its script wakes it (site/js/notes.js): one box, as the chat boxes people know are. Its
  * name over it ("Make a reel" on the home page, "Ask more" beside a reel), then the box itself: what was given with it
  * (a link, a photo or a PDF, each one line with its X), the line to write in, which grows as it fills, and under them
@@ -964,27 +974,32 @@ const payTerms = (till) => `
 export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', waiting = false, ask = '' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
-  const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${keyIcon(NOTE_KEYS[name === 'file' ? 'clip' : name])}</button>`;
+  const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${name === 'file' ? `${keyIcon(NOTE_KEYS.clip, 'by-mouse')}${keyIcon(NOTE_KEYS.camera, 'by-finger')}` : keyIcon(NOTE_KEYS[name])}</button>`;
   const name = `<h2 class="mynotes-title" id="mynotes-title">${first ? 'Make a reel' : '<span class="mynotes-mine">Ask more about it</span><span class="mynotes-own">Make your own</span>'}</h2>`;
   const title = first && voice ? `<div class="mynotes-head">${name}${voice}</div>` : name;
+  // who reads, in the keys' own row too: one of the two shows, by how the box is drawn (site.css)
+  const inRow = first && voice ? voice.replace(' id="mynotes-voice"', '').replace('mynotes-voice', 'mynotes-voice in-row') : '';
   return `<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title"${first ? ' data-first' : ''}${shown ? '' : ' hidden'}>
   ${title}
   <form class="mynotes-add" id="mynotes-add" autocomplete="off">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
-    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"></textarea>
+    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="${first ? 'mynotes-say' : 'mynotes-title'}" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"${first ? ' aria-describedby="mynotes-hint"' : ''}></textarea>${first ? `
+    <p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">${BIG_WORDS.ask}</span><span id="mynotes-hint">${BOX_HINT}</span></p>` : ''}
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
-      ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${door ? `
-      ${first && voice ? voice.replace(' id="mynotes-voice"', '').replace('mynotes-voice', 'mynotes-voice for-in') + '\n      ' : ''}<span class="left-tag for-in" data-reels-left></span>` : ''}
-      <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>Make it</button>
+      ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
+      ${inRow}` : ''}${door ? `
+      <span class="left-tag for-in" data-reels-left></span>` : ''}
+      <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control+Enter Meta+Enter" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>
   </form>
   <div class="urgent" id="mynotes-urgent" role="alert" hidden></div>${door ? `
   <div class="mynotes-check" id="mynotes-check" hidden></div>` : ''}${first ? `
   <label class="mynotes-more" id="mynotes-more" hidden><input type="checkbox" id="mynotes-more-on"><span class="mynotes-more-box" aria-hidden="true"></span><span>${MORE_SAYS} <span class="whole" id="mynotes-more-name"></span></span></label>` : ''}
-  <p class="mynotes-says" id="mynotes-says" role="status"></p>
-  <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know">
+  <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? `
+  <p class="mynotes-get" data-quiet>You get back <mark>a short cartoon</mark>, read to you in a warm voice.</p>` : ''}
+  <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know"${first ? ' data-quiet' : ''}>
     ${PROMISES.map(([icon, words]) => `<li${icon === 'person' && signUp ? ' class="promise-start"' : ''}>${spriteSvg(ICONS[icon], { scale: 2 })}<span>${icon === 'person' && signUp ? NO_SIGN_UP_YET : icon === 'money' ? free : words}</span></li>`).join('\n    ')}
   </ul>${first ? '' : `
   <div class="mynotes-again" id="watch-again"${again}>
@@ -993,7 +1008,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
     <p class="mynotes-again-says" id="watch-again-says" role="status"></p>
   </div>`}${first ? `
   <div class="mynotes-try" id="mynotes-try">
-    <div class="mynotes-try-head">
+    <div class="mynotes-try-head" data-quiet>
       <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
       <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
       <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
@@ -1179,8 +1194,8 @@ const reelTitle = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/re
 /** An everyday icon as the first screen for somebody signed in has it (front.mjs). */
 const picture = (name) => spriteSvg(ICONS[name], { scale: 2 });
 
-/** The big words at the top of the home page, but for somebody signed in (frontTitleHtml, front.mjs). */
-const HERO_TITLE = 'Ask anything. <span>Watch the answer.</span>';
+/** The big words at the top of the home page, but for somebody signed in (frontTitleHtml, front.mjs). Where its box is there they are the box itself: BIG_WORDS. */
+const HERO_TITLE = `${BIG_WORDS.ask} <span>${BIG_WORDS.watch}.</span>`;
 
 /** The examples somebody who has made all their new reels is offered on the home page, to watch until more come (frontSideHtml). */
 const WATCH_WHILE = ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'];
