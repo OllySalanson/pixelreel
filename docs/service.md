@@ -532,6 +532,10 @@ A reel used to wait for its last line before anything played. Now:
   until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the
   device's own voice` (`POST /r/<id>/unheard`). Any of them is a fault worth finding: a reel with
   every line recorded never sends one.
+- **A line this device has nothing to play on goes on without its sound** (`unheard` in
+  `src/narrator.js`): no speakers, speakers taken away, or a sound that says it plays and stands
+  still. It takes as long as it would have, with every word of it under the picture, and the next
+  line is tried afresh. Nothing is missing, so the log is not told.
 
 The player in the chat does this, and so does the reel's own page (`/r/<id>`, `site/js/watch.js`):
 it opens the player once `play.json` says `playable`, hands it each line as it comes, with the

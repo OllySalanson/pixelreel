@@ -19,6 +19,24 @@ export function swipeAsks({ dx = 0, dy = 0, ms = 0 } = {}) {
   return dx < 0 ? 'next' : 'back';
 }
 
+/** The least time between two moves by an arrow key held down, in ms: pictures that change more than three times a second can bring on a fit. */
+export const HELD_MS = 350;
+
+/**
+ * Tells what a key held down asks from what a press does. The browser says a held key again some thirty times a second, and
+ * F held for three seconds filled the screen with the reel and shrank it again 36 times: one press does one thing, however
+ * long. An arrow, which `moves`, goes on moving while it is held, HELD_MS apart. Gives a function that is told each keydown
+ * and says whether it is one to leave alone. `now` is a clock in milliseconds.
+ */
+export function heldKeys(now = () => performance.now()) {
+  let last = -Infinity;
+  return ({ repeat = false } = {}, moves = false) => {
+    if (repeat && (!moves || now() - last < HELD_MS)) return true;
+    last = now();
+    return false;
+  };
+}
+
 /** The two marks a reel shows on its picture for a moment when it is paused or played on by a press there, drawn 7 by 8. */
 export const PULSE_ICONS = {
   pause: 'M0 0h2v8H0zM5 0h2v8H5z',
