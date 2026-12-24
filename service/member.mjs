@@ -33,17 +33,18 @@ const OWN_END = `
       </form>
     </div>`;
 
-/** One line of the account page: what it is and what it says, and at its end the key to it. `id` names its words for the key; `more` is said of the line itself. */
-const line = ({ id, title, says = '', end = '', more = '', beside = '' }) => `
+/** One line of the account page: what it is and what it says, and at its end the key to it. `id` names its words for the key, and `told` what describes them; `more` is said of the line itself. */
+const line = ({ id, title, told = '', says = '', end = '', more = '', beside = '' }) => `
         <li${more}>
-          <div><h2${id ? ` id="${id}"` : ''}>${title}</h2>${says}</div>${end && `
+          <div><h2${id ? ` id="${id}"` : ''}${told ? ` aria-describedby="${told}"` : ''}>${title}</h2>${says}</div>${end && `
           <div class="you-ends">${end}</div>`}${beside}
         </li>`;
 const key = (id, words, about, more = '') => `<button class="btn btn-paper btn-small" type="button" id="${id}"${about ? ` aria-describedby="${about}"` : ''}${more}>${words}</button>`;
 
 /**
- * What Stop paying and Start paying again are described by: how what they pay stands, over them, which has the keyboard once either is pressed
- * (restsOn in site/js/onepress.js): a screen reader read "Start paying again", and never that they had stopped (24 Dec 2026).
+ * What Stop paying, Start paying again and the big words over them are described by: how what they pay stands. The big words have the keyboard once
+ * either is pressed (restsOn in site/js/onepress.js), and this is read out after them: a screen reader read "Start paying again", and never that they
+ * had stopped (24 Dec 2026).
  */
 const TOLD = 'you-plan';
 
@@ -59,7 +60,7 @@ export function youHtml(door, { reelie }) {
   return `<p class="account-says" id="you-lost" role="status"></p>
     <div id="you-cards">
       <ul class="you-list" role="list"${till ? ' id="till"' : ''}>${line({
-    more: ' class="you-top"', id: 'you-band-title', title: `${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}${till ? `<span id="you-late" hidden>${LATE_SAYS}</span>` : ''}`,
+    more: ' class="you-top"', id: 'you-band-title', told: till ? TOLD : '', title: `${till ? `<span id="you-stands" hidden>${LATE_SAYS}</span>` : ''}${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}`,
     says: `<p id="you-when" data-left-more></p>${till ? '<p id="you-plan" hidden></p><p class="you-offer"><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p><p class="account-says" id="till-says" role="status"></p>' : ''}`,
     end: till ? `<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a>${key('till-keep', 'Start paying again', TOLD, ' hidden')}<a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>${key('till-stop', 'Stop paying', TOLD, ' hidden')}` : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`

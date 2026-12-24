@@ -643,7 +643,7 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(leftHere(await jo.get('/account').then((res) => res.json()), { now, zone: 'Asia/Tokyo' }).says.refilled, `3 more on ${next}`);
       const stopped = await jo.post('stop');
       await settled();
-      assert.equal(paySays(stopped.pay, { now }), `You have stopped. No more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
+      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
       assert.ok(last().includes(`until ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
     });
   }
@@ -850,7 +850,7 @@ describe('the till, as a visitor pays at it', () => {
     }
   });
 
-  // told "No more will be taken", and the late month's bill stayed open at Stripe, to be paid on its own page: tried on Stripe's practice side, 24 Dec 2026
+  // told "Nothing more will be taken", and the late month's bill stayed open at Stripe, to be paid on its own page: tried on Stripe's practice side, 24 Dec 2026
   it('lets go of a late month\'s bill as its plan ends, however that is, so that nothing can be taken for it afterwards', async () => {
     const late = async () => {
       const { jo, sub } = await member();
@@ -1096,8 +1096,9 @@ describe('the till\'s words', () => {
   it('say kindly how it stands', () => {
     const pay = { name: 'Small', price: '£1', reels: 3, until: at + DAY, left: 1 };
     assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small, £1 a month. 3 more on 1 February.');
-    assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
-    assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
+    assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February.');
+    assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
+    assert.equal(paySays({ ...pay, state: 'ends', left: 0 }, { ...when, headed: true }), 'Nothing more will be taken.', 'under the big words, which say that they have stopped and what is left');
     assert.equal(paySays({ ...pay, state: 'late', holds: at + 8 * DAY }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel until 8 February.');
     assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel.', 'and never today\'s date where an older copy of the service says none');
     assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');
