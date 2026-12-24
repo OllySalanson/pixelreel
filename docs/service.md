@@ -2809,7 +2809,8 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   owner's own links**: one whose address ends in a name, `?utm_campaign=reddit-post`, has a line of its own. A place is where somebody first came from; a link
   is the last with a name that their device came by before they made their account (`links`, `link`), and everybody who came by it is counted, new or not.
   Names are kept as small letters and numbers (`linkOf`, `site/js/came.js`), counted in `links/<day>`, and at most 60 different ones a day (`LINKS_DAY`), as
-  anybody can write one. An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
+  anybody can write one. The page makes them (`linkFor`): "Reddit post, 28 December" comes back as an address to copy, with the place named in it as its `utm_source` too, since
+  many an app says nothing of where a link was pressed, and has its line at once, at nought (`POST /owner/link`). An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
 - **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan, went to Stripe's page, and paid for the first time; and how many came back from Stripe
   without paying. Each is counted once in any run of days, as people are.
 - **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day, saw the

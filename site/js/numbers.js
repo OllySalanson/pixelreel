@@ -1,6 +1,8 @@
 // The numbers at the top of the owner's page (/owner; service/numbers.mjs, numbersHtml in service/owner-page.mjs): who came, what they
 // made, what it earned and cost, and where they stopped on the way, for today, 7 days or 30, as the service gives them (/owner/numbers).
+import { linkFor } from './came.js';
 import { placeName } from './place.js';
+import { copyText } from './send.js';
 
 /** Pence as money: "£1.50", "-40p" as "-£0.40", and no pence from a thousand pounds. */
 export function moneySays(pence) {
@@ -104,7 +106,12 @@ export function waysSays(ways) {
   return `${who} ${paid === 1 ? 'They' : all ? 'All' : manySays(best.paid)} came ${by}.`;
 }
 
-export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }) } = {}) {
+/** What the page says of a link just made: whether its line is there yet, and whether anybody has come by that name before. `line` is its own of Numbers.show's `links`. */
+export const linkSays = (line) => (!line ? 'It works. Its line comes once somebody uses it.' : line.came ? `You have used this name before. Its line is above: ${people(line.came)} so far.` : 'It works. Its line is above.');
+
+const makeLink = (link) => fetch('/owner/link', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ link }) });
+
+export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }), make: tell = makeLink, copy = copyText } = {}) {
   const $ = (id) => document.getElementById(id), all = $('numbers'), lost = $('numbers-lost');
   const make = (tag, given = {}, ...parts) => { const one = Object.assign(document.createElement(tag), given); one.append(...parts); return one; };
   let got = null, asked = 0;
@@ -197,6 +204,21 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     all.hidden = false;
     paint();
   };
+  // a link of their own, there to copy at once: it works whether or not the service has heard of it, which only gives it its line
+  $('link-make').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const made = linkFor($('link-name').value.trim(), location.origin), says = $('link-says');
+    $('link-made').hidden = !made;
+    if (!made) { says.textContent = 'Give it a name first.'; $('link-name').focus(); return; }
+    $('link-is').textContent = made.href;
+    $('link-copy').textContent = 'Copy';
+    says.textContent = '';
+    $('link-copy').focus();
+    const then = await tell(made.link).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+    if (then) { got = then; paint(); }
+    if ($('link-is').textContent === made.href) says.textContent = linkSays(then?.ranges[then.days.length].links.find(({ name }) => name === made.link.replaceAll('_', ' ')));
+  });
+  $('link-copy').addEventListener('click', async () => { $('link-copy').textContent = (await copy($('link-is').textContent)) ? 'Copied' : 'Press and hold the link to copy it'; });
   for (const one of document.querySelectorAll('input[name="range"]')) one.addEventListener('change', () => { if (got) paint(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - asked > 60_000) look(); });
   return look();
