@@ -244,6 +244,33 @@ describe('an account\'s own page', () => {
     });
   });
 
+  it('leads to the check where their bank asks every month, and thanks them as they come back to the page from it', async () => {
+    let now = paying('late', { asks: true });
+    const answer = (path) => Response.json(path === '/account/plans' ? now : { go: 'https://stripe.example/bill/1' });
+    await onPage(page('you'), { address: '/you#paid=bank', answer }, async ({ $, went, tell }) => {
+      await startPlan().show();
+      await settle();
+      assert.deepEqual([$('till-says').textContent, $('till-card').textContent], [TILL_SAYS.bank, 'Go to the check']);
+      assert.match($('you-plan').textContent, /^We could not take this month's £1\. Say yes to your bank, or you go back to free\./);
+      await $('till-card').press();
+      assert.deepEqual(went, ['https://stripe.example/bill/1']);
+      now = paying('on');
+      tell('pageshow', undefined, { persisted: true });
+      await settle();
+      assert.deepEqual([$('till-says').textContent, $('you-late').hidden, $('till-card').textContent], [PAID_SAYS.yes, true, 'Open']);
+    });
+    now = paying('late', { asks: true });
+    await onPage(page('plans'), { address: '/plans', answer }, async ({ $, tell }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.equal($('plans-card').textContent, 'Go to the check');
+      now = paying('on');
+      tell('pageshow', undefined, { persisted: true });
+      await settle();
+      assert.equal($('plans-card').hidden, true);
+    });
+  });
+
   it('says so where stopping a month its card never paid for ends it at once', async () => {
     let now = paying('late');
     await onPage(page('you'), { address: '/you', answer: (path) => { if (path.endsWith('/stop')) now = { signedIn: true, plans: [small], seller: SELLER }; return Response.json(now); } }, async ({ $, document }) => {

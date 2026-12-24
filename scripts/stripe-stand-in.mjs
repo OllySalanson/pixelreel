@@ -26,7 +26,9 @@ const TAKES = {
   ],
   'DELETE subscriptions/:id': [],
   'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
-  'POST invoices/:id/pay': []
+  'GET invoices': ['subscription', 'status'],
+  'POST invoices/:id/pay': [],
+  'POST invoices/:id/void': []
 };
 
 const refusal = (status, type, code, message, more = {}) => ({ status, body: { error: { type, code, message, ...more } } });
@@ -63,21 +65,23 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
   }
   it.tell = tell;
 
-  /** Asks `customer`'s card for `amount`: whether it paid. A card is 'pays', 'refused' or 'asks', whose bank has its owner say yes first, where Stripe can ask them. */
+  /** Asks `customer`'s card for `amount`: whether it paid. A card is 'pays', 'refused', 'asks', whose bank has its owner say yes first, where Stripe can ask them, or 'always', whose bank asks that of every month too. */
   function charge(customer, amount, currency, what) {
-    if (it.customers.get(customer).card === 'refused') return false;
+    const { card } = it.customers.get(customer);
+    if (card === 'refused' || card === 'always' && what !== 'subscription_create') return false;   // bought on Stripe's own page, it asked there
     if (amount > 0) it.charges.push({ customer, amount, currency, what });
     return true;
   }
 
   const invoiceOf = (sub, amount, status, reason) => {
     const invoice = { id: id('in'), object: 'invoice', status, amount_due: amount, amount_paid: status === 'paid' ? amount : 0, currency: sub.currency, billing_reason: reason, customer: sub.customer, livemode: false, parent: { type: 'subscription_details', subscription_details: { subscription: sub.id, metadata: sub.metadata } } };
+    invoice.hosted_invoice_url = `${it.host}/bill/${invoice.id}`;
     it.invoices.set(invoice.id, invoice);
     sub.latest_invoice = invoice.id;
     return invoice;
   };
   const priceOf = (data) => ({ id: id('price'), object: 'price', currency: data.currency, unit_amount: Number(data.unit_amount), product: data.product, recurring: { interval: data.recurring.interval, interval_count: 1 } });
-  const LAST = { pays: '4242', refused: '0002', asks: '3155' };   // as Stripe's own practice cards end
+  const LAST = { pays: '4242', refused: '0002', asks: '3155', always: '3184' };   // as Stripe's own practice cards end
   const cardOf = (customer) => { const { card } = it.customers.get(customer); return { id: `pm_${card}`, object: 'payment_method', type: 'card', card: { brand: 'visa', last4: LAST[card] } }; };
   const shown = (sub, expand = []) => {
     const all = Object.values(expand), said = structuredClone(sub);
@@ -111,6 +115,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       if (!it.customers.has(given.customer)) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such customer');
       return { status: 200, body: { id: id('bps'), object: 'billing_portal.session', url: `${it.host}/portal/${given.customer}?back=${encodeURIComponent(given.return_url)}`, return_url: given.return_url, flow: given.flow_data ?? null } };
     }
+    if (what === 'GET invoices') return { status: 200, body: { object: 'list', has_more: false, data: [...it.invoices.values()].filter((one) => one.status === given.status && one.parent.subscription_details.subscription === given.subscription) } };
     const found = { checkout: it.sessions, subscriptions: it.subs, invoices: it.invoices }[what.split(/[ /]/)[1]].get(about);
     if (!found) return refusal(404, 'invalid_request_error', 'resource_missing', `No such ${what.split(/[ /]/)[1]}: '${about}'`);
     if (what.endsWith('sessions/:id')) {
@@ -129,10 +134,22 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
     }
+    if (what.endsWith('/void')) {
+      if (found.status !== 'open') return refusal(400, 'invalid_request_error', null, 'You can only pass in open invoices. This invoice isn\'t open.');
+      found.status = 'void';
+      const sub = it.subs.get(found.parent.subscription_details.subscription);
+      if (waiting.delete(found.id)) sub.pending_update = null;
+      else if (sub.status === 'past_due') { sub.status = 'active'; later(() => tell('customer.subscription.updated', shown(sub))); }   // nothing is owed any more, as Stripe has it
+      return { status: 200, body: found };
+    }
     if (what.endsWith('/pay')) {
+      if (found.status === 'void') return refusal(400, 'invalid_request_error', null, 'Voided invoices cannot be paid.');
       if (found.status === 'paid') return refusal(400, 'invalid_request_error', 'invoice_already_paid', 'Invoice is already paid');
       const sub = it.subs.get(found.parent.subscription_details.subscription);
-      if (!charge(found.customer, found.amount_due, found.currency, found.billing_reason)) return refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
+      if (!charge(found.customer, found.amount_due, found.currency, found.billing_reason)) {
+        return it.customers.get(found.customer).card === 'always' ? refusal(402, 'card_error', 'invoice_payment_intent_requires_action', 'The invoice payment requires additional action.')
+          : refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
+      }
       Object.assign(found, { status: 'paid', amount_paid: found.amount_due });
       sub.status = 'active';
       later(() => tell('invoice.paid', found));
@@ -155,13 +172,12 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
         later(() => tell('invoice.paid', invoice));
         later(() => tell('customer.subscription.updated', shown(found)));
       };
-      const { card } = it.customers.get(found.customer);
-      if (card === 'asks' && given.payment_behavior === 'error_if_incomplete') return refusal(402, 'card_error', 'subscription_payment_intent_requires_action', 'Payment for this subscription requires additional user action, but the requested payment behavior doesn\'t save the invoice or PaymentIntent.');
-      if (card === 'asks' || !charge(found.customer, due, found.currency, 'subscription_update')) {
+      const asks = ['asks', 'always'].includes(it.customers.get(found.customer).card);
+      if (asks && given.payment_behavior === 'error_if_incomplete') return refusal(402, 'card_error', 'subscription_payment_intent_requires_action', 'Payment for this subscription requires additional user action, but the requested payment behavior doesn\'t save the invoice or PaymentIntent.');
+      if (asks || !charge(found.customer, due, found.currency, 'subscription_update')) {
         if (given.payment_behavior !== 'pending_if_incomplete') return refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
         // the move waits, whole, until its invoice is paid on a page of its own (yes)
         const invoice = invoiceOf(found, due, 'open', 'subscription_update');
-        invoice.hosted_invoice_url = `${it.host}/bill/${invoice.id}`;
         found.pending_update = { expires_at: seconds() + 23 * 3600 };
         waiting.set(invoice.id, () => moves(invoice));
         return { status: 200, body: shown(found, given.expand) };
@@ -233,13 +249,18 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     return sub;
   };
 
-  /** On the page of open invoice `id`, its owner's bank asks, and they say yes: it is paid, and the move it is for is made. Whether it could be. */
+  /** On the page of open invoice `id`, its owner's bank asks, and they say yes: it is paid, and the move, or the month, it is for is theirs. Whether it could be. */
   it.yes = (id) => {
     const invoice = it.invoices.get(id);
-    if (invoice?.status !== 'open' || !waiting.has(id)) return false;
+    if (invoice?.status !== 'open') return false;
     it.charges.push({ customer: invoice.customer, amount: invoice.amount_due, currency: invoice.currency, what: invoice.billing_reason });
     Object.assign(invoice, { status: 'paid', amount_paid: invoice.amount_due });
-    waiting.get(id)();
+    if (waiting.has(id)) waiting.get(id)();
+    else {
+      const sub = it.subs.get(invoice.parent.subscription_details.subscription);
+      later(() => tell('invoice.paid', invoice));
+      if (sub.status !== 'canceled') { sub.status = 'active'; later(() => tell('customer.subscription.updated', shown(sub))); }   // one that has ended is not begun again by it
+    }
     return true;
   };
 
@@ -289,7 +310,7 @@ export function stripePages(it, port) {
       const customer = it.customers.get(id), back = asked.searchParams.get('back');
       if (card) { customer.card = card; go(back); return; }
       const same = `?back=${encodeURIComponent(back)}`;
-      page(res, 'Stripe (stand-in): your card', `<p>The card here ${{ pays: 'pays', refused: 'is refused', asks: 'has a bank that asks first' }[customer.card]}.</p>${link('pays', `${same}&card=pays`, 'Use a card that pays')}${link('refused-card', `${same}&card=refused`, 'Use a card that is refused')}${link('back', back, 'Back')}`);
+      page(res, 'Stripe (stand-in): your card', `<p>The card here ${{ pays: 'pays', refused: 'is refused', asks: 'has a bank that asks first', always: 'has a bank that asks every time' }[customer.card]}.</p>${link('pays', `${same}&card=pays`, 'Use a card that pays')}${link('refused-card', `${same}&card=refused`, 'Use a card that is refused')}${link('always', `${same}&card=always`, 'Use a card whose bank asks every time')}${link('back', back, 'Back')}`);
       return;
     }
     if (kind === 'bill' && it.invoices.has(id)) {

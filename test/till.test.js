@@ -847,6 +847,56 @@ describe('the till, as a visitor pays at it', () => {
     }
   });
 
+  // told "No more will be taken", and the late month's bill stayed open at Stripe, to be paid on its own page: tried on Stripe's practice side, 24 Dec 2026
+  it('lets go of a late month\'s bill as its plan ends, however that is, so that nothing can be taken for it afterwards', async () => {
+    const late = async () => {
+      const { jo, sub } = await member();
+      now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
+      stripe.customers.get(sub.customer).card = 'always';
+      await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+      assert.equal((await jo.plans()).pay.state, 'late');
+      return { jo, sub, bill: stripe.invoices.get(sub.latest_invoice), charged: stripe.charges.length };
+    };
+    const byItself = async (jo, sub) => { Object.assign(sub, { status: 'canceled', ended_at: Math.floor(now / 1000), cancellation_details: { reason: 'payment_failed' } }); await stripe.tell('customer.subscription.deleted', sub); };   // once Stripe has tried enough
+    for (const leave of [(jo) => jo.post('stop'), (jo) => jo.close(), byItself]) {
+      const { jo, sub, bill, charged } = await late();
+      await leave(jo, sub);
+      await settled();
+      assert.deepEqual([bill.status, sub.status, stripe.yes(bill.id), stripe.charges.length], ['void', 'canceled', false, charged]);
+    }
+    // said yes to on another page in the moment before they pressed Stop, that month is theirs, to its end, and nothing after it
+    const { jo, sub, bill, charged } = await late(), { hook } = stripe;
+    stripe.hook = null;
+    stripe.yes(bill.id);
+    stripe.hook = hook;
+    await jo.post('stop');
+    const { pay } = await jo.plans();
+    assert.deepEqual([pay.state, pay.until > now, sub.cancel_at_period_end, sub.status, stripe.charges.length], ['ends', true, true, 'active', charged + 1]);
+  });
+
+  // seen on Stripe's practice side, 24 Dec 2026, with a card whose bank asks every time: Change card, and the same again each month, until the plan ended
+  it('leads somebody whose bank asks every month to where it can ask them, once a new card has come to the same', async () => {
+    const { jo, sub } = await member();
+    now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
+    stripe.customers.get(sub.customer).card = 'always';
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+    assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks], ['late', undefined]);
+    assert.match((await jo.post('card')).go, /\/portal\//, 'first to a new card, as Stripe has not said why');
+    assert.equal(await jo.back('card=1'), '/you#paid=bank');
+    assert.equal((await jo.plans()).pay.asks, true);
+    const { go } = await jo.post('card'), taken = stripe.charges.length;
+    assert.match(go, /\/bill\/in_/);
+    stripe.yes(go.split('/').at(-1));
+    await settled();
+    assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks, stripe.charges.length, (await jo.account()).pay.asking], ['on', undefined, taken + 1, undefined]);
+    // a card that is plainly refused is still said to be
+    stripe.customers.get(sub.customer).card = 'refused';
+    now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
+    await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+    await jo.post('card');
+    assert.equal(await jo.back('card=1'), '/you#paid=card');
+  });
+
   it('finds out from Stripe that they said yes to their bank, where its own message has not come', async () => {
     const { jo, sub } = await member();
     const { at } = await jo.sum();
