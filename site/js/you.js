@@ -5,6 +5,7 @@
 import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 import { reach } from './older.js';
+import { RESTS_MS } from './onepress.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
 function addressBits(email) {
@@ -19,9 +20,6 @@ export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANI
 
 /** What closing an account does, a line each, before it is done: what goes, and what does not. What it does to what they pay goes first (closing, till.js). */
 export const CLOSE_SAYS = ['Your email address goes, and the list of your reels.', 'The reels on this device stay on it.'];
-
-/** How long the question rests once asked: Close account pressed twice, as many hands do, had the second press answer it (24 Dec 2026). */
-export const RESTS_MS = 700;
 
 /** How long the lines under the first wait for how what they pay stands, before they are shown without it. */
 const SETTLES_MS = 3000;
