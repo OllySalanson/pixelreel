@@ -38,6 +38,7 @@ import { guessFor, starsFor } from './guess.mjs';
 import { isOurOwn, isPlayful, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { filmOf } from './tries.mjs';
 import { wishIn } from './wishes.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
@@ -1236,11 +1237,11 @@ function sendPressPack(req, res, context) {
  * (/watch/<name>/card.png): drawn once, the way a made reel's is, and the site's own card if
  * it cannot be.
  */
-async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, given = null) {
+async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, { given = null, ...how } = {}) {
   if (fresh || !cards.has(name)) {
     try {
       const [raw, manifest] = given ?? ['reel.json', 'audio/manifest.json'].map((file) => JSON.parse(readFileSync(new URL(`../reels/${name}/${file}`, import.meta.url), 'utf8')));
-      cards.set(name, Buffer.from(await reels.picture(raw, { seconds: manifest ? lengthOf(raw, manifest) : null, bank: reels.bank?.committed })));
+      cards.set(name, Buffer.from(await reels.picture(raw, { seconds: manifest ? lengthOf(raw, manifest) : null, bank: reels.bank?.committed, ...how })));
     } catch (err) {
       log(`${name}: its picture could not be drawn: ${err.stack ?? err}`);
       cards.set(name, null);
@@ -1278,7 +1279,7 @@ async function sendLasting(req, res, [under, name, file = ''], context) {
     if (png) { sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': keep }); return; }
   }
   const voice = file ? await lastingVoice(name, context) : null, manifest = voice && { clips: voice.clips };
-  if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, [lastingReel(name, manifest), manifest]); return; }
+  if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, { given: [lastingReel(name, manifest), manifest], still: filmOf(lastingOf(name).question)?.scene ?? 0 }); return; }   // its still on the wall
   if (under === 'reels' && file === 'reel.json') {
     // squeezed once for each voice, as it is a tenth of a second's work
     if (context.lastings.get(name)?.at !== (voice?.at ?? '')) context.lastings.set(name, { at: voice?.at ?? '', body: squeezed(JSON.stringify(lastingReel(name, manifest))) });

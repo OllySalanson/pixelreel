@@ -1,10 +1,12 @@
 // The lasting pages (service/lasting.mjs, site/pages/answer.html, site/js/answer.js): one for each question on the wall whose words have been read again.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { drawCard } from '../service/card.mjs';
 import { fullWall, moreAsked, wallHtml } from '../service/examples.mjs';
 import { LASTING, lastingAt, lastingOf, lastingReel, lastingStill, overStill } from '../service/lasting.mjs';
 import { mends } from '../service/mends.mjs';
@@ -12,6 +14,7 @@ import { Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import { lastingPage, sitemapXml } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { filmOf } from '../service/tries.mjs';
 import { reelFromData } from '../src/format.js';
 import { startAnswer } from '../site/js/answer.js';
 import { askToPlay } from '../site/js/reels.js';
@@ -103,6 +106,16 @@ describe('a lasting page', () => {
     assert.match(html, /property="og:image" content="https:\/\/reels\.example\/watch\/why-does-popcorn-pop\/card\.png"/);
     assert.doesNotMatch(html, /noindex/);
     assert.match(lastingPage(NAME, BASE, { listed: false }), /noindex/, 'nor listed before the rest of the site is');
+  });
+
+  it('is shown in a message by its own still, whatever the picture bank has of the thing', async () => {
+    const raw = lastingReel('why-do-flamingos-stand-on-one-leg'), { scene } = filmOf(raw.title);
+    const [its, first, bank] = await Promise.all([{ still: scene }, { still: 0 }, {}].map((how) => drawCard(raw, { seconds: 57, ...how })));
+    assert.equal(new Set([its, first, bank].map((png) => createHash('sha256').update(png).digest('hex'))).size, 3);
+    const { loadImage, createCanvas } = await import('@napi-rs/canvas'), g = createCanvas(1200, 630).getContext('2d');
+    g.drawImage(await loadImage(its), 0, 0);
+    const colours = new Set(raw.scenes[scene].picture.colours), seen = [0, 255, 256, 500, 700, 855].map((x) => `#${Buffer.from(g.getImageData(x, 463, 1, 1).data.slice(0, 3)).toString('hex')}`);
+    assert.ok(seen.every((c) => colours.has(c)), `from side to side of it: ${seen}`);
   });
 
   it('is in the list a search reads only where the service has the pages', () => {
