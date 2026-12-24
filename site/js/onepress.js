@@ -21,6 +21,8 @@ export const PRESSABLE = 'a[href], button, summary, label, input[type="checkbox"
 export const EACH_CLICK = '.reel-back, .reel-next';
 /** How long after one press another is still taken for the same one, in ms, and how far from it, in px, a finger pressing twice may land. */
 export const RESTS_MS = 700, SAME_PX = 24;
+/** The same for what can never be had back, as far as a phone itself takes two taps for one double tap: a hand that shakes had its account deleted 30 px off (24 Dec 2026). */
+export const SHAKY_PX = 100;
 
 /**
  * Gives the keyboard to `words`, which say what a press just did, and never to the key that would undo it: another Enter, however much later, then does
@@ -33,10 +35,10 @@ export function restsOn(words, how) {
 
 /**
  * Whether click `e`, on the Yes of a question that cannot be taken back, is only the press that asked it, `first`, made twice: by a finger or a mouse, in
- * the same place, `since` ms after. Any other answers at once: Yes did nothing for 0.7 seconds, looking as ready as ever, for whoever knew what they
+ * the same place, within `px`, `since` ms after. Any other answers at once: Yes did nothing for 0.7 seconds, looking as ready as ever, for whoever knew what they
  * wanted (24 Dec 2026). A key needs no such rest, as the question has the keyboard (restsOn), and never its Yes.
  */
-export const sameAgain = (e, first, since) => e.detail > 0 && since < RESTS_MS && Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < SAME_PX;
+export const sameAgain = (e, first, since, px = SAME_PX) => e.detail > 0 && since < RESTS_MS && Math.hypot(e.clientX - first.clientX, e.clientY - first.clientY) < px;
 
 /** Lets go of the second click of any double-click on something pressed, and of a key's second press (above), on the way down, before anything hears it. */
 export function startOnePress(target = globalThis) {

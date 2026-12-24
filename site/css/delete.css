@@ -24,6 +24,7 @@
 .tip-ask[hidden], .tip-first[hidden] { display: none; }
 .tip-ask h2:focus, .tip h1:focus { outline: none; }   /* only for a screen reader to begin at */
 .tip-back:empty { display: none; }
+.tip-money { display: block; margin-top: 0.6em; }
 .tip-back a { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; }
 .tip-keys { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; margin-top: 0.25rem; }
 .tip-says { font-weight: 700; }

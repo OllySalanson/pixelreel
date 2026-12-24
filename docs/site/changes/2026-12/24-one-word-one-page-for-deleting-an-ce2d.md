@@ -4,7 +4,7 @@
 - In a test of our own, not a survey of visitors, eight made-up customers were shown the account page on a phone with Close account as a key beside Sign out, and as a link well away from it: eight of eight chose the link. "I'd hit the wrong one with my thumb."
 - **What people who pay ask first is said first:** "Nothing more will be taken." In their first days they are also told how to have their money back, before they press and after.
 - **The email said "Your reels still play at their own links" to somebody who had just deleted them too.** It says "Any reels you left up still play at their own links."
-- **Yes, delete it did nothing for 0.7 seconds** after the question came. It answers at once now, and only the second tap of a double tap in the same place does not.
+- **Yes, delete it did nothing for 0.7 seconds** after the question came. It answers at once now, and only the second tap of a double tap does not, however shaky the hand: with the biggest letters on a laptop Yes opens right under the finger.
 - A way back to your account stands under the key.
 
 ## Walked
