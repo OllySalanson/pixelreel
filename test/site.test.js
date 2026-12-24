@@ -5614,6 +5614,67 @@ describe('the head of Easier reading and of the other panels', () => {
     }
   });
 
+  it('keeps what was chosen in another tab, and follows it there and back', () => {
+    // two hunters, 24 Dec 2026: the biggest letters, chosen in one tab, went as blue paper was chosen in another
+    const saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    let words = null, full = false;
+    const localStorage = { getItem: () => words, setItem: (key, value) => { if (full) throw new Error('full'); words = value; }, removeItem: () => { words = null; } };
+    const tab = () => {
+      const dataset = {}, page = {}, panel = {}, ticked = {};
+      let told = 0, reset;
+      const dialog = { addEventListener: (name, run) => { panel[name] = run; }, querySelector: (which) => {
+        const [, name, value] = /name="(\w+)"\]\[value="(\w+)"/.exec(which) ?? [];
+        return name ? { set checked(on) { ticked[name] = value; } } : { addEventListener: (_, run) => { reset = run; } };
+      } };
+      const on = (what) => {
+        Object.assign(globalThis, { document: { documentElement: { dataset }, getElementById: () => dialog, querySelectorAll: () => [], fonts: { ready: Promise.resolve() } }, localStorage, addEventListener: (name, run) => { page[name] = run; }, dispatchEvent: () => { told++; } });
+        what();
+      };
+      on(startComfort);
+      const label = { getBoundingClientRect: () => ({ top: 0 }) };
+      return {
+        dataset, ticked, told: () => told, reset: () => on(() => reset()),
+        pick: (name, value) => on(() => panel.change({ target: { name, value, closest: () => label } })),
+        hear: (key = 'pixelreel-comfort') => on(() => page.storage({ key })), back: (persisted) => on(() => page.pageshow({ persisted }))
+      };
+    };
+    try {
+      const one = tab(), other = tab();
+      one.pick('size', '3');
+      one.pick('font', 'opendyslexic');
+      other.pick('paper', 'blue');   // before it has heard of the letters
+      assert.deepEqual(JSON.parse(words), { size: '3', font: 'opendyslexic', paper: 'blue' }, 'nothing chosen is lost');
+      one.hear(); other.hear();
+      assert.deepEqual([one.dataset, other.dataset], [{ size: '3', font: 'opendyslexic', paper: 'blue' }, { size: '3', font: 'opendyslexic', paper: 'blue' }]);
+      assert.deepEqual([other.ticked.size, other.ticked.font, one.ticked.paper], ['3', 'opendyslexic', 'blue'], 'and ticked in the panel');
+      const told = one.told();
+      one.hear(); one.hear('pixelreel-place');
+      assert.equal(one.told(), told, 'nothing is drawn again for nothing');
+      other.pick('size', '1');
+      one.back(false);
+      assert.equal(one.dataset.size, '3');
+      one.back(true);   // gone back to, as the browser kept it
+      assert.equal(one.dataset.size, undefined, 'the usual letters chosen there are the usual here');
+      other.reset(); one.hear(null);
+      assert.deepEqual([words, one.dataset], [null, {}]);
+      // a phone set to dark: its paper is its own, and another tab's choice of letters leaves it
+      Object.assign(one.dataset, { paper: 'night', paperFrom: 'phone' });
+      other.pick('size', '2'); one.hear();
+      assert.deepEqual([one.dataset, JSON.parse(words)], [{ paper: 'night', paperFrom: 'phone', size: '2' }, { size: '2' }]);
+      // nowhere to keep one: it lasts here, and is kept with the next that can be
+      full = true; one.pick('space', '2'); one.back(true);
+      assert.equal(one.dataset.space, '2');
+      full = false; one.pick('motion', 'off');
+      assert.deepEqual(JSON.parse(words), { size: '2', space: '2', motion: 'off' });
+      words = '{oops'; one.pick('ruler', 'on');
+      assert.deepEqual(JSON.parse(words), { ruler: 'on' }, 'nor is it stopped by what cannot be read');
+    } finally {
+      for (const [key, was] of Object.entries(saved)) {
+        if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key];
+      }
+    }
+  });
+
   it('keeps the choice pressed where it was as the panel\'s words grow above it, and again once chosen letters come', async () => {
     // round P7 on a phone, Maureen: Biggest went 240 pixels down the panel from under the finger that pressed it
     const dataset = {}, heard = {};
