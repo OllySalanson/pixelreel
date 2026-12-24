@@ -209,6 +209,19 @@ const DARK = new Set(`bridge cliff height fall fell jump drown survive survival 
   alone lonely afraid fear nightmare ghost heaven hell soul afterlife prison jail police burn fire extinct last end`.split(/\s+/).map(stem));
 /** It is asked, not said: "drinking in the morning now just to stop the shakes" had no other rule against it. And not how deep, how high or how long, which are asked of a river and a fast. */
 const ASKED = /^ (?:(?:so|but|and|ok|hey) )?(?:why|whys|how|what|whats|who|whos|when|where|which|is|are|do|does|did|can|was|were) /, HOW_MUCH = has('how (?:deep|high|tall|far|long|many|much|fast|cold)|depth|height');
+/**
+ * Anybody at all, and whoever somebody in trouble goes to. A thing to wonder about has nobody in it: put to lines its writer never saw, the rules that listed
+ * what trouble says let 9 of 60 people through who had half said it, and a longer list would only have learnt those nine.
+ */
+const ANYBODY = has(`you|your|yours|yourself|u|ur|people|peoples|person|persons|somebody|someone|somebodys|someones|anybody|anyone|nobody|everybody|everyone|others|human|humans|man|men|mans|woman|women|womans|lady|
+  boy|boys|girl|girls|kid|kids|child|childs|childrens|teen|teens|teenager|teenagers|adult|adults|student|students|baby|babies|newborn|twin|twins|toddler|toddlers|parents|parent|couple|couples|marriage|married|wedding|
+  doctor|doctors|nurse|nurses|dentist|midwife|vet|police|policeman|officer|officers|judge|judges|lawyer|lawyers|soldier|soldiers|ambulance|ambulances|firefighter|firefighters|lifeguard|lifeboat|lifeboats|social|school|schools|
+  hospital|hospitals|clinic|court|courts|church|priest|vicar|council|government|bank|banks|army|shelter|shelters|hostel|refuge|charity|charities`.replace(/\s+/g, ''));
+/** And what is asked of one's own life in the world's words: is it normal, is it safe, what happens if, does it hurt, how to get out, when does it stop. */
+const OF_LIFE = has(`if|normal|normally|safe|safely|safer|legal|illegal|law|laws|allowed|allow|rule|rules|wrong|bad|badly|worse|ok|okay|alright|happens|happen|happened|without|hurt|hurts|help|helps|leave|leaves|leaving|left|lost|lose|losing|
+  stop|stops|stopped|stopping|start|starts|started|again|anymore|never|always|really|supposed|should|home|homes|house|houses|room|bed|sleep|sleeping|asleep|awake|wake|night|nights|eat|eating|drink|drinks|drinking|drunk|alcohol|drug|drugs|
+  smoke|smoking|money|pay|paid|cost|costs|rent|job|jobs|feel|feels|feeling|feelings|love|loves|loved|remember|remembers|forget|forgets|memory|memories|heart|brain|blood|body|bodies|breath|breathe|breathing|born|birth|
+  egg|eggs|old|older|age|years|months|weeks|days|time|call|called|ring|phone|phones|message|messages|photo|photos|camera|cctv|tell|told|know|knows|say|says|said|mean|means|see|hear|find|found|take|takes|give|gives|get|gets|go|goes|come|comes|back|away|out`.replace(/\s+/g, ''));
 const WONDERS_MOST = 120;
 
 /**
@@ -234,7 +247,7 @@ export async function mayBow(reels, id, status) {
 const LIGHT = new Map(), LIGHT_MOST = 1000;
 
 /** Whether `asked` is a thing anybody might wonder, as far as plain rules can tell. */
-export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(asked) && ASKED.test(tidied(asked)) && !HOW_MUCH.test(tidied(asked)) && !aboutTheirs(asked) && !troubleIn(asked) && !emergencyIn(asked) && !sad(asked) && !wordsOf(asked).some((word) => DARK.has(word) || HEAVY.has(word));
+export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(asked) && ASKED.test(tidied(asked)) && ![HOW_MUCH, ANYBODY, OF_LIFE].some((one) => one.test(tidied(asked))) && !aboutTheirs(asked) && !troubleIn(asked) && !emergencyIn(asked) && !sad(asked) && !wordsOf(asked).some((word) => DARK.has(word) || HEAVY.has(word));
 
 /** And whether every word of the `reel` made for it is as light, with nobody real in it. */
 export function isLight(reel, { asked = '', topic = null } = {}) {
