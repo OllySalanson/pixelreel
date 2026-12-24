@@ -972,14 +972,9 @@ describe('adding Pixel Reel to a phone', () => {
     assert.equal(deviceOf(), 'computer');
   });
 
-  it('shows what to press for each of them, a picture and a few words to each step', () => {
-    const devices = [...app.matchAll(/<details data-device="([a-z]+)">/g)].map(([, device]) => device);
-    assert.deepEqual(devices, ['iphone', 'android', 'computer'], 'one for each device it can tell apart');
-    assert.equal([...app.matchAll(/<span class="tile [^"]+"><svg class="px"/g)].length, 6, 'two presses each, each with its picture');
-  });
-
-  it('has one big button, which leads to the steps when the browser will not do the adding itself', () => {
-    assert.match(app, /<a class="btn btn-gold btn-big" href="#how" data-install>Add Pixel Reel to your phone<\/a>/);
+  it('has one big button on an Android phone, whose browser does it, and leads to the presses where it will not', () => {
+    // what each device is shown first is test/pocket.test.js's
+    assert.match(app, /<div class="pocket-android">\s*<a class="btn btn-gold btn-big" href="#how" data-install>Add Pixel Reel to your phone<\/a>/);
     assert.match(app, /<section class="section section-tint" id="how"/);
     assert.match(app, /<p class="said" role="status" data-install-says><\/p>/, 'somewhere to say it is done');
   });
@@ -989,7 +984,8 @@ describe('adding Pixel Reel to a phone', () => {
   });
 
   it('lets someone on a computer copy its address, to send to their phone', () => {
-    assert.match(app, /<button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it<\/button>\s*<p class="said" id="app-sent" role="status"><\/p>/);
+    assert.match(app, /<button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it<\/button>/);
+    assert.match(app, /<p class="said" id="app-sent" role="status"><\/p>/);
   });
 
   it('can be reached from the foot of every page, but on the home screen, where it is there already', () => {

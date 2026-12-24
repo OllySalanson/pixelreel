@@ -13,7 +13,6 @@ import { createAloud, NOT_READ, placedWords, pressed, READABLE, sentenceSpans, v
 import { startComfort } from '../site/js/comfort.js';
 import { chime, madeBar, sendInSight, STOP_SAYS, watched, WATCHED_MS } from '../site/js/watch.js';
 import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, SCREEN, SKY_ROOM, skyWords, STRIP, thingsOf } from '../site/js/making.js';
-import { ICONS } from '../src/icons.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
 import { startOnePress } from '../site/js/onepress.js';
@@ -63,23 +62,6 @@ describe('putting a page together', () => {
       '<svg class="px" width="16" height="8" viewBox="0 0 4 2" shape-rendering="crispEdges" aria-hidden="true" focusable="false">' +
       '<path fill="#1a1a1a" d="M1 0h2v1h-2zM0 1h1v1h-1zM3 1h1v1h-1z"/><path fill="#ffcc4d" d="M1 1h2v1h-2z"/></svg>');
     assert.match(spriteSvg(['h'], { colours: { h: '#123456' } }), /fill="#123456"/, 'a sprite can bring colours of its own');
-  });
-
-  it('says how much blank a drawing keeps at its left and its foot, and the cards over their headings stand the drawing there, not its square', () => {
-    // the tick keeps three blank rows at its foot and the paper two blank columns at its left: their squares on the words' line
-    // put the paper 6 pixels in and the tick 6 pixels higher over its heading than the heart beside it (round 94, Lee)
-    assert.match(spriteSvg(['..k.', '.kk.', '....'], { scale: 3 }), /viewBox="0 0 4 3" data-px-left="1" data-px-foot="1" shape-rendering/);
-    assert.doesNotMatch(spriteSvg(['k.', '.k'], { scale: 3 }), /data-px/, 'a drawing that fills its square says nothing');
-    assert.doesNotMatch(spriteSvg(['..', '..'], { scale: 3 }), /data-px/, 'nor one with nothing in it');
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    for (const n of [1, 2, 3, 4]) assert.match(css, new RegExp(`\\n\\[data-px-left="${n}"\\] \\{ --px-left: ${n}; \\}\\n[\\s\\S]*\\n\\[data-px-foot="${n}"\\] \\{ --px-foot: ${n}; \\}`));
-    // every drawing those cards use keeps no more blank than the stylesheet knows
-    for (const name of ['lightbulb', 'document', 'heart', 'tick', 'money', 'person', 'lock', 'calendar', 'computer']) {
-      for (const [, count] of spriteSvg(ICONS[name], { scale: 3 }).matchAll(/data-px-(?:left|foot)="(\d+)"/g)) assert.ok(Number(count) <= 4, name);
-    }
-    // moved where they are seen, as many of their own pixels (3 of the page's, {{icon:name:3}}) as they keep blank; only where the words are under them
-    const wide = css.split('@media (min-width: 40.01rem) {')[1];
-    assert.match(wide, /\n {4}\.facts \.px \{ position: relative; left: calc\(var\(--px-left, 0\) \* -3px\); top: calc\(var\(--px-foot, 0\) \* 3px\); \}\n/);
   });
 
   it('says "cartoon" where a search and a shared link show it, in full, and its name', () => {
@@ -2087,7 +2069,6 @@ describe('a short line of words', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\np \{ max-width: 34em; text-wrap: pretty; \}\nli, dd \{ text-wrap: pretty; \}/);
     assert.match(css, /\n\.even, legend \{ text-wrap: balance; \}/);
-    assert.match(css, /\n\.presses \.words p \{ text-wrap: balance; \}/);
     // only where it is short: balance lets go past six lines, and a long paragraph keeps pretty's care for its last line
     assert.doesNotMatch(css, /\n(p|\.lead) \{[^}]*text-wrap: balance/);
   });
@@ -2096,7 +2077,6 @@ describe('a short line of words', () => {
     // round P7 on a phone, Maureen: pretty let "sent to a voice / company.", "No / adverts.", "at a / glance." and "plays with
     // no / internet." through, and "By invitation, for / now. Hello." broke inside its first sentence
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.facts p \{[^}]*text-wrap: balance; \}/);
     // nor a word in the menu: "Make a pixel / reel", "Add to your / phone"
     assert.match(css, /\n\.menu-list span:last-child \{ flex: 1 1 9ch; text-wrap: balance; \}/);
   });
@@ -2466,17 +2446,6 @@ describe('posters, and the grids of cards on the home page', () => {
   it('fill the page\'s width, three across at most, as the posters above them do', () => {
     assert.match(css, /\n\.voices-list \{ --gap: clamp\(1rem, 2vw, 1\.5rem\); display: grid; gap: var\(--gap\); margin-top: 1\.75rem;\n {2}grid-template-columns: repeat\(auto-fit, minmax\(min\(100%, max\(21ch, \(100% - 2 \* var\(--gap\)\) \/ 3\)\), 1fr\)\); \}/);
     assert.doesNotMatch(css.split('\n').find((line) => line.startsWith('.voices-list {')), /max-width/, 'no narrower than the page');
-  });
-
-  it('line up a row of cards, each title just over its words and the words level, wherever there is more than one to a row', () => {
-    // one title on two lines put its card's words 30 to 39 pixels lower than its neighbours'
-    assert.match(html.app, /<ul class="facts">/);
-    const block = /@supports \(grid-template-rows: subgrid\) \{\n {2}@media \(min-width: 40\.01rem\) \{\n([\s\S]*?)\n {2}\}\n\}/.exec(css)?.[1] ?? '';
-    assert.match(block, /\.facts li \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;/, 'a picture, a title and words: three rows shared along the row');
-    assert.match(block, /\.facts \.words \{ display: contents; \}/);
-    assert.match(block, /\.facts h3 \{ align-self: end; \}/, 'a title on one line beside one on two sits just over its words');
-    // the grid's own gap would come between a card's rows too, and stretch a short title to it: rows of cards are kept apart by margins
-    assert.match(block, /\.facts \{ row-gap: 0; margin-bottom: calc\(var\(--rows\) \* -1\); \}/);
   });
 });
 
@@ -3999,8 +3968,8 @@ describe('getting the site onto a phone with no address to type', () => {
   const code = qrSvg('https://reels.example/app', { label: 'A QR code. It opens Pixel Reel on a phone.' });
 
   it('shows a QR code for the page about the phone, on that page, which How it works leads to', () => {
-    assert.ok(html.app.includes(code), 'in the steps for a computer');
-    assert.match(html.app, /<details data-device="computer">[\s\S]*?<svg class="qr"[\s\S]*?<\/details>/);
+    assert.ok(html.app.includes(code), 'the first thing a computer is shown');
+    assert.match(html.app, /<div class="pocket-computer">\s*<div class="pocket-aim"><svg class="qr"/);
     assert.match(html.how, /<dt>Is there an app\?<\/dt><dd>[^<]+<a href="\/app">Show me how<\/a><\/dd>/);
   });
 
@@ -5357,8 +5326,7 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
 
   it('gives the picture of a phone a light edge, since the phone is nearly black', () => {
-    const rule = /\nhtml\[data-paper="night"\] \.handset \.px \{ filter: ([^}]*) \}/.exec(css)?.[1] ?? '';
-    assert.equal(rule.split('var(--line))').length - 1, 4, 'an edge on each of its four sides');
+    assert.match(readFileSync(root('site/css/pocket.css'), 'utf8'), /\nhtml\[data-paper="night"\] \.fone \{ outline: var\(--u\) solid var\(--line\);/);
   });
 
   it('makes the top of the home page and the band round a reel a morning on every paper but Dark, and keeps the night everywhere else', () => {
