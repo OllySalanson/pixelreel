@@ -108,6 +108,15 @@ describe('an account\'s reels on every device', () => {
     assert.ok(dueTogether(phone, T0 + 9 + 60_000));
   });
 
+  // his daughter signed in over him within a minute of his last page, and his words were there two pages on (24 Dec 2026)
+  it('is asked for at once, however lately it was, as a page learns that somebody else has signed in', async () => {
+    const phone = device();
+    const answers = (of) => async () => Response.json({ of, reels: [], gone: [] });
+    await keepTogether(phone, { ask: answers('dad'), now: () => T0 });
+    assert.deepEqual([dueTogether(phone, T0 + 1000), dueTogether(phone, T0 + 1000, 'dad')], [false, false], 'nothing new, so nothing asked');
+    assert.equal(dueTogether(phone, T0 + 1000, 'ella'), true);
+  });
+
   it('sends a long list a part at a time, and loses nothing made while it asks', async () => {
     const { ask, asked, reels } = service(), phone = device();
     for (let n = 0; n < AT_A_TIME * 2 + 1; n++) rememberMine(phone, { id: id(n), title: `Reel ${n}`, key: 'k' }, T0 + n);

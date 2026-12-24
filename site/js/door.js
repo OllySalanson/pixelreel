@@ -457,10 +457,15 @@ export async function accountNow(ask = globalThis.fetch) {
   }
 }
 
-/** POSTs `body` to one of the door's addresses: { ok, status, answer }. */
+/**
+ * POSTs `body` to one of the door's addresses: { ok, status, answer }. `ok` only where the service itself said yes, in words that can be
+ * read: a school's filter answers in its place with a page of its own and calls that well, which said "Sent to undefined", and would have
+ * said they were signed in, or out (24 Dec 2026).
+ */
 async function post(path, body = {}) {
   const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', ...(uncounted() ? { 'x-reel-count': 'off' } : {}) }, body: JSON.stringify(body) });
-  return { ok: res.ok, status: res.status, answer: await res.json().catch(() => ({})) };
+  const answer = await res.json().catch(() => null);
+  return { ok: res.ok && Boolean(answer), status: res.status, answer: answer ?? {} };
 }
 
 /**
@@ -561,9 +566,9 @@ export function startDoor() {
     if (last === 'out') return Promise.resolve({ signedIn: false });
     return asked();
   };
-  const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); if (now.signedIn) together(); } return now; });
+  const asked = () => accountNow().then((now) => { if (now) { mark(now.signedIn); showLeft(now); if (now.signedIn) together(now.of); } return now; });
   // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)
-  const together = () => import('./together.js').then(({ startTogether }) => startTogether()).catch(() => { /* asked again on the next page */ });
+  const together = (whose = null) => import('./together.js').then(({ startTogether }) => startTogether(whose)).catch(() => { /* asked again on the next page */ });
   addEventListener(FOUND, () => { if (seen() !== 'out') asked(); });   // a reel found was counted, so there is one fewer left than this page says
   // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
   const showLeft = (now) => {
@@ -624,7 +629,7 @@ export function startDoor() {
     step = 'in';
     mark(true);
     keep(null);
-    together();
+    together(known?.of);
     if (known) showLeft(known); else asked();
     // the number's field, which had the keyboard, goes with the panel: it goes to what opened it, or the bar's key, which says
     // they are signed in, never to the page (access hunt F2, 18 Dec 2026)

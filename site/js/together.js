@@ -52,10 +52,10 @@ export function newsFor(theirs, both) {
   return { reels: both.reels.filter((reel) => had.get(reel.id) !== JSON.stringify(reel)), gone: both.gone.filter(({ id, at }) => off.get(id) !== at) };
 }
 
-/** Whether the list here has anything the account has not been told, or it is time to ask it again. */
-export function dueTogether(storage, now = Date.now()) {
+/** Whether the list here has anything the account has not been told, it is time to ask it again, or it is another's than who is signed in, where that is known (`whose`, as GET /account says it). */
+export function dueTogether(storage, now = Date.now(), whose = null) {
   const { of, ids, gone, at } = readWith(storage);
-  if (!of || gone.length || now - at >= AGAIN_MS || at > now) return true;
+  if (!of || (whose && whose !== of) || gone.length || now - at >= AGAIN_MS || at > now) return true;
   return readMine(storage).some((reel) => !ids.includes(reel.id) || Math.max(lately(reel), reel.named ?? 0) > at);
 }
 
@@ -127,22 +127,22 @@ const LAST_WORD_MS = 3000;
 let on = false, heard = false, asking = null, soon = 0;
 
 /** Asks the account now, if there is anything to say or it is time to; one ask at a time. */
-function askNow(storage) {
+function askNow(storage, whose = null) {
   clearTimeout(soon);
-  if (!on || asking || !dueTogether(storage)) return asking ?? Promise.resolve(false);
+  if (!on || asking || !dueTogether(storage, Date.now(), whose)) return asking ?? Promise.resolve(false);
   asking = keepTogether(storage).catch(() => false).finally(() => { asking = null; });
   return asking;
 }
 
-/** From now on this page keeps the list here and the one with the account signed in to the same (door.js, as it learns somebody is signed in). */
-export function startTogether(storage = deviceStorage()) {
+/** From now on this page keeps the list here and the one with the account signed in to the same (door.js, as it learns somebody is signed in, and `whose` account it is). */
+export function startTogether(whose = null, storage = deviceStorage()) {
   if (!storage) return Promise.resolve(false);   // a browser that keeps nothing has no list
   on = true;
   if (!heard) {
     heard = true;
     document.addEventListener(MINE_KEPT, () => { clearTimeout(soon); if (on) soon = setTimeout(askNow, SOON_MS, storage); });
   }
-  return askNow(storage);
+  return askNow(storage, whose);
 }
 
 /** Before somebody signs out: the account is told of anything it has not got, if it can be soon. */
