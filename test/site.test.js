@@ -31,8 +31,8 @@ import { heldKeys } from '../src/touch.js';
 import { askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
-import { sheetOf } from '../site/js/sheet.js';
-import { leadIn, sceneAt, wholeClock } from '../site/js/shots.js';
+import { plainWordsOf, sheetOf } from '../site/js/sheet.js';
+import { leadIn, movedOn, sceneAt, turns, wholeClock } from '../site/js/shots.js';
 import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
@@ -1682,7 +1682,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /made = madeBar\(root\.querySelector\('\.reel-seek'\)\);\n {2}root\.addEventListener\('reelplay', made\.gone\);/);
     assert.match(watch, /if \(wait\.part !== null\) part = Math\.max\(part, wait\.part\);[^\n]*\n[\s\S]*?paintMaking\(px, [^\n]*\n {4}made\.show\(part\);/);
     assert.match(watch, /playable\(true\);\n {4}made\.done\(\);\n {4}const clips = /, 'done the moment it can be played');
-    assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, words = '', things = \[\], draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false, me = null \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
+    assert.match(readFileSync(root('site/js/making.js'), 'utf8'), /\nexport function paintMaking\(px, \{ t = 0, step = 0, words = '', things = \[\], draws = \[\], written = 0, recorded = 0, easel = new Easel\(\), still = false, me = null, alone = false \}\) \{/, 'no bar in the picture: it is not told how far it has got, and its strip is the pictures');
     // on a phone's player the strip is as tall and as long while waiting as once it plays, with the button to fill the
     // screen at its end from the start, off as the keys are (round 50: it joined the strip once ready, and the strip shrank)
     assert.match(css, /\n {2}html\[data-scripts\] \.reel:not\(\.is-full\):has\(> \.reel-screen > \.reel-full:not\(\[hidden\]\)\) \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); margin-right: 2\.75rem; \}\n {2}\.reel\.is-waiting:not\(\.is-sorry\):not\(\.is-full\) \.reel-full \{ display: grid; \}/);
@@ -3036,6 +3036,16 @@ describe('the whole reel on one page', () => {
     for (const [i, { at }] of page.entries()) assert.equal(at, show.durations[i] / 1000, 'the end of the scene, when everything in its picture has arrived');
   });
 
+  it('has every word said in it, for somebody who chose that in Easier reading', () => {
+    const source = readFileSync(root('reels/gas-meter/reel.json'), 'utf8'), manifest = JSON.parse(readFileSync(root('reels/gas-meter/audio/manifest.json'), 'utf8'));
+    const show = showOf('gas-meter', source, manifest, '/reels/gas-meter/audio/'), few = sheetOf(show), all = sheetOf(show, true);
+    assert.deepEqual(all.map(({ words }) => words), show.reel.scenes.map((scene) => scene.say), 'what cannot be heard can be read, and printed');
+    assert.notDeepEqual(all.map(({ words }) => words), few.map(({ words }) => words));
+    // and to take away with nothing but words in it, whatever is chosen in Easier reading
+    assert.equal(plainWordsOf({ reel: { title: 'Tea', scenes: [{ title: 'Boil it', caption: 'Boil it.', say: 'First, boil the kettle.' }, { title: 'Pour', caption: 'Pour it.' }] }, durations: [1000, 1000] }), 'Tea\n\n1. Boil it\nFirst, boil the kettle.\n\n2. Pour\nPour it.\n');
+    assert.deepEqual(sheetOf({ reel: { scenes: [{ title: 'Tea', caption: 'Boil it.' }] }, durations: [1000] }, true)[0].words, 'Boil it.', 'a scene with nothing said keeps its few words');
+  });
+
   it('is on the page a reel is watched on, with a button to print it', () => {
     for (const name of ['reel', 'watch/offside-rule']) assert.match(html[name], /<button class="btn btn-paper" type="button" id="sheet-print">Print it<\/button>/, name);
     // a made reel's page knows nothing of the reel until it asks, so the part is out of sight until the reel is ready
@@ -3502,6 +3512,24 @@ describe('before the page is drawn', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\nhtml:is\(:not\(\[data-scripts\]\), \[data-lost\]\):not\(\[data-ready\]\) \.reload \{ display: block; \}/, 'seen where boot.js itself did not come, too, and gone as the page wakes');
     assert.match(css, /\n@media \(scripting: none\) \{ \.reload \{ display: none !important; \} \}/, 'never by somebody whose scripts are off, for whom the page is whole');
+  });
+
+  it('shows letters as wide and as tall as ours until they come, so that nothing moves as they do', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n {2}--font: 'Lexend', 'Lexend by Verdana', 'Lexend by Roboto', Verdana, Tahoma, sans-serif;\n/);
+    assert.match(css, /\n {2}--pixel: 'Orange Kid', 'Orange Kid by Verdana', 'Orange Kid by Roboto', 'Lexend', monospace;\n/);
+    const faces = [...css.matchAll(/@font-face \{ font-family: '(Lexend|Orange Kid) by (\w+)'; src: ([^;]+);(?: font-weight: ([\d ]+);)? size-adjust: ([\d.]+)%; ascent-override: ([\d.]+)%; descent-override: ([\d.]+)%; line-gap-override: 0%;( unicode-range: [^;]+;)? \}/g)].map((face) => face.slice(1));
+    const weights = (ours, theirs) => faces.filter(([one, other]) => one === ours && other === theirs).map(([, , , weight]) => weight);
+    assert.deepEqual(weights('Lexend', 'Verdana'), ['100 400', '500', '600', '700', '800 900'], 'each weight we use, as Lexend grows wider as it grows heavier');
+    assert.deepEqual(weights('Lexend', 'Roboto'), ['100 400', '500', '599'], 'none says it is heavy: Android finds no bold one, and thickens only what says it is lighter');
+    assert.deepEqual([weights('Orange Kid', 'Verdana'), weights('Orange Kid', 'Roboto')], [[undefined], [undefined]], 'the pixel letters are of one weight');
+    for (const [ours, theirs, src, , size, up, down, only] of faces) {
+      assert.match(src, new RegExp(`^local\\('${theirs}`), 'the device\'s own');
+      assert.doesNotMatch(src, /url\(/, 'and nothing is fetched for a second of it');
+      const [tall, deep] = ours === 'Lexend' ? [100, 25] : [97.8, 22.2];
+      assert.ok(Math.abs(up * size / 100 - tall) < 0.1 && Math.abs(down * size / 100 - deep) < 0.1, `${theirs} is as tall as ${ours}`);
+      assert.equal(Boolean(only), ours === 'Orange Kid', 'what the pixel letters have not got is in Lexend, before and after');
+    }
   });
 
   it('says when the sound was left switched off, so a reel\'s Sound key and its words before Play are right from the first moment', () => {
@@ -4230,24 +4258,45 @@ describe('a picture on a page', () => {
     return d;
   };
 
-  it('knows how long its scene shows its place alone before the first thing in it appears', () => {
-    assert.equal(leadIn(frames([[2100, 315, 200]]), 5000), 2100, 'an icon, more than one pixel in 200');
-    assert.equal(leadIn(frames([[500, 60, 90], [1500, 400, 200]]), 5000), 1500, 'past a star or two twinkling, fewer than one in 200');
+  it('knows how long its scene shows its place alone before the first thing in it appears', async () => {
+    assert.equal(await leadIn(frames([[2100, 315, 200]]), 5000), 2100, 'an icon, more than one pixel in 200');
+    assert.equal(await leadIn(frames([[500, 60, 90], [1500, 400, 200]]), 5000), 1500, 'past a star or two twinkling, fewer than one in 200');
   });
 
-  it('starts at once where something is there from the start, or the place moves, or nothing comes', () => {
-    assert.equal(leadIn(frames([[100, 2000, 200]]), 5000), 0, 'from its first tenth of a second');
-    assert.equal(leadIn((ms) => new Uint8ClampedArray(320 * 180 * 4).fill(ms % 200 ? 50 : 200), 5000), 0, 'the sea, moving all the time');
-    assert.equal(leadIn(frames([]), 5000), 0, 'a picture that stays as it is');
-    assert.equal(leadIn(frames([[4000, 400, 200]]), 5000), 0, 'and it looks only so far into a scene');
-    assert.equal(leadIn(frames([[2100, 400, 200]]), 1500), 0, 'or into one shorter than that');
+  it('starts at once where something is there from the start, or the place moves, or nothing comes', async () => {
+    assert.equal(await leadIn(frames([[100, 2000, 200]]), 5000), 0, 'from its first tenth of a second');
+    assert.equal(await leadIn((ms) => new Uint8ClampedArray(320 * 180 * 4).fill(ms % 200 ? 50 : 200), 5000), 0, 'the sea, moving all the time');
+    assert.equal(await leadIn(frames([]), 5000), 0, 'a picture that stays as it is');
+    assert.equal(await leadIn(frames([[4000, 400, 200]]), 5000), 0, 'and it looks only so far into a scene');
+    assert.equal(await leadIn(frames([[2100, 400, 200]]), 1500), 0, 'or into one shorter than that');
+  });
+
+  // 24 Dec 2026, a thumb sliding down How it works on a slow phone: the page stood still for 0.24 s as each picture came near
+  it('gives the page its turn while it looks, so that a page being slid never stands still for it', async () => {
+    let clock = 0, looked = 0, longest = 0, given = 0;
+    const slow = (ms) => { clock += 8; looked += 8; longest = Math.max(longest, looked); return frames([[2900, 400, 200]])(ms); };
+    const turn = turns(5, () => clock, async () => { given += 1; looked = 0; });
+    assert.equal(await leadIn(slow, 5000, turn), 2900, 'it finds the same');
+    assert.equal(longest, 8, 'one picture at a time, where one takes longer than a turn');
+    assert.equal(given, 29);
+    const quick = turns(5, () => clock, async () => { given += 1; });
+    given = 0;
+    await leadIn((ms) => { clock += 1; return frames([])(ms); }, 5000, quick);
+    assert.equal(given, 5, 'and five at a time where it takes a fifth of one');
+  });
+
+  it('starts at once, and is moved on to its first thing when that is found, never back', () => {
+    assert.equal(movedOn(1000, 1700, 1300), 1300, 'found after 0.3 s: from there it is 1.7 s in');
+    assert.equal(movedOn(1000, 200, 1300), 1200, 'it had got 0.3 s in, past the 0.2 s to pass over, and stays at 0.3 s');
+    assert.equal(movedOn(1000, 0, 1300), 1000, 'nothing to pass over');
+    assert.equal(movedOn(null, 1700, 1300), null, 'one waiting for the pointer has not begun');
   });
 
   it('passes over all but a beat of it, each time round, and keeps to the end where it was', () => {
     const shots = readFileSync(root('site/js/shots.js'), 'utf8');
     assert.match(shots, /\nconst BEAT_MS = 400;/);
-    assert.match(shots, /return Math\.max\(0, leadIn\(look, shot\.span\) - BEAT_MS\);/);
-    assert.match(shots, /shot\.span = durations\[i\];\n\s*if \(shot\.whole\) \{[\s\S]*?\} else \{\n\s*shot\.lead = leadOf\(shot\);/);
+    assert.match(shots, /return Math\.max\(0, await leadIn\(look, shot\.span, turns\(TURN_MS\)\) - BEAT_MS\);/);
+    assert.match(shots, /shot\.span = durations\[i\];\n\s*if \(shot\.whole\) \{[\s\S]*?\} else \{[\s\S]*?leadOf\(shot\)\.then\(\(lead\) => \{ shot\.from = movedOn\(shot\.from, lead, performance\.now\(\)\); shot\.lead = lead; \}\);/);
     assert.match(shots, /if \(shot\.loop\) return Math\.min\(shot\.span, lead \+ at % \(shot\.span - lead \+ HOLD_MS\)\);/);
     assert.match(shots, /if \(shot\.hover\) return shot\.over \? lead \+ at % \(shot\.span - lead \+ HOLD_MS\) : null;/);
     assert.match(shots, /return lead \+ at < shot\.span \? lead \+ at : null;/);
@@ -5211,11 +5260,11 @@ describe('your country', () => {
       // and the front door's robot check, where it is on (door.js)
       for (const ask of asks) assert.match(ask, /headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), (?:\.\.\.owned, )?\.\.\.headers \}/, file);
     }
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /fetch\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: \{ \.\.\.placeHeaders\(\), \.\.\.owned \} \}\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /inquire\(`\/r\/\$\{id\}\/play\.json\?seen=\$\{encodeURIComponent\(seen\)\}`, \{ cache: 'no-store', headers: \{ \.\.\.placeHeaders\(\), \.\.\.owned \} \}\)/);
   });
 
   it('brings the key of a reel made here with every look at it, for what only its maker is told, and none for one they were sent', () => {
-    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), looks = watch.match(/fetch\(`\/r\/\$\{id\}\/play\.json[^\n]*/g);
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8'), looks = watch.match(/(?:fetch|inquire)\(`\/r\/\$\{id\}\/play\.json[^\n]*/g);
     assert.equal(looks.length, 4);
     for (const look of looks) assert.match(look, /headers: (?:owned|\{ \.\.\.placeHeaders\(\), \.\.\.owned \}) \}/);
     assert.match(watch, /\n {2}const owned = keyHeaders\(id, mine\);/, 'read as the page opens: a reel that fails comes off their list');

@@ -24,7 +24,6 @@ import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
-import { PLAN_WALL } from '../service/member.mjs';
 import { closedSays, daySays, monthOn, NONE_SAYS, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
@@ -541,8 +540,9 @@ describe('the till, as a visitor pays at it', () => {
     await stripe.monthEnds(sub);
     now += 3_600_000;
     await stripe.monthPaid(sub);
-    assert.equal(await jo.left(), 2, 'two still to make, for a few days');
+    assert.equal(await jo.left(), 2, 'two still to make, for a week');
     const { pay, plans } = await jo.plans();
+    assert.equal(pay.holds, pay.until + LATE_MS, 'and until which day is said, on their account and in the email');
     assert.deepEqual([pay.state, plans.length > 0], ['late', true]);
     assert.equal((await jo.big()).error, TILL_SAYS.late);
     // they look at Stripe's page and change nothing: still late, and nothing taken
@@ -601,7 +601,9 @@ describe('the till, as a visitor pays at it', () => {
     now = Date.parse('2027-02-18T13:00:30Z');
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await stripe.tell('customer.subscription.updated', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(2), ['Your card did not pay']);
-    assert.match(mails.at(-1).text, /We could not take £1 for Small\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
+    assert.match(mails.at(-1).text, /We could not take £1 for Small from your card ending 0002\..*\n\nChange card:\nhttps:\/\/reels\.example\/you\?mail=money\n/s);
+    assert.match(mails.at(-1).text, /You can still make \d+ new reels? until 25\u00a0February\./);
+    assert.match(paySays((await jo.plans()).pay, { now }), /until 25 February\.$/, 'and their account says the same day');
     Object.assign(sub, { status: 'canceled', ended_at: now / 1000, cancellation_details: { reason: null } });   // whatever Stripe says of why, but that they asked
     await stripe.tell('customer.subscription.deleted', sub); await settled();
     assert.deepEqual(sentTo(jo).slice(3), ['Your plan has ended']);
@@ -640,7 +642,7 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(leftHere(await jo.get('/account').then((res) => res.json()), { now, zone: 'Asia/Tokyo' }).says.refilled, `3 more on ${next}`);
       const stopped = await jo.post('stop');
       await settled();
-      assert.equal(paySays(stopped.pay, { now }), `You have stopped. No more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
+      assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
       assert.ok(last().includes(`until ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
     });
   }
@@ -690,8 +692,8 @@ describe('the till, as a visitor pays at it', () => {
     const { ended } = await page();
     await settled();
     assert.equal(sub.status, 'canceled');
-    assert.equal(closedSays(ended, now), 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@example.org by 1 January.');
-    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'Your account is closed'], 'and not twice, though Stripe says so too');
+    assert.deepEqual(closedSays(ended, now), { said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: 'Want your money back? Email help@example.org by 1 January.' });
+    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'Your account is deleted'], 'and not twice, though Stripe says so too');
     assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nWant your money back\? Reply to this email by 1\u00a0January and you get it all\./);
     assert.doesNotMatch(JSON.stringify([...db.docs]), new RegExp(jo.email), 'and the address is nowhere');
     const free = await person();
@@ -847,7 +849,7 @@ describe('the till, as a visitor pays at it', () => {
     }
   });
 
-  // told "No more will be taken", and the late month's bill stayed open at Stripe, to be paid on its own page: tried on Stripe's practice side, 24 Dec 2026
+  // told "Nothing more will be taken", and the late month's bill stayed open at Stripe, to be paid on its own page: tried on Stripe's practice side, 24 Dec 2026
   it('lets go of a late month\'s bill as its plan ends, however that is, so that nothing can be taken for it afterwards', async () => {
     const late = async () => {
       const { jo, sub } = await member();
@@ -874,6 +876,21 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual([pay.state, pay.until > now, sub.cancel_at_period_end, sub.status, stripe.charges.length], ['ends', true, true, 'active', charged + 1]);
   });
 
+  it('names no card in an email where it is not sure which was tried, and keeps its numbers nowhere', async () => {
+    const no = { status: 403, body: { error: { type: 'invalid_request_error', message: 'The provided key does not have the required permissions' } } };
+    for (const [card, change] of [['always', (given) => (Object.values(given.expand ?? {}).includes('default_payment_method') ? no : null)], ['refused', () => null]]) {
+      const { jo, sub } = await member();
+      stripe.customers.get(sub.customer).card = card;
+      now = Date.parse(new Date((await jo.account()).pay.until).toISOString()) + 1000;
+      stripe.fail = ({ given }) => change(given);
+      await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
+      stripe.fail = () => null;
+      assert.equal(/ from your card ending \d{4}/.test(mails.at(-1).text), card === 'refused', card);
+      assert.match(mails.at(-1).text, /£1 for Small/);
+      assert.doesNotMatch(JSON.stringify([...db.docs.values()].map(({ data }) => data)), /ending|"(?:0002|3184)"/);
+    }
+  });
+
   // seen on Stripe's practice side, 24 Dec 2026, with a card whose bank asks every time: Change card, and the same again each month, until the plan ended
   it('tells somebody whose bank asks every month so from the first, and leads them to where it can ask them', async () => {
     const { jo, sub } = await member();
@@ -881,7 +898,8 @@ describe('the till, as a visitor pays at it', () => {
     stripe.customers.get(sub.customer).card = 'always';
     await month();
     assert.deepEqual([(await jo.plans()).pay.state, (await jo.plans()).pay.asks], ['late', true]);
-    assert.equal(sentTo(jo).at(-1), 'Your bank wants to check it is you');
+    assert.equal(sentTo(jo).at(-1), 'Your £1 for Pixel Reel has not gone through');
+    assert.match(mails.at(-1).text, /Your bank wants to check it is you before we take £1 for Small from your card ending 3184\./, 'the very card, as its payment names it');
     now += 3 * 24 * 3600_000;
     assert.equal((await jo.plans()).pay.asks, true, 'and days later, as nothing else will do');
     const { go } = await jo.post('card'), taken = stripe.charges.length;
@@ -1079,10 +1097,12 @@ describe('the till\'s words', () => {
     assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. .* first 14 days .*$/, 'said after "Stop any time, in one press." (plansHtml)');
     assert.equal(by, 'You pay on the next page, with Stripe. We never see your whole card number.');
     // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
-    const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, when);
-    assert.deepEqual(moving.days, [{ on: 'Today', price: '£2', gets: 'less what is left of this month\'s £1' }, { on: '28 February', price: '£2', gets: '20 more' }]);
+    const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'on' }, when);
+    assert.equal(moving.title, 'From 3 to 20 reels a month');
+    assert.deepEqual(moving.days, [{ on: 'Today', price: '£2', gets: 'less what is left of your £1' }, { on: '28 February', price: '£2', gets: '20 more', was: '£1' }], 'the old price is crossed out: it is not taken as well');
+    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'ends' }, when).days[1].was, undefined, 'one they have stopped was not going to be');
     assert.equal(moving.by, '', 'paid there and then: its tick says from which card');
-    assert.deepEqual(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.40' }).days[0], { on: 'Today', price: '£1.40', gets: '£2, less what is left of this month\'s £1' }, 'the sum itself, once it is known');
+    assert.deepEqual(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.40' }).days[0], { on: 'Today', price: '£1.40', gets: '£2, less what is left of your £1' }, 'the sum itself, once it is known');
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
     for (const [from, to] of [['2027-01-31T01:30:05.250Z', '2027-02-28T01:30:05.250Z'], ['2028-01-31T23:59:59.000Z', '2028-02-29T23:59:59.000Z'], ['2026-12-31T00:00:00.000Z', '2027-01-31T00:00:00.000Z']]) assert.equal(new Date(monthOn(Date.parse(from))).toISOString(), to, 'the very moment Stripe takes it');
     assert.equal(daySays(at, 'Nowhere/At_All'), daySays(at), 'a zone this browser has no name for is the visitor\'s own');
@@ -1091,9 +1111,11 @@ describe('the till\'s words', () => {
   it('say kindly how it stands', () => {
     const pay = { name: 'Small', price: '£1', reels: 3, until: at + DAY, left: 1 };
     assert.equal(paySays({ ...pay, state: 'on' }, when), 'Small, £1 a month. 3 more on 1 February.');
-    assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February.');
-    assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. No more will be taken. What you paid for lasts until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
-    assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel, for a few days.');
+    assert.equal(paySays({ ...pay, state: 'ends' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February.');
+    assert.equal(paySays({ ...pay, state: 'ends', refund: at + 2 * DAY, seller: 'help@example.org' }, when), 'You have stopped. Nothing more will be taken. 1 reel left, until 1 February. Want your money back? Email help@example.org by 2 February.', 'said as they stop in the first days, not only as they pay');
+    assert.equal(paySays({ ...pay, state: 'ends', left: 0 }, { ...when, headed: true }), 'Nothing more will be taken.', 'under the big words, which say that they have stopped and what is left');
+    assert.equal(paySays({ ...pay, state: 'late', holds: at + 8 * DAY }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel until 8 February.');
+    assert.equal(paySays({ ...pay, state: 'late' }, when), 'We could not take this month\'s £1. Change your card, or you go back to free. You can still make 1 new reel.', 'and never today\'s date where an older copy of the service says none');
     assert.equal(paySays({ ...pay, state: 'late', left: 0 }, when), 'We could not take this month\'s £1. Change your card, or you go back to free.');
     assert.equal(paySays({ ...pay, state: 'on', until: at - 1 }, when), 'Small, £1 a month. This month\'s payment is on its way.');
     assert.equal(paySays(null), '');
@@ -1113,15 +1135,16 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
     // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
-    assert.match(html, /<div class="plans-free for-out"><h2>2 free a month<\/h2><p>No card needed\.<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><\/div>\s*<h2 class="plans-more for-out" id="plans-more">Want more\?<\/h2>\s*<ul class="plans" id="plans-list"/, 'the free ones first, on their own, for somebody signed out');
-    assert.match(html, /Email us in the first 14 days and you get it all back/);
-    // the wall has a picture for each reel: three, then the six more that the big one gives, twenty across and ten on a phone
-    const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, wall = html.split('id="plans-wall"')[1].split('</div>')[0];
-    assert.deepEqual([...wall.matchAll(/<svg y="0" width="(\d+)"/g)].map(([, width]) => Number(width)), [long(3), long(3), long(6), long(6)]);
-    assert.deepEqual([...wall.matchAll(/class="wall-(\d+)"|<p>(\d+) <span class="for-out">films<\/span><span class="for-in">reels</g)].map(([, size, many]) => (many ? `${many} of them` : Number(size))), [across, across / 2, '3 of them', across, across / 2, '9 of them']);
-    // the wall stands beside the list by the room there is in the reader's own letters, never by the browser's width: "month" was cut in two (24 Dec 2026)
+    assert.match(html, /<div class="plans-free for-out"><h2>2 free a month<\/h2><p>No card needed\.<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><\/div>\s*<div class="plans-more"><h2 class="for-out" id="plans-more">Want more\?<\/h2><p>Stop any time\.<\/p><\/div>\s*<ul class="plans" id="plans-list"/, 'the free ones first, on their own, for somebody signed out');
+    // the numbers, the prices and the keys, and nothing about us: the money back, Stripe and who sells are said on the step before Pay, and in the terms (24 Dec 2026)
+    const [pick, step] = html.split('id="plans-pick"')[1].split('id="till-pay"');
+    assert.doesNotMatch(pick, /14 days|Stripe|who you buy|\bfilms?\b|<svg|<img/i);
+    assert.match(step, /Stop any time, in one press\./);
+    assert.match(payingSays(on.till.plans[0]).lines.join(' '), /first 14 days/);
+    assert.match(payingSays(on.till.plans[0]).by, /Stripe/);
+    // the big words and the list stand side by side by the room there is in the reader's own letters, never by the browser's width: "month" was cut in two (24 Dec 2026)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n\.plans-page > \.wrap \{ container: plans \/ inline-size; \}\n@container plans \(width >= 69rem\) \{\n {2}#plans-pick \{ grid-template-columns: minmax\(0, 1fr\) auto; \}/);
+    assert.match(css, /\n\.plans-page > \.wrap \{ container: plans \/ inline-size; display: flex; flex-wrap: wrap;/);
     assert.match(css, /\n@container \(width < 28rem\) \{ :root\[data-font="opendyslexic"\] \.plan > p \{ grid-row: 2;/, 'and in OpenDyslexic, which is wider, the words go under sooner');
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
@@ -1175,12 +1198,12 @@ describe('the pages, with the till off and on', () => {
       return [...list.matchAll(/<li[^>]*><svg[\s\S]*?<\/svg><span>([\s\S]*?)<\/span><\/li>/g)].map(([, words]) => words.replace(/<[^>]+>/g, ''));
     };
     const least = { reels: 9, prices: { GB: '£3', US: '$5' } }, sold = { ...on, till: { ...on.till, least } };
-    assert.deepEqual(said(sold), ['2 free a month, or 9 for £3', 'No card or sign-up to start']);
+    assert.deepEqual(said(sold), ['2 free a month, or 9 for £3 a month', 'No card or sign-up to start']);
     const drawn = (door) => /<ul class="promises"[^>]*>\s*<li>(<svg[\s\S]*?<\/svg>)/.exec(page('home', door))[1];
     assert.notEqual(drawn(sold), drawn(off), 'beside a present, as a pound coin looks as if it wants money, and is nobody\'s in New York');
-    assert.match(page('home', sold), /2 free a month<span data-costs="\{&quot;GB&quot;:&quot;£3&quot;,&quot;US&quot;:&quot;\$5&quot;\}">, <span class="whole">or 9 for <span data-cost>£3<\/span><\/span><\/span>/, 'the price in each country, for the page to say its reader\'s own (showCosts, place.js)');
-    assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 a month for £3', 'No card or sign-up to start'], 'never as if both were for a day');
-    assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3', 'No sign-up'], 'where nobody signs up at all');
+    assert.match(page('home', sold), /2 free a month<span data-costs="\{&quot;GB&quot;:&quot;£3&quot;,&quot;US&quot;:&quot;\$5&quot;\}">, <span class="whole">or 9 for <span data-cost>£3<\/span> a month<\/span><\/span>/, 'the price in each country, for the page to say its reader\'s own (showCosts, place.js)');
+    assert.deepEqual(said({ ...sold, free: { most: 1, period: 'day' } }), ['1 free a day, or 9 for £3 a month', 'No card or sign-up to start'], 'never as if both were for a day');
+    assert.deepEqual(said({ ...sold, signUp: false }), ['2 free a month, or 9 for £3 a month', 'No sign-up'], 'where nobody signs up at all');
     // and Add to your phone, which said it was free and no more (24 Dec 2026)
     const phone = (door) => {
       const all = page('app', door).match(/No app shop,[^.<]*\./g);

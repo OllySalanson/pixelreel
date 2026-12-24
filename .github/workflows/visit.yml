@@ -115,3 +115,18 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
           compression-level: 0
+      # And a sheet of the pictures with the words, a hundredth of the size, for somebody on a phone's internet: it is
+      # what scripts/visit.mjs brings back of a big visit. One that cannot be made fails nothing.
+      - name: Make them small
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: node scripts/visit-sheet.mjs "$RUNNER_TEMP/visit" "$RUNNER_TEMP/visit-small"
+      - name: Hand back the small ones
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: visit-small
+          path: ${{ runner.temp }}/visit-small
+          if-no-files-found: ignore
+          retention-days: 3
+          compression-level: 0

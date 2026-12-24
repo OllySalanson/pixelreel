@@ -29,6 +29,11 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   not of "your nan"), or it is one everybody knows (`FAMOUS`). Nobody in somebody's
   own letter is (`LETTER`): their doctor, their landlord, Mr Patel at the school. Everybody else in that reel is grey with them, but You. Somebody whose
   skin **and** hair are both told is drawn so. A role that comes out grey wants its word in `ANYBODY`.
+- **Somebody we have drawn by hand is shown so instead**, as something made of them long ago (`src/busts.js`: Julius Caesar is a marble
+  bust in his wreath). One goes in there only from what was made of them in their own time or soon after, with where it is said
+  beside it, once it has been looked at big: nobody living, and never the Prophet Muhammad.
+- **A reel may say both itself**: `real` lists the labels in it that name somebody real, and `tone` is `plain`, `calm` or `grave`. What it
+  says goes before the rules here, but for an atrocity, which is grave whatever it says (`moods`, `namesOf`).
 - **A reel is grave, calm or as it is** (`moods`), scene by scene, by what its words tell of and how long ago it was:
   - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930
     (`REMEMBERED`), the dead of the world wars too. It has one dark backdrop and still pictures that only fade in (a candle,
@@ -37,13 +42,20 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   - **Calm** is older history (Henry VIII, the Black Death, the Titanic), and Nelson Mandela and the Blitz: its own scenery and
     drawings, with nothing ticked or crossed, nobody cheering, no confetti, no Reelie, and nothing bursting but a volcano
     (`calmPicture`). Slavery is calm where it is part of somebody's life story, or of the ancient world's.
-  - The whole reel is so where its name, its first scene or two scenes tell of it; else only the scene that does. Every word
+  - The whole reel is so where its name or two scenes tell of it, or it opens on the death of whoever it is named for; else only the scene that does, and the
+    rest of it is calm: nobody cheers either side of the dead. Every word
     said stays as it is. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): add to it only what was
-    seen to go wrong.
-- **The Prophet Muhammad is never drawn**, not even as an outline: a reel that tells of him has nobody in it, only words and
-  things (`drawsNobody`).
+    seen to go wrong. A murder of crows, and what was shot with a camera, are told by the rest of the reel (`unharmed`).
+- **The Prophet Muhammad is never drawn**, not even as an outline: a reel that tells of him keeps its places and things (Mecca, a
+  camel, a cave) with nobody in them, nor a statue, nor anything the reel drew for itself (`drawsNobody`, `nobodyIn`).
 
-`test/grave.test.js` holds both to these, and holds the site's own reels to not being touched by them.
+- **What stands round it is as quiet** (`toldAs`). While a grave reel is made its page shows the night sky and what was asked, and
+  nobody; a calm one's pictures are drawn with no Reelie beside them (`Moment.waits` in `site/js/quiet.js`). Reelie comes up only once it is
+  known that nothing in a reel is told quietly, and so is never there and then taken away. The page is not given a reel's words while it is
+  made, so the service says how each scene is told and who in it is real (`sketchOf`, `service/reels.mjs`). Neither kind's film ends on
+  Reelie, nor is its story wound back on to its reel (`told`, `scripts/video.mjs`).
+
+`test/grave.test.js` and `test/waits.test.js` hold reels to these, and hold the site's own reels to not being touched by them.
 
 ## What people wear
 

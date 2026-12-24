@@ -89,6 +89,33 @@ export const MENDS = [
     say: 'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
     caption: 'Deeper water presses harder, and holds the ship up.' },
 
+  // how does non-stick stick to the pan: the pits are in the metal and stay there; it is the coats that melt into one, and hold on in the pits
+  { was: 'More coats are sprayed on and heated until they melt together. Primer, pits and top layers become one skin.',
+    say: 'More coats are sprayed on and heated until they melt together. Primer and top layers become one skin, locked into the pits.' },
+
+  // why do old books smell so good: most paper made now for books has had its lignin taken out; it is the paper of old books that was full of it
+  { was: 'Most paper starts as wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
+    say: 'Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.' },
+
+  // how do you keep cut flowers alive longer: most cut stems drink lukewarm water best, as growers and flower schools say; it is the room that should be cool
+  { was: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean, cold water.',
+    say: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean water.' },
+  { was: 'So wash the vase well first, fill it with fresh cold water, and add flower food if you have some.',
+    say: 'So wash the vase well first, fill it with fresh, lukewarm water, and add flower food if you have some.' },
+
+  // how does a whole song fit in a phone: it is a run of loudnesses that is written down, tens of thousands a second, and not a list for each note
+  { was: 'Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.',
+    caption: 'The notes become a long list of numbers.' },
+
+  // why does mint taste cold: a slip of the pen; a bell the wind cannot press; and foam that is not cold
+  { was: 'Mint tastes cold because menthol ticks the cold sensors in your mouth. Your brain then reads that signal as cold.',
+    say: 'Mint tastes cold because menthol tricks the cold sensors in your mouth. Your brain then reads that signal as cold.' },
+  { was: "It's like a doorbell pressed by a visitor, not by wind. The bell still rings, and you go to answer.",
+    say: "It's like a cat leaning on your doorbell. There's no visitor, but the bell still rings, and you go to answer.",
+    caption: 'The bell rings, though no visitor came.' },
+  { was: "That's why mint feels even colder with ice, or in toothpaste foam. Cold and menthol both push those same sensors harder.",
+    say: "That's why cold water feels icy after a mint. The cold and the menthol push those same sensors together." },
+
   // how does a toilet flush with no power: the flap drops as the tank empties, and does not wait for the air
   { was: 'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
     say: 'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.' },

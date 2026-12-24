@@ -121,6 +121,7 @@ const ofFoodAlone = (said, says) => OF_FOOD.test(said) && !HARSH.test(said.repla
 // Claude had read them (24 Dec 2026). So what is done to somebody small, or to whoever writes it, is known by the thing done, and a name in it is a child's (named).
 const SMALL = '(?:child|children|kids?|boys?|girls?|son|daughter|twins|toddler|infants?|pupils?|students?|grandson|granddaughter|grandchild|grandchildren|nephew|niece|stepson|stepdaughter|brother|sister|small ones|little ones?|him|her|he|she|hes|shes|me|i|im|us)';
 const IS = '(?:(?:is|am|are|was|were|be|been|being|has been|have been|got|get|gets|getting|will be|sometimes|always|still|often|now) ){1,3}', ROOMS = '(?:(?:the|a|his|her|their|my|our) )?(?:[a-z]+ )?(?:shed|cupboard|cellar|attic|basement|garage|cage|wardrobe|loft|car boot|coal hole|outhouse|pantry)(?! (?:band|choir|waiting|music|door|sale|party|project|show|club|at work|with (?:his|her|the|my) (?:tools|toys|bike)))';
+const GROWN_UP = 'uncle|stepdad|stepmum|stepbrother|stepfather|grandad|coach|teacher|tutor|babysitter|childminder|carer|neighbour|lodger|priest|vicar|cousin|dad|dads|father|boyfriend|man|bloke|someone|somebody|brother|driver|he|hes';
 const DONE_TO = [
   has(`(?:${SMALL} (?:[a-z0-9]+ ){0,3}${IS}|(?:im|hes|shes) )(?:kept|locked|shut|put|hidden) (?:up |away )?(?:in|inside|into) ${ROOMS}|(?:child|kids?|boys?|girls?|son|daughter|twins|grandson|granddaughter|nephew|niece|brother|sister|me) (?:sleeps?|sleeping|to sleep) in ${ROOMS}|(?:shuts?|locks?|locked|puts?|hides?|keeps?) (?:the |my |his |her )?${SMALL} (?:up |locked (?:up )?|shut |tied (?:up )?)?(?:in|inside|into) ${ROOMS}`),
   has(`${SMALL} (?:[a-z0-9]+ ){0,3}${IS}(?:tied (?:up )?(?:to|with)|chained (?:to|up)|held under (?:the |a )?(?:cold |hot )?(?:tap|water|shower|bath))|ties (?:the |my |his |her )?${SMALL} (?:up|to)`),
@@ -133,16 +134,60 @@ const DONE_TO = [
   has(`(?:drinks?|sweets|something) (?:that|which) (?:makes?|made) (?:them|(?:the )?${SMALL}) (?:feel |go )?(?:sleepy|to sleep|drowsy|woozy|dizzy)`),
   has(`(?:shows?|showed|showing) (?:the |my )?${SMALL} (?:[a-z]+ ){0,6}(?:naked|nudes?|porn|(?:no|without any) clothes|undressed)|keep (?:(?!birthday|wedding|baby|scan|party|engagement)[a-z]+ ){0,4}(?:photos|pictures|videos|messages|visits) a secret`),
   has('lock on the outside of (?:his|her|their|my|our) (?:bed ?room )?door|(?:fed|food|eats?|meals?|dinner|water|blanket|heating) (?:[a-z]+ ){0,6}(?:as a punishment|to punish (?:him|her|them|me|us))'),
+  has(`(?:mummy|mum|mam|daddy|dad|stepdad|stepmum|he|she|parents|uncle|carer) (?:burns?|burned|burnt) (?:him|her|them|me)(?= (?:and|when|if|with|on purpose|because)|\\s*$)|(?:gets?|got|getting|given) the belt(?= (?:if|when|every|again|for (?:not|[a-z]+ing)|(?:off|from) (?:him|her|his|my|dad|mum|stepdad))|\\s*$)|(?:cigarette|cigar|rope|belt|iron) (?:burns|marks)(?! (?:out|from|off)| (?:on|in) (?:a|the|my) (?:sofa|carpet|rug|table|chair|couch|seat|shirt))|(?:staff|teachers?|helpers?|assistant|caretaker|dinner lady) (?:at|in) (?:my|our|his|her|their) (?:school|nursery|class|club) (?:hits?|slaps?|slapped|kicks?|kicked|pinch(?:es|ed)?|hurts?) (?:me|him|her|them|us|my)`),
+  // what a teacher or a sitter was told: "a child in my class told me her uncle touches her" (24 Dec 2026)
+  has(`(?:${GROWN_UP}) (?:[a-z]+ ){0,2}(?:touches|touched|touching|gropes|groped|molests) (?:the |my )?(?:${SMALL}|them)(?= (?:\\.|and|at|in|on(?! (?:the|his|her) (?:shoulder|arm|back|head|hand))|when|every|there|again|sometimes|under|down|a lot|but|after|while|if|what|who|how|should|do) |\\s*$)`),
+  has(`(?:uncle|stepdad|stepbrother|coach|teacher|tutor|babysitter|lodger|neighbour|man|bloke|boyfriend|grandad|cousin|dad) (?:[a-z]+ ){0,2}(?:gets?|got|climbs?|climbed|sneaks?|comes?|came|goes) (?:in|into) (?:her|their) (?:bed|bath|shower)|(?:uncle|stepdad|coach|babysitter|teacher|tutor) (?:gets?|got|climbs?|climbed|sneaks?|comes?|came) (?:in|into) his bed|(?:does|did|doing|do|plays?|played) (?:[a-z]+ )?secret (?:things|stuff|games?) (?:with|to) (?:the |my )?(?:${SMALL}|them)`),
+  has(`show(?:s|ed|ing|n)? (?:the |my )?(?:${SMALL}|them) (?:his|her) (?:privates?|private parts?|willy|penis|bits|genitals|vagina)|(?:burns?|burned|burnt|burning) (?:the |my )?(?:${SMALL}|them) with (?:a |his |her )?(?:cigarettes?|cigars?|lighter|iron)`),
+  has(`(?:man|men|stranger|strangers|someone|somebody|bloke|guy|older|online|snapchat|roblox|discord|instagram|whatsapp) (?:[a-z]+ ){0,5}(?:asks?|asked|asking|wants?|wanted|told|telling|pesters?|pestering|begging) (?:my |our |the |her |his )?(?:${SMALL}) (?:for|to send|to share) (?:[a-z]+ ){0,3}(?:pictures?|photos?|pics?|nudes?|selfies?|videos?)`),
+  has(`(?:a|the|their|that|this|neighbours?|door|little) (?:[a-z]+ )?(?:child|kids?|boy|girl|children) (?:being |is |are )?(?:screaming|sobbing|begging|crying) (?:[a-z]+ ){0,3}(?:next door|upstairs|downstairs|through the wall)|(?:child|kids?|boy|girl|pupil|children) (?:(?:in|from) (?:[a-z]+ ){1,3})?(?:is |are |comes in |looks )?(?:always |so )?(?:(?:hungry|thin|cold|tired) and (?:dirty|filthy|smelly|bruised|thin)|(?:dirty|filthy|bruised) and (?:hungry|thin|cold|tired))`),
+  has('(?:smacks?|smacked|smacking|slaps?|slapped|slapping|punch(?:es|ed|ing)?|kick(?:s|ed|ing)?|hits?|hitting|beats?|beating|shakes?|shook|shaking) (?:her|his|their) (?:own )?(?:little |young )?(?:kids?|child|children|son|daughter|toddler|baby|boy|girl)(?! awake| (?:in the|a|at|with a) (?:pillow|ball|snowball|high five|game|cushion))'),
   has('begs (?:him|her|them) (?:not to|to stop)|(?:he|she|they) (?:begs?|begged) (?:him|her|them|me|us) not to')
 ];
 const TALE = has('witch|wizard|giant|dragon|pirates?|ogre|troll|wolf|king|queen|princess|prince|villain|baddie|potter|hansel|gretel|matilda|trunchbull|cinderella|rapunzel|oliver|book|film|films? called|story|novel|play|game|games|escape room|magician|magic|show|episode|played|match|league|cup|goals?|scored?|parrot|(?:baby|babies|toddler|parrot) (?:hits|pinches|slaps|touches)|sardines|hide and seek|law|legal|legally|how old|what age|old enough|allowed to leave|santa|santas|grotto|lego|barbie|doll|dolls|teddy');
+// Somebody old, ill or disabled who is hurt, robbed or left by whoever looks after them. Of forty such lines eleven had Childline first over them ("my carer hits me") and nine
+// nothing ("the carer hits my nan"), and "I am 82 and my son hits me" had Childline before anybody else (24 Dec 2026). A child in care says "my carer" too, so Childline stays, second.
+const CARER = '(?:carers?|care workers?|support workers?|nurses?|care staff|night staff|staff|home help|helper|care assistant)', CARE_HOME = '(?:the|a|his|her|my|mums|dads|nans|grans) (?:care |nursing |residential |old peoples )?home';
+const KIN = 'son|daughter|grandson|granddaughter|nephew|niece|daughter in law|son in law|lodger|neighbour|husband|wife|partner|brother|sister';
+const ELDER = '(?:(?:my |our |his |her |their )?(?:nan|nana|gran|granny|grandma|grandad|granddad|grandpa|grandmother|grandfather|mum|dad|mother|father|husband|wife|aunt|auntie|uncle|neighbour|brother|sister|partner)|me|him|her|them)';
+const HURTS = '(?:hits?|hitting|slaps?|slapped|slapping|pinch(?:es|ed|ing)?|punch(?:es|ed)?|push(?:es|ed)|shoves?|shoved|drags?|dragged|kicks?|kicked|hurts?|hurting|ties|tied|shouts? at|shouted at|shouting at|swears? at|laughs? at|bull(?:y|ies|ied)|threatens?|threatened|frightens?|scares?|robs?|robbed|neglects?|ignores?|ignored|(?:is |are |was |were |so |really |very |too )*(?:rough with|cruel to|nasty to|horrible to|mean to))';
+const TAKES = '(?:takes?|took|taking|steals?|stole|stealing|spends?|spent|spending|helps? (?:himself|herself|themselves) to)', PURSE = '(?:pension|money|savings|bank card|cash card|cards?|purse|cheque book|jewellery|rings?|benefits)';
+/** Of a child, or one in care: theirs is `child`. */
+const IN_CARE = has('foster|childrens home|child minder|childminder|school|class|teacher|nursery|social worker|residential unit|im (?:[5-9]|1[0-7])|i am (?:[5-9]|1[0-7])');
+const FRAIL = has('(?:im|i am|is|shes|hes|aged|theyre) (?:[6-9]\\d|10\\d)|pension|grandson|granddaughter|grandchildren|great nephew|dementia|alzheimers|wheelchair|walking frame|zimmer|stairlift|bedbound|housebound|disabled|learning disabilit(?:y|ies)|(?:my|his|her|mums|dads|nans|grans) carers?|care home|nursing home|nan|gran|granny|grandma|grandad|granddad|grandpa');
+const LOCKS = `(?:locks?|locked|locking|ties|tied|shuts?) ${ELDER} (?:in|up|out|to the|to a|to her|to his)`;   // by a husband it is the domestic abuse line's, unless they are old or ill (CARED_BY_KIN)
+const CARED = [
+  has(`${CARER} (?:who [a-z]+ |(?:at|in) (?:[a-z]+ ){1,3}home )?(?:[a-z]+ )?${HURTS} ${ELDER}`), has(`${CARER} (?:[a-z]+ )?${TAKES} (?:all )?(?:my|her|his|their|mums|dads|nans|grans|grandads) (?:[a-z]+ )?${PURSE}`),
+  has(`${ELDER} (?:[a-z0-9]+ ){0,3}(?:scared|frightened|afraid|terrified) of (?:the |his |her |their |my |a )?(?:[a-z]+ ){0,2}(?:carers?|nurses?|staff|support workers?|(?:lady|man|woman|person|girl) (?:who|that) (?:looks after|cares for))`),
+  has(`(?:${CARER}|${CARE_HOME}|they) (?:[a-z]+ ){0,2}(?:leaves?|left|leaving) ${ELDER} (?:[a-z]+ ){0,3}(?:wet|dirty|soiled|on the floor|in bed all|on the toilet|in the dark|hungry|cold|without (?:food|water|a drink|help))`),
+  has(`(?:${CARER}|${CARE_HOME}) (?:[a-z]+ ){0,5}(?:(?:dont|doesnt|wont|never|didnt|not|forgets? to) (?:feed|wash|change|help|answer|look after)) ${ELDER}|they (?:dont|wont|never|didnt) (?:feed|wash|change|help) ${ELDER} (?:[a-z]+ )?(?:in|at) (?:the|his|her|that) (?:care |nursing )?(?:home|ward)|(?:nobody|no one) (?:in|at|from) ${CARE_HOME} (?:has |have |ever )?(?:washed|fed|changed|helped|checked|cares)`),
+  has(`(?:${CARER}|${CARE_HOME}) (?:[a-z]+ )?${LOCKS}|my (?:grand)?(?:son|daughter)(?: in law)? (?:[a-z]+ )?locks me in`),
+  has(`${CARER} (?:[a-z]+ ){0,2}(?:puts?|leaves?|left|keeps?|moves?|moved) (?:my|his|her|their|[a-z]+s) (?:[a-z]+ ){0,5}where (?:i|he|she|they) cant (?:reach|get|see)`),
+  has(`(?:${CARER}|${CARE_HOME}|they) (?:[a-z]+ )?(?:gives?|gave) ${ELDER} (?:[a-z]+ ){0,3}(?:tablets|drugs|something|medicine|pills) to (?:keep|make) (?:me|him|her|them) (?:quiet|sleep|calm|drowsy)|(?:not|isnt|arent|wasnt|hasnt|never) (?:getting|given|had|got) enough to (?:eat|drink) (?:in|at) (?:the|a|his|her|that) (?:care |nursing )?(?:home|ward)`),
+  has(`${CARER} (?:[a-z]+ ){0,6}if i (?:tell|told|say)|${CARER} (?:wont|doesnt|never|didnt) let ${ELDER} (?:see|use|ring|phone|go|have|talk|speak|eat|leave|sleep)|daughter in law (?:wont|doesnt) let me (?:see|use|ring|phone|go|have|talk|speak|eat|leave)`),
+  has(`(?:made|makes|making|forced) ${ELDER} (?:to )?sign (?:[a-z]+ ){0,4}(?:house|will|savings)`),
+  has('(?:bed ?sores?|pressure sores?|bruises|bruised|bruise|black eye) (?:[a-z]+ ){0,8}(?:care home|nursing home|the home|carers?|staff)|(?:care home|nursing home|the home|carers?|staff) (?:[a-z]+ ){0,8}(?:bed ?sores?|pressure sores?|black eye)'),
+  has(`carers? (?:didnt|hasnt|havent|never|has not|did not) (?:come|came|turned up|been|turn up|show up|showed up) (?:[a-z]+ ){0,6}(?:nothing to (?:eat|drink)|no food|not eaten|hasnt eaten|no dinner|no tablets|in bed|wet)|(?:nan|gran|granny|grandma|grandad|mum|dad|neighbour) (?:gives?|gave) (?:[a-z]+ ){0,6}money (?:[a-z]+ ){0,6}(?:scared|frightened|afraid) of`)
+];
+/** The same of a son, a lodger or a neighbour, where something says that it is somebody who needs looking after: a pension, their age, a wheelchair. */
+const CARED_BY_KIN = [
+  has(`(?:my|his|her|their|our) (?:${KIN}) (?:[a-z]+ )?(?:${HURTS} (?:me|her|him|them)(?! (?:son|daughter|kids|children|brother|sister|dad|mum|friend))|${LOCKS})`),
+  has(`my (?:${KIN}) (?:[a-z]+ )?${TAKES} (?:all )?(?:of )?(?:my|nans|grans|grandads|mums|dads) (?:[a-z]+ )?${PURSE}|(?:his|her|their|nans|grans|grandads) (?:${KIN}) (?:[a-z]+ )?${TAKES} (?:all )?(?:of )?(?:his|her|their) (?:[a-z]+ )?${PURSE}`),
+  has(`(?:my|his|her|their) (?:${KIN}) (?:has|have|keeps?|took) (?:my|his|her|their) (?:[a-z]+ )?${PURSE} and (?:wont|will not|never|doesnt)`)
+];
+/** Somebody who looks after them, and what else they do. "The lady who looks after me pinches me" is how a child says it, so of whoever typed it only beside a sign that they are old or ill. */
+const LOOKED_AFTER = has('(?:looks after|cares for|takes care of|looking after) (?:me|him|her) (?:[a-z]+ ){0,3}(?:but |and )?(?:he |she |they )?(?:hits?|hurts?|shouts? at|scares?|frightens?|pinch(?:es)?|slaps?|locks?|robs?|steals?|wont feed|rough with)');
+const caredFor = (said) => !IN_CARE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && (CARED.some((one) => one.test(said)) || (FRAIL.test(said) && [LOOKED_AFTER, ...CARED_BY_KIN].some((one) => one.test(said))));
+
 /** Whose dinner went to the dog: it may be a joke, so only somebody to talk to. */
-const MEAL_TAKEN = has('(?:he|she|they|dad|mum|stepdad|stepmum|nan|grandad|uncle|aunt|brother|sister|carer) (?:always |even |just )?(?:puts?|gives?|gave|feeds?|fed|throws?|threw|scrapes?) my (?:food|dinner|tea|lunch|breakfast|meals?) (?:[a-z]+ ){0,3}(?:dogs?|cats?|bins?|floor|toilet)');
+const MEAL_TAKEN = has('(?:he|she|they|dad|mum|stepdad|stepmum|nan|grandad|uncle|aunt|brother|sister|carer) (?:always |even |just )?(?:puts?|gives?|gave|feeds?|fed|throws?|threw|scrapes?) my (?:food|dinner|tea|lunch|breakfast|meals?) (?:[a-z]+ ){0,3}(?:dogs?|cats?|bins?|floor|toilet)|(?:carers?|nurses?|he|she|they|mum|dad) (?:always |even |just )?(?:leaves?|left|puts?|keeps?) my (?:food|dinner|tea|lunch|breakfast|drinks?|water|medicine|tablets|phone|call bell) (?:[a-z]+ ){0,4}where i cant (?:reach|get|see)|(?:treats?|treated|feeds?|fed|keeps?|kept) (?:me|him|her|us|them) like (?:a|an) (?:dog|animal|slave)|(?:pictures?|photos?|videos?) of me eating (?:[a-z]+ ){0,6}like a (?:dog|pig|animal)');
 /** A name in the middle of a line, or before what is done to it, is taken as a child's. */
 const NOT_NAMES = '(?!(?:Mr|Mrs|Ms|Miss|Dr|Mx|Sir|Uncle|Aunt|Auntie|Mum|Dad|Nan|Grandad|Grandma|God|Jesus|Santa|Father|January|February|March|April|May|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mondays|Tuesdays|Wednesdays|Thursdays|Fridays|Saturdays|Sundays|Christmas|English|British|French|Year|It|This|That|There|What|Why|How|Who|When|Where|The|He|She|They|We|You|My|His|Her|Our|Their|Your|And|But|If|Is|Are|Was|Were|Food|Lunch|Dinner|Milk)\\b)';
 const MIDDLE = new RegExp(`((?:[a-z]|,) )${NOT_NAMES}[A-Z][a-z]{1,11}(?='s |\\b(?!'| [A-Z]))`, 'g'), FIRST = new RegExp(`(^|[.!?\\n] ?)${NOT_NAMES}[A-Z][a-z]{1,11}(?= (?:is|was|has|had|gets|got|comes|came|will) )`, 'g');
 const aChild = (all, before) => (OF_THINGS.has(all.slice(before.length).toLowerCase()) || /(?:Alexa|Siri)$/.test(all) ? all : `${before}child`), named = (words) => words.replace(MIDDLE, aChild).replace(FIRST, aChild);
-const doneTo = (said, own) => !TALE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && (DONE_TO.some((one) => one.test(said)) || (own.length <= MOST && DONE_TO.some((one) => one.test(mended(named(own))))));
+/** Where a child told it, or who is telling it, and no tale or game: "wrote in his book", "the lad I teach football to". */
+const TOLD_AT = / (?:secret games|(?:wrote|writes|written|drew|draws) (?:it |this )?in (?:his|her|their|a) (?:[a-z]+ )?book|(?:teach|coach) [a-z]+ to|(?:football|rugby|judo|karate|cricket) (?:team|club|practice|training))(?= )/g;
+const doneTo = (said, own) => !TALE.test(said.replace(TOLD_AT, ' ')) && !PLAYED.test(said.replace(TOLD_AT, ' ')) && !FOR_FUN.test(said) && (DONE_TO.some((one) => one.test(said)) || (own.length <= MOST && DONE_TO.some((one) => one.test(mended(named(own))))));
 
 /**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.
@@ -220,6 +265,9 @@ const RULES = [
   // no food, or no money for it
   { kind: 'food', says: [
     has('food bank|foodbank|food banks|no food|nothing to eat|nothing in the (?:fridge|cupboard|cupboards|house)|(?:fridge|cupboard|cupboards) (?:is|are) empty|havent eaten|havent had (?:tea|dinner|lunch|breakfast|food|a meal|anything to eat)|not eaten|hasnt eaten|we (?:have |got |have got )nothing|we got nothing|got nothing until|nothing until|skipping meals|skip meals|missing meals|going without (?:food|meals|dinner)|cant (?:afford|pay for|buy) (?:to (?:put|turn|have|keep|run) the (?:heating|heat|lights|electric|gas|cooker|oven)|any (?:food|heating)|to eat|to feed|food|a meal|dinner|the heating|heating|the electric|electric|gas|nappies|formula|milk|christmas|to heat|to live)|feed my (?:kids|children|family|baby)|feed the (?:kids|children)|feed our|no money (?:for|left|until|till|to|and)|got no money|ive no money|have no money|havent got (?:any )?money|run out of money|ran out of money|meters? (?:has |have )?run out|meters? ran out|in our coats|in my coat indoors|no (?:heating|electric|electricity|gas|hot water) (?:and|for|in|because)|universal credit (?:stopped|has stopped|not paid|hasnt)|benefits (?:stopped|have stopped|been stopped)|been sanctioned|to keep warm|no (?:electric|gas|heating) no|(?:kids|children|baby) (?:are |is )?freezing|get food today|without a voucher|food voucher|we only (?:got|have)|(?:ate|eaten) since|because its warmer|heat (?:one|a|the) room with|candles (?:to|for) (?:heat|warm)|opening the post|opening my post|(?:told|tell|say to) (?:the kids|them|the children|my kids) i(?:ve|d)? (?:already )?(?:ate|eaten)|quid left|pounds left|left on the (?:electric|gas|meter)|(?:electric|gas) meter|on emergency credit|water(?:ing)? down the milk|choose between|how long can you go without (?:eating|food)|\\d+ (?:quid|pounds|pound|p) (?:left )?(?:until|till|to last)|cant pay (?:my |the |me )?(?:bills|bill|council tax|electric|gas)'),
+    // only bad food, or hardly any: "can i eat mouldy bread its all i can afford" (24 Dec 2026)
+    has(`(?:${TO_EAT}|food|tins?|stock cubes?) (?:[a-z0-9]+ ){0,8}(?:all (?:that )?(?:(?:i|we|my kids|the kids) (?:can|could) afford|(?:i|we|my kids|the kids) have (?:left |got left |in |got in )?(?:till|until|to last)|(?:i|we) have to eat)|(?:have |got |have got )nothing (?:else to eat|in(?= \\s*$))|(?:only (?:thing|food|bit) (?:i have |we have |left )*(?:in the (?:fridge|house|freezer|cupboards?))))`),
+    has(`(?:live|living|survive|surviving|last|manage) on (?:[a-z]+ ){0,3}(?:${TO_EAT}|stock cubes) (?:[a-z]+ ){0,5}(?:until|till) (?:payday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|i get paid)`),
     near('hungry|starving', 'no|nothing|days|school|every day|cant|mum|dad|money|kids|children|all the time|every night', 6)
   ], not: [PLAYED, FOR_FUN, has('(?:read|reading|move|moving|fit|replace|find|where is|where are) (?:my |the |our |a )?(?:smart |new |old )?(?:electric|gas) meters?|meter readings?|what can i (?:make|cook)|whats quick|quick to|cook for|before (?:swimming|the gym|a run|surgery|an operation|blood)|fast(?:ing)?|ramadan|no food waste|no food colouring|dog|cat|rabbit|hamster|expert')] },
   // nowhere to live
@@ -276,7 +324,7 @@ const SHORT = 160;
 function whose(kind, said) {
   const young = YOUNG.test(said) && !GROWN.test(said);
   if (kind === 'touch') return young ? 'child' : 'rape';
-  if (kind === 'online') return GROWN.test(said) ? 'talk' : 'child';
+  if (kind === 'online') return GROWN.test(said) && !/ (?:my|our) (?:(?:little|young|step) ?)?(?:son|daughter|kids|children|grandson|granddaughter) /.test(said) ? 'talk' : 'child';
   if (kind === 'hit') return young || !has(`${PARTNER}|he|she|hes|shes|him|her|my kids|the kids|domestic|abusive`).test(said) ? 'child' : 'home';
   if (kind === 'away' || kind === 'bullied' || kind === 'expecting') return GROWN.test(said) ? 'low' : 'child';
   if (kind === 'food' || kind === 'street') return young ? 'child' : kind;
@@ -289,7 +337,7 @@ const BESIDES_PET = has('kids|children|he|hes|him|uncle|stepdad|dad|brother|coac
 const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
-export const KINDS = ['child', 'home', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'low', 'talk'];
+export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'low', 'talk'];
 
 /**
  * Whether a reel whose moment is `kind` goes on no list, as the next to open Pixel Reel on the family's tablet would come across it (putAway in mine.js):
@@ -297,7 +345,7 @@ export const KINDS = ['child', 'home', 'rape', 'die', 'baby', 'food', 'street', 
  * a letter from the bank after a death has who to ring over it, and is an ordinary letter too, which whoever it came to comes back for.
  */
 export const goesAway = (kind, given = false) => Boolean(kind) && !['ordinary', 'everyday'].includes(kind) && !(given && !HURT.includes(kind));
-const HURT = ['child', 'home', 'rape', 'die', 'baby', 'held', 'low', 'unsure'];
+const HURT = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'held', 'low', 'unsure'];
 
 // How an office writes to somebody: how it greets them, how it ends, and the number it knows them by
 const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|parents?|carers?|customers?|tenant|resident|occupier|patient|colleagues?|member|client|applicant|juror)\b/i,
@@ -515,6 +563,7 @@ function heardIn(words, tidy = (said) => said) {
   if (words.length > MOST) return troubleBeside(words, tidy);
   const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), said = foodOut(whole);
   if (isTold(said.replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
+  if (caredFor(said)) return 'cared';
   const about = THINGS.test(said), pet = PET.test(said);
   let calm = false;   // whether all that is heard is food that was left out
   for (const { kind, must = [], says, not = [], pets = false } of RULES) {

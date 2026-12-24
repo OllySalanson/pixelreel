@@ -33,17 +33,18 @@ const OWN_END = `
       </form>
     </div>`;
 
-/** One line of the account page: what it is and what it says, and at its end the key to it. `id` names its words for the key; `more` is said of the line itself. */
-const line = ({ id, title, says = '', end = '', more = '', beside = '' }) => `
+/** One line of the account page: what it is and what it says, and at its end the key to it. `id` names its words for the key, and `told` what describes them; `more` is said of the line itself. */
+const line = ({ id, title, told = '', says = '', end = '', more = '', beside = '' }) => `
         <li${more}>
-          <div><h2${id ? ` id="${id}"` : ''}>${title}</h2>${says}</div>${end && `
+          <div><h2${id ? ` id="${id}"` : ''}${told ? ` aria-describedby="${told}"` : ''}>${title}</h2>${says}</div>${end && `
           <div class="you-ends">${end}</div>`}${beside}
         </li>`;
 const key = (id, words, about, more = '') => `<button class="btn btn-paper btn-small" type="button" id="${id}"${about ? ` aria-describedby="${about}"` : ''}${more}>${words}</button>`;
 
 /**
- * What Stop paying and Start paying again are described by: how what they pay stands, over them, which has the keyboard once either is pressed
- * (restsOn in site/js/onepress.js): a screen reader read "Start paying again", and never that they had stopped (24 Dec 2026).
+ * What Stop paying, Start paying again and the big words over them are described by: how what they pay stands. The big words have the keyboard once
+ * either is pressed (restsOn in site/js/onepress.js), and this is read out after them: a screen reader read "Start paying again", and never that they
+ * had stopped (24 Dec 2026).
  */
 const TOLD = 'you-plan';
 
@@ -59,7 +60,7 @@ export function youHtml(door, { reelie }) {
   return `<p class="account-says" id="you-lost" role="status"></p>
     <div id="you-cards">
       <ul class="you-list" role="list"${till ? ' id="till"' : ''}>${line({
-    more: ' class="you-top"', id: 'you-band-title', title: `${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}${till ? `<span id="you-late" hidden>${LATE_SAYS}</span>` : ''}`,
+    more: ' class="you-top"', id: 'you-band-title', told: till ? TOLD : '', title: `${till ? `<span id="you-stands" hidden>${LATE_SAYS}</span>` : ''}${free ? '<span data-left-says></span>' : '<span>As many new reels as you like</span>'}`,
     says: `<p id="you-when" data-left-more></p>${till ? '<p id="you-plan" hidden></p><p class="you-offer"><span class="whole" data-plan-more></span> <span class="whole">Stop any time, in one press.</span></p><p class="account-says" id="till-says" role="status"></p>' : ''}`,
     end: till ? `<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a>${key('till-keep', 'Start paying again', TOLD, ' hidden')}<a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>${key('till-stop', 'Stop paying', TOLD, ' hidden')}` : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`
@@ -86,17 +87,8 @@ export function youHtml(door, { reelie }) {
           <p class="account-says" id="mail-says" role="status"></p>
         </li>${line({
     more: ' id="you-in-line"', id: 'you-email', title: '', says: '<p>You signed in <span id="you-way"></span>.</p><p class="account-says" id="you-says" role="status"></p>',
-    end: `${key('you-out', 'Sign out')}${key('you-close', 'Close account')}`
+    end: `${key('you-out', 'Sign out')}<a class="plain-btn" id="you-delete" href="/account/delete">Delete account</a>`
   })}
-        <li id="you-closing" hidden>
-          <div class="you-card" role="group" aria-labelledby="you-closing-title">
-            <h2 id="you-closing-title" tabindex="-1">Close your account?</h2>
-            <p class="you-small" data-you-email></p>
-            <div class="you-goes" id="you-goes"></div>
-            <div class="account-buttons">${key('you-yes', 'Yes, close it')}<button class="btn btn-gold btn-small" type="button" id="you-keep">Keep it</button></div>
-            <p class="account-says" id="you-closing-says" role="status"></p>
-          </div>
-        </li>
       </ul>${whoHtml(till)}
     </div>${till?.own ? OWN_END : ''}`;
 }
@@ -113,66 +105,27 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 }
 
 /**
- * What a reel is called on the plans page: a film to somebody signed out, who has not met a reel and took it for Instagram's or a
- * fishing rod's (24 Dec 2026), told of the name as they sign in (startPlans, site/js/till.js), and a reel to whoever has an account.
- */
-const CALLED = '<span class="for-out">films</span><span class="for-in">reels</span>';
-
-/**
- * The wall on the plans page: `there` small pictures from the picture bank, `across` in a row, each in a place `wide` by `high` with
- * a `gap` between, all in one picture, site/art/plan-wall.png (scripts/plan-wall.mjs draws it).
- */
-export const PLAN_WALL = { there: 200, across: 20, wide: 24, high: 22, gap: 4 };
-
-/** `count` of the wall's pictures, `across` in a row, from its `from`th on: each row a strip cut out of the one picture. */
-function wallSvg(from, count, across) {
-  const { there, wide, high, gap } = PLAN_WALL, right = wide + gap, down = high + gap, all = [PLAN_WALL.across * right - gap, there / PLAN_WALL.across * down - gap];
-  const strips = Array.from({ length: Math.ceil(count / across) }, (_, row) => {
-    const at = (from + row * across) % there, long = Math.min(across, count - row * across) * right - gap;
-    return `<svg y="${row * down}" width="${long}" height="${high}" viewBox="${at % PLAN_WALL.across * right} ${Math.floor(at / PLAN_WALL.across) * down} ${long} ${high}"><image href="/site/art/plan-wall.png" width="${all[0]}" height="${all[1]}"/></svg>`;
-  });
-  const size = [across * right - gap, strips.length * down - gap];
-  return `<svg class="wall-${across}" viewBox="0 0 ${size.join(' ')}" width="${size[0]}" height="${size[1]}">${strips.join('')}</svg>`;
-}
-
-/** The wall: a picture for each new reel `plans` give, up to the smallest plan's, then up to the next one's, twenty across, and ten on a phone. Nothing where there are not enough. */
-function wallHtml(plans) {
-  const sizes = [...new Set(plans.map(({ reels }) => reels))].sort((a, b) => a - b);
-  if (sizes.at(-1) > PLAN_WALL.there) return '';
-  const upTo = (reels, i) => {
-    const before = sizes[i - 1] ?? 0, from = Math.ceil(before / PLAN_WALL.across) * PLAN_WALL.across;   // each begins a row of its own
-    return `${[PLAN_WALL.across, PLAN_WALL.across / 2].map((across) => wallSvg(from, reels - before, across)).join('')}<p>${reels} ${CALLED}</p>`;
-  };
-  return `
-      <div class="plans-wall" id="plans-wall" aria-hidden="true">${sizes.map(upTo).join('')}</div>`;
-}
-
-/**
  * The plans page's own part (`door`, Door.page): for somebody signed out, the free ones first, on their own, as the way in; then one list of what they have now and the plans on sale, each line its own key, how many reels that is
  * beside it, and the step before paying. Each plan is drawn at its first price (Till.page), with its price in every country it is sold in
  * (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right before the page is first drawn: in Ohio £1 became $2
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
-  const line = ({ reels, called = CALLED, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new ${called} a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
+  const line = ({ reels, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new reels a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
   const offer = ({ id, reels, price, prices, own }) => `
         <li class="plan" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
       <div>
       <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a></div>
-      <h2 class="plans-more for-out" id="plans-more">Want more?</h2>
+      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p>Stop any time.</p></div>
       <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
+        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
-      </div>
-      <div class="plans-side">${wallHtml(till.plans)}
-      <p class="plans-facts">Stop any time, in one press. Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
       </div>
     </div>
     <div class="till-pay" id="till-pay" hidden>

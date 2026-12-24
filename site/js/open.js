@@ -10,6 +10,8 @@ export const HOLIDAYS = {
   ireland: '2026-12-25 2026-12-26 2027-01-01 2027-02-01 2027-03-17 2027-03-29 2027-05-03 2027-06-07 2027-08-02 2027-10-25 2027-12-25 2027-12-26'.split(' ')
 };
 export const HOLIDAYS_AT = 'https://www.gov.uk/bank-holidays.json';
+/** Whether `date` is one of `whose` holidays: Christmas Day, Boxing Day and New Year's Day themselves too, as where they fall at a weekend the bank holiday is the Monday. */
+const isHoliday = (whose, date) => Boolean(HOLIDAYS[whose]) && (HOLIDAYS[whose].includes(date) || /-(?:12-2[56]|01-01)$/.test(date));
 
 const CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 /** What a clock on the wall in Britain or Ireland says at `ms`: '2026-12-24T12:30', which sorts as time does. */
@@ -35,7 +37,7 @@ export function nextOpen({ open, off = null, days = {}, shut = [] }, now = Date.
   const at = wall(now), today = at.slice(0, 10);
   for (let on = 0; on <= LOOK_DAYS; on++) {
     const date = dayOn(today, on);
-    if (HOLIDAYS[off]?.includes(date) && !days[date]) continue;
+    if (isHoliday(off, date) && !days[date]) continue;
     for (const [first, last, from, to] of days[date] ? [[1, 7, ...days[date]]] : open) {
       if (weekday(date) < first || weekday(date) > last) continue;
       let start = `${date}T${from}` > at ? `${date}T${from}` : at;
@@ -66,7 +68,7 @@ export function untilSays({ open, days = {}, shut = [] }, now = Date.now()) {
 export function mayBeShut({ open, perhaps = null, days = {}, shut = [] }, now = Date.now()) {
   if (!perhaps) return false;
   const next = nextOpen({ open, days, shut }, now);
-  return HOLIDAYS[perhaps].includes((next.at ?? wall(now)).slice(0, 10));
+  return isHoliday(perhaps, (next.at ?? wall(now)).slice(0, 10));
 }
 
 /** What to say after the number of a line that is shut: "Shut now. Opens 9am on Monday 4 January."; or '' for one that is open. */
