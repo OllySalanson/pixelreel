@@ -5,7 +5,7 @@
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
-import { callsNow, OFFICIAL_SAYS, officialName, ringHref, ringParts, UNCHECKED_SAYS } from './official.js';
+import { callsNow, helpLines, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
@@ -300,14 +300,16 @@ export function startWatching() {
     }
     const unchecked = helpBox.querySelector('.watch-unchecked');
     if (!help.unchecked) { unchecked?.classList.add('is-done'); return; }
-    const lines = [], first = callsNow(urgent) ? [] : help.says ? ringParts(help.says).map(({ ring, stop, text }) => (ring ? linkTo(ringHref(ring), ring) : stop ? Object.assign(document.createElement('span'), { className: 'sr-only', textContent: stop }) : text)) : help.page ? officialParts(help.page) : [];
-    for (const [name, words] of [['watch-ring', first], ['watch-unchecked', [UNCHECKED_SAYS]]]) {
-      if (!words.length) continue;
-      const line = document.createElement('p');
-      line.className = name;
-      line.append(...words);
-      lines.push(line);
-    }
+    const part = ({ text, ring, why, page }) => {
+      const words = Object.assign(document.createElement('span'), ring ? { className: 'ring-key' } : {});
+      words.append(...(ring ? [linkTo(ringHref(ring), ring), why ? ` ${why}` : ''] : page ? officialParts(page) : [text]));
+      return words;
+    };
+    const lines = helpLines(help, { calling: callsNow(urgent) }).map(({ name, parts }) => {
+      const line = Object.assign(document.createElement('p'), { className: name });
+      parts.forEach((one, i) => line.append(...(i ? [' '] : []), part(one)));
+      return line;
+    });
     const said = lines.map((line) => line.textContent);
     if (!helpBox.hidden && helpBox.textContent === said.join('')) return;   // as the page was drawn
     helpBox.replaceChildren(...lines);

@@ -1,6 +1,6 @@
 // What a reel's page says beside its player for a question about somebody's health, money, rights or safety: who to ring, that
 // nobody has checked the reel yet, and the official page. The service picks them from its own short list
-// (service/official.mjs) and says them as { says, page: { name, site, url }, unchecked }: `says` has each number in braces.
+// (service/official.mjs) and says them as { says, page: { name, site, url }, unchecked }: `says` has each number in braces (ringParts).
 // Plain functions only, so the service (service/site.mjs) and the page (watch.js) draw the same words.
 
 /** Said over the player until the reel's facts are known to stand. */
@@ -22,11 +22,23 @@ export const callsNow = (urgent) => urgent === 'sign' || urgent === 'harm';
 export const ringHref = (number) => `tel:${number.replace(/\D/g, '')}`;
 
 /**
- * A line with numbers in braces, in pieces: { ring } for each number, to make a key of; { stop } for a full stop right after one,
- * for a screen reader alone, as beside a key's frame it stood on its own; and { text } for the rest of its words.
+ * A line of official.mjs's, in its parts: what to do, `first`; the numbers, `rings`, each { ring, why }, `why` what it is for or ''; and
+ * `then`, what is said after them (when a line that is shut opens). Each number is a key with its reason beside it, never inside a
+ * sentence: on a phone "999 in danger, 101 if not" broke over three lines round its keys, for somebody who had lost a child.
  */
-export const ringParts = (says) => says.split(/\{([^}]+)\}/).flatMap((piece, i) => {
-  if (i % 2) return [{ ring: piece }];
-  const stop = i > 0 && piece.startsWith('.');
-  return [...(stop ? [{ stop: '.' }] : []), { text: stop ? piece.slice(1) : piece }];
-}).filter((piece) => piece.ring || piece.stop || piece.text);
+export function ringParts(says) {
+  const [, first, keys, then] = /^([^{]*)((?:\{[^}]+\}\s*)*)(.*)$/s.exec(says);
+  return { first: first.trim(), rings: [...keys.matchAll(/\{([^}|]+)(?:\|([^}]*))?\}/g)].map(([, ring, why = '']) => ({ ring, why })), then: then.trim() };
+}
+
+/**
+ * What the page says over the player of a reel nobody has checked (`help`, helpOf in official.mjs), as lines, each { name, parts }: the
+ * class it has, and its parts in order, each { text } or { ring, why } or { page }. `calling` is whether the red line over it says to call
+ * 999 now (callsNow), where nothing milder is said.
+ */
+export function helpLines(help, { calling = false } = {}) {
+  if (!help?.unchecked) return [];
+  const { first, rings, then } = help.says ? ringParts(help.says) : { first: '', rings: [], then: '' };
+  const who = [...(first ? [{ text: first }] : []), ...rings, ...(then ? [{ text: then }] : [])];
+  return [...(calling ? [] : who.length ? [{ name: 'watch-ring', parts: who }] : help.page ? [{ name: 'watch-ring', parts: [{ page: help.page }] }] : []), { name: 'watch-unchecked', parts: [{ text: UNCHECKED_SAYS }] }];
+}

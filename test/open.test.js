@@ -40,12 +40,12 @@ describe('when a helpline is open', () => {
 
 describe('who to ring', () => {
   it('says when a line that is shut opens, or who to ring instead', () => {
-    assert.equal(says('a letter says they will send bailiffs'), 'Ring National Debtline, free: {0808 808 4000}.');
-    assert.equal(says('a letter says they will send bailiffs', 'GB', '2026-12-25T03:00:00Z'), 'Ring National Debtline, free: {0808 808 4000}. Shut now. Opens 9am on Monday 4 January.');
+    assert.equal(says('a letter says they will send bailiffs'), 'Ask National Debtline, free. {0808 808 4000}');
+    assert.equal(says('a letter says they will send bailiffs', 'GB', '2026-12-25T03:00:00Z'), 'Ask National Debtline, free. {0808 808 4000} Shut now. Opens 9am on Monday 4 January.');
     const forced = 'my parents are forcing me to marry someone';
-    assert.match(says(forced), /\{020 7008 0151\}/);
-    assert.match(says(forced, 'GB', '2026-12-25T03:00:00Z'), /\{020 7008 5000\}/, 'the Forced Marriage Unit has another number out of hours');
-    assert.equal(says('I have chest pain', 'GB', '2026-12-25T03:00:00Z'), 'Happening now? Ring {999}.');
+    assert.match(says(forced), /\{020 7008 0151\|/);
+    assert.match(says(forced, 'GB', '2026-12-25T03:00:00Z'), /\{020 7008 5000\|/, 'the Forced Marriage Unit has another number out of hours');
+    assert.equal(says('I have chest pain', 'GB', '2026-12-25T03:00:00Z'), 'Happening now? {999}');
   });
 
   it('is the line for the nation somebody is in, never one that cannot help them', () => {
@@ -53,7 +53,7 @@ describe('who to ring', () => {
       ['my husband hits me', 'GB-SCT', '0800 027 1234'], ['my husband hits me', 'GB-WLS', '0808 80 10 800'], ['my husband hits me', 'GB-NIR', '0808 802 1414'], ['my husband hits me', 'GB', '0808 2000 247'],
       ['I can smell gas', 'GB-NIR', '0800 002 001'], ['I can smell gas', 'IE', '1800 20 50 50'], ['I can smell gas', 'GB', '0800 111 999'],
       ['I am in debt', 'GB-NIR', '0800 915 4604'], ['I got a court summons', 'GB-NIR', '0800 915 4604'], ['I want a refund', 'GB-SCT', '0808 164 6000']
-    ]) assert.match(says(words, place) ?? '', new RegExp(`\\{${number}\\}`), `${words}, ${place}`);
+    ]) assert.match(says(words, place) ?? '', new RegExp(`\\{${number}[|}]`), `${words}, ${place}`);
     assert.equal(says('I want a refund', 'GB-NIR'), null);
   });
 
@@ -65,7 +65,7 @@ describe('who to ring', () => {
   it('is the police for somebody missing, and nobody has to wait', () => {
     for (const words of ['I have lost my little boy in the shopping centre', 'I cant find my daughter she is 6', 'my son hasn\'t come home from school', 'my teenager has gone missing', 'lost child at the beach what to do', 'my mum with dementia has wandered off', 'haven\'t seen my brother for two days', 'my 4 year old has disappeared', 'my dad went out and he has not come back', 'he has run away from home']) {
       assert.equal(helpFor(words), 'missing', words);
-      assert.equal(says(words), 'Ring the police now: {999} in danger, {101} if not. You do not have to wait.');
+      assert.equal(says(words), 'Ring the police now. Don’t wait. {999|in danger} {101|if not}');
     }
     assert.match(says('my son has gone missing', 'IE'), /\{112\}/);
     for (const words of ['I lost my dad in March', 'my daughter lost a tooth', 'I lost my son last year', 'my cat has gone missing', 'what happened to the lost boys in Peter Pan', 'the missing person in the film', 'my son lost his school book', 'my child is missing school work', 'why did Agatha Christie disappear', 'lost property on trains', 'my daughter has got lost in her homework', 'missing you'])

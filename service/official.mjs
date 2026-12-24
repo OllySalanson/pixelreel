@@ -32,42 +32,42 @@ const irish = { name: 'Your rights in Ireland', site: 'Citizens Information', ur
 
 const WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 /**
- * Who to ring about it, as said on the page, each number in braces. `seen` is the helpline's own page, where that is read (GOV.UK's
+ * Who to ring about it, as said on the page: what to do, then each number in braces, with why it is the one to ring after a bar. `seen` is the helpline's own page, where that is read (GOV.UK's
  * page on abuse gave Wales's number with a digit wrong on 24 Dec 2026). A line that is not always open has its week, whose holidays it
  * keeps and when else it is shut (open.mjs), and `hours`, the words its page says that in, which `npm run official` looks for; `after`
  * is who to ring while it is shut. One whose page does not say when it is open says nothing of it here.
  */
 export const LINES = {
-  acas: { says: 'Ask Acas about work: {0300 123 1100}.', seen: 'https://www.gov.uk/pay-and-work-rights', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm' },
-  shelter: { says: 'Ask Shelter, free: {0808 800 4444}.', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
-  england: { says: 'Ask Citizens Advice, free: {0800 144 8848}.', seen: 'https://www.citizensadvice.org.uk/about-us/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: '9am to 5pm, Monday to Friday' },
-  wales: { says: 'Ask Citizens Advice, free: {0800 702 2020}.', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], off: EW, hours: '8am to 7pm, Monday to Friday and 9am to 1pm on Saturdays' },
-  scotland: { says: 'Ask Citizens Advice, free: {0800 028 1456}.', seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
-  northernIreland: { says: 'Ask Advice NI, free: {0800 915 4604}.', seen: 'https://www.adviceni.net/' },
-  ireland: { says: 'Ask Citizens Information: {0818 07 4000}.', seen: 'https://www.citizensinformation.ie/en/', open: WEEKDAYS('09:00', '20:00'), off: 'ireland', hours: 'Monday to Friday, 9am to 8pm' },
-  consumer: { says: 'Ask Citizens Advice, free: {0808 223 1133}.', seen: 'https://www.citizensadvice.org.uk/consumer/get-more-help/if-you-need-more-help-about-a-consumer-issue/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm' },
-  consumerScotland: { says: 'Ask Advice Direct Scotland, free: {0808 164 6000}.', seen: 'https://www.consumeradvice.scot/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: 'scotland', hours: 'Monday - Friday: 9am - 5pm',
+  acas: { says: 'Ask Acas about work. {0300 123 1100}', seen: 'https://www.gov.uk/pay-and-work-rights', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm' },
+  shelter: { says: 'Ask Shelter, free. {0808 800 4444}', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
+  england: { says: 'Ask Citizens Advice, free. {0800 144 8848}', seen: 'https://www.citizensadvice.org.uk/about-us/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: '9am to 5pm, Monday to Friday' },
+  wales: { says: 'Ask Citizens Advice, free. {0800 702 2020}', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], off: EW, hours: '8am to 7pm, Monday to Friday and 9am to 1pm on Saturdays' },
+  scotland: { says: 'Ask Citizens Advice, free. {0800 028 1456}', seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
+  northernIreland: { says: 'Ask Advice NI, free. {0800 915 4604}', seen: 'https://www.adviceni.net/' },
+  ireland: { says: 'Ask Citizens Information. {0818 07 4000}', seen: 'https://www.citizensinformation.ie/en/', open: WEEKDAYS('09:00', '20:00'), off: 'ireland', hours: 'Monday to Friday, 9am to 8pm' },
+  consumer: { says: 'Ask Citizens Advice, free. {0808 223 1133}', seen: 'https://www.citizensadvice.org.uk/consumer/get-more-help/if-you-need-more-help-about-a-consumer-issue/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm' },
+  consumerScotland: { says: 'Ask Advice Direct Scotland, free. {0808 164 6000}', seen: 'https://www.consumeradvice.scot/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: 'scotland', hours: 'Monday - Friday: 9am - 5pm',
     shut: [['2026-12-24T12:00', '2026-12-25T00:00'], ['2026-12-31T12:00', '2027-01-01T00:00']] },
-  debt: { says: 'Ring National Debtline, free: {0808 808 4000}.', seen: 'https://nationaldebtline.org/', open: [[1, 5, '09:00', '20:00'], [6, 6, '09:30', '13:00']], off: EW, hours: 'Monday to Friday: 9am-8pm Saturday: 9:30am-1pm',
+  debt: { says: 'Ask National Debtline, free. {0808 808 4000}', seen: 'https://nationaldebtline.org/', open: [[1, 5, '09:00', '20:00'], [6, 6, '09:30', '13:00']], off: EW, hours: 'Monday to Friday: 9am-8pm Saturday: 9:30am-1pm',
     shut: [['2026-12-24T12:30', '2027-01-04T09:00']] },
-  bank: { says: 'Paid, or gave card details? Ring your bank: {159}.', seen: 'https://stopscamsuk.org.uk/our-programmes/159-phone-number/' },
-  savings: { says: 'Ask the FSCS, free: {0800 678 1100}.', seen: 'https://www.fscs.org.uk/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday \u2013 Friday, 9am to 5pm', shut: [['2026-12-24T12:30', '2026-12-25T00:00']] },
-  pension: { says: 'Ask the Pension Service, free: {0800 731 0469}.', seen: 'https://www.gov.uk/contact-pension-service', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
+  bank: { says: 'Paid, or gave card details? {159|for your bank}', seen: 'https://stopscamsuk.org.uk/our-programmes/159-phone-number/' },
+  savings: { says: 'Ask the FSCS, free. {0800 678 1100}', seen: 'https://www.fscs.org.uk/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday \u2013 Friday, 9am to 5pm', shut: [['2026-12-24T12:30', '2026-12-25T00:00']] },
+  pension: { says: 'Ask the Pension Service, free. {0800 731 0469}', seen: 'https://www.gov.uk/contact-pension-service', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
     shut: [['2026-12-24T17:00', '2026-12-25T00:00'], ['2026-12-31T17:00', '2027-01-01T00:00']] },
-  gas: { says: 'Go outside. Then ring, free: {0800 111 999}.', seen: 'https://www.hse.gov.uk/gas/domestic/faqs.htm' },
-  gasNorthernIreland: { says: 'Go outside. Then ring, free: {0800 002 001}.', seen: 'https://www.nidirect.gov.uk/articles/energy-power-supply-and-utilities' },
-  gasIreland: { says: 'Go outside. Then ring, free: {1800 20 50 50}.', seen: 'https://www.gasnetworks.ie/gas-safety/do-you-smell-gas' },
-  missing: { says: 'Ring the police now: {999} in danger, {101} if not. You do not have to wait.', seen: 'https://www.gov.uk/contact-police' },
-  samaritans: { says: 'Talk to somebody now, free: {116 123}. In danger, {999}.', seen: 'https://www.samaritans.org/how-we-can-help/contact-samaritan/' },
-  samaritansIreland: { says: 'Talk to somebody now, free: {116 123}. In danger, {112}.', seen: 'https://www.samaritans.org/samaritans-ireland/' },
+  gas: { says: 'Go outside. Then ring, free. {0800 111 999}', seen: 'https://www.hse.gov.uk/gas/domestic/faqs.htm' },
+  gasNorthernIreland: { says: 'Go outside. Then ring, free. {0800 002 001}', seen: 'https://www.nidirect.gov.uk/articles/energy-power-supply-and-utilities' },
+  gasIreland: { says: 'Go outside. Then ring, free. {1800 20 50 50}', seen: 'https://www.gasnetworks.ie/gas-safety/do-you-smell-gas' },
+  missing: { says: 'Ring the police now. Don’t wait. {999|in danger} {101|if not}', seen: 'https://www.gov.uk/contact-police' },
+  samaritans: { says: 'Talk to somebody now, free. {116 123|day or night} {999|in danger}', seen: 'https://www.samaritans.org/how-we-can-help/contact-samaritan/' },
+  samaritansIreland: { says: 'Talk to somebody now, free. {116 123|day or night} {112|in danger}', seen: 'https://www.samaritans.org/samaritans-ireland/' },
   maternity: { says: 'Ring your midwife or maternity unit now.', seen: 'https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/' },
-  lifeline: { says: 'Talk to somebody now, free: call {988}. In danger, {911}.', seen: 'https://988lifeline.org/' },
-  abuse: { says: 'In danger, ring {999}. To talk, free: {0808 2000 247}.', seen: 'https://www.nationaldahelpline.org.uk/' },
-  abuseScotland: { says: 'In danger, ring {999}. To talk, free: {0800 027 1234}.', seen: 'https://www.sdafmh.org.uk/en/' },
-  abuseWales: { says: 'In danger, ring {999}. To talk, free: {0808 80 10 800}.', seen: 'https://www.gov.wales/live-fear-free/contact-live-fear-free' },
-  abuseNorthernIreland: { says: 'In danger, ring {999}. To talk, free: {0808 802 1414}.', seen: 'https://dsahelpline.org/' },
-  forced: { says: 'In danger, ring {999}. For advice, ring {020 7008 0151}.', seen: 'https://www.gov.uk/stop-forced-marriage', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm', after: 'In danger, ring {999}. For advice, ring {020 7008 5000}.' },
-  poisonUs: { says: 'Call Poison Control now: {1-800-222-1222}. In danger, {911}.', seen: 'https://www.poison.org/' }
+  lifeline: { says: 'Talk to somebody now, free. {988|day or night} {911|in danger}', seen: 'https://988lifeline.org/' },
+  abuse: { says: 'You can ring, free. {999|in danger} {0808 2000 247|to talk}', seen: 'https://www.nationaldahelpline.org.uk/' },
+  abuseScotland: { says: 'You can ring, free. {999|in danger} {0800 027 1234|to talk}', seen: 'https://www.sdafmh.org.uk/en/' },
+  abuseWales: { says: 'You can ring, free. {999|in danger} {0808 80 10 800|to talk}', seen: 'https://www.gov.wales/live-fear-free/contact-live-fear-free' },
+  abuseNorthernIreland: { says: 'You can ring, free. {999|in danger} {0808 802 1414|to talk}', seen: 'https://dsahelpline.org/' },
+  forced: { says: 'You can ring for help. {999|in danger} {020 7008 0151|to talk}', seen: 'https://www.gov.uk/stop-forced-marriage', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm', after: 'You can ring for help. {999|in danger} {020 7008 5000|to talk}' },
+  poisonUs: { says: 'Call Poison Control now. {1-800-222-1222|for advice} {911|in danger}', seen: 'https://www.poison.org/' }
 };
 /** Citizens Advice's line for the nation somebody chose, or Advice NI's, as it has none there; England's where all that is known is the United Kingdom. BENEFITS are the United Kingdom's alone. */
 const BENEFITS = { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', 'GB-NIR': 'northernIreland', GB: 'england' }, CITIZENS = { ...BENEFITS, IE: 'ireland' };
@@ -259,7 +259,7 @@ export function helpWritten(asked, { title = '', topic = null, scenes = [] } = {
   return about || now ? { about: about ?? 'health', ...(now ? { now } : {}) } : asked;
 }
 
-/** What it says over the player at `at`: who to ring, by place, each number in braces, and when a line that is shut opens. Null where there is nobody to name. */
+/** What it says over the player at `at`: who to ring, by place, as LINES has it, and when a line that is shut opens. Null where there is nobody to name. */
 function saysFor(entry, now, place, at) {
   const line = LINES[ofPlace(entry?.line, place)];
   if (line && (entry.now || !now)) {
@@ -267,20 +267,19 @@ function saysFor(entry, now, place, at) {
     return shut ? line.after ?? `${line.says} ${shut}` : line.says;
   }
   if (!now && !entry?.now && (!entry?.care || entry.ring === 'page')) return null;
-  const country = place ? countryOf(place) : null, number = EMERGENCY[country], ring = ['US', 'CA'].includes(country) ? 'call' : 'ring';
-  if (now) return `Happening now? ${ring === 'call' ? 'Call' : 'Ring'} ${number ? `{${number}}` : 'your emergency number'}.`;
+  const country = place ? countryOf(place) : null, number = EMERGENCY[country], call = ['US', 'CA'].includes(country) ? 'Call' : 'Ring';
+  if (now) return number ? `Happening now? {${number}}` : `Happening now? ${call} your emergency number.`;
+  const danger = number ? `{${number}|in danger}` : `In danger, ${call.toLowerCase()} your emergency number.`;
+  if (entry.now) return number ? `Get help. ${danger}` : danger;   // a sign to ring for, by the name of it alone
   // 111 is the NHS's in England, Scotland and Wales; Northern Ireland has none
-  const has111 = country === 'GB' && place !== 'GB-NIR', danger = `In danger, ${ring} ${number ? `{${number}}` : 'your emergency number'}.`;
-  if (entry.now) return danger;   // a sign to ring for, by the name of it alone
-  const pharmacist = entry.ring === 'pharmacist';
-  if (!has111) return pharmacist ? `Ask a pharmacist. ${danger}` : danger;
-  return `${pharmacist ? 'Ask a pharmacist, ring' : 'Ring'} {111} or, in danger, {${number}}.`;
+  const has111 = country === 'GB' && place !== 'GB-NIR', first = entry.ring === 'pharmacist' ? 'Ask a pharmacist.' : has111 ? 'Ask the NHS.' : 'Ask a doctor.';
+  return `${first} ${has111 ? '{111|for advice} ' : ''}${danger}`;
 }
 
 /**
  * What the page of a reel says beside its player, from its `status` and, while it is written, its `draft` ({ title, scenes }):
- * { says, page, unchecked }, or null for an ordinary reel, whose page says nothing. `says` is who to ring, with each number in
- * braces, or null; `page` the official one, { name, site, url }, or null; `unchecked` true until its facts are known to stand.
+ * { says, page, unchecked }, or null for an ordinary reel, whose page says nothing. `says` is who to ring, as LINES has it,
+ * or null; `page` the official one, { name, site, url }, or null; `unchecked` true until its facts are known to stand.
  * A reel is one of these where its question was (`help` in its status), or where its writer filed it under somebody's health,
  * money or rights (CAREFUL). One made from something given rather than asked (a letter, a page) names nobody to ring: that has
  * its own number on it. One of the things to try, looked over before it is kept, and a copy of a kept reel, whose facts were
@@ -307,7 +306,7 @@ export function helpOf(status, draft = null, at = Date.now()) {
 export function everyAddress() {
   const all = new Map();
   const add = (url, numbers = []) => all.set(url, [...new Set([...(all.get(url) ?? []), ...numbers])]);
-  const ringsOf = ({ says, after = '' }) => [...`${says} ${after}`.matchAll(/\{([^}]+)\}/g)].map(([, number]) => number).filter((number) => !Object.values(EMERGENCY).includes(number));
+  const ringsOf = ({ says, after = '' }) => [...`${says} ${after}`.matchAll(/\{([^}|]+)/g)].map(([, number]) => number).filter((number) => !Object.values(EMERGENCY).includes(number));
   for (const [number, url] of Object.entries(EMERGENCY_SEEN)) add(url, [number]);
   for (const line of Object.values(LINES)) add(line.seen, ringsOf(line));
   for (const by of [...LIST.map((one) => one.page), ...Object.values(GENERAL)]) for (const page of Object.values(by ?? {})) if (page) add(page.url);

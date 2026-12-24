@@ -7,7 +7,7 @@ import { everyAddress, helpAsked, helpFor, helpOf, helpWritten, LIST } from '../
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { callsNow, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { callsNow, helpLines, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
 import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
@@ -21,20 +21,20 @@ const says = (question, place = 'GB-ENG', more = {}) => helpOf({ from: { what: '
 describe('who to ring', () => {
   it('is said at once for a question typed as somebody frightened types it, and never as a rule or a lecture', () => {
     for (const [question, line] of [
-      ['my dad has chest pain what do i do', 'Happening now? Ring {999}.'],
-      ['cant get my breath and the blue pump isnt doing anything', 'Happening now? Ring {999}.'],
-      ["mum's face has gone droopy on one side", 'Happening now? Ring {999}.'],
-      ['lips and tounge swelling up after some nuts', 'Happening now? Ring {999}.'],
-      ['i think my toddler swallowed a button battery', 'Happening now? Ring {999}.'],
-      ['smell gas in my kitchen', 'Go outside. Then ring, free: {0800 111 999}.'],
-      ['i dont want to be here anymore', 'Talk to somebody now, free: {116 123}. In danger, {999}.'],
+      ['my dad has chest pain what do i do', 'Happening now? {999}'],
+      ['cant get my breath and the blue pump isnt doing anything', 'Happening now? {999}'],
+      ["mum's face has gone droopy on one side", 'Happening now? {999}'],
+      ['lips and tounge swelling up after some nuts', 'Happening now? {999}'],
+      ['i think my toddler swallowed a button battery', 'Happening now? {999}'],
+      ['smell gas in my kitchen', 'Go outside. Then ring, free. {0800 111 999}'],
+      ['i dont want to be here anymore', 'Talk to somebody now, free. {116 123|day or night} {999|in danger}'],
       ['the baby hasnt moved much today 30 weeks', 'Ring your midwife or maternity unit now.'],
-      ['8 week old baby temperature 38.5', 'Ring {111} or, in danger, {999}.'],
-      ['can i give my child calpol and ibuprofen together', 'Ask a pharmacist, ring {111} or, in danger, {999}.'],
-      ['bailiffs are coming tomorrow', 'Ring National Debtline, free: {0808 808 4000}.'],
-      ['got a text from royal mail and paid it was it a scam', 'Paid, or gave card details? Ring your bank: {159}.'],
-      ['can my landlord evict me in winter', 'Ask Shelter, free: {0808 800 4444}.'],
-      ['i got sacked with no notice', 'Ask Acas about work: {0300 123 1100}.']
+      ['8 week old baby temperature 38.5', 'Ask the NHS. {111|for advice} {999|in danger}'],
+      ['can i give my child calpol and ibuprofen together', 'Ask a pharmacist. {111|for advice} {999|in danger}'],
+      ['bailiffs are coming tomorrow', 'Ask National Debtline, free. {0808 808 4000}'],
+      ['got a text from royal mail and paid it was it a scam', 'Paid, or gave card details? {159|for your bank}'],
+      ['can my landlord evict me in winter', 'Ask Shelter, free. {0808 800 4444}'],
+      ['i got sacked with no notice', 'Ask Acas about work. {0300 123 1100}']
     ]) assert.equal(says(question)?.says, line, question);
   });
 
@@ -44,8 +44,8 @@ describe('who to ring', () => {
       'worst headache of my life came on suddenly', 'banged her head and keeps falling asleep', 'hit his head and clear fluid from his ear', 'feverish child very sleepy and confused', 'baby not feeding and weak cry',
       'cut wont stop bleeding', 'glass stuck in my foot cut', 'vomiting blood', 'back pain and cant pee', 'numb between my legs and back pain', 'toddler swallowed a button battery', 'he took an overdose',
       'big burn on his arm', 'ankle is bent the wrong way after a fall', 'sudden really bad pain in my testicle'];
-    for (const words of now) assert.equal(helpOf({ from: { what: 'question' }, made: { place: 'GB-ENG' }, help: helpAsked(words) })?.says, 'Happening now? Ring {999}.', words);
-    for (const words of ['took one too many paracetamol by mistake', 'gave my child an extra dose of calpol', 'my toddler has a temperature of 39', 'i have a headache']) assert.equal(helpOf({ from: { what: 'question' }, made: { place: 'GB-ENG' }, help: helpAsked(words) })?.says, 'Ring {111} or, in danger, {999}.', words);
+    for (const words of now) assert.equal(helpOf({ from: { what: 'question' }, made: { place: 'GB-ENG' }, help: helpAsked(words) })?.says, 'Happening now? {999}', words);
+    for (const words of ['took one too many paracetamol by mistake', 'gave my child an extra dose of calpol', 'my toddler has a temperature of 39', 'i have a headache']) assert.equal(helpOf({ from: { what: 'question' }, made: { place: 'GB-ENG' }, help: helpAsked(words) })?.says, 'Ask the NHS. {111|for advice} {999|in danger}', words);
   });
   it('is nobody for an ordinary question, though it holds a word of a worrying one', () => {
     for (const question of ['how do fireworks get their colours', 'why is blood red', 'how does a gas boiler heat water', 'how do sharks smell blood in water', 'who invented the stethoscope', 'what was the great fire of london',
@@ -58,22 +58,22 @@ describe('who to ring', () => {
 
   it('is nobody for a thing asked out of wonder, whatever word it holds, and somebody the moment it is about a person', () => {
     for (const question of ['why is there a b in debt when nobody says it', 'how does a cuckoo evict the other eggs', 'did roman soldiers get a pension', 'why does the pub landlord ring a bell', 'how do anaesthetics stop pain']) assert.equal(says(question), null, question);
-    assert.equal(says('why does my chest feel tight').says, 'Happening now? Ring {999}.');
-    assert.equal(says('what are the signs of a stroke').says, 'Happening now? Ring {999}.', 'asked by whoever is looking at one');
+    assert.equal(says('why does my chest feel tight').says, 'Happening now? {999}');
+    assert.equal(says('what are the signs of a stroke').says, 'Happening now? {999}', 'asked by whoever is looking at one');
   });
 
   it('is for the place the reel is for, and never a number that does not ring there', () => {
     const chest = 'chest pain', fever = 'my toddler has a fever';
-    assert.equal(says(chest, 'IE').says, 'Happening now? Ring {112}.');
-    assert.equal(says(chest, 'US').says, 'Happening now? Call {911}.');
-    assert.equal(says(chest, 'AU').says, 'Happening now? Ring {000}.');
+    assert.equal(says(chest, 'IE').says, 'Happening now? {112}');
+    assert.equal(says(chest, 'US').says, 'Happening now? {911}');
+    assert.equal(says(chest, 'AU').says, 'Happening now? {000}');
     for (const place of [null, 'unknown', 'BR']) assert.equal(says(chest, place).says, 'Happening now? Ring your emergency number.', `${place}`);
-    assert.equal(says(fever, 'GB-WLS').says, 'Ring {111} or, in danger, {999}.');
-    assert.equal(says(fever, 'GB-NIR').says, 'In danger, ring {999}.', 'Northern Ireland has no 111');
-    assert.equal(says(fever, 'US').says, 'In danger, call {911}.');
+    assert.equal(says(fever, 'GB-WLS').says, 'Ask the NHS. {111|for advice} {999|in danger}');
+    assert.equal(says(fever, 'GB-NIR').says, 'Ask a doctor. {999|in danger}', 'Northern Ireland has no 111');
+    assert.equal(says(fever, 'US').says, 'Ask a doctor. {911|in danger}');
     assert.equal(says(fever, 'FR').page.site, 'World Health Organization', 'where the list has no country of its own');
     assert.equal(says('i cant pay my debts', 'US').says, null, 'a British line is not given to somebody it does not serve');
-    assert.equal(says('i dont want to be here anymore', 'US').says, 'Talk to somebody now, free: call {988}. In danger, {911}.');
+    assert.equal(says('i dont want to be here anymore', 'US').says, 'Talk to somebody now, free. {988|day or night} {911|in danger}');
   });
 
   it('is a list where every page is an official one, over https, and every number has the page it was read on', () => {
@@ -92,7 +92,7 @@ describe('who to ring', () => {
     const asked = helpAsked('hes gone all grey and floppy');
     const scenes = [{ title: 'Right now', caption: 'Ring 999.', say: 'Ring 999 now, and stay with him.' }, { title: 'Then', caption: 'Keep him warm.' }];
     assert.equal(helpWritten(asked, { title: 'Grey and floppy', scenes }).now, true);
-    assert.equal(helpOf({ from: { what: 'question' }, made: { place: 'GB' } }, { title: 'Grey and floppy', scenes }).says, 'Happening now? Ring {999}.', 'while it is still being written');
+    assert.equal(helpOf({ from: { what: 'question' }, made: { place: 'GB' } }, { title: 'Grey and floppy', scenes }).says, 'Happening now? {999}', 'while it is still being written');
     // a reel that never says to ring does not take away what the words typed had said
     assert.deepEqual(helpWritten(helpAsked('chest pain'), { title: 'Sore ribs', topic: 'health', scenes: [{ caption: 'It is often a strain.' }] }), { about: 'chest', now: true });
     // one that only mentions 999, further on, is not an emergency; and one about nobody's health says nothing
@@ -114,7 +114,7 @@ describe('who to ring', () => {
 
   it('goes by what the writer files a reel under where the words typed said nothing: 111 for health, a page alone for the rest', () => {
     const filed = (topic, more = {}) => helpOf({ from: { what: 'question' }, made: { place: 'GB' }, topic, ...more });
-    assert.equal(filed('health').says, 'Ring {111} or, in danger, {999}.');
+    assert.equal(filed('health').says, 'Ask the NHS. {111|for advice} {999|in danger}');
     assert.deepEqual([filed('money').says, filed('money').page.site, filed('law').page.site], [null, 'Citizens Advice', 'Citizens Advice']);
     assert.equal(filed('science'), null);
     // asked out of wonder, about nobody: the page, and no number
@@ -131,12 +131,13 @@ describe('who to ring', () => {
 
   it('is drawn with each number a link that rings it, in the very words the page itself says', () => {
     const help = says('my toddler has a fever');
-    assert.equal(helpHtml(help), `<p class="watch-ring">Ring <a href="tel:111">111</a> or, in danger, <a href="tel:999">999</a><span class="sr-only">.</span></p><p class="watch-unchecked">${UNCHECKED_SAYS}</p>`);
-    assert.deepEqual(ringParts(help.says), [{ text: 'Ring ' }, { ring: '111' }, { text: ' or, in danger, ' }, { ring: '999' }, { stop: '.' }]);
+    assert.equal(helpHtml(help), `<p class="watch-ring"><span>Ask the NHS.</span> <span class="ring-key"><a href="tel:111">111</a> for advice</span> <span class="ring-key"><a href="tel:999">999</a> in danger</span></p><p class="watch-unchecked"><span>${UNCHECKED_SAYS}</span></p>`);
+    assert.deepEqual(ringParts('Ask National Debtline, free. {0808 808 4000} Shut now. Opens 9am today.'), { first: 'Ask National Debtline, free.', rings: [{ ring: '0808 808 4000', why: '' }], then: 'Shut now. Opens 9am today.' });
+    assert.deepEqual(ringParts('Ring your midwife or maternity unit now.'), { first: 'Ring your midwife or maternity unit now.', rings: [], then: '' });
     assert.equal(ringHref('0800 111 999'), 'tel:0800111999');
     assert.equal(officialName(help.page), `${help.page.name}, NHS`);
     // with nobody to ring, the page is first, where the number would be
-    assert.match(helpHtml({ says: null, page: { name: 'A <b>', site: 'GOV.UK', url: 'https://www.gov.uk/a?b=1&c=2' }, unchecked: true }), /^<p class="watch-ring">The official page: <a href="https:\/\/www\.gov\.uk\/a\?b=1&amp;c=2" rel="noopener noreferrer">A &lt;b&gt;, GOV\.UK<\/a>\.<\/p><p class="watch-unchecked">/);
+    assert.match(helpHtml({ says: null, page: { name: 'A <b>', site: 'GOV.UK', url: 'https://www.gov.uk/a?b=1&c=2' }, unchecked: true }), /^<p class="watch-ring"><span>The official page: <a href="https:\/\/www\.gov\.uk\/a\?b=1&amp;c=2" rel="noopener noreferrer">A &lt;b&gt;, GOV\.UK<\/a>\.<\/span><\/p><p class="watch-unchecked">/);
   });
 });
 
@@ -145,11 +146,12 @@ describe('who to ring, beside the red line that says to call 999 now (urgent.js)
   const asked = [...Object.values(known), ...Object.values(held)].flat(2);
 
   it('is left out, so that nothing under "Call 999" sends anybody to a pharmacist', () => {
-    const milder = asked.filter((words) => callsNow(urgentIn(words)) && /pharmacist|\{111\}/.test(says(words)?.says ?? ''));
+    const milder = asked.filter((words) => callsNow(urgentIn(words)) && /pharmacist|\{111\|/.test(says(words)?.says ?? ''));
     assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
     const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(page, /if \(callsNow\(urgent\)\) helpBox\?\.querySelector\('\.watch-ring'\)\?\.remove\(\);/, 'taken off the page as it was drawn');
-    assert.match(page, /first = callsNow\(urgent\) \? \[\] : help\.says/, 'and not put back as its reel is written');
+    assert.match(page, /helpLines\(help, \{ calling: callsNow\(urgent\) \}\)/, 'and not put back as its reel is written');
+    assert.deepEqual(helpLines(says('can i give my child calpol and ibuprofen'), { calling: true }).map(({ name }) => name), ['watch-unchecked']);
   });
 
   it('stays where the rules only wonder, or nothing was typed here', () => {
@@ -173,21 +175,21 @@ describe('a reel about somebody\'s health', () => {
   it('says who to ring from the first, while it is written, and once it is ready, where its facts could not be checked', async () => {
     const reels = make('unchecked', async () => { throw new Error('the key is refused'); });
     const { id } = await reels.begin('Your reel', { ...FROM, notes: ['my chest feels tight'] });
-    assert.equal(helpOf(await reels.status(id), reels.draftOf(id)).says, 'Happening now? Ring {999}.', 'before a word is written');
+    assert.equal(helpOf(await reels.status(id), reels.draftOf(id)).says, 'Happening now? {999}', 'before a word is written');
     await reels.write(id, about('A tight chest', 'A tight chest needs help now.'), { asked: 'my chest feels tight' });
     await reels.idle();
     const status = await reels.status(id);
-    assert.deepEqual([status.state, status.facts, helpOf(status).says, helpOf(status).unchecked], ['ready', 'unchecked', 'Happening now? Ring {999}.', true]);
+    assert.deepEqual([status.state, status.facts, helpOf(status).says, helpOf(status).unchecked], ['ready', 'unchecked', 'Happening now? {999}', true]);
     // the same made again, simpler, says the same, though nothing is typed for it
     const again = await reels.begin('Your reel', { ...FROM, again: id });
-    assert.equal(helpOf(await reels.status(again.id)).says, 'Happening now? Ring {999}.');
+    assert.equal(helpOf(await reels.status(again.id)).says, 'Happening now? {999}');
   });
 
   it('knows an emergency from its first scene as soon as that is written, where the words typed did not say', async () => {
     const reels = make('drafts');
     const { id } = await reels.begin('Your reel', { ...FROM, notes: ['hes gone all grey and floppy'] });
     reels.note(id, { title: 'Grey and floppy', scenes: 1, done: about('Grey and floppy', 'Ring 999 now, and stay with him.').scenes.slice(0, 1) });
-    assert.equal(helpOf(await reels.status(id), reels.draftOf(id)).says, 'Happening now? Ring {999}.');
+    assert.equal(helpOf(await reels.status(id), reels.draftOf(id)).says, 'Happening now? {999}');
   });
 
   it('is not called unchecked once its facts are, nor is a copy of it kept for the next to ask', async () => {

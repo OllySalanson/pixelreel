@@ -4,7 +4,7 @@
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
 import { existsSync, readFileSync } from 'node:fs';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
-import { OFFICIAL_SAYS, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { helpLines, OFFICIAL_SAYS, officialName, ringHref } from '../site/js/official.js';
 import { COMPANIES, offerSays, PANEL_SAYS } from '../site/js/door.js';
 import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/given.js';
 import { leadsHere } from '../site/js/menu.js';
@@ -1075,9 +1075,8 @@ const officialLink = (page) => `${OFFICIAL_SAYS} <a href="${escapeHtml(page.url)
  * page; and that nobody has checked it yet. Empty for any other reel.
  */
 export function helpHtml(help) {
-  if (!help?.unchecked) return '';
-  const first = help.says ? ringParts(help.says).map(({ ring, stop, text }) => (ring ? `<a href="${ringHref(ring)}">${escapeHtml(ring)}</a>` : stop ? `<span class="sr-only">${stop}</span>` : escapeHtml(text))).join('') : help.page ? officialLink(help.page) : '';
-  return `${first ? `<p class="watch-ring">${first}</p>` : ''}<p class="watch-unchecked">${UNCHECKED_SAYS}</p>`;
+  const part = ({ text, ring, why, page }) => (ring ? `<span class="ring-key"><a href="${ringHref(ring)}">${escapeHtml(ring)}</a>${why ? ` ${escapeHtml(why)}` : ''}</span>` : page ? `<span>${officialLink(page)}</span>` : `<span>${escapeHtml(text)}</span>`);
+  return helpLines(help).map(({ name, parts }) => `<p class="${name}">${parts.map(part).join(' ')}</p>`).join('');
 }
 
 /** The official page a reel about somebody's health, money or rights has under its player, whether or not it was checked, as HTML. Empty for any other reel. */

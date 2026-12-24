@@ -106,7 +106,7 @@ describe('where the line is said', () => {
   });
 
   it('is over the reel on its own page too, and never stops one', () => {
-    assert.match(page, /<div class="urgent" id="watch-urgent" role="alert" hidden><\/div>\n {4}<div class="watch-pair">/);
+    assert.match(page, /<div class="urgent" id="watch-urgent" role="alert" hidden><\/div>\n {4}<!--[^>]*-->\n {4}<div class="watch-help"[^\n]*\n {4}<div class="watch-pair">/);
     assert.match(watch, /urgentOf\(sessionStorage, id\)/);
     assert.doesNotMatch(notes, /if \((?:kind|told)\) return/);
   });

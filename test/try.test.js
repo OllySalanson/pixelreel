@@ -1543,10 +1543,10 @@ describe('make it right here, over HTTP', () => {
     answers = [{ ...tea, title: 'Calpol and ibuprofen', topic: 'health' }];
     const asked = await outcome(await ask('can i give my child calpol and ibuprofen together', { 'x-reel-place': 'GB' }));
     const help = (await playOf(asked.id)).help;
-    assert.deepEqual([help.says, help.page.site, help.unchecked], ['Ask a pharmacist, ring {111} or, in danger, {999}.', 'NHS', true]);
+    assert.deepEqual([help.says, help.page.site, help.unchecked], ['Ask a pharmacist. {111|for advice} {999|in danger}', 'NHS', true]);
     const drawn = await page(asked.id);
     assert.match(drawn, /<p class="watch-what" id="watch-what" data-quiet hidden>/, 'in the place of what a reel is');
-    assert.match(drawn, /<div class="watch-help" id="watch-help" data-quiet><p class="watch-ring">Ask a pharmacist, ring <a href="tel:111">111<\/a> or, in danger, <a href="tel:999">999<\/a><span class="sr-only">\.<\/span><\/p><p class="watch-unchecked">Nobody has checked this reel yet\.<\/p><\/div>/);
+    assert.match(drawn, /<div class="watch-help" id="watch-help" data-quiet><p class="watch-ring"><span>Ask a pharmacist\.<\/span> <span class="ring-key"><a href="tel:111">111<\/a> for advice<\/span> <span class="ring-key"><a href="tel:999">999<\/a> in danger<\/span><\/p><p class="watch-unchecked"><span>Nobody has checked this reel yet\.<\/span><\/p><\/div>/);
     assert.match(drawn, /<p class="watch-official" id="watch-official">The official page: <a href="https:\/\/www\.nhs\.uk\/[^"]+" rel="noopener noreferrer">[^<]+, NHS<\/a>\.<\/p>/);
     answers = [tea];
     const plain = await outcome(await ask('how is tea made'));
