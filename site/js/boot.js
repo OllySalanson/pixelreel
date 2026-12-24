@@ -30,6 +30,19 @@
   const SLOW_MS = 20_000, ASK_MS = 1500, REACH_MS = 4000;
   let lost = false;
   const saySo = () => { root.dataset.lost = 'yes'; };
+  // a copy of the page at somebody else's address, as Google's "Translate this page" makes, asks for the scripts from there and is
+  // rightly refused, so nothing on it works, and loading it anew would only bring the copy again: it says so, and leads here
+  const real = () => {
+    const own = document.querySelector('link[rel="canonical"]')?.href;
+    return own && new URL(own).host !== location.host ? own : '';
+  };
+  const sayCopy = () => {
+    const line = document.querySelector('.reload');
+    if (!line) return void addEventListener('DOMContentLoaded', sayCopy, { once: true });   // the page is still being read
+    const link = Object.assign(document.createElement('a'), { className: 'whole', href: real(), textContent: 'Open Pixel Reel' });
+    line.replaceChildren('This is a copy: its buttons do not work. ', link);
+    saySo();
+  };
   const reach = async () => {
     try {
       // asked for in the moment the signal comes back, it can hang, neither answered nor refused
@@ -40,10 +53,10 @@
       if (navigator.onLine === false) addEventListener('online', reach, { once: true }); else setTimeout(reach, ASK_MS);
     }
   };
-  const didNotCome = () => { if (!lost) { lost = true; reach(); } };
+  const didNotCome = () => { if (!lost) { lost = true; if (real()) sayCopy(); else reach(); } };
   setTimeout(() => { if (!root.dataset.ready) saySo(); }, SLOW_MS);
   // its link by itself leaves out the end of the address, where the sign-in link in an email carries its key
-  addEventListener('click', (e) => { if (e.target.closest?.('.reload a')) { e.preventDefault(); location.reload(); } });
+  addEventListener('click', (e) => { if (!real() && e.target.closest?.('.reload a')) { e.preventDefault(); location.reload(); } });
   // a script that did not come, or one it imports, says so here and nowhere else; so does one the page fetches as it opens
   addEventListener('error', ({ target }) => {
     if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) didNotCome();
