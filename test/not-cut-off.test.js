@@ -19,6 +19,13 @@ describe('the words under a reel, on a narrow phone or in the biggest letters', 
   });
 });
 
+describe("a narrator's card on a phone, at the biggest letters spaced widest", () => {
+  it('is no wider than its place, with the longest name whole in it', () => {
+    const phone = css.slice(css.indexOf('  .voices-list { --gap: 0.5rem;'));
+    assert.match(phone, /\n {2}\.voice \{ grid-template-columns: minmax\(0, 1fr\); \}\n {2}html\[data-space="3"\] \.voice-name \{ font-size: min\(1\.5rem, 6\.5vw\); \}/);
+  });
+});
+
 describe('the words under a reel, in its video', () => {
   /** What is written in a video's caption band, each run of words with its room: letters are half as wide as they are tall. */
   const written = (scenes, index = 0) => {

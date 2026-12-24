@@ -2569,6 +2569,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
     .voice { grid-row: span 4; grid-template-rows: subgrid; }
   }
   .voice-kind { font-size: 0.9375rem; }
+  /* no wider than its card, whatever is in it; and the longest name, Claudette, whole in it at the biggest letters spaced widest,
+     where it ran 24 pixels past the edge at 360 and 64 at 320 (24 Dec 2026) */
+  .voice { grid-template-columns: minmax(0, 1fr); }
+  html[data-space="3"] .voice-name { font-size: min(1.5rem, 6.5vw); }
   .voice .btn, .voice-pick { margin-top: 0.6rem; }
   .voice .btn { padding-inline: 0.25rem; font-size: 1rem; }
   .facts { gap: 1.5rem; }
