@@ -1239,8 +1239,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   function raise() {
     if (!urgent || Date.now() < heldUntil) return;
-    const card = cardNow(), focused = document.activeElement;
-    let up = card ? riseOf({ ...card, line: box.getBoundingClientRect().top }) : 0;
+    const rises = (card) => (card ? riseOf({ ...card, line: box.getBoundingClientRect().top }) : 0), focused = document.activeElement;
+    urgent.classList.remove('is-up');
+    let card = cardNow(), up = rises(card);
+    // up over a keyboard there is less room: Leave now goes in its corner, beside 999, so that the first number shows as it did
+    if (up && urgent.querySelector('.leave')) { urgent.classList.add('is-up'); card = cardNow(); up = rises(card); }
     if (up && focused !== box && form.contains(focused) && focused.getBoundingClientRect().bottom > card.top - up) up = 0;   // never over what somebody has come to with Tab
     if (up === risen) return;
     if (card && up < risen && standsOver(urgent.getBoundingClientRect(), make.getBoundingClientRect())) leftKey = Date.now();
