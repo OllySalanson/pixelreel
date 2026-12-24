@@ -1312,6 +1312,8 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
   return {
     get size() { return bank.size + waiting.size + reading.size; },
     ready,
+    /** The bank as it is committed, whose pictures are to hand at once, for whoever cannot wait for find (card.mjs). */
+    committed: bank,
     named: (wanted) => bank.named?.(wanted) ?? null,
     barredAs: (key) => bank.barredAs?.(key) ?? false,
     senses: (wanted) => bank.senses?.(wanted) ?? [],

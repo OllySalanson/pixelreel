@@ -1546,6 +1546,9 @@ function sheetStepsHtml(name) {
 /** Whether `title` ends a sentence itself, as a question does ("Why do cats purr?"), so nothing is put after it but a space. */
 const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim());
 
+/** What a message says under a link to a reel that has its own name and picture there: what it is, and what it asks of whoever was sent it. */
+export const LINK_SAYS = 'A short cartoon, read aloud. Nothing to pay, and nothing to sign up for.';
+
 /** What a picture of a reel is, said for anyone who cannot see it: "Tea: a pixel reel. Press Play.", or "Why do cats purr? A pixel reel. Press Play." */
 export const reelPictureAlt = (title) => (endsItself(title) ? `${title} A pixel reel. Press Play.` : `${title}: a pixel reel. Press Play.`);
 
@@ -1569,7 +1572,7 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
     door,
     path: `/watch/${name}`,
     title: watchTitle(name),
-    description: `${endsItself(title) ? title : `${title}.`} A pixel reel: a short cartoon with a warm voice. Press Play, and our storyteller will read it to you.`,
+    description: `${endsItself(title) ? title : `${title}.`} ${LINK_SAYS}`,
     image: `${baseUrl}/watch/${name}/card.png`,
     imagealt: reelPictureAlt(title),
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,

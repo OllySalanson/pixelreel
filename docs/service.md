@@ -8,9 +8,12 @@ code or install on their side. It is a small Node server with two faces:
 - **A page for each reel** at `/r/<id>`, which plays it with its recordings in the website's
   own player, and `/r/<id>/video.mp4`, made as soon as its voice is. The page is there at
   once, and waits with the watcher while the voice is still being recorded. When its link
-  is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: its
-  first picture, its name and a play button, drawn by `service/card.mjs` the first time it
-  is asked for).
+  is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: the one
+  thing it is about, enormous (`subjectOf`), beside its name, a Play key and how long it
+  lasts, drawn by `service/card.mjs` the first time it is asked for and kept as `link.png`
+  once its length is known). A chat shows it about 270 pixels wide, so look at it that
+  small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
+  and a big Play key, with nothing of what it is about.
 
 It also serves the website: what Pixel Reel is (`/`), how to add it to Claude (`/claude`, with
 its own address filled in), a page for each of its own example reels to be sent by
