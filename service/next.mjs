@@ -157,6 +157,17 @@ function turned(list, turn) {
   return [...list.slice(by, few), ...list.slice(0, by), ...list.slice(few)];
 }
 
+/** Whether `asked` is one of the site's own questions, word for word. */
+const isOurs = (asked) => LISTED.has(wordsOf(asked).join(' '));
+
+/**
+ * Whether a light question, or a joke (backchat.mjs), is in place at the end of a reel: not after a careful paper's, nor one about loss,
+ * illness, trouble or the law. One of the site's own is known to be light, whatever a writer filed it under: why a paper cut hurts is "health".
+ */
+export function lightFor({ asked = '', title = '', captions = '', topic = null, careful = false } = {}) {
+  return isOurs(asked) || !(careful || GRAVE.has(topic) || wordsOf(`${asked} ${title}`).some((word) => HEAVY.has(word)) || wordsOf(captions).filter((word) => HEAVY.has(word)).length > 1);
+}
+
 /**
  * What to offer whoever was sent reel `id` at its end, of the questions whose reels are `ready` where they are: two places,
  * [{ on: 'same' | 'other', questions }], the first about the same subject where one is ready, each with a few to choose from,
@@ -167,12 +178,9 @@ function turned(list, turn) {
  * question about debt, under a reel that never says the word. So it chooses nothing here, unless it is one of the site's own
  * questions, word for word. It is only looked at for loss and illness, after which nothing at all is offered (real-life F34, 24 Dec 2026).
  */
-export function nextQuestions({ id = '', asked = '', title = '', captions = '', topic = null, careful = false } = {}, ready = []) {
-  const ours = LISTED.has(wordsOf(asked).join(' ')), open = ours ? asked : '', named = new Set(wordsOf(`${open} ${title}`));
-  // one of the site's own is known to be light, whatever a writer filed it under: why a paper cut hurts is "health"
-  if (!ours) {
-    if (careful || GRAVE.has(topic) || wordsOf(`${asked} ${title}`).some((word) => HEAVY.has(word)) || wordsOf(captions).filter((word) => HEAVY.has(word)).length > 1) return [];
-  }
+export function nextQuestions({ id = '', asked = '', title = '', captions = '', topic = null, careful = false } = {}, ready = [], each = EACH) {
+  const open = isOurs(asked) ? asked : '', named = new Set(wordsOf(`${open} ${title}`));
+  if (!lightFor({ asked, title, captions, topic, careful })) return [];
   const has = new Set(ready), turn = [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
   const words = new Map(OFFERED.map((question) => [question, wordsOf(question)]));
   // never the one they have just watched: every word of it is in what this was asked for with, or is called
@@ -185,5 +193,5 @@ export function nextQuestions({ id = '', asked = '', title = '', captions = '', 
   const places = same.length
     ? [{ on: 'same', questions: same }, { on: 'other', questions: other }]
     : [{ on: 'other', questions: other }, { on: 'other', questions: other.filter((question) => SUBJECT_OF.get(question) !== SUBJECT_OF.get(other[0])) }];
-  return places.map(({ on, questions }) => ({ on, questions: questions.slice(0, EACH) })).filter(({ questions }) => questions.length);
+  return places.map(({ on, questions }) => ({ on, questions: questions.slice(0, each) })).filter(({ questions }) => questions.length);
 }

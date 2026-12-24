@@ -9133,3 +9133,23 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | Make it pressed with no internet, on a phone and a laptop: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop, with a long question in the box. Before: the box ends at Make it, at the foot of the screen, and nothing is said. Now: under Make it, You are not online. Check your internet, then try again](log/v444-why-it-could-not.jpg) |
+
+### Version 445
+
+- **The cast answer back.** A reel used to stop dead: what it taught in the sky, everybody back on for a bow, and nothing to do about them. Now each has
+  a mark over it, and whichever is pressed says something for itself, in the sky, in the voice of something its size. "Nobody ever thanks the pan. Ask me
+  how non-stick sticks." Then Watch it now plays that answer, a third of a second later, for nothing, as its reel is one kept ready. One with no question
+  grumbles about the show: "Four scenes, and not one cup of tea." Reelie always knows another (`site/js/cast.js`, `service/backchat.mjs`).
+- **Chosen six to two** over the reel read again in your own voice, and to none for the end as it was, by eight fresh readers. That one was built whole, from
+  the microphone to a film on a phone: to most, reading seven lines aloud was homework. What they asked for is in: bigger marks, nobody goes dark once
+  pressed, and Make another stays (but for the biggest letters on a phone, where there is room for one key).
+- **Every line is written by hand**, 120 of them for 104 questions, and has to be true of everything that might say it. Two strangers read them all
+  first, and on their own found the same mistakes: an anchor that said it floats, a golf ball with no dents.
+- **Nothing changes until it is pressed.** The marks walk on with whoever they are over. A keyboard goes from one to the next, a screen reader hears each line,
+  kept still a line is there whole, and with sound off nobody makes a noise. Where three keys do not fit, the keys give way, not the cast.
+- **It keeps quiet** after a reel about loss, illness, money trouble or the law, where the page says who to ring, and for whoever was only sent it.
+- **Back for their bow.** In a reel whose pictures are big drawn answers only Reelie came on at the end, as nobody else was in its pictures any more. Everybody does again.
+
+| The end of a reel you made, on a laptop and a phone: before, then as it ends, then once the pan is pressed |
+| --- |
+| ![Three rows of a laptop beside a phone. Before: Water inside turns to steam and bursts it, across a night sky, and Reelie alone on the stage over Make another. Now: with Reelie are a popcorn kernel, a heap of powder, a drop of water, a cooker, a saucepan and a gauge, each with a small white question mark or exclamation mark over it. Then: the sky says Nobody ever thanks the pan. Ask me how non-stick sticks., a gold arrow is over the saucepan, and beside Make another is a new key, Watch it now](log/v445-the-cast-answer-back.jpg) |
