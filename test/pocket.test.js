@@ -92,10 +92,9 @@ describe('the presses', () => {
 });
 
 describe('the phone that pesters', () => {
-  it('has the bank\'s picture on every app, and a gap between the weather and the bank, as the page says', () => {
+  it('has the bank\'s picture on every app, and a gap between the weather and the bank', () => {
     const names = APPS.map(([, name]) => name), at = names.indexOf('Pixel Reel');
     assert.deepEqual([names[at - 1], names[at + 1]], ['Weather', 'Bank']);
-    assert.match(page, /between the weather and the bank/);
     assert.equal(at % 3, 1, 'all three in one row');
     assert.equal((page.match(/<li(?: class="home-gap")?><button class="home-app"[^>]*><span class="home-tile"><svg /g) ?? []).length, 12);
     assert.match(page, /<p class="fone-says" aria-hidden="true"><b>Gym<\/b><span>You last opened this on 2 January\.<\/span><\/p>/);

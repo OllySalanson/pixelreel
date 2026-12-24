@@ -12,6 +12,7 @@ import { ANSWER_MS, reach, within } from './older.js';
 import { hears, restsOn } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
 import { toStop } from './stored.js';
+import { tearOff, ticketOf } from './ticket.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
 export const TILL_SAYS = {
@@ -100,10 +101,11 @@ export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'W
 /**
  * What a press of Pay for `plan` will do, before it is pressed: `pay` is what they pay already, if anything. What they get
  * (`title`), what is taken on each of the first two days (`days`, { on, price, gets }, and `was`, what would have been), the rest a line each (`lines`), read
- * straight after "Stop any time, in one press.", and, under Pay, where the card is given (`by`, '' where it is not given again).
+ * straight after "Stop any time in your account." `seller` is the address to write to for the money back: 25 of 40 made-up customers asked
+ * where they would stop, and 15 what address "Email us" was (24 Dec 2026).
  * `today` is the sum taken today from somebody moving up, once it is known (Till.sum).
  */
-export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zone, today = null } = {}) {
+export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zone, today = null, seller = 'us' } = {}) {
   return {
     // moving up, from what and to what: with the new plan alone, one of eight could say that it is in the place of the old one, and not as well (24 Dec 2026)
     title: pay?.reels ? `From ${pay.reels} to ${plan.reels} reels a month` : `${reelsSay(plan.reels)} a month`,
@@ -114,10 +116,10 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
     ],
     lines: [
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
+      'Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
       ...(plan.own ? OWN_FACTS : []),
-      `Changed your mind? Email us by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
-    ],
-    by: pay ? '' : 'You pay on the next page, with Stripe. We never see your whole card number.'   // moving up is paid there and then: its tick says from which card (sureSays)
+      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
+    ]
   };
 }
 
@@ -363,14 +365,18 @@ export function startPlans(door) {
     }
     delete document.documentElement.dataset.priced;   // known now (boot.js)
     title.replaceChildren(...(late ? [lateSays(pay)] : asks));
-    pick.querySelector('.plans-facts')?.toggleAttribute('hidden', Boolean(now.sold));
     account.hidden = !pay;
+    $('plans-mine').hidden = !pay;
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
-    $('plans-more').hidden = cards.every((one) => one.hidden);
-    $('plans-list').hidden = cards.every((one) => one.hidden) && (!now.signedIn || $('plans-now').hidden);
+    // whose seat on the sofa what they have is, the one it is sold from, or the first for the free ones. A month not paid has the whole front to itself
+    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('[data-choose]').textContent === `Get ${pay.reels}`)?.dataset.seat ?? 'cat';
+    pick.toggleAttribute('data-late', late);
+    // with nothing to buy and no plan going on, the keys left have the middle of the sofa: by itself in the cat's seat, the way to their account looked lost
+    pick.toggleAttribute('data-alone', late || (Boolean(pay) && $('plans-now').hidden && cards.every((one) => one.hidden)));
+    if (pay) { $('plans-now-price').textContent = pay.price; $('plans-now-each').textContent = 'a month'; }
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)
@@ -449,28 +455,36 @@ export function startPlans(door) {
   };
 
   /** Writes the step before paying for `plan`: with what is taken `today`, once that is known. */
+  const seatOf = (plan) => cards.find((one) => one.dataset.plan === plan.id);
+  let ticketed = '';
   const paintStep = (plan, today = null) => {
-    const { title, days, lines, by } = payingSays(plan, paysNow(), { today }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+    const { title, days, lines } = payingSays(plan, paysNow(), { today, seller: shown.seller?.email }), a = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
     $('till-title').textContent = title;
+    $('till-title').classList.toggle('sr-only', !paysNow());   // the ticket says it, all but that it is in the place of what they have
+    if (ticketed !== plan.id + plan.price) { ticketed = plan.id + plan.price; $('till-ticket').replaceChildren(ticketOf(seatOf(plan))); }
     $('till-days').replaceChildren(...leaves(days.map(({ on, price, gets, was }) => ({ on, big: price, small: gets, was }))));
     $('till-facts').replaceChildren(...lines.map((line) => a('p', line)));
-    $('till-by').textContent = by;
     go.textContent = today && today !== plan.price ? `Pay ${today} today` : `Pay ${plan.price} a month`;   // what the press takes: the month's price is in the words beside its tick
   };
 
   /** Shows the step before paying for `plan`, or, for none, the plans again. */
   const choose = (plan) => {
+    const at = plan && !pick.hidden && from?.getBoundingClientRect();
     chosen = plan;
     payable();
     pick.hidden = Boolean(plan);
     step.hidden = !plan;
     $('till-says').textContent = plan ? noneSays(shown.none) : '';
     // back on what was pressed, or, where that is for them no longer, on the way to their account
+    if (!plan && globalThis.history?.scrollRestoration) history.scrollRestoration = 'auto';
     if (!plan) { askSure(null); (from?.closest('[data-plan]').hidden && !account.hidden ? account : from)?.focus(); return; }
     paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     askSure(plan);
-    $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
+    $('till-title').focus({ preventScroll: true });   // for a screen reader to begin at, and the keyboard to go on from
+    if (globalThis.history?.scrollRestoration) history.scrollRestoration = 'manual';   // back from Stripe or their account by the browser's own Back, they are at the top of the sofa, not as far down it as Pay was
+    globalThis.scrollTo?.({ top: 0, behavior: 'instant' });   // its key was low on a small phone, and the step opened with its head behind the bar
+    if (at) tearOff(at, $('till-ticket').firstElementChild, seatOf(plan));
   };
   // signed in, or their address checked, since: on with the plan they chose
   const on = () => {
@@ -478,9 +492,14 @@ export function startPlans(door) {
     if (!plan || !shown.signedIn || shown.unchecked) return;
     keep(null);
     choose(plan);
+    from ??= seatOf(plan).querySelector('[data-choose]');   // pressed before they signed in, on a page that has gone since: Back had nowhere to land
   };
-  /** Opens the way in, over the page, saying what they are signing in to buy. */
-  const askIn = (plan, opener) => door.signUp('', { from: opener, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} new reels a month, ${plan.price}` } });
+  /** Opens the way in, over the page, with the ticket for what they are signing in to buy at its head. */
+  const askIn = (plan, opener) => {
+    const ticket = ticketOf(seatOf(plan));
+    door.signUp('', { from: opener, said: 'Sign in first. Nothing is paid yet.', to: ticket });
+    tearOff(opener.getBoundingClientRect(), ticket, seatOf(plan));
+  };
   // signed out on another device as this page stood open: Pay said "Sign in first.", and there was nothing to sign in by (24 Dec 2026). In, they are back on this step
   const wayIn = async () => {
     const plan = chosen;
@@ -548,6 +567,7 @@ export function startPlans(door) {
       sure.focus();
       return;
     }
+    $('till-ticket').firstElementChild.dispatchEvent(new Event('cheer'));
     toStop.done();   // what they last asked for is this
     press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
       // the words first: said after, they would push the key it goes to off a small screen

@@ -303,6 +303,8 @@ own at most, and only when the thing needs them.
   (one k pixel, or w with a k dot), looks friendly, and faces left.
 - Never a brand, a logo, a character from a film, game, book or cartoon, or a real person.
   Draw the plain, generic thing.
+- Never a red cross on white: it is the Red Cross's own sign, by law. First aid is a white
+  cross on green.
 - Never a human being: Pixel Reel draws people its own way, each as who they are. Where a
   name is a figure (a statue, a scarecrow, a snowman, an astronaut in a suit), draw it so
   that no skin shows and nobody could take it for a particular kind of person.

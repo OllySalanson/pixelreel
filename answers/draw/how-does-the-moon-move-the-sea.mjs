@@ -7,7 +7,7 @@ export const says = [
   'Think of tugging the near edge of a loose blanket while the far edge drags. Earth is stretched similarly, with near sea ahead and far sea behind.',
   'That stretching piles water up on both sides of Earth. One bulge faces the Moon, and another bulge points away from it.',
   'Earth turns once a day underneath those two bulges. So most coasts spin into a bulge, out of it, then into the other one.',
-  'The Sun helps a little too, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day.'
+  'The Sun helps too, about half as strongly, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day.'
 ];
 export const seconds = [4.6, 7.2, 8.9, 7, 6.6, 7.6];
 

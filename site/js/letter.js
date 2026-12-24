@@ -62,6 +62,25 @@ export function placesOf(w, h) {
     : { tall, reelie, mouth, letter: { x: wide + s * 2, y: 0, w: w - wide - s * 2 }, film: { x: wide * 0.5, y: 0, w: w - wide * 0.5, h } };
 }
 
+/** How big his words may be on the tall film, biggest first: as they were drawn, and then smaller (letter.css, --fit). */
+export const SAYS_FIT = [1, 0.92, 0.85, 0.78, 0.71, 0.64];
+
+/**
+ * Makes `words`, on the tall film, as big as leaves all of them clear of him and of the keys: `fits` says whether they are, as they stand. Where the third
+ * size is still too big, the last of them goes, whose letter it was, which the credits say too: somebody who asked for easier letters is not given little ones to keep a link. In OpenDyslexic on any computer, and in every letter on an iPad on
+ * its side, the end of what the letter said was written across his face (24 Dec 2026).
+ */
+export function fitWords(words, fits) {
+  for (const less of [false, true]) {
+    words.toggleAttribute('data-less', less);
+    for (const fit of less ? SAYS_FIT : SAYS_FIT.slice(0, 3)) {
+      words.style.setProperty('--fit', String(fit));
+      words.toggleAttribute('data-tight', fit < 1);
+      if (fits()) return;
+    }
+  }
+}
+
 /** Where the film's picture is, once it is out: { x, y, w, h }. Pressed there, the letter plays as a reel. `under`: its words are under the film, not beside it. */
 export function pictureIn({ tall, film: f, reelie: r }, under = false) {
   const x = tall ? f.x + 15 : r.wide - r.s * 2;
@@ -174,6 +193,16 @@ export function startLetter(holder = document.getElementById('munch')) {
     holder.toggleAttribute('data-fed', fed);
     for (const part of said) part.hidden = !fed;
   };
+  // what he says as it was last fitted: looked at again as the film, the words or the letters somebody reads in change, and not at each picture of him
+  let fitted = '';
+  const fit = (reelie, box) => {
+    const stands = () => [box.width, box.height, words.offsetWidth, words.offsetHeight, words.firstElementChild.offsetWidth].join(' ');
+    if (!words.offsetHeight || stands() === fitted) return;
+    const yours = holder.querySelector('.munch-yours')?.getBoundingClientRect(), foot = Math.min(box.top + reelie.y, yours?.height ? yours.top : Infinity) - 4;
+    const play = watch.querySelector('.munch-play').getBoundingClientRect();
+    fitWords(words, () => words.getBoundingClientRect().bottom <= foot && words.firstElementChild.getBoundingClientRect().right < play.left - 6);
+    fitted = stands();
+  };
   const draw = (now) => {
     if ('own' in holder.dataset) return;   // he has somebody's own (feed.js)
     const { box, sharp } = sized(canvas, x), under = getComputedStyle(words).position === 'static';
@@ -190,6 +219,7 @@ export function startLetter(holder = document.getElementById('munch')) {
     words.style.setProperty('left', at.tall ? '' : `${picture.x + picture.w + 10}px`);   // under the picture, or beside it
     holder.style.setProperty('--by', `${at.reelie.wide}px`);   // where he ends, and what he says begins
     tell(p >= OUT);
+    if (p >= OUT && at.tall && !under) fit(at.reelie, box);
     if (p >= OUT) delete holder.dataset.going;
     if (p >= 1 && !over) { began = null; over = true; }
     if (began !== null || (!over && !calm() && (since < 4.2 || mouth !== hungry))) again();
@@ -259,7 +289,9 @@ export function startLetter(holder = document.getElementById('munch')) {
     holder.dataset.on = '';
     woke = performance.now();
     for (const kind of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) holder.addEventListener(kind, again);
-    new ResizeObserver(again).observe(holder);
+    const sizes = new ResizeObserver(again);
+    sizes.observe(holder);
+    sizes.observe(words);   // other letters, chosen or only just come, make it another size
     again();
   }, () => { /* no letter came: the page says what it said, as it does with no scripts */ });
 }

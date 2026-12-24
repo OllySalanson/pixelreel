@@ -13,9 +13,10 @@ export const HOLIDAYS_AT = 'https://www.gov.uk/bank-holidays.json';
 /** Whether `date` is one of `whose` holidays: Christmas Day, Boxing Day and New Year's Day themselves too, as where they fall at a weekend the bank holiday is the Monday. */
 const isHoliday = (whose, date) => Boolean(HOLIDAYS[whose]) && (HOLIDAYS[whose].includes(date) || /-(?:12-2[56]|01-01)$/.test(date));
 
-const CLOCK = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+let clock = null;   // made when it is first asked for: it took a slow phone a thirtieth of a second, on every page (24 Dec 2026)
+const london = () => (clock ??= new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
 /** What a clock on the wall in Britain or Ireland says at `ms`: '2026-12-24T12:30', which sorts as time does. */
-const wall = (ms) => { const { year, month, day, hour, minute } = Object.fromEntries(CLOCK.formatToParts(ms).map(({ type, value }) => [type, value])); return `${year}-${month}-${day}T${hour}:${minute}`; };
+const wall = (ms) => { const { year, month, day, hour, minute } = Object.fromEntries(london().formatToParts(ms).map(({ type, value }) => [type, value])); return `${year}-${month}-${day}T${hour}:${minute}`; };
 
 const dayOn = (date, more) => { const day = new Date(`${date}T12:00:00Z`); day.setUTCDate(day.getUTCDate() + more); return day.toISOString().slice(0, 10); };
 const weekday = (date) => new Date(`${date}T12:00:00Z`).getUTCDay() || 7;
