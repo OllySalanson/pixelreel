@@ -12,7 +12,7 @@ import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { addressOf, daftFrom, sentenceOf } from '../site/js/daft-list.js';
-import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { dayEnds, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
 import { LineError, NOT_NOW } from './line.mjs';
@@ -348,6 +348,10 @@ async function handleTry(req, res, context) {
     sendJson(res, 400, { error: err.message });
     return;
   }
+  // A link to a reel that is there already is answered with that reel: nothing is made, checked or counted. The box opens it
+  // itself (openThere in site/js/notes.js), so this is for the toolbar button pressed on a reel's own page, and older pages.
+  const there = source.file ? null : reelLinkIn(source.notes?.join('\n') ?? source.about, new URL(baseUrl).host);
+  if (there?.startsWith('/r/')) { sendJson(res, 200, { watch: there }); return; }
   // The website's own page always says where its visitor is (x-reel-place, placeHeaders in site/js/place.js; "anywhere"
   // for Anywhere). One that says nothing runs scripts from before Your country: a tab left open across that deploy, or one
   // a browser kept. Guessed from its browser, as for the toolbar button (whereOf), the reel answered for the UK although
@@ -650,13 +654,14 @@ async function takeOver(req, res, context) {
   const { reels, writer, handover, money, saved, log } = context;
   if (context.stopping) { req.resume(); res.writeHead(503, SAFE).end(); return; }   // stopping too: asked again, the next copy answers
   const given = await handover.take(req);
-  if (!given || !isId(given.id) || !(writer || given.left)) { res.writeHead(404, SAFE).end(); return; }
-  if (given.left) {   // written, and to be read aloud or filmed (leaving.mjs)
-    const taken = await reels.pickUp(given.id);
-    res.writeHead(200, SAFE).end();
-    if (taken) log(`${given.id}: taken over from a copy that has been replaced`);
+  if (given?.left) {   // written, and to be read aloud or filmed (leaving.mjs); a copy of 24 December 2026 sends each by itself
+    res.writeHead(200, SAFE).end();   // each has its mark, so that one not begun here yet is not lost if this copy goes too
+    for (const id of (Array.isArray(given.left) ? given.left : [given.id]).filter(isId)) {
+      if (await reels.pickUp(id).catch((err) => { log(`${id} could not be taken over: ${err.stack ?? err}`); return false; })) log(`${id}: taken over from a copy that has been replaced`);
+    }
     return;
   }
+  if (!given || !isId(given.id) || !writer) { res.writeHead(404, SAFE).end(); return; }
   const { id, source = null, matched = 0, admitted = null, joins = null, beside = null } = given;
   const status = await reels.takeOn(id, { beside, reader: reels.reader(source?.narrator ?? null, source?.language ?? null) });
   res.writeHead(200, SAFE).end();
@@ -1158,11 +1163,11 @@ const DEPLOYED = (() => {
  * of every new reel the website pays for; `money` (a Money, money.mjs) counts what is spent against the day's safety stop,
  * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was. A door
  * with an `owner` (owner.mjs) has a page of theirs that nobody else can open, and tells them what happens.
- * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
+ * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on, and `mailed` (createMailed, mailed.mjs) hears what became of each email.
  * `keepAwake` (keep-awake.mjs) keeps the service awake while it has work nobody waits for, where its processor stops between requests.
  * `refresh` (createRefresh, refresh.mjs) may have what Claude is told read again as anything at all is asked for; nobody waits for it.
  */
-export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, handover = null, refresh = null, keepAwake = null }) {
+export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), writing: new Map(),
@@ -1204,6 +1209,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await during('a reel handed over', takeOver(req, res, context)); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }
+      if (mailed && path === mailed.path && req.method === 'POST') { await mailed.handle(req, res); return; }
       if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (path === '/version') {
         // and how many of the things to try are kept ready, made by the reel maker as it is now, and its print (saved.mjs):

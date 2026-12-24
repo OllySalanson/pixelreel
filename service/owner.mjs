@@ -219,6 +219,11 @@ export class Owner {
     });
   }
 
+  /** What `became` of an email of `kind` to the address `to`, for their numbers (Numbers.mailed): not one to them. */
+  mailed(kind, became, to) {
+    if (String(to ?? '').trim().toLowerCase() !== this.to.toLowerCase()) this.numbers.mailed(kind, became);
+  }
+
   /** `many` of the day's emails have gone (MailBudget's `near`). */
   mails(many) {
     return this.trouble(`${many} of today's ${MAILS_A_DAY} emails have gone`, many < MAILS_NEAR.at(-1)

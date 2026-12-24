@@ -858,6 +858,11 @@ To have what people write to hello@pixelreel.pro passed on to an inbox elsewhere
 5. The log says `what is written to hello@pixelreel.pro is passed on`. Write to it from another address, with a file, and answer
    what arrives. To stop, `--remove-secrets PIXELREEL_HELLO_KEY,PIXELREEL_HELLO_HOOK,PIXELREEL_HELLO_TO`.
 
+To have the owner's page say how many of the site's own emails arrive ([service.md](service.md#the-owners-page)): in Resend, under Webhooks, add
+`https://pixelreel.pro/mailed/resend` for `email.delivered`, `email.bounced`, `email.suppressed` and `email.complained`, keep its signing secret as
+`pixelreel-mailed-hook` the same way, and give it to the service with `--update-secrets PIXELREEL_MAILED_HOOK=pixelreel-mailed-hook:latest`. The log says
+`what becomes of each email sent is counted`. Without it the page says how many were sent, and that whether they arrived is not known.
+
 If replies should one day land in an inbox at pixelreel.pro itself (`notes@pixelreel.pro`), that
 needs mail hosting for the domain (its MX records, from a provider such as Fastmail or Google
 Workspace, or Cloudflare Email Routing to forward to your own address); then set

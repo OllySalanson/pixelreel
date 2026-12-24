@@ -221,6 +221,16 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.ok(await next.heard('left: {"queued":0,"failed":0}'), 'with nothing cut short');
   });
 
+  it('leaves all it has waiting to the copy that takes over in one request, not one for each', async () => {
+    const front = await host(), old = await front.copy({ READS: '3000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300', STOP: '500' });
+    const ids = [];
+    for (let i = 0; i < 6; i++) ids.push(await front.give());
+    await front.copy({ WAKES: '60000', READS: '50' });
+    for (const id of ids) assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `${JSON.stringify(await front.status(id))}\n${old.said.join('')}`);
+    const asked = front.passed.filter(({ path }) => path === '/handed-over').length;
+    assert.ok(asked <= 3, `${asked} requests`);
+  });
+
   it('hands over to a copy that has the setting off, whose processor never stops, as where it is put back as it was', async () => {
     const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' }), id = await front.ask();
     await old.heard('writes');
