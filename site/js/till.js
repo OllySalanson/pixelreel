@@ -368,7 +368,8 @@ export function startPlans(door) {
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
-    $('plans-any').hidden = Boolean(pay);   // said on their account, to somebody who pays, and nothing to say to somebody who has just stopped
+    const any = $('plans-any');   // that they may stop any time: said on their account, to somebody who pays, and nothing to say to somebody who has just stopped
+    if (any) any.hidden = Boolean(pay);
     $('plans-more').hidden = cards.every((one) => one.hidden);
     $('plans-list').hidden = cards.every((one) => one.hidden) && (!now.signedIn || $('plans-now').hidden);
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
