@@ -17,19 +17,22 @@ export function startWall(wall) {
   const g = canvas.getContext('2d');
   let on = null, frame = 0;
   const stop = () => { cancelAnimationFrame(frame); canvas.remove(); on = null; };
-  /** Plays the film of `one`, round and round; with `then`, once, and `then` is told: its last moment is the still under it, so nothing jumps as it goes. */
+  /**
+   * Plays the film of `one`, round and round; with `then`, once, and `then` is told: its last moment is the still under it, so nothing jumps as it goes. Where the film does not come, its
+   * still stays and `then` is told so (false): waited for without end, one lost on a train kept all the others from playing (24 Dec 2026).
+   */
   const play = (one, then = null) => {
     if (on === one || calm()) return;
     stop();
     on = one;
-    load(Number(one.dataset.film) + 1);
+    load(Number(one.dataset.film) + 1).then(() => { if (on === one && !films[one.dataset.film]?.strip) { stop(); then?.(false); } });
     let began = 0;
     const step = (now) => {
       if (on !== one) return;
       const film = films[one.dataset.film];
       if (film?.strip) {
         began ||= now;
-        if (then && now - began > RUNS_MS) { stop(); then(); return; }
+        if (then && now - began > RUNS_MS) { stop(); then(true); return; }
         paintFilm(g, film, { x: 0, y: 0, w: canvas.width, h: canvas.height }, momentOf(now - began, film.frames, { runs: RUNS_MS, ...(then ? {} : { holds: HOLDS_MS }) }));
         if (!canvas.isConnected) one.querySelector('img').after(canvas);
       }
@@ -52,7 +55,7 @@ export function startWall(wall) {
     const [one] = inMiddle;
     if (on || !one) return;
     inMiddle.delete(one); seen.add(one);
-    play(one, next);
+    play(one, (played) => { if (!played) seen.delete(one); next(); });   // one that did not come may play when it is next there
   };
   const wake = () => {
     if (calm() || navigator.connection?.saveData) return;

@@ -915,7 +915,7 @@ const UNHEARD = { found: 'had no recording to play until it was asked for again'
 
 /**
  * POST /r/<id>/unheard: the page playing a reel had no recording of one of its lines to play. One line of the log, `unheard: <id> scene 5 of 6 ...`,
- * so that whoever runs the service hears of it before somebody watching has to say so (Olly did, 23 December 2026). The reel's id, the
+ * so that whoever runs the service hears of it before somebody watching has to say so (23 December 2026). The reel's id, the
  * scene's number and how it went, never a word of it, nor who was watching. A chat's page says it from an origin of its own, so any may, a
  * few times an hour each; nothing is answered.
  */
@@ -1063,7 +1063,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
   const reader = reels.reader?.(source.narrator ?? null, source.language ?? null) ?? 'peter';
   const told = { ...source, narrator: reader === 'peter' ? null : reader };
   // a Word document's words are to hand; a PDF's once they are read for whoever writes it
-  const heardIn = (words, how) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words, how)), paper = source.file?.text ?? (source.word ? source.text : null);
+  const heardIn = (words, how) => context.during('what a document says of whoever sent it', reels.hearPaper(id, words, { ...how, free: Boolean(admitted && !admitted.account) })), paper = source.file?.text ?? (source.word ? source.text : null);
   if (paper) heardIn(paper);
   // the words of what was given, for what a letter somebody was sent says beside each scene (Reels.letter): a PDF's once it is read, and what was typed only where
   // it is something pasted in, with no paper beside it: what somebody asks of their letter is not what it says
@@ -1074,7 +1074,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
       named, onProgress, onSearch, onCost: (cents) => money?.spend(cents, { reel: id }),   // what writing it cost, for the front door's money (money.mjs)
       check: (reel, by, given) => reels.write(id, reel, { letter: given?.sent ? letter.join('\n\n') : null, language: source.language, narrator: source.narrator, searches, matched, writer: by, asked: askedWith(source), place: source.where?.place, given, chosen, careful: (topic) => carefulOf(given?.own ? { ...source, own: true } : source, { by, topic }) }),
       onChosen: (so) => { chosen = so; },
-      onPaper: (words) => { letter.push(words); return heardIn(words, { unread: true, free: Boolean(admitted && !admitted.account) }); },
+      onPaper: (words) => { letter.push(words); return heardIn(words, { unread: true }); },
       onPicked: (names) => reels.pick(id, names),   // its page shows the first of them until there is a scene to draw
       onThin: (lacks) => log(`try: ${id} sent back to go deeper: ${problemsInShort(lacks, 1)}`),
       onPadded: (padded) => log(`try: ${id} sent back for time it wastes, or a day it tells wrong: ${problemsInShort(padded)}`),
