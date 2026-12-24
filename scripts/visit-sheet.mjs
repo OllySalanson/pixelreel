@@ -25,7 +25,7 @@ if (pictures.length) {
   const safe = (words) => words.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   for (let at = 0; at < pictures.length; at += A_SHEET) {
     const shown = pictures.slice(at, at + A_SHEET).map((file) => `<figure><img src="data:image/${PICTURES[kind(file)]};base64,${readFileSync(file).toString('base64')}"><figcaption>${safe(named(file))}</figcaption></figure>`);
-    await page.setContent(`<style>body{margin:6px;background:#ddd;font:13px sans-serif;columns:${Math.min(ACROSS, shown.length)};column-gap:6px}figure{margin:0 0 8px;break-inside:avoid}img{display:block;width:100%;max-height:900px;object-fit:contain;object-position:top}</style>${shown.join('')}`);
+    await page.setContent(`<!doctype html><style>body{margin:6px;background:#ddd;font:13px sans-serif;columns:${Math.min(ACROSS, shown.length)};column-gap:6px}figure{margin:0 0 8px;break-inside:avoid}img{display:block;width:100%;max-height:900px;object-fit:contain;object-position:top}</style>${shown.join('')}`);
     await page.screenshot({ path: join(to, `sheet-${1 + at / A_SHEET}.jpg`), type: 'jpeg', quality: 60, fullPage: true });
   }
   await browser.close();
