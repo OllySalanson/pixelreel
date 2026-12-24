@@ -13,6 +13,7 @@ import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
 import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { ANSWER_MS, reach } from './older.js';
+import { hears } from './onepress.js';
 import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
 import { forgetWords, SIGN_IN_KEEP_MS } from './unsent.js';
@@ -764,7 +765,7 @@ export function startDoor() {
       if (!resume()) open();   // at once, however slow the line; where they are signed in after all, on to their account
       asked().then((now) => { if (now?.signedIn) location.assign('/you'); });
     };
-    opener.addEventListener('click', press);
+    hears(opener, press);
     if (opener.href) opener.addEventListener('keydown', (e) => { if (e.key === ' ' && !link()) press(e); });   // a button answers to Space, which a link does not
   }
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });

@@ -30,3 +30,12 @@ export function startOnePress(target = globalThis) {
     e.stopImmediatePropagation();
   }, true);
 }
+
+/** Has `key` do `press` when it is clicked: at once, too, where it was clicked before this script had come, on a slow line (boot.js keeps that press). */
+export function hears(key, press) {
+  key.addEventListener('click', press);
+  key.pixelreel = true;   // awake: boot.js keeps no more of them
+  if (!key.pixelreelPressed) return;
+  key.pixelreelPressed();
+  queueMicrotask(() => key.click());   // once the rest of the page's script is awake too
+}

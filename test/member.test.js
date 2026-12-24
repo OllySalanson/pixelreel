@@ -11,6 +11,7 @@ import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
+import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
@@ -309,6 +310,47 @@ describe('the page of plans', () => {
         assert.equal($('plans-says').textContent, said, 'or why it cannot, only where no price is there to read');
       });
     }
+  });
+
+  // 24 Dec 2026: on a slow phone the prices are drawn 3.7 seconds in, and the script that hears Get 10 comes ten seconds after. A press between was lost
+  it('keeps a press made before its script has come, says so, and presses it as that wakes', async () => {
+    /** Runs boot.js as the page is read, and gives what a click on the page does until the scripts come. */
+    const boots = (document) => {
+      const clicks = [];
+      runInNewContext(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), { document: Object.assign(document, { addEventListener() {} }), addEventListener: (type, run) => { if (type === 'click') clicks.push(run); }, setTimeout() {},
+        location: { pathname: '/plans', search: '', hash: '' }, navigator: { onLine: true }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, matchMedia: () => ({ matches: false }), URL, URLSearchParams,
+        MutationObserver: class { observe() {} disconnect() {} } });
+      return async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); };
+    };
+    const lit = (document) => document.querySelectorAll('.is-pressed').map((key) => key.textContent);
+    await open({ signedIn: true, plans: [small, big], seller: SELLER }, async ({ $, document }) => {
+      const click = boots(document), says = $('plans-says');
+      await click(choose(document, 'small'));
+      assert.deepEqual([says.textContent, lit(document)], ['One moment.', ['Get 10']], 'said at once');
+      await click(choose(document, 'big'));
+      await click(choose(document, 'big'));
+      assert.deepEqual([says.textContent, lit(document)], ['One moment.', ['Get 20']], 'the last one is what they mean');
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([$('till-pay').hidden, $('till-title').textContent, says.textContent, lit(document)], [false, '20 new reels a month', '', []], 'and there it is, without another press');
+      await $('till-back').press();
+      await click(choose(document, 'small'));
+      assert.deepEqual([$('till-title').textContent, lit(document)], ['10 new reels a month', []], 'awake, a press is a press, and is kept no more');
+    });
+    await open({ signedIn: true, plans: [small, big], seller: SELLER }, async ({ $, document }) => {
+      boots(document);
+      startPlans(doorWith(JO));
+      await settle();
+      assert.equal($('till-pay').hidden, true, 'nothing is pressed for somebody who pressed nothing');
+    });
+    await onPage(page('you'), { address: '/you', answer: () => Response.json({ signedIn: false }) }, async ({ $, document }) => {
+      const click = boots(document), key = document.querySelector('.you-out [data-open="account"]'), pressed = [];
+      await click(key);
+      assert.deepEqual([$('you-out-says').textContent, lit(document)], ['One moment.', ['Join or sign in']]);
+      hears(key, () => pressed.push('open'));
+      await settle();
+      assert.deepEqual([pressed, $('you-out-says').textContent, lit(document)], [['open'], '', []], 'once, and as the door wakes');
+    });
   });
 
   // found by axe, 24 Dec 2026: the step before Pay and the one for a name and logo take the page's own big words away, and theirs were a smaller

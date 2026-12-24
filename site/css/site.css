@@ -153,7 +153,9 @@ button, .btn, summary, label, input, select, textarea { touch-action: manipulati
    whatever was last tapped, so a button stayed lit after it was pressed, Take it off this phone white beside the cream
    Make another reel, a reel's key a lighter blue than the others (round P2 on a phone) */
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
-.btn:active { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
+.btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
+:is(.btn, .plain-btn).is-pressed { cursor: progress; }   /* pressed before its script had come: it is done as that wakes (boot.js) */
+.plain-btn.is-pressed { animation: starting 1s step-end infinite; }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 /* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
 #watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }

@@ -9,6 +9,7 @@ import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
+import { hears } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -411,7 +412,7 @@ export function startPlans(door) {
     else if (document.documentElement.dataset.priced) says.textContent = unreached(navigator.onLine);   // no price is shown, so why is (boot.js)
   });
 
-  for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
+  for (const one of cards) hears(one.querySelector('[data-choose]'), async (e) => {
     from = e.currentTarget;
     if (shown) says.textContent = ''; else sayIn(says, 'One moment.');   // on a slow line what they cost is not here yet, and the press said nothing. Gone as it comes (paint)
     const first = asking;   // asked for as the page opened, and waited for with this press: with no answer it is said, and not asked for all over again
