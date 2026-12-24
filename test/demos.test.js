@@ -95,6 +95,21 @@ describe('waves added to one another', () => {
     }
   });
 
+  it('taps at each number it is told to, one after the next along the row', () => {
+    const picture = { type: 'waves', taps: true, from: 5, to: 20, lit: [5, 7, 11, 13, 17, 19] };
+    const lit = (t, still) => painted(picture, t, still).texts.filter((x) => x.c === '#1a1a1a').map((x) => +x.str);
+    assert.deepEqual(pictureProblems(picture), []);
+    assert.deepEqual(lit(0), []); assert.deepEqual(lit(30), picture.lit); assert.deepEqual(lit(0, true), picture.lit);
+    assert.ok(lit(2).length > 0 && lit(2).length < 6 && lit(2).every((n, i) => n === picture.lit[i]), String(lit(2)));
+    // loud where the tap is, and died away before the next gap is over
+    const tall = (k) => Math.max(0, ...painted(picture, 30).rects.filter((r) => r.c === GOLD && r.w === 1 && Math.abs(r.x - (10 + (k - 4.5) * 18.75)) < 2).map((r) => r.h));
+    assert.ok(tall(7) > 80 && tall(16) < 8 && tall(10) < 8, `${tall(7)} ${tall(10)} ${tall(16)}`);
+    assert.match(pictureProblems({ type: 'waves', taps: true, from: 5, to: 20 })[0], /needs "from", "to" and "lit"/);
+    assert.match(pictureProblems({ ...picture, waves: [3] })[0], /no "waves"/);
+    assert.match(pictureProblems({ type: 'waves' })[0], /picture.waves is needed/);
+    for (const t of [0, 1, 2.5, 9]) assert.ok(painted(picture, t).rects.every((r) => r.x >= 0 && r.x + r.w <= 320 && r.y >= 0 && r.y + r.h <= 180));
+  });
+
   it('shows how strong each wave is as a stereo does: jumping to music, or all at one height, or one of them over the rest', () => {
     const picture = { type: 'waves', waves: RIEMANN.slice(0, 8), bars: true }, tall = (p, t, still) => {
       const by = {}; for (const r of painted(p, t, still).rects) if ([GOLD, RED, '#55d6be'].includes(r.c) && r.w > 20) by[r.x] = (by[r.x] ?? 0) + 1; return Object.values(by);

@@ -9642,7 +9642,7 @@ function fit(px, str, size, maxW, min = 10) {
 }
 
 /** How many times `every` one of these pictures goes on for, so that whoever times it to a voice (service/pacing.mjs) can have it done as the line is. */
-const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
+const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars || p.taps ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
 
 /** How many straight trips up and down a picture of ways has time for: a zigzag's trip is as long as two of them. */
 const turnsOf = ({ ways }) => (ways.length === 2 ? 4 : ways[0].go === 'zigzag' ? 2 : 1);
@@ -9668,7 +9668,7 @@ function alongWay(go, far, gap) {
 /**
  * One or two ways that something goes at the same speed, each leaving its track behind it, so that a longer way is seen to take
  * longer: up and down on the spot (`bounce`), or while going along too (`zigzag`), carried by whatever it is `on`. With `count`,
- * how many times each has been up and down; with `beat`, a thing such as a heart that beats each time (`beats` times, if not once).
+ * how many times each has been up and down; with `between`, a thing such as an atom in place of the mirrors it goes up and down between; with `beat`, a thing such as a heart that beats each time (`beats` times, if not once).
  * Or off and away from something (`away`), and from something that is going after it too (`chase`): both leave at the one speed. `every` is how many seconds one trip straight up and down takes.
  */
 function ways(t, px, p, drawn, drawingOf) {
@@ -9695,7 +9695,8 @@ function ways(t, px, p, drawn, drawingOf) {
       if (carrier) px.sprite(carrier.rows, Math.round(bx - (Math.max(...carrier.rows.map((r) => r.length)) * sc) / 2), Math.round(foot - 7 - gap / 2 - (carrier.rows.length * sc) / 2), sc, false, carrier.colours ?? null);
       // its track, a dot every few pixels: all of a long way, and of up and down on the spot the trip it is on
       for (let d = zigzag ? 0 : far - (far % (2 * gap)); d < far; d += 5) { const was = alongWay(way.go, d, gap); px.rect(GOLD, Math.round(x0 + was.x) - 1, Math.round(foot - 7 - was.y) - 1, 2, 2); }
-      for (const y of [foot, foot - gap - 18]) { px.rect(INK, bx - plate / 2 - 1, y - 1, plate + 2, 6); px.rect(PLATE, bx - plate / 2, y, plate, 4); px.rect(LIGHT, bx - plate / 2, y, plate, 1); }
+      const end = p.between ? drawingOf(p.between, drawn) : null;
+      if (end) { const of = Math.max(end.rows.length, ...end.rows.map((row) => row.length)), s = Math.max(1, Math.floor((two ? 16 : 30) / of)); for (const y of [foot + 2, foot - gap - 16]) px.sprite(end.rows, Math.round(bx - (Math.max(...end.rows.map((row) => row.length)) * s) / 2), Math.round(y - (end.rows.length * s) / 2), s, false, end.colours ?? null); } else for (const y of [foot, foot - gap - 18]) { px.rect(INK, bx - plate / 2 - 1, y - 1, plate + 2, 6); px.rect(PLATE, bx - plate / 2, y, plate, 4); px.rect(LIGHT, bx - plate / 2, y, plate, 1); }
       px.circle(GOLD, bx, by, 5); px.circle(LIGHT, bx, by, 3);
     }
     if (side) {
@@ -9759,14 +9760,51 @@ function tops(t, px, p, start, every) {
   if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
 }
 
+/** A tap at each number of a row that is `lit`, heard one after the next along it: a mark goes along the row, and each tap it comes to rings out and leaves its shape behind, as a sound is drawn. */
+function taps(t, px, p, start, every) {
+  const { W, H } = px, foot = H - 34, wide = W - 20, each = wide / (p.to - p.from + 1), mid = Math.round((foot + (p.heading ? 30 : 6)) / 2), tall = foot - mid - 8, at = px.still ? wide : clamp01((t - start) / (every * 3)) * wide;
+  const middle = (k) => 10 + (k - p.from + 0.5) * each;
+  px.rect(BAND, 0, mid - tall - 4, W, tall * 2 + 8);
+  for (let i = 0; i < wide; i++) {
+    // each tap is loud at once and dies away, up and down as it goes
+    const x = 10 + i, since = Math.min(...p.lit.map(middle).filter((m) => m <= x).map((m) => x - m), 99), h = i > at ? 0 : Math.round(tall * Math.exp(-since / 5));
+    px.rect(h > 1 ? GOLD : EDGE, x, mid - h, 1, Math.max(1, h * 2));
+  }
+  for (let k = p.from; k <= p.to; k++) {
+    const x = Math.round(10 + (k - p.from) * each) + 1, w = Math.floor(each) - 2, on = p.lit.includes(k) && middle(k) - 10 <= at, just = on && !px.still && at < wide && at - (middle(k) - 10) < 9;
+    px.rect(INK, x, foot + 3 - (just ? 2 : 0), w, 27); px.rect(on ? GOLD : DARK, x + 1, foot + 4 - (just ? 2 : 0), w - 2, 25);
+    px.text(String(k), x + w / 2, foot + 8 - (just ? 2 : 0), fit(px, String(k), 16, w - 2, 8), on ? INK : MUTED, 'center');
+  }
+  if (at < wide && at > 0) px.rect(LIGHT, Math.round(10 + at), mid - tall - 4, 2, tall * 2 + 8);
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** The bars of a stereo: one for each of the first few waves, the wave itself under it, jumping about as they do to music; or with `level` they settle, all at one height, and with `loud` one of those grows until it is over all the rest. */
+const BARS_MAX = 8, SEGMENTS = 12;
+function bars(t, px, p, start, every) {
+  const { W, H } = px, n = Math.min(BARS_MAX, p.waves.length), top = p.heading ? 34 : 12, foot = H - 40, each = Math.floor((W - 16) / n), x0 = Math.round((W - each * n) / 2), step = Math.floor((foot - top) / SEGMENTS), even = 7;
+  const ease = (from, take) => (px.still ? 1 : clamp01((t - start - from * every) / (take * every))), flat = p.loud ? 1 : p.level ? ease(1, 0.5) : 0, up = p.loud ? ease(1, 1.5) : 0, which = Math.round((n - 1) / 3), now = px.still ? 2.3 : t;
+  for (let i = 0; i < n; i++) {
+    const jump = 2 + 9 * Math.abs(Math.sin(now * (1.7 + i * 0.31) + i * 1.9) * Math.cos(now * 0.9 + i * 2.3)), settled = p.loud && i === which ? even + (SEGMENTS - even) * up : p.loud ? even - 3 * up : even;
+    const high = Math.round(jump * (1 - flat) + settled * flat), x = x0 + i * each + 4, w = each - 8, over = p.loud && i === which && up > 0.1;
+    px.rect(BAND, x - 1, top, w + 2, foot - top);
+    for (let k = 0; k < SEGMENTS; k++) px.rect(k >= high ? DARK : over ? RED : flat === 1 ? GOLD : k > 8 ? RED : k > 5 ? GOLD : TEAL, x, foot - (k + 1) * step + 2, w, step - 2);
+    // the wave the bar is for, each quicker than the last, joined up where it is steep
+    for (let j = 0, was = null; j < w; j++) { const y = Math.round(foot + 19 - Math.sin((j / w) * (1 + i * 0.6) * 2 * Math.PI) * 8), from = was === null ? y : Math.min(was, y); px.rect(LIGHT, x + j, from, 1, Math.max(2, Math.abs(y - (was ?? y)))); was = y; }
+  }
+  if (flat === 1 && !p.loud) for (let x = 0; x < W; x += 6) px.rect(LIGHT, x, foot - even * step - 1, 3, 2);
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
 /**
  * Waves added to one another, one on top of the last: the newest by itself above, and under it all of them together, in which a
  * pattern stands up that is in none of them alone (or, where one is another upside down, nothing is left). With `from` and `to`,
  * a row of numbered windows under them, each lit while the waves together stand high over it (or the ones named in `lit`, all along: what the waves are set against, and one wave by itself is then drawn over them from left to right). With `loud`, all of them are there
  * already, a dot on the top of each in a row above, and one grows taller than the row until it drowns out the rest. `level` is only
- * their tops: the first few side by side, and a dot landing on each, all of them on one straight line.
+ * their tops: the first few side by side, and a dot landing on each, all of them on one straight line. `bars` shows how tall each is as a stereo does. `taps`, with no waves at all, is a tap at each number that is `lit`.
  */
 function waves(t, px, p) {
+  if (p.taps) { px.rect(NIGHT, 0, 0, px.W, px.H); taps(t, px, p, p.start ?? 0.6, p.every ?? 1.4); return; }
   const { W, H } = px, { every = 0.8, start = 0.6 } = p, n = p.waves.length, alone = n === 1, numbered = p.from !== undefined;
   // the first is there from the start, unless it is the only one
   const louder = p.loud ? 1 + (2 * n - 1) * (px.still ? 1 : clamp01((t - start - every) / (every * 2)) ** 2) : 1;
@@ -9777,6 +9815,7 @@ function waves(t, px, p) {
   const span = numbered ? p : { ...p, from: 0, to: 1 }, edge = numbered ? 0.5 : 0, left = 10, wide = W - 20;
   const xAt = (i) => span.from - edge + (i / wide) * (span.to - span.from + 2 * edge), all = { ...p, from: span.from, to: span.to };
   px.rect(NIGHT, 0, 0, W, H);
+  if (p.bars) { bars(t, px, p, start, every); return; }
   if (p.level) { tops(t, px, p, start, every); return; }
   // one wave as a line two dots thick, joined up where it is steep
   const line = (f, y0, high, colour, until = wide) => { let was = null; for (let i = 0; i < until; i++) { const y = Math.round(y0 - f(xAt(i)) * high), d = was === null ? 0 : y - was; px.rect(colour, left + i, d > 0 ? was + 1 : y, 1, Math.max(2, Math.abs(d) + 1)); was = y; } };
@@ -9792,7 +9831,7 @@ function waves(t, px, p) {
       const x = Math.round(15 + which * apart); px.rect(risen > 3 ? RED : '#2f7f78', x - 1, level - risen, 3, split - 4 - level + risen);
       dot(x, level - risen, risen > 3 ? RED : GOLD);
     } else {
-      if (here) line((x) => (0.4 + 0.6 * share(here - 1)) * heightAt(p.waves[here - 1], x, all), (top + split - 4) / 2, (split - top - 4) / 2 - 5, TEAL, wide - w - 2);
+      if (here) line((x) => heightAt(p.waves[here - 1], x, all), (top + split - 4) / 2, (split - top - 4) / 2 - 5, TEAL, wide - w - 2);
       px.window(W - w - 6, top + 3, w, 20, GOLD); px.text(said, W - w / 2 - 6, top + 4, 16, INK, 'center');
     }
   }
@@ -10329,6 +10368,7 @@ function tableShape(p) {
 
 /** What is wrong with a picture of waves, beyond its fields: a row of numbers with one end, or too long to read, or waves stretched along no numbers. */
 const wavesShape = (p) => {
+  if (p.taps ? p.waves || !p.lit || p.from === undefined : !p.waves) return [p.taps ? 'picture.taps is a tap at each number of a row, so it needs "from", "to" and "lit", and no "waves"' : 'picture.waves is needed for a waves picture, unless it has "taps"'];
   if ((p.from === undefined) !== (p.to === undefined)) return ['picture.from and picture.to go together: the first and last number of the row under the waves'];
   if (p.from === undefined) return p.stretch || p.lit ? [`picture.${p.stretch ? 'stretch is' : 'lit is'} along a row of numbers, so it needs "from" and "to"`] : [];
   if (p.lit?.some((n) => n < p.from || n > p.to)) return ['picture.lit names numbers of the row, so each must be between picture.from and picture.to'];
@@ -10337,9 +10377,9 @@ const wavesShape = (p) => {
 
 /** What is wrong with what carries something along in a picture of ways, or beats in time with it: a name nothing has a drawing for. */
 const waysShape = (p, drawn) => [
-  ...(p.ways.some(({ go }) => leaves(go)) && (p.ways.some(({ go }) => !leaves(go)) || p.count || p.beat) ? ['picture.ways: away and chase go together, and nothing counts or beats in time with them, as with bounce and zigzag'] : []),
+  ...(p.ways.some(({ go }) => leaves(go)) && (p.ways.some(({ go }) => !leaves(go)) || p.count || p.beat || p.between) ? ['picture.ways: away and chase go together, and nothing counts or beats in time with them, as with bounce and zigzag'] : []),
   ...(p.beats !== undefined && (!p.beat || p.beats < 1 || p.beats > 4) ? ['picture.beats is how many times picture.beat beats each time up and down: 1 to 4'] : []),
-  ...[...p.ways.map(({ on }, i) => [`picture.ways[${i}].on`, on]), ['picture.beat', p.beat]].filter(([, name]) => name !== undefined && !drawingOf(name, drawn))
+  ...[...p.ways.map(({ on }, i) => [`picture.ways[${i}].on`, on]), ['picture.beat', p.beat], ['picture.between', p.between]].filter(([, name]) => name !== undefined && !drawingOf(name, drawn))
     .map(([where, name]) => `${where}: "${name}" is not something that can be drawn: it is a thing in the library, an icon or one of the reel's own drawings`)
 ];
 
@@ -10485,8 +10525,8 @@ const PICTURES = {
   flow: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?' }, draw: flow },
   compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?' }, draw: compare },
   table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?' }, draw: table, check: tableShape },
-  ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
-  waves: { fields: { waves: 'waves', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
+  ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', between: 'text?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
+  waves: { fields: { waves: 'waves?', taps: 'flag?', bars: 'flag?', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
   stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }

@@ -207,7 +207,8 @@ picture: { type: 'ways', ways: [{ go: 'bounce', label: 'Standing still' }, { go:
 
 `between` puts a thing, such as an atom, in place of the two mirrors.
 
-**waves**: waves added to one another, the newest above and all of them together below.
+**waves**: waves added to one another, the newest above and all of them together below. (Or, with `taps`
+and no waves, a tap at each number of the row that is `lit`, one after the next: a rhythm, drawn as a sound.)
 `waves` is one to forty numbers: how many times each goes up and down across the picture, and
 a minus number is upside down, so `[6, -6]` is silence. `from` and `to` put numbered windows
 underneath, each lit where the waves together stand high, or name the ones that are lit all

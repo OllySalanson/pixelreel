@@ -15,7 +15,7 @@ function fit(px, str, size, maxW, min = 10) {
 }
 
 /** How many times `every` one of these pictures goes on for, so that whoever times it to a voice (service/pacing.mjs) can have it done as the line is. */
-export const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
+export const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars || p.taps ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
 
 /** How many straight trips up and down a picture of ways has time for: a zigzag's trip is as long as two of them. */
 const turnsOf = ({ ways }) => (ways.length === 2 ? 4 : ways[0].go === 'zigzag' ? 2 : 1);
@@ -133,6 +133,25 @@ function tops(t, px, p, start, every) {
   if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
 }
 
+/** A tap at each number of a row that is `lit`, heard one after the next along it: a mark goes along the row, and each tap it comes to rings out and leaves its shape behind, as a sound is drawn. */
+function taps(t, px, p, start, every) {
+  const { W, H } = px, foot = H - 34, wide = W - 20, each = wide / (p.to - p.from + 1), mid = Math.round((foot + (p.heading ? 30 : 6)) / 2), tall = foot - mid - 8, at = px.still ? wide : clamp01((t - start) / (every * 3)) * wide;
+  const middle = (k) => 10 + (k - p.from + 0.5) * each;
+  px.rect(BAND, 0, mid - tall - 4, W, tall * 2 + 8);
+  for (let i = 0; i < wide; i++) {
+    // each tap is loud at once and dies away, up and down as it goes
+    const x = 10 + i, since = Math.min(...p.lit.map(middle).filter((m) => m <= x).map((m) => x - m), 99), h = i > at ? 0 : Math.round(tall * Math.exp(-since / 5));
+    px.rect(h > 1 ? GOLD : EDGE, x, mid - h, 1, Math.max(1, h * 2));
+  }
+  for (let k = p.from; k <= p.to; k++) {
+    const x = Math.round(10 + (k - p.from) * each) + 1, w = Math.floor(each) - 2, on = p.lit.includes(k) && middle(k) - 10 <= at, just = on && !px.still && at < wide && at - (middle(k) - 10) < 9;
+    px.rect(INK, x, foot + 3 - (just ? 2 : 0), w, 27); px.rect(on ? GOLD : DARK, x + 1, foot + 4 - (just ? 2 : 0), w - 2, 25);
+    px.text(String(k), x + w / 2, foot + 8 - (just ? 2 : 0), fit(px, String(k), 16, w - 2, 8), on ? INK : MUTED, 'center');
+  }
+  if (at < wide && at > 0) px.rect(LIGHT, Math.round(10 + at), mid - tall - 4, 2, tall * 2 + 8);
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
 /** The bars of a stereo: one for each of the first few waves, the wave itself under it, jumping about as they do to music; or with `level` they settle, all at one height, and with `loud` one of those grows until it is over all the rest. */
 const BARS_MAX = 8, SEGMENTS = 12;
 function bars(t, px, p, start, every) {
@@ -155,9 +174,10 @@ function bars(t, px, p, start, every) {
  * pattern stands up that is in none of them alone (or, where one is another upside down, nothing is left). With `from` and `to`,
  * a row of numbered windows under them, each lit while the waves together stand high over it (or the ones named in `lit`, all along: what the waves are set against, and one wave by itself is then drawn over them from left to right). With `loud`, all of them are there
  * already, a dot on the top of each in a row above, and one grows taller than the row until it drowns out the rest. `level` is only
- * their tops: the first few side by side, and a dot landing on each, all of them on one straight line. `bars` shows how tall each is as a stereo does.
+ * their tops: the first few side by side, and a dot landing on each, all of them on one straight line. `bars` shows how tall each is as a stereo does. `taps`, with no waves at all, is a tap at each number that is `lit`.
  */
 export function waves(t, px, p) {
+  if (p.taps) { px.rect(NIGHT, 0, 0, px.W, px.H); taps(t, px, p, p.start ?? 0.6, p.every ?? 1.4); return; }
   const { W, H } = px, { every = 0.8, start = 0.6 } = p, n = p.waves.length, alone = n === 1, numbered = p.from !== undefined;
   // the first is there from the start, unless it is the only one
   const louder = p.loud ? 1 + (2 * n - 1) * (px.still ? 1 : clamp01((t - start - every) / (every * 2)) ** 2) : 1;
