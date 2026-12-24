@@ -49,8 +49,6 @@ export function startScenes() {
     const [x, y] = inScene(scene, e.clientX, e.clientY), [left, top, w, h] = scene.spot;
     return x >= left - 2 && x < left + w + 2 && y >= top - 2 && y < top + h + 2;
   }) ?? null);
-  // on the home page of somebody new, Reelie is at the letter (letter.js), and so not on the hills too; signed in, there is no letter there
-  const letter = document.getElementById('munch'), atTheLetter = () => Boolean(letter?.getClientRects().length);
   const rings = () => document.documentElement.hasAttribute('data-ring');   // the page says who to ring (notes.js): nobody grins under that
   const paint = (scene, now) => {
     if (!scene.w) return;
@@ -72,7 +70,7 @@ export function startScenes() {
     const keen = Boolean(scene.key?.matches(':hover, :focus-visible'));
     if (keen && met !== null) scene.called ??= met;
     scene.keen = keen;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, met, pointer, poked, pokes: scene.pokes, away: atTheLetter(), nobody: rings() })?.reelie ?? null;
+    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, met, pointer, poked, pokes: scene.pokes, nobody: rings() })?.reelie ?? null;
   };
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();

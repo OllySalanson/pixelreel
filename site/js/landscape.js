@@ -232,7 +232,7 @@ const underWords = (quiet, x, y) => amongWords(quiet, x, y + ROOM, 60) || amongW
  * where the words alone do (the hero's dawn glows below them), `paper` the
  * page's colour, `still` holds it calm, and `met` is how many seconds ago its foot first
  * came into view (null: not yet). `pointer` is where the pointer is, in the scene's pixels;
- * `poked` how many seconds ago Reelie was last pressed, and `pokes` how many times so far; `away` that it is somewhere else on the page.
+ * `poked` how many seconds ago Reelie was last pressed, and `pokes` how many times so far.
  * `nobody` that the page says who to ring, and nobody is to be on it. A scene with Reelie in it gives back where: { reelie: [x, y, w, h] }.
  */
 /**
@@ -259,7 +259,7 @@ export const SCENES = {
 
   // the top of the home page: a morning, the page itself the nearest hill; on Dark paper (`day` false) night, with dawn
   // on its way
-  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, away = false, nobody = false } = {}) {
+  hero(px, w, h, t, { quiet = [], words: said = quiet, paper = PAPER, still = false, met = null, pointer = null, poked = null, pokes = 0, day = false, stands = null, nobody = false } = {}) {
     // the sky is plain behind the words (and round the player), and glows (or, on a morning, pales) only below the
     // words, low down behind the hills
     const horizon = h - 32, words = Math.max(0, ...said.map(([, y, , qh]) => y + qh));
@@ -293,8 +293,7 @@ export const SCENES = {
     const front = ridge(w, h - 2, 12, 6);
     ground(px, front, paper, h);
     const top = front[at + 13] - 27;
-    // where it is at the top of the page already, with a letter to eat (letter.js), nobody is here: two of it on one screen was one too many (24 Dec 2026)
-    if (away || nobody) return {};
+    if (nobody) return {};
     // Reelie watches the pointer, and hops when it is pressed; held still, it does neither
     const hop = still ? 0 : hopHeight(poked ?? -1);
     reelie(px, at, top, t, { still, hop, look: still || !pointer ? null : lookAt(at + 13, top + 12, ...pointer) });
