@@ -1723,7 +1723,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
    pixels down a 844-pixel phone, and Dev scrolled two screens to find it (flow round 1216c); under the reel it is on the
    first screen. Its frame is the home page's box's (.hero .mynotes), as far under the small print as the row is
    under the player; the player's frame its own, as alone, with no room under it but the row's, as the two fell together */
-@media screen and (width < 62rem) {
+@media screen and (max-width: 61.99rem) {
   .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr); --shade: calc(var(--u) * 4); }
   .watch-pair:has(> .mynotes:not([hidden])) { display: contents; }
   .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc(var(--u) * 2) var(--shade) 0 calc(var(--u) * 2);
@@ -1731,7 +1731,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .watch-pair > .mynotes { order: 1; margin: calc(1.25rem + var(--u) * 2) var(--shade) var(--shade) calc(var(--u) * 2); border-top: 0;
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
 }
-@media screen and (width < 40rem) { .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --shade: calc(var(--u) * 3); } }   /* a phone's shadow, as its player's alone */
+@media screen and (max-width: 39.99rem) { .watch-in:has(> .watch-pair > .mynotes:not([hidden])) { --shade: calc(var(--u) * 3); } }   /* a phone's shadow, as its player's alone */
 .mynotes .mynotes-title { font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
 /* Beside a reel the box is straight under its name, and any room to spare is at the panel's foot, under Simpler and
    Shorter: sat at the foot as a chat's box does, it left the panel's top empty, 302 pixels between its name and the box at
@@ -1966,7 +1966,7 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { display: flex; flex-direction: column; gap: 0.75rem; }
 html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }
 .mynotes-wait:not([data-said]) > * { visibility: hidden; }
-@media screen and (width < 62rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
+@media screen and (max-width: 61.99rem) { html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { display: none; } }
 /* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
    something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
 .mynotes-ask { display: none; grid-template-columns: minmax(0, 1fr); }   /* no wider than its box, however large the reader's letters: "3 free reels every mont" (24 December 2026) */

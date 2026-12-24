@@ -42,14 +42,13 @@ describe('house style', () => {
     assert.deepEqual(offenders.map((f) => f.slice(ROOT.length)), []);
   });
 
-  it('writes the widths of prices, the account and paying as an older iPhone reads them', () => {
-    // (width < 40rem) came in Safari 16.4: an iPhone 7, which stops at 15, had none of a phone's styles there, and "month" was
-    // cut in two beside each price (24 Dec 2026). (max-width: 39.99rem) says the same to every one of them.
-    const css = readFileSync(join(ROOT, 'site/css/site.css'), 'utf8'), media = css.match(/^@media[^{]*\{(?:.*\}|[^]*?^\})/gm);
-    const mine = media.filter((rule) => /\.(?:plans?|you|till|own-end)\b/.test(rule));
-    assert.ok(mine.length >= 4, 'it finds them');
-    assert.deepEqual(mine.map((rule) => rule.split('{')[0]).filter((head) => /[<>]/.test(head)), []);
-    assert.match(css, /@supports not \(container-type: inline-size\) \{\n {2}@media \(max-width/, 'and what goes by how wide a list is goes by the screen there');
+  it('writes the width of a screen as an older iPhone reads it, in every style of the site', () => {
+    // (width < 40rem) came in Safari 16.4: an iPhone 7, which stops at 15, had none of a phone's styles where it was written so,
+    // and "month" was cut in two beside each price (24 Dec 2026). (max-width: 39.99rem) says the same to every phone.
+    const styles = [...textFiles(join(ROOT, 'site'))].filter((f) => f.endsWith('.css'));
+    assert.ok(styles.length > 5, 'it finds them');
+    const offenders = styles.flatMap((f) => (readFileSync(f, 'utf8').match(/@media[^{]*[<>][^{]*/g) ?? []).map((rule) => `${f.slice(ROOT.length)}: ${rule.trim()}`));
+    assert.deepEqual(offenders, []);
   });
 
   it('asks nothing of a browser that an older iPhone cannot read, in any script a page loads', () => {
