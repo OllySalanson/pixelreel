@@ -8,4 +8,4 @@
 
 | On a phone: how it opens, a million written in one copy, where new ones come from, and a lost key |
 | --- |
-| ![Four pictures of a phone.](../../log/2026-12-24-another-hard-question-what-a-bitcoin-actually-77a5.jpg) |
+| ![Four pictures of a phone. A notebook under The notebook, each line an arrow from one little pattern to another with a gold square beside it. Then one copy with three gold squares written in at the foot and a red cross on it, beside six other copies with green ticks. Then four computers under a fresh page, three gold squares in the one that is lit. Last, a line of the notebook still locked, and above it only the dotted outline of a key.](../../log/2026-12-24-another-hard-question-what-a-bitcoin-actually-77a5.jpg) |
