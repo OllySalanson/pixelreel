@@ -6,7 +6,7 @@
  * where they are). The service marks such links where it draws the page (markHere in service/site.mjs), the
  * account's menu's rows among them.
  */
-export const leadsHere = (href, path) => !href.includes('#') && href.replace(/\/$/, '') === path.replace(/\/$/, '');
+export const leadsHere = (href, path) => href !== '' && !href.includes('#') && href.replace(/\/$/, '') === path.replace(/\/$/, '');
 
 /**
  * Keeps a page opened at one of its parts (/#questions, from the bar on another page) there while it settles. It is

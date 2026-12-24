@@ -4,9 +4,9 @@
 // is loaded here. Only those two pages bring this in (door.js, you.js), so with the till off none does. The words here are the
 // service's too.
 
-import { countPaid, mention } from './count.js';
+import { count, countPaid, mention } from './count.js';
 import { zoneHere } from './given.js';
-import { placeHeaders } from './place.js';
+import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -88,15 +88,15 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
 
 /**
  * What the tick on the step to a dearer `plan` says yes to: [the words, the card]. `today` is what is taken now, where that is not a whole
- * month's price, and `card` the last four numbers of the card it is taken from: either may not be known (Till.sum).
+ * month's price, and `card` the last four numbers of the card it is taken from, which may not be known (Till.sum).
  */
 export const sureSays = (plan, { today = null, card = null } = {}) => [
   today && today !== plan.price ? `Yes, move me to ${plan.name}: ${today} today, then ${plan.price} a month` : `Yes, move me to ${plan.name}, ${plan.price} a month`,
   card ? `From your card ending ${card}` : 'From the card you pay with now'
 ];
 
-/** How long the step to a dearer plan waits to hear what today takes, before it is said without. */
-const SUM_MS = 6000;
+/** How long the step to a dearer plan waits to hear what today takes, and what it says when it does not come. */
+const SUM_MS = 10_000, UNSUMMED = 'Today\'s sum did not come. Press Pay to ask for it again.';
 
 /** How many presses on nothing are too many, and how long with no press at all before they are forgotten. */
 const LOST = 3, QUIET_MS = 10_000;
@@ -206,6 +206,14 @@ export function startPlan({ changed = () => {} } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') }, press = tillKeys(area, says);
   let shown = null;
+  // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
+  const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
+  for (const key of why?.querySelectorAll('[data-why]') ?? []) key.addEventListener('click', () => {
+    count('why_stopped', { why: key.dataset.why });
+    ask(false);
+    says.textContent = 'Thank you.';
+    (keys.keep.hidden ? $('you-offer').querySelector('a') : keys.keep).focus();
+  });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
 
@@ -231,6 +239,7 @@ export function startPlan({ changed = () => {} } = {}) {
     // a month its card never paid for is over at once, with nothing left to start again: said, and the keyboard goes to the way
     // back, there once the page knows they pay for nothing now
     if (!now.pay) says.textContent = STOPPED_SAYS;
+    ask(what === 'stop');
     await changed();
     if (keys[then].hidden) $('you-offer').querySelector('a').focus();
   }));
@@ -263,6 +272,7 @@ export function startPlans(door) {
     account.hidden = !pay;
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
+    delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
     $('plans-list').hidden = Boolean(now.signedIn) && [$('plans-now'), ...cards].every((one) => one.hidden);
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word
     if (now.sold) says.textContent = `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`;
@@ -289,7 +299,7 @@ export function startPlans(door) {
 
   /**
    * On the step to a dearer plan, asks for the tick Pay waits for, with what is taken today and from which card once the service has
-   * asked (Till.sum): nothing can be ticked before it says what it says yes to. The first plan has none, as Stripe's page comes between.
+   * asked (Till.sum): nothing can be ticked before that is there, and with no sum there is no paying. The first plan has none, as Stripe's page comes between.
    */
   const askSure = async (plan) => {
     sum = {};
@@ -304,6 +314,7 @@ export function startPlans(door) {
       .then((res) => (res.ok ? res.json() : {}), () => ({}));
     if (chosen !== plan) return;
     sum = said;
+    if (!sum.today) { $('till-sure-card').textContent = UNSUMMED; return; }
     [$('till-sure-says').textContent, $('till-sure-card').textContent] = sureSays(plan, sum);
     paintStep(plan, sum.today);
     sure.disabled = false;
@@ -375,11 +386,12 @@ export function startPlans(door) {
   });
   go.addEventListener('click', () => {
     if (!move.hidden && !sure.checked) {
+      if ($('till-sure-card').textContent === UNSUMMED) { askSure(chosen); return; }
       $('till-says').textContent = 'Tick the box first.';
       sure.focus();
       return;
     }
-    press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, ...(sum.at ? { at: sum.at } : {}) }) }, (answer) => {
+    press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
       if (answer.go) mention('shop', { step: 'stripe' });
       location.assign(answer.go ?? '/#paid=yes');
     });

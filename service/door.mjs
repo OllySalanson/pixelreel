@@ -343,9 +343,14 @@ export class Door {
     admitted.connection = null;
   }
 
-  /** The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email (Post.used). */
-  written(admitted, { place = null, zone = null } = {}) {
-    if (admitted?.taken && admitted.account) this.post.used(admitted.account, admitted.taken, place, zone);
+  /**
+   * The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email
+   * (Post.used), and the owner's numbers count it, unless whoever asked is not to be `counted`.
+   */
+  written(admitted, { place = null, zone = null, counted = true } = {}) {
+    if (!admitted?.taken || !admitted.account) return;
+    this.post.used(admitted.account, admitted.taken, place, zone);
+    this.owner?.reeled(this.accounts, admitted.account, { paid: admitted.taken.period === 'paid', counted });
   }
 
   /**
@@ -509,7 +514,8 @@ export class Door {
         await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
-        await this.accounts.close(account.id);
+        const paid = await this.accounts.close(account.id);
+        this.owner?.closed(account.id, paid);
         this.log('door: an account closed');
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
@@ -576,9 +582,10 @@ export class Door {
     json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
   }
 
-  /** What an email that cannot be sent today says to do instead: the first company's button, where there is one. */
-  get #instead() {
-    return COMPANIES[[...this.ways.keys()][0]] ?? '';
+  /** Somebody whose sign-in email there is no room for today, as `said` has it: sent on to the first company's button, where there is one (`instead`, its way), which the panel then shows alone. */
+  #noRoom(said) {
+    const [instead = null] = this.ways.keys();
+    return Object.assign(new AccountError(noMoreToday(said, COMPANIES[instead])), { instead });
   }
 
   /** Sends a sign-in email, once the robot check is passed and the address is one an account may have. */
@@ -594,12 +601,12 @@ export class Door {
       if (!(await mailable(email.domain, this.resolve ? { resolve: this.resolve } : {}))) throw new AccountError(EMAIL_SAYS.nowhere);
       // a connection's limit says so, not that the address has had too many (outside hunt, 18 Dec 2026)
       const asked = this.emailsBy.count(caller), kind = asked < EMAILS_ALWAYS ? 'sign-in' : 'crowd';
-      if (asked >= EMAILS_PER_CONNECTION) throw new AccountError(noMoreToday(EMAIL_SAYS.fromHere, this.#instead));
+      if (asked >= EMAILS_PER_CONNECTION) throw this.#noRoom(EMAIL_SAYS.fromHere);
       const { code, number } = await this.signIns.ask(email);
       const taken = await this.budget.take(kind);
       if (!taken) {
         await this.signIns.unask(email);
-        throw new AccountError(noMoreToday(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full, this.#instead));
+        throw this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full);
       }
       const counted = this.emailsBy.add(caller);
       try {
@@ -617,8 +624,9 @@ export class Door {
         // surely not sent: nothing of it counts, the day's emails, the connection's and the address's
         this.log(`door: a sign-in email could not be sent: ${err.message}`);
         this.emailsBy.remove(counted);
-        await this.budget.giveBack(taken);
+        await this.budget.refused(taken, err);
         await this.signIns.unask(email);
+        if (err.full) throw this.#noRoom(EMAIL_SAYS.full);
         json(res, 503, { error: DOOR_LOST_SAYS });
         return;
       }
@@ -627,9 +635,10 @@ export class Door {
       // sent a moment ago: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
       // while the visitor read the email had nowhere to type it, and asking again only said to wait)
       if (meant && [didYouMean(meant), EMAIL_SAYS.throwaway, EMAIL_SAYS.nowhere].includes(err.message)) { json(res, 422, { error: didYouMean(meant), meant }); return; }
-      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}) });
+      json(res, 422, { error: err.message, ...(err.message === EMAIL_SAYS.often && email ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
       return;
     }
+    this.owner?.mailed('signin', 'sent', email.to);
     json(res, 200, { sent: true, to: email.to });
   }
 
@@ -661,6 +670,7 @@ export class Door {
     if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number) }); return; }
     const email = emailOf(address), signed = await this.#signIn(email, caller, { news: body.news === true, from: this.#asked(req, email, body.way) });
     if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
+    if (req.headers['x-reel-count'] !== 'off') this.owner?.mailed('signin', 'used', email.to);   // placeHeaders, place.js
     json(res, 200, { signedIn: true, email: signed.account.email }, { 'set-cookie': signed.cookies });
   }
 }

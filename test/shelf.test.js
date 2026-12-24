@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import { readPictures } from '../service/bank.mjs';
 import { GROUP_NAME, GROUP_TITLES, groupTitle, readShelf, SHELF_FILES, shelfFile, shelfGroup, shelfNames, shelfWords } from '../service/shelf.mjs';
 import { sitePage } from '../service/site.mjs';
-import { found, hayOf, nameWords, pictureLabel, picturePixels, searchForms } from '../site/js/bank.js';
+import { fits, found, hayOf, nameWords, pictureLabel, picturePixels, searchForms } from '../site/js/bank.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const shelf = readShelf();
@@ -15,8 +15,7 @@ describe('the picture bank as the website shows it', () => {
     const listed = readPictures().filter((picture) => Array.isArray(picture.rows) && picture.says !== undefined);
     assert.equal(shelf.drawn, listed.length);
     assert.equal(shelf.groups.reduce((sum, group) => sum + group.things.length, 0), shelf.drawn);
-    const titles = shelf.groups.map((group) => group.title);
-    assert.deepEqual(titles, [...titles].sort((a, b) => a.localeCompare(b, 'en-GB')));
+    assert.deepEqual(shelf.groups.map((group) => group.group), Object.keys(GROUP_TITLES).filter((group) => shelf.groups.some((one) => one.group === group)), 'its shelves in the order they are listed');
     for (const group of shelf.groups) {
       const names = group.things.map(([name]) => name);
       assert.deepEqual(names, [...names].sort(), group.group);
@@ -72,9 +71,15 @@ describe('the picture bank as the website shows it', () => {
 describe('the picture bank\'s page', () => {
   const page = sitePage('bank', 'https://reels.example');
 
-  it('says how many pictures are drawn so far, and asks for no email address, which comes later with accounts', () => {
-    assert.match(page, new RegExp(`<span class="whole">${shelf.drawn.toLocaleString('en-GB')} drawn so far,</span>`));
+  it('says how many pictures there are, and asks for no email address, which comes later with accounts', () => {
+    assert.match(page, new RegExp(`<p>${shelf.drawn.toLocaleString('en-GB')} little pictures that act in our cartoons\\.`));
     assert.doesNotMatch(page, /mailto:|@pixelreel\.pro/);
+  });
+
+  it('has the box to find a picture before the cartoon and the shelves, and gives what it finds their place', () => {
+    // under the cartoon, eight fresh readers of eight looked for an otter in the wrong place first (24 Dec 2026)
+    const order = ['id="bank-title"', 'id="bank-q"', 'id="bank-results"', 'id="bank-browse"', 'id="daft"', 'id="bank-album"'].map((part) => page.indexOf(part));
+    assert.ok(order.every((at, i) => at > (order[i - 1] ?? 0)), order.join(' '));
   });
 
   it('is at the foot of every page', () => {
@@ -91,10 +96,28 @@ describe('the picture bank\'s page', () => {
     assert.equal(nameWords('honey-jar'), 'Honey jar');
   });
 
+  it('gives what a search is called first: a cat before a cat flap, and both before what only mentions one', () => {
+    const things = [['black-cat', 'a black cat', []], ['caterpillar', 'a caterpillar', []], ['cat-flap', 'a cat flap', []], ['mouse', 'a mouse', ['what a cat chases']], ['cat', 'a cat', ['kitty']], ['dog', 'a dog', []]];
+    const forms = searchForms('cats'), order = things.map((thing) => [thing[0], fits(thing[0], hayOf(thing), forms)]).filter(([, fit]) => fit !== null).sort((a, b) => a[1] - b[1]).map(([name]) => name);
+    assert.deepEqual(order, ['cat', 'black-cat', 'cat-flap', 'caterpillar', 'mouse']);
+  });
+
+  it('carries its own script and style, and no other page does', () => {
+    for (const file of ['js/bank.js', 'js/daft-list.js', 'css/bank.css']) {
+      assert.ok(page.includes(`/site/${file}`), file);
+      assert.ok(!sitePage('home', 'https://reels.example').includes(`/site/${file}`), `${file} on the home page`);
+    }
+  });
+
+  it('runs its script, not only sends for it ahead of time', () => {
+    // `module:` at a page's top is only what is fetched early: with that alone the page came with no pictures on it (24 Dec 2026)
+    assert.match(page, /<script type="module" src="(?:\/v\/[\w-]+)?\/site\/js\/bank\.js"><\/script>/);
+  });
+
   it('lets a note (Suggest a change) be about one picture, saying which: its name and its group', () => {
     // a point anywhere on a card is the card's, so the part chosen is the card (its words are the picture's name, and its
     // place is in its group's section, #group-<group>), never the drawing alone, which has no words (18 Dec 2026)
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    const css = readFileSync(root('site/css/bank.css'), 'utf8');
     assert.match(css, /^\.bank-tile > \* \{ pointer-events: none; \}$/m);
     assert.match(readFileSync(root('site/js/bank.js'), 'utf8'), /section\.id = `group-\$\{group\}`;/);
     // and the large picture says both, as a screen reader and a note read it

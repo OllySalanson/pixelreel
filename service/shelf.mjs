@@ -6,39 +6,43 @@
 // (every group and every picture's name) at once, the words that find each picture besides its
 // name once a visitor goes to search, and each group's pictures as the page comes to them.
 import { BANK_DIR, PLACE_GROUP, readNames, readPictures } from './bank.mjs';
+import { daftPictures } from './daft.mjs';
 
-/** What each group of the bank is called on the page. A group missing here is called by its own name, and a test says so. */
+/**
+ * What each group of the bank is called on the page, in the order its shelves stand: what people come to look at first, and
+ * what is only useful last. A group missing here is called by its own name and stands after the rest, and a test says so.
+ */
 export const GROUP_TITLES = {
-  'animals-air-water': 'Birds, bugs and sea life',
   'animals-land': 'Animals',
-  body: 'The body',
-  buildings: 'Buildings',
-  clothes: 'Clothes',
-  'country-flags': 'Flags of the world',
-  energy: 'Energy',
-  'food-fresh': 'Fresh food',
-  'food-made': 'Food and drink',
-  gear: 'Gear',
-  health: 'Health',
-  history: 'History',
-  home: 'At home',
-  kitchen: 'In the kitchen',
-  landmarks: 'Landmarks',
-  'money-work': 'Money and work',
-  'music-stage': 'Music and the stage',
   myth: 'Myths and magic',
-  places: 'Places',
-  plants: 'Plants',
-  'school-art': 'School and art',
-  science: 'Science',
-  'signs-shapes': 'Signs and shapes',
+  'food-made': 'Food and drink',
   space: 'Space',
-  'sport-play': 'Sport and play',
-  tech: 'Technology',
-  tools: 'Tools',
-  'travel-outdoors': 'Travel and the outdoors',
+  'animals-air-water': 'Birds, bugs and sea life',
   vehicles: 'Vehicles',
-  'weather-earth': 'Weather and the Earth'
+  places: 'Places',
+  'music-stage': 'Music and the stage',
+  landmarks: 'Landmarks',
+  clothes: 'Clothes',
+  'sport-play': 'Sport and play',
+  history: 'History',
+  buildings: 'Buildings',
+  home: 'At home',
+  'weather-earth': 'Weather and the Earth',
+  plants: 'Plants',
+  'food-fresh': 'Fresh food',
+  kitchen: 'In the kitchen',
+  body: 'The body',
+  science: 'Science',
+  tech: 'Technology',
+  'school-art': 'School and art',
+  'travel-outdoors': 'Travel and the outdoors',
+  health: 'Health',
+  tools: 'Tools',
+  'money-work': 'Money and work',
+  energy: 'Energy',
+  gear: 'Gear',
+  'country-flags': 'Flags of the world',
+  'signs-shapes': 'Signs and shapes'
 };
 
 /** A group's name on the page: its title, or its own name as words (food-made is "Food made"). */
@@ -50,7 +54,7 @@ export const GROUP_NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /**
  * The bank in `dir` as the page shows it: { drawn, groups }, each group { group, title,
  * place (a group of places, each as big as a whole scene), things, pictures }, in the order
- * of their titles; `things` lists each picture's [name, says, words], in the order of their
+ * their shelves stand (GROUP_TITLES); `things` lists each picture's [name, says, words], in the order of their
  * names, and `pictures` each one's { rows, colours, says, words } (no `words` where it has
  * none), for the large picture. Only pictures that are drawn, and listed.
  */
@@ -66,7 +70,8 @@ export function readShelf(dir = BANK_DIR) {
     shelf.things.push([picture.name, says, words]);
     shelf.pictures[picture.name] = { rows: picture.rows, ...(picture.colours ? { colours: picture.colours } : {}), says, ...(words.length ? { words } : {}) };
   }
-  const sorted = [...groups.values()].sort((a, b) => a.title.localeCompare(b.title, 'en-GB'));
+  const order = Object.keys(GROUP_TITLES), stands = ({ group }) => (order.includes(group) ? order.indexOf(group) : order.length);
+  const sorted = [...groups.values()].sort((a, b) => stands(a) - stands(b));
   for (const shelf of sorted) shelf.things.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   return { drawn: sorted.reduce((sum, shelf) => sum + shelf.things.length, 0), groups: sorted };
 }
@@ -95,7 +100,7 @@ export function shelfGroup(shelf, group) {
 }
 
 /** The files the page asks for that are not a group's pictures, by their names, which no group may have (/bank/<name>.json). */
-export const SHELF_FILES = { names: shelfNames, words: shelfWords };
+export const SHELF_FILES = { names: shelfNames, words: shelfWords, cartoon: daftPictures };
 
-/** What /bank/<name>.json sends: the names, the words, or a group's pictures. Null for a group the bank has no picture in. */
+/** What /bank/<name>.json sends: the names, the words, the cartoon machine's pictures, or a group's pictures. Null for a group the bank has no picture in. */
 export const shelfFile = (shelf, name) => (Object.hasOwn(SHELF_FILES, name) ? SHELF_FILES[name](shelf) : shelfGroup(shelf, name));
