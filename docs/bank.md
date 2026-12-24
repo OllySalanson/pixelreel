@@ -690,9 +690,9 @@ under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notic
 `bank/notices.md`, and each picture's `by` names it. `scripts/flags.mjs`
 (`COUNTRIES`, its words) draws each 4:3 flag on a canvas and gives each of the bank's pixels
 the colour most of its patch is, one of the flag's own, so nothing is blended; then outlines
-it on a pole, 24 by 23. Flags whose stars are too small for any pixel to be mostly star (the
-European Union, the United States, Venezuela, Honduras) are mended in its `SIMPLER`, by hand,
-in their own colours. After any change, look at all of them on one sheet before taking them:
+it on a pole, 24 by 23. Flags whose star, cross, crescent or crest is too fine for any
+pixel to be mostly line are mended in its `SIMPLER`, by hand, in their own colours: about sixty have an emblem
+drawn in `scripts/flag-emblems.mjs` (24 Dec 2026), and no two flags may come out alike. After any change, look at all of them on one sheet before taking them:
 
     npm run flags -- --out flags/                        # flags/flags.jsonl and flags/tray.jsonl
     npm run bank -- sheet flags/tray.jsonl --out flags.png
