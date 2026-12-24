@@ -728,7 +728,9 @@ asked, such as `?shared`):
   press puts its words in the box and ticks it, and makes nothing: Make it does. They go,
   with their room, once anything of the visitor's own is in the box.
 - **Shared from a phone** (`site/js/shared.js`), a link, some words or a file is made into
-  a reel at once, since sharing it was the asking.
+  a reel at once, since sharing it was the asking. A page comes as its link, with or without
+  its title, and goes as the link alone; anything more is somebody's words, and all of them
+  go, the link among them too (`sharedWords`): a letter with an address at its foot is a letter.
 - **Typing anywhere** on the home page starts the words in the box, and pasting anywhere
   puts them there; a link to the box from the page itself ("Make your own" as the reel to
   watch first ends, "Make your own now" as a reel over the page does) closes what is over

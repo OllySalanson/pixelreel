@@ -1647,15 +1647,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /**
    * Puts `words` in the box, as if they had been pasted; with `andMake` (something shared from
    * a phone), makes a reel of them at once, and of them alone: anything already in the box,
-   * which the person has not seen go, is not mixed into it, and stays for another reel.
+   * which the person has not seen go, is not mixed into it, and stays for another reel. What stands over
+   * a link on a line of its own goes with it: pasted, it is seen to go, but a shared text message ("Fracture
+   * clinic, Tuesday 9:30", and where to change it) lost its words to a reel of the link (24 Dec 2026).
    */
   function add(words, { andMake = false } = {}) {
     if (!andMake) { put(words); return; }
-    const lone = loneLink(words), note = lone ?? tidyNote(words, { first });
+    const lone = loneLink(words), over = lone ? String(words).split('\n').filter((line) => line.trim() !== lone).join('\n') : words;
+    const all = notesOf({ link: lone, words: over }, { first }), [note] = all;
     if (!note) return;
     if (cannotRead(note) || !saysSomething(note)) { put(words); return; }   // nor only marks ("???"), which say nothing: in the line, where Make it says so   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
     if (String(words ?? '').replace(/\s+/g, ' ').trim().length > most) says.textContent = cutShort(first);
-    makeFrom([note], null, 'shared');
+    makeFrom(all, null, 'shared');
   }
 
   // what was sent from the same box in another tab leaves this one too, as it leaves the box it was sent from (makeFrom):
