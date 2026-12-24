@@ -32,6 +32,9 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
           <li class="tap-lines"><span class="tap-key">{{sprite:pagemenu:2}}</span><span>Press this, to the left of the address <small>Not there? Look for {{sprite:dotsacross:1}} or {{sprite:share:1}}</small></span></li>
           <li class="tap-dots"><span class="tap-key">{{sprite:dotsacross:2}}</span><span>Press this, to the right of the address <small>Not there? Look for {{sprite:share:1}}</small></span></li>
           <li class="tap-more"><span class="tap-key">{{sprite:dots:2}}</span><span>Press this, to the right of the address</span></li>
+          <li class="tap-fox"><span class="tap-key">{{sprite:dots:2}}</span><span>Press this, beside the address</span></li>
+          <li class="tap-further"><span class="tap-key tap-word" aria-hidden="true">More</span><span>Press <b>More</b></span></li>
+          <li class="tap-app"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Add app to Home screen</b></span></li>
           <li class="tap-share"><span class="tap-key">{{sprite:share:2}}</span><span>Press <b>Share</b></span></li>
           <li class="tap-home"><span class="tap-key">{{sprite:addhome:2}}</span><span>Slide the list up. Press <b>Add to Home Screen</b></span></li>
           <li class="tap-shortcut"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Install and create shortcut</b></span></li>
@@ -55,12 +58,14 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
         <div class="fone-top" aria-hidden="true"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
         <p class="fone-says" aria-hidden="true"><b>{{homefirst}}</b><span>{{homesends}}</span></p>
         <ul class="home" data-at="home">{{homescreen}}</ul>
-        <div class="fone-page" data-at="menu more share list yes" hidden>
+        <div class="fone-page" data-at="menu more share list further app yes" hidden>
           <div class="fone-web" aria-hidden="true">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
-          <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button></div>
+          <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="fox" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button></div>
           <div class="fone-list" data-at="share"><button class="fone-key" type="button" data-press="share">Share {{sprite:share:2}}</button><span aria-hidden="true">Bookmarks</span><span aria-hidden="true">Find on page</span></div>
           <div class="fone-list" data-at="list"><span aria-hidden="true">Copy</span><span aria-hidden="true">Bookmark</span><button class="fone-key" type="button" data-press="list">Add to Home Screen {{sprite:addhome:2}}</button><span aria-hidden="true">Print</span></div>
           <div class="fone-list" data-at="more"><span aria-hidden="true">New tab</span><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="install">Install and create shortcut</button><span aria-hidden="true">Settings</span></div>
+          <div class="fone-list" data-at="further"><span aria-hidden="true">Bookmark page</span><span aria-hidden="true">Find in page</span><button class="fone-key" type="button" data-press="further">More</button><span aria-hidden="true">Settings</span></div>
+          <div class="fone-list" data-at="app"><span aria-hidden="true">Translate page</span><button class="fone-key" type="button" data-press="app">Add app to Home screen {{sprite:addhome:2}}</button><span aria-hidden="true">Save as PDF</span></div>
           <div class="fone-list fone-ask" data-at="yes"><span class="asks-what" aria-hidden="true">{{sprite:reelie:1}}<span>Pixel Reel</span></span><button class="fone-key" type="button" data-press="yes">Add</button></div>
         </div>
       </div>
@@ -82,6 +87,11 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
         <li>Press <b>Install and create shortcut</b>. On some, it says <b>Add to Home screen</b>.</li>
         <li>Press <b>Install</b>.</li></ol>
         <p>After that, Pixel Reel is in your phone's Share menu. Reading something long? Press Share, then Pixel Reel.</p></dd></div>
+      <div data-not-app><dt>Android phone, in Firefox</dt><dd><ol>
+        <li>Press {{sprite:dots:1}} beside the address.</li>
+        <li>Press <b>More</b>.</li>
+        <li>Press <b>Add app to Home screen</b>.</li>
+        <li>Press <b>Add</b>.</li></ol></dd></div>
       <div data-not-app><dt>Computer, in Chrome or Edge</dt><dd><p>Press the small <b>Install</b> button at the end of the address bar.</p></dd></div>
       <div><dt>On a train</dt><dd><p>Pages you have opened are kept on your phone. Under a reel, press Save to Your reels, and it plays with no internet too.</p></dd></div>
       <div><dt>Changed your mind?</dt><dd><p>Press and hold it, then remove it, like any app.</p></dd></div>
