@@ -13,7 +13,7 @@ import { count } from './count.js';
 import { clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
 import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
-import { FILE_SAYS } from './notes.js';
+import { BLACKED_SAYS, FILE_SAYS } from './notes.js';
 import { placeHeaders } from './place.js';
 import { askToPlay, secondsWords, steadyReady } from './reels.js';
 import { reelTrouble } from './trouble.js';
@@ -165,7 +165,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     for (const part of [go, not, reads]) part.hidden = next !== 'held';   // and who reads it, and that it is not kept, is said before it is given: the box says so of a file, and he has it
     forPhotos();
     see.hidden = next !== 'out';
-    answer.hidden = next !== 'out' && !(next === 'chewing' && pictures.length);
+    if (next !== 'out' && next !== 'chewing') answer.hidden = true;   // it comes once the film is behind it (draw)
     if (next !== 'chewing') holder.toggleAttribute('data-film', next === 'out');
     again();
   };
@@ -201,6 +201,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
       if (gone === 1 && reel) { now('chewing'); look(); }
     } else {
       const out = pictures.length ? (still ? 1 : 1 - (1 - clamp((time - first) / COMES_MS)) ** 3) : 0, picture = pictureIn(places);
+      answer.hidden = pictures.length ? out < 1 : at !== 'out';   // white and yellow, they could not be read on the pale sky till the film was behind them
       if (out > 0) {
         const wanted = ready ? best : pictures.length - 1;   // once it can be played, it is wound back to the scene its one line is about
         if (still) from = on = wanted;
@@ -255,7 +256,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (play.unsaid) { if ((play.state === 'ready' || play.playable) && ++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
     if (play.pictures?.scenes) {
       const frames = shownOf(play.pictures);
-      if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }
+      if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); }
       shows = -1;
       // each as it comes, and all of them afresh where what they show was put right
       lines = frames.map(({ line }) => line);
@@ -335,7 +336,9 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   let question = '';
   const fits = (clip) => {
     photo = /^image\//.test(clip.type);
-    question = clip.told || (photo ? `${clip.photos > 1 ? `${clip.photos} pages. ` : ''}Name covered?` : 'Is this it?');
+    // whatever else there is to say of a photo first (it is blurred, a fifth was not added), he still asks that, unless it has just been blacked out
+    const asksName = photo && clip.told !== BLACKED_SAYS ? 'Name covered?' : '', before = clip.told || (photo ? (clip.photos > 1 ? `${clip.photos} pages.` : '') : 'Is this it?');
+    question = [before, asksName].filter(Boolean).join(' ');
     forPhotos();
     say(question);
   };
