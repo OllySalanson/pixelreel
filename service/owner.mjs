@@ -45,6 +45,12 @@ const USUAL = { kinds: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind
 /** How many devices are kept: the oldest goes to make room. */
 const DEVICES = 10;
 
+/**
+ * Google's push service says that a device which said yes a moment ago has gone, for up to 3 seconds, and then takes what is sent to
+ * it (measured in Chrome, 24 Dec 2026): one this new is asked again this many times, a second apart, before it is believed.
+ */
+const NEW_MS = 10 * 60_000, NEW_TRIES = 8;
+
 const local = new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 /** The time `at` by the owner's clock: { day: '2026-12-24', hour, into }, `into` how far into the hour it is, in ms. */
 function clock(at) {
@@ -109,12 +115,12 @@ function changed(set, given) {
 /**
  * The owner, by their address (`email`, PIXELREEL_OWNER). `db` (db.mjs) keeps what they choose and what is waiting to be told, and
  * `store` has the day book, whose summary goes with an evening's email. `post` (Post, letters.mjs) emails them, once the front door
- * has made it (Door). `during(what, promise)` keeps the service awake while one is on its way (keep-awake.mjs). `fetch` and `now` are for a test.
+ * has made it (Door). `during(what, promise)` keeps the service awake while one is on its way (keep-awake.mjs). `fetch`, `now` and `wait` are for a test.
  */
 export class Owner {
-  constructor({ email, db, store = null, baseUrl, during = asItIs, fetch = (...asked) => globalThis.fetch(...asked), now = () => Date.now(), log = () => {} }) {
+  constructor({ email, db, store = null, baseUrl, during = asItIs, fetch = (...asked) => globalThis.fetch(...asked), now = () => Date.now(), wait = (ms) => new Promise((done) => { setTimeout(done, ms); }), log = () => {} }) {
     const { key, to } = emailOf(email);
-    Object.assign(this, { id: accountIdOf(key), to, db, store, baseUrl, during, fetch, now, log });
+    Object.assign(this, { id: accountIdOf(key), to, db, store, baseUrl, during, fetch, now, wait, log });
     this.post = null;
     this.rounds = new Rounds((asks) => this.#decide(asks));
     this.next = 0;             // when something next waits to be told: looked for at once as the service starts
@@ -326,7 +332,11 @@ export class Owner {
     const send = (device) => push(device, { ...message, url: OWNER_PATH }, { keys, from: this.baseUrl, fetch: this.fetch, now: this.now() });
     const went = await Promise.all(devices.map(async (device) => {
       try {
-        const taken = await send(device).catch(() => send(device));   // a push service that stumbled is asked once more
+        let taken = await send(device).catch(() => send(device));   // a push service that stumbled is asked once more
+        for (let tries = 0; !taken && this.now() - device.at < NEW_MS && tries < NEW_TRIES; tries++) {
+          await this.wait(1000);
+          taken = await send(device);
+        }
         if (!taken) gone.push(device.endpoint);
         return taken;
       } catch (err) {
@@ -362,7 +372,10 @@ export class Owner {
       const others = (set) => set.devices.filter(({ endpoint }) => endpoint !== device.endpoint);
       await this.#change((set) => ({ ...set, devices: given.off === true ? others(set) : [...others(set), { ...device, at: this.now() }].slice(-DEVICES) }));
     }
-    if (what === 'try' && !(await this.#push([device], { title: 'This is an alert', body: 'It works. This is how they look.', tag: 'try' }))) { json(res, 502, { error: 'It could not be sent. Turn alerts off and on again here.' }); return true; }
+    if (what === 'try') {
+      const kept = (await this.settings()).devices.filter(({ endpoint }) => endpoint === device.endpoint);
+      if (!(await this.#push(kept, { title: 'This is an alert', body: 'It works. This is how they look.', tag: 'try' }))) { json(res, 502, { error: 'It could not be sent. Turn alerts on again here.', ...(await this.#shown()) }); return true; }
+    }
     json(res, 200, await this.#shown());
     return true;
   }

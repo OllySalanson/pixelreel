@@ -26,13 +26,13 @@ export function startOwner({ worker = navigator.serviceWorker, notes = globalThi
   const says = $('owner-says'), keys = { on: $('owner-on'), off: $('owner-off'), try: $('owner-try'), app: $('owner-app') };
   let now = null, here = null;   // what the service says, and this browser's own address for alerts (a PushSubscription)
 
-  /** Asks the service, or tells it (`given`): { now } as it then is, or { said }, why not. */
+  /** Asks the service, or tells it (`given`): { now } as it then is, and { said }, why not, where it could not. */
   const ask = async (what, given = null) => {
     try {
       const res = await fetch(`/owner/${what}`, given ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) } : {});
       if (res.status === 404) return { said: OUT_SAYS };
       const got = await res.json();
-      return res.ok ? { now: got } : { said: got.error ?? LOST_SAYS };
+      return { now: got.kinds ? got : null, said: res.ok ? null : got.error ?? LOST_SAYS };
     } catch {
       return { said: unreached(navigator.onLine) };
     }

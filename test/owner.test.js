@@ -33,9 +33,9 @@ function phone(name = 'one') {
 
 /** The owner at `now`, with a phone that said yes (unless `joined` is false), and what came to it and by email: [title, body] each. */
 async function owned({ now = at('12:00'), joined = true, db = new MemoryDb(), store = null } = {}) {
-  const one = phone(), alerts = [], emails = [], world = { now, answers: 201 };
-  const fetch = async (url, { body }) => { if (world.answers < 300) { const { title, body: says } = one.open(body); alerts.push([title, says]); } return new Response(null, { status: world.answers }); };
-  const owner = new Owner({ email: OWNER, db, store, baseUrl: BASE, fetch, now: () => world.now });
+  const one = phone(), alerts = [], emails = [], world = { now, answers: 201, gone: 0 };
+  const fetch = async (url, { body }) => { if (world.gone-- > 0) return new Response(null, { status: 410 }); if (world.answers < 300) { const { title, body: says } = one.open(body); alerts.push([title, says]); } return new Response(null, { status: world.answers }); };
+  const owner = new Owner({ email: OWNER, db, store, baseUrl: BASE, fetch, now: () => world.now, wait: async (ms) => { world.now += ms; } });
   owner.post = new Post({ letters: createLetters({ baseUrl: BASE }), mail: async (message) => { emails.push(message); }, budget: { take: async () => true }, secret: 's'.repeat(40), owner });
   const door = { who: async () => ({ id: owner.id }), own: () => true, body: async (req) => req.given };
   const press = async (path, given) => { let answer; await owner.handle({ method: given ? 'POST' : 'GET', given }, {}, path, { door, page: () => { answer = 'page'; }, json: (res, status, value) => { answer = { status, ...value }; } }); return answer; };
@@ -155,10 +155,27 @@ describe('what the owner is told', () => {
     await nobody.later(HOUR);
     assert.deepEqual(nobody.alerts, []);
     const { owner, world, emails, press } = await owned();
+    world.now += HOUR;
     world.answers = 410;
     await owner.reel(reel());
     assert.deepEqual(emails.map(({ to, subject }) => [to, subject]), [[OWNER, 'Your alerts have stopped']]);
     assert.deepEqual((await press('/owner/now')).devices, []);
+  });
+
+  // Google's says a device that said yes a moment ago has gone, for up to 3 seconds, then takes what is sent to it: the first Try it failed, and
+  // the phone was forgotten for good (measured in Chrome, 24 Dec 2026)
+  it('waits for a push service to know a device that has only just said yes', async () => {
+    const { alerts, world, emails, press, one } = await owned();
+    world.gone = 4;
+    assert.equal((await press('/owner/try', { device: one.given })).status, 200);
+    assert.deepEqual([alerts, emails], [[['This is an alert', 'It works. This is how they look.']], []]);
+    assert.equal((await press('/owner/now')).devices.length, 1);
+    world.now += HOUR;
+    world.gone = 1;
+    const answer = await press('/owner/try', { device: one.given });
+    assert.deepEqual([answer.status, answer.devices], [502, []], 'one that has had them for longer has gone, and the page is told so');
+    assert.equal((await press('/owner/try', { device: one.given })).status, 502, 'nor is one sent to that is not among them');
+    assert.equal(alerts.length, 1);
   });
 
   it('is told once, though a push service or the database stumbles', async () => {
