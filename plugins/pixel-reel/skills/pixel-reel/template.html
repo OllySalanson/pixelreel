@@ -10132,7 +10132,7 @@ function tosses(t, px, p) {
         const i = Math.floor((x / (W - 20)) * n);
         if (i >= Math.min(shown, walk.length)) break;
         const now = y(walk[i]), from = Math.min(now, last), to = Math.max(now, last);
-        for (let v = from; v <= to; v++) px.rect(v <= mid ? BLUE : RED, 9 + x, v - 1, 3, 3);
+        for (let v = from; v <= to; v++) px.rect(v < mid || (v === mid && now <= mid) ? BLUE : RED, 9 + x, v - 1, 3, 3);
         last = now;
         if (!px.still && shown < n && Math.floor(((x + 1) / (W - 20)) * n) >= shown) px.circle(LIGHT, 10 + x, now, 3);
       }
