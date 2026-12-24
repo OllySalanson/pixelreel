@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 const [near, slow, wasNear, wasSlow, out] = process.argv.slice(2), browser = await chromium.launch(), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const SHAPES = { phone: [390, 844], laptop: [1366, 768] };
 const stateOf = (play) => (play.state === 'recording' && play.playable ? 'playable' : play.state);
-async function walk(name, site, shape, words, then = async () => {}) {
+async function walk(name, site, shape, words, then) {
   const [width, height] = SHAPES[shape], mobile = width < 600, errors = [];
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile, locale: 'en-GB', timezoneId: 'Europe/London', serviceWorkers: 'block' });
   await context.route(/google-analytics|googletagmanager/, (route) => route.abort());
@@ -19,8 +19,9 @@ async function walk(name, site, shape, words, then = async () => {}) {
   if (!id) throw new Error('no reel came');
   const knew = {}; let on = true;   // what the service itself says, asked four times a second from here
   const truth = (async () => { while (on) { try { const res = await fetch(`${site}/r/${id}/play.json`); knew[res.ok ? stateOf(await res.json()) : `answer ${res.status}`] ??= Date.now() - pressed; } catch { /* asked again */ } await wait(250); } })();
-  const since = () => Date.now() - pressed, more = await then({ page, context, since, asks, heard, knew, id, site, name, shape }) ?? {};
+  const since = () => Date.now() - pressed, more = await then?.({ page, context, since, asks, heard, knew, id, site, name, shape }) ?? {};
   if (!more.over) { for (let i = 0; i < 1600 && !heard.ready && !heard.failed; i++) await wait(250); await wait(1500); }
+  if (then !== undefined && !Object.keys(more).length) throw new Error('its own part was never walked');
   const looks = await page.evaluate(() => ({ kept: document.getElementById('watch-kept')?.hidden === false, at: location.pathname.replace(/\/r\/.*/, '/r/') + location.hash })).catch(() => null);
   await page.screenshot({ path: `${out}/${name}-${shape}.png` }); on = false; await truth;
   const late = Object.fromEntries(Object.keys(heard).filter((s) => knew[s] !== undefined).map((s) => [s, heard[s] - knew[s]]));
@@ -39,7 +40,6 @@ const cutOff = async ({ page, context, since, asks, name, shape }) => {
   while (!asks.some((at) => at > back) && since() - back < 60_000) await wait(50); return { offFrom: from, backAt: back, heardAgainAfter: (asks.find((at) => at > back) ?? NaN) - back, says };
 };
 const run = (...given) => walk(...given).catch((err) => console.log(`${given[0]} ${given[2]} did not get there: ${err.message.split('\n')[0]}`));
-// the ordinary ones by themselves first, in turn, with and without, so that neither has a busier computer
-for (const turn of [1, 2, 3]) for (const [name, site] of turn % 2 ? [['now', near], ['before', wasNear]] : [['before', wasNear], ['now', near]]) await run(`${name}-${turn}`, site, turn === 2 ? 'laptop' : 'phone', `why is the sky blue ${turn}`);
-await Promise.all([run('slow-now', slow, 'phone', 'why does a volcano erupt'), run('slow-before', wasSlow, 'phone', 'why does a volcano erupt'), run('stopped', slow, 'laptop', 'how do you make a cup of tea well'), run('cutoff', slow, 'phone', 'what is the offside rule for a beginner')]);
+// each by a page of its own, all four at the slow pace: Stop after two minutes, and the internet gone for three, with the change and without it
+await Promise.all([run('stopped', slow, 'phone', 'how do you make a cup of tea well', stopping), run('stopped-before', wasSlow, 'phone', 'how do you make a cup of tea well', stopping), run('cutoff', slow, 'phone', 'what is the offside rule for a beginner', cutOff), run('cutoff-before', wasSlow, 'phone', 'what is the offside rule for a beginner', cutOff)]);
 await browser.close();
