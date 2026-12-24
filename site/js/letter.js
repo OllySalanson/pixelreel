@@ -13,20 +13,44 @@ export const clamp = (v) => Math.max(0, Math.min(1, v));
 const CREAM = '#fffdf2', smooth = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2), quick = (v) => 1 - (1 - v) ** 3;
 const R = 14, MID = 15, FRAMES = 16;
 
-/** Reelie on a small canvas of his own, a pixel of it to one of his: `turn` turns his reel, `open` opens his mouth (0 to 1), `shut` shuts his eyes, `full` fills his cheeks. */
-export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false }) {
+/**
+ * His mouth, from the smile he has on the hills to as wide as it goes: how far under the middle of his face each starts, and its rows. k is ink, d the dark of
+ * it, r his tongue, p the light on that and t his teeth. It was a black slot with a red strip along its floor, and read as anything but a mouth (24 Dec 2026).
+ */
+const MOUTHS = [
+  [2, ['k...k', '.kkk.']],
+  [2, ['kkkkk', '.krk.', '..k..']],
+  [1, ['kkkkkkk', 'kdddddk', '.krrrk.', '..kkk..']],
+  [0, ['.kkkkkkkkk.', 'ktttttttttk', 'kdddddddddk', 'kdddddddddk', '.kdrrrrrdk.', '..krrprrk..', '...kkkkk...']]
+];
+const CHEWS = { '-1': [2, ['k....k..', '.kkkk...']], 0: [2, ['k.....k', '.kkkkk.']], 1: [2, ['..k....k', '...kkkk.']] };   // shut, with the mouthful over to one side, or the other
+const PAINTS = { k: INK, d: '#6b1c30', r: '#c2384e', p: '#ee7486', t: CREAM }, CHEEK = '#f59a4a';
+
+/** Which of MOUTHS he has, `open` of the way (0 to 1). */
+export const mouthAt = (open) => (open < 0.12 ? 0 : open < 0.4 ? 1 : open < 0.75 ? 2 : 3);
+
+/**
+ * Reelie on a small canvas of his own, a pixel of it to one of his: `turn` turns his reel, `open` opens his mouth (0 to 1), `shut` shuts his eyes, `look`
+ * ([across, down], each -1, 0 or 1) turns them, and `full` fills his cheeks, his mouthful over to one `side` (-1 or 1) or in the middle (0).
+ */
+export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false, look = null, side = 0 }) {
   g.clearRect(0, 0, SIZE, SIZE + 2);
   const dot = (colour, x, y, w = 1, h = 1) => { g.fillStyle = colour; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const disc = (colour, cx, cy, r) => { for (let y = -r; y <= r; y++) { const half = Math.floor(Math.sqrt((r + 0.4) ** 2 - y * y)); dot(colour, cx - half, cy + y, half * 2 + 1); } };
-  for (const side of [-1, 1]) { dot(INK, MID + side * 6 - 3, MID + R - 2, 7, 5); dot('#46566e', MID + side * 6 - 2, MID + R - 1, 5, 3); }
+  for (const foot of [-6, 6]) { dot(INK, MID + foot - 3, MID + R - 2, 7, 5); dot('#46566e', MID + foot - 2, MID + R - 1, 5, 3); }
   disc(INK, MID, MID, R); disc('#8094ab', MID, MID, R - 1); disc('#cfdbe7', MID - 1, MID - 1, R - 2); disc('#aebfd1', MID, MID, R - 3);
   for (let k = 0; k < 5; k++) { const a = turn + (k * 2 * Math.PI) / 5 - Math.PI / 2; disc('#2b3a52', Math.round(MID + Math.cos(a) * R * 0.7), Math.round(MID + Math.sin(a) * R * 0.7), 2); }
   const hub = full ? 8 : 7; disc(INK, MID, MID, hub + 1); disc('#ffcc4d', MID, MID, hub); dot('#ffe08a', MID - 3, MID - hub + 1, 4);
-  for (const x of [MID - 3, MID + 3]) dot(INK, x, shut ? MID - 2 : MID - 3, 1, shut ? 1 : 2);
-  const tall = Math.round(open * 6), wide = 2 + Math.round(open * 3);
-  if (tall > 1) { dot(INK, MID - wide, MID + 1, wide * 2 + 1, tall); dot('#c2384e', MID - wide + 2, MID + tall - 1, wide * 2 - 3, 1); }
-  else { dot(INK, MID - 1, MID + 3, 3); dot(INK, MID - 2, MID + 2); dot(INK, MID + 2, MID + 2); }
+  const [across, down] = look ?? [0, 0];
+  if (shut && full) for (const x of [MID - 4, MID + 4]) { dot(INK, x, MID - 3); dot(INK, x - 1, MID - 2); dot(INK, x + 1, MID - 2); }   // shut because he likes it
+  else for (const x of [MID - 3, MID + 3]) dot(INK, x + (shut ? 0 : across), shut ? MID - 2 : MID - 3 + down, 1, shut ? 1 : 2);
+  if (full) for (const s of [-1, 1]) dot(CHEEK, MID + s * 6 - 1, MID + (s === side ? 0 : 1), 2, s === side ? 3 : 2);   // warm cheeks, the fuller one where the mouthful is
+  const [top, rows] = full ? CHEWS[side] : MOUTHS[mouthAt(open)];
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (PAINTS[c]) dot(PAINTS[c], MID - (row.length - 1) / 2 + x, MID + top + y); }));
 }
+
+/** Which side his mouthful is on, for how hard he is biting (-1 to 1) and how long he has chewed: over to one side, back through the middle, and to the other. */
+export const chewSide = (munch, along) => (Math.abs(munch) < 0.35 ? 0 : Math.sin(along) < 0 ? -1 : 1);
 
 /** Where everything stands on a show `w` by `h`: tall beside the box on a computer, a strip over it on a phone. */
 export function placesOf(w, h) {
