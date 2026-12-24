@@ -2,6 +2,162 @@
   "format": "pixelreel/1",
   "title": "How to make a proper cup of tea",
   "transition": "dissolve",
+  "drawings": {
+    "water-drop": {
+      "rows": [
+        ".....kk.....",
+        "....kllk....",
+        "....kllk....",
+        "...kllllk...",
+        "...kllllk...",
+        "..kllllllk..",
+        "..kllllllk..",
+        ".kllllllllk.",
+        ".klwlllllbk.",
+        "kllwllllllbk",
+        "klwwlllllbbk",
+        "klwllllllbbk",
+        "kllllllllbbk",
+        ".kllllllbbk.",
+        "..kkbbbbkk..",
+        "....kkkk...."
+      ],
+      "colours": {
+        "l": "#4fa8e8"
+      }
+    },
+    "tea-bag": {
+      "rows": [
+        "..........kkkkk",
+        "..........krrrk",
+        "..........krrrk",
+        "..........kkkkk",
+        ".........k.....",
+        "........k......",
+        ".......k.......",
+        "......k........",
+        "....kkkkk......",
+        "...kccccck.....",
+        "..kccccccck....",
+        ".kccccccccck...",
+        "kccccccccccck..",
+        "kccSSSSSSScck..",
+        "kcSSSnSSSSSck..",
+        "kcSSSSSSnSSck..",
+        "kcSSnSSSSSSck..",
+        "kcSSSSSSSSSck..",
+        "kccccccccccck..",
+        "kkkkkkkkkkkkk.."
+      ]
+    },
+    "empty-mug": {
+      "rows": [
+        "..kkkkkkkkkk......",
+        ".kBBBBBBBBBBk.....",
+        "kBBBBBBBBBBBBk....",
+        "kbBBBBBBBBBBbk....",
+        "kbbkkkkkkkkbbk....",
+        "kbwbbbbbbbbBBkkkk.",
+        "kbwbbbbbbbbBBkbbbk",
+        "kbbbbbbbbbbBBkkkbk",
+        "kbbbbbbbbbbBBk.kbk",
+        "kbbbbbbbbbbBBk.kbk",
+        "kbbbbbbbbbbBBkkkbk",
+        "kbbbbbbbbbbBBkbbBk",
+        "kbbbbbbbbbbBBkkkk.",
+        ".kBBBBBBBBBBk.....",
+        "..kkkkkkkkkk......"
+      ]
+    },
+    "cup-of-tea": {
+      "rows": [
+        "..e...e.........",
+        "...e...e........",
+        "..e...e.........",
+        "kkkkkkkkkkkk....",
+        "kddddddddddk....",
+        "kbbbbbbbbbbkkkk.",
+        "kbbwbbbbbbbk..k.",
+        "kbbwbbbbbbbk..k.",
+        ".kbbbbbbbbbkkkk.",
+        ".kBBBBBBBBBk....",
+        "kkkkkkkkkkkkkkkk",
+        ".keeeeeeeeeeeek.",
+        "..kkkkkkkkkkkk.."
+      ]
+    },
+    "wastepaper-bin": {
+      "rows": [
+        ".......kkk..............",
+        "......kwwwkkk...........",
+        ".....kwwewwkwkk.........",
+        "...kkkwwkwwkwwk.........",
+        "..kwwkwkwkwkwwwk........",
+        "..kewkkwwwkwkwwk........",
+        ".kwwkwkkkkwkwwwk........",
+        "..kwwkwwkwwwewk.........",
+        "kHHHHHHHHHHHHHHHk.......",
+        "kHHHHHHHHHHHHHHHk.......",
+        ".khehehehehehehk........",
+        ".kehehehehehehek........",
+        ".khehehehehehehk........",
+        ".kehehehehehehek........",
+        ".khehehehehehehk...kkk..",
+        ".kehehehehehehek..kkwkk.",
+        "..kehehehehehek..kkwkekk",
+        "..khehehehehehk..kwkwwwk",
+        "..keeeeeeeeeeek..kkwwkkk",
+        ".kkkkkkkkkkkkkkk..kkwkk.",
+        "...................kkk.."
+      ],
+      "colours": {
+        "h": "#6b7886",
+        "H": "#4d5864"
+      }
+    },
+    "milk-bottle": {
+      "rows": [
+        "...kkkkkk...",
+        "...keeeek...",
+        "...kkkkkk...",
+        "...kwwwwk...",
+        "...kwwwwk...",
+        "..kwwwwwwk..",
+        ".kwwwwwwwwk.",
+        "kwwwwwwwwwwk",
+        "kwhwwwwwwwwk",
+        "kwhwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kwwwwwwwwwwk",
+        "kkkkkkkkkkkk"
+      ],
+      "colours": {
+        "h": "#dfe8f0"
+      }
+    },
+    "armchair": {
+      "rows": [
+        "....kkkkkkkkkkkk....",
+        "...krrrrrrrrrrrrk...",
+        "...krrrrrrrrrrrrk...",
+        "...krrrrrrrrrrrrk...",
+        "...krrrrrrrrrrrrk...",
+        ".kkkrrrrrrrrrrrrkkk.",
+        "krrkrrrrrrrrrrrrkrrk",
+        "krrkrrrrrrrrrrrrkrrk",
+        "krrkkkkkkkkkkkkkkrrk",
+        "krrkrrrrrrrrrrrrkrrk",
+        "krrkRRRRRRRRRRRRkrrk",
+        "krrkkkkkkkkkkkkkkrrk",
+        "krrrrrrrrrrrrrrrrrrk",
+        "kRRRRRRRRRRRRRRRRRRk",
+        "kkkkkkkkkkkkkkkkkkkk",
+        ".knk............knk.",
+        ".kkk............kkk."
+      ]
+    }
+  },
   "scenes": [
     {
       "title": "A proper cup of tea",
@@ -18,43 +174,17 @@
       "caption": "Fresh water. Properly boiling.",
       "say": "Start with fresh water, and boil the kettle. Properly boiling. Not just warm and hopeful.",
       "picture": {
-        "type": "sprite",
-        "label": "PROPERLY BOILING",
-        "rows": [
-          "............k..kwk..k.............",
-          "...........kwk.kwk.kwk............",
-          "...........kwk..kwkkwk............",
-          "............kwk.kwk.kk............",
-          "............kwk..k..kwk...........",
-          ".............k......kwk...........",
-          ".............kkkkkkkkk............",
-          "...........kkkeeeeeekkk...........",
-          ".kkk......kewweeeeeeMMMk..........",
-          "keeek.....kewweeeeeeMMMk..........",
-          "keeekkk..kewweeeeeeeeMMMk..kkkkkk.",
-          "keeeeeek.kewweeeeeeeeMMMk..kkkkkk.",
-          ".keeeeekkewweeeeeeeeeeMMMk.....kk.",
-          ".kMMMMMkkewweeeeeeeeeeMMMk.....kk.",
-          "..kkkkkkewweeeeeeeeeeeeMMMk....kk.",
-          ".......kewweeeeeeeeeeeeMMMk....kk.",
-          "......kewweeeeeeeeeeeeeeMMMk...kk.",
-          "......kewweeeeeeeeeeeeeeMMMk...kk.",
-          ".....kewweeeeeeeeeeeeeeeeMMMk..kk.",
-          ".....kewweeeeeeeeeeeeeeeeMMMk..kk.",
-          ".....kewweeeeeeeeeeeeeeeeMMkkkkkk.",
-          ".....kewweeeeeeeeeeeeeeeeMMkkkkkk.",
-          ".....kewweeeeeyyyeeeeeeeeMMMk.....",
-          ".....kewweeeeeyyyeeeeeeeeMMMk.....",
-          ".....kewweeeeeeeeeeeeeeeeMMMk.....",
-          ".....kewweeeeeeeeeeeeeeeeMMMk.....",
-          ".....kBBBBBBBBBBBBBBBBBBBBBBk.....",
-          ".....kkkkkkkkkkkkkkkkkkkkkkkk.....",
-          "..................................",
-          ".................................."
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {"id": "tap", "is": "tap", "spot": "left", "label": "Fresh water"},
+          {"id": "kettle", "is": "kettle", "spot": "middle"},
+          {"id": "maker", "is": "older-woman", "spot": "right", "skin": "light", "hair": "grey", "wears": "everyday"}
         ],
-        "colours": {
-          "M": "#7f93a8"
-        }
+        "moves": [
+          {"do": "send", "what": "water-drop", "from": "tap", "to": "kettle", "cue": "fresh water", "at": 0.5},
+          {"do": "rise", "on": "kettle", "cue": "Properly boiling", "at": 1.5}
+        ]
       }
     },
     {
@@ -62,14 +192,17 @@
       "caption": "Tea bag in the mug. Then the water.",
       "say": "Put the tea bag in the mug first. Then pour the water straight on top.",
       "picture": {
-        "type": "list",
-        "numbered": true,
-        "items": [
-          "Tea bag in",
-          "Water on top"
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {"id": "bag", "is": "tea-bag", "spot": "far-left"},
+          {"id": "mug", "is": "empty-mug", "spot": "middle", "size": "big"},
+          {"id": "kettle", "is": "kettle", "spot": "far-right"}
         ],
-        "every": 2.2,
-        "start": 0.6
+        "moves": [
+          {"do": "put", "what": "bag", "on": "mug", "cue": "in the mug", "at": 0.9},
+          {"do": "pour", "from": "kettle", "to": "mug", "what": "tea", "cue": "pour the water", "at": 2}
+        ]
       }
     },
     {
@@ -77,9 +210,18 @@
       "caption": "Three minutes. Go on, be patient.",
       "say": "Now wait. Three whole minutes. I know. But a rushed cup of tea is a sad cup of tea.",
       "picture": {
-        "type": "big",
-        "text": "3 MIN",
-        "sub": "and not a second less"
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {"id": "maker", "is": "older-woman", "spot": "left", "skin": "light", "hair": "grey", "wears": "everyday"},
+          {"id": "mug", "is": "cup-of-tea", "spot": "middle"},
+          {"id": "clock", "is": "clock", "spot": "right"}
+        ],
+        "moves": [
+          {"do": "count", "on": "clock", "to": 3, "after": " min", "cue": "Three whole minutes", "at": 0.7},
+          {"do": "say", "who": "maker", "text": "Not yet", "cue": "I know", "at": 2.1},
+          {"do": "rise", "on": "mug", "cue": "a sad cup", "at": 4}
+        ]
       }
     },
     {
@@ -87,19 +229,17 @@
       "caption": "One gentle squeeze, then into the bin.",
       "say": "Take the bag out. One gentle squeeze against the side, and into the bin it goes.",
       "picture": {
-        "type": "flow",
-        "items": [
-          {
-            "icon": "cup",
-            "label": "Squeeze"
-          },
-          {
-            "icon": "tick",
-            "label": "Bin it"
-          }
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {"id": "mug", "is": "empty-mug", "spot": "left", "size": "medium"},
+          {"id": "bag", "is": "tea-bag", "spot": "middle"},
+          {"id": "bin", "is": "wastepaper-bin", "spot": "right", "label": "The bin"}
         ],
-        "every": 1.7,
-        "start": 1.8
+        "moves": [
+          {"do": "shake", "who": "bag", "cue": "gentle squeeze", "at": 1.1},
+          {"do": "put", "what": "bag", "on": "bin", "cue": "into the bin", "at": 3.4}
+        ]
       }
     },
     {
@@ -107,17 +247,17 @@
       "caption": "Milk goes in last. We will not be taking questions.",
       "say": "Then the milk. Milk goes in last. We will not be taking questions on this.",
       "picture": {
-        "type": "compare",
-        "bad": {
-          "icon": "cup",
-          "label": "Milk first"
-        },
-        "good": {
-          "icon": "cup",
-          "label": "Milk last"
-        },
-        "start": 0.5,
-        "every": 1.4
+        "type": "stage",
+        "place": "kitchen",
+        "things": [
+          {"id": "milk", "is": "milk-bottle", "spot": "left"},
+          {"id": "mug", "is": "cup-of-tea", "spot": "middle"},
+          {"id": "maker", "is": "older-woman", "spot": "right", "skin": "light", "hair": "grey", "wears": "everyday"}
+        ],
+        "moves": [
+          {"do": "pour", "from": "milk", "to": "mug", "what": "milk", "cue": "the milk", "at": 0.3},
+          {"do": "say", "who": "maker", "text": "No questions", "cue": "questions", "at": 3.1}
+        ]
       }
     },
     {
@@ -125,17 +265,19 @@
       "caption": "Put your feet up. You have earned it.",
       "say": "And that's it. Sit down. Put your feet up. You've earned it.",
       "picture": {
-        "type": "icons",
-        "items": [
-          {
-            "icon": "cup"
-          },
-          {
-            "icon": "heart"
-          }
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {"id": "cat", "is": "cat", "spot": "far-left"},
+          {"id": "maker", "is": "older-woman", "spot": "left", "skin": "light", "hair": "grey", "wears": "everyday"},
+          {"id": "chair", "is": "armchair", "spot": "middle"},
+          {"id": "mug", "is": "cup-of-tea", "spot": "right"}
         ],
-        "every": 2,
-        "start": 1.4
+        "moves": [
+          {"do": "put", "what": "maker", "on": "chair", "cue": "Sit down", "at": 0.8},
+          {"do": "rise", "on": "mug", "cue": "feet up", "at": 1.8},
+          {"do": "mark", "on": "mug", "with": "heart", "cue": "earned it", "at": 2.8}
+        ]
       }
     }
   ]

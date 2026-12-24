@@ -2,6 +2,188 @@
   "format": "pixelreel/1",
   "title": "How a volcano works",
   "transition": "slide",
+  "drawings": {
+    "mountain-valley": {
+      "rows": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaaakaaaaaaaaaaaaaaaaaaaaaaaaaaaaawkwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "aaaaaaaaaaaaaaaaakwkaaaaaaaaaaaaaaaaaaaaaaaaaaawkwwwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakaaaaaa",
+        "aaaaaaaaaaaaaaaawkwkaaaaaaaaaaaaaaaaaaaaaaaaaawwkwwwkwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakwkaaaaa",
+        "aaaaaaaaaaaaaaawkwwwkaaaaaaaaaaaaaaaaaaaaaaaawwkwwwwwkwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawkwkaaaaa",
+        "aaaaaaaaaaaaaawkwwwwwkaaaaaaaaaaaaaaaaaaaaaawwkwwwwwwwkwaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawkwwwkaaaa",
+        "aaaaaaaaaaaaawwkwwwwwkwaaaaaaaaaaaaaaaaaaaaaawkwwiiwwwkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwkwwwkwaaa",
+        "aaaaaaaaaaaawwkwwwwwwwkwaaaaaaaaaaaaaaaffaaaakwwiiihwwhkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwkwwwwwkwaa",
+        "aaaaaaaaaaaaakwwwiiwwwwkaaaaaaaaaaaaaaffffaaikiiiiihhhhkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaawwwkwwwwwkwwa",
+        "aaaaaaaaaaaaikwwiiihwwhhkaaaaaaaaaaaaffffffakiiiiiihhhhhkaaaaaaaaaaaaffaaaaaaaaaaaaaaaaaaaaaaaawkwwiiwwwkaa",
+        "aaaaaaaaaaaikiiiiiihhhhhkaaaaaaaaaaafffffffikiiiiiihhhhhkaaaaaaaaaaaffffaaaaaaaaaaaaaaaaaaaaaaakwwiiihwwhka",
+        "aaaaaaaaaaakiiiiiiihhhhhhkaaaaaaaaaffffffffkiiiiiiihhhhhhkaaaaaaaaafffffffaaaaaaaaaaaaaaaaaaaaikiiiiihhhhka",
+        "aaaaaaaaaakiiiiiiiihhhhhhhkaaaaaaaffffffffkiiiiiiiihhhhhhhkaaaaaaaffffffffffaaaaaaaaaaaaaaaaaakiiiiiihhhhhk",
+        "mmmmmmmmmikiiiiiiiihhhhhhhkmmmmmmffffffffikiiiiiiiihhhhhhhkmmmmmmffffffffffffmmmmmmmmmmmmmmmmikiiiiiihhhhhk",
+        "mmmmmmmmmkiiiiiiiiihhhhhhhhkmmmmfffffffffkiiiiiiiiihhhhhhhhkmmmmfffffffffffffffmmmmmmmmmmmmmfkiiiiiiihhhhhh",
+        "mmmmmmmmkiiiiiiiiiihhhhhhhhhkmmfffffffffikiiiiiiiiihhhhhhhhkmmmfffffffffffffffffmmmmmmmmmmffkiiiiiiiihhhhhh",
+        "mmmmmmmikiiiiiiiiiihhhhhhhhhkmffffffffffkiiiiiiiiiiihhhhhhhhkmffffffffffffffffffffmmmmmmmfffkiiiiiiiihhhhhh",
+        "mmmmmmmkiiiiiiiiiiiihhhhhhhhhkfffffffffkiiiiiiiiiiiihhhhhhhhhkffffffffffffffffffffffmmmmfffkiiiiiiiiihhhhhh",
+        "mmmmmmkiiiiiiiiiiiiihhhhhhhhhhkffffffffkiiiiiiiiiiiihhhhhhhhhkfffffffffffffffffffffffmmfffikiiiiiiiiiihhhhh",
+        "mmmmmikiiiiiiiiiiiiihhhhhhhhhhkfffffffkiiiiiiiiiiiiihhhhhhhhhhkfffffffffffffffffffffffffffkiiiiiiiiiiihhhhh",
+        "mmmmmkiiiiiiiiiiiiiihhhhhhhhhhhkfffffikiiiiiiiiiiiiihhhhhhhhhhkffffffffffffffffffffffffffikiiiiiiiiiiihhhhh",
+        "mmmmkiiiiiiiiiiiiiiihhhhhhhhhhhhkffffkiiiiiiiiiiiiiihhhhhhhhhhhkfffffffffffffffffffffffffkiiiiiiiiiiiihhhhh",
+        "mmmikiiiiiiiiiiiiiiihhhhhhhhhhhhkfffkiiiiiiiiiiiiiiihhhhhhhhhhhhkfffffffffffffffffffffffkiiiiiiiiiiiiihhhhh",
+        "mmmkiiiiiiiiiiiiiiiihhhhhhhhhhhhhkffkiiiiiiiiiiiiiiihhhhhhhhhhhhkfffffffffffffffffffffffkiiiiiiiiiiiiihhhhh",
+        "mmkiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkkiiiiiiiiiiiiiiiihhhhhhhhhhhhhkfffffffffffffffffffffkiiiiiiiiiiiiiihhhhh",
+        "mikiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhikiiiiiiiiiiiiiiiihhhhhhhhhhhhhkffffffffffffffffffffikiiiiiiiiiiiiiihhhhh",
+        "ikiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkfffffffffffffffffffkiiiiiiiiiiiiiiihhhhh",
+        "kiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhikiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhkffffffffffffffffffkiiiiiiiiiiiiiiiihhhhh",
+        "iiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhkiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhkfffffffffffffffffkiiiiiiiiiiiiiiiiihhhh",
+        "iiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhkiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhkfffffffffffffffkiiiiiiiiiiiiiiiiiihhhh",
+        "iiiiiiiiiiiiiiiiiiiiihhhhhhhhhhikiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhkffffffffffffffikiiiiiiiiiiuGGGGGGGGGGG",
+        "GGGGiiiiiiiiiiiiiiiiihhhhhhhhhhkiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhkffGGGGGGGGGGGGGGGGGGGGGGGGuuuuuuuuuuu",
+        "uuuuGGGGGGGGiiiiiiiiihhhhhhhhhikiiiiiiiiiiiiiiiiiiiiihhGGGGGGGGGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuGGGGGGGiihhhhhhhhhiiiiiiiiiiiiiiiGGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuGuuuuuuuGGGGGGGGhhhiiiiiGGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuGuuuu",
+        "uuuuuuuuuuGGGuuuuuuuuuuuuuuGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGuuuuuuuuuGGGuuu",
+        "uuuuuuuuuuGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGuuuuuuuuuGGGuuu",
+        "uuuuuuuuuGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGGGuuuuuuuGGGGGuu",
+        "uuuuuuuuuuGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGuuuuuuuuuGGGuuu",
+        "uuuuGuuuuGGGGGuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuGGGGGuuuuGuuGGGGGuu",
+        "uuuGGGuuGGGGGGGuuGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGuuuuuuuuuuuGGGGGGGuuGGGGGGGGGGu",
+        "uuGGGGGuuGGGGGuuGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGGGuuuuuuuuuuuGGGGGuuGGGGGGGGGGuu",
+        "uuuGGGuuGGGGGGGuuGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGuuuuuuuuuuuGGGGGGGuuGGGGGGGGGGu",
+        "uuGGGGGGGGGGGGGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGGGuuuuuuuuuGGGGGGGGGGGGGGGGGGGGG",
+        "uGGGGGGGuuuNuuuGGGGGGGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGGGGGGGuuuuuuuuuuuuNuuuGGGGGGGuNuuuu",
+        "uuuuNuuuuuuuuuuuuuNuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuNuuuuuuuuuuuuuuuuuuuuuuNuuuuuuuuu",
+        "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuu",
+        "uuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuG",
+        "uuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuu",
+        "uuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuuuuuuuuuuuuuuuuuuuGuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuceeuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuceeuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuueeeeeuuuuuuuuuuuuuuuuuuceeuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeeeuuuuuuuuuuuuuuuuuuuuuuuuceeuuuuuuuuuuuuuuu",
+        "uuuuuuueeeuuuuuuuuuuuuuuuuuueeeeeuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeuuuuuuuuuuuuuuuuuuuuuuuueeeeeuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuueeeuuuuuuuuuuuuuuu"
+      ],
+      "colours": {
+        "a": "#8fb9d9",
+        "m": "#b3d1e6",
+        "i": "#7d8691",
+        "h": "#646c76",
+        "f": "#a3adb8",
+        "u": "#6a9e4f"
+      }
+    },
+    "cut-volcano": {
+      "rows": [
+        "..............................",
+        "............we....e...........",
+        "............eee..ewe..........",
+        ".............e.e..e...........",
+        "..............ewe.............",
+        "...............e..............",
+        "..............................",
+        "............orooro............",
+        "............orooro............",
+        "...........onroorNo...........",
+        "..........konroorNok..........",
+        "..........knnryyrNNo..........",
+        ".........knnnryyrNNok.........",
+        "........knnnnryyrNNNNk........",
+        "........knnnnryyrNNNNk........",
+        ".......knnnnnryyrNNNNNk.......",
+        "......knnnnnnryyrNNNNNNk......",
+        "......knnnnnnryyrNNNNNNk......",
+        ".....knnnnnrrryyrrrNNNNNk.....",
+        ".....knnnnrooryyroorNNNNk.....",
+        "....knnnnroyyyyyyyyorNNNNk....",
+        "...knnnnrroyyyyyyyyorrNNNNk...",
+        "...knnnnnroyyyyyyyyorNNNNNk...",
+        "..knnnnnnnroooooooorNNNNNNNk..",
+        ".knnnnnnnnnrrrrrrrrNNNNNNNNNk.",
+        ".kkkkkkkkkkkkkkkkkkkkkkkkkkkk."
+      ],
+      "colours": {
+        "N": "#5f3818"
+      }
+    },
+    "fizzy-bottle": {
+      "rows": [
+        "...kRRRRk...",
+        "...krrrrk...",
+        "...kRRRRk...",
+        "...kLLLLk...",
+        "...kLLLLk...",
+        "..kkLLLLkk..",
+        ".kLLooooLLk.",
+        ".kooooooook.",
+        "kooooooooook",
+        "koowoooooook",
+        "koowooooooOk",
+        "koowooooooOk",
+        "koooooooooOk",
+        "krrrrrrrrrRk",
+        "krrrrrrrrrRk",
+        "kwwwwwwwwwLk",
+        "krrrrrrrrrRk",
+        "krrrrrrrrrRk",
+        "koooooooooOk",
+        "koowooooooOk",
+        "koowooooooOk",
+        "koowooooooOk",
+        "koooooooooOk",
+        "koooooooooOk",
+        ".kookookook.",
+        "..kk.kk.kk.."
+      ],
+      "colours": {
+        "L": "#cfe9f5",
+        "O": "#d9701a"
+      }
+    },
+    "bubble": {
+      "rows": [
+        ".....kkkkkk.....",
+        "...kkAAAAAAkk...",
+        "..kAAwwAAAAACk..",
+        ".kAwwAAAAAAACCk.",
+        ".kAwAAAAAAAACCk.",
+        "kAAAAAAAAAAAAACk",
+        "kAAAAAAAAAAAACCk",
+        "kAAAAAAAAAAACCCk",
+        "kAAAAAAAAAAACCCk",
+        "kAAAAAAAAAACCCPk",
+        "kCAAAAAAAACCCCPk",
+        ".kCCAAAAACCCCPk.",
+        ".kCCCCCCCCCCPPk.",
+        "..kCCCCCCCPPPk..",
+        "...kkPPPPPPkk...",
+        ".....kkkkkk....."
+      ],
+      "colours": {
+        "A": "#cdf3f0",
+        "C": "#d9c9f2",
+        "P": "#b9a6e6"
+      }
+    },
+    "lava": {
+      "rows": [
+        ".........kkk...........",
+        ".......kkyyykk.........",
+        ".....kkooyyoookk.......",
+        "...kkoooookyoooookk....",
+        "..kooyyooooooyyooook...",
+        ".kooooooyykkooooooyok..",
+        "kNNkooooooooooyoookNNk.",
+        "kNNNkkoyyoooookkkkNNNNk",
+        "kNNNNNkkkkooookNNNNNNNk",
+        "kNNNNNNNNNkkkkNNNNNNNNk",
+        "kkkkkkkkkkkkkkkkkkkkkkk"
+      ]
+    }
+  },
   "scenes": [
     {
       "title": "Volcanoes",
@@ -10,7 +192,8 @@
       "picture": {
         "type": "title",
         "text": "VOLCANO",
-        "sub": "A mountain with a hot secret"
+        "sub": "A mountain with a hot secret",
+        "scene": 6
       }
     },
     {
@@ -66,9 +249,17 @@
       "caption": "Magma pushes up, like fizz in a shaken bottle.",
       "say": "Magma is full of gas. It pushes up, harder and harder, like the fizz in a bottle of lemonade that you've shaken.",
       "picture": {
-        "type": "big",
-        "text": "FIZZ",
-        "sub": "pushing up, harder and harder"
+        "type": "stage",
+        "place": "mountain-valley",
+        "things": [
+          {"id": "v", "is": "cut-volcano", "spot": "left", "label": "Magma", "size": "big"},
+          {"id": "pop", "is": "fizzy-bottle", "spot": "right", "label": "Lemonade"}
+        ],
+        "moves": [
+          {"do": "rise", "on": "v", "what": "bubble", "cue": "pushes up", "at": 1.3},
+          {"do": "shake", "who": "pop", "cue": "lemonade", "at": 4.4},
+          {"do": "burst", "on": "pop", "what": "bubble", "cue": "you've shaken", "at": 5.1}
+        ]
       }
     },
     {
@@ -125,23 +316,50 @@
       "caption": "Lava cools into rock, and the mountain grows.",
       "say": "The lava cools down, and turns back into hard rock. So every time it erupts, the mountain grows a little taller.",
       "picture": {
-        "type": "flow",
-        "items": [
-          {
-            "icon": "warning",
-            "label": "Hot lava"
-          },
-          {
-            "icon": "clock",
-            "label": "Cools down"
-          },
-          {
-            "icon": "star",
-            "label": "New rock"
-          }
-        ],
-        "every": 1.1,
-        "start": 0.4
+        "type": "sprite",
+        "label": "A LITTLE TALLER",
+        "colours": {
+          "H": "#6f6a72",
+          "M": "#4a2c18"
+        },
+        "rows": [
+          "..............................................................",
+          "..............................................................",
+          "..............................................................",
+          "..............................................................",
+          "..............................................................",
+          "..............................................................",
+          "........................koooookyy.yy.yy.yy.yy.yy.yy.yy.yy.....",
+          ".......................kHrrrrrHk..............................",
+          "......................kHHHHooHHHk........................yy...",
+          "......................kHHHHooHHHk.......................yyyy..",
+          ".....................kHHHHHooHHHHk.....................yyyyyy.",
+          "....................kHHHHHHooHHHHHk......................yy...",
+          "...................kHHHHHHHooHHHHHHk.....................yy...",
+          "..................kHHHHHnnnoonnwwHwwkww.ww.ww.ww.ww.ww.wwyy...",
+          ".................kHHHHHnnnnoonnnHHHHHk...................yy...",
+          ".................kHHHHnnnnnoonnnnHHHHk...................yy...",
+          "................kHHHHnnnnnnoonnnnnHHHHk..................yy...",
+          "...............kHHHHHnnnnnnoonnnnnHHHHHk.................yy...",
+          "..............kHHHHHnnnnnnnoonnnnnnHHHHHk................yy...",
+          ".............kHHHHHnnnnnnnnoonnnnnnnHHHHHk...............yy...",
+          "............kHHHHHnnnnnnNNNooNNnnnnnnHHHHHk..............yy...",
+          "............kHHHHnnnnnnNNNNooNNNnnnnnnHHHHk..............yy...",
+          "...........kHHHHnnnnnnNNNNNooNNNNnnnnnnHHHHk.............yy...",
+          "..........kHHHHnnnnnnNNNNNNooNNNNNnnnnnnHHHHk............yy...",
+          ".........kHHHHHnnnnnnNNNNNNooNNNNNnnnnnnHHHHHk...........yy...",
+          "........kHHHHHnnnnnnNNNNNNNooNNNNNNnnnnnnHHHHHk...............",
+          "........kHHHHnnnnnnNNNNNNNNooNNNNNNNnnnnnnHHHHk...............",
+          ".......kHHHHnnnnnnNNNNNNMMMooMMNNNNNNnnnnnnHHHHk..............",
+          "......kHHHHnnnnnnNNNNNNMMMMooMMMNNNNNNnnnnnnHHHHk.............",
+          ".....kHHHHnnnnnnNNNNNNMMMMMooMMMMNNNNNNnnnnnnHHHHk............",
+          "....kHHHHnnnnnnNNNNNNMMMMMMooMMMMMNNNNNNnnnnnnHHHHk...........",
+          "...kHHHHHnnnnnnNNNNNNMMMMMMooMMMMMNNNNNNnnnnnnHHHHHk..........",
+          "...kHHHHnnnnnnNNNNNNMMMMMMMooMMMMMMNNNNNNnnnnnnHHHHk..........",
+          "..kHHHHnnnnnnNNNNNNMMMMMMMMooMMMMMMMNNNNNNnnnnnnHHHHk.........",
+          ".kHHHHnnnnnnNNNNNNMMMMMMMMMooMMMMMMMMNNNNNNnnnnnnHHHHk........",
+          "...........................oo................................."
+        ]
       }
     },
     {
@@ -149,14 +367,18 @@
       "caption": "Magma inside. Lava outside.",
       "say": "So remember. Inside the volcano, it's magma. Outside, it's lava. And now you know more than most grown-ups.",
       "picture": {
-        "type": "list",
-        "heading": "REMEMBER",
-        "items": [
-          "Inside: magma",
-          "Outside: lava"
+        "type": "stage",
+        "place": "mountain-valley",
+        "things": [
+          {"id": "in", "is": "cut-volcano", "spot": "left", "label": "Inside: magma"},
+          {"id": "girl", "is": "girl", "spot": "middle", "skin": "light", "hair": "ginger", "wears": "everyday"},
+          {"id": "lava", "is": "lava", "spot": "right", "label": "Outside: lava"}
         ],
-        "every": 2.1,
-        "start": 1.8
+        "moves": [
+          {"do": "glow", "on": "in", "cue": "Inside", "at": 0.9},
+          {"do": "glow", "on": "lava", "cue": "Outside", "at": 3.1},
+          {"do": "cheer", "who": "girl", "cue": "now you know", "at": 4.8}
+        ]
       }
     }
   ]
