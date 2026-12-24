@@ -10,7 +10,7 @@ import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
 import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
-import { placeHeaders } from './place.js';
+import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
 
 /**
@@ -458,7 +458,7 @@ export async function accountNow(ask = globalThis.fetch) {
 
 /** POSTs `body` to one of the door's addresses: { ok, status, answer }. */
 async function post(path, body = {}) {
-  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', ...(uncounted() ? { 'x-reel-count': 'off' } : {}) }, body: JSON.stringify(body) });
   return { ok: res.ok, status: res.status, answer: await res.json().catch(() => ({})) };
 }
 
