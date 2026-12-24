@@ -9,11 +9,11 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ASKS_SAYS, CLOSING_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
-import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
+import { CLOSE_SAYS, RESTS_MS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
 
 const SELLER = { name: 'A Seller', email: 'help@example.org' };
@@ -130,12 +130,21 @@ describe('an account\'s own page', () => {
       startYou(door);
       await settle();
       if (closing) {
+        const said = () => [$('you-in-line').hidden, $('you-closing').hidden, $('you-goes').querySelectorAll('p').map((one) => one.textContent), document.activeElement.id];
         await $('you-close').press();
-        assert.deepEqual([$('you-says').textContent, $('you-out').hidden, $('you-keep').hidden, $('you-close').textContent], [CLOSE_SAYS, true, false, 'Yes, close it']);
+        await settle();
+        assert.deepEqual(said(), [true, false, CLOSE_SAYS, 'you-closing-title'], 'the question, in the place of its line');
+        // pressed twice, as many hands do, the second press answered the question, and the account was gone (24 Dec 2026)
+        await $('you-yes').press();
+        assert.equal(door.asked.length, 1, 'nothing is closed by the second press of a double tap');
         await $('you-keep').press();
-        assert.deepEqual([$('you-says').textContent, $('you-keep').hidden, $('you-close').textContent, door.asked.length], ['', true, 'Close account', 1], 'thought better of it');
+        await settle();
+        assert.deepEqual([said().slice(0, 2), said()[3], door.asked.length], [[false, true], 'you-close', 1], 'thought better of it');
         await $('you-close').press();
-        await $('you-close').press();
+        await settle();
+        await new Promise((done) => { setTimeout(done, RESTS_MS + 20); });
+        await $('you-yes').press();
+        await settle();
       } else await $('you-out').press();
       assert.deepEqual(door.asked.at(-1), ['leave', { closing }]);
       assert.equal($('you-out-says').textContent, 'Signed out.');
@@ -177,7 +186,9 @@ describe('an account\'s own page', () => {
       await $('till-keep').press();
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(heard(), /^Small, £1 a month\. /, 'and so is what they pay again');
-      assert.match(plan.closing(), /^This stops what you pay/);
+      assert.equal(plan.closing()[0], CLOSING_SAYS.on);
+      await $('till-stop').press();
+      assert.equal(plan.closing()[0], CLOSING_SAYS.ends, 'and somebody who has stopped is not told that it stops what they pay');
     });
   });
 
