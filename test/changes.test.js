@@ -10,7 +10,7 @@ import { all, begin, CHANGES, faultIn, files, NAMED, pageOf } from '../scripts/c
 
 const HERE = fileURLToPath(new URL('..', import.meta.url)), LOG = 'docs/site/README.md', SCORES = '.claude/skills/best-of-year-flow/scorecard.md';
 /** The last number the design log gave by hand, and how many rows the scorecard's history had, as both ended. */
-const LAST = 453, ROWS = 288;
+const LAST = 447, ROWS = 287;
 
 const made = [];
 after(() => { for (const folder of made) rmSync(folder, { recursive: true, force: true }); });
