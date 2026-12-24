@@ -813,6 +813,51 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal((await jo.post('start', { plan: 'small', amount: 100, currency: 'gbp' })).status, 409, 'and never down: they stop it, and join the other');
   });
 
+  // seen on Stripe's practice side, 24 Dec 2026, with a card whose bank asks: it was "Your bank said no to that card" at every press, for good
+  it('lets a bank that asks its customer first ask them, on Stripe\'s own page, and moves them up once they say yes', async () => {
+    const { jo, sub } = await member();
+    const { at } = await jo.sum();
+    stripe.customers.get(sub.customer).card = 'asks';
+    const { status, bank, ...more } = await jo.big({ sure: true, at });
+    assert.deepEqual([status, more], [200, {}]);
+    assert.match(bank, /\/bill\/in_/);
+    await settled();
+    assert.deepEqual([stripe.charges.length, sub.metadata.plan, (await jo.account()).pay.plan, (await jo.account()).pay.state], [1, 'small', 'small', 'on'], 'nothing is taken, and nothing is theirs, until they say yes');
+    assert.equal(sentTo(jo).length, 1, 'nor are they told of anything but the first plan');
+    // pressed again, there is a new page, and the old one takes nothing
+    now += 60_000;
+    const again = await jo.big({ sure: true, at });
+    assert.notEqual(again.bank, bank);
+    assert.equal(stripe.yes(bank.split('/').at(-1)), false);
+    assert.equal(stripe.yes(again.bank.split('/').at(-1)), true);
+    await settled();
+    const { pay } = await jo.account();
+    assert.deepEqual([stripe.charges.map(({ amount }) => amount), pay.plan, pay.taken, pay.state, pay.asking], [[100, 300], 'big', 300, 'on', undefined], 'once, for what was shown');
+    assert.equal(sentTo(jo).length, 2, 'and the bigger plan is told of');
+  });
+
+  it('finds out from Stripe that they said yes to their bank, where its own message has not come', async () => {
+    const { jo, sub } = await member();
+    const { at } = await jo.sum();
+    stripe.customers.get(sub.customer).card = 'asks';
+    const { bank } = await jo.big({ sure: true, at });
+    const { hook } = stripe;
+    stripe.hook = null;
+    try {
+      stripe.yes(bank.split('/').at(-1));
+      now += 60_000;
+      assert.equal((await jo.plans()).pay.name, 'Big', 'the page goes by the name (looked, site/js/till.js)');
+    } finally { stripe.hook = hook; }
+    // one never said yes to is asked about no more after a day
+    const other = await member();
+    stripe.customers.get(other.sub.customer).card = 'asks';
+    await other.jo.big({ sure: true, at: (await other.jo.sum()).at });
+    now += 25 * 3600_000;
+    const asked = stripe.asked.length;
+    assert.equal((await other.jo.plans()).pay.name, 'Small');
+    assert.equal(stripe.asked.length, asked);
+  });
+
   it('says what moving up takes today, and from which card, and takes just that, only once it is ticked', async () => {
     const { jo, sub } = await member();
     now += 15.5 * DAY;

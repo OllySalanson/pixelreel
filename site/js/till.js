@@ -20,6 +20,7 @@ export const TILL_SAYS = {
   late: 'Change your card first.',
   changed: 'That price has changed. This is the new one.',
   refused: 'Your bank said no to that card. Nothing was taken.',
+  bank: 'Your bank wants to check it is you. Nothing is taken until you say yes. Then come back here.',
   sure: 'Tick the box first. No box? Load this page again.',
   old: 'That sum was from a while ago. Here is today\'s.',
   none: 'You are not paying for anything.',
@@ -298,12 +299,15 @@ export function startPlan({ changed = () => {} } = {}) {
   };
 }
 
+/** How often, and how many times, it is asked whether a payment their bank was asked about is paid, once they are back from saying yes (startPlans). */
+export const LOOK_MS = { now: 3000 }, LOOK_TIMES = 20;
+
 /** Where a tab keeps the plan chosen by somebody who has first to sign in, or check their address: { plan, at }. */
 const CHOSEN = 'pixelreel-plan', CHOSEN_MS = 30 * 60_000;
 
 /** Wakes the plans page (plansHtml, service/member.mjs). `door` is the front door (startDoor, door.js), for somebody who has to sign in first. */
 export function startPlans(door) {
-  const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), account = $('plans-you'), card = $('plans-card'), wall = $('plans-wall');
+  const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), bank = $('till-bank'), account = $('plans-you'), card = $('plans-card'), wall = $('plans-wall');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
   const title = $('plans-title'), asks = [...title.childNodes];
   let shown = null, chosen = null, from = null, sum = {}, asked = 0;   // `asked` is how often the plans have been asked for
@@ -342,7 +346,36 @@ export function startPlans(door) {
   };
 
   /** Has the step's gold key be Pay, or, where the card they pay with was `refused`, Change card. */
-  const payable = (refused = false) => { go.classList.toggle('btn-gold', !refused); go.classList.toggle('btn-paper', refused); change.hidden = !refused; };
+  const payable = (refused = false) => {
+    go.classList.toggle('btn-gold', !refused);
+    go.classList.toggle('btn-paper', refused);
+    change.hidden = !refused;
+    asksBank(null);
+  };
+
+  /**
+   * Has the step's one gold key lead to `page`, Stripe's, where their bank asks them first (Till.#toBank); or, for none, be Pay again. It opens beside this
+   * page, as nothing there leads back here: as they come back they are looked for, and thanked once it is paid.
+   */
+  const asksBank = (page) => {
+    bank.hidden = !page;
+    go.hidden = Boolean(page);
+    if (page) { bank.href = page; bank.focus(); } else bank.removeAttribute('href');
+  };
+  let looking = false;
+  const looked = async () => {
+    if (looking || bank.hidden || document.visibilityState === 'hidden') return;
+    looking = true;
+    // its own message to us may be a moment behind them
+    for (let times = 0; times < LOOK_TIMES && !bank.hidden && document.visibilityState !== 'hidden'; times++) {
+      const now = await tillNow();
+      if (now?.pay && now.pay.name === chosen?.name && !bank.hidden) { location.assign('/#paid=yes'); break; }
+      await new Promise((done) => { setTimeout(done, LOOK_MS.now); });
+    }
+    looking = false;
+  };
+  document.addEventListener('visibilitychange', looked);
+  addEventListener('focus', looked);
 
   /** What they pay now, which a dearer plan takes the place of: null for a first plan, or one after another has ended. */
   const paysNow = () => (shown.pay && shown.pay.state !== 'over' ? shown.pay : null);
@@ -465,6 +498,7 @@ export function startPlans(door) {
       return;
     }
     press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
+      if (answer.bank) { asksBank(answer.bank); $('till-says').textContent = TILL_SAYS.bank; return; }
       if (answer.go) mention('shop', { step: 'stripe' });
       location.assign(answer.go ?? '/#paid=yes');
     });

@@ -9,7 +9,7 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
@@ -310,6 +310,55 @@ describe('the page of plans', () => {
         assert.equal($('plans-says').textContent, said, 'or why it cannot, only where no price is there to read');
       });
     }
+  });
+
+  it('leads to the page where their bank asks them, says why, and thanks them as they come back from it', async () => {
+    const was = { ...LOOK_MS };
+    LOOK_MS.now = 20;
+    let name = 'Small';
+    const answer = (path) => Response.json({ '/account/plans': { ...paying('on', { name }), plans: [big] }, '/account/plan/sum': { today: '£3', at: 1, card: '3155' }, '/account/plan/start': { bank: 'https://stripe.example/bill/1' } }[path]);
+    try {
+      await onPage(page('plans'), { address: '/plans', answer }, async ({ $, document, went, asked, tell }) => {
+        startPlans(doorWith(JO));
+        await settle();
+        await choose(document, 'big').press();
+        await settle();
+        $('till-sure').checked = true;
+        await $('till-go').press();
+        await settle();
+        assert.deepEqual([$('till-says').textContent, $('till-bank').hidden, $('till-bank').href, $('till-go').hidden, $('till-change').hidden], [TILL_SAYS.bank, false, 'https://stripe.example/bill/1', true, true], 'nobody has said no to their card');
+        assert.equal(document.activeElement.id, 'till-bank');
+        assert.deepEqual(went, []);
+        // back, and not said yes yet; then said yes to, and heard of a moment later
+        const before = asked.length;
+        tell('focus');
+        await settle(50);
+        assert.ok(asked.length > before);
+        assert.deepEqual(went, []);
+        name = big.name;
+        await settle(60);
+        assert.deepEqual(went, ['/#paid=yes']);
+      });
+      name = 'Small';
+      await onPage(page('plans'), { address: '/plans', answer }, async ({ $, document, asked, tell }) => {
+        startPlans(doorWith(JO));
+        await settle();
+        await choose(document, 'big').press();
+        await settle();
+        $('till-sure').checked = true;
+        await $('till-go').press();
+        await settle();
+        await $('till-back').press();
+        assert.equal($('till-bank').hidden, true);
+        await choose(document, 'big').press();
+        await settle();
+        assert.deepEqual([$('till-go').hidden, $('till-bank').hidden, $('till-says').textContent], [false, true, ''], 'chosen again, it is Pay again');
+        const before = asked.length;
+        tell('focus');
+        await settle(50);
+        assert.equal(asked.length, before, 'and nothing is looked for');
+      });
+    } finally { Object.assign(LOOK_MS, was); }
   });
 
   // 24 Dec 2026: on a slow phone the prices are drawn 3.7 seconds in, and the script that hears Get 10 comes ten seconds after. A press between was lost
