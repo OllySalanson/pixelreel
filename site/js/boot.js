@@ -3,6 +3,8 @@
 // and keeps the bar across the top on one row.
 {
   const root = document.documentElement;
+  // The page's scripts, all asked for now: a browser runs this once the styles before it are in, so they have the line to themselves (scriptsAhead in service/site.mjs)
+  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = 'modulepreload';
   // Typed with the full stop that ended the sentence it was in ("pixelreel.pro."), the page looks right and nothing on it works, as only
   // the site's own address may ask. The service cannot tell, as its host takes the stop off (24 Dec 2026), so the page goes home itself.
   const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
