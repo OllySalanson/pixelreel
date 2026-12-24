@@ -79,7 +79,8 @@ export class Endings {
       fit = await this.fit(fresh, id);
     } catch (err) {
       this.log(`logo: not taken, as it could not be looked at: ${err.message}`);
-      throw new EndingError(ENDING_SAYS.unseen, { cause: err });
+      // the day's looks are used up, which a minute does not mend: it said so till midnight (24 Dec 2026)
+      throw err instanceof EndingError ? err : new EndingError(ENDING_SAYS.unseen, { cause: err });
     }
     if (!fit) throw new EndingError(ENDING_SAYS.unfit);
     return fresh;

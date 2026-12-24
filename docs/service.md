@@ -181,10 +181,15 @@ Read what it wrote, how many tries it took, and what it said to the person after
   funnier"), Claude sends the whole reel again with `improves` set to the earlier reel's
   id. The lines the two share, word for word, keep their recordings, so only the changed
   lines are read again. It is a new reel with a link of its own; the earlier one stays
-  until it is deleted, as someone may have been sent its link. It works even when the
+  until it is deleted, as someone may have been sent its link. Claude is told so, with its
+  name and link, as the new one is made and again as it is deleted, whether or not a line was
+  kept: a private letter's reel put in simpler words was deleted and "gone", and the first
+  was still up (24 Dec 2026). Only the reel it was given is named, never what that one was
+  made from. It works even when the
   change is asked for before the first reel has finished recording.
 - **A reel can be changed from another chat.** There, Claude has only the reel's link.
-  Every tool that takes a reel takes its id or its link, and `get_reel` gives the reel's
+  Every tool that takes a reel takes its id or its link, with the full stop or bracket of the
+  sentence it was in, and `get_reel` gives the reel's
   scenes as they were written, so Claude can change them and send them back.
 
 ### How deep a reel goes
@@ -874,11 +879,18 @@ stays British, Canada and Australia too; the things to try are British wherever 
 **Your reels.** `/yours` lists the reels a visitor has made here, and the home page their
 four newest under the box, so that they can find them again, call them what they like, and
 delete them (on `/yours`). The list is kept
-in the visitor's own browser and never sent to the service. When a reel is begun, `/try`
+in the visitor's own browser, and where there are accounts as [The front door](#the-front-door) says. When a reel is begun, `/try`
 gives back a `key` with its id, which the service keeps only the hash of; `DELETE /r/<id>`
-with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
+with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. During a
+release two copies of the service run, and the one that is asked does not tell the other, which may
+be drawing that very video: what a job puts in a reel that has gone is taken away as the job ends
+(`Reels.afterDeleted`), and the new copy deletes again whatever was deleted through it before the
+old one had gone (`Reels.wake`). Until 24 Dec 2026 such a video stayed in the store for good, though no
+page could show it. Having
 a reel's link is enough to watch it, never to delete it. The connector keeps the same rule:
-`make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it.
+`make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it. Another chat
+has no key, and a real Claude there never calls the tool, so the tool's own description says where the reel can be
+deleted: the chat it was made in, Your reels, or by an email. It says so again if a wrong key is sent.
 Reels made through the connector before 5 Dec 2026 have no key, so nobody can delete one through
 the service: only by removing its folder from the store.
 
@@ -1398,7 +1410,7 @@ the same, in its own line ("No more reels just now. That is 5 in the last hour f
 Try again in 60 minutes.") with Ready to watch under it: `{ "error": ..., "full": true, "hour": true }`;
 beside a reel, its Watch one that is ready opens the home page's box at `/#hour`, which says
 "No more reels just now." (`HOUR_SAYS`), not that the day's are all made (`readyHref` in
-[`site/js/notes.js`](../site/js/notes.js)).
+[`site/js/notes.js`](../site/js/notes.js)). For a robot check that did not pass it is `/#check`, with the ready ones and nothing said over them.
 The things to try count towards neither, so they always play.
 
 A link that could not be made into a reel comes back to the home page's box (Try something
@@ -1772,7 +1784,7 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   has just watched a reel of their own knows (`moreAbout` and `MORE_MS` in `site/js/notes.js`,
   the words `MORE_SAYS` in `site/js/given.js`, the same as the box beside a reel). Ticked, Make
   it makes the next of that reel (`{ next, notes }`), as the box beside it does (but for a
-  letter longer than a question there may be, `NOTE_MAX`, which is a reel of its own); nothing else changes, and a thing to try pressed unticks it, as it
+  letter longer than a question there may be, `noteFits`: `NOTE_MAX` letters, or `LINK_MAX` for a link alone, which is a reel of its own); nothing else changes, and a thing to try pressed unticks it, as it
   is a reel of its own. Back on the home page straight after a reel, a question about it made
   a new reel that knew nothing of the one before (flow round of 16 December 2026). Two choices
   in the heading's place were tried first: they were the strongest thing in the box, and took
@@ -2061,7 +2073,7 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   for tomorrow (16 Dec 2026).
 
 **Two of them at the end of a reel somebody was sent.** Whoever opens a reel with no key to it is
-offered two to tap as it ends, each with its reel ready, over **Ask my own**: one on the same
+offered two to watch next as it ends, each with its reel ready, and **Ask my own**: one on the same
 subject and one not (`service/next.mjs`). Ending on Make your own now alone, none of ten made-up
 friends watched another, having nothing they wanted to make; with two questions 6, and then 7,
 of them did, and 12 of those 13 taps were on the one about the same subject (23 Dec 2026).
@@ -2076,6 +2088,15 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
   unless it is one of the site's own questions, word for word. Each thing to try is under one
   subject in `SUBJECTS`; one added to the lists goes there too (`test/next.test.js`). Where it
   cannot tell, both are on other subjects, and different ones.
+- **The first is on the stage at the end, with its picture** (24 Dec 2026): everybody in the reel takes their bow under what it
+  taught, and under them is one key, "Next: How do the holes get into Swiss cheese?", with the cheese on it. `next.json` sends
+  what each question is about as `stars`, `{ [question]: { is, rows, colours } }`, a name of the player's own or a picture of the
+  bank's with its drawing (`starsFor` in `service/guess.mjs`; a question added to the lists gets one in `STARS` there, or
+  `test/nextup.test.js` fails). The player's own Next plays it too (`onPast`), once the end has been there for a second, so
+  whoever taps through the scenes stops at the answer. Where the key has no room under them (`signs`, `markEndOver` in
+  `site/js/player.js`), and to say why one could not be had, the end is the plain card with both questions and **Ask my own**.
+  Of eight made-up friends all eight chose it over the card, which had a grey Next beside its keys, and none would have pressed
+  anything on that; four would rather have had the second question.
 - **None after a reel about loss, illness, the law or somebody's papers**, or one in another
   language, or with its maker's own name or logo on its end, or with none ready: it ends with
   Make your own now, as it did. The page of whoever made the reel ends as it did too.
@@ -2561,6 +2582,11 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    A reel stopped before it was written ("Stop and change my question", or deleted from Your reels) is given back and the box says how
    many are left (`Door.stopped`). Claude has been paid for it all the same, so an account has three a day back (`STOPS_A_DAY`), and
    without one each still counts against the connection; the hour's limit counts every one.
+   A reel that showed who to ring and so is on no list (`putsAway`, `service/moment.mjs`) is not counted, as a number one lower told a whole
+   family that somebody had made one (`Door.unlisted`, `Accounts.quietly`): not even as it is begun where the plain rules know it, with none
+   left too; and where only Claude or the reel itself says so, it is given back then, once. Three a day (`QUIET_A_DAY`), for an account or, without one, a
+   connection, and any more count. The account keeps what became of its last twelve (`quietly`), and Keep it counts one. The email that
+   says a month's are all made waits until it is known. The day's money and the hour's limit count every one.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
    out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
    means the same: past it, a kept reel is given in the voice it has), and past it they are asked to sign in; and
@@ -2588,7 +2614,10 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    judge of alike questions.
 
 The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-west1, `accounts/<id>`) is the email address, the plan
-(`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
+(`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. Many may change one at
+once, as a class does on its teacher's account, so what is asked of one record while the database answers is settled together in
+one write (`Records` in `service/db.mjs`, which the till and the account's list of reels use too): only the other copy of the service can get in
+between, and then it is all asked again after a short wait. Whatever changes an account goes through it, never a read and a write of its own. The day's money and
 emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts against its free 100 a day (`MailBudget`), what
 matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those to sign in
 with at 95, and the last are about money, which wait for tomorrow once those have gone too (below). A connection may make 200 accounts a day, and ask for 40
@@ -2660,7 +2689,9 @@ It opens for anybody, and is kept out of search and the sitemap like the account
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
 (`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
 word is read: with the words covered, five of them were told apart 12 times in 20 while they all looked alike, and 20 in 20 so (24 Dec 2026).
-A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
+A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. Its gold and its
+sky are a shade lighter than the site's (`BEHIND`): a mailbox that darkens emails by itself turned the words on them white and left the site's own as they were, so "Change card" could not be
+read. Outlook on Windows knows neither a greatest width nor a link's own room, and has words of its own for both (`forWord`). None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
 
 **An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
 `service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
@@ -2672,7 +2703,7 @@ that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or h
 | Email | When | To |
 | --- | --- | --- |
 | The number to sign in with, and a link that does the same | They ask for it | Them, at once |
-| Welcome | They join | Everybody, once: not one closed and opened again |
+| Welcome | They join | Everybody, once: not one closed and opened again, and where a company only said the address was theirs, as they prove it |
 | That a month's reels are all made | The last can be watched, and none of theirs is still being made, so one that failed or was stopped is not it (`Door.written`, `Door.over`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month, or once in each month paid for; never for an allowance by the day, nor of one they have no longer, as they paid for more while the last was made |
 | Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
 | Closed, with until when the money can be had back | They close an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
@@ -2733,6 +2764,18 @@ itself is the way to open it. A device signed out that way is told so (`elsewher
 another device." once in the box and on Your reels until somebody is in again (`ELSEWHERE_SAYS`, `site/js/door.js`), as signing out says it
 was everywhere. Closing an account forgets its list and leaves the
 reels on the device it was closed on. With no account, the list never leaves the device, and the script that does all this is never fetched.
+
+**What was made without an account can still be deleted after a week away** (`service/keys.mjs`, `site/js/keys.js`, 24 Dec 2026). Safari,
+on an iPhone, an iPad or a Mac, lets go of all that a page's scripts keep once somebody has not come for seven days: their list was empty,
+and with it went the only key to a reel of their own letter. It leaves a cookie that the service sets, so the keys are in one too,
+`pixelreel_keys`: for that and nothing else, sent only to `/account`, read by no script, and in no database. The page says what its
+list holds as that changes (`POST /account/keys`), leaving out what an account has, and a browser that has forgotten is told it back in
+`GET /account` (`made`), as it asks who is signed in. What is brought back is each reel and its key: its title is asked for
+again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was, or, where its
+maker had pressed Keep it, to the list as kept (`.k` in the cookie), or its page would take it off again. Sixty go in it, the newest;
+Your reels says that signing in keeps them all for good. Where the first page opened is the reel's
+own, it was begun as if somebody had been sent it, so it opens once more as its maker's as soon as it is told (`MINE_TOGETHER`,
+`site/js/watch.js`), or, where somebody has touched it already, only Keep it comes. To try it, have a page clear `localStorage` and leave the cookies.
 
 **Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
 reel is made with no second press, whichever way they came: a number in the panel, a company and back, or the email's link in
@@ -2812,7 +2855,7 @@ plan is sold. Turn a plan off, or change a price, and it says so at the next sta
 
 **What an account paid for** is `pay` in its record: the plan as it was sold, the month last paid for (`from`, `until`), and
 how many of its reels are made (`count`). The month is from the day it was paid, not the calendar's. It is only ever written
-by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless somebody else wrote meanwhile. The way
+by `Till.apply`, which asks Stripe how the subscription stands and writes that, unless a newer answer was written meanwhile (a reel counted meanwhile is kept, and holds nothing up). The way
 back from Stripe's page, a message from Stripe and every press end there, so a message that comes twice, late or in the wrong
 order changes nothing, and paying unlocks as the visitor lands, before any message. If no message ever comes, the next month
 still does: whoever's month is over has Stripe asked as they come (`Till.fresh`, once in ten minutes). So does the first:
@@ -2880,7 +2923,7 @@ long as anything is kept (`ending` in `GET /account/plans`), to see it and take 
 **A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
 whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a
 threat, drugs) is refused in plain words, and so is any that could not be looked at, with nothing changed. An account has
-20 looks a day. The log says that one was looked at and what came of it, never whose it was or what was in it.
+20 looks a day, and past them the page says to try tomorrow. The log says that one was looked at and what came of it, never whose it was or what was in it.
 
 A member who asks for their logo in a reel and has not chosen one yet is told where to choose it (`cannotOf`), as everybody
 else is told that logos cannot go in.
@@ -3027,7 +3070,10 @@ fetches the email, and sends it on whole:
   replies, and stays in their thread.
 - **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
 - **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
-- **Only hello@.** Anything else written to the domain is not even fetched.
+- **Only hello@, and replies to our own emails.** Each email says that a reply goes to the address it gives for questions (`PIXELREEL_SELLER_EMAIL`, or hello@ with no
+  till; `signInSender`), as it is sent from another, `PIXELREEL_SIGN_IN_FROM`. What comes to that one all the same is passed on too. Until 24 Dec 2026 a reply to
+  "Changed your mind? Email us and you get it all back" went there, was dropped, and nobody was told. Anything else written to the domain is not even fetched.
+- **Not an answer a mail program sent by itself**, as for somebody away (`isAutomatic`): each would use two of the day's emails.
 - **It cannot go round.** One already passed on, or that says it is from this site, goes no further.
 - **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more; the last of the 5 says so too. Resend counts what
   arrives in its free 100 a day as well as what is sent, so each one passed on counts twice, and signing in needs those.
@@ -3060,7 +3106,8 @@ So a reel stays short enough to watch, and nobody (or no runaway agent) can use 
   Message in a Bottle's too), and can change 60 lines of their own reels ([A line changed](#a-line-changed)). Set them with `PIXELREEL_REELS_PER_HOUR`, `PIXELREEL_VIDEOS_PER_HOUR`, `PIXELREEL_LINES_PER_HOUR` and
   `PIXELREEL_REELS_PER_DAY`; `0` is none. (The videos are those asked for: each reel's own, made once its voice is, counts
   against neither.) Only a reel that is made counts: one sent back to Claude to be
-  fixed does not.
+  fixed does not. It is counted before anything is waited for, and taken back if none is made: thirty asked for
+  at one moment were all made (24 Dec 2026).
 - **Everyone using Claude shares one, bigger, allowance.** Claude calls a connector from
   Anthropic's own addresses, not the person's, so the service cannot tell one person on
   Claude from another: counted singly, a few people would use up each other's ten. Callers
@@ -3650,9 +3697,30 @@ Words are endless and rules are not. On questions written to be hard and never l
 100 are shown the 999 line. `test/urgent.test.js` holds them to that. To add words, take a sign only from `CALL_999`, and tune on `known`, never
 on `held`.
 
+*A danger now that is no illness* (24 Dec 2026). "My kitchen is on fire" and "I can smell gas" had no line at all, as every sign came from the NHS. `dangerIn`
+in `site/js/danger.js` hears a fire, gas, carbon monoxide, a power line down, somebody in the water, a crash, a break-in and somebody trapped, and `emergencyIn`
+asks it first, as it says what to do as well as who to ring. What is said is in `site/js/danger-words.js`, each kind apart by what to do about it: water is never
+thrown on a pan, somebody whose clothes are alight should not run, somebody in a car that a wire is lying on must not get out, and "don't go in after them" is nothing to
+whoever is in the water. The wrong kind can do harm, so where the words do not say which it is (smoke on the stairs, a wire on a car), what is said is right for
+both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Every number and every
+word of it is from the official page named beside it, read on the day given there, and `npm run official` opens each again: add nothing that is not on one. Gas has its own number in Great
+Britain, in Northern Ireland and in Ireland, and a visitor whose nation is not known is told of both; a power line has 105, and others there. A country whose own gas or power line was never read is given its emergency
+number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`callsNow`): its reel is on no list, is not counted, and is made with none left.
+
+A rule there says what is so, and never only names a thing, or a gas bill and how fire engines work would ring for them. On lines written by somebody else and
+counted but never read (`held` in `test/fixtures/danger.json`) it hears about four dangers in five, and stops one ordinary question in 260. `test/danger.test.js`
+holds it to that: tune on `known`, never on `held`. A break-in by somebody they know stays their own trouble (`STRANGER` in `site/js/trouble.js`).
+A photographed letter has no typed words, so where its film tells whoever has it to leave now, `filmDanger` keeps the reel on no list; "if you smell gas,
+ring this number", which every letter about gas says, does not.
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
+
+*A thing with a word for a body in its name* ("what is my back garden worth", "why does my boiler bang") had the gentlest line, "Very ill, or badly
+hurt?", beside it. It is not a saying, and must never go in `SAYINGS`: with "head teacher" there, "my head teacher touches me" was answered with nothing
+at all. `onlyAThing` in `site/js/trouble.js` leaves out that one line, and only where every other word is on a short list of harmless ones (`PLAIN`), and
+no rule of either kind says anything. A word it does not know keeps the line. Add a thing to it, never a person, and never a place somebody may be afraid of.
 
 *How somebody young says it.* "i wanna die lol" had nothing beside it, as the rules took "lol" for a joke; nor did "Dad... died this morning", or a Return in
 the middle, or words learnt so that no filter stops them ("k1ll", "r*ped", "graped", "delete myself"). They are read as they are meant (`tidied`):
@@ -3745,7 +3813,13 @@ Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
 (`freshTitles`), asking with the reel's key, as nobody else is told. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
-device takes it off again).
+device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
+reel there to be rid of it.
+
+Words typed and not sent are kept in the tab they were typed in and nowhere on the device (`TAB_WORDS_AT`, `site/js/unsent.js`): the page loaded again, another page and
+Back, and signing in still have them, and they go as the tab is closed, as somebody signs out anywhere in that browser, or in a day. While the box says who to ring
+nothing of it is kept at all, and it is emptied as the page is left (`ringing` in `site/js/notes.js`), as is the box under a reel that is on no list, whatever is typed there (`unkept`). The one thing on the device is what Make it was pressed for by
+somebody who must sign in first (`WANTED`), for half an hour, as the link in their email opens a tab of its own.
 
 **Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end

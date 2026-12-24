@@ -159,6 +159,11 @@ export function firstTime(id) {
   }
 }
 
+/** Reel `id` was deleted: nothing on this device names it any more. */
+export function forgetCounted(id) {
+  try { localStorage.setItem('pixelreel-counted', JSON.stringify(JSON.parse(localStorage.getItem('pixelreel-counted') ?? '[]').filter((one) => one !== id))); } catch { /* nothing is kept here */ }
+}
+
 const ours = () => { try { return Boolean(localStorage.getItem(OURS)); } catch { return false; } };
 
 /** Counts that somebody made an account today, once on this device: `now` is GET /account's answer. Nothing of who they are goes with it. The owner's is never counted, nor their device from then on. */

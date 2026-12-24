@@ -11,8 +11,8 @@ import { showOf } from './reels.js';
 const AT = [56, 160, 264], FLOOR = 128;
 /** The board over them, how long the lamp stays on each as it goes along, and how long after it stops the others leave, in seconds. */
 const BOARD = 48, SWEEP = 0.45, LEAVE = 0.7;
-/** What is said under them. */
-const ASKS = 'Press your guess, or just Play. Sound will start.';
+/** What is said under them: in place of the reel's name, as the board asks what that would say again, and how to answer. */
+const WHICH = 'Which one is it?', ASKS = 'Press your guess, or just Play. Sound will start.';
 /** How much of the picture's height a name may take, from its foot. */
 const NAME_MOST = 0.3;
 /** How long the line-up stays, once one is pressed, in ms. */
@@ -110,7 +110,7 @@ export function askFirst({ player, id, source, clips, show, guess }) {
   root.addEventListener('reelplay', () => { looks.disconnect(); root.classList.remove('is-guessing'); if (at < 0) holder.remove(); }, { once: true });
   const scenes = reel.scenes.map((scene, i) => (i === last ? { ...scene, draw: (t, px) => (hushed ? scene.draw(t, px, scene) : verdict(px, guess, at, px.still ? 99 : t)) } : scene));
   return {
-    ...kept, reel: { ...reel, scenes, intro: ASKS },
+    ...kept, reel: { ...reel, scenes, asks: WHICH, intro: ASKS },
     hush() {
       if (hushed) return;
       hushed = true;

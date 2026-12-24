@@ -11,6 +11,7 @@
 // Nobody pays twice for one press: an account has at most one page of Stripe's open to pay on (`buy`), which can be paid once,
 // asked for with a key that gives the same page however often it is asked for; and an account that pays already never gets one.
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { countryOf, placeName } from '../site/js/place.js';
 import { TILL_SAYS } from '../site/js/till.js';
 import { asItIs } from './keep-awake.mjs';
@@ -122,6 +123,9 @@ class Refused extends Error {
   }
 }
 
+/** What Stripe's answer decides of what an account pays (`pay`, payOf): all of it but what the site keeps there of its own. While two are the same, no newer answer was written between. */
+const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null, zone: null } : null);
+
 /** Whether a subscription of Stripe's may still take money. */
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
@@ -167,15 +171,17 @@ export class Till {
   /**
    * What the pages say of it (Door.page): who sells, whose name and address that is where it is set (`who`, which only the terms may say), what the cheapest plan on sale costs in each currency sold in (null for none
    * on sale), whether any plan gives an ending of its payer's own (`own`), and the plans on sale, for the plans page to be drawn
-   * with, at the first of those prices, until it has asked what they cost where its visitor is (till.js). `least` is the cheapest of
-   * them, { reels, prices }, its price in each country it is sold in, for the line under the home page's box (costSays, site.mjs).
+   * with, at the first of those prices, until it has asked what they cost where its visitor is (till.js); `prices` is each one's in every country
+   * it is sold in, for the page to be right before it has asked (boot.js). `least` is the cheapest of them, { reels, prices }, for the line under
+   * the home page's box (costSays, site.mjs).
    */
   get page() {
     const currencies = [...new Set(Object.values(this.settings.places))], [usual] = currencies;
     const sale = this.settings.plans.filter((plan) => plan.sale).sort((a, b) => a.prices[usual] - b.prices[usual]);
-    const plans = sale.map(({ id, name, reels, prices, own }) => ({ id, name, reels, price: priceSays(prices[usual], usual), own: Boolean(own) }));
+    const everywhere = (prices) => Object.fromEntries(Object.entries(this.settings.places).map(([country, currency]) => [country, priceSays(prices[currency], currency)]));
+    const plans = sale.map(({ id, name, reels, prices, own }) => ({ id, name, reels, price: priceSays(prices[usual], usual), prices: everywhere(prices), own: Boolean(own) }));
     return { seller: this.settings.seller, who: this.settings.who, plans, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null,
-      ...(sale.length ? { least: { reels: sale[0].reels, prices: Object.fromEntries(Object.entries(this.settings.places).map(([country, currency]) => [country, priceSays(sale[0].prices[currency], currency)])) } } : {}), ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
+      ...(sale.length ? { least: { reels: sale[0].reels, prices: everywhere(sale[0].prices) } } : {}), ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
   }
 
   /** How many new reels a month what `account` pays for gives: what it was sold as, or what the plan gives now if that is more. */
@@ -197,6 +203,11 @@ export class Till {
   /** What the pages put before `account` where it pays for nothing (GET /account): the cheapest plan it could buy, as more() has it; null for one that pays, however that stands. */
   offer(account, most, place) {
     return this.accounts.paid(account) || this.#paying(account) ? null : this.more(account, most, place);
+  }
+
+  /** Whether the plans page has nothing for `account`, whose plan gives it `most` reels: none that gives more, where they are, and no card of theirs to put right there. */
+  nothingMore(account, most, place) {
+    return !this.more(account, most, place) && account.pay?.state !== 'late';
   }
 
   /** The plans `account` (null for nobody signed in) may buy from `place`, cheapest first: [{ id, name, reels, amount, currency, own }]. One who pays already, only a dearer one, in the currency they pay in. */
@@ -240,14 +251,19 @@ export class Till {
 
   /** Writes what `change(account)` gives (null for nothing to write) to account `id`: the account as it then is, or null if there is none or it is closed. */
   async #write(id, change) {
-    for (let tries = 0; tries < 8; tries++) {
-      const found = await this.db.get(`accounts/${id}`);
-      if (!found || found.data.closed) return null;
-      const next = change(found.data);
-      if (next === null) return found.data;
-      if (await this.db.put(`accounts/${id}`, next, { version: found.version })) return next;
-    }
-    throw new Error('the account kept changing while the till wrote to it');
+    const { data } = await this.accounts.records.change(id, (account) => (!account || account.closed ? null : change(account)));
+    return data && !data.closed ? data : null;
+  }
+
+  /**
+   * Writes what `change(account)` gives to account `id`, but only while its money stands as in `read`, what was read of it before Stripe was asked: the
+   * account as it then is, or null where somebody has written a newer answer, opened a page to pay on or closed it since, and it is all to be read again.
+   * A reel counted meanwhile is no reason to: a class pressing Make it had what their teacher paid begin again each time, and turned away after the eighth (24 Dec 2026).
+   */
+  async #writeSince(read, id, change) {
+    const same = (now) => now && !now.closed && !now.to && isDeepStrictEqual([saidOf(now.pay), now.buy ?? null], [saidOf(read.pay), read.buy ?? null]);
+    const { data, changed } = await this.accounts.records.change(id, (now) => (same(now) ? change(now) : null));
+    return changed ? data : null;
   }
 
   #subscription(id) {
@@ -265,7 +281,7 @@ export class Till {
 
   /**
    * Has the account of subscription `subscription` stand as Stripe says it does: that account, or null if it is not ours, or
-   * its account has gone. Read from Stripe only after the account is, and written only if nobody wrote between, so an older
+   * its account has gone. Read from Stripe only after the account is, and written only if its money stands as it did (#writeSince), so an older
    * answer never goes over a newer one. One that would take money for an account that is closed, or pays for another already,
    * is ended there and then, and the owner told, as it may want its money back.
    */
@@ -286,9 +302,12 @@ export class Till {
         }
         if (!isLive(sub)) return found && !found.data.closed ? found.data : null;   // an old one's last word
       }
-      const zone = was?.sub === sub.id && was.zone ? was.zone : found.data.buy?.zone ?? was?.zone, pay = { ...payOf(sub, was), ...(zone ? { zone } : {}) }, next = { ...found.data, pay, ...(isLive(sub) ? { buy: null } : {}) };
-      if (!(await this.db.put(`accounts/${id}`, next, { version: found.version }))) continue;
-      const before = was?.sub === pay.sub ? was.state : null;
+      const next = await this.#writeSince(found.data, id, (now) => {
+        const zone = now.pay?.sub === sub.id && now.pay.zone ? now.pay.zone : now.buy?.zone ?? now.pay?.zone;
+        return { ...now, pay: { ...payOf(sub, now.pay), ...(zone ? { zone } : {}) }, ...(isLive(sub) ? { buy: null } : {}) };
+      });
+      if (!next) continue;
+      const { pay } = next, before = was?.sub === pay.sub ? was.state : null;
       if (pay.state !== before) this.log(`till: ${pay.plan} is ${pay.state}${before ? `, and was ${before}` : ''}`);
       this.#tell({ id, ...next }, was, pay, sub);
       return next;
@@ -416,7 +435,7 @@ export class Till {
       }
       // one asked for whose answer never came is asked for again, by the same key, whichever plan it is for: were it left, it could still be paid
       const mine = buy && !buy.session ? buy : { ...offer, once: randomUUID(), customer: account.pay?.customer ?? null, email: account.email, ...(zone ? { zone } : {}) };
-      if (mine !== buy && !(await this.db.put(`accounts/${id}`, { ...account, buy: mine }, { version: found.version }))) continue;
+      if (mine !== buy && !(await this.#writeSince(account, id, (now) => ({ ...now, buy: mine })))) continue;
       const of = (now) => now.buy?.once === mine.once;
       let page;
       try {

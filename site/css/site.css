@@ -446,6 +446,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .starter span { display: grid; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.8rem; }
 .used-now { gap: 1rem; justify-items: start; align-content: start; }
 .used-now p { margin: 0; font-size: 1.375rem; }
+:root[data-nomore] .used-more, :root:not([data-nomore]) .used-reels { display: none; }   /* never a key to more where there is none (front.mjs) */
 :root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has */
 :root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
 :root[data-account="in"] #make > .mynotes { gap: 0.6rem; margin: calc(var(--u) * 2); padding: 0.9rem 1rem 1rem; }
@@ -591,11 +592,23 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 @container (max-width: 19rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.7rem; font-size: 0.9375rem; } }
 /* and clear of the key out of a full screen, on the narrowest */
 @container (max-width: 21rem) { .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do { translate: -0.6rem; } .reel.has-after[data-after="answer"]:not(.end-over, .end-plain).is-full .reel-end-do .btn { min-height: 1.75rem; padding-inline: 0.6rem; font-size: 0.9375rem; } }
+/* for whoever was sent it, one to watch next is on the stage under everybody's feet, with a picture of what it is about; the other waits on the
+   plain card, which comes where there is no room for this one */
+.reel-end-next :is(canvas, .next-says) { display: none; }
+.reel.has-after[data-after="next"]:not(.end-over, .end-plain) .reel-end { inset: 0; margin-block: auto; min-height: 0; height: min(100%, 56.25cqw); grid-template: minmax(0, 1fr) 28.9% / minmax(0, 1fr); align-content: normal; gap: 0; padding: 0; background: none;
+  & > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  & > :is(.reel-end-do, .reel-end-says), & > .reel-end-next > li + li { display: none; }
+  & > .reel-end-next { grid-row: 2; display: grid; justify-content: center; align-self: center; width: calc(100% - 9rem); margin: 0; }
+  & > .reel-end-next .btn { grid-template-columns: auto auto; justify-content: center; column-gap: 0.75rem; width: auto; margin: 0; padding: 0.15rem 1rem 0.2rem; min-height: 2.75rem; font-size: clamp(1.0625rem, 3.2cqw, 1.25rem); line-height: 1.15; text-align: left;
+    & > span { grid-area: 1 / 2; } & .next-says { display: inline; }
+    & > canvas { display: block; grid-area: 1 / 1; width: auto; height: min(calc(var(--h) * 2px), 2.6rem); image-rendering: pixelated; } }
+  @container (max-width: 24rem) { & > .reel-end-next { width: 98cqw; justify-content: stretch; } & > .reel-end-next .btn { width: 100%; column-gap: 0.5rem; padding: 0 0.4rem 0.05rem; min-height: 2.5rem; font-size: 1rem; line-height: 1.1; } } }
 /* one gold Send it at a time: while the end has one, the one under the reel is as plain as the keys beside it */
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .end-over-says { display: none; }
 .reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
+.end-over-says .plain-btn { min-height: 0; padding: 0; font: inherit; color: inherit; }
 /* taller than the picture, it lies over the words and the buttons under it: those go, rather
    than be cut through by its edge, and it stands over the button that fills the screen, except
    on a full screen, where that button is the way back */
@@ -974,6 +987,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .guess-key.is-it > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
 .guess.no-room, .is-guessed .guess-key:not(.is-it) { visibility: hidden; }
 :is(.is-guessing, .is-guessed) .reel-full { visibility: hidden; }   /* the third name's place */
+@container reel (max-width: 31rem) { :is(.is-guessing, .is-guessed):not(.is-full) .reel-full { visibility: visible; } }   /* there it is under the picture (.reel-full) */
 /* on a phone on its side, where Play would stand in the picture, over the second of them, they are what there is to press */
 .reel.play-low.is-guessing { & .reel-big { display: none; } & .guess-key > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); } }
 
@@ -1568,6 +1582,19 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .yours .mine > .btn { margin-top: 1rem; }   /* under the last reel's row gap: as near the list as a reel is to the next */
 .mine-none { display: grid; justify-items: start; gap: 1rem; margin-top: 1.5rem; }
 .mine-none[hidden] { display: none; }
+/* and with none, a picture house with nothing on (seats.js): the page goes dark, with room under its words for a row of seats and for
+   what Reelie says when pressed. A browser too old to be asked (:has) keeps the page on paper, as paper itself does */
+.yours > canvas { display: none; }   /* with reels there is no sky here to leave without its picture */
+.yours > .wrap { position: relative; }
+@media screen {
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) { --focus: #ffffff; display: grid; align-content: start; min-height: calc(100svh - var(--bar, 5.25rem)); padding-block: clamp(1.5rem, 4vw, 3rem) 15rem; background: #0b1220; color: var(--cream); }
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) > canvas { display: block; }
+  .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }
+  .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
+  .yours .mine-none { gap: 0.75rem; margin-top: 0.75rem; }
+  .yours .mine-none p { margin: 0; }
+  .yours .mine-none .btn { margin-top: 0.5rem; }
+}
 
 /* What was asked sounds like an emergency (urgent.js): the number to ring, in the box and over a reel, the largest words near it, on the
    paper's card in either light, in a red frame no other part of the site has. Its links are a finger tall, as a phone rings them */
@@ -2132,9 +2159,9 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
 :is(.you-card, .till-pay, .own-end) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .own-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2.5rem; align-items: start; }
-.you:has(#own-end:not([hidden])) h1 { display: none; }   /* the step has big words of its own, as the one before paying does */
-.own-end h2 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
-:is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
+.you:has(#own-end:not([hidden])) #you-title { display: none; }   /* the step has big words of its own, as the one before paying does */
+.own-end h1 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
+:is(.own-end, .till-pay) h1:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }   /* until its tick is ticked (askSure, till.js) */
 .till-move { padding: 0.5rem 0; }
 .till-move input:disabled { cursor: progress; }
@@ -2144,7 +2171,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
    there is room, else between them and Pay. What is said of Stripe and who sells is under Pay, or a small phone's first screen has no Pay on it */
 .plans-page:has(#till-pay:not([hidden])) #plans-title { display: none; }
 .till-pay { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 3.5rem; align-items: start; }
-.till-pay h2 { font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
+.till-pay h1 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
 .till-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.25rem), 1fr)); max-width: 31.5rem; gap: calc(var(--u) * 2 + 0.75rem); margin: var(--u); padding: 0; list-style: none; text-align: center; }
 .till-days li { padding-bottom: 0.9rem; background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .till-days span { display: block; padding: 0.35rem 0.25rem; background: var(--dusk); color: #ffffff; font: 1.75rem/1.2 var(--pixel); }
@@ -2165,6 +2192,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .plan b { font-size: 2.75rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; }
 .plan p { max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.3; }
 .plan strong { display: block; font-size: 1.5rem; line-height: 1.25; font-weight: 800; }
+html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
 .plan small { display: block; font-size: 1rem; line-height: 1.35; color: var(--ink-soft); text-wrap: balance; }
 .plan .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
 @container (width < 20rem) { .plan > p { grid-row: 2; grid-column: 1 / -1; margin-top: 0.35rem; } .plan > .btn { grid-column: 3; } }   /* a small phone, or big letters: the words under the number and the key */
@@ -2200,7 +2228,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-pay .who-from { margin-top: 0; }
 @media (min-width: 64rem) {
   .till-pay { grid-template: auto auto auto auto auto 1fr / auto minmax(0, 1fr); }
-  .till-pay h2 { grid-column: 1 / -1; }
+  .till-pay h1 { grid-column: 1 / -1; }
   .till-days { grid-template-columns: repeat(2, 15rem); max-width: none; }
   .till-pay > :is(.till-move, .till-more:last-child) { max-width: 33rem; }
   .till-first { grid-area: 2 / 2 / span 5; }   /* beside the leaves and Pay, which stay together */
@@ -2247,12 +2275,12 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .own-end canvas { display: block; width: calc(100% - var(--u) * 4); height: auto; margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 @media (min-width: 60rem) {
   .own-end { grid-template-columns: auto minmax(0, 1fr); }
-  .own-end h2 { grid-column: 1 / -1; }
+  .own-end h1 { grid-column: 1 / -1; }
   .own-end canvas { width: auto; max-width: min(56vw, 44rem); height: auto; max-height: max(20rem, 100svh - 16rem); }   /* all of it, on a laptop's first screen */
 }
 @media (max-width: 39.99rem) {
   .own-end { gap: 0.75rem; }
-  .own-end h2 { font-size: 2.25rem; }
+  .own-end h1 { font-size: 2.25rem; }
   .own-end canvas { justify-self: center; width: auto; max-width: calc(100% - var(--u) * 4); max-height: 30svh; }
   .own-end .account-form { gap: 0.5rem; }
   .own-end-keys { display: grid; grid-template-columns: 1fr 1fr; }

@@ -102,7 +102,9 @@ describe('what an ending may be', () => {
       await assert.rejects(look({ logo: LOGO }, 'a'));
     }
     reply = '{"fit": true}';
-    await assert.rejects(look({ logo: LOGO }, 'a'), /4 logos looked at today for one account already/);
+    await assert.rejects(look({ logo: LOGO }, 'a'), { message: ENDING_SAYS.today });
+    // and that is what they are told, not to try again in a minute, till midnight (24 Dec 2026)
+    await assert.rejects(new Endings({ db: new MemoryDb(), fit: look }).set('a', { name: 'Mill Lane', logo: LOGO }), { message: ENDING_SAYS.today });
     assert.equal(await look({ logo: LOGO }, 'b'), true, 'and one account uses up nobody else\'s');
     assert.equal(spent.length, 5);
     assert.equal(said[1], 'logo: looked at, not fit to show, so not taken; 1000 tokens in, 10 out (claude-haiku-5-5)');
@@ -163,7 +165,7 @@ describe('the plan that gives it', () => {
     assert.doesNotMatch(page('you', own), /\{\{/);
     assert.doesNotMatch(privacyDoor(on).nobody + tillWords(on.till).payterms, /own ending|own name/);
     assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or close your account/);
-    assert.match(tillWords(own.till).payterms, /Only give a name and a logo that are yours to use/);
+    assert.match(tillWords(own.till).payterms, /If your reels end with your own name, only give a name and a logo that are yours to use/);
   });
 });
 

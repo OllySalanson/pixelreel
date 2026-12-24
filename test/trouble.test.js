@@ -223,6 +223,14 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(one.plays && one.asksWho && one.known && !one.unsure);
   });
 
+  it('names the site at the end of an ordinary question, and never of a letter, of trouble, or while nobody has said', () => {
+    const end = (moment, { said = 'why do cats purr', given = '', ...more } = {}) => { const one = new Moment({ said, ...more }); one.late(); one.hear({ moment, given }); return one.named; };
+    assert.deepEqual([end('ordinary'), end('everyday'), new Moment({ playful: true, said: 'Why are flamingos pink?' }).named], [true, true, true]);
+    for (const moment of ['worry', 'unsure', 'child', 'home', null]) assert.equal(end(moment), false, String(moment));
+    assert.deepEqual([end('ordinary', { given: 'photo' }), end('ordinary', { given: 'writing' }), end('ordinary', { rule: 'home' }), end('ordinary', { urgent: true }), new Moment({ playful: true, urgent: true }).named], [false, false, false, false, false]);
+    assert.equal(new Moment({ said: 'why do cats purr' }).named, false, 'nor before anybody has said');
+  });
+
   it('has the calm line over it where Claude says nothing in time, or is not sure, and only over words that may mean them', () => {
     const slow = new Moment({ said: 'how far can i get with 12 pound' });
     slow.late();

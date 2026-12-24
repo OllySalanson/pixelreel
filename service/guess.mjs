@@ -83,11 +83,54 @@ export const GUESSES = {
   'Why does cling film cling?': { about: 'cling film', of: [['hook', 'Little hooks', 'hooks'], ['bolt', 'Electric pulls', 'tiny electric pulls'], ['water drop', 'Damp hands', 'damp hands']], did: 1, proof: /electric/i }
 };
 
+/** What the site's other questions are about, each by the bank's name for its picture: it stands on the key to that question, at the end of a reel somebody was sent (starsFor). */
+const STARS = {
+  'How do fireflies glow?': 'firefly',
+  "Why don't spiders stick to their own webs?": 'spider',
+  'How do pigeons find their way home?': 'pigeon',
+  'Why does your tummy rumble?': 'stomach',
+  'Why does ice cream give you brain freeze?': 'ice-lolly',
+  'Why is yawning catching?': 'pillow',
+  'Why do your feet get pins and needles?': 'foot',
+  'Why do paper cuts hurt so much?': 'sheet of paper',
+  'Why do dreams vanish when you wake up?': 'dreamcatcher',
+  'Why does time speed up as you get older?': 'hourglass',
+  'Why does shaken cola explode?': 'drink-can',
+  'How do you grow a seedless grape?': 'grapes',
+  'How do you make a strong password?': 'padlock',
+  'How does your phone know which way is up?': 'phone',
+  'How do you spot a fake email?': 'email',
+  'How does autocorrect guess your word?': 'text message',
+  "Why can't a country just print more money?": 'banknote',
+  'How do supermarkets get you to buy more?': 'shopping trolley',
+  'How does a small debt grow so big?': 'snowball',
+  'How does insurance make any money?': 'umbrella',
+  'What actually is inflation?': 'price-tag',
+  'Why is space dark if the Sun is so bright?': 'sun',
+  'What if you fell into a black hole?': 'black hole',
+  'How does the Moon move the sea?': 'sea-wave',
+  'How does soap actually clean things?': 'soap',
+  'How do you open a stuck jar?': 'jam jar',
+  'How do you keep cut flowers alive longer?': 'bunch-of-flowers',
+  'How do you stop a door squeaking?': 'door',
+  'How did people wake before alarm clocks?': 'cockerel'
+};
+
 /** A line that leans on the one before it, so it cannot be a reel's first: "That gas is squeezed into the cola". */
 export const LEANS = /^(so|but|and|then|because|that|those|these|this|it|its|it's|they|their|he|she|in there|there|here|in it|both|each time|now)\b/i;
 
 let bank = null;
 const ASKED = new Map(Object.keys(GUESSES).map((question) => [asWritten(question), question]));
+
+const ABOUT = new Map([...Object.entries(STARS), ...Object.entries(GUESSES).map(([question, { about }]) => [question, about])]);
+
+/** What each of `questions` is about, as a page draws it: { [question]: { is, rows?, colours? } }, its drawing with it where the player has none of its own. */
+export function starsFor(questions, from = bank ??= createBank()) {
+  return Object.fromEntries(questions.flatMap((question) => {
+    const name = ABOUT.get(question), found = !name || isThingName(name) ? null : from.find(name);
+    return name && (found?.rows || isThingName(name)) ? [[question, found ? { is: found.name, rows: found.rows, ...(found.colours ? { colours: found.colours } : {}) } : { is: name }]] : [];
+  }));
+}
 
 /** The line-up for what was `asked`, one of the site's own questions, over its `reel` as written, its drawings from the bank with it; null where there is none, or the reel does not bear it out. */
 export function guessFor(asked, reel, from = bank ??= createBank()) {
