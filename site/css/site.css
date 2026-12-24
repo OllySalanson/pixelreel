@@ -522,7 +522,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
   .just-paid[data-leaves] > p { grid-area: 2 / 1; align-self: end; }
   :root[data-account="in"] #make :is(.mynotes-add, .mynotes-box) { flex: 1 0 auto; }
   :root[data-account="in"] #make .mynotes-box { min-height: 7.5rem; font-size: 1.75rem; }
-  :root[data-account="in"] #make .mynotes-box { min-height: 17rem; }
+  :root[data-account="in"] #make .mynotes-box { min-height: 11rem; }   /* it grows to the height of the pictures beside it. At 17rem it was as tall as they are by itself, so "Ask more about your last reel" under it, or keys on two rows, put its foot 42px below theirs (24 Dec 2026) */
   :root[data-account="in"] #make .mynotes-make { min-width: 9rem; }
   /* who reads, in words: a name alone was nobody they knew (all four, twice) */
   .mynotes-voice.in-row { margin-inline-start: var(--u); gap: 0.4em; }
