@@ -597,8 +597,7 @@ describe('the things to try, kept ready', () => {
     const said = new Promise((done) => { say = done; });
     const { reels, server } = service('ready-at-once', { kept: { typed: true }, general: () => true }), local = await listening(server);
     await tryWith(local, { notes: ['how do trams work'] });
-    await server.written();
-    await reels.idle();
+    await server.kept();
     reels.momentOf = async (words, { made = false } = {}) => { asked[made ? 'made' : 'typed']++; if (!made) await said; return 'ordinary'; };
     const { id, key } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
     assert.equal((await reels.status(id)).state, 'ready', 'a copy of the one kept');
@@ -615,7 +614,7 @@ describe('the things to try, kept ready', () => {
     let asks = 0, say;
     const said = new Promise((done) => { say = done; });
     const { reels, server } = service('from-a-chat', { momentOf: async () => { asks++; await said; return 'ordinary'; } }), local = await listening(server);
-    const { id } = await reels.create(reelOf('how do trams work'));
+    const { topic, ...reel } = reelOf('how do trams work'), { id } = await reels.create(reel, { topic });
     await reels.idle();
     for (let n = 0; n < 3; n++) await fetch(`${local}/r/${id}/play.json`);
     await new Promise((done) => { setTimeout(done, 100); });
