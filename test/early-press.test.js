@@ -20,12 +20,12 @@ function boots(document, { tab = {}, device = {}, path = '/' } = {}) {
   const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } });
   const listens = (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; (all[type] ??= []).push(run); };
   runInNewContext(read('site/js/boot.js'), {
-    document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError,
+    document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError, PointerEvent: class { constructor(type, more) { Object.assign(this, { type, ...more }); } },
     location: { pathname: path, host: 'reels.example', search: '', hash: '', reload() {} }, navigator: { onLine: true }, localStorage: store(device), sessionStorage: store(tab), matchMedia: still,
     setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
   });
   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
-    heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
+    all, heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
   });
 }
 
@@ -37,6 +37,35 @@ describe('the scripts of a page', () => {
       assert.ok(before.length > 80 && before.every((rel) => rel === 'ahead'), 'none before');
       boots(document);
       assert.deepEqual(named(), before.map(() => 'modulepreload'));
+    });
+  });
+});
+
+describe('a key held as a lift\'s is, by a finger', () => {
+  it('is pressed as the finger leaves it, once, where a phone makes a long press of it', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const { all } = boots(document), said = (type, e) => { let kept = true, on = true; for (const run of all[type]) if (on) run({ preventDefault() { kept = false; }, stopImmediatePropagation() { on = false; }, ...e }); return kept; };
+      const pressed = [], key = { closest: (which) => (/summary/.test(which) ? key : null), contains: (one) => one === key, dispatchEvent: (e) => { pressed.push([e.type, e.detail]); } };
+      const hold = (target, { under = target, pointerType = 'touch', menu = true } = {}) => {
+        document.elementFromPoint = () => under;
+        said('pointerdown', { target, pointerType });
+        const kept = menu ? said('contextmenu', { target }) : true;
+        said('pointerup', { target, clientX: 5, clientY: 5, timeStamp: 3000 });
+        return kept;
+      };
+      assert.equal(hold(key), false, 'and the phone offers to copy nothing');
+      assert.deepEqual(pressed, [['click', 1]]);
+      assert.equal(said('click', { target: key, isTrusted: true, timeStamp: 3010 }), false, 'the browser\'s own press after it is the same one');
+      assert.equal(said('click', { target: key, isTrusted: true, timeStamp: 3400 }), true, 'and the next is another');
+      hold(key, { menu: false });
+      hold(key, { under: {} });
+      assert.equal(hold(key, { pointerType: 'mouse' }), true, 'a mouse\'s right button has its menu');
+      assert.equal(hold({ closest: () => null }), true, 'and so has a link, or words');
+      const label = (type) => { const it = { closest: () => it, control: { type }, contains: () => true, dispatchEvent: () => pressed.push(type) }; return it; };
+      hold(label('checkbox'));
+      assert.equal(hold(label('email')), true, 'and the words over a box to type in');
+      assert.equal(pressed.pop(), 'checkbox', 'a tick is a key too');
+      assert.equal(pressed.length, 1, 'a short press is the browser\'s, and a finger that slides off presses nothing');
     });
   });
 });
