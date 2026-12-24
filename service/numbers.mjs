@@ -20,10 +20,11 @@ const DAY = 24 * 3600_000;
 /** How many days the page can show, and a gap as long as this or longer, or a device that never came before. */
 export const GAP_MOST = 30;
 
-/** What a device tells of (site/js/came.js), in the order somebody does them, and that they opened a reel somebody sent them (`guest`): each at most once a day, with how long since the last. */
-export const STEPS = ['opened', 'came', 'pressed', 'watched', 'guest'];
-/** And what it tells of once: a reel sent, for each reel; and, of somebody whom a reel brought, that they made one of their own. */
-export const ONCE = ['sent', 'made'];
+/** What a device tells of (site/js/came.js), in the order somebody does them; that they opened a reel somebody sent them (`guest`); that they saw the prices, chose a plan, went to
+ * Stripe's page to pay and came back without paying; and that they have no free reel left (`used`): each at most once a day, with how long since the last. */
+export const STEPS = ['opened', 'came', 'pressed', 'watched', 'guest', 'prices', 'plan', 'stripe', 'unpaid', 'used'];
+/** And what it tells of once: a reel sent, for each reel; of somebody whom a reel brought, that they made one of their own; and of somebody whose free reels were used up, what they did after. Each by what it is counted as. */
+export const ONCE = { sent: 'reel_sent', made: 'reel_made', then_back: 'then_back', then_prices: 'then_prices', then_joined: 'then_joined', then_paid: 'then_paid' };
 /** The name of a link (linkOf, site/js/came.js), and how many of them are counted in a day: a brake, as anybody can write one. */
 const LINK = /^[a-z0-9][a-z0-9_]{0,39}$/;
 export const LINKS_DAY = 60;
@@ -89,7 +90,7 @@ export class Numbers {
    */
   came(given, { caller = 'nobody', agent = '', limit = null } = {}) {
     const { step, gap } = given ?? {}, { from, sent, link } = broughtBy(given ?? {});
-    const good = step === 'joined' ? from || link : step === 'link' ? link : ONCE.includes(step) || STEPS.includes(step) && Number.isInteger(gap) && gap >= 1 && gap <= GAP_MOST;
+    const good = step === 'joined' ? from || link : step === 'link' ? link : Object.hasOwn(ONCE, step) || STEPS.includes(step) && Number.isInteger(gap) && gap >= 1 && gap <= GAP_MOST;
     if (!good) return false;
     const day = dayAt(this.now());
     if (this.told.day !== day) this.told = { day, many: 0, links: new Set() };
@@ -102,7 +103,7 @@ export class Numbers {
       this.count({ [`came_${link}`]: 1 }, 'links');
       return true;
     }
-    if (ONCE.includes(step)) { this.count({ [`reel_${step}`]: 1 }); return true; }
+    if (Object.hasOwn(ONCE, step)) { this.count({ [ONCE[step]]: 1 }); return true; }
     const fresh = step === 'came' && gap === GAP_MOST;
     this.count({ [`${step}${gap}`]: 1, ...(fresh && from ? { [`from_${from}`]: 1 } : {}), ...(fresh && sent ? { reel_new: 1 } : {}) });
     return true;
@@ -165,7 +166,7 @@ export class Numbers {
   async show() {
     const now = this.now(), days = Array.from({ length: GAP_MOST }, (nothing, i) => dayAt(now - (GAP_MOST - 1 - i) * DAY));
     const [counted, spent, accounts, { books, unread }, linked] = await Promise.all([
-      this.db.having('numbers', 'day', COUNTED).then((all) => new Map(all.map(({ id, data }) => [id, data]))),
+      this.db.having('numbers', 'day', null).then((all) => new Map(all.map(({ id, data }) => [id, data]))),
       this.db.having('days', 'spent').then((all) => new Map(all.map(({ id, data }) => [id, data.spent / 100]))),
       this.db.having('accounts', 'joined', ['to', 'closed', 'pay', 'from', 'sent', 'link']).then((all) => all.filter(({ id, data }) => id !== this.ours && !data.to && !data.closed)),
       this.#books(days),
@@ -185,9 +186,6 @@ export class Numbers {
     };
   }
 }
-
-/** Every name a day's counts may have. */
-const COUNTED = [...STEPS.flatMap((step) => Array.from({ length: GAP_MOST }, (nothing, i) => `${step}${i + 1}`)), ...Object.keys(FROM).map((from) => `from_${from}`), ...Object.keys(FAILED).map((why) => `failed_${why}`), 'payments', 'pence', 'buyers', ...Object.keys(FROM).map((from) => `paid_${from}`), 'reel_sent', 'reel_new', 'reel_made', 'reel_paid'];
 
 /** How many devices did `step` in `days`, each once: on each day, those whose time before was earlier than the first of them. `days` begin at `first`. */
 function stepped(days, step) {
@@ -222,6 +220,9 @@ function rangeOf(each, many) {
     taken, spent, left: taken - spent,
     // reels sent, who opened one, and what those of them who were never here before did
     sent: { sent: all('reel_sent'), opened: stepped(days, 'guest'), fresh: all('reel_new'), made: all('reel_made'), joined: accounts.filter(({ sent }) => sent).length, paid: all('reel_paid') },
+    // how far people got in the shop, and what those did who had no free reel left
+    shop: { prices: stepped(days, 'prices'), plan: stepped(days, 'plan'), stripe: stepped(days, 'stripe'), paid: all('buyers'), unpaid: stepped(days, 'unpaid') },
+    used: { used: stepped(days, 'used'), back: all('then_back'), prices: all('then_prices'), joined: all('then_joined'), paid: all('then_paid') },
     // each place people came from, and each link with a name: who came, and who of them made an account, and paid. An account that no word is kept with is not known
     ways: ranked(named('from'), accounts.map(({ from }) => from ?? NOT_KNOWN), { ...named('paid'), [NOT_KNOWN]: all('buyers') - sum(Object.values(named('paid'))) }, { ...FROM, [NOT_KNOWN]: 'Not known' }),
     links: ranked(named('came', 'linked'), accounts.flatMap(({ link }) => link ?? []), named('paid', 'linked')),

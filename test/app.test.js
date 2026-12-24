@@ -57,7 +57,7 @@ const PAGE = (title, files = []) => `<!doctype html><title>${title}</title>${fil
  * and `slow` (a set of paths) holds an answer back until `release()` is called. Timers are
  * kept in `timers`, to be run by hand.
  */
-function worker(site = {}) {
+function worker(site = {}, { browser = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36', preloading = false } = {}) {
   const caches = fakeCaches(), handlers = {}, asked = [], checked = [], timers = [], held = [];
   const world = {
     site: {
@@ -65,7 +65,7 @@ function worker(site = {}) {
       '/site/css/site.css': 'body {}', '/site/js/main.js': 'main()', '/site/fonts/lexend.woff2': 'letters',
       ...site
     },
-    online: true, slow: new Set(), claimed: false, skipped: false, preloading: false
+    online: true, slow: new Set(), claimed: false, skipped: false, preloading
   };
   const fetch = async (what, options = {}) => {
     const path = pathOf(what);
@@ -83,7 +83,8 @@ function worker(site = {}) {
     location: { origin: ORIGIN },
     addEventListener: (name, run) => { handlers[name] = run; },
     skipWaiting: async () => { world.skipped = true; },
-    registration: { navigationPreload: { enable: async () => { world.preloading = true; } } },
+    navigator: { userAgent: browser },
+    registration: { navigationPreload: { enable: async () => { world.preloading = true; }, disable: async () => { world.preloading = false; } } },
     clients: { claim: async () => { world.claimed = true; } }
   };
   runInNewContext(readFileSync(root('site/js/sw.js'), 'utf8'), {
@@ -138,6 +139,17 @@ describe('the service worker', () => {
     assert.deepEqual(await caches.keys(), ['pixelreel-pages-1', 'pixelreel-sound-1', 'someone-elses']);
     assert.ok(world.claimed, 'it looks after the page that brought it, not only the next one');
     assert.ok(world.preloading, 'and has the browser start asking for a page while it wakes');
+  });
+
+  it('has Firefox start nothing early, as it gives up on a kept page when that start fails, and no saved reel opened there with no internet', async () => {
+    const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:162.0) Gecko/20100101 Firefox/162.0';
+    // it stays on, once on, for a browser that has been here before (24 Dec 2026)
+    const been = worker({}, { browser: firefox, preloading: true });
+    await been.tell('activate');
+    assert.equal(been.world.preloading, false, 'switched off, not only left alone');
+    const iphone = worker({}, { browser: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/150.0 Mobile/15E148 Safari/605.1.15' });
+    await iphone.tell('activate');
+    assert.ok(iphone.world.preloading, "Firefox on an iPhone is Safari's engine, which opens it");
   });
 
   it('answers a page from the service, as fresh as ever, and keeps a copy', async () => {
@@ -734,7 +746,7 @@ describe('something shared to Pixel Reel from a phone', () => {
 
   it('is handed to the box on the home page, once it is woken', () => {
     const main = readFileSync(root('site/js/main.js'), 'utf8');
-    assert.match(main, /startShared\(startMaking\(\)\);/, 'the notes must be listening first');
+    assert.match(main, /wake\(startShared, wake\(startMaking\)\);/, 'the notes must be listening first');
     assert.match(sitePage('home', ORIGIN), /<aside class="mynotes" id="mynotes" aria-labelledby="mynotes-title" data-first hidden>/);
   });
 });

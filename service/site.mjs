@@ -54,11 +54,17 @@ export const EXAMPLES = [
   { name: 'blue-sky', scene: 2, kind: 'A good question' }
 ];
 
+/** And those that are examples on the other reels' own pages, and not on the home page: hard questions, each with the one picture that answers it. */
+const HARD = [
+  { name: 'electric-wire', scene: 3, kind: 'A hard question' },
+  { name: 'time-slows-down', scene: 4, kind: 'A hard question' }
+];
+
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
 const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 
-/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, and the examples. */
-export const WATCH = [EXPLAINER, ...EXAMPLES].map((reel) => reel.name);
+/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples and the hard questions. */
+export const WATCH = [EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name);
 
 /**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
@@ -763,12 +769,12 @@ export function quietOf(counting, door) {
   if (!door) return quiet;
   if (counting) {
     const website = quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing");
-    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? OWN_COUNT : ''}- Google is never sent`) };
+    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? ownCount(door) : ''}- Google is never sent`) };
   }
   return {
     quiet: '<p class="foot-small">No trackers. No adverts.</p>',
     quietly: () => `<li>${art('icon', 'computer', 3)}<div class="words"><h3>A quiet website</h3><p>No trackers. No adverts.</p></div></li>`,
-    website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${OWN_COUNT.trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
+    website: `- It uses no trackers and no adverts. Apart from Cloudflare's robot check, it loads nothing from\n  anywhere else.${door.counts ? `\n${ownCount(door).trimEnd()} To stop it, choose Off under Count my\n  visits, in Easier reading.` : ''}`
   };
 }
 
@@ -776,10 +782,11 @@ export function quietOf(counting, door) {
 const joinedSaid = ({ till }) => `- It counts that an account was made${till ? ', or a plan paid for, with its name and price' : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
-const OWN_COUNT = `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one or
-  opened one they were sent, and which website they came from, such as Google. Your device keeps the last
-  day it did each, which reels it sent, where you first came from, and which link of ours you pressed.
-  Nothing in the count says who you are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
+const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, pressed Make it, watched their reel, sent one,
+  opened one they were sent or used their last free one${till ? ', how many looked at the prices and went to pay' : ''}, and
+  which website they came from, such as Google. Your device keeps the last day it did each, which reels it
+  sent, where you first came from, and which link of ours you pressed. Nothing in the count says who you
+  are. In Europe outside the UK, your device keeps nothing for this, and you are not counted.
 `;
 
 /**
@@ -1142,10 +1149,10 @@ export const FIRST_EXAMPLE = 'pension-letter';
  * Reels as posters, each named by its reel. On the home page they are the examples, and a
  * poster plays its reel over the page; the one someone new is to watch first is marked, and is
  * not among the rest for them (site.css). With `links` each is a link to its reel's own page,
- * the reel that explains Pixel Reel is among them, and `except` (the page they are on) is not.
+ * the reel that explains Pixel Reel and the hard questions are among them, and `except` (the page they are on) is not.
  */
 export function postersHtml({ links = false, except = null } = {}) {
-  return (links ? [EXPLAINER, ...EXAMPLES] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
+  return (links ? [EXPLAINER, ...EXAMPLES, ...HARD] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
     const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
     return `      <li${!links && name === FIRST_EXAMPLE ? ' class="poster-first"' : ''}>
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}

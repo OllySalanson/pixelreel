@@ -294,6 +294,7 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | `voice-anna`, `voice-vera`, `voice-stuart`, `voice-charles`, `voice-paul` | Each narrator's hello, one line in their own voice, for "Hear Anna" and the rest ([Who reads](#who-reads)). |
 | `site-privacy`, `site-terms` | "Make a pixel reel about this" on the privacy and terms pages. A plain page gets the button by naming a reel in the comment at its top (`reel: site-privacy`). |
 | `gas-meter`, `pension-letter`, `volcano`, `cup-of-tea`, `offside-rule`, `blue-sky` | The examples. `pension-letter` is also the reel to watch first under the box on the home page (`FIRST_EXAMPLE` in `service/site.mjs`), and plays beside the letter in "Same letter, two ways" on How it works. |
+| `electric-wire`, `time-slows-down` | Hard questions, each with the one picture that answers it. They have a page of their own (`/watch/electric-wire`) and a poster among the examples on the other reels' pages, and none on the home page (`HARD` in `service/site.mjs`). |
 
 Change a reel's words and it needs recording again (`npm run voices <name>`); a test fails
 until it is. Change what a part of the page says, and change its reel to match. A picture's
@@ -8863,3 +8864,30 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The press page on a laptop and a phone: before, then now. |
 | --- |
 | ![Two pictures each of a laptop and a phone. Before: Pixel Reel, in brief, over two columns of words. Now: a newspaper's front page, The Daily Pixel, with Boring letters turned into cartoons over a large picture, a film beside it, and a gold Save it all in one file.](log/v427-daily-pixel.jpg) |
+
+### Version 428
+
+- **With nothing to play its sound on, a reel goes on without it.** Somebody opened a reel in Firefox on a computer with no speakers, pressed Play, and it
+  stood at its first picture for ever. Firefox says that a recording plays, and an instant later that it cannot, so the reel asked for its first line again
+  and again. Now each line that cannot be heard takes the time it would have taken, with every word of it under the picture, as with the sound turned off.
+  The next line is tried afresh, so speakers put back are heard. So too where they are taken away part of the way through a line, and where a device says
+  that it plays and nothing moves for four seconds.
+- **A key held down does one thing.** F held for three seconds filled the screen with the reel and shrank it again 42 times, and Space stopped it and
+  started it 120 times. A screen that flashes more than three times a second can bring on a fit. The arrows still go on while they are held, at most three
+  scenes a second. So in both players, here and in a chat.
+
+### Version 429
+
+- **A reel plays in half a phone's screen.** With another app in the other half, a reel that filled its own half had a picture 12 pixels tall: its words
+  and its keys stood side by side under it, two rows of them. In a half screen (up to 34rem tall and 35 wide) the words now have the whole width, the keys
+  one row, and the reel's name and time go, so its picture is 210 pixels tall of 360, and a phone on its side gives it 244 of 375 where it had 203. In the
+  biggest letters the picture was not there at all; it has at least a third of the height, but for the very smallest halves, where the words come first.
+- **"Make another?" keeps inside its box however large the letters are.** With a phone's own letters one size larger the ways to sign in ran 23 pixels off
+  the screen, and at twice the size 193. Their words may take a second line now, and nothing goes past the edge up to twice the size.
+- **A reel has its picture in Firefox 115**, the last for Windows 7 and 8, on a short laptop's screen. That browser does not know `:has()`, and one rule it
+  cannot read throws away every other rule in the same list, so the player stood in half its width with a picture 0 by 0. No list in `site.css` mixes
+  `:has()` with anything else now, and a test holds it to that.
+
+| Half a phone's screen, and "Make another?" with letters half as large again: before, then now |
+| --- |
+| ![Two pairs of pictures from a phone. Before: half a screen with a sliver of picture over the words and four large keys, and ways to sign in cut off at the right edge. Now: a house fills the picture over two lines of words and one row of keys, and the ways to sign in are inside their box](log/v429-half-a-screen.jpg) |

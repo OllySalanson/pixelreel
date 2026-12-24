@@ -7,11 +7,12 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { deleteMine, deviceStorage, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
+import { deviceStorage } from './stored.js';
 import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
@@ -551,11 +552,12 @@ export function startWatching() {
   // signed in after they asked for it: what was said is done with, for the next press
   // (and where one of these was pressed, theirs is made now: takeWanted, notes.js)
   const wantedAs = (button) => `${id} ${button.dataset.remake}`;
-  let joining = false;
+  let joining = false, tabKeeps = null;   // `tabKeeps`: this tab's own storage, for the mark of where it was pressed
+  try { tabKeeps = globalThis.sessionStorage ?? null; } catch { /* a browser that keeps nothing */ }
   addEventListener('pixelreel-account', (e) => {
     if (!e.detail?.signedIn) return;
     if (Object.values(SIGN_UP_SAYS).includes(remakeSays.textContent)) remakeSays.textContent = '';
-    const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one)));
+    const button = [...remakes].find((one) => !one.disabled && takeWanted(deviceStorage(), wantedAs(one), { own: tabKeeps, here: e.detail.here }));
     if (!button) return;
     joining = true;
     button.click();
@@ -584,7 +586,7 @@ export function startWatching() {
         if (err.account) sayPlans(remakeSays);
         joining = false;
         if (err.signUp && door) {
-          keepWanted(deviceStorage(), wantedAs(button));
+          keepWanted(deviceStorage(), wantedAs(button), { own: tabKeeps });
           door.signUp(err.message, { from: button });
         }
         for (const each of remakes) each.disabled = false;

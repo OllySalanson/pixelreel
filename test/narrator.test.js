@@ -345,14 +345,76 @@ describe('createNarrator', () => {
     mock.timers.tick(1000);
     assert.deepEqual([n.lastSource, audio.src], ['clip', 'audio/b.mp3']);
     audio.onplaying();
+    audio.ontimeupdate();
     audio.onplaying();
-    assert.deepEqual(heard, ['wait', [1, 'asked'], [1, 'found'], 0, 0], 'there after all: said from the top, and told once');
+    assert.deepEqual(heard, ['wait', [1, 'asked'], 0, 0], 'it says that it plays: not heard yet');
+    audio.currentTime = 0.25;
+    audio.ontimeupdate();
+    audio.ontimeupdate();
+    assert.deepEqual(heard.slice(4), [[1, 'found']], 'there after all: said from the top, and told once');
     said.stop();
 
     there = null;
     n.speak(1, { muted: false }, () => done++).stop();
     mock.timers.tick(20_000);
     assert.deepEqual([done, n.lastSource], [1, 'missing'], 'stopped, it asks for nothing');
+  });
+
+  // Firefox on a computer with no speakers, 24 December 2026: every recording says that it plays, and an instant later that it cannot
+  // be played. A line's was asked for 174 times in 35 seconds, and the reel stood at its first picture
+  it('goes on without its sound where the device cannot play it, a line\'s own length, and tries the next line afresh', () => {
+    for (const recordingsOnly of [true, false]) {
+      const audio = fakeAudio(), speech = fakeSpeech(), heard = [];
+      let done = 0;
+      const n = createNarrator({ scenes, clipFor, audio, speech, Utterance, only: () => recordingsOnly, onMissing: (index, how) => heard.push([index, how]), onSound: (ms) => heard.push(ms) });
+      const deaf = () => { audio.onplaying(); audio.error = { code: 3 }; audio.onerror(); };   // MEDIA_ERR_DECODE
+      n.speak(0, { muted: false }, () => done++);
+      deaf();
+      assert.deepEqual([n.lastSource, heard, audio.paused], ['silent', [0, [0, 'silent'], 0], true]);
+      mock.timers.tick(narrationMs(scenes[0], clipFor(scenes[0])) - 1);
+      assert.equal(done, 0);
+      mock.timers.tick(1);
+      assert.deepEqual([done, audio.plays, speech.spoken.length], [1, 1, 0], 'asked for once, and no other voice');
+
+      // the speakers taken away part of the way in: it goes on from there
+      heard.length = 0;
+      audio.error = null;
+      n.speak(0, { muted: false }, () => done++);
+      assert.deepEqual([n.lastSource, audio.loads], ['clip', 2], 'the next is tried afresh');
+      audio.onplaying();
+      audio.currentTime = 1;
+      audio.ontimeupdate();
+      audio.ontimeupdate();
+      deaf();
+      assert.deepEqual(heard, [0, [0, 'heard'], 1000, [0, 'silent'], 1000]);
+      mock.timers.tick(narrationMs(scenes[0], clipFor(scenes[0])) - 1000);
+      assert.equal(done, 2);
+      mock.timers.tick(60_000);
+      assert.deepEqual([done, audio.plays], [2, 2], 'and nothing more of it');
+    }
+  });
+
+  it('goes on without its sound where the device says that it plays, and it stands still', () => {
+    const audio = Object.assign(fakeAudio(), { readyState: 4 }), heard = [];
+    let done = 0;
+    const n = createNarrator({ scenes, clipFor, audio, only: () => true, onMissing: (index, how) => heard.push(how) });
+    const said = n.speak(0, { muted: false }, () => done++);
+    for (let i = 1; i <= 3; i++) { audio.currentTime = i; mock.timers.tick(1000); }
+    assert.equal(n.lastSource, 'clip', 'it moves on: left alone');
+    audio.readyState = 2;
+    for (let i = 0; i < 9; i++) mock.timers.tick(1000);
+    assert.equal(n.lastSource, 'clip', 'more of it is on its way: waited for');
+    audio.readyState = 4;
+    for (let i = 0; i < 3; i++) mock.timers.tick(1000);
+    audio.paused = true;
+    for (let i = 0; i < 9; i++) mock.timers.tick(1000);
+    assert.equal(n.lastSource, 'clip', 'paused: left alone');
+    audio.paused = false;
+    for (let i = 0; i < 4; i++) mock.timers.tick(1000);
+    assert.deepEqual([n.lastSource, heard, audio.paused], ['silent', ['silent'], true]);
+    said.stop();
+    mock.timers.tick(60_000);
+    assert.equal(done, 0, 'stopped, it says nothing');
   });
 
   it('waits at Play, in a reel only recordings may say, where the browser lets no sound start without a press', async () => {

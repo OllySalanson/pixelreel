@@ -34,7 +34,7 @@ export const rangeHtml = () => `<fieldset class="pick owner-range"><legend class
 /** A table of what brought people: a line for each, and how many came by it, made an account and paid. */
 const broughtHtml = (id, what, came) => `<table class="owner-table" id="${id}"><thead><tr><th scope="col">${what}</th><th scope="col">${came}</th><th scope="col">Accounts</th><th scope="col">Paid</th></tr></thead><tbody></tbody></table>`;
 
-/** Who came, what they made, what it earned and cost, where they stopped on the way, what was behind it, whether a sent reel brings anybody, and which place and which link brings people who pay: for today, 7 days or 30. */
+/** Who came, what they made, what it earned and cost, where they stopped on the way, what was behind it, whether a sent reel brings anybody, which place and which link brings people who pay, and how far they get in the shop: for today, 7 days or 30. */
 export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role="status"></p>
     <div class="owner-numbers" id="numbers" hidden>
     <ul class="owner-row owner-four">${numberHtml('came', 'People who came')}${numberHtml('reels', 'Reels made')}${numberHtml('joined', 'New accounts')}${numberHtml('paying', 'Paying now', { line: false })}
@@ -61,6 +61,16 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       <h3 id="owner-links-title">Your links</h3>
       ${broughtHtml('owner-links', 'Link', 'People')}
       <p class="you-small" id="links-says">A link has a line of its own here once its address ends with a name: <strong>?utm_campaign=reddit-post</strong>. Give each post, advert or email its own.</p>
+    </section>
+    <section class="you-card owner-way" aria-labelledby="owner-shop-title">
+      <h2 id="owner-shop-title">How far do people get in the shop?</h2>
+      <p class="owner-answer" id="shop-says"></p>
+      <ol id="owner-shop"></ol>
+    </section>
+    <section class="you-card owner-way" aria-labelledby="owner-used-title">
+      <h2 id="owner-used-title">What do people do after their last free reel?</h2>
+      <p class="owner-answer" id="used-says"></p>
+      <ol id="owner-used"></ol>
     </section>
     <p class="you-small" id="numbers-small"></p>
     </div>`;

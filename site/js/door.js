@@ -5,12 +5,13 @@
 // sign in with, or a link sent by email with a number to type. Signed in, what is theirs is on a page of its own (/you, you.js).
 // The words here are the service's too.
 
-import { countJoined } from './count.js';
+import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
-import { deviceStorage, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
+import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
 import { placeHeaders } from './place.js';
+import { deviceStorage, tabStorage } from './stored.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -27,6 +28,9 @@ export const COMPANIES = { google: 'Google', facebook: 'Facebook', microsoft: 'M
 
 /** What the account panel is called, and the way to it; and the account's own page (/you), where that way leads once signed in. */
 export const PANEL_SAYS = { out: 'Join or sign in', in: 'Your account' };
+
+/** What it says, and all it does, where the browser is set to refuse cookies: being signed in is one, so no way in could work. */
+export const COOKIES_SAYS = 'Signing in needs one small cookie, and your browser is set to refuse them. Allow cookies for this site, then load this page again. Reels play without one.';
 
 /**
  * What a free account gives, in words for its panel: "5 free reels every month." `free` is its plan's allowance as the
@@ -91,8 +95,9 @@ export const REELS_LEFT = 'pixelreel-left';
  * the page of a reel made here ask them to join beside it (`data-last`). `told` is what the service said as one was begun (Door.told).
  */
 export const LAST = 'pixelreel-last';
-export function keepLast(told, storage = globalThis.localStorage) {
+export function keepLast(told, storage = deviceStorage()) {
   if (!('last' in told)) return;
+  if (told.last) mention('last_free');
   try { if (told.last) storage.setItem(LAST, String(told.last)); else storage.removeItem(LAST); } catch { /* not asked, until they press Make it */ }
 }
 
@@ -104,7 +109,7 @@ export const JOINED = 'pixelreel-joined';
  * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026).
  */
 export const numberIn = (words) => String(words).replace(/\D/g, '').slice(0, 6);
-export function sayJoined(id, tab = globalThis.sessionStorage) {
+export function sayJoined(id, tab = tabStorage()) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
 
@@ -527,6 +532,7 @@ export function startDoor() {
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     markLeft(root, here);
+    if (here?.none && !here.paid) mention('last_free');
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
@@ -545,9 +551,10 @@ export function startDoor() {
     taken();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
-  // and said to the page, as signing in here is (signedIn), for what it was in the middle of
+  // and said to the page, as signing in here is (signedIn), for what it was in the middle of; `here`, as it was in this tab, and not
+  // heard of from another
   const first = look();
-  first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
+  first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
   const aim = () => {
@@ -560,7 +567,7 @@ export function startDoor() {
   let step = null;
   const show = (state) => {
     // which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number to type, or a
-    // link to use; or signed in ('in'), when the panel goes
+    // link to use; none of them, where the browser refuses cookies ('refused'); or signed in ('in'), when the panel goes
     step = state;
     addressSays.textContent = digitsSays.textContent = '';
     for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
@@ -572,7 +579,7 @@ export function startDoor() {
   const offer = dialog.dataset.offer ?? '';
   // Signed in: the panel goes, and they are back where they were, with a tick on the person in the bar, and the home page theirs
   // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026)
-  const signedIn = (known = null) => {
+  const signedIn = (known = null, { here = true } = {}) => {
     says.textContent = '';
     step = 'in';
     mark(true);
@@ -584,7 +591,7 @@ export function startDoor() {
     const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel
     if (!there(back)) back = [...document.querySelectorAll('.top-account')].find(there) ?? null;
     dialog.close();
-    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here } }));
   };
   // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
   // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is.
@@ -599,12 +606,13 @@ export function startDoor() {
     if (e.key !== ACCOUNT_SEEN && e.key !== null) return;
     look().then((now) => {
       if (!now || now.signedIn === (step === 'in')) return;
-      if (now.signedIn && dialog.open) { signedIn(now); return; }
+      if (now.signedIn && dialog.open) { signedIn(now, { here: false }); return; }
       step = now.signedIn ? 'in' : null;
-      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
+      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
+    if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
     says.textContent = said;
     back = opener;
     if (state === 'email') cameBy = null;
@@ -613,6 +621,7 @@ export function startDoor() {
     if (!dialog.open) dialog.showModal();
     if (['email', 'ask'].includes(state)) emailCheck.warm();
     // with buttons to press first, never in the line under them: on a phone that brought up the keyboard, over the buttons
+    if (state === 'refused') title.focus();
     if (state === 'email') (companies.length ? title : address).focus();
     if (state === 'ask') (address.value ? emailForm.querySelector('button[type="submit"]') : address).focus();
     if (state === 'number') digits.focus();
