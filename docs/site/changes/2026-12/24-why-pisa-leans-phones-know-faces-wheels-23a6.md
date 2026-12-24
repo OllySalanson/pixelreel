@@ -18,4 +18,4 @@
 - **Who and where**: somebody who asks each of the five on the front page and watches to the end, on a 1280 by 800 laptop, an iPhone 13 in Safari's engine and a phone
   360 wide, with reels read by a pretend voice
 - **Before**: a row of small signs a scene, and with the sound off no answer
-- **After**: VISITED
+- **After**: watched to the very end in real browsers, asked from the front page and opened again by somebody it was sent to: the tower and the pigeons on a laptop, the face and the boomerang on an iPhone in Safari's engine, the wheels on a phone 360 wide. All five reached the end with every scene in order, no old line said and nothing off the side. Each has a line or more read afresh, so it plays in about 4 to 6 seconds the first time anybody asks and in 1 to 2 after that.
