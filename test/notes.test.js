@@ -1312,7 +1312,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         assert.deepEqual(asked, [], 'nothing is made until Make it is pressed');
         assert.deepEqual(addresses, sent[0] === tea ? ['/#make'] : [], 'opened again, it is not put back');
         await page.press();
-        await new Promise((done) => { setTimeout(done, 20); });
+        for (let n = 0; !asked.length && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });   // until it is asked for: 20 ms was not always enough on a busy machine
         assert.deepEqual(asked.map((body) => body.notes), [sent], `${hash} over ${kept}`);
       } finally {
         delete globalThis.history;
