@@ -463,6 +463,21 @@ describe('the things to try, kept ready', () => {
     const { seconds } = await server.saved.kept(TRY_ONE[0]);
     assert.ok(seconds > 0);
     assert.deepEqual([...await server.saved.lengths('ES')], [[TRY_ONE[0], seconds], [TRY_ONE[2], undefined]]);
+    // a minute on they are read afresh, and nobody waits for it: the front page looked at the store 351 times for nearly every visitor, up to a second before its first word (24 Dec 2026)
+    const { get } = store, { now } = server.saved, last = await server.saved.lengths('ES');
+    let looks = 0;
+    store.get = () => { looks++; return new Promise(() => {}); };   // a store that never answers
+    server.saved.now = () => now() + 90_000;
+    assert.equal(await server.saved.lengths('ES'), last, 'what was last known is said at once');
+    assert.ok(looks > 0, 'while it is read again');
+    Object.assign(store, { get });
+    Object.assign(server.saved, { now });
+    server.saved.offers.clear();
+    // and where nothing is known yet the wall may wait a little for it, and the front page never
+    server.saved.lengths = () => new Promise(() => {});
+    await (await fetch(`${local}/`)).text();
+    const first = await Promise.race(['/', '/examples'].map(async (page) => { await (await fetch(`${local}${page}`)).text(); return page; }));
+    assert.equal(first, '/');
     const lasts = async () => [...(await (await fetch(`${local}/examples`)).text()).matchAll(/data-asked="([^"]+)"[^>]*><img [^>]*><time class="asked-lasts" datetime="PT(\d+)S">/g)].map(([, words, long]) => [words, Number(long)]);
     for (const [known, says] of [[new Map([['Why does popcorn pop?', 41]]), [['Why does popcorn pop?', 41]]], [null, []], [new Map([['Why does popcorn pop?', 43]]), [['Why does popcorn pop?', 43]]]]) {
       server.saved.lengths = () => (known ? Promise.resolve(known) : new Promise(() => {}));
