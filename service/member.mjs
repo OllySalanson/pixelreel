@@ -143,7 +143,7 @@ export function plansHtml({ free, till }, { escape }) {
         <li class="plan" data-plan="${escape(id)}">${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <p class="plans-what for-out">You ask a question. A short film answers it.</p>
+      <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
       <div>
       <ul class="plans" id="plans-list" role="list">
         <li class="plan for-out">${line({ reels: free.most, called: 'films', period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
