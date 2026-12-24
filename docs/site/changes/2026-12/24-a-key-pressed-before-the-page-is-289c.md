@@ -11,5 +11,5 @@
 
 - **Step**: 6. Pay
 - **Who and where**: a phone on an ordinary slow line and on a very slow one. Get 10 on the prices, and Join or sign in on the account page, pressed 0.7 seconds after they were drawn.
-- **Before**: WALKED_BEFORE
-- **After**: WALKED_AFTER
+- **Before**: nothing came of any of the four, and nothing was said. A second press, once the page was awake (4.5 seconds on the one line, 16 on the other), opened it.
+- **After**: "One moment." on the key at once, and what it opens within half a second of the page being awake. Nothing moves, at 320, 390 and 1280 wide, and with the biggest letters.
