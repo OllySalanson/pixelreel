@@ -33,7 +33,9 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   bust in his wreath). One goes in there only from what was made of them in their own time or soon after, with where it is said
   beside it, once it has been looked at big: nobody living, and never the Prophet Muhammad.
 - **A reel may say both itself**: `real` lists the labels in it that name somebody real, and `tone` is `plain`, `calm` or `grave`. What it
-  says goes before the rules here, but for an atrocity, which is grave whatever it says (`moods`, `namesOf`).
+  says goes before the rules here, but for an atrocity, which is grave whatever it says (`moods`, `namesOf`). Where it says it is calm, only
+  a scene where somebody was killed in living memory goes dark: what to do when your dad dies keeps its register office, and why we wear
+  poppies keeps its red ones.
 - **A reel is grave, calm or as it is** (`moods`), scene by scene, by what its words tell of and how long ago it was:
   - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930
     (`REMEMBERED`), the dead of the world wars too. It has one dark backdrop and still pictures that only fade in (a candle,

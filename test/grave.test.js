@@ -106,8 +106,16 @@ describe('what its writer says of it', () => {
     assert.deepEqual(dad(), ['grave', 'grave', 'grave']);
     assert.deepEqual(dad('calm'), ['calm', 'calm', 'calm']);
     const war = (...said) => moods({ ...reel('How did the First World War start?', ...said.map((say, i) => scene(`Scene ${i + 1}`, say))), tone: 'calm' });
-    assert.deepEqual(war('It began in 1914.', 'A gunman shot Franz Ferdinand in Sarajevo.', 'Russia sided with Serbia.'), ['calm', 'grave', 'calm']);
-    assert.deepEqual(war('Millions of people were killed.', 'A gunman shot Franz Ferdinand.', 'Russia sided with Serbia.'), ['grave', 'grave', 'grave'], 'mostly dark is dark throughout');
+    assert.deepEqual(war('It began in 1914.', 'A gunman shot Franz Ferdinand in Sarajevo.', 'Millions were killed.'), ['calm', 'calm', 'calm'], 'older history is calm throughout');
+    assert.deepEqual(war('Soldiers crossed open ground.', 'More than a million were killed or wounded.', 'Somebody was hanged.'), ['calm', 'calm', 'calm'], 'with no year said');
+    assert.deepEqual(war('It began in 1948.', 'In 1960 police shot dead 69 people.', 'It ended in 1994.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(war('In 1955 a man was hanged.', 'In 1960 police shot dead 69 people.', 'It ended in 1994.'), ['grave', 'grave', 'grave'], 'mostly dark is dark throughout');
+  });
+
+  it('names nobody where it says how it is told and no more: "Aged" and "Silenced" are no names', () => {
+    const flu = (more) => namesOf({ ...reel('Why was the 1918 flu so deadly?', scene('One', 'It killed people aged 28 in 1918.'), scene('Two', 'The news was silenced.')), ...more });
+    assert.deepEqual(['Aged 28', 'Harold'].map(flu({})), [false, true]);
+    assert.deepEqual(['Aged 28', 'Harold', 'Harold Gillies'].map(flu({ tone: 'calm' })), [false, false, true]);
   });
 
   it('names who is real, and so who is not', () => {

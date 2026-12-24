@@ -98,15 +98,15 @@ export function namesOf(raw) {
   const pairs = (text) => [...text.matchAll(/(\p{Lu}[\p{L}\p{M}'\u2019-]+|\p{Lu}\.?) (?:(?:of|the|de|van|von|da|bin|al) )?(?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)].map(([, one, two]) => [plain(one), plain(two)])
     .filter(([one, two]) => !OFFICES.test(two) && !BESIDE.has(one) && !BESIDE.has(two) && !known(two) && (TITLES.has(one) || !known(one))).flat();
   const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
-  const full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !FAMILY.test(whole) && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
-  const theirs = !old && LETTER.test(whole), family = FAMILY.test(whole);
+  const family = FAMILY.test(whole), full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !family && raw?.tone === undefined && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
+  const theirs = !old && LETTER.test(whole);
   // whoever wrote the reel says who in it the world knows, by the words that are their own: "King", never "Dr"
   const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
   return (label) => {
     const text = String(label ?? '').trim();
     if (!text) return false;
     if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
-    if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text) || (family && KIN.test(text))) return false;
+    if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text) || (family && KIN.test(text)) || /\d/.test(text)) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
@@ -197,8 +197,11 @@ export function moods(raw) {
     if (ATROCITY.test(part ? text.replace(SLAVES, ' ') : text) || (SORROW.test(text) && raw?.tone !== 'calm')) return 'grave';
     const one = DEATH.test(text) || NAMED_DEATH.test(text);
     if (!one && !DEATHS.test(text)) return SOMBRE.test(text) || ATROCITY.test(text) ? 'calm' : null;
-    const here = yearsIn(text), past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
-    return past || (raw?.tone === 'calm' && !KILLED.test(text)) ? 'calm' : one ? 'grave' : 'deaths';
+    const here = yearsIn(text);
+    // its writer says it is calm, which is older history: so it is, but where somebody was killed in a year still in living memory
+    if (raw?.tone === 'calm') return KILLED.test(text) && (here.length ? here : years).some((year) => year >= REMEMBERED) ? (one ? 'grave' : 'deaths') : 'calm';
+    const past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
+    return past ? 'calm' : one ? 'grave' : 'deaths';
   };
   if (raw?.tone === 'grave') return scenes.map(() => 'grave');
   const found = scenes.map(tells), first = [tells(name), found[0]], heavy = (mood) => mood === 'grave' || mood === 'deaths';
@@ -349,7 +352,7 @@ export function quiet(t, px, q) {
     q.row.forEach((thing, i) => {
       const cx = slot * (i + 0.5);
       if (!thing.rows) {   // its words alone, where a thing would stand
-        let s = /^[\d,.]+\+?$/.test(thing.label) ? 44 : 20;   // how many died is said large
+        let s = /^[\d,.]+\+?$/.test(thing.label) && !/^(?:1\d|20)\d\d$/.test(thing.label) ? 44 : 20;   // how many died is said large, a year is not
         while (s > 12 && (px.wrap(thing.label, slot - 14, s).length > 3 || thing.label.split(/\s+/).some((word) => px.textW(word, s) > slot - 10))) s -= 2;
         const lines = px.wrap(thing.label, slot - 14, s);
         lines.forEach((line, n) => px.text(line, cx, 84 - Math.round((lines.length * (s + 2)) / 2) + n * (s + 2), s, ink(PALE, i), 'center'));
