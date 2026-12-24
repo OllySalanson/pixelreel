@@ -202,6 +202,18 @@ describe('accounts', () => {
     assert.equal(await accounts.take('x'.repeat(32), day), null, 'no such account');
   });
 
+  it('gives a reel back once, whoever says so, and remembers only the last few', async () => {
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY }), month = { most: 30, period: 'month' }, { id } = await accounts.signIn(emailOf('once@example.org'), 'email');
+    const made = async () => accounts.made(await accounts.find(id), month);
+    for (let i = 0; i < 20; i++) await accounts.take(id, month);
+    assert.deepEqual([await accounts.giveBack(id, month, 'one'), await accounts.giveBack(id, month, 'one'), await accounts.stopped(id, month, 'one'), await made()], [true, false, 'back', 19]);
+    assert.equal((await accounts.find(id)).stops, undefined, 'and it is no stop of theirs');
+    assert.deepEqual([await accounts.stopped(id, month, 'two'), await accounts.giveBack(id, month, 'two'), await accounts.quietly(id, { reel: 'two', taken: month }), await made()], ['back', false, false, 18]);
+    assert.deepEqual(await Promise.all([1, 2, 3].map(() => accounts.giveBack(id, month, 'three'))), [true, false, false], 'all at one moment');
+    for (let i = 0; i < 14; i++) await accounts.giveBack(id, month, `more ${i}`);
+    assert.deepEqual([(await accounts.find(id)).given.length, await made()], [12, 3]);
+  });
+
   it('gives a reel back to the month it was counted in, and to no other', async () => {
     // begun on the last night of December and failed in January, it was taken off January's (bug hunt, 24 Dec 2026)
     let at = Date.parse('2026-12-31T23:59:50Z');
@@ -2574,13 +2586,33 @@ describe('a new reel through the front door', () => {
     reels.remove = async (which) => {
       const { counted } = await reels.status(which);
       await new Reels({ store: reels.store, record: fakeRecord, now: () => now }).remove(which);
-      await door.accounts.stopped(counted.account, counted.taken);
+      await door.accounts.stopped(counted.account, counted.taken, which);
       return remove.call(reels, which);
     };
     assert.equal((await stop(reel, from)).stopped, undefined, 'the other copy has said it');
     fails(new TryError('That link did not open.', { unread: true }));
     await written();
     assert.equal(await made(), 1);
+  });
+
+  it('gives a reel back once where two copies of the service both find it there to delete', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('both@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.206', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    await ask({ ...from, 'x-reel-check': token() });
+    await written();
+    let fails = null;
+    const remove = reels.remove;
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    // the other copy found it there as this one did, so both delete it, and it is the first of them to give it back
+    reels.remove = async (which) => {
+      const { counted } = await reels.status(which), gone = await remove.call(reels, which);
+      assert.equal(await door.accounts.stopped(counted.account, counted.taken, which), 'back');
+      return gone;
+    };
+    assert.deepEqual((await stop(reel, from)).stopped, { back: true, left: 2 }, 'and this one says so too');
+    const now = await door.accounts.find(id);
+    assert.deepEqual([door.accounts.made(now, { period: 'day' }), now.stops.count], [1, 1]);
   });
 
   it('gives an account back a reel stopped before it was written, three a day, and says how many are left', async (t) => {
