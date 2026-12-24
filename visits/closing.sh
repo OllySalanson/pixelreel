@@ -2,6 +2,6 @@ npm ci --silent & git fetch -q --depth 1 origin ${CLOSE_ON:-fm/plan-on-top} && g
 export PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_READY=6 PIXELREEL_FLOW_PACE=0.1
 (cd ../new && exec node scripts/flow-stand.mjs 8890) > "$RUNNER_TEMP/new.log" 2>&1 &
 timeout 150 bash -c 'until curl -fsS -o /dev/null http://localhost:8890/plans 2> /dev/null; do sleep 1; done' || { tail -20 "$RUNNER_TEMP"/new.log; exit 1; }
-timeout 200 node visits/closing.mjs "$VISIT_OUT" 8890 ${CLOSE_WAYS:-} || echo "the visit stopped, $?"
+(cd ../new && git log -1 --format="visiting %h"); timeout 200 node visits/closing.mjs "$VISIT_OUT" 8890 ${CLOSE_WAYS:-} || echo "the visit stopped, $?"
 grep -i "till\|error" "$RUNNER_TEMP/new.log" | tail -12 | cut -c1-200
 kill $(jobs -p) 2> /dev/null || true

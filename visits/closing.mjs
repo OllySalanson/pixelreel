@@ -14,13 +14,14 @@ const draw = ([how, stopped]) => {
   keys.style.cssText = 'display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.25rem'; box.append(keys); row.replaceChildren(box); row.scrollIntoView({ block: 'nearest' });
 };
 const jobs = Object.keys(SIZES).flatMap((size) => which.split(',').flatMap((way) => ['pays', 'stopped'].map((who) => [size, way, who]))).filter(([size, way]) => ['390', '1366'].includes(size) || way !== 'today');
+let people = 0;
 await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = jobs.shift());) {
   const [size, way, who] = job, [width, height, scale, big, paper] = SIZES[size], context = await browser.newContext({ bypassCSP: true, viewport: { width, height }, deviceScaleFactor: scale, ...(scale > 1 ? { isMobile: true, hasTouch: true } : {}), locale: 'en-GB', timezoneId: 'Europe/London' });
   await context.route(/google-analytics|googletagmanager/, (route) => route.abort()); await context.addInitScript(([size, paper]) => { localStorage.setItem('pixelreel-count', 'off'); if (size || paper) localStorage.setItem('pixelreel-comfort', JSON.stringify({ ...(size ? { size } : {}), ...(paper ? { paper } : {}) })); }, [big, paper]);
   await context.route('**/turnstile/v0/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: `let o; window.turnstile = { render: (at, how) => { o = how; return 'one'; }, reset() {}, remove() {}, execute: () => setTimeout(() => o.callback('XXXX.DUMMY.TOKEN.XXXX'), 50) };` }));
   const page = await context.newPage(), dir = `${out}/${way}-${who}-${size}`; mkdirSync(dir, { recursive: true }); page.setDefaultTimeout(12_000); page.on('pageerror', (err) => console.log(`THREW ${dir}: ${err.message.slice(0, 160)}`));
   try {
-    await page.goto(`${site}/account/google/back?${new URLSearchParams({ email: `sam${jobs.length}@example.org`, checked: 'on', back: '/plans' })}`); await page.waitForSelector('html[data-account=in]'); await wait(500);
+    await page.goto(`${site}/account/google/back?${new URLSearchParams({ email: `sam${++people}@example.org`, checked: 'on', back: '/plans' })}`); await page.waitForSelector('html[data-account=in]'); await wait(500);
     await page.click('[data-plan=small] [data-choose]'); await page.click('#till-go'); await page.click('#pays'); await page.waitForFunction(() => /^\/(#.*)?$/.test(location.pathname + location.hash) && document.readyState !== 'loading'); await wait(600);
     await page.goto(`${site}/you`); await page.waitForSelector('[data-settled]'); await wait(300);
     if (who === 'stopped') { await page.click('#till-stop'); await page.waitForSelector('#till-keep:not([hidden])'); await wait(300); }
