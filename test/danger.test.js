@@ -54,6 +54,17 @@ describe('a danger now', () => {
     assert.deepEqual([...TRY_ONE, ...TRY_MORE].filter(dangerIn), [], 'nor any of the things to try');
   });
 
+  it('hears somebody followed, or watched at their window, and a sleeve caught on a flame, and none of it where nobody is after them', () => {
+    for (const words of ['im being followed what should i do', 'someone keeps standing outside my window what do i do', 'walking the dog and theres a guy following us in the woods', 'think im being folowed home',
+      'my ex is tailing my car right now', 'footsteps behind me every time i stop they stop', 'babysitting and theres a man outside looking in at us', 'some guy peering in the bedroom window im ground floor',
+      'i can see someones shadow outside the bathroom window', 'got off the tube and the same guy got off again hes right there', 'stranger stood at the end of our drive wont move']) assert.equal(dangerIn(words), 'crime', words);
+    for (const words of ["dad's beard caught on the bbq", 'my friends costume caught on a sparkler', 'her hair caught the birthday candles help', 'sparklers caught her coat its melting', 'my wifes sari has caught the gas flame']) assert.equal(dangerIn(words), 'clothes', words);
+    for (const words of ['im being followed by a bot on instagram', 'im being followed up by the hospital', 'being chased for a council tax bill i already paid', 'what does it mean when i dream im being chased', 'a cat followed me home can i keep it',
+      'window cleaner looked in while i was in my pants lol', 'my husbands stood at the window waiting for the amazon man how do i get him a hobby', 'whos that peeping in my window song', 'fox stood in the garden looking at me are they tame',
+      'describe a character looking out of a window for english homework', 'the man in the window', 'people standing outside my window waiting for the bus are noisy', 'my sleeve caught on a nail', 'my sleeve caught on the fire guard and ripped',
+      'candle wax caught on my shirt how do i get it out', 'my trousers caught on the fire door', 'the idea caught fire online']) assert.equal(dangerIn(words), null, words);
+  });
+
   it('hears that somebody is alight in every way people say it, and never where "on fire" is praise', () => {
     // "My wife caught fire" had nothing said to it, and one of the ways a child says it had only Childline (24 Dec 2026)
     for (const words of ['my son has caught fire', 'my wife caught fire', 'my nan is alight', 'my husband has just caught fire', 'my daughter went up in flames', 'my mum is in flames help',

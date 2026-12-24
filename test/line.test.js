@@ -282,6 +282,26 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await one.file(id, 'video.mp4')).toString(), TUESDAY);
   });
 
+  it('is in the film made for a phone too, where that is the one the reel has, and no other is made', async () => {
+    const drawn = [], one = new Reels({ store, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out, _progress, { upright = false }) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push([upright, said]); writeFileSync(out, said); } });
+    const { id } = await one.begin('Your reel', { notes: ['when is it'], made: { way: 'website', phone: true } });
+    await one.write(id, CAFE);
+    await one.idle();
+    await one.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    await one.idle();
+    assert.deepEqual(drawn, [[true, MONDAY], [true, TUESDAY]]);
+    assert.equal((await one.file(id, 'upright.mp4')).toString(), TUESDAY);
+    // and both of them, where both were made
+    await one.requestVideo(id);
+    await one.idle();
+    drawn.length = 0;
+    await one.change(id, { scene: 2, say: MONDAY, was: TUESDAY });
+    await one.idle();
+    assert.deepEqual(drawn, [[false, MONDAY], [true, MONDAY]]);
+    assert.deepEqual([(await one.file(id, 'video.mp4')).toString(), (await one.file(id, 'upright.mp4')).toString()], [MONDAY, MONDAY]);
+  });
+
   it('no longer says it was checked, where it was: the pages it was checked on never said the new words', async () => {
     const { id } = await reels.begin('Your reel', { notes: ['when is it'] });
     await reels.write(id, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
