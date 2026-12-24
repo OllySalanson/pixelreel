@@ -1,5 +1,5 @@
 // The theatre: "Make a pixel reel about this" opens it over the page and plays the reel
-// that was made earlier for that part of the page. Any <button data-reel="name"> opens it.
+// that was made earlier for that part of the page. Any <button data-reel="name"> opens it, or a link so marked.
 // Also "Hear Peter say hello", which plays one line.
 import { rateOf } from './pace.js';
 import { addTalker, hush, ReelPlayer } from './player.js';
@@ -59,10 +59,13 @@ export function startTheatre() {
     play(run, 0);
   }
 
-  const opener = (target) => target instanceof Element && target.closest('button[data-reel], button[data-reels]');
+  const opener = (target) => target instanceof Element && target.closest('button[data-reel], button[data-reels], a[data-reel]');
   document.addEventListener('click', (e) => {
     const button = opener(e.target);
-    if (button) open(button);
+    if (!button) return;
+    // a link to the reel's own page, for a page with no scripts: asked for in a new tab, it goes there still
+    if (button.localName === 'a') { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); }
+    open(button);
   });
   // fetch a reel as soon as its button is pointed at or reached, so it plays the moment it is pressed
   for (const kind of ['pointerenter', 'focusin']) {

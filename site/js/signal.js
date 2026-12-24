@@ -38,12 +38,12 @@ export function fuzz(t) {
   return { cells, told };
 }
 
-/** An old set, its aerial up, with the fuzz on it (fuzz), `t` seconds in, on the kit `px`. Round it the page shows through. */
-export function telly(t, px) {
+/** An old set, its aerial up, with the fuzz on it (fuzz), `t` seconds in, on the kit `px`. Round it the page shows through: on `dark` paper a dark aerial could not be seen. */
+export function telly(t, px, dark = false) {
   const box = (colour, x, y, w, h) => px.rect(colour, x * CELL, y * CELL, w * CELL, h * CELL);
-  const LINE = '#141b2d', WOOD = '#a4683f', LIT = '#c98f56', SHADE = '#7a4a2c', CREAM = '#f3e6cf';
-  for (let i = 0; i < 9; i++) { box(LINE, 48 - Math.round(i * 1.6), 8 - i, 2, 1); box(LINE, 56 + Math.round(i * 1.2), 8 - i, 2, 1); }
-  box(LINE, 47, 8, 12, 2);
+  const LINE = '#141b2d', AERIAL = dark ? '#c9cfd6' : LINE, WOOD = '#a4683f', LIT = '#c98f56', SHADE = '#7a4a2c', CREAM = '#f3e6cf';
+  for (let i = 0; i < 9; i++) { box(AERIAL, 48 - Math.round(i * 1.6), 8 - i, 2, 1); box(AERIAL, 56 + Math.round(i * 1.2), 8 - i, 2, 1); }
+  box(AERIAL, 47, 8, 12, 2);
   for (const x of [14, 84]) box(LINE, x, 56, 8, 4);
   box(LINE, 3, 9, 100, 47); box(LINE, 2, 10, 102, 45);
   box(WOOD, 3, 10, 100, 45); box(LIT, 3, 10, 100, 1); box(SHADE, 3, 53, 100, 2);
@@ -76,7 +76,7 @@ export function startSignal() {
     g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
     g.imageSmoothingEnabled = false;
     const t = calm() ? 0 : (now - born) / 1000;
-    if (canvas.dataset.signal === 'fuzz') { g.clearRect(0, 0, W, H); telly(t, px); } else noSignal(t, px);
+    if (canvas.dataset.signal === 'fuzz') { g.clearRect(0, 0, W, H); telly(t, px, document.documentElement.dataset.paper === 'night'); } else noSignal(t, px);
   };
   const frame = (now) => {
     if (calm() || document.hidden) { ticking = false; paint(now); return; }
