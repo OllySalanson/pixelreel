@@ -592,7 +592,7 @@ describe('the till, as a visitor pays at it', () => {
     const { jo, sub } = await member(), customer = stripe.customers.get(sub.customer);
     assert.deepEqual(sentTo(jo), ['Thank you. You paid £1']);
     assert.match(mails.at(-1).text, /The next £1 is on 18\u00a0January\./);
-    assert.match(mails.at(-1).text, /Email us by 1\u00a0January and you get it all back/);
+    assert.match(mails.at(-1).text, /Reply to this email by 1\u00a0January and you get it all back/);
     now = Date.parse('2027-01-18T13:00:30Z');
     await stripe.monthEnds(sub); await stripe.monthPaid(sub); await settled();
     assert.deepEqual(sentTo(jo).slice(1), ['Thank you. You paid £1'], 'the next month, as it is paid and not as it begins');
@@ -633,7 +633,7 @@ describe('the till, as a visitor pays at it', () => {
       assert.equal(quiet(thanksSays(pay).next), `It is £1 a month. Your 3 last until ${next}.`);
       assert.deepEqual(thanksSays(pay).days.map((day) => quiet(day.on)), ['Today', next], 'the same two leaves as before they paid');
       assert.equal(paySays(pay, { now }), `Small, £1 a month. 3 more on ${next}.`);
-      assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Email us by ${back} and`), last());
+      assert.ok(last().includes(`The next £1 is on ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
       for (let i = 0; i < 3; i++) { assert.equal((await jo.make()).status, 200); await written(); }
       await settled();
       assert.ok(last().includes(`3 more come on ${next}.`), last());
@@ -641,7 +641,7 @@ describe('the till, as a visitor pays at it', () => {
       const stopped = await jo.post('stop');
       await settled();
       assert.equal(paySays(stopped.pay, { now }), `You have stopped. No more will be taken. What you paid for lasts until ${next}. Want your money back? Email help@example.org by ${back}.`);
-      assert.ok(last().includes(`until ${next}.`) && last().includes(`Email us by ${back} and`), last());
+      assert.ok(last().includes(`until ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
     });
   }
 
@@ -692,7 +692,7 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(sub.status, 'canceled');
     assert.equal(closedSays(ended, now), 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@example.org by 1 January.');
     assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'Your account is closed'], 'and not twice, though Stripe says so too');
-    assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nWant your money back\? Email us by 1\u00a0January and you get it all\./);
+    assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nWant your money back\? Reply to this email by 1\u00a0January and you get it all\./);
     assert.doesNotMatch(JSON.stringify([...db.docs]), new RegExp(jo.email), 'and the address is nowhere');
     const free = await person();
     await free.close(); await settled();
@@ -942,7 +942,8 @@ describe('the till, as a visitor pays at it', () => {
     now += 15.5 * DAY;
     const { status, today, at, card } = await jo.sum();
     assert.deepEqual([status, today, card], [200, '£3.50', '4242']);
-    assert.ok(!JSON.stringify((await db.get(`accounts/${jo.id}`)).data).includes('4242'), 'and the card\'s numbers are kept nowhere');
+    // by themselves: a random id among the rest had the same four in it by chance, and failed this (24 Dec 2026)
+    assert.doesNotMatch(JSON.stringify((await db.get(`accounts/${jo.id}`)).data), /\b4242\b/, 'and the card\'s numbers are kept nowhere');
     for (const not of [{}, { sure: 'yes' }, { at }]) assert.deepEqual(await jo.big(not), { status: 409, error: TILL_SAYS.sure });
     assert.equal((await jo.big({ sure: true })).error, TILL_SAYS.old, 'nor for a sum nobody was shown');
     assert.equal(stripe.charges.length, 1, 'nothing taken before the tick');

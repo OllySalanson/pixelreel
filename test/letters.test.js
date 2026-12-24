@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
-import { createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
+import { BEHIND, createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
@@ -21,6 +21,8 @@ import { onPage, settle } from './small-page.js';
 
 const BASE = 'https://reels.example', SECRET = 'a secret of the tests\' own, longer than thirty-two letters';
 const SELLER = { name: 'A Seller', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
+/** What is in an email for Outlook on Windows alone. */
+const FOR_WORD = /<!--\[if mso\]>(.*?)<!\[endif\]-->/g;
 const JAN = Date.parse('2027-01-20T10:00:00Z'), WHO = 'a'.repeat(32);
 
 describe('what each email says', () => {
@@ -45,11 +47,31 @@ describe('what each email says', () => {
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
       assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
-      assert.doesNotMatch(html, /<script|<style|<link/);
+      assert.doesNotMatch(html.replace(FOR_WORD, ''), /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
     assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', 'money', 'money', 'money', 'money', 'money']);
     assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
+  });
+
+  it('can be read in a mailbox that darkens emails by itself, which turns dark words white, and what is behind them dark only where it is light enough', () => {
+    const light = (colour) => { const [r, g, b] = colour.match(/[0-9a-f]{2}/g).map((two) => Number.parseInt(two, 16)); return (r * 299 + g * 587 + b * 114) / 1000; };
+    for (const [name, { html }] of Object.entries(all)) {
+      const behind = new Set([...html.matchAll(/background:(#[0-9a-f]{6})/g)].map(([, colour]) => colour));
+      behind.delete('#141b2d');   // behind its picture, whose words are light
+      assert.deepEqual([...behind].sort(), Object.values(BEHIND).filter((colour) => colour !== BEHIND.gold || /border-bottom-width|<span/.test(html)).sort(), name);
+    }
+    for (const [what, colour] of Object.entries(BEHIND)) assert.ok(light(colour) > 206, `${what}: ${light(colour)} of 255`);
+  });
+
+  it('is as wide in Outlook on Windows as anywhere, with room round its button\'s words, and nobody else reads what is for that', () => {
+    for (const [name, { html, text }] of Object.entries(all)) {
+      const forWord = [...html.matchAll(FOR_WORD)].map(([, words]) => words).join(''), tags = (words, tag) => words.split(`<${tag}`).length - words.split(`</${tag}>`).length;
+      assert.match(forWord, /<table role="presentation" align="center" width="520"/, name);
+      assert.deepEqual(['table', 'tr', 'td'].map((tag) => tags(forWord, tag)), [0, 0, 0], `${name}: what it opens it shuts`);
+      assert.match(html, /border-bottom-width:8px;mso-padding-alt:13px 24px;"><a [^>]*padding:13px 24px;/, name);
+      assert.doesNotMatch(text, /mso|<!--/);
+    }
   });
 
   it('has a picture of its own at its top, drawn and there to fetch, with words for whoever does not see it', () => {
@@ -74,7 +96,7 @@ describe('what each email says', () => {
 
   it('says what was paid, when next, how to stop and how to have it back, and who to ask', () => {
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
-    assert.match(all.paid.text, /Changed your mind\? Email us by 3\u00a0February and you get it all back\./);
+    assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get it all back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
     assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
@@ -82,7 +104,7 @@ describe('what each email says', () => {
     assert.equal(asked.subject, 'Your bank wants to check it is you');
     assert.match(asked.text, /It has not let us take £1 for Small yet\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
-    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Email us by 3\u00a0February and you get it all\./, 'one who stops in the first days');
+    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\? Reply to this email by 3\u00a0February and you get it all\./, 'one who stops in the first days');
     assert.doesNotMatch(all.stopped.text, /money back/);
     assert.match(letters.stopped({ until: null }).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n/);
   });
@@ -103,6 +125,10 @@ describe('what each email says', () => {
     assert.deepEqual(await send({ to: 'jo@example.org', ...all.welcome }), { id: 'one' });
     const { tag, ...welcome } = all.welcome;
     assert.deepEqual(asked, [['https://api.resend.com/emails', 'Bearer re_key', { from: 'Pixel Reel <in@reels.example>', to: ['jo@example.org'], ...welcome, tags: [{ name: 'kind', value: tag }] }]]);
+    // and a reply goes to the address it gives for questions, as nobody reads the one it is from (24 Dec 2026)
+    let body;
+    await signInSender({ key: 're_key', from: 'Pixel Reel <in@reels.example>', replyTo: 'hello@reels.example', fetch: async (url, init) => { body = JSON.parse(init.body); return Response.json({ id: 'two' }); } })({ to: 'jo@example.org', ...all.paid });
+    assert.deepEqual([body.from, body.reply_to], ['Pixel Reel <in@reels.example>', ['hello@reels.example']]);
     const refused = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async () => Response.json({ message: 'no such domain' }, { status: 403 }) });
     await assert.rejects(refused({ to: 'jo@example.org', ...all.signIn }), (err) => err.unsent && /403 .*no such domain/.test(err.message) && !err.message.includes('123456'));
   });
