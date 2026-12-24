@@ -301,10 +301,12 @@ describe('the service worker', () => {
   });
 
   it('keeps the files a page loads, and gives the kept ones with no internet', async () => {
-    const { world, ask } = worker({ '/reels/volcano/reel.json': '{"title":"Volcano"}', '/src/kit.js': 'kit()', '/favicon.ico': 'icon' });
-    for (const path of ['/reels/volcano/reel.json', '/src/kit.js', '/favicon.ico', '/site/css/site.css']) assert.equal((await ask(path)).status, 200, path);
+    // the picture bank too, which had been opened before and opened empty (24 Dec 2026)
+    const { world, ask } = worker({ '/reels/volcano/reel.json': '{"title":"Volcano"}', '/src/kit.js': 'kit()', '/favicon.ico': 'icon', '/bank/names.json': '{"drawn":1}', '/bank/pets-and-farm.json': '{"group":1}' });
+    for (const path of ['/reels/volcano/reel.json', '/src/kit.js', '/favicon.ico', '/site/css/site.css', '/bank/names.json', '/bank/pets-and-farm.json']) assert.equal((await ask(path)).status, 200, path);
     world.online = false;
     assert.equal(await (await ask('/reels/volcano/reel.json')).text(), '{"title":"Volcano"}');
+    for (const path of ['/bank/names.json', '/bank/pets-and-farm.json']) assert.equal((await ask(path))?.status, 200, path);
     assert.equal(await (await ask('/src/kit.js')).text(), 'kit()');
     await assert.rejects(ask('/site/js/never-seen.js'), 'a file never kept fails as it would have without the worker');
   });
@@ -454,6 +456,23 @@ describe('a reel kept on the device', () => {
       assert.deepEqual(caches.paths(KEPT), [], 'half a reel is no use on a train');
       assert.ok(!(await isKept(ID, hands)));
     }
+  });
+
+  // told to check their internet, which was working, for ever; and what was written of it stayed, taking up room (24 Dec 2026)
+  it('is not kept at all on a device with no room left for it, which is said, and leaves an older copy to play', async () => {
+    const { world, caches, hands } = withReel(), full = (most) => ({ ...caches, open: async (name) => { const cache = await caches.open(name); let put = 0; return { ...cache, put: async (...given) => { if (++put > most) throw new DOMException('Quota exceeded.', 'QuotaExceededError'); return cache.put(...given); } }; } });
+    for (const most of [0, 1, 3]) {
+      await assert.rejects(keepReel(ID, { ...hands, store: full(most) }), { room: true });
+      assert.deepEqual(caches.paths(KEPT), [], 'nothing of it takes up room');
+    }
+    await keepReel(ID, hands);
+    const changed = JSON.parse(world.site[`/r/${ID}/play.json`].body);
+    changed.clips = [changed.clips[0], { text: 'three', file: `${ORIGIN}/r/${ID}/audio/three.mp3`, seconds: 2 }];
+    Object.assign(world.site, { [`/r/${ID}/play.json`]: { ...world.site[`/r/${ID}/play.json`], body: JSON.stringify(changed) }, [`/r/${ID}/audio/three.mp3`]: { body: 'THREE', headers: { 'content-type': 'audio/mpeg' } } });
+    await assert.rejects(keepReel(ID, { ...hands, store: full(3) }), { room: true });
+    assert.deepEqual(caches.paths(KEPT).sort(), [`/r/${ID}`, `/r/${ID}/audio/one.mp3`, `/r/${ID}/audio/two.mp3`, `/r/${ID}/play.json`], 'the older copy, whole');
+    world.online = false;
+    await assert.rejects(keepReel(ID, hands), (err) => !err.room, 'and no internet is not that');
   });
 
   it('is kept afresh when kept again, as a reel can be changed after it is made', async () => {

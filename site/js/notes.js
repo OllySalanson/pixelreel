@@ -1281,6 +1281,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   async function makeFrom(notes, clip = null, how = 'button') {
     const there = clip ? null : reelLinkIn(notes.join('\n'), globalThis.location?.host);
     if (there) { openThere(there, notes); return; }
+    // what a phone shared goes in the box where there is nothing there, and is kept as typed words are: it was in no box and on no device, and
+    // was gone where the phone dropped the page, as it does while somebody fetches their number from an email (24 Dec 2026)
+    if (how === 'shared' && !clip && !link && !clipped && !box.value.trim()) {
+      ({ link, words: box.value } = keptAs(notes, { first }));
+      keep();
+      draw();
+      grow();
+    }
     busy = true;
     settle();
     const kind = lookNow();
@@ -1340,12 +1348,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       step('make_failed', err.full ? { why: err.paused ? 'paused' : err.hour ? 'hour' : err.busy ? 'busy' : err.robot ? 'robot' : 'full' } : err.signUp ? { why: 'sign_up' } : {});
       busy = false;
       unmade = true;
-      // what a phone shared is in no box: put in it, where it is empty, or it was gone with the refusal
-      if (how === 'shared' && !clip && !link && !box.value.trim()) {
-        ({ link, words: box.value } = keptAs(notes, { first }));
-        draw();
-        grow();
-      }
       lookNow();
       if (err.full) offerReady(err.message, err);
       else sayIn(says, err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS);   // never a browser's own words, which are in computer talk

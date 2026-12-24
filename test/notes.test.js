@@ -1408,6 +1408,24 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // the words of a message shared from a phone were in no box and on no device until its reel was refused, and gone if the page was (24 Dec 2026)
+  it('puts what a phone shared in an empty box and keeps it there, as typed words are, from before it is asked for', async () => {
+    const { startNotes, readNotes } = await import('../site/js/notes.js'), letter = 'Dear Mr Hill, your operation is on 4 February.\nDo not eat after midnight.';
+    for (const [had, there] of [['', letter], ['My own question', 'My own question']]) {
+      let asked = null;
+      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked = { box: page.parts['mynotes-box'].value, kept: readNotes(globalThis.localStorage, 'make') }; return new Promise(() => { /* never answered: the page is dropped */ }); } });
+      try {
+        const notes = startNotes('make', { first: true });
+        notes.ready();
+        page.parts['mynotes-box'].value = had;
+        notes.add(letter, { andMake: true });
+        for (let i = 0; i < 40 && !asked; i += 1) await new Promise((done) => { setTimeout(done, 5); });
+        assert.equal(asked.box, there, 'and nothing of theirs is written over');
+        if (!had) assert.deepEqual(asked.kept, [letter]);
+      } finally { page.put(); }
+    }
+  });
+
   it('keeps how many photos are in the box through a sign-in, and takes no more than there is room for after it', async () => {
     const { fileBack, keepFileAway, leftOutSays, startNotes } = await import('../site/js/notes.js');
     const jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
