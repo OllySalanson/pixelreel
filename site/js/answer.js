@@ -3,19 +3,23 @@
 import { askedToPlay } from './reels.js';
 import { tabStorage } from './stored.js';
 
-/** How often the page looks for a line being read for it, and how long nothing new may come before it goes on without, in ms: Peter takes about ten seconds over a line. */
-export const LINES = { every: 1000, most: 45_000 };
+/**
+ * How often the page looks for a line being read for it, how long the reel stands still for one, and how long nothing new may come before it looks no more, in
+ * ms. Peter takes about eleven seconds over a line, and half a minute more where the site had been asleep and has to load him first (live's log, 24 Dec 2026).
+ */
+export const LINES = { every: 1000, held: 12_000, most: 90_000 };
 
 /**
  * Has the lines of page `name` that have never been read aloud read as Play is pressed, and plays them as they come: a line put right since its reel was
  * kept, as 39 of the 64 pages had on 24 Dec 2026. What has been read plays at once, a line still to come is waited for in its place, as in a reel being
- * recorded, and the next to press has them all. One that cannot be had is shown in writing, for as long as it would take to say, and the reel goes
- * on; the next press asks again. Play once asked for the question on the home page instead, and whoever had come from a search was on another page.
+ * recorded, and the next to press has them all. One that is long in coming, or cannot be had, is shown in writing for as long as it would take to
+ * say, and the reel goes on: the lines after it are heard as they come, and where none does, the next press asks again. Play once asked for the
+ * question on the home page instead, and whoever had come from a search was on another page.
  */
 function readAsItPlays(player, name, { ask, wait, now }) {
   const { start } = player, at = `/reels/${name}/audio`, get = async (path, how) => { const res = await ask(path, how); if (!res.ok) throw new Error(`${path}: ${res.status}`); return res.json(); };
   const lines = async () => {
-    let had = null, more = true, heard = now();
+    let had = null, more = true, heard = now(), still = null;   // since when it has stood still for a line
     try {
       await get(`/watch/${name}/voice`, { method: 'POST' });
       while (more && now() - heard < LINES.most) {
@@ -28,6 +32,8 @@ function readAsItPlays(player, name, { ask, wait, now }) {
           heard = now();
         }
         more = said?.more ?? !said;
+        still = more && player.narrator?.lastSource === 'waiting' ? still ?? now() : null;
+        if (still !== null && now() - still >= LINES.held) { player.takeClips([], false); still = null; }   // on it goes, until there is another line to tell it of
         if (more) await wait(LINES.every);
       }
     } catch { /* nobody can read them now */ }

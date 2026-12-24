@@ -2365,7 +2365,9 @@ sitemap, called by its question, described by its first line, and shown by its o
   or two had been put right in 39 of the 64 since their reels were kept, and Play on those sent its visitor to the home page to ask for the question.
   Now the page plays what it has, waits at a line still being read as any reel does, and goes on (`site/js/answer.js`). Only those lines are read, by
   whoever has the least left to read, once, and kept for good: 9,838 letters in the 39, where whole reels were 32,102. It needs no robot check, as a page
-  is read once however many press; nobody is handed a reel, so it is in no day book. A line that cannot be had is shown in writing and the reel goes on.
+  is read once however many press; nobody is handed a reel, so it is in no day book. The reel stands still for a
+  line twelve seconds at most (Peter takes about eleven, and half a minute more on a site that had been asleep): past that, or where it cannot be had, it is
+  shown in writing, the reel goes on, and it has the voice again as it comes.
 - **To see it on the flow stand**: `PIXELREEL_FLOW_UNREAD=1` has a line or two of every page never read.
 - **The stills are drawn from the answers' own cells** (`service/still.mjs`), the labels over them written in the page, so they stay sharp and are
   translated with it. Only a service that makes reels itself has these pages, as the voices are in its store.

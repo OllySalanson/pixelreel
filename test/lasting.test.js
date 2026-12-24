@@ -16,7 +16,7 @@ import { lastingPage, sitemapXml } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { reelFromData } from '../src/format.js';
-import { startAnswer } from '../site/js/answer.js';
+import { LINES, startAnswer } from '../site/js/answer.js';
 import { BUSY_SAYS } from '../site/js/given.js';
 import { askToPlay } from '../site/js/reels.js';
 
@@ -218,6 +218,19 @@ describe('the lasting page in a browser', () => {
     await settled();
     assert.deepEqual(did.slice(4), [`clips /reels/${NAME}/audio/one.mp3 true`, `GET /reels/${NAME}/reel.json`, `reel drawn /reels/${NAME}/audio/one.mp3,/reels/${NAME}/audio/two.mp3 false`]);
     assert.equal(player.start, start, 'and pressed again, it has them all');
+  });
+
+  it('stands still for a line no longer than Peter takes over one, goes on in writing, and has the voice again as it comes', async () => {
+    // the site had been asleep: his first line is there after forty seconds
+    const { root, player, did, how } = unread([{ reading: true }, ...Array(40).fill({ clips: [], more: true }), { clips: [one], more: true }, { clips: [one, two] }]);
+    player.narrator = { lastSource: 'waiting' };
+    const { takeClips } = player, at = [];
+    player.takeClips = function (clips, more) { if (!more) { at.push(how.now()); this.narrator.lastSource = 'unsaid'; } takeClips.call(this, clips, more); };
+    await startAnswer(root, NAME, how);
+    player.start();
+    await settled();
+    assert.deepEqual(at, [LINES.held], 'once, as long as a line takes him');
+    assert.deepEqual(did.slice(4), ['clips  true', 'clips  false', `clips /reels/${NAME}/audio/one.mp3 true`, `GET /reels/${NAME}/reel.json`, `reel drawn /reels/${NAME}/audio/one.mp3,/reels/${NAME}/audio/two.mp3 false`].flatMap((x, i) => (i === 2 ? [`GET /reels/${NAME}/reel.json`, `reel drawn /reels/${NAME}/audio/one.mp3 true`] : [x])));
   });
 
   it('goes on in writing where a line cannot be read now, or does not come, and asks again at the next press', async () => {
