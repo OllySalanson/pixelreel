@@ -12,7 +12,7 @@
 // 16 s, 18 Dec 2026), and a document that takes longer than READ_MS to read is turned away as
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
-import { crossedOut, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter } from '../site/js/pagewords.js';
+import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -263,7 +263,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
         const paragraph = paragraphs.pop();
         sums.length = 0;
         if (!paragraph) continue;
-        const line = `${paragraph.listed && paragraph.words.trim() ? '- ' : ''}${paragraph.words.trimEnd()}`;
+        const line = `${paragraph.listed && paragraph.words.trim() ? '- ' : ''}${fractions(paragraph.words.trimEnd())}`;
         if (tables.length) tables.at(-1).cell.push(line.trim());
         else lines.push(line);
       } else if (name === 'tc' && tables.length) {

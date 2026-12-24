@@ -86,6 +86,9 @@ function sumReader() {
     }
   };
 }
+/** A line in which a number raised over nothing, or a 1 raised over a figure, is the top of a fraction when a stroke and a figure follow it: "\u00b9/2 price" is 1/2 price, and x\u00b2/2 stays. */
+export const fractions = (line) => line.replace(/(^|[\s(\u00a3$\u20ac])([\u2070\u00b9\u00b2\u00b3\u2074-\u2079]{1,3})(?=[/\u2044]\d)/g, (_, before, top) => before + [...top].map((one) => FIGURES[one]).join('')).replace(/(\d)\u00b9(?=[/\u2044]\d)/g, '$1 1');
+
 /** Words that stand crossed out, which whoever wrote them no longer says. */
 export const crossedOut = (words) => (words.trim() ? `${/^\s/.test(words) ? ' ' : ''}(crossed out: ${words.trim()})${/\s$/.test(words) ? ' ' : ''}` : words);
 const struck = (before, words) => before + crossedOut(words);
@@ -154,7 +157,7 @@ export function pageReader() {
     const over = held.map(({ how }) => how);
     while (held.length) letGo();
     held.push(...over.map((how) => ({ how, words: writing() })));   // crossed out over several lines is crossed out in each
-    const text = tidy(now.all());
+    const text = fractions(tidy(now.all()));
     if (/[\p{L}\p{N}]/u.test(text)) {
       lines.push({ text: `${mark}${text}`, main: main > 0, link: mark !== '# ' && linked >= text.replace(/\s/g, '').length });
       mark = '';   // its first line alone: a list's item may be a paragraph, or several
