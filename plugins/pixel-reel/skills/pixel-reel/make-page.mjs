@@ -11319,20 +11319,34 @@ function wordsOf(say) {
   const words = [];
   let beats = 0;
   // letters of any alphabet: a word with an accent in it is one word, and so is a number with commas in it
-  for (const [, sign, word, after] of String(say ?? '').matchAll(/([£$€]?)((?:\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|\d+)(?:[.:]\d+)*[\p{L}\p{N}]*|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’£$€]*)/gu)) {
-    words.push({ word, at: beats });
+  for (const { index, 1: sign, 2: word, 3: after } of String(say ?? '').matchAll(/([£$€]?)((?:\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|\d+)(?:[.:]\d+)*[\p{L}\p{N}]*|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’£$€]*)/gu)) {
+    words.push({ word, at: beats, from: index });
     beats += word.replace(/^\d[\d,.:]*/, figuresSaid).length + (sign ? ' pounds'.length : 0) + (after.startsWith('%') ? ' per cent'.length : 0) + 0.6;
     if (/[.!?]/.test(after)) beats += 7;
     else if (/[,;:]|\s-\s/.test(after)) beats += 3.5;
   }
-  return words.map((w) => ({ word: w.word, at: beats ? w.at / beats : 0 }));
+  return words.map((w) => ({ ...w, at: beats ? w.at / beats : 0 }));
+}
+
+/**
+ * When each word of `say` (wordsOf) is said in its recording, in seconds, from `marks`, the times its narrator gave with it: a list
+ * of { start, end, start_time, end_time }, in letters and thousandths. A mark that holds several words, "0800 111 999", is
+ * shared out by its letters. Null where they do not cover the line, so that nothing is timed by half of them.
+ */
+function wordTimes(say, marks) {
+  const sound = (Array.isArray(marks) ? marks : []).filter((m) => [m?.start, m?.end, m?.start_time, m?.end_time].every(Number.isFinite) && m.end > m.start && m.end_time >= m.start_time);
+  const times = wordsOf(say).map(({ from }) => {
+    const mark = sound.find((m) => m.start <= from && from < m.end);
+    return mark ? Math.round(mark.start_time + ((from - mark.start) / (mark.end - mark.start)) * (mark.end_time - mark.start_time)) / 1000 : null;
+  });
+  return times.length && times.every((t, i) => t !== null && t >= (times[i - 1] ?? 0)) ? times.map((t) => Math.round(t * 100) / 100) : null;
 }
 
 /** The words of a line of narration as they are compared (plain), each with the share of the line said before it. */
 const spokenWords = (say) => wordsOf(say).map(({ word, at }) => ({ word: plain(word), at }));
 
 /**
- * Where in a line each label is said, as the share of it (0 to 1) said before, or null for one the
+ * Which word of a line each label is said at (its place in wordsOf), or null for one the
  * narrator never names: where as many of its telling words together as can be found are
  * said, and where that leaves a choice, the earliest. A picture's items are said in the order
  * they arrive, so their places run forwards through the line. A stage's moves (`inOrder`
@@ -11374,13 +11388,19 @@ function placesSaid(labels, say, inOrder) {
     ways = [...next.values()];
   }
   const best = ways.reduce((a, b) => (better(b, a) ? b : a));
-  return best.picks.map((i) => (i === null ? null : words[i].at));
+  return best.picks;
 }
 
-/** When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names. */
-function spokenAt(labels, say, seconds, { inOrder = true } = {}) {
-  const speech = Math.max(0, seconds - CLIP_LEAD - CLIP_TAIL);
-  return placesSaid(labels, say, inOrder).map((share) => (share === null ? null : CLIP_LEAD + share * speech));
+/** Where in a line each label is said (placesSaid), as the share of it (0 to 1) said before. */
+const sharesSaid = (labels, say, inOrder) => { const words = wordsOf(say); return placesSaid(labels, say, inOrder).map((i) => (i === null ? null : words[i].at)); };
+
+/**
+ * When each label is said (placesSaid), in seconds into a line lasting `seconds`, or null for one the narrator never names: to the
+ * hundredth where the recording came with when each word is said (`said`, wordTimes), and worked out from the words where not.
+ */
+function spokenAt(labels, say, seconds, { inOrder = true, said = null } = {}) {
+  const words = wordsOf(say), speech = Math.max(0, seconds - CLIP_LEAD - CLIP_TAIL), known = said?.length === words.length;
+  return placesSaid(labels, say, inOrder).map((i) => (i === null ? null : known ? said[i] : CLIP_LEAD + words[i].at * speech));
 }
 
 /** Whether `one` is the same word as `other`, or that and one more of them: a house and houses, a firefly and fireflies. */
@@ -11396,7 +11416,7 @@ const TELLS = 0.15;
 
 /** How many seconds the words of `say` take, read over picture `p`: how fast they are read is taken from a stage's moves, each of which starts as its cue is said. */
 function speechOf(p, say) {
-  const moves = p?.type === 'stage' ? p.moves : [], cues = placesSaid(moves.map((m) => m.cue ?? ''), say, false);
+  const moves = p?.type === 'stage' ? p.moves : [], cues = sharesSaid(moves.map((m) => m.cue ?? ''), say, false);
   const speeches = moves.map((m, i) => (cues[i] >= TELLS && m.at > 0 ? (m.at + LEAD - CLIP_LEAD) / cues[i] : null)).filter((s) => s !== null).sort((a, b) => a - b);
   return speeches[speeches.length >> 1] ?? say.length * LETTER;
 }
@@ -11420,7 +11440,7 @@ function withNames(p, say) {
   return named.length ? { ...p, named } : p;
 }
 
-return { LEAD, spokenWords, spokenAt, seenFor, withNames };
+return { LEAD, wordTimes, spokenWords, spokenAt, seenFor, withNames };
 })();
 
 __m['transitions.js'] = (() => {
@@ -11896,7 +11916,7 @@ function defaultDraw(t, px, scene) {
 function clipLookup(manifest, base = '') {
   const byText = new Map();
   for (const c of manifest?.clips ?? []) {
-    if (c && isText(c.text) && isText(c.file)) byText.set(c.text.trim(), { url: base + c.file, seconds: Number(c.seconds) || 0 });
+    if (c && isText(c.text) && isText(c.file)) byText.set(c.text.trim(), { url: base + c.file, seconds: Number(c.seconds) || 0, ...(Array.isArray(c.said) ? { said: c.said } : {}) });
   }
   return (scene) => byText.get(scene.say) ?? null;
 }

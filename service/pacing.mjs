@@ -156,8 +156,8 @@ function mustFollow(a, b) {
  * everything on the stage has still to come, the first of it does not wait for a word said late:
  * a leaves reel showed an empty field for five of its eight seconds (23 Dec 2026).
  */
-export function paceStage(picture, say, seconds) {
-  const moves = picture.moves ?? [], said = spokenAt(moves.map((m) => m.cue ?? ''), say, seconds, { inOrder: false });
+export function paceStage(picture, say, seconds, words = null) {
+  const moves = picture.moves ?? [], said = spokenAt(moves.map((m) => m.cue ?? ''), say, seconds, { inOrder: false, said: words });
   const last = Math.max(EARLIEST, seconds - TAIL), times = said.map((t) => (t === null ? null : Math.max(EARLIEST, t - LEAD)));
   // fill each gap between named moves evenly; before the first, from the start; after the last, to the end
   const known = times.map((t, i) => [i, t]).filter(([, t]) => t !== null);
@@ -177,9 +177,9 @@ export function paceStage(picture, say, seconds) {
   return { ...picture, moves: moves.map((m, i) => ({ ...m, at: round(Math.min(at[i], last)) })) };
 }
 
-/** A picture with its items timed to the `seconds` the narrator takes over `say`. Pictures with nothing to time come back as they are. */
-export function pacePicture(picture, say, seconds) {
-  if (picture?.type === 'stage' && Array.isArray(picture.moves) && seconds > 0) return paceStage(picture, say, seconds);
+/** A picture with its items timed to the `seconds` the narrator takes over `say`, and to when each word is said where that is known (`words`, wordTimes). Pictures with nothing to time come back as they are. */
+export function pacePicture(picture, say, seconds, words = null) {
+  if (picture?.type === 'stage' && Array.isArray(picture.moves) && seconds > 0) return paceStage(picture, say, seconds, words);
   if (picture?.type === 'drawn' && seconds > 0) return { ...picture, seconds };   // its moments go by over the whole of the line
   if (['ways', 'waves', 'squeeze', 'tosses'].includes(picture?.type) && seconds > 0) {
     // neither has names to come in on: it begins once the line has, and goes on for as long as it does, but not too slowly to follow, or too fast to see
@@ -192,7 +192,7 @@ export function pacePicture(picture, say, seconds) {
   const usual = USUAL[picture.type];
   const asked = { every: picture.every ?? usual, start: picture.start ?? 0.6 };
   if (picture.type === 'chat') return { ...picture, ...fitPace(labels.map(() => null), seconds, { ...asked, quickest: CHAT_QUICKEST }) };
-  return { ...picture, ...fitTimes(spokenAt(labels, say, seconds), seconds, asked) };
+  return { ...picture, ...fitTimes(spokenAt(labels, say, seconds, { said: words }), seconds, asked) };
 }
 
 /** A picture as it was written, before a recording timed it: a list's or a row's own timings are the recording's, not the picture's. */
@@ -208,7 +208,7 @@ export function paceReel(raw, manifest) {
     ...raw,
     scenes: raw.scenes.map((scene) => {
       const say = String(scene.say ?? scene.caption ?? '').trim(), clip = clipFor({ say });
-      return scene.picture && clip?.seconds > 0 ? { ...scene, picture: pacePicture(scene.picture, say, clip.seconds) } : scene;
+      return scene.picture && clip?.seconds > 0 ? { ...scene, picture: pacePicture(scene.picture, say, clip.seconds, clip.said) } : scene;
     })
   };
 }

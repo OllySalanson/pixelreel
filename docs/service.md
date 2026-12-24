@@ -294,7 +294,7 @@ items bunch at the start of a long line, or are still waiting when a short one e
 voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `every` itself, or its `times`:
 
 - An item whose label Peter says ("Outside", "Under the stairs") arrives just as he says it.
-  When he says it is worked out from the words: how far through the line they come, with a
+  When he says it is worked out from the words, unless the voice says so itself, as Speechify's do: how far through the line they come, with a
   pause for each comma and full stop. Against the timings set by hand on the site's own reels
   (from the recordings' real word timings) it lands about half a second away on average.
   A figure takes as long as the words it is said in (`src/figures.js`): "3,215" was counted as five
@@ -465,8 +465,10 @@ Peter's.
   many it billed for that reel ("Speechify billed 539 characters.", for the 45-second volcano
   reel). Words a change to a reel kept are not billed again.
 - **Captions.** Each scene's caption is shown for its whole line, and the pictures are timed to
-  the words by `service/pacing.mjs`, as with Peter: Speechify's own word timings
-  (`speech_marks`) are not needed, and not kept.
+  the words by `service/pacing.mjs`, as with Peter. Speechify says when each word was said (`speech_marks`, at no
+  charge), and that is kept with each recording (`said` in the manifest, `wordTimes` in `src/said.js`), so a picture comes
+  in on its word. Worked out from the letters alone, 44 of 175 words of Imogen's were more than a quarter of a second out, the
+  worst by nearly a second (24 December 2026).
 - **The choice on the website** has a button for each accent, and under them the pressed one's
   voices, Imogen's first and Peter's last among the British. It opens on the accent of whoever reads.
   A choice is kept on the device; one of a narrator no longer offered (Anna, kept from before) gives
