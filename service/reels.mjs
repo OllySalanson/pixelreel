@@ -22,7 +22,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, makersMoment, noSignYet, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -1879,7 +1879,9 @@ export class Reels {
    * Its picture for a link and its video say every line, so they are made again. Old recordings stay in the store: somebody half
    * way through hears the reel out as it began.
    *
-   * Resolves to { reel, clips, changed, scene, taught, checked } as it now is, or throws a LineError that says why not, with nothing changed.
+   * What kind of moment it is, is read afresh too: "my dad hits me", put in a reel about a cup of tea, told nobody who to ring (24 Dec 2026).
+   *
+   * Resolves to { reel, clips, changed, scene, taught, checked } as it now is, and `moment`, the kind of trouble it now tells of, for its maker's page, or throws a LineError that says why not, with nothing changed.
    */
   change(id, asked) {
     const turn = (this.changing.get(id) ?? Promise.resolve()).then(() => this.#change(id, asked));
@@ -1897,7 +1899,7 @@ export class Reels {
     const said = String(before.say ?? before.caption ?? ''), say = tidyLine(given);
     if (!say) throw new LineError('Write what it should say.', { status: 400 });
     const manifest = (await this.manifest(id, status)) ?? { clips: [] };
-    const now = (reel, clips, { changed = null, taught = null, checked = null }) => ({ reel, clips, changed, scene: number, taught, checked });
+    const now = (reel, clips, { changed = null, taught = null, checked = null, moment = null }) => ({ reel, clips, changed, scene: number, taught, checked, ...(moment ? { moment } : {}) });
     // it says so already: asked for again by somebody whose answer was lost on the way, it was refused as another page's change, for ever (24 Dec 2026)
     if (say === tidyLine(said)) return now(asItIs, manifest.clips, status);
     // another page of theirs has changed it since this one was opened: what they see is not what they would be changing
@@ -1906,6 +1908,7 @@ export class Reels {
     // what it said before, put back: just as it was, picture and all, with the recording it had
     const kept = JSON.parse((await this.store.get(`reels/${id}/${LINES}`)) ?? '[]'), back = kept.findLast((one) => one.scene === number && tidyLine(one.was.say ?? one.was.caption) === say);
     let after, clip;
+    const heard = this.#heardAfresh(status, { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? { ...scene, say } : scene)) }, say);   // as the line is read aloud, so that nobody waits for it
     if (back && (await this.file(id, `audio/${back.clip.file}`, status))) ({ was: after, clip } = back);
     else {
       after = await this.#checkedLine(id, raw, at, { said, say });
@@ -1943,7 +1946,17 @@ export class Reels {
     });
     for (const kind of films) this.enqueue({ id, kind });   // one being drawn as it was is drawn again after (work())
     this.log(`${id}: scene ${number} was ${back ? 'put back as it was' : 'changed'} by whoever made it`);
-    return now(next, clips, { changed, taught, checked });
+    const kind = await heard;
+    if (kind) await this.tellMoment(id, 'made', kind);
+    const moment = makersMoment(this.moment(await this.status(id) ?? { id }), status);
+    return now(next, clips, { changed, taught, checked, moment: tellsOfThem(moment) ? moment : null });
+  }
+
+  /** What kind of moment `raw`, the reel of `status` with a line of it now saying `say`, tells of: by the plain rules in that line, or by Claude in all of it. Null where nobody can say. Never throws. */
+  async #heardAfresh(status, raw, say) {
+    const plain = troubleIn(say);
+    if (plain && plain !== 'talk') return plain;
+    return this.kindOf(wordsOfReel(raw), { made: true, given: wasGiven(status) }).catch(() => null);
   }
 
   /**

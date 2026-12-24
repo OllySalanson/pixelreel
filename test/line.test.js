@@ -436,6 +436,23 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await play(id)).reel.scenes[1].say, MONDAY);
   });
 
+  it('brings who to ring where the line is somebody\'s own trouble, for its maker and for whoever has its link', async () => {
+    const asks = [];
+    reels.momentOf = async (words, { made: told }) => { asks.push([words, told]); return /secret/.test(words) ? 'child' : 'ordinary'; };
+    try {
+      const { id, key } = await made();
+      await reels.judgedOnce(id);
+      assert.equal((await play(id)).moment, undefined);
+      asks.length = 0;
+      const plain = await (await change(id, key, { scene: 2, say: 'My dad hits me.', was: MONDAY })).json();
+      assert.deepEqual([plain.moment, (await play(id)).moment, asks], ['child', 'child', []], 'by the plain rules, though Claude be away');
+      const back = await (await change(id, key, { scene: 2, say: MONDAY, was: 'My dad hits me.' })).json();
+      assert.deepEqual([back.moment, (await play(id)).moment], [undefined, undefined], 'and it goes as the line does');
+      const hinted = await (await change(id, key, { scene: 2, say: 'He says it is our secret.', was: MONDAY })).json();
+      assert.deepEqual([hinted.moment, asks.at(-1)[1], /secret/.test(asks.at(-1)[0])], ['child', true, true], 'or by Claude, of all that it now says');
+    } finally { reels.momentOf = null; }
+  });
+
   it('is changed one line after another where two are asked for at once, and both are kept', async () => {
     const { id, key } = await made();
     const got = await Promise.all([change(id, key, { scene: 2, say: TUESDAY, was: MONDAY }), change(id, key, { scene: 3, say: 'If you get stuck, ask Priya.', was: CAFE.scenes[2].say })]);
@@ -621,7 +638,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
   const ID = 'abcdefghijklmnopqrstuv', wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
   const says = (say) => ({ ...CAFE, scenes: CAFE.scenes.map((scene, i) => (i === 1 ? { ...scene, say, caption: say } : scene)) });
   /** The cafe reel open at its second scene, `were` and `session` as the service and the tab have them; `answer` answers what the page asks. */
-  const open = ({ raw = CAFE, were, session = {}, started = true, intro = false, answer = () => { throw new TypeError('no signal'); } }, work) => onPage('<html><body><main><div class="reel"><div class="reel-screen"></div><div class="reel-cap"><div class="reel-words"></div></div></div></main></body></html>',
+  const open = ({ raw = CAFE, were, onSay, session = {}, started = true, intro = false, answer = () => { throw new TypeError('no signal'); } }, work) => onPage('<html><body><main><div class="reel"><div class="reel-screen"></div><div class="reel-cap"><div class="reel-words"></div></div></div></main></body></html>',
     { address: `/r/${ID}`, session, answer }, async (page) => {
       const { document } = page, make = document.createElement, root = document.querySelector('.reel'), told = [];
       const part = (tag) => Object.assign(make(tag), { setSelectionRange() {}, dispatchEvent() { return true; } });
@@ -632,7 +649,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
         lock() {}, unlock() {}, pause() {}, fitScreen() {}, tryScene() {}, hearScene() {}, takeScenes() {}
       };
       root.dispatchEvent = () => true;
-      startLines({ player, id: ID, key: 'the key', raw, were, local: (clips) => clips, onChange: (now) => told.push(now) });
+      startLines({ player, id: ID, key: 'the key', raw, were, onSay, local: (clips) => clips, onChange: (now) => told.push(now) });
       const box = () => document.querySelector('.line-box'), type = async (words) => { box().value = words; await box().tell('input'); };
       await work({ ...page, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
         form: () => document.querySelector('.line-form'), wrong: () => document.querySelector('.line-says').textContent });
@@ -685,6 +702,14 @@ describe('the page a line is changed on, as somebody uses it', () => {
       assert.equal(status.getAttribute('aria-hidden'), 'true', 'said once');
       await into.press(); await type(TUESDAY); await form().tell('submit');
       assert.deepEqual([status.textContent, heard.textContent], [DONE_SAYS, DONE_SAYS]);
+    });
+  });
+
+  it('hears each line as it is sent, though it be turned away', async () => {
+    const sent = [];
+    await open({ onSay: (say) => sent.push(say), answer: () => new Response(JSON.stringify({ error: TURNED_AWAY.unkind }), { status: 422 }) }, async ({ into, type, form, wrong }) => {
+      await into.press(); await type('My dad hits me.'); await form().tell('submit');
+      assert.deepEqual([sent, wrong()], [['My dad hits me.'], TURNED_AWAY.unkind]);
     });
   });
 
