@@ -324,6 +324,8 @@ const SAYS_FEAR = new RegExp(`\\b(?:${[
   "(?:can'?t|cannot|don'?t want to|do not want to|never want to|won'?t) (?:go|be|stay|come) (?:back|home|there)", "don'?t make (?:me|us)", "(?:a|our|his|her|my) secret", "(?:don'?t|not to|can'?t|do not|cannot|never) tell (?:anyone|anybody|my|mum|dad|them|him|her)", '(?:somebody|someone|anybody|anyone) (?:please )?(?:call|ring|tell|help)', '(?:call|ring) the police',
   "(?:left|leaves?|leaving) (?:me|us|her|him) (?:out|alone|behind)", 'go(?:es|ing)? on like this', "can'?t (?:cope|go on|do this any)"
 ].join('|')})\\b`, 'i');
+/** What a child says over or under a letter that promises nobody will be left out, and may say no more than that: "not true for us", "But I will be, like always". */
+const DENIES = /\b(?:lies?|liars?|lying|(?:not|never|isn'?t|aint) (?:\w+ )?true|untrue|yeah,? right|as if|(?:they|you|we) (?:never|always) (?:do|are|is)|not (?:for )?(?:me|us|him|her)|(?:but|except|only) (?:me|us|him|her|i|we)|(?:i|we) (?:am|are|was|were|will be|always (?:am|are))(?=[,.!?]| always| every| again|$)|no more)\b/i;
 /** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
 const mayTalk = (line, letter = false) => { const said = mended(line); return SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) && (letter || OF_THEM.test(line)) && !SPEECH.test(line) && !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
 /** The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. */
@@ -331,6 +333,7 @@ function troubleBeside(words, tidy) {
   const { near, alone, among, told } = besides(words);
   for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = heardIn(line, tidy); if (kind && kind !== 'talk') return kind; }
   const letter = ownWords(words) !== words;
+  if (letter && /left out/i.test(words) && near.some((line) => DENIES.test(line) && !anOfficesLine(line)) && A_PROMISE.test(mended(words))) return 'talk';
   return near.some((line) => !A_NUMBER.test(line) && mayTalk(line, letter)) || (!told && alone.some((line) => !A_NUMBER.test(line) && mayTalk(line))) ? 'talk' : null;
 }
 /** The emergency that is told so. */
@@ -387,13 +390,29 @@ const HEADING = /^ (?!hate|hates|fear|dread|dreads|quit|leave|leaving|avoid|stop
 const unpromised = (said) => said.replace(A_PROMISE, (all) => all.slice(0, -' left out'.length));
 /** Whether a sentence is an office's, in words from a closed list and no other (SCHOOLS_WORDS). */
 const plainly = (one) => !IN_NEED.test(one) && one.trim().split(' ').every((word) => SCHOOLS_WORDS.has(word) || /^\d+(?:am|pm|th|st|nd|rd|p)?$/.test(word));
-const anOffices = (one) => !one.trim() || (!SOMEBODY_IN_IT.test(one) && (LINKING.test(one) || HEADING.test(one) || (OFFICE.test(one) && plainly(one))));
+/**
+ * And one that announces something, whatever its words are: what is said of everybody, and what they should do, bring or can expect. A real school's letter is far longer than what SCHOOLS_WORDS knows, and "Children should wear
+ * uniform" beside its promise had Childline over it at full size (24 Dec 2026). Nothing in it says no, or never, or stop, or that somebody has done anything: that is how a cry in so few words is told from it.
+ */
+const FAMILIES = '(?:all |our |the )?(?:children|pupils|students|parents|carers|families|everybody|everyone)', CLASS = '(?:year|class|reception|nursery|key stage)(?: \\d+| one| two| three| four| five| six)?';
+const ANNOUNCES = new RegExp(`^ (?:please note that )?(?:${[
+  `${FAMILIES}(?: in ${CLASS})? (?:should|must|may|can|will need to|need to) (?:wear|bring|come|arrive|have|return|choose|order|join|dress|collect|check|send|hand|sign|book|buy|sell|stay|meet|be collected|be dropped|be in school)`,
+  `(?:${CLASS}|${FAMILIES}|we) will (?:be (?:visiting|going|learning|holding|raising|making|looking|performing|singing|taking|studying)|visit|go to|see|sing|perform|make|hold|learn|study|send)`,
+  '(?:[a-z]+ ){1,4}(?:is|are|will be) (?:included|provided|available|open|closed|free|online|required|welcome|attached|enclosed|on sale|held|sold|sent|shown|served|£?\\d+)',
+  '(?:[a-z]+ ){1,4}(?:may|must|should|can) be (?:taken|handed|sent|paid|made|returned|booked|ordered|bought|collected|named|labelled|left (?:at|in|with))',
+  '(?:[a-z]+ ){1,4}(?:leaves?|returns?|starts?|begins?|opens?|closes?|finish(?:es)?|ends?|arrives?) (?:school |back )?(?:at|by|on|from) (?:about |around )?(?:\\d+|noon|midday|monday|tuesday|wednesday|thursday|friday|saturday)', '(?:[a-z]+ ){1,3}has (?:very )?kindly (?:paid|given|offered|agreed)'
+].join('|')})(?= )`);
+const SAYS_NO = has('no|not|never|none|nobody|nothing|but|stop|why|help|please|dont|doesnt|didnt|wont|cant|isnt|arent|wasnt|without|unless|only|left|alone|again|still|always|every|really|too|wrong|bad|unkind|cruel|nasty|horrible|rude|angry|shouts?|shouting|shouted|locks?|locked|hurts?|hurt|hungry|cold|sad|unsafe|danger|dangerous|blood|died?|dead|dying|touch|touched|watch(?:es|ed|ing)?|follow(?:s|ed|ing)?|laugh(?:s|ed|ing)?|threat|threaten(?:s|ed)?|drunk|drugs?');
+/** How it greets, thanks and signs, all in one sentence as `mended` leaves it. */
+const GREETS = / (?:dear|yours (?:sincerely|faithfully)|(?:kind|best|many|warm) (?:regards|wishes|thanks)|with thanks|many thanks|thank you for your)(?= )/;
+const announces = (one) => (ANNOUNCES.test(one) || (GREETS.test(one) && one.split(' ').length < 18)) && !SAYS_NO.test(one) && !IN_NEED.test(one);
+const anOffices = (one) => !one.trim() || (!SOMEBODY_IN_IT.test(one) && (LINKING.test(one) || HEADING.test(one) || (OFFICE.test(one) && plainly(one)) || announces(one)));
 /** Whether a line or two are an office's promise and nothing else but what an office says. */
 const onlyAnOffice = (said) => said.replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 ').replace(A_PROMISE, ' . ').replace(/ +/g, ' ')   // "8.40am" is no end of a sentence
   .split(/ \.| (?:but|then|yet|though|although)(?= )/).every((one) => anOffices(` ${one.trim()} `));
 // How a school or a club writes to a family: how it greets them, its name on a line of its own, how it ends, and what is to come back
 const SCHOOL_MARKS = [...LETTER_MARKS, /(?:^|\n|\. )[ \t]*(?:(?:dear|hello|hi|good (?:morning|afternoon))(?: [\w-]+){0,4}|to (?:the|all)(?: \w+){0,3}) (?:parents?|carers?|guardians?|famil(?:y|ies)|everyone)\b/i, /(?:^|\n)[^\n.!?]{2,60}\b(?:school|academy|college|nursery|pre-?school|playgroup|club|pta)[ \t]*(?=\n)/i,
-  /(?:^|\n|\. )[ \t]*(?:many thanks|with thanks|thank you for your (?:support|help|cooperation|understanding))\b/i, /\b(?:head ?teacher|headmaster|headmistress|class teacher|form tutor|trip leader|school office)\b/i, /\b(?:slip|consent form|permission form|voluntary (?:contribution|donation))\b/i];
+  /(?:^|\n|\. )[ \t]*(?:many thanks|with thanks|(?:best|warm|kind|good) wishes|thank you for your (?:support|help|cooperation|understanding))\b/i, /\b(?:head ?teacher|headmaster|headmistress|class teacher|form tutor|trip leader|school office)\b/i, /\b(?:slip|consent form|permission form|voluntary (?:contribution|donation))\b/i];
 /** A line of a film with "left out" gone from it, where all it is there for is an office's promise. */
 export const withoutPromise = (line) => { const said = mended(line), rest = unpromised(said); return rest !== said && !rest.includes(' left out ') ? line.replace(/\bleft out\b/gi, '') : line; };
 const YOUR_CHILD_IS = has('your (?:child|son|daughter) (?:is|was|has been)|no (?:food|home|heating|clothes)|police|locked|pay the teacher');
@@ -404,7 +423,9 @@ const SPEAKS = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?d|me|my|mine|myself
 /** A name, a place or a heading, on a line of its own: every word with a capital, and no end to it. */
 const A_NAME = /^(?:(?:[A-Z][\w.'\u2019-]*|\d[\w/.-]*|of|and|the|for|to|&|-)[,:]?\s*)+$/;
 const A_GREETING = /^(?:dear|hello|hi|good (?:morning|afternoon)|to (?:the|all)|yours|(?:kind|best|many|warm) (?:regards|wishes)|(?:many|with) thanks|thank you for)\b/i;
-const officeSays = (line) => { const said = mended(line).replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 '); return A_NAME.test(line.replace(/\.$/, '')) ? !/[.!?]$/.test(line) && !IN_NEED.test(said) && !SOMEBODY_IN_IT.test(said) : A_GREETING.test(line) ? !SOMEBODY_IN_IT.test(said) : said.split(' .').every((one) => anOffices(` ${one.trim()} `)); };
+/** Who signs it, by what they do there, in a few words that say nothing else: "School nurse", "Year 2 teacher", "PE lead". */
+const A_POST = /^(?:(?:deputy|acting|assistant|year|class|school|senior|co|pe|music|reception|nursery|key|stage|early|years|head|lead|trip|office|business|site|pastoral|pupil|sen|\d+) )*(?:of (?:year|music|science|maths|english|school|sport|reception|nursery|key stage|(?:the )?(?:infants|juniors|lower school|upper school|sixth form))(?: \d+)?|heads?|lead|leader|teacher|headteacher|nurse|secretary|manager|office|council|coordinator|co-ordinator|assistant|governors?|pta|chair(?: of (?:governors|the pta))?|officer|tutor|librarian|cook|caretaker|senco)$/i;
+const officeSays = (line) => { if (A_POST.test(line.replace(/[.,]$/, ''))) return true; const said = mended(line).replace(COURTESY, ' ').replace(/(\d) \. (?=\d)/g, '$1 '); return A_NAME.test(line.replace(/\.$/, '')) ? !/[.!?]$/.test(line) && !IN_NEED.test(said) && !SOMEBODY_IN_IT.test(said) : A_GREETING.test(line) ? !SOMEBODY_IN_IT.test(said) : said.split(' .').every((one) => anOffices(` ${one.trim()} `)); };
 /** An office's letter alone: whoever pastes one adds their own words over it or under it, so its first and last sentences must be the office's too. */
 function aLetter(words) {
   if (words.length < 200 || SCHOOL_MARKS.filter((mark) => mark.test(words)).length < 2 || SPEAKS.test(words.replace(OFFICES_I, ' '))) return false;
