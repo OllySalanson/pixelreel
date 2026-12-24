@@ -163,6 +163,9 @@ describe('older history', () => {
     assert.deepEqual(shown(HENRY, 1).moves.map((m) => m.do), ['leave']);
     assert.deepEqual(shown(HENRY, 1).things.map((th) => th.is), ['woman']);
     for (const i of [2, 3]) for (const colour of ['#3fa34d', '#d63a3a']) assert.equal(drawn(HENRY, i).colours.has(colour), false, `scene ${i + 1}`);
+    // police turning fire hoses on marchers: nobody has a watering can tipped over them; a plant still has
+    const poured = (is) => calmPicture(stage([{ id: 'a', is: 'man', spot: 'left' }, { id: 'b', is, spot: 'right' }], [{ do: 'pour', from: 'a', to: 'b' }])).moves.length;
+    assert.deepEqual([poured('woman'), poured('person'), poured('plant')], [0, 0, 1]);
     const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', who: 'v' }])).moves.length;
     assert.deepEqual([bursts('volcano'), bursts('house')], [1, 0]);
   });
