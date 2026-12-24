@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, mention } from './count.js';
-import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, mineStorage, openedMine, putAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, mineStorage, openedMine, putAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
@@ -38,6 +38,9 @@ import { LANG_CODES } from '../../src/words.js';
 const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
+/** Who can watch a reel and how long it stays, as whoever made it is told; anybody else reads what reel.html says. */
+const MINE_KEPT = ['Only people you send its link to can watch.', 'It stays until you delete it.'];
+const GONE_MS = 1500;    // how long a reel's page says it is deleted before it gives way to the front one
 const GOING_MS = 600;    // and how long it takes to go (site.css)
 
 /**
@@ -217,6 +220,9 @@ export function startWatching() {
   const rule = urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
   if (urgent?.startsWith('own-')) urgent = null;
   const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
+  // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
+  // theirs), and what it is, where it is an ordinary question
+  const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
   const sayAbove = (unmade) => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
     else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
@@ -228,6 +234,7 @@ export function startWatching() {
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
     if (maybe) maybe.hidden = !above.hidden || !maybe.firstChild;
     quieten(moment.cares);
+    if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
     if (moment.away) onNoList();
@@ -244,12 +251,16 @@ export function startWatching() {
     if (noList) noList.hidden = !maker;
     if (wordsRead) forgetAsked(tabStorage(), id);
   }
-  noList?.querySelector('button').addEventListener('click', (e) => {
-    const says = document.getElementById('watch-away-says');
-    if (!keepAway(mine, { id, title: heading.textContent === asked ? WRITING_TITLE : heading.textContent })) { says.textContent = 'This browser cannot keep it.'; return; }
-    delete holder.dataset.away;
-    says.textContent = 'It is in Your reels now.';
-    e.currentTarget.hidden = true;
+  if (noList && maker) startAway(noList, {
+    storage: mine, reel: madeHere(mine, id),
+    kept: () => {
+      if (!keepAway(mine, { id, title: heading.textContent === asked ? WRITING_TITLE : heading.textContent })) return false;
+      delete holder.dataset.away;
+      return true;
+    },
+    gone: () => { forgetAsked(tabStorage(), id); noteUrgent(tabStorage(), id, null); },   // the words it was asked with, and that they were somebody's own trouble
+    // and its page gives way to the front one, so Back does not open it
+    leave: () => setTimeout(() => location.replace('/'), GONE_MS)
   });
   // a reel about somebody's own trouble ends on who to ring too, for whoever made it and whoever is sent it, with nothing but Play
   // again beside it: what else its end offers, and what is gold under it, goes by site.css (data-care)
@@ -269,10 +280,9 @@ export function startWatching() {
   const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
   if (maker) document.documentElement.dataset.made = 'yes';
+  // and the small print under it is said to them: "this link" was no link anybody could see, and "whoever made it" was whoever was reading (24 Dec 2026)
+  if (maker) MINE_KEPT.forEach((words, at) => document.getElementById('watch-kept')?.children[at]?.replaceChildren(words));
   else delete document.documentElement.dataset.made;
-  // and its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel
-  // Jo made, nothing said it was theirs)
-  if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren('That is your reel.');
   // the box, beside the reel, where the service can write a reel itself: for whoever made it, the next reel, from what they
   // ask about it; for whoever was sent it, one of their own, which the end's Make your own leads to, here
   const notes = holder.dataset.here !== 'on' ? null : maker ? startNotes(id) : startOwn();
@@ -841,7 +851,7 @@ export function startWatching() {
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, draw: (t, px, still, how) => paintBow(px, { t, cast, words: taught, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
     const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
-    if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
+    if (taught && !theirs) end.over = maker ? yours() : 'The end.';
     return { end, after };
   }
 

@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
 import { together } from '../site/js/together.js';
-import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, putAway, readMine, rememberMine, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -70,6 +70,43 @@ describe('your reels, kept on this device', () => {
     assert.equal(await deleteMine(storage, madeHere(storage, id(4)), { ask: async () => ({ status: 200 }) }), 'deleted');
     assert.equal(madeHere(storage, id(4)), null);
     assert.deepEqual(JSON.parse(storage.kept[AWAY]), []);
+  });
+
+  it('deletes one on no list from its own page, once whoever made it says yes, and never by two quick taps', async () => {
+    // the only Delete was on its card in Your reels, so whoever was frightened had to keep it there to be rid of it (24 Dec 2026)
+    const storage = fakeStorage(), done = [], key = (words) => ({ textContent: words, hidden: false, disabled: false, addEventListener(_, heard) { this.press = heard; } });
+    rememberMine(storage, { id: id(1), title: 'What to do if your dad hits you', key: 'key-one' }, NOW);
+    putAway(storage, id(1), NOW);
+    const says = { textContent: 'This reel is not put in Your reels, where others may see it.' }, keep = key('Keep it'), remove = key('Delete it');
+    let status = 500;
+    startAway({ querySelector: () => says, querySelectorAll: () => [keep, remove] }, {
+      storage, reel: madeHere(storage, id(1)), kept: () => done.push('kept') > 0, gone: () => done.push('gone'), leave: () => done.push('left'),
+      ask: async (url, { method, headers }) => { done.push(`${method} ${url} ${headers['x-reel-key']}`); if (status === 0) throw new Error('offline'); return { status }; }
+    });
+    const now = () => [says.textContent, keep.hidden ? null : keep.textContent, remove.hidden ? null : remove.textContent];
+    remove.press();
+    assert.deepEqual(now(), ['Delete it for good?', 'Yes, delete it', 'No']);
+    remove.press();   // a second quick tap, in the same place, is No
+    assert.deepEqual([now(), done], [['This reel is not put in Your reels, where others may see it.', 'Keep it', 'Delete it'], []]);
+    // it says so where it could not be, keeps its key, and may be asked again
+    for (const [came, words] of [[500, 'That did not work. It is still here. Try again in a minute.'], [0, /^It is still here\. \S/]]) {
+      status = came;
+      remove.press();
+      await keep.press();
+      if (words instanceof RegExp) assert.match(says.textContent, words); else assert.equal(says.textContent, words);
+      assert.deepEqual([now().slice(1), keep.disabled, madeHere(storage, id(1)).key], [['Keep it', 'Delete it'], false, 'key-one']);
+    }
+    status = 200;
+    done.length = 0;
+    remove.press();
+    await keep.press();
+    assert.deepEqual([now(), done], [['It is gone for good.', null, null], [`DELETE /r/${id(1)} key-one`, 'gone', 'left']]);
+    assert.deepEqual([madeHere(storage, id(1)), readMine(storage), JSON.parse(storage.kept[AWAY])], [null, [], []]);
+    // and Keep it is as it was
+    const other = key('Keep it'), away = key('Delete it');
+    startAway({ querySelector: () => says, querySelectorAll: () => [other, away] }, { storage, reel: {}, kept: () => done.push('kept') > 0, gone() {}, leave() {} });
+    await other.press();
+    assert.deepEqual([says.textContent, other.hidden, away.hidden, done.at(-1)], ['It is in Your reels now.', true, true, 'kept']);
   });
 
   it('never learns the name of one whose page was closed before Claude said it was somebody\'s own trouble', async () => {

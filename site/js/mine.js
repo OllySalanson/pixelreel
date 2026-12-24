@@ -323,6 +323,43 @@ export async function deleteMine(storage, reel, { ask = fetch } = {}) {
 }
 
 /**
+ * The two keys under a reel that is on no list (AWAY), for whoever made it: Keep it puts it in Your reels, and Delete it is rid of it
+ * for good, once they say yes. The only Delete was on a reel's card in Your reels, so whoever was frightened had to keep it there to be
+ * rid of it (24 Dec 2026). `kept` says whether it could be put on the list; `gone` lets go of whatever else this browser has of it; and
+ * `leave` goes from its page, which would only say there is no reel. No stands where Delete it stood, so two quick taps delete nothing.
+ */
+export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch }) {
+  const says = line.querySelector('[role=status]'), [keep, remove] = line.querySelectorAll('button'), was = says.textContent;
+  let sure = false;
+  const put = (words, yes, no) => { says.textContent = words; keep.textContent = yes; remove.textContent = no; };
+  keep.addEventListener('click', async () => {
+    if (!sure) {
+      if (!kept()) { says.textContent = 'This browser cannot keep it.'; return; }
+      says.textContent = 'It is in Your reels now.';
+      keep.hidden = remove.hidden = true;
+      return;
+    }
+    keep.disabled = remove.disabled = true;
+    const how = await deleteMine(storage, reel, { ask });
+    if (how === 'deleted' || how === 'gone') {
+      says.textContent = 'It is gone for good.';
+      keep.hidden = remove.hidden = true;
+      gone();
+      await forgetReel(reel.id).catch(() => { /* no copy is saved here to watch with no internet */ });
+      leave();
+      return;
+    }
+    keep.disabled = remove.disabled = sure = false;
+    put(how === 'failed' ? 'That did not work. It is still here. Try again in a minute.' : `It is still here. ${unreached(globalThis.navigator?.onLine)}`, 'Keep it', 'Delete it');
+  });
+  remove.addEventListener('click', () => {
+    sure = !sure;
+    if (sure) put('Delete it for good?', 'Yes, delete it', 'No');
+    else put(was, 'Keep it', 'Delete it');
+  });
+}
+
+/**
  * What the service says of a reel (its play.json), asked once for each in `plays` however often a list is drawn, once it is
  * settled: of one still being made, or not reached, the answer is let go, so the list drawn again asks afresh. A reel made in
  * another tab is listed here while it is written (elsewhere), and its page, once it is ready, moves it to the top of the list,

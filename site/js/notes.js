@@ -861,7 +861,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // while a thing to try is picked over what the visitor had, what is kept is still theirs; and where who to ring shows nothing is kept, so
   // a child's words are in no box as the page is opened again, by them or by whoever has the tablet next (24 Dec 2026)
   const ringing = () => Boolean(urgent && !urgent.hidden);
-  const keep = () => writeNotes(tab, id, ringing() ? [] : aside && picked() ? notesOf(aside, { first }) : given());
+  // nor of what is typed under a reel that is on no list, though these words are ordinary ones to anybody else: "he does it when mum is at work" was
+  // under the film about it for whoever opened that from the history
+  const film = document.querySelector?.('.watch-in'), unkept = () => ringing() || film?.dataset?.away !== undefined;
+  const keep = () => writeNotes(tab, id, unkept() ? [] : aside && picked() ? notesOf(aside, { first }) : given());
   /**
    * The thing to try that was pressed, while it is all there is in the box: it stays where it was, ticked, and its words
    * are in the line, for Make it to make. Not one this screen shows no longer (a phone shows two, a wider screen four).
@@ -1344,7 +1347,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
       if (covered && door) {
-        if (!ringing() && notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), notes, own: tab });   // not a page shared from a phone, with something else in the box
+        if (!unkept() && notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), notes, own: tab });   // not a page shared from a phone, with something else in the box
         door.signUp(err.message, { from: make });
       }
       settle();
@@ -1659,7 +1662,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }, storage, tab);
   // left with who to ring over it, the box is emptied too: the browser may keep the page whole, and show it as it was to whoever presses Back
   addEventListener('pagehide', () => {
-    if (!ringing()) return;
+    if (!unkept()) return;
     ({ link, words: box.value } = keptAs([], { first }));
     aside = clipped = null;
     says.textContent = '';
