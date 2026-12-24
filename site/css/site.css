@@ -2306,8 +2306,8 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .seat-have { display: grid; place-items: center; min-height: 3.6rem; padding-block: 0.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; border: 2px dashed; }   /* what they have already: a patch sewn on, where the others have a key */
 .seat-more { grid-row: 4; margin: 0.7rem -0.3rem 0; font-size: 0.875rem; line-height: 1.3; }
 .seat-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-late] .seat-mine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 1rem; }
-[data-late] .seat-mine > .btn { width: auto; min-width: min(100%, 13rem); margin-top: 0; }
+[data-alone] .seat-mine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 1rem; }
+[data-alone] .seat-mine > .btn { width: auto; min-width: min(100%, 13rem); margin-top: 0; }
 /* a small phone: a key is as wide as its seat, so that its two words stay on one line, and what is around the words gives way first */
 @container plans (width < 23rem) {
   :is(.seat-many, .seat-price) { margin-inline: -0.3rem; }
@@ -2383,7 +2383,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .sofa { --cell: 2px; --ends: 0.75rem; }
   .sofa-screen { justify-self: center; margin-bottom: calc(var(--cell) * 84); }
   .seats { display: block; }
-  .seat, [data-late] .seat-mine { display: grid; grid-template-rows: none; padding-block: 1.4rem 1rem; }
+  .seat, [data-alone] .seat-mine { display: grid; grid-template-rows: none; padding-block: 1.4rem 1rem; }
   .seat > * { grid-row: auto !important; }
   .seat-price strong { display: inline; font-size: 2.2rem; }
 }
