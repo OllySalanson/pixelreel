@@ -3,16 +3,9 @@
 // still asked the service to make the things to try (server.prebuild), which the service no longer does (npm run ready).
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:net';
 import { after, describe, it } from 'node:test';
 import { TRY_KEPT, TRY_MORE, TRY_ONE } from '../service/site.mjs';
-
-const freePort = () => new Promise((done, fail) => {
-  const probe = createServer().once('error', fail).listen(0, '127.0.0.1', () => {
-    const { port } = probe.address();
-    probe.close(() => done(port));
-  });
-});
+import { freePort } from './free-port.js';
 
 describe('the flow stand', () => {
   let stand = null;

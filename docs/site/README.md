@@ -9118,3 +9118,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The first screen on a laptop and a phone: before, now, and once something is typed |
 | --- |
 | ![Three rows of a laptop beside a phone. Before: Ask anything, Watch the answer in big words, then a cream card called Make a reel with a thin line and a pale Make it. Now: what Pixel Reel does, then a white box with Ask anything in big grey letters, a camera or a paperclip, a microphone, Read by Imogen, and a wide gold key, Watch the answer. Then the same box with Why do cats purr? in its place, large and dark](log/v443-the-words-are-the-box.jpg) |
+
+### Version 444
+
+- **When a reel cannot be made, why is on the screen.** With a photo or a long question in the box, the line that said why (no internet, a busy
+  minute, a day when the reels are all made) was under the foot of the screen: Make it was pressed and nothing happened. The page now moves just far
+  enough to show it, and on a full day the reels that are ready under it. In eleven windows from 320 x 568 to 1920 x 1080, with the
+  biggest letters too, it was whole on the screen in 108 presses of 187, and now in 187.
+- **A letter put right after it was added still makes a reel.** Most browsers will not read a file that has changed since it was chosen, and the
+  box passed on their own words about it, "typically due to permission problems", at every press. It keeps a copy as the file is
+  added. The first press says the letter has changed or moved, and the next makes the reel from the copy. Firefox reads it as it is now, so there that is what goes.
+- **The words in Send it's panel are beside their pictures on a phone** from the first, not only once the reel has been watched to its end.
+
+| Make it pressed with no internet, on a phone and a laptop: before, then now |
+| --- |
+| ![Two pictures each of a phone and a laptop, with a long question in the box. Before: the box ends at Make it, at the foot of the screen, and nothing is said. Now: under Make it, You are not online. Check your internet, then try again](log/v444-why-it-could-not.jpg) |

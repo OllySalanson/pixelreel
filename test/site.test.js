@@ -5398,6 +5398,13 @@ describe('a link to the page someone is on, and a list of big rows', () => {
     room.classList.add('words-under');
     lineUpRows(room);
     assert.deepEqual([...room.classes], [], 'all beside again once all of them fit, as on a wider screen');
+    // one not there yet, as Download video before it is made, takes no room, so it says nothing of where the others' words go: in
+    // Send it's panel every word stood under its picture until the reel had been watched to its end (24 Dec 2026)
+    const nothing = { getBoundingClientRect: () => ({ top: 0, bottom: 0 }) }, away = { hidden: true, firstElementChild: nothing, querySelector: () => ({ ...nothing }) };
+    const some = list(10, 10);
+    Object.defineProperty(some, 'children', { value: [row(10), away, row(10)] });
+    lineUpRows(some);
+    assert.deepEqual([...some.classes], []);
     const none = list();
     lineUpRows(none);
     assert.deepEqual([...none.classes], []);
