@@ -109,7 +109,7 @@ export const isMadeClip = (file) => /^[0-9a-f]{16}\.mp3$/.test(file);
  * Works out what to record. Returns { clips, todo, louder, stale }:
  *   clips  the manifest's new clip list, one per distinct line, in scene order
  *   todo   the clips that still need recording
- *   louder { clip, from } for each recorded before every narrator was as loud as the next: only levelled, from the file `from`, and not read again
+ *   louder { clip, from, seconds } for each recorded before every narrator was as loud as the next: only levelled, from the file `from`, and not read again
  *   stale  MP3 files this tool made that nothing uses any more
  * A line with a recording someone added themselves (any other file name) keeps it, even
  * with `all`, and such files are never cleared away.
@@ -129,9 +129,9 @@ export function planClips(scenes, settings, { manifest = null, existing = [], al
       clips.push({ text: scene.say, file, seconds: prev.seconds });
     } else {
       const from = clipFile(scene.say, settings, null), was = !all && existing.includes(from) ? known.get(from) : null;
-      const clip = { text: scene.say, file, seconds: was?.seconds > 0 ? was.seconds : 0 };
+      const clip = { text: scene.say, file, seconds: 0 };
       clips.push(clip);
-      if (clip.seconds) louder.push({ clip, from });
+      if (was?.seconds > 0) louder.push({ clip, from, seconds: was.seconds });
       else todo.push(clip);
     }
   }
@@ -451,12 +451,6 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
   const save = (list, header = settings) => {
     writeFileSync(manifestPath, JSON.stringify({ ...header, clips: list }, null, 2) + '\n');
   };
-  for (const { clip, from } of louder) {
-    const ffmpeg = findFfmpeg(), was = join(audioDir, from), level = levelled(await loudnessOf(ffmpeg, was));
-    if (level) await runFfmpeg(ffmpeg, ['-y', '-i', was, '-af', level, '-ac', '1', '-b:a', RELEVELLED, join(audioDir, clip.file)], `ffmpeg could not level ${from}`);
-    else copyFileSync(was, join(audioDir, clip.file));
-  }
-  if (louder.length) log(`Brought ${louder.length} ${louder.length === 1 ? 'recording' : 'recordings'} to the loudness of the rest.`);
   let billed = 0;   // the letters Speechify counted, to pay for
   if (todo.length) {
     const ffmpeg = findFfmpeg();
@@ -500,6 +494,14 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
     }
   }
 
+  // once the new lines are read, which somebody may be waiting to hear: until then, and where the reading failed, the old ones stand
+  for (const { clip, from, seconds } of louder) {
+    const ffmpeg = findFfmpeg(), was = join(audioDir, from), level = levelled(await loudnessOf(ffmpeg, was));
+    if (level) await runFfmpeg(ffmpeg, ['-y', '-i', was, '-af', level, '-ac', '1', '-b:a', RELEVELLED, join(audioDir, clip.file)], `ffmpeg could not level ${from}`);
+    else copyFileSync(was, join(audioDir, clip.file));
+    clip.seconds = seconds;
+  }
+  if (louder.length) log(`Brought ${louder.length} ${louder.length === 1 ? 'recording' : 'recordings'} to the loudness of the rest.`);
   for (const f of stale) rmSync(join(audioDir, f));
   save(clips);
   const total = clips.reduce((s, c) => s + c.seconds, 0);

@@ -233,9 +233,9 @@ describe('npm run voices planning', () => {
     assert.notEqual(before, now, 'a phone that has kept the quiet one asks for the new one');
     const manifest = { clips: [{ text: 'One.', file: before, seconds: 1.2 }] }, existing = [before, 'manifest.json'];
     const plan = planClips([{ say: 'One.' }, { say: 'Two.' }], settings, { manifest, existing });
-    assert.deepEqual(plan.louder, [{ clip: { text: 'One.', file: now, seconds: 1.2 }, from: before }]);
+    assert.deepEqual(plan.louder, [{ clip: { text: 'One.', file: now, seconds: 0 }, from: before, seconds: 1.2 }]);
     assert.deepEqual([plan.todo.map((c) => c.text), plan.stale], [['Two.'], [before]]);
-    const again = planClips([{ say: 'One.' }], settings, { manifest: { clips: [plan.clips[0]] }, existing: [now] });
+    const again = planClips([{ say: 'One.' }], settings, { manifest: { clips: [{ ...plan.clips[0], seconds: 1.2 }] }, existing: [now] });
     assert.deepEqual([again.louder, again.todo, again.stale], [[], [], []], 'and only once');
     assert.equal(planClips([{ say: 'One.' }], settings, { manifest, existing, all: true }).louder.length, 0, 'with --all it is read again');
   });
