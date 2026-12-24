@@ -79,7 +79,10 @@ export const EMAIL_SAYS = {
   throwaway: 'Use your own email address.',
   nowhere: 'That address cannot get email.',
   often: 'Sent already. Wait a minute.',
-  many: 'Too many emails to that address today.',
+  // the hour's and the day's: an hour's three said "today", so somebody who pays was sent away until tomorrow by a wait of minutes (24 Dec 2026).
+  // `newest` while the last one sent still works
+  hour: (minutes, newest) => `We sent ${EMAILS_AN_HOUR} emails. ${newest ? 'Use the newest, or try' : 'Try'} again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
+  many: (newest) => `Too many emails to that address today.${newest ? ' Use the newest.' : ''}`,
   fromHere: 'Sign-in emails from here have run out for today.',
   full: 'Sign-in emails have run out for today.',
   number: 'That number is not right.',
@@ -259,13 +262,16 @@ export class Accounts {
 
   /** Everybody who asked for emails about new things, at an address that is checked, and has not had the one called `name` yet: { id, email } each. */
   async wanting(name) {
-    const all = await this.db.having('accounts', 'news', ['email', 'unchecked', 'closed', 'to', 'told']);
-    return all.filter(({ data }) => data.news && data.email && !data.unchecked && !data.closed && !data.to && data.told !== name).map(({ id, data }) => ({ id, email: data.email }));
+    const all = await this.db.having('accounts', 'news', ['email', 'unchecked', 'closed', 'to', 'told', 'had']);
+    return all.filter(({ data }) => data.news && data.email && !data.unchecked && !data.closed && !data.to && ![data.had, data.told].includes(name)).map(({ id, data }) => ({ id, email: data.email }));
   }
 
-  /** Account `id` has had the email about something new called `name` (its `told`). */
+  /**
+   * Account `id` has had the email about something new called `name` (its `had`). It was kept in `told` until 24 Dec 2026, which is the month
+   * they were last told their reels ran out (usedUp): each wiped the other, so either was sent twice.
+   */
   hasHad(id, name) {
-    return this.#change(id, (account) => (account.closed ? null : { ...account, told: name }));
+    return this.#change(id, (account) => (account.closed ? null : { ...account, had: name }));
   }
 
   /** Which emails account `id` is sent, but those it signs in and pays with: about new things (`news`), and as its reels run out (`used`). One not given stays as it is. */
@@ -411,18 +417,21 @@ export class SignIns {
 
   /**
    * A new link for `email` (emailOf): { code, number }, the code for the link and the six-digit number for the email.
-   * Throws an AccountError when that address has been sent enough for now.
+   * Throws an AccountError when that address has been sent enough for now, `sent` where the last one sent still works, so that its number can be typed.
    */
   async ask(email) {
     const id = accountIdOf(email.key), at = this.now(), doc = `signins/${id}`;
     const found = await this.db.get(doc);
     const sent = (found?.data.sent ?? []).filter((time) => time > at - 86_400_000);
-    if (sent.length && sent.at(-1) > at - EMAIL_GAP_MS) throw new AccountError(EMAIL_SAYS.often);
-    if (sent.filter((time) => time > at - 3_600_000).length >= EMAILS_AN_HOUR || sent.length >= EMAILS_A_DAY) throw new AccountError(EMAIL_SAYS.many);
+    const newest = this.#live(found).length > 0, enough = (words, good = newest) => Object.assign(new AccountError(words), good ? { sent: true } : {});
+    if (sent.length && sent.at(-1) > at - EMAIL_GAP_MS) throw enough(EMAIL_SAYS.often, true);
+    if (sent.length >= EMAILS_A_DAY) throw enough(EMAIL_SAYS.many(newest));
+    const hour = sent.filter((time) => time > at - 3_600_000);
+    if (hour.length >= EMAILS_AN_HOUR) throw enough(EMAIL_SAYS.hour(Math.ceil((hour.at(-EMAILS_AN_HOUR) + 3_600_000 - at) / 60_000), newest));
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS }];
     const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at] };
-    if (!(await this.db.put(doc, data, found ? { version: found.version } : {}))) throw new AccountError(EMAIL_SAYS.often);
+    if (!(await this.db.put(doc, data, found ? { version: found.version } : {}))) throw enough(EMAIL_SAYS.often, true);
     return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
   }
 
