@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { droppedFile } from '../site/js/notes.js';
 import { hears, wakes } from '../site/js/onepress.js';
+import { FORGOTTEN, TAB_WORDS_AT, wordsAt } from '../site/js/unsent.js';
 import { sitePage } from '../service/site.mjs';
 import { onPage } from './small-page.js';
 
@@ -13,14 +15,18 @@ const home = sitePage('home', 'https://reels.example', { values: { here: 'on' },
 const settle = () => new Promise((done) => { setImmediate(done); });
 
 /** Runs boot.js on `document` as a page is read, and gives a press of one of its keys before anything else has come. */
-function boots(document) {
-  const clicks = [], heard = {}, still = () => ({ matches: false, addEventListener() {} }), store = { getItem: () => null, setItem() {}, removeItem() {} };
+function boots(document, { tab = {}, device = {}, path = '/' } = {}) {
+  const clicks = [], heard = {}, all = {}, timers = [], watchers = [], still = () => ({ matches: false, addEventListener() {} });
+  const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } });
+  const listens = (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; (all[type] ??= []).push(run); };
   runInNewContext(read('site/js/boot.js'), {
-    document: Object.assign(document, { addEventListener() {} }), addEventListener: (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; },
-    location: { pathname: '/', search: '', hash: '' }, navigator: { onLine: true }, localStorage: store, sessionStorage: store, matchMedia: still,
-    setTimeout() {}, URL, URLSearchParams, MutationObserver: class { observe() {} disconnect() {} }
+    document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError,
+    location: { pathname: path, host: 'reels.example', search: '', hash: '', reload() {} }, navigator: { onLine: true }, localStorage: store(device), sessionStorage: store(tab), matchMedia: still,
+    setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
   });
-  return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, { heard });
+  return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
+    heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
+  });
 }
 
 describe('the scripts of a page', () => {
@@ -117,5 +123,93 @@ describe('a key of the front page, pressed before its script has come', () => {
 
   it('is told of by every script that hears one', () => {
     for (const [file, how] of [['comfort', /hears\(opener,/], ['place', /hears\(opener,/], ['voice', /hears\(opener,/], ['letter', /if \(ask\) hears\(ask,/], ['notes', /hears\(filer,[\s\S]*hears\(one,[\s\S]*if \(turn\) hears\(turn,/]]) assert.match(read(`site/js/${file}.js`), how, file);
+  });
+});
+
+describe('a page whose scripts do not come', () => {
+  const lostScript = { target: { localName: 'script', src: 'https://reels.example/v/abcdefghijkl/site/js/main.js' } }, reload = (document) => document.querySelector('.reload a');
+
+  it('has the key say One moment. no longer, and where to go, once it says it may not be working', async () => {
+    await onPage(home, { address: '/' }, async ({ $, document }) => {
+      const click = boots(document), make = $('mynotes-make'), words = make.textContent, led = [], made = [];
+      reload(document).focus = () => { led.push('Load it again'); };
+      $('mynotes-box').value = 'Why is the sky blue?';
+      await click(make);
+      assert.equal(make.textContent, 'One moment.');
+      click.timers.find(({ ms }) => ms === 20_000).run();
+      assert.deepEqual([make.textContent, make.classList.contains('is-pressed'), document.documentElement.dataset.lost], [words, false, 'yes'], 'only slow, as far as anybody knows');
+      await click(make);
+      assert.deepEqual([make.textContent, led], [words, ['Load it again']]);
+      make.click = () => { made.push($('mynotes-box').value); };
+      wakes(make);
+      await settle();
+      assert.deepEqual([made, make.textContent], [['Why is the sky blue?'], words], 'and the press is made where it wakes after all');
+    });
+    await onPage(home, { address: '/' }, async ({ $, document }) => {
+      const click = boots(document), make = $('mynotes-make'), words = make.textContent, led = [];
+      reload(document).focus = () => { led.push('Load it again'); };
+      $('mynotes-box').value = 'Why is the sky blue?';
+      await click(make);
+      click.hears('error', lostScript);
+      assert.deepEqual([make.textContent, make.classList.contains('is-pressed'), make.pixelreelPressed], [words, false, undefined], 'known to be lost: no press will be heard');
+      await click(make);
+      assert.deepEqual([make.textContent, make.pixelreelPressed, led], [words, undefined, ['Load it again']]);
+    });
+  });
+
+  it('gives back what was typed as it is loaded again, from this tab alone, till the box is awake', async () => {
+    const tab = {}, device = {}, typed = 'Can a letter from the council\nbe wrong?', at = 'pixelreel-early:make';
+    assert.ok(at.startsWith(TAB_WORDS_AT.early), 'let go of with the rest (unsent.js)');
+    await onPage(home, { address: '/' }, async ({ $, document }) => {
+      const page = boots(document, { tab, device });
+      $('mynotes-box').value = typed;
+      page.hears('input');   // and not as it is left: Safari says nothing then, where the page is still coming
+      assert.deepEqual([JSON.parse(tab[at]).words, Object.keys(tab), device], [[typed], [at], {}]);
+      assert.deepEqual(wordsAt({ getItem: (key) => tab[key] ?? null }, at), [typed], 'as the others are kept');
+    });
+    await onPage(home, { address: '/' }, async ({ $, document }) => {
+      const page = boots(document, { tab, device });
+      page.isRead();
+      assert.equal($('mynotes-box').value, typed);
+      assert.ok(tab[at], 'its scripts may be lost again');
+      document.documentElement.dataset.account = 'in';
+      page.hears('input');
+      assert.ok(JSON.parse(tab[at]).theirs, 'typed signed in, it goes with that account');
+      delete document.documentElement.dataset.account;
+      $('mynotes-box').value = '';
+      page.hears('input');
+      assert.deepEqual(tab, {}, 'rubbed out, it is gone');
+      $('mynotes-make').pixelreel = true;
+      $('mynotes-box').value = typed;
+      page.hears('input');
+      assert.deepEqual(tab, {}, 'awake, the box keeps its own');
+    });
+    assert.match(read('site/js/notes.js'), /\n {2}keepWords\(tab, `\$\{TAB_WORDS_AT\.early\}\$\{id\}`, \[\]\);/, 'and lets go of these as it wakes, so none is there once a reel is made');
+  });
+
+  it('gives back nothing that was let go of, is a day old, or is under what is there', async () => {
+    const at = 'pixelreel-early:make', now = Date.now(), kept = (when) => ({ [at]: JSON.stringify({ at: when, words: ['Why?'] }) });
+    const read = async (tab, { device = {}, there = '' } = {}) => {
+      let has;
+      await onPage(home, { address: '/' }, async ({ $, document }) => { $('mynotes-box').value = there; boots(document, { tab, device }).isRead(); has = $('mynotes-box').value; });
+      return has;
+    };
+    assert.equal(await read(kept(now - 1000)), 'Why?');
+    assert.equal(await read(kept(now - 1000), { device: { [FORGOTTEN]: `${now - 500}` } }), '', 'signed out since, in another tab');
+    assert.equal(await read(kept(now - 1000), { device: { [FORGOTTEN]: `${now - 500} theirs 0` } }), '', 'or somebody else signed in');
+    assert.equal(await read(kept(now - 1000), { device: { [FORGOTTEN]: `${now - 5000}` } }), 'Why?');
+    assert.equal(await read(kept(now - 25 * 3600_000)), '');
+    assert.equal(await read(kept(now - 1000), { there: 'What moves in a wire?' }), 'What moves in a wire?');
+    assert.equal(await read({ [at]: 'not what is kept there' }), '');
+  });
+
+  it('remembers what kind of file was with it, which is too big to keep, so the box can say so as it wakes', async () => {
+    await onPage(home, { address: '/' }, async ({ $, document }) => {
+      const tab = {}, page = boots(document, { tab });
+      $('mynotes-files').files = [{ type: 'image/jpeg' }];
+      page.hears('change');
+      assert.deepEqual([Object.keys(tab), droppedFile({ getItem: (key) => tab[key] ?? null }, 'make')], [['pixelreel-file:make'], 'picture']);
+    });
+    assert.match(read('site/js/notes.js'), /const dropped = cameWith \|\| files\.files\?\.length \? null : droppedFile\(tab, id\);/, 'and not where it is there still');
   });
 });

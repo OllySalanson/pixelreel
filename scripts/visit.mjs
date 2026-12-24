@@ -2,7 +2,7 @@
 // Visits the site in real browsers on GitHub's machine instead of this one
 // (.github/workflows/visit.yml), and puts the films and pictures in the folder asked for:
 //
-//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>]
+//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>] [--all]
 //
 // A visit is a script of your own, committed and pushed on a branch of your own; it never
 // needs merging. It is given the address to visit and the folder to put things in, and has
@@ -35,6 +35,11 @@
 // --on=main runs a visit that is on main already, as it is there, whatever is checked out here, and --at= as
 // it was in that commit: npm run deploy ends with one, scripts/visit-older-iphones.sh, as it is in what it released.
 //
+// Whoever asked may be on a phone's internet, so where a visit made more than 3 MB, what comes back is a sheet of its
+// pictures, its words, and a list of every file (scripts/visit-sheet.mjs). --all brings everything, as does the line it
+// prints, for the three days GitHub keeps them. It asks GitHub how it is going once a minute: an account may ask
+// so many times an hour, and ten visits asking every ten seconds had it turned away (24 Dec 2026).
+//
 // It needs nothing but Node and the GitHub command line, signed in. The repository is public:
 // put no key, no real person's name or address and nothing private in a visit, its log or its pictures.
 import { execFileSync } from 'node:child_process';
@@ -42,6 +47,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
 const LOOK_EVERY_MS = 60_000;
+const SMALL_BYTES = 3_000_000;
 const GIVE_UP_MS = 45 * 60_000;
 const LOG_LINES = 60;
 
@@ -58,8 +64,8 @@ const [script, out] = args.filter((arg) => !arg.startsWith('--'));
 const page = args.find((arg) => arg.startsWith('--page='))?.slice('--page='.length);
 const on = args.find((arg) => arg.startsWith('--on='))?.slice('--on='.length);
 const at = args.find((arg) => arg.startsWith('--at='))?.slice('--at='.length);
-const stand = args.includes('--stand');
-if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>]');
+const stand = args.includes('--stand'), all = args.includes('--all');
+if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>] [--all]');
 if (stand && page) stop('Choose one: --stand visits this branch\'s own site, --page= somewhere else.');
 if (existsSync(out) && readdirSync(out).length > 0) stop(`${out} has something in it already. Name an empty folder, so two visits cannot be mixed.`);
 
@@ -105,8 +111,11 @@ for (let finished = false; !finished; ) {
   }
 }
 
-if (api(`actions/runs/${id}/artifacts`).artifacts.some(({ name }) => name === 'visit')) {
-  run('gh', ['run', 'download', String(id), '--name', 'visit', '--dir', out]);
+const { artifacts } = api(`actions/runs/${id}/artifacts`), whole = artifacts.find(({ name }) => name === 'visit');
+if (whole) {
+  const small = !all && whole.size_in_bytes > SMALL_BYTES && artifacts.some(({ name }) => name === 'visit-small');
+  run('gh', ['run', 'download', String(id), '--name', small ? 'visit-small' : 'visit', '--dir', out]);
+  if (small) console.log(`A sheet and the words: all of it is ${(whole.size_in_bytes / 1e6).toFixed(0)} MB, and all.txt lists it. To have it: gh run download ${id} --name visit --dir ${out}/all`);
   console.log(`${readdirSync(out, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).length} files in ${out}`);
 }
 const [job] = api(`actions/runs/${id}/jobs`).jobs;
