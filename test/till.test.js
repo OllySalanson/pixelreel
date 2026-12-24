@@ -693,8 +693,8 @@ describe('the till, as a visitor pays at it', () => {
     const { ended } = await page();
     await settled();
     assert.equal(sub.status, 'canceled');
-    assert.equal(closedSays(ended, now), 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@example.org by 1 January.');
-    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'Your account is closed'], 'and not twice, though Stripe says so too');
+    assert.deepEqual(closedSays(ended, now), { said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: 'Want your money back? Email help@example.org by 1 January.' });
+    assert.deepEqual(sentTo(jo), ['Thank you. You paid £1', 'Your account is deleted'], 'and not twice, though Stripe says so too');
     assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nWant your money back\? Reply to this email by 1\u00a0January and you get it all\./);
     assert.doesNotMatch(JSON.stringify([...db.docs]), new RegExp(jo.email), 'and the address is nowhere');
     const free = await person();
