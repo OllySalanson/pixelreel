@@ -9,6 +9,23 @@ export async function within(ms, ask) {
   try { return await ask(stop.signal); } finally { clearTimeout(late); }
 }
 
+/**
+ * How long a page waits for what it asks of the service. A line that dies half way, in a lift or a tunnel, never says so: Chrome waits five
+ * minutes, and Pay said "One moment." all that while, with no key left to press (24 Dec 2026). `money` is longer than Stripe is given to answer
+ * the service, asked twice (STRIPE_MS), so that the page never says it was not reached while the service may yet do it.
+ */
+export const ANSWER_MS = { page: 20_000, money: 45_000 };
+
+/** What the service answers at `path`: { ok, status, answer }, `answer` null where it cannot be read. One that has not come in `ms` throws as fetch does where nothing was reached. */
+export async function reach(path, options = {}, ms = ANSWER_MS.page) {
+  try {
+    return await within(ms, async (signal) => {
+      const res = await fetch(path, { ...options, signal });
+      return { ok: res.ok, status: res.status, answer: await res.json().catch((err) => { if (signal.aborted) throw err; return null; }) };
+    });
+  } catch (err) { throw err?.name === 'AbortError' ? new TypeError('No answer came') : err; }
+}
+
 /** Sends `form` as a press of its button would. Its own script hears it, and has it go nowhere, as every form here does. */
 export function submit(form) {
   if (form.requestSubmit) form.requestSubmit();

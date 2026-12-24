@@ -8,7 +8,7 @@ import { count, countPaid, mention } from './count.js';
 import { zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
-import { within } from './older.js';
+import { ANSWER_MS, reach, within } from './older.js';
 import { saidIn, sayIn } from './says.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -139,7 +139,7 @@ export function restless(now = () => Date.now()) {
 }
 
 /** What a visitor may pay for, and what they do pay (Till.shown): null where it could not be asked. */
-const tillNow = () => fetch('/account/plans', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null), () => null);
+const tillNow = () => reach('/account/plans', { cache: 'no-store', headers: placeHeaders() }).then(({ ok, answer }) => (ok ? answer : null), () => null);
 
 /** What came of a visit to Stripe's page (#paid=, Till.handle), taken out of the address: '' for none. */
 export function paidNow() {
@@ -216,9 +216,9 @@ function tillKeys(area, says, stale = () => {}) {
     says.textContent = 'One moment.';
     let ok = false, leaving = false, answer = {};
     try {
-      const res = await fetch(`/account/plan/${what}`, { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify(body) });
-      answer = await res.json().catch(() => ({}));
+      const res = await reach(`/account/plan/${what}`, { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders() }, body: JSON.stringify(body) }, ANSWER_MS.money);
       ({ ok } = res);
+      answer = res.answer ?? {};
       leaving = ok && Boolean(answer.go);
       if (!leaving) says.textContent = ok ? '' : answer.error || TILL_SAYS.lost;
       if (!ok) await stale(answer, lost);
@@ -402,13 +402,15 @@ export function startPlans(door) {
     choose(plan);
   };
   const load = () => { const turn = ++asked; return tillNow().then((now) => { if (now && turn === asked) paint(now); return now; }); };   // two asked for at once: the last is what is shown
-  const loaded = load().then((now) => { if (now) on(); });
+  let asking = true;
+  const loaded = load().then((now) => { asking = false; if (now) on(); });
 
   for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
     from = e.currentTarget;
-    says.textContent = '';
+    if (shown) says.textContent = ''; else sayIn(says, 'One moment.');   // on a slow line what they cost is not here yet, and the press said nothing. Gone as it comes (paint)
+    const first = asking;   // asked for as the page opened, and waited for with this press: with no answer it is said, and not asked for all over again
     await loaded;
-    const plan = (shown ?? await load())?.plans.find(({ id }) => id === one.dataset.plan);
+    const plan = (shown ?? (first ? null : await load()))?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }
     mention('shop', { step: 'plan' });
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
