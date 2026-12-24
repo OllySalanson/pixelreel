@@ -1,0 +1,17 @@
+import { chromium } from 'playwright';
+const [site, out] = process.argv.slice(2), browser = await chromium.launch(), wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const LETTER = `<body style="margin:0;background:#fff;font:26px/1.45 Arial;color:#111"><div style="padding:90px 80px;width:900px"><p style="text-align:right"><b>Sampleton Council</b><br>Civic Centre<br>Sampleton SA9 9ZZ</p><p>Mrs Jane Example<br>14 Sample Street<br>Sampleton<br>SA1 1AA</p><p>Account number: 40012345</p><p>24 December 2026</p><p>Dear Mrs Example,</p><p><b>Your council tax bill has changed</b></p><p>From 1 January you will pay 142 pounds each month. This is because your discount for living alone has ended. If somebody else has not moved in, please tell us by 15 January and we will put it right.</p><p>You can pay by Direct Debit, by phone or at any Post Office.</p><p>Yours sincerely,</p><p>Council Tax Team</p></div></body>`;
+{ const page = await (await browser.newContext({ viewport: { width: 1060, height: 1300 } })).newPage(); await page.setContent(LETTER); await page.screenshot({ path: '/tmp/letter.jpg', type: 'jpeg', quality: 85 }); await page.context().close(); }
+for (const [shape, width, height, mobile] of [['phone', 390, 844, true], ['laptop', 1366, 768, false]]) for (const [name, words] of [['alone', ''], ['link', 'https://www.gov.uk/council-tax'], ['asked', 'What do I have to do? https://www.gov.uk/council-tax']]) {
+  const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, locale: 'en-GB', serviceWorkers: 'block' }); await context.route(/google-analytics|googletagmanager/, (route) => route.abort());
+  const page = await context.newPage(), errors = []; page.setDefaultTimeout(15000); page.on('pageerror', (e) => errors.push(e.message.slice(0, 140)));
+  const sent = []; page.on('request', (r) => { if (r.method() === 'POST') sent.push(`${new URL(r.url()).pathname} ${(r.postDataBuffer()?.length ?? 0) >> 10}KB`); });
+  try {
+    await page.goto(site); await wait(1500); if (words) await page.fill('#mynotes-box', words); await wait(300);
+    await page.setInputFiles('#mynotes-files', '/tmp/letter.jpg'); let pen = false; for (let i = 0; i < 60 && !pen; i++) { await wait(250); pen = await page.evaluate(() => Boolean(document.querySelector('dialog.pen[open], .pen[open]'))); }
+    await wait(1500); const look = () => page.evaluate(() => ({ says: document.getElementById('mynotes-says').innerText, chips: [...document.querySelectorAll('.is-file')].map((c) => c.innerText.replace(/\s+/g, ' ').slice(0, 90)), dialog: document.querySelector('.pen[open]')?.innerText.replace(/\s+/g, ' ').slice(0, 260) ?? null }));
+    console.log(shape, name, 'pen', pen, JSON.stringify(await look())); await page.screenshot({ path: `${out}/${shape}-${name}-pen.jpg`, type: 'jpeg', quality: 50 });
+    if (pen) { const done = page.locator('.pen[open] .btn-gold').first(); console.log(shape, name, 'presses', (await done.innerText()).trim()); await done.click(); await wait(1800); }
+    console.log(shape, name, 'after', JSON.stringify(await look()), 'sent so far', JSON.stringify(sent), JSON.stringify(errors)); await page.evaluate(() => document.getElementById('mynotes-says').scrollIntoView({ block: 'center', behavior: 'instant' })); await wait(300); await page.screenshot({ path: `${out}/${shape}-${name}-box.jpg`, type: 'jpeg', quality: 50 });
+  } catch (err) { console.log(shape, name, 'FELL', err.message.split('\n')[0], JSON.stringify(errors)); } await context.close(); }
+await browser.close();
