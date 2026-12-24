@@ -113,8 +113,8 @@ const HAND_OVER = 'Many people who ask for a reel find reading hard work, so onc
  */
 export const PICTURE_MODES = ['stage', 'cards'];
 
-/** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), and with cards, the stage and those that came after it. */
-const untold = (pictures) => (pictures === 'cards' ? ['image', ...SINCE_THE_CARDS] : ['image']);
+/** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), a drawn answer (thousands of cells to a moment, for a program to give), and with cards, the stage and those that came after it. */
+const untold = (pictures) => (pictures === 'cards' ? ['image', ...SINCE_THE_CARDS] : ['image', 'drawn']);
 
 /** What the cards were told of a picture that has changed since: what it was said to be, and the fields it has now and had not then. */
 const AS_CARDS = { title: { says: 'A big title dropping in over a night sky, with a line typed underneath.', since: ['scene'] } };
@@ -652,7 +652,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted.`);
-        const result = describe(status, baseUrl), raw = status.scenes ? await reels.reel(id) : null;
+        const result = describe(status, baseUrl), raw = status.scenes ? await reels.written(id) : null;
         if (!raw) return result;
         // its scenes too, so a reel from another chat can be changed: Claude has only its link to go on there
         const reel = asWritten(raw);

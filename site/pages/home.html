@@ -17,9 +17,11 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
     </div>{{heropaid}}
     {{mynotes:first}}
     <p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="/claude">Add Pixel Reel to Claude</a></p>
-    <!-- the reel to watch first, playing once with no sound, to show what comes back: on a computer beside the box, on a
-         phone over it, smaller (site.css); pressed, it plays with its sound over the page -->
-    {{peek:pension-letter}}{{herosignedin}}
+    <!-- what Pixel Reel does, done to a real letter by whoever presses it (service/letter.mjs, letter.js): on a computer beside
+         the box, on a phone a strip over it (letter.css) -->
+    <link rel="stylesheet" href="/site/css/letter.css">
+    {{letter}}
+    <script type="module" src="/site/js/letter.js"></script>{{herosignedin}}
     <!-- on paper, where there is nothing to type in: where to make one -->
     <div class="on-paper">
       <h2>Make a pixel reel</h2>

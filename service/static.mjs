@@ -136,12 +136,23 @@ export function squeezed(text) {
   return { bytes, br: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }), gzip: gzipSync(bytes, { level: 9 }) };
 }
 
+/**
+ * Text written for this one answer, for sendSqueezed: compressed the one way the browser that asks takes, and quickly, as everybody else waits on
+ * it. A drawn reel's 200 KB (docs/service.md, "Drawn answers") is 85 KB after 5 ms, where the best `br` can do is 83 KB after 64.
+ */
+export function squeezedNow(req, text) {
+  const bytes = Buffer.from(text), accepts = String(req.headers['accept-encoding'] ?? '');
+  if (bytes.length <= 512) return { bytes };
+  if (/\bbr\b/.test(accepts)) return { bytes, br: brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }) };
+  return /\bgzip\b/.test(accepts) ? { bytes, gzip: gzipSync(bytes) } : { bytes };
+}
+
 /** Sends `entry` (from squeezed) compressed the best way the browser takes, or as it is. */
 export function sendSqueezed(req, res, status, entry, headers) {
   const accepts = String(req.headers['accept-encoding'] ?? '');
   const coding = entry.br && /\bbr\b/.test(accepts) ? 'br' : entry.gzip && /\bgzip\b/.test(accepts) ? 'gzip' : null;
   const body = coding ? entry[coding] : entry.bytes;
-  res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...(entry.br ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
+  res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...(entry.br || entry.gzip ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 

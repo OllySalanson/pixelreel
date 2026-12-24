@@ -24,7 +24,7 @@ import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
-import { daySays, factsOf, monthOn, OWN_FACTS, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { daySays, monthOn, OWN_FACTS, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -547,7 +547,7 @@ describe('the till, as a visitor pays at it', () => {
     it(`names one day for the next payment, and one to change their mind by, on every page and in every email: ${zone}, ${at}`, async () => {
       now = Date.parse(at);
       const jo = await person('GB', undefined, zone), quiet = (words) => words.replaceAll('\u00a0', ' '), last = () => quiet(mails.at(-1).text);
-      assert.ok(factsOf({ reels: 3, price: '£1' }, null, { now, zone }).includes(`£1 today. Then £1 a month, from ${next}.`), 'before they pay');
+      assert.deepEqual(payingSays({ name: 'Small', reels: 3, price: '£1' }, null, { now, zone }).days.map((day) => day.on), ['Today', next], 'before they pay');
       const sub = await stripe.pay(sessionOf((await jo.small()).go));
       now += 90_000;   // Stripe's message, the email and the page each come a little after
       await settled();
@@ -776,12 +776,18 @@ describe('what an account paid for', () => {
 });
 
 describe('the till\'s words', () => {
-  const plan = { reels: 3, price: '£1' }, at = Date.parse('2027-01-31T12:00:00Z'), when = { now: at, zone: 'UTC' };
+  const plan = { name: 'Small', reels: 3, price: '£1' }, at = Date.parse('2027-01-31T12:00:00Z'), when = { now: at, zone: 'UTC' };
 
   it('say all of it before Pay is pressed: what, how much, when again, and how to stop', () => {
-    assert.deepEqual(factsOf(plan, null, when).slice(0, 2), ['3 new reels every month.', '£1 today. Then £1 a month, from 28 February.']);
-    assert.match(factsOf(plan, { price: '£1' }, when)[1], /less what is left/);
-    assert.equal(factsOf(plan, null, when).length, 5);
+    const { title, days, lines } = payingSays(plan, null, when);
+    assert.equal(title, '3 new reels a month');
+    assert.deepEqual(days, [{ on: 'Today', price: '£1', gets: '3 new reels' }, { on: '28 February', price: '£1', gets: '3 more' }], 'a leaf off the calendar for each of the first two');
+    assert.match(lines.join(' '), /^Then £1 each month for Small, until you stop\. One press stops it, .* first 14 days .* next page, with Stripe\. We never see your whole card number\.$/);
+    // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
+    const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, when);
+    assert.deepEqual(moving.days, [{ on: 'Today', price: '£2', gets: 'less what is left of this month\'s £1' }, { on: '28 February', price: '£2', gets: '20 more' }]);
+    assert.doesNotMatch(moving.lines.join(' '), /next page|card/, 'paid there and then: its tick says from which card');
+    assert.deepEqual(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.40' }).days[0], { on: 'Today', price: '£1.40', gets: '£2, less what is left of this month\'s £1' }, 'the sum itself, once it is known');
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
     for (const [from, to] of [['2027-01-31T01:30:05.250Z', '2027-02-28T01:30:05.250Z'], ['2028-01-31T23:59:59.000Z', '2028-02-29T23:59:59.000Z'], ['2026-12-31T00:00:00.000Z', '2027-01-31T00:00:00.000Z']]) assert.equal(new Date(monthOn(Date.parse(from))).toISOString(), to, 'the very moment Stripe takes it');
     assert.equal(daySays(at, 'Nowhere/At_All'), daySays(at), 'a zone this browser has no name for is the visitor\'s own');

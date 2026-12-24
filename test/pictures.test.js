@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { DRAWN } from '../src/drawn.js';
 import { createKit } from '../src/kit.js';
 import { WEARS } from '../src/library.js';
 import { PLACES } from '../src/stage.js';
@@ -26,7 +27,8 @@ const examples = {
   waves: { type: 'waves', heading: 'TWO NOTES', waves: [14, 16] },
   squeeze: { type: 'squeeze', label: 'Two lanes into one', hot: true },
   tosses: { type: 'tosses', tosses: ['uduuduudud'], from: 1, heading: 'HEADS AND TAILS' },
-  sprite: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] }
+  sprite: { type: 'sprite', label: 'MY CAT', colours: { h: '#6b3e2e' }, rows: ['.h....h.', 'hhh..hhh', 'hkhhhhkh', 'hhhyyhhh', '.hhhhhh.'] },
+  drawn: { type: 'drawn', title: 'Why does popcorn pop?', colours: ['#13203a', '#ffcc4d'], moments: [`A${DRAWN.cols * DRAWN.rows}`, '~400B20', ''], labels: [{ text: 'Steam', x: 50, y: 30, from: 0.4 }] }
 };
 
 describe('ready-made pictures', () => {
@@ -62,7 +64,7 @@ describe('ready-made pictures', () => {
 
   it('says exactly what is wrong with a picture', () => {
     assert.deepEqual(pictureProblems(null), ["picture must be an object such as { type: 'title', text: 'Hello' }"]);
-    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, tosses, sprite, stage$/);
+    assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, tosses, sprite, stage, drawn$/);
     assert.deepEqual(pictureProblems({ type: 'list', itmes: ['a'] }), [
       'picture: a list picture takes items, heading, numbered, every, start, not itmes',
       'picture.items is needed for a list picture'
