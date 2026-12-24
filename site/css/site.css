@@ -2540,6 +2540,12 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .poster { --foot: 0.8rem; --side: 0.7rem; }
   /* and the narrators two across, each with its two buttons one under the other */
   .voices-list { --gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13ch), 1fr)); }
+  /* one across on the narrowest phones in the biggest letters or the widest, so that "Benjamin" is whole, and still bigger than the words under it */
+  @media (max-width: 375px) {
+    html:is([data-size="3"], [data-font="opendyslexic"]:not([data-size="1"])) .voices-list { grid-template-columns: minmax(0, 1fr); }
+    html:is([data-size="3"], [data-font="opendyslexic"]:not([data-size="1"])) .voice .voice-name { font-size: min(1.5rem, 7vw); }
+    html[data-space="3"]:is([data-size="3"], [data-font="opendyslexic"]) .voice .voice-name { letter-spacing: 0.02em; }
+  }
   /* a card's buttons sit at its foot, so they line up along a row whatever the words above them take */
   .voice { display: grid; grid-template-rows: auto 1fr auto auto; gap: 0; padding: 0.9rem 0.8rem 1rem; }
   /* and a button's words that take two lines (Hear Charles, in bigger letters) make its neighbour's as tall, so the rows still line up */
