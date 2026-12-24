@@ -250,7 +250,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), amount: pay.amount, currency: pay.currency, ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, ...(this.#asks(pay) ? { asks: true } : {}), until: pay.until, ...(paid && pay.state === 'late' ? { holds: this.accounts.holds(account) } : {}), ...(pay.zone ? { zone: pay.zone } : {}), reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), amount: pay.amount, currency: pay.currency, ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, ...(this.#asks(pay) ? { asks: true } : {}), until: pay.until, ...(paid && pay.state === 'late' ? { holds: this.accounts.holds(account) } : {}), ...(pay.zone ? { zone: pay.zone } : {}), reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : pay?.customer ? { receipts: true } : {})   // what they paid before is on Stripe's page still
     };
   }
 

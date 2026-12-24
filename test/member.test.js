@@ -177,6 +177,19 @@ describe('an account\'s own page', () => {
     });
   });
 
+  it('keeps the way to the receipts of whoever paid, once their plan has ended, and has none for whoever never did', async () => {
+    for (const receipts of [true, false]) await onPage(page('you'), { address: '/you', answer: (path) => Response.json(path.endsWith('/card') ? { go: 'https://stripe.example/receipts' } : { signedIn: true, plans: [small, big], seller: SELLER, ...(receipts ? { receipts } : {}) }) }, async ({ $, asked, went }) => {
+      await startPlan().show();
+      await settle();
+      const line = $('till-card-line');
+      assert.deepEqual([line.hidden, $('till-card').hidden, line.classList.contains('you-pays')], [!receipts, !receipts, !receipts], 'site.css hides a line of .you-pays from whoever pays for nothing');
+      assert.deepEqual([$('you-plan').hidden, $('till-stop').hidden, $('you-stands').hidden], [true, true, true], 'and nothing else says that they pay');
+      if (!receipts) return;
+      await $('till-card').press();
+      assert.deepEqual([asked.at(-1)[0], went], ['/account/plan/card', ['https://stripe.example/receipts']]);
+    });
+  });
+
   it('has the way to the name they gave their reels once the plan for it has ended, to see it and take it off', async () => {
     let kept = { name: 'Mill Lane Bikes', web: null, logo: null, light: false, ours: false, over: true };
     await onPage(page('you'), { address: '/you', answer: (path, body) => {
