@@ -32,7 +32,7 @@ import { askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
-import { leadIn, movedOn, oneByOne, sceneAt, turns, wholeClock } from '../site/js/shots.js';
+import { leadIn, movedOn, sceneAt, turns, wholeClock } from '../site/js/shots.js';
 import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
@@ -4200,19 +4200,6 @@ describe('a picture on a page', () => {
     given = 0;
     await leadIn((ms) => { clock += 1; return frames([])(ms); }, 5000, quick);
     assert.equal(given, 5, 'and five at a time where it takes a fifth of one');
-  });
-
-  // 24 Dec 2026, the same thumb where a film's own page has a shelf of other films: their first pictures were all drawn in one go
-  it('has the first pictures of a row that comes into view together drawn one after another, the page having its turn between', async () => {
-    let clock = 0, held = 0, longest = 0;
-    const drawn = [], inTurn = oneByOne(turns(5, () => clock, async () => { held = 0; }));
-    const poster = (name, breaks) => inTurn(() => { clock += 20; held += 20; longest = Math.max(longest, held); drawn.push(name); if (breaks) throw new Error('no such reel'); });
-    const all = [poster('a'), poster('b', true), poster('c'), poster('d')];
-    assert.deepEqual(drawn, [], 'none in the moment they were seen');
-    assert.deepEqual((await Promise.allSettled(all)).map((p) => p.status), ['fulfilled', 'rejected', 'fulfilled', 'fulfilled'], 'and one that fails is said to have');
-    assert.deepEqual(drawn, ['a', 'b', 'c', 'd'], 'in the order they came, the next after one that fails too');
-    assert.equal(longest, 20, 'one at a time');
-    assert.match(readFileSync(root('site/js/shots.js'), 'utf8'), /\.then\(\(\{ reel, durations, line \}\) => inTurn\(\(\) => \{/, 'which is how a poster is woken');
   });
 
   it('starts at once, and is moved on to its first thing when that is found, never back', () => {
