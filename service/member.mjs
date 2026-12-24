@@ -150,14 +150,14 @@ export function plansHtml({ free, till }, { escape }) {
         <li data-plan="${escape(id)}"><button class="btn btn-gold plan" type="button" data-choose>${line({ reels, period: 'month', more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', price: `<span data-price>${escape(price)}</span><small>a month</small>` })}</button></li>`;
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <div class="account-buttons">
-        <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
-        <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
-      </div>
       <ul class="plans" id="plans-list" role="list">
         <li class="for-out"><a class="btn btn-paper plan" href="/#make">${line({ reels: free.most, period: free.period, price: 'Free' })}</a></li>
         <li class="plan plan-now for-in" id="plans-now">${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(key).join('')}
-      </ul>${wallHtml(till.plans)}
+      </ul>
+      <div class="account-buttons">
+        <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
+        <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
+      </div>${wallHtml(till.plans)}
       <p class="plans-facts">Stop any time, in one press. Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
     </div>
     <div class="till-pay" id="till-pay" hidden>
