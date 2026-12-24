@@ -301,6 +301,14 @@ describe('the page of plans', () => {
       await settle();
       assert.deepEqual([offered(document), document.documentElement.dataset.priced], [[['small', '€3']], undefined], 'and then it is');
     });
+    for (const [priced, said] of [['wait', 'Pixel Reel could not be reached. Check your internet, then try again.'], [undefined, '']]) {
+      await onPage(html, { address: '/plans', answer: () => { throw new TypeError('Failed to fetch'); } }, async ({ $, document }) => {
+        if (priced) document.documentElement.dataset.priced = priced;
+        startPlans(doorWith({ signedIn: false }));
+        await settle();
+        assert.equal($('plans-says').textContent, said, 'or why it cannot, only where no price is there to read');
+      });
+    }
   });
 
   it('says all of what is about to be paid before Pay, which goes to Stripe\'s own page', async () => {

@@ -404,7 +404,11 @@ export function startPlans(door) {
   };
   const load = () => { const turn = ++asked; return tillNow().then((now) => { if (now && turn === asked) paint(now); return now; }); };   // two asked for at once: the last is what is shown
   let asking = true;
-  const loaded = load().then((now) => { asking = false; if (now) on(); });
+  const loaded = load().then((now) => {
+    asking = false;
+    if (now) on();
+    else if (document.documentElement.dataset.priced) says.textContent = unreached(navigator.onLine);   // no price is shown, so why is (boot.js)
+  });
 
   for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
     from = e.currentTarget;
