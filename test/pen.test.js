@@ -45,7 +45,7 @@ describe('the black pen', () => {
     const code = read('site/js/pen.js');
     assert.match(code, /on\.drawImage\(photo, 0, 0\);\s*on\.fillStyle = BLACK;/);
     assert.match(code, /if \(!own\.length\) return file;/);
-    assert.match(code, /if \(!finished \|\| !rubs\.length\) return null;/, 'closed another way than Done, nothing changes');
+    assert.match(code, /await new Promise\(\(settle\) => \{ dialog\.addEventListener\('close', settle, \{ once: true \}\); \}\);/, 'however it is closed, what was rubbed out stays so: thrown away unsaid, the name would go after all');
     assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js)/, 'it sends nothing, and knows nothing of the box');
   });
 });

@@ -31,24 +31,16 @@ export const partsOf = (sizes) => sizes.flatMap(({ width, height }, page) => {
 /** What the pen says of the part it is on: nothing where there is only one. */
 export const partSays = (n, all) => (all < 2 ? '' : `${n + 1} of ${all}`);
 
-const NS = 'http://www.w3.org/2000/svg';
-/** The key that opens it, `press`ed, beside a photo: a line of somebody's letter with black over it, and what it does. */
+const el = (tag, className, words) => { const made = document.createElement(tag); if (className) made.className = className; if (words) made.textContent = words; return made; };
+
+/** The key that opens it, `press`ed, beside a photo: a line of a letter with black over it (drawn in site.css), and what it does. */
 export function penKey(press) {
-  const key = el('button', 'btn btn-paper btn-small mynotes-pen'), ico = document.createElementNS(NS, 'svg');
-  key.type = 'button'; key.setAttribute('aria-haspopup', 'dialog');
-  for (const [name, value] of Object.entries({ class: 'ico', viewBox: '0 0 11 9', 'shape-rendering': 'crispEdges', 'aria-hidden': 'true', focusable: 'false' })) ico.setAttribute(name, value);
-  for (const [d, faint] of [['M0 0h9v1h-9zM9 3h2v1h-2zM0 8h11v1h-11z', true], ['M0 2h8v5h-8z']]) {
-    const path = document.createElementNS(NS, 'path');
-    path.setAttribute('d', d); path.setAttribute('fill', 'currentColor');
-    if (faint) path.setAttribute('opacity', '0.5');
-    ico.append(path);
-  }
-  key.append(ico, 'Black out your name and address');
+  const key = el('button', 'btn btn-paper btn-small mynotes-pen'), mark = el('span', 'pen-mark');
+  key.type = 'button'; key.setAttribute('aria-haspopup', 'dialog'); mark.setAttribute('aria-hidden', 'true');
+  key.append(mark, 'Black out your name and address');
   key.addEventListener('click', press);
   return key;
 }
-
-const el = (tag, className, words) => { const made = document.createElement(tag); if (className) made.className = className; if (words) made.textContent = words; return made; };
 
 function panel() {
   const dialog = el('dialog', 'pen'), title = el('h2', null, 'Black out your name'), says = el('p', 'pen-says', 'Rub over your name, address and account number. Look after "Dear" too.');
@@ -68,9 +60,9 @@ function panel() {
 }
 
 /**
- * Opens photos `files` for blacking out, and gives them back in the same order once Done is pressed, those with nothing rubbed out as they
- * were; or null where nothing was, or it was closed another way (Escape, a phone's back). What is black is black in the new picture's own
- * pixels, at the size it is sent, with nothing of what was there under it.
+ * Opens photos `files` for blacking out, and gives them back in the same order once it is closed, those with nothing rubbed out as they were;
+ * or null where nothing was. What was rubbed out stays so however it is closed, by Done, Escape or a phone's own Back: thrown away unsaid, a name
+ * would go after all. What is black is black in the new picture's own pixels, at the size it is sent, with nothing of what was there under it.
  */
 export async function blackOut(files) {
   const photos = [];
@@ -80,12 +72,17 @@ export async function blackOut(files) {
   const square = (page) => photos[page].width / ACROSS;
   let n = 0, rub = null, last = null, pen = null, down = false;
 
+  /** Blacks out `squares` on the part that is showing. */
+  function black(squares) {
+    const { page, top } = parts[n], scale = canvas.width / photos[page].width, size = square(page) * scale;
+    g.fillStyle = BLACK;
+    for (const [x, y] of squares) g.fillRect(Math.floor(x * size), Math.floor(y * size - top * scale), Math.ceil(size) + 1, Math.ceil(size) + 1);
+  }
   function draw() {
     const { page, top, height } = parts[n], photo = photos[page], scale = canvas.width / photo.width, size = square(page) * scale;
     g.imageSmoothingQuality = 'high';
     g.drawImage(photo, 0, top, photo.width, height, 0, 0, canvas.width, canvas.height);
-    g.fillStyle = BLACK;
-    for (const one of rubs) if (one.page === page) for (const [x, y] of one.squares.values()) g.fillRect(Math.floor(x * size), Math.floor(y * size - top * scale), Math.ceil(size) + 1, Math.ceil(size) + 1);
+    for (const one of rubs) if (one.page === page) black(one.squares.values());
     if (pen && canvas.matches(':focus-visible')) { g.strokeStyle = down ? '#ff5a4a' : '#1f6feb'; g.lineWidth = Math.max(2, size / 3); g.strokeRect((pen[0] - TIP.w / 2) * size, (pen[1] - TIP.h / 2) * size - top * scale, TIP.w * size, TIP.h * size); }
     undo.disabled = !rubs.length;
   }
@@ -99,7 +96,14 @@ export async function blackOut(files) {
   }
   /** Where a finger or a pointer is, in the photo's squares. */
   const where = (e) => { const box = canvas.getBoundingClientRect(), { page, top, height } = parts[n], s = square(page); return [((e.clientX - box.left) / box.width) * photos[page].width / s, (top + ((e.clientY - box.top) / box.height) * height) / s]; };
-  const goTo = (to) => { if (!rub) { rub = { page: parts[n].page, squares: new Map() }; rubs.push(rub); } for (const one of rubbed(last ?? to, to)) rub.squares.set(one.join(), one); last = to; draw(); };
+  /** The pen, down, goes on to `to`. Only what it covers is drawn, so that a slow phone keeps up with a finger. */
+  function goTo(to) {
+    const squares = rubbed(last ?? to, to);
+    if (!rub) { rub = { page: parts[n].page, squares: new Map() }; rubs.push(rub); undo.disabled = false; }
+    for (const one of squares) rub.squares.set(one.join(), one);
+    last = to;
+    black(squares);
+  }
   const lift = () => { rub = last = null; };
 
   canvas.addEventListener('pointerdown', (e) => { if (e.button) return; e.preventDefault(); canvas.setPointerCapture(e.pointerId); lift(); goTo(where(e)); });
@@ -110,23 +114,30 @@ export async function blackOut(files) {
     if (step) {
       const { page, top, height } = parts[n], s = square(page), by = e.shiftKey ? 4 : 1;
       pen = [Math.max(0, Math.min(ACROSS, pen[0] + step[0] * by)), Math.max(top / s, Math.min((top + height) / s, pen[1] + step[1] * by))];
-      if (down) goTo(pen); else draw();
-    } else if (e.key === ' ' || e.key === 'Enter') { down = !down; if (down) goTo(pen); else { lift(); draw(); } } else return;
+      if (down) goTo(pen);
+    } else if (e.key === ' ' || e.key === 'Enter') { down = !down; if (down) goTo(pen); else lift(); } else return;
+    draw();
     e.preventDefault();
   });
   for (const name of ['focus', 'blur']) canvas.addEventListener(name, draw);
-  undo.addEventListener('click', () => { rubs.pop(); lift(); draw(); if (undo.disabled) done.focus(); });
+  undo.addEventListener('click', () => {
+    const { page, squares } = rubs.pop(), [, y] = squares.values().next().value, at = y * square(page), here = (part) => part.page === page && at >= part.top - square(page) * TIP.h && at < part.top + part.height;
+    lift();
+    if (here(parts[n])) draw(); else { n = Math.max(0, parts.findIndex(here)); show(); }   // it is seen to go, whichever page it was on
+    if (undo.disabled) done.focus();
+  });
   before.addEventListener('click', () => { n -= 1; show(); });
   after.addEventListener('click', () => { n += 1; show(); });
 
   document.body.append(dialog);
   dialog.showModal();
   show();
-  done.focus({ focusVisible: false });
-  const finished = await new Promise((settle) => { done.addEventListener('click', () => { settle(true); dialog.close(); }); dialog.addEventListener('close', () => settle(false)); });
+  canvas.focus();   // where the arrow keys move the pen
+  done.addEventListener('click', () => dialog.close());
+  await new Promise((settle) => { dialog.addEventListener('close', settle, { once: true }); });
   dialog.remove();
   try {
-    if (!finished || !rubs.length) return null;
+    if (!rubs.length) return null;
     return await Promise.all(files.map(async (file, page) => {
       const own = rubs.filter((one) => one.page === page), photo = photos[page], s = square(page);
       if (!own.length) return file;
