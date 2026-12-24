@@ -1,20 +1,21 @@
 // The emails an account is sent (service/letters.mjs): what each says, who is sent which and when, and the way to stop them.
 // Every price and name is made up.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
-import { createLetters, Post, stopsOf, stopsWho } from '../service/letters.mjs';
+import { createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { EMAIL_ART, EMAIL_SCENES } from '../scripts/email-art.mjs';
 import { startStop, STOP_SAYS } from '../site/js/stop.js';
 import { onPage } from './small-page.js';
 
@@ -42,10 +43,21 @@ describe('what each email says', () => {
       assert.equal(html.match(/border-bottom-width:8px/g).length, 1, `${name} has one button`);
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
-      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`], 'one picture, the same in everybody\'s');
+      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
       assert.doesNotMatch(html, /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
+  });
+
+  it('has a picture of its own at its top, drawn and there to fetch, with words for whoever does not see it', () => {
+    assert.deepEqual(Object.keys(EMAIL_PICTURES).sort(), Object.keys(EMAIL_SCENES).sort());
+    for (const [name, words] of Object.entries(EMAIL_PICTURES)) {
+      const png = readFileSync(new URL(`../site/art/email-${name}.png`, import.meta.url));
+      assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [EMAIL_ART.w * EMAIL_ART.scale, EMAIL_ART.h * EMAIL_ART.scale], name);
+      assert.ok(png.length < 10_000 && /^[A-Z][^"<]+\.$/.test(words), name);
+    }
+    assert.match(all.paid.html, /email-paid\.png" width="512" alt="A gold ticket on a red carpet\."/);
+    assert.doesNotMatch(letters.owner({ title: 'Two new accounts', lines: ['Look.'] }).html, /email-/, 'none on what the owner asked to be told');
   });
 
   it('says what the account has, as the service is set', () => {
