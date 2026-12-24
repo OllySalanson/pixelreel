@@ -1134,7 +1134,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
           const said = await recording.stop();
           if (listening === held) show(said);
         } catch {
-          if (listening === held) says.textContent = NOT_HEARD;
+          // pressed Make it, the rest of what they asked never heard: half a question makes the wrong reel, so it waits for the rest
+          if (listening === held) { makeAfter = false; tell(box.value.trim() ? LOST_SAYS : NOT_HEARD); }
         }
         if (listening === held) stopped();
       },
