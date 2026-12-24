@@ -2,13 +2,13 @@
 export const question = 'How does insurance make any money?', title = 'INSURANCE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Insurance mostly makes money by collecting more in premiums than it pays out in claims. After its running costs, what is left is profit.',
+  'An insurer charges everybody a little, pays the few who claim, and invests the rest while it waits. What is left after its costs is profit.',
   'One house fire could ruin one family, so thousands pay a small premium. Together that makes a big shared pot.',
-  'In any year, most people with home or car insurance make no claim at all. So in most years, more goes into the pot than comes out.',
-  'When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.',
+  'In any year, most people with home or car insurance make no claim at all. So a small payment from everybody covers the few big bills.',
+  'When somebody crashes a car or floods a kitchen, the bill is paid from that shared pot. They pay the first part themselves, called the excess.',
   'Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.',
   'But one bad year, with storms or many big claims, can wipe that profit away. Then insurers lose money.',
-  'So your premium is not money saved up for you. It buys a promise: if something it covers goes wrong, everyone\'s pot will help you.'
+  'So your premium is not money saved up for you. It buys a promise, but only for what your policy covers, so read what it leaves out.'
 ];
 export const seconds = [9.1, 6.5, 8.7, 7.6, 8.5, 6.3, 8.7];
 
