@@ -1,4 +1,4 @@
-// Whatever Claude in a chat asks Pixel Reel for is done, or said not to have been: no setting is dropped, and no limit met, without a word.
+// Whatever Claude in a chat, or a page of the site, asks Pixel Reel for is done, or said not to have been: no setting is dropped, and no limit met, without a word.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -170,5 +170,18 @@ describe('what Claude in a chat asks for is done, or said not to have been', () 
     const about = `${'what this letter wants of me, '.repeat(60)}and by when`, link = `https://example.com/story?${'from=newsletter&'.repeat(60)}end`;
     assert.equal(promptMessages('reel_about', { about }).messages[0].content.text, `Make me a pixel reel about this: ${about}`);
     assert.ok(promptMessages('reel_of_a_document', { link }).messages[0].content.text.startsWith(`Make me a pixel reel of the web page at ${link}. `));
+  });
+});
+
+describe('a question tapped beside a reel, with its own reel kept ready', () => {
+  it('is read by whoever was chosen on this device, as the voice panel says every reel they make is', async () => {
+    const { readyRequest } = await import('../site/js/notes.js'), { keepNarrator } = await import('../site/js/voice.js');
+    const kept = new Map(), storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+    assert.deepEqual(readyRequest('Why is the sky blue?', storage), { notes: ['Why is the sky blue?'] }, 'nobody chosen: whoever reads near their home');
+    keepNarrator(storage, 'hugh');
+    assert.deepEqual(readyRequest('Why is the sky blue?', storage), { notes: ['Why is the sky blue?'], narrator: 'hugh' });
+    assert.deepEqual(readyRequest('Why is the sky blue?', null), { notes: ['Why is the sky blue?'] }, 'a browser that keeps nothing');
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /async function givenReady\(question\) \{[^}]*?asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\);/);
   });
 });
