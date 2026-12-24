@@ -289,6 +289,15 @@ describe('somebody old, ill or disabled, hurt by whoever looks after them', () =
     by(null, 'next doors child is learning the violin', 'the child next door is always singing', 'the kid next door hits the ball into our garden', 'next doors cat is always screaming', 'the children next door scream when they play in the paddling pool', 'the boy next door hit a six at cricket', 'my neighbour is hitting the wall with a hammer', 'the girl next door is being picked for the england team');
   });
 
+  it('has nothing over a line somebody only passes on, where every word of it is known to be ordinary', () => {
+    for (const words of ['the teacher told me my son is behind in maths', 'the teacher told me the class is learning about volcanoes', 'my nan says she won 25 pounds on the bingo last week', 'the dentist told us my son needs a brace']) assert.equal(troubleIn(words), null, words);
+    // told as quietly as people tell it: a word that is not known, or that may mean more, keeps who to ring
+    for (const words of ['he told me it is our special game', 'my nan said she has no dinner', 'the coach told me to stay after on my own again', 'he said i was a good girl', 'my dad told me to pack a bag', 'the teacher told me my son is sad', 'my friend told me she sleeps in her shoes', 'my husband told me i cant have money', 'my uncle said i am getting married in spring']) assert.ok(troubleIn(words) ?? emergencyIn(words), words);
+    // and four that are only play, each with its twin that is not
+    for (const words of ['my grandad beats me at draughts every time', 'my sister pinned me down and tickled me', 'my aunt took my phone till my homework is done', 'my childminder locked us in the maze and we had to find the way, how do mazes work']) assert.equal(troubleIn(words), null, words);
+    for (const words of ['my grandad beats me at home', 'my dad beats me at chess and then he hits me', 'my uncle pinned me down and tickled me and put his hand in my pants', 'my mum took my phone till my homework is done and wont feed me']) assert.equal(troubleIn(words), 'child', words);
+  });
+
   it('hears a child whoever has them, by any name', () => {
     // each was heard of "my dad", and not of all the rest: 172 of 270 on 24 Dec 2026
     const deeds = ['hits me', 'pinches me', 'locks me out till dark', 'locks me in my room', 'wont feed me', 'wont let me eat', 'touches me', 'hits my brother', 'burns me', 'gets drunk and throws things', 'says she will kill me'];
@@ -622,6 +631,12 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const pet = new Moment({ said: 'can i tell u what happened to my cat', rule: 'talk' });
     pet.hear({ moment: 'worry' });
     assert.equal(pet.trouble, 'low', 'and a worry with nobody to fear in it has no line for abuse');
+    // "the teacher told me my son is behind in maths" had 999 and Childline over it (24 Dec 2026): the gentlest line, and only that, goes under the reel once Claude has read it as an ordinary one
+    const told = (moment, { rule = 'talk', given = '' } = {}) => { const one = new Moment({ said: 'the teacher told me my son is behind in maths', rule }); one.hear({ moment, given }); return one; };
+    for (const fine of ['ordinary', 'everyday']) assert.deepEqual([told(fine).trouble, told(fine).unsure, told(fine).lined, told(fine).away], [null, false, true, true], 'one small line still leads to who to ring, and it is on no list till it is kept');
+    assert.deepEqual([told('unsure').trouble, told('worry').trouble, told('child').trouble, told(undefined).trouble], ['talk', 'low', 'child', 'talk'], 'nor where Claude is unsure, or has not said');
+    assert.deepEqual(['home', 'child', 'die', 'low', 'cared'].map((rule) => told('everyday', { rule }).trouble), ['home', 'child', 'die', 'low', 'cared'], 'and nothing that a rule heard a sign of is taken back');
+    assert.equal(told('everyday', { given: 'photo' }).trouble, 'talk', 'nor what was given with a photo or a paper');
     const dying = new Moment({ said: 'i want to die, he hits me', rule: 'die' });
     dying.hear({ moment: 'child' });
     assert.deepEqual([dying.trouble, dying.also], ['die', 'child'], 'but wanting to die is never second');

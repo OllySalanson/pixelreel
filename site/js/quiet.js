@@ -20,7 +20,7 @@ export const MAYBE_MS = 2500;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false });
+    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, eased: false });
   }
 
   /** Takes what the service says of it. True where that changed anything. */
@@ -42,6 +42,9 @@ export class Moment {
       const [first, then] = ours ? [this.rule, play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
+    // "the teacher told me my son is behind in maths": the gentlest line is for anybody telling and not asking, and no rule heard a sign of anything. Once Claude has read a typed
+    // line and says it is an ordinary one, who to ring goes under the reel, one press away, as under any other question that may mean whoever asked (24 Dec 2026)
+    else if (this.rule === 'talk' && this.trouble === 'talk' && FINE.includes(this.heard) && this.given === '') Object.assign(this, { trouble: null, eased: true });
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
     else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
     return this.mark() !== was;
@@ -66,7 +69,7 @@ export class Moment {
    * Whether its reel goes on no list (goesAway): the rules, or Claude, have said that it is somebody's own trouble, or may be. Not while nobody has said
    * yet, though the calm line stands over it by then (unsure); nor, till the service has said what it was made from, for what a letter may be about.
    */
-  get away() { return this.urgent || [this.promised ? null : this.trouble, this.heard].some((kind) => goesAway(kind, this.given !== '')); }
+  get away() { return this.urgent || this.eased || [this.promised ? null : this.trouble, this.heard].some((kind) => goesAway(kind, this.given !== '')); }
   /**
    * Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the
    * words are; and where it has not answered, by the words: not "can you read this for me", typed beside a photo, nor what a letter pasted in says of `you`.
