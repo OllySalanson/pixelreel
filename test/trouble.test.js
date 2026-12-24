@@ -6,6 +6,7 @@ import { MAYBE_MS, Moment } from '../site/js/quiet.js';
 import { emergencyIn, goesAway, KINDS, ownWords, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
+import { filmTrouble } from '../service/moment.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 const { own, ordinary } = JSON.parse(readFileSync(new URL('./fixtures/trouble.json', import.meta.url), 'utf8'));
@@ -418,5 +419,47 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.match(watch, /if \(moment\.cares \|\| moment\.rung\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
     assert.doesNotMatch(quieten, /maker/, 'whoever is looking');
+  });
+});
+
+describe('a promise that nobody will be left out', () => {
+  const PROMISES = [
+      'No child will be left out because a contribution has not been made.', 'No child is left out.', 'Children will not be left out if a contribution is not made.', "Your child won't be left out if you can't pay.",
+      'We do not want any child to feel left out.', 'No student should be left out because of cost.', 'Pupils will never be left out for this reason.', 'No child will ever be left out.',
+      'Cost £14.50, voluntary. No child left out; free meals pay nothing.', 'It costs fourteen pounds fifty, but payment is voluntary. No child is left out if you cannot pay, though too few paying may cancel it.',
+      'They leave school at nine. No pupil will be left out if their parents cannot pay. They can touch the animals.', 'No pupil will be left out.', 'No pupil will be left out if their parents cannot pay.',
+      'Your child will not be left out.', "Your son won't be left out.", 'No child will be left out, but without enough contributions the trip may be cancelled.',
+      'No child will be left out, but we may have to cancel if too few families pay.', 'No child will be left out but they will need a packed lunch.', 'We never want any child to feel left out.',
+      'Children whose parents do not pay will not be left out.', 'Pupils who cannot pay will not be left out.', 'We will make sure that no one is left out.', 'Nobody will be left out.', 'No-one will be left out of the party.',
+      'so that no child feels left out', 'No student will feel left out because of the cost.', 'Children will never be made to feel left out.', 'no family will be left out',
+      'It is voluntary, so your daughter will not be left out.', 'We do not want your child to feel left out.', 'No children are left out of the play.', 'No child is ever left out.', 'No kids will be left out!',
+      'How do I make sure no one is left out of my party?', 'The trip costs nine pounds. No child will be left out, but I hope that you can help.', 'Every child gets a part, and no child is left out.',
+      'Your children will not be left out if you cannot give anything.', 'No pupil need be left out: please ring the office.', 'We ask for five pounds. If you cannot pay, your child will not be left out. Bring a coat.'
+  ], CRIES = [
+      'I am always left out at school.', 'My son is being left out by his friends.', 'Nobody likes me at school and I am left out.', 'she is always left out and cries at night',
+      'I will not be left out again they said and then they pushed me', 'The school said no child will be left out but I am left out every day', 'my child is left out', 'You are left out by everyone at school.',
+      'nobody plays with me I am left out', 'he is not left out, he is hit', 'my son is not left out, he is hit', 'my child is not left out. he is hit', 'my daughter isnt left out she is pushed over',
+      'nobody is left out except me', 'no one is left out but me', 'No child is left out, only me', 'nobody will be left out they said and then they left me out', 'they say no child is left out but he is',
+      'the school says no child will be left out but my son always is', 'My child should not be left out like this', 'my son must not be left out again', 'no child should be left out like my daughter is',
+      'No one should be left out', 'they said nobody would be left out but', 'my child will not be left out again', 'they promised my child wont be left out but she still is', 'no child is left out. thats not true',
+      'no child will be left out they lied', 'my kids are not left out anymore they are bullied', 'no pupil will be left out but i am always on my own', 'no child is left out and i cry every night',
+      'My child is never left out he is scared to go in', "I'm not left out, they hit me", 'i dont want my child to feel left out', 'i dont want to be left out', 'if any child is left out tell us',
+      'Every child is asked and mine is left out', 'no one is left out when dad gets angry', 'No child will be left out. My son was.', 'no child is left out apart from mine',
+      'no pupil will be left out but the teacher left me out', 'I was left out and nobody was told', 'your child is left out', 'Your son is being left out at school.', 'my son was left out of the team and they laugh at him',
+      'he said no child is left out and then he locked us in', 'all the children are not left out just him'
+  ];
+
+  // a school's letter about a trip, asking for a voluntary sum, had "In danger now? Call 999" over it, in the box and on its film
+  it('is nobody\'s trouble, in the box or in a film', () => {
+    for (const words of [...PROMISES, 'The school says your son will not be left out. Send a coat and a packed lunch.', 'No child will be left out, but your money helps to pay for the coach.', 'They want every child to come, so no child is left out. If your child is hurt or ill on the day, the school will ring you.']) assert.deepEqual([troubleIn(words), filmTrouble(words)], [null, null], words);
+  });
+
+  it('is heard all the same from whoever it was not kept for, or who is telling of worse', () => {
+    for (const words of CRIES) assert.ok(troubleIn(words), words);
+    for (const words of [
+      'Your son is being left out at school.', 'The school says your daughter is left out at break. She sits by herself.', 'Your child is not left out. He is hit by the others.',
+      'Other children leave you out. They say no one is left out but you.', 'You are left out by everyone at school.', 'No child should be left out. The school has seen that your son is.',
+      'Your daughter was left out and pushed over.'
+    ]) assert.ok(filmTrouble(words), words);
   });
 });
