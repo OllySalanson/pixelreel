@@ -128,8 +128,13 @@ describe('fetching a page', () => {
     for (const type of ['application/pdf', 'image/png', 'application/json', 'application/octet-stream', '']) assert.equal(await why(get({ headers: { 'content-type': type } })), 'not a page of words', type);
     for (const status of [401, 403, 404, 429, 500, 503]) assert.equal(await why(get({ status })), `answered ${status}`);
     assert.equal(await why(fetchPage('https://nowhere.example/', { lookup: async () => { throw Object.assign(new Error('x'), { code: 'ENOTFOUND' }); } })), 'no such website');
-    const latin = await get({ headers: { 'content-type': 'text/html; charset=windows-1252' }, body: Readable.from([Buffer.from('caf\xe9', 'latin1')]) });
-    assert.equal(latin.words, 'café');
+    const latin = await get({ headers: { 'content-type': 'text/html; charset=windows-1252' }, body: Readable.from([Buffer.from('caf\xe9, \x805 \x96 that\x92s all', 'latin1')]) });
+    assert.equal(latin.words, 'café, €5 – that’s all');
+    // one that does not say what letters it is in is read in those it is in: "£" was lost from it (24 Dec 2026)
+    for (const [said, bytes, words = 'café £5'] of [['', Buffer.from('caf\xe9 \xa35', 'latin1')], ['', Buffer.from('café £5')], ['<meta charset="iso-8859-2">', Buffer.from('caf\xe9 \xa35', 'latin1'), 'café Ł5'], ['<meta charset="no-such">', Buffer.from('café £5')]]) {
+      const page = await get({ headers: { 'content-type': 'text/html' }, body: Readable.from([Buffer.from(said), bytes]) });
+      assert.equal(page.words, `${said}${words}`);
+    }
   });
 });
 
