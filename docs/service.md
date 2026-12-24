@@ -783,7 +783,7 @@ asked, such as `?shared`):
   what was asked back (`sentFirst` and `settleAsked` in `site/js/notes.js`), ready for Try
   something else. A link by itself, or in a few words (one line, 600 letters at most), is
   read (by Claude's page reader, or [by the service](#a-link-read-by-the-service) for another writer); a link inside some writing is not, and no page is read
-  when a file is clipped on. With a link in the box, a second one pasted into the line
+  when a file is clipped on, which the box says of a link beside one (`unopenedSays` in `site/js/notes.js`). With a link in the box, a second one pasted into the line
   goes in with the words, so "compare these two" reads both: see
   [Several links](#several-links).
 - **Try one**: under the empty box, four things to try, two by two (two on a phone). A
@@ -830,6 +830,8 @@ too, and leads to adding Pixel Reel to Claude, which is then the only way to mak
 Many apps copy a link with its headline over it ("Share", then "Copy"). The page takes
 that as the link (`linkWithTitle` in `site/js/given.js`), so that the page is read:
 sent as it came it would be a few lines of writing, and the reel would explain the headline.
+What was over it goes in the line (`besideLink` in `site/js/notes.js`), as no rule tells every
+question from a headline.
 
 The visitor is taken to the reel's own page straight away, and waits there with something to
 watch. The service asks Claude to write the scenes through the Claude API after it has

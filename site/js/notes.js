@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linksAmong, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { hears, wakes } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
@@ -409,6 +409,9 @@ export function linkCameIn(before, after, { held = false } = {}) {
   return held || String(before ?? '').trim() ? null : loneLink(after);
 }
 
+/** What came with the one link in `words` (loneLink): what is asked of its page, or its headline. "Is this a scam?" went without a word as it was pasted with the link under it (24 Dec 2026), and no rule tells every question from a headline. */
+export const besideLink = (words, link) => String(words ?? '').split(/\r?\n/).filter((line) => line.trim() && line.trim() !== link).join('\n');
+
 /** What a box holds, from what was kept of it (readNotes): a link first, shown as a link, and the words after it, in the line. */
 export function keptAs(kept, { first = false } = {}) {
   const link = kept.length && loneLink(kept[0]) === kept[0].trim() ? kept[0].trim() : null;
@@ -479,6 +482,9 @@ export const blurredSays = (photos, which) => {
   const pages = which.length > 1 ? `pages ${which.slice(0, -1).join(', ')} and ${which.at(-1)} are` : `page ${which[0]} is`;
   return `${photosSay(photos)} added, but ${photos > 1 ? pages : 'it is'} blurred. A date or an amount may be read wrongly. Add a clearer one if you can.`;
 };
+
+/** What the box says of a link in it beside a photo or a document (`kind`): no page is opened then, so that what a document says can never send the writer to one (linksIn, service/writer.mjs). Both stood there as taken, and nobody was told (24 Dec 2026). */
+export const unopenedSays = (kind) => `With a ${kind === 'picture' ? 'photo' : 'document'} here, the link is not opened. Make a reel of each.`;
 
 /** What the page says when a second document, or a photo after a document, takes the place of the first: a reel is made from one, or from a few photos. */
 /** Said while something shared from a phone is in the box over what was there, with the key that puts that back. */
@@ -1058,7 +1064,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // whether one of the things to try is on the screen: those waiting keep their places out of sight (site.css), and all go with the list
   // the words that came back without their file (dropped), as they were: Make it is not lit for them, and the first press says
   // so again, for nothing, as a letter's question with no letter spent one of the visitor's reels. The next press is theirs.
-  let bereft = null;
+  let bereft = null, addedNow = null;   // and what the line says of the photo or document just added, which gives way to what is said next
   const lacksFile = () => bereft !== null && !link && !clipped && box.value === bereft;
   const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && asks(one) === box.value.trim() && inSight(one)) ?? null : null);
@@ -1072,6 +1078,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
     if (refused) { if (saidIn(says) !== refused) sayIn(says, refused); } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
+    // nor is one opened beside a photo or a document, which is said as soon as both are there
+    const shut = clipped && (link || linksAmong(box.value).length) ? unopenedSays(fileKindOf(clipped.type)) : null;
+    if (shut && (!says.textContent || (addedNow && saidIn(says) === addedNow))) sayIn(says, shut);
+    else if (!shut && ['picture', 'pdf'].some((kind) => saidIn(says) === unopenedSays(kind))) says.textContent = '';
     // a link to a reel that is there already is said to be one, with the way to it, before a press; Make it opens it too
     const there = clipped || busy ? null : reelLinkIn(given().join('\n'), globalThis.location?.host);
     if (there && says.querySelector?.('a')?.getAttribute('href') !== there) says.replaceChildren(saidAs(MADE_SAYS), ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: there }));
@@ -1191,15 +1201,23 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     });
   }
 
-  /** Puts `words` in the box as given: a link alone (or with its headline) as a link, if none is there yet and the line is empty; anything else into the line, where the caret is. `how` it got there is counted. */
-  function put(words, { how = 'typed' } = {}) {
+  /**
+   * Puts `words` in the box as given: a link alone as a link, if none is there yet and the line is empty, with what came with it in the line; anything else into the line,
+   * where the caret is, or, `apart` (a file, something dropped), on a line of its own after what is there: a letter was run into the question, and two links into one that
+   * is nowhere (24 Dec 2026). `how` it got there is counted.
+   */
+  function put(words, { how = 'typed', apart = false } = {}) {
     const lone = loneLink(words);
     if (lone && !link && !box.value.trim()) {
       link = lone;
+      box.value = besideLink(words, lone).slice(0, most);
+      box.setSelectionRange?.(box.value.length, box.value.length);
       stepOnce('note_added', { how: 'link' });
+      grow();
       draw();
+      if (box.value) grown();
     } else {
-      const wrote = writtenIn(box.value, String(words ?? ''), { start: box.selectionStart ?? box.value.length, end: box.selectionEnd ?? box.value.length, most });
+      const wrote = apart && box.value.trim() ? writtenIn(`${box.value.trimEnd()}\n`, String(words ?? ''), { most }) : writtenIn(box.value, String(words ?? ''), { start: box.selectionStart ?? box.value.length, end: box.selectionEnd ?? box.value.length, most });
       box.value = wrote.value;
       box.setSelectionRange?.(wrote.caret, wrote.caret);
       if (wrote.cut) says.textContent = cutShort(first);
@@ -1316,8 +1334,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   box.addEventListener('input', () => {   // first, so the line is measured, counted and kept as it is left
     const lone = linkCameIn(wasIn, box.value, { held: Boolean(link) });
     if (lone) {   // shown as the one line, as pasted, not the raw address over eight
+      const all = box.value;
       box.value = '';
-      put(lone);
+      put(all);
     }
     wasIn = box.value;
   });
@@ -1802,8 +1821,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
       const second = Boolean(clipped) && photos < 2;
       // what must be said of it, if anything must (`told`): said here, or by Reelie, where he has it (feed.js)
+      const shut = link || linksAmong(box.value).length ? unopenedSays(fileKindOf(held.type)) : '';
       const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
-      clipped = { file: held.file, type: held.type, name: file.name ?? '', told, ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
+      clipped = { file: held.file, type: held.type, name: file.name ?? '', told: [told, shut].filter(Boolean).join(' '), ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
       stepOnce('file_added', { file: fileKindOf(held.type) });
       draw();
       // A second document takes the first one's place, and the page says so, as it says a photo is removed; so did a
@@ -1813,7 +1833,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
       if (!taken) {
-        says.textContent = told || addedSays(fileKindOf(held.type), clipped.name, photos);
+        const now = [told || addedSays(fileKindOf(held.type), clipped.name, photos), shut].filter(Boolean).join(' ');
+        sayIn(says, now);
+        addedNow = shut ? null : now;
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       }
@@ -1847,7 +1869,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (!dropped) return;
     e.preventDefault();
     if (dropped.file) clipOn(dropped.file, dropped);
-    else put(dropped.words);
+    else put(dropped.words, { apart: true });
   });
   // pasted into the line: a picture (a screenshot, say) is clipped on, a link alone is shown as one, other words are pasted as words
   box.addEventListener('paste', (e) => {
@@ -2005,8 +2027,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * clinic, Tuesday 9:30", and where to change it) lost its words to a reel of the link (24 Dec 2026).
    */
   function add(words, { andMake = false } = {}) {
-    if (!andMake) { put(words); return; }
-    const lone = loneLink(words), over = lone ? String(words).split('\n').filter((line) => line.trim() !== lone).join('\n') : words;
+    if (!andMake) { put(words, { apart: true }); return; }
+    const lone = loneLink(words), over = lone ? besideLink(words, lone) : words;
     const all = notesOf({ link: lone, words: over }, { first }), [note] = all;
     if (!note) return;
     if (cannotRead(note) || !saysSomething(note)) { put(words); return; }   // nor only marks ("???"), which say nothing: in the line, where Make it says so   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
