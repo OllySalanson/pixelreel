@@ -161,7 +161,7 @@ const AGED = '(?:1[0-7]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seve
 const HER_AGE = `(?:im|i am|am|only|not even|just turned|turned|at|and im|still)(?: only| just| nearly| almost| not even)? ${AGED}|${AGED} (?:yrs?|years?|yr|y) old|${AGED} (?:and|n) (?:pregnant|expecting)|in (?:year|yr|y) ?(?:[7-9]|1[0-3])|my gcses`;
 const THEIRS = '(?:he|hes|she|shes|he is|she is|son is|daughter is|eldest is|youngest is|brother is|sister is)';
 /** A baby that is not on its way to whoever typed it. */
-const NOT_HERS = has('(?:mum|mums|stepmum|nan|teacher|teachers|aunt|auntie|aunty|boss|dad|dads|males?|queen|princess|cat|cats|dog|dogs|rabbit|rabbits|hamster|guinea pig|horse|mare|cow|sheep|ewe|goat|snake|shark|panda|elephant|fish|sea ?horses?)(?: (?:is|was|has|have|just|now|got|might|be|gets|get|also|who|gone))* (?:pregnant|expecting|having)');
+const NOT_HERS = has('(?:mum|mums|daughters|stepmum|nan|teacher|teachers|aunt|auntie|aunty|boss|dad|dads|males?|queen|princess|cat|cats|dog|dogs|rabbit|rabbits|hamster|guinea pig|horse|mare|cow|sheep|ewe|goat|snake|shark|panda|elephant|fish|sea ?horses?)(?: (?:is|was|has|have|just|now|got|might|be|gets|get|also|who|gone))* (?:pregnant|expecting|having)');
 
 /**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.

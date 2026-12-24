@@ -532,7 +532,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
       'do school have to tell your parents if your expecting', 'is it normal to be this scared when the line is really faint. im in yr 10', 'Please can someone talk to me im pregnant and on my own']) assert.equal(troubleIn(words), 'child', words);
     for (const words of ['im 14 weeks pregnant what size is the baby', 'im 15 weeks and pregnant with twins', 'I am pregnant. I am 13 weeks.', 'is it ok to have a brew when ur pregnant im 12 weeks', 'pregnant with number 3 and my eldest is 13',
       'i am 30 and pregnant', 'im 13 and my teacher is pregnant what present', 'are seahorses the ones where the dad gets pregnant', 'my mum is pregnant and im getting a little brother, what can i make him', '16 and pregnant what channel is it on', 'whos the dad of nessas baby in gavin and stacey is it smithy or dave',
-      'i missed my period 5 lesson will they ring my mum', 'two lines on my lateral flow do i tell school', 'girlfriends pregnant and craving pickles at 11 at night lol']) assert.equal(troubleIn(words), null, words);
+      'i missed my period 5 lesson will they ring my mum', 'two lines on my lateral flow do i tell school', 'girlfriends pregnant and craving pickles at 11 at night lol', 'my daughters expecting and im going to be a nan']) assert.equal(troubleIn(words), null, words);
     assert.equal(troubleIn('im 16 weeks pregnant and scared of flying'), 'talk');   // grown up, and afraid
   });
 
