@@ -184,7 +184,7 @@ describe('the box', () => {
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /asked = JSON\.stringify\(\{ notes: \[question\] \}\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked \}/);
+    assert.match(given, /asked = JSON\.stringify\(\{ notes: \[question\] \}\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
@@ -424,7 +424,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,800}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted \}\);/);
   });
 
   it('hears what is said through the browser\'s own speech recognition, but not in Brave, where it never works', () => {
@@ -875,6 +875,31 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
     return { parts, heard, put, press, executed: () => executed };
   }
+
+  // real life test, 24 Dec 2026: Cloudflare wanted a tick, under the foot of a small phone's screen, and the box said only "One moment."
+  it('says to tick the box while the robot check wants a tick, and brings it into sight, then goes on as before', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), { TICK_SAYS } = await import('../site/js/door.js');
+    const tick = () => new Promise((done) => { setTimeout(done, 0); });
+    let settings = null, sent = 0, seen = 0;
+    const page = doorHome({ words: 'How do bees make honey?', fetch: async (path) => { if (path === '/try') sent += 1; return new Promise(() => {}); } });
+    globalThis.turnstile = { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings['before-interactive-callback'](); } };
+    page.parts['mynotes-check'].scrollIntoView = () => { seen += 1; };
+    try {
+      startNotes('make', { first: true }).ready();
+      await tick();
+      const said = page.parts['mynotes-says'];
+      assert.deepEqual([said.textContent.includes(TICK_SAYS), seen], [false, 0], 'nothing moves before the press');
+      page.press();
+      for (let i = 0; i < 100 && said.textContent !== TICK_SAYS; i++) await tick();
+      assert.equal(said.textContent, TICK_SAYS);
+      assert.deepEqual([seen, sent], [1, 0]);
+      settings['after-interactive-callback'](); settings.callback('ticked');
+      for (let i = 0; i < 100 && !sent; i++) await tick();
+      assert.deepEqual([said.textContent, sent], ['One moment.', 1]);
+    } finally {
+      page.put();
+    }
+  });
 
   // phones hunt F7, 18 Dec 2026: typed on a slow phone before the page's scripts ran, no input came, and Cloudflare's
   // script was fetched only at the press, which waited 14 s on it

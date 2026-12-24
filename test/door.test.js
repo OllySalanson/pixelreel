@@ -1883,6 +1883,68 @@ describe('a page asking through the front door', () => {
     }
   });
 
+  /** Cloudflare as it is when it is not sure of somebody: it wants a tick, which `ticks.give()` makes. `was` puts the page back. */
+  const wantsTick = () => {
+    const kept = ['turnstile', 'document'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), ticks = {};
+    const put = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    put('turnstile', { render: (container, given) => { ticks.settings = given; return 1; }, reset() {}, execute() { ticks.settings['before-interactive-callback'](); } });
+    put('document', { documentElement: { dataset: {} } });
+    ticks.give = () => { ticks.settings['after-interactive-callback'](); ticks.settings.callback('ticked'); };
+    ticks.was = () => { for (const [name, had] of kept) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } };
+    return ticks;
+  };
+  const turn = () => new Promise((done) => { setTimeout(done, 0); });
+
+  it('brings the tick it wants into sight, and tells the press that waits on it, which goes on once it is given', async () => {
+    const ticks = wantsTick(), did = [];
+    try {
+      const container = { hidden: true, scrollIntoView: (how) => did.push(`${container.hidden ? 'hidden' : 'shown'}, ${how.block}`) };
+      const token = new RobotCheck(container, 'key', 'make', { wait: 20 }).token({ wanted: (on) => did.push(on) });
+      await turn();
+      assert.deepEqual(did, [true, 'shown, center'], 'said first, as the words may move it');
+      ticks.give();
+      assert.equal(await token, 'ticked');
+      assert.deepEqual(did, [true, 'shown, center', false]);
+      assert.equal(container.hidden, true);
+    } finally { ticks.was(); }
+  });
+
+  it('has Cloudflare draw its narrow tick box where the wide one would run off a small phone', async () => {
+    const ticks = wantsTick(), sizes = [];
+    try {
+      for (const room of [240, 299, 300, 672, 0]) {
+        const container = { hidden: true, get clientWidth() { return this.hidden ? 0 : room; } };
+        new RobotCheck(container, 'key', 'make').warm();
+        await turn();
+        sizes.push(ticks.settings.size);
+        ticks.give();
+      }
+      assert.deepEqual(sizes, ['compact', 'compact', 'flexible', 'flexible', 'flexible']);
+    } finally { ticks.was(); }
+  });
+
+  it('moves nothing while somebody is still typing, and brings the tick into sight once they press', async () => {
+    const ticks = wantsTick(), did = [];
+    try {
+      const container = { hidden: true, scrollIntoView: () => did.push('in sight') }, check = new RobotCheck(container, 'key', 'make', { wait: 20 });
+      check.warm();
+      await turn();
+      assert.equal(container.hidden, false, 'it can be ticked already');
+      assert.deepEqual(did, []);
+      const token = check.token({ wanted: (on) => did.push(on) });
+      await turn();
+      assert.deepEqual(did, [true, 'in sight']);
+      ticks.give();
+      assert.equal(await token, 'ticked');
+      // given up on by Cloudflare, or gone wrong: the next press is told afresh
+      const next = check.token({ wanted: (on) => did.push(on) });
+      await turn();
+      ticks.settings['timeout-callback']();
+      await assert.rejects(next, { message: 'check' });
+      assert.deepEqual(did, [true, 'in sight', false, true, 'in sight', false]);
+    } finally { ticks.was(); }
+  });
+
   it('says a check Cloudflare would not pass as before, and keeps the service\'s own words when it could not reach Cloudflare', async () => {
     sent.length = 0;
     const said = await throughDoor(send([[{ error: ROBOT_SAYS.check, check: true }, { status: 403 }]]), { check: { token: async () => { throw new Error('check'); } } });
