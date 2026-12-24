@@ -280,9 +280,9 @@ export function startWatching() {
   const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
   if (maker) document.documentElement.dataset.made = 'yes';
+  else delete document.documentElement.dataset.made;
   // and the small print under it is said to them: "this link" was no link anybody could see, and "whoever made it" was whoever was reading (24 Dec 2026)
   if (maker) MINE_KEPT.forEach((words, at) => document.getElementById('watch-kept')?.children[at]?.replaceChildren(words));
-  else delete document.documentElement.dataset.made;
   // the box, beside the reel, where the service can write a reel itself: for whoever made it, the next reel, from what they
   // ask about it; for whoever was sent it, one of their own, which the end's Make your own leads to, here
   const notes = holder.dataset.here !== 'on' ? null : maker ? startNotes(id) : startOwn();
