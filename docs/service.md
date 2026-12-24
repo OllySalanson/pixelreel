@@ -1348,6 +1348,12 @@ insurance, a photo) is said to be up to them in the same sentence as its amount,
 the last thing heard is what gets done; a bill, a fine or rent stays as firm as it is, with its day. The writer is told so (`SENT_THEM`), and both looks of the fact check (`ONLY_ASKED`).
 Of eight letters asking for money that nobody had tuned it on, six came out with a line that read as an order before, and none now; eight real
 bills kept their amount and day. That is the writer by itself: the fact check was not run on them.
+**Whose "must" it is** (24 Dec 2026). A private parking firm wrote "you must tell us who was driving", and the reel said so in its own voice, as if it were the law, which only has such a
+firm invite the keeper to say (Protection of Freedoms Act 2012, Schedule 4, paragraphs 8 and 9). So what a court, the police, a council or HMRC requires is said plainly, and what anybody
+else demands, claims or threatens (a parking firm, a landlord, a debt collector, an employer, a school) is said as theirs: "they say you must". It never says that
+money is not owed, or that a letter can be ignored, as it may be owed all the same; its days and amounts are as exact as ever. One fact may be added to a letter, where it is sure: that the
+law does not let its sender do what it threatens ("a private debt collector can't make you let them in"), as somebody frightened may open the door. The fact check holds a letter's reel to its letter, so it could not see
+this by itself, and is told so too (`WHOSE_MUST`).
 
 The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also
 questions what is missing among those and what is surer than the letter, and puts it into the scene it belongs in.
