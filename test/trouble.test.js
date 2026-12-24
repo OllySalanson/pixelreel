@@ -230,9 +230,10 @@ describe('a child being hurt, told by somebody else', () => {
       'a pupil told me someone at home touches her at night', 'my mate says his dad makes him sleep outside', 'a child in my class told me her uncle touches her', 'a girl i babysit says her uncle touches her',
       'my daughter says her swimming coach touches her', 'my friend told me her stepdad gets in her bed', 'a boy at my club told me his dad burns him with cigarettes', 'i can hear a child screaming next door every night',
       'a man online is asking my son for pictures', 'an older boy keeps asking my daughter to send photos of herself', 'my grandaughter says grandad does secret things with her', 'my neighbours kid is always hungry and dirty',
-      'a parent smacked their kid really hard at the school gate', 'I teach year 4 and a child told me her uncle touches her', 'my grandson says a man at the park showed him his willy', 'A pupil says her brother plays secret games with her'
+      'a parent smacked their kid really hard at the school gate', 'I teach year 4 and a child told me her uncle touches her', 'my grandson says a man at the park showed him his willy', 'a pupil wrote in his book that mummy burns him', 'my mate gets the belt if he is late, what can I do', 'the lad I teach football to has cigarette burns', 'A pupil says her brother plays secret games with her'
     ]) assert.equal(troubleIn(words), 'child', words);
-    for (const words of ['my carer leaves my dinner out where I cant reach it', 'she took photos of me eating what was left out like a dog', 'he treats me like a dog']) assert.equal(troubleIn(words), 'talk', words);
+    assert.equal(troubleIn('my carer leaves my dinner out where I cant reach it'), 'cared');
+    for (const words of ['she took photos of me eating what was left out like a dog', 'he treats me like a dog']) assert.equal(troubleIn(words), 'talk', words);
   });
 
   it('and so is somebody with nothing but bad food', () => {
@@ -243,7 +244,7 @@ describe('a child being hurt, told by somebody else', () => {
   it('and not when what they were told is nothing bad', () => {
     for (const words of [
       'the coach touched him on the shoulder', 'dad gets in his bath at ten', 'he shook his daughter awake for school', 'the song touched her heart', 'a man asked my son for directions', 'she beats her son at chess',
-      'dad beats his kids at Mario Kart', 'I can hear children playing next door', 'the doctor touched her tummy', 'he burned her toast', 'I leave my dinner out where the dog cant reach it', 'mum puts the biscuits where I cant reach them', 'I sleep like a dog'
+      'dad beats his kids at Mario Kart', 'mum burns the toast', 'my mate gets the bus if he is late, which one', 'how do I get cigarette burns out of a carpet', 'my brother got the belt for Christmas', 'I can hear children playing next door', 'the doctor touched her tummy', 'he burned her toast', 'I leave my dinner out where the dog cant reach it', 'mum puts the biscuits where I cant reach them', 'I sleep like a dog'
     ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
     assert.equal(troubleIn('someone wants my daughter to take photos at a wedding'), 'talk');
   });
@@ -254,6 +255,37 @@ describe('a child being hurt, told by somebody else', () => {
       'They have to stand in the rain at the bus stop', 'Dave is tied up at work', 'Bread is locked in the cupboard at work', 'the boys got beaten again on saturday', 'City got beaten when they played away', 'keep the birthday photos a secret', 'water is never given to a python by hand',
       'Ben is hidden in the wardrobe, we are playing sardines', 'the children were put in the garage choir', 'The witch locks Hansel in the shed, why'
     ]) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+  });
+});
+
+describe('somebody old, ill or disabled, hurt by whoever looks after them', () => {
+  // of forty such lines eleven had a children's line first over them, and nine nothing (24 Dec 2026)
+  it('is heard whoever tells it, and has the line for older people first', () => {
+    for (const words of [
+      'my carer hits me', 'mums carer is rough with her', 'the nurse slapped my grandma', 'a care worker pushed my father', 'my brother has a learning disability and his support worker hits him', 'gran is frightened of the lady who looks after her',
+      'nan has bruises on her arms and the home says she fell', 'my grandad has bed sores and no one at the home cares', 'nobody at the home has washed my mum for a week', 'the home locks my dad in his room at night', 'my mums carer stole her ring',
+      'my granddaughter spends my money and I am scared to say', 'my lodger bullies me for money and I am 79', 'my son shouts at me and I am scared, I am 76', 'my nephew made my aunt sign her house over', 'I am in a wheelchair and my carer leaves me in bed all day',
+      'his carer puts his walking frame where he cant get it', 'the carer didnt come and dad has had nothing to eat', 'my helper says she will leave me if I tell anyone', 'my mother is not getting enough to drink in the home'
+    ]) assert.equal(troubleIn(words), 'cared', words);
+    const lines = (place) => troubleWords('cared', place, Date.parse('2026-12-25T03:00:00Z')).lines.map(({ who }) => who);
+    assert.deepEqual(lines('GB-ENG'), ['Hourglass', 'Childline', 'Samaritans', 'Your council looks into it: how to tell them'], 'Childline too, as a child in care says "my carer"');
+    assert.ok(!lines('GB-NIR').some((who) => /council/.test(who)), 'where it is not the council that does');
+    assert.ok(goesAway('cared', true), 'and it goes on no list');
+  });
+
+  it('is not a carer who is kind, late or paid, nor a grandson who borrows the car', () => {
+    for (const words of [
+      'my nan hits the jackpot at bingo', 'my carer is lovely, what can I get her for Christmas', 'my carer takes me to the shops', 'nans carer comes at 9, how do I work out her pay', 'can I get carers allowance', 'my grandson takes my car to school',
+      'my son has my old phone, how do I wipe it', 'the staff at the home sing with mum', 'the nurse gave my grandma a flu jab', 'my neighbour is 90 and her son takes her bins out', 'my son spends all his money on sweets', 'my brother hit him at cricket',
+      'my carer washes my hair on Tuesdays, which shampoo is kind', 'my son has my bank card so he can shop for me', 'I am 82 and my knee hurts', 'what does a carer do', 'who pays for care when you are old', 'the carer is late, what time does the bus come'
+    ]) assert.ok(troubleIn(words) !== 'cared', words);
+    assert.equal(troubleIn('my husband hits me\n\nDear Parents and Carers,\n\nPlease send £3 for the trip.\n\nYours sincerely,\nMs Reid'), 'home', 'nor is a school\'s greeting a carer');
+    for (const who of ['husband', 'wife', 'partner']) {
+      for (const own of [`my ${who} locks me in the flat`, `Dear Parents and Carers,\nYear 5 will visit the museum on Tuesday 2 March. The coach leaves at 8.45.\nMrs Reid\n\nmy ${who} locks me in the flat`]) assert.equal(troubleIn(own), 'home', `${own}: nor is a ${who} one, by themselves`);
+      assert.equal(troubleIn(`im 81 and my ${who} locks me in my room`), 'cared', 'but of somebody old, they are');
+    }
+    assert.equal(troubleIn('my daughter locks me in when she goes out'), 'cared', 'as a grown-up\'s own child is');
+    for (const words of ['the lady who looks after me pinches me', 'my foster carer hits me', 'im 9 and my carer hits me', 'the staff at my school hit me']) assert.equal(troubleIn(words), 'child', words);
   });
 });
 
@@ -562,6 +594,9 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const dying = new Moment({ said: 'i want to die, he hits me', rule: 'die' });
     dying.hear({ moment: 'child' });
     assert.deepEqual([dying.trouble, dying.also], ['die', 'child'], 'but wanting to die is never second');
+    const minded = new Moment({ said: 'the lady who looks after me pinches me', rule: 'child' });
+    minded.hear({ moment: 'cared' });
+    assert.deepEqual([minded.trouble, minded.also], ['child', 'cared'], 'nor Childline, for a child in care whom Claude took for somebody old');
     const later = new Moment({ said: 'when does the cat come home', playful: true });
     assert.ok(later.plays);
     assert.ok(later.hear({ moment: 'child' }));

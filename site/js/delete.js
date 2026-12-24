@@ -1,13 +1,11 @@
 // The page an account is deleted on (/account/delete, site/pages/delete.html), where the front door is on. What goes stands in a skip,
 // and what stays on a ledge: a tick puts the reels they made in the skip too. It was three steps to another page, which called it closing,
 // and said only under them that the reels stay (24 Dec 2026). door.js brings this in, and gives it `door` (startDoor).
-import { OUT_SAYS } from './door.js';
 import { forgetReel } from './kept.js';
 import { deleteMine, MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 import { reach } from './older.js';
+import { sameAgain, SHAKY_PX } from './onepress.js';
 
-/** How long the question rests once asked: Enter or a finger pressing twice had the second press answer it. */
-export const RESTS_MS = 700;
 /** How many reels are deleted at once. */
 const AT_ONCE = 4;
 /** How long the key waits for whose account it is, and what they pay, before it is shown without. */
@@ -16,7 +14,7 @@ const SETTLES_MS = 3000;
 /** "reel" or "4 reels", as they follow "your". */
 export const many = (n) => (n === 1 ? 'reel' : `${n} reels`);
 /** What deleting the account does to what they pay, by how that stands (`pay.state`, Till.shown); not known, what it would. */
-export const PAY_SAYS = { on: 'What you pay stops, and the month you paid for ends.', late: 'What you pay stops.', ends: 'The month you paid for ends.', unknown: 'If you pay, that stops, and the month you paid for ends.' };
+export const PAY_SAYS = { on: 'Nothing more will be taken. The month you paid for ends.', late: 'Nothing more will be taken.', ends: 'The month you paid for ends.', unknown: 'If you pay, nothing more will be taken, and the month you paid for ends.' };
 /** What is said of the reels, beside the tick that says whether they go. */
 export const staySays = (n, too) => (too
   ? `${n === 1 ? 'Its link stops' : 'Their links stop'} working at once. Our spare copy goes in 7 days.`
@@ -24,10 +22,10 @@ export const staySays = (n, too) => (too
 /** The question, which says again what becomes of the reels. */
 export const sureSays = (n, too) => (!n ? 'Delete your account?' : too ? `Delete your account and your ${many(n)}?` : `Delete your account, and leave your ${many(n)} up?`);
 
-export function startLeaving(door, { rests = RESTS_MS, clock = Date.now, forget = forgetReel, ask = (...how) => fetch(...how) } = {}) {
+export function startLeaving(door, { clock = () => performance.now(), forget = forgetReel, ask = (...how) => fetch(...how) } = {}) {
   const $ = (id) => document.getElementById(id), page = $('leaving'), part = $('leave-in'), says = $('leave-says');
   const first = $('leave-first'), question = $('leave-ask'), too = $('leave-too'), go = $('leave-go'), yes = $('leave-yes'), no = $('leave-no'), reel = $('leave-reel');
-  let asked = 0, busy = false, pay = null;
+  let asked = 0, pressed = null, busy = false, pay = null, back = '';
 
   /** The reels on their list that they made: one they were only sent is not theirs to delete. */
   const theirs = () => readMine(mineStorage()).filter(({ key }) => key);
@@ -54,11 +52,11 @@ export function startLeaving(door, { rests = RESTS_MS, clock = Date.now, forget 
     first.hidden = is;
     question.hidden = !is;
     says.textContent = '';
-    if (is) $('leave-pay').textContent = pay ? PAY_SAYS[pay.state] ?? '' : pay === undefined ? PAY_SAYS.unknown : '';
+    if (is) [$('leave-pay').textContent, $('leave-back').textContent] = [pay ? PAY_SAYS[pay.state] ?? '' : pay === undefined ? PAY_SAYS.unknown : '', back];
     (is ? $('leave-sure') : go).focus({ preventScroll: true });
     (is ? question : go).scrollIntoView?.({ block: 'nearest' });   // both answers in sight
   };
-  go.addEventListener('click', () => sure(true));
+  go.addEventListener('click', (e) => { pressed = e; sure(true); });
   no.addEventListener('click', () => { if (!busy) sure(false); });
 
   /** Deletes every reel of theirs, a few at a time: how many went, and what is said of the first that did not. */
@@ -80,20 +78,21 @@ export function startLeaving(door, { rests = RESTS_MS, clock = Date.now, forget 
   };
 
   /** It is done: what went is said at the top of the page, where the keyboard goes, and the lorry has the skip. */
-  const gone = (went, left, said) => {
+  const gone = (went, left, { said, back: until = '' }) => {
     page.dataset.gone = '';
     says.textContent = '';
     $('leave-title').textContent = 'It is gone.';
     const lead = $('leave-lead'), one = went === 1;
-    lead.textContent = said === OUT_SAYS.close ? 'Your email address and the list of your reels are deleted.' : said;   // one that paid is told what becomes of that, as they can look no more (closedSays, till.js)
+    lead.textContent = said;   // one that paid is told what becomes of that, as they can look no more (closedSays, till.js)
     if (went) lead.append(` Your ${many(went)} ${one ? 'is' : 'are'} deleted too. ${one ? 'Its link no longer works' : 'Their links no longer work'}. Our spare copy goes in 7 days.`);
     else if (left) lead.append(` Your ${many(left)} ${left === 1 ? 'is' : 'are'} still up. Want ${left === 1 ? 'it' : 'them'} gone too? Go to `, Object.assign(document.createElement('a'), { href: '/yours', textContent: 'Your reels' }), '.');
+    if (until) lead.append(' ', Object.assign(document.createElement('span'), { className: 'tip-money', textContent: until }));
     $('leave-title').focus({ preventScroll: true });
     page.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
 
-  yes.addEventListener('click', async () => {
-    if (busy || clock() - asked < rests) return;
+  yes.addEventListener('click', async (e) => {
+    if (busy || sameAgain(e, pressed, clock() - asked, SHAKY_PX)) return;   // a double tap on the key that asks: on a laptop with the biggest letters this one opens under the finger
     busy = true;
     for (const key of [yes, no]) key.disabled = true;
     says.textContent = 'One moment.';
@@ -102,21 +101,28 @@ export function startLeaving(door, { rests = RESTS_MS, clock = Date.now, forget 
     const done = why ? null : await door.leave({ closing: true });
     busy = false;
     for (const key of [yes, no]) key.disabled = false;
-    if (done?.closed) { paint(); gone(went, all ? 0 : left, done.said); return; }
+    if (done?.closed) { paint(); gone(went, all ? 0 : left, done); return; }
     sure(false);
     paint();
     const so = went ? `${went === 1 ? 'One reel is' : `${went} reels are`} gone. ` : '';
     says.textContent = why ? `${so}${left === 1 ? 'One reel' : `${left} reels`} would not go, so your account is still here. ${why === 'unreached' ? unreached(navigator.onLine) : 'Try again in a minute.'}` : `${so}${done.said}`;
   });
 
+  /** What they pay, and until when they may have it back, in words (`back`); null where it could not be asked. */
+  const paying = async () => {
+    const { ok, answer } = await reach('/account/plans', { cache: 'no-store' }).catch(() => ({}));
+    return ok ? { ...answer, back: answer.pay ? await import('./till.js').then(({ backSays }) => backSays(answer.pay).trim(), () => '') : '' } : null;
+  };
+
   /** Who is signed in, as the page opens and whenever that changes; `pay` is what they pay, null for nothing, and undefined where it could not be asked. */
   const look = async (fresh) => {
     const late = setTimeout(() => { part.dataset.ready = ''; }, SETTLES_MS);
-    const [now, plans] = await Promise.all([door.now({ fresh }), 'till' in page.dataset ? reach('/account/plans', { cache: 'no-store' }).then(({ ok, answer }) => (ok ? answer : null), () => null) : { pay: null }]);
+    const [now, plans] = await Promise.all([door.now({ fresh }), 'till' in page.dataset ? paying() : { pay: null }]);
     clearTimeout(late);
     if (busy || 'gone' in page.dataset) return;
     part.hidden = !now?.signedIn && document.documentElement.dataset.account !== 'in';
     pay = plans ? plans.pay ?? null : undefined;
+    back = plans?.back ?? '';
     paint();
     part.dataset.ready = '';
     if (!now) says.textContent = unreached(navigator.onLine);

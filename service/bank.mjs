@@ -964,6 +964,12 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     for (const way of picture.ways) if (typeof way?.on === 'string') way.on = named(way.on);
     for (const key of ['beat', 'between']) if (typeof picture[key] === 'string') picture[key] = named(picture[key]);
   }
+  // and so is a small picture in a row of icons, a flow or a compare, where the bank has it: one nobody has is left as it was named, for the checks to answer, as a card says less there than the icon would
+  for (const picture of Array.isArray(raw?.scenes) ? raw.scenes.map((scene) => scene?.picture) : []) {
+    for (const item of ['icons', 'flow'].includes(picture?.type) && Array.isArray(picture.items) ? picture.items : picture?.type === 'compare' ? [picture.bad, picture.good] : []) {
+      if (typeof item?.icon === 'string' && !Object.hasOwn(ICONS, item.icon) && (Object.hasOwn(drawings, item.icon) || builtInFor(item.icon, bank) || bank.find(item.icon))) item.icon = named(item.icon);
+    }
+  }
   const pale = paleUnderStains(raw, drawings);
   if (found.length || missing.length || coloured || pale) raw.drawings = drawings;
   return { raw, found, missing, unplaced, narrowed };

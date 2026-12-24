@@ -33,9 +33,6 @@ export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment 
 /** The one key of a month that was not paid: to a new card, or, where their bank only wants their yes (`asks`), to where it can ask them (Till.card). */
 const lateKey = ({ asks }) => (asks ? 'Go to the check' : 'Change card');
 
-/** What closing an account does to what they pay, by how that stands (`pay.state`), said first as the account page asks whether to close it. */
-export const CLOSING_SAYS = { on: ['Your plan. Nothing more will be taken.', 'The month you paid for'], late: ['Your plan. Nothing more will be taken.'], ends: ['The month you paid for'] };
-
 /**
  * What the step before Pay says where nobody can have a new reel made just now (`none`, Door.noneNow). Told "That is all the new reels for today", somebody
  * paid for ten more, and was told the same again (24 Dec 2026).
@@ -80,10 +77,10 @@ export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = fals
 }
 
 /** Until when somebody may have what they paid back, and whom to ask: said wherever they stop, as long as they still may (`refund`). */
-const backSays = ({ refund = null, seller, zone }, now = Date.now()) => (refund > now ? ` Want your money back? Email ${seller} by ${daySays(refund, zone)}.` : '');
+export const backSays = ({ refund = null, seller, zone }, now = Date.now()) => (refund > now ? ` Want your money back? Email ${seller} by ${daySays(refund, zone)}.` : '');
 
-/** What the account page says once somebody who paid has closed their account, with what Till.close gave: they can look no more, so all of it is said here, and by email. */
-export const closedSays = (ended, now) => `Account closed. Nothing more will be taken, and your email address is deleted.${backSays(ended, now)}`;
+/** What is said once somebody who paid has deleted their account, with what Till.close gave, and until when they may have the money back: they can look no more, so all of it is said here, and by email. */
+export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now).trim() });
 
 /** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
 export const WHO_SAYS = 'Who you buy from';
@@ -251,8 +248,8 @@ function tillKeys(area, says, stale = () => {}) {
 }
 
 /**
- * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(), closing() }: asks how it stands, and what closing
- * the account ends of it ({ goes, back }, null where they pay nothing). `changed()` is told as they stop, or start again, for what the page says of the reels left.
+ * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show() }, which asks how it stands. `changed()` is told as they
+ * stop, or start again, for what the page says of the reels left.
  */
 export function startPlan({ changed = () => {} } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
@@ -322,10 +319,7 @@ export function startPlan({ changed = () => {} } = {}) {
   }).finally(() => { delete document.documentElement.dataset.paying; }); };   // boot.js
   // come back to with the browser's Back, as Stripe's page to say yes to their bank on leads nowhere
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) show(); });
-  return {
-    show,
-    closing: () => (shown?.pay ? { goes: CLOSING_SAYS[shown.pay.state] ?? [], back: backSays(shown.pay).trim() } : null)
-  };
+  return { show };
 }
 
 /** How often, and how many times, it is asked whether a payment their bank was asked about is paid, once they are back from saying yes (startPlans). */

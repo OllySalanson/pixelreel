@@ -21,6 +21,7 @@
     "service": "node service/main.mjs",
     "skill": "node scripts/skill.mjs",
     "answers": "node scripts/answers.mjs",
+    "wall": "node scripts/wall.mjs",
     "drawn-reels": "node scripts/drawn-reels.mjs",
     "extension": "node scripts/extension.mjs",
     "site-art": "node scripts/site-art.mjs",
