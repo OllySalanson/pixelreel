@@ -962,7 +962,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   ${title}
   <form class="mynotes-add" id="mynotes-add">
     <ul class="mynotes-list" id="mynotes-list" aria-label="With it"></ul>
-    <textarea class="mynotes-box" id="mynotes-box" rows="1" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"></textarea>
+    <textarea class="mynotes-box" id="mynotes-box" rows="1" autocomplete="off" maxlength="${first ? TEXT_MAX : NOTE_MAX}" enterkeyhint="send" aria-labelledby="mynotes-title" placeholder="${first ? BOX_ASKS.first : BOX_ASKS.next}"></textarea>
     <div class="mynotes-keys">
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${door ? `
