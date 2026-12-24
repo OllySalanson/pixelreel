@@ -193,7 +193,7 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
         g.setTransform(scale, 0, 0, scale, 0, 0);
         g.save();
         g.beginPath();
-        g.rect(0, 0, W, H);   // its last picture is as big as it was, to begin with, and never over the address
+        g.rect(0, 0, W, H);   // never over the name or the address under it
         g.clip();
         paintWindUp(px, { t: (at - line.total) / 1000, ...film });
         g.restore();

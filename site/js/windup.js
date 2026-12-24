@@ -1,14 +1,13 @@
-// The end of a reel, as everybody comes back on for the bow (bow.js): its last picture turns out to be one picture on a film, and the
-// whole of the story runs back past, under what it taught, and is wound on to Reelie where he stands: the white end of it last, with
-// what this is written on it by hand, as on any film kept on a reel. Nothing waits for it: the answer is up, and the page's buttons are there, from the
+// The end of a reel, as everybody comes back on for the bow (bow.js): the whole of the story runs back past on a strip of film, under
+// what it taught, and is wound on to Reelie where he stands: the white end of it last, with what this is written on it by hand, as on any film kept on a reel. Nothing waits for it: the answer is up, and the page's buttons are there, from the
 // start (24 Dec 2026). DOM-free, so test/ draws it, and a video ends with it too (scripts/video.mjs).
 import { createKit, H, W } from '../../src/kit.js';
 import { SPRITES } from './sprites.js';
 
 const INK = '#141b2d', FILM = '#0b0f1a', CREAM = '#fdf6e3', PAPER = '#f4efdc', PEN = '#22408c', GOLD = '#ffcc4d', LINE = '#1a1a1a';
-/** How long, in seconds, the last picture takes to be seen as one of many, all of them to go by, the white end to be read, and to go in. */
-const BACK_S = 0.35, RUN_S = 0.95, READ_S = 0.75, IN_S = 0.2;
-export const WINDUP_S = BACK_S + RUN_S + READ_S + IN_S;
+/** How long, in seconds, its pictures take to go by, the white end to be read, and to go in. */
+const RUN_S = 1.05, READ_S = 0.75, IN_S = 0.2;
+export const WINDUP_S = RUN_S + READ_S + IN_S;
 
 /** The film: how tall, how big a picture on it (a fifth of this one), how far from one to the next, and how much of its white end is beside what is written there. */
 const TALL = 48, PIC = { w: 64, h: 36 }, EVERY = 69, PAD = 8;
@@ -54,33 +53,29 @@ function written(px, words, mid, sizes) {
 /**
  * Draws it over whatever is drawn already on pixel kit `px`, `t` seconds after the last of `n` scenes, each drawn by `picture(i, x, y, w, h)`
  * (filmOf): Reelie at `home`, his left side at `x` and his feet on `foot`, and the film coming in to him from the right, with `words` on the end of it
- * in the first of `sizes` that goes in whole, or none. The gold line he stands on is at `floor`, where there is one.
+ * in the first of `sizes` that goes in whole, or none. The gold line he stands on is at `floor`, where there is one. It is never over anything but
+ * where the others will stand, so whoever is reading what the reel taught, over it, reads on.
  */
-export function paintWindUp(px, { t, n, picture, home, floor = null, words = 'PIXEL REEL', sizes = [40, 36, 32, 28] }) {
-  const mid = home.x + HALF, middle = home.foot - FEET, first = mid + CLEAR, top = middle - TALL / 2, y = top + (TALL - PIC.h) / 2;
-  const back = smooth(t / BACK_S), run = Math.max(0, t - BACK_S), label = written(px, words, mid, sizes);
+export function paintWindUp(px, { t, n, picture, home, floor = null, words = 'a pixel reel', sizes = [32, 28, 24] }) {
+  const mid = home.x + HALF, middle = home.foot - FEET, first = mid + CLEAR, top = middle - TALL / 2, y = top + (TALL - PIC.h) / 2, label = written(px, words, mid, sizes);
   // how far it has gone in: to where its end is read, on a little as it is read, and in
   const read = n * EVERY, drift = 5, all = first + read + label.end - mid;
-  const gone = run < RUN_S ? smooth(run / RUN_S) * read : run < RUN_S + READ_S ? read + ((run - RUN_S) / READ_S) * drift : read + drift + (all - read - drift) * Math.min(1, (run - RUN_S - READ_S) / IN_S) ** 2;
-  // the last picture fills the whole of this one, and is then further and further off
-  const near = W / PIC.w;
-  px.view(back < 1 ? { k: px.lerp(near, 1, back), x: -first * near * (1 - back), y: -y * near * (1 - back) } : { k: 1, x: 0, y: 0 }, () => {
-    const white = first + read - gone, end = white + label.end;
-    px.clip([[mid, 0, W * 6, H]], () => {
-      px.rect(INK, mid, top - 1, Math.round(end - mid), TALL + 2);
-      if (white > mid) px.rect(FILM, mid, top, Math.round(white - mid), TALL);
-      if (white < W) {
-        const from = Math.max(mid, white);
-        px.rect(PAPER, from, top, Math.round(end - from), TALL);
-        label.lines.forEach((line, i) => px.text(line, white + label.end / 2, Math.round(middle - (label.lines.length * (label.size - 2) + 2) / 2) - 1 + i * (label.size - 2), label.size, PEN, 'center'));
-      }
-      // its holes go by with it
-      for (let x = mid + 8 - (Math.round(gone) % 8); x < Math.min(W, end - 3); x += 8) for (const edge of [top + 1, top + TALL - 4]) px.rect(x >= white ? INK : CREAM, x, edge, 3, 3);
-      for (let i = 0; i < n; i++) { const x = first + i * EVERY - gone; if (x < W && x + PIC.w > mid) picture(n - 1 - i, x, y, PIC.w, PIC.h); }
-    });
-    winding(px, mid, middle, gone / 18, run > RUN_S + READ_S);
+  const gone = t < RUN_S ? smooth(t / RUN_S) * read : t < RUN_S + READ_S ? read + ((t - RUN_S) / READ_S) * drift : read + drift + (all - read - drift) * Math.min(1, (t - RUN_S - READ_S) / IN_S) ** 2;
+  const white = first + read - gone, end = white + label.end;
+  px.clip([[mid, 0, W, H]], () => {
+    px.rect(INK, mid, top - 1, Math.round(Math.min(W + 2, end) - mid), TALL + 2);
+    if (white > mid) px.rect(FILM, mid, top, Math.round(Math.min(W + 2, white) - mid), TALL);
+    if (white < W) {
+      const from = Math.max(mid, white);
+      px.rect(PAPER, from, top, Math.round(end - from), TALL);
+      label.lines.forEach((line, i) => px.text(line, white + label.end / 2, Math.round(middle - (label.lines.length * (label.size - 2) + 2) / 2) - 1 + i * (label.size - 2), label.size, PEN, 'center'));
+    }
+    // its holes go by with it
+    for (let x = mid + 8 - (Math.round(gone) % 8); x < Math.min(W, end - 3); x += 8) for (const edge of [top + 1, top + TALL - 4]) px.rect(x >= white ? INK : CREAM, x, edge, 3, 3);
+    for (let i = 0; i < n; i++) { const x = first + i * EVERY - gone; if (x < W && x + PIC.w > mid) picture(n - 1 - i, x, y, PIC.w, PIC.h); }
   });
-  if (floor !== null && back === 1) px.rect(GOLD, 0, floor, W, 2);
+  winding(px, mid, middle, gone / 18, t > RUN_S + READ_S);
+  if (floor !== null) px.rect(GOLD, 0, floor, W, 2);
 }
 
 /**

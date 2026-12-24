@@ -21,24 +21,23 @@ const wound = (t, more = {}) => {
 const every = (step, more) => Array.from({ length: Math.ceil(WINDUP_S / step) }, (_, k) => wound(k * step, more));
 
 describe('the story wound back on to its reel', () => {
-  it('begins as the last picture, filling the whole of this one', () => {
-    const { g, pictures } = wound(0), [last] = pictures, scale = g.transforms.find(([what]) => what === 'scale')[1], [, dx, dy] = g.transforms.find(([what]) => what === 'translate');
-    assert.equal(last.i, 5);
-    assert.ok(Math.abs(last.w * scale - 320) < 0.01 && Math.abs(last.h * scale - 180) < 0.01, 'as big as it was');
-    assert.ok(Math.abs(last.x * scale + dx) < 0.01 && Math.abs(last.y * scale + dy) < 0.01, 'and where it was');
+  it('begins with its last picture beside him, and the ones before it behind that', () => {
+    const { pictures } = wound(0), [last, before] = pictures;
+    assert.deepEqual(pictures.map(({ i }) => i), [5, 4, 3].slice(0, pictures.length));
+    assert.ok(last.x >= reelieHome(cast, 'Heat rises.').x + REELIE_W && before.x > last.x + last.w);
   });
 
   it('runs back past every picture, the last first, and then its white end says whose it is, long enough to read', () => {
     const all = every(0.05, { home: { x: 12, foot: STAGE + 2 } });   // the pretend letters are wider than ours
     assert.deepEqual([...new Set(all.flatMap(({ pictures }) => pictures.map(({ i }) => i)))], [5, 4, 3, 2, 1, 0]);
-    assert.ok(all.filter(({ words }) => words.includes('PIXEL REEL')).length >= 14);
+    assert.ok(all.filter(({ words }) => words.includes('a pixel reel')).length >= 14);
     const last = wound(WINDUP_S - 1e-6, { home: { x: 12, foot: STAGE + 2 } });
     assert.equal(last.pictures.length, 0);
     assert.ok(last.g.rects.every(({ x, w }) => x + w <= 12 + REELIE_W), 'and it is all wound on by the end');
   });
 
-  it('is under the answer from a third of a second in, and on the stage', () => {
-    for (const { g, pictures } of every(0.05).slice(7)) {
+  it('is never over the answer, and stands on the stage', () => {
+    for (const { g, pictures } of every(0.05)) {
       for (const { y, h } of pictures) assert.ok(y >= SKY_ROOM[1] + SKY_ROOM[3] && y + h <= STAGE);
       for (const { y, h } of g.rects) assert.ok(y >= SKY_ROOM[1] + SKY_ROOM[3] && y + h <= STAGE + 4, `${y} to ${y + h}`);
     }
