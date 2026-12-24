@@ -32,7 +32,7 @@
 .shorter .poster { --cast: transparent; --foot: 0.8rem; }
 
 /* what is pressed, each as it looks in Claude */
-.cue { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 1.75rem 0 0; padding: 0; }
+.cue { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.5rem 2.5rem; margin: 1.75rem 0 0; padding: 0; }
 .cue p { margin-top: 1rem; font-size: 1.125rem; }
 /* a picture of Claude's own button, not one to press here: only its edge, in dashes */
 .cue-key { display: inline-block; padding: 0.8rem 1.4rem; border: 2px dashed var(--ink-soft); font-size: 1.1875rem; font-weight: 700; }
@@ -74,9 +74,11 @@
   .chatty h1 { font-size: clamp(1.75rem, 9.6vw, 3rem); }
   /* its words go under it where the longest of them has no room beside it: no word is cut in two, however big the letters */
   .cue > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-  .cue > li:first-child { display: block; }
-  .cue > li:first-child p { margin-top: 0.75rem; }
+  .cue > li:first-child:has(> [data-on-phone][hidden]) { display: block; }
+  .cue > li:first-child:has(> [data-on-phone][hidden]) p { margin-top: 0.75rem; }
   .cue p { flex: 1 1 9rem; min-width: min-content; margin-top: 0; }
   .cue-key { flex: none; min-width: 9.5rem; text-align: center; padding-inline: 0.5rem; }
 }
+/* a bubble as wide as the longer of its two lines, not as the room it has */
+@media (max-width: 30rem) { .shorter .chat-you { width: max-content; max-width: 100%; } .shorter .chat-you .whole { display: block; } }
 @media print { .long-page .section > .wrap > .long { display: none; } .long-page .section > .wrap > * { max-width: none; } }

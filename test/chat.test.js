@@ -66,6 +66,10 @@ describe('the presses on Add to Claude', () => {
     assert.match(top, /<div class="add-phone" data-on-phone hidden>\s*<p>You add it on a computer, once\. Then it works in the Claude app on your phone too\.<\/p>\s*<button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude"/);
   });
 
+  it('has only a picture of the key that opens Claude on a phone, where pressing it would open it with nothing to press', () => {
+    assert.match(main, /rel="noopener" data-not-phone>Open Claude<\/a><b class="cue-key" aria-hidden="true" data-on-phone hidden>Open Claude<\/b>/);
+  });
+
   it('tells whoever has never used Claude that they need not, where a reel can be made on the site', () => {
     assert.doesNotMatch(page, /Never used Claude/);
     assert.match(here, /Never used Claude\? <a href="\/#make">Make a reel right here<\/a>\./);
