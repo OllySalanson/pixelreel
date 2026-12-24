@@ -1,0 +1,86 @@
+--- a/site/js/player.js
++++ b/site/js/player.js
+@@ -74,6 +74,17 @@
+ };
+ 
+ /**
++ * Changes the words in `el`, by its letters where it holds nothing else: words put in as a new piece had the browser work out
++ * the looks of the whole page again each time (its :has() rules), and trying every scene's name for its room took half of
++ * what a press on a film took to show on a slow phone (24 Dec 2026).
++ */
++export function write(el, words) {
++  const only = el.firstChild;
++  if (only && only === el.lastChild && only.nodeType === 3 && words) only.data = words;
++  else el.textContent = words;
++}
++
++/**
+  * Puts a player's four buttons two and two when they cannot share one row, rather than three
+  * on a row and one stretched across the next; and back on one row when there is room again.
+  * First, though, the Sound key's words go on two lines (Turn, then sound off: `stacked`), where
+@@ -1198,13 +1209,13 @@
+     const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
+     // the room the tallest name takes, and the tallest a name beside a time is
+     const tallest = () => {
+-      this.title.textContent = now;
+-      this.time.textContent = time;
++      write(this.title, now);
++      write(this.time, time);
+       let most = cap.getBoundingClientRect().height, named = 0;   // as it stands
+       const measure = (names, length) => {
+-        this.time.textContent = length;
++        write(this.time, length);
+         for (const name of names) {
+-          this.title.textContent = name;
++          write(this.title, name);
+           most = Math.max(most, cap.getBoundingClientRect().height);
+           if (length) named = Math.max(named, this.title.getBoundingClientRect().height);
+         }
+@@ -1226,15 +1237,15 @@
+     // Claude wrote (LONG_NAME) was 40 pixels more than the reel's own, with the time under them, and
+     // everything under the picture went up as it began (320 x 700, the biggest letters: flow round
+     // 1216b, Kai).
+-    this.title.textContent = 'x';
++    write(this.title, 'x');
+     if (named > 2.5 * this.title.getBoundingClientRect().height) {
+       cap.classList.add('time-under');
+       const under = tallest().most;
+       if (under < most - 0.5) most = under;
+       else cap.classList.remove('time-under');
+     }
+-    this.time.textContent = time;
+-    this.title.textContent = now;
++    write(this.time, time);
++    write(this.title, now);
+     cap.style.minHeight = `${Math.max(most, kept)}px`;
+   }
+ 
+--- a/test/player.test.js
++++ b/test/player.test.js
+@@ -4,6 +4,7 @@
+ import { Player, sceneNews } from '../src/player.js';
+ import { GAP_MS } from '../src/timing.js';
+ import { HELD_MS, heldKeys, HOLD_PX, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../src/touch.js';
++import { write } from '../site/js/player.js';
+ 
+ // A narrator that "speaks" each scene for a fixed time, using the mocked timers, and can
+ // start part of the way in (or, with fromTop, only ever from the top, like the browser voice).
+@@ -25,6 +26,18 @@
+ // mock.timers counts a timer set inside a callback from the end of the current tick, so
+ // each test ticks to one timer at a time.
+ 
++describe('a name tried on for its room (write, site/js/player.js)', () => {
++  it('has its letters changed, not itself put in anew, which had a slow phone work out the whole page again for each', () => {
++    const letters = { nodeType: 3, data: 'Tea' }, put = [], el = { firstChild: letters, lastChild: letters, set textContent(words) { put.push(words); } };
++    write(el, '1. Boil');
++    assert.deepEqual([letters.data, put], ['1. Boil', []]);
++    write(el, '');
++    write({ ...el, firstChild: null, lastChild: null, set textContent(words) { put.push(words); } }, 'x');
++    write({ ...el, lastChild: {}, set textContent(words) { put.push(words); } }, 'y');
++    assert.deepEqual(put, ['', 'x', 'y'], 'where it holds none, or anything else, it is written as ever');
++  });
++});
++
+ describe('Player timing', () => {
+   beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'] }));
+   afterEach(() => mock.timers.reset());

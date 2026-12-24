@@ -1,0 +1,38 @@
+--- a/site/css/site.css
++++ b/site/css/site.css
+@@ -399,8 +399,8 @@
+   & :is(.mynotes-box, .mynotes-hint) { grid-area: 2 / 1; margin: 0; }
+   & .mynotes-box { padding: 0 1.1rem 0.2rem; border-width: 0.6rem 0 0.2rem; }
+   & .mynotes-box:not(.is-long) { overflow: hidden; font: 800 calc(var(--say) * var(--fit, 1))/1.12 var(--font); letter-spacing: -0.025em; }
+-  & .mynotes-box::placeholder { color: transparent; }
+-  & :is(.mynotes.is-listening .mynotes-box, .mynotes-box.is-long)::placeholder { color: var(--box-soft); }
++  & .mynotes-box::placeholder { color: transparent; opacity: 0; }   /* both: where colours are forced (Windows high contrast) its colour is not ours to take away, and the box said "Ask anything.letter, a link" */
++  & :is(.mynotes.is-listening .mynotes-box, .mynotes-box.is-long)::placeholder { color: var(--box-soft); opacity: 1; }
+   & .mynotes-hint { display: block; align-self: start; max-width: none; padding: 0.6rem 1.1rem 0.9rem; font-size: 1.25rem; line-height: 1.4; color: var(--box-soft); pointer-events: none; }
+   & .mynotes-big { display: block; margin-bottom: 0.1rem; font: 800 var(--say)/1.12 var(--font); letter-spacing: -0.025em; }
+   & .mynotes-big::after { content: ''; display: inline-block; width: calc(var(--u) * 1.5); height: 0.95em; margin-inline-start: 0.06em; vertical-align: -0.16em; background: var(--focus); }
+@@ -2776,6 +2776,8 @@
+   /* The box, and the theatre over the page, have an edge too; the line shows
+      where the keyboard is, and that it is listening, in the highlight colour (its red is gone) */
+   .mynotes-add, .theatre { border: 2px solid CanvasText; }
++  /* the words that say what it is: a mark's own black stayed, and its gold went, so on a dark theme the line said "turns anything wordy into      , read to you" (24 Dec 2026) */
++  :root:root :is(.hero-lead, .mynotes-get) > mark { padding: 0 0.2em; color: MarkText; background: Mark; }
+   .mynotes-box { border-color: Canvas; }   /* its room above and below its words, unseen as it is in the site's own colours */
+   .mynotes-add:has(.mynotes-box:focus-visible) { border-color: Highlight; outline: 2px solid Highlight; }
+   :root .mynotes.is-listening .mynotes-add { border-color: Highlight; outline: 2px solid Highlight; }
+--- a/test/site.test.js
++++ b/test/site.test.js
+@@ -4915,6 +4915,13 @@
+   it('marks where each scene starts on a reel\'s bar, on the black and the highlight, so the empty bar is not a box to type in', () => {
+     assert.match(block, /\n {2}\.reel-seek \.tick \{ forced-color-adjust: none; background: linear-gradient\(90deg, Canvas 50%, CanvasText 50%\); opacity: 1; \}/);
+   });
++  it('keeps the words that say what Pixel Reel is, and the box says Ask anything alone', () => {
++    // a mark's own black stayed there and its gold went: on a dark theme the line said "turns anything wordy into      , read to you" (24 Dec 2026)
++    assert.match(block, /\n {2}:root:root :is\(\.hero-lead, \.mynotes-get\) > mark \{[^}]*color: MarkText; background: Mark; \}/);
++    // and what the line is for came back over it, as its colour is not ours to take away: "Ask anything.letter, a link"
++    assert.match(css, /\n {2}& \.mynotes-box::placeholder \{ color: transparent; opacity: 0; \}/);
++    assert.match(css, /\.mynotes-box\.is-long\)::placeholder \{ color: var\(--box-soft\); opacity: 1; \}/);
++  });
+   it('keeps the reel\'s mark on the buttons that make or play a reel, in the buttons\' words\' colour', () => {
+     assert.match(css, /\n\.btn-reel::before \{[^}]*background: currentColor;/, 'a background, which the system puts out');
+     assert.match(block, /\n {2}\.btn-reel::before \{ forced-color-adjust: none; background: ButtonText; \}/);
