@@ -55,6 +55,37 @@ export const MENDS = [
     say: "It looks unsteady, but the flamingo's own weight settles its hip and knee in place. So standing on one leg takes hardly any effort.",
     caption: 'Its own weight holds that one leg steady.' },
 
+  // how does a video call cross the ocean: it is the phone that cuts it up, not the camera; a wire takes it from home on, not from the phone; and out at sea a cable is only as wide as a garden hose
+  { was: 'Your camera and mic cut your voice and face into packets. Each carries a tiny piece of sound and picture.',
+    say: 'Your camera and mic catch your face and voice, and your phone cuts them into packets. Each carries a tiny piece of sound or picture.' },
+  { was: 'The packets run by wire to a hub, then into a thick cable on the ocean floor. Inside are hair-thin glass fibres.',
+    say: 'From your home the packets run by wire to a hub, then into a cable on the ocean floor, only as wide as a garden hose. Inside are hair-thin glass fibres.' },
+
+  // how do they get the caffeine out of coffee: beans in water already full of flavour lose only caffeine; the gas is squeezed until it flows; and roasting drives off the washing liquid, not the caffeine
+  { was: 'Swiss Water passes it through charcoal trapping caffeine, letting flavour through. Beans soak the flavour back up.',
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
+    caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
+  { was: 'With carbon dioxide, liquid gas under pressure draws caffeine out instead. Releasing pressure sends the gas, and caffeine, away.',
+    say: 'Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.',
+    caption: 'Squeezed gas pulls the caffeine out.' },
+  { was: 'Some makers wash beans repeatedly with a solvent that grabs caffeine, then steam them clean again. Roasting removes any last traces.',
+    say: 'Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid.',
+    caption: 'Washing grabs the caffeine, and steam cleans the beans.' },
+
+  // why is a banknote worth anything: a note is plastic, and costs 7 to 8 pence to make; nobody swaps notes for gold now; tax is paid in the money, not in notes; and a central bank prints the notes people ask for, but watches how much money there is
+  { was: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the paper is nearly worthless.',
+    say: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.',
+    caption: 'The note itself costs only pennies to make.' },
+  { was: 'Today, most notes cannot be swapped for gold. Governments declare them legal tender, and you must pay taxes with them.',
+    say: 'Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.',
+    caption: 'Taxes must be paid in the same money.' },
+  { was: 'Taxes mean everyone needs notes, rather like bus tokens needed for a ride. So people keep earning and spending them.',
+    say: 'Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it.',
+    caption: 'Needing the money keeps it moving.' },
+  { was: 'A central bank limits how many notes are printed. Print too many, and people lose faith while prices rise.',
+    say: 'A central bank keeps watch on how much money there is. Make far too much of it, and people lose faith while prices rise.',
+    caption: 'Too much money can push prices up.' },
+
   // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
   { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
     say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
