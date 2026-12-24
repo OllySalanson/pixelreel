@@ -25,8 +25,8 @@ export const CHAIN_MAX = 8;
 export const BOX_ASKS = { first: 'A question, a letter, a link', next: 'A question about it' };
 
 /**
- * What the tick-box under the home page's box says, before the name of the reel it would carry on, for a few minutes after a
- * reel made on this device was watched (moreAbout in notes.js; notesHtml in service/site.mjs).
+ * What the tick-box under the home page's box says for a few minutes after a reel made on this device was watched, and never which:
+ * the next to use the device would read it (moreAbout in notes.js; notesHtml in service/site.mjs).
  */
 export const MORE_SAYS = 'Ask more about your last reel';
 

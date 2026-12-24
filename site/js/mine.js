@@ -302,7 +302,7 @@ export const whoseMine = (reel) => (reel.key || reel.made ? 'Made by you' : 'Sen
 /** A reel's poster as the lists show it: its name, and whose it is. */
 const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), whoseMine(reel), '');
 
-/** How many of someone's reels, the newest, the home page asks after, so that one that has gone is not counted there (dropGone). */
+/** How many of someone's reels, the newest, the home page asks after, to take off those that have gone (dropGone). */
 export const HOME_MOST = 4;
 
 /**
@@ -329,10 +329,10 @@ export async function dropGone(storage, ask, now = Date.now(), most = HOME_MOST)
 }
 
 /**
- * Keeps the home page right for whoever has reels on this device: data-mine on <html>, which boot.js has set before the page was drawn,
- * for as long as there is one. The page says how many there are (showNewest, notes.js) and never what one is called, or shows its
- * picture: their newest four stood under the box, and beside it signed in, so the next to use a family's tablet, or whoever else was
- * signed in to the account, read there what somebody had asked on their own (24 Dec 2026). They are on Your reels.
+ * Keeps the home page right for whoever has reels on this device: data-mine on <html>, as boot.js put it there before the page was
+ * drawn, for as long as there is one. By it the bar has Your reels, the one way to them here. The page never says what one is called,
+ * or shows its picture: the newest was named over the box and in it, and four stood under it, so the next to use a family's tablet, or
+ * whoever else was signed in to the account, read there what somebody had asked on their own (24 Dec 2026).
  */
 export function startMineHere() {
   if (!document.getElementById('make')) return;
@@ -341,7 +341,7 @@ export function startMineHere() {
     if (readMine(storage).length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
     else delete dataset.mine;
   };
-  // those the service says have gone come off the list, so they are not counted
+  // those the service says have gone come off the list
   const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) look(); });
   look();
   tidy();

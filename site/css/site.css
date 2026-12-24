@@ -325,16 +325,13 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   .hero > .hero-in { grid-template-columns: minmax(0, 46rem) minmax(15rem, 1fr); column-gap: clamp(2rem, 3vw, 3.5rem); width: min(100% - 2 * var(--gutter), var(--page)); }
   .hero > .hero-in > * { grid-column: 1; }   /* no :has() in these two: Firefox 115, the last for Windows 7, has containers and not that, and drew the big words down the page a letter to a line */
   .hero-in > .hero-peek { display: block; grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: min(100%, 22rem); }
-  .hero-in:has(> .make-newest) > .hero-peek { grid-row: 3; }   /* beside the box, not the way to the newest reel over it */
 }
 /* Where the box is alone in its column (a phone, a tablet, a narrow window, the biggest letters), what stands beside it is over it,
    lower, so the box and Make it stay on the first screen of a phone. With the box alone, a fresh marker gave a phone's first screen 3
-   of 5 for showing nothing of what comes back (flow round, 16 Dec 2026). Not where the way back to the visitor's own newest reel
-   stands over the box, which shows what comes back already */
+   of 5 for showing nothing of what comes back (flow round, 16 Dec 2026). */
 @container hero not (min-width: 72rem) {
   .hero-in > :first-child { order: -2; }   /* the big words, then it, then the box */
   .hero-in > .hero-peek { display: block; order: -1; width: min(100%, 30rem); margin-block: -0.5rem; }   /* closer to the words and the box than they are to each other, as they go together */
-  .hero-in:has(> .make-newest) > .hero-peek { display: none; }
 }
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where it
    pushed the box and Make it under the first screen */
@@ -394,7 +391,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 /* "Read by Imogen", but on the smallest phone, or in the biggest letters on any, where the row has room only for the name */
 @container hero (min-width: 22rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] .mynotes-voice.in-row > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; } }
 @container hero (min-width: 72rem) {
-  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { grid-template-rows: auto 1fr; &:has(> .make-newest) { grid-template-rows: auto auto 1fr; } }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { grid-template-rows: auto 1fr; }
 }
 @container hero not (min-width: 72rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .munch { order: 1; } }
 @container hero not (min-width: 34rem) {
@@ -411,11 +408,9 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
     & .mynotes-make { flex: none; width: calc(100% - var(--u) * 3); margin-inline: calc(var(--u) * 1.5); padding: 0.35em 0.3em 0.4em; font-size: min(1.875rem, 7.7cqi); }   /* a row of its own, as wide as a thumb finds */
   }
 }
-/* Somebody signed in (front.mjs): the same box asks what to make next, wide, and beside it stands their newest reel, or four ways to
-   begin where none was made here; with no new reels left, when more come in place of the box, and beside it that same reel (four of ours stood there, as if theirs
-   had gone: fresh eyes 10, 23 Dec 2026), or, where none was made here, some to watch. boot.js says
-   which before the page is drawn (data-account and data-left on <html>). What Pixel Reel is, its promises and the
-   example are for somebody new to it */
+/* Somebody signed in (front.mjs): the same box asks what to make next, wide, and beside it stand four ways to begin; with no new
+   reels left, when more come in place of the box, and beside it some to watch. boot.js says which before the page is drawn
+   (data-account and data-left on <html>). What Pixel Reel is, its promises and the example are for somebody new to it */
 #hero-title > :is(.for-out, .for-in, .for-used, .for-paid) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Watch the answer. has the gold mark */
 :root:not([data-account="in"]) .for-in, #hero-title > :is(.for-used, .for-paid), .just-paid, .starters, .used-now, .watch-joined { display: none; }
 :root[data-account="in"] :is(.for-out, #make > .hero-peek, #make .hero-lead, #make .promises, #make .mynotes-title, #make .mynotes-head) { display: none; }
@@ -451,7 +446,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .starter span { display: grid; align-items: center; min-height: 2.75rem; padding: 0.55rem 0.8rem; }
 .used-now { gap: 1rem; justify-items: start; align-content: start; }
 .used-now p { margin: 0; font-size: 1.375rem; }
-:root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has: their own reels come next */
+:root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has */
 :root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
 :root[data-account="in"] #make > .mynotes { gap: 0.6rem; margin: calc(var(--u) * 2); padding: 0.9rem 1rem 1rem; }
 /* theirs is the one thing to press, so Make it is gold from the first, and the line it waits for is framed in ink alone: gold round the
@@ -1532,14 +1527,6 @@ html:not([data-made]) .watch-foot > .row > button[data-website] { display: none 
 :root[data-joined] .watch-what { display: none; }
 :root[data-joined] .watch { padding-top: 0.75rem; }
 .watch-joined .px { flex: none; width: 1.5rem; height: auto; }
-/* over the box on the home page, the way back to the newest reel made here (notes.js): Back, pressed while it was written
-   or once it was made, came to an empty box with no word of it, as if it had gone, and Make it ready to make it again
-   (round 155, Priya). Over the box's frame, not in it: in it, it squeezed Try one into a strip that scrolled. Its words
-   start with the big words over it, as the night has them start (.night p), and it stands nearer the box than they do */
-.make-newest { max-width: none; margin-bottom: -0.75rem; font-weight: 700; color: inherit; text-wrap: balance; }
-.make-newest a { text-decoration-color: var(--sky-mark); }
-.make-newest .whole { text-decoration: inherit; }   /* the link's line under its words, which does not reach into a part kept whole by itself */
-.make-newest-mark { font-family: var(--pixel); font-size: 1.4em; line-height: 1; color: var(--sky-mark); }
 /* upright, where the page's width sizes the player and not the screen's height, 16 pixels: 8 were cramped under a phone's bar */
 @media (orientation: portrait) { .watch:has(.watch-what) { padding-top: 1rem; } }
 /* on a phone held upright with the biggest letters, or two of bigger letters, more space between them and OpenDyslexic,
@@ -1845,6 +1832,7 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
    round of 16 Dec 2026). Its frame is the box's, its tick the things to try's. */
 .mynotes-more { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; margin: calc(var(--u) * -1) var(--u) 0;
   font: 400 1.125rem/1.45 var(--font); letter-spacing: var(--tracking); word-spacing: var(--wording); color: var(--box-ink); cursor: pointer; }
+.mynotes-more > span:last-child { text-wrap: balance; }
 .mynotes-more input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .mynotes-more-box { flex: none; width: calc(var(--u) * 9); height: calc(var(--u) * 9); background: var(--box-well); box-shadow: inset 0 0 0 var(--u) var(--box-mark); }
 .mynotes-more input:checked + .mynotes-more-box { background: var(--box-mark); }
