@@ -1,0 +1,23 @@
+// A teacher a year on, with 240 reels, on the cheapest phone there is: how long until Your reels can be used, can one be found, and does anything stick? And phones that force every page dark. And the words copied out for homework.
+import { join } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { AS_LIVE, chromium, finish, LAPTOP, madeReel, PHONE, sleep, stand, together } from './kit.mjs';
+const out = process.argv[3], here = await stand(8800, AS_LIVE), made = await madeReel(here.url), SUBJECTS = ['Why volcanoes erupt', 'The Tudors', 'Fractions, halves and quarters', 'How plants drink', 'The water cycle', 'Romeo and Juliet', 'Magnets', 'Your letter home'];
+const list = Array.from({ length: 240 }, (_, i) => ({ id: randomBytes(16).toString('base64url').slice(0, 22), title: `${SUBJECTS[i % 8]}${i > 7 ? ` ${i}` : ''}`, name: i % 9 ? '' : `Class ${1 + i % 6}, ${SUBJECTS[i % 8]}`, key: 'k'.repeat(32), made: Date.now() - i * 36 * 3600_000, seen: 0 }));
+const b = await chromium.launch(), say = (what) => console.log(`[year] ${what}`);
+const teacher = (slow) => async () => {
+  const c = await b.newContext({ ...PHONE }); await c.addInitScript((l) => { try { localStorage.setItem('pixelreel-count', 'off'); if (!localStorage.getItem('pixelreel-mine')) localStorage.setItem('pixelreel-mine', JSON.stringify(l)); } catch { /* no room */ } }, list);
+  const play = await (await fetch(`${made.url}/play.json`)).text(); await c.route(/\/r\/[\w-]{22}\/play\.json/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: play }));
+  const page = await c.newPage(), cdp = await c.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow }); let asked = 0; page.on('request', () => { asked += 1; });
+  for (const path of ['/yours', '/']) { const t = Date.now(); asked = 0; await page.goto(here.url + path); const ready = await page.waitForFunction(() => document.documentElement.dataset.ready, null, { timeout: 30000 }).then(() => Date.now() - t, () => 'never'); await sleep(2500); const got = await page.evaluate(() => ({ rows: document.querySelectorAll('main li').length, tall: Math.round(document.documentElement.scrollHeight / innerHeight), long: performance.getEntriesByType('longtask').length })); say(`${path}, a phone ${slow} times as slow: ready in ${ready} ms, ${got.rows} rows, ${got.tall} screens tall, ${asked} things asked for`); await page.screenshot({ path: join(out, `year-${slow}-${path === '/' ? 'front' : 'yours'}.jpg`), type: 'jpeg', quality: 60 }); }
+  await page.goto(`${here.url}/yours`); await sleep(2000); const find = page.locator('#mine-find-box'); if (await find.count()) { const t = Date.now(); await find.pressSequentially('tudors', { delay: 60 }); await sleep(300); say(`${slow}x: types "tudors": ${await page.evaluate(() => [...document.querySelectorAll('main li')].filter((l) => l.offsetHeight).length)} rows left, ${Date.now() - t} ms, "${await page.evaluate(() => [...document.querySelectorAll('main [role=status]')].map((e) => e.innerText).join(' '))}"`); await page.screenshot({ path: join(out, `year-${slow}-found.jpg`), type: 'jpeg', quality: 60 }); } else say(`${slow}x: nowhere to look for one`);
+  await c.close();
+};
+const dark = async () => {
+  const d = await chromium.launch({ args: ['--force-dark-mode', '--enable-features=WebContentsForceDark', '--blink-settings=forceDarkModeEnabled=true'] });
+  for (const [name, path] of [['front', here.url], ['reel', made.url], ['prices', `${here.url}/plans`], ['yours', `${here.url}/yours`], ['how', `${here.url}/how`], ['app', `${here.url}/app`]]) { const p = await (await d.newContext({ ...PHONE, colorScheme: 'dark' })).newPage(); await p.goto(path); await sleep(1500); if (name === 'reel') { await p.locator('#watch .reel-big').click(); await sleep(2500); } await p.screenshot({ path: join(out, `dark-${name}.jpg`), type: 'jpeg', quality: 65 }); const px = await p.evaluate(() => getComputedStyle(document.body).backgroundColor); say(`forced dark, ${name}: looked at (${px})`); await p.close(); }
+  await d.close();
+};
+const homework = async () => { const p = await (await b.newContext({ ...LAPTOP })).newPage(); await p.goto(made.url); await sleep(1500); const words = await p.evaluate(() => { const r = document.createRange(), sheet = document.querySelector('.sheet') ?? document.querySelector('main'); r.selectNodeContents(sheet); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return s.toString(); }); say(`copied out for homework: ${JSON.stringify(words.slice(0, 700))}`); await p.close(); };
+await together(teacher(1), teacher(12));
+await b.close(); await finish(out); await here.stop(); process.exit(0);

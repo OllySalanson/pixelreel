@@ -1,0 +1,52 @@
+# A throwaway check on simulated iPhones, on a branch of its own that is deleted afterwards. No keys, nothing written anywhere.
+name: Real life, simulated iPhones
+on:
+  push:
+    branches: ['visit/real-life-iphone-*']
+permissions:
+  contents: read
+jobs:
+  iphone:
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"mac":"macos-15","xcode":"16.4","ios":"18.5"}]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Keep out of the visitor numbers
+        run: printf '0.0.0.0 %s\n' www.googletagmanager.com www.google-analytics.com region1.google-analytics.com | sudo tee -a /etc/hosts > /dev/null
+      - name: Fetch the site's own packages and the iPhone
+        env:
+          IOS: ${{ matrix.ios }}
+          XCODE: ${{ matrix.xcode }}
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+          (npm ci --no-audit --no-fund; PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix .. --no-save --no-audit --no-fund playwright@1.66.1) > /dev/null 2>&1 & packages=$!
+          xcrun simctl list runtimes | grep iOS || true
+          if ! xcrun simctl list runtimes | grep -q "iOS $IOS"; then df -h / | tail -1; time xcodebuild -downloadPlatform iOS -buildVersion "$IOS" 2>&1 | tail -3; fi
+          wait $packages
+          xcrun simctl list runtimes | grep "iOS $IOS"
+      - name: A finger for it
+        run: |
+          mkdir -p "$RUNNER_TEMP/appium" && cd "$RUNNER_TEMP/appium" && npm init -y > /dev/null && npm install --no-audit --no-fund appium 2>&1 | tail -1
+          APPIUM_HOME="$RUNNER_TEMP/appium/home" npx appium driver install xcuitest 2>&1 | tail -2
+      - name: Hold it
+        env:
+          IOS: ${{ matrix.ios }}
+          STORY: ''
+        run: APPIUM_AT="$RUNNER_TEMP/appium" APPIUM_HOME="$RUNNER_TEMP/appium/home" KIT_BRAKE_MS=2400000 node real-life/iphone-hold.mjs "$IOS" "$RUNNER_TEMP/iphone"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: iphone-${{ matrix.ios }}
+          path: ${{ runner.temp }}/iphone
+          if-no-files-found: warn
+          retention-days: 3
