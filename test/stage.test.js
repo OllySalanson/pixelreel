@@ -6,7 +6,7 @@ import { LEGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
 import { AIR, countSays, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
-import { readPictures } from '../service/bank.mjs';
+import { readPictures, STAND_IN } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
 
@@ -138,6 +138,16 @@ describe('the stage', () => {
       const w = tx.str.length * (parseFloat(tx.font) / 2);
       assert.ok(tx.x - w / 2 >= 0 && tx.x + w / 2 <= 320, `"${tx.str}" (${tx.x - w / 2} to ${tx.x + w / 2}) is inside the picture, not cut off at its edge`);
     }
+  });
+
+  it('writes the name of what nobody has drawn on its plain card, and nothing under it', () => {
+    const raw = { ...reel(stage({ things: [{ id: 'a', is: 'air-raid-siren', spot: 'left', label: 'Siren' }, { id: 'b', is: 'house', spot: 'right', label: 'Home' }, { id: 'c', is: 'poppy-wreath', spot: 'middle' }], moves: [{ do: 'pulse', on: 'b' }] })), drawings: { 'air-raid-siren': STAND_IN, 'poppy-wreath': STAND_IN } };
+    const [scene] = reelFromData(raw).scenes, at = (t) => { const g = fakeContext(); scene.draw(t, createKit(g), scene); return g; };
+    const g = at(3), said = g.texts.filter((one) => one.str === 'Siren');
+    assert.equal(new Set(said.map((one) => one.y)).size, 1, 'said once');
+    assert.ok(g.texts.some((one) => one.str.startsWith('Poppy')), 'by its own name, where it has no label');
+    const card = g.rects.filter((r) => r.c === '#fdf6e3' && r.x < said[0].x && r.x + r.w > said[0].x && r.y < said[0].y && r.y + r.h > said[0].y);
+    assert.ok(card.length, 'on the card');
   });
 
   it('puts a label too long for its neighbours onto more lines, so two labels never print over each other', () => {
