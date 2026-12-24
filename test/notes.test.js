@@ -1523,7 +1523,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   });
 
   it('keeps nothing typed under a reel that is on no list, whatever the words are, till its maker puts it on one', async () => {
-    // "he does it when mum is at work" was under the film about it, for whoever opened that from the history (24 Dec 2026)
+    // what a child typed under such a reel was there for whoever opened it next from the history (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
     try {
       const film = { dataset: { away: '' } };
@@ -1531,7 +1531,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       startNotes('make', { first: true }).ready();
       const box = page.parts['mynotes-box'], type = async (words) => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); await new Promise((done) => { setTimeout(done, 1700); }); };
       const leave = () => { for (const fn of page.heard['window:pagehide'] ?? []) fn({ persisted: true }); };
-      await type('he does it when mum is at work');
+      await type('is it every week');
       assert.equal(globalThis.sessionStorage.getItem('pixelreel-notes:make'), null);
       leave();
       assert.equal(box.value, '', 'and it is empty for whoever presses Back');

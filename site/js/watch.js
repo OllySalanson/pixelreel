@@ -7,7 +7,7 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
-import { aboutReel, count, firstTime, mention } from './count.js';
+import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, mineStorage, openedMine, putAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
@@ -258,7 +258,7 @@ export function startWatching() {
       delete holder.dataset.away;
       return true;
     },
-    gone: () => { forgetAsked(tabStorage(), id); noteUrgent(tabStorage(), id, null); },   // the words it was asked with, and that they were somebody's own trouble
+    gone: () => { forgetAsked(tabStorage(), id); noteUrgent(tabStorage(), id, null); forgetCounted(id); },   // the words it was asked with, that they were somebody's own trouble, and its number
     // and its page gives way to the front one, so Back does not open it
     leave: () => setTimeout(() => location.replace('/'), GONE_MS)
   });
