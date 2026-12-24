@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
@@ -397,6 +397,24 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
   });
 
+  it('gives a grown-up who tells of a child the NSPCC and the council first, and a child their own line as ever', () => {
+    // the NSPCC is open six hours a weekday, and Childline is for whoever is under 19: at four in the afternoon on Christmas Eve a teacher had nobody (24 Dec 2026)
+    for (const words of [
+      'a child in my class told me her uncle touches her', 'a pupil wrote in his book that mummy burns him', 'my daughter says her swimming coach touches her', 'my neighbours kid is always hungry and dirty', 'a man online is asking my son for pictures', 'my grandson sleeps in the shed',
+      'I teach year 4 and a child told me her uncle touches her', 'a girl i babysit says her uncle touches her'
+    ]) assert.ok(troubleIn(words) === 'child' && grownUpTells(words), words);
+    for (const words of [...own.child, 'my friend told me her stepdad gets in her bed', 'my mate gets the belt if he is late', 'a girl in my class told me her uncle touches her', 'im 12 and my little brother sleeps in the shed', 'my dad hits my little brother', 'my uncle hits me and my niece']) assert.ok(!grownUpTells(words), words);
+    const said = (time, options) => { const holder = page(); sayTrouble(holder, 'child', 'GB-ENG', time, options); return [holder.dataset.kind, all(holder, 'span').filter(({ className }) => className === 'helpline-who').map(wordsOf), all(holder, 'a').map(({ href }) => href), wordsOf(holder)]; };
+    const [kind, who, links, words] = said(NIGHT, { grown: true });
+    assert.equal(kind, 'own-worried');
+    assert.deepEqual(who, ['Childline', 'Samaritans', 'NSPCC']);
+    assert.deepEqual(links.slice(0, 2), ['tel:999', 'https://www.gov.uk/report-child-abuse-to-local-council'], 'at night the council first, as the NSPCC is shut');
+    assert.match(words, /You do not have to be sure\. Tell somebody\.$/);
+    assert.equal(said(NOON, { grown: true })[1][0], 'NSPCC');
+    assert.deepEqual(said(NIGHT)[2], ['tel:999', 'tel:08001111', 'tel:116123', 'tel:08088005000'], 'and a child has no more to read than before');
+    assert.equal(troubleWords('worried', 'IE', NOON).lines[0].ring, '1800 66 66 66');
+  });
+
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
     const late = troubleWords('died', 'GB-ENG', NIGHT).lines, noon = troubleWords('died', 'GB-ENG', NOON).lines;
     assert.equal(noon[0].who, 'Cruse');
@@ -696,7 +714,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   it('ends on who to ring and nothing else but Play again, for whoever made it and whoever is sent it', () => {
     const watch = read('site/js/watch.js'), css = read('site/css/site.css');
     assert.match(watch, /quieten\(moment\.cares\);/);
-    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true \}\);/);
+    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true, grown \}\);/);
     assert.match(css, /\.watch-in\[data-care\] \.reel-end > :not\(\.urgent, \[data-again\]\)[^\n]*\{ display: none; \}/);
     assert.match(watch, /if \(moment\.cares \|\| moment\.rung\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
