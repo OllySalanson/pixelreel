@@ -17,7 +17,7 @@ describe('how loud a recording is', { skip: !ffmpeg && 'needs ffmpeg' }, () => {
   const make = (name, source, more = []) => { const file = join(dir, name); assert.equal(spawnSync(ffmpeg, ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', source, ...more, file]).status, 0); return file; };
 
   it('is about the same for a quiet voice and a loud one, once each is levelled', async () => {
-    for (const [name, volume] of [['quiet', 0.03], ['loud', 0.9]]) {
+    for (const [name, volume] of [['quiet', 0.3], ['loud', 6]]) {
       const file = make(`${name}.wav`, `sine=frequency=300:duration=3,volume=${volume}`), now = await loudnessOf(ffmpeg, file);
       assert.ok(Math.abs(now - LOUD) > 3, `${name} starts at ${now}`);
       const out = join(dir, `${name}-level.wav`);
