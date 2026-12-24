@@ -18,6 +18,7 @@ import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { BOW_LASTS, castOf, paintBow } from './bow.js';
+import { nameIn, OPENS_S, paintPresent, paintShow } from './present.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
@@ -191,6 +192,9 @@ export function startWatching() {
     if (takeKey(mine, { id, title: heading.textContent }, location.hash)) count('make_step', { step: 'reel_begun', from: 'button' });
     history.replaceState(history.state, '', location.pathname + location.search);
   }
+  // sent to somebody by name (sendit.js): their name is in the link alone, and stays with this page, not in its address, which may be passed on
+  const forWhom = nameIn(location.hash) || history.state?.forWhom || '', lab = /as=present/.test(location.hash);
+  if (nameIn(location.hash)) history.replaceState({ ...history.state, forWhom }, '', location.pathname + location.search);
   // whoever made this reel has one of their own already: "Want one of your own?" is for whoever they send it to, and so is
   // what the reel's end offers. There whoever made it is offered to send it on, and whoever was sent it to make one of their
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
@@ -222,7 +226,8 @@ export function startWatching() {
     startNext();
   }
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
-  startSendIt(holder, { leaveFull: () => player.leaveFull() });
+  let inIt = [];   // who and what is in it, once it is here (castOf)
+  startSendIt(holder, { leaveFull: () => player.leaveFull(), cast: () => inIt });
   // On a phone the end offers no Send it of its own where the big gold one under the reel is on the screen as the reel ends:
   // two golds saying Send it at once was a picky judge's one thing there (flow round 1216d, Dev). Where that one is not in
   // sight (bigger letters, a full screen, a phone on its side) the end keeps its own. Decided as the end comes, before it is
@@ -618,14 +623,16 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    const end = endOf(play, maker), cast = castOf(play.reel), taught = end?.taught ?? '';
+    const end = endOf(play, maker), cast = inIt = castOf(play.reel), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = taught ? 'answer' : 'cast';
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
     const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { lasts: BOW_LASTS, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
     if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
-    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
+    // and before it, for somebody it was sent to by name, the curtain down with their name in lights, and who is in it in front (present.js)
+    const before = forWhom && !maker ? { lasts: OPENS_S, draw: (open, px, still) => (lab ? paintPresent : paintShow)(px, { name: forWhom, cast, open, still }) } : undefined;
+    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after, before }));
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
     if (player.pressed) player.playPressed();   // Play pressed before it had come
