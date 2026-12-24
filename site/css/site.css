@@ -2129,7 +2129,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 @media (width >= 60rem) {
   .own-end { grid-template-columns: auto minmax(0, 1fr); }
   .own-end h2 { grid-column: 1 / -1; }
-  .own-end canvas { width: auto; max-width: min(56vw, 44rem); height: auto; max-height: max(20rem, 100svh - 14rem); }   /* all of it, on a laptop's first screen */
+  .own-end canvas { width: auto; max-width: min(56vw, 44rem); height: auto; max-height: max(20rem, 100svh - 16rem); }   /* all of it, on a laptop's first screen */
 }
 @media (width < 40rem) {
   .own-end { gap: 0.75rem; }
