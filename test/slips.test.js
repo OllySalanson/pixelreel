@@ -119,9 +119,22 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote('Unless we hear from you, we may\n\n1. add a fee of £45', 'A £45 fee'), 'Unless we hear from you, we may 1. add a fee of £45');
   });
 
+  it('is found in a letter in euros or dollars, and in Welsh and the languages a reel may be in', () => {
+    const is = (words) => figuresIn(words).map((one) => [one.is, one.said]);
+    for (const [words, what, how = words] of [['€45', '€4500'], ['45,00 €', '€4500'], ['1 234,50 €', '€123450'], ['€1,234', '€123400'], ['$45.99', '$4599'], ['45 euros', '€4500'], ['30 dollars', '$3000'], ['£1,200.00,', '£120000', '£1,200.00']])
+      assert.deepEqual(is(words), [[what, how]]);
+    // a sum is read whole or not at all: "£45 million" was £4
+    for (const words of ['£45 million', '£1.5 million', '€2bn', '£45k', '$45m']) assert.deepEqual(is(words), [], words);
+    for (const [paper, caption, turned] of [
+      ['Vous ne devez pas payer les frais qui figurent au dos de cette lettre, y compris les frais de retard de 45 €.', '45 € de frais', 'ne devez pas'],
+      ['Sie müssen die Gebühren, die auf der Rückseite dieses Schreibens aufgeführt sind, nicht bezahlen, einschließlich der gesamten Mahngebühr von 45,00 €.', 'Mahngebühr €45', 'nicht'],
+      ["Does dim rhaid i chi dalu unrhyw un o'r taliadau a restrir ar gefn y llythyr hwn, gan gynnwys y ffi hwyr o £45.", 'Ffi o £45', 'dim rhaid']
+    ]) assert.ok(quote(paper, caption)?.includes(turned), `${paper}: ${quote(paper, caption)}`);
+  });
+
   it('is found in a paper of any kind without holding up everybody else', () => {
     const most = 60_000, fill = (words) => words.repeat(Math.ceil(most / words.length)).slice(0, most);
-    for (const paper of [...['£45 ', '£45 not a ', 'Mr. A ', 'to\n', 'not:\n- £45\n', 'a. A', '\n', '\n\t'].map(fill), `yours${fill(' ')}.`]) {
+    for (const paper of [...['£45 ', '1,', '£45 not a ', 'Mr. A ', 'to\n', 'not:\n- £45\n', 'a. A', '\n', '\n\t'].map(fill), `yours${fill(' ')}.`]) {
       const from = performance.now();
       quotesFor([scene('Pay £45')], paper);
       isLetter(paper);

@@ -8,10 +8,13 @@ const SMALL = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 const count = (word) => (/^\d/.test(word) ? Number(word) : SMALL.indexOf(word.toLowerCase()));
 const NUMBER = `(\\d{1,3}|${SMALL.slice(1).join('|')})`;
 
+/** A sum in any of the ways it is written ("1,234.50", "1.234,50", "45", and before its sign "1 234,50 €"), the whole of it, never the "4" of "45 million". Its length has an end, or a page of numbers and commas is read from every one of them. */
+const sum = (gaps) => String.raw`(\d{1,3}(?:[${gaps}]\d{3}){1,4}|\d{1,9})(?:[.,](\d{1,2}))?(?![.,]?\d)`;
+const sumOf = (sign, whole, part) => `${sign}${Number(whole.replace(/\D/g, '')) * 100 + Number((part ?? '').padEnd(2, '0'))}`;
 /** Each kind of figure: how it is written, and what it comes to, so that "£1,200.00" and "1200 pounds", or "31st March" and "31/3/2027", are the same. */
 const KINDS = [
-  [/£ ?(\d[\d,]*)(?:\.(\d\d))?(?! ?(?:million|billion|m\b|bn\b))/g, (m) => `£${Number(m[1].replaceAll(',', '')) * 100 + Number(m[2] ?? 0)}`],
-  [/\b(\d[\d,]*)(?:\.(\d\d))? pounds?\b/gi, (m) => `£${Number(m[1].replaceAll(',', '')) * 100 + Number(m[2] ?? 0)}`],
+  [new RegExp(`([£€$]) ?${sum(',.')}(?! ?(?:thousand|million|billion|[km]\\b|bn\\b))`, 'g'), (m) => sumOf(m[1], m[2], m[3])],
+  [new RegExp(`\\b${sum(',. ')} ?(pound|euro|dollar|€)(?:s\\b|\\b|(?!\\p{L}))`, 'giu'), (m) => sumOf({ p: '£', d: '$' }[m[3][0].toLowerCase()] ?? '€', m[1], m[2])],
   [/\b(\d{1,2})p\b/g, (m) => `£${Number(m[1])}`],
   [new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? \\d{4})?`, 'gi'), (m) => `day ${monthOf(m[2])}-${Number(m[1])}`],
   [new RegExp(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?\\b(?!:)(?:,? \\d{4})?`, 'gi'), (m) => `day ${monthOf(m[1])}-${Number(m[2])}`],
@@ -40,8 +43,12 @@ export function figuresIn(words) {
   return found.sort((a, b) => a.at - b.at);
 }
 
-/** A word that turns what a sentence says round, or makes it hang on something: none is ever cut from what is shown, nor left behind on the line before. */
-const TURNS = /^[^\p{L}]*(?:not|no|never|nor|neither|none|nothing|nobody|cannot|without|unless|except|if|until|only|(?:do|does|did|wo|ca|is|are|was|were|has|have|had|would|could|should|must|need)n['’]?t)[^\p{L}]*$/iu;
+/** A word that turns what a sentence says round, or makes it hang on something, in English, and the few there are of it in Welsh and the languages a reel may be in: none is ever cut from what is shown, nor left behind on the line before. */
+const TURNS = new RegExp(`^[^\\p{L}]*(?:${[
+  'not|no|never|nor|neither|none|nothing|nobody|cannot|without|unless|except|if|until|only', "(?:do|does|did|wo|ca|is|are|was|were|has|have|had|would|could|should|must|need)n['’]?t",
+  'dim|ddim|nid|heb|peidiwch|oni|os', "ne|n['’]\\p{L}+|pas|jamais|aucune?|rien|sans|sauf|si", 'nicht|nichts|nie|kein(?:e[mnrs]?)?|ohne|wenn|falls|sofern', 'nunca|ning[uú]n[ao]?|nada|sin|salvo',
+  'non|mai|nessun[ao]?|niente|senza|se', 'não|nenhuma?|sem', 'niet|niets|nooit|geen|zonder|tenzij|als'
+].join('|')})[^\\p{L}]*$`, 'iu');
 const turns = (words) => words.split(' ').some((word) => TURNS.test(word));
 /** What a line of a list begins with. */
 const BULLET = /^(?:[•▪·*\-–]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]) /i;
@@ -59,7 +66,7 @@ const LEAD_MOST = 200;
 function split(line) {
   const all = [];
   let end = '';   // of the piece before
-  for (const one of line.split(/(?<=[a-z\d)%"'’][.!?]["'’”)]?) (?=["'‘“(]?[A-Z£\d•-])/)) {
+  for (const one of line.split(/(?<=[a-z\d)%"'’][.!?]["'’”)]?) (?=["'‘“(]?[A-Z£€$\d•-])/)) {
     if (SHORT.test(end) || (/\bno\.$/i.test(end) && /^\d/.test(one))) all.at(-1).push(one); else all.push([one]);
     end = one.slice(-ENDS);
   }
@@ -151,7 +158,7 @@ function meant(words) {
   return new Set([...rest, text.slice(from)].join(' ').toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => !PLAIN.has(word) && !DAYS.has(word)).map((word) => word.slice(0, 5)) ?? []);
 }
 /** How much a figure says for itself: a sum, a number to ring or a day is seldom said of two things, "14 days" often is. */
-const WEIGHT = { '£': 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
+const WEIGHT = { '£': 3, '€': 3, $: 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
 
 /**
  * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too, or null where the scene says
@@ -169,7 +176,7 @@ export function quotesFor(scenes, paper) {
       if (!different.size) continue;
       const alike = [...one.words].filter((word) => words.has(word)).length;
       // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or a line of a list, or be said only once. So must any figure that is only heard
-      const sure = shared.some(({ is }) => shown.has(is) && '£r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
+      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0);
       if (best && worth <= best.worth) continue;
