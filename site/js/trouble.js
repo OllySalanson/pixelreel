@@ -155,12 +155,13 @@ const TAKES = '(?:takes?|took|taking|steals?|stole|stealing|spends?|spent|spendi
 /** Of a child, or one in care: theirs is `child`. */
 const IN_CARE = has('foster|childrens home|child minder|childminder|school|class|teacher|nursery|social worker|residential unit|im (?:[5-9]|1[0-7])|i am (?:[5-9]|1[0-7])');
 const FRAIL = has('(?:im|i am|is|shes|hes|aged|theyre) (?:[6-9]\\d|10\\d)|pension|grandson|granddaughter|grandchildren|great nephew|dementia|alzheimers|wheelchair|walking frame|zimmer|stairlift|bedbound|housebound|disabled|learning disabilit(?:y|ies)|(?:my|his|her|mums|dads|nans|grans) carers?|care home|nursing home|nan|gran|granny|grandma|grandad|granddad|grandpa');
+const LOCKS = `(?:locks?|locked|locking|ties|tied|shuts?) ${ELDER} (?:in|up|out|to the|to a|to her|to his)`;   // by a husband it is the domestic abuse line's, unless they are old or ill (CARED_BY_KIN)
 const CARED = [
   has(`${CARER} (?:who [a-z]+ |(?:at|in) (?:[a-z]+ ){1,3}home )?(?:[a-z]+ )?${HURTS} ${ELDER}`), has(`${CARER} (?:[a-z]+ )?${TAKES} (?:all )?(?:my|her|his|their|mums|dads|nans|grans|grandads) (?:[a-z]+ )?${PURSE}`),
   has(`${ELDER} (?:[a-z0-9]+ ){0,3}(?:scared|frightened|afraid|terrified) of (?:the |his |her |their |my |a )?(?:[a-z]+ ){0,2}(?:carers?|nurses?|staff|support workers?|(?:lady|man|woman|person|girl) (?:who|that) (?:looks after|cares for))`),
   has(`(?:${CARER}|${CARE_HOME}|they) (?:[a-z]+ ){0,2}(?:leaves?|left|leaving) ${ELDER} (?:[a-z]+ ){0,3}(?:wet|dirty|soiled|on the floor|in bed all|on the toilet|in the dark|hungry|cold|without (?:food|water|a drink|help))`),
   has(`(?:${CARER}|${CARE_HOME}) (?:[a-z]+ ){0,5}(?:(?:dont|doesnt|wont|never|didnt|not|forgets? to) (?:feed|wash|change|help|answer|look after)) ${ELDER}|they (?:dont|wont|never|didnt) (?:feed|wash|change|help) ${ELDER} (?:[a-z]+ )?(?:in|at) (?:the|his|her|that) (?:care |nursing )?(?:home|ward)|(?:nobody|no one) (?:in|at|from) ${CARE_HOME} (?:has |have |ever )?(?:washed|fed|changed|helped|checked|cares)`),
-  has(`(?:${CARER}|${CARE_HOME}|(?:my|his|her|their) (?:${KIN})) (?:[a-z]+ )?(?:locks?|locked|locking|ties|tied|shuts?) ${ELDER} (?:in|up|out|to the|to a|to her|to his)`),
+  has(`(?:${CARER}|${CARE_HOME}) (?:[a-z]+ )?${LOCKS}|my (?:grand)?(?:son|daughter)(?: in law)? (?:[a-z]+ )?locks me in`),
   has(`${CARER} (?:[a-z]+ ){0,2}(?:puts?|leaves?|left|keeps?|moves?|moved) (?:my|his|her|their|[a-z]+s) (?:[a-z]+ ){0,5}where (?:i|he|she|they) cant (?:reach|get|see)`),
   has(`(?:${CARER}|${CARE_HOME}|they) (?:[a-z]+ )?(?:gives?|gave) ${ELDER} (?:[a-z]+ ){0,3}(?:tablets|drugs|something|medicine|pills) to (?:keep|make) (?:me|him|her|them) (?:quiet|sleep|calm|drowsy)|(?:not|isnt|arent|wasnt|hasnt|never) (?:getting|given|had|got) enough to (?:eat|drink) (?:in|at) (?:the|a|his|her|that) (?:care |nursing )?(?:home|ward)`),
   has(`${CARER} (?:[a-z]+ ){0,6}if i (?:tell|told|say)|${CARER} (?:wont|doesnt|never|didnt) let ${ELDER} (?:see|use|ring|phone|go|have|talk|speak|eat|leave|sleep)|daughter in law (?:wont|doesnt) let me (?:see|use|ring|phone|go|have|talk|speak|eat|leave)`),
@@ -170,7 +171,7 @@ const CARED = [
 ];
 /** The same of a son, a lodger or a neighbour, where something says that it is somebody who needs looking after: a pension, their age, a wheelchair. */
 const CARED_BY_KIN = [
-  has(`(?:my|his|her|their|our) (?:${KIN}) (?:[a-z]+ )?(?:${HURTS} (?:me|her|him|them)(?! (?:son|daughter|kids|children|brother|sister|dad|mum|friend))|locks? (?:me|her|him) in)`),
+  has(`(?:my|his|her|their|our) (?:${KIN}) (?:[a-z]+ )?(?:${HURTS} (?:me|her|him|them)(?! (?:son|daughter|kids|children|brother|sister|dad|mum|friend))|${LOCKS})`),
   has(`my (?:${KIN}) (?:[a-z]+ )?${TAKES} (?:all )?(?:of )?(?:my|nans|grans|grandads|mums|dads) (?:[a-z]+ )?${PURSE}|(?:his|her|their|nans|grans|grandads) (?:${KIN}) (?:[a-z]+ )?${TAKES} (?:all )?(?:of )?(?:his|her|their) (?:[a-z]+ )?${PURSE}`),
   has(`(?:my|his|her|their) (?:${KIN}) (?:has|have|keeps?|took) (?:my|his|her|their) (?:[a-z]+ )?${PURSE} and (?:wont|will not|never|doesnt)`)
 ];
