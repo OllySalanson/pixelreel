@@ -54,11 +54,17 @@ export const EXAMPLES = [
   { name: 'blue-sky', scene: 2, kind: 'A good question' }
 ];
 
+/** And those that are examples on the other reels' own pages, and not on the home page: hard questions, each with the one picture that answers it. */
+const HARD = [
+  { name: 'electric-wire', scene: 3, kind: 'A hard question' },
+  { name: 'time-slows-down', scene: 4, kind: 'A hard question' }
+];
+
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
 const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 
-/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, and the examples. */
-export const WATCH = [EXPLAINER, ...EXAMPLES].map((reel) => reel.name);
+/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples and the hard questions. */
+export const WATCH = [EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name);
 
 /**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
@@ -1143,10 +1149,10 @@ export const FIRST_EXAMPLE = 'pension-letter';
  * Reels as posters, each named by its reel. On the home page they are the examples, and a
  * poster plays its reel over the page; the one someone new is to watch first is marked, and is
  * not among the rest for them (site.css). With `links` each is a link to its reel's own page,
- * the reel that explains Pixel Reel is among them, and `except` (the page they are on) is not.
+ * the reel that explains Pixel Reel and the hard questions are among them, and `except` (the page they are on) is not.
  */
 export function postersHtml({ links = false, except = null } = {}) {
-  return (links ? [EXPLAINER, ...EXAMPLES] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
+  return (links ? [EXPLAINER, ...EXAMPLES, ...HARD] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
     const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
     return `      <li${!links && name === FIRST_EXAMPLE ? ' class="poster-first"' : ''}>
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}

@@ -659,7 +659,9 @@ describe('a page for each example reel', () => {
   });
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
-    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name)]);
+    const hard = ['electric-wire', 'time-slows-down'];
+    assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard]);
+    for (const name of hard) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A pixel reel: a short cartoon'), 'a question ends its own sentence');
     assert.equal(reelPictureAlt('Tea'), 'Tea: a pixel reel. Press Play.');
     assert.equal(reelPictureAlt('Why do cats purr?'), 'Why do cats purr? A pixel reel. Press Play.');
@@ -675,10 +677,10 @@ describe('a page for each example reel', () => {
       assert.doesNotMatch(page, /[?!]\. A pixel reel|[?!]: a pixel reel/, `${name}: a question for a title is not followed by a full stop or a colon`);
       assert.doesNotMatch(page, /\{\{/, `${name}: every name is filled in`);
       assert.ok(page.includes('<meta property="og:type" content="website">') && !page.includes('og:video'), `${name}: no video for a link's preview, as an example has no MP4`);
-      // the others, as links to their own pages, and never itself: six, so they fill two rows of three
+      // the others, as links to their own pages, and never itself
       const links = [...page.matchAll(/<a class="poster" href="\/watch\/([a-z-]+)" aria-label="[^"]+">/g)].map((found) => found[1]);
       assert.deepEqual(links, WATCH.filter((other) => other !== name), name);
-      assert.equal(links.length, 6);
+      assert.equal(links.length, 8);
     }
   });
 
@@ -6164,7 +6166,7 @@ describe('what a screen reader says on the site', () => {
     assert.match(kept, /poster\.setAttribute\('aria-label', posterName\(title, kind, words\)\);/, 'a made reel\'s poster');
     assert.match(shots, /poster\?\.setAttribute\('aria-label', posterName\(poster\.querySelector\('\.poster-title'\)\.textContent, poster\.querySelector\('\.poster-kind'\)\.textContent, el\.textContent\)\);/, 'an example\'s, once its length is known');
     const pages = [html.home, postersHtml({ links: true })];
-    assert.equal(pages.join('').match(/class="poster"[^>]*aria-label=/g).length, 7 + 7, 'every poster, on the home page (with the one beside the box) and on the examples\' pages');
+    assert.equal(pages.join('').match(/class="poster"[^>]*aria-label=/g).length, 7 + 9, 'every poster, on the home page (with the one beside the box) and on the examples\' pages');
     for (const page of pages) for (const [, called] of page.matchAll(/class="poster"[^>]*aria-label="([^"]*)"/g)) assert.doesNotMatch(called, / [.,]/, called);
   });
 
