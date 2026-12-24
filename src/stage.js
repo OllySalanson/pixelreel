@@ -1189,7 +1189,7 @@ function narrowed(rows, cols) {
  */
 function turnInto(th, m, k, since, things, drawn) {
   const was = { drawing: th.drawing, is: th.is, w: th.w, h: th.h, look: th.look ?? { ...th } }, someone = isSomeone(th);
-  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label };
+  const next = { ...was.look, rows: undefined, colours: undefined, is: m.what, wears: m.wears, label: m.label, ...(m.grey ? { grey: true } : {}) };
   const drawing = thingDrawing(next, drawn), rows = narrowed(drawing.rows, roomAt(th, things, was.w) / th.sc);
   const w = Math.max(...rows.map((r) => r.length)) * th.sc, h = rows.length * th.sc, eased = k * k * (3 - 2 * k);
   Object.assign(th, { was: { ...was, k, since: k < 1 ? since : Infinity }, drawing: { rows, colours: drawing.colours ?? null }, is: m.what, rows: undefined, wears: m.wears, look: next, w: was.w + (w - was.w) * eased, h: was.h + (h - was.h) * eased });
