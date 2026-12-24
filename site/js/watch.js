@@ -920,7 +920,7 @@ export function startWatching() {
     if (play.state === 'ready') {
       waiting = false;
       changes = play.changed ?? 0;
-      if (!('away' in holder.dataset)) openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
+      if (!('away' in holder.dataset)) openedMine(mine, { id, title: play.unsaid ? '' : play.title });   // to the top of Your reels, made here or not
       if (started) {
         player.takeReel(play.reel, local(play.clips), false);   // the last of Peter's lines, for a reel already playing, and what has been put right in it
       } else begin(play, false);
