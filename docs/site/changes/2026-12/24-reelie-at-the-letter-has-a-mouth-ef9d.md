@@ -17,4 +17,4 @@ His shadow, his note and the letter are as they were.
 - **Step**: 1. Land
 - **Who and where**: three new mouths were drawn, and eight made-up readers, not people, chose between each pair of the four without knowing which was which. Then looked at in Chrome's engine at 1280 by 800, 1024 by 768, 390 and 320, in Safari's at 1280 and 390, and with pictures kept still.
 - **Before**: nobody chose today's mouth, against any of the three (0 to 8, three times): "a black box, like a letterbox".
-- **After**: the grin and the one with little teeth came level, 4 to 4, the first for its open mouth and the other for its chewing, so he has the grin's mouth and the other's chewing.
+- **After**: the grin and the one with little teeth came level, 4 to 4, the first for its open mouth and the other for its chewing, so he has the grin's mouth and the other's chewing. Eight more readers chose that over each of the two, 8 to 0 both times.
