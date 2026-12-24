@@ -1,0 +1,68 @@
+--- a/service/static.mjs
++++ b/service/static.mjs
+@@ -7,6 +7,7 @@
+ import { extname, join } from 'node:path';
+ import { fileURLToPath } from 'node:url';
+ import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
++import { clipFile } from '../scripts/voices.mjs';
+ 
+ const ROOT = fileURLToPath(new URL('..', import.meta.url));
+ 
+@@ -60,7 +61,7 @@
+   if (!rule) return null;
+   const file = join(ROOT, path);
+   let stat;
+-  try { stat = statSync(file); } catch { return null; }
++  try { stat = statSync(file); } catch { return renamed(path); }
+   if (!stat.isFile()) return null;
+   const kept = files.get(path);
+   if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) return kept;
+@@ -71,6 +72,18 @@
+   return entry;
+ }
+ 
++const SOUND = /^\/reels\/([a-z0-9-]+)\/audio\/([0-9a-f]{16}\.mp3)$/;
++/**
++ * The same line as it is recorded now, for a recording asked for by the name it had before every narrator was as loud as the next
++ * (24 Dec 2026): a page that was open as the new ones went live asks for it so, and heard nobody at all. Null for any other.
++ */
++function renamed(path) {
++  const [, reel, file] = SOUND.exec(path) ?? [], manifest = reel && staticFile(`/reels/${reel}/audio/manifest.json`);
++  if (!manifest) return null;
++  const { clips = [], ...by } = JSON.parse(manifest.bytes), now = clips.find(({ text }) => clipFile(text, by, null) === file)?.file;
++  return now && now !== file ? staticFile(`/reels/${reel}/audio/${now}`) : null;
++}
++
+ /**
+  * Styles as a browser needs them: without their notes (comments), which were more than half
+  * of site.css even compressed (41 kilobytes with them, 18 without), all sent before a page can be drawn. On
+--- a/test/loudness.test.js
++++ b/test/loudness.test.js
+@@ -8,6 +8,7 @@
+ import { fileURLToPath } from 'node:url';
+ import { levelled, LOUD, loudnessOf } from '../scripts/loudness.mjs';
+ import { clipFile, main as record } from '../scripts/voices.mjs';
++import { staticFile } from '../service/static.mjs';
+ 
+ const ffmpeg = spawnSync('ffmpeg', ['-version']).status === 0 ? 'ffmpeg' : null;
+ const REELS = join(dirname(fileURLToPath(import.meta.url)), '..', 'reels');
+@@ -64,3 +65,19 @@
+     assert.deepEqual(off, []);
+   });
+ });
++
++describe('a page that was open as the louder recordings went live', () => {
++  it('is given the same line as it is now, by the name it had before', () => {
++    const REEL = 'pension-letter', at = (name) => staticFile(`/reels/${REEL}/audio/${name}`);
++    const { clips, ...by } = JSON.parse(readFileSync(join(REELS, REEL, 'audio', 'manifest.json'), 'utf8'));
++    for (const { text, file } of clips) {
++      const before = clipFile(text, by, null);
++      assert.notEqual(before, file);
++      assert.equal(at(before)?.tag, at(file).tag, text);
++      assert.equal(at(before).type, 'audio/mpeg');
++    }
++    assert.equal(at('0123456789abcdef.mp3'), null, 'any other name is still not there');
++    assert.equal(staticFile(`/reels/offside-rule/audio/${clipFile(clips[0].text, by, null)}`), null, 'nor is one of another film');
++    assert.equal(staticFile('/reels/no-such-film/audio/0123456789abcdef.mp3'), null);
++  });
++});
