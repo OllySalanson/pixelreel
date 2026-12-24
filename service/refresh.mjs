@@ -3,7 +3,7 @@
 // for them to be kept anew: about 11 US cents, more than half of what it costs. A request that asks for no reply (`max_tokens: 0`,
 // the API's own way to do it) reads them for a fortieth of that, 0.3 of a cent, and starts the hour again.
 //
-// It is sent only while somebody is asking the site for something anyway (`look`, on any request): it has no timer and wakes
+// It is sent only while somebody is asking the site for something anyway (`look`, on any request but /health): it has no timer and wakes
 // nothing. It is sent once the words have gone unread for OLD_MS, and only within `hours` of the last reel they wrote, since
 // on the live site a reel that comes is most often followed by another (16 to 23 December 2026). Nobody waits for it: a reel being
 // written neither knows of it nor needs it. When the words were last read is kept with the service's counts (tally.mjs), so a

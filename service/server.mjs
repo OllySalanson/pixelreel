@@ -1351,6 +1351,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       // a link joined up with one slash too many ("pixelreel.pro//how") was read as another site's address: "//" was an error, and a reel sent that way was not there (24 Dec 2026)
       if (/^[/\\]{2}/.test(req.url)) { res.writeHead(302, { ...SAFE, ...UNLISTED, location: req.url.replace(/^[/\\]+/, '/'), 'cache-control': 'no-store' }).end(); return; }
       const path = new URL(req.url, 'http://localhost').pathname;
+      // whether it is up: said before anything else, and it sets nothing going, as each thing below that is still going after an answer is a request held open, and paid for (keep-awake.mjs)
+      if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (!context.stopping) during('what Claude is told being read again', refresh?.look());
       if (!context.stopping) { context.owner?.look(); context.door?.post.look(); }
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
@@ -1364,7 +1366,6 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }
       if (mailed && path === mailed.path && req.method === 'POST') { await mailed.handle(req, res); return; }
-      if (path === '/health') { res.writeHead(200, { ...SAFE, 'content-type': 'text/plain' }).end('ok'); return; }
       if (path === '/version') {
         // and how many of the things to try are kept ready, made by the reel maker as it is now, and its print (saved.mjs):
         // npm run ready makes them for that print (scripts/ready.mjs)
