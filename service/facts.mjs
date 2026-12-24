@@ -16,7 +16,7 @@ import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
-import { askedOf, chosenIn, ordersToPay } from './owed.mjs';
+import { askedOf, ordersToPay } from './owed.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
@@ -373,15 +373,7 @@ export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxR
       const emergency = source ? '' : openingFrom(reply.emergency);
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
-      // still an order, where the paper says in so many words that it is voluntary: it is made to say so
-      const choices = paper === null ? [] : chosenIn(withWords(raw, words), paper);
-      for (const { scene, ...more } of choices) {
-        const had = words.find((one) => one.scene === scene), now = withWords(raw, words).scenes[scene - 1];
-        if (!plays({ title: now.title, caption: now.caption, say: now.say, ...more })) refused.push(scene);
-        else if (had) Object.assign(had, more);
-        else words.push({ scene, ...more });
-      }
-      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned${orders.length ? ` (${orders.length} as told to pay what is only asked for${choices.length ? `, ${choices.length === 1 ? '1 scene' : `${choices.length} scenes`} still so once mended` : ''})` : ''}, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
+      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned${orders.length ? ` (${orders.length} as told to pay what is only asked for)` : ''}, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);

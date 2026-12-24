@@ -1305,9 +1305,8 @@ A phone number, an address or a reference is never read aloud: the voice says it
 form and pay by 1 June". So the first thing told of any money is whether it is owed. What a letter only asks for, suggests or offers (a contribution, a gift, an
 insurance, a photo) is said to be up to them in the same sentence as its amount, in each caption that shows it, as a caption is read alone, and in the last scene, as
 the last thing heard is what gets done; a bill, a fine or rent stays as firm as it is, with its day. The writer is told so (`SENT_THEM`), and both looks of the fact check (`ONLY_ASKED`).
-Under them are plain rules (`service/owed.mjs`), which hold for any reel made from something given: an amount is only asked for by the sentence it stands in, each line and
-caption that gives it with no word of choice is put to whoever has the last word, and where the letter says "voluntary" or "optional" in so many words and the order still stands, the reel is
-made to say "You don't have to pay it". Of eight letters asking for money that nobody had tuned it on, six came out with a line that read as an order before, and none now; eight real
+Under them are plain rules (`service/owed.mjs`), for any reel made from something given: an amount is only asked for by the sentence it stands in, and each line and caption that gives it with
+no word of choice is put to whoever has the last word, who reads the letter too. The rules never write on a reel: one that added "You don't have to pay it" put it on 22 real bills of 30. Of eight letters asking for money that nobody had tuned it on, six came out with a line that read as an order before, and none now; eight real
 bills kept their amount and day. That is the writer by itself: the fact check was not run on them.
 
 The fact check is told whose it is as well (`SENT_THERE` in `facts.mjs`). Of a letter somebody was sent, and of no other reel, it also

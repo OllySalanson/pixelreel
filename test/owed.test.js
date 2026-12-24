@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { amountsIn, askedOf, chosenIn, onlyAsked, ordersToPay } from '../service/owed.mjs';
-import { createFactCheck, withWords } from '../service/facts.mjs';
+import { amountsIn, onlyAsked, ordersToPay } from '../service/owed.mjs';
+import { createFactCheck } from '../service/facts.mjs';
 
 /** The kind of letter that came out as an order: the word is said once, in the middle of a sentence. */
 const TRIP = `Year 4 educational visit: information, consent and voluntary contribution
@@ -23,8 +23,8 @@ describe('owed, or only asked for (owed.mjs)', () => {
   });
 
   it('tells by its own sentence whether an amount is owed, both in one letter too', () => {
-    assert.deepEqual(onlyAsked(TRIP), { asked: new Set([1400]), said: new Set([1400]), owed: new Set() });
-    assert.deepEqual(onlyAsked(BILL), { asked: new Set([450]), said: new Set([450]), owed: new Set([8640, 1500]) });
+    assert.deepEqual(onlyAsked(TRIP), { asked: new Set([1400]), owed: new Set() });
+    assert.deepEqual(onlyAsked(BILL), { asked: new Set([450]), owed: new Set([8640, 1500]) });
     for (const owed of ['This charge of £60 is not optional.', 'You must pay £45 if you would like to go on the trip.', 'The balance of £120 is outstanding. We would be grateful for payment.', 'Pay £35 within 14 days, or £70 after that.']) assert.equal(onlyAsked(owed).asked.size, 0, owed);
   });
 
@@ -41,17 +41,13 @@ describe('owed, or only asked for (owed.mjs)', () => {
     assert.deepEqual(claims(reelOf(['Leak cover is four pounds fifty a month.', 'Leak cover: £4.50 a month']), BILL), ['1 say', '1 caption']);
   });
 
-  it('puts it to whoever has the last word, and where the order still stands the reel is made to say that it is a choice', async () => {
+  it('puts it to whoever has the last word, and never writes a word on a reel by itself', async () => {
     const raw = reelOf(['The trip is to the zoo.', 'The zoo'], ['Return the form and pay fourteen pounds by the first of June.', 'Pay £14 by 1 June']), told = [];
     const client = { messages: { stream: () => { throw new Error('not asked so'); }, create: async (request) => { told.push(request.messages[0].content.map((part) => part.text).join('')); return { stop_reason: 'end_turn', usage: { input_tokens: 10, output_tokens: 10 }, content: [{ type: 'text', text: '{"lines": []}' }] }; } } };
     const logged = [], check = createFactCheck({ client, log: (line) => logged.push(line) }), { words, refused } = await check(raw, { given: { content: TRIP, sent: true } });
     assert.match(told[1], /scene 2: "Pay £14 by 1 June"\. The checker says: read alone, this caption reads as something they have to pay/);
-    assert.deepEqual([words, refused], [[{ scene: 2, say: "Return the form and pay fourteen pounds by the first of June. You don't have to pay it: it is up to you.", caption: "Pay £14 by 1 June. You don't have to pay it." }], 0]);
-    assert.deepEqual([ordersToPay(withWords(raw, words), TRIP), chosenIn(withWords(raw, words), TRIP)], [[], []]);
-    assert.match(logged.join(), /2 as told to pay what is only asked for, 1 scene still so once mended/);
-    // where the letter only sounds so, it is asked, and never put in
-    const soft = 'We would be most grateful for £20 towards the new roof by 1 May.', roof = reelOf(['Pay twenty pounds by the first of May.', 'Pay £20 by 1 May']);
-    assert.deepEqual([askedOf(ordersToPay(roof, soft)).length, chosenIn(roof, soft)], [2, []]);
+    assert.deepEqual([words, refused], [[], 0], 'they read the letter, and what they leave is left');
+    assert.match(logged.join(), /\(2 as told to pay what is only asked for\)/);
     told.length = 0;
     await check(reelOf(['Pay eighty-six pounds forty by 12 March.', 'Pay £86.40 by 12 March']), { given: { content: BILL, sent: true } });
     assert.match(told[1], /The checker questioned nothing/);
