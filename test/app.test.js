@@ -538,6 +538,31 @@ describe('a reel kept on the device', () => {
     await assert.rejects(ask(`/r/${ID}/play.json`), 'so there is nothing to play it from, with no internet');
   });
 
+  it('is forgotten as its page says there is no reel here, and only then', async () => {
+    const { world, tell, visit, hands } = withReel();
+    await tell('install');
+    await keepReel(ID, hands);
+    for (const status of [200, 500, 503]) {
+      world.site[`/r/${ID}`] = { status, body: PAGE('Your gas bill'), headers: { 'cache-control': 'no-store' } };
+      const seen = visit(`/r/${ID}`);
+      await seen;
+      await seen.settled();
+      assert.ok(await isKept(ID, hands), `${status} is not a reel deleted`);
+    }
+    world.online = false;
+    assert.equal(await titleOf(await visit(`/r/${ID}`)), 'Your gas bill');
+    assert.ok(await isKept(ID, hands), 'nor is no internet');
+    world.online = true;
+    // its maker deleted it: a deleted reel's page never asks for its play.json
+    world.site[`/r/${ID}`] = { status: 404, body: PAGE('No reel here'), headers: { 'cache-control': 'no-store' } };
+    const told = visit(`/r/${ID}`);
+    assert.equal(await titleOf(await told), 'No reel here');
+    await told.settled();
+    assert.ok(!(await isKept(ID, hands)));
+    world.online = false;
+    assert.equal(await titleOf(await visit(`/r/${ID}`)), 'Not online');
+  });
+
   it('still plays with no internet once the day its play.json names has passed, as reels no longer go after 30 days', async () => {
     const { world, tell, visit, ask, hands } = withReel(reelOnService(ID, { expires: lastWeek }));
     await tell('install');
