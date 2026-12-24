@@ -10281,9 +10281,37 @@ function calmPicture(p) {
 // ---------- the quiet pictures ----------
 
 const BACK = '#10141d', INKY = '#05070b', PALE = '#d9d6cc', SOFT = '#9aa1ad';
-/** The things a grave scene may have in it, by name: what stands still and says what happened, or remembers it. */
-const QUIET = new Set(['candle', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'gravestone', 'war-memorial', 'poppy', 'flower', 'wreath', 'star-of-david', 'letter', 'document', 'scroll', 'book', 'newspaper', 'photo', 'picture-frame', 'suitcase', 'shoe', 'statue', 'ocean-liner', 'church']);
+/**
+ * The things a grave scene may have in it, by name: what stands still and says what happened, or remembers it, of every faith alike. Each was looked at by eye
+ * in the dark: `ruins` are a Roman temple's, `box-of-belongings` is for leaving an office and `cross` is a wrong mark, so none of them is here.
+ */
+const QUIET = new Set(['candle', 'lantern', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'wire-fence', 'prison', 'shackles', 'chain',
+  'gravestone', 'grave-flower', 'war-grave', 'war-memorial', 'poppy', 'flower', 'wreath', 'ribbon', 'aids-ribbon', 'bell', 'statue',
+  'letter', 'document', 'scroll', 'petition', 'book', 'diary', 'law-book', 'newspaper', 'photo', 'picture-frame', 'calendar', 'clock', 'scales-of-justice', 'courthouse',
+  'suitcase', 'shoe', 'key', 'old-key', 'house', 'broken-house', 'rubble', 'tent', 'refugee-camp', 'school', 'potato-plant', 'olive-tree', 'olive-branch',
+  'ocean-liner', 'ship', 'sailing-ship', 'boat', 'church', 'mosque', 'synagogue', 'hindu-temple', 'gurdwara', 'pagoda',
+  'star-of-david', 'crescent-and-star', 'crucifix', 'bible', 'quran', 'torah-scroll', 'menorah', 'prayer-beads']);
 const isQuiet = (name) => QUIET.has(name) || /^map-of-|-map$/.test(name ?? '');
+/** How many of a scene's things a grave scene shows as pictures, and how many as their words alone. */
+const shownIn = (scene) => { const things = (scene?.picture?.things ?? []).filter((th) => th?.is !== 'reelie'), pictures = things.filter((th) => isSomebody(th?.is) || isQuiet(th?.is)).length; return { pictures, words: things.length - pictures }; };
+/**
+ * Reel `after`, whose pictures somebody looked at and changed since it was `before` (the swapper, the critic), with each grave scene that lost by it as
+ * it was: a suitcase became a refugee camp and a fence a barricade, which such a scene did not show, and words stood there alone. It
+ * had happened in 43 of 86 dark trial cartoons (24 Dec 2026). The same reel where none lost.
+ */
+function stillKept(before, after) {
+  if (after === before || !Array.isArray(after?.scenes)) return after;
+  const grave = graveScenes(after), drawings = { ...(after.drawings ?? {}) };
+  const scenes = after.scenes.map((scene, i) => {
+    const was = before?.scenes?.[i];
+    if (!grave[i] || was?.picture?.type !== 'stage' || scene.picture === was.picture) return scene;
+    const [then, now] = [shownIn(was), shownIn(scene)];
+    if (scene.picture?.type === 'stage' && now.pictures >= then.pictures && now.words <= then.words) return scene;
+    for (const { is } of was.picture.things ?? []) if (Object.hasOwn(before.drawings ?? {}, is)) drawings[is] = before.drawings[is];
+    return { ...scene, picture: was.picture };
+  });
+  return scenes.every((scene, i) => scene === after.scenes[i]) ? after : { ...after, scenes, ...(Object.keys(drawings).length ? { drawings } : {}) };
+}
 const CHILD = new Set(['girl', 'boy', 'baby', 'children']);
 /** A candle, lit: the one thing every grave reel has to hand. */
 const CANDLE = {
@@ -10414,7 +10442,7 @@ function quiet(t, px, q) {
   if (q.candle) put(CANDLE, W / 2, H - 8, H - 8 - foot - (q.sub ? 36 : 6) >= 66 ? 3 : 2, 1);
 }
 
-return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
+return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, stillKept, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
 })();
 
 __m['drawn.js'] = (() => {
