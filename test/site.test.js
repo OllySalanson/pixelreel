@@ -4709,6 +4709,31 @@ describe('the link to skip to the main part', () => {
   });
 });
 
+describe('a finger\'s press', () => {
+  const css = ['site', 'letter', 'bank'].map((name) => readFileSync(root(`site/css/${name}.css`), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, names, says]) => ({ names: names.split(',').map((name) => name.trim()), says }));
+  const drawn = ['.scene', '.reel canvas', '.munch-press', '.munch-watch', '.daft-screen'];
+
+  it('never shades the page grey: only a link or a key, whose own look does not say it was pressed', () => {
+    // Reelie is painted on the page, so a phone shaded the whole band it stands in, at every press of it (24 Dec 2026)
+    const said = (name) => rules.filter(({ names, says }) => names.includes(name) && says.includes('tap-highlight')).map(({ says }) => says.match(/-webkit-tap-highlight-color: (\w+)/)[1]);
+    assert.deepEqual(said('html'), ['transparent'], 'the page, so whatever is painted on it');
+    for (const name of ['a', 'button', 'summary', 'label', 'input', 'select', 'textarea']) assert.deepEqual(said(name), ['initial'], `${name}: the phone's own shading, unless its class says otherwise`);
+    for (const name of drawn) assert.deepEqual(said(name), ['transparent'], name);
+    const off = rules.filter(({ says }) => says.includes('tap-highlight-color: transparent')).flatMap(({ names }) => names).filter((name) => name !== 'html' && !drawn.includes(name));
+    assert.ok(off.length >= 3);
+    for (const name of off) assert.ok(rules.some(({ names }) => names.some((one) => one === `${name}:active` || one === `${name}:is(:active`)), `${name} is never shaded, so it has a look of its own as it is pressed`);
+  });
+
+  it('does not pick up a drawing, or the words near Reelie, as if to copy them', () => {
+    for (const name of drawn) assert.ok(rules.some(({ names, says }) => names.includes(name) && /-webkit-touch-callout: none; -webkit-user-select: none; user-select: none;/.test(says)), name);
+    assert.match(css, /@media \(pointer: coarse\) \{ \.on-reelie, \.on-reelie \* \{ -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; \} \}/);
+    const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
+    for (const type of ['pointermove', 'pointerdown']) assert.match(scenery, new RegExp(`addEventListener\\('${type}', over, \\{ passive: true \\}\\);`), 'a finger comes down with no move before it');
+    assert.match(scenery, /addEventListener\('mousedown', \(e\) => \{ if \(e\.detail > 1 && !calm\(\) && onReelie\(e\)\) e\.preventDefault\(\); \}\);/);
+  });
+});
+
 describe('high contrast (colours forced by the system)', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
   const block = css.split('\n@media (forced-colors: active) {\n')[1]?.split('\n}\n')[0] ?? '';
