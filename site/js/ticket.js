@@ -69,6 +69,7 @@ export function ticketOf({ reels, price }) {
     still = Object.assign(document.createElement('canvas'), { width: w, height: OVER + h });
     paper(createKit(still.getContext('2d')), w, h, OVER);
     paint();
+    ticket.dataset.drawn = '';
   };
   const tick = () => {
     if (ticking || calm()) return;
@@ -86,8 +87,8 @@ export function ticketOf({ reels, price }) {
   ticket.addEventListener('pointerdown', cheer);
   const looks = (e) => { if (!ticket.isConnected) { removeEventListener('pointermove', looks); return; } pointer = [e.clientX, e.clientY]; };
   addEventListener('pointermove', looks, { passive: true });
-  new ResizeObserver(size).observe(ticket);
-  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; tick(); }).observe(ticket);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(size).observe(ticket);   // without it, in an old browser, the words are there on plain green
+  if (typeof IntersectionObserver === 'function') new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; tick(); }).observe(ticket);
   onComfortChange(() => { paint(); tick(); });
   return ticket;
 }

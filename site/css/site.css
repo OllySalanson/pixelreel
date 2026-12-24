@@ -2199,6 +2199,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* The ticket (site/js/ticket.js): what they are buying, on the way in and on the step before paying. The paper is drawn, `--cell` to a cell, and stands over
    its own top edge, where Reelie's cap is; the words are the page's own, as the seat had them */
 .ticket { --cell: 3px; position: relative; isolation: isolate; box-sizing: border-box; display: grid; align-content: center; width: 100%; max-width: 31.5rem; min-height: calc(var(--cell) * 30); margin: calc(var(--cell) * 5) 0 0; padding: calc(var(--cell) * 6) calc(var(--cell) * 40) calc(var(--cell) * 7) calc(var(--cell) * 9); color: #fffdf4; -webkit-user-select: none; user-select: none; }
+.ticket:not([data-drawn]) { background: #24705c; }
 .ticket[popover] { position: fixed; inset: auto; margin: 0; max-width: none; border: 0; background: none; overflow: visible; pointer-events: none; }
 .ticket > canvas { position: absolute; z-index: -1; left: 0; bottom: 0; pointer-events: none; }
 .ticket > p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.15; }

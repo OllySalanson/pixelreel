@@ -525,13 +525,13 @@ export function startPlans(door) {
     waits();
   });
   go.addEventListener('click', () => {
-    $('till-ticket').firstElementChild?.dispatchEvent(new Event('cheer'));
     if (!move.hidden && !sure.checked) {
       if (sum.none) { askSure(chosen); return; }
       $('till-says').textContent = 'Tick the box first.';
       sure.focus();
       return;
     }
+    $('till-ticket').firstElementChild.dispatchEvent(new Event('cheer'));
     press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
       // the words first: said after, they would push the key it goes to off a small screen
       if (answer.bank) { $('till-says').textContent = TILL_SAYS.bank; asksBank(answer.bank); return; }
