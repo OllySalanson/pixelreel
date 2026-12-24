@@ -1880,16 +1880,31 @@ const HATS = {
   'band-shako': ['....www..', '...www...', '.kkkkkkk.', '.kAAyAAk.', '.kAyyyAk.', '.kyyyyyk.', 'kkkkkkkkk']
 };
 
-/**
- * The dress of one people: how most of those who wear it look, for somebody a reel gives no skin or hair. By chance alone nearly half
- * of them were pale, and a Maasai herder was blond (24 Dec 2026). Whoever is described is drawn as described, whatever they wear.
- */
+/** How most of one people look, for somebody a reel gives no skin or hair (usualLook). */
+const DEEP = { skins: ['deep'], hairs: ['black'] }, BROWN = { skins: ['medium', 'deep'], hairs: ['black'] }, TAN = { skins: ['medium'], hairs: ['black'] }, FAIR = { skins: ['light', 'medium'], hairs: ['black'] };
+/** The dress of one people. A kilt, a hijab and everyday clothes go with anybody. */
 const DRESS_LOOKS = {
-  ...Object.fromEntries(['maasai', 'gele', 'agbada', 'xhosa-dress', 'kente'].map((name) => [name, { skins: ['deep'], hairs: ['black'] }])),
-  ...Object.fromEntries(['sari', 'gandhi-cap', 'chaniya-choli', 'galabeya', 'thobe', 'pharaoh', 'ancient-egyptian'].map((name) => [name, { skins: ['medium', 'deep'], hairs: ['black'] }])),
-  ...Object.fromEntries(['barong', 'thai-dance', 'hula'].map((name) => [name, { skins: ['medium'], hairs: ['black'] }])),
-  ...Object.fromEntries(['kimono', 'samurai', 'hanbok', 'ao-dai', 'tang-suit', 'chinese-emperor', 'rice-farmer'].map((name) => [name, { skins: ['light', 'medium'], hairs: ['black'] }]))
+  ...Object.fromEntries(['maasai', 'gele', 'agbada', 'xhosa-dress', 'kente'].map((name) => [name, DEEP])),
+  ...Object.fromEntries(['sari', 'gandhi-cap', 'chaniya-choli', 'galabeya', 'thobe', 'pharaoh', 'ancient-egyptian'].map((name) => [name, BROWN])),
+  ...Object.fromEntries(['barong', 'thai-dance', 'hula'].map((name) => [name, TAN])),
+  ...Object.fromEntries(['kimono', 'samurai', 'hanbok', 'ao-dai', 'tang-suit', 'chinese-emperor', 'rice-farmer'].map((name) => [name, FAIR]))
 };
+/** The people a label names somebody as one of. Those who look every way, as the British, Romans, South Africans and Israelis do, are left to chance, and so is a girl called Maya. */
+const NAMED_LOOKS = [
+  [/\b(?:west indian|african|nigerian|ghanaian|kenyan|ugandan|tanzanian|ethiopian|somali|sudanese|congolese|rwandan|senegalese|zimbabwean|zulu|xhosa|yoruba|maasai|caribbean|jamaican|haitian|barbadian|windrush|aboriginal)s?\b/i, DEEP],
+  [/\b(?:indian|pakistani|bengali?|bangladeshi|punjabi|tamil|sri lankan|egyptian)s?\b/i, BROWN],
+  [/\b(?:nepali|nepalese|sherpa|thai|filipino|filipina|indonesian|malay|hawaiian|samoan|polynesian|m[a\u0101]ori|aztec|mayan|inca|native american)s?\b/i, TAN],
+  [/\b(?:chinese|japanese|korean|mongol|mongolian|tibetan|vietnamese|inuit)s?\b/i, FAIR]
+];
+/**
+ * The look that goes with somebody's dress or the people their label names, or null: by chance alone nearly half were pale, and a Maasai
+ * herder was blond and so was an Egyptian baker (24 Dec 2026). Whoever is described is drawn as described, whatever they wear.
+ */
+function usualLook({ wears, label }) {
+  if (Object.hasOwn(DRESS_LOOKS, wears ?? '')) return DRESS_LOOKS[wears];
+  const says = String(label ?? '').replace(/\bsouth africans?\b/gi, '');
+  return NAMED_LOOKS.find(([people]) => people.test(says))?.[1] ?? null;
+}
 
 /**
  * What a person can wear, which says what they do: the colours of their top (C), trousers or
@@ -6994,7 +7009,7 @@ const ONLY = Object.freeze({
   server: 'a computer', bank: 'for money', bed: 'to sleep in'
 });
 
-return { PEOPLE, DRESS_LOOKS, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
+return { PEOPLE, DRESS_LOOKS, usualLook, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
 })();
 
 __m['palette.js'] = (() => {
@@ -10844,7 +10859,7 @@ const { bustOf } = __m['busts.js'];
 const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { DRESS_LOOKS, outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } = __m['library.js'];
+const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } = __m['library.js'];
 const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
@@ -11492,7 +11507,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
-      if (Object.hasOwn(DRESS_LOOKS, th.wears ?? '')) who.usual ??= DRESS_LOOKS[th.wears];
+      who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
@@ -11545,7 +11560,7 @@ function stageLook(th) {
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const usual = th.known?.usual ?? (Object.hasOwn(DRESS_LOOKS, th.wears ?? '') ? DRESS_LOOKS[th.wears] : null), skins = usual?.skins ?? Object.keys(SKINS);
+  const usual = th.known?.usual ?? usualLook(th), skins = usual?.skins ?? Object.keys(SKINS);
   const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }

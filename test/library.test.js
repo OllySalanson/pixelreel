@@ -57,6 +57,13 @@ describe('the library', () => {
         assert.deepEqual([said.S, said.H], [SKINS.light, HAIRS.ginger], 'as told');
       }
     }
+    const lookOf = (label, is = 'woman') => { const look = stageLook({ id: 'p', is, label }); return [Object.keys(SKINS).find((skin) => look.S === SKINS[skin]), Object.keys(HAIRS).find((hair) => look.H === HAIRS[hair])]; };
+    for (const label of ['African farmers', 'Kenyan runner', 'Zulu army', 'Windrush arrival', 'West Indian nurse']) assert.deepEqual(lookOf(label), ['deep', 'black'], label);
+    for (const label of ['Egyptian baker', 'Indian soldiers', 'Bengal villagers', 'Aztecs', 'M\u0101ori']) assert.ok(['medium', 'deep'].includes(lookOf(label)[0]) && lookOf(label)[1] === 'black', label);
+    for (const label of ['Japanese family', 'Chinese workers']) assert.ok(['light', 'medium'].includes(lookOf(label)[0]) && lookOf(label)[1] === 'black', label);
+    assert.deepEqual(lookOf('Windrush elder', 'older-man'), ['deep', 'grey'], 'grey hair, being older');
+    const many = (people) => new Set(['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'].map((n) => lookOf(`${n} ${people}`)[0])).size;
+    for (const people of ['South Africans', 'Romans', 'British soldiers', 'Israelis', 'Palestinians', 'Maya']) assert.ok(many(people) > 1, `${people} are of every look`);
     const [dressed, not] = samePeople([{ wears: 'sari' }, {}].map((more) => ({ type: 'stage', things: [{ id: 'a', is: 'woman', label: 'Survivors', ...more }] }))).map((p) => stageLook(p.things[0]));
     assert.deepEqual([dressed.S, dressed.H], [not.S, not.H], 'the same person, dressed so or not');
     assert.ok(TOPS.includes(stageLook({ id: 'p', is: 'person' }).C), 'in a colour of their own');

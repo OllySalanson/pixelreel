@@ -22,8 +22,9 @@ name means two things a note.
 
 Since 24 Dec 2026, in every reel however it was made (the website, Claude, the skill, a kept one), as `normalizeReel` reads it (`src/grave.js`):
 
-- **The dress of one people brings a look that goes with it** (`DRESS_LOOKS` in `src/library.js`, 24 Dec 2026): somebody in a sari, a
-  kimono or a Maasai shuka who is given no skin or hair looks as most who wear it do, not as chance has it. Whoever is described is
+- **The dress of one people brings a look that goes with it, and so does a label that names one** (`usualLook` in `src/library.js`, 24 Dec
+  2026): somebody in a sari or a Maasai shuka, or called "Egyptian baker", who is given no skin or hair looks as most of them do, not as
+  chance has it. Whoever is described is
   drawn as described, and a new outfit of one people goes in that list.
 - **A real person is a plain grey figure with their name**, never given a skin, hair or face by chance. A label is taken for a
   name when it is no word for anybody at all (`ANYBODY`: a shopkeeper, your daughter) and is nowhere in the reel in small

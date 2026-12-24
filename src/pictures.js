@@ -5,7 +5,7 @@ import { bustOf } from './busts.js';
 import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
-import { DRESS_LOOKS, outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } from './library.js';
+import { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } from './library.js';
 import { drawingOf, drawStage, stageProblems } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
@@ -653,7 +653,7 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
-      if (Object.hasOwn(DRESS_LOOKS, th.wears ?? '')) who.usual ??= DRESS_LOOKS[th.wears];
+      who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
@@ -706,7 +706,7 @@ export function stageLook(th) {
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const usual = th.known?.usual ?? (Object.hasOwn(DRESS_LOOKS, th.wears ?? '') ? DRESS_LOOKS[th.wears] : null), skins = usual?.skins ?? Object.keys(SKINS);
+  const usual = th.known?.usual ?? usualLook(th), skins = usual?.skins ?? Object.keys(SKINS);
   const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
