@@ -210,7 +210,7 @@ describe('the box', () => {
   it('leads back to the words kept from the page of a reel that could not be made because none can be just now', () => {
     // "Try something else" put the same words back in the box, to fail again: every time, while the account had no credit (15 Dec 2026)
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: pausedLink\(back\.length > 0\), href: PAUSED_HREF \}\);\n\s+if \(beside && back\.length\) Object\.assign\(retry, \{ textContent: pausedLink\(true\), href: `\/r\/\$\{beside\}` \}\);[^\n]*\n\s+if \(play\.paused && typeof play\.instead === 'string' && play\.instead\.trim\(\)\) playInstead\(retry, play\.instead\.trim\(\)\);\n\s+retry\.hidden = false;/);
+    assert.match(watch, /const retry = document\.getElementById\('watch-retry'\);\n\s+if \(play\.paused\) Object\.assign\(retry, \{ textContent: pausedLink\(back\.length > 0\), href: PAUSED_HREF \}\);\n\s+if \(beside && back\.length\) Object\.assign\(retry, \{ textContent: pausedLink\(true\), href: besideBox \}\);[^\n]*\n\s+if \(play\.paused && typeof play\.instead === 'string' && play\.instead\.trim\(\)\) playInstead\(retry, play\.instead\.trim\(\)\);\n\s+retry\.hidden = false;/);
     // not to the reels that are ready: a reel about cats offered for a school letter was marked a poor next step (flow round 1216d, Rosa)
     assert.equal(pausedLink(true), 'Back to my words', 'where the words wait, in the home page\'s box');
     assert.equal(pausedLink(false), 'Back to the start', 'as the page that was not found says');
