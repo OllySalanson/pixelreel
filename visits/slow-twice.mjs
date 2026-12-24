@@ -5,7 +5,7 @@ const [out, port, version] = process.argv.slice(2), site = `http://localhost:${p
 mkdirSync(out, { recursive: true });
 // the same key again after a while: ENTERS is how long after, in ms
 const again = (key, gap) => async (page) => { await page.keyboard.press(key); await wait(gap); await page.keyboard.press(key); };
-const WAYS = Object.fromEntries([['Enter 0.13', 'Enter', 130], ['Enter 0.8', 'Enter', 800], ['Enter 1.2', 'Enter', 1200], ['Enter 2', 'Enter', 2000], ['Enter 3', 'Enter', 3000], ['Space 1.2', 'Space', 1200]].map(([name, key, gap]) => [name, again(key, gap)]));
+const WAYS = Object.fromEntries([['Enter 0.13', 'Enter', 130], ['Enter 0.8', 'Enter', 800], ['Enter 1.2', 'Enter', 1200], ['Enter 2', 'Enter', 2000], ['Enter 3', 'Enter', 3000], ['Space 1.2', 'Space', 1200], ['Enter 0.6', 'Enter', 600]].filter(([name]) => (process.env.ONLY_WAY ? name === process.env.ONLY_WAY : name !== 'Enter 0.6')).map(([name, key, gap]) => [name, again(key, gap)]));
 async function visit(engine) {
   const browser = await engines[engine].launch(), said = [], tally = (what, way, ok, more) => said.push({ what, way, ok, more });
   const open = async () => {
