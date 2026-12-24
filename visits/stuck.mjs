@@ -40,7 +40,7 @@ const one = async (browser, name, who, [width, height, big]) => {
   await context.close();
 };
 for (const name of asked) {
-  const browser = await engines[name.split('-')[0]].launch(), jobs = Object.keys(PEOPLE).flatMap((who) => SIZES.map((size) => [who, size]));
-  await Promise.all(Array.from({ length: 6 }, async () => { for (let job; (job = jobs.shift());) await one(browser, name, ...job).catch((err) => console.log(`STUCK ${name} ${job}: ${err.message.split('\n')[0].slice(0, 200)}`)); }));
+  const browser = await engines[name.split('-')[0]].launch(), jobs = (process.env.WHO?.split(',') ?? Object.keys(PEOPLE)).flatMap((who) => SIZES.map((size) => [who, size]));
+  await Promise.all(Array.from({ length: 3 }, async () => { for (let job; (job = jobs.shift());) await one(browser, name, ...job).catch((err) => console.log(`STUCK ${name} ${job}: ${err.message.split('\n')[0].slice(0, 200)}`)); }));
   await browser.close();
 }
