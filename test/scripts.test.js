@@ -223,9 +223,21 @@ describe('npm run voices planning', () => {
     assert.match(clipFile('One.', settings), /^[0-9a-f]{16}\.mp3$/);
   });
 
-  it('gives Kokoro clips the names they always had, so recorded reels stay up to date', () => {
+  it('knows Kokoro clips by the names they always had, so that a recorded reel is levelled and never read again', () => {
     const text = "Let's be honest. Nobody reads the docs. Not the read me, not the wiki, and definitely not the change log. So here's a cartoon instead.";
-    assert.equal(clipFile(text, narrator({ engine: 'kokoro' })), 'bf8ee0fbe6f303d9.mp3', 'the showreel\'s first clip');
+    assert.equal(clipFile(text, narrator({ engine: 'kokoro' }), null), 'bf8ee0fbe6f303d9.mp3', 'the showreel\'s first clip');
+  });
+
+  it('only levels what was recorded before every narrator was as loud as the next, and gives it a new name', () => {
+    const before = clipFile('One.', settings, null), now = clipFile('One.', settings);
+    assert.notEqual(before, now, 'a phone that has kept the quiet one asks for the new one');
+    const manifest = { clips: [{ text: 'One.', file: before, seconds: 1.2 }] }, existing = [before, 'manifest.json'];
+    const plan = planClips([{ say: 'One.' }, { say: 'Two.' }], settings, { manifest, existing });
+    assert.deepEqual(plan.louder, [{ clip: { text: 'One.', file: now, seconds: 0 }, from: before, seconds: 1.2 }]);
+    assert.deepEqual([plan.todo.map((c) => c.text), plan.stale], [['Two.'], [before]]);
+    const again = planClips([{ say: 'One.' }], settings, { manifest: { clips: [{ ...plan.clips[0], seconds: 1.2 }] }, existing: [now] });
+    assert.deepEqual([again.louder, again.todo, again.stale], [[], [], []], 'and only once');
+    assert.equal(planClips([{ say: 'One.' }], settings, { manifest, existing, all: true }).louder.length, 0, 'with --all it is read again');
   });
 
   it('records each distinct line once, the first time', () => {
