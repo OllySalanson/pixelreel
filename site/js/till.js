@@ -406,7 +406,7 @@ export function startPlans(door) {
 
   for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
     from = e.currentTarget;
-    says.textContent = '';
+    if (shown) says.textContent = ''; else sayIn(says, 'One moment.');   // on a slow line what they cost is not here yet, and the press said nothing. Gone as it comes (paint)
     await loaded;
     const plan = (shown ?? await load())?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }

@@ -500,6 +500,26 @@ describe('the page of plans', () => {
     });
   });
 
+  it('says one moment where a plan is pressed before what it costs has come, and why where it never does', async () => {
+    const was = { ...ANSWER_MS };
+    for (const comes of [true, false]) {
+      let give; const plans = new Promise((done) => { give = done; });
+      ANSWER_MS.page = comes ? 5000 : 30;
+      try {
+        await onPage(page('plans'), { address: '/plans', answer: (path, body, init) => Promise.race([plans, new Promise((done, failed) => { init.signal.addEventListener('abort', () => failed(init.signal.reason)); })]) }, async ({ $, document }) => {
+          startPlans(doorWith(JO));
+          const pressed = choose(document, 'big').press();
+          await settle();
+          assert.equal($('plans-says').textContent, 'One moment.');
+          if (comes) give(Response.json({ signedIn: true, plans: [small, big], seller: SELLER }));
+          await pressed;
+          if (!comes) await new Promise((done) => { setTimeout(done, 120); });
+          assert.deepEqual([$('plans-says').textContent, $('till-pay').hidden], comes ? ['', false] : ['Pixel Reel could not be reached. Check your internet, then try again.', true]);
+        });
+      } finally { Object.assign(ANSWER_MS, was); }
+    }
+  });
+
   it('gives the keys back, and says why, where the line dies as somebody pays, or as they stop', async () => {
     const was = { ...ANSWER_MS }, dies = (body, init) => new Promise((done, failed) => { init.signal.addEventListener('abort', () => failed(init.signal.reason)); });
     const later = () => new Promise((done) => { setTimeout(done, 60); });
