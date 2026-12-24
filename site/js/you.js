@@ -28,7 +28,7 @@ const SETTLES_MS = 3000;
 export const NEWEST = 3;
 
 export function startYou(door) {
-  const $ = (id) => document.getElementById(id), page = $('you-in');
+  const $ = (id) => document.getElementById(id);
   const lost = $('you-lost'), cards = $('you-cards'), says = $('you-says'), mailSays = $('mail-says');
   const out = $('you-out'), close = $('you-close'), yes = $('you-yes'), keep = $('you-keep'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
