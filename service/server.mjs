@@ -552,7 +552,7 @@ async function letIn(req, res, context, { source, button, press }) {
     const tooMany = limits?.kept?.check(copies, { daily: false });
     if (tooMany) return { tooMany };
     const took = limits?.kept?.count(copies, { daily: false });
-    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, own, onCheck: (cents) => { matched += cents; } });
+    const kept = await context.saved.give(source.notes[0], { place: source.where.place, made, narrator: reels.reader(source.narrator), chosen, judge, free, own, as: asPressed, onCheck: (cents) => { matched += cents; } });
     if (!kept) limits?.kept?.undo(took, { daily: false });   // none is kept: it is written, and counted, as anything else is
     return { kept };
   };

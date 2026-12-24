@@ -1826,7 +1826,8 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   (`Door.listed`), whatever became of the page. Signing out forgets the presses, as it does the account's reels. Before (24
   Dec 2026), a phone that lost its signal just after Make it was told to try again, and the second press made a second reel: the
   first was counted and never shown. Make a simpler one, Make a shorter one and the questions at a reel's end do the same. The
-  browser button sends no such word, so its presses are each a reel, as before.
+  browser button sends no such word, so its presses are each a reel, as before. A reel kept ready is one reel for one press too (`as` in `Reels.adopt`): it was a copy more each time, and one
+  whose answer was lost was in nobody's Your reels.
 - **When no answer comes** (24 Dec 2026). At the edge of a mast what is sent gets there, its answer never comes back, and nothing tells the phone so: "One
   moment." stood for as long as anybody looked. So a press that has heard nothing for ten seconds says "Still trying. Nothing is lost.", and after twenty (a
   photo a minute, as its last piece may be long on its way) it is sent again, three times in all, as the same press; then it says that Pixel Reel could not be
