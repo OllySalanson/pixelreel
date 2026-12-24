@@ -285,6 +285,21 @@ export function linkWithTitle(words) {
   return /(https?:\/\/|\bwww\.)\S/i.test(rest.join(' ')) ? null : links[0];   // a second address in among the words makes it writing, not a headline
 }
 
+/**
+ * The page of a reel that is made already, in words that are a link to it at the site's own address (`host`), with or without
+ * its "https://" or a "www.", and no more than a message round it ("Look at this", or what Send it says): it is to be
+ * opened, as it is what was meant, and there is nothing to make. Somebody of 74 who put the link they had been sent in the box
+ * was made another reel of it, which was the one free reel they had (24 December 2026). Null for anything else: a piece
+ * of writing, or words with another link in them, or two reels'.
+ */
+export function reelLinkIn(words, host) {
+  const text = String(words ?? '').trim();
+  if (!host || text.length > TITLE_MAX * 3) return null;
+  const own = new RegExp(`(^|[^\\w./@-])(?:https?://)?(?:www\\.)?${host.replace(/\./g, '\\.')}(/r/[A-Za-z0-9_-]{22}|/watch/[a-z0-9-]+)(?![\\w-])\\S*`, 'gi');
+  const pages = new Set(), rest = text.replace(own, (_, before, page) => { pages.add(page); return before; });
+  return pages.size === 1 && rest.trim().length <= TITLE_MAX && !/(https?:\/\/|\bwww\.)\S/i.test(rest) ? [...pages][0] : null;
+}
+
 const starts = (bytes, ...codes) => codes.every((code, i) => bytes[i] === code);
 
 /**

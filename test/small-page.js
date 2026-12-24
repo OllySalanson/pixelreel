@@ -11,7 +11,7 @@ const plain = (text) => text.replace(/&(?:amp|lt|gt|quot|#39);/g, (one) => ENTIT
 
 class Part {
   constructor(tag, attributes = {}, doc = null) {
-    Object.assign(this, { tag, attributes, doc, parent: null, nodes: [], heard: {}, disabled: 'disabled' in attributes, hidden: 'hidden' in attributes, checked: 'checked' in attributes, value: attributes.value ?? '', open: false });
+    Object.assign(this, { tag, attributes, doc, parent: null, nodes: [], heard: {}, disabled: 'disabled' in attributes, hidden: 'hidden' in attributes && !('data-styled' in attributes), checked: 'checked' in attributes, value: attributes.value ?? '', open: false });
     this.dataset = Object.fromEntries(Object.entries(attributes).filter(([name]) => name.startsWith('data-')).map(([name, value]) => [camel(name.slice(5)), value]));
     this.classes = new Set((attributes.class ?? '').split(' ').filter(Boolean));
     this.classList = {

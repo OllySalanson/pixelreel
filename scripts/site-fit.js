@@ -17,7 +17,7 @@
     const texts = document.createTreeWalker(panel ?? document.body, NodeFilter.SHOW_TEXT);
     for (let text = texts.nextNode(); text; text = texts.nextNode()) {
       const el = text.parentElement;
-      if (!el?.offsetParent || el.closest(`${panel ? '' : 'dialog, '}script, style, noscript, [hidden]`)) continue;
+      if (!el?.offsetParent || el.closest(`${panel ? '' : 'dialog, '}script, style, noscript, [hidden]:not([data-styled])`)) continue;
       for (const word of text.data.matchAll(/[^\s]+/g)) {
         range.setStart(text, word.index);
         range.setEnd(text, word.index + word[0].length);
@@ -49,7 +49,7 @@
       const texts = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
       for (let text = texts.nextNode(); text; text = texts.nextNode()) {
         const el = text.parentElement;
-        if (!text.data.trim() || !el?.offsetParent || unseen(el, section) || el.closest('dialog, [hidden]') || ownGround(el, section)) continue;
+        if (!text.data.trim() || !el?.offsetParent || unseen(el, section) || el.closest('dialog, [hidden]:not([data-styled])') || ownGround(el, section)) continue;
         range.selectNodeContents(text);
         for (const line of range.getClientRects()) {
           const x = Math.max(0, Math.ceil((line.left - box.left) * across) + 1), y = Math.max(0, Math.ceil((line.top - box.top) * down) + 1);

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Parser } from 'htmlparser2';
-import { ABOUT_MAX, backSays, backWhen, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, backWhen, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, reelLinkIn, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -57,6 +57,18 @@ describe('what someone gives the page', () => {
     assert.equal(linkWithTitle('See www.example.com for more\nhttps://example.com/a'), null);
     assert.equal(linkWithTitle(`${'word '.repeat(50)}\nhttps://example.com/a`), null);
     assert.equal(linkWithTitle('One\nTwo\nThree\nFour\nhttps://example.com/a'), null);
+  });
+
+  it('knows a link to a reel that is there already, however it was copied, and nothing that only looks like one', () => {
+    // strangers F19, 24 December 2026: a reel's own link in the box was made into another reel, five times of five, and spent the free one
+    const reel = '/r/abcdefghijklmnopqrstu-', at = (words) => reelLinkIn(words, 'pixelreel.pro');
+    for (const words of [`https://pixelreel.pro${reel}`, `pixelreel.pro${reel}`, `www.pixelreel.pro${reel}`, `Look at this https://pixelreel.pro${reel}`, `Look at this: (pixelreel.pro${reel}).`,
+      `*https://WWW.PixelReel.pro${reel}*`, `https://pixelreel.pro${reel}?from=x#key=abc`, `Why cheese has holes, as a pixel reel. Press Play.\nhttps://pixelreel.pro${reel}`]) assert.equal(at(words), reel, words);
+    assert.equal(at('https://pixelreel.pro/watch/why-the-moon'), '/watch/why-the-moon', 'one of the site\'s own');
+    for (const words of [`https://evilpixelreel.pro${reel}`, `https://pixelreel.pro.example.com${reel}`, `https://example.com/https://pixelreel.pro${reel}`, `https://pixelreel.pro${reel}x`, 'https://pixelreel.pro/plans', 'pixelreel.pro',
+      `https://pixelreel.pro${reel} https://pixelreel.pro/r/${'b'.repeat(22)}`, `https://pixelreel.pro${reel} and https://example.com/a`, `${'Minutes of a long meeting. '.repeat(12)} https://pixelreel.pro${reel}`, '', null]) assert.equal(at(words), null, String(words));
+    assert.equal(reelLinkIn(`https://pixelreel.pro${reel}`, undefined), null);
+    assert.equal(reelLinkIn(`http://localhost:8791${reel}`, 'localhost:8791'), reel);
   });
 
   it('knows the address of a YouTube video, which cannot be read', () => {

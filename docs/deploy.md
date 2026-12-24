@@ -570,8 +570,7 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
    the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
 5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
-   Prices and Invoices, read Customers and Payment Methods, and nothing else. The two it reads are for the last four numbers of the
-   card somebody moves up a plan with: without them the step says "the card you pay with now", and the log says why. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
+   Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never
    typed or shown (as above).
 6. **The webhook**: Workbench, Webhooks, Create an event destination, for your own account, with the payload **Snapshot** (not
    Thin), to `https://pixelreel.pro/account/stripe`, for `checkout.session.completed`, `customer.subscription.created`,
@@ -857,6 +856,11 @@ To have what people write to hello@pixelreel.pro passed on to an inbox elsewhere
 
 5. The log says `what is written to hello@pixelreel.pro is passed on`. Write to it from another address, with a file, and answer
    what arrives. To stop, `--remove-secrets PIXELREEL_HELLO_KEY,PIXELREEL_HELLO_HOOK,PIXELREEL_HELLO_TO`.
+
+To have the owner's page say how many of the site's own emails arrive ([service.md](service.md#the-owners-page)): in Resend, under Webhooks, add
+`https://pixelreel.pro/mailed/resend` for `email.delivered`, `email.bounced`, `email.suppressed` and `email.complained`, keep its signing secret as
+`pixelreel-mailed-hook` the same way, and give it to the service with `--update-secrets PIXELREEL_MAILED_HOOK=pixelreel-mailed-hook:latest`. The log says
+`what becomes of each email sent is counted`. Without it the page says how many were sent, and that whether they arrived is not known.
 
 If replies should one day land in an inbox at pixelreel.pro itself (`notes@pixelreel.pro`), that
 needs mail hosting for the domain (its MX records, from a provider such as Fastmail or Google
