@@ -181,7 +181,8 @@ function isLife(raw) {
  */
 export function moods(raw) {
   const scenes = (raw?.scenes ?? []).map((scene) => told(wordsOf(scene))), name = told(String(raw?.title ?? '')), all = [name, ...scenes].join('. ');
-  if (drawsNobody(raw) || ALWAYS.test(all)) return scenes.map(() => 'grave');
+  if (drawsNobody(raw)) return (raw?.scenes ?? []).map((scene) => (nobodyIn(scene?.picture) ? 'calm' : 'grave'));   // its own places and things, with nobody there, or else its words alone
+  if (ALWAYS.test(all)) return scenes.map(() => 'grave');
   const years = yearsIn(all), war = WARS.test(all), history = HISTORY.test(all),
     part = isLife(raw) || (ANCIENT.test(all) && !TRADE.test(all));   // slavery, where it is part of somebody's story, or of the ancient world's
   const longAgo = years.length ? years.filter((year) => year < REMEMBERED).length > years.length / 2 : LONG_AGO.test(all) || BEFORE_CHRIST.test(all) || REGNAL.test(all) || (ANCIENT.test(all) && !TRADE.test(all));
@@ -215,6 +216,22 @@ export const graveScenes = (raw) => moods(raw).map((mood) => mood === 'grave');
 const JUDGES = new Set(['tick', 'cross']);
 /** Things that do erupt, where that is what happened. */
 const ERUPTS = /volcano|geyser|mountain/;
+
+/** Things that are of somebody, whoever they are of. */
+const LIKENESS = /(?:^|-)(?:statue|bust|portrait|person|man|woman|prophet|angel|soldier|army|crowd|family)(?:-|$)/;
+/** Picture `p` with nobody in it at all, nor what they do or is done to them, or null where nothing is left to show (drawsNobody). */
+export function nobodyIn(p) {
+  if (!p || typeof p !== 'object') return null;
+  const him = new RegExp(PROPHET, 'i'), someone = (name) => typeof name === 'string' && (name === 'reelie' || isSomebody(name) || LIKENESS.test(name) || him.test(name));
+  const ofHim = (th) => th.rows !== undefined || someone(th.is) || him.test(th.label ?? '');   // what a reel draws for itself could be anybody
+  if (p.type === 'stage' && Array.isArray(p.things)) {
+    const things = p.things.filter((th) => !ofHim(th)), gone = new Set(p.things.filter(ofHim).map((th) => th.id));
+    return things.length ? { ...p, things, moves: (p.moves ?? []).filter((m) => !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key])) && !someone(m.what)) } : null;
+  }
+  if (Array.isArray(p.items) && p.items.some((item) => item?.icon)) { const items = p.items.filter((item) => !someone(item.icon)); return items.length ? { ...p, items } : null; }
+  if (p.bad && p.good) return someone(p.bad.icon) || someone(p.good.icon) ? null : p;
+  return p.type === 'sprite' || p.type === 'image' ? null : p;   // nobody can say who is in one of these
+}
 
 /** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, no Reelie and nothing bursting but a volcano: for a calm scene. */
 export function calmPicture(p) {

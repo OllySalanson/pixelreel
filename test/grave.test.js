@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { bustOf } from '../src/busts.js';
 import { reelFromData } from '../src/format.js';
-import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf, tidySaid } from '../src/grave.js';
+import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, tidySaid } from '../src/grave.js';
 import { createKit } from '../src/kit.js';
 import { SKINS } from '../src/pictures.js';
 import { fakeContext } from './fake-canvas.js';
@@ -215,6 +216,26 @@ describe('a real person', () => {
   });
 });
 
+describe('somebody real we have drawn by hand', () => {
+  const caesar = (label, is = 'person') => reel('Why is February short?', scene('One', `${label} fixed the year at three hundred and sixty-five days.`, stage([{ id: 'he', is, wears: 'toga', spot: 'left', label }])));
+
+  it('is shown as they were made long ago, whatever they were put down as', () => {
+    for (const label of ['Julius Caesar', 'Caesar']) {
+      for (const is of ['person', 'man']) {
+        const seen = drawn(caesar(label, is), 0);
+        assert.equal(seen.colours.has(FIGURE) || hasSkin(seen), false, label);
+        assert.ok(seen.colours.has('#f1ede2') && seen.colours.has('#ffcc4d'), `${label}: marble, and a wreath of gold leaves`);
+        assert.deepEqual([...new Set(seen.words)], [label]);
+      }
+    }
+  });
+
+  it('is nobody else of that name', () => {
+    for (const label of ['Augustus Caesar', 'Julius Nyerere']) assert.equal(bustOf(label), null, label);
+    assert.ok(drawn(caesar('Augustus Caesar'), 0).colours.has(FIGURE));
+  });
+});
+
 describe('the Prophet Muhammad', () => {
   const about = (say, label, is = 'man') => reel('Who was he?', scene('One', say, stage([{ id: 'he', is, spot: 'left', label }, { id: 'b', is: 'book', spot: 'right', label: 'The Quran' }])), scene('Two', 'Many people follow Islam today.', { type: 'icons', items: [{ icon: 'people', label: 'Muslims' }] }));
 
@@ -226,9 +247,20 @@ describe('the Prophet Muhammad', () => {
           const seen = drawn(raw, i);
           assert.equal(seen.colours.has(FIGURE) || hasSkin(seen), false, `${name}, scene ${i + 1}`);
         }
-        assert.deepEqual(drawn(raw, 0).words, [name, 'The Quran'], 'his name alone');
+        assert.deepEqual([...new Set(drawn(raw, 0).words)], ['The Quran'], 'what else is there stays');
       }
     }
+  });
+
+  it('is shown by nothing at all: not a statue, a crowd, a drawing of the reel\'s own, or what somebody does', () => {
+    const things = [{ id: 'cave', is: 'mountain', spot: 'left', label: 'The cave' }, { id: 'he', is: 'man', spot: 'middle', label: 'The Prophet' }, { id: 'own', rows: ['kk', 'kk'], spot: 'right', label: 'In the cave' }];
+    const picture = stage(things, [{ do: 'walk', who: 'he', to: 'cave' }, { do: 'say', who: 'he', text: 'Read' }, { do: 'glow', on: 'cave' }]), left = nobodyIn(picture);
+    assert.deepEqual([left.things.map((th) => th.id), left.moves], [['cave'], [{ do: 'glow', on: 'cave' }]]);
+    assert.equal(nobodyIn(stage([{ id: 'he', is: 'statue', spot: 'left', label: 'Him' }])), null);
+    assert.equal(nobodyIn(stage([{ id: 'he', is: 'mountain', spot: 'left', label: 'Muhammad' }])), null);
+    assert.equal(nobodyIn({ type: 'sprite', rows: ['kk'], colours: {} }), null);
+    const words = reel('Who was Muhammad?', scene('One', 'Muhammad is the prophet of Islam.', stage([{ id: 'he', is: 'man', spot: 'left', label: 'Muhammad' }])));
+    assert.deepEqual(moods(words), ['grave'], 'his name alone, where nothing else was drawn');
   });
 
   it('is told from anybody else of that name', () => {

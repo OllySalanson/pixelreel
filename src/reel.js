@@ -1,6 +1,6 @@
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-import { REAL_MAX, TONES, calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, quiet, quietPicture } from './grave.js';
+import { REAL_MAX, TONES, calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, nobodyIn, quiet, quietPicture } from './grave.js';
 import { drawPicture, pictureProblems, samePeople } from './pictures.js';
 import { seenFor, withNames } from './said.js';
 import { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } from './stage.js';
@@ -138,10 +138,10 @@ export function normalizeReel(raw, { base = '', you = null } = {}) {
 
 /** Each scene's picture as it and its people are to be drawn, by its mood (moods in grave.js), but for the grave ones, which have quiet pictures of their own: nobody real has a look by chance. */
 function picturesOf(raw, mood) {
-  const named = namesOf(raw);
+  const named = namesOf(raw), nobody = drawsNobody(raw);
   return raw.scenes.map(({ picture }, i) => {
     if (mood[i] === 'grave') return undefined;
-    const p = mood[i] ? calmPicture(picture) : picture;
+    const p = mood[i] ? calmPicture(nobody ? nobodyIn(picture) : picture) : picture;
     if (!p || typeof p !== 'object') return p;
     if (Array.isArray(p.items) && p.items.some((item) => item?.icon)) return { ...p, items: p.items.map((item) => greyItem(item, named)) };
     return p.bad && p.good ? { ...p, bad: greyItem(p.bad, named), good: greyItem(p.good, named) } : p;

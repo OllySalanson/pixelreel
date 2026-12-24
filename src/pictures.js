@@ -1,6 +1,7 @@
 // Ready-made pictures: a scene can say picture: { type: 'list', items: [...] } instead of
 // writing draw(t, px). Each one animates in time with the scene. Data only, so a script or
 // an AI agent can write a whole reel without a line of drawing code.
+import { bustOf } from './busts.js';
 import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
@@ -644,6 +645,8 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
       const who = cast[i][j];
       if (!who) return th;
       if (grey(who)) {
+        const bust = bustOf(th.label);
+        if (bust) return { ...th, ...bust, is: undefined, wears: undefined, skin: undefined, hair: undefined };
         return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
