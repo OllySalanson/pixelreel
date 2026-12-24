@@ -1176,6 +1176,22 @@ export function withPicturesThatFit(given, pictures) {
 }
 
 /**
+ * Reel `raw` with each country's flag as the bank has it now: a reel carries its pictures as they were when it was made, and until
+ * 24 Dec 2026 Ukraine's was blue and black. Only a flag of the same size gives way, so nothing in its scenes moves.
+ */
+export function flagsNow(raw, bank) {
+  const drawings = raw?.drawings;
+  if (drawings === null || typeof drawings !== 'object') return raw;
+  const size = (rows) => (Array.isArray(rows) ? `${rows.length} ${rows[0]?.length}` : null), next = {};
+  for (const name of Object.keys(drawings)) {
+    if (!name.startsWith('flag-')) continue;
+    const now = bank.find(name);
+    if (now?.name === name && size(now.rows) === size(drawings[name]?.rows)) next[name] = { rows: now.rows, ...(now.colours ? { colours: now.colours } : {}) };
+  }
+  return Object.keys(next).length ? { ...raw, drawings: { ...drawings, ...next } } : raw;
+}
+
+/**
  * Reel `given` (reel.json, parsed) with the pictures it was made wanting, now the bank has
  * them (18 Dec 2026): `wished` are what it lacked when it was made (`missing` in its status).
  * It stood in for each as best it could then, and a reel keeps what it was made with, so

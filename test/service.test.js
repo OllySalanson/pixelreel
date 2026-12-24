@@ -1066,6 +1066,17 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.equal((await cards.reel(id)).drawings, undefined, 'with the cards back, as before');
   });
 
+  it("shows a reel made with the wrong flag of Ukraine the right one, and writes nothing", async () => {
+    const store = freshStore(), id = newId(), bank = createBank(), real = bank.find('Ukrainian flag');
+    const black = { rows: real.rows.map((row) => row.replaceAll('f', 'k')), colours: { a: '#0057b8' } };   // as it was from 16 to 24 Dec 2026
+    const old = { ...bees([{ id: 'f', is: 'flag-ukraine', spot: 'left', label: 'Ukraine' }, { id: 'p', is: 'person', spot: 'right' }]), drawings: { 'flag-ukraine': black } };
+    await store.put(`reels/${id}/status.json`, JSON.stringify({ id, title: old.title, scenes: old.scenes.length, state: 'ready' }));
+    await store.put(`reels/${id}/reel.json`, JSON.stringify(old));
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, bank) });
+    assert.deepEqual((await reels.reel(id)).drawings['flag-ukraine'], { rows: real.rows, colours: { a: '#0057b8', f: '#ffd700' } });
+    assert.deepEqual(JSON.parse(await store.get(`reels/${id}/reel.json`)), old);
+  });
+
   it('shows somebody named by what they do as that person, asking nobody, and in a reel kept from before too', async () => {
     // "Speeding notice" (21 Dec 2026) stood a blank card labelled "Police" beside the car
     const looks = [], { reels, store } = service(null, { matcher: async (asked) => { looks.push(asked); return null; } });
