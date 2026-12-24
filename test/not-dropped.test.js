@@ -71,7 +71,10 @@ describe('what Claude in a chat asks for is done, or said not to have been', () 
     assert.deepEqual([still.is.narrator, still.is.kept], [undefined, 1], 'and Peter, chosen by name, still reads his');
     // in another language it is another reading: Hugh reads no French, and nobody asked for Peter in English
     const french = await call('make_reel', { ...tea, title: 'Le thé', language: 'french' });
-    assert.equal((await call('make_reel', { ...tea, improves: french.is.id })).is.narrator, 'imogen');
+    const english = await call('make_reel', { ...tea, improves: french.is.id });
+    assert.equal(english.is.narrator, 'imogen');
+    assert.match(english.said, /\nThe earlier reel is in French, and this one names no language, so it is read as English\./, 'where its words are French still, it is known now, and not once it is heard');
+    assert.doesNotMatch((await call('make_reel', { ...tea, improves: french.is.id, language: 'french' })).said, /names no language/);
     assert.equal((await call('make_reel', { ...tea })).is.narrator, 'imogen', 'a new reel is read by the usual narrator');
     const { narrator } = (await client.listTools()).tools.find((tool) => tool.name === 'make_reel').inputSchema.properties;
     assert.match(narrator.description, /With "improves", left out, it is read by whoever read that reel\./);
@@ -112,6 +115,7 @@ describe('what Claude in a chat asks for is done, or said not to have been', () 
     return inChat({ ...LIVE, record: away }, async ({ call }) => {
       const first = await call('make_reel', { ...tea, narrator: 'hugh' }), got = await call('get_reel', { id: first.is.id });
       assert.match(got.said, /\nHugh's voice could not be had when it was recorded, so Peter read it\./);
+      assert.equal(got.is.reel.narrator, 'hugh', 'and he is who a change to it asks for');
       out = false;
       const second = await call('make_reel', { ...changed, improves: first.is.id });
       assert.equal(second.is.narrator, 'hugh');
@@ -123,10 +127,10 @@ describe('what Claude in a chat asks for is done, or said not to have been', () 
   const onStage = (things, place = 'park') => ({ title: 'Bees', scenes: [{ title: 'A bee', caption: 'A bee at work.', say: 'The bee is busy today.', picture: { type: 'stage', place, things, moves: [{ do: 'pulse', on: things[0].id, cue: 'bee' }] } }] });
 
   it('says which things it had no picture of, and what stands for each, as it draws none while anybody waits', () => {
-    const store = freshStore(), matcher = async () => ({ pairs: new Map(), standIns: new Map([['wyvern', 'bee']]), cents: 0 });
-    return inChat({ store, bank: keptBank(store, createBank([bee])), matcher }, async ({ call }) => {
+    const store = freshStore(), picker = async () => ({ picks: new Map([['wyvern', [{ name: 'bee', says: 'a bee' }]]]), cents: 0 }), matcher = async () => ({ pairs: new Map(), standIns: new Map([['wyvern', 'bee']]), cents: 0 });
+    return inChat({ store, bank: keptBank(store, createBank([bee])), matcher, picker }, async ({ call }) => {
       const made = await call('make_reel', onStage([{ id: 'b', is: 'bee', spot: 'left' }, { id: 'n', is: 'nectar drop', spot: 'middle' }, { id: 'w', is: 'wyvern', spot: 'right' }]));
-      assert.match(made.said, /\nThere is no picture of nectar drop yet, so a plain card with its name stands there\. wyvern is shown by the nearest there is, bee\./);
+      assert.match(made.said, /\nThere is no picture of nectar drop yet, so a plain card with its name stands there\. In place of wyvern is the nearest there is, bee\./);
       assert.doesNotMatch((await call('make_reel', onStage([{ id: 'b', is: 'bee', spot: 'left' }]))).said, /no picture|nearest/);
       const guide = (await call('reel_format', {})).said;
       assert.doesNotMatch(guide, /draws any it lacks/);
@@ -151,6 +155,7 @@ describe('what Claude in a chat asks for is done, or said not to have been', () 
 
   it('says that a video could not be made, instead of "ask again" for ever', () => inChat({ video: async () => { throw new Error('no room'); } }, async ({ call }) => {
     const { id } = (await call('make_reel', tea)).is;
+    await call('get_reel_video', { id });
     assert.match((await call('get_reel_video', { id })).said, /^The video of "Tea" could not be made last time, so it is being tried again\. It takes about a minute; ask once more for the link, and if it still is not there, tell the person\. The reel itself plays at https:\/\/reels\.example\/r\//);
   }));
 

@@ -280,6 +280,9 @@ Where the service has other narrators or languages to offer, every prompt also h
 is where someone finds out there is a choice: Claude itself only mentions other voices when
 asked.
 
+What is typed in a box is passed on whole, on one line: cut at 600 letters, a long link led
+nowhere (24 Dec 2026).
+
 Each is the words a person would say, with what makes a good reel of that kind of thing.
 The same advice is in the guide, for someone who asks in their own words.
 
@@ -402,7 +405,13 @@ to offer the choice unprompted: Peter stays the narrator unless someone asks.
 - A line was recorded in each of the six voices and written down again by a speech-to-text
   model: every one came back word for word. Nobody has listened to judge how they sound.
 - A change to a reel (`improves`) keeps its recordings only when the narrator and the
-  language are the same.
+  language are the same. So it is read by whoever read the earlier one, or was asked to where
+  Peter had to stand in, unless another is named or it is in another language (24 Dec 2026:
+  before that the usual narrator read it, and every line was recorded again).
+- What was asked for and is not so is said as the reel is made, or handed back: a narrator who
+  reads English only, one whose voice could not be had, a language left out of a change to a
+  reel in another. `get_reel` gives the reel's `language` and `narrator` with its scenes, so
+  that it can be sent back as it was.
 - The player in the chat names whoever is reading ("Anna has read 3 of 7 lines"). The reel's
   own page on the website still says Peter.
 
@@ -1500,7 +1509,8 @@ fetch that failed). GitHub's API lets one address ask 60 times an hour; when it 
 README alone is read from `raw.githubusercontent.com`, trying the names a README goes by. A
 repository that GitHub says is private or not there, or one it will not show at all, is told
 to the visitor in plain words at once, before Claude is asked, so it costs nothing and is not
-one of their goes. Two repositories a reel at most; a file, an issue or anything else on
+one of their goes. Two repositories a reel at most, and Claude is told to say so where more were
+given, and that a README cut at 40,000 letters goes on; a file, an issue or anything else on
 GitHub is left to the page reader.
 
 **A page that cannot be read is said so in the service's words.** When Claude's page reader

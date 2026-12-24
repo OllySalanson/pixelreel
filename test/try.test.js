@@ -932,6 +932,14 @@ describe('the writer', () => {
     assert.doesNotMatch(client.asked[1].messages[0].content, /only the first/);
   });
 
+  it('has the reel say that a page was not read, where its address came with a photo or a document', async () => {
+    const client = fakeClient(...Array(2).fill(0).map(() => reply(JSON.stringify(tea)))), write = createWriter({ client }), file = { kind: 'picture', type: 'image/png', data: 'iVBORw0=' };
+    await write({ kind: 'notes', notes: ['does this match https://a.example/1 ?'], file });
+    assert.match(client.asked[0].messages[0].content[1].text, /No page can be read this time, so take a web address only as a few words about what they want, and say plainly, early on, that the page at the one they gave was not read\./);
+    await write({ kind: 'notes', notes: ['what is this?'], file });
+    assert.match(client.asked[1].messages[0].content[1].text, /a few words about what they want\. A piece of writing/, 'and nothing of a page to somebody who gave none');
+  });
+
   it('gives Claude no more of a README than a page', async () => {
     const client = fakeClient(reply(JSON.stringify(tea)));
     const long = `# Long\n\n${'word '.repeat(20_000)}`;
