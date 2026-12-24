@@ -8932,3 +8932,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | A reel's own link put in the box, on a phone and a laptop: before, then now |
 | --- |
 | ![Two pictures each of a phone and a laptop. Before: another reel being made, called by the letters of the link. Now: the box with the link in it, and under it That is a reel already, Watch it](log/v432-its-own-link.jpg) |
+
+### Version 433
+
+- **A link with nothing at it opens lost property.** "Are these your teeth? Found in an apple." Not mine puts them back on their shelf and brings out the
+  next thing, and the thirteenth is a film reel who has been waiting for you (`service/lost.mjs`). It was a test card that said No signal twice.
+- **What has happened is the biggest thing on it**, then the way back, then a cartoon to watch. The joke was the headline at first: six of eight fresh
+  readers chose it, but all eight said it shouted over what had gone wrong, so that one was not put in.
+- **Addresses people guess go where they meant**: `/faq`, `/help`, `/contact`, `/pricing`, `/login` and others like them.
+- Tried beside it: a television with nothing on this channel, whose next channels were real cartoons. Eight fresh readers who had tapped a friend's link
+  chose lost property, eight of eight, and found it easier than the test card to know what had happened and what to press (1.1 of 5, where 5 is hard; the
+  test card 2.1).
+
+| A link with nothing at it, on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: There is no page at this address, beside a television test card that says No signal. Now: There is no page here, The link may not be quite right, Back to the start in gold, Or watch one of our cartoons, and beside them a hatch signed Lost property, with shelves of odd things and a set of giant false teeth on its counter, labelled Are these your teeth? Found in an apple.](log/v433-lost-property.jpg) |
