@@ -179,6 +179,29 @@ describe('the black pen', () => {
       });
     });
 
+    it('draws nothing with two fingers, which make the photo bigger, and keeps what was rubbed out before a second one touched it', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        await box.clip('one.jpg');
+        await box.open();
+        const photo = box.pen().find((one) => one.tag === 'canvas'), undo = box.key('Undo');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointerdown', { isPrimary: false, pointerId: 2 });
+        photo.fire('pointermove', { clientX: 500 });
+        assert.equal(undo.disabled, true, 'the line the first finger began is taken back, and it draws no more');
+        photo.fire('pointerup');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointermove', { clientX: 300 });
+        await settle(450);
+        photo.fire('pointerdown', { isPrimary: false, pointerId: 2 });
+        assert.equal(undo.disabled, false, 'a hand laid on the glass half way through a name does not bring it back');
+        photo.fire('pointerdown', { isPrimary: true });
+        photo.fire('pointercancel');
+        assert.equal(undo.disabled, false, 'and the browser taking the finger takes back only that one');
+        box.key('Undo').fire('click');
+        assert.equal(undo.disabled, true);
+      });
+    });
+
     it('takes the photo out where no black copy comes, and sends nothing', async () => {
       let broken = false;
       await boxed((done, make) => done(broken ? null : make()), async (box) => {

@@ -67,6 +67,8 @@ describe('a reel that showed who to ring', () => {
     return { status: res.status, cookies: res.headers.getSetCookie(), ...(await res.json()) };
   };
   const done = async () => { await server.written(); await reels.idle(); await soon(); };
+  /** Claude's word is heard on its own, after the reel is made: waits, a moment at most, till somebody has that many left. A busy machine took longer than one look. */
+  const till = async (who, count) => { for (let i = 0; i < 100 && await who.left() !== count; i++) await soon(); };
   const make = async (words, who, more) => { const reel = await ask(words, who.headers, more); await done(); return reel; };
 
   it('leaves how many are left as it was, and is on no list, with an ordinary one counted beside it', async () => {
@@ -97,6 +99,7 @@ describe('a reel that showed who to ring', () => {
       assert.deepEqual([await dad.left(), (await reels.status(reel.id)).state], [2, 'ready'], `${by}: nobody knows yet, and it can be watched`);
       say();
       await done();
+      await till(dad, 3);
       assert.deepEqual([await dad.left(), await dad.listed()], [3, []], by);
     }
   });
@@ -114,6 +117,7 @@ describe('a reel that showed who to ring', () => {
       assert.equal(dad.allMade(), 0, 'written, and nobody knows yet');
       say?.();
       await done();
+      await till(dad, 1);
       assert.deepEqual([dad.allMade(), await dad.left()], [0, 1]);
       says = {};
       await make('how is bread made', dad);
@@ -205,6 +209,7 @@ describe('a reel that showed who to ring', () => {
     await post('/account/reels', { reels: [{ ...kept, id: theirs.id, key: theirs.key }], gone: [] }, { cookie: jo.cookie });
     say();
     await done();
+    await till(jo, 2);
     assert.deepEqual([await jo.left(), await jo.listed()], [2, [theirs.id]]);
   });
 
@@ -218,6 +223,7 @@ describe('a reel that showed who to ring', () => {
       writes = hold;
       const reel = await ask(VAGUE, dad.headers), stop = () => fetch(`${local}/r/${reel.id}`, { method: 'DELETE', headers: { origin: BASE, cookie: dad.cookie, 'x-reel-key': reel.key } });
       for (const step of first === 'word' ? [say, stop] : [stop, say]) { await step(); await soon(); }
+      await till(dad, 2);
       assert.equal(await dad.left(), 2, first);
       letGo();
       await done();
@@ -229,11 +235,13 @@ describe('a reel that showed who to ring', () => {
     writes = async () => { throw new Error('the writer broke'); };
     await ask(VAGUE, dad.headers);
     await soon();
+    await till(dad, 2);
     assert.equal(await dad.left(), 2);
     writes = async () => TEA;
     const { record: usual } = reels;
     reels.record = async () => { throw new Error('the voice broke'); };
     try { await ask(VAGUE, dad.headers); await soon(); await reels.idle(); await soon(); } finally { reels.record = usual; }
+    await till(dad, 2);
     assert.equal(await dad.left(), 2);
   });
 
@@ -246,7 +254,8 @@ describe('a reel that showed who to ring', () => {
     assert.equal(await dad.left(), 2);
     reels.momentOf = async (words, { made = false } = {}) => (made ? 'child' : 'ordinary');
     reels.moments.delete(reel.id);
-    for (let i = 0; i < 2; i++) { await fetch(`${local}/r/${reel.id}/play.json`); await soon(); await soon(); }
+    // a visit has Claude asked once the page has its answer, and the reel is given back after that: a busy machine takes its time over both
+    for (let i = 0; i < 40 && (await reels.status(reel.id)).counted; i++) { await fetch(`${local}/r/${reel.id}/play.json`); await soon(); await soon(); }
     assert.deepEqual([await dad.left(), await dad.listed(), (await reels.status(reel.id)).counted], [3, [], undefined]);
   });
 

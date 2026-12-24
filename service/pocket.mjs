@@ -2,7 +2,6 @@
 // Pixel Reel would go (24 Dec 2026). site/js/pocket.js has them send it, one after another; the colour behind each is its place's
 // in site/css/pocket.css.
 import { SPRITES } from '../site/js/sprites.js';
-import { readShelf } from './shelf.mjs';
 
 /** Each app: the bank's picture on it (none for Pixel Reel's own), its name, and what it sends. In the order they are on the phone, three to a row. */
 export const APPS = [
@@ -16,14 +15,13 @@ export const APPS = [
 export const FIRST = APPS.findIndex(([, name]) => name === 'Gym');
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-let html = null;   // the same on every page, and its pictures come from a big folder: made once
+let html = null;   // the same on every page: made once
 
-/** The apps, each a button. One Tab reaches the gap, and the arrow keys go round the rest (pocket.js). `svg` draws rows of pixel letters (spriteSvg, site.mjs). */
-export function homeScreen(svg) {
+/** The apps, each a button. One Tab reaches the gap, and the arrow keys go round the rest (pocket.js). `svg` draws rows of pixel letters, and `banked` finds one of the bank's pictures (spriteSvg and banked, site.mjs). */
+export function homeScreen(svg, banked) {
   if (!html) {
-    const pictures = Object.assign({}, ...readShelf().groups.map((group) => group.pictures));
     html = APPS.map(([picture, name, sends]) => {
-      const { rows, colours } = picture ? pictures[picture] : SPRITES.reelie;
+      const { rows, colours } = picture ? banked(picture) : SPRITES.reelie;
       return `<li${picture ? '' : ' class="home-gap"'}><button class="home-app" type="button"${picture ? ' tabindex="-1"' : ''} data-sends="${escape(sends)}"><span class="home-tile">${svg(rows, { colours, scale: 2 })}</span><span class="home-name">${name}</span></button></li>`;
     }).join('');
   }

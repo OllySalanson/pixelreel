@@ -28,7 +28,7 @@ import { FIND_FROM, foundWords } from '../site/js/mine.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { INTRO } from '../src/reel.js';
 import { heldKeys } from '../src/touch.js';
-import { beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay, askToPlay, CANNOT_PLAY, endAtWord, endOf, HUSHED, keepSound, keepStarts, lengthSaid, lengthWords, LONG_NAME, posterName, readable, READY, READY_SENT, readyWords, ROOM, secondsWords, showOf, SOUND_KEPT, soundKeptOff, steadyReady, STEPS, stepOf, STILL, UNREACHED, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { sheetOf } from '../site/js/sheet.js';
@@ -348,22 +348,48 @@ describe('the site\'s own pictures', () => {
     assert.equal(said({ met: 2, quiet: [[0, 0, 360, 234]] }), false, 'nor on top of any words');
   });
 
-  it('has nobody on the hills while Reelie is at the letter, but the cottage', () => {
-    // two of it on one screen, and Hello! with them, was one of the things four readers in ten meant by "too much" (24 Dec 2026)
+  it('has Reelie on the hills saying Hello! while the letter\'s is there too, and nobody only while the page says who to ring', () => {
+    // it was taken off the hills for a morning, as one too many beside the letter's, and was missed: it stays (24 Dec 2026)
     const drawn = (options) => {
       const g = fakeContext(), given = SCENES.hero(createKit(g), 360, 234, 30, { paper: '#faf3e1', met: 2, poked: 0.2, ...options });
       return { given, said: g.texts.length };
     };
-    const here = drawn({}), away = drawn({ away: true });
+    const here = drawn({});
     assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
-    assert.deepEqual([away.given, away.said], [{}, 0], 'nobody there, to press or to say anything');
+    const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(scenery, /atTheLetter|away:/, 'whatever else is on the page');
     // nor on the hills or asleep at the foot, while the page says who to ring
     assert.deepEqual(drawn({ nobody: true }), { given: {}, said: 0 });
     for (const [nobody, there] of [[false, true], [true, false]]) assert.equal(Boolean(SCENES.footer(createKit(fakeContext()), 360, 120, 30, { poked: 0.2, nobody })?.reelie), there);
-    const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
-    assert.match(scenery, /away: atTheLetter\(\), nobody: rings\(\) \}/);
+    assert.match(scenery, /nobody: rings\(\), letter: quietZones\(scene, box, '#munch'\), fold: \(innerHeight - box\.top - scrollY\) \/ UNIT \}/);
     assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
-    assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
+  });
+
+  it('never has Reelie cut in two by the foot of a laptop\'s window: all of it over that, clear of the words, or all of it under', () => {
+    // at 1280 by 800 the window ended at its eyes (24 Dec 2026). The page's own places, in the scene's pixels: how wide and deep it is, and where the questions end
+    const cottage = (g) => g.rects.find((r) => r.c === '#17294a' && r.w === 14 && r.h === 9);
+    for (const [w, h, foot] of [[320, 202, 142], [342, 203, 143], [360, 209, 149], [384, 204, 144], [480, 211, 151]]) {
+      let over = 0;
+      for (let fold = foot; fold < h + 40; fold++) {
+        const g = fakeContext(); g.measureText = (str) => ({ width: str.length * 4 });
+        const quiet = [[12 - ROOM_ROUND, foot - 17 - ROOM_ROUND, 184 + ROOM_ROUND * 2, 17 + ROOM_ROUND * 2]], px = createKit(g), bubbles = [], bubble = px.bubble;
+        px.bubble = (...args) => { const box = bubble(...args); bubbles.push(box); return box; };
+        const { reelie: [x, y, wide, high] } = SCENES.hero(px, w, h, 30, { paper: '#faf3e1', quiet, words: quiet, met: 2, fold });
+        assert.ok(y + high <= fold || y >= fold, `${w}: the window ends at ${fold}, and Reelie is from ${y} to ${y + high}`);
+        assert.ok(y >= foot + 2, `${w}, ${fold}: under the questions`);
+        assert.ok(y + high <= h, `${w}, ${fold}: on the hills`);
+        if (y + high <= fold) over++;
+        for (const box of bubbles) { const house = cottage(g); assert.ok(box.y >= foot || box.x > x + wide, `${w}, ${fold}: what it says is clear of the questions`); if (house) assert.ok(box.x + box.w <= house.x || box.y + box.h <= house.y || box.y >= house.y + house.h, `${w}, ${fold}: and of the cottage`); }
+      }
+      assert.ok(over > 20, `${w}: whole over it in ${over}`);
+    }
+    // on a tablet, and a small laptop, the letter is a strip under the questions: Reelie stood behind it, its feet out under Dracula's (1024 by 768)
+    for (let fold = 120; fold < 250; fold++) {
+      const { reelie: [, y, , high] } = SCENES.hero(createKit(fakeContext()), 256, 230, 30, { paper: '#faf3e1', fold, letter: [[36 - ROOM_ROUND, 134 - ROOM_ROUND, 120 + ROOM_ROUND * 2, 35 + ROOM_ROUND * 2]] });
+      assert.ok(y >= 134 + 35 + 2 && (y + high <= fold || y >= fold), `${fold}: Reelie from ${y}, under the letter`);
+    }
+    const phone = (fold) => SCENES.hero(createKit(fakeContext()), 98, 241, 30, { paper: '#faf3e1', fold }).reelie;
+    assert.deepEqual(phone(215), phone(null), 'a phone\'s window grows and shrinks as its bars come and go, and nobody hops about for that');
   });
 
   it('has Reelie\'s bubble over its head only where it stands clear under the words, and beside it where it would not', () => {
@@ -926,7 +952,7 @@ describe('making a reel starts on the home page', () => {
     assert.doesNotMatch(notesHtml(true, { shown: true, waiting: true }), /mynotes-wait/, 'none on the home page');
     const css = readFileSync(root('site/css/site.css'), 'utf8'), waits = 'html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes';
     assert.ok(css.includes(`${waits} > .mynotes-wait { display: flex;`) && css.includes(`${waits}:has(> .mynotes-wait) > :not(.mynotes-wait) { display: none; }`), 'in the box\'s place, for whoever made it alone, until it plays or cannot');
-    assert.match(css, /@media screen and \(max-width: 61\.99rem\) \{ [^\n]*:has\(\.mynotes-wait\) > \.watch-foot \{ display: none; \} \}/, 'straight under the player on a phone');
+    assert.match(css, /@media screen and \(max-width: 61\.99rem\) \{\n[^\n]*:has\(\.mynotes-wait\) > \.watch-foot:not\(:has\(> \.urgent:not\(\[hidden\]\)\)\), [^\n]*:has\(\.mynotes-wait\) > \.watch-foot > :not\(\.urgent\) \{ display: none; \}\n/, 'straight under the player on a phone, but for who to ring');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /\n {4}if \(met \|\| !waiting \|\| !maker \|\| urgent \|\| helped \|\| helpBox\?\.hidden === false \|\| !moment\.asksWho\) return;\n {4}met = true;\n {4}startWhich\(/, 'nobody is asked which one they are over an emergency, who to ring, anything sad, or a paper, a photo or a link of theirs');
     assert.match(watch, /\n {4}if \(maker\) waitSide\(said, !on\);\n {2}\};/, 'and its words go as the reel can be played');
@@ -1094,7 +1120,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('check'), /A second AI checks every line, and it can still slip\. For money, health or the law, check with whoever sent you the original\./);
     assert.doesNotMatch(chat.room('check'), /second AI/, 'nothing checks what Claude sends from a chat');
     // a reel is kept until it is deleted the way the page can: under Your reels here, by asking Claude elsewhere
-    assert.match(here.room('keep'), /How long is my reel kept\?<\/h2>\s*<p class="floor-answer">Until you delete it\.<\/p>\s*<p>Delete it any time, under Your reels, and it is gone at once\. Only a short note of what it was about stays\. A photo or a file of a letter is never kept at all\.<\/p>/, 'the reel is what is kept, not the letter');
+    assert.match(here.room('keep'), /How long is my reel kept\?<\/h2>\s*<p class="floor-answer">Until you delete it\.<\/p>\s*<p>Delete it any time, under Your reels\. Its link stops working at once, and our last spare copy goes 7 days later\. Only a short note of what it was about stays\. A photo or a file of a letter is never kept at all\.<\/p>/, 'the reel is what is kept, not the letter');
     assert.match(chat.room('keep'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
   });
 
@@ -1279,7 +1305,7 @@ describe('waiting for a reel that is being made', () => {
     // the tab said Ready, and the page just went on to "Sound will start. Use Next and Back any time.", and said nothing to a screen reader
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.equal(READY, 'Your reel is ready. Press Play to watch it.', 'watch, not hear: the sound may be off (round 57)');
-    assert.match(watch, /import \{ askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn \} from '\.\/reels\.js';/);
+    assert.match(watch, /import \{ askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn \} from '\.\/reels\.js';/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
     assert.match(begin, /const waited = Boolean\(stage\);/, 'only where the page was open while it was made');
     // and not where it plays by itself (below): Press Play said to someone already watching it
@@ -1487,6 +1513,22 @@ describe('waiting for a reel that is being made', () => {
     const code = readFileSync(root('site/js/player.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(code, /if \(under < most - 0\.5\) most = under;\n {6}else cap\.classList\.remove\('time-under'\);/);
     assert.match(css, /\n\.reel-cap\.time-under \{ grid-template-columns: minmax\(0, 1fr\); \}\n\.reel-cap\.time-under \.reel-time \{ text-align: left; \}/);
+  });
+
+  it('asks how far a reel has got often at first, then less and less, and never stops', () => {
+    const minutes = (many) => many * 60_000, asks = (state, till, bare = false) => { let at = 0, n = 0; while (at < till) { at += askAgainIn(state, at, bare); n += 1; } return n; };
+    assert.equal(askAgainIn('writing', 0, true), 1000, 'the first pictures picked for it come within a second or two');
+    assert.equal(askAgainIn('writing', 0), 2000);
+    assert.equal(askAgainIn('queued', minutes(1)), 2000, 'as long as nearly every reel takes');
+    assert.equal(askAgainIn('writing', minutes(3), true), 5000);
+    assert.equal(askAgainIn('unreachable', 0), 4000);
+    for (const state of ['writing', 'queued', 'unreachable', undefined]) assert.equal(askAgainIn(state, minutes(600), true), 15_000, `${state}: still asked after ten hours`);
+    assert.equal(askAgainIn('recording', minutes(9)), 2000, 'it may be playing already, and its next line must not come late');
+    assert.ok(asks('writing', minutes(10), true) <= 220, 'ten minutes of being written was 600 asks');
+    assert.ok(asks('queued', minutes(30)) <= 240, 'half an hour in line was 900');
+    // the page counts from when the service last said something new of it, so each step of the making is asked after often at first
+    const code = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(code, /if \(play\.state !== news\.state\) news = \{ state: play\.state, since: performance\.now\(\) \};\n {4}setTimeout\(look, askAgainIn\(play\.state, performance\.now\(\) - news\.since, /);
   });
 
   it('says which of the two jobs is being done, in a word for the screen and a plain sentence', () => {
@@ -4730,7 +4772,11 @@ describe('a finger\'s press', () => {
     for (const name of drawn) assert.ok(rules.some(({ names, says }) => names.includes(name) && /-webkit-touch-callout: none; -webkit-user-select: none; user-select: none;/.test(says)), name);
     assert.match(css, /@media \(pointer: coarse\) \{ \.on-reelie, \.on-reelie \* \{ -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; \} \}/);
     const scenery = readFileSync(root('site/js/scenery.js'), 'utf8');
-    for (const type of ['pointermove', 'pointerdown']) assert.match(scenery, new RegExp(`addEventListener\\('${type}', over, \\{ passive: true \\}\\);`), 'a finger comes down with no move before it');
+    assert.match(scenery, /addEventListener\('pointermove', over, \{ passive: true \}\);/);
+    assert.match(scenery, /addEventListener\('pointerdown', \(e\) => \{[^\n]*\n {4}over\(e\);/, 'a finger comes down with no move before it');
+    // on a phone, Safari makes no click of a finger on what is only painted: Reelie slept on through it (24 Dec 2026)
+    assert.doesNotMatch(scenery, /addEventListener\('click'/);
+    assert.match(scenery, /addEventListener\('pointerup', \(e\) => \{\n {4}const scene = down && Math\.hypot\(e\.clientX - down\.x, e\.clientY - down\.y\) < TAP \? down\.scene : null;/);
     assert.match(scenery, /addEventListener\('mousedown', \(e\) => \{ if \(e\.detail > 1 && !calm\(\) && onReelie\(e\)\) e\.preventDefault\(\); \}\);/);
   });
 });
@@ -4951,7 +4997,7 @@ describe('the box', () => {
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
     const press = /\n {2}for \(const one of tries\) \{[\s\S]*?\n {2}\}/.exec(notes)?.[0] ?? '';
     assert.match(press, /if \(busy \|\| trying\.hidden\) return;/, 'never from a list given way to something of the visitor\'s own');
-    assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*if \(!aside && !picked\(\) && \(link \|\| clipped \|\| box\.value\.trim\(\)\)\) aside = \{ link, words: box\.value, clipped \};\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(asks\(one\), \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
+    assert.match(press, /const again = picked\(\) === one;\s*if \(again\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;\s*\} else \{\s*putAside\(\);\s*link = null;\s*clipped = null;\s*box\.value = tidyNote\(asks\(one\), \{ first \}\);/, 'another press puts that one in instead, the same one again takes it out, and puts back what it was picked over (offered in place of a reel that cannot be made)');
     assert.match(press, /if \(again\) return;(\s*\/\/[^\n]*)*\s*make\.focus\(\{ preventScroll: true \}\);\s*make\.scrollIntoView\(\{ block: 'nearest' \}\);/, 'and the button that makes it is brought into sight, no further (put in the middle, it took the page up 320 pixels)');
     assert.match(press, /const ready = await readyNow\(\);\s*if \(busy \|\| picked\(\) !== one \|\| !ready\.includes\(asks\(one\)\)\) return;[^\n]*\n\s*pressedBy = 'tried';\s*make\.click\(\);\s*pressedBy = 'button';/, 'pressed for them only where its reel is ready');
     assert.equal(press.match(/makeFrom|make\.click/g).length, 1, 'and nowhere else');
@@ -5959,6 +6005,7 @@ describe('a poster pressed in Your reels', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(css, /html\[data-asked\] \.watch \.reel-big \{ visibility: hidden; \}/);
     assert.match(watch, /mayPlay\.then\(\(may\) => \{ if \(!may\) unasked\(\); \}\);/, 'the browser will not: Play is back at once');
+    assert.match(watch, /else if \(pressed\) mayPlay\.then\(\(yes\) => \{ if \(yes\) \(document\.hidden \|\| watched\(touched, performance\.now\(\)\) \? whenSeen\(go\) : chime\(\)\); \}\);/, 'and where the reel is ready before the browser has answered, it starts when it does');
     assert.match(watch, /mayPlay\.then\(unasked\);/, 'started, or waiting after all');
   });
 });

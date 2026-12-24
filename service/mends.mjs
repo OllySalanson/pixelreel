@@ -71,7 +71,49 @@ export const MENDS = [
 
   // why does cling film cling: it holds another layer, or a bowl; the two sides of one sheet do not hold each other through it
   { was: 'When you pull it, the film stretches very thin. Its two smooth sides then sit close enough to hold each other.',
-    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' }
+    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' },
+
+  // how does a heavy ship float: no water lies on top of a ship to press it down; it is the water round and under it that holds it up, not the water that has gone
+  { was: 'A ship floats because the water it pushes aside weighs as much as it does. That water lifts it.',
+    say: 'A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up.',
+    caption: 'The water pushes back, and holds the ship up.' },
+  { was: 'Water underneath presses up harder than water on top presses down, because it is squeezed by all above it. So upward push wins.',
+    say: 'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
+    caption: 'Deeper water presses harder, and holds the ship up.' },
+
+  // how does a toilet flush with no power: the flap drops as the tank empties, and does not wait for the air
+  { was: 'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
+    say: 'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.' },
+
+  // how does a fridge keep cold: past the tiny hole it is a cold spray, most of which dries into gas in the coils after that
+  { was: 'Through a tiny hole, the liquid spreads into cold gas. Evaporating, it soaks up heat, like water drying off skin.',
+    say: 'Through a tiny hole, the liquid sprays out and turns very cold. Then it soaks up heat and dries into gas, like water drying off skin.',
+    caption: 'The liquid sprays through a tiny hole and turns cold.' },
+
+  // how does a plane stay up: a hand out of a car window goes up because it turns the wind down, not because of fast air over it, and it is no thing to tell a child to do
+  { was: "That hurry matters, because fast-moving air presses less than slow air below it. It's like your hand out of a car window tilting up in the wind.",
+    say: 'That hurry matters, because fast air on top presses less than the slower air below. The tilt pushes air downwards too, and lifts like a kite.' },
+
+  // how does your phone know which way is up: it is the phone that feels the pull, not gravity that feels the phone
+  { was: 'Hold it upright and gravity pulls along the screen, toward its bottom edge. Lay it flat and the pull points through the screen.',
+    caption: 'Upright or flat, the phone feels a different pull.' },
+
+  // why do your feet get pins and needles: feeling comes back over a minute or so, some of the nerve sooner than the rest
+  { was: 'When you move and the pressure lifts, the nerve starts again all at once. Recovering nerves misfire, and your brain reads that as pricking.',
+    say: 'When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking.' },
+
+  // why do eggs go hard when you boil them: it is the joined-up proteins that look white, not the water between them; and a yolk boiled in its shell hardly dries
+  { was: "That's why the clear white turns white and firm. Trapped water can't flow, so the whole thing slices like solid jelly.",
+    caption: 'Proteins joined up make the white firm and white.' },
+  { was: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it crumbles as it dries out.',
+    say: 'The yolk firms the same way, because it holds proteins too, mixed with fat. Cooked longer, it sets so firm that it crumbles.' },
+
+  // why does ice cream give you brain freeze: it is the vessels in the mouth and throat that tighten and spring open, as most who study it hold; the brain is not cold
+  { was: 'Brain freeze starts when sudden cold hits the back of your throat. Your brain then narrows its blood vessels to protect itself.',
+    say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },
+  { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
+    say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
+    caption: 'Small blood vessels squeeze tight to keep warmth in.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

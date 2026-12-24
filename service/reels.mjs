@@ -21,7 +21,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmTrouble, isFine, noSignYet, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -194,6 +194,15 @@ export const HANDOVER_MS = 30_000;
  * for its voice waited 21 minutes at 30,000 reels (scale hunt F1, 18 Dec 2026).
  */
 export const MAKING = 'making';
+/**
+ * Where each reel that is being deleted has a mark in the store, `going/<id>`: put before the first of it goes, and taken away
+ * once all of it has. What the store would not give up just then, or a copy stopped half way through, is asked for again
+ * (clear(), wake()): before, one file refused for longer than a request is tried stayed in the store for good, while its
+ * maker, pressing again, was told that the reel had gone already (24 Dec 2026).
+ */
+export const GOING = 'going';
+/** How long until what the store would not give up is asked for again. */
+export const GOING_AGAIN_MS = 10 * 60_000;
 /** Written once every unfinished reel has its mark: until then a start looks at every reel, as builds before the marks left none (resume()). */
 const MAKING_SINCE = `${MAKING}/since.json`;
 /** True if reel `status` is not finished: a start must pick it up (resume()). One the service makes for itself is, until it is deleted. */
@@ -475,8 +484,16 @@ const lineIn = (scene) => tidyLine(scene.say ?? scene.caption);
 
 /** What a visitor may ask of a reel that none can do yet, as its writer names it ("undone"), for its page to say to whoever made it (cannotSays in watch.js). */
 export const UNDONE = ['photo', 'music', 'ownvoice', 'long'];
-/** Which of them a writer named, or null where it named none of them. */
-export const undoneOf = (undone) => (UNDONE.includes(undone) ? undone : null);
+/**
+ * Which of them a writer named, or null where it named none of them. It may name a language the reel was asked for in, too ("in Welsh"): that is
+ * 'language', or its own name where it is one of the `languages` read here, as they can have it so (cannotSays).
+ */
+export function undoneOf(undone, languages = []) {
+  if (UNDONE.includes(undone)) return undone;
+  const named = typeof undone === 'string' ? /^in ([a-z][a-z -]{2,30})$/.exec(undone.trim().toLowerCase())?.[1].split(/[ -]+/) : null;
+  if (!named || named.includes('english')) return null;
+  return languages.find((language) => named.includes(language)) ?? 'language';
+}
 
 /** The most letters the line a reel's end says it taught may have: one short sentence (the website writer is asked for six short words). */
 export const TAUGHT_MOST = 80;
@@ -1142,6 +1159,7 @@ export class Reels {
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
     if (unplaced.length) this.log(`${id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     if (pictured.narrowed?.length) this.log(`${id}: the kind the reel means, not a general picture: ${pictured.narrowed.join(', ')}`);
+    const unmet = undoneOf(undone, this.languages);
     const raw = checked ? withChecked(laid, checked, this.languages.includes(language) ? language : 'english') : laid;
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
@@ -1164,12 +1182,12 @@ export class Reels {
     // a few words that were somebody's own (writeChecked in writer.mjs), not a question: from their writing, as its end says, and kept for nobody else
     if (from?.own) written.from = { what: 'writing' };
     else {
-      if (general === true && !undoneOf(undone)) written.general = true;   // one kept for others could not say what was not done
+      if (general === true && !unmet) written.general = true;   // one kept for others could not say what was not done
       if (REACHES.includes(reach)) written.reach = reach;
     }
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
-    if (undoneOf(undone)) written.cannot ??= undone;
+    if (unmet) written.cannot ??= unmet;
     if (this.checks.has(id)) written.facts = 'checking';
     if (reelTrouble(raw)) this.private.add(id);
     Object.assign(written, momentKept(this.moments.get(id)));
@@ -1251,6 +1269,7 @@ export class Reels {
     if (!given || !this.momentOf || KINDS.includes(said)) return said;
     // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
     const kind = said && filmDanger({ scenes: [{ say: words }] }) ? DANGER : said, rule = filmTrouble(words);
+    if (isFine(kind) && filmPromise(words)) return kind;   // a school's promise that nobody will be left out is nobody's cry, once Claude has read it and says so
     return rule && (kind !== DANGER || goesAway(rule, true)) ? rule : kind;
   }
 
@@ -1925,20 +1944,35 @@ export class Reels {
     }
   }
 
-  /** Deletes a reel now. True if there was one. */
+  /** Deletes a reel now: nobody can open it from here on, and all that is kept of it goes, however often that must be asked for. True if there was one. */
   async remove(id) {
     if (!isId(id) || !(await this.store.get(`reels/${id}/status.json`)) || this.removed.has(id)) return false;   // looked at last, so that two at once are one
     this.removed.add(id);
+    // with no mark nothing would finish it, so it is not begun, and whoever asked is told, to ask again
+    await this.store.put(`${GOING}/${id}`, '1').catch((err) => { this.removed.delete(id); throw err; });
     this.writing.delete(id);
     this.beside.delete(id);
     this.website.delete(id);
     this.ended(id);
     for (const job of this.queue.filter((each) => each.id === id)) job.end();
     this.queue = this.queue.filter((job) => job.id !== id);
-    await this.store.remove(`reels/${id}`);
-    this.marked.delete(id);
-    await this.store.remove(`${MAKING}/${id}`);
+    await this.clear(id);
     return true;
+  }
+
+  /** Takes all there is of a deleted reel `id` out of the store, its status first, as with no status nobody can open it; what will not go now is asked for again in a while. */
+  async clear(id) {
+    try {
+      await this.store.remove(`reels/${id}/status.json`);
+      await this.store.remove(`reels/${id}`);
+      this.marked.delete(id);
+      await this.store.remove(`${MAKING}/${id}`);
+      await this.store.remove(`${GOING}/${id}`);
+    } catch (err) {
+      this.log(`${id}: deleted, but not all of it has gone yet, so it is asked for again: ${err.stack ?? err}`);
+      await this.store.put(`${GOING}/${id}`, '1').catch(() => {});   // it may have been cleared before, and this be a file that landed since
+      setTimeout(() => this.during('the rest of a deleted reel', this.clear(id)), GOING_AGAIN_MS).unref();
+    }
   }
 
   /**
@@ -1948,7 +1982,8 @@ export class Reels {
    * its visitor their go back (server.finish). After a crash, the reels it was making wait that long more. `after` may be a
    * promise instead, for the tests: the old copy has gone once it resolves. Resolves with what resume() gives, or null if this
    * copy was told to stop first, which leaves the reels to the next. A reel deleted here meanwhile is deleted again first, as
-   * the old copy, which was never told, may have been writing to it at that moment.
+   * the old copy, which was never told, may have been writing to it at that moment; and so is one that was being deleted when the
+   * copy before this stopped (GOING).
    */
   async wake(after = HANDOVER_MS) {
     let timer;
@@ -1959,9 +1994,9 @@ export class Reels {
     clearTimeout(timer);
     this.waking = null;
     if (this.stopped) return null;
-    for (const id of this.removed) {
-      await Promise.all([`reels/${id}`, `${MAKING}/${id}`].map((all) => this.store.remove(all))).catch((err) => this.log(`${id}: could not be looked for again, once deleted: ${err.stack ?? err}`));
-    }
+    const going = await this.store.list(GOING).catch((err) => { this.log(`could not see which reels were being deleted: ${err.stack ?? err}`); return []; });
+    for (const id of going.map((key) => key.slice(GOING.length + 1)).filter(isId)) this.removed.add(id);
+    for (const id of this.removed) await this.clear(id);
     return this.resume();
   }
 
@@ -2114,7 +2149,7 @@ export class Reels {
   async put(id, name, bytes) {
     if (this.removed.has(id) || this.left.has(id)) return;
     await this.store.put(`reels/${id}/${name}`, bytes);
-    if (this.removed.has(id)) await this.store.remove(`reels/${id}`);
+    if (this.removed.has(id)) await this.clear(id);
   }
 
   /**

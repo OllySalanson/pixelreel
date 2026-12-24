@@ -186,6 +186,19 @@ export function steadyReady(kept, readyIn, at) {
   return { kept, readyIn: kept && left > 0 ? Math.ceil(left) : 0 };
 }
 
+/**
+ * How long, in ms, before a reel's page asks again how far it has got: it has been in `state` for `waited` ms, and there is nothing of
+ * it to show yet where `bare`. Every second or two at first, as a reel is made in under a minute; then less and less often, though never
+ * not at all. A page left open on one that was long in coming asked every second for as long as it took, and with 47 in line each of
+ * their pages asked 900 times (24 Dec 2026). One being recorded may be playing already, and its next line must not come late.
+ */
+export function askAgainIn(state, waited = 0, bare = false) {
+  const minutes = waited / 60_000;
+  if (state === 'recording') return minutes < 10 ? 2000 : 5000;
+  if (minutes < 2) return state === 'unreachable' ? 4000 : state === 'writing' && bare ? 1000 : 2000;
+  return minutes < 10 ? 5000 : 15_000;
+}
+
 export function waitingFor(play, waited = 0, shown = 0) {
   // whose voice it is given: the service names a narrator chosen by name, never the usual one
   const named = typeof play.narrator === 'string' && /^[A-Z][a-z]{1,15}$/.test(play.narrator) ? `${play.narrator}’s voice` : null;

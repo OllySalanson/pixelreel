@@ -784,6 +784,7 @@ export function startDoor() {
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
+    dialog.scrollTop = 0;   // each step from its first words: turned down to the email's box on a small phone, it hid "Sent to" and where, under its head
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
@@ -866,17 +867,19 @@ export function startDoor() {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   $('account-close').addEventListener('click', () => dialog.close());
 
-  emailForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const button = emailForm.querySelector('button[type="submit"]');
-    const words = button.textContent;
+  /**
+   * Sends the number to the address given, as `button` is pressed: the form's own, or, from where the number is typed, the one that sends
+   * it `again`. What is wrong is said beside the address, so with that out of sight it is said over the number.
+   */
+  const send = async (button, again = false) => {
+    const words = button.textContent, typedIn = cameBy ? 'ask' : 'email';
     button.disabled = true;
     button.textContent = 'Sending';
     addressSays.textContent = '';
     // an address asked about ("Did you mean gmail.com?") and sent again as it was is what they meant
     const given = () => ({ email: address.value, ...(questioned === address.value ? { sure: true } : {}), ...more() });
     try {
-      const wanted = (on) => { addressSays.textContent = on ? TICK_SAYS : ''; };
+      const wanted = (on) => { if (on && step === 'number') show(typedIn); addressSays.textContent = on ? TICK_SAYS : ''; };   // the tick is under the address
       let token = await emailCheck.token({ wanted });
       let sent = await post('/account/email', { ...given(), check: token });
       if (sent.status === 403 && sent.answer.check) {
@@ -888,6 +891,8 @@ export function startDoor() {
       if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
       // sent a moment ago (sent: "Sent already. Wait a minute."), or as many as may be, the last still good: its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
+        if (step === 'number' && !sent.answer.meant) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
+        if (step === 'number') show(typedIn);
         addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
         questioned = sent.answer.meant ? address.value : null;
         if (sent.answer.meant) address.focus();
@@ -895,17 +900,20 @@ export function startDoor() {
       }
       sentTo = sent.answer.to || address.value;
       keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, ...more() });
-      says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
+      says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();
     } catch (err) {
-      addressSays.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
+      (step === 'number' ? says : addressSays).textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
     } finally {
       button.disabled = false;
       button.textContent = words;
     }
-  });
+  };
+  emailForm.addEventListener('submit', (e) => { e.preventDefault(); return send(emailForm.querySelector('button[type="submit"]')); });
+  const again = $('account-again');
+  again.addEventListener('click', () => send(again, true));
   $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
   // one sign-in asked at a time, its button off meanwhile: on a slow line a second press of Sign in sent the link again, and
   // its "That link has run out" was put over the panel the first had signed in (tabs hunt F1, 18 Dec 2026)
@@ -922,7 +930,12 @@ export function startDoor() {
       button.disabled = false;
     }
   };
-  digits.addEventListener('input', () => { const number = numberIn(digits.value); if (number !== digits.value) digits.value = number; });
+  digits.addEventListener('input', () => {
+    const number = numberIn(digits.value);
+    if (number !== digits.value) digits.value = number;
+    // all of it in, there is only Sign in to press: on a small phone it was under the number pad, and with the biggest letters further down the panel
+    if (number.length === 6) numberButton.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
+  });
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     digitsSays.textContent = '';

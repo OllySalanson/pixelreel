@@ -85,6 +85,11 @@ const tryWith = (local, body, headers = {}) => fetch(`${local}/try`, { method: '
 describe('a question, as it is compared', () => {
   it('is the same whatever its capitals, its spaces and its last question mark', () => {
     assert.equal(tidy('  How does  a PLANE\tstay up?? '), 'how does a plane stay up');
+    // two to the third is not twenty-three, nor ten to the sixth 106: the reel kept for one is not the other's (24 Dec 2026)
+    assert.notEqual(tidy('What is 2\u00b3?'), tidy('What is 23?'));
+    assert.notEqual(tidy('What is 10\u207b\u2076?'), tidy('What is 10-6?'));
+    assert.equal(tidy('What is 2\u00b3?'), tidy('what is 2^3'), 'however it is typed');
+    assert.equal(tidy('What is CO\u2082?'), tidy('what is co2'), 'and a small number below is only written small');
     assert.equal(keyOf('How does a plane stay up?'), keyOf('how does a plane stay up'));
     assert.equal(keyOf('How does a plane stay up?'), keyOf(' HOW DOES A PLANE STAY UP ? '));
     assert.notEqual(keyOf('How does a plane stay up?'), keyOf('How does a plane stay down?'));
@@ -715,7 +720,8 @@ describe('the things to try, kept ready', () => {
   it('of something given, is a danger where Claude says so, or where the plain words do of what it called ordinary, and never in place of somebody being hurt', async () => {
     let says = null;
     const { reels, server } = service('danger', { general: () => false, momentOf: async () => says }), local = await listening(server), told = [];
-    for (const [claude, words] of [['danger', 'Everyone must leave the flats today.'], ['ordinary', 'Your street has a gas leak. Open the windows and leave your home now.'], ['ordinary', 'Your gas bill is ready.'], [null, 'Your street has a gas leak. Leave your home now.'], ['danger', 'Your uncle hits you. There is a gas leak.']]) {
+    for (const [claude, words] of [['danger', 'Everyone must leave the flats today.'], ['ordinary', 'Your street has a gas leak. Open the windows and leave your home now.'], ['ordinary', 'Your gas bill is ready.'], [null, 'Your street has a gas leak. Leave your home now.'], ['danger', 'Your uncle hits you. There is a gas leak.'],
+      ...['ordinary', 'unsure', null].map((claude) => [claude, 'The trip costs six pounds. No pupil will be left out if their parents cannot pay.'])]) {
       says = null;
       const { id } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
       await server.written();
@@ -724,7 +730,7 @@ describe('the things to try, kept ready', () => {
       await reels.judge(id, 'made', words, { given: true });
       told.push((await reels.status(id)).momentMade ?? null);
     }
-    assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child']);
+    assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child', 'ordinary', 'child', 'child'], 'and a promise that nobody will be left out is nobody\'s cry only where he has said that it is ordinary');
   });
 
   it('is asked of Claude again as its page asks, for as long as Claude is away, after twice as long each time, and never again once it is said', async () => {

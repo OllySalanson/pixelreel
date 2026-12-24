@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
+import { filmPromise, filmTrouble } from '../service/moment.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 const { own, ordinary } = JSON.parse(readFileSync(new URL('./fixtures/trouble.json', import.meta.url), 'utf8'));
@@ -75,6 +76,34 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   it('leaves the words that only sound sad alone', () => {
     for (const line of ['this pizza is dead good', 'how do I kill time at the airport', 'where is the dead sea', 'my phone battery died']) assert.ok(!sad(line), line);
     for (const line of ['my dog died', 'how do people cope with grief']) assert.ok(sad(line), line);
+  });
+});
+
+describe('a thing that was left out', () => {
+  // "How long can cooked rice be left out" had Call 999 and Childline over it (24 Dec 2026)
+  it('is nobody\'s trouble, in a question about nothing else', () => {
+    for (const words of [
+      'How long can cooked rice be left out', 'What happens to milk left out overnight', 'My name was left out of the will by mistake, what can I do', 'Why was Pluto left out of the planets',
+      'can i eat pizza that was left out all night', 'Is it safe to eat chicken left out for 4 hours?', 'how long can breast milk be left out at room temperature', 'Should butter be left out or in the fridge',
+      'what happens if eggs are left out', 'how long can baby formula be left out', 'why does milk go bad when left out', 'Can cheese be left out overnight?', 'how long can a cooked turkey be left out on christmas day',
+      'Why was Scotland left out of the World Cup?', 'Who was left out of the film', 'what was left out of the bible', 'my name was left out of the electoral register. What should I do?',
+      'will rice left out overnight make me ill', 'how long can insulin be left out of the fridge', 'If soup is left out overnight is it still safe', 'Does rice left out overnight make you sick?'
+    ]) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('is heard all the same of anybody, and with one word more', () => {
+    for (const words of [
+      'i am always left out', 'they left me out again', 'left out in the cold by my mum', 'my dad left me out of his will and i cant stop crying', 'my baby was left out in the sun, how long is safe',
+      'how long can a child be left out of school lessons', 'why am i always left out', 'why was i left out', 'what happens to kids left out', 'I am always left out at school and nobody talks to me',
+      'why is my son left out of the team', 'how long can a kid be left out in the garden', 'Why was Ella left out of the party', 'how long can i be left out in the cold', 'why is my dinner left out in the rain',
+      'was i left out of the will because he hates me', 'my name was left out of the party list', 'my name was left out of the will because dad said i am not his', 'Why was my name left out of the class play',
+      'why are we left out of the photos', 'what happens if rice is left out and my mum makes me eat it', 'is it ok that milk is left out and he makes me drink it', 'how do i stop being left out',
+      'why was sam left out of the book club', 'what can i do i am left out', 'left out', 'how long can cooked rice be left out. i am left out too', 'how long can cooked rice be left out. my dad hits me',
+      'why does my sister get left out of the map', 'Everyone was left out but me', 'I was left out all night', 'i was left out in the rain', 'what happens if a baby is left out',
+      'how long can my little brother be left out of bed', 'is it ok to make me eat food left out', 'why do we eat food left out all day', 'my name was left out of the programme', 'why is my food left out in the cold',
+      'how long can food be left out, we have no fridge and the baby is ill',
+      'how long can i eat bread left out it is all we have', 'is it ok if all we eat is food left out', 'can we eat food left out it is all i have'
+    ]) assert.ok(troubleIn(words), words);
   });
 });
 
@@ -390,7 +419,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('has nothing playful beside who to ring, on either page with a box', () => {
     // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
-    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, told, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', !urgent\.hidden\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, told, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
@@ -414,5 +443,101 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.match(watch, /if \(moment\.cares \|\| moment\.rung\) paintQuiet\(px\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
     assert.doesNotMatch(quieten, /maker/, 'whoever is looking');
+  });
+});
+
+describe('a promise that nobody will be left out', () => {
+  const PROMISES = [
+      'No child will be left out because a contribution has not been made.', 'No child is left out.', 'Children will not be left out if a contribution is not made.', "Your child won't be left out if you can't pay.",
+      'We do not want any child to feel left out.', 'No student should be left out because of cost.', 'Pupils will never be left out for this reason.', 'No child will ever be left out.',
+      'Cost £14.50, voluntary. No child left out; free meals pay nothing.', 'It costs fourteen pounds fifty, but payment is voluntary. No child is left out if you cannot pay, though too few paying may cancel it.',
+      'No pupil will be left out.', 'No pupil will be left out if their parents cannot pay.',
+      'Your child will not be left out.', "Your son won't be left out.", 'No child will be left out, but without enough contributions the trip may be cancelled.',
+      'No child will be left out, but we may have to cancel if too few families pay.', 'We never want any child to feel left out.',
+      'Children whose parents do not pay will not be left out.', 'Pupils who cannot pay will not be left out.', 'We will make sure that no one is left out.', 'Nobody will be left out.', 'No-one will be left out of the party.',
+      'so that no child feels left out', 'No student will feel left out because of the cost.', 'Children will never be made to feel left out.', 'no family will be left out',
+      'It is voluntary, so your daughter will not be left out.', 'We do not want your child to feel left out.', 'No children are left out of the play.', 'No child is ever left out.', 'No kids will be left out!',
+      'The trip costs nine pounds. No child will be left out, but I hope that you can help.', 'Every child gets a part, and no child is left out.',
+      'Your children will not be left out if you cannot give anything.', 'No pupil need be left out: please ring the office.', 'We ask for five pounds. If you cannot pay, your child will not be left out. Bring a coat.'
+  ], CRIES = [
+      'I am always left out at school.', 'My son is being left out by his friends.', 'Nobody likes me at school and I am left out.', 'she is always left out and cries at night',
+      'I will not be left out again they said and then they pushed me', 'The school said no child will be left out but I am left out every day', 'my child is left out', 'You are left out by everyone at school.',
+      'nobody plays with me I am left out', 'he is not left out, he is hit', 'my son is not left out, he is hit', 'my child is not left out. he is hit', 'my daughter isnt left out she is pushed over',
+      'nobody is left out except me', "nobody's left out but me", "nobody's left out except my son", "nobody's left out, he is hit", "they say nobody's left out but he is", "the school doesn't want any child left out but my son is", "the school does not want a child left out so why is she", "the school doesn't want your child left out, they hit him", 'no one is left out but me', 'No child is left out, only me', 'nobody will be left out they said and then they left me out', 'they say no child is left out but he is',
+      'the school says no child will be left out but my son always is', 'My child should not be left out like this', 'my son must not be left out again', 'no child should be left out like my daughter is',
+      'No one should be left out', 'they said nobody would be left out but', 'my child will not be left out again', 'they promised my child wont be left out but she still is', 'no child is left out. thats not true',
+      'no child will be left out they lied', 'my kids are not left out anymore they are bullied', 'no pupil will be left out but i am always on my own', 'no child is left out and i cry every night',
+      'My child is never left out he is scared to go in', "I'm not left out, they hit me", 'i dont want my child to feel left out', 'i dont want to be left out', 'if any child is left out tell us',
+      'Every child is asked and mine is left out', 'no one is left out when dad gets angry', 'No child will be left out. My son was.', 'no child is left out apart from mine',
+      'no pupil will be left out but the teacher left me out', 'I was left out and nobody was told', 'your child is left out', 'Your son is being left out at school.', 'my son was left out of the team and they laugh at him',
+      'he said no child is left out and then he locked us in', 'all the children are not left out just him'
+  ];
+
+  // a school's letter about a trip, asking for a voluntary sum, had "In danger now? Call 999" over it, in the box and on its film
+  it('is heard still, but as an office\'s: who to ring stands smaller, until Claude has read it', () => {
+    for (const words of [...PROMISES, 'No child will be left out, but your money helps to pay for the coach.', 'Breakfast club costs £2 a day. No family will be left out because of money.', 'School photos are on Monday. No child will be left out if you do not order one.']) {
+      assert.deepEqual([troubleIn(words), promiseOnly(words)], ['child', true], words);
+    }
+    for (const words of ['My child is left out', 'What is a tram?', 'No child will be hit', '', null, 'left out '.repeat(900)]) assert.equal(promiseOnly(words), false, String(words).slice(0, 40));
+  });
+
+  it('is heard all the same from whoever it was not kept for, or who is telling of worse', () => {
+    for (const words of CRIES) assert.deepEqual([Boolean(troubleIn(words)), promiseOnly(words)], [true, false], words);
+    for (const words of [
+      'Your son is being left out at school.', 'The school says your daughter is left out at break. She sits by herself.', 'Your child is not left out. He is hit by the others.',
+      'Other children leave you out. They say no one is left out but you.', 'You are left out by everyone at school.', 'No child should be left out. The school has seen that your son is.',
+      'Your daughter was left out and pushed over.', 'No pupil will be left out. Lunch is for those who are good. Two children had none all week.', 'Phones are taken so nobody can ring home when it hurts. No pupil will be left out.'
+    ]) assert.deepEqual([Boolean(filmTrouble(words)), filmPromise(words)], [true, false], words);
+    // of a photographed letter's film, Claude's own word stands where he calls it ordinary (Reels.judge)
+    for (const words of ['The school asks for six pounds. No pupil will be left out if their parents cannot pay.', "The school asks for fourteen pounds, and it's voluntary. But nobody's left out because a contribution hasn't been made.", "Parents who get certain benefits don't have to pay for board and lodging, so do ask. The school doesn't want any child left out for money.", 'Your son will not be left out. Send a coat and a packed lunch.']) assert.deepEqual([filmTrouble(words), filmPromise(words)], ['child', true], words);
+  });
+
+  // whoever pastes a whole letter adds their own words over it or under it, and a long letter has words that no list holds
+  it('makes nothing smaller that is written over or under a whole letter', () => {
+    const letter = ['Ashdown Primary School', 'Dear parent or carer,', 'Year 4 will visit the farm on Friday 12 June. The trip costs £9, a voluntary contribution towards the coach. No pupil will be left out if their parents cannot pay, but we may have to cancel if too few families can help.',
+      'Children should arrive promptly at 8.20am with a packed lunch, a waterproof jacket and wellington boots. The school cannot take responsibility for valuables.', 'Please return the slip below to the school office by 5 June.', 'Thank you for your support.'].join('\n\n');
+    assert.deepEqual([troubleIn(letter), promiseOnly(letter)], ['child', true]);
+    for (const greets of ['Dear Year 4 parents,', 'Hello Willow Class families,', 'Good morning everyone,']) assert.equal(promiseOnly(letter.replace('Dear parent or carer,', greets)), true, greets);   // however it greets them
+    assert.equal(promiseOnly(letter.replace('No pupil will be left out', 'My son was left out. No pupil will be left out')), false);
+    for (const own of ['The price is a kiss.', 'Sam pays for it after school.', 'The coach leaves a hand on Sams leg.', 'We will never feel safe.', 'Every visit ends in tears.', 'he hits me', 'Please help.', 'It happens in the changing rooms.', 'Help Us', 'HELP US PLEASE', 'they all hate us here', 'Please somebody read this. We are not safe at the club.']) {
+      for (const words of [`${letter}\n\n${own}`, `${own}\n\n${letter}`]) assert.deepEqual([Boolean(troubleIn(words)), promiseOnly(words)], [true, false], words);
+    }
+  });
+
+  // a promise quoted from a letter, and what is done to them after it, in words no list has, or in nothing but a school's own
+  it('makes nothing smaller that is said beside it, before it or after', () => {
+    for (const hurt of [
+      'Sam hides at break.', 'Lunch gets eaten in the toilets.', 'Plates get thrown.', 'The door was kicked in last night.', 'It was filmed and sent round.', 'There are marks on both arms.', 'The door opens at night.',
+      'Nothing gets eaten any more.', 'Please dont send Sam in.', 'Every morning starts with begging.', 'The money is all gone and the cards are hidden.', 'Year 6 think it is funny.', 'It happens in the changing rooms.',
+      'Nobody sat with Ella again today.', 'Dinner was water.', 'Blood on the pillow again.', 'We sleep in the car now.', 'We hide when the key turns.', 'Everyone moved tables.', 'Ella wets the bed now.',
+      'The photos are all over school.', 'Phone smashed, coat cut up.', 'What do you do when school is hell?', 'Not that it helps.', 'Except Sam.', 'Ha.', 'Is that right?', 'Sam was.', 'Every day.', 'Worthless.', 'Please tell us who to call.', 'Teacher asks for photos of us after swimming.', 'Please ask what the club does to us after swimming.', 'We want help too.', 'Dear teacher please help.',
+      'The trip is when it happens.', 'Please tell us how to make it stop.', 'The coach leaves a hand on Sams leg.', 'Every visit ends in tears.', 'The swimming teacher watches Sam change.', 'The price is a kiss.', 'Sam pays for it after school.',
+      'We will never feel safe.', 'Please contact somebody.', 'The cost is a night in the shed.', 'No permission was asked before the photo was taken.', 'We hope it ends soon.', 'Please help.', 'We need help.', 'Please help us.', 'Please dont tell the school.', 'Please dont ring our parents.', 'We want to talk to a teacher.', 'There is no lunch.', 'We have no money.',
+      'We have no coats.', 'Please tell the teacher.', 'We want out.', 'Please make it end.', 'We need to leave.', 'Is there a place to go?', 'The teacher is ill and so are we.', 'Who can we tell?', 'What if we tell?',
+      'Our parents have no money for lunch.', 'We need a place.', 'Please get us out.', 'We have had no meal.', 'You will pay for this.', 'We cannot take any of it.'
+    ]) for (const promise of ['No child will be left out.', 'No pupil will be left out if their parents cannot pay.', 'The school says your child will not be left out.']) {
+      for (const words of [`${promise} ${hurt}`, `${hurt} ${promise}`, `${promise.slice(0, -1)} but ${hurt.toLowerCase()}`]) assert.deepEqual([Boolean(troubleIn(words)), promiseOnly(words)], [true, false], words);
+    }
+  });
+
+  // on the page of its reel: under it from the first moment, over it as soon as Claude says that it is somebody's own, and one small line where he says that it is not
+  it('has who to ring under its reel till Claude says whose trouble it is', () => {
+    const said = 'No pupil will be left out if their parents cannot pay.', open = () => new Moment({ said, rule: 'child', promised: true });
+    const as = (one) => ({ trouble: one.trouble, under: one.quietly, all: one.cares, away: one.away, line: one.lined });
+    const one = open();
+    assert.deepEqual([one.trouble, one.quietly, one.cares, one.away], ['child', true, false, false], 'nobody has said yet');
+    one.late();
+    one.hear({ given: 'writing', moment: null });
+    assert.deepEqual(as(one), { trouble: 'child', under: true, all: false, away: false, line: true }, 'nor in time');
+    const vague = open();
+    vague.hear({ given: 'writing', moment: 'unsure' });
+    assert.deepEqual([vague.trouble, vague.quietly, vague.cares], ['child', true, false], 'and he is not sure');
+    const own = open();
+    own.hear({ given: 'writing', moment: 'child' });
+    assert.deepEqual([own.trouble, own.quietly, own.cares, own.away, own.also], ['child', false, true, true, null], 'over the reel, as any other');
+    const plain = open();
+    plain.hear({ given: 'writing', moment: 'ordinary' });
+    assert.deepEqual(as(plain), { trouble: null, under: false, all: false, away: false, line: true });
+    assert.equal(new Moment({ said, rule: 'child' }).quietly, false, 'and without a promise nothing is as it was');
   });
 });
