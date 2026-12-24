@@ -73,6 +73,8 @@
   .owner-table tr > :not(:first-child) { padding-block-start: 0; }
   .owner-table thead tr { border-bottom: 2px solid var(--line); }
   .owner-table thead th { border-bottom: 0; }
+  #owner-waits tr > :nth-child(2) { flex: 0 0 3.5rem; }   /* "71 15 seconds 46 seconds" would run together: the seconds have the room */
+  #owner-waits tr > :nth-child(n + 3) { padding-inline-start: 0.6rem; }
 }
 /* a link of their own: what it is for, then its address, which breaks anywhere to stay in the card, and Copy */
 .owner-link { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; min-width: 0; }
