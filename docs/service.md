@@ -3636,7 +3636,9 @@ stands for ("Router"). Only a more exact picture of the same name may take its p
 bat's (`named` in `service/swap.mjs`; 23 Dec 2026). It is asked from words alone, about any reel, whoever wrote it. Each swap changes
 which picture a thing (or what a move sends, or turns a thing into) is, and nothing else: never a
 word, a label, a place or a person, and never a plain card, which the matcher has judged. Where all
-of them together would not play, those that do are kept. What drives, flies or walks across the scene
+of them together would not play, those that do are kept. The small pictures of a card are looked at too, a row of icons, a flow
+and the two sides of a compare, each against its own label: their writer has only the player's own few icons, so wellington
+boots were a shirt until the bank's wellies could stand there (`itemsOf`; 24 Dec 2026). What drives, flies or walks across the scene
 is only swapped for what could do so too: a van on its way from Sweden had become Sweden's map, which
 drove off down the road (23 Dec 2026). The look has twenty seconds
 (`SWAP_WITHIN_MS`) and takes about six, costs about a tenth of a US cent, is logged as `swap:` with what it

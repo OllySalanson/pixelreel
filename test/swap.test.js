@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import { createBank, fill, meanings, STAND_IN } from '../service/bank.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
 import { addsIn, askOf, broughtOn, createSwapper, SWAP, swapped, swapsIn } from '../service/swap.mjs';
+import { reelFromData } from '../src/format.js';
 
 const DOT = { rows: ['kkkk', 'kkkk', 'kkkk', 'kkkk'] };
 const picture = (name, says) => ({ name, says, words: [], ...DOT });
@@ -117,6 +118,22 @@ describe('the look that puts a wrong picture right', () => {
     card.scenes[1].picture.things[0].is = 'ring-girder';
     assert.match(askOf(card, says), /Scene 2\. Narrator: "They kept it for three years\." No pictures\./);
     assert.deepEqual(swapsIn({ swaps: [{ scene: 2, picture: 1, use: 'house' }] }, card, new Set(NAMES)), []);
+  });
+
+  it('puts right a card\'s small pictures, whose writer had only the player\'s own few to choose from, whatever the line says of rain', async () => {
+    const kit = createBank([picture('wellies', 'a pair of wellies'), picture('raincoat', 'a raincoat'), picture('swimming-cap', 'a swimming cap')]);
+    const bring = () => ({ format: 'pixelreel/1', title: 'The farm', scenes: [
+      { title: 'Bring', caption: 'Coat and wellies.', say: 'There may be rain, so bring wellies, a raincoat and a cap.', picture: { type: 'icons', heading: 'BRING', items: [{ icon: 'shirt', label: 'Wellies' }, { icon: 'rain', label: 'Raincoat' }, { icon: 'person', label: 'Swimming cap' }, { icon: 'woman', label: 'Your teacher' }] } },
+      { title: 'Which', caption: 'Not a cloud.', say: 'Not trainers. Wellies.', picture: { type: 'compare', bad: { icon: 'star', label: 'Trainers' }, good: { icon: 'water', label: 'Wellies' } } }
+    ] });
+    assert.equal(askOf(bring(), says).split('\n')[0], 'Scene 1. Narrator: "There may be rain, so bring wellies, a raincoat and a cap." Pictures: (1) "Wellies", a picture of shirt; (2) "Raincoat", a picture of rain; (3) "Swimming cap", a picture of person', 'somebody in particular is not asked about');
+    const api = client({ swaps: [{ scene: 1, picture: 1, use: 'wellies' }, { scene: 1, picture: 2, use: 'raincoat' }, { scene: 1, picture: 3, use: 'swimming cap' }, { scene: 2, picture: 2, use: 'wellies' }] });
+    const { raw, swaps } = await swapper(api, { names: () => ['raincoat', 'swimming-cap', 'wellies'], filled: async (reel) => fill(reel, kit).raw })(bring(), {});
+    assert.equal(swaps.length, 4);
+    assert.deepEqual(raw.scenes[0].picture.items.map(({ icon }) => icon), ['wellies', 'raincoat', 'swimming-cap', 'woman']);
+    assert.equal(raw.scenes[1].picture.good.icon, 'wellies');
+    assert.deepEqual(raw.drawings, { wellies: DOT, raincoat: DOT, 'swimming-cap': DOT }, 'and the reel is handed each once');
+    reelFromData(raw);
   });
 
   it('never has a thing that could not go anywhere drive off across the stage, nor stand back to front', async () => {

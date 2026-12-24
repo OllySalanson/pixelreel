@@ -161,7 +161,8 @@ picture: { type: 'image', name: 'garden' }
 ```
 
 **icons**: one to four everyday icons dropping in one by one, each with a label underneath.
-Good for "what you need" or "who is involved". A `label` is optional.
+Good for "what you need" or "who is involved". A `label` is optional. An `icon` may also be one of the
+library's things or of the reel's own `drawings`, by its name, here and in a flow and a compare.
 
 ```js
 picture: { type: 'icons', heading: 'YOU NEED', items: [{ icon: 'letter', label: 'The letter' }, { icon: 'phone', label: 'Your phone' }] }
