@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, deviceStorage, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedFor, askedHere, failedSays, keepWanted, openingFor, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -283,8 +283,7 @@ export function startWatching() {
     for (const words of [heading, name, document.getElementById('sheet-title'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
   let said = '';   // what it was asked, for the panel beside it while there is nothing to play
-  let opening = '';   // and for the picture, how it began
-  try { said = saidFor(sessionStorage, mine, id); opening = openingFor(sessionStorage, mine, id); } catch { /* a browser that keeps nothing: the panel says what the reel will do */ }
+  try { said = saidFor(sessionStorage, mine, id); } catch { /* a browser that keeps nothing: the panel says what the reel will do */ }
   const keys = root.querySelectorAll('.reel-keys button, .reel-full');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
   // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines. The page comes
   // so from the service (playerHtml), for a reel being made; a reel the page says is made looks ready to play from the first,
@@ -514,7 +513,7 @@ export function startWatching() {
     if (wait.part !== null) part = Math.max(part, wait.part);   // it never goes backwards
     // as many frames in the strip as scenes are written; the one Peter is recording, while he does
     const written = Math.max(now.written ?? 0, now.lines ?? 0, draws.length);
-    paintMaking(px, { t, still, step: Math.max(0, step), words: opening || heading.textContent, things, draws, written, recorded: now.recorded ?? 0, easel });
+    paintMaking(px, { t, still, step: Math.max(0, step), words: said || heading.textContent, things, draws, written, recorded: now.recorded ?? 0, easel });
     made.show(part);
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), draws.length ? 80 : 40);   // what pops up and hops, before there is a scene to draw, twice as often: there is little to draw
   };

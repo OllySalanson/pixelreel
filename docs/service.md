@@ -547,8 +547,10 @@ most) before it keeps it and says Saved: on a slow phone's first visit that took
 ### While it is made
 
 Until it can be played, the reel's own page shows the making in the player's place
-(`site/js/making.js`): Reelie at an easel draws each scene's picture as Claude writes it, and
-sends it into a film strip with a frame for every scene. Under the picture, where its buttons
+(`site/js/making.js`). What was asked is written across the sky, as big as it goes in, and a
+light reads along it. The pictures Claude picked for it pop up under it, one after another.
+Then a big screen comes down, and each scene is drawn on it as Claude writes it, and sent into
+a film strip with a frame for every scene. Under the picture, where its buttons
 will be, the steps light up in turn: Read, Write, Voice, Draw, Ready (`STEPS` and `stepOf` in
 `site/js/reels.js`). Draw comes after Voice: once every line is recorded, the reel waits for the
 critic's last look at its pictures and has them timed to the voice (and, only where
@@ -559,7 +561,15 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
   written whole (`scenesSoFar` in `service/try.mjs`), and the service fills its things from
   the bank as the written reel will be filled (`Reels.note`, kept in memory only). Once it is
   written, they come from the reel itself. `pictures` is `{ mark, scenes, drawings }`: each
-  scene's title, caption and picture, never what Peter will say. A page that already has
+  scene's title, caption and picture, never what Peter will say. Before there is a scene, which
+  takes about 7 seconds, it is `{ mark, scenes: [], things, drawings }`: the names of up to six of
+  the pictures Claude Haiku chose for its writer (docs/bank.md, "Told the pictures that fit"), and
+  the drawings of those the player has not got (`picksOf` in `service/reels.mjs`). Never the
+  lookup's, which share a word with what was asked and may be no more than that: for "How do
+  vaccines work?" it found an ox. Never two that share a word, and nobody. They cost a reel
+  nothing but the end of an answer already paid for. The words across the sky never leave the
+  device: they are what its own tab was asked with (`saidFor` in `site/js/notes.js`). A letter
+  pasted in is never written there, nor what anybody else asked: they see the reel's title. A page that already has
   those gets only `{ mark }`. The player in a chat never asks, so it never gets them, and
   nobody gets them once the reel is made.
 - **It plays by itself once it can, when it was asked for.** Make it (on the home page and
