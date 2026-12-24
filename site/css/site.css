@@ -2214,6 +2214,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .plans-wall p { display: flex; align-items: center; gap: 0.6rem; max-width: none; margin: 0.4rem 0 0.5rem; font: 1.5rem/1.1 var(--pixel); }
 .plans-wall p::after { content: ''; flex: 1; height: 2px; background: var(--dusk); }
 .plans-wall p:last-child { margin-bottom: 0; }
+.plans-side { display: contents; }
 .plans-facts { max-width: 60rem; font-size: 1.125rem; line-height: 1.5; }
 .plans-facts a { color: inherit; }
 /* The wall stands beside the list only where there is room for both in the reader's own letters, so it is a container that says so and not
@@ -2221,7 +2222,9 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 .plans-page > .wrap { container: plans / inline-size; }
 @container plans (width >= 69rem) {
   #plans-pick { grid-template-columns: minmax(0, 1fr) auto; }
-  #plans-pick > :is(.account-says, .plans-what, .plans-facts) { grid-column: 1 / -1; }
+  #plans-pick > :is(.account-says, .plans-what, .plans-side:not(:has(> .plans-wall:not([hidden])))) { grid-column: 1 / -1; }
+  .plans-side { display: grid; gap: 1rem; }
+  .plans-side > .plans-wall:not([hidden]) + .plans-facts { width: 0; min-width: 100%; }   /* under the wall and as wide, where stopping and the money back are seen without scrolling */
 }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
 .who-from a { display: inline-block; padding-block: 0.4rem; color: var(--ink-soft); }
