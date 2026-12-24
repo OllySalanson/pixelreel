@@ -19,4 +19,5 @@
 - **Who and where**: somebody who asks each of the five on the front page and watches to the end, on a 1280 by 800 laptop, an iPhone 13 in Safari's engine and a phone
   360 wide, with reels read by a pretend voice
 - **Before**: a row of small signs a scene, and with the sound off no answer
-- **After**: VISITED
+- **After**: each of the five plays its new pictures from the first press, and every scene of it was seen. The second press starts in 0.5 to 1.4 seconds, nothing runs off the side at
+  1280, 390 or 360 wide, and none of the lines that were wrong is still said
