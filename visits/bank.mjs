@@ -18,7 +18,7 @@ const one = async (look) => {
   await page.screenshot({ path: `${out}/${look}.png` });
   // the check, with the keyboard alone, in the page that opens beside it
   const [bill] = await Promise.all([context.waitForEvent('page'), page.keyboard.press('Enter')]); await bill.locator('#yes').click(); await bill.locator('#bill').waitFor(); const paid = await bill.locator('#bill').innerText(); await bill.close();
-  await page.bringToFront(); await page.evaluate(() => dispatchEvent(new Event('focus'))); const from = Date.now(); await page.waitForURL(/localhost:\d+\/(#.*)?$/); await page.locator('#just-paid-has').waitFor();
+  await page.bringToFront(); await page.evaluate(() => dispatchEvent(new Event('focus'))); const from = Date.now(); await page.waitForURL(/localhost:\d+\/(#.*)?$/); await page.waitForFunction(() => document.querySelector('#just-paid-has')?.innerText.trim());
   console.log(`BANK ${look} | ${told.says} | ${told.keys.join(', ')} | key in sight ${told.seen}, wider than the screen ${told.over}, keyboard on ${told.focus} | the bill: ${paid} | thanked after ${Date.now() - from} ms: ${(await page.locator('#just-paid-has').innerText()).replace(/\s+/g, ' ')}`);
   if (look === '390') await page.screenshot({ path: `${out}/390-thanks.png` });
   await context.close();
