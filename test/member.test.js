@@ -9,7 +9,7 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
@@ -294,6 +294,7 @@ describe('an account\'s own page', () => {
       await startPlan().show();
       await settle();
       assert.deepEqual([$('till-says').textContent, $('till-card').textContent], [TILL_SAYS.bank, 'Go to the check']);
+      assert.equal($('you-late').textContent, ASKS_SAYS, 'never that their card did not pay');
       assert.match($('you-plan').textContent, /^We could not take this month's £1\. Say yes to your bank, or you go back to free\./);
       await $('till-card').press();
       assert.deepEqual(went, ['https://stripe.example/bill/1']);
@@ -306,7 +307,7 @@ describe('an account\'s own page', () => {
     await onPage(page('plans'), { address: '/plans', answer }, async ({ $, tell }) => {
       startPlans(doorWith(JO));
       await settle();
-      assert.equal($('plans-card').textContent, 'Go to the check');
+      assert.deepEqual([$('plans-title').textContent, $('plans-card').textContent], [ASKS_SAYS, 'Go to the check']);
       now = paying('on');
       tell('pageshow', undefined, { persisted: true });
       await settle();

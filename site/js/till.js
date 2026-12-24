@@ -62,6 +62,9 @@ const reelsSay = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
 
 /** The big words where a card did not pay, over how it stands (paySays): the one thing that matters until it does. */
 export const LATE_SAYS = 'Your card did not pay';
+/** And where their bank asks first whether it is them (Till.#waitsOnBank), when there is no card to change. */
+export const ASKS_SAYS = 'Your bank wants to check it is you';
+const lateSays = ({ asks }) => (asks ? ASKS_SAYS : LATE_SAYS);
 
 /** How what somebody pays stands (`pay`, Till.shown), in words. */
 export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
@@ -262,6 +265,7 @@ export function startPlan({ changed = () => {} } = {}) {
     shown = now;
     const { pay = null } = now;
     const late = pay?.state === 'late', ends = pay?.state === 'ends';
+    if (late) $('you-late').textContent = lateSays(pay);
     $('you-late').hidden = !late;   // in the place of how many reels are left, which door.js writes, whenever it likes
     $('you-late').previousElementSibling.hidden = late;
     $('you-plan').textContent = ends ? '' : paySays(pay);
@@ -336,7 +340,7 @@ export function startPlans(door) {
       if (plan) one.querySelector('[data-price]').textContent = plan.price;
     }
     delete document.documentElement.dataset.priced;   // known now (boot.js)
-    title.replaceChildren(...(late ? [LATE_SAYS] : asks));
+    title.replaceChildren(...(late ? [lateSays(pay)] : asks));
     if (wall) wall.hidden = cards.every((one) => one.hidden);
     pick.querySelector('.plans-facts').hidden = Boolean(now.sold);   // how to stop and who sells, where nothing is sold to them
     account.hidden = !pay;
