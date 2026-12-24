@@ -1044,5 +1044,6 @@ export function startDoor() {
   if ($('leaving')) import('./delete.js').then(({ startLeaving }) => startLeaving(door));
   if ($('stop')) import('./stop.js').then(({ startStop }) => startStop());
   if ($('plans')) import('./till.js').then(({ startPlans }) => startPlans(door));
+  if ($('box-office')) import('./boxoffice.js').then(({ startBoxOffice }) => startBoxOffice($('box-office')));
   return door;
 }

@@ -201,7 +201,7 @@ html[data-paper="night"] .btn-paper:not(.night .btn-paper, .sky .btn-paper, .the
    drew it (12 Dec 2026): its words and the keyboard's ring ink, its keys white framed in ink, and no line under it,
    its sky going on into the top's. On Dark paper, night, as it was. Its colours, by name: */
 .top { --focus: var(--ink); --bar: var(--sky); --bar-ink: var(--ink); --bar-soft: var(--ink); --bar-mark: var(--ink); --bar-line: var(--sky); --bar-key: #ffffff; --bar-key-edge: var(--line); --bar-key-lit: #d4f0fd; }
-html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink: var(--cream); --bar-soft: var(--mist); --bar-mark: var(--gold); --bar-line: var(--deep); --bar-key: transparent; --bar-key-edge: #3b5173; --bar-key-lit: var(--navy); }
+html[data-paper="night"] .top, .page-plans .top { --focus: #ffffff; --bar: var(--night); --bar-ink: var(--cream); --bar-soft: var(--mist); --bar-mark: var(--gold); --bar-line: var(--deep); --bar-key: transparent; --bar-key-edge: #3b5173; --bar-key-lit: var(--navy); }
 .top { position: sticky; top: 0; z-index: 50; background: var(--bar); color: var(--bar-ink); box-shadow: 0 var(--u) 0 0 var(--bar-line); letter-spacing: 0.012em; word-spacing: 0.06em; }
 .top-in { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; width: min(100% - 2 * var(--gutter), var(--page)); margin-inline: auto; min-height: 4.5rem; }
 .logo { display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap; font-weight: 800; font-size: 1.5rem; letter-spacing: -0.01em; text-decoration: none; color: inherit; margin-right: auto; }   /* the bar's, or the night's at the foot */
@@ -2221,6 +2221,48 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .till-more { display: grid; gap: 0.75rem; font-size: 1.125rem; }
 .till-more > p:empty { display: none; }
+/* The prices (/plans: plansHtml, service/member.mjs): the ticket window of a little cinema at night (boxoffice.js draws it), with a paper ticket for each
+   choice on the counter in front of you. The words are the page's own, so they read, grow and are pressed as any others */
+.box-office { padding: 0; background: var(--night); color: #141b2d; --board: #fff6da; }
+.box-office > .wrap { position: relative; display: grid; grid-template-rows: auto minmax(11.5rem, 1fr) auto; justify-items: center; min-height: min(100svh - var(--bar, 4.75rem), 60rem); padding: 4.5rem 0 3rem; }
+.box-office h1 { grid-row: 1; width: fit-content; max-width: 100%; padding: 0.6rem 1.75rem 0.7rem; background: var(--board); color: #141b2d; font-size: 3rem; line-height: 1.1; text-align: center; text-wrap: balance; }
+.box-office :is(#plans-pick, .till-pay) { grid-row: 3; }
+.box-office #plans-pick { display: grid; gap: 0; width: 100%; margin: 0; }
+.tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.ticket { --stock: #fff3cf; --stock-dim: #dcc68c; --stock-lit: #fffbea; position: relative; isolation: isolate; display: grid; grid-template: auto 1fr / minmax(0, 1fr) 7.5rem; min-height: 13rem; filter: drop-shadow(var(--u) var(--u) 0 rgb(38 16 8 / 0.55)); }
+.ticket:nth-of-type(3) { --stock: #a5e8d7; --stock-dim: #5cb5a2; --stock-lit: #cef7ec; }
+.ticket:nth-of-type(4) { --stock: #ffb49c; --stock-dim: #d3745f; --stock-lit: #ffd4c5; }
+/* the paper, and the end that tears off along its holes: both have pinked ends, a tooth every five pixels */
+.ticket::before, .ticket-tear::before { content: ''; position: absolute; z-index: -1; inset: 0; }
+.ticket::before { right: 7.5rem; background: var(--stock); box-shadow: inset 0 var(--u) 0 var(--stock-lit), inset 0 calc(var(--u) * -1) 0 var(--stock-dim);
+  -webkit-mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) 100% 50% / calc(var(--u) * 2) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) var(--u) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 0 0 / var(--u) 100% no-repeat;
+  mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) 100% 50% / calc(var(--u) * 2) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) var(--u) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 0 0 / var(--u) 100% no-repeat; }
+.ticket::after { content: ''; position: absolute; z-index: -1; inset: calc(var(--u) * 2) calc(7.5rem + var(--u) * 3) calc(var(--u) * 2) calc(var(--u) * 4); border: var(--u) solid var(--stock-dim); opacity: 0.55; clip-path: polygon(var(--u) 0, calc(100% - var(--u)) 0, calc(100% - var(--u)) var(--u), 100% var(--u), 100% calc(100% - var(--u)), calc(100% - var(--u)) calc(100% - var(--u)), calc(100% - var(--u)) 100%, var(--u) 100%, var(--u) calc(100% - var(--u)), 0 calc(100% - var(--u)), 0 var(--u), var(--u) var(--u)); }
+.ticket b { grid-area: 1 / 1; padding: 1.15rem 0.5rem 0 2rem; font-size: 5.25rem; line-height: 0.95; font-weight: 800; letter-spacing: -0.045em; }
+.ticket p { grid-area: 2 / 1; max-width: none; margin: 0; padding: 0.1rem 1.35rem 1.1rem 2.1rem; line-height: 1.3; }
+.ticket strong { display: block; font-size: 1.75rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+.ticket small { display: block; margin-top: 0.15rem; font-size: 1.0625rem; line-height: 1.3; font-weight: 500; text-wrap: balance; }
+.ticket-tear { grid-area: 1 / 2 / -1; position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; margin: 0; padding: 0.5rem 1rem 0.5rem 0.75rem; border: 0; background: none; color: #141b2d; font: 800 1.5rem/1.15 var(--font); letter-spacing: -0.01em; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ticket-tear::before { background: var(--gold); box-shadow: inset 0 var(--u) 0 #ffe591, inset 0 calc(var(--u) * -2) 0 var(--gold-lip);
+  -webkit-mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) var(--u) 50% / var(--u) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 4)) 0 0 / var(--u) calc(100% - var(--u) * 2) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) calc(100% - var(--u)) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 100% 0 / var(--u) 100% no-repeat;
+  mask: linear-gradient(#000 0 0) calc(var(--u) * 2) 0 / calc(100% - var(--u) * 4) 100% no-repeat, linear-gradient(#000 0 0) var(--u) 50% / var(--u) calc(100% - var(--u) * 4) no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 4)) 0 0 / var(--u) calc(100% - var(--u) * 2) no-repeat, repeating-linear-gradient(transparent 0 var(--u), #000 0 calc(var(--u) * 4), transparent 0 calc(var(--u) * 5)) calc(100% - var(--u)) 0 / var(--u) 100% no-repeat, repeating-linear-gradient(transparent 0 calc(var(--u) * 2), #000 0 calc(var(--u) * 3), transparent 0 calc(var(--u) * 5)) 100% 0 / var(--u) 100% no-repeat; }
+/* the one pointed at lifts off the counter, and its shadow falls further away */
+@media (prefers-reduced-motion: no-preference) { .ticket { transition: translate 0.12s steps(3), filter 0.12s steps(3); } }
+.ticket:is([data-on], :focus-within) { translate: 0 calc(var(--u) * -3); filter: drop-shadow(calc(var(--u) * 2) calc(var(--u) * 4) 0 rgb(38 16 8 / 0.5)); }
+html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
+@media (max-width: 63.99rem) {
+  .tickets { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; width: min(100%, 34rem); margin-inline: auto; }
+  .ticket { grid-template: 1fr / auto minmax(0, 1fr) 6.25rem; align-items: center; min-height: 6.4rem; }
+  .ticket::before { right: 6.25rem; } .ticket::after { display: none; }
+  .ticket b { grid-area: 1 / 1; min-width: 5.9rem; padding: 0 0 0.2rem 1.1rem; font-size: 3.1rem; }
+  .ticket p { grid-area: 1 / 2; padding: 0.4rem 0.5rem; }
+  .ticket strong { font-size: 1.375rem; } .ticket small { margin-top: 0; font-size: 0.875rem; line-height: 1.25; }
+  .ticket-tear { grid-area: 1 / 3; align-self: stretch; font-size: 1.1875rem; padding: 0.5rem 0.9rem 0.5rem 0.6rem; }
+}
+@media (max-width: 39.99rem) {
+  .box-office > .wrap { grid-template-rows: auto minmax(12rem, 1fr) auto; min-height: min(100svh - var(--bar, 4rem), 46rem); padding: 2.4rem 0 1.75rem; }
+  .box-office h1 { padding: 0.35rem 0.5rem 0.45rem; font-size: min(1.5625rem, 6.3vw); }
+}
 /* The plans (/plans: plansHtml, service/member.mjs): one list, each line its own key, how many, what and the price. Beside it the wall, a small
    picture for each reel, which is under it on a phone */
 #plans-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 2.5rem; align-items: start; margin-top: 1rem; }

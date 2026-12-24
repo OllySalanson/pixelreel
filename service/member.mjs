@@ -147,24 +147,20 @@ const filmsHtml = (reels) => (reels > PLAN_WALL.there ? '' : `<div class="plan-f
  * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
-  const line = ({ reels, called = CALLED, period, price, more = '', end = '', films = '' }) => `<b>${reels}</b><p>new ${called} a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}${films}`;
-  const offer = ({ id, reels, price, prices, own }) => `
-        <li class="plan" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>`, films: filmsHtml(reels) })}</li>`;
+  // a ticket of the box office (boxoffice.js): how many reels, what they cost, and the end that tears off, which is its key
+  const ticket = ({ is = '', reels, many = reels, price, more, tear }) => `
+        <li class="ticket" data-reels="${reels}"${is}><b>${many}<span class="sr-only"> reels a month</span></b><p><strong>${price}</strong> <small>${more}</small></p>${tear}</li>`;
+  const offer = ({ id, reels, price, prices, own }) => ticket({ is: ` data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}`, reels, price: `<span data-price>${escape(price)}</span> a month`,
+    more: own ? 'Your name and logo at the end. Made first when it is busy.' : 'Stop any time', tear: `<button class="ticket-tear" type="button" data-choose>Get ${reels}</button>` });
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
-      <div>
-      <div class="plans-free for-out"><h2>${free.most} free a ${free.period}</h2><p>No card needed.</p><a class="btn btn-gold" href="/#make">Start free</a>${filmsHtml(free.most)}</div>
-      <div class="plans-more"><h2 class="for-out" id="plans-more">Want more?</h2><p>Stop any time, in one press.</p></div>
-      <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
-        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
+      <ul class="tickets" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>${ticket({ is: ' data-free', reels: free.most, price: 'Free', more: 'No card', tear: '<a class="ticket-tear" href="/#make">Start free</a>' }).replace('class="ticket"', 'class="ticket for-out"')}${
+        ticket({ is: ' id="plans-now" hidden data-styled', reels: free.most, many: `<span data-plan-most>${free.most}</span>`, price: '<span data-plan-name>Free</span>', more: 'You have this now', tear: '' }).replace('class="ticket"', 'class="ticket for-in"')}${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
         <a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a>
       </div>
-      </div>
-      <p class="plans-facts">Changed your mind? Email us in the first 14 days and you get it all back. You pay with Stripe, so we never see your whole card number.${till.who ? ` <a href="${WHO_AT}">${WHO_SAYS}</a>` : ''}</p>
     </div>
     <div class="till-pay" id="till-pay" hidden>
       <h1 id="till-title" tabindex="-1"></h1>
