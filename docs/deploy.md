@@ -24,6 +24,9 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 - `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
   voice loads (a few seconds) while it already answers, and the log's `answering ... seconds
   after starting` line says how soon.
+  It is answered before anything else and sets nothing going: no count, no look at whether the owner
+  is to be told something or Claude's words are to be read again. So where the service is paid for only
+  while a request is open, asking for it is paid for as long as the answer takes and no longer.
 - A deploy wakes the new copy before the old one is told to stop (SIGTERM, then ten seconds on
   Cloud Run), and the old one goes on writing and recording until then. So the new copy leaves
   every reel the store says is being written, recorded or drawn to it, and picks up what it left
