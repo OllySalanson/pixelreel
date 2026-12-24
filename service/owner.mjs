@@ -415,9 +415,15 @@ export class Owner {
     if (reading && !what) { page(); return true; }
     if (reading && what === 'now') { json(res, 200, await this.#shown()); return true; }
     if (reading && what === 'numbers') { json(res, 200, await this.numbers.show()); return true; }
-    if (req.method !== 'POST' || !['alerts', 'device', 'try'].includes(what)) return false;
+    if (req.method !== 'POST' || !['alerts', 'device', 'try', 'link'].includes(what)) return false;
     if (!door.own(req)) { req.resume(); json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }
     const given = await door.body(req);
+    if (what === 'link') {
+      const made = this.numbers.made(given?.link);
+      await made;
+      json(res, made ? 200 : 422, made ? await this.numbers.show() : { error: 'A link needs a name.' });
+      return true;
+    }
     if (what === 'alerts') await this.#change((set) => changed(set, given));
     const device = deviceOf(given?.device);
     if (what !== 'alerts' && !device) { json(res, 422, { error: 'This browser cannot be sent alerts.' }); return true; }

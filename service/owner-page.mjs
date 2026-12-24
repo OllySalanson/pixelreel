@@ -68,7 +68,14 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       ${tableHtml('owner-ways', ['Place', 'New', 'Accounts', 'Paid'])}
       <h3 id="owner-links-title">Your links</h3>
       ${tableHtml('owner-links', ['Link', 'People', 'Accounts', 'Paid'])}
-      <p class="you-small" id="links-says">A link has a line of its own here once its address ends with a name: <strong>?utm_campaign=reddit-post</strong>. Give each post, advert or email its own.</p>
+      <p class="you-small">Give each post, advert or email a link of its own. Its line here says how many people it brought.</p>
+      <form class="owner-link" id="link-make" novalidate>
+        <label for="link-name">What is it for? Such as: Reddit post, 28 December</label>
+        <input class="account-field" id="link-name" type="text" maxlength="60" autocomplete="off">
+        <button class="btn btn-gold btn-small">Make a link</button>
+      </form>
+      <p class="owner-made" id="link-made" hidden><strong id="link-is"></strong> <button class="btn btn-gold btn-small" type="button" id="link-copy">Copy</button></p>
+      <p class="account-says" id="link-says" role="status"></p>
     </section>
     <section class="you-card owner-way" aria-labelledby="owner-shop-title">
       <h2 id="owner-shop-title">How far do people get in the shop?</h2>

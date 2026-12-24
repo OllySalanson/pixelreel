@@ -9,10 +9,10 @@ import { RateLimit } from '../service/limits.mjs';
 import { broughtBy, FAILED, FROM, GAP_MOST, LINKS_DAY, Numbers, STEPS, TOLD_DAY } from '../service/numbers.mjs';
 import { numbersHtml, rangeHtml } from '../service/owner-page.mjs';
 import { quietOf } from '../service/site.mjs';
-import { CAME, factsOf, fromOf, gapOf, linkOf, startCame, WATCHED } from '../site/js/came.js';
+import { CAME, factsOf, fromOf, gapOf, linkFor, linkOf, startCame, WATCHED } from '../site/js/came.js';
 import { count, countJoined, countPaid, mention, onCounted, OURS } from '../site/js/count.js';
 import { MINE } from '../site/js/mine.js';
-import { lastingSays, lettersSays, mailsSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, watchedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
+import { lastingSays, lettersSays, linkSays, mailsSays, moneySays, sentSays, sentWay, shareSays, shopSays, startNumbers, usedSays, watchedSays, wayOf, waysSays, weeksSays } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
 const DAY = 24 * 3600_000, NOON = Date.parse('2027-02-14T12:00:00Z'), dayOf = (at) => new Date(at).toISOString().slice(0, 10);
@@ -96,10 +96,16 @@ describe('who came', () => {
     ]);
     assert.deepEqual(week.links, [{ name: 'reddit post', came: 2, joined: 1, paid: 2 }, { name: 'an advert', came: 1, joined: 0, paid: 0 }]);
     assert.deepEqual([today.ways, today.links], [[], []]);
+    // one the owner has made has a line from the start, at nought, and what it brings is counted though strangers use the day's names up
+    assert.deepEqual([numbers.made('an email!'), numbers.made(undefined)], [null, null]);
+    await numbers.made('a_leaflet'); await numbers.made('an_advert');
+    const { 1: made, 7: since } = (await numbers.show()).ranges;
+    assert.deepEqual([made.links, made.ways], [[{ name: 'a leaflet', came: 0, joined: 0, paid: 0 }, { name: 'an advert', came: 0, joined: 0, paid: 0 }], []]);
+    assert.deepEqual(since.links.map(({ name, came }) => [name, came]), [['reddit post', 2], ['an advert', 1], ['a leaflet', 0]]);
     // anybody can write a link: so many names a day, and no more
-    for (let i = 0; i < LINKS_DAY + 5; i++) numbers.came({ step: 'link', link: `made_up_${i}` });
+    for (let i = 2; i < LINKS_DAY + 5; i++) numbers.came({ step: 'link', link: `made_up_${i}` });
     assert.equal(numbers.came({ step: 'link', link: 'one_more' }), false);
-    assert.equal(numbers.came({ step: 'link', link: 'made_up_1' }), true);
+    assert.equal(numbers.came({ step: 'link', link: 'a_leaflet' }), true);
     await settle();
     assert.equal(Object.keys((await db.get(`links/${dayOf(NOON)}`)).data).length, LINKS_DAY + 1);
   });
@@ -343,6 +349,7 @@ describe('a visitor\'s own device', () => {
     await there(({ told, press }) => { press('pointerdown'); assert.deepEqual(told.at(-1), { step: 'link', link: 'reddit_post_28_december' }); }, by('Reddit%20post,%2028%20December'));
     await there(({ told, press }) => { press('pointerdown'); assert.deepEqual(told, [{ step: 'link', link: 'an_email' }]); }, by('an-email'));
     await there(({ told, press }) => { press('pointerdown'); join(); assert.deepEqual(told, [{ step: 'joined', from: 'reddit', link: 'reddit_post_28_december' }]); }, by('Reddit%20post,%2028%20December'));
+    assert.deepEqual(['An advert on Google', 'X post', 'exmas leaflet', '🎄'].map((name) => linkFor(name, 'https://reels.example')?.href), [...['utm_source=google&utm_campaign=an_advert_on_google', 'utm_source=x&utm_campaign=x_post', 'utm_campaign=exmas_leaflet'].map((rest) => `https://reels.example/?${rest}`), undefined]);
     assert.deepEqual(['?utm_campaign=', '?utm_campaign=%F0%9F%8E%84', '?utm_campaign=Caf%C3%A9%20', `?utm_campaign=${'a'.repeat(60)}`, ''].map((search) => linkOf(`https://reels.example/${search}`)), [null, null, 'cafe', 'a'.repeat(40), null]);
   });
 
@@ -439,7 +446,10 @@ describe('the numbers on the page', () => {
     on(0); const one = device(); for (const step of STEPS) one(step, { from: 'google' }); numbers.paid(300, 'gbp', true, { from: 'google' }); numbers.came({ step: 'link', link: 'reddit_post' }); numbers.failed('voice'); numbers.came({ step: 'reel', did: ['played', 'quarter'], topic: 'tech help', length: 'short', voice: 'peter' }); await settle();
     const shown = await numbers.show(), html = `<html><body>${rangeHtml()}${numbersHtml()}</body></html>`;
     await onPage(html, { address: '/owner' }, async ({ $, document }) => {
-      await startNumbers({ ask: async () => Response.json(shown) });
+      const copied = [];
+      let lost = false;
+      globalThis.location.origin = 'https://reels.example';
+      await startNumbers({ ask: async () => Response.json(shown), copy: async (text) => Boolean(copied.push(text)), make: async (link) => { if (lost) throw new TypeError('no internet'); await numbers.made(link); return Response.json(await numbers.show()); } });
       assert.deepEqual([$('numbers').hidden, $('n-came').textContent, $('n-taken').textContent, $('n-left').textContent, $('small-taken').textContent], [false, '1', '£3.00', '£3.00', '1 payment']);
       assert.match($('most-from').textContent, /Google1/);
       assert.match($('most-failed').textContent, /It could not be read aloud1/);
@@ -447,6 +457,16 @@ describe('the numbers on the page', () => {
       assert.deepEqual([$('sent-says').textContent, $('owner-sent').children.length], ['0 reels sent, 0 new people.', 6].with(0, sentSays(shown.ranges[7].sent)));
       assert.deepEqual(['topic', 'length', 'voice'].map((by) => $(`owner-by-${by}`).querySelector('tbody').textContent), ['Tech help1000', 'Under 45 seconds1000', 'Peter1000']);
       assert.deepEqual([...$('owner-watched').children].map((row) => row.querySelector('b').textContent), ['1', '1', '0', '0', '0']);
+      // a link made: there to copy at once, with its line as soon as the service has it, and there though it never answers
+      const made = async (name) => { $('link-name').value = name; await $('link-make').tell('submit'); await settle(); return [$('link-made').hidden, $('link-is').textContent, $('link-says').textContent]; };
+      assert.deepEqual(await made('  '), [true, '', 'Give it a name first.']);
+      assert.deepEqual(await made('Reddit post, 28 December'), [false, 'https://reels.example/?utm_source=reddit&utm_campaign=reddit_post_28_december', 'It works. Its line is above.']);
+      assert.match($('owner-links').querySelector('tbody').textContent, /Reddit post 28 december000/);
+      await $('link-copy').tell('click');
+      assert.deepEqual([copied, $('link-copy').textContent], [['https://reels.example/?utm_source=reddit&utm_campaign=reddit_post_28_december'], 'Copied']);
+      assert.deepEqual([(await made('Reddit post'))[2], $('link-copy').textContent], ['You have used this name before. Its line is above: 1 person so far.', 'Copy']);
+      lost = true;
+      assert.deepEqual(await made('A leaflet'), [false, 'https://reels.example/?utm_campaign=a_leaflet', linkSays(undefined)]);
       const month = [...document.querySelectorAll('input[name="range"]')].at(-1);
       for (const each of document.querySelectorAll('input[name="range"]')) each.checked = each === month;
       await month.tell('change');

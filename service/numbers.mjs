@@ -111,6 +111,12 @@ export class Numbers {
     return this.during('a number being counted', this.rounds.ask({ doc: `${kept}/${dayAt(this.now())}`, counts }).catch((err) => this.log(`numbers: something was not counted: ${err.message}`)));
   }
 
+  /** What was told today, and by which links, begun afresh each day. */
+  #newDay() {
+    const day = dayAt(this.now());
+    if (this.told.day !== day) this.told = { day, many: 0, links: new Set() };
+  }
+
   /**
    * What a device tells (POST /came): { step, gap, from, sent }, `sent` where a reel somebody sent them is what brought them; { step } alone (ONCE);
    * { step: 'link', link }, that they came by the link of that name; or { step: 'reel', did, topic, length, voice }, what they `did` (DID) with a reel for the first time, and three words of it.
@@ -121,8 +127,7 @@ export class Numbers {
     const { step, gap, why, mail } = given ?? {}, { from, sent, link } = broughtBy(given ?? {});
     const good = step === 'joined' ? from || link : step === 'link' ? link : step === 'why' ? Object.hasOwn(WHY, why) : step === 'mail' ? Object.hasOwn(LETTERS, mail) : step === 'reel' ? isOfReel(given) : Object.hasOwn(ONCE, step) || STEPS.includes(step) && Number.isInteger(gap) && gap >= 1 && gap <= GAP_MOST;
     if (!good) return false;
-    const day = dayAt(this.now());
-    if (this.told.day !== day) this.told = { day, many: 0, links: new Set() };
+    this.#newDay();
     if (++this.told.many > TOLD_DAY || limit?.hit(caller, { daily: false })) return false;
     if (step !== 'opened' && ROBOT.test(agent)) return false;
     if (step === 'joined') return true;
@@ -142,6 +147,14 @@ export class Numbers {
     const fresh = step === 'came' && gap === GAP_MOST;
     this.count({ [`${step}${gap}`]: 1, ...(fresh && from ? { [`from_${from}`]: 1 } : {}), ...(fresh && sent ? { reel_new: 1 } : {}) });
     return true;
+  }
+
+  /** The owner made a link of this name (linkFor, site/js/came.js), so it has a line before anybody comes by it. Null for no name of a link. */
+  made(link) {
+    if (!LINK.test(link ?? '')) return null;
+    this.#newDay();
+    this.told.links.add(link);
+    return this.count({ [`came_${link}`]: 0 }, 'links');
   }
 
   /** Somebody made a reel with their account, `paid` by the month or free, `gap` days after their last such one (Accounts.reeled). */
@@ -306,10 +319,10 @@ const top = (of, names = null, most = 5) => Object.entries(of).filter(([, many])
 
 const NOT_KNOWN = 'not_known';
 
-/** What `came` ({ word: many }), the words of those who `joined`, and `paid` ({ word: many }) say of each word, by its name: the most who paid first, then who joined, then who came. */
+/** What `came` ({ word: many }), the words of those who `joined`, and `paid` ({ word: many }) say of each word, by its name: the most who paid first, then who joined, then who came, and last any in `came` whom nobody came by (`made`). */
 function ranked(came, joined, paid, names = null, most = 10) {
   const of = (word) => ({ name: names?.[word] ?? word.replaceAll('_', ' '), came: came[word] ?? 0, joined: joined.filter((one) => one === word).length, paid: paid[word] ?? 0 });
-  return [...new Set([...Object.keys(came), ...joined, ...Object.keys(paid)])].map(of).filter((one) => one.came + one.joined + one.paid > 0)
+  return [...new Set([...Object.keys(came), ...joined, ...Object.keys(paid).filter((word) => paid[word] > 0)])].map(of)
     .sort((a, b) => b.paid - a.paid || b.joined - a.joined || b.came - a.came || a.name.localeCompare(b.name)).slice(0, most);
 }
 
@@ -348,7 +361,7 @@ function rangeOf(each, many) {
     // each kind of email sent: how many arrived, came back, were marked as spam, and were used
     letters: Object.entries(LETTERS).map(([kind, name]) => ({ name, ...Object.fromEntries(BECAME.map((became) => [became, all(`mail_${kind}_${became}`)])) })).filter(({ name, ...one }) => name && sum(Object.values(one))),
     reeled: reelsOf(days),
-    links: ranked(named('came', 'linked'), accounts.flatMap(({ link }) => link ?? []), named('paid', 'linked')),
+    links: ranked(named('came', 'linked'), accounts.flatMap(({ link }) => link ?? []), named('paid', 'linked'), null, 20),
     topics: top({ ...topics, ...((unknown ?? 0) + (other ?? 0) ? { 'something else': (unknown ?? 0) + (other ?? 0) } : {}) }), from: top(named('from'), FROM), places: top(added('places')), failed: top(named('failed'), FAILED)
   };
 }

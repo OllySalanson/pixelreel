@@ -80,6 +80,12 @@ export const factsOf = ({ topic, seconds, narrator } = {}) => ({ topic: topic ||
 /** A reel somebody made, by its id (service/reels.mjs): the site's own go by a name. */
 const isMade = (name) => /^[A-Za-z0-9_-]{22}$/.test(name ?? '');
 
+/** The link the owner puts in a post, an advert or an email they call `name`, to the front page of `origin`: { link, href }, its name as it is counted and its address; or null, where nothing in the name can be counted. A place in the name that we know (SITES) is said too, as many an app says nothing of where it was pressed. */
+export function linkFor(name, origin) {
+  const at = (given) => `${origin}/?${new URLSearchParams(given)}`, link = linkOf(at({ utm_campaign: name })), from = SITES.find(([site]) => link?.split('_').includes(site))?.[0];
+  return link && { link, href: at({ ...(from ? { utm_source: from } : {}), utm_campaign: link }) };
+}
+
 /** The name of the link a page was opened by, as it is counted: its utm_campaign in small letters and numbers, "Reddit post, 28 December" as "reddit_post_28_december"; or null. */
 export function linkOf(href) {
   const name = (new URL(href).searchParams.get('utm_campaign') ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 40).replace(/^_|_$/g, '');
