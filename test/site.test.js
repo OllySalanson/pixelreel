@@ -79,7 +79,7 @@ describe('putting a page together', () => {
     }
     // moved where they are seen, as many of their own pixels (3 of the page's, {{icon:name:3}}) as they keep blank; only where the words are under them
     const wide = css.split('@media (min-width: 40.01rem) {')[1];
-    assert.match(wide, /\n {4}\.point \.px, \.facts \.px \{ position: relative; left: calc\(var\(--px-left, 0\) \* -3px\); top: calc\(var\(--px-foot, 0\) \* 3px\); \}\n/);
+    assert.match(wide, /\n {4}\.facts \.px \{ position: relative; left: calc\(var\(--px-left, 0\) \* -3px\); top: calc\(var\(--px-foot, 0\) \* 3px\); \}\n/);
   });
 
   it('says "cartoon" where a search and a shared link show it, in full, and its name', () => {
@@ -375,7 +375,12 @@ describe('the site\'s own pictures', () => {
     const here = drawn({}), away = drawn({ away: true });
     assert.ok(here.given.reelie && here.said, 'on the hill, and saying hello');
     assert.deepEqual([away.given, away.said], [{}, 0], 'nobody there, to press or to say anything');
+    // nor on the hills or asleep at the foot, while the page says who to ring
+    assert.deepEqual(drawn({ nobody: true }), { given: {}, said: 0 });
+    for (const [nobody, there] of [[false, true], [true, false]]) assert.equal(Boolean(SCENES.footer(createKit(fakeContext()), 360, 120, 30, { poked: 0.2, nobody })?.reelie), there);
     const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8');
+    assert.match(scenery, /away: atTheLetter\(\), nobody: rings\(\) \}/);
+    assert.match(scenery, /new MutationObserver\(again\)\.observe\(document\.documentElement, \{ attributeFilter: \['data-ring'\] \}\);/, 'at once, pictures kept still or not');
     assert.match(scenery, /letter = document\.getElementById\('munch'\), atTheLetter = \(\) => Boolean\(letter\?\.getClientRects\(\)\.length\);/, 'only where the letter is to be seen: signed in, there is none, and Reelie has the hill');
   });
 
@@ -1024,7 +1029,7 @@ describe('making a reel starts on the home page', () => {
     }
     // one reel of it all, under its first heading (12 Dec 2026), not a "Make a pixel reel about this" by every part
     assert.equal(html.how.match(/class="btn btn-reel"/g)?.length, 1, 'one reel of the whole page, and none of a part of it');
-    assert.match(html.how, /<title>How it works and questions - Pixel Reel<\/title>/);
+    assert.match(html.how, /<title>How it works: your question becomes a cartoon - Pixel Reel<\/title>/);
   });
 
   it('has the press kit say what Pixel Reel needs: a browser where reels are made here, and Claude where they are not', () => {
@@ -1900,6 +1905,15 @@ describe("Peter's pace", () => {
   });
 });
 
+it('takes the bow off a reel that has ended, for the last picture again, as its page says who to ring', () => {
+  const gone = [], player = { show: { after: { lasts: 2 } }, root: { classList: { remove: (...names) => gone.push(...names) } }, painted: 0, paint() { this.painted++; } };
+  ReelPlayer.prototype.dropAfter.call(player);
+  ReelPlayer.prototype.dropAfter.call(player);
+  assert.deepEqual([player.show.after, gone, player.painted], [null, ['has-after', 'end-plain'], 1], 'drawn once, and nothing done where there is none');
+  assert.equal(ReelPlayer.prototype.after.call(Object.assign(player, { player: { ended: true } }), 0), false);
+  ReelPlayer.prototype.dropAfter.call({ show: null });
+});
+
 describe('what a reel offers at its end, taller than its picture', () => {
   // a picture from 100 to 246 on a 320 phone, the bar under it to 290, the reel's title under that
   const at = (top, bottom = top + 20, left = 0) => { const classes = new Set(); return { classes, classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, getBoundingClientRect: () => ({ top, bottom, left }) }; };
@@ -1996,9 +2010,9 @@ describe('a step\'s number', () => {
   it('stands in the middle of its square, as every gold number does', () => {
     // the pixel font keeps room above its digits, and they sat 2 to 4 pixels low (round 90, Maureen)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.step \.step-n, \.way-n, \.walk-n \{ padding-bottom: 0\.13em; \}/);
+    assert.match(css, /\n\.step \.step-n, \.walk-n \{ padding-bottom: 0\.13em; \}/);
     // in a square as big as it was: each is a fixed size, its room inside it
-    for (const square of [/\n\.step \.step-n \{ [^\n]*width: 3\.25rem; height: 3\.25rem; display: grid; place-items: center;/, /\n\.way-n \{ display: grid; place-items: center; width: 2\.75rem; height: 2\.75rem;/, /\n\.walk-n \{ width: 3\.75rem; height: 3\.75rem; margin: var\(--u\); display: grid; place-items: center;/]) assert.match(css, square);
+    for (const square of [/\n\.step \.step-n \{ [^\n]*width: 3\.25rem; height: 3\.25rem; display: grid; place-items: center;/, /\n\.walk-n \{ width: 3\.75rem; height: 3\.75rem; margin: var\(--u\); display: grid; place-items: center;/]) assert.match(css, square);
     assert.match(css, /\n\*, \*::before, \*::after \{ box-sizing: border-box; \}/);
   });
 });
@@ -2042,10 +2056,9 @@ describe('a heading of two sentences', () => {
     for (const [file, inner] of two) {
       assert.match(inner, /^<span class="whole">[^<]+<\/span> <span class="whole">[^<]+<\/span>$/, `${file}: ${inner}`);
     }
-    // and the questions and the short words on the cards are set as two halves, not "Can someone else read / it?"
+    // and the questions are set as two halves, not "Can someone else read / it?"
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.faq summary \{[^}]*text-wrap: balance; \}/);
-    assert.match(css, /\n\.person p \{[^}]*text-wrap: balance; \}/);
   });
 });
 
@@ -2065,9 +2078,7 @@ describe('a short line of words', () => {
     // round P7 on a phone, Maureen: pretty let "sent to a voice / company.", "No / adverts.", "at a / glance." and "plays with
     // no / internet." through, and "By invitation, for / now. Hello." broke inside its first sentence
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.point p \{[^}]*text-wrap: balance; \}/);
     assert.match(css, /\n\.facts p \{[^}]*text-wrap: balance; \}/);
-    assert.match(css, /\n\.person p \{[^}]*text-wrap: balance; \}/, 'as a person\'s were already');
     // nor a word in the menu: "Make a pixel / reel", "Add to your / phone"
     assert.match(css, /\n\.menu-list span:last-child \{ flex: 1 1 9ch; text-wrap: balance; \}/);
   });
@@ -2125,7 +2136,7 @@ describe('the steps to add it to Claude', () => {
   it('have their pictures as wide as the box beside step 2, their dark edges on the page\'s line', () => {
     // as wide as the column, a picture's margin put its edge 8 pixels past the line and past the box's (round 101, Maureen)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /, \.walk-step > \.shot, \.box,[^{]*\{\n {2}background: var\(--card\); margin: var\(--u\);/, 'both framed, with a margin of 4 pixels for the dark edge');
+    assert.match(css, /, \.walk-step > \.shot, \.box \{\n {2}background: var\(--card\); margin: var\(--u\);/, 'both framed, with a margin of 4 pixels for the dark edge');
     assert.match(css, /\n\.walk-step > \.shot \{ width: calc\(100% - var\(--u\) \* 2\); \}\n/, 'so a picture takes the column less its two margins, as the box does');
     assert.match(css, /\n {2}\.walk-step > \.shot, \.walk-step > \.box \{ grid-column: 2; width: min\(100% - var\(--u\) \* 2, 26rem\); \}\n/, 'and on a tablet the same as each other');
   });
@@ -2440,15 +2451,14 @@ describe('posters, and the grids of cards on the home page', () => {
   });
 
   it('line up a row of cards, each title just over its words and the words level, wherever there is more than one to a row', () => {
-    // Who it's for, the points under What is it?, Good to know: one title on two lines put its card's words 30 to 39 pixels lower than its neighbours'
+    // one title on two lines put its card's words 30 to 39 pixels lower than its neighbours'
     assert.match(html.app, /<ul class="facts">/);
     const block = /@supports \(grid-template-rows: subgrid\) \{\n {2}@media \(min-width: 40\.01rem\) \{\n([\s\S]*?)\n {2}\}\n\}/.exec(css)?.[1] ?? '';
-    assert.match(block, /\.person, \.point, \.facts li \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;/, 'a picture, a title and words: three rows shared along the row');
-    assert.match(block, /\.person \.words, \.point \.words, \.facts \.words \{ display: contents; \}/);
-    assert.match(block, /\.person h3, \.point h3, \.facts h3 \{ align-self: end; \}/, 'a title on one line beside one on two sits just over its words');
+    assert.match(block, /\.facts li \{ display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0;/, 'a picture, a title and words: three rows shared along the row');
+    assert.match(block, /\.facts \.words \{ display: contents; \}/);
+    assert.match(block, /\.facts h3 \{ align-self: end; \}/, 'a title on one line beside one on two sits just over its words');
     // the grid's own gap would come between a card's rows too, and stretch a short title to it: rows of cards are kept apart by margins
-    assert.match(block, /\.people, \.points, \.facts \{ row-gap: 0; margin-bottom: calc\(var\(--rows\) \* -1\); \}/);
-    assert.match(block, /\.person \{ margin-bottom: calc\(var\(--rows\) \+ var\(--u\)\); \}/, 'with the room a card\'s frame takes');
+    assert.match(block, /\.facts \{ row-gap: 0; margin-bottom: calc\(var\(--rows\) \* -1\); \}/);
   });
 });
 
@@ -2998,10 +3008,9 @@ describe('who reads', () => {
   const others = ['anna', 'vera', 'stuart', 'charles', 'paul'];
   const how = sitePage('how', 'https://reels.example', { narrators: others }), plain = sitePage('how', 'https://reels.example');
 
-  it('moves nothing when Peter is heard: the radio\'s waves come only then, in room kept for them, and Stop is as wide as what it said', () => {
-    // still, the waves were seven dashes that read as a stray line; and Stop, shorter, let the button after it come up beside it, and the page 40 pixels with it
-    const css = readFileSync(root('site/css/site.css'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
-    assert.match(css, /\n\.waves i \{ [^}]*visibility: hidden; \}\n\.playing \.waves i \{ visibility: visible;/);
+  it('moves nothing when Peter is heard: Stop is as wide as what it said', () => {
+    // Stop, shorter, let the button after it come up beside it, and the page 40 pixels with it
+    const theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
     assert.match(theatre, /button\.style\.minWidth = `\$\{button\.getBoundingClientRect\(\)\.width\}px`;\n\s+button\.textContent = 'Stop';/);
     assert.match(theatre, /const quiet = \(\) => \{ button\.replaceChildren\(\.\.\.label\); button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
   });
@@ -4682,10 +4691,6 @@ describe('high contrast (colours forced by the system)', () => {
     const landscape = readFileSync(root('site/js/landscape.js'), 'utf8');
     assert.match(landscape, /\n {4}ground\(px, front, paper, h\);/, 'the hero\'s nearest hill');
   });
-  it('frames the made-up letter, and fades its foot into the screen\'s black', () => {
-    assert.match(block, /\n {2}\.step, [^{]*, \.letter \{ border: 2px solid CanvasText; \}/);
-    assert.match(block, /\n {2}\.letter::after \{ forced-color-adjust: none; background: linear-gradient\(transparent, Canvas 85%\); \}/);
-  });
 });
 
 describe('a phone held on its side', () => {
@@ -4709,7 +4714,7 @@ describe('a phone held on its side', () => {
   it('keeps a player in the page no taller than the screen there, so its picture and its Play button can be seen', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     const side = /@media \(orientation: landscape\) and \(max-height: 500px\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
-    assert.match(side, /\n {2}\.first-reel \.reel, \.way-watch \.reel \{ width: min\(100%, calc\(\(100svh - 2\.5rem\) \* 16 \/ 9\)\); margin-inline: auto; \}/);
+    assert.match(side, /\n {2}\.first-reel \.reel \{ width: min\(100%, calc\(\(100svh - 2\.5rem\) \* 16 \/ 9\)\); margin-inline: auto; \}/);
     assert.match(side, /\n {2}\.top \{ position: static; \}/, 'and the bar across the top goes up with the page, not stuck over a fifth of the screen');
   });
 
@@ -5297,12 +5302,6 @@ describe('every page is put together whole', () => {
 
 describe('on Dark paper, which is chosen so that nothing dazzles', () => {
   const css = readFileSync(root('site/css/site.css'), 'utf8');
-
-  it('dims the letter that is there to be hard to read, which was the one white thing on the page', () => {
-    assert.match(css, /\n\.letter \{[^}]*--sheet: #fffefa;[^}]*background: var\(--sheet\);/);
-    assert.match(css, /\nhtml\[data-paper="night"\] \.letter \{ --sheet: #c9c5b4;/);
-    assert.match(css, /\.letter::after \{[^}]*linear-gradient\(var\(--sheet-clear\), var\(--sheet\) 85%\)/, 'and it fades out into the same colour');
-  });
 
   it('gives the picture of a phone a light edge, since the phone is nearly black', () => {
     const rule = /\nhtml\[data-paper="night"\] \.handset \.px \{ filter: ([^}]*) \}/.exec(css)?.[1] ?? '';
