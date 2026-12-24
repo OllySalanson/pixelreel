@@ -19,8 +19,14 @@
  */
 export const letterKeyHtml = (envelope) => `<button class="mynotes-try-one munch-ask" id="munch-ask" type="button">${envelope}<span>What does this letter want?</span></button>`;
 
-/** The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. */
-export const letterHtml = () => `<div class="hero-peek munch" id="munch">
+/**
+ * The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. Then on to
+ * their own: beside the box on a computer, a link into it; on a phone, where there was nothing but popcorn after it, a key with a
+ * `camera` on it (a picture) that takes a photo. Six of eight would rather have it, and more would show it a real letter with "Put
+ * your thumb over your name" on it than without (43 in a hundred, not 36): a promise to keep nothing they had heard before, and a
+ * thumb is their own (24 Dec 2026).
+ */
+export const letterHtml = (camera) => `<div class="hero-peek munch" id="munch">
       <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
       <button class="munch-press" type="button"><span class="munch-key"><span class="munch-feed"><span class="sr-only">Reelie says: </span>Feed me <span>Dracula\u2019s letter</span></span><span class="munch-again">Again</span></span></button>
       <button class="munch-watch" type="button" data-reel="dracula-letter" data-fed-only hidden><span class="munch-play"><span>Watch it<span class="sr-only">, read aloud</span></span></span></button>
@@ -34,4 +40,5 @@ export const letterHtml = () => `<div class="hero-peek munch" id="munch">
       </div>
       <noscript><p class="munch-told">It said: Dracula must pay \u00a32.50 within 14 days, or \u00a372.50 or more after that.</p></noscript>
       <a class="btn btn-gold munch-mine" data-fed-only hidden href="#mynotes" data-starter="Paste yours, or add a photo">Now do mine</a>
+      <button class="btn btn-gold munch-photo" type="button" data-fed-only hidden>${camera}<span>Now do mine <small>Put your thumb over your name.</small></span></button>
     </div>`;

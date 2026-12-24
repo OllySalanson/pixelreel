@@ -2,7 +2,7 @@
 // Visits the site in real browsers on GitHub's machine instead of this one
 // (.github/workflows/visit.yml), and puts the films and pictures in the folder asked for:
 //
-//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>]
+//   node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>]
 //
 // A visit is a script of your own, committed and pushed on a branch of your own; it never
 // needs merging. It is given the address to visit and the folder to put things in, and has
@@ -29,8 +29,8 @@
 // phone's width and a laptop's there is one written already:
 // node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
 //
-// --on=main runs a visit that is on main already, as it is there, whatever is checked out here: npm run
-// deploy ends with one, scripts/visit-older-iphones.sh.
+// --on=main runs a visit that is on main already, as it is there, whatever is checked out here, and --at= as
+// it was in that commit: npm run deploy ends with one, scripts/visit-older-iphones.sh, as it is in what it released.
 //
 // It needs nothing but Node and the GitHub command line, signed in. The repository is public:
 // put no key, no real person's name or address and nothing private in a visit, its log or its pictures.
@@ -54,8 +54,9 @@ const args = process.argv.slice(2);
 const [script, out] = args.filter((arg) => !arg.startsWith('--'));
 const page = args.find((arg) => arg.startsWith('--page='))?.slice('--page='.length);
 const on = args.find((arg) => arg.startsWith('--on='))?.slice('--on='.length);
+const at = args.find((arg) => arg.startsWith('--at='))?.slice('--at='.length);
 const stand = args.includes('--stand');
-if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>]');
+if (!script || !out) stop('usage: node scripts/visit.mjs <visit .mjs or .sh> <folder> [--stand] [--page=<address or file>] [--on=<branch>] [--at=<commit>]');
 if (stand && page) stop('Choose one: --stand visits this branch\'s own site, --page= somewhere else.');
 if (existsSync(out) && readdirSync(out).length > 0) stop(`${out} has something in it already. Name an empty folder, so two visits cannot be mixed.`);
 
@@ -85,7 +86,7 @@ if (!on) {
 // GitHub answers with the run it started, so nobody else's can be taken for it.
 const { workflow_run_id: id, html_url: address } = JSON.parse(
   run('gh', ['api', 'repos/{owner}/{repo}/actions/workflows/visit.yml/dispatches', '--method', 'POST', '--input', '-'], {
-    input: JSON.stringify({ ref: branch, return_run_details: true, inputs: { script: files[0], stand: String(stand), ...(page ? { page: files[1] ?? page } : {}) } })
+    input: JSON.stringify({ ref: branch, return_run_details: true, inputs: { script: files[0], stand: String(stand), ...(page ? { page: files[1] ?? page } : {}), ...(at ? { at } : {}) } })
   })
 );
 console.log(`Visiting: ${address}`);

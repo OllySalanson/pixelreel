@@ -179,10 +179,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   out(`Live revision: ${revision}`);
   if (!(await liveCheck({ commit, since, out }))) ok = false;
 
-  // 7. the live site on older iPhones, which no test here can be: main's own visit, whatever has been merged meanwhile
+  // 7. the live site on older iPhones, which no test here can be: the visit as it is in the commit released, not as main
+  // has it by now, or a look merged while a release was on its way is put to a site that has not got what it looks for (24 Dec 2026)
   const seen = mkdtempSync(join(tmpdir(), 'pixelreel-older-iphones-'));
-  if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main'], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
-  else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main`); }
+  if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main', `--at=${commit}`], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
+  else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main --at=${commit}`); }
   out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
   if (!ok && serving?.revisionName && serving.revisionName !== revision) out(`To put back the revision that served before: npm run rollback -- ${serving.revisionName}`);
   process.exit(ok ? 0 : 1);
