@@ -11,7 +11,7 @@ import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
 import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
-import { BusyError, HANDED, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { LATE_AGAIN_MS, BusyError, HANDED, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { MARKS, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
@@ -566,6 +566,30 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual([now.playful, now.moment, asked], [undefined, 'died', 2]);
     await play();
     assert.equal(asked, 2);
+  });
+
+  it('made while Claude was down are asked about again as they are listed, a minute on at the soonest, and then have their own names', async () => {
+    // two of them were both "Your reel" for good, so nobody could tell which was which (24 Dec 2026)
+    let asked = 0, up = false, now = Date.now(), madeOnly = false;
+    const momentOf = async (words, { made = false } = {}) => { asked++; return up ? (madeOnly && !made ? null : 'ordinary') : null; };
+    const { reels, server } = service('down', { general: () => false, momentOf }), local = await listening(server);
+    reels.now = () => now;
+    const { id, key } = await (await tryWith(local, { notes: ['how do trams work'] })).json(), play = async () => (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json();
+    const look = async () => { const { unsaid, listed } = await play(); await reels.judged.get(id); return { unsaid, listed }; };
+    await server.written();
+    await reels.idle();
+    asked = 0;
+    assert.deepEqual([await look(), asked], [{ unsaid: true, listed: undefined }, 2]);
+    assert.deepEqual([await look(), asked], [{ unsaid: true, listed: undefined }, 2], 'not asked again at every look');
+    // back again, but only one of the two answers comes: what was typed is asked about again, and what the reel says is not
+    [up, madeOnly, now] = [true, true, now + LATE_AGAIN_MS];
+    assert.deepEqual([await look(), asked], [{ unsaid: true, listed: undefined }, 4]);
+    [madeOnly, now] = [false, now + LATE_AGAIN_MS];
+    await look();
+    assert.deepEqual([await look(), asked], [{ unsaid: undefined, listed: true }, 5]);
+    now += LATE_AGAIN_MS;
+    await look();
+    assert.equal(asked, 5, 'and never again');
   });
 
   it('are the only reels played with: any other has no faces, no bow and nobody answering back, to whoever made it or was sent it', async () => {

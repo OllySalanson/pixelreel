@@ -206,6 +206,9 @@ export class BusyError extends Error {
   }
 }
 
+/** How long a reel Claude could not be asked about is left before it is asked about again, as it is watched or listed (judgeLate). */
+export const LATE_AGAIN_MS = 60_000;
+
 /** What of a reel's moment (Reels.judge) goes in its status. */
 const momentKept = ({ asked, made } = {}) => ({ ...(asked ? { momentAsked: asked } : {}), ...(made ? { momentMade: made } : {}) });
 
@@ -544,6 +547,7 @@ export class Reels {
     this.wanted = wanted ?? wantedList(store, { now, log });
     this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
     this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
+    this.vain = new Map();   // and when, of those nobody could say of then
     this.judging = new Map();   // the reels just written that Claude is being asked about, each with its asking: judgedOnce()
     this.log = (line) => log(this.hushed(line));
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
@@ -1215,18 +1219,23 @@ export class Reels {
   }
 
   /**
-   * As a reel nobody was asked about is watched, one from before Claude was, or that it could not be asked about: asks now, once while the
-   * service runs, by what was typed for it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js).
+   * As a reel nobody was asked about is watched, or a list with it is opened, one from before Claude was, or that it could not be asked about: asks
+   * now what is not known yet, by what was typed for it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js), and
+   * a list of it soon after (learnNames in mine.js). Asked once while the service runs, or again a minute on where Claude still could not say:
+   * two reels made while it was down were both "Your reel" for good, and nobody could tell which was which (24 Dec 2026).
    */
   judgeLate(status) {
-    if (!this.momentOf || this.judged.has(status.id) || this.judging.has(status.id) || status.momentMade) return;
+    const { id } = status, known = this.moment(status);
+    if (!this.momentOf || this.judged.has(id) || this.judging.has(id) || (known.made && known.asked) || this.now() - (this.vain.get(id) ?? -Infinity) < LATE_AGAIN_MS) return;
     const look = async () => {
-      const [notes, reel] = await Promise.all([status.momentAsked ? [] : this.notesOf(status.id), this.written(status.id)]);
-      if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
-      if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true, given: wasGiven(status) });
+      const [notes, reel] = await Promise.all([known.asked ? [] : this.notesOf(id), known.made ? null : this.written(id)]);
+      if (notes.length) await this.judge(id, 'asked', notes.at(-1), { free: true });
+      if (reel) await this.judge(id, 'made', wordsOfReel(reel), { free: true, given: wasGiven(status) });
+      const now = this.moments.get(id) ?? {};
+      if ((notes.length && !now.asked) || (reel && !now.made)) { this.vain.set(id, this.now()); this.judged.delete(id); } else this.vain.delete(id);
     };
-    const looking = look().catch((err) => this.log(`${status.id}: what kind of moment it is could not be asked: ${err.message}`));
-    this.judged.set(status.id, looking);
+    const looking = look().catch((err) => this.log(`${id}: what kind of moment it is could not be asked: ${err.message}`));
+    this.judged.set(id, looking);
     this.during('what kind of moment a reel is', looking);
   }
 
