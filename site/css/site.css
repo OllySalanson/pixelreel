@@ -463,7 +463,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 :root[data-account="in"] #make .mynotes-try-one { position: relative; padding-inline: 0.9rem 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one::before { display: none; position: absolute; inset: 0 0 0 auto; min-inline-size: 2.5rem; }
 :root[data-account="in"] #make .mynotes-try-one[aria-pressed='true']::before { display: block; }
-/* two of them where they stand one over another: with four the box was far taller than the reel beside it, whose card had a gap in its middle */
+/* two of them where they stand one over another: with four the box was far taller than what stands beside it */
 @container (width < 32rem) {
   :root[data-account="in"] #make .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; }
   :root[data-account="in"] #make .mynotes-try-list > li:nth-child(odd) { grid-area: 1 / 1; }
