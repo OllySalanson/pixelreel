@@ -189,7 +189,7 @@ export async function renderVideo(dir, out, { fps = 20, scale = 4, named = true,
       if (n % (fps * 2) === 0) progress(n / frames);
       const at = (n * 1000) / fps;
       if (winds && at >= line.total && at < line.total + winds) {
-        drawName(g, px, layout, scale, reel.language ?? language, false);
+        drawName(g, px, layout, scale, reel.language ?? language, { reelie: false });
         g.setTransform(scale, 0, 0, scale, 0, 0);
         g.save();
         g.beginPath();

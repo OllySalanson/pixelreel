@@ -119,7 +119,7 @@ export const NAMED_BY = { x: (W - SPRITES.reelie.rows[0].length * 2) / 2, foot: 
  * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and the address where the
  * caption was, as big as it goes. It stands still, so it adds next to nothing to the file.
  */
-export function drawName(g, px, layout, scale, language, reelie = true) {
+export function drawName(g, px, layout, scale, language, { reelie = true } = {}) {
   night(g, px, layout, scale, (x) => x >= 52 && x <= 268);
   g.setTransform(scale, 0, 0, scale, 0, 0);
   const { rows, colours } = SPRITES.reelie, size = 2;

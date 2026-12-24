@@ -9207,9 +9207,11 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   one handed out from a kept copy, until that copy is filmed again.
 - **Only where a reel may be played with**: one of the site's own questions, word for word, and nothing sad (`isPlayful`, `service/next.mjs`, one rule for the page and
   the film). Any other ends as it did, still. With pictures held still there is only the bow, and at the biggest letters on a phone the plain card.
+- **Somebody sent a link seldom sees it yet.** Where their page offers other reels to watch, the card with those keys covers the picture at the end, and this and
+  the bow with it.
 - **Whoever is pressed is there to speak.** Pressing one of the cast while the film is still being wound brings everybody on at once.
 - **What a test of our own found, not a survey of visitors.** Of eight readers a day after a film passed on in a chat, all eight said whose it was, from five, and four
-  were sure, from none; of eight sent a link, four said it, from none. After a reel on the site only three of eight said the whole name by themselves, from two; told that it is "Pixel something", 14 answers in 16 were Reel,
+  were sure, from none. After a reel on the site only three of eight said the whole name by themselves, from two; told that it is "Pixel something", 14 answers in 16 were Reel,
   from five. In a blind choice all eight readers, each asked twice, chose this end both times. The answer and Send it were as easy to find. It felt a little longer: 2 of 5, from 1. No more of
   them would tell somebody about it than before.
 - **Two went before it.** The first ran the film past before the answer came, and readers did not care to wait. The second began as the last picture and shrank
