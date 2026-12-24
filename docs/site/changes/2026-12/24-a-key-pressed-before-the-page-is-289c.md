@@ -4,6 +4,8 @@
   between the two did nothing, and nothing said so.
 - **Now the key itself says "One moment." at once, and the press is made as the script wakes.** Nothing on the page moves, so a second tap lands on the same key. With two pressed,
   the last one is meant. If the script never comes, the page already says so, with a link to load it again.
+- **The bar over the prices is as it stays, from the first.** For somebody not signed in it had Make a reel, which went as the page woke, as Start free is under it, and Examples came
+  in its place.
 
 ## Walked
 

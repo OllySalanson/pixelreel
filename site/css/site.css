@@ -199,8 +199,9 @@ html[data-paper="night"] .top { --focus: #ffffff; --bar: var(--night); --bar-ink
 :root[data-account="in"][data-more] body:not(.page-you, .page-plans) .top-more { display: inline-flex; }
 :root[data-account="in"][data-left="none"]:not([data-make="bar"]) body.page-home .top-more { display: none; }
 /* Make a reel joins the bar as the box goes off the screen, and is not there while the page itself says it (startMakeKey,
-   menu.js): said twice on one screen, one of the two looked like something else to do. With no new reels left it leads nowhere */
-:root[data-make="page"] .top-make, :root[data-scripts]:not([data-make="bar"]) :is(.page-home, .page-yours) .top-make, :root[data-account="in"][data-left="none"] .top-make { display: none; }
+   menu.js): said twice on one screen, one of the two looked like something else to do. With no new reels left it leads nowhere. The prices begin
+   with Start free for whoever is not signed in: it went as the page woke, 13 seconds in on a slow phone, and Examples came in its place */
+:root[data-make="page"] .top-make, :root[data-scripts]:not([data-make="bar"]) :is(.page-home, .page-yours) .top-make, :root[data-scripts]:not([data-make="bar"], [data-account="in"]) .page-plans .top-make, :root[data-account="in"][data-left="none"] .top-make { display: none; }
 :root[data-make="bar"] :is(.page-home, .page-yours) .top-make { animation: bar-in 0.18s steps(4, end); }
 @keyframes bar-in { from { translate: 0 -4rem; } }
 .top .btn { flex: none; gap: 0; width: auto; min-height: 2.75rem; margin: 0 var(--u); padding: 0.35rem 1.1rem; font-size: 1.0625rem; white-space: pre; }

@@ -100,7 +100,7 @@ describe('Make a reel in the bar', () => {
   });
 
   it('is never drawn and then taken away on the pages that begin with one, nor there with no new reels left', () => {
-    assert.ok(css.includes('\n:root[data-make="page"] .top-make, :root[data-scripts]:not([data-make="bar"]) :is(.page-home, .page-yours) .top-make, :root[data-account="in"][data-left="none"] .top-make { display: none; }\n'));
+    assert.ok(css.includes('\n:root[data-make="page"] .top-make, :root[data-scripts]:not([data-make="bar"]) :is(.page-home, .page-yours) .top-make, :root[data-scripts]:not([data-make="bar"], [data-account="in"]) .page-plans .top-make, :root[data-account="in"][data-left="none"] .top-make { display: none; }\n'));
     assert.match(page('home'), /<body class="page-home">/);
     assert.match(page('yours'), /<body class="page-yours">/);
   });
