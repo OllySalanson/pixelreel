@@ -6,7 +6,7 @@ import { pacePicture, unpacedPicture } from '../service/pacing.mjs';
 import { reelSchema } from '../src/format.js';
 import { createKit } from '../src/kit.js';
 import { pictureProblems } from '../src/pictures.js';
-import { addedAt, addedUp, alongWay, GOES, litBy, squeeze, stepsOf, wallAt, WAVES_MAX } from '../src/demos.js';
+import { addedAt, addedUp, alongWay, GOES, litBy, roomAfter, squeeze, stepsOf, wallAt, WAVES_MAX } from '../src/demos.js';
 import { fakeContext } from './fake-canvas.js';
 
 const TEAL = '#55d6be', RED = '#d63a3a', GOLD = '#ffcc4d', LIGHT = '#fdf6e3', BRIGHT = '#b8f2e4';
@@ -237,9 +237,29 @@ describe('one thing or the other, tossed over and over', () => {
     assert.ok(Math.abs(tall(0, 90) / tall(93, 180) - 2) < 0.35, `${tall(0, 90)} ${tall(93, 180)}`);
   });
 
+  it('shades the part a fair coin nearly always keeps to, wider as it goes, and to the scale of the line', () => {
+    const shade = (picture, t = 30) => painted({ type: 'tosses', room: true, ...picture }, t).rects.filter((r) => r.c === '#29456b');
+    const run = 'ud'.repeat(200), all = shade({ tosses: [run] }), at = (x, rects = all) => rects.find((r) => r.x === x);
+    assert.equal(all.length, 300);
+    assert.ok(all.every((r, i) => i === 0 || r.h >= all[i - 1].h));
+    // four times as far along is twice as wide, as chance has it
+    assert.ok(Math.abs(at(309).h / at(84).h - 2) < 0.1, `${at(309).h} ${at(84).h}`);
+    // there before the line is, and never there unless it is asked for
+    assert.equal(shade({ tosses: [run] }, 0).length, 300);
+    assert.equal(painted({ type: 'tosses', tosses: [run] }, 30).rects.filter((r) => r.c === '#29456b').length, 0);
+    // 400 tosses all one way end ten times as far out as the shading does
+    const wrong = shade({ tosses: ['u'.repeat(400)] }), line = painted({ type: 'tosses', tosses: ['u'.repeat(400)], room: true }, 30).rects.filter((r) => r.c === BLUE && r.w === 3);
+    const mid = at(309, wrong).y + (at(309, wrong).h - 1) / 2, out = mid - Math.min(...line.map((r) => r.y + 1));
+    assert.ok(Math.abs(out / ((at(309, wrong).h - 1) / 2) - 10) < 1, String(out));
+    // and of four hundred real runs of a coin, about nineteen in twenty end inside it
+    let seed = 7; const coin = () => (seed = (seed * 48271) % 2147483647) / 2147483647 < 0.5;
+    const inside = Array.from({ length: 400 }, () => Math.abs(Array.from({ length: 400 }, () => (coin() ? 1 : -1)).reduce((a, b) => a + b))).filter((gap) => gap <= roomAfter(400)).length;
+    assert.ok(inside > 370 && inside < 394, String(inside));
+  });
+
   it('stays inside the picture, and says what is wrong with one', () => {
     const line = { type: 'tosses', tosses: ['uddu'.repeat(100), 'u'.repeat(400)], labels: ['A', 'B'], heading: 'WHICH IS THE COIN?' };
-    for (const picture of [line, { type: 'tosses', tosses: ['u'], from: 1 }, { type: 'tosses', tosses: ['uuuuuuuuuuuuddddddddddd'], from: 975 }]) {
+    for (const picture of [line, { ...line, room: true }, { type: 'tosses', tosses: ['u'], room: true }, { type: 'tosses', tosses: ['u'], from: 1 }, { type: 'tosses', tosses: ['uuuuuuuuuuuuddddddddddd'], from: 975 }]) {
       assert.deepEqual(pictureProblems(picture), []);
       for (const t of [0, 0.7, 2, 9]) assert.ok(painted(picture, t).rects.every((r) => r.x >= 0 && r.x + r.w <= 320 && r.y >= 0 && r.y + r.h <= 180));
     }
@@ -247,6 +267,7 @@ describe('one thing or the other, tossed over and over', () => {
     assert.match(pictureProblems({ type: 'tosses', tosses: ['u'.repeat(601)] })[0], /600 letters/);
     assert.match(pictureProblems({ type: 'tosses', tosses: ['ud', 'du'], from: 1 })[0], /a single run of 24/);
     assert.match(pictureProblems({ ...line, labels: ['A'] })[0], /a name for each run/);
+    assert.match(pictureProblems({ type: 'tosses', tosses: ['ud'], from: 1, room: true })[0], /shaded behind a line/);
   });
 });
 
