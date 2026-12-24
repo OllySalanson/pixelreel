@@ -1182,7 +1182,7 @@ describe('waiting for a reel that is being made', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     // only where the page was drawn while it was being made: one opened once it was made is called what it is
     assert.match(watch, /let stage = \['queued', 'writing', 'recording'\]\.includes\(holder\.dataset\.state\) \? 'Making: ' : '';/);
-    assert.match(watch, /document\.title = `\$\{stage\}\$\{heading\.textContent\} - Pixel Reel`;/);
+    assert.match(watch, /document\.title = 'ours' in holder\.dataset \? `\$\{stage\}\$\{heading\.textContent\} - Pixel Reel` : 'Pixel Reel';/, 'and only one of the site\'s own is named there: a tab, and the browser\'s history, may be read by anybody');
     assert.equal((watch.match(/document\.title =/g) ?? []).length, 1, 'everything that names the tab goes through it');
     assert.match(watch, /const begin = \(play, coming\) => \{[^}]*if \(stage\) tab\('Ready: '\);/, 'Ready once it can be played');
     assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(stage\) tab\(''\); \}\);/, 'and just its name once it is');
@@ -1687,6 +1687,7 @@ describe('passing a reel on', () => {
     await sendReel('Why do cats purr?', link, { share: async (what) => { shared.push(what); }, copy });
     assert.equal(shared.at(-1).text, 'Why do cats purr? A pixel reel. Press Play.', 'a title that is a question ends its own sentence');
     for (const title of ['Pay by 3 May!', 'What "free" means.', 'Is it "safe?"']) assert.equal(sendWords(title), `${title} A pixel reel. Press Play.`);
+    assert.equal(sendWords('Pixel Reel'), 'A pixel reel. Press Play.', 'and one that is not to be named');
     assert.equal(sentWords('shared', link), '');
   });
 
@@ -2256,7 +2257,7 @@ describe('the end of a reel, under its picture', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /\n {4}back\.onclick = \(\) => this\.backward\(\);/);
     assert.match(player, /else if \(asks === 'back'\) this\.backward\(\);/);
-    assert.match(player, /button\('previoustrack', \(\) => this\.backward\(\)\);/);
+    assert.match(player, /previoustrack: \(\) => this\.backward\(\)/);
     assert.doesNotMatch(player, /this\.player\.back\(\)/);
   });
 });
@@ -2431,7 +2432,7 @@ describe('Next on the last scene of a reel', () => {
     const code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(code, /next\.onclick = onward;/);
     assert.match(code, /else if \(asks === 'next'\) this\.onward\(\);/);
-    assert.match(code, /button\('nexttrack', \(\) => this\.onward\(\)\);/);
+    assert.match(code, /nexttrack: \(\) => this\.onward\(\)/);
   });
 });
 
@@ -2877,8 +2878,44 @@ describe('what a phone is told while a reel plays', () => {
     for (const picture of told.artwork) assert.ok(staticFile(picture.src), `${picture.src} is there to be shown`);
   });
 
+  it('of a reel somebody asked for is only that it is Pixel Reel, and nothing at all once it ends, its page is left, or, over their own trouble, it is paused', () => {
+    // "When someone keeps coming into your room" stood on a child's lock screen from the first scene until the page was closed (24 Dec 2026)
+    const was = [Object.getOwnPropertyDescriptor(globalThis, 'navigator'), globalThis.window], keys = {}, phone = { metadata: null, playbackState: 'none', setActionHandler: (name, press) => { keys[name] = press; } };
+    Object.defineProperty(globalThis, 'navigator', { value: { mediaSession: phone }, configurable: true });
+    globalThis.window = { MediaMetadata: class { constructor(said) { Object.assign(this, said); } } };
+    const playerOf = () => Object.assign(Object.create(ReelPlayer.prototype), { show: { name: 'one', reel }, player: { playing: true, index: 0 } });
+    const shown = () => (phone.metadata ? [phone.metadata.title, phone.metadata.artist, phone.metadata.album] : null), held = () => Object.values(keys).filter(Boolean).length;
+    try {
+      const asked = playerOf();
+      asked.hush();
+      for (const index of [0, 1, 2]) { asked.tellPhone({ playing: true, index }); assert.deepEqual(shown(), ['Pixel Reel', '', '']); }
+      asked.tellPhone({ playing: false, index: 2 });
+      assert.deepEqual([shown(), phone.playbackState, held()], [['Pixel Reel', '', ''], 'paused', 4], 'paused, headphones still play it');
+      asked.tellPhone({ playing: false, ended: true, index: 2 });
+      assert.deepEqual([shown(), phone.playbackState, held()], [null, 'none', 0]);
+      asked.tellPhone({ playing: true, index: 0 });
+      assert.deepEqual([shown(), held()], [['Pixel Reel', '', ''], 4], 'and there again as it is played again');
+      // Claude says it is their own trouble while it is paused: it goes that moment
+      asked.player = { playing: false, index: 0 };
+      asked.hush({ letGo: true });
+      assert.deepEqual([shown(), phone.playbackState, held()], [null, 'none', 0]);
+      // and one of the site's own is named while it plays, and lets go at its end as any other
+      const ours = playerOf();
+      ours.tellPhone({ playing: true, index: 1 });
+      assert.deepEqual(shown(), [`2. ${reel.scenes[1].title}`, reel.title, 'Pixel Reel']);
+      asked.leavePhone();
+      assert.ok(shown(), 'only the player that has it gives it up');
+      ours.tellPhone({ playing: false, ended: true, index: 1 });
+      assert.equal(shown(), null);
+    } finally {
+      Object.defineProperty(globalThis, 'navigator', was[0]);
+      globalThis.window = was[1];
+    }
+    assert.match(code, /addEventListener\?\.\('pagehide', \(\) => onPhone\?\.leavePhone\(\)\);/);
+  });
+
   it('has the buttons on a lock screen and on headphones do what the player\'s own do', () => {
-    for (const name of ['play', 'pause', 'previoustrack', 'nexttrack']) assert.ok(code.includes(`button('${name}',`), name);
+    assert.match(code, /phoneKeys\(phone, \{ play: \(\) => this\.start\(\), pause: \(\) => this\.pause\(\), previoustrack: \(\) => this\.backward\(\), nexttrack: \(\) => this\.onward\(\) \}\);/);
     assert.match(code, /if \(!phone \|\| !window\.MediaMetadata\) return;/, 'and leaves alone a browser that has no such thing');
     assert.match(code, /this\.tellPhone\(state\);/, 'told again whenever the scene, or playing, changes');
   });

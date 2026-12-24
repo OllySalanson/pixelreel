@@ -138,7 +138,9 @@
     // a shorter one under it, where whoever they send it to is offered to make one of their own
     // (watch.js says so again once it wakes).
     const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
-    if (id && (mine.some((reel) => reel?.id === id && reel.key) || new URLSearchParams(location.hash.slice(1)).has('key'))) root.dataset.made = 'yes';
+    // (or on no list, as it showed who to ring: AWAY, mine.js)
+    const away = JSON.parse(localStorage.getItem('pixelreel-mine-away') || '[]');
+    if (id && ([...mine, ...(Array.isArray(away) ? away : [])].some((reel) => reel?.id === id && reel.key) || new URLSearchParams(location.hash.slice(1)).has('key'))) root.dataset.made = 'yes';
   } catch {
     // nothing kept: a first visit
   }
