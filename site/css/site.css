@@ -634,7 +634,7 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
    so nothing under the player moves unless the letters are so large that they need more (takeTurn, player.js). Eight fresh readers of
    eight on a laptop, and seven on a phone, would rather have them here, under everybody in the reel taking a bow, than in the dark box
    that lay over it (24 December 2026) */
-.reel-turn { display: none; }
+.reel-turn { display: none; scroll-margin-bottom: calc(var(--u) * 4); }
 .reel.has-turn.end-shown { display: grid; }
 .reel.has-turn.end-shown:not(.is-full) { grid-template-columns: minmax(0, 1fr); }
 .reel.has-turn.end-shown > :is(.reel-cap, .reel-keys) { visibility: hidden; }

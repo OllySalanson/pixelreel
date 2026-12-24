@@ -713,6 +713,32 @@ describe('when a reel ends', () => {
     });
   });
 
+  it('brings what is under the last picture onto the screen as it ends, where the picture has room to go up with it', () => {
+    // at 320 x 568 the pop-up player's Again and Make your own now came up 117 pixels under the foot of the screen (24 Dec 2026)
+    const had = ['innerHeight', 'document', 'matchMedia'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), moved = [];
+    const box = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom }) });
+    const ends = (picture, foot, { bar = null, over = true, locked = false, turn = true } = {}) => {
+      moved.length = 0;
+      Object.assign(globalThis, { innerHeight: 568, matchMedia: () => ({ matches: false }), document: { documentElement: { dataset: { motion: 'off' } }, querySelector: () => (bar === null ? null : box(0, bar)) } });
+      ReelPlayer.prototype.showTurn.call({ locked, canvas: box(picture, picture + 140), root: { closest: () => over }, turn: turn ? { ...box(foot - 122, foot), scrollIntoView: (how) => moved.push(how) } : undefined });
+      return moved.length;
+    };
+    try {
+      assert.equal(ends(179, 685), 1);
+      assert.deepEqual(moved, [{ block: 'nearest', behavior: 'auto' }], 'no further than it must, and at once for whoever holds movement still');
+      assert.equal(ends(100, 685), 0, 'the picture would go off the top');
+      assert.equal(ends(179, 560), 0, 'on the screen already');
+      assert.equal(ends(-400, 60), 0, 'read on past the reel, the page stays where it is');
+      assert.equal(ends(179, 685, { over: null, bar: 76 }), 0, 'nor under the bar on a page');
+      assert.equal(ends(230, 685, { over: null, bar: 76 }), 1);
+      assert.equal(ends(179, 685, { locked: true }), 0, 'nor while a line is being typed in');
+      assert.equal(ends(179, 685, { turn: false }), 0);
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /\n {6}this\.tell\('reelend'\);\n {6}this\.showTurn\(\);\n/);
+  });
+
   it('covers nobody in the last picture of the site\'s own reels: what is next is under it, beside the last words said', () => {
     // Count Dracula's letter ended with him tucked up in his coffin, and Play again and Make your own now lay on top of him (24 Dec 2026)
     for (const page of [html.home, watchPage('dracula-letter', 'https://reels.example')]) assert.doesNotMatch(page, /reel-then|class="reel-end"/);
@@ -5828,7 +5854,7 @@ describe('a reel\'s next voice', () => {
         shown: -1, intro: true, played: false, wasEnded: false, warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
         live: { textContent: '' }, playKey: { children: [] }, nextKey: { setAttribute: quiet, removeAttribute: quiet }, big: { hidden: false, lastElementChild: {} },
         root: { classList: { toggle: quiet } }, title: {}, end: null, then: null,
-        tell: quiet, tellScene: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet,
+        tell: quiet, tellScene: quiet, showTurn: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet,
         showWords: quiet, tellPhone: quiet, keepAwake: quiet, paintProgress: quiet, wake: quiet, onEnd: quiet,
       });
       const at = (index, started) => r.changed({ index, started, playing: started, ended: false, muted: false });

@@ -1054,6 +1054,7 @@ export class ReelPlayer {
       this.live.textContent = this.endLine?.textContent ? `The end. ${this.endLine.textContent}` : 'The end.';
       this.played = false;   // played again, it is counted again
       this.tell('reelend');
+      this.showTurn();
       this.onEnd();
     }
     this.wasEnded = state.ended;
@@ -1092,6 +1093,18 @@ export class ReelPlayer {
     turn.querySelector('[data-again]').addEventListener('click', () => this.start());
     turn.querySelector('a.btn')?.addEventListener('click', () => this.leaveFull());   // pressed in a full screen, it leaves it as it goes
     this.markEndOver();
+  }
+
+  /**
+   * Brings what is under the last picture (takeTurn) up onto the screen as the reel ends, where a small phone has its foot
+   * below the screen's and the whole picture has the room to go up with it: nobody looks for keys they have never seen. A page
+   * read on past the reel stays where it is.
+   */
+  showTurn() {
+    if (!this.turn || this.locked) return;
+    const under = this.turn.getBoundingClientRect().bottom - innerHeight, bar = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+    const room = this.canvas.getBoundingClientRect().top - (this.root.closest('dialog') ? 0 : Math.max(0, bar));
+    if (under > 0 && under + 16 <= room) this.turn.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   }
 
   /**
