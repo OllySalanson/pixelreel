@@ -14,3 +14,5 @@
 - **What is typed into a ready-made ask is passed on whole.** It was cut at 600 letters: a long link led nowhere, and a pasted letter lost its end.
 - **A reel says when some of what it was given was not read.** That goes for a third GitHub repository, a fourth web page, the rest of a very long README, and
   a web address sent with a photo or a document. Each was left out, and nothing in the reel said so.
+- **A question tapped at the end of a reel is read by the voice you chose.** "Hugh will read the reels you make", the voice panel says, and a
+  question at the end of a reel somebody was sent went off without his name, so somebody else read it.
