@@ -39,6 +39,7 @@
   // itself turned the gold buttons' letters pale and the pictures' colours inside out (round P21 on a phone). Dark paper
   // followed is marked as followed, so comfort.js never keeps it as chosen, and it changes as the phone does.
   const dark = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+  let darkened = false;   // by an add-on, on a phone or computer set to light (below)
   const follow = () => {
     let chosen = false;
     try {
@@ -48,12 +49,13 @@
       // none kept
     }
     if (chosen) delete root.dataset.paperFrom;
-    else if (dark?.matches) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
+    else if (dark?.matches || darkened) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
     else if (root.dataset.paperFrom) { delete root.dataset.paper; delete root.dataset.paperFrom; }
   };
   // the phone's own bar over the page in the colour of the site's bar under it: the morning's sky (--sky in site.css), or
   // night on Dark paper. Left night, it stood as a dark strip over the sky
-  const toolbar = () => document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5');
+  const over = () => document.querySelector('meta[name="theme-color"]');
+  const toolbar = () => { const bar = over(), colour = root.dataset.paper === 'night' ? '#0b1220' : '#8bcff5'; if (bar && bar.content !== colour) bar.setAttribute('content', colour); };
   follow();
   toolbar();
   dark?.addEventListener?.('change', () => { follow(); dispatchEvent(new Event('comfort')); });   // the pictures drawn again on it
@@ -221,6 +223,23 @@
   addEventListener('resize', () => { fit(); short(); });
   document.fonts?.addEventListener('loadingdone', fit);
   new MutationObserver(() => { fit(); short(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+
+  // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
+  // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
+  // its own, so it is given as soon as the add-on says it has darkened this one, unless a paper has been chosen, and the add-on is
+  // asked to leave the page be, by its own lock. Only where it goes over each colour (dynamic): its other ways turn the whole
+  // page over, pictures and all, and can be read.
+  const darkening = new MutationObserver(() => letBe());
+  const letBe = () => {
+    if (root.dataset.darkreaderMode !== 'dynamic' || root.dataset.darkreaderScheme !== 'dark') return;
+    darkening.disconnect();
+    darkened = true;
+    dispatchEvent(new Event('comfort'));   // Dark paper, and the pictures drawn again on it
+    document.head.append(Object.assign(document.createElement('meta'), { name: 'darkreader-lock' }));
+    if (over()) new MutationObserver(toolbar).observe(over(), { attributes: true, attributeFilter: ['content'] });   // as it goes, now and again later, it puts the phone's bar back as it found it, by day
+  };
+  darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
+  letBe();
 
   // Play pressed before the player's script has come. On a slow phone line it is drawn seconds before, and the press did
   // nothing and said nothing (23 Dec 2026). It is kept on its player, which plays as soon as its reel has come (playPressed,
