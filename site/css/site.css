@@ -1298,12 +1298,18 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 :root:not([data-scripts]) :is(.telly, .fuzz-ours) { display: none; }   /* nothing draws on it: it was a hole the size of a telly */
 .telly canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
 .duo.fuzz { grid-template-rows: auto auto; row-gap: 0; align-items: start; }
-.fuzz-said { grid-row: span 2; align-self: center; }
+.fuzz > .head { align-self: end; }
 .fuzz > .telly { grid-area: 1 / 2; }
 .fuzz > .fuzz-was { grid-area: 2 / 2; margin-top: 1rem; }
 .fuzz-was .btn { margin-top: 1.25rem; }
 .fuzz-was .btn small { display: block; font-size: 1rem; font-weight: 500; }
-.fuzz-us { margin-top: 1.5rem; }
+.fuzz > .fuzz-us { grid-area: 2 / 1; margin-top: 0.8rem; }   /* last in the page wherever it stands, so the keyboard comes to it after the one key */
+.fuzz-us a { display: inline-block; padding-block: 0.7rem; }
+/* on a laptop's short window the set gives way, never its key: a third of that was under the edge (1366 by 650) */
+@media (min-width: 60.01rem) {
+  .lost-reel { padding-top: clamp(2.5rem, 9vh, 8.5rem); }
+  .lost-reel .telly { width: min(100%, max(20rem, (100svh - 23rem) * 16 / 9)); }
+}
 
 /* ---------------------------------------------------------------- adding it to a phone */
 /* what is only for someone who has Pixel Reel on their home screen, and what is only for
@@ -2524,9 +2530,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
    press's Press Play! ran off a 320 or 360 screen (round P1). On the screen only: a printed page keeps its own room. */
 @media (max-width: 60rem) {
   .duo { grid-template-columns: minmax(0, 1fr); }
-  .fuzz > :is(.telly, .fuzz-was) { grid-area: auto; margin-top: 0.75rem; }
-  .fuzz-said { display: contents; }
-  .fuzz-us { order: 1; }
+  .fuzz > :is(.telly, .fuzz-was, .fuzz-us) { grid-area: auto; margin-top: 0.75rem; }
   .walk-step { grid-template-columns: auto minmax(0, 1fr); }
   .walk-step > .shot, .walk-step > .box { grid-column: 2; width: min(100% - var(--u) * 2, 26rem); }
   /* steps go as many across as fit with their words whole: three on a tablet, one on a phone, fewer with bigger letters */
