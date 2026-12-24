@@ -9,11 +9,12 @@ import { deviceName } from './app.js';
 import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { keptReels, letGoOf } from './kept.js';
+import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
-import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
+import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
 import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
-import { forgetWords } from './unsent.js';
+import { forgetWords, SIGN_IN_KEEP_MS } from './unsent.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -57,7 +58,7 @@ export function panelSays(why = '', offer = '') {
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
  * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
  * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, `more` where they could buy more
- * (what the cheapest plan gives and costs where they are, Till.offer), and `until` when it holds good no longer; null for an account
+ * (what the cheapest plan gives and costs where they are, Till.offer), `nomore` where the plans page has nothing for them (Till.nothingMore), and `until` when it holds good no longer; null for an account
  * with no allowance. One who has stopped paying is told when what they paid for ends, and then (`then`) what a free account gets
  * (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
  */
@@ -66,7 +67,7 @@ export function leftHere(now, at = {}) {
   const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, { ...at, kept: now.zone }), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
   const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(now.zone) ?? at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
   return {
-    none: left === 0, paid: period === 'paid', more: Boolean(more),
+    none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}),
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
     says: {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
@@ -84,9 +85,9 @@ const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '',
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
 
-/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, and `data-more` where they pay for nothing and could buy more. */
+/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, `data-more` where they pay for nothing and could buy more, and `data-nomore` where there is nothing more to buy: on the biggest plan, or where none is sold. */
 export function markLeft(root, here) {
-  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
+  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
 }
 
 /** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
@@ -130,9 +131,9 @@ export const ACCOUNT_FULL_SAYS = { day: 'That is all your new reels for today.',
 /** The way to the plans, in words, where more may be paid for. */
 export const PLANS_SAYS = 'Get more now';
 
-/** After what `says` says to somebody whose account's new reels are all made, the way to more, where there is a till (`data-till`, accountPanelHtml in service/site.mjs). A link and no more: nothing opens by itself, as an emergency may be said over the box. */
+/** After what `says` says to somebody whose account's new reels are all made, the way to more, where there is a till (`data-till`, accountPanelHtml in service/site.mjs) and more to be had (markLeft). A link and no more: nothing opens by itself, as an emergency may be said over the box. */
 export function sayPlans(says, doc = globalThis.document) {
-  if (doc.getElementById('account')?.dataset.till === undefined) return;
+  if (doc.getElementById('account')?.dataset.till === undefined || doc.documentElement.dataset.nomore) return;
   says.append(' ', Object.assign(doc.createElement('a'), { className: 'mynotes-ready', textContent: PLANS_SAYS, href: '/plans' }));
 }
 
@@ -167,9 +168,6 @@ export const ELSEWHERE_SAYS = { box: 'You signed out on another device. Sign in 
  * reload lost both: the number had nowhere to be typed, and asking again only said "Sent already" (tabs hunt F3, 18 Dec 2026).
  */
 export const SIGN_IN_KEPT = 'pixelreel-sign-in';
-
-/** How long a sign-in under way is kept: as long as its email works (SIGN_IN_MS in service/accounts.mjs). */
-export const SIGN_IN_KEEP_MS = 30 * 60_000;
 
 /**
  * What Close account is answered with where the browser is not signed in (signed out in another tab, or on another device):
@@ -569,6 +567,7 @@ export function startDoor() {
   const sayElsewhere = (elsewhere) => {
     for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays;
     for (const el of document.querySelectorAll('[data-out-why]')) el.hidden = !elsewhere;
+    for (const el of document.querySelectorAll('[data-out-keep]')) el.hidden = elsewhere;
   };
   // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so. The
   // bar's opens the menu under it then (startPerson, menu.js)
@@ -591,6 +590,7 @@ export function startDoor() {
     const had = hasTheirs();   // before it is asked: whoever signs in meanwhile, in another tab, keeps what they bring
     return accountNow().then(async (now) => {
       if (!now) return now;
+      bringBack(mineStorage(), now.made);   // before an account's list is put with it: it joins that
       mark(now.signedIn);
       showLeft(now);
       if (now.signedIn) together(now.of);
@@ -660,6 +660,11 @@ export function startDoor() {
   // and said to the page, as signing in here is (signedIn), for what it was in the middle of; `here`, as it was in this tab, and not
   // heard of from another
   const first = look();
+  // the keys to what is made here are kept in the service's cookie too, as they are now and whenever the list changes, one after another
+  let keeping = first;
+  const keysToo = () => { keeping = keeping.then(() => keepKeys(mineStorage())); };
+  keysToo();
+  document.addEventListener(MINE_KEPT, keysToo);
   first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)

@@ -180,10 +180,14 @@ export class Post {
     }
   }
 
-  /** Somebody new, `account`: told once what they have. One opened again after it was closed (`again`) is not. */
+  /**
+   * Somebody new, `account`: told once what they have. One opened again after it was closed (`again`) is not; nor is an address a company only
+   * said was theirs (`unchecked`), as anybody's may be typed there, until they have proved it (`proved`, Accounts.prove).
+   */
   async welcome(account) {
-    if (!account.new || account.again) return false;
-    this.tells?.joined(account);
+    if (account.again || !(account.new || account.proved)) return false;
+    if (account.new) this.tells?.joined(account);
+    if (account.unchecked) return false;
     return this.#send(account.email, this.letters.welcome({ stops: stopsOf(this.secret, account.id) }), 'welcome', 'a welcome');
   }
 
