@@ -23,7 +23,7 @@ export const AIR = 62;
 export const PLACES = {
   home: 'Indoors at home: a wall, a window and a wooden floor.',
   office: 'An office: a big window over the town, and a carpet.',
-  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a red cross, and a clean floor.',
+  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a green first aid sign, and a clean floor.',
   shop: 'Inside a shop: shelves of goods along the back.',
   school: 'A classroom: a blackboard and a wooden floor.',
   kitchen: 'A kitchen: tiles, cupboards and a worktop along the back.',
@@ -714,8 +714,9 @@ function place(px, kind, { moon, sun }) {
     px.rect('#5d6f86', 0, GROUND, W, H - GROUND); px.rect('#4f5f74', 0, GROUND, W, 2);
   } else if (kind === 'surgery') {
     px.rect('#d7eee6', 0, 0, W, GROUND); px.rect('#bfe0d4', 0, GROUND - 26, W, 26); px.rect('#9fcbbb', 0, GROUND - 27, W, 1);
-    // the red cross on the right of the wall, clear of anything up high in the middle
-    px.rect(INK, 252, 12, 24, 24); px.rect(LIGHT, 253, 13, 22, 22); px.rect(RED, 261, 16, 6, 16); px.rect(RED, 256, 21, 16, 6);
+    // the first aid sign on the right of the wall, clear of anything up high in the middle: white on green, as a red cross on
+    // white is the Red Cross's own, by law, and means nobody may attack whoever bears it
+    px.rect(INK, 252, 12, 24, 24); px.rect('#2f9a4a', 253, 13, 22, 22); px.rect(LIGHT, 261, 16, 6, 16); px.rect(LIGHT, 256, 21, 16, 6);
     px.rect(INK, 22, 12, 46, 30); px.rect('#c8925a', 23, 13, 44, 28);
     for (const [x, y, c] of [[27, 16, LIGHT], [44, 17, '#ffe08a'], [30, 28, '#8fd3ff'], [48, 29, LIGHT]]) px.rect(c, x, y, 13, 9);
     px.rect('#e9ecef', 0, GROUND, W, H - GROUND); px.rect('#c9ced6', 0, GROUND, W, 2);
@@ -1904,7 +1905,7 @@ function labelSize(px, label, room) {
 }
 
 /** Whether a thing is the plain card that stands for what nobody has a picture of (STAND_IN, service/bank.mjs): white, all over, inside its line. */
-const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
+export const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
 
 /** Whether the plain card `th` stands still and whole at `t`, so that its name is written on it (namedCard) and nothing under it. */
 const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;

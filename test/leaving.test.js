@@ -35,7 +35,7 @@ describe('the page an account is deleted on', () => {
     assert.match(html, /<button class="btn btn-gold btn-big" type="button" id="leave-go">Delete my account<\/button>/);
     assert.match(html, /<div class="for-out">\s*<button[^>]*data-open="account"[^>]*>Sign in to delete it<\/button>/);
     assert.match(html, /id="leave-in" hidden data-styled/, 'and nothing of being signed in to a page with no styles');
-    for (const said of ['Your email address', 'The list of your reels', 'Two counts', 'under a code in place of your address', 'Google , Facebook or Microsoft', 'Stripe , if you paid', 'who saved your reel as a video still has it', 'hello@pixelreel.pro']) assert.ok(words.replace(/ ,/g, ',').includes(said.replace(/ ,/g, ',')), said);
+    for (const said of ['Your email address', 'The list of your reels', 'Two counts', 'A short note about each reel stays', 'Google , Facebook or Microsoft', 'Stripe , if you paid', 'who saved your reel as a video still has it', 'hello@pixelreel.pro']) assert.ok(words.replace(/ ,/g, ',').includes(said.replace(/ ,/g, ',')), said);
     assert.doesNotMatch(words, /\bclose\b/i, 'one word for it, on the whole page');
     assert.doesNotMatch(page(), /Stripe/, 'and no word of paying where nothing is sold');
     assert.match(leaveSays({ door: { ways: ['google'] }, spriteSvg: () => '' }).leaveways, /<strong>Google<\/strong>, if you signed in with it, keeps/);

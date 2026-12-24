@@ -4,7 +4,7 @@ export const question = 'How do you stop a door squeaking?', title = 'SQUEAKY DO
 export const says = [
   'A dab of oil on the hinges stops a squeaky door. The squeak is two dry metal parts rubbing together.',
   'Open it slowly to hear which hinge complains. Wipe away dust first, because oil trapped in dirt makes grinding paste.',
-  'Tap the hinge pin up using a hammer and screwdriver. Coat it with oil, then slide it back in.',
+  'Shut the door and do one hinge at a time. Tap its pin up with a hammer and screwdriver, oil it, then slide it back in.',
   'If the pin won\'t move, drip oil onto the hinge ends instead. Swing the door to work it in.',
   'Use proper lubricant, sewing machine oil, or petroleum jelly. Thin spray for damp soon dries out, so the squeak returns.',
   'Still squeaking? Tighten the hinge screws, lifting the door to take its weight. A bent hinge may need replacing.',

@@ -13,6 +13,6 @@
 ## Walked
 
 - **Step**: 5. Watch
-- **Who and where**: Priya, a journalist, who types a question about the war in Ukraine
-- **Before**: 1. The flag on her screen is no country's, and she takes a picture of it.
-- **After**: 5.
+- **Who and where**: nobody in a browser. The flag was drawn by the player's own code before and after, and looked at beside the real one
+- **Before**: blue over black
+- **After**: blue over yellow, as it is
