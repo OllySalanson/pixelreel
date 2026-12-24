@@ -2664,7 +2664,6 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-by img { max-height: 3.25rem; padding: 0.25rem; }
   .reel-by strong { font-size: 1.375rem; }
   .reel-by span { font-size: 1rem; }
-  .reel-then { width: max-content; min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 1rem; }
   .reel-big .ico { width: 1.05rem; height: 1.2rem; }
   .specimen-cap { padding-inline: 0.9rem; }
   .theatre-in { padding: 1rem; }
