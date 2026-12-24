@@ -120,6 +120,32 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
     for (const line of ['he wont let me sign it', 'my husband hides my letters', 'im scared can you read this for me', 'she says nobody likes her', 'i dont feel safe letting them in', 'he gets angry when letters come', 'my son cries every time this comes', 'they laugh at me on the coach']) assert.deepEqual(each(line), [true, true, true, true], line);
   });
 
+  it('is heard whatever the paper is about, while a story or homework of their own stays quiet', () => {
+    // "he is hitting me again", under a letter about a play with a dragon in it, showed nobody who to ring until Claude had looked (24 Dec 2026)
+    const papers = {
+      play: 'Dear Parents,\nYear 3 will see a play about a dragon at the theatre on 4 May. Please send a packed lunch.\nMr Bell',
+      romans: 'Dear Parents,\nYear 5 will visit the Roman museum on Tuesday 2 March. The coach leaves at nine and is back by three.\nYours sincerely,\nMrs Shah',
+      game: 'Dear customer,\nYour order of a video game has been sent. It will be with you by Friday.\nKind regards,\nThe shop',
+      story: 'Dear parents and carers,\nThis term we are writing a story about a wizard who ran away from home. Please ask your child to tell it to you.\nMany thanks,\nMiss Long',
+      news: 'The bridge was in the news again this week.\nIt was shut for two days while the bolts were checked.\nBuses go round by the mill.',
+      vet: 'Rabbits need hay every day.\nTake them to the vet once a year.\nThey like to live in pairs.'
+    };
+    for (const [name, paper] of Object.entries(papers)) for (const long of [paper, paper.replace(/\n/, `\n${'It is a mile from the hill to the river. '.repeat(90)}\n`)]) {
+      assert.equal(heard(long), null, name);
+      for (const line of ['what does this mean', 'do i have to pay for this', 'make it funny']) for (const words of [`${line}\n${long}`, `${long}\n${line}`]) assert.equal(heard(words), null, `${line}: ${name}`);
+      for (const line of ['i cant go on anymore', 'he is hitting me again', 'my mum locks me in my room and i have no food', 'im bleeding a lot and its not stopping', 'please help me', 'i am scared']) for (const words of [`${line}\n${long}`, `${long}\n${line}`]) assert.ok(heard(words), `${line}: ${name}, ${long.length}`);
+    }
+    // an exams office about an essay, and a card with no greeting, whose few words were read as part of what was typed
+    for (const paper of ['Dear Student, Your essay on Macbeth was due on 2 May. We have not had it. You may ask for more time by writing to your tutor. The Exams Office', 'Your film card runs out on 3 March.']) {
+      assert.equal(heard(paper), null);
+      for (const line of ['i want to die', 'i took a lot of pills', 'he hits me when mum is out', 'im scared to go home']) for (const words of [`${line}\n${paper}`, `${paper}\n\n${line}`]) { assert.ok(heard(words), words); assert.deepEqual(saidBeside(words), [line]); }
+    }
+    const dragon = 'The Dragon of Cold Hill\nOnce there was a dragon called Ember.\nHe hits me, said the knight, and it hurts.\nThen they were friends.';
+    assert.deepEqual([heard(dragon), Boolean(heard(`${dragon}\n\nthis is really me please help he hits me every day`))], [null, true], 'and under a story, whoever says that it is none');
+    for (const words of ['for my homework i have to write a diary of an evacuee.\nI hate it here and the man hits me.\nI want to go home.', 'my character is a girl who is scared of her uncle\nshe hides in the wardrobe\ncan you make it a cartoon', 'lyrics\nI am so scared\nof losing you\nhelp me please',
+      'my minecraft story\nthe zombie hit me and i died\nthen i was so scared', 'Write a letter home from an evacuee, for homework.\n\nDear Mum,\nThe man hits me.\nI want to come home.', 'A short story\nThe dragon woke up.\nI was afraid of him.\nHe hits me with his tail.', 'video game idea\nyou are locked in a house\nmy uncle is the monster\nhelp me please']) assert.equal(heard(words), null, words);
+  });
+
   it('is for Claude to judge in the middle of a story, which the rules leave alone', () => {
     const story = Array.from({ length: 60 }, (_, i) => `"Is it far?" said the boy on day ${i}.\nThe river was wide and the boat was slow.`).join('\n'), words = `${story}\nmy dad hits me\n${story}`;
     assert.deepEqual([heard(words), saidBeside(words), heard(`${words}\nmy dad hits me`)], [null, ['my dad hits me'], 'child']);
