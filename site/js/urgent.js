@@ -139,6 +139,11 @@ const SIGNS = [
 
 /** For school, a story, a course, or about a word: nobody is in danger. */
 export const TOLD = has('(?:for|my|an|the|writing|write) (?:an |a |my |the |our )?(?:[a-z]+ )?(?:essay|homework|coursework|assignment)|for (?:my|a|an|the|our) (?:[a-z]+ )?(?:exam|class|lesson|course|quiz|presentation|talk|assembly|story|book|drama|novel|blog|podcast|poster|report)|that [a-z ]{0,20}episode|episode of|episode with|episode where|greys anatomy|titanic|holby|homework question|for homework|for my homework|for her homework|for his homework|biology homework|science homework|history homework|homework on|homework about|essay on|essay about|for my essay|gcse|gcses|a level biology|coursework|dissertation|thesis|for a school|school report|school project|school talk|school safety|science project|project on|project about|doing a project|for assembly|presentation on|presentation about|for a presentation|novel|in my story|for my story|a story about|the story of|short story|my character|a character|character in|in a film|in the film|film where|a film about|the film|in a movie|movie where|a movie about|the movie|an episode|the episode|a tv show|tv show|soap opera|video game|computer game|board game|the song|a song|lyrics|a poem|a cartoon|a joke about|first aid course|first aid class|first aid quiz|first aid training|first aid badge|for first aid|cpr training|cpr course|scout badge|guide badge|pub quiz|for a quiz|figure of speech|the phrase|the saying|the expression|an idiom|idiom|proverb|pretend a|pretend to|imagine a|for a class|health class|on the news|in the news|documentary|war history|in history|victorian|victorians|medieval|the romans|roman|minecraft|roblox|zombie|zombies|vampire|dragon|teaching my|to teach|how do you teach|learning for|for my book|writing a|vet|vets');
+/** Homework that is only late, or lost, or not done: "sorry about my homework again my dad hits me" was read as a story (24 Dec 2026). Not homework they ask for help with, or say what is about. */
+const LATE = / (?:(?:about|done|do|did|doing|finish|finished|forgot|lost|got|had|hand|handed|give|given|giving|have|has|not|no|late|tore|ripped|threw|burnt|burned|broke|ruined)(?: in| up| out| of)? )(?:my|the|his|her|their|our|any|it|that)? ?(?:[a-z]+ )?homework(?! (?:is |was )?(?:on|about|question|questions|for|says|asks|help)\b)/g;
+/** Whether `said` (tidied) is about a story, or for homework, and nobody's own. */
+export const isTold = (said) => TOLD.test(said.replace(LATE, ' '));
+
 /** Long past, and over; unless it is said to be back. */
 const PAST = has('years ago|year ago|months ago|when i was \\d+|when i was (?:five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)|when i was a|when i was little|when i was young|when i was younger|as a child|as a kid|as a teenager|last year|in the past|used to have|used to get|(?:in|since) (?:19|20)\\d\\d|ages ago|recovered nicely|has recovered|fully recovered|survived|died of|died from|passed away');
 const BACK = has('again|and now|now he|now she|now i|now ive|now im|now my|now he has|now has|today|tonight|this morning|right now|this afternoon|this evening');
@@ -164,7 +169,7 @@ const SMALL = has('dandruff|spot on my|acne|verruca|verucca|wart|corn|blister|at
 export function urgentIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const said = tidied(words);
-  if (TOLD.test(said) || (PAST.test(said) && !BACK.test(said)) || (PET.test(said) && !BY_PET.test(said))) return null;
+  if (isTold(said) || (PAST.test(said) && !BACK.test(said)) || (PET.test(said) && !BY_PET.test(said))) return null;
   const general = ASKED.test(said) && !YOURS.test(said) && !WHAT_TO_DO.test(said);
   const found = SIGNS.filter(({ any = false, must = [], says, not = [] }) => (any || !general) && must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said)));
   if (!found.length) return !general && YOURS.test(said) && BODY.test(said) && !SMALL.test(said) ? 'unsure' : null;

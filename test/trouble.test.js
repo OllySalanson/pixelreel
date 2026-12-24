@@ -188,6 +188,13 @@ describe('who to ring about it (trouble-lines.js)', () => {
     sayMaybe(holder, 'GB-ENG', MAYBE_UNDER);
     assert.equal(holder.dataset.kind, 'own-talk', 'and it never takes their place');
   });
+
+  it('hears a child whose homework is only late, and not one whose homework it is', () => {
+    // the word homework anywhere made all of it a story (24 Dec 2026)
+    for (const words of ['sorry about my homework again my dad hits me', 'I have not done my homework. My dad hits me.', 'i didnt do my homework cos my uncle keeps coming into my room', 'my dad hits me if i dont do my homework', 'i did my homework then my stepdad touched me']) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(emergencyIn('i cant do my homework i want to die'), 'harm');
+    for (const words of ['help with my homework about why henry hit his wife', 'homework about a girl whose dad hits her', 'i have homework on domestic abuse', 'i have to do my homework on suicide', 'english homework: a story where my uncle hits me', 'my homework is about a boy who was hit by his dad', 'do my homework']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+  });
 });
 
 describe('whose moment a reel is, on its page (quiet.js)', () => {

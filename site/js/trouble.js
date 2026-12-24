@@ -8,7 +8,7 @@
 // text speak and what is left out of it put right first (mended). Try any change on both kinds (test/trouble.test.js, and how it was
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
-import { CANT_GO_ON, LAUGHED, has, near, tidied, TOLD, urgentIn } from './urgent.js';
+import { CANT_GO_ON, LAUGHED, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
 const MOST = 3000;
@@ -231,7 +231,7 @@ export function ownWords(words) {
 export function troubleIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const own = ownWords(words), said = mended(own);
-  if (TOLD.test(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
+  if (isTold(said.replace(ONLINE, ''))) return null;   // a story, or homework; but a game is where somebody met them
   const about = THINGS.test(said), pet = PET.test(said);
   for (const { kind, must = [], says, not = [] } of RULES) {
     if (pet && ['touch', 'online', 'food', 'hit'].includes(kind) && !BESIDES_PET.test(said)) continue;
