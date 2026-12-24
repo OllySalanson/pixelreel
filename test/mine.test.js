@@ -237,6 +237,18 @@ describe('your reels, kept on this device', () => {
     assert.ok(!reels.some((reel) => reel.title === 'Sent 10'), 'the oldest reel it was sent has gone');
   });
 
+  it('never drops one they were sent and saved, however many they open after it', () => {
+    // sent a lesson, she pressed Save to Your reels; thirty more opened later, it was on Your reels no longer, and nothing had said so (24 Dec 2026)
+    const storage = fakeStorage();
+    openedMine(storage, { id: id(1), title: 'The lesson' }, NOW);
+    updateMine(storage, id(1), { saved: true }, NOW);
+    for (let n = 10; n < 10 + MOST + 5; n++) openedMine(storage, { id: id(n), title: `Sent ${n}` }, NOW + n);
+    const reels = readMine(storage, NOW + 100);
+    assert.deepEqual([reels.length, reels.at(-1).title], [MOST + 1, 'The lesson'], 'and it takes nobody else\'s place');
+    updateMine(storage, id(1), { saved: false }, NOW + 200);
+    assert.ok(!readMine(storage, NOW + 201).some((reel) => reel.title === 'The lesson'), 'taken off this device, it is as any other they were sent');
+  });
+
   it('makes do with a browser that keeps nothing, or keeps nonsense', () => {
     const nowhere = { getItem: () => null, setItem: () => { throw new Error('no room'); } };
     assert.deepEqual(rememberMine(nowhere, { id: id(1), title: 'Tea', key: 'k' }, NOW).map((reel) => reel.title), ['Tea'], 'the reel is made all the same');
