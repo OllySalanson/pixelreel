@@ -62,7 +62,10 @@ describe('the bar across the top', () => {
     // round P5 on a phone: seen as Make a reel, it was named by words that were not on it, so nobody could press it by saying it
     for (const [key, words] of [['top-more-what', ' reels'], ['top-make-what', ' a reel']]) assert.ok(barOf(page('how', ON)).includes(`<span class="${key}">${words}</span>`), key);
     const rule = /\n((?:\.top-in[^\n]*,\n)+\.top-in[^\n]*) \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}/.exec(css)[1];
-    for (const words of ['.top-more-what', '.top-make-what', '.account-out', '.logo span']) assert.ok(rule.includes(words), `${words}: out of sight, and still said`);
+    for (const words of ['.top-more-what', '.top-make-what', '.account-out']) assert.ok(rule.includes(words), `${words}: out of sight, and still said`);
+    // the site's name leaves the bar altogether where there is no room for it, so its key says it itself, whatever is in sight
+    assert.match(css, /\n\.top-in\[data-tight\]:not\(\[data-tight="1"\]\) \.logo span,\n(?:[^\n{]*,\n)*[^\n{]* \{ display: none; \}/);
+    for (const name of NAMES) assert.match(page(name, ON), /<a class="logo" [^>]*aria-label="Pixel Reel, home"[^>]*>[\s\S]*?<span>Pixel Reel<\/span><\/a>/, `${name}: the name's key says it`);
   });
 });
 
