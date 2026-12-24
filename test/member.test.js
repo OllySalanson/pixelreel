@@ -94,6 +94,8 @@ describe('an account\'s own page', () => {
   it('signs out at one press and closes the account at two, says which was done, and what stays', async () => {
     for (const closing of [false, true]) await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}) }, async ({ $, document }) => {
       const door = doorWith(JO);
+      const shownFrom = [];
+      $('you-title').scrollIntoView = () => { shownFrom.push('you-title'); };
       startYou(door);
       await settle();
       if (closing) {
@@ -107,6 +109,7 @@ describe('an account\'s own page', () => {
       assert.deepEqual(door.asked.at(-1), ['leave', { closing }]);
       assert.equal($('you-out-says').textContent, 'Signed out.');
       assert.equal(document.activeElement, document.querySelector('.you-out [data-open="account"]'), 'the keyboard on the way back in');
+      assert.deepEqual(shownFrom, ['you-title'], 'and the page from its title, so that all of what was done is in sight on a small phone');
     });
   });
 
