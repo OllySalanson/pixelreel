@@ -19,7 +19,7 @@ import { wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
 import { hintLine } from '../service/hints.mjs';
-import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere } from '../service/writer.mjs';
+import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere, writeChecked } from '../service/writer.mjs';
 import { FIVE_MINUTES } from '../service/cached.mjs';
 
 /** What the writer was told by the website: one block of words, kept to hand by the API between reels (cached.mjs). */
@@ -570,6 +570,41 @@ describe('the writer', () => {
     assert.doesNotMatch(await asked({ kind: 'notes', notes: ['Why is the sky blue?'] }), /small print/, 'a question has no rules to keep');
     assert.doesNotMatch(await asked({ kind: 'reel', how: 'shorter', reel: tea, careful: true }), /small print/, 'nor a reel made shorter, which was made from the paper');
     assert.ok(client.asked.every((request) => toldOf(request) === toldOf(client.asked[4])), 'said in the request, so no reel kept ready is made again for it');
+  });
+
+  it('asks whose words a paper is, and tells one somebody was sent by what they must know: a two-page fine was ten scenes and nearly three minutes (24 Dec 2026)', async () => {
+    const letter = 'Penalty charge notice\nPay £70 within 28 days, or £35 within 14 days. If you do not pay, the charge may go up by half. If you have paid already, ignore this. You can challenge it at example.gov.uk/pcn or on 01632 960123.';
+    const client = fakeClient(...Array.from({ length: 5 }, () => reply(JSON.stringify(tea)))), write = createWriter({ client });
+    const asked = async (source) => { await write(source); const { content } = client.asked.at(-1).messages[0]; return typeof content === 'string' ? content : content.at(-1).text; };
+    for (const source of [{ kind: 'notes', notes: [letter] }, { kind: 'text', text: letter }, { kind: 'pdf', data: 'JVBERi0=' }]) {
+      const told = await asked(source);
+      assert.match(told, /Decide first whose words it is, .*It was sent to them where somebody else wrote it to them, .*It is their own where they, or their firm, club or school, tell it to others: .*Where it is neither, or you cannot tell, it is told as their own is\. Add "sent" to the reel, right after "general"/, source.kind);
+      assert.match(told, /what it is and who it is from; whether they have to do anything, and what; by when; how much; and what happens if they do not\. Five to seven scenes hold it/);
+      for (const kept of [/every day, or number of days, they have to act by/, /every amount they may have to pay/, /who can ignore it \(somebody who has paid already, or whom it is not for\)/, /every right to say no, to question it, challenge it, appeal or be heard/, /"May", "can", "could" and "up to" stay as they are/]) assert.match(told, kept);
+      assert.match(told, /The narrator never reads out a phone number, a web address, an email, a postal address or a reference number\. .*that scene's caption gives it exactly as it is there/);
+      assert.match(told, /\nWhere it is their own, or you cannot tell: .*its rules are never small print\./, 'and somebody\'s own rules are all kept, as they were');
+    }
+    assert.doesNotMatch(await asked({ kind: 'notes', notes: ['Why is the sky blue?'] }), /whose words it is/, 'a question was sent to nobody');
+    assert.doesNotMatch(await asked({ kind: 'reel', how: 'shorter', reel: tea, careful: true }), /whose words it is/, 'nor is a reel made shorter');
+  });
+
+  it('holds the reel of a letter somebody was sent to it as one, and never leaves the mark on the reel', async () => {
+    const letter = { kind: 'text', text: 'Council Tax reminder. Pay £168.00 within 7 days. If you have paid already, ignore this. If you do not, you may lose the right to pay by instalments.' };
+    const made = async (source, ...replies) => {
+      const seen = [], write = createWriter({ client: fakeClient(...replies.map((one) => reply(JSON.stringify(one)))) });
+      let left = replies.length;
+      await writeChecked(write, source, { check: async (reel, _by, given) => { seen.push({ reel, given }); if (--left) throw new ReelError(['scenes: too many']); return { reel }; } });
+      return seen;
+    };
+    const [sent] = await made(letter, { ...tea, sent: true });
+    assert.equal(sent.given.sent, true, 'whoever checks its facts is told');
+    assert.equal(Object.hasOwn(sent.reel, 'sent'), false, 'and it is no part of the reel');
+    const [firmOwn] = await made(letter, { ...tea, sent: false });
+    assert.deepEqual([firmOwn.given.sent, Object.hasOwn(firmOwn.reel, 'sent')], [undefined, false], 'one\'s own rules are not');
+    const twice = await made(letter, { ...tea, sent: true }, { ...tea, sent: true });
+    assert.deepEqual(twice.map((one) => [one.given.sent, Object.hasOwn(one.reel, 'sent')]), [[true, false], [true, false]], 'sent back once, it is a letter still, and the mark is off it');
+    const [question] = await made({ kind: 'notes', notes: ['What is council tax?'] }, { ...tea, sent: true });
+    assert.deepEqual([question.given?.sent, Object.hasOwn(question.reel, 'sent')], [undefined, false], 'a question is no letter, whatever its writer says');
   });
 
   it('names a reel made again for how it was made', () => {
