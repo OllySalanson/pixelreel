@@ -4,6 +4,33 @@
 // raw code, 60,000 letters of styles and scripts and none of its article (odd-data hunt F6, 18 Dec 2026). Nothing here
 // touches the page or Node, so either can load it.
 
+/** Where a page, or its header, says what letters it is written in. */
+export const CHARSET = /charset\s*=\s*["']?([\w:.-]+)/i;
+
+/** What Windows' older letters have from 0x80 to 0x9f: Node 22 reads each as a sign nobody can see, and an older page lost its euros, its dashes and every curly quote (24 Dec 2026). */
+const OLDER = '\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';
+/** `bytes` as words, written in the letters called `letters` ('utf-8', 'iso-8859-1'). Throws where nobody has heard of them. */
+export function readAs(letters, bytes) {
+  const reader = new TextDecoder(letters), words = reader.decode(bytes);
+  return reader.encoding === 'windows-1252' ? words.replace(/[\u0080-\u009f]/g, (one) => OLDER[one.charCodeAt(0) - 0x80]) : words;
+}
+
+/**
+ * The words of a file or a page (`bytes`), in the letters it was saved in: UTF-16, as Notepad's "Unicode" is and what a Windows command line writes; what a
+ * `page` says of itself; UTF-8, as nearly all are; else the older letters of Windows. Read as UTF-8 whatever it was, a rent letter saved by an older
+ * Notepad, or a bank's list of payments, lost every pound sign ("goes up by \ufffd45"), and the other was nonsense from end to end (24 Dec 2026).
+ */
+export function wordsSaved(bytes, { page = false } = {}) {
+  const as = (letters) => readAs(letters, bytes), [one, two] = bytes;
+  if ((one === 0xff && two === 0xfe) || (one && two === 0)) return as('utf-16le');
+  if ((one === 0xfe && two === 0xff) || (one === 0 && two)) return as('utf-16be');
+  const said = page ? CHARSET.exec(new TextDecoder('latin1').decode(bytes.subarray(0, 2048)))?.[1] : null;
+  try { if (said && !/^utf-?8$/i.test(said)) return as(said); } catch { /* letters nobody has heard of */ }
+  const words = as('utf-8'), lost = words.split('\ufffd').length - 1;
+  // a byte or two spoiled in a newer file does not make it an older one, which has next to nothing that reads as UTF-8 but its plain letters
+  return lost > (words.match(/[\u0080-\ufffc]/g) ?? []).length ? as('windows-1252') : words;
+}
+
 /** Fewer words than this are not a page to explain: one that needs scripts, signing in or a cookie's leave shows about as many. */
 export const WORDS_LEAST = 100;
 
