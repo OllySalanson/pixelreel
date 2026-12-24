@@ -272,9 +272,9 @@ const PLAIN = new Set(('how why what whats when which where can could will would
   + 'cheap cheapest best better good quick quickly easy easily fix mend repair replace stop prevent rid get clean remove paint use buy sell choose park plant grow lay level measure build book pay claim '
   + 'upstairs downstairs kitchen bathroom table sofa carpet wood size big small wide legal allowed planning permission sometimes always every time again still mean means winter today now please').split(' '));
 /** Anything but our own letters and what is written between them: the rules read no other, so nobody knows what was said ("my phone is broken" and then, in Arabic, "I cannot breathe"), or drawn. */
-const NOT_OURS = /[^\s!-~£€’‘“”–—…]/;
-/** Somebody saying what they did or felt, and not asking what to do. */
-const I_SAY = /(?<! (?:do|can|could|should|would|will)) i /;
+const NOT_OURS = /[^\s!-~\u00a3\u20ac\u2018\u2019\u201c\u201d\u2013\u2014\u2026]/;
+/** What somebody asks of themselves ("how do I"): any other "I" is them saying what they did or felt. */
+const DO_I = / (?:do|can|could|should|would|will) i(?= )/g;
 
 /**
  * Whether `words` are only about a thing, and so no reason for the gentlest line. It takes nothing from any rule: a sign of an emergency and every
@@ -282,7 +282,7 @@ const I_SAY = /(?<! (?:do|can|could|should|would|will)) i /;
  */
 function onlyAThing(words) {
   const said = tidied(words), left = said.replace(EVERYDAY, ' ').replace(/ +/g, ' ');
-  return left !== said && !NOT_OURS.test(words) && !I_SAY.test(left) && left.trim().split(' ').every((word) => !word || PLAIN.has(word));
+  return left !== said && !NOT_OURS.test(words) && !/ i /.test(left.replace(DO_I, ' ')) && left.trim().split(' ').every((word) => !word || PLAIN.has(word));
 }
 
 /**
