@@ -2,7 +2,7 @@
 export const title = "THE HOTEL THAT NEVER ENDS";
 
 export function draw(scene, t, px) {
-  const s = px.seconds, R = Math.round, F = Math.floor, S = Math.sin, C = Math.cos, e = px.ease;
+  const s = px.seconds, R = Math.round, F = Math.floor, S = Math.sin, e = px.ease;
   const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, frac = (v) => v - F(v);
   const hash = (n) => frac(Math.abs(S(n * 127.1 + 11.7) * 43758.5453));
   const RED = "#cf3338", RDK = "#a3242c", WHITE = "#f6f0e2", WDK = "#d8cfbc", GOLD = "#ffd84a", INKY = "#141a2e";
@@ -62,7 +62,7 @@ export function draw(scene, t, px) {
     for (let x = 0; x < 106; x++) {
       const u = A / (VX - x - 0.5), k = (u - 1) / STEP, i = F(k), p = k - i, z = 1 / u, wide = A * STEP / (u * u), on = lit(Math.max(0, i));
       for (let y = 17; y < 61; y++) {
-        const v = (y + 0.5 - HY) / z; let c = null;
+        const v = (y + 0.5 - HY) / z; let c;
         if (v < -14 || v > 27) continue;
         if (v < -9) c = v < -13 ? "#e8705a" : (F(k * 6) + F(v)) % 2 ? "#b93f3a" : "#c94c42";
         else if (v < -8) c = "#5a1f2a";
