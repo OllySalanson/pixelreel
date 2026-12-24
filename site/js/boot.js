@@ -350,7 +350,7 @@
     kept = key;
     const says = document.getElementById(key.dataset.choose !== undefined ? 'plans-says' : key.dataset.open === 'account' ? 'you-out-says' : 'mynotes-try-says');
     const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
-    if (key.matches('.btn, .ticket-tear')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+    if (key.matches('.btn') || key.matches('.ticket-tear')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
       Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
       key.replaceChildren('One moment.');
     }
