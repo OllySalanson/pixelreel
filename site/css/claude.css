@@ -1,41 +1,34 @@
 /* Adding Pixel Reel to Claude (site/pages/claude.html) */
-.chatty { padding-top: 3.25rem; }
-.chatty .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; gap: 2.5rem 4rem; }
-.chatty .btn-big { margin-top: 1.5rem; }
+.chatty { padding-top: 2.25rem; }
+.chatty h1 { font-size: 3.4rem; }
+.chatty .btn-big { margin-top: 1.25rem; }
 .add-small { margin-top: 1rem; max-width: 31rem; font-size: 1.125rem; }
 .add-none { margin-top: 1rem; max-width: 31rem; font-size: 1.125rem; }
 
-/* the chat: what is asked, then Claude thinking, then a reel to play; a press on its box asks the next (chat.js) */
-.chat { max-width: 30rem; margin: var(--u); background: var(--card); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), calc(var(--u) * 3) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.16); }
-.chat-top { margin: 0; padding: 0.5rem 1.1rem; font-weight: 800; border-bottom: var(--u) solid var(--line); }
-.chat-in { display: grid; padding: 1rem 1.1rem 0; }
-/* every question takes the room of the tallest, the ones not asked yet too, and so does the box, so nothing under the chat moves
-   as they come; what waits is out of sight for everybody, a screen reader too */
-.chat-one { grid-area: 1 / 1; min-width: 0; }
-.chat .is-off { visibility: hidden; }
-.chat .is-off * { animation: none; }
-/* its picture is not there at all, only the room it takes, or all four reels would be fetched and play at once, unseen (shots.js) */
-.chat .is-off .shot { display: none; }
-.chat .is-off .shot + .poster-title { padding-top: 56.25%; }
-.chat-you { width: fit-content; max-width: 88%; margin: 0 0 0 auto; padding: 0.7rem 1rem; background: var(--navy); color: #f4f1dc; font-size: 1.125rem; font-weight: 600; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; animation: chat-in 0.25s steps(3) backwards; }
-.chat-it { margin-top: 0.9rem; }
-.chat-it > p { margin: 0 0 0.6rem; font-size: 1.125rem; }
-.chat-reel { position: relative; overflow: hidden; }
-.chat .poster { --cast: transparent; --foot: 0.8rem; }
-@keyframes chat-in { from { opacity: 0; transform: translateY(14px); } }
-/* its box, with the next question written in it, and a key to send it */
-.chat-box { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.35rem 0.75rem; width: calc(100% - 2.2rem); min-height: 3.25rem; margin: 1rem 1.1rem 1.1rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border: 2px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; }
-.chat-foot, .chat-asks { display: grid; }
-.chat-foot[hidden] { display: none; }
-.chat-foot > *, .chat-asks > * { grid-area: 1 / 1; }
-/* a word is never cut in two: where the longest and the arrow have no room side by side, the arrow goes under */
-.chat-box > span:not(.sr-only) { flex: 1 1 0; align-items: center; min-width: min-content; overflow-wrap: break-word; }
-.chat-box > i { flex: none; position: relative; width: 2.5rem; height: 2.5rem; background: var(--navy); }
-.chat-box > i::before { content: ''; position: absolute; inset: calc(50% - 10.5px); background: #f4f1dc; clip-path: polygon(42.86% 0, 57.14% 0, 57.14% 14.29%, 71.43% 14.29%, 71.43% 28.57%, 85.71% 28.57%, 85.71% 42.86%, 100% 42.86%, 100% 57.14%, 57.14% 57.14%, 57.14% 100%, 42.86% 100%, 42.86% 57.14%, 0 57.14%, 0 42.86%, 14.29% 42.86%, 14.29% 28.57%, 28.57% 28.57%, 28.57% 14.29%, 42.86% 14.29%); }
-.chat-yours > i { background: var(--gold); }
-.chat-yours > i::before { background: #141b2d; }
-@media (hover: hover) { .chat-box:hover { background: var(--tint); } }
-.chat:has(.chat-foot[hidden]) { padding-bottom: 1.1rem; }
+/* The long answer, in a window that goes down the whole page: all else there is to say has its own column beside it */
+.long-page { --long: 27rem; --beside: calc(var(--long) + 3.5rem); position: relative; }
+.long-page .section > .wrap > * { max-width: calc(100% - var(--beside)); }
+.long-page .section > .wrap > .long { position: absolute; z-index: 1; top: 1.5rem; bottom: 2.5rem; right: max(var(--gutter), calc(50% - var(--page) / 2)); width: var(--long); max-width: none; display: flex; flex-direction: column; background: var(--card); color: var(--ink); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.long p { flex: none; max-width: none; margin: 0 1.25rem 0.8rem; font-size: 1.0625rem; line-height: 1.5; }
+.long .long-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin: 0 0 1.1rem; padding: 0.5rem 1.25rem; font-weight: 800; border-bottom: var(--u) solid var(--line); }
+.long-top span:not(.sr-only) { font-weight: 500; }
+.chat-you { width: fit-content; max-width: 88%; padding: 0.7rem 1rem; background: var(--navy); color: #f4f1dc; font-weight: 600; line-height: 1.4; text-wrap: balance; overflow-wrap: anywhere; }
+.long .chat-you { margin: 0 1.25rem 1rem auto; font-size: 1.125rem; }
+.long .long-more { display: none; }
+/* as much of it as there is room for: then it is cut off, and comes to its end */
+.long-on { flex: 1 1 0; min-height: 0; overflow: hidden; mask-image: linear-gradient(#000 calc(100% - 5rem), transparent); }
+.long .long-head { margin-top: 1.3rem; font-size: 1.125rem; font-weight: 800; }
+.long .long-item { margin: 0 1.25rem 0.35rem; padding-left: 1.1rem; text-indent: -1.1rem; }
+.long-item::before { content: '\2022'; display: inline-block; width: 1.1rem; text-indent: 0; }
+.long .long-mark { margin: 1.2rem 0; padding: 0.55rem 1.25rem; background: var(--gold); color: #141b2d; font-size: 1.125rem; font-weight: 800; }
+.long-ends { flex: none; padding-bottom: 0.5rem; }
+.long-ends .long-head { margin-top: 0; }
+
+/* and the short one: the cartoon beside what was asked for, or under it where there is no room */
+.shorter { display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; align-items: flex-start; gap: 0.75rem 1.25rem; margin-top: 2rem; }
+.shorter .chat-you { flex: none; margin: 0; font-size: 1.25rem; }
+.shorter-reel { flex: 0 1 25rem; min-width: 0; }
+.shorter .poster { --cast: transparent; --foot: 0.8rem; }
 
 /* what is pressed, each as it looks in Claude */
 .cue { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 1.75rem 0 0; padding: 0; }
@@ -46,17 +39,35 @@
 .cue-copy p { margin-top: 0.75rem; font-size: 1.125rem; }
 .add-how .said { min-height: 0; }
 .add-how .said:empty, .chatty ~ .section .said:empty { display: none; }
-.add-phone { max-width: 34rem; margin-top: 2.25rem; padding-left: 1rem; border-left: var(--u) solid var(--gold); font-size: 1.125rem; }
-.add-phone[hidden] { display: none; }
-.add-phone .btn { margin-top: 0.75rem; }
+.add-phone p { max-width: 34rem; margin: 0.75rem 0 0; font-size: 1.125rem; }
+.add-phone .btn-big { margin-top: 0.9rem; }
+.add-phone .said:empty { display: none; }
 #stuck-title + .faq { margin-top: 1.5rem; }
 .faq details p.address-row { padding-bottom: 1.1rem; margin-top: 0; }
 #stuck-title ~ .row { margin-top: 2.5rem; }
 
+/* a low window: the whole cartoon is still on the first screen */
+@media (min-width: 1101px) and (max-height: 45rem) {
+  .chatty { padding-top: 1.25rem; }
+  .chatty h1 { font-size: 2.6rem; }
+  .shorter { margin-top: 1.25rem; }
+  .shorter-reel { flex-basis: 23rem; }
+}
+/* no room for two columns: the long answer is cut off where it is, by whoever asked */
+@media (max-width: 1100px) {
+  .long-page .section > .wrap > *, .long-page .section > .wrap > .long { max-width: none; }
+  .long-page .section > .wrap > .long { position: static; width: auto; margin-top: 1.75rem; background: none; box-shadow: none; display: block; }
+  .long .long-top, .long .long-on, .long .long-ends { display: none; }
+  .long p, .long .chat-you { margin-inline: 0; }
+  .long .chat-you { margin-left: auto; }
+  .long .long-opens { max-width: 40rem; margin-bottom: 0; mask-image: linear-gradient(#000 25%, #0003); }
+  .long .long-more { display: block; margin: 0.35rem 0 0; font-weight: 700; }
+  .shorter { flex-flow: column; align-items: flex-end; margin-top: 0.9rem; }
+  .shorter-reel { align-self: flex-start; flex: none; width: min(100%, 34rem); }
+}
 @media (max-width: 860px) {
-  .chatty { padding-top: 1.75rem; }
-  .chatty .duo, .cue, .cue-say { grid-template-columns: minmax(0, 1fr); }
-  .chatty .duo { gap: 1.75rem; }
+  .chatty { padding-top: 1.25rem; }
+  .cue, .cue-say { grid-template-columns: minmax(0, 1fr); }
   .chatty h1 { font-size: clamp(1.75rem, 9.6vw, 3rem); }
   /* its words go under it where the longest of them has no room beside it: no word is cut in two, however big the letters */
   .cue > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
@@ -65,3 +76,4 @@
   .cue p { flex: 1 1 9rem; min-width: min-content; margin-top: 0; }
   .cue-key { flex: none; min-width: 9.5rem; text-align: center; padding-inline: 0.5rem; }
 }
+@media print { .long-page .section > .wrap > .long { display: none; } .long-page .section > .wrap > * { max-width: none; } }
