@@ -9,8 +9,10 @@ import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
-import { deviceStorage, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
-import { placeHeaders } from './place.js';
+import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, rememberMine, unreached } from './mine.js';
+import { placeHeaders, uncounted } from './place.js';
+import { deviceStorage, tabStorage } from './stored.js';
+import { forgetWords } from './unsent.js';
 
 /**
  * What the box says when the robot check did not pass, or could not be made: `blocked` where the page could not reach
@@ -27,6 +29,9 @@ export const COMPANIES = { google: 'Google', facebook: 'Facebook', microsoft: 'M
 
 /** What the account panel is called, and the way to it; and the account's own page (/you), where that way leads once signed in. */
 export const PANEL_SAYS = { out: 'Join or sign in', in: 'Your account' };
+
+/** What it says, and all it does, where the browser is set to refuse cookies: being signed in is one, so no way in could work. */
+export const COOKIES_SAYS = 'Signing in needs one small cookie, and your browser is set to refuse them. Allow cookies for this site, then load this page again. Reels play without one.';
 
 /**
  * What a free account gives, in words for its panel: "5 free reels every month." `free` is its plan's allowance as the
@@ -91,7 +96,7 @@ export const REELS_LEFT = 'pixelreel-left';
  * the page of a reel made here ask them to join beside it (`data-last`). `told` is what the service said as one was begun (Door.told).
  */
 export const LAST = 'pixelreel-last';
-export function keepLast(told, storage = globalThis.localStorage) {
+export function keepLast(told, storage = deviceStorage()) {
   if (!('last' in told)) return;
   if (told.last) mention('last_free');
   try { if (told.last) storage.setItem(LAST, String(told.last)); else storage.removeItem(LAST); } catch { /* not asked, until they press Make it */ }
@@ -105,7 +110,7 @@ export const JOINED = 'pixelreel-joined';
  * pasted, so a space in front cost the number its last digit, and it was called wrong (fresh eyes 8, 23 Dec 2026).
  */
 export const numberIn = (words) => String(words).replace(/\D/g, '').slice(0, 6);
-export function sayJoined(id, tab = globalThis.sessionStorage) {
+export function sayJoined(id, tab = tabStorage()) {
   try { tab.setItem(JOINED, id); } catch { /* not said */ }
 }
 
@@ -180,6 +185,12 @@ export const CHECK_WAIT_MS = 10_000;
  */
 export const CHECK_SLOW_MS = 30_000;
 
+/** What a press says while the robot check wants a tick in its box: "One moment." left somebody waiting on the page, and the page on them. */
+export const TICK_SAYS = 'Tick the box to show you are not a robot.';
+
+/** The least width Cloudflare draws its wide tick box in: with less room, on a phone 360 wide, it ran out of its panel, and at 320 off the screen, so there it is their narrow one. */
+export const TICK_WIDE = 300;
+
 /** The front door on this page: its robot check's site key, or null where it is off. */
 export const doorKey = (doc = globalThis.document) => doc?.documentElement?.dataset?.door || null;
 
@@ -205,6 +216,9 @@ function turnstile() {
  * a token ahead; token() gives one, kept or fresh, and forgets it, as each is used once. Cloudflare's script not had in `wait`
  * ms (CHECK_WAIT_MS) is given up on as 'unreached', and a token not had in `slow` more (CHECK_SLOW_MS), with no press asked
  * for, as 'check'; should it come later, it is kept for the next.
+ * Where a press waits on a tick, its box is brought to the middle of the screen, and `wanted` told true, then false once it
+ * is given (TICK_SAYS): it came under the foot of six of seven screens, and nothing said so (24 Dec 2026). Wanted while they
+ * are still typing, it only shows, and nothing moves until they press.
  */
 export class RobotCheck {
   constructor(container, sitekey, action, { now = () => Date.now(), wait = CHECK_WAIT_MS, slow = CHECK_SLOW_MS } = {}) {
@@ -213,23 +227,43 @@ export class RobotCheck {
     this.kept = null;       // { token, at }
     this.waiting = null;    // { done, failed } while a token is on its way
     this.asked = null;      // that promise
+    this.ticking = false;   // whether Cloudflare is waiting for a tick
+    this.press = null;      // { wanted } while somebody's press waits on a token
+  }
+
+  /** Shows the box while Cloudflare wants a tick (`on`), and tells the press that waits on it. */
+  #tick(on) {
+    this.container.hidden = !on;
+    if (on === this.ticking) return;
+    this.ticking = on;
+    if (this.press) this.#want(on);
+  }
+
+  /** Tells the press, then brings the box into sight: after what it says, which may be over the box, or a reel leaving the full screen (a promise). */
+  async #want(on) {
+    await this.press.wanted?.(on);
+    if (on && this.ticking) this.container.scrollIntoView?.({ block: 'center', behavior: 'auto' });
   }
 
   async #render() {
     const api = await turnstile();
     if (this.widget !== null) return api;
-    this.widget = api.render(this.container, {
+    const { container } = this, { hidden } = container;
+    container.hidden = false;   // for its room to be measured, before anything is drawn
+    const room = container.clientWidth;
+    container.hidden = hidden;
+    this.widget = api.render(container, {
       // a token is fetched afresh when one is wanted and the kept one is old (TOKEN_KEEP_MS), so Cloudflare need not renew it by itself
-      sitekey: this.sitekey, action: this.action, appearance: 'interaction-only', execution: 'execute', size: 'flexible', 'refresh-expired': 'never',
+      sitekey: this.sitekey, action: this.action, appearance: 'interaction-only', execution: 'execute', size: room && room < TICK_WIDE ? 'compact' : 'flexible', 'refresh-expired': 'never',
       theme: document.documentElement.dataset.paper === 'night' ? 'dark' : 'light',
-      callback: (token) => { this.container.hidden = true; this.kept = { token, at: this.now() }; this.waiting?.done(token); this.waiting = null; },
-      'error-callback': () => { this.container.hidden = true; this.waiting?.failed(new Error('check')); this.waiting = null; return true; },
+      callback: (token) => { this.#tick(false); this.kept = { token, at: this.now() }; this.waiting?.done(token); this.waiting = null; },
+      'error-callback': () => { this.#tick(false); this.waiting?.failed(new Error('check')); this.waiting = null; return true; },
       'expired-callback': () => { this.kept = null; },
       // a press asked for and never made: given up on, so the box is not left saying One moment
-      'timeout-callback': () => { this.container.hidden = true; this.waiting?.failed(new Error('check')); this.waiting = null; },
+      'timeout-callback': () => { this.#tick(false); this.waiting?.failed(new Error('check')); this.waiting = null; },
       // a press asked for is waited for as long as Cloudflare waits (timeout-callback), not CHECK_WAIT_MS
-      'before-interactive-callback': () => { this.container.hidden = false; clearTimeout(this.waiting?.timer); },
-      'after-interactive-callback': () => { this.container.hidden = true; }
+      'before-interactive-callback': () => { this.#tick(true); clearTimeout(this.waiting?.timer); },
+      'after-interactive-callback': () => { this.#tick(false); }
     });
     return api;
   }
@@ -265,13 +299,19 @@ export class RobotCheck {
     return asked;
   }
 
-  /** A token to send: the one kept, while it is good and unless `fresh`, else a new one. Throws if none can be had. */
-  async token({ fresh = false } = {}) {
+  /** A token to send: the one kept, while it is good and unless `fresh`, else a new one, `wanted` told of a tick it waits on. Throws if none can be had. */
+  async token({ fresh = false, wanted = null } = {}) {
     const kept = this.kept;
     if (!fresh && kept && this.now() - kept.at < TOKEN_KEEP_MS) { this.kept = null; return kept.token; }
-    const token = await (!fresh && this.asked ? this.asked : this.#ask());
-    this.kept = null;
-    return token;
+    const press = this.press = { wanted }, asked = !fresh && this.asked ? this.asked : this.#ask();
+    if (this.ticking) this.#want(true);   // wanted since they were typing
+    try {
+      const token = await asked;
+      this.kept = null;
+      return token;
+    } finally {
+      if (this.press === press) this.press = null;
+    }
   }
 }
 
@@ -374,9 +414,10 @@ export function startLookingIn() {
  * check, as a reel kept for the words asked needs none: a network that blocks Cloudflare had every question refused,
  * one kept and free too (outside hunt, 18 Dec 2026). Turned away for the check in the end, the answer is `full` and
  * `robot`, so the box offers the reels that are ready instead, as for a full day, and says why in ROBOT_SAYS.
+ * `wanted` is told true while the check waits for a tick, and false once it has it (RobotCheck).
  * `asked` is what is sent (before it is made a string, where it has notes: alike), for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
  */
-export async function throughDoor(send, { check = null, kept = false, asked = null } = {}) {
+export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null } = {}) {
   const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${alike(asked)}`) : null;
   const ask = async (headers) => {
     const res = await send(press ? { ...headers, 'x-reel-press': press.word } : headers);
@@ -386,7 +427,7 @@ export async function throughDoor(send, { check = null, kept = false, asked = nu
   };
   // a token's header, or none to be had: then an empty check, never none, as a request with none is from a page opened while the door was off (Door.admit)
   const token = async (fresh) => {
-    try { return { headers: { 'x-reel-check': await check.token({ fresh }) } }; } catch (err) {
+    try { return { headers: { 'x-reel-check': await check.token({ fresh, wanted }) } }; } catch (err) {
       return { headers: { 'x-reel-check': '' }, lost: err };
     }
   };
@@ -418,7 +459,7 @@ export async function accountNow(ask = globalThis.fetch) {
 
 /** POSTs `body` to one of the door's addresses: { ok, status, answer }. */
 async function post(path, body = {}) {
-  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', ...(uncounted() ? { 'x-reel-count': 'off' } : {}) }, body: JSON.stringify(body) });
   return { ok: res.ok, status: res.status, answer: await res.json().catch(() => ({})) };
 }
 
@@ -547,9 +588,10 @@ export function startDoor() {
     taken();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
-  // and said to the page, as signing in here is (signedIn), for what it was in the middle of
+  // and said to the page, as signing in here is (signedIn), for what it was in the middle of; `here`, as it was in this tab, and not
+  // heard of from another
   const first = look();
-  first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } })); });
+  first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
   const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
   const aim = () => {
@@ -560,12 +602,15 @@ export function startDoor() {
   news?.addEventListener('change', aim);
 
   let step = null;
+  const orLine = $('account-companies')?.querySelector('.join-or');
   const show = (state) => {
-    // which way in: any of them ('email'), an address to prove for the company they came from ('ask'), a number to type, or a
-    // link to use; or signed in ('in'), when the panel goes
+    // which way in: any of them ('email'), a company's alone where the day's emails have gone ('company'), an address to prove for the
+    // company they came from ('ask'), a number to type, or a link to use; none of them, where the browser refuses cookies ('refused');
+    // or signed in ('in'), when the panel goes
     step = state;
     addressSays.textContent = digitsSays.textContent = '';
-    for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = state !== 'email';
+    for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = !['email', 'company'].includes(state);
+    if (orLine) orLine.hidden = state === 'company';
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
@@ -574,7 +619,7 @@ export function startDoor() {
   const offer = dialog.dataset.offer ?? '';
   // Signed in: the panel goes, and they are back where they were, with a tick on the person in the bar, and the home page theirs
   // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026)
-  const signedIn = (known = null) => {
+  const signedIn = (known = null, { here = true } = {}) => {
     says.textContent = '';
     step = 'in';
     mark(true);
@@ -586,7 +631,7 @@ export function startDoor() {
     const there = (key) => key?.getClientRects().length > 0;   // what opened it can go as they are in: the ask beside a reel
     if (!there(back)) back = [...document.querySelectorAll('.top-account')].find(there) ?? null;
     dialog.close();
-    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true } }));
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here } }));
   };
   // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
   // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is.
@@ -601,12 +646,13 @@ export function startDoor() {
     if (e.key !== ACCOUNT_SEEN && e.key !== null) return;
     look().then((now) => {
       if (!now || now.signedIn === (step === 'in')) return;
-      if (now.signedIn && dialog.open) { signedIn(now); return; }
+      if (now.signedIn && dialog.open) { signedIn(now, { here: false }); return; }
       step = now.signedIn ? 'in' : null;
-      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn } }));
+      dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null } = {}) => {
+    if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
     says.textContent = said;
     back = opener;
     if (state === 'email') cameBy = null;
@@ -615,6 +661,7 @@ export function startDoor() {
     if (!dialog.open) dialog.showModal();
     if (['email', 'ask'].includes(state)) emailCheck.warm();
     // with buttons to press first, never in the line under them: on a phone that brought up the keyboard, over the buttons
+    if (state === 'refused') title.focus();
     if (state === 'email') (companies.length ? title : address).focus();
     if (state === 'ask') (address.value ? emailForm.querySelector('button[type="submit"]') : address).focus();
     if (state === 'number') digits.focus();
@@ -659,12 +706,16 @@ export function startDoor() {
     // an address asked about ("Did you mean gmail.com?") and sent again as it was is what they meant
     const given = () => ({ email: address.value, ...(questioned === address.value ? { sure: true } : {}), ...more() });
     try {
-      let token = await emailCheck.token();
+      const wanted = (on) => { addressSays.textContent = on ? TICK_SAYS : ''; };
+      let token = await emailCheck.token({ wanted });
       let sent = await post('/account/email', { ...given(), check: token });
       if (sent.status === 403 && sent.answer.check) {
-        token = await emailCheck.token({ fresh: true });
+        token = await emailCheck.token({ fresh: true, wanted });
         sent = await post('/account/email', { ...given(), check: token });
       }
+      // no room for it today: the company's button is there to press, with nothing under it that cannot work
+      const instead = sent.answer.instead && $(`account-${sent.answer.instead}`);
+      if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
       // sent a moment ago (sent: "Sent already. Wait a minute."): its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
         addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
@@ -734,6 +785,7 @@ export function startDoor() {
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     step = null;
     mark(false);
+    forgetWords();   // and what they typed and did not send
     // the reels their account has leave this device with them, and any copy of one kept here to play with no internet
     const left = gone ? [] : reels?.endTogether({ closed: closing }) ?? [];
     if (!gone && !closing) writePresses([]);   // what became of a press of theirs is on their account's list, not for whoever is next here

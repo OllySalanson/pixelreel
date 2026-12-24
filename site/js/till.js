@@ -4,9 +4,9 @@
 // is loaded here. Only those two pages bring this in (door.js, you.js), so with the till off none does. The words here are the
 // service's too.
 
-import { countPaid, mention } from './count.js';
+import { count, countPaid, mention } from './count.js';
 import { zoneHere } from './given.js';
-import { placeHeaders } from './place.js';
+import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
@@ -160,6 +160,14 @@ export function startPlan({ changed = () => {} } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') }, press = tillKeys(area, says);
   let shown = null;
+  // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
+  const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
+  for (const key of why?.querySelectorAll('[data-why]') ?? []) key.addEventListener('click', () => {
+    count('why_stopped', { why: key.dataset.why });
+    ask(false);
+    says.textContent = 'Thank you.';
+    (keys.keep.hidden ? $('you-offer').querySelector('a') : keys.keep).focus();
+  });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
 
@@ -185,6 +193,7 @@ export function startPlan({ changed = () => {} } = {}) {
     // a month its card never paid for is over at once, with nothing left to start again: said, and the keyboard goes to the way
     // back, there once the page knows they pay for nothing now
     if (!now.pay) says.textContent = STOPPED_SAYS;
+    ask(what === 'stop');
     await changed();
     if (keys[then].hidden) $('you-offer').querySelector('a').focus();
   }));

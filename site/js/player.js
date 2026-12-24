@@ -7,6 +7,7 @@ import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
 import { HUSHED, keepSound, keepStarts, loadReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
 import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
@@ -23,9 +24,6 @@ const SILENCE = '/site/art/silence.mp3';
 /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
 export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
 const talkers = new Set();                    // everything on the page that can make a sound
-
-/** Where the browser keeps a choice, or nothing where it keeps none (a private window may refuse). */
-const kept = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 /** Whether a playing scene waits for the internet to come back, to carry on in the same voice (narrator.js). */
 const waitsForInternet = (state, narrator) => Boolean(state.playing && narrator?.lastSource === 'offline');
@@ -297,7 +295,7 @@ export class ReelPlayer {
       this.then.addEventListener('click', () => this.leaveFull());
     }
     talkers.add(this);
-    if (soundKeptOff(kept())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
+    if (soundKeptOff(deviceStorage())) this.showSound(true);   // switched off on an earlier reel: its key says so before the reel has come
     root.pixelreel = this;     // a small window into the player, for automated checks and the curious
     this.nextKey = find('reel-next');
     this.wire(find('reel-back'), this.nextKey);
@@ -628,7 +626,7 @@ export class ReelPlayer {
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
-    this.player.muted = soundKeptOff(kept());   // as it was left, on the reel before or the visit before
+    this.player.muted = soundKeptOff(deviceStorage());   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
     this.wasEnded = false;
@@ -892,7 +890,7 @@ export class ReelPlayer {
   toggleSound() {
     if (!this.player) return;
     const muted = !this.player.muted;
-    keepSound(kept(), muted);
+    keepSound(deviceStorage(), muted);
     if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
     for (const talker of talkers) talker.hearSound?.(muted);
   }
