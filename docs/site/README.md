@@ -9084,8 +9084,9 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   pulls on it from outside; a flamingo's knee does not lock, its own weight holds the leg; the toughest QR code can lose nearly a third of its pattern, which is
   not how many spares it carries; the soot in a candle flame glows yellow, not white; an avocado softens but does not sweeten; and a spider does touch
   its glue, which slides off the hairs of its legs. "Fiz" is "Fizz".
-- They are said as well as written. Whoever presses one next has it read afresh, once for each voice, and it is there at once for the next. A reel somebody has
-  already keeps the voice and the words it had (docs/service.md, "A line put right").
+- They are said as well as written, and so is the heading over a scene where that was wrong too. The next press that finds a voice free has it read afresh, once
+  for each voice, and it is there at once for everybody after. Until then it is handed out as it was. A reel somebody has already keeps the voice and the words
+  it had (docs/service.md, "A line put right").
 
 ### Version 439
 
