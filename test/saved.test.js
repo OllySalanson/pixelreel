@@ -588,6 +588,30 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(await sends([...letter(''), 'i cant cope anymore'], 'word'), ['danger', undefined], 'somebody low too, whose card has 999 at its end');
   });
 
+  it('from a paper that nobody speaks in believes the rules only where Claude is not sure that nothing is wrong', async () => {
+    // a clinic's leaflet, a club's policy and a tenancy agreement each had who to ring over the reel, and were kept as somebody's own trouble (24 Dec 2026)
+    let kind = 'everyday';
+    const { reels, server, hold } = service('leaflet', { general: () => false, momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : kind) }), local = await listening(server);
+    const sends = async (words, how) => {
+      const word = how === 'word'; if (!word) hold.pdf = words;
+      const file = { name: word ? 'paper.docx' : 'paper.pdf', type: word ? DOCX_TYPE : 'application/pdf', data: (word ? docx(words.split('\n').map(para).join('')) : Buffer.from('%PDF-1.7 a paper')).toString('base64') };
+      const { id, key } = await (await tryWith(local, { notes: ['what does this say'], file })).json();
+      await server.written();
+      await reels.idle();
+      return (await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json()).moment;
+    };
+    const round = (line) => `${'Your child comes to the ward at eight. '.repeat(8)}\n${line}\n${'The nurse will show you where to wait. '.repeat(8)}`;
+    const food = 'No food after midnight, and water until six in the morning.', papers = [food, 'If the rent is more than fourteen days late, the landlord may ask a court to end the tenancy.', 'If a child tells you that somebody has hurt or touched them, listen, do not promise to keep it a secret, and write down their words as they said them.'];
+    for (const how of ['word', 'pdf']) {
+      kind = 'everyday';
+      for (const line of papers) assert.equal(await sends(round(line), how), 'everyday', `${how}: ${line}`);
+      assert.equal(await sends(round(`${food}\nmy dad hits me`), how), 'child', 'whoever says I, me or my in it is believed, whatever Claude says');
+      for (kind of ['worry', 'unsure', null]) assert.equal(await sends(round(food), how), 'food', `${how}: and where Claude says ${kind} the rule stands`);
+      kind = 'child';
+      assert.equal(await sends(round('Dad hits mum every night.'), how), 'child', 'and so it does where Claude hears it too');
+    }
+  });
+
   it('from a PDF of somebody\'s own page tells its maker what only Claude hears in it, asked once, and of no office\'s letter', async () => {
     // a page of a diary saved as a PDF was read by the rules alone, which hear half of what is only hinted at, and by nobody else but as the film it became (24 Dec 2026)
     const asked = [], { reels, server, hold } = service('pdf-page', { general: () => false, momentOf: async (words, { made = false } = {}) => { if (made) return 'ordinary'; asked.push(words); return /under the tap/.test(words) ? 'child' : 'ordinary'; } }), local = await listening(server);
