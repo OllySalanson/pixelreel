@@ -725,11 +725,11 @@ async function letIn(req, res, context, { source, button, press }) {
  * page of that reel shows who to ring.
  */
 function askedMoment({ reels, during }, source, { free = false } = {}) {
-  const words = reels.momentOf && source.kind !== 'reel' ? wordsGiven(source) : '';
+  const given = wordsGiven(source, { most: Infinity }), words = reels.momentOf && source.kind !== 'reel' ? given : '';   // all of it, as somebody's own line may be at its foot
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
   const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
-  const away = async (id) => { if (putsAway(wordsGiven(source), {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(wordsGiven(source), { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
+  const away = async (id) => { if (putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(given, { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
   return Object.assign(note, { away });
 }
 

@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, troubleIn, saidBeside } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -199,7 +199,14 @@ export const ASK_FILM = ASK_MOMENT.replace('\n- worry:', `
 const FILM_ANSWERS = [...ANSWERS, DANGER], FILM_ANSWER = answerOf(FILM_ANSWERS);
 
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
-export const momentAsk = (words, { made = false } = {}) => `<${made ? 'cartoon' : 'typed'}>${String(words).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MOMENT_WORDS)}</${made ? 'cartoon' : 'typed'}>`;
+export function momentAsk(words, { made = false } = {}) {
+  const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
+  if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
+  // of something long that somebody pasted, what they typed beside it goes first and by itself, then how it begins and how it ends: a line under it was cut off, and one over it was lost in it
+  const own = saidBeside(words).map((line) => `"${tidy(line).replaceAll('"', "'")}"`).join(' '), before = own && `Their own words, beside something longer that they pasted: ${own} What they pasted: `, room = MOMENT_WORDS - before.length;
+  const end = Math.floor(room / 3), between = ' [...] ';
+  return `<typed>${before}${all.length <= room ? all : `${all.slice(0, room - end - between.length)}${between}${all.slice(-end)}`}</typed>`;
+}
 
 /**
  * momentOf(words) is what kind of moment `words` are, typed by somebody, or said by a reel (`made`): one of ANSWERS, or null where nobody could say (none left today, or it failed, or

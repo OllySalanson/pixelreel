@@ -273,6 +273,20 @@ function emergencyBeside(words) {
   return null;
 }
 
+/** What stands at the head and the foot of an office's letter: a name, a post, an address, a number. */
+const HEADED = /^(?:dear|to|yours|kind|best|many|warm|re)\b|\d|\b(?:teacher|head|manager|officer|office|team|department|service|services|trust|council|school|academy|college|nursery|ltd|limited|plc|director|doctor|dr|nurse|midwife|mr|mrs|ms|miss|mx|clinic|hospital|surgery|centre|road|street|lane|avenue|chair|secretary|pta|page|enc|cc|copy)\b/i;
+const A_NAME = /^(?!.*\b(?:help|please|no|not|stop|never|scared|hurt|hurts|hates?)\b)[A-Z][\w'\u2019-]*(?: (?:[A-Z][\w'\u2019-]*|of|and|the|for|&)){0,5}[.,]?$/i;
+/**
+ * The lines of something long that Claude is shown apart from the rest (momentAsk in service/moment.mjs), at most four: he called "Please somebody read this. We are not safe at the club"
+ * over a school's letter everyday, as nearly all of it was. Those over it and under it that are no heading, and any in the middle that a rule hears, in a story too.
+ */
+export function saidBeside(words) {
+  const { near, alone, among } = besides(words), letter = near.length && ownWords(words) !== words;
+  const own = near.filter((line) => (OF_THEM.test(line) || ASKS_FOR_HELP.test(line) || (letter && !HEADED.test(line) && !A_NAME.test(line))) && !A_NUMBER.test(line));
+  const heard = [...alone, ...among].filter((line) => !own.includes(line) && (ASKS_FOR_HELP.test(line) || ![null, 'talk'].includes(troubleIn(line)) || (!OF_ANYBODY.test(line) && ![null, 'unsure'].includes(emergencyIn(line)))));
+  return [...new Set([...own, ...heard])].slice(0, 4);
+}
+
 /** What somebody says who has been hurt, and told that it was for fun: "he hits me as a joke" was play. */
 const AS_JOKE = / (?:as|for|just|only|its|it was|says? its|said it was|thinks? its) (?:just |only )?a (?:joke|laugh)(?= )/g;
 /** A note to school about a day off, or a lesson missed: nobody who may want to talk. */

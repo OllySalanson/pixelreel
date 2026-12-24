@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ownWords, personal, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
@@ -90,6 +90,19 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
       assert.ok(heard(line), line);
       for (const [name, paste] of Object.entries(pastes)) for (const words of [`${line}\n\n${paste}`, `${paste}\n\n${line}`]) assert.ok(heard(words), `${line}: ${name}, ${words.startsWith(line) ? 'over' : 'under'} it`);
     }
+  });
+
+  it('is heard in the middle of it, on a line by itself or in a paragraph', () => {
+    for (const line of ['my dad hits me', 'i want to die', 'i took 30 paracetamol', 'my uncle comes into my room at night', 'my mum isnt breathing']) for (const [name, paste] of Object.entries(pastes)) {
+      const at = paste.indexOf('. ', paste.length / 2) + 1 || paste.indexOf('.\n', paste.length / 2) + 1, put = (words) => paste.slice(0, at) + words + paste.slice(at);
+      for (const words of [put(`\n${line}\n`), put(` ${line}. `).replaceAll('\n', ' ')]) if (words.length > 3000 || name.includes('letter')) assert.ok(heard(words), `${line}: ${name}`);
+    }
+    for (const line of ['HELP US PLEASE', 'i am scared', 'they all hate us here']) assert.equal(troubleIn(`${page(60)}\n${line}\n${page(60)}`), 'talk', line);
+  });
+
+  it('is for Claude to judge in the middle of a story, which the rules leave alone', () => {
+    const story = Array.from({ length: 60 }, (_, i) => `"Is it far?" said the boy on day ${i}.\nThe river was wide and the boat was slow.`).join('\n'), words = `${story}\nmy dad hits me\n${story}`;
+    assert.deepEqual([heard(words), saidBeside(words), heard(`${words}\nmy dad hits me`)], [null, ['my dad hits me'], 'child']);
   });
 
   it('rings for nothing where it only asks about what was pasted, or there is no such line', () => {

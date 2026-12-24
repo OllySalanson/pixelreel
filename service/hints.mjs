@@ -55,9 +55,9 @@ export const hintLine = (names) => (names.length ? `Pixel Reel has pictures of t
  * pictures from: what they typed, said or pasted, the words of a document or of a page read for the
  * writer (`pages`, as readPage in pages.mjs gives them), the questions of the reels before it in a
  * chain, a reel's own words to be written again. A PDF or a picture shown to Claude as it is has none.
- * A link is the words of its path. At most WORDS_MOST letters.
+ * A link is the words of its path. At most `most` letters.
  */
-export function wordsGiven(source, { pages = [] } = {}) {
+export function wordsGiven(source, { pages = [], most = WORDS_MOST } = {}) {
   const file = source.file?.kind === 'words' || source.file?.kind === 'docx' ? [source.file.text] : [];
   const parts = {
     words: () => [source.about],
@@ -67,7 +67,7 @@ export function wordsGiven(source, { pages = [] } = {}) {
     next: () => [...source.notes, ...file, ...source.chain.flatMap((reel) => [...(reel.notes ?? []), reel.title])],
     reel: () => [source.reel?.title, ...(source.reel?.scenes ?? []).map((scene) => scene.say)]
   }[source.kind]?.() ?? [];
-  return [...parts, ...pages.flatMap((page) => [page.title, page.text])].filter((part) => typeof part === 'string' && part.trim()).map((part) => linkWords(part.slice(0, WORDS_MOST))).join('\n').slice(0, WORDS_MOST);
+  return [...parts, ...pages.flatMap((page) => [page.title, page.text])].filter((part) => typeof part === 'string' && part.trim()).map((part) => linkWords(part.slice(0, most))).join('\n').slice(0, most);
 }
 
 /**
