@@ -69,7 +69,7 @@ export function startYou(door) {
     if (now.owner && !$('you-owner')) out.before(Object.assign(document.createElement('a'), { id: 'you-owner', className: 'btn btn-gold btn-small', href: '/owner', textContent: 'Your numbers' }));   // the way to the page of whoever owns the site
     reels();
     // Every key on it answers from here on, and none moves again. Shown before that, a press on one as it came was lost: nothing heard it, or the
-    // words over it came meanwhile, and it was let go of on the key above (17 of 20, 24 Dec 2026).
+    // words over it came meanwhile, and it was let go of on the key above (18 of 20, 24 Dec 2026).
     const settled = () => { cards.dataset.settled = ''; }, late = setTimeout(settled, SETTLES_MS);
     Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); });
   };

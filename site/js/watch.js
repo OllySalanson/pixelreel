@@ -29,7 +29,7 @@ import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
-import { troubleIn } from './trouble.js';
+import { PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
@@ -241,9 +241,10 @@ export function startWatching() {
   // and where it is somebody's own trouble, who to ring stands there instead, first and from the first moment, and nothing on the page
   // plays: not until it is known to be an ordinary question (quiet.js)
   const above = document.getElementById('watch-urgent'), maybe = document.getElementById('watch-maybe'), own999 = callsNow(urgent);
-  const rule = urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
+  const promised = urgent === PROMISED || (!urgent && promiseOnly(said));   // a school's letter that promises nobody will be left out: the tab says, as `said` is not all of it
+  const rule = promised ? 'child' : urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
   if (urgent?.startsWith('own-')) urgent = null;
-  const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
+  const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset, promised });
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
@@ -255,6 +256,7 @@ export function startWatching() {
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
     if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace());
+    else if (!moment.trouble && maybe?.dataset.kind === 'own-child') sayTrouble(maybe, null);   // Claude has said that a school's letter is an ordinary one: the small line below is there instead
     // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
@@ -901,6 +903,8 @@ export function startWatching() {
     else if (itself) whenSeen(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
     else if (asked) chime();
     else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
+    // the browser has not said yet, as it can take half a second to: a reel ready sooner than that waited for a second press on Play (24 Dec 2026)
+    else if (pressed) mayPlay.then((yes) => { if (yes) (document.hidden || watched(touched, performance.now()) ? whenSeen(go) : chime()); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right

@@ -15,12 +15,12 @@ export const MAYBE_MS = 2500;
 
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
- * plainly are, or null; `urgent` whether the page says to call 999, by its words or, once Claude has read them, by its word; `playful` whether it is one of the site's own questions. Then hear() is
+ * plainly are, or null; `promised` whether that is owed only to an office's promise in it (promiseOnly, trouble.js), when Claude says whose trouble it is; `urgent` whether the page says to call 999, by its words or, once Claude has read them, by its word; `playful` whether it is one of the site's own questions. Then hear() is
  * told each answer of the service's (play.json), and late() that none came in time.
  */
 export class Moment {
-  constructor({ said = '', rule = null, urgent = false, playful = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false });
+  constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
+    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false });
   }
 
   /** Takes what the service says of it. True where that changed anything. */
@@ -31,10 +31,12 @@ export class Moment {
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // a danger now that the rules did not hear, by what was typed: 999 first, as where they do, but never in place of somebody's own trouble, whose lines say 999 too
     if (this.heard === 'danger' && !this.urgent && this.said && this.given === '') {
-      if ([null, 'talk'].includes(this.trouble)) Object.assign(this, { urgent: true, danger: 'danger', trouble: null, also: null });
+      if (this.promised || [null, 'talk'].includes(this.trouble)) Object.assign(this, { urgent: true, danger: 'danger', promised: false, trouble: null, also: null });
     } else if (this.heard === 'danger' && !this.trouble && !this.urgent) this.danger = play?.reel ? filmLine(play.reel) : this.danger ?? 'told';   // from a thing or a place, by its film: who to ring, and nobody to talk to
     // Claude's kind and its lines come first once it has named one, and then the rules' where theirs is another: a parent whose son was scared
     // of somebody was given only the line for a frightened wife. Nobody loses a line by it, and wanting to die is never second
+    if (this.promised && KINDS.includes(play?.moment)) Object.assign(this, { promised: false, rule: null });   // it is somebody's own, and stands over the reel as any other does
+    if (this.promised && FINE.includes(this.heard)) Object.assign(this, { promised: false, rule: null, trouble: null });   // or an ordinary letter
     if (KINDS.includes(play?.moment)) {
       const [first, then] = this.rule === 'die' ? ['die', play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
@@ -53,8 +55,8 @@ export class Moment {
    * Claude has clearly said that it is not: "my sister is dying her hair pink" keeps its who to ring, quietly, and ends as a plain reel does.
    */
   get cares() { return Boolean(this.trouble) && !this.quietly && !(this.trouble === this.rule && FINE.includes(this.heard)); }
-  /** Whether who to ring is only offered, under the reel: over the reel of a letter about an eviction it would stand in the way of what the letter says, which is what they came for (goesAway). */
-  get quietly() { return Boolean(this.trouble && this.given) && !this.urgent && !goesAway(this.trouble, true); }
+  /** Whether who to ring is only offered, under the reel: over the reel of a letter about an eviction it would stand in the way of what the letter says, which is what they came for (goesAway). Nor over a school's letter for a promise in it, until Claude has said that it is somebody's own trouble (`promised`). */
+  get quietly() { return Boolean(this.trouble) && !this.urgent && (this.promised || (Boolean(this.given) && !goesAway(this.trouble, true))); }
   /** Whether it is a moment to play: not once the page has said who to ring (`rung`), to somebody who typed their own trouble beside one of the site's own reels. */
   get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
@@ -63,7 +65,7 @@ export class Moment {
    * Whether its reel goes on no list (goesAway): the rules, or Claude, have said that it is somebody's own trouble, or may be. Not while nobody has said
    * yet, though the calm line stands over it by then (unsure); nor, till the service has said what it was made from, for what a letter may be about.
    */
-  get away() { return this.urgent || [this.trouble, this.heard].some((kind) => goesAway(kind, this.given !== '')); }
+  get away() { return this.urgent || [this.promised ? null : this.trouble, this.heard].some((kind) => goesAway(kind, this.given !== '')); }
   /**
    * Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the
    * words are; and where it has not answered, by the words: not "can you read this for me", typed beside a photo, nor what a letter pasted in says of `you`.
