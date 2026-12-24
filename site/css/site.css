@@ -573,11 +573,11 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .reel.has-turn.end-shown > :is(.reel-cap, .reel-keys) { visibility: hidden; }
 :where(.reel.has-turn.end-shown) > .reel-cap { grid-area: 3 / 1; }   /* each where it was: placed by the browser, both would go under what stands over them */
 :where(.reel.has-turn.end-shown) > .reel-keys { grid-area: 4 / 1; }
-.reel.has-turn.end-shown > .reel-turn { grid-area: 3 / 1 / 5 / -1; display: flex; flex-wrap: wrap; align-items: center; align-content: space-evenly; justify-content: space-between; gap: 0.3rem 1rem; min-width: 0; padding: 0.4rem 1.25rem 0.3rem; }
+.reel.has-turn.end-shown > .reel-turn { grid-area: 3 / 1 / 5 / -1; display: flex; flex-wrap: wrap; align-items: center; align-content: space-evenly; justify-content: space-between; gap: 0.15rem 1rem; min-width: 0; padding: 0.3rem 1.25rem 0.3rem; }
 .reel-turn > p { max-width: none; margin: 0; }
-.reel-turn > button { flex-grow: 0; min-height: 2.75rem; margin: var(--u); padding: 0.3rem 0.9rem; font-size: 1.0625rem; }
+.reel .reel-turn > button { flex-grow: 0; min-height: 2.75rem; margin: var(--u); padding: 0.3rem 0.9rem; font-size: 1.0625rem; }
 .reel-turn > p:first-child { font: 2.125rem/1.1 var(--pixel); color: var(--gold); }
-.reel-turn > ul { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: var(--u) 1rem; margin: 0; padding: 0; list-style: none; }
+.reel-turn > ul { flex: 1 0 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 0 1rem; margin: 0; padding: 0; list-style: none; }
 .reel-turn .btn { width: calc(100% - var(--u) * 2); height: calc(100% - var(--u) * 3); min-height: 2.75rem; margin: var(--u) var(--u) calc(var(--u) * 2); padding: 0.05rem 0.7rem; font-size: 1.0625rem; line-height: 1.2; }
 .reel-turn > .btn { display: none; height: auto; }   /* over the picture, but where it does not fit there */
 .reel-turn > .turn-says { flex: 1 0 100%; font: 500 1rem/1.4 var(--font); color: var(--mist); }
@@ -836,9 +836,9 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    two where they cannot share one (player.js marks that), or (with large letters in a narrow player) on three. Their
    sides are a little slimmer than other buttons', so that Turn sound off, with its picture, still shares one row with the
    others beside the box at 1280 x 720 */
-:is(.reel-keys, .reel-turn) > button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
+.reel-keys button, .reel-turn > button { flex: 1 0 auto; display: inline-grid; justify-items: center; align-items: center; min-height: 3rem; padding: 0.4rem 0.6rem; font-weight: 700; font-size: 1.125rem; line-height: 1.2; color: var(--cream); background: var(--dusk); border: 0; cursor: pointer;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--frame), 0 var(--u) 0 0 var(--frame), calc(var(--u) * -1) 0 0 0 var(--frame), var(--u) 0 0 0 var(--frame); }
-@media (hover: hover) { :is(.reel-keys, .reel-turn) > button:hover { background: #2f5d8a; } }
+@media (hover: hover) { .reel-keys button:hover, .reel-turn > button:hover { background: #2f5d8a; } }
 /* two columns of one width, however wide a button's words: in columns of 1fr, Sound on unbroken in the biggest OpenDyslexic
    spaced widest took 171 pixels to Back's 81 at 360 and stood 16 into the row's room at its right (round P11 on a phone,
    Maureen). Too wide for its half, a button's words take two lines (pairKeys, player.js) */

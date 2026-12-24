@@ -117,7 +117,6 @@ describe('what the end of a reel somebody was sent offers next', () => {
     assert.match(own, /\|\| end\.querySelector\('\.reel-by'\)\) return;/, 'nor on an end with its maker\'s own name or logo');
     assert.match(own, /player\.takeTurn\(turn\);/, 'under its picture, which everybody in it takes a bow in');
     assert.match(own, /if \(err\.answer\?\.full\) location\.assign\(readyHref\(err\.answer\)\);/, 'never a dead end: the ones that are ready');
-    assert.match(watch, /for \(const own of holder\.querySelectorAll\('\[data-own\]'\)\) own\.addEventListener\('click'/, 'Make your own now leads to the box from under the picture too, in letters it does not fit over it in');
   });
 
   it('has its places on a reel\'s page, unseen, and says what is free as the rest of the site does', () => {
