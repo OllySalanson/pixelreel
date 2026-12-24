@@ -235,6 +235,9 @@ export const RESTS_MS = 2500;
 // what a press or a finger on the picture asks is the same in the one-page player (src/touch.js)
 export { PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../../src/touch.js';
 
+/** Whether a finger that has come `across` and `down` this far, in pixels, is going along the bar, and not up or down the page. */
+export const goesAlong = (across, down) => Math.abs(across) > 6 && Math.abs(across) > Math.abs(down);
+
 /** How far along the reel each key goes, in milliseconds, with the keyboard on the bar under the picture (Home and End go to its ends). */
 const ALONG = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 };
 /** What Space presses, so the reel leaves it alone there. */
@@ -446,18 +449,30 @@ export class ReelPlayer {
       const box = this.seek.getBoundingClientRect();
       this.player.seek(Math.max(0, Math.min(1, (e.clientX - box.left) / box.width)) * this.show.line.total);
     };
-    this.seek.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 || !this.player) return;
-      e.preventDefault();
+    const scrub = (e) => {
       this.seek.focus();
-      this.seek.setPointerCapture(e.pointerId);
+      if (e.type !== 'pointerup') this.seek.setPointerCapture(e.pointerId);
       this.intro = false;
       this.scrubbing = { resume: this.player.playing };
       this.player.pause();   // scrub with the picture held, then carry on from wherever it lands
       toPointer(e);
+    };
+    // A finger that starts here may only mean to move the page, which it could not: it moved the reel instead (24 Dec 2026). So it moves the reel once it goes along the
+    // bar, or is lifted where it came down; up or down, the page has it (touch-action in site.css), and the browser takes it back (pointercancel)
+    let finger = null;
+    this.seek.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !this.player) return;
+      if (e.pointerType === 'touch') { if (e.isPrimary !== false) finger = { x: e.clientX, y: e.clientY }; return; }
+      e.preventDefault();
+      scrub(e);
     });
-    this.seek.addEventListener('pointermove', (e) => { if (this.scrubbing) toPointer(e); });
-    const done = () => {
+    this.seek.addEventListener('pointermove', (e) => {
+      if (finger && goesAlong(e.clientX - finger.x, e.clientY - finger.y)) { finger = null; scrub(e); }
+      else if (this.scrubbing) toPointer(e);
+    });
+    const done = (e) => {
+      if (finger && e.type === 'pointerup' && this.player) scrub(e);
+      finger = null;
       if (!this.scrubbing) return;
       const { resume } = this.scrubbing;
       this.scrubbing = null;
