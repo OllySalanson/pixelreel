@@ -2427,18 +2427,49 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 .sheet-part .head .btn { margin-top: 1.5rem; }
 /* the heading is the reel's own title, written by Claude: on a phone at the bigger Easier reading sizes it shrinks with the
    screen, so that a long word in it ("lighthouses") stays whole rather than break in two; ordinary settings are unchanged */
-#sheet-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
+#sheet-title { font-size: min(clamp(1.9rem, 1.6vw + 1.2rem, 2.75rem), 10vw); }
 .sheet-scan h3 { font-size: 1.375rem; }
 .sheet-made { display: none; }
 .storyboard .step p:not(.step-n) { font-size: 1.1875rem; color: var(--ink); }
-/* a scene's number is a tab on its card's top, flush with its left edge, its foot the card's own top line: over its picture's
-   corner, as How it works' steps have it, it stood on whatever the reel drew there (a sunset's bands on a phone, round P12,
-   Jo), where How it works' own pictures leave room for it. The cards stand apart by the tab and the 24 pixels its corner
-   had, and the first as far under Print it as before. Its left line goes down into the card's, with no step where they meet */
+/* The scenes on one page are the page they print on: one sheet, pinned up, with Print it on the sheet itself. As a label, a
+   heading, a line, a key and then six cards in frames of their own they were a section like the rest, and on a phone, one card
+   under another, 2,958 pixels of it stood between a reel and the next one to watch (24 Dec 2026). On a phone each scene is a
+   row, its picture beside its words, but where the reader's letters leave too little room for both */
 @media screen {
-  .storyboard .step .step-n { top: calc(-3.25rem - var(--u)); left: 0;
-    box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), calc(var(--u) * -1) var(--u) 0 0 var(--line), var(--u) 0 0 0 var(--line); }
-  .steps.storyboard { row-gap: calc(3.25rem + var(--u) * 2 + 1.5rem); padding-top: calc(3.25rem - var(--u) * 3); }
+  .sheet-part { padding-block: clamp(3rem, 6vw, 5rem); }
+  .sheet-part > .wrap { position: relative; width: min(100% - 2 * var(--gutter), 64rem); padding: clamp(2.25rem, 4vw, 3rem) clamp(1rem, 3.5vw, 3rem) clamp(1.75rem, 3.5vw, 3rem); background: var(--card); container: sheet / inline-size;
+    box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16); }
+  .sheet-part > .wrap::before { content: ''; position: absolute; top: calc(var(--u) * -2); left: calc(50% - var(--u) * 2); width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: #d8433e;
+    box-shadow: inset var(--u) var(--u) 0 0 #ff8f7a, 0 calc(var(--u) * -1) 0 0 var(--deep), 0 var(--u) 0 0 var(--deep), calc(var(--u) * -1) 0 0 0 var(--deep), var(--u) 0 0 0 var(--deep), calc(var(--u) * 2) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.28); }
+  .sheet-part .head { margin-bottom: 2rem; }
+  .sheet-part .sheet-scan { margin-top: 1.5rem; }
+  .sheet-part .sheet-scan .qr { width: 6.5rem; }
+  .steps.storyboard { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 2.25rem 1.75rem; }
+  .storyboard .step { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 0.7rem; padding: 0; background: none; box-shadow: none; }
+  .storyboard .step > .shot { grid-column: 1 / -1; border: 0; box-shadow: 0 0 0 var(--u) var(--line); }
+  .storyboard .step > .step-n { position: static; grid-area: 2 / 1; width: 2rem; height: 2rem; margin-top: 1.05rem; font-size: 1.75rem; }
+  .storyboard .step > :not(.shot):not(.step-n) { grid-column: 2; margin-inline: 0; }
+  .storyboard .step > h3 { margin-top: 1.05rem; }
+}
+@container sheet (min-width: 44rem) {
+  .sheet-part .head { grid-template-columns: minmax(0, 1fr) auto; column-gap: 2.5rem; }
+  .sheet-part .head > * { grid-column: 1; }
+  .sheet-part .head > .sheet-scan { grid-area: 1 / 2 / span 2; margin-top: 0; max-width: 22rem; }
+}
+@container sheet (max-width: 30rem) {
+  .steps.storyboard { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .storyboard .step { grid-template-columns: minmax(7.5rem, 42%) auto minmax(0, 1fr); column-gap: 0.75rem; }
+  .storyboard .step > .shot { grid-area: 1 / 1 / span 2; }
+  .storyboard .step > .step-n { grid-area: 1 / 2; width: 1.75rem; height: 1.75rem; margin-top: 0; font-size: 1.5rem; }
+  .storyboard .step > h3 { grid-area: 1 / 3; margin-top: 0; }
+  .storyboard .step > p:not(.step-n) { grid-area: 2 / 2 / auto / span 2; }
+}
+@container sheet (max-width: 16.5rem) {
+  .storyboard .step { grid-template-columns: auto minmax(0, 1fr); }
+  .storyboard .step > .shot { grid-area: 1 / 1 / auto / span 2; }
+  .storyboard .step > .step-n { grid-area: 2 / 1; margin-top: 1rem; }
+  .storyboard .step > h3 { grid-area: 2 / 2; margin-top: 1rem; }
+  .storyboard .step > p:not(.step-n) { grid-area: 3 / 1 / auto / span 2; }
 }
 /* Any page on paper: its words, black on white, with nothing that only works on a screen
    (the bar, the foot, the players, the buttons) and nothing cut in two by the end of a sheet. */
