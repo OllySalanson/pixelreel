@@ -167,6 +167,11 @@ describe('the words of a page', () => {
     assert.equal(read('<p>There are 10<sup>6</sup> of them, 10<sup>\u22123</sup> m across, in 25 m<sup>2</sup>.</p>'), 'There are 10\u2076 of them, 10\u207b\u00b3 m across, in 25 m\u00b2.');
     assert.equal(read('<p>In 1066<sup><a href="#n1">1</a></sup> it was, and in 1067<sup><a href="#n2">[2]</a></sup>.</p>'), 'In 1066\u00b9 it was, and in 1067[2].');
     assert.equal(read('<p>The 4<sup>th</sup> of May, H<sub>2</sub>O, Acme<sup>TM</sup></p>'), 'The 4th of May, H2O, AcmeTM', 'letters stay as they are');
+    // a fraction set with a raised figure and a lowered one, a dose among them: two and a half is never 21/2
+    assert.equal(read('<p>Take 2<sup>1</sup>/<sub>2</sub> tablets, then <sup>1</sup>&frasl;<sub>2</sub> a tablet, at 4<sup>1/2</sup>%, 2<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> in all</p>'), 'Take 2 1/2 tablets, then 1/2 a tablet, at 4 1/2%, 2 1/2 in all');
+    assert.equal(read('<p>For 18<sup>+</sup>, ring <sup>+</sup>44 1273, x<sup>2</sup>/2 of 5 m<sup>2 </sup>and 10<sup>6 </sup>people</p>'), 'For 18+, ring +44 1273, x\u00b2/2 of 5 m\u00b2 and 10\u2076 people');
+    assert.equal(read('<p>Now \u00a314<sup>50</sup>, was $1,204<sup>99</sup>, \u00a314.50<sup>12</sup>, \u00a39<sup>1</sup></p>'), 'Now \u00a314.50, was $1,204.99, \u00a314.50\u00b9\u00b2, \u00a39\u00b9', 'raised pence are pence, and a note is a note');
+    assert.equal(read('<p>Was <span style="color:red; text-decoration: line-through">\u00a370</span> now \u00a355</p>'), 'Was (crossed out: \u00a370) now \u00a355');
     assert.equal(read('<p>It is <s>£70</s> <del>£60 </del>£50.</p><p>Bring <strike><b>a coat</b></strike> a hat.<s></s></p>'), 'It is (crossed out: £70) (crossed out: £60) £50.\nBring (crossed out: a coat) a hat.');
     assert.equal(read('<s><p>Closed on Monday</p><p>Shut in May</p></s><p>Open</p>'), '(crossed out: Closed on Monday)\n(crossed out: Shut in May)\nOpen');
     assert.equal(read('<ol><li>Fill it in</li><li>Post it<ul><li>first class</li></ul></li><li><p>Wait</p><p>a week</p></li></ol><ol start="4"><li>If step 3 took longer, ring</li><li value="9">Nine</li><li>Ten</li></ol><ol type="a"><li>One</li><li>Two</li></ol><ol type="i"><li>First</li></ol>'),
@@ -199,6 +204,7 @@ describe('the words of a page', () => {
     wordsOfPage('<b x><p>'.repeat(450) + '</i>'.repeat(200_000));
     wordsOfPage(`<table><tr>${'<td> '.repeat(400_000)}`);
     wordsOfPage(`<p>${'<sup>2</sup>x'.repeat(200_000)}`);
+    wordsOfPage(`<p>${'x'.repeat(500_000)}${'<sup>1</sup>/<sub>2</sub>'.repeat(100_000)}`);
     wordsOfPage(`<p><math>${'<mfrac>'.repeat(900)}${'<mn>1</mn>'.repeat(200_000)}`);
     wordsOfPage(`<p>${'<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>'.repeat(60_000)}`);
     wordsOfPage(`<p>${'<s>'.repeat(900)}${'<p>x'.repeat(200_000)}`);

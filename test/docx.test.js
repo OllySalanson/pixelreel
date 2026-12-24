@@ -131,6 +131,9 @@ describe('a Word document', () => {
     const run = (words, how = '') => `<w:r>${how ? `<w:rPr>${how}</w:rPr>` : ''}<w:t xml:space="preserve">${words}</w:t></w:r>`, up = '<w:vertAlign w:val="superscript"/>', down = '<w:vertAlign w:val="subscript"/>';
     const says = (body, words, why) => assert.equal(wordsOfXml(doc(`<w:p>${body}</w:p>`)), words, why);
     says(`${run('There are 10')}${run('6', up)}${run(' of them, 10')}${run('-', up)}${run('3', up)}${run(' m across, in 25 m')}${run('2', up)}`, 'There are 10\u2076 of them, 10\u207b\u00b3 m across, in 25 m\u00b2');
+    const low = '<w:vertAlign w:val="subscript"/>';
+    says(`${run('Take 2')}${run('1', up)}${run('/')}${run('2', low)}${run(' tablets, then ')}${run('1', up)}${run('/')}${run('2', low)}${run(' a tablet')}`, 'Take 2 1/2 tablets, then 1/2 a tablet');
+    says(`${run('For 18')}${run('+', up)}${run(', 10')}${run('6 ', up)}${run('people at \u00a314')}${run('5', up)}${run('0', up)}${run(', H')}${run('2', low)}${run('O')}`, 'For 18+, 10\u2076 people at \u00a314.50, H2O');
     says(`${run('The 4')}${run('th', up)}${run(' of May, H')}${run('2', down)}${run('O')}`, 'The 4th of May, H2O');
     says(`${run('It is ')}${run('£70', '<w:strike/>')}${run(' £60', '<w:dstrike w:val="true"/>')}${run(' £50')}${run(' now', '<w:strike w:val="0"/>')}`, 'It is (crossed out: £70 £60) £50 now');
     assert.equal(wordsOfXml(doc(`<w:p>${run('Gone', '<w:strike/>')}</w:p><w:p><w:pPr><w:rPr><w:strike/></w:rPr></w:pPr>${run('Here')}</w:p>`)), '(crossed out: Gone)\nHere');
