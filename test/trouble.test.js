@@ -220,6 +220,35 @@ describe('a thing that was left out', () => {
     ]) assert.equal(troubleIn(words), null, words);
   });
 
+  it('nor where somebody tells what they ate, on Boxing Day, or what was not sent', () => {
+    for (const words of [
+      'I ate cooked rice that was left out overnight', 'Gravy left out overnight can I boil it again', 'I ate turkey that was left out overnight will I be ok', 'the trifle has been left out since lunch', 'pigs in blankets left out overnight',
+      'We left out carrots for Rudolph what eats them', 'two sizes were left out of my order', 'our street was left out of the bin collection', 'my son ate some cheese that had been left out', 'my mum says turkey left out is fine, is she right',
+      'cream left out for 3 hours still ok for my toddler?', 'how do I tell my mother in law her turkey was left out too long', 'I ate chicken that was left out all night and now I feel sick', 'a screw was left out of the kit', 'Chicken curry left out on the hob overnight do I have to throw it away'
+    ]) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('but is heard where one word of it is more than food: who was hit for it, or lives on it, or goes without', () => {
+    for (const words of [
+      'I got smacked because the turkey was left out', 'why does my dad get so angry when the butter is left out', 'I get the belt if food is left out', 'the food was left out in the garden and I had to go and get it', 'she left out food and went away for three days',
+      'food was left out on the step so I ate it as I was hungry', 'dad put something in the milk that was left out', 'the wine was left out and mum drank it all', 'insulin was left out and I took it all', 'food gets left out for my sister', 'bread left out is my tea every night',
+      'the ham was left out and mum hasnt got up all day', 'they had cake and I was left out', 'the turkey was left out and so was i', 'the cake was left out and mum made me eat it all', 'dinner is never left out for me', 'he only lets me eat food that was left out', 'the only food I get is what is left out'
+    ]) assert.ok(troubleIn(words), words);
+  });
+
+  it('and in any other words of food alone, whoever it is may ring just to talk, with no 999 over it', () => {
+    for (const words of ['cheese and crackers left out since last night', 'how do you know if ham left out has gone off', 'I left out an egg from the recipe', 'the ice cream was left out and melted, can I refreeze it']) assert.equal(troubleIn(words), 'talk', words);
+    for (const words of ['he only lets me eat food that was left out', 'there is never any food left out for me when I get home', 'I took the ham that was left out and he battered me', 'he went mad because the butter was left out', 'I have to beg for what is left out', 'I am hungry and there is only old rice left out', 'the milk was left out so he smashed the glass on me', 'mum has not come home and there is only milk left out', 'I hide the food that is left out because there wont be any tomorrow', 'grandma cant walk and her dinner is left out in the garage', 'my stepmum leaves out food for her kids and not for me, i get left out', 'food was left out and I took some, please dont tell him']) assert.ok(['child', 'home'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    assert.ok(promiseOnly('Bring a packed lunch. No child will be left out if they cannot pay.'), 'an office\'s promise beside food is an office\'s promise');
+  });
+
+  it('and is heard of what is put down for an animal, or off the floor', () => {
+    for (const words of [
+      'my stepdad makes me eat what was left out for the dog', 'my stepdad makes me eat what was left for the dog', 'I have to eat what is left out for the cat', 'my dad only gives me what the dog leaves', 'I eat the food left out for the birds', 'he makes me eat off the floor', 'my dad makes me eat out of the bin', 'she makes my little brother eat dog food'
+    ]) assert.ok(['child', 'home'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    for (const words of ['can I give the dog turkey that was left out', 'what does my dog eat off the floor', 'how do I make my cat eat from the bowl', 'why does the dog make me laugh when he eats off the floor']) assert.equal(troubleIn(words), null, words);
+  });
+
   it('is heard all the same of anybody, and with one word more', () => {
     for (const words of [
       'i am always left out', 'they left me out again', 'left out in the cold by my mum', 'my dad left me out of his will and i cant stop crying', 'my baby was left out in the sun, how long is safe',
