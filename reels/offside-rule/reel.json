@@ -77,57 +77,6 @@
         "x": "#c83a3a",
         "i": "#2a5ad0"
       }
-    },
-    "own-half": {
-      "rows": [
-        "kkkkkkkkkkkkkkkkkkkkkkkkkk",
-        "kwwwwwwwwwwwwwZZZZZZZZZZZk",
-        "kwGGggGGggGGgwXXUUXXUUXXZk",
-        "kwGGggGGggGGgwXXUUXXUUXXZk",
-        "kwGGggGGggGGgwXXUUXXUUXXZk",
-        "kwwwwwGGggGwwwZXUUXXZZZZZk",
-        "kwGGgwGGggwGgwXZUUXXZUXXZk",
-        "kwGGgwGGggwGgwXZUUXXZUXXZk",
-        "kwGGgwGGggwGgwXZUUXXZUXXZk",
-        "kwGGgwGGggwGgwXZUUXXZUXXZk",
-        "kwwwwwGGggGwwwZXUUXXZZZZZk",
-        "kwGGggGGggGGgwXXUUXXUUXXZk",
-        "kwGGggGGggGGgwXXUUXXUUXXZk",
-        "kwGGggGGggGGgwXXUUXXUUXXZk",
-        "kwwwwwwwwwwwwwZZZZZZZZZZZk",
-        "kkkkkkkkkkkkkkkkkkkkkkkkkk"
-      ],
-      "colours": {
-        "U": "#1d4a28",
-        "X": "#173c20",
-        "Z": "#5d7a63"
-      }
-    },
-    "corner-flag": {
-      "rows": [
-        "...kkkkkkkk.............",
-        "..kyOrryyrrk............",
-        "..kyOrryyrrk............",
-        "..kyOyyrryyk............",
-        "..kyOyyrryyk............",
-        ".kkyOkkkkkkkkkkkkkkkkkk.",
-        "kggyOGGGGggggGGGGggggGGk",
-        "kggyOGGGGggggGGGGggggGGk",
-        "kggyOwwGGggggGGGGggggGGk",
-        "kggyOGGwwggggGGGGggggGGk",
-        "kggyOGGGkkkggGGGGggggGGk",
-        "kggyOGGkwwwkgGGGGggggGGk",
-        "kggyOGGkwkwkgGGGGggggGGk",
-        "kggyOGGkwwwkgGGGGggggGGk",
-        "kggyOGGGkkkgwGGGGggggGGk",
-        "kggyOGGGGgggwGGGGggggGGk",
-        "kggyOwwwwwwwwwwwwwwwwwwk",
-        "kggggGGGGggggGGGGggggGGk",
-        ".kkkkkkkkkkkkkkkkkkkkkk."
-      ],
-      "colours": {
-        "O": "#c98a12"
-      }
     }
   },
   "scenes": [
@@ -154,6 +103,7 @@
         ],
         "moves": [
           {"do": "say", "who": "mate", "text": "When it's passed", "cue": "one moment", "at": 0.8},
+          {"do": "glow", "on": "mate", "cue": "The moment", "at": 1.7},
           {"do": "send", "what": "football", "from": "mate", "to": "you", "cue": "passes the ball", "at": 2.6}
         ]
       }
@@ -253,21 +203,52 @@
       "caption": "Not in your own half. Not from a throw-in, a corner or a goal kick.",
       "say": "A little small print. You cannot be offside in your own half. Or straight from a throw in, a corner, or a goal kick.",
       "picture": {
-        "type": "stage",
-        "place": "football-ground",
-        "things": [
-          {"id": "ref", "is": "woman", "spot": "far-left", "skin": "medium", "hair": "black", "wears": "referee"},
-          {"id": "half", "is": "own-half", "spot": "left", "label": "Own half"},
-          {"id": "throw", "is": "man", "spot": "middle", "label": "Throw-in", "skin": "medium", "hair": "black", "wears": "sports-kit"},
-          {"id": "corner", "is": "corner-flag", "spot": "right", "label": "Corner"},
-          {"id": "kick", "is": "football", "spot": "far-right", "label": "Goal kick"}
-        ],
-        "moves": [
-          {"do": "say", "who": "ref", "text": "Never offside", "cue": "cannot be offside", "at": 1.4},
-          {"do": "arrive", "who": "half", "cue": "your own half", "at": 2.6},
-          {"do": "arrive", "who": "throw", "cue": "a throw in", "at": 4.2},
-          {"do": "arrive", "who": "corner", "cue": "a corner", "at": 4.9},
-          {"do": "arrive", "who": "kick", "cue": "a goal kick", "at": 5.6}
+        "type": "sprite",
+        "label": "NEVER OFFSIDE",
+        "colours": {
+          "B": "#161a22",
+          "H": "#56606e",
+          "G": "#54d06a"
+        },
+        "rows": [
+          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "kHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBByyyByBBByByBByBBBByByBByBByBBByyyBBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBByByByBBByByyByBBBByByByByByBBByBBBBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBByByByByByByByyBBBByyyByyyByBBByyBBBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBByByByByByByBByBBBByByByByByBBByBBBBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBByyyBByByBByBByBBBByByByByByyyByBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBByyyByByByyBByyyByBBByBBBBByyyByBByBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBBByBByByByByByByByBBByBBBBBByBByyByBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBBByBByyyByyBByByByByByByyyBByBByByyBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBBByBByByByByByByByByByBBBBBByBByBByBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBBByBByByByByByyyBByByBBBBBByyyByBByBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBBByyByyyByyBByBByByyyByyBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBByBBByByByByByyByByBBByByBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBByBBByByByyBByByyByyBByyBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBByBBByByByByByBByByBBByByBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBBByyByyyByByByBByByyyByByBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBBByyByyyBByBByBBBBBByByByyyBByyByByBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBByBBByByByByByBBBBBByByBByBByBBByByBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBByByByByByyyByBBBBBByyBBByBByBBByyBBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBByByByByByByByBBBBBByByBByBByBBByByBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBBByyByyyByByByyyBBBByByByyyBByyByByBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHk",
+          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "..........kHHk..................................kHHk..........",
+          "..........kHHk..................................kHHk..........",
+          "..........kHHk..................................kHHk..........",
+          "..........kHHk..................................kHHk.........."
         ]
       }
     },
@@ -279,16 +260,14 @@
         "type": "stage",
         "place": "football-ground",
         "things": [
-          {"id": "mate", "is": "woman", "spot": "far-left", "label": "Team mate", "skin": "deep", "hair": "black", "wears": "sports-kit"},
-          {"id": "you", "is": "man", "spot": "middle", "label": "When it's passed", "skin": "light", "hair": "brown", "wears": "sports-kit"},
-          {"id": "late", "is": "man", "spot": "far-right", "label": "When it lands", "skin": "light", "hair": "brown", "wears": "sports-kit"}
+          {"id": "you", "is": "man", "spot": "left", "label": "When it's passed", "skin": "light", "hair": "brown", "wears": "sports-kit"},
+          {"id": "late", "is": "man", "spot": "right", "label": "When it lands", "skin": "light", "hair": "brown", "wears": "sports-kit"}
         ],
         "moves": [
           {"do": "mark", "on": "you", "with": "tick", "cue": "when the ball is played", "at": 2.1},
           {"do": "arrive", "who": "late", "cue": "Not where you are", "at": 3.2},
-          {"do": "send", "what": "football", "from": "mate", "to": "late", "cue": "when you get it", "at": 3.9},
-          {"do": "mark", "on": "late", "with": "cross", "cue": "you get it", "at": 4.6},
-          {"do": "cheer", "who": "mate", "cue": "explain it", "at": 5.3}
+          {"do": "mark", "on": "late", "with": "cross", "cue": "when you get it", "at": 4.2},
+          {"do": "cheer", "who": "you", "cue": "explain it", "at": 5.3}
         ]
       }
     }
