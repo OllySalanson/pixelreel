@@ -1244,7 +1244,8 @@ other, in the order given, as one long picture (`joinPictures` in `site/js/maker
 and the service cuts that to be read as it does [a long picture](#a-long-picture): nothing else in the service knows how many there were.
 Adding one more starts again from the photos themselves, so no page is made smaller twice; after a sign-in, which leaves the page, only
 the picture made of them is left, and how many it holds. The box says "2 photos added, read together as pages 1 and 2.", and after the
-first photo that more may go in. A document still takes the place of whatever is there.
+first photo that more may go in. A document still takes the place of whatever is there. Photos shared together from a phone's Share menu
+go in the same way (`share` in `site/js/sw.js`, `takeShared` in `site/js/shared.js`).
 
 Where a photo shows only part of a letter (it says "overleaf", or stops in the middle of a sentence), the writer is told to say so in the
 last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/writer.mjs`). Before, of three such pages, no reel did.

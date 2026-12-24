@@ -9001,7 +9001,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 - **Both sides of a letter go in the box.** A second photo took the place of the first, so a reel of a letter was made from half of it, and nobody could give
   the whole. Now up to four photos go in together, chosen at once or one after another, and are read as one letter, in that order. After the first the box
   says "Photo added. More pages? Add them too.", and then "2 photos added, read together as pages 1 and 2." Its X takes them all out. A fifth is named as
-  not added, and a document still takes the place of whatever is there (docs/service.md, "Several photos").
+  not added, and a document still takes the place of whatever is there. So too for photos shared together from a phone's Share menu, where the second was
+  dropped without a word (docs/service.md, "Several photos").
 - **A reel made from one page of a letter says that there is more to read.**
 
 | The two sides of a letter, put in one after the other, on a phone and a laptop: before, then now |
