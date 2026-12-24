@@ -6,6 +6,7 @@
 // The top half touches no page, so Node can test it.
 import { forgetReel, putRight, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
+import { ANSWER_MS, reach, within } from './older.js';
 import { restsOn, sameAgain } from './onepress.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
@@ -360,9 +361,12 @@ export const mineStorage = () => deviceStorage() ?? NOWHERE;
 export async function deleteMine(storage, reel, { ask = fetch, told = () => {} } = {}) {
   let status, answer = null;
   try {
-    const res = await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } });
-    status = res.status;
-    if (status === 200) answer = await res.json?.().catch(() => null);
+    // only so long, as anything asked of the service is: on a line that died half way its keys stayed grey for good, before somebody who may be frightened (24 Dec 2026)
+    await within(ANSWER_MS.page, async (signal) => {
+      const res = await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key }, signal });
+      status = res.status;
+      if (status === 200) answer = await res.json?.().catch(() => null);
+    });
   } catch {
     return 'unreached';
   }
@@ -418,7 +422,7 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
  */
 export function askPlay(plays, id) {
   if (!plays.has(id)) {
-    const asked = fetch(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
+    const asked = reach(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then(({ ok, status, answer }) => (ok ? answer : status === 404 ? { state: 'gone' } : null)).catch(() => null);
     plays.set(id, asked);
     asked.then((play) => { if ((!play || play.unsaid || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
     asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
