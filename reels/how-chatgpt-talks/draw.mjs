@@ -380,7 +380,7 @@ export function draw(scene, t, px) {
     for (let i = 0; i < 5; i++) book(2, (i * 18 + run) % 90 - 18, i);
     // three steps: with each the wrong word drops and the right one climbs
     const turn = (E(0.47, 0.51) + E(0.53, 0.57) + E(0.59, 0.63)) / 3;
-    const LINES = [["cat", "sit", "fish", "mat"], ["cat", "sit", "tree", "sofa"], ["cat", "sit", "moon", "mat"], ["cat", "sit", "bird", "sofa"]];
+    const LINES = [["cat", "sit", "fish", "mat"], ["cat", "sit", "moon", "mat"], ["cat", "sit", "fish", "mat"], ["cat", "sit", "moon", "mat"]];
     // the first line slowly, the others quicker and quicker
     const from = 0.7, each = 0.1, k = t < from ? 0 : 1 + Math.min(2, Math.floor((t - from) / each)), q = k ? (t - from - (k - 1) * each) / each : 0;
     const [one, two, wrong, right] = LINES[k];
