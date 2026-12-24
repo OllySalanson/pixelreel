@@ -667,6 +667,13 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
   .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
+  /* in letters too big for four keys on one row (pairKeys), still one row, the sound's key its picture alone, its words there for
+     a screen reader: two by two they left the picture 28 pixels in the biggest OpenDyslexic spaced widest */
+  .reel.is-full .reel-keys.paired { display: flex; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); padding-inline: calc(var(--u) * 2); }
+  .reel.is-full .reel-keys.paired button { padding-inline: 0.25rem; white-space: nowrap; }
+  .reel.is-full .reel-keys.paired .reel-sound { flex: 0 0 3rem; }
+  .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
+  .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
 }
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
 @media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
