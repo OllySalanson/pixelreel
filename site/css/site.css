@@ -658,10 +658,6 @@ html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; colo
 .reel.turn-row > .reel-turn > :is(button, .btn) { display: inline-grid; align-items: center; width: auto; height: auto; min-height: 3rem; margin: 0 0 var(--u); padding: 0.3rem 0.6rem; font-size: 1.125rem; line-height: 1.15; }
 .reel.turn-row > .reel-turn > button { flex: 1 0 auto; }
 .reel.turn-row > .reel-turn > .btn { flex: 3 1 7em; }   /* beside Again on a phone too, in two lines, as Turn sound off is */
-@container (max-width: 24rem) {
-  .reel.turn-row.end-shown > .reel-turn { padding-bottom: calc(1.25rem - var(--u) - var(--snug, 0px) / 2); }
-  .reel.turn-row > .reel-turn > :is(button, .btn) { min-height: 2.75rem; padding-block: 0.2rem; font-size: 1rem; }
-}
 /* and no Send it of its own where the big gold one under the reel is on a phone's screen as it ends (sendInSight, watch.js) */
 .reel.send-under .reel-end [data-send-it] { display: none; }
 /* what Send did, under it: in plain letters, in room kept for it where it will be said (send.js) */
@@ -2652,6 +2648,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
      from inside each, so all four still share one row at 360 */
   .reel-keys { padding: var(--u) calc(0.9rem + var(--u)) calc(0.9rem + var(--u)); }
   .reel-keys button { padding: 0.3rem 0.25rem; font-size: 0.9375rem; min-height: 2.75rem; white-space: nowrap; }
+  .reel.turn-row.end-shown > .reel-turn { padding: var(--u) calc(0.9rem + var(--u)) 0.9rem; }
+  .reel.turn-row > .reel-turn > :is(button, .btn) { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 1rem; }
   .reel-keys .reel-play { min-width: 3.75rem; }
   .reel-big { font-size: 1.375rem; --big-h: 3.5rem; padding: 0.5rem 1.25rem 0.5rem 1.1rem; }
   .reel-end { padding: 0.5rem 0.75rem; }
