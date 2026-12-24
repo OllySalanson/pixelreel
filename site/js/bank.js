@@ -17,22 +17,27 @@ export const nameWords = (name) => { const said = String(name).replace(/-/g, ' '
 /** Text as the search compares it: small letters and numbers, one space between words. */
 export const plain = (text) => String(text ?? '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2019]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** What a search may mean: the words as typed, and as one of a thing (helmets, boxes, berries). */
+/**
+ * What a search may mean: the words as typed, which find the start of a word too, as more of it may be on its way, and then what one
+ * of the thing may be called (bee, box, berry, knife), which finds only whole words. As the start of one, the "be" of "bees" found
+ * beagles and bears, 507 pictures where "bee" finds 40, the "to" of "toes" 742, and the "bu" of "bus" 538 (24 Dec 2026).
+ */
 export function searchForms(query) {
-  const said = plain(query);
+  const said = plain(query), forms = [said], off = (letters, on = '') => forms.push(`${said.slice(0, -letters)}${on}`);
   if (!said) return [];
-  const forms = [said];
-  if (said.length > 3 && said.endsWith('ies')) forms.push(`${said.slice(0, -3)}y`);
-  if (said.length > 3 && said.endsWith('es')) forms.push(said.slice(0, -2));
-  if (said.length > 2 && said.endsWith('s') && !said.endsWith('ss')) forms.push(said.slice(0, -1));
+  if (said.length < 3 || !said.endsWith('s') || said.endsWith('ss')) return forms;
+  if (said.endsWith('ies')) off(3, 'y');
+  if (/(?:s|x|z|ch|sh|[^ ]{3}o)es$/.test(said)) off(2);   // buses, boxes, dishes, potatoes: and never toes
+  if (said.endsWith('ves')) { off(3, 'f'); off(3, 'fe'); }
+  off(1);
   return forms;
 }
 
 /** Everything that finds a picture, as one line the search looks in: its name, what it is, and its other words. */
 export const hayOf = ([name, says, words]) => ` ${plain([name.replace(/-/g, ' '), says, ...words].join(' '))} `;
 
-/** Whether a picture's words (hayOf) hold one of the search's forms at the start of a word. */
-export const found = (hay, forms) => !forms.length || forms.some((form) => hay.includes(` ${form}`));
+/** Whether a picture's words (hayOf) hold what was typed at the start of a word, or one of the search's other forms as a word. */
+export const found = (hay, [typed, ...others]) => typed === undefined || hay.includes(` ${typed}`) || others.some((form) => hay.includes(` ${form} `));
 
 /**
  * How well a picture fits a search, the best lowest, or null where it does not: called just that; called that and more, by
@@ -43,8 +48,9 @@ export const found = (hay, forms) => !forms.length || forms.some((form) => hay.i
 export function fits(name, hay, forms) {
   if (!found(hay, forms)) return null;
   const said = plain(name.replace(/-/g, ' ')), named = ` ${said} `;
-  const ways = [(form) => said === form, (form) => named.endsWith(` ${form} `), (form) => said.startsWith(`${form} `), (form) => named.includes(` ${form} `), (form) => said.startsWith(form), (form) => named.includes(` ${form}`), (form) => hay.includes(` ${form} `)];
-  const way = ways.findIndex((is) => forms.some(is));
+  const [typed] = forms, any = (is) => () => forms.some(is);   // only what was typed may be the start of a word (found)
+  const ways = [any((form) => said === form), any((form) => named.endsWith(` ${form} `)), any((form) => said.startsWith(`${form} `)), any((form) => named.includes(` ${form} `)), () => said.startsWith(typed), () => named.includes(` ${typed}`), any((form) => hay.includes(` ${form} `))];
+  const way = ways.findIndex((is) => is());
   return way < 0 ? ways.length : way;
 }
 
