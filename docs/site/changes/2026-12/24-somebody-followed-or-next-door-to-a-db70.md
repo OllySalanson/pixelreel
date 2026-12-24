@@ -9,8 +9,17 @@
 | forty written with the mend, heard | 19 | 40 |
 | of 7,200 lines from every list kept: help lost | - | 0 |
 
-The rules hear lines like those they were mended on better than any others. The first of these mends was tried once on sixty lines nobody had read: 44 had been heard, and 46
-were. So it was mended again on what is seen and heard, not on names, and what the rules still miss is Claude's to hear as it reads the line.
+The rules hear lines like those they were mended on better than any others, so they were then tried on 120 that nobody had read, and mended no further:
+
+| Never read before | Before | Now |
+| --- | --- | --- |
+| followed: 999 over the box | 2 of 30 | 10 of 30 |
+| followed: anybody at all to ring | 22 of 30 | 26 of 30 |
+| next door: Childline, Hourglass or the domestic abuse line | 4 of 30 | 10 of 30 |
+| next door: anybody at all to ring | 21 of 30 | 23 of 30 |
+| ordinary, with something over them | 3 of 60 | 3 of 60 |
+
+What they still miss is Claude's to hear as it reads the line.
 
 ## Walked
 
