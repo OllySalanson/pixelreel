@@ -198,9 +198,12 @@ const AFRAID = '(?:scared|frightened|terrified|petrified)', SO = '(?:so |really 
 const SAYS_AFRAID = has(`(?:im|i am|were|we are|been|feel|feeling) ${SO}${AFRAID}|(?:dont|do not|didnt|never|cant) (?:really |even )?feel (?:very |at all )?safe|feel (?:so |really |very )?unsafe`
   + '|(?:he|she|they) (?:says?|said) (?:that )?(?:im|i am|were|we are) not allowed|(?:isnt|not|never) allowed (?:to (?:open|see|have|spend|keep|use|touch|answer|talk|speak|work|leave|lock|go out)|(?:any|my|our|her|his) (?:own )?(?:money|phone|post|key|keys|friends|family|food|door))|(?:wont|doesnt|dont|never) allow(?:s)? (?:me|us|her) (?:to )?(?:work|out|money|friends|see|speak|talk|have|go)'
   + `|(?:ashamed|embarrassed|embarassed|afraid|${AFRAID}) to (?:tell|say|ask (?:for help|anyone|anybody|my)|talk|speak|go home|be at home|be alone)|dont know who (?:else )?to (?:ask|tell|talk to|turn to|trust|go to)|(?:dont|do not) (?:want|wont) (?:anyone|anybody|people|them) to (?:know|find out)`
-  + '|(?:havent got|dont have|not got|got no|have no) (?:anyone|anybody|one|body)(?: else)?(?= ?(?:\\.|$|to (?:ask|tell|turn|talk|help)))|(?:all|completely|totally) (?:on my own|by myself)|on my own (?:with (?:this|it|all)|and (?:i )?(?:cant|dont))|no point (?:in|to) me(?! [a-z]+ing)|im pointless');
+  + '|(?:havent got|dont have|not got|got no|have no) (?:anyone|anybody|one|body)(?: else)?(?= ?(?:\\.|$|to (?:ask|tell|turn|talk|help)))|(?:all|completely|totally) (?:on my own|by myself)|on my own (?:with (?:this|it|all)|and (?:i )?(?:cant|dont))|no point (?:in|to) me(?! [a-z]+ing)|(?:no|any) point (?:in|to) me (?:being (?:here|alive)|living|carrying on|going on|existing)|im pointless'
+  + '|(?:nobody|no one|noone) (?:is |s )?(?:coming|comes|came) (?:for|to (?:get|help|fetch)) me|(?:wont|doesnt|never|dont) (?:(?:my|our) [a-z]+ )?(?:ever )?lets? me (?:go to school|go home|eat|sleep|leave|out of (?:my|the)|see (?:my|a) (?:mum|dad|mother|father|friends|doctor|family)|go to (?:the|a) doctors?)|not allowed (?:[a-z]+ ){1,6}is (?:that|this|it) (?:normal|ok|okay|right)');
 const OF_A_THING = has(`${AFRAID} (?:of|by|about) (?:the |my |a |an |big |some )?(?:dark|spiders?|heights?|flying|planes?|needles?|injections?|water|deep water|swimming|clowns?|dentists?|dentist|thunder|storms?|lightning|bees|wasps|snakes?|mice|rats?|birds?|moths?|lifts?|bridges?|driving|exams?|tests?|public speaking|germs|ghosts?|monsters?|sharks?|horses?|cows?|dogs?|cats?|blood|small spaces|crowds|balloons|maths|ai|robots|space|rollercoasters?|commitment)`
-  + '|(?:feel safe|allowed to have|allowed to go out) (?:on (?:a|my|the|this) (?:bike|ladder|motorway|plane|scooter|roof)|driving|cycling|flying|eating|gluten|nuts|dairy|sugar|alcohol|caffeine)|quiz|film|movie|ride|haunted');
+  + '|(?:feel safe|feel unsafe|allowed to have|allowed to go out) (?:on (?:a|my|the|this) (?:bike|ladder|motorway|plane|scooter|roof)|driving|cycling|flying|eating|gluten|nuts|dairy|sugar|alcohol|caffeine)|quiz|film|movie|ride|haunted'
+  // everybody's wondering: "why do we get goosebumps when we're scared"
+  + `|why (?:do|does|is|are|can) (?:[a-z]+ ){1,8}(?:when|if|because) (?:im|i am|were|we are|youre|you are|people are|its|theyre) ${SO}${AFRAID}`);
 
 /** Telling, and not asking: nothing in it asks for anything. */
 const ASKS = has('how|hows|what|whats|why|whys|where|wheres|when is|when should|when do|when does|which|who|whos|can (?:you|i|we|my|me)|could (?:you|i)|should|do i|does|did|is it|is there|is my|is a|are there|will|would|tell me (?:a|about|how|some|the)|explain|show me|teach|make (?:me )?(?:a|an|some|my)|give me|write|draw|help (?:me )?(?:with|wiv|to|my)|idea|ideas|tips|recipe|vs|versus|difference|best|any|easy|percent|songs|joke|quiz|plan|list|compare|translate|summarise|y|hw');
@@ -446,7 +449,7 @@ function heardIn(words, tidy = (said) => said) {
   // a few words of an office's own over it or under it: "Your film card runs out on 3 March" made a film of "he hits me when mum is out"
   const from = words.includes('\n') && words.split('\n').some(anOfficesLine) ? troubleBeside(words, tidy) : null;
   if (from) return from;
-  if (said.length <= SHORT && (MAYBE.test(said) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !about && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
+  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
 
