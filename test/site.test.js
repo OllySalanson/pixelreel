@@ -698,7 +698,7 @@ describe('a page for each example reel', () => {
   });
 
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
-    const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado'];
+    const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities'];
     assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
     for (const name of hard.filter((one) => one !== SPARE_EXAMPLE)) assert.ok(!html.home.includes(`data-reel="${name}"`), `${name} is on the other reels' pages, not the home page`);
     assert.ok(watchPage('pixel-reel', 'https://reels.example').includes('<meta property="og:description" content="What is Pixel Reel? A pixel reel: a short cartoon'), 'a question ends its own sentence');
@@ -707,6 +707,7 @@ describe('a page for each example reel', () => {
     const shown = new Set();
     for (const name of WATCH) {
       const page = watchPage(name, 'https://reels.example');
+      for (const scene of JSON.parse(readFileSync(root(`reels/${name}/reel.json`), 'utf8')).scenes) assert.doesNotMatch(scene.title, /^Scene \d+$/, `${name}: each scene has a name of its own under its picture`);
       assert.ok(page.includes(`<title>${watchTitle(name)}</title>`), name);
       assert.ok(page.includes(`<h1 class="sr-only" id="watch-title">${title(name)}</h1>`), name);
       assert.ok(page.includes(`<div class="reel big-shown" data-reel="${name}">`), `${name}: its player is on the page`);
