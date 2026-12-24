@@ -78,7 +78,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
       for (const part of [root.querySelector('.reel-screen'), ...player.words.children]) sized?.observe(part);
     }
     holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);
-    [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.words.children[i]?.offsetHeight ?? 0}px`));
+    [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.lines[i + 1]?.offsetHeight ?? 0}px`));   // the first line of the box is what it says before Play
   };
   const stand = () => {
     const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden) }) : null;

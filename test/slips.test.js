@@ -186,7 +186,9 @@ describe('the slip on the page', () => {
     return watching({ id, answer: () => play('ready', { slips: [slip, { ...slip }] }), ...mine, browser: { ResizeObserver: Sized } }, async ({ page, pass }) => {
       page.start();
       await pass(500);
-      const [first, second] = page.words.children, holder = page.root.querySelector('.slips');
+      const [before, first, second] = page.lines, holder = page.root.querySelector('.slips');
+      assert.equal(page.words.children[0], before);
+      Object.assign(before, { offsetHeight: 30 });   // what the box says before Play, which is no scene's
       Object.assign(first, { offsetHeight: 60 });
       Object.assign(second, { offsetHeight: 90 });
       for (const one of all) if (one.on.has(first)) one.work();
