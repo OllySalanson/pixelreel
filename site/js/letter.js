@@ -190,13 +190,14 @@ export function startLetter(holder = document.getElementById('munch')) {
   // fetched as it is asked for: where it cannot be, the box has it all the same). With nothing chosen, on a computer the keyboard is in the box, to paste into
   let feeder = null, armed = null;
   const files = document.getElementById('mynotes-files');
-  const arm = () => {
+  const arm = ({ unless = () => false } = {}) => {
     count('letter_yours');
     feeder ??= import('./feed.js').then(({ startFeed }) => startFeed({ holder, canvas, x, small, leave: again }));
     armed?.abort();
     armed = new AbortController();
     const arrived = new Promise((done) => { document.addEventListener('boxfile', (e) => {
-        if (!e.detail) return;
+        if (!e.detail || unless()) return;
+        if (ask && inSight(ask)) ask.replaceWith(holder);
         e.preventDefault();   // he has it: the box says nothing of it, and stays as it was
         hero.dataset.feeding = 'held';
         done(e.detail);
@@ -204,6 +205,13 @@ export function startLetter(holder = document.getElementById('munch')) {
     Promise.all([feeder, arrived, ready]).then(([feeding, clip]) => { armed.abort(); feeding.hold(clip); }, () => { feeder = null; delete hero.dataset.feeding; });
     return armed.signal;
   };
+  // On a phone he is down the page, and with a letter in hand seven in eight press the box's own camera, over him (24 Dec 2026): what they choose there goes
+  // to him too. Not with words typed, which ask something about it: that is the box's
+  const box = document.getElementById('mynotes-box'), inSight = (part) => part.getClientRects().length > 0;
+  document.getElementById('mynotes-file')?.addEventListener('click', () => {
+    if (!ask || 'own' in holder.dataset || (ask.isConnected && !inSight(ask))) return;
+    files?.addEventListener('cancel', () => armed.abort(), { signal: arm({ unless: () => Boolean(box?.value.trim()) }) });
+  });
   for (const key of document.querySelectorAll('.munch-yours')) key.addEventListener('click', () => {
     files?.addEventListener('cancel', () => {
       armed.abort();
@@ -211,7 +219,7 @@ export function startLetter(holder = document.getElementById('munch')) {
     }, { signal: arm() });
     files?.click();
   });
-  holder.addEventListener('drop', arm);   // or dropped straight on him: the box takes in whatever is dropped on this part of the page (notes.js)
+  holder.addEventListener('drop', () => arm());   // or dropped straight on him: the box takes in whatever is dropped on this part of the page (notes.js)
   const inHand = (image) => (image.complete && image.naturalWidth ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); }));
   answer.src = page.dataset.answer;
   const ready = Promise.all([inHand(page), inHand(answer)]).then(() => {
