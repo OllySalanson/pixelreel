@@ -1343,6 +1343,27 @@ pen knows nothing of the box, so whatever holds a photo may ask for it: it is gi
 Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
 they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
 
+**And the pen goes first, by itself** (24 December 2026). Seventeen of twenty-four made-up readers asked who would see their letter before they would give it, and a sentence that says
+nobody will is one more thing to believe. So as a photo or a PDF goes in the box the pen draws over the name and address on the picture of it, line by line, while they watch, and the
+name after "Dear": what goes to the service is that picture (`penFirst` in `site/js/notes.js`, `spotsOn` and `strokes` in `site/js/pen.js`). The key under it opens the same pen, with
+Undo for a line it should not have drawn. All of it is on the device, and nothing is asked of anybody.
+
+- **Where they are** (`site/js/whose.js`): the lines of print are found by their shapes, and the short ones are read. A name begins with Mrs, or is the line over a road; an address ends in a
+  postcode; the two on a letter agree with the name after "Dear". Shapes alone found the address on 68 of 100 letters nobody here had seen, so it reads. Wherever it is not sure it draws
+  nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
+- **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
+  of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
+  `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.
+  On thirty letters nobody here had read, from a hospital's to a landlord's, photographed four times each (24 December 2026), it covered every person's name (116 of 116), all of the address on
+  111 of 120, the name after "Dear" on 90 of 92, and nothing else on any. The one it left bare was to "The Owner/Occupier", and is mended since.
+- **On its side, or upside down**: it reads a few lines as they are, and turns the page where they say nothing (`TURNS`).
+- **Beside the page, two at once** (`site/js/beside.js` starts `site/js/looker.js`, a worker): the pen opens over the first page with a name on it, the others are looked at meanwhile, and no page
+  can be gone past, nor the box closed over it, before it has been (`waits` in `blackOut`). The worker is started as somebody presses the key to choose a photo, and stopped once no photo waits for
+  it. Where a browser will not start one, the page looks itself, one photo after another.
+- **A PDF** of up to four pages is drawn into pictures with PDF.js on the device, so the pen can go over it too (`site/js/pages.js`). One it cannot draw goes as it did, and the pen's key is not under it.
+- **It never holds the page up**: it works in turns of 30 ms with the page's own work between them, and where the reader has not come in time, as on a bad signal, the
+  letter goes in as it always did, with the key under it.
+
 **A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
 8th of September" for the 9th, and £65.73 for £85.73, as plain facts. The writer cannot tell that it cannot read: told never to guess a
 figure, it said the 8th again, twice of twice. So the page measures each photo as it goes in the box (`site/js/blur.js`): how many pixels
@@ -1451,11 +1472,15 @@ which went either way. It costs a hundredth of a cent and a second before Claude
 
 "Compare these two" needs both pages read. A reel reads every page its request names, each
 once, up to three (`PAGES_MOST` in `service/writer.mjs`): links that are notes of their own,
+links on lines of their own under a question (`apartFromLinks` in `site/js/given.js`, which
+makes them such notes: Shift and Enter before the link once meant that no page was opened),
 and links in a note of a few words (one line, 600 letters at most, as `site/js/given.js`
 tells words from writing: `fewWords`), so a second link pasted beside one already in the
 box counts, and one that cannot be read (a closed site, a video, a PDF) is turned away first,
 for nothing. A link in a piece of writing, such as a meeting's transcript, is part of the
-writing, and a GitHub repository is read by the service, as ever. A request with a page to
+writing, and so is one in a message of two lines or more, which may be good for one press
+only. The notes left on a reel are read in the same way, but never those the reels before it
+were made from. A GitHub repository is read by the service, as ever. A request with a page to
 read never searches the web. Claude is told, in the request and not
 in the instructions every reel is given (so the reels kept ready stay up to date), how
 many pages there are, to read them all and make one reel of them, comparing them where it
@@ -1499,6 +1524,9 @@ beside a reel, its Watch one that is ready opens the home page's box at `/#hour`
 "No more reels just now." (`HOUR_SAYS`), not that the day's are all made (`readyHref` in
 [`site/js/notes.js`](../site/js/notes.js)). For a robot check that did not pass it is `/#check`, with the ready ones and nothing said over them.
 The things to try count towards neither, so they always play.
+
+A question asked beside a reel comes back to the box beside that reel (`sentBeside`), and Stop
+and the page of one that could not be made lead there.
 
 A link that could not be made into a reel comes back to the home page's box (Try something
 else on its page) and is said in one line too, "That link did not work. Try words

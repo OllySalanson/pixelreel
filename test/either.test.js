@@ -312,6 +312,16 @@ describe('two writers as one', () => {
     assert.match(asked, /compare them side by side\. They gave 4 web addresses, and only the first 3 were read/);
   });
 
+  it('gives it the page named in the notes left on a reel', async () => {
+    const link = 'https://example.com/tea', fetch = fakeFetch(streamed(JSON.stringify(tea))), claude = fakeClaude();
+    const chain = [{ id: 'a', title: 'Coffee', scenes: [{ title: 'Beans', say: 'Coffee is a bean.' }], notes: ['coffee'] }];
+    const { by } = await written(linked(fetch, claude, { [link]: 'Warm the pot.' }), { kind: 'next', follows: 'a', chain, notes: [`and this? ${link}`] });
+    assert.equal(by.model, EMBER);
+    const asked = fetch.sent[0].body.messages[1].content;
+    assert.match(asked, /A web address in the notes is a page read for you below: what they ask of it is answered from what it says\./);
+    assert.match(asked, /The page at https:\/\/example\.com\/tea:\n-{10}\nTitle: Tea\nWarm the pot\.\n-{10}/);
+  });
+
   it('hands a page the service could not read to Claude, which reads it as it always has, and never asks OpenRouter', async () => {
     const link = 'https://example.com/app', fetch = fakeFetch(), claude = fakeClaude(JSON.stringify(tea));
     const { by, told } = await written(linked(fetch, claude, { 'https://example.com/tea': 'Tea.', [link]: new PageError('too few words') }), notes('https://example.com/tea', link));

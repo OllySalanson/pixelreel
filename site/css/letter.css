@@ -65,8 +65,7 @@
 @container hero (min-width: 34rem) { .munch-short { display: none; } }
 @container hero not (min-width: 34rem) { .munch-after, .munch-long { display: none; } }   /* no room for them on a phone's strip */
 @container hero not (min-width: 24rem) { .munch-feed > span:last-child { display: block; } }   /* a narrow phone: on one line it ran off the screen */
-/* on a phone it is the first of the things to try, and the letter comes there once that is pressed (letter.js) */
-.mynotes-try-one.munch-ask { display: none; }
+/* on a phone it is the first of the things to try (its key is hidden and shown in site.css), and the letter comes there once that is pressed (letter.js) */
 .mynotes-try > .munch { display: block; height: auto; padding-top: 7rem; margin-bottom: var(--u); scroll-margin-bottom: 3rem; }
 .mynotes-try > .munch > canvas, .mynotes-try > .munch > .munch-press { bottom: auto; height: 7rem; }
 .mynotes-try > .munch .munch-answer { bottom: auto; height: 7rem; }
@@ -84,7 +83,6 @@
 }
 @container hero not (min-width: 34rem) {
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) ~ .munch { display: none; }
-  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; }
 }
 /* Somebody's own letter in his hands (feed.js): the same tall stage on every screen, on a phone nearly all of it. What is beside the box waits, and so does all of the letter that was Dracula's */
 .munch[data-own] { display: block !important; visibility: visible !important; aspect-ratio: auto !important; width: min(100%, 22rem); height: clamp(27rem, 100vh - 6rem, 33.75rem) !important; height: clamp(27rem, 100svh - 6rem, 33.75rem) !important; height: max(clamp(27rem, 100svh - 6rem, 33.75rem), var(--needs, 0px)) !important; margin: 0 auto calc(var(--u) * 4) !important; padding: 0 !important; scroll-margin: 0; }

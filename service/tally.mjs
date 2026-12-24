@@ -214,7 +214,7 @@ export class Tally {
    */
   async load() {
     try {
-      await within(this.#read(), this.readMs);
+      await within(this.#read({ saved: false }), this.readMs);
     } catch (err) {
       if (!this.closed) {
         this.log(`counts: the counts so far could not be read, so each day's allowance lets through a quarter of itself until they are: ${err.message}`);
@@ -230,10 +230,13 @@ export class Tally {
     return true;
   }
 
-  async #read() {
-    const files = await this.store.list(FOLDER);
+  /**
+   * Reads what is there, and takes in the counts of a copy gone quiet, which it waits to have written down unless `saved` is false: as the service
+   * wakes, whoever woke it is waiting, the counts are to hand already, and the quiet copy's file stays until they are written.
+   */
+  async #read({ saved: written = true } = {}) {
+    const [files, saved] = await Promise.all([this.store.list(FOLDER), this.keyRead ? null : this.store.get(KEY_FILE)]);
     if (!this.keyRead) {
-      const saved = await this.store.get(KEY_FILE);
       if (saved?.length === 32) this.key = Buffer.from(saved); else await this.store.put(KEY_FILE, this.key);
       this.keyRead = true;
     }
@@ -254,7 +257,9 @@ export class Tally {
       this.dirty = true;
     }));
     for (const file of this.others.keys()) if (!files.includes(file)) this.others.delete(file);
-    if (this.dirty) await this.during('counts to save', this.flush());
+    if (!this.dirty) return;
+    const saving = this.during('counts to save', this.flush());
+    if (written) await saving;
   }
 
   /** Reads the other copies' counts again, and says that this one is still running, if it has not for a while. */

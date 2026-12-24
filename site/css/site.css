@@ -1995,6 +1995,12 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .mynotes-try-list > li:nth-child(n + 3) > [data-x]:not([aria-pressed='true'])::before { background-image: none; }
 }
 .mynotes-try-one:disabled { opacity: 0.6; cursor: progress; }
+/* "What does this letter want?", the first of them on a phone alone, where the letter itself is out of sight (letter.css). Said here, as that file comes after the box:
+   a computer drew the box with this in it, and took it out again, in one visit of six, and the list under it jumped a row (24 Dec 2026) */
+.mynotes-try-one.munch-ask { display: none; }
+@container hero not (min-width: 34rem) {
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .munch-ask { display: flex; }
+}
 @media (max-width: 61.99rem) { .mynotes-try-list > li:nth-child(n + 3) { visibility: hidden; } }
 /* where the box is narrow, the arrow in its own small room, the words with all they can have. The list is as wide as the box and its frame */
 .mynotes-try { container-type: inline-size; }
