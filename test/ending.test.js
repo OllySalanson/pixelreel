@@ -66,7 +66,8 @@ describe('what an ending may be', () => {
       ['yourshop.example/?p=12&fbclid=Iw', 'yourshop.example/?p=12']
     ]) assert.deepEqual([webOf(shared), webOf(shown)], [shown, shown], 'and read once more, as it is kept, it is the same');
     assert.equal(webOf(''), null);
-    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', 'shop.example/?a=<b>', 'shop.example/#/a', '?igsh=1', `${'a'.repeat(60)}.example`, '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', 'shop.example/?a=<b>', 'shop.example/#/a', '?igsh=1', '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    assert.throws(() => webOf(`${'a'.repeat(60)}.example`), { message: ENDING_SAYS.longWeb }, 'and one that is only too long is told so');
   });
 
   it('a logo is a small PNG, drawn afresh, so nothing hidden in it is kept, and known if it was made for the dark', async () => {

@@ -831,7 +831,12 @@ describe('something shared to Pixel Reel from a phone', () => {
     await ask('/share', { request: sharing({ title: 'Scan' }, new File(['%PDF-1.7 a letter'], 'my pension letter.pdf', { type: 'application/pdf' })) });
     assert.deepEqual(caches.paths(SHARED).sort(), ['/shared/file', '/shared/words']);
     const { words, file } = await takeShared({ store: caches });
-    assert.deepEqual([words, file.name, file.type, await file.text()], ['Scan', 'my pension letter.pdf', 'application/pdf', '%PDF-1.7 a letter']);
+    assert.deepEqual([words, file.name, file.type, await file.text()], ['', 'my pension letter.pdf', 'application/pdf', '%PDF-1.7 a letter'], 'what the phone calls it is nothing they said');
+    // and what was written with it, which was thrown away until 24 Dec 2026; a link alone is where the picture came from
+    for (const [said, kept] of [[{ title: 'IMG_2041', text: 'What does this mean for my mum?' }, 'What does this mean for my mum?'], [{ text: 'https://example.org/a-page' }, ''], [{ text: 'Is this right? https://example.org/a-page' }, 'Is this right? https://example.org/a-page'], [{ text: '???' }, '']]) {
+      await ask('/share', { request: sharing(said, new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf' })) });
+      assert.equal((await takeShared({ store: caches })).words, kept, said.text);
+    }
   });
 
   // both sides of a letter, picked in the phone's photos and shared at once: the second was dropped without a word until 24 Dec 2026

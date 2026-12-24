@@ -23,6 +23,8 @@ const SAYS = {
 
 /** What `read` makes of what is typed, or null while it will not do yet, as half an address does not. */
 const soFar = (read, typed) => { try { return read(typed); } catch { return null; } };
+/** What to say of it as it is typed: only that it is too long, as the rest may yet come right. */
+const tooLong = (read, typed) => { try { read(typed); } catch (err) { if ([ENDING_SAYS.longName, ENDING_SAYS.longWeb].includes(err.message)) return err.message; } return ''; };
 
 const pictureFrom = (src) => new Promise((ok, fail) => {
   const picture = new Image();
@@ -117,7 +119,7 @@ export function startOwnEnd({ says, opened }) {
     await show(kept);
     opened(true);
   }).then(() => { if (!step.hidden) $('-title').focus(); }));
-  for (const line of [name, web]) line.addEventListener('input', paint);
+  for (const line of [name, web]) line.addEventListener('input', () => { own.textContent = tooLong(nameOf, name.value) || tooLong(webOf, web.value); paint(); });
   pick.addEventListener('click', () => file.click());
   off.addEventListener('click', () => { picture = fresh = null; light = false; paint(); pick.focus(); });
   file.addEventListener('change', () => {
