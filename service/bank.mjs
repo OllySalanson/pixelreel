@@ -958,7 +958,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     for (const thing of things) if (thing?.flip === undefined && Object.hasOwn(drawings, thing?.is) && FACES_LEFT.has(bank.find(thing.is)?.group) && goesRight(thing, moves)) thing.flip = true;
   }
   // what carries something along in a picture of ways is a thing as any other
-  for (const { picture } of Array.isArray(raw?.scenes) ? raw.scenes : []) if (picture?.type === 'ways' && Array.isArray(picture.ways)) {
+  for (const picture of Array.isArray(raw?.scenes) ? raw.scenes.map((scene) => scene?.picture) : []) if (picture?.type === 'ways' && Array.isArray(picture.ways)) {
     for (const way of picture.ways) if (typeof way?.on === 'string') way.on = named(way.on);
     if (typeof picture.beat === 'string') picture.beat = named(picture.beat);
   }

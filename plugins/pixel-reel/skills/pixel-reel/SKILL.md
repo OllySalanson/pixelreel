@@ -111,7 +111,7 @@ one. For any other language, write the reel in it and leave `language` out.
 
 | `type` | Fields (`?` is optional) | Shows |
 | --- | --- | --- |
-| `title` | `text`, `sub?` | A big title dropping in over a night sky, with a line typed underneath. |
+| `title` | `text`, `sub?`, `scene?` (a scene's number) | A big title dropping in over the first scene that has a place, or the one `scene` names, with a line typed underneath. |
 | `big` | `text`, `sub?` | One big word or number on a paper card, punched in, with a line underneath. Keep `text` to about 8 characters. Once in a reel is plenty. |
 | `list` | `items` (list of text), `heading?`, `numbered?` (true/false), `every?` and `start?` (seconds) | Items arriving one by one with a tick, or a number. Up to about 5 short items. |
 | `chat` | `messages` (list of `{ "from": "...", "text": "..." }`), `title?`, `every?`, `start?` | Messages arriving with a typing indicator. The first sender sits on the left. |
@@ -122,6 +122,9 @@ one. For any other language, write the reel in it and leave `language` out.
 | `flow` | `items` (as for `icons`), `heading?`, `every?`, `start?` | The same icons joined by arrows: how one thing leads to the next. |
 | `compare` | `bad` and `good` (each `{ "icon": "...", "label": "..." }`), `heading?`, `every?`, `start?` | Two cards side by side: the one to avoid, with a cross, then the one to choose, with a tick. |
 | `table` | `rows` (1 to 5 rows, each a list of 2 to 4 short cells), `columns?` (a heading for each column), `heading?`, `every?`, `start?` | A small table for a timetable, a bill, prices or dates: rows arrive one by one, the newest lit. |
+| `ways` | `ways` (1 or 2 `{ "go", "label", "on" }`), `heading?`, `count?` (true/false), `beat?` (a thing such as a heart), `beats?`, `every?`, `start?` | One or two ways gone at the same speed, so a longer one is seen to take longer. `go` is `bounce` (up and down on the spot), `zigzag` (up and down while going along, twice as far), or `away` and `chase` (light leaving something still, and something going after it). `on` is what carries it, `count` counts the trips. |
+| `waves` | `waves` (1 to 40 numbers, how many times each goes up and down), `from?` and `to?` (numbered windows underneath), `lit?` (the windows lit all along), `stretch?`, `level?`, `loud?` (true/false), `heading?`, `every?`, `start?` | Waves added to one another, the newest above and all of them together below. A minus number is upside down, so `[6, -6]` is silence. |
+| `squeeze` | `label?`, `hot?`, `back?` (true/false), `heading?`, `every?`, `start?` | A crowd pushed through a tight place, bumping its walls. With `hot` it glows there; with `back` they are pushed and pulled back, and get nowhere. |
 | `sprite` | `rows` (list of text), `colours?`, `label?` | Your own pixel art, scaled up to fill the picture. See below. |
 | `stage` | `place`, `things` (1 to 6 `{ "id", "is", "spot" }`), `moves` (1 to 6 `{ "do", ... }`) | Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up). `stage.md` beside this file has every field and everything that can stand on one. |
 
