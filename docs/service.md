@@ -3062,7 +3062,10 @@ fetches the email, and sends it on whole:
   replies, and stays in their thread.
 - **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
 - **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
-- **Only hello@.** Anything else written to the domain is not even fetched.
+- **Only hello@, and replies to our own emails.** Each email says that a reply goes to the address it gives for questions (`PIXELREEL_SELLER_EMAIL`, or hello@ with no
+  till; `signInSender`), as it is sent from another, `PIXELREEL_SIGN_IN_FROM`. What comes to that one all the same is passed on too. Until 24 Dec 2026 a reply to
+  "Changed your mind? Email us and you get it all back" went there, was dropped, and nobody was told. Anything else written to the domain is not even fetched.
+- **Not an answer a mail program sent by itself**, as for somebody away (`isAutomatic`): each would use two of the day's emails.
 - **It cannot go round.** One already passed on, or that says it is from this site, goes no further.
 - **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more; the last of the 5 says so too. Resend counts what
   arrives in its free 100 a day as well as what is sent, so each one passed on counts twice, and signing in needs those.
