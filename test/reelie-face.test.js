@@ -22,11 +22,12 @@ const drawn = (look) => { const g = pixels(); paintReelie(g, look); return faceO
 
 /** The home page as he is on it, with a clock of its own: `to(ms)` draws every frame up to then, and gives his face. */
 async function onThePage({ calm = false } = {}) {
-  const frames = [], heard = new Map(), g = pixels();
-  let clock = 0, over = false;
+  // only his own small canvas is kept pixel by pixel: the whole letter's, at every frame, took half a minute
+  const frames = [], heard = new Map(), g = pixels(), letter = Object.assign(fakeContext(), { clearRect() {}, moveTo() {}, lineTo() {}, fillRect() {} });
+  let clock = 1, over = false;
   const node = (canvas) => ({
     style: { setProperty() {} }, complete: true, naturalWidth: 704, naturalHeight: 985, dataset: {}, setAttribute() {}, append() {}, addEventListener: (type, fn) => { heard.set(type, fn); }, hidden: true,
-    getBoundingClientRect: () => ({ left: 900, top: 90, width: 352, height: 540 }), getContext: () => (canvas === 1 ? g : Object.assign(pixels(), { moveTo() {}, lineTo() {} }))
+    getBoundingClientRect: () => ({ left: 900, top: 90, width: 352, height: 540 }), getContext: () => (canvas === 1 ? g : letter)
   });
   let made = 0;
   const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer'].map((part) => [part, node()]));
