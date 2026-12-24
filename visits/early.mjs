@@ -5,7 +5,6 @@ const browser = await chromium.launch();
 const LINES = { 'slow 4G': [200_000, 150], 'slow phone': [50_000, 300] };
 const KEYS = {
   'prices, Get 10': ['/plans', '[data-plan=small] [data-choose]', () => document.querySelector('#account')?.open || document.querySelector('#till-pay:not([hidden])') !== null],
-  'prices, Sign in': ['/plans', '.top [data-open=account]', () => document.querySelector('#account')?.open],
   'account, Join or sign in': ['/you', '.you-out [data-open=account]', () => document.querySelector('#account')?.open],
 };
 const one = async (side, port, line, name, twice) => {
@@ -18,11 +17,11 @@ const one = async (side, port, line, name, twice) => {
   await page.goto(`http://localhost:${port}${path}`, { waitUntil: 'commit' });
   await page.locator(key).first().waitFor({ state: 'visible' }); await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length); const drawn = at();
   await wait(700); await page.locator(key).first().tap({ force: true, noWaitAfter: true }); const pressed = at();
-  await wait(400); await page.screenshot({ path: `${out}/${name.replace(/[ ,]+/g, '-')}-${line.replace(' ', '-')}-${side}-pressed.png` });
-  let opened = null; for (let n = 0; n < 130 && !opened; n++) { if (await page.evaluate(came)) opened = at(); else await wait(200); }
-  // when the script is awake: a second press works
-  let awake = opened; if (!opened) awake = `none by ${at()}`;
-  console.log(`${line} | ${name} | ${side} | drawn ${drawn} s, pressed ${pressed} s, ${opened ? `opened ${opened} s` : 'NOTHING CAME OF IT'}`);
+  await wait(400); const atOnce = await page.evaluate(() => document.querySelector('#plans-says, #you-out-says')?.innerText.trim() ?? ''); await page.screenshot({ path: `${out}/${name.replace(/[ ,]+/g, '-')}-${line.replace(' ', '-')}-${side}-pressed.png` });
+  let opened = null, awake = null; for (let n = 0; n < 100 && !opened; n++) { awake ??= await page.evaluate(() => document.documentElement.dataset.ready) ? at() : null; if (await page.evaluate(came)) opened = at(); else await wait(200); }
+  const says = await page.evaluate(() => document.querySelector('#plans-says, #you-out-says')?.innerText.trim() ?? '');
+  let control = ''; if (!opened) { await page.locator(key).first().tap(); await wait(1500); control = await page.evaluate(came) ? ', a second press then opened it' : ', NOR OF A SECOND'; }
+  console.log(`${line} | ${name} | ${side} | drawn ${drawn} s, pressed ${pressed} s, ${opened ? `opened ${opened} s` : 'NOTHING CAME OF IT'}${control}, awake ${awake} s, said at once [${atOnce}], at the end [${says}]`);
   await page.screenshot({ path: `${out}/${name.replace(/[ ,]+/g, '-')}-${line.replace(' ', '-')}-${side}-end.png` });
   await context.close();
 };
