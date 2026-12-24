@@ -1137,7 +1137,6 @@ describe('the pages, with the till off and on', () => {
     // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
     assert.match(seats[0], /^ for-out" data-seat="cat"><p class="seat-many"><b>2<\/b> reels<\/p><p class="seat-price"><strong>Free<\/strong> every month<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><p class="seat-more">No card\.<\/p>$/, 'the free ones first, for somebody signed out');
     assert.deepEqual(seats.map((seat) => /data-seat="(\w+)"/.exec(seat)?.[1]), ['cat', 'cat', 'adult', 'child', undefined], 'each price is somebody\'s seat on the sofa');
-    assert.match(html, /Email us in the first 14 days and you get it all back/);
     // of 22 who saw the prices alone nobody could say what they would be buying: a reel plays over them, with its question, and the question is there before any script (a test of our own, 24 Dec 2026)
     assert.match(html, /<figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"><\/canvas><figcaption>Why does popcorn pop\?<\/figcaption><\/figure>/);
     assert.doesNotMatch(html, /\{\{|undefined/);

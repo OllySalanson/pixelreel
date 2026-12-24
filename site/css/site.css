@@ -2117,12 +2117,11 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-says { margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); overflow-wrap: anywhere; }   /* their address is in it: a long one held the panel wider than a small phone, with Close off the edge */
 .account-says:empty { display: none; }
 .account-top:not(.account-ticket) { display: contents; }
-/* what they are signing in to buy, carried with them from the plans page, its pictures too: in words alone they were not sure they had pressed the right key */
-.account-ticket { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+/* what they are signing in to buy, carried with them from the plans page */
+.account-ticket { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 .account-ticket > p { margin: 0; max-width: none; line-height: 1.35; color: inherit; }
 .account-ticket > p:first-child { font-weight: 800; font-size: 1.25rem; }
 .account-ticket > .account-says { font-weight: 400; font-size: 1.125rem; }
-.account-ticket > canvas { display: block; height: 6.5rem; width: auto; margin-bottom: -0.9rem; justify-self: end; grid-area: 1 / 2 / 3 / 3; align-self: end; image-rendering: pixelated; }
 .account:has(.account-ticket) .join-no-card { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
@@ -2217,27 +2216,30 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-more > p:empty { display: none; }
 /* The plans (/plans: plansHtml, service/member.mjs): a cat, somebody who cannot sleep and a four-year-old on one long sofa, and each seat is a price.
    Who they are, and all they ask, is drawn over the whole of it (site/js/sofa.js), a cell of it `--cell` wide; the words and keys on its seats are the
-   page's own, and stand on plain velvet where nothing is drawn. Top to bottom: the big words, what Reelie says, room for everybody (`--tall` cells), the seats */
+   page's own, and stand on plain velvet where nothing is drawn. Top to bottom: the big words, what it is that is sold, in
+   five words (with them, everybody a test of our own asked knew that they are the one who asks; without, 2 of 24), what Reelie says, room for everybody (`--tall` cells), the seats */
 .plans-page { --wall: #f7b79c; --wall-line: #f3a98b; --velvet: #24705c; --cream-on: #fffdf4; padding-block: 0 !important; overflow: clip; container: plans / inline-size; background: repeating-linear-gradient(90deg, var(--wall) 0 calc(var(--u) * 12), var(--wall-line) calc(var(--u) * 12) calc(var(--u) * 13)); }
 html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 .plans-page > .wrap:not(:has(> .till-pay:not([hidden]))) { display: none; }
 .plans-page > .wrap { padding-block: clamp(1.75rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
-.sofa { --cell: 2px; --film: 2px; --tall: 104; --ends: 1.1rem; --seats: 3; position: relative; display: grid; grid-template: auto auto minmax(calc(var(--cell) * var(--tall)), auto) auto / minmax(0, 1fr); padding: 0.75rem var(--ends) 3.25rem; }
+.sofa { --cell: 2px; --film: 2px; --tall: 104; --ends: 1.1rem; --seats: 3; position: relative; display: grid; grid-template: auto auto auto minmax(calc(var(--cell) * var(--tall)), auto) auto / minmax(0, 1fr); padding: 0.6rem var(--ends) 3.25rem; }
 .sofa[data-seats="2"] { --seats: 2; }
 .sofa[data-seats="4"] { --seats: 4; }
 .sofa > canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
-#plans-title { position: relative; z-index: 2; grid-row: 1; max-width: none; font-size: clamp(2.3rem, 12.2cqi, 3.4rem); line-height: 1; letter-spacing: -0.04em; }
+#plans-title { position: relative; z-index: 2; grid-row: 1; max-width: none; font-size: clamp(2.2rem, 11.4cqi, 3.4rem); line-height: 1; letter-spacing: -0.04em; }
 [data-late] #plans-title { font-size: clamp(2rem, 9.5cqi, 2.6rem); text-wrap: balance; }
-#plans-says { position: relative; z-index: 2; grid-row: 2; justify-self: start; margin: 0.9rem var(--u) 0; padding: 0.6rem 0.85rem 0.7rem; font-size: 1.0625rem; line-height: 1.35; color: #1a1a24; background: var(--cream-on); text-wrap: pretty;
+.sofa-lead { position: relative; z-index: 2; grid-row: 2; max-width: none; margin: 0.35rem 0 0; font-size: 1.1875rem; line-height: 1.25; font-weight: 700; }
+[data-late] .sofa-lead { display: none; }
+#plans-says { position: relative; z-index: 2; grid-row: 3; justify-self: start; margin: 0.9rem var(--u) 0; padding: 0.6rem 0.85rem 0.7rem; font-size: 1.0625rem; line-height: 1.35; color: #1a1a24; background: var(--cream-on); text-wrap: pretty;
   box-shadow: 0 calc(var(--u) * -1) 0 0 #1a1a24, 0 var(--u) 0 0 #1a1a24, calc(var(--u) * -1) 0 0 0 #1a1a24, var(--u) 0 0 0 #1a1a24, inset 0 -3px 0 0 #d9d3bd; }
 /* the screen on the wall over the cat: what somebody on the sofa asked, playing, with their question under it. In its place, whatever there is to say */
-.sofa-screen { grid-row: 3; z-index: 3; align-self: start; justify-self: start; width: calc(var(--film) * 107); margin: calc(0.6rem + var(--u)) var(--u) calc(var(--cell) * 80); color: #1a1a24; background: var(--cream-on); box-shadow: 0 0 0 var(--u) #1a1a24; transform-origin: 0 0; }
+.sofa-screen { grid-row: 4; z-index: 3; align-self: start; justify-self: start; width: calc(var(--film) * 107); margin: calc(0.45rem + var(--u)) var(--u) calc(var(--cell) * 75); color: #1a1a24; background: var(--cream-on); box-shadow: 0 0 0 var(--u) #1a1a24; transform-origin: 0 0; }
 .sofa-screen > canvas { display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; background: var(--velvet); image-rendering: pixelated; }
 .sofa-screen > figcaption { display: grid; place-items: center; box-sizing: border-box; min-height: 2.85rem; padding: 0.2rem 0.4rem 0.3rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
 .sofa:has(> #plans-says:not(:empty)) > .sofa-screen { display: none; }
-.seats { position: relative; z-index: 1; grid-row: 4; display: grid; grid-template: auto auto auto 1fr / repeat(var(--seats), minmax(0, 1fr)); min-height: 13.25rem; margin: 0; padding: 0; list-style: none; }
+.seats { position: relative; z-index: 1; grid-row: 5; display: grid; grid-template: auto auto auto 1fr / repeat(var(--seats), minmax(0, 1fr)); min-height: 13.25rem; margin: 0; padding: 0; list-style: none; }
 .sofa:not([data-drawn]) > .seats { background: var(--velvet); }
-.seat { grid-row: 1 / -1; display: grid; grid-template-rows: auto auto auto 1fr; grid-template-rows: subgrid; justify-items: center; align-content: start; min-width: 0; padding: 1.15rem 0.3rem 0.75rem; text-align: center; color: var(--cream-on); --focus: var(--cream-on); }
+.seat { grid-row: 1 / -1; display: grid; grid-template-rows: auto auto auto 1fr; grid-template-rows: subgrid; justify-items: center; align-content: start; min-width: 0; padding: 0.95rem 0.3rem 0.75rem; text-align: center; color: var(--cream-on); --focus: var(--cream-on); }
 .seat > * { max-width: none; margin: 0; }
 .seat[data-seat="adult"] { grid-column: 2; }
 .seat[data-seat="child"] { grid-column: 3; }
@@ -2246,7 +2248,7 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 .seat[hidden], .seat > [hidden] { display: none; }
 .seat-many { font-size: 1rem; line-height: 1.2; font-weight: 700; }
 .seat-many b { font-size: 1.6em; font-weight: 800; letter-spacing: -0.02em; }
-.seat-price { margin-top: 0.85rem; font-size: 1rem; line-height: 1.2; }
+.seat-price { margin-top: 0.65rem; font-size: 1rem; line-height: 1.2; }
 .seat-price strong { display: block; font-size: min(2.6rem, 10.6cqi); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
 html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
 .seat > :is(.btn, .seat-have) { grid-row: 3; margin-top: 0.75rem; min-width: 0; width: calc(100% - 0.4rem); max-width: 13rem; padding-inline: 0.25rem; justify-content: center; text-align: center; }
@@ -2271,13 +2273,14 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
 }
 /* a laptop: the big words stand beside the screen, over the one who cannot sleep */
 @container plans (width >= 1000px) {
-  .sofa { --cell: 4px; --film: 3px; --tall: 79; --ends: 4.75rem; grid-template-columns: auto minmax(0, 1fr); }
+  .sofa { --cell: 4px; --film: 3px; --tall: 74; --ends: 4.75rem; grid-template-columns: auto minmax(0, 1fr); }
   #plans-title { grid-column: 2; justify-self: start; margin-left: 2.1rem; font-size: 4.9cqi; }
-  .sofa-screen { grid-area: 1 / 1 / 4 / 2; margin-top: 0; margin-bottom: calc(var(--cell) * 49); }
+  .sofa-lead { grid-column: 2; margin-left: 2.25rem; font-size: 1.5rem; }
+  .sofa-screen { grid-area: 1 / 1 / 5 / 2; margin-top: 0; margin-bottom: calc(var(--cell) * 49); }
   .sofa-screen > figcaption { min-height: 2.15rem; padding-inline: 0; font-size: 1.1875rem; white-space: nowrap; }
   #plans-says { max-width: 34rem; }
-  .sofa:has(> #plans-says:not(:empty)) > #plans-title { margin-left: 0; font-size: 6.4cqi; }
-  .sofa:has(> #plans-says:not(:empty)) > :is(#plans-title, #plans-says), .seats { grid-column: 1 / -1; }
+  .sofa:has(> #plans-says:not(:empty)) > :is(#plans-title, .sofa-lead) { margin-left: 0; }
+  .sofa:has(> #plans-says:not(:empty)) > :is(#plans-title, .sofa-lead, #plans-says), .seats { grid-column: 1 / -1; }
   [data-late] .sofa > #plans-title#plans-title { font-size: 4.6cqi; }
 }
 @media (max-height: 47rem) { @container plans (width >= 1000px) { .sofa { --cell: 3px; --tall: 80; padding-top: 1rem; } .seat { padding-top: 1.75rem; } } }
