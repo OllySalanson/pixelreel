@@ -619,7 +619,8 @@ export function startWatching() {
     const end = endOf(play, maker), cast = castOf(play.reel), kind = localStorage.getItem('bow') ?? 'answer';   // TRIAL
     root.dataset.bow = kind;
     // and in the picture, what it taught again, large, and everybody who was in it back on for a bow (bow.js)
-    const after = kind === 'none' ? null : { lasts: BOW_LASTS, draw: (t, px, still) => paintBow(px, { t, cast, words: kind === 'answer' ? end?.taught : '', still }) };
+    const after = kind === 'none' ? null : { lasts: BOW_LASTS, draw: (t, px, still) => paintBow(px, { t, cast, words: kind === 'answer' ? end?.taught : '', still, stage: kind === 'answer' ? undefined : 166 }) };
+    if (end?.taught && kind === 'answer') end.over = maker ? 'That is your reel.' : 'The end.';
     player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };

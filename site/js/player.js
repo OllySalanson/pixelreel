@@ -153,6 +153,8 @@ export function fitEnd(line, words, end, lang = null) {
       if (parts.length) parts.push(' ');
       parts.push(Object.assign(document.createElement('span'), { className, textContent: text }, className === 'end-taught' && lang ? { lang } : {}));
     }
+    // what it taught is in the picture too, large (show.after): under it, where that shows, this stands in its place (site.css)
+    if (end.over) parts.push(Object.assign(document.createElement('span'), { className: 'end-over-says', textContent: end.over }));
     line.replaceChildren(...parts);
   };
   if (!words.offsetWidth) { write(ways[0]); return; }   // not to be seen (a full screen has no words under its picture): fitted when it is
@@ -1091,6 +1093,8 @@ export class ReelPlayer {
     };
     this.root.classList.toggle('keys-under', false);
     let reach = measure();
+    // buttons too tall for the room under everybody's feet (bow.js), as with the biggest letters: a plain card, as with none
+    this.root.classList.toggle('end-plain', (end.querySelector('.reel-end-do')?.offsetHeight ?? 0) > screen.offsetHeight * 0.34);
     // only what is under the picture: on a short screen the words and the buttons are beside it (site.css, data-short)
     const right = screen.getBoundingClientRect().right;
     const under = (part) => { const box = part.getBoundingClientRect(); return box.top < reach && box.left < right - 1; };

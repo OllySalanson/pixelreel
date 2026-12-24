@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeContext } from './fake-canvas.js';
-import { BOW_LASTS, castOf, paintBow } from '../site/js/bow.js';
-import { rowOf, STRIP } from '../site/js/making.js';
+import { BOW_LASTS, castOf, paintBow, STAGE } from '../site/js/bow.js';
+import { rowOf } from '../site/js/making.js';
 import { createKit } from '../src/kit.js';
 
 const scene = (things, say = 'Here it is.') => ({ title: 'One', caption: say, say, picture: { type: 'stage', place: 'outside', things } });
@@ -43,7 +43,7 @@ describe('the end of a reel', () => {
     assert.ok(drawn(0).texts.some(({ str }) => str === 'Heat rises.'), 'from the first: nobody waits to read it');
     assert.ok(!drawn(0, { words: '' }).texts.length);
     // what stands on the stage: pictures are drawn two picture pixels to one, and stars are not
-    const on = (g) => g.rects.filter((r) => r.x >= 0 && r.x < 320 && r.w === 2 && r.h === 2 && r.y > 76 && r.y < STRIP.y).map(({ x, y, w, h }) => [x, y, w, h].join());
+    const on = (g) => g.rects.filter((r) => r.x >= 0 && r.x < 320 && r.w === 2 && r.h === 2 && r.y > 76 && r.y < STAGE).map(({ x, y, w, h }) => [x, y, w, h].join());
     assert.ok(on(drawn(BOW_LASTS)).length > 20);
     assert.deepEqual(on(drawn(BOW_LASTS)), on(drawn(0, { still: true })), 'the same picture');
     assert.ok(on(drawn(0.5)).length < on(drawn(BOW_LASTS)).length, 'they walk on');

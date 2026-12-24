@@ -528,11 +528,15 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
    own words need with large letters. */
 .reel-end { position: absolute; inset: 0 0 auto; z-index: 2; min-height: 100%; display: grid; align-content: center; justify-items: center; gap: 0.25rem; padding: 0.75rem 1rem; text-align: center; background: rgb(11, 18, 32); }
 /* over a picture of its own (show.after: bow.js), which shows through it: the words over the sky and the buttons over the dark
-   stage under everybody's feet, 44 of the picture's 180 lines. Taller than the picture, or with more to offer, it is plain again */
-.reel.has-after:not(.end-over) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { background: none; align-content: start; }
-.reel.has-after[data-bow="answer"]:not(.end-over) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { align-content: end; padding: 0; }
-.reel.has-after[data-bow="answer"]:not(.end-over) .reel-end:not(:has(> .reel-end-next:not([hidden]))) > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.reel.has-after[data-bow="answer"]:not(.end-over) .reel-end-do { align-items: center; min-height: 24.4cqw; }
+   stage under everybody's feet, 52 of the picture's 180 lines. Taller than the picture, or with more to offer, it is plain again */
+.reel.has-after:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { background: none; align-content: start; }
+.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) { align-content: end; padding: 0; }
+.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end:not(:has(> .reel-end-next:not([hidden]))) > p:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end-do { align-items: center; min-height: 16.25cqw; padding-bottom: 2px; }
+.reel.has-after[data-bow="answer"]:not(.end-over, .end-plain) .reel-end-do .btn { margin-block: 0; min-height: 2.75rem; padding-block: 0.3rem; }
+.end-over-says { display: none; }
+.reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :not(.end-over-says) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
 /* taller than the picture, it lies over the words and the buttons under it: those go, rather
    than be cut through by its edge, and it stands over the button that fills the screen, except
    on a full screen, where that button is the way back */
