@@ -96,9 +96,9 @@ export function turnedAt(along, since) {
 /**
  * Paints the wall on `g`, a canvas `w` by `h` in the page's pixels, `sharp` of the screen's to each: `films` ([{ strip, frames, words }], a strip
  * its moments one under another, null until it is here), `places` (placesAt), at `now` ms. `name` is a picture as big as the wall, and `turned(along)`
- * how far each place has turned to it. `said` is how far up their questions are, and `only(i)` which films are to be painted again, where not all of them.
+ * how far each place has turned to it. `quick` paints them roughly, as they fly past, `said` is how far up their questions are, and `only(i)` which films are to be painted again, where not all of them.
  */
-export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = false, name = null, turned = () => 0, scratch, said = 0, only = null, dark = '#0b1322' }) {
+export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = false, name = null, turned = () => 0, scratch, quick = false, said = 0, only = null, dark = '#0b1322' }) {
   g.setTransform(sharp, 0, 0, sharp, 0, 0);
   if (!only) { g.fillStyle = dark; g.fillRect(0, 0, w, h); }
   for (const i of places.keys()) {
@@ -125,7 +125,7 @@ export function paintWall(g, { w, h, sharp = 1, films, places, now = 0, still = 
     if (caption) high = on(high - caption.high * said);
     const shape = wide / high, sw = shape > SHAPE ? FILM.wide : FILM.high * shape, sh = shape > SHAPE ? FILM.wide / shape : FILM.high;
     const moment = still ? film.frames - 1 : momentOf(i, now, film.frames), sx = (FILM.wide - sw) / 2, sy = moment * FILM.high + (FILM.high - sh) / 2, scale = (wide * sharp) / sw;
-    if (scale >= 3 || !scratch) { g.imageSmoothingEnabled = scale < 1 ? true : false; g.imageSmoothingQuality = 'high'; g.drawImage(film.strip, sx, sy, sw, sh, left, y, across, high); }
+    if (quick || scale >= 3 || !scratch) { g.imageSmoothingEnabled = scale < 1; g.imageSmoothingQuality = quick ? 'low' : 'high'; g.drawImage(film.strip, sx, sy, sw, sh, left, y, across, high); }
     else {
       // small, a cell is a pixel and a bit: drawn bigger first and then down, so that no cell is wider than the next
       const big = Math.ceil(scale) + 1, s = scratch.getContext('2d');
@@ -220,7 +220,7 @@ export function startWall(wall, list) {
       const said = still ? 1 : moving ? 0 : eased((now - stood) / SAYS_MS), places = moving ? placesAt(from, to, t) : to, turned = own() && !moving && !still && named.width ? (along) => turnedAt(along, now - stood) : () => 0;
       const stateOf = (i) => { const p = places[i], along = ((p.x + p.w / 2) / w + (p.y + p.h / 2) / h) / 2; return `${still ? 'end' : momentOf(i, now, films[i].frames)} ${turned(along)} ${Boolean(films[i].strip)}`; };
       const next = moving ? [] : to.map((_, i) => stateOf(i));
-      paintWall(g, { w, h, sharp, films, places, now, still, scratch, name: named.width ? named : null, turned, said, only: moving || !seen.length ? null : (i) => next[i] !== seen[i] });
+      paintWall(g, { w, h, sharp, films, places, now, still, scratch, quick: moving, name: named.width ? named : null, turned, said, only: moving || !seen.length ? null : (i) => next[i] !== seen[i] });
       seen = said < 1 ? [] : next;
     }
     if (shown && !document.hidden && (moving || !still)) wake();
