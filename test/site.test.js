@@ -3438,7 +3438,7 @@ describe('before the page is drawn', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n {2}--font: 'Lexend', 'Lexend by Verdana', 'Lexend by Roboto', Verdana, Tahoma, sans-serif;\n/);
     const faces = [...css.matchAll(/@font-face \{ font-family: 'Lexend by (\w+)'; src: ([^;]+); font-weight: ([\d ]+); size-adjust: ([\d.]+)%; ascent-override: ([\d.]+)%; descent-override: ([\d.]+)%; line-gap-override: 0%; \}/g)].map((face) => face.slice(1));
-    for (const name of ['Verdana', 'Roboto']) assert.deepEqual(faces.filter((face) => face[0] === name).map(([, , weight]) => weight), ['100 400', '500', '600 700', '800 900'], 'each weight we use, as Lexend grows wider as it grows heavier');
+    for (const name of ['Verdana', 'Roboto']) assert.deepEqual(faces.filter((face) => face[0] === name).map(([, , weight]) => weight), ['100 400', '500', '600', '700', '800 900'], 'each weight we use, as Lexend grows wider as it grows heavier');
     for (const [name, src, , size, up, down] of faces) {
       assert.match(src, new RegExp(`^local\\('${name}`), 'the device\'s own');
       assert.doesNotMatch(src, /url\(/, 'and nothing is fetched for a second of it');
