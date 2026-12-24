@@ -11,9 +11,12 @@ export function moneySays(pence) {
 const manySays = (n) => n.toLocaleString('en-GB');
 const daySays = (day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.parse(day));
 
-/** How many of those before got this far, in words: "1 in 3", "all of them", "9 in 10". */
+/** How many people there must be before a share of them says anything: of fewer, only how many is said. */
+const ENOUGH = 30;
+
+/** How many of those before got this far, in words: "1 in 3", "all of them", "9 in 10". Nothing of fewer than ENOUGH. */
 export function shareSays(n, of) {
-  if (!of || n > of) return '';
+  if (of < ENOUGH || n > of) return '';
   if (n === of) return 'all of them';
   if (!n) return 'none of them';
   const share = n / of;
@@ -28,6 +31,18 @@ export function wayOf(range) {
   const least = steps.reduce((worst, step) => (step.kept < worst.kept ? step : worst));
   return steps.map(({ kept, ...step }) => ({ ...step, stop: kept < 1 && step.name === least.name }));
 }
+
+/** What became of the reels sent, in a line: "10 reels sent bring 3 new people.", or how many of each where too few have gone to say. `range` is Numbers.show's `sent`. */
+export function sentSays({ sent, fresh }) {
+  const people = (n) => `${manySays(n)} new ${n === 1 ? 'person' : 'people'}`;
+  if (!sent && !fresh) return 'Nobody has sent a reel yet.';
+  const by = [10, 100].find((many) => Math.round(fresh / sent * many) >= 1);
+  return sent < ENOUGH || !by ? `${manySays(sent)} ${sent === 1 ? 'reel' : 'reels'} sent, ${people(fresh)}.` : `${by} reels sent bring ${people(Math.round(fresh / sent * by))}.`;
+}
+
+/** The way from a reel sent to somebody paying: { name, many, share } each. The second is people, so no share of the first, which is reels. */
+export const sentWay = ({ sent, opened, fresh, made, joined, paid }) => [['Reels sent', sent], ['People who opened one', opened], ['New to Pixel Reel', fresh], ['Made their own', made], ['Made an account', joined], ['Paid', paid]]
+  .map(([name, many], i, all) => ({ name, many, share: i > 1 ? shareSays(many, all[i - 1][1]) : '' }));
 
 export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }) } = {}) {
   const $ = (id) => document.getElementById(id), all = $('numbers'), lost = $('numbers-lost');
@@ -45,6 +60,17 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
   };
   const most = (id, list, none) => $(`most-${id}`).replaceChildren(...(list.length ? list.map(({ name, many }) => make('li', {}, make('span', { textContent: name[0].toUpperCase() + name.slice(1) }), make('b', { textContent: manySays(many) }))) : [make('li', { className: 'owner-none', textContent: none })]));
 
+  /** Steps one under another, each with a bar as wide as it is many: { name, many, share, stop }. */
+  const way = (id, steps) => {
+    const widest = Math.max(1, ...steps.map(({ many }) => many));
+    $(id).replaceChildren(...steps.map((step) => {
+      const bar = make('i', { ariaHidden: 'true' }), row = make('li', {}, make('span', { textContent: step.name }), bar, make('b', { textContent: manySays(step.many) }), make('small', { textContent: step.stop ? [step.share, 'most stop here'].filter(Boolean).join(': ').replace(/^m/, 'M') : step.share }));
+      bar.style.setProperty('--wide', String(step.many ? Math.max(0.005, step.many / widest) : 0));
+      row.toggleAttribute('data-stop', Boolean(step.stop));
+      return row;
+    }));
+  };
+
   const paint = () => {
     const many = Number([...document.querySelectorAll('input[name="range"]')].find((one) => one.checked).value), range = got.ranges[many], { lines } = got;
     const put = (id, words, small = '') => { $(`n-${id}`).textContent = words; $(`small-${id}`).textContent = small; };
@@ -57,13 +83,9 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     put('left', moneySays(range.left), 'before the server and Stripe\'s fees');
     $('n-left').toggleAttribute('data-short', range.left < 0);
     for (const [id, says] of [['came'], ['reels'], ['joined'], ['taken', moneySays], ['spent', moneySays]]) line(id, lines[id], many, says);
-    const way = wayOf(range), widest = Math.max(1, ...way.map((step) => step.many));
-    $('owner-way').replaceChildren(...way.map((step) => {
-      const bar = make('i', { ariaHidden: 'true' }), row = make('li', {}, make('span', { textContent: step.name }), bar, make('b', { textContent: manySays(step.many) }), make('small', { textContent: step.stop ? `${step.share}: most stop here` : step.share }));
-      bar.style.setProperty('--wide', String(step.many ? Math.max(0.005, step.many / widest) : 0));
-      row.toggleAttribute('data-stop', step.stop);
-      return row;
-    }));
+    way('owner-way', wayOf(range));
+    $('sent-says').textContent = sentSays(range.sent);
+    way('owner-sent', sentWay(range.sent));
     most('from', range.from, 'Nobody new yet.');
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');

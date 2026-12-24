@@ -193,7 +193,7 @@ export class Owner {
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
   paid(account, which, given) {
     if (this.is(account)) return Promise.resolve();
-    if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first);
+    if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first, account.sent === true);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
       const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
       const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
@@ -371,7 +371,10 @@ export class Owner {
   async handle(req, res, path, { door, page, json, caller = 'nobody' }) {
     if (path === CAME_PATH && req.method === 'POST') {
       if (!door.own(req)) { req.resume(); json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }
-      this.numbers.came(await door.body(req, 256), { caller, agent: String(req.headers['user-agent'] ?? ''), limit: this.telling });
+      const given = await door.body(req, 256), told = this.numbers.came(given, { caller, agent: String(req.headers['user-agent'] ?? ''), limit: this.telling });
+      // where whoever has just made an account first came from, for it to keep
+      const id = told && given.step === 'joined' ? door.sessions.of(req)?.id : null;
+      if (id) await door.accounts.cameBy(id, given);
       res.writeHead(204, { 'cache-control': 'no-store' }).end();
       return true;
     }
