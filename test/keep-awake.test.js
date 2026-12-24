@@ -546,6 +546,9 @@ describe('what the service does once it has answered, with sign-in and payments 
     await stripe.tell('customer.subscription.created', stray);
     assert.ok(await owner(/may want its money back/), copy.said.join(''));
     assert.ok(await asleep());
+    // whoever answers one of them is heard: each says a reply goes to the address it gives for questions, and not to the one it is from
+    const theirs = mails.filter((mail) => mail.to[0] === 'jo@example.org');
+    assert.ok(theirs.length >= 4 && theirs.every(({ reply_to: reply }) => String(reply) === 'seller@example.org'), JSON.stringify(theirs.map(({ subject, from, reply_to: reply }) => [subject, from, reply])));
     assert.equal((await (await ask('/account')).json()).signedIn, true);
   });
 
