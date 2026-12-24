@@ -2879,7 +2879,8 @@ describe('a new reel through the front door', () => {
     const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
     const list = async () => (await fetch(`${local}/account/reels`, { headers: { cookie } })).json(), has = async () => (await list()).reels.map(({ id }) => id);
     const hears = {}, hear = (kind) => { reels.momentOf = async (words, { made = false } = {}) => { if (made) await hears.until; return made ? kind : 'ordinary'; }; };
-    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 20); }); };
+    // a reel whose scenes are being saved as Claude answers is looked at again 50 ms on (tellMoment in reels.mjs), so longer than that
+    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 150); }); };
     try {
       // "what does this mean", beside a photo of a page of a diary: it is on the list as it is written, named by nobody, and off it once it has been read
       let known;
