@@ -333,7 +333,6 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where it
    pushed the box and Make it under the first screen */
 @container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
-@container hero not (min-width: 19.5rem) { .mynotes-get > mark { white-space: normal; } }   /* the biggest letters on a phone: wider than the page in one piece */
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
@@ -352,6 +351,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 :is(.hero-lead, .mynotes-get) > mark { padding: 0 0.2em; font-weight: 800; color: #141b2d; white-space: nowrap;
   background: linear-gradient(var(--gold) calc(100% - var(--u)), var(--gold-lip) 0) 50% calc(50% + var(--u) / 2) / 100% calc(1.25em + var(--u)) no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* as tall as its words, not as its letters' box: OpenDyslexic's is so tall that it cut the lines over and under it */
 html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; color: var(--gold); background: none; }
+@container hero not (min-width: 19.5rem) { .mynotes-get > mark { white-space: normal; } }   /* the biggest letters on a phone: wider than the page in one piece. After the rule over it, or that one wins */
 :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] {
   --say: clamp(2.6rem, 3.6vw + 1rem, 4.4rem); row-gap: 1.125rem;
   & #hero-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
