@@ -203,7 +203,7 @@ describe('the box', () => {
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /asked = JSON\.stringify\(\{ notes: \[question\] \}\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
+    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);

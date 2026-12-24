@@ -660,9 +660,12 @@ export class Reels {
    * problems or is past the service's limits, or a BusyError if too many jobs are waiting.
    * `improves` is the id of an earlier reel this one is a change to: the lines the two share
    * keep their recordings, so only what changed is recorded (`kept` in its status says how
-   * many). The earlier reel need not be recorded yet: it will be by the time this one's turn comes.
+   * many). The earlier reel need not be recorded yet: it will be by the time this one's turn comes. It is read by whoever
+   * read that one, or was asked to, unless another is asked for or it is in another language: made clearer, a reel Hugh had
+   * been asked to read came back in Imogen's voice, and none of its lines kept their recordings (24 Dec 2026).
    * `language` is the language its words are in, for the narrator to read it in: one of `languages`, or English.
    * `narrator` is who reads it, by first name: one of `narrators`, or Peter.
+   * What comes back says too, as `lacks`, what the bank had no picture of, where nothing is drawn for it: { cards, standIns, places }.
    * `wishes` are the things it wished the library had, and `topic` what it is about (one of
    * TOPICS in daybook.mjs): both are kept in the day book, and in its status for counting.
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
@@ -675,7 +678,9 @@ export class Reels {
       throw new ReelError([`narrator: the narrators here are ${[...new Set([this.usual, 'peter', ...this.narrators])].map(languageName).join(', ')}, not ${JSON.stringify(narrator)}. Leave it out for ${languageName(this.usual)}.`]);
     }
     const spoken = language && language !== 'english' ? language : null;
-    const reader = this.reader(narrator || null, spoken), who = reader === 'peter' ? null : reader;
+    const before = improves ? await this.status(improves) : null;
+    const readBefore = before && (before.language ?? null) === spoken ? before.stoodFor ?? before.narrator ?? 'peter' : null;
+    const reader = this.reader(narrator || readBefore, spoken), who = reader === 'peter' ? null : reader;
     if (spoken && !this.languages.includes(spoken)) {
       throw new ReelError([`language: Peter reads ${['English', ...this.languages.map(languageName)].join(', ')} here, not ${JSON.stringify(language)}. Write the reel in English, and tell the person so.`]);
     }
@@ -686,7 +691,7 @@ export class Reels {
     if (kept) Object.assign(status, { improves, kept });   // its recordings are fetched when this one's turn comes (run)
     // the reel it is a change to, whatever it kept of it, for whoever deletes it to hear that one is still up (delete_reel): the one they named, never what
     // that one was made from, which may be somebody else's. Only the holder of its key is told
-    if (improves && await this.status(improves)) status.earlier = improves;
+    if (before) status.earlier = improves;
     if (spoken) status.language = spoken;
     if (who) status.narrator = who;
     if (drawing) status.drawing = drawing;
@@ -704,7 +709,8 @@ export class Reels {
     this.enqueue(this.voiceJob(status));
     // with nothing before it its recording has begun already, and whoever asked is told so
     const made = this.hand(status.id) ? { ...status, state: 'recording' } : status;
-    return key ? { ...made, key } : made;
+    const lacks = !this.drawer && (missing.length || unplaced.length || Object.keys(stoodIn).length) ? { cards: missing, standIns: stoodIn, places: unplaced } : null;
+    return { ...made, ...(lacks ? { lacks } : {}), ...(key ? { key } : {}) };
   }
 
   /**
@@ -2458,7 +2464,7 @@ export class Reels {
             if (recorded?.peter) {   // Speechify could not read it: Peter did, and will the next until it can
               stoodIn = true;
               this.cannotAway();
-              await this.update(id, { narrator: undefined });
+              await this.update(id, { narrator: undefined, stoodFor: reader });   // whoever asked for them is told, and they are asked again if it is changed
             } else if (NARRATORS[reader]?.engine === 'speechify') this.noAway = 0;
           } finally {
             if (letters > 0) this.spend(letters * SPEECHIFY_CENTS, { reel: id });
