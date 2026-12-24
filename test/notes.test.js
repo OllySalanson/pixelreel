@@ -783,7 +783,7 @@ describe('the big words, which are the line itself', () => {
 
   it('are what the line is called, for a screen reader and for somebody who says what to press, with what may go in it', () => {
     const home = sitePage('home', 'https://reels.example');
-    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or add a photo of a letter \(never kept\)\.<\/span><\/p>/);
+    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or attach a photo or file\.<\/span><\/p>/);
   });
 
   it('has what it costs straight under the box, before the things to try, where the wary look for it', () => {
