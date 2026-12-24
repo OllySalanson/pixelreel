@@ -402,13 +402,15 @@ export function startPlans(door) {
     choose(plan);
   };
   const load = () => { const turn = ++asked; return tillNow().then((now) => { if (now && turn === asked) paint(now); return now; }); };   // two asked for at once: the last is what is shown
-  const loaded = load().then((now) => { if (now) on(); });
+  let asking = true;
+  const loaded = load().then((now) => { asking = false; if (now) on(); });
 
   for (const one of cards) one.querySelector('[data-choose]').addEventListener('click', async (e) => {
     from = e.currentTarget;
     if (shown) says.textContent = ''; else sayIn(says, 'One moment.');   // on a slow line what they cost is not here yet, and the press said nothing. Gone as it comes (paint)
+    const first = asking;   // asked for as the page opened, and waited for with this press: with no answer it is said, and not asked for all over again
     await loaded;
-    const plan = (shown ?? await load())?.plans.find(({ id }) => id === one.dataset.plan);
+    const plan = (shown ?? (first ? null : await load()))?.plans.find(({ id }) => id === one.dataset.plan);
     if (!plan) { says.textContent = shown ? TILL_SAYS.lost : unreached(navigator.onLine); return; }
     mention('shop', { step: 'plan' });
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }

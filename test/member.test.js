@@ -513,7 +513,7 @@ describe('the page of plans', () => {
           assert.equal($('plans-says').textContent, 'One moment.');
           if (comes) give(Response.json({ signedIn: true, plans: [small, big], seller: SELLER }));
           await pressed;
-          if (!comes) await new Promise((done) => { setTimeout(done, 120); });
+          if (!comes) await new Promise((done) => { setTimeout(done, 60); });
           assert.deepEqual([$('plans-says').textContent, $('till-pay').hidden], comes ? ['', false] : ['Pixel Reel could not be reached. Check your internet, then try again.', true]);
         });
       } finally { Object.assign(ANSWER_MS, was); }
