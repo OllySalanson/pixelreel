@@ -14,6 +14,8 @@ const FRAME_MS = 125;   // 8 frames a second: slow, calm movement
 const KEEN_MS = 40;     // and while a scene has something to hurry for
 const FOOT = 96;        // how much of a scene's foot must show before it counts as seen, in page pixels
 const WATCH_MS = 6000;  // how long Reelie goes on looking at a pointer that has stopped moving
+const CORNER_KEY = 72;  // how far over the window's foot Reelie's own must be before it comes up from behind the film: clear of the key in the window's corner
+const HOLE = 40, HOLES = 9;   // how far apart the film's holes are, in page pixels, and how many go by as Reelie turns once
 const HOP_MS = 600;     // how long to draw every frame after Reelie is pressed
 
 export function startScenes() {
@@ -26,7 +28,7 @@ export function startScenes() {
   const day = () => document.documentElement.dataset.paper !== 'night';
   const scenes = [...document.querySelectorAll('canvas.scene[data-scene]')].map((canvas) => ({
     canvas, g: canvas.getContext('2d'), draw: SCENES[canvas.dataset.scene], visible: false, w: 0, h: 0, quiet: [], words: [], met: null,
-    spot: null, poked: null, pokes: 0,   // where Reelie stands in it, if it does, and when it was last pressed
+    film: canvas.dataset.scene === 'first', busy: false, spot: null, poked: null, pokes: 0,   // where Reelie stands in it, if it does, and when it was last pressed
     key: canvas.dataset.pictures ? canvas.parentElement.querySelector('.mine-none .btn-gold') : null, keen: false, called: null, pictures: null, asked: false   // Your reels, with none (seats.js)
   })).filter((scene) => scene.draw);
   for (const scene of scenes) scene.px = createKit(scene.g);
@@ -64,7 +66,7 @@ export function startScenes() {
     scene.g.imageSmoothingEnabled = false;
     const still = calm();
     // a scene's foot, where anyone in it stands, can be a long scroll below its top
-    if (scene.met === null && scene.visible && scene.canvas.getBoundingClientRect().bottom - FOOT <= innerHeight) scene.met = now;
+    if (scene.met === null && scene.visible && box.bottom - (scene.film ? -CORNER_KEY : FOOT) <= innerHeight) scene.met = now;
     const met = scene.met === null ? null : (now - scene.met) / 1000;
     const pointer = pointerAt && now - pointerAt.when < WATCH_MS ? inScene(scene, pointerAt.x, pointerAt.y) : null;
     const poked = scene.poked === null ? null : (now - scene.poked) / 1000;
@@ -72,8 +74,28 @@ export function startScenes() {
     const keen = Boolean(scene.key?.matches(':hover, :focus-visible'));
     if (keen && met !== null) scene.called ??= met;
     scene.keen = keen;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, met, pointer, poked, pokes: scene.pokes, away: atTheLetter(), nobody: rings() })?.reelie ?? null;
+    const gives = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { g: scene.g, rolled: film / HOLE / HOLES, quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, met, pointer, poked, pokes: scene.pokes, away: atTheLetter(), nobody: rings() });
+    scene.spot = gives?.reelie ?? null;
+    scene.busy = Boolean(gives?.busy);
   };
+  // the film under Reelie runs as the page is moved, nine holes to a turn of its reel, and once right round when it is pressed. At rest it always shows whole holes
+  const strip = scenes.find((scene) => scene.film), cinema = document.getElementById('examples');
+  let film = 0, wants = 0, was = scrollY, moved = 0, running = false;
+  const run = () => {
+    if (running || !strip?.spot || !strip.visible || calm()) return;
+    running = true;
+    const turn = (now) => {
+      if (now - moved > 160) wants = Math.round(wants / HOLE) * HOLE;
+      film += (wants - film) * 0.16;
+      if (Math.abs(wants - film) < 0.4) film = wants;
+      cinema?.style.setProperty('--film', `${-film}px`);
+      paint(strip, now);
+      if (film === wants && now - moved > 160) { running = false; return; }
+      requestAnimationFrame(turn);
+    };
+    requestAnimationFrame(turn);
+  };
+  if (strip) addEventListener('scroll', () => { wants += (scrollY - was) * 0.6; was = scrollY; moved = performance.now(); run(); }, { passive: true });
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();
     const width = Math.round(box.width), height = Math.round(box.height);
@@ -94,7 +116,7 @@ export function startScenes() {
       const live = scenes.filter((s) => s.visible);
       if (!live.length || calm() || document.hidden) { ticking = false; return; }
       requestAnimationFrame(frame);
-      if (now - last < (live.some((s) => s.keen) ? KEEN_MS : FRAME_MS)) return;
+      if (now - last < (live.some((s) => s.keen || s.busy) ? KEEN_MS : FRAME_MS)) return;
       last = now;
       for (const scene of live) paint(scene, now);
     };
@@ -131,6 +153,7 @@ export function startScenes() {
     if (!scene) return;
     scene.poked = performance.now();
     scene.pokes++;
+    if (scene.film) { wants += HOLE * HOLES; run(); }
     // the hop is over in half a second: draw every frame of it, not the scenery's usual few a second
     const hop = (now) => { paint(scene, now); if (now - scene.poked < HOP_MS) requestAnimationFrame(hop); };
     requestAnimationFrame(hop);

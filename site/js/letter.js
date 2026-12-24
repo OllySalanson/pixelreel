@@ -14,7 +14,7 @@ const CREAM = '#fffdf2', smooth = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) 
 const R = 14, MID = 15, FRAMES = 16;
 
 /** Reelie on a small canvas of his own, a pixel of it to one of his: `turn` turns his reel, `open` opens his mouth (0 to 1), `shut` shuts his eyes, `full` fills his cheeks. */
-export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false }) {
+export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false, look = null }) {
   g.clearRect(0, 0, SIZE, SIZE + 2);
   const dot = (colour, x, y, w = 1, h = 1) => { g.fillStyle = colour; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const disc = (colour, cx, cy, r) => { for (let y = -r; y <= r; y++) { const half = Math.floor(Math.sqrt((r + 0.4) ** 2 - y * y)); dot(colour, cx - half, cy + y, half * 2 + 1); } };
@@ -22,7 +22,8 @@ export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false 
   disc(INK, MID, MID, R); disc('#8094ab', MID, MID, R - 1); disc('#cfdbe7', MID - 1, MID - 1, R - 2); disc('#aebfd1', MID, MID, R - 3);
   for (let k = 0; k < 5; k++) { const a = turn + (k * 2 * Math.PI) / 5 - Math.PI / 2; disc('#2b3a52', Math.round(MID + Math.cos(a) * R * 0.7), Math.round(MID + Math.sin(a) * R * 0.7), 2); }
   const hub = full ? 8 : 7; disc(INK, MID, MID, hub + 1); disc('#ffcc4d', MID, MID, hub); dot('#ffe08a', MID - 3, MID - hub + 1, 4);
-  for (const x of [MID - 3, MID + 3]) dot(INK, x, shut ? MID - 2 : MID - 3, 1, shut ? 1 : 2);
+  const [across, down] = (!shut && look) || [0, 0];
+  for (const x of [MID - 3, MID + 3]) dot(INK, x + across, (shut ? MID - 2 : MID - 3) + down, 1, shut ? 1 : 2);
   const tall = Math.round(open * 6), wide = 2 + Math.round(open * 3);
   if (tall > 1) { dot(INK, MID - wide, MID + 1, wide * 2 + 1, tall); dot('#c2384e', MID - wide + 2, MID + tall - 1, wide * 2 - 3, 1); }
   else { dot(INK, MID - 1, MID + 3, 3); dot(INK, MID - 2, MID + 2); dot(INK, MID + 2, MID + 2); }

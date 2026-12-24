@@ -1,6 +1,7 @@
 // The pixel landscapes behind the site's bands of sky and night, and Reelie who lives in them.
 // Pure drawing with the player's own pixel kit: given a kit, a size and a time, each scene paints
 // itself. scenery.js puts them on the page; scripts/site-art.mjs draws the share picture.
+import { paintReelie } from './letter.js';
 import { SPRITES } from './sprites.js';
 import { rand } from '../../src/kit.js';
 import { seats } from './seats.js';
@@ -165,6 +166,12 @@ export const lookAt = (cx, cy, px, py) => [px - cx, py - cy].map((d) => (Math.ab
 const CORNER = 58;
 export const clearOfCorner = (w, part) => Math.max(w < 240 ? 12 : CORNER, w * part);
 
+/** Reelie when it can turn (paintReelie), in a scene's pixels. */
+const BODY = { w: 31, h: 33 };
+
+/** How much of Reelie is up from behind the film `s` seconds after it starts: a little past the top, and down on to its feet. */
+export const rises = (s) => { const k = Math.min(1, Math.max(0, s / 0.55)) - 1; return s >= 0.55 ? 1 : 1 + k ** 3 * 2.4 + k ** 2 * 1.4; };
+
 /** How far off the ground Reelie is `s` seconds after it is pressed: one hop, of about half a second. */
 export const hopHeight = (s) => (s >= 0 && s < 0.5 ? Math.round(7 * Math.sin((Math.PI * s) / 0.5)) : 0);
 
@@ -305,6 +312,19 @@ export const SCENES = {
     const pressed = poked !== null && poked < SAY_S, hello = met !== null && met > HELLO[0] && met < HELLO[1];
     if (!still && (pressed || hello)) says(px, pressed ? SAYINGS[pokes % SAYINGS.length] : SAYINGS[0], at, top - hop, quiet);
     return { reelie: [at, top, REELIE.w, REELIE.h] };
+  },
+
+  // the foot of Watch one first, on the page's own paper: once the letter's Reelie has gone up off the screen, this one comes up from behind the strip of
+  // film under it, says Hello!, and watches. The film runs through it: it turns as the page moves (`rolled`, in turns), and once right round when it is pressed
+  first(px, w, h, t, { g = null, quiet = [], still = false, met = null, pointer = null, poked = null, pokes = 0, rolled = 0, nobody = false } = {}) {
+    g?.clearRect(0, 0, w, h);
+    if (nobody || !g || (met === null && !still)) return {};
+    const up = still ? 1 : rises(met), beside = (w - 184) / 2 > BODY.w + 13, x = beside ? Math.max(13, Math.round((w - 328) / 2)) : 5, top = h - Math.round(BODY.h * up);
+    const hop = still ? 0 : hopHeight(poked ?? -1), blink = !still && t % 4.1 > 3.95;
+    g.save(); g.translate(x, top - hop); paintReelie(g, { turn: still ? 0 : rolled * 2 * Math.PI, shut: blink, look: still || !pointer ? null : lookAt(x + 15, top + 13, ...pointer) }); g.restore();
+    const pressed = poked !== null && poked < SAY_S, hello = met !== null && met > HELLO[0] && met < HELLO[1];
+    if (!still && up >= 1 && (pressed || hello)) says(px, pressed ? SAYINGS[pokes % SAYINGS.length] : SAYINGS[0], x + 2, top - hop, quiet);
+    return { reelie: [x, top, BODY.w, BODY.h], busy: !still && met < 1 };
   },
 
   // now showing: just the night sky

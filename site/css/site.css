@@ -537,7 +537,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 #examples-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
 /* in the box's column, so what is under it starts where it does: at the page's own width, they started 220 pixels left of
    it at 1280 x 800, as if they were something else's. The examples are a band of night of their own, as wide as the page */
-.home-first > .wrap { width: min(100% - 2 * var(--gutter), 46rem); }
+.home-first > .wrap { position: relative; width: min(100% - 2 * var(--gutter), 46rem); }
+/* room for Reelie, who comes up from behind the film at its foot, where there is none beside the reel (landscape.js) */
+@media (max-width: 68.99rem) { .home-first { padding-bottom: calc(var(--u) * 33 + 2.25rem); } }
 /* the way on, under a list: bold, underlined in gold, with an arrow as Before this has */
 .home-all { margin-top: 1.75rem; max-width: none; font-weight: 700; }
 .home-all a { display: inline-block; padding-block: 0.65rem; text-decoration-color: var(--gold); }
@@ -1072,7 +1074,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 @supports (width: round(down, 100%, 1px)) {
   .cinema::before, .cinema::after { left: round(down, (100% - round(down, 100%, calc(var(--u) * 10))) / 2, 1px); right: auto; width: round(down, 100%, calc(var(--u) * 10)); }
 }
-.cinema::before { top: calc(var(--u) * 4); }
+.cinema::before { top: calc(var(--u) * 4); background-position-x: var(--film, 0px); }   /* it runs, on the home page, as Reelie turns (scenery.js) */
 .cinema::after { bottom: calc(var(--u) * 4); }
 .posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
 .posters li { display: grid; }   /* so the posters in a row are all as tall as the tallest */
