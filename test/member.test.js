@@ -692,6 +692,14 @@ describe('the page of plans', () => {
     });
   });
 
+  it('does not ask whether somebody signed out wants more where nothing is sold', async () => {
+    for (const [now, there] of [[{ signedIn: false, plans: [small, big] }, true], [{ signedIn: false, plans: [], sold: ['United Kingdom'] }, false]]) await open(now, async ({ $ }) => {
+      startPlans(doorWith(null));
+      await settle();
+      assert.deepEqual([$('plans-more').hidden, $('plans-list').hidden], [!there, !there]);
+    });
+  });
+
   it('offers nobody whose card has failed another plan, but the way to put it right', async () => {
     await open({ ...paying('late'), plans: [big] }, async ({ $, document, asked, went }) => {
       startPlans(doorWith(JO));

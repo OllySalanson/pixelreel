@@ -1094,7 +1094,8 @@ describe('the pages, with the till off and on', () => {
     const html = page('plans', on), cards = html.split('<li class="plan" data-plan=').slice(1).map((card) => card.split('</li>')[0]);
     assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
-    assert.match(html, /<b>2<\/b><p>new films a month <strong>Free<\/strong><\/p><a class="btn btn-paper" href="\/#make">Start free</, 'and the free one, in the same list');
+    // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
+    assert.match(html, /<div class="plans-free for-out"><h2>2 free a month<\/h2><p>No card needed\.<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><\/div>\s*<h2 class="plans-more for-out" id="plans-more">Want more\?<\/h2>\s*<ul class="plans" id="plans-list"/, 'the free ones first, on their own, for somebody signed out');
     assert.match(html, /Email us in the first 14 days and you get it all back/);
     // the wall has a picture for each reel: three, then the six more that the big one gives, twenty across and ten on a phone
     const { across, wide, gap } = PLAN_WALL, long = (n) => n * (wide + gap) - gap, wall = html.split('id="plans-wall"')[1].split('</div>')[0];
