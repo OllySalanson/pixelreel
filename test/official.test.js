@@ -13,8 +13,10 @@ import { urgentIn } from '../site/js/urgent.js';
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
 after(() => rmSync(tmp, { recursive: true, force: true }));
 
+/** A Wednesday morning, when every helpline is open (test/open.test.js has them shut). */
+const MORNING = Date.parse('2026-11-18T11:00:00Z');
 /** What the page of a reel for `question` says, asked from `place`, before anything has checked it. */
-const says = (question, place = 'GB-ENG', more = {}) => helpOf({ from: { what: 'question' }, made: { way: 'typed', place }, help: helpAsked(question) ?? undefined, ...more });
+const says = (question, place = 'GB-ENG', more = {}) => helpOf({ from: { what: 'question' }, made: { way: 'typed', place }, help: helpAsked(question) ?? undefined, ...more }, null, MORNING);
 
 describe('who to ring', () => {
   it('is said at once for a question typed as somebody frightened types it, and never as a rule or a lecture', () => {
@@ -31,7 +33,7 @@ describe('who to ring', () => {
       ['can i give my child calpol and ibuprofen together', 'Ask a pharmacist, ring {111} or, in danger, {999}.'],
       ['bailiffs are coming tomorrow', 'Ring National Debtline, free: {0808 808 4000}.'],
       ['got a text from royal mail and paid it was it a scam', 'Paid, or gave card details? Ring your bank: {159}.'],
-      ['can my landlord evict me in winter', 'Ask Shelter about renting: {0808 800 4444}.'],
+      ['can my landlord evict me in winter', 'Ask Shelter, free: {0808 800 4444}.'],
       ['i got sacked with no notice', 'Ask Acas about work: {0300 123 1100}.']
     ]) assert.equal(says(question)?.says, line, question);
   });
@@ -75,7 +77,7 @@ describe('who to ring', () => {
   });
 
   it('is a list where every page is an official one, over https, and every number has the page it was read on', () => {
-    const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.uk|nhs\.uk|nhsinform\.scot|nidirect\.gov\.uk|gov\.scot|citizensadvice\.org\.uk|moneyhelper\.org\.uk|shelter\.org\.uk|nationaldebtline\.org|samaritans\.org|stopscamsuk\.org\.uk|fscs\.org\.uk|citizensinformation\.ie|hse\.ie|usa\.gov|medlineplus\.gov|988lifeline\.org|poison\.org|europa\.eu|who\.int|[a-z]+\.gov(\.au)?|govt\.nz)(\/|$)/;
+    const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.uk|nhs\.uk|nhsinform\.scot|nidirect\.gov\.uk|gov\.scot|citizensadvice\.org\.uk|adviceni\.net|consumeradvice\.scot|nationaldahelpline\.org\.uk|sdafmh\.org\.uk|gov\.wales|dsahelpline\.org|gasnetworks\.ie|shelter\.org\.uk|nationaldebtline\.org|samaritans\.org|stopscamsuk\.org\.uk|fscs\.org\.uk|citizensinformation\.ie|hse\.ie|usa\.gov|medlineplus\.gov|988lifeline\.org|poison\.org|europa\.eu|who\.int|[a-z]+\.gov(\.au)?|govt\.nz)(\/|$)/;
     const every = everyAddress();
     assert.ok(every.length > 90);
     for (const { url } of every) assert.match(url, OFFICIAL);
@@ -113,7 +115,7 @@ describe('who to ring', () => {
   it('goes by what the writer files a reel under where the words typed said nothing: 111 for health, a page alone for the rest', () => {
     const filed = (topic, more = {}) => helpOf({ from: { what: 'question' }, made: { place: 'GB' }, topic, ...more });
     assert.equal(filed('health').says, 'Ring {111} or, in danger, {999}.');
-    assert.deepEqual([filed('money').says, filed('money').page.site, filed('law').page.site], [null, 'MoneyHelper', 'Citizens Advice']);
+    assert.deepEqual([filed('money').says, filed('money').page.site, filed('law').page.site], [null, 'Citizens Advice', 'Citizens Advice']);
     assert.equal(filed('science'), null);
     // asked out of wonder, about nobody: the page, and no number
     assert.equal(helpAsked('Why do paper cuts hurt so much?').wonders, true);

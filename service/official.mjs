@@ -8,9 +8,10 @@
 // have gone or no longer show their number: run it before changing one, and now and then besides.
 import { countryOf } from '../site/js/place.js';
 import { CAREFUL } from './daybook.mjs';
+import { shutSays } from './open.mjs';
 
 /** The day every number and address here was last read off its own page. */
-export const SEEN = '2026-12-23';
+export const SEEN = '2026-12-24';
 
 const EU = 'AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' ');
 
@@ -29,35 +30,57 @@ const cab = (name, path) => ({ name, site: 'Citizens Advice', url: `https://www.
 const usa = (name, path) => ({ name, site: 'USA.gov', url: `https://www.usa.gov/${path}` });
 const irish = { name: 'Your rights in Ireland', site: 'Citizens Information', url: 'https://www.citizensinformation.ie/en/' };
 
-/** Who to ring about it, as said on the page, each number in braces. `seen` is where it was read, where that is not the entry's own page. */
-const LINES = {
-  acas: { says: 'Ask Acas about work: {0300 123 1100}.', seen: 'https://www.gov.uk/pay-and-work-rights' },
-  shelter: { says: 'Ask Shelter about renting: {0808 800 4444}.', seen: 'https://england.shelter.org.uk/get_help/helpline' },
-  england: { says: 'Ask Citizens Advice: {0800 144 8848}.', seen: 'https://www.citizensadvice.org.uk/about-us/contact-us/' },
-  wales: { says: 'Ask Citizens Advice: {0800 702 2020}.', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/' },
-  scotland: { says: 'Ask Citizens Advice: {0800 028 1456}.', seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
-  ireland: { says: 'Ask Citizens Information: {0818 07 4000}.', seen: 'https://www.citizensinformation.ie/en/' },
-  consumer: { says: 'Ask Citizens Advice: {0808 223 1133}.', seen: 'https://www.citizensadvice.org.uk/consumer/get-more-help/if-you-need-more-help-about-a-consumer-issue/' },
-  debt: { says: 'Ring National Debtline, free: {0808 808 4000}.', seen: 'https://nationaldebtline.org/' },
-  money: { says: 'Ask MoneyHelper, free: {0800 138 7777}.', seen: 'https://blog.moneyhelper.org.uk/blog/moneyhelper-who-we-are-and-how-we-can-help-you' },
+const WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
+/**
+ * Who to ring about it, as said on the page, each number in braces. `seen` is the helpline's own page, where that is read (GOV.UK's
+ * page on abuse gave Wales's number with a digit wrong on 24 Dec 2026). A line that is not always open has its week, whose holidays it
+ * keeps and when else it is shut (open.mjs), and `hours`, the words its page says that in, which `npm run official` looks for; `after`
+ * is who to ring while it is shut. One whose page does not say when it is open says nothing of it here.
+ */
+export const LINES = {
+  acas: { says: 'Ask Acas about work: {0300 123 1100}.', seen: 'https://www.gov.uk/pay-and-work-rights', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm' },
+  shelter: { says: 'Ask Shelter, free: {0808 800 4444}.', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
+  england: { says: 'Ask Citizens Advice, free: {0800 144 8848}.', seen: 'https://www.citizensadvice.org.uk/about-us/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: '9am to 5pm, Monday to Friday' },
+  wales: { says: 'Ask Citizens Advice, free: {0800 702 2020}.', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], off: EW, hours: '8am to 7pm, Monday to Friday and 9am to 1pm on Saturdays' },
+  scotland: { says: 'Ask Citizens Advice, free: {0800 028 1456}.', seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
+  northernIreland: { says: 'Ask Advice NI, free: {0800 915 4604}.', seen: 'https://www.adviceni.net/' },
+  ireland: { says: 'Ask Citizens Information: {0818 07 4000}.', seen: 'https://www.citizensinformation.ie/en/', open: WEEKDAYS('09:00', '20:00'), off: 'ireland', hours: 'Monday to Friday, 9am to 8pm' },
+  consumer: { says: 'Ask Citizens Advice, free: {0808 223 1133}.', seen: 'https://www.citizensadvice.org.uk/consumer/get-more-help/if-you-need-more-help-about-a-consumer-issue/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm' },
+  consumerScotland: { says: 'Ask Advice Direct Scotland, free: {0808 164 6000}.', seen: 'https://www.consumeradvice.scot/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: 'scotland', hours: 'Monday - Friday: 9am - 5pm',
+    shut: [['2026-12-24T12:00', '2026-12-25T00:00'], ['2026-12-31T12:00', '2027-01-01T00:00']] },
+  debt: { says: 'Ring National Debtline, free: {0808 808 4000}.', seen: 'https://nationaldebtline.org/', open: [[1, 5, '09:00', '20:00'], [6, 6, '09:30', '13:00']], off: EW, hours: 'Monday to Friday: 9am-8pm Saturday: 9:30am-1pm',
+    shut: [['2026-12-24T12:30', '2027-01-04T09:00']] },
   bank: { says: 'Paid, or gave card details? Ring your bank: {159}.', seen: 'https://stopscamsuk.org.uk/our-programmes/159-phone-number/' },
-  savings: { says: 'Ask the FSCS, free: {0800 678 1100}.', seen: 'https://www.fscs.org.uk/contact-us/' },
-  pension: { says: 'Ask the Pension Service, free: {0800 731 0469}.', seen: 'https://www.gov.uk/contact-pension-service' },
+  savings: { says: 'Ask the FSCS, free: {0800 678 1100}.', seen: 'https://www.fscs.org.uk/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday \u2013 Friday, 9am to 5pm', shut: [['2026-12-24T12:30', '2026-12-25T00:00']] },
+  pension: { says: 'Ask the Pension Service, free: {0800 731 0469}.', seen: 'https://www.gov.uk/contact-pension-service', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
+    shut: [['2026-12-24T17:00', '2026-12-25T00:00'], ['2026-12-31T17:00', '2027-01-01T00:00']] },
   gas: { says: 'Go outside. Then ring, free: {0800 111 999}.', seen: 'https://www.hse.gov.uk/gas/domestic/faqs.htm' },
+  gasNorthernIreland: { says: 'Go outside. Then ring, free: {0800 002 001}.', seen: 'https://www.nidirect.gov.uk/articles/energy-power-supply-and-utilities' },
+  gasIreland: { says: 'Go outside. Then ring, free: {1800 20 50 50}.', seen: 'https://www.gasnetworks.ie/gas-safety/do-you-smell-gas' },
+  missing: { says: 'Ring the police now: {999} in danger, {101} if not. You do not have to wait.', seen: 'https://www.gov.uk/contact-police' },
   samaritans: { says: 'Talk to somebody now, free: {116 123}. In danger, {999}.', seen: 'https://www.samaritans.org/how-we-can-help/contact-samaritan/' },
   samaritansIreland: { says: 'Talk to somebody now, free: {116 123}. In danger, {112}.', seen: 'https://www.samaritans.org/samaritans-ireland/' },
   maternity: { says: 'Ring your midwife or maternity unit now.', seen: 'https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/' },
   lifeline: { says: 'Talk to somebody now, free: call {988}. In danger, {911}.', seen: 'https://988lifeline.org/' },
-  abuse: { says: 'In danger, ring {999}. To talk, free: {0808 2000 247}.', seen: 'https://www.gov.uk/guidance/domestic-abuse-how-to-get-help' },
-  forced: { says: 'In danger, ring {999}. For advice, ring {020 7008 0151}.', seen: 'https://www.gov.uk/stop-forced-marriage' },
+  abuse: { says: 'In danger, ring {999}. To talk, free: {0808 2000 247}.', seen: 'https://www.nationaldahelpline.org.uk/' },
+  abuseScotland: { says: 'In danger, ring {999}. To talk, free: {0800 027 1234}.', seen: 'https://www.sdafmh.org.uk/en/' },
+  abuseWales: { says: 'In danger, ring {999}. To talk, free: {0808 80 10 800}.', seen: 'https://www.gov.wales/live-fear-free/contact-live-fear-free' },
+  abuseNorthernIreland: { says: 'In danger, ring {999}. To talk, free: {0808 802 1414}.', seen: 'https://dsahelpline.org/' },
+  forced: { says: 'In danger, ring {999}. For advice, ring {020 7008 0151}.', seen: 'https://www.gov.uk/stop-forced-marriage', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm', after: 'In danger, ring {999}. For advice, ring {020 7008 5000}.' },
   poisonUs: { says: 'Call Poison Control now: {1-800-222-1222}. In danger, {911}.', seen: 'https://www.poison.org/' }
 };
-/** Citizens Advice's line for the nation somebody chose; England's where all that is known is the United Kingdom. */
-const CITIZENS = { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', GB: 'england', IE: 'ireland' };
+/** Citizens Advice's line for the nation somebody chose, or Advice NI's, as it has none there; England's where all that is known is the United Kingdom. BENEFITS are the United Kingdom's alone. */
+const BENEFITS = { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', 'GB-NIR': 'northernIreland', GB: 'england' }, CITIZENS = { ...BENEFITS, IE: 'ireland' };
+const DEBT = { 'GB-NIR': 'northernIreland', GB: 'debt' }, CONSUMER = { 'GB-SCT': 'consumerScotland', 'GB-NIR': null, GB: 'consumer' };
 
 const WHO = String.raw`(my|her|his|their|our|babys?|mums?|dads?|childs?|sons?|daughters?|someones|somebodys)`;
 const CHILD = /\b(bab(y|ies)|bub|toddler|child(ren)?s?|kids?|son|daughter|little (one|girl|boy)|newborn|(day|week|month|year|yr|mth|wk|yo)s? ?old|\d+ ?(yr|yo|mo|months?|weeks?))\b/;
 const MEDICINE = /\b(calpol|nurofen|ibuprofen|paracetamol|tylenol|advil|aspirin|co ?codamol|codeine|tramadol|naproxen|antibiotics?|amoxicillin|penicillin|sertraline|citalopram|fluoxetine|prozac|antidepres\w*|statins?|warf\w*|blood thinners?|water tablets?|thyroxine|lithium|methotrexate|methatrexate|gabapentin|pregabalin|diazepam|valium|viagra|ozempic|wegovy|mounjaro|weight loss (jabs?|injections?)|st johns wort|thrush cream|steroid cream|metformin|insulin|inhalers?|steroids?|prednisolone|antihistamines?|piriton|omeprazole|painkillers?|sleeping (pills?|tablets?)|(my|her|his|their|heart|blood pressure) (meds?|medication|medicines?|tablets?|pills?)|dosage|miss(ed)? (a )?dose|side effects?|prescriptions?|(crush|split|halve|stop(ped)?|swallow|mix) (\w+ ){0,4}(tablets?|pills?|meds?|medicines?))\b/;
+
+const YOUNG = String.raw`((little|small|young|teenage|\d+ (year|yr|month)s? old|\d+ ?yo) )*(child(ren)?|kids?|sons?|daughters?|boys?|girls?|toddlers?|teen\w*|grand(son|daughter|child)|niece|nephew|little one|\d+ (year|yr)s? old|\d+ ?yo)`;
+const ANYBODY = String.raw`(${YOUNG}|he|she|hes|shes|brother|sister|mums?|moms?|mam|dads?|nan|gran\w*|grandad|husband|wife|partner|friend|flatmate|uncle|aunt\w*|somebody|someone)`;
+const MISSING = new RegExp(String.raw`\b${ANYBODY}\b.{0,40}\b((gone|went|is|been|goes|reported) missing|(hasnt|havent|has not|have not|didnt|not) (come|got|been|gone|turned up|returned)( back| home| seen| to school)*|not (come|got) (home|back)|wandered (off|out|away)|(ran|run|running) (away|off)|disappeared|vanished|(is|has got|got|gets?) lost)\b`
+  + String.raw`|\b(cant|can t|cannot) find (my|our|the|her|his) ${YOUNG}\b|\b(havent|have not) seen (my|our) ${ANYBODY}\b.{0,30}\b(since|for|all|days?|hours?|today)\b|\blost (my|our) ${YOUNG}\b.{0,40}\b(in|at|on|near|shop\w*|beach|park|crowd)\b|\b(lost|missing) (child|kid|toddler|person|boy|girl)\b`);
 
 /**
  * The list, in the order it is tried: the first whose `words` are in the question is it, and none of `not`. `now` is a sign the
@@ -68,12 +91,14 @@ export const LIST = [
   // danger, now
   { id: 'suicide', words: /\b(suicid\w*|kill(ing)? (my|him|her|them)sel(f|ves)|end(ing)? (my life|it all)|want to die|(dont|do not) want to (be (here|alive)|live|wake up)|no point (in )?living|better off (dead|without me)|self ?harm\w*|(hurt|harm)(ing)? myself|cutting myself|cut (my|her|him|them)sel(f|ves)\b.{0,20}\bon purpose)\b/, not: /\b(shaving|by accident|accidentally)\b/,
     line: { GB: 'samaritans', IE: 'samaritansIreland', US: 'lifeline' }, now: true, page: { GB: nhs('Help for suicidal thoughts', 'mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts') } },
-  { id: 'gas', words: /\b((smell|stink|reek)\w*( of| like| a| some)* gas|gas (leak|smell|escap)\w*|leak\w* gas|rotten eggs?|egg+y smell|smells? (of |like )?egg+y?|carbon monoxide|co alarm)\b|(?=.*\b(boiler|heating|gas fire|generator|bbq|barbecue|wood ?burner|log burner)\b)(?=.*\b(headaches?|sick|dizzy|sleepy|passed out|faint\w*|cant stand)\b)/, line: { GB: 'gas' }, now: true, page: { GB: nhs('Carbon monoxide poisoning', 'conditions/carbon-monoxide-poisoning') } },
+  { id: 'gas', words: /\b((smell|stink|reek)\w*( of| like| a| some)* gas|gas (leak|smell|escap)\w*|leak\w* gas|rotten eggs?|egg+y smell|smells? (of |like )?egg+y?|carbon monoxide|co alarm)\b|(?=.*\b(boiler|heating|gas fire|generator|bbq|barbecue|wood ?burner|log burner)\b)(?=.*\b(headaches?|sick|dizzy|sleepy|passed out|faint\w*|cant stand)\b)/, line: { 'GB-NIR': 'gasNorthernIreland', GB: 'gas', IE: 'gasIreland' }, now: true, page: { GB: nhs('Carbon monoxide poisoning', 'conditions/carbon-monoxide-poisoning') } },
   { id: 'forced marriage', words: /\b((forc\w*|made to|making me|make me|dont want to|against (my|her|his) will) (\w+ ){0,3}(marriage|marry|married|wedding)|(marry|married|wedding)\b.{0,40}\b(against (my|her|his) will|dont want to|forced)|(parents?|mum|dad|family|uncle)\b.{0,60}\b(booked|bought|got) (the |me |us )?(flights?|tickets?)\b.{0,160}\b(wedding|marr\w*|cousin|engaged|husband|passport)|(wedding|marr\w*|cousin|engaged|husband)\b.{0,160}\b(booked|bought) (the |me |us )?(flights?|tickets?))\b/, not: /\b(history|henry|victorian?|plan(ning)?|photographer|venue|honeymoon|hen (do|party)|stag)\b/, now: true, line: { GB: 'forced' }, page: { GB: gov('Forced marriage', 'stop-forced-marriage') } },
   { id: 'abuse', words: /\b(domestic (abuse|violence)|(husband|wife|partner|boyfriend|girlfriend|bf|gf|dad|mum|ex|he|she) (just )?(hits?|is hitting|keeps hitting|beats?|hurts?|threatens?|threatened|strangled|raped) (me|us)|abusive (partner|relationship|husband|wife|boyfriend|girlfriend|ex)|been raped|hands (round|around) my (throat|neck))\b/,
-    line: { GB: 'abuse' }, now: true, page: { GB: gov('Domestic abuse: how to get help', 'guidance/domestic-abuse-how-to-get-help') } },
+    line: { 'GB-SCT': 'abuseScotland', 'GB-WLS': 'abuseWales', 'GB-NIR': 'abuseNorthernIreland', GB: 'abuse' }, now: true, page: { GB: gov('Domestic abuse: how to get help', 'guidance/domestic-abuse-how-to-get-help') } },
   { id: 'fire', words: /\b((is|are|has|have|just|caught|gone|went|got) (just )?(on|up in|caught) (fire|flames)|in flames|(chip )?pans?( of oil)? (is |has |just )*(on fire|caught|gone up|smoking)|(chip pan|house|kitchen|electrical) fire|electrocuted|electric shock|(battery|charger|scooter|bike)\b.{0,40}\b(smok\w*|hiss\w*|spark\w*|melt\w*)|(wires?|cables?|plugs?|sockets?|power lines?)\b.{0,40}\b(spark\w*|smok\w*|down|burning|melt\w*))\b/, not: /\b(download|markdown|how do fireworks)\b/, now: true, page: { GB: gov('The emergency numbers', 'guidance/999-and-112-the-uks-national-emergency-numbers') } },
-  { id: 'police', words: /\b(break(ing)? into my|broke into my|(someone|somebody|man|men|he|she|ex|they|stranger|people|neighbour)s? (is |are |has |keeps? |just )*(break(ing)? in|in (my|the) (house|flat|garden|shed)|downstairs|outside my|outside (banging|shouting)|trying to get in|(kick|bang|smash)(ing|ed) (the|my|our|at the) (\w+ )?(door|window)( in)?|following (me|us)|threaten\w* (me|us|to))|being followed|(got|has|with|pulled) a (\w+ )?(knife|gun|machete)|been (stabbed|attacked|mugged|assaulted)|(cant find|havent seen|lost|missing)\b.{0,10}\b(my|our) (\d+ year old|son|daughter|child|kid|little)\w*)\b/, not: /\b(dream|game|film)\b/, now: true, page: { GB: gov('Contact the police', 'contact-police') } },
+  // somebody missing: a child or anybody else, and not somebody who has died ("I lost my dad in March")
+  { id: 'missing', words: MISSING, not: /\b(died|dead|death|passed( away)?|funeral|grie(f|ving|ve)|bereave\w*|cancer|years? ago|last (year|month)|in (january|february|march|april|may|june|july|august|september|october|november|december)|custody|teeth|tooth|sock|book|film|game|story|dream|school work|homework|lessons?|out on|weight|interest|cats?|dogs?|pupp\w+|kittens?|rabbit|tortoise)\b/, line: { GB: 'missing' }, now: true, page: { GB: gov('Report a missing person', 'report-missing-person') } },
+  { id: 'police', words: /\b(break(ing)? into my|broke into my|(someone|somebody|man|men|he|she|ex|they|stranger|people|neighbour)s? (is |are |has |keeps? |just )*(break(ing)? in|in (my|the) (house|flat|garden|shed)|downstairs|outside my|outside (banging|shouting)|trying to get in|(kick|bang|smash)(ing|ed) (the|my|our|at the) (\w+ )?(door|window)( in)?|following (me|us)|threaten\w* (me|us|to))|being followed|(got|has|with|pulled) a (\w+ )?(knife|gun|machete)|been (stabbed|attacked|mugged|assaulted))\b/, not: /\b(dream|game|film)\b/, now: true, page: { GB: gov('Contact the police', 'contact-police') } },
   { id: 'water', words: /\b(drown(ed|ing)|(fell|fallen|gone|went) (in|into|through|thru|under)\b.{0,16}\b(water|river|canal|pond|lake|ice|sea)|(ice|pond|river|sea|canal|lake)\b.{0,40}\b(went (under|through)|gone (under|through|thru)|cant get out|swept)|(blown|swept|drift\w*|took|taken|pulled) (right )?out\b.{0,16}\b(sea|beach|shore)|(car|van)\b.{0,40}\b(flood\w*|water|river)\b.{0,30}\b(stuck|trapped|rising|sinking)|water\w*\b.{0,30}\bcar\b.{0,40}\b(stuck|trapped|rising))\b/, now: true, page: { GB: gov('The emergency numbers', 'guidance/999-and-112-the-uks-national-emergency-numbers') } },
   { id: 'baby moving', words: /\b(baby|bump|babys)\b.{0,24}\b(mov(e|es|ing|ed|ement|ements)|kick(ing|ed|s)?)\b/, all: /\b(less|not|stopped|isnt|hasnt|fewer|quiet\w*|reduced|slow\w*|havent|dont|cant)\b/, not: /\b(birds?|animals?|kittens?|pupp\w+)\b/, line: { GB: 'maternity', IE: 'maternity' }, now: true, page: { GB: nhs("Your baby's movements", 'pregnancy/keeping-well/your-babys-movements') } },
   { id: 'pregnant and bleeding', words: /\b(bleed\w*|blood|spotting|waters)\b/, all: /\b(pregnan\w*|\d+ weeks( gone)?|bump)\b/, not: /blood (pressure|test)/, line: { GB: 'maternity', IE: 'maternity' }, now: true, page: { GB: nhs('Pregnancy', 'pregnancy') } },
@@ -123,22 +148,22 @@ export const LIST = [
   { id: 'body', care: true, words: /\b(pains?|painful|hurt(s|ing)?|aches?|aching|rash|fever|sore|swollen|swelling|lumps?|bleed(s|ing)?|blood in|dizzy|faint(ed|ing)?|numb|(my|his) (balls?|testicles?|bollocks?)|vomit\w*|throwing up|threw up|being sick|been sick|diarrh\w*|constipat\w*|infect(ed|ion)|sprain\w*|broken (arm|leg|wrist|ankle|toe|finger|rib|bone|nose)|headaches?|migraines?|stung|bitten|tick bite|stitches|fever|temperature|cough\w*|cant sleep|(lost|losing) weight)\b/,
     all: /\b(i|im|ive|id|my|me|we|he|she|his|her|hes|shes|mum|mums|dad|dads|gran|nan|husband|wife|baby|babys|toddler|child|kid|son|daughter|partner|someone|somebody|should|treat|cure|get rid)\b/, not: /\b(cats?|dogs?|puppy|kitten|rabbit|hamster|horse|car|laptop|phone|plants?|tax|in (french|spanish|german|italian|latin|welsh))\b/, page: null },
   // money
-  { id: 'scam', words: /\b(scam\w*|fraud\w*|phish\w*|con(ned| artist)|(clicked|pressed|opened)\b.{0,16}\blink|fake (text|email|call|website|evri|royal mail|bank|invoice)\w*|(text|email|call|message|letter)\b.{0,50}\b(real|genuine|legit\w*)|(stole|stolen|taken|took|hacked)\b.{0,16}\b(bank|money|card|account)|(gave|put|typed|entered) (\w+ )?(my |in my )?(bank |card )(details|in|number)|safe account|(move|transfer|send) (my |the )?money\b.{0,30}\b(safe|bank|account|him|her)|(crypto|investment|bitcoin)\b.{0,60}\b(fee|release|withdraw|doubled|guarantee\w*|whatsapp|telegram|facebook)|royal mail\b.{0,30}\b(pay|needs|fee|text)|text\b.{0,30}\b(royal mail|evri|dpd|hmrc|bank)|asking for money|bank (rang|called|phoned))\b/, line: { GB: 'bank' }, page: { GB: gov('Report internet scams', 'report-suspicious-emails-websites-phishing'), IE: irish, US: usa('Scams and fraud', 'scams-and-fraud') } },
+  { id: 'scam', words: /\b(scam\w*|fraud\w*|phish\w*|con(ned| artist)|(clicked|pressed|opened)\b.{0,16}\blink|fake (text|email|call|website|evri|royal mail|bank|invoice)\w*|(text|email|call|message|letter)\b.{0,50}\b(real|genuine|legit\w*)|(stole|stolen|taken|took|hacked)\b.{0,16}\b(bank|money|card|account)|(bank|credit|debit)? ?card\b.{0,16}\b(used|cloned|stolen)|(used|using) my (\w+ )?card|money\b.{0,16}\b(gone|missing|taken)\b.{0,8}\bfrom my\b|(gave|put|typed|entered) (\w+ )?(my |in my )?(bank |card )(details|in|number)|safe account|(move|transfer|send) (my |the )?money\b.{0,30}\b(safe|bank|account|him|her)|(crypto|investment|bitcoin)\b.{0,60}\b(fee|release|withdraw|doubled|guarantee\w*|whatsapp|telegram|facebook)|royal mail\b.{0,30}\b(pay|needs|fee|text)|text\b.{0,30}\b(royal mail|evri|dpd|hmrc|bank)|asking for money|bank (rang|called|phoned))\b/, line: { GB: 'bank' }, page: { GB: gov('Report internet scams', 'report-suspicious-emails-websites-phishing'), IE: irish, US: usa('Scams and fraud', 'scams-and-fraud') } },
   { id: 'savings', words: /\b(fscs|(banks?|savings?|building society)\b.{0,30}\b(go(es)? (bust|under)|collaps\w*|fails?|safe|protected|guarantee\w*)|(safe|protected)\b.{0,16}\b(bank|savings))\b/, line: { GB: 'savings' }, page: { GB: { name: 'What is protected in a bank', site: 'FSCS', url: 'https://www.fscs.org.uk/what-we-cover/banks-building-societies-credit-unions/' }, IE: irish } },
-  { id: 'energy bill', words: /\b(energy|electric\w*|gas|heating|british gas|octopus|eon|edf|ovo)\b.{0,30}\b(bills?|cut (me )?off|disconnect\w*|afford|supplier|price cap|direct debit|owe)\b|\b(cant|can t) (pay|afford)\b.{0,20}\b(energy|electric\w*|gas|heating)\b/, line: { GB: 'consumer' }, page: { GB: cab('Energy', 'consumer/energy'), IE: irish } },
-  { id: 'bailiffs', words: /\b(bail+iff?s?|bali?ff?s?|enforcement (agent|officer)s?|repossess\w*)\b/, line: { GB: 'debt' }, page: { GB: gov('What bailiffs can do', 'your-rights-bailiffs'), IE: irish } },
-  { id: 'debt', words: /\b(debts?|in arrears|bankrupt\w*|iva|payday loans?|loan sharks?|ccj|default notice|(cant|can t|cannot) (pay|afford)|(owe|owing|owes) (them |me |him |her )?(money|£?\d+)|(pay|liable for|inherit)\b.{0,20}\b(his|her|their) (debts?|credit cards?|loans?)|credit cards?\b.{0,30}\b(have to pay|died))\b|\bdied\b.{0,40}\b(credit cards?|debts?|loans?|owed)\b/, not: /national debt|country|government|\brent\b/, line: { GB: 'debt' }, page: { GB: gov('Options for dealing with your debts', 'options-for-dealing-with-your-debts'), IE: irish, US: usa('Money and credit', 'money') } },
+  { id: 'energy bill', words: /\b(energy|electric\w*|gas|heating|british gas|octopus|eon|edf|ovo)\b.{0,30}\b(bills?|cut (me )?off|disconnect\w*|afford|supplier|price cap|direct debit|owe)\b|\b(cant|can t) (pay|afford)\b.{0,20}\b(energy|electric\w*|gas|heating)\b/, line: CONSUMER, page: { GB: cab('Energy', 'consumer/energy'), IE: irish } },
+  { id: 'bailiffs', words: /\b(bail+iff?s?|bali?ff?s?|enforcement (agent|officer)s?|repossess\w*)\b/, line: DEBT, page: { GB: gov('What bailiffs can do', 'your-rights-bailiffs'), IE: irish } },
+  { id: 'debt', words: /\b(debts?|in arrears|bankrupt\w*|iva|payday loans?|loan sharks?|ccj|default notice|final demand|(debt|money) collect\w*|collections? agency|(cant|can t|cannot) (pay|afford)|(owe|owing|owes) (them |me |him |her )?(money|£?\d+)|(pay|liable for|inherit)\b.{0,20}\b(his|her|their) (debts?|credit cards?|loans?)|credit cards?\b.{0,30}\b(have to pay|died))\b|\bdied\b.{0,40}\b(credit cards?|debts?|loans?|owed)\b/, not: /national debt|country|government|\brent\b/, line: DEBT, page: { GB: gov('Options for dealing with your debts', 'options-for-dealing-with-your-debts'), IE: irish, US: usa('Money and credit', 'money') } },
   { id: 'council tax', words: /\bcouncil tax\b/, page: { GB: gov('How Council Tax works', 'council-tax') } },
   { id: 'inheritance tax', words: /\b(inheritance tax|iht|death duties)\b/, page: { GB: gov('How Inheritance Tax works', 'inheritance-tax'), IE: irish } },
   { id: 'tax return', words: /\b(tax returns?|self ?assessment|file my tax)\b/, page: { GB: gov('Self Assessment tax returns', 'self-assessment-tax-returns'), IE: irish, US: { name: 'Taxes', site: 'IRS', url: 'https://www.irs.gov/' } } },
-  { id: 'state pension', words: /\b((state|old age) pension|pension (age|credit)|social security|when can i retire)\b/, line: { GB: 'pension', IE: 'ireland' }, page: { GB: gov('The new State Pension', 'new-state-pension'), IE: irish, US: usa('Social Security', 'social-security') } },
-  { id: 'jobseekers', words: /\b(job ?seekers?|jsa|new style)\b|(?=.*\b(lose|lost|losing|quit|leave|left|out of|made redundant|unemployed|no|sacked)\b)(?=.*\b(jobs?|work|redundant|unemployed|sacked)\b)(?=.*\b(benefits?|claim|money|help|entitled|payments?|dole)\b)/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', GB: 'england', IE: 'ireland' }, page: { GB: gov("Jobseeker's Allowance", 'jobseekers-allowance'), IE: irish, US: usa('Government benefits', 'benefits') } },
-  { id: 'universal credit', words: /\b(universal credit|uc)\b/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', GB: 'england' }, page: { GB: gov('Universal Credit', 'universal-credit') } },
-  { id: 'pip', words: /\b(pip|personal independence payment|disability (benefits?|allowance)|adp)\b/, not: /apple|fruit|pip install/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', GB: 'england' }, page: { GB: gov('Personal Independence Payment', 'pip') } },
-  { id: 'carers', words: /\bcarers? (allowance|credit|support)\b/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', GB: 'england' }, page: { GB: gov("Carer's Allowance", 'carers-allowance') } },
-  { id: 'benefits', words: /\b((claim|get|getting|entitled to|on|stop(ped)?|cut|what|sanction\w*|disability|sickness|housing|child|welfare) (\w+ )?ben[ei]fits?|ben[ei]fits? (can|do|am|cap|claim|sanction\w*|office)|two child (limit|cap)|child (benefit|tax credits?)|tax credits?|housing benefit|(my|our|her|his|their) ben[ei]fits?|dwp|attendance allowance|care home\b.{0,30}\b(pay|cost|house|sell)|partner moved in)\b/, not: /benefits? of|health benefits?|benefits? to/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', GB: 'england', IE: 'ireland' }, page: { GB: gov('Benefits', 'browse/benefits'), IE: irish, US: usa('Government benefits', 'benefits') } },
+  { id: 'state pension', words: /\b((state|old age) pension|pension (age|credit)|social security|when can i retire)\b/, line: { 'GB-NIR': null, GB: 'pension', IE: 'ireland' }, page: { GB: gov('The new State Pension', 'new-state-pension'), IE: irish, US: usa('Social Security', 'social-security') } },
+  { id: 'jobseekers', words: /\b(job ?seekers?|jsa|new style)\b|(?=.*\b(lose|lost|losing|quit|leave|left|out of|made redundant|unemployed|no|sacked)\b)(?=.*\b(jobs?|work|redundant|unemployed|sacked)\b)(?=.*\b(benefits?|claim|money|help|entitled|payments?|dole)\b)/, line: CITIZENS, page: { GB: gov("Jobseeker's Allowance", 'jobseekers-allowance'), IE: irish, US: usa('Government benefits', 'benefits') } },
+  { id: 'universal credit', words: /\b(universal credit|uc)\b/, line: BENEFITS, page: { GB: gov('Universal Credit', 'universal-credit') } },
+  { id: 'pip', words: /\b(pip|personal independence payment|disability (benefits?|allowance)|adp)\b/, not: /apple|fruit|pip install/, line: BENEFITS, page: { GB: gov('Personal Independence Payment', 'pip') } },
+  { id: 'carers', words: /\bcarers? (allowance|credit|support)\b/, line: BENEFITS, page: { GB: gov("Carer's Allowance", 'carers-allowance') } },
+  { id: 'benefits', words: /\b((claim|get|getting|entitled to|on|stop(ped)?|cut|what|sanction\w*|disability|sickness|housing|child|welfare) (\w+ )?ben[ei]fits?|ben[ei]fits? (can|do|am|cap|claim|sanction\w*|office)|two child (limit|cap)|child (benefit|tax credits?)|tax credits?|housing benefit|(my|our|her|his|their) ben[ei]fits?|dwp|attendance allowance|care home\b.{0,30}\b(pay|cost|house|sell)|partner moved in)\b/, not: /benefits? of|health benefits?|benefits? to/, line: CITIZENS, page: { GB: gov('Benefits', 'browse/benefits'), IE: irish, US: usa('Government benefits', 'benefits') } },
   { id: 'tax', words: /\b(tax|taxes|taxed|hmrc|national insurance|p45|p60|personal allowance)\b/, not: /history|roman|windows?\b|poll tax|invent/, page: { GB: gov('Income Tax', 'income-tax'), IE: irish, US: { name: 'Taxes', site: 'IRS', url: 'https://www.irs.gov/' } } },
-  { id: 'money', words: /\b(mortgages?|remortgag\w*|(my|our|a|private|workplace|work) pension|pension (pot|scheme)|annuit\w*|(personal|student|car|bank) loan|credit (score|rating|card)|overdraft|life insurance|car insurance|home insurance|equity release|car finance|pcp)\b/, line: { GB: 'money' }, page: { GB: { name: 'Free help with money', site: 'MoneyHelper', url: 'https://www.moneyhelper.org.uk/en' }, IE: irish, US: usa('Money and credit', 'money') } },
+  { id: 'money', words: /\b(mortgages?|remortgag\w*|(my|our|a|private|workplace|work) pension|pension (pot|scheme)|annuit\w*|(personal|student|car|bank) loan|credit (score|rating|card)|overdraft|life insurance|car insurance|home insurance|equity release|car finance|pcp)\b/, line: CITIZENS, page: { GB: cab('Debt and money', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') } },
   // work, home and the law
   { id: 'redundancy', words: /\bredundan(t|cy|cies)\b/, line: { 'GB-NIR': null, GB: 'acas', IE: 'ireland' }, page: { GB: gov('Redundancy: your rights', 'redundancy-your-rights'), IE: irish, US: usa('Labor laws', 'labor-laws') } },
   { id: 'dismissal', words: /\b(sack(ed|ing|s)?( me)?|unfair(ly)? dismiss\w*|dismiss(ed|al)|(get|got|be|been|getting) fired|fire me|fired me|let me go|told (me )?not to come back|got rid of me|tribun\w*)\b/, not: /potato|sack race|sack of/, line: { 'GB-NIR': null, GB: 'acas', IE: 'ireland' }, page: { GB: gov('Dismissal: your rights', 'dismissal'), IE: irish, US: usa('Labor laws', 'labor-laws') } },
@@ -149,15 +174,15 @@ export const LIST = [
   { id: 'holiday', words: /\b(holiday (pay|entitlement)|annual leave|days? holiday (am|do|should))\b/, line: { 'GB-NIR': null, GB: 'acas', IE: 'ireland' }, page: { GB: gov('Holiday entitlement', 'holiday-entitlement-rights'), IE: irish } },
   { id: 'work', words: /\b(notice period|zero hours?|grievance|disciplinary|employment (law|rights|contract)|bank holidays?\b.{0,30}\b(paid|pay|work)|paid\b.{0,16}\bbank holidays?|(from|out of|dock\w*) (my )?(wages|pay)|(boss|employer|manager|work)\b.{0,20}\b(make|makes|making|cant|can|wont|allowed|force|owe\w*|refus\w*|chang\w*|cut\w*|legally))\b/, line: { 'GB-NIR': null, GB: 'acas', IE: 'ireland' }, page: { GB: gov('Working, jobs and pensions', 'browse/working'), IE: irish, US: usa('Labor laws', 'labor-laws') } },
   { id: 'eviction', words: /\b(evict\w*|section (21|8)|(kick\w*|throw\w*|chuck\w*) (me|us|him|her|them) out|notice to quit|losing my home|homeless)\b/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', 'GB-NIR': null, GB: 'shelter', IE: 'ireland' }, page: { 'GB-SCT': cab('Advice in Scotland', 'scotland'), 'GB-WLS': cab('Advice in Wales', 'wales'), 'GB-NIR': { name: 'Keeping your home', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/property-and-housing/keeping-your-home-homelessness-and-evictions' }, GB: gov('Evictions: the rules for renters', 'private-renting-evictions'), IE: irish, US: usa('Complaints about a landlord', 'tenant-rights') } },
-  { id: 'renting', words: /\b(landlords?|landladys?|tenan(t|cy|cies|ts)|letting agents?|rent (increase|rise|up|arrears|in advance|up front|book)|(put|raise)\b.{0,8}\brent|pay (my |the )?rent|(get|got|my|our|keep\w*) (\w+ )?deposit|deposit (back|scheme)|(black |damp and )?mould\b.{0,30}\b(bedroom|flat|house|walls?|landlord)|evicted)\b/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', 'GB-NIR': null, GB: 'shelter', IE: 'ireland' }, page: { 'GB-SCT': cab('Advice in Scotland', 'scotland'), 'GB-WLS': cab('Advice in Wales', 'wales'), 'GB-NIR': { name: 'Renting a home', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/property-and-housing/buying-selling-and-renting-home' }, GB: gov('Private renting', 'private-renting'), IE: irish, US: usa('Complaints about a landlord', 'tenant-rights') } },
-  { id: 'parking ticket', words: /\b(parking (ticket|fine|charge)s?|private parking|pcn)\b/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', GB: 'england' }, page: { GB: cab('Parking tickets', 'law-and-courts/parking-tickets') } },
+  { id: 'renting', words: /\b(landlords?|landladys?|tenan(t|cy|cies|ts)|letting agents?|rent (increase|rise|up|arrears|in advance|up front|book)|(put|raise)\b.{0,8}\brent|pay (my |the )?rent|(get|got|my|our|keep\w*) (\w+ )?deposit|deposit (back|scheme)|(black |damp and )?mould\b.{0,30}\b(bedroom|flat|house|walls?|landlord)|evicted)\b/, line: { 'GB-SCT': 'scotland', 'GB-WLS': 'wales', 'GB-NIR': null, GB: 'england', IE: 'ireland' }, page: { 'GB-SCT': cab('Advice in Scotland', 'scotland'), 'GB-WLS': cab('Advice in Wales', 'wales'), 'GB-NIR': { name: 'Renting a home', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/property-and-housing/buying-selling-and-renting-home' }, GB: gov('Private renting', 'private-renting'), IE: irish, US: usa('Complaints about a landlord', 'tenant-rights') } },
+  { id: 'parking ticket', words: /\b(parking (ticket|fine|charge)s?|private parking|pcn)\b/, line: BENEFITS, page: { GB: cab('Parking tickets', 'law-and-courts/parking-tickets') } },
   { id: 'driving', words: /\b(speeding (fine|ticket)|penalty points|points on (my|your) licen[cs]e|driving ban|lose my licen[cs]e|drive without|no insurance|uninsured)\b/, page: { GB: gov('Penalty points', 'penalty-points-endorsements'), IE: irish } },
   { id: 'arrest', words: /\b(arrest(ed|s)?|police (interview|caution|station|bail)|stop and search|criminal record)\b/, page: { GB: gov('Being arrested: your rights', 'arrested-your-rights'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') } },
   { id: 'court', words: /\b(small claims|court (claim|summons|date|letter|fine|order)|go(ing)? to court|taken to court|take (\w+ )?(him|her|them|someone|somebody|company) to court|sue|suing|legal aid|solicitors?)\b/, line: CITIZENS, page: { GB: gov('Make a court claim for money', 'make-court-claim-for-money'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') } },
   { id: 'divorce', words: /\b(divorc\w*|custody|child maintenance|see my (kids|children|son|daughter))\b/, line: CITIZENS, page: { GB: gov('Get a divorce', 'divorce'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') } },
   { id: 'will', words: /\b((make|making|write|writing|have|without|leave|left|need|contest) a will|probate|(power of|poa) ?attorney|lose\w* capacity|goes? (doolally|senile)|(sort|look after|manage) (\w+ ){1,3}(money|affairs)|executor|next of kin)\b/, line: CITIZENS, page: { GB: gov('Making a will', 'make-will'), IE: irish } },
   { id: 'visa', words: /\b(visas?|immigration|asylum|settled status|indefinite leave|deport\w*|citizenship test)\b/, not: /visa card|visa debit/, page: { GB: gov('Visas and immigration', 'browse/visas-immigration'), IE: irish } },
-  { id: 'refund', words: /\b(refunds?|money back|faulty|return (it|them|something|clothes|an item)|(send|take) (it|them|something) back|changed my mind|(shop|store|seller|garage|builder|company|they)\b.{0,16}\b(refus\w*|wont|says?|saying)\b.{0,30}\b(maker|manufacturer|refund|replace|repair|fix|warranty|receipt|no)|bought\b.{0,60}\b(broke\w*|snapped|stopped working|doesnt work|not working)|consumer rights?|warranty|cancel (my|a) (contract|order|gym|subscription)|cooling off)\b/, line: { GB: 'consumer' }, page: { GB: cab('Your rights as a customer', 'consumer'), IE: irish } },
+  { id: 'refund', words: /\b(refunds?|money back|faulty|return (it|them|something|clothes|an item)|(send|take) (it|them|something) back|changed my mind|(shop|store|seller|garage|builder|company|they)\b.{0,16}\b(refus\w*|wont|says?|saying)\b.{0,30}\b(maker|manufacturer|refund|replace|repair|fix|warranty|receipt|no)|bought\b.{0,60}\b(broke\w*|snapped|stopped working|doesnt work|not working)|consumer rights?|warranty|cancel (my|a) (contract|order|gym|subscription)|cooling off)\b/, line: CONSUMER, page: { GB: cab('Your rights as a customer', 'consumer'), IE: irish } },
   { id: 'law', words: /\b(is it (legal|illegal|against the law)|against the law|(il)?legal to|legally|legal rights?|(my|our|your) rights|what are my rights)\b/, line: CITIZENS, page: { GB: cab('Your rights', 'law-and-courts'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') } }
 ];
 
@@ -167,8 +192,8 @@ const GENERAL = {
     'GB-NIR': { name: 'Health and wellbeing', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/health-and-wellbeing' }, GB: nhs('Health A to Z', 'conditions'),
     IE: { name: 'Health advice', site: 'HSE', url: 'https://www2.hse.ie/' }, US: { name: 'Health topics', site: 'MedlinePlus', url: 'https://medlineplus.gov/' },
     anywhere: { name: 'Health topics', site: 'World Health Organization', url: 'https://www.who.int/health-topics' } },
-  money: { GB: { name: 'Free help with money', site: 'MoneyHelper', url: 'https://www.moneyhelper.org.uk/en' }, IE: irish, US: usa('Money and credit', 'money') },
-  bills: { GB: { name: 'Free help with money', site: 'MoneyHelper', url: 'https://www.moneyhelper.org.uk/en' }, IE: irish, US: usa('Money and credit', 'money') },
+  money: { GB: cab('Debt and money', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') },
+  bills: { GB: cab('Debt and money', 'debt-and-money'), IE: irish, US: usa('Money and credit', 'money') },
   law: { GB: cab('Your rights', 'law-and-courts'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') }
 };
 
@@ -234,10 +259,13 @@ export function helpWritten(asked, { title = '', topic = null, scenes = [] } = {
   return about || now ? { about: about ?? 'health', ...(now ? { now } : {}) } : asked;
 }
 
-/** What it says over the player: who to ring, by place, each number in braces. Null where there is nobody to name. */
-function saysFor(entry, now, place) {
+/** What it says over the player at `at`: who to ring, by place, each number in braces, and when a line that is shut opens. Null where there is nobody to name. */
+function saysFor(entry, now, place, at) {
   const line = LINES[ofPlace(entry?.line, place)];
-  if (line && (entry.now || !now)) return line.says;
+  if (line && (entry.now || !now)) {
+    const shut = shutSays(line, at);
+    return shut ? line.after ?? `${line.says} ${shut}` : line.says;
+  }
   if (!now && !entry?.now && (!entry?.care || entry.ring === 'page')) return null;
   const country = place ? countryOf(place) : null, number = EMERGENCY[country], ring = ['US', 'CA'].includes(country) ? 'call' : 'ring';
   if (now) return `Happening now? ${ring === 'call' ? 'Call' : 'Ring'} ${number ? `{${number}}` : 'your emergency number'}.`;
@@ -259,7 +287,7 @@ function saysFor(entry, now, place) {
  * checked before it was (factsStand in reels.mjs), have the official page and no more, until a line of it is changed. Nothing for one made by somebody's own
  * Claude, whose question never came here.
  */
-export function helpOf(status, draft = null) {
+export function helpOf(status, draft = null, at = Date.now()) {
   if (!status?.from) return null;
   const asked = status.from.what === 'question', topic = CAREFUL.includes(status.topic) ? status.topic : null;
   const help = asked ? (draft ? helpWritten(status.help ?? null, draft) : status.help) : null;
@@ -272,15 +300,17 @@ export function helpOf(status, draft = null) {
   // a line of it none of this holds: nobody has checked their words (Reels.change)
   const stands = status.example || status.facts === 'passed' || status.facts === 'mended' || (status.copy && !status.facts) || status.checked?.from?.length > 0;
   const unchecked = !stands || Boolean(status.changed);
-  return unchecked || page ? { says: entry ? saysFor(entry, help?.now === true, place) : null, page: page ?? null, unchecked } : null;
+  return unchecked || page ? { says: entry ? saysFor(entry, help?.now === true, place, at) : null, page: page ?? null, unchecked } : null;
 }
 
-/** Every address here, each with the numbers it must show: what `npm run official` opens. */
+/** Every address here, each with the numbers it must show and the words it says its hours in: what `npm run official` opens. */
 export function everyAddress() {
   const all = new Map();
   const add = (url, numbers = []) => all.set(url, [...new Set([...(all.get(url) ?? []), ...numbers])]);
+  const ringsOf = ({ says, after = '' }) => [...`${says} ${after}`.matchAll(/\{([^}]+)\}/g)].map(([, number]) => number).filter((number) => !Object.values(EMERGENCY).includes(number));
   for (const [number, url] of Object.entries(EMERGENCY_SEEN)) add(url, [number]);
-  for (const { says, seen } of Object.values(LINES)) add(seen, [...says.matchAll(/\{([^}]+)\}/g)].map(([, number]) => number).filter((number) => !Object.values(EMERGENCY).includes(number)));
+  for (const line of Object.values(LINES)) add(line.seen, ringsOf(line));
   for (const by of [...LIST.map((one) => one.page), ...Object.values(GENERAL)]) for (const page of Object.values(by ?? {})) if (page) add(page.url);
-  return [...all].map(([url, numbers]) => ({ url, numbers }));
+  const hours = (url) => Object.values(LINES).filter((line) => line.seen === url && line.hours).map((line) => line.hours);
+  return [...all].map(([url, numbers]) => ({ url, numbers, hours: hours(url) }));
 }
