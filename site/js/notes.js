@@ -1018,7 +1018,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
-    box.style.height = `${Math.max(room, grownTo(box.scrollHeight, getComputedStyle(box)))}px`;
+    const tall = grownTo(box.scrollHeight, getComputedStyle(box));
+    box.style.height = `${box.scrollHeight > tall ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
