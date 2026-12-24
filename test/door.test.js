@@ -1680,9 +1680,9 @@ describe('the website with the front door on', () => {
   });
 
   // phones hunt F2, 18 Dec 2026: Sign out pressed with no signal said nothing went wrong, and the account stayed signed in on
-  // that phone for the next person to use. Close account was the same. Both are on the account's own page now (you.js)
-  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still open.']]) {
-    const what = closing ? 'Close account' : 'Sign out';
+  // that phone for the next person to use. Deleting the account was the same (delete.js)
+  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still here.']]) {
+    const what = closing ? 'Yes, delete it' : 'Sign out';
     for (const [why, online, answer, first] of [
       ['with no signal', false, () => { throw new TypeError('Failed to fetch'); }, 'You are not online.'],
       ['where Pixel Reel cannot be reached', true, () => { throw new TypeError('Failed to fetch'); }, 'Pixel Reel could not be reached.'],
@@ -1708,7 +1708,7 @@ describe('the website with the front door on', () => {
       try {
         // a father's question, typed and not sent, was all there for the next person to open the laptop (24 Dec 2026)
         globalThis.sessionStorage.setItem(`${TAB_WORDS_AT.box}make`, 'what they typed');
-        assert.deepEqual(await startDoor().leave({ closing }), closing ? { out: true, closed: true, said: 'Account closed. Your email address is deleted.' } : { out: true, said: 'Signed out, here and on your other devices.' });
+        assert.deepEqual(await startDoor().leave({ closing }), closing ? { out: true, closed: true, said: 'Your email address and the list of your reels are deleted.' } : { out: true, said: 'Signed out, here and on your other devices.' });
         assert.equal(globalThis.sessionStorage.getItem(`${TAB_WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
@@ -1722,7 +1722,7 @@ describe('the website with the front door on', () => {
   it('says, once an account that paid is closed, that nothing more is taken and how to have it back', async () => {
     const refund = Date.parse('2099-01-07T12:00:00Z'), page = accountPage((path) => (path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false, ended: { refund, seller: 'help@reels.example', zone: 'Europe/London' } })), { seen: 'in' });
     try {
-      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, closed: true, said: 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.' });
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, closed: true, back: 'Want your money back? Email help@reels.example by 7 January.', said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.' });
     } finally {
       page.put();
     }
@@ -1730,10 +1730,10 @@ describe('the website with the front door on', () => {
 
   // tabs hunt F4, 18 Dec 2026: Close account in a page opened before a sign-out in another tab said it had closed the
   // account, and nothing was closed: the address was kept
-  it('says Close account needs a sign-in where the browser was signed out elsewhere', async () => {
+  it('says deleting the account needs a sign-in where the browser was signed out elsewhere', async () => {
     const page = accountPage((path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path)), { seen: 'in' });
     try {
-      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'You are not signed in. Sign in to close your account.' });
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'You are not signed in. Sign in to delete your account.' });
       assert.deepEqual([page.shownIn(), page.fired], ['out', [{ signedIn: false, here: true }]]);
     } finally {
       page.put();
