@@ -414,8 +414,8 @@ export const EXAMPLE_ANSWER = [
   'Your hand is warmer than the kitchen. So when you touch something, heat flows out of you and into it.',
   'Metal sends that heat racing off down the spoon, the way a crowd pours out of a hall with every door open. So your fingers cool quickly.',
   'Wood lets heat out through one narrow door. The bit you touch warms up and stays warm, so your fingers hardly cool.',
-  'That\'s why a saucepan is metal, but its handle is often wood. One hurries the heat along, the other keeps it from you.',
-  'And it\'s why a tiled floor feels icy underfoot, while the rug beside it feels fine.'
+  'So metal, which feels colder, melts an ice cube faster than wood does. It\'s just as quick to hand heat over.',
+  'Try it tonight with a baking tray and a chopping board. It\'s the ice on the tray that goes first.'
 ];
 
 /** A finished reel for the guide, with the stage: one cast and one place, each move on Peter's words. */
