@@ -26,7 +26,7 @@ export const REPLACED_MS = 10_000;
 
 /** How long after one request is begun the next is, in ms: a release sends it to the copy that takes over, which is how this one knows. */
 const RENEW_MS = 5_000;
-/** The longest any one request is held, in ms: so long that one of those before is open still for as long as going takes, or while one lost on the way is asked again. */
+/** The longest any one request is held, in ms, where the next does not come: so long that it is open still for as long as going takes, or while one lost on the way is asked again. */
 const LONGEST_MS = RENEW_MS + REPLACED_MS + 2_000;
 
 /** The longest a piece of work is held for, and the longest anything is after the last request from outside, in ms. */
@@ -201,7 +201,7 @@ export class KeepAwake {
         if (how.reached !== false) continue;
         await asked;
         if (how.newer && this.replaced) {
-          // it has the processor while one of those before is open still: so none is let go of, and no more are asked for
+          // it has the processor while the last one is open still: so that is not let go of, and no more are asked for
           if (!this.gone) this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand');
           this.gone = true;
           this.going = this.replaced().finally(() => { this.going = this.holding = null; this.#changed(); });
@@ -233,14 +233,18 @@ export class KeepAwake {
     }
   }
 
-  /** One of our own requests as it comes in, kept open; or anybody else's, for whom there is nothing here. */
+  /**
+   * One of our own requests as it comes in, kept open in place of the one before; or anybody else's, for whom there is nothing here. There is never
+   * more than one, as the newest is open for longer than any before it, and each takes the place of a visitor, of
+   * which the host allows a copy fewer while its processor is busy.
+   */
   #take(req, res) {
     req.resume();
     const mine = req.headers['x-reel-awake'] === this.id;
     if (!mine || this.stopped) { res.writeHead(mine ? 503 : 404, { 'cache-control': 'no-store', ...(!mine && this.#replaces(req.headers['x-reel-awake-copy']) ? { 'x-reel-awake': 'newer' } : {}) }).end(); return; }
-    const end = () => { if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); };
-    const timer = setTimeout(end, this.longest);
-    const one = { end };
+    const one = { end: () => { this.open.delete(one); if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); } };
+    const timer = setTimeout(one.end, this.longest);
+    this.#letGo();
     this.open.add(one);
     if (this.gone && !this.going) { this.gone = false; this.restored?.(); }
     this.taken++;
@@ -257,10 +261,9 @@ export class KeepAwake {
     return Boolean(this.revision && revision) && revision !== this.revision && (since < 0 || (since < LATE_MS && releaseOf(revision) < releaseOf(this.revision)));
   }
 
-  /** Ends every request of ours that is open here. */
+  /** Ends whichever request of ours is open here. */
   #letGo() {
     for (const one of [...this.open]) one.end();
-    this.open.clear();
   }
 
   /** Something has changed: whatever waits looks again. */

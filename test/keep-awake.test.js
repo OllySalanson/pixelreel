@@ -642,6 +642,16 @@ describe('KeepAwake', () => {
     await work;
   });
 
+  it('keeps one of its own requests open and no more, as each takes a visitor\'s place in a busy copy', async () => {
+    const { awake, asked } = await site({ renew: 60, longest: 1000 }), seen = [], count = setInterval(() => seen.push(awake.open.size), 5);
+    await awake.during('a reel', wait(900));
+    clearInterval(count);
+    const from = seen.findIndex((open) => open);
+    assert.ok(asked.length > 6, `${asked.length} asked`);
+    assert.equal(Math.min(...seen.slice(from)), 1, 'there is one all the while');
+    assert.equal(Math.max(...seen), 1, 'and never another beside it');
+  });
+
   it('and does not keep whoever asked waiting where it cannot be', async () => {
     const { awake, url } = await site({ fetch: () => new Promise(() => {}) }, async (_req, res) => { awake.during('a reel', wait(100)); res.end('begun'); });
     const at = Date.now();
