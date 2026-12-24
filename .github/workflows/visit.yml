@@ -71,7 +71,7 @@ jobs:
           ../node_modules/.bin/playwright install --with-deps chromium firefox webkit
           find /var/cache/apt/archives -maxdepth 1 -name '*.deb' -exec cp -n -t ~/.cache/packages {} +
       - name: Keep the packages for the next
-        if: github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
+        if: steps.packages.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ~/.cache/packages
