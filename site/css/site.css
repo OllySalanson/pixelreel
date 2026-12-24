@@ -662,18 +662,12 @@ html.reel-filling { overflow: hidden; }
    the words a line of the whole width, and the buttons one row under it. The words stood beside the buttons there, two by two, as on a
    phone on its side: the picture was 115 pixels tall of 360, and 12 on the page its reel was made on (24 December 2026) */
 @media (max-height: 34rem) and (max-width: 34.99rem) {
+  :root .reel.is-full { grid-template-columns: minmax(0, 1fr); }
   .reel.is-full .reel-cap { padding: 0.4rem 1rem 0; }
   .reel.is-full .reel-title, .reel.is-full .reel-time { display: none; }
   .reel.is-full .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
   .reel.is-full .reel-keys { padding: calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.2rem 0.5rem; font-size: 0.9375rem; line-height: 1.15; }
-  /* in letters too big for four keys on one row (pairKeys), still one row, the sound's key its picture alone, its words there for
-     a screen reader: two by two they left the picture 28 pixels in the biggest OpenDyslexic spaced widest */
-  .reel.is-full .reel-keys.paired { display: flex; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); padding-inline: calc(var(--u) * 2); }
-  .reel.is-full .reel-keys.paired button { padding-inline: 0.25rem; white-space: nowrap; }
-  .reel.is-full .reel-keys.paired .reel-sound { flex: 0 0 3rem; }
-  .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
-  .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
 }
 /* a phone on its side has little height: the picture gets it, and the words go beside the buttons */
 @media (max-height: 34rem) and (min-width: 35rem) and (orientation: landscape) {
@@ -695,6 +689,16 @@ html.reel-filling { overflow: hidden; }
   .reel.is-full .reel-keys { width: auto; margin: 0; flex-wrap: wrap; align-items: center; padding: calc(var(--u) * 4) calc(var(--u) * 3) calc(var(--u) + max(calc(var(--u) * 3), env(safe-area-inset-bottom, 0px))); }
   .reel.is-full .reel-full { bottom: calc(var(--u) * 4); right: calc(var(--u) * 3); }
   .reel.is-full .reel-keys button { min-height: 2.75rem; padding: 0.3rem 0.6rem; font-size: 0.9375rem; white-space: nowrap; }
+}
+/* and on both, in letters too big for four keys on one row (pairKeys), still one row, their letters no wider apart than they need, the
+   sound's key its picture alone with its words there for a screen reader: two by two, the biggest OpenDyslexic spaced widest left
+   the picture 28 pixels of a half screen's 360, and 59 of a phone's 375 on its side */
+@media (max-height: 34rem) {
+  .reel.is-full .reel-keys.paired { display: flex; flex-wrap: nowrap; gap: calc(var(--u) * 2.5); padding-inline: calc(var(--u) * 2.5); }
+  .reel.is-full .reel-keys.paired button { min-width: 0; min-height: 2.75rem; padding: 0.2rem 0.25rem; font-size: min(0.9375rem, 4.6vw); letter-spacing: 0.02em; white-space: nowrap; }
+  .reel.is-full .reel-keys.paired .reel-sound { flex: 0 0 2.75rem; }
+  .reel.is-full .reel-keys.paired .reel-sound > span { font-size: 0; }
+  .reel.is-full .reel-keys.paired .reel-sound .ico { width: 1.5rem; height: 1.5rem; margin: 0; }
 }
 /* a reel that is still being made: its buttons are there, switched off, and its words have room for two lines, kept on
    its page once it plays, so a reel whose words take one line does not pull everything under it up when it can be played */

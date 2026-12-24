@@ -2595,11 +2595,12 @@ describe('a reel that fills the screen', () => {
   it('gives the picture the room in half a phone\'s screen too, with a map in the other half: its words over its keys, and no room kept for Stop', () => {
     // 24 December 2026: at 390 x 360 the picture was 115 pixels tall beside keys two by two, and 12 where the reel had been waited for
     const half = /@media \(max-height: 34rem\) and \(max-width: 34\.99rem\) \{([^@]*?)\n\}/.exec(css)?.[1] ?? '';
-    assert.doesNotMatch(half, /grid-template/, 'one part under another, as a phone upright has them');
+    assert.match(half, /^\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(0, 1fr\); \}/, 'one part under another, as a phone upright has them, none wider than the screen');
     assert.match(half, /\n {2}\.reel\.is-full \.reel-title, \.reel\.is-full \.reel-time \{ display: none; \}/);
     assert.match(half, /\n {2}\.reel\.is-full \.reel-keys button \{ min-height: 2\.75rem;/, 'still 44 pixels for a finger');
-    assert.match(half, /\n {2}\.reel\.is-full \.reel-keys\.paired \{ display: flex; flex-wrap: nowrap;/, 'and one row of them in the biggest letters too');
-    assert.match(half, /\n {2}\.reel\.is-full \.reel-keys\.paired \.reel-sound > span \{ font-size: 0; \}/, 'its words unseen, and still said by a screen reader');
+    const both = /@media \(max-height: 34rem\) \{\n( {2}\.reel\.is-full \.reel-keys\.paired [^@]*?)\n\}/.exec(css)?.[1] ?? '';
+    assert.match(both, /^ {2}\.reel\.is-full \.reel-keys\.paired \{ display: flex; flex-wrap: nowrap;/, 'and one row of them in the biggest letters too, there and on a phone on its side');
+    assert.match(both, /\n {2}\.reel\.is-full \.reel-keys\.paired \.reel-sound > span \{ font-size: 0; \}/, 'the sound\'s words unseen, and still said by a screen reader');
     assert.match(css, /#watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the page\'s, not a full screen\'s');
   });
 
