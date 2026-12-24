@@ -651,8 +651,8 @@ export const blackedOut = ({ name, photos: many }, { photos, file, thumb = null 
  * itself, and so of everywhere that has it, for good: it has no file to send until the black one is there, and none at all where that could
  * not be made. Gives whether anything was blacked out, and throws where it could not be. At `spots` (spotsOn) the pen has been already, as they look.
  */
-export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots = [] } = {}) => open(clip.pages ?? [clip.file], {
-  spots,
+export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots = [], later = [] } = {}) => open(clip.pages ?? [clip.file], {
+  spots, later,
   letGo() {
     for (const kept of ['from', 'whole', 'old', 'pages']) delete clip[kept];
     clip.file = null;
@@ -672,11 +672,15 @@ export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots
 export async function penFirst(clip, { first = 0, look = spotsOn, open = blackOut, drawn = pagesOf, ...how } = {}) {
   const { told } = clip, pdf = clip.type === 'application/pdf';
   try {
-    const pages = pdf ? await drawn(clip.file) : clip.pages ?? [clip.file], spots = pages ? (await look(pages.slice(first))).map((one) => ({ ...one, page: one.page + first })) : [];
+    const pages = pdf ? await drawn(clip.file) : clip.pages ?? [clip.file];
+    // it opens over the first page with a name on it, and looks at the rest while they watch: two photos kept a slow phone seven seconds (24 Dec 2026)
+    const later = (pages ?? []).map((file, page) => ({ page, find: async () => (await look([file])).map((one) => ({ ...one, page })) })).slice(first);
+    let spots = [];
+    while (later.length && !spots.length) spots = await later.shift().find();
     if (!spots.length) return true;
     const sent = pdf ? { ...clip, pages, ...(pages.length > 1 ? { photos: pages.length } : {}) } : clip;   // the PDF itself still, unless something is blacked out on its pages
     try {
-      if (await penned(sent, open, { ...how, spots })) { if (told) sent.told = told; if (pdf) { for (const kept of ['from', 'whole', 'pages']) delete clip[kept]; Object.assign(clip, sent, { pdf: true }); } }
+      if (await penned(sent, open, { ...how, spots, later })) { if (told) sent.told = told; if (pdf) { for (const kept of ['from', 'whole', 'pages']) delete clip[kept]; Object.assign(clip, sent, { pdf: true }); } }
     } finally { if (!sent.file) clip.file = null; }
     return true;
   } catch { return Boolean(clip.file); }

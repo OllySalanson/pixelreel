@@ -121,12 +121,14 @@ function panel(found) {
  * Done, Escape or a phone's own Back: thrown away unsaid, a name would go after all. What is black is black in the new picture's own pixels, at
  * the size it is sent, with nothing of what was there under it. Once something is, Escape
  * and Back go on to the next page nobody has looked at yet, before they close it. What is at `spots` (spotsOn) it goes over by itself, as they watch.
+ * Pages it has not looked at yet are in `later`, { page, find }, `find` giving their spots: it looks while they watch the first one, and no page is gone past before it has.
  */
-export async function blackOut(files, { letGo, keep, spots = [] }) {
+export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
   const photos = [];
   for (const file of files) photos.push(await createImageBitmap(file));
   // each rub: { page, squares }, its squares by their place, or `bars`, the lines the pen went over by itself; the last is what Undo takes back
-  const parts = partsOf(photos), rubs = spots.map(({ page, bars }) => ({ page, squares: new Map(), bars: bars.map((bar) => bar.map(([x, y]) => [x * photos[page].width, y * photos[page].height])) }));
+  const its = ({ page, bars }) => ({ page, squares: new Map(), bars: bars.map((bar) => bar.map(([x, y]) => [x * photos[page].width, y * photos[page].height])) });
+  const parts = partsOf(photos), rubs = spots.map(its), waits = new Set(later.map(({ page }) => page));   // the pages it has still to look at
   const { dialog, says, canvas, undo, done, before, at, turn } = panel(spots.length > 0), g = canvas.getContext('2d', { alpha: false });
   const square = (page) => photos[page].width / ACROSS;
   let n = Math.max(0, parts.findIndex(({ page }) => page === spots[0]?.page)), rub = null, last = null, begun = 0, pen = null, down = false, keyed = false;   // `keyed`: the arrow keys are moving it, so where it is is shown
@@ -186,14 +188,29 @@ export async function blackOut(files, { letGo, keep, spots = [] }) {
     done.textContent = n < parts.length - 1 ? 'Next page' : 'Done';
     turn.hidden = parts.length < 2; at.textContent = partSays(n, parts.length); before.disabled = n === 0;
     pen = [ACROSS / 2, Math.round((parts[n].top + height * 0.12) / square(page))]; down = false;
+    done.disabled = waits.has(page);
     goesOver(page);
     draw();
+  }
+  /** What it says over the page that is showing: that it is still being looked at, or what is left for them to do. */
+  const asks = () => { const { page } = parts[n]; says.textContent = waits.has(page) ? 'One moment.' : rubs.some((one) => one.bars && one.page === page) ? ELSE_SAYS : 'Is your name on this page too? Rub it out here as well.'; };
+  /** Looks at the other pages, one at a time, once the pen has been over the one they are watching, or they have gone on. */
+  async function looksOn() {
+    for (const { page, find } of later) {
+      while (going && parts[n].page === going.page) await new Promise((on) => { setTimeout(on, 50); });
+      const found = await find().catch(() => []);
+      waits.delete(page);
+      rubs.push(...found.map(its));
+      if (parts[n].page !== page || !dialog.open) continue;
+      done.disabled = false;
+      asks(); goesOver(page); draw();
+    }
   }
   /** Turns to part `to`, and asks about it. */
   function turnTo(to) {
     n = to; seen = Math.max(seen, n); turned = performance.now();
     lift(); show();
-    says.textContent = rubs.some((one) => one.bars && one.page === parts[n].page) ? ELSE_SAYS : 'Is your name on this page too? Rub it out here as well.';
+    asks();
     canvas.focus();
   }
   /** Where a finger or a pointer is, in the photo's squares. */
@@ -233,25 +250,28 @@ export async function blackOut(files, { letGo, keep, spots = [] }) {
     if (here(parts[n])) draw(); else { n = Math.max(0, parts.findIndex(here)); show(); }   // it is seen to go, whichever page it was on
     if (undo.disabled) says.focus();   // never on Done: another Enter, however much later, sent it with the name on it (24 Dec 2026)
   });
-  before.addEventListener('click', () => { n -= 1; show(); });
+  before.addEventListener('click', () => { n -= 1; show(); asks(); });
 
   document.body.append(dialog);
   dialog.showModal();
   show();
   canvas.focus();   // where the arrow keys move the pen
+  const looked = looksOn();
   try {
     // closed by its key, by Escape or Back (which a browser lets us put off once), or by anything else
     await new Promise((settle) => {
       let left = false;
-      const over = () => { if (left) return; left = true; if (rubs.length) letGo(); settle(); };
+      const over = () => { if (left) return; left = true; if (rubs.length || waits.size) letGo(); settle(); };
       done.addEventListener('click', () => { if (performance.now() - turned < TURNED_MS) return; if (n < parts.length - 1) turnTo(n + 1); else over(); });
       dialog.addEventListener('cancel', (e) => {
-        if (rubs.length) { e.preventDefault(); if (e.cancelable !== false && seen < parts.length - 1) { turnTo(seen + 1); return; } }
+        if (rubs.length || waits.size) { e.preventDefault(); if (e.cancelable !== false && seen < parts.length - 1) { turnTo(seen + 1); return; } if (e.cancelable !== false && waits.has(parts[n].page)) return; }
         over();
       });
       dialog.addEventListener('close', over);
     });
-    if (!rubs.length) return false;
+    const unseen = waits.size > 0;   // closed by the browser itself, with a page not looked at yet: it is, before anything goes
+    if (unseen) { going = null; await looked; }
+    if (!rubs.length && !unseen) return false;
     for (const key of [undo, done, before]) key.disabled = true;
     canvas.inert = true;
     says.textContent = 'One moment.';
