@@ -7,7 +7,7 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { deleteMine, forgetMine, keyHeaders, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
@@ -17,6 +17,7 @@ import { noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
+import { BOW_LASTS, castOf, paintBow } from './bow.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences } from './reels.js';
@@ -312,6 +313,7 @@ export function startWatching() {
   // a reel of half a sentence, which played by itself and stayed in Your reels, with nothing to call it off (usability test
   // N1, 12 Dec 2026, Maureen)
   const stop = root.querySelector('.reel-stop'), own = readMine(mine).find((reel) => reel.id === id && reel.key);
+  const owned = keyHeaders(id, mine);   // with every ask after this reel, for what only its maker is told; kept, as one that fails comes off their list
   const stoppable = Boolean(stop && own && askedHere(mine, id));
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
   const stopShown = (state) => {
@@ -617,7 +619,14 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end: endOf(play, maker) }));
+    const end = endOf(play, maker), cast = castOf(play.reel), taught = end?.taught ?? '';
+    // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
+    // what it taught, as those from before it did, what its page says over its buttons is over them instead
+    root.dataset.after = taught ? 'answer' : 'cast';
+    // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
+    const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { lasts: BOW_LASTS, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
+    if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
+    player.open(Object.assign(show, { about: play.about ?? {}, lang: spoken, coming, waited, end, after }));
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
     if (player.pressed) player.playPressed();   // Play pressed before it had come
@@ -649,7 +658,7 @@ export function startWatching() {
   let changes = 0;
   root.addEventListener('reelend', async () => {
     try {
-      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
       player.takeScenes(reelFromData(play.reel).scenes, local(play.clips));
@@ -661,7 +670,7 @@ export function startWatching() {
   root.addEventListener('reelmissing', async ({ detail }) => {
     if (detail.how !== 'asked') { tellUnheard(id, detail); return; }
     try {
-      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
     } catch { /* the narrator looks again for what it had */ }
   });
@@ -670,7 +679,7 @@ export function startWatching() {
   async function look() {
     let play;
     try {
-      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: placeHeaders() })).json();   // where the visitor is, for a reel to play instead, if no reel could be made
+      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...owned } })).json();   // where the visitor is, for a reel to play instead, if no reel could be made
     } catch {
       play = { state: 'unreachable' };
     }

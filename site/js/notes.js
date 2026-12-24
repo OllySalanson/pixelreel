@@ -3,22 +3,23 @@
 // own, the site and its page, never the address in full; a photo or a PDF (the paperclip) the same; a microphone; and
 // one button, Make it, which Enter presses too. Beside a reel, the service tells Claude the whole chain of reels that
 // led here, with what each was made from (service/writer.mjs), so the next reel answers it in context. What is in the
-// box is kept on this device until its reel is made. Its markup is notesHtml in service/site.mjs.
+// box is kept on this device until its reel is made, for a day at most (unsent.js). Its markup is notesHtml in service/site.mjs.
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
-import { calledMine, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
+import { calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { shrinkPicture } from './maker.js';
 import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { deviceStorage, tabStorage } from './stored.js';
+import { keepWords, onForgotten, TAB_WORDS_AT, WORDS_AT, wordsAt } from './unsent.js';
 import { noteUrgent, sayUrgent, urgentIn } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
-/** Where what is in a reel's box is kept (`make` for the home page's). */
-const keyOf = (id) => `pixelreel-notes:${id}`;
+/** Where what is in a reel's box is kept (`make` for the home page's), for a day at most (unsent.js). */
+const keyOf = (id) => `${WORDS_AT.box}${id}`;
 
 /** How tall the box's line is, holding words `tall` pixels high (its scrollHeight, with its padding): its lines, up to
  * MOST_LINES of them, what the last line's letters reach under it past its padding, its padding and its border. Counted in
@@ -33,25 +34,10 @@ export function grownTo(tall, { lineHeight, paddingTop, paddingBottom, borderTop
 }
 
 /** What is kept in reel `id`'s box: a list of strings (a link first, if one was given, then the words). Nothing kept, or nowhere to keep it, is an empty list. */
-export function readNotes(storage, id) {
-  try {
-    const kept = JSON.parse(storage?.getItem(keyOf(id)) ?? '[]');
-    return Array.isArray(kept) ? kept.filter((note) => typeof note === 'string' && note.trim()).slice(0, NOTES_MAX) : [];
-  } catch {
-    return [];
-  }
-}
+export const readNotes = (storage, id) => wordsAt(storage, keyOf(id)).slice(0, NOTES_MAX);
 
 /** Keeps `notes` for reel `id`. False if they could not be kept (they still show until the page is left). */
-export function writeNotes(storage, id, notes) {
-  try {
-    if (notes.length) storage.setItem(keyOf(id), JSON.stringify(notes));
-    else storage.removeItem(keyOf(id));
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const writeNotes = (storage, id, notes) => keepWords(storage, keyOf(id), notes);
 
 /** Which things to try on the home page this device has made a reel of, oldest first: boot.js puts them last there. */
 const TRIED = 'pixelreel-tried';
@@ -98,7 +84,7 @@ export function othersFirst(order, shown) {
 }
 
 /** Where what the home page's box held waits, once its reel is asked for, until it is made. */
-const askedKey = (id) => `pixelreel-asked:${id}`;
+const askedKey = (id) => `${WORDS_AT.asked}${id}`;
 
 /**
  * The home page's box is for one reel: once it is asked for (`id`), what it was made from
@@ -108,7 +94,7 @@ const askedKey = (id) => `pixelreel-asked:${id}`;
  * stays where it was.
  */
 export function sentFirst(storage, id, sent, left = []) {
-  try { storage.setItem(askedKey(id), JSON.stringify(sent)); } catch { /* nowhere to keep them */ }
+  keepWords(storage, askedKey(id), sent);
   writeNotes(storage, 'make', left);
 }
 
@@ -120,7 +106,7 @@ export function sentFirst(storage, id, sent, left = []) {
 export function sentElsewhere({ key, newValue } = {}) {
   if (typeof key !== 'string' || !key.startsWith(askedKey('')) || !newValue) return null;
   let sent;
-  try { sent = JSON.parse(newValue); } catch { return null; }
+  try { sent = JSON.parse(newValue)?.words; } catch { return null; }
   return Array.isArray(sent) ? sent.filter((note) => typeof note === 'string') : null;
 }
 
@@ -167,11 +153,7 @@ export function linkName(link) {
  * a letter's are its greeting and the account number under it, and they stood over the reel
  * and in the tab, "Dear Customer, Account number…" (round 150, Lee), as a PDF's never do.
  */
-export function askedFor(storage, id) {
-  let asked;
-  try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
-  return inWords(asked, ASKED_MAX);
-}
+export const askedFor = (storage, id) => inWords(wordsAt(storage, askedKey(id)), ASKED_MAX);
 
 /** The first of `notes` that says something, on one line and cut at a word to no more than `most` letters, as askedFor says it; or ''. */
 function inWords(notes, most) {
@@ -184,7 +166,7 @@ function inWords(notes, most) {
 }
 
 /** Where the tab keeps what the reel it is opening was asked with, for the panel beside it while it is made (saidFor). */
-const SAID = 'pixelreel-said';
+const SAID = TAB_WORDS_AT.said;
 /** The longest a question is shown there: more of it than a name has room for (ASKED_MAX), in about five lines. */
 export const SAID_MAX = 140;
 
@@ -198,7 +180,7 @@ export function saidFor(tab, storage, id) {
   let said;
   try { said = JSON.parse(tab?.getItem(SAID) ?? 'null'); } catch { said = null; }
   if (said?.id === id) return inWords(said.notes, SAID_MAX);
-  try { return inWords(JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'), SAID_MAX); } catch { return ''; }
+  return inWords(wordsAt(storage, askedKey(id)), SAID_MAX);
 }
 
 /**
@@ -221,7 +203,7 @@ export function waitSide(words, on) {
 export const sideTitle = () => (document.getElementById('mynotes-ask')?.getClientRects().length ? 'mynotes-ask-title' : 'mynotes-title');
 
 /** Where what came back to the home page's box unmade waits, until that box has said so (cameBack). */
-const UNMADE = 'pixelreel-unmade';
+const UNMADE = WORDS_AT.unmade;
 
 /**
  * Reel `id`'s page says how it went: made, and what it was asked with is done with; or not,
@@ -233,12 +215,9 @@ const UNMADE = 'pixelreel-unmade';
  * 16 Dec 2026, a shop's link lost). What went back: a list, empty for nothing.
  */
 export function settleAsked(storage, id, made, { paused = false } = {}) {
-  let asked;
-  try { asked = JSON.parse(storage?.getItem(askedKey(id)) ?? 'null'); } catch { asked = null; }
-  if (!Array.isArray(asked)) return [];
-  try { storage.removeItem(askedKey(id)); } catch { /* nowhere to keep them */ }
-  if (made) return [];
-  const back = asked.filter((note) => typeof note === 'string' && note.trim());
+  const back = wordsAt(storage, askedKey(id));
+  keepWords(storage, askedKey(id), []);
+  if (made || !back.length) return [];
   const now = readNotes(storage, 'make');
   writeNotes(storage, 'make', [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
   if (!paused) try { storage.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
@@ -246,9 +225,7 @@ export function settleAsked(storage, id, made, { paused = false } = {}) {
 }
 
 /** Whether reel `id` was asked for from a box that keeps what it was asked with on this device (sentFirst), and has not been settled: Stop can put that back. */
-export function askedHere(storage, id) {
-  try { return Array.isArray(JSON.parse(storage?.getItem(askedKey(id)) ?? 'null')); } catch { return false; }
-}
+export const askedHere = (storage, id) => wordsAt(storage, askedKey(id)).length > 0;
 
 /**
  * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the home page's box,
@@ -431,7 +408,7 @@ export const leftOutSays = (left) => `One photo or document for a reel. ${left.l
  * "what is in this picture" in the box with no photo and no word of it, ready to make a reel about nothing (tabs hunt F8,
  * 18 Dec 2026). In this tab alone, where the file was: another tab of the site never had it.
  */
-const fileKey = (id) => `pixelreel-file:${id}`;
+const fileKey = (id) => `${TAB_WORDS_AT.file}:${id}`;
 
 /** The kind of file that was in reel `id`'s box in this tab when the page was last left (fileKey), or null. */
 export function droppedFile(tab, id) {
@@ -453,7 +430,7 @@ export function keepFileKind(tab, id, kind) {
  * photo of a letter was gone when they came back, with the words about it still in the box and Make it lit (free-to-paying F11,
  * 23 Dec 2026). On their own device, in this tab alone, and taken out as the page opens again (fileBack).
  */
-const awayKey = (id) => `pixelreel-file-away:${id}`;
+const awayKey = (id) => `${TAB_WORDS_AT.file}-away:${id}`;
 
 /** Keeps what is clipped on in reel `id`'s box, { file, type, name }, in this tab until fileBack takes it out. False where it cannot be: a tab holds about 5 MB, which a photo fits and a long PDF does not. */
 export async function keepFileAway(tab, id, { file, type, name = '' }) {
@@ -487,7 +464,7 @@ export function fileBack(tab, id) {
  * in as well, often first: one with an empty box took this and made nothing, so they came back to their question and silence, and
  * one with the same question would make the reel where nobody was looking (24 Dec 2026).
  */
-export const WANTED = 'pixelreel-wanted';
+export const WANTED = WORDS_AT.wanted;
 
 export function keepWanted(storage, id, { file = false, words = '', own = null, now = Date.now() } = {}) {
   let tab = `${now}.${Math.random().toString(36).slice(2)}`;
@@ -1170,11 +1147,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         const now = share === 1 ? 'One moment.' : sendingSays(fileKindOf(clip.type), share);
         if (says.textContent !== now) says.textContent = now;
       };
+      const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
       const send = (init) => (clip ? sendWatched('/try', { ...init, signal: stop.signal, onSent: sent }) : fetch('/try', init));
       const body = JSON.stringify(asked);
       const wanted = (on) => { says.textContent = on ? TICK_SAYS : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
-      const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
+      const { res, answer } = await throughDoor((headers) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body }), { check, kept: Boolean(picked()), asked, wanted });
       if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
       rememberMine(mineStorage(), answer);
@@ -1520,6 +1498,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       grow();
     });
   }
+  // somebody has signed out here: everything goes from the box too, with what was put aside under a thing to try. Or signed in over
+  // whoever was, whose words alone go: what is kept is their own, and so is a photo just clipped on, or a thing to try just picked
+  onForgotten(({ theirs }) => {
+    if (busy) return;
+    if (theirs && picked()) { aside = null; return; }
+    if (theirs && (clipped || readNotes(storage, id).length)) return;
+    ({ link, words: box.value } = keptAs([], { first }));
+    aside = clipped = null;
+    says.textContent = '';
+    draw();
+    grow();
+    lookNow();
+  }, storage, tab);
   draw();
   grow();
   // the page opened again without the photo or document given here before it reloaded: said, once (dropped)
