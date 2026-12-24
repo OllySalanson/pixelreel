@@ -144,6 +144,10 @@ describe('what its writer says of it', () => {
     for (const [key, wrong] of [['tone', 'sad'], ['real', 'Ada'], ['real', [1]]]) assert.throws(() => reelFromData({ ...film, [key]: wrong }), new RegExp(key));
     assert.ok(reelFromData({ ...film, tone: 'calm', real: ['Ada'] }));
     assert.deepEqual(tidySaid({ ...film, tone: 'sad', real: ['Ada', 1, ''] }), { ...film, real: ['Ada'] });
+    // an empty list is the writer's word that everybody in it is somebody's own: a colleague born in 1951 is no history
+    const bob = { ...film, title: 'Happy retirement', scenes: [{ say: 'Bob Jenkins was born in Leeds in 1951.', caption: 'Bob Jenkins, 1951' }, { say: 'He once met Churchill.', caption: 'A story' }] };
+    assert.deepEqual([undefined, ['Churchill'], []].map((real) => ['Bob Jenkins', 'Churchill'].map(namesOf({ ...bob, ...(real ? { real } : {}) }))), [[true, true], [true, true], [false, true]]);
+    assert.deepEqual([tidySaid({ ...film, real: [] }), tidySaid({ ...film, real: [1, ''] })], [{ ...film, real: [] }, film], 'a list with nothing right in it is no word at all');
     assert.deepEqual(tidySaid({ ...film, tone: 'plain' }), film);
   });
 });

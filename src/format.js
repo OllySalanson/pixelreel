@@ -325,7 +325,7 @@ export function reelSchema() {
       },
       real: {
         type: 'array', maxItems: REAL_MAX.count, items: { type: 'string', minLength: 1, maxLength: REAL_MAX.letters },
-        description: 'The labels in it that name somebody the world knows, who really lives or lived ("Rosa Parks", "King"). They are plain grey figures, unless they are given both their skin and their hair. Never anybody in somebody\'s own letter, family or work, and nobody made up.'
+        description: 'The labels in it that name somebody the world knows, who really lives or lived ("Rosa Parks", "King"). They are plain grey figures, unless they are given both their skin and their hair. Never anybody in somebody\'s own letter, family or work, and nobody made up: an empty list where the reel is about people like that and nobody else.'
       },
       images: {
         type: 'object',
