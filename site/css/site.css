@@ -2220,7 +2220,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .plans-what { font-size: 1.125rem; }
   .plans-wall, .plans-facts { margin-top: 0.75rem; }
   .plan { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.5rem; min-height: 5rem; padding: 0.55rem 0; }
-  .plan b { min-width: 1.85em; font-size: 2rem; }
+  .plan b { min-width: 3.7rem; font-size: 1.875rem; }   /* three figures are no wider than the column, so every line's words begin in one place */
   .plan p { font-size: 1.0625rem; }
   .plan strong { font-size: 1.25rem; }
   .plan small { font-size: 0.9375rem; }
