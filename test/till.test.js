@@ -23,7 +23,7 @@ import { payOf, plansOf, priceSays, Till, tillSettings } from '../service/till.m
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
 import { FULL_SAYS } from '../site/js/given.js';
-import { daySays, factsOf, monthOn, OWN_FACTS, paySays, TILL_SAYS } from '../site/js/till.js';
+import { daySays, monthOn, OWN_FACTS, payingSays, paySays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example', SECRET = 'a door secret of more than thirty-two letters', DAY = 86_400_000;
 const START = Date.parse('2026-12-18T12:00:00Z');
@@ -673,12 +673,17 @@ describe('what an account paid for', () => {
 });
 
 describe('the till\'s words', () => {
-  const plan = { reels: 3, price: '£1' }, at = Date.parse('2027-01-31T12:00:00Z'), when = { now: at, zone: 'UTC' };
+  const plan = { name: 'Small', reels: 3, price: '£1' }, at = Date.parse('2027-01-31T12:00:00Z'), when = { now: at, zone: 'UTC' };
 
   it('say all of it before Pay is pressed: what, how much, when again, and how to stop', () => {
-    assert.deepEqual(factsOf(plan, null, when).slice(0, 2), ['3 new reels every month.', '£1 today. Then £1 a month, from 28 February.']);
-    assert.match(factsOf(plan, { price: '£1' }, when)[1], /less what is left/);
-    assert.equal(factsOf(plan, null, when).length, 5);
+    const { title, days, lines } = payingSays(plan, null, when);
+    assert.equal(title, '3 new reels a month');
+    assert.deepEqual(days, [{ on: 'Today', price: '£1', gets: '3 new reels' }, { on: '28 February', price: '£1', gets: '3 more' }], 'a leaf off the calendar for each of the first two');
+    assert.match(lines.join(' '), /^Then £1 each month for Small, until you stop\. One press stops it, .* first 14 days .* next page, with Stripe\. We never see your card\.$/);
+    // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
+    const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, when);
+    assert.deepEqual(moving.days, [{ on: 'Today', price: '£2', gets: 'less what is left of this month\'s £1' }, { on: '28 February', price: '£2', gets: '20 more' }]);
+    assert.match(moving.lines.at(-1), /^It is taken from the card you pay with now\./);
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
   });
 

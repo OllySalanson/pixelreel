@@ -184,9 +184,10 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       await choose(document, 'big').press();
-      assert.deepEqual([$('plans-pick').hidden, $('till-pay').hidden, $('till-title').textContent, document.activeElement.id], [true, false, 'Big: £4 a month', 'till-title']);
+      assert.deepEqual([$('plans-pick').hidden, $('till-pay').hidden, $('till-title').textContent, document.activeElement.id], [true, false, '20 new reels a month', 'till-title']);
+      assert.match($('till-days').textContent, /^Today£420 new reels.+£420 more$/, 'what is taken today, and what is taken next');
       const facts = $('till-facts').textContent;
-      for (const said of ['20 new reels every month', '£4 today', 'Your own name and logo', '14 days']) assert.ok(facts.includes(said), said);
+      for (const said of ['£4 each month for Big', 'Your own name and logo', '14 days', 'Stripe']) assert.ok(facts.includes(said), said);
       assert.equal($('till-seller').textContent, 'Sold by A Seller. help@example.org');
       assert.equal($('till-go').textContent, 'Pay £4 a month');
       await $('till-back').press();
@@ -241,7 +242,7 @@ describe('the page of plans', () => {
       now = { ...now, signedIn: true };
       tell('pixelreel-account', { signedIn: true });
       await settle();
-      assert.deepEqual([$('till-pay').hidden, $('till-title').textContent], [false, 'Small: £1 a month']);
+      assert.deepEqual([$('till-pay').hidden, $('till-title').textContent], [false, '10 new reels a month']);
     }, { session });
     assert.deepEqual(session, {}, 'and the choice is forgotten once made');
     // by a company's button the page is left and come back to, which is the same page read again
@@ -308,7 +309,7 @@ describe('the page of plans', () => {
       await choose(document, 'big').press();
       await $('till-go').press();
       await settle();
-      assert.deepEqual([$('till-title').textContent, $('till-go').textContent, $('till-says').textContent, $('till-go').disabled, went], ['Big: £5 a month', 'Pay £5 a month', TILL_SAYS.changed, false, []]);
+      assert.deepEqual([$('till-title').textContent, $('till-go').textContent, $('till-says').textContent, $('till-go').disabled, went], ['20 new reels a month', 'Pay £5 a month', TILL_SAYS.changed, false, []]);
     });
   });
 
