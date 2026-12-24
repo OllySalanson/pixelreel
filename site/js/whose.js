@@ -235,9 +235,14 @@ const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terr
 /** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
 const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&][\w'.-]*){1,4}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
 
-/** What says that a number after it is somebody's own: "Account number", "NHS number", "Your ref", "Vehicle". Never a charity's, a form's or a phone's. */
-export const OWN = /^(?:[a-z]+ ?\/ ?)?(?:(?:your|our|my|patient'?s?) )?(?:(?:account|acc(?:oun)?t|customer|client|policy|membership|member|patient|hospital|nhs|chi|national insurance|ni|card|pupil|student|staff|payroll|employee|claim|claimant|licen[cs]e|driver|passport|booking|billing|bill|invoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id|code)?|mprn|mpan|utr|crn|urn|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\.?o\.?b|born)\b(?: (?:is|was))?[ .:#-]*/i;
-const BORN = /birth|b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n/i;
+/** What a number may be and be nobody's own: a charity's, a form's, the one to ring. */
+const NOT_THEIRS = 'charity|company|firm|vat|(?:tele|free|text)?phones?|tel|fax|mobile|text|call|ring|dial|contact|helpline|enquir(?:y|ies)|minicom|relay|ext|extension|pages?|form|room|registered|england|wales|scotland|version|item|model|part|product|question|line|bus|route|platform|flight|section|schedule|total|large|whole|same|other|office|the|an?|this|that|there|is|are|has|have|what|which|by|on|in|for|to|at|of|or|from|with';
+/**
+ * What says that a number after it is somebody's own: "Account", "Sort code", "Vehicle", "Date of birth", and whatever ends in number, no, or reference ("Supporter no.", "Council's reference") and
+ * is none of those. `[il1]`: a capital I is read as an l.
+ */
+export const OWN = new RegExp(`^(?:[a-z]+ ?\\/ ?)?(?:(?:your|our|my|patient['’]?s?|please|electricity|gas|water) )*(?:(?:account|acc(?:oun)?t|customer|client|policy|membership|member|patient|hospital|nhs|chi|national [il1]nsurance|ni|card|pupil|student|staff|payroll|employee|c[il1]aim|claimant|licen[cs]e|driver|passport|booking|billing|bill|[il1]nvoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id|code)?|mprn|mpan|utr|crn|urn|quot(?:e|ing)|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\\.?o\\.?b|born|(?:(?!(?:${NOT_THEIRS})\\b)[a-z][a-z'’]* ){1,3}(?:numbers?|no|ref(?:erence)?))\\b(?: (?:is|was))?[ .,:;#-]*`, 'i');
+const BORN = /birth|d\.?o\.?b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n|quot/i, SURELY = /your|nhs|account|customer|client|card|policy|member|patient|utr|tax|insurance/i;
 const MONTH = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?$/i;
 /** A part of a number: digits, and letters in with them, or a few capitals by themselves, as at either end of a National Insurance number. */
 const FIGURES = /^[#(]?(?:(?=[A-Za-z/.-]*\d)[A-Za-z\d]+(?:[/.-][A-Za-z\d]+)*|[A-Z]{1,4})[/-]?[),.;:]?$/;
@@ -249,8 +254,11 @@ const DATE = /^(?:0?[1-9]|[12]\d|3[01])[/.-](?:0?[1-9]|1[0-2])[/.-](?:\d{2}|\d{4
  * say so it is a long one that stands alone, as on a slip for the bank, or a National Insurance number.
  */
 export function ownNumber(text, said = '') {
-  const all = text.split(' '), birth = BORN.test(said.trim()), words = [];
-  for (const word of all) { if (!(FIGURES.test(word) || (birth && MONTH.test(word)))) break; words.push(word); }
+  const all = text.split(' '), birth = BORN.test(said.replace(/[ .,:;#-]+$/, '')), words = [];
+  for (const word of all) {
+    if (birth ? !(/^\d/.test(word) || word === '/' || MONTH.test(word)) : !FIGURES.test(word) || (!/\d/.test(word) && /[).,;:]$/.test(words.at(-1) ?? ''))) break;
+    words.push(word);
+  }
   const its = words.join(' '), bare = its.replace(/[^A-Za-z\d]/g, ''), digits = bare.replace(/\D/g, '').length, short = words.map((word) => word.replace(/^[#(]|[),.;:]$/g, ''));
   if (birth) return digits >= 4 ? its.length : 0;
   if (/sort/i.test(said)) return digits >= 6 ? its.length : 0;
@@ -259,7 +267,7 @@ export function ownNumber(text, said = '') {
   const rings = /^(?:0\d{9,10}|44\d{10})$/.test(bare);
   if (!said) return digits >= 9 && digits === bare.length && !rings && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
   if (WHEEL.test(said) && /^(?=.*\d)(?=.*[A-Z])[A-Z\d]{5,7}$/i.test(bare)) return its.length;
-  return COUNTED.test(said) ? (digits >= 4 ? its.length : 0) : digits >= 6 && !rings ? its.length : 0;
+  return digits >= (COUNTED.test(said) ? 4 : 6) && (!rings || (COUNTED.test(said) && SURELY.test(said))) ? its.length : 0;
 }
 
 /**
@@ -335,24 +343,37 @@ export function whoseOf(lines) {
     return [{ ...line, left: first ? at[count(first)] ?? line.left : line.left, right: last < words.length - 1 ? at[count(last + 1)] - line.em * 0.4 || line.right : line.right }];
   });
   // and the numbers that are theirs: after what says so, on its line, beside it or under it; or with nothing to say so, a long one by itself
-  const numbers = [], homes = address.map(({ text }) => text).filter((text) => HOUSE.test(text) && text.length > 7).map((text) => text.toLowerCase().replace(/[^a-z\d]/g, '')), part = (line, from, to) => {
-    const wide = (line.right - line.left) / line.text.length, many = (n) => line.text.slice(0, n).replace(/ /g, '').length, { at = [] } = line;
+  const numbers = [], known = new Set(), done = new Map(), bare = (text) => text.toLowerCase().replace(/[^a-z\d]/g, ''), homes = address.map(({ text }) => bare(HOUSE.test(text) ? text : '')).filter((home) => home.length > 7);
+  const part = (line, from, to) => {
+    const wide = (line.right - line.left) / line.text.length, many = (n) => line.text.slice(0, n).replace(/ /g, '').length, { at = [] } = line, had = done.get(line) ?? [];
+    if (had.some(([a, b]) => a < to && b > from)) return;
+    done.set(line, [...had, [from, to]]);
     numbers.push({ ...line, left: from ? at[many(from)] ?? line.left + wide * from : line.left, right: to < line.text.length ? (at[many(to)] ?? line.left + wide * to) - line.em * 0.3 : line.right });
+    const its = bare(line.text.slice(from, to));
+    if (its.length > 5 && /\d{4}/.test(its)) known.add(its);
   };
-  for (const line of all) {
-    if (taken.has(line)) continue;
-    // or their address again, in a table
-    const again = homes.find((home) => line.text.toLowerCase().replace(/[^a-z\d]/g, '').endsWith(home));
-    if (again) { let from = line.text.length; while (from > 0 && line.text.slice(from).toLowerCase().replace(/[^a-z\d]/g, '') !== again) from--; taken.add(line); part(line, from, line.text.length); continue; }
-    const [said = ''] = OWN.exec(line.text) ?? [], after = line.text.slice(said.length), n = ownNumber(after, said);
-    if (n) { taken.add(line); part(line, said.length, said.length + n); } else if (said && !after) {
-      const free = read.filter((one) => one !== line && !taken.has(one) && ownNumber(one.text, said) === one.text.length), level = (one) => Math.abs(one.bottom - line.bottom) < line.em * 0.7 && one.left > line.right - line.em * 0.5;
-      const beside = read.filter((one) => one !== line && level(one)).sort((a, b) => a.left - b.left)[0], under = free.filter((one) => { const down = one.bottom - line.bottom; return down > line.em * 0.7 && down < line.em * 2.6 && Math.min(Math.abs(one.left - line.left), Math.abs(one.right - line.right)) < line.em * 1.5; })[0];
-      const its = beside ? (free.includes(beside) ? beside : null) : under;
-      if (its) { taken.add(its); numbers.push(its); }
+  const rest = all.filter((line) => !taken.has(line)), free = read.filter((line) => !taken.has(line));
+  for (const line of rest) {
+    for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
+      const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
+      if (!said || (from && !COUNTED.test(said) && !BORN.test(said))) continue;
+      const n = ownNumber(after, said);
+      if (n) part(line, to, to + n);
+      else if (!from && !after) {
+        const its = free.filter((one) => one !== line && ownNumber(one.text, said) === one.text.length);
+        const beside = its.filter((one) => Math.abs(one.bottom - line.bottom) < line.em * 0.7 && one.left > line.right - line.em * 0.5).sort((a, b) => a.left - b.left)[0], between = (one) => read.some((other) => other !== one && Math.abs(other.bottom - line.bottom) < line.em * 0.7 && other.left > line.right && other.right < one.left);
+        const under = its.find((one) => { const down = one.bottom - line.bottom; return down > line.em * 0.7 && down < line.em * 2.6 && Math.min(Math.abs(one.left - line.left), Math.abs(one.right - line.right)) < line.em * 1.5; });
+        const one = beside && !between(beside) ? beside : under;
+        if (one) part(one, 0, one.text.length);
+      }
     }
+    if (free.includes(line) && ownNumber(line.text)) part(line, 0, line.text.length);
   }
-  for (const line of read) if (!taken.has(line) && ownNumber(line.text)) { taken.add(line); numbers.push(line); }
+  // and whatever of these, or of their address, is said again
+  for (const line of rest) {
+    const words = line.text.split(' '), start = (n) => words.slice(0, n).join(' ').length + (n ? 1 : 0);
+    for (let i = 0; i < words.length; i++) for (let j = i + 1; j <= Math.min(words.length, i + 7); j++) if ([...known, ...homes].includes(bare(words.slice(i, j).join('')))) part(line, start(i), start(j) - 1);
+  }
   const bar = ({ left, right, top, bottom, em }) => ({ left: left - em * 0.25, right: right + em * 0.25, top: Math.min(top, bottom - em * 0.8) - em * 0.12, bottom: bottom + em * 0.3 });
   return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, left, right }) => bar({ ...line, left, right })), numbers: numbers.sort((a, b) => a.top - b.top).map(bar) };
 }

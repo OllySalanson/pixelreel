@@ -126,9 +126,9 @@ describe('whose letter it is', () => {
     const its = (text) => { const said = OWN.exec(text)?.[0] ?? '', n = ownNumber(text.slice(said.length), said); return text.slice(said.length, said.length + n); };
     for (const [text, number] of [['Account number 7004418236', '7004418236'], ['Customer No: 0123 4567 89', '0123 4567 89'], ['Our reference QZ 48 21 07 C', 'QZ 48 21 07 C'], ['Cyf / Ref: GYB/3310/RhD', 'GYB/3310/RhD'], ['Your ref: AB/2214', 'AB/2214'],
       ['Vehicle KX21 ZRB', 'KX21 ZRB'], ['Registration P123 ABC', 'P123 ABC'], ['Number NB40228816', 'NB40228816'], ['Policy 88120934', '88120934'], ['Your account 20-44-81 63019427 did not have enough', '20-44-81 63019427'], ['Sort code 20-12-16', '20-12-16'],
-      ['Date of birth: 2 May 1952', '2 May 1952'], ['DOB 02.05.52', '02.05.52'], ['NHS No. 943 476 5919', '943 476 5919'], ['QQ 12 34 56 A', 'QQ 12 34 56 A'], ['8263 5540 1192 7', '8263 5540 1192 7']]) assert.equal(its(text), number, text);
+      ['Date of birth: 2 May 1952', '2 May 1952'], ['Date of birth: 22 / 06 / 1951', '22 / 06 / 1951'], ['Supporter no. 20418', '20418'], ['Council\u2019s reference DK7730418B', 'DK7730418B'], ['Gas meter G4K00982651', 'G4K00982651'], ['Your number: 07700 900461', '07700 900461'], ['Please quote 7730164 whenever', '7730164'], ['DOB 02.05.52', '02.05.52'], ['NHS No. 943 476 5919', '943 476 5919'], ['QQ 12 34 56 A', 'QQ 12 34 56 A'], ['8263 5540 1192 7', '8263 5540 1192 7']]) assert.equal(its(text), number, text);
     for (const text of ['Council tax bill 2026 to 2027', 'Council tax 2026/27', 'Bill date 2 December 2026', 'Payment 1', 'Payment 128.40', 'Payment 10 January 2027', 'Account balance £350.62', 'Order 2 chairs', 'Case 14 of 20', 'NHS 111', 'Customer services 0345 835 1111',
-      'Booking 0300 123 1234', '0345 835 1111', '01632 960 118', '+44 1632 960118', '(555) 014-2200', '555-014-2200', '10 11 12 13 14 15 16', '2023 2024 2025 2026', '128.40 128.00 128.00', '12/11/2026 12/12/2026', 'Number 10 Downing Street', 'Registered charity number 1234567',
+      'Booking 0300 123 1234', '0345 835 1111', '01632 960 118', '+44 1632 960118', '(555) 014-2200', '555-014-2200', '10 11 12 13 14 15 16', '2023 2024 2025 2026', '128.40 128.00 128.00', '12/11/2026 12/12/2026', 'Number 10 Downing Street', 'Registered charity number 1234567', 'Company number 09876543', 'VAT number 123 4567 89', 'Number: 0300 200 3300', 'Contact number 01632 960 118', 'Form number 40417', 'There is no 2026 increase',
       'Meter reading 45213', 'Plan 5 GB', 'Rent £850', 'Pension 241.30', 'Notice of 28 days', '']) assert.equal(its(text), '', text);
   });
 
@@ -136,7 +136,8 @@ describe('whose letter it is', () => {
     const to = under(70, 100, 'Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP');
     assert.deepEqual(blacked(...to, [70, 260, 'Account number'], [420, 260, '7004 4182 36'], [70, 290, 'Property'], [420, 290, '14 Larkspur Close'], [70, 320, 'To pay'], [420, 320, '£1,051.86']), [...under(0, 0, 'Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP').map(([, , text]) => text), '7004 4182 36', '14 Larkspur Close']);
     assert.deepEqual(blacked(...to, ...under(480, 100, 'National Insurance number', 'QQ 12 34 56 A', 'Phone', '0300 200 3300')).slice(4), ['QQ 12 34 56 A'], 'under it');
-    assert.deepEqual(blacked(...to, [70, 260, 'Account number'], [420, 260, 'see over'], [70, 286, '4417 2210 09']).slice(4), [], 'and not what stands under it where something else is beside it');
+    assert.deepEqual(blacked(...to, [70, 260, 'Notice number'], [300, 260, 'Date of travel'], [70, 286, 'SR 5081 7743'], [300, 286, '28 November 2026'], [70, 500, 'Please write SR50817743 on it']).slice(4), ['SR 5081 7743', 'SR50817743'], 'under it in a table, and wherever it is said again');
+    assert.deepEqual(blacked(...to, [70, 260, 'Pay to account'], [300, 260, 'Phone'], [420, 260, '0300 200 3300'], [70, 300, 'About Dilys, date of birth: 14/02/1948, NHS number: 999 310 5528']).slice(4), ['14/02/1948,'], 'more than one on a line, though only one is told here');
     assert.deepEqual(blacked([70, 100, 'Account number 7004418236'], [70, 140, 'Winter fuel'], [70, 180, 'Read this first'], [70, 220, 'It is on page 2']), [], 'on a page that is to nobody, nothing');
   });
 
