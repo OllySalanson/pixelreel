@@ -205,7 +205,7 @@ export const KINDS = ['child', 'home', 'rape', 'die', 'baby', 'food', 'street', 
  * a letter from the bank after a death has who to ring over it, and is an ordinary letter too, which whoever it came to comes back for.
  */
 export const goesAway = (kind, given = false) => Boolean(kind) && !['ordinary', 'everyday'].includes(kind) && !(given && !HURT.includes(kind));
-const HURT = ['child', 'home', 'rape', 'die', 'baby', 'held', 'low', 'unsure'];
+const HURT = ['danger', 'child', 'home', 'rape', 'die', 'baby', 'held', 'low', 'unsure'];
 
 // How an office writes to somebody: how it greets them, how it ends, and the number it knows them by
 const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|parents?|carers?|customers?|tenant|resident|occupier|patient|colleagues?|member|client|applicant|juror)\b/i,

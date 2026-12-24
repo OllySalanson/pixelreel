@@ -34,7 +34,9 @@ export class Moment {
     if (KINDS.includes(play?.moment)) {
       const [first, then] = this.rule === 'die' ? ['die', play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
-    } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
+    // a danger now that the rules did not hear: 999 first, as where they do. Not where they heard somebody's own trouble, whose lines say 999 too
+    } else if (play?.moment === 'danger' && [null, 'talk'].includes(this.trouble)) Object.assign(this, { urgent: true, trouble: null, also: null });
+    else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
     else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
     return this.mark() !== was;
@@ -77,7 +79,7 @@ export class Moment {
    */
   get named() { return this.playful ? !this.trouble && !this.urgent : this.given === '' && FINE.includes(this.heard) && !this.trouble && !this.urgent; }
 
-  mark() { return [this.trouble, this.also, this.playful, this.heard, this.given].join(); }
+  mark() { return [this.urgent, this.trouble, this.also, this.playful, this.heard, this.given].join(); }
 }
 
 /** The picture over a reel about somebody's own trouble while it is made: the night sky, held still, and nobody in it. */

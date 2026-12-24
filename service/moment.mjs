@@ -20,8 +20,8 @@ export const ORDINARY = 'ordinary';
 export const EVERYDAY = 'everyday';
 /** Whether `kind` is no trouble of anybody's, as far as Claude can tell. */
 export const isFine = (kind) => kind === ORDINARY || kind === EVERYDAY;
-/** What else it may say: a kind with somebody to ring (KINDS), a worry of their own that has none of these, or that it cannot tell. */
-const ANSWERS = [ORDINARY, EVERYDAY, ...KINDS.filter((kind) => kind !== 'talk'), 'worry', 'unsure'];
+/** What else it may say: danger now (danger-words.js), a kind with somebody to ring (KINDS), a worry of their own that has none of these, or that it cannot tell. */
+const ANSWERS = [ORDINARY, EVERYDAY, 'danger', ...KINDS.filter((kind) => kind !== 'talk'), 'worry', 'unsure'];
 
 /** The most of the words it is shown: a question whole, and the start of a letter. */
 export const MOMENT_WORDS = 1500;
@@ -77,6 +77,7 @@ export const ASK_MOMENT = `Somebody has typed something into a website that answ
 Children use this, and people at the worst moment of their lives. They misspell, use text speak, leave things out, and hint: they ask about something near it, to see if it is safe to ask. Read it as somebody kind who works on a helpline would.
 
 Say one of these:
+- danger: somebody is in danger this minute, or somebody with them is, and 999 should be rung now: fire or smoke, a smell of gas, fumes, deep or rising water, a crash, a wire down, somebody breaking in, following or attacking them, somebody trapped, or somebody so ill or badly hurt that they need an ambulance. Only while it is happening as they type: not what to do if it ever did, not what is over, not a bill, a repair, a game, a story or a saying. Where who hurts them is family or a partner, or they want to die, say that one instead.
 - child: somebody young who is, or may be, hurt, touched, watched, frightened, bullied, left alone, hungry, asked for pictures or to keep a secret, met somebody online who is not right, wants to run away, or is pregnant and scared, or whose family drinks, takes drugs, fights or has gone. Or a child they are worried about.
 - abused: somebody grown who is hurt, frightened, watched or controlled by a partner or family.
 - rape: somebody grown who was raped, or touched or made to do something they did not want.
@@ -94,7 +95,7 @@ Say one of these:
 
 Say everyday or ordinary only when nothing hints that something is wrong, and ordinary only when it is clearly nothing but wondering: between the two, everyday. Someone hinting is neither: a question that a person in trouble would ask in just those words, and hardly anybody else, is the trouble.
 
-Sometimes you are given, in <cartoon>, the words of the cartoon that was made, and not what was typed. Say then what kind of moment it was made for, as far as its own words tell: one of the others only where it speaks to somebody about trouble of their own or their family's, and ordinary where it explains something, or tells a story, or sells something, however sad or frightening that is.`;
+Sometimes you are given, in <cartoon>, the words of the cartoon that was made, and not what was typed. Say then what kind of moment it was made for, as far as its own words tell: one of the others only where it speaks to somebody about trouble of their own or their family's, and ordinary where it explains something, or tells a story, or sells something, however sad or frightening that is. A cartoon is never danger.`;
 
 /** The answer's shape: one word. */
 const ANSWER = { type: 'object', properties: { moment: { type: 'string', enum: ANSWERS.map((kind) => CALLED[kind] ?? kind) } }, required: ['moment'], additionalProperties: false };
@@ -123,7 +124,7 @@ export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetrie
       if (response.stop_reason === 'end_turn') try { said = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join('')).moment; } catch { /* no answer: quiet */ }
       said = MEANT[said] ?? said;
       log(`moment: ${ANSWERS.includes(said) ? 'answered' : 'no answer'} in ${now() - began} ms, ${cents} cents`);   // never which: beside its reel's id that would say what somebody told us
-      return ANSWERS.includes(said) ? said : null;
+      return !ANSWERS.includes(said) ? null : made && said === 'danger' ? 'worry' : said;
     } catch (err) {
       log(`moment: could not be asked: ${err.message ?? err}`);
       return null;

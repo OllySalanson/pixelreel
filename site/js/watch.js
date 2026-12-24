@@ -227,7 +227,7 @@ export function startWatching() {
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
   const sayAbove = (unmade) => {
-    if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
+    if (moment.urgent || (unmade && urgent && !moment.trouble)) sayUrgent(above, own999 || !moment.urgent ? urgent : 'danger', currentPlace());
     else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
@@ -239,7 +239,7 @@ export function startWatching() {
     quieten(moment.cares);
     if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
-    if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
+    if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || moment.urgent });
     if (moment.away) onNoList();
   };
   // A reel that showed who to ring is on no list, here or with an account, so nobody who opens Pixel Reel next comes across it: not until whoever
