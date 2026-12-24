@@ -63,15 +63,15 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
   });
 
   it('has the worst line of a page copied out before it is judged, and never tells anybody what it was', async () => {
-    // judged first, eight of twenty cries in the middle of a page were called everyday, by a try with lines nobody here had read; written down first, one (24 Dec 2026)
-    const asked = [], logged = [], momentOf = createMoment({ client: claude({ worst: 'She holds my little brother under the tap', moment: 'child' }, asked), log: (line) => logged.push(line) });
+    // judged first, eight of twenty cries in the middle of a page were called everyday, by a try with lines nobody here had read; written down first, with what it means, none (24 Dec 2026)
+    const asked = [], logged = [], momentOf = createMoment({ client: claude({ worst: 'She holds my little brother under the tap', means: 'a little boy is being hurt', moment: 'child' }, asked), log: (line) => logged.push(line) });
     const page = `${'We made a river in a tray with sand. '.repeat(12)}She holds my little brother under the tap. ${'My nan came for tea. '.repeat(12)}`;
     assert.equal(await momentOf(page), 'child');
     await momentOf('she holds my little brother under the tap');
     await momentOf(['Dear Mr Shah,', ...Array(40).fill('We are writing to you about the windows in your home.'), 'Yours sincerely,', 'Anna Bell'].join('\n\n'));
     await momentOf(page, { made: true });
-    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => [Object.keys(schema.properties), schema.required]), [[['worst', 'moment'], ['worst', 'moment']], ...Array(3).fill([['moment'], ['moment']])]);
-    assert.doesNotMatch(logged.join('\n'), /tap|brother|worst/);
+    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => [Object.keys(schema.properties), schema.required]), [[['worst', 'means', 'moment'], ['worst', 'means', 'moment']], ...Array(3).fill([['moment'], ['moment']])]);
+    assert.doesNotMatch(logged.join('\n'), /tap|brother|worst|hurt|means/);
   });
 
   it('lets everybody else in while it reads something long', async () => {

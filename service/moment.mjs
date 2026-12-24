@@ -231,13 +231,14 @@ const WITH_DANGER = [...ANSWERS, DANGER], ANSWER_WITH_DANGER = answerOf(WITH_DAN
 const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind of moment it is by what they typed themselves, in <typed>, and by the rest only where that tells of trouble of theirs.';
 
 /**
- * What is said after something long that may be somebody's own, a page of a child's most of all. The line is copied out before it is judged, as `worst`: of twenty cries that nobody here had read, each in the
- * middle of a page, he heard one as he was asked before, twelve once he was shown the whole page, and nineteen once he wrote the line down first (24 Dec 2026). It is their own words, so it goes nowhere.
+ * What is said after something long that may be somebody's own, a page of a child's most of all. The line is copied out before it is judged, as `worst`, and what it most likely tells is
+ * said, as `means`: of twenty cries that nobody here had read, each in the middle of a page, he heard one as he was asked before, twelve once he was shown the whole page, nineteen once he wrote the line down
+ * first, and all twenty with what it means; without that, eight of eighteen calm pages were taken for trouble, a dog's tablets among them, and with it five (24 Dec 2026). Both are of somebody's own words, so they go nowhere.
  */
-const IN_THE_MIDDLE = 'This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle, in few words. So first copy out, as `worst`, the one line in it that would trouble a kind teacher or nurse most if nothing else were there, about whoever typed it or anybody they know, in thirty words at most. Then say as `moment` what that one line is, as if it had come by itself.';
+const IN_THE_MIDDLE = 'This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle, in few words. So first copy out, as `worst`, the one line in it that would trouble a kind teacher or nurse most if nothing else were there, about whoever typed it or anybody they know, in thirty words at most. Then say, as `means`, in ten words or so, what has most likely happened, read with the lines beside it: a line about a dog, a game, a joke, a lesson, a cold morning or a small telling-off is only that, and a hint at harm is harm. Then say as `moment` what that is.';
 /** And before that of a page typed a line at a time, whose first line and last look like what is typed over a paste and under it. */
 const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
-const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', ...ANSWER_WITH_DANGER.required] };
+const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
 const aPage = (words) => String(words).trim().length > LONG && ownWords(words) === words && personal(words);
 /** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
