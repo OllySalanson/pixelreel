@@ -556,7 +556,7 @@ describe('the things to try, kept ready', () => {
   it('from a photo is asked about from its first scenes too, while the rest are written, for the page it is being made on to show those', async () => {
     // Reelie, fed somebody's own letter, showed nothing for most of the wait: a letter's reel was not judged until all of it was written (24 Dec 2026)
     const scene = (say) => ({ title: 'A', caption: say, say, picture: { type: 'title', text: 'A' } }), done = [scene('Year 4 is off to the zoo.'), scene('Give \u00a314 by Monday.'), scene('Bring wellies.'), scene('Home by four.')];
-    for (const [kind, shown] of [['everyday', true], ['ordinary', true], ['worry', true], ['unsure', undefined], ['baby', undefined], [null, undefined]]) {
+    for (const [kind, shown] of [['everyday', true], ['ordinary', true], ['worry', undefined], ['unsure', undefined], ['baby', undefined], [null, undefined]]) {
       const read = [], { reels, server } = service(`soon-${kind}`, { general: () => false, momentOf: async (words, about) => { read.push([words, about.made]); return kind; } }), local = await listening(server);
       const letter = await reels.begin('Your reel', { from: { what: 'picture' }, owned: true }), asked = await reels.begin('Your reel', { from: { what: 'question' }, owned: true });
       const says = async ({ id, key }, own = true) => { const { unsaid, fineSoFar } = await (await fetch(`${local}/r/${id}/play.json`, { headers: own ? { 'x-reel-key': key } : {} })).json(); return [unsaid, fineSoFar]; };

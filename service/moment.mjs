@@ -58,8 +58,11 @@ export function makersMoment({ asked, made } = {}, status = null) {
 }
 /** And what anybody watching it is told, by what the reel says alone: the kind of trouble, or null. */
 export const reelsMoment = (made) => (KINDS.includes(made) ? made : null);
-/** Whether a reel's first scenes, said to be `soon`, show no sign of any trouble with somebody to ring: a parking fine's are a `worry`, as all of it is. */
-export const noSignYet = (soon) => Boolean(soon) && soon !== 'unsure' && !reelsMoment(soon);
+/**
+ * Whether a reel's first scenes, said to be `soon`, show no sign of anything wrong. Not a `worry` either: a parking fine's are one, and wait as they did,
+ * but so were those of a clinic's letter about a daughter who had stopped eating, and its film was on the screen before all of it was read (24 Dec 2026).
+ */
+export const noSignYet = (soon) => isFine(soon);
 /**
  * Words that hold a letter's reel back till all of it is judged, whatever Claude would say of its first scenes: of a court's order to keep somebody away from
  * the person it protects, Claude once said `ordinary` after three of them (24 Dec 2026). Wide on purpose, as a wrong one costs only the wait there was before.

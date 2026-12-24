@@ -3752,7 +3752,7 @@ on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
 Fed somebody's own letter there (`site/js/feed.js`), Reelie shows nothing out of it until `play.json` no longer says `unsaid`, and where there is somebody to ring,
 or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`). All of a letter's reel is judged only once it is
-written, so its first three scenes are asked about while the rest are (`Reels.judgeSoon`), and where Claude sees no sign of trouble in those (`noSignYet`) and no word in them
+written, so its first three scenes are asked about while the rest are (`Reels.judgeSoon`), and where Claude sees nothing wrong in those at all, not a worry either (`noSignYet`), and no word in them
 weighs heavy (`weighsHeavy`, plain rules, wide on purpose: a wrong one costs only the wait), `play.json` says `fineSoFar` beside `unsaid`, and he shows them. All of it has the last word.
 
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
