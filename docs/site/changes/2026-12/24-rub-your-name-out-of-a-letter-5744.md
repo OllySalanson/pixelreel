@@ -22,5 +22,7 @@
 - **Step**: 3. Make
 - **Who and where**: somebody wary with a letter from the water company, at 320 (biggest letters), 390, 820, 1280 and 1366 wide, in Chrome's, Safari's and
   Firefox's engines, with a finger, a mouse, and the keyboard alone. What left the page was opened and looked at: the name was not in it.
+  The website's writer then made a reel from that very picture: who it was from, the day, the hours, the number to ring and by when were all right,
+  and it never spoke of the black.
 - **Before**: they take the photo again with a thumb over their name, or send it as it is.
 - **After**: they rub three times, press Done, and press the gold key.
