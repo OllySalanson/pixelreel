@@ -207,7 +207,7 @@ export const TICK_WIDE = 300;
 /** The front door on this page: its robot check's site key, or null where it is off. */
 export const doorKey = (doc = globalThis.document) => doc?.documentElement?.dataset?.door || null;
 
-let loading = null;
+let loading = null, dropLoading = null;
 /**
  * Cloudflare's script, loaded once, the first time a check is wanted. Refused, or answered with something else (a filter's
  * page saying it is blocked), it is 'unreached', and asked for again next time.
@@ -216,7 +216,8 @@ function turnstile() {
   if (globalThis.turnstile) return Promise.resolve(globalThis.turnstile);
   loading ??= new Promise((done, failed) => {
     const script = Object.assign(document.createElement('script'), { src: TURNSTILE_SCRIPT, async: true });
-    const lost = () => { loading = null; script.remove(); failed(new Error('unreached')); };
+    const lost = () => { if (dropLoading === lost) loading = dropLoading = null; script.remove(); failed(new Error('unreached')); };
+    dropLoading = lost;
     script.addEventListener('load', () => (globalThis.turnstile ? done(globalThis.turnstile) : lost()));
     script.addEventListener('error', lost);
     document.head.append(script);
@@ -295,27 +296,48 @@ export class RobotCheck {
       waiting = {
         done: (token) => { clearTimeout(waiting.timer); done(token); },
         failed: (err) => { clearTimeout(waiting.timer); failed(err); },
-        timer: giveUp('unreached', this.wait)
+        timer: null
       };
       this.waiting = waiting;
     });
-    this.#render().then((api) => {
-      if (this.waiting === waiting) {
-        clearTimeout(waiting.timer);
-        waiting.timer = giveUp('check', this.slow);
-      }
-      api.reset(this.widget);
-      api.execute(this.container);
-    }, (err) => { this.waiting?.failed(err); this.waiting = null; });
+    // as many times as it takes: only the last start of it counts, and only while it is still waited for
+    waiting.start = () => {
+      const start = waiting.last = {};
+      waiting.lost = globalThis.navigator?.onLine === false;
+      clearTimeout(waiting.timer);
+      waiting.timer = giveUp('unreached', this.wait);
+      this.#render().then((api) => {
+        if (waiting.last !== start) return;
+        if (this.waiting === waiting) {
+          clearTimeout(waiting.timer);
+          waiting.timer = giveUp('check', this.slow);
+        }
+        api.reset(this.widget);
+        api.execute(this.container);
+      }, (err) => { if (waiting.last === start) { this.waiting?.failed(err); this.waiting = null; } });
+    };
+    waiting.start();
     const asked = this.asked;
     asked.finally(() => { if (this.asked === asked) this.asked = null; }).catch(() => {});
     return asked;
+  }
+
+  /**
+   * Asks again for a token that was asked for with no signal, now that there is one (or `sure`, as a press has just been sent and never got out). Cloudflare's own waits go on for half a
+   * minute, so with full signal back the next press said "One moment." for 27 seconds, then that it did not work (24 Dec 2026, ten times in eleven).
+   */
+  again({ sure = false } = {}) {
+    const { waiting } = this;
+    if (!waiting || this.ticking || !(waiting.lost || sure)) return;
+    if (!globalThis.turnstile) dropLoading?.();   // Cloudflare's script itself, still on its way to nowhere
+    waiting.start();
   }
 
   /** A token to send: the one kept, while it is good and unless `fresh`, else a new one, `wanted` told of a tick it waits on. Throws if none can be had. */
   async token({ fresh = false, wanted = null } = {}) {
     const kept = this.kept;
     if (!fresh && kept && this.now() - kept.at < TOKEN_KEEP_MS) { this.kept = null; return kept.token; }
+    if (!fresh && globalThis.navigator?.onLine !== false) this.again();
     const press = this.press = { wanted }, asked = !fresh && this.asked ? this.asked : this.#ask();
     if (this.ticking) this.#want(true);   // wanted since they were typing
     try {
@@ -420,29 +442,93 @@ export function startLookingIn() {
   look();
 }
 
+/** How long a press hears nothing before it says so (STILL_SAYS), and before it is taken as lost and sent again. */
+export const ANSWER_SLOW_MS = 10_000, ANSWER_LOST_MS = 20_000;
+const SENDS_MOST = 3;
+export const STILL_SAYS = 'Still trying. Nothing is lost.';
+
 /**
- * Asks for a new reel through the front door: `send(headers)` makes the request with those headers too. With a `check`,
+ * How long what is sent with a photo or a document, `size` letters in all, may go with nothing heard and none of it moving. The browser lets go of the last piece (`gone`) long before
+ * the line has carried it: at 4 KB a second a photo was a minute and a half behind, and sent again from nothing it never got there (24 Dec 2026). So then it has a second more for every 2 KB.
+ */
+export const photoLost = (size) => (gone) => 60_000 + (gone ? size / 2 : 0);
+
+/**
+ * Sends what `send(headers, { signal, moved })` sends, and waits for its answer: { res, answer }. At the edge of a mast a press gets there and its answer never comes back, and nothing
+ * tells the phone so: the box said "One moment." for as long as anybody looked (24 Dec 2026). So `still` is told once nothing has been heard for a while, and past that it is sent again,
+ * SENDS_MOST times in all, where it says which press it is (`again`), as the service then gives the one reel for it. `moved(gone)` starts the wait afresh, as each piece of a photo goes, and
+ * `lost` may be what says how long that wait is (photoLost). `found()`, where there is one, asks every `look` ms of quiet what became of the press, as { res, answer } or null: a reel begun
+ * is given at once, and what is still on its way is left to come. In the end it throws as a browser does that could not reach the site. `stop` is the visitor's own, who has thought better of it.
+ */
+export async function answerTo(send, headers, { again = false, still = null, stop = null, slow = ANSWER_SLOW_MS, lost = ANSWER_LOST_MS, found = null, look = ANSWER_LOST_MS } = {}) {
+  for (let left = again ? SENDS_MOST : 1; ; left--) {
+    const go = new AbortController(), stopped = () => go.abort();
+    let quiet = false, was = null, says = null, ends = null, looks = null;
+    const settled = () => { clearTimeout(says); clearTimeout(ends); clearTimeout(looks); };
+    const ask = async () => {
+      const its = await found().catch(() => null);
+      if (go.signal.aborted) return;
+      if (its) { was = its; go.abort(); } else looks = setTimeout(ask, look);
+    };
+    const moved = (gone = false) => {
+      if (go.signal.aborted) return;
+      settled();
+      says = setTimeout(() => still?.(), slow);
+      ends = setTimeout(() => { quiet = true; go.abort(); }, typeof lost === 'function' ? lost(gone) : lost);
+      if (found) looks = setTimeout(ask, look);
+    };
+    if (stop?.aborted) stopped();
+    stop?.addEventListener('abort', stopped, { once: true });
+    moved();
+    try {
+      const res = await send(headers, { signal: go.signal, moved });
+      return { res, answer: await res.json().catch((err) => { if (quiet) throw err; return {}; }) };
+    } catch (err) {
+      if (was) return was;
+      if (!quiet) throw err;
+      if (left <= 1) throw new TypeError('No answer came.', { cause: err });
+    } finally {
+      go.abort();   // what is still being asked about it means nothing now
+      settled();
+      stop?.removeEventListener('abort', stopped);
+    }
+  }
+}
+
+/**
+ * Asks for a new reel through the front door: `send(headers, { signal, moved })` makes the request with those headers too (answerTo, which `still` and `stop` are for). With a `check`,
  * it carries a token, unless `kept` (a thing to try, kept ready, which needs none); turned away for the check, it asks
  * once more with a fresh one. Resolves to { res, answer }. With no token to be had it asks all the same, with an empty
  * check, as a reel kept for the words asked needs none: a network that blocks Cloudflare had every question refused,
  * one kept and free too (outside hunt, 18 Dec 2026). Turned away for the check in the end, the answer is `full` and
  * `robot`, so the box offers the reels that are ready instead, as for a full day, and says why in ROBOT_SAYS.
  * `wanted` is told true while the check waits for a tick, and false once it has it (RobotCheck).
+ * `size` is how many letters go with a photo or a document, which is given longer (photoLost), and asked about meanwhile.
  * `asked` is what is sent (before it is made a string, where it has notes: alike), for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
  */
-export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null } = {}) {
+export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null, still = null, stop = null, size = 0 } = {}) {
   const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${alike(asked)}`) : null;
+  // a photo is long on its way, and a press that got there can be asked about in a moment
+  const found = async () => {
+    const { ok, status, answer } = await reach('/try?pressed', { cache: 'no-store', headers: { ...placeHeaders(), 'x-reel-press': press.word } });
+    return ok && answer?.watch ? { res: { ok, status }, answer } : null;
+  };
+  const waits = { again: Boolean(press), still, stop, ...(size ? { lost: photoLost(size), ...(press ? { found } : {}) } : {}) };
   const ask = async (headers) => {
-    const res = await send(press ? { ...headers, 'x-reel-press': press.word } : headers);
-    const answer = await res.json().catch(() => ({}));
+    const { res, answer } = await answerTo(send, press ? { ...headers, 'x-reel-press': press.word } : headers, waits).catch((err) => {
+      if (err instanceof TypeError) check?.again?.({ sure: true });   // it never got out: nor did the check that was asked for beside it
+      throw err;
+    });
     if (res.ok && answer.watch) press?.answered();   // and only then: turned away, or cut off part of the way, nothing was heard of a reel
     return { res, answer };
   };
   // a token's header, or none to be had: then an empty check, never none, as a request with none is from a page opened while the door was off (Door.admit)
   const token = async (fresh) => {
-    try { return { headers: { 'x-reel-check': await check.token({ fresh, wanted }) } }; } catch (err) {
+    let says = setTimeout(() => still?.(), ANSWER_SLOW_MS);   // it too may be waiting on a signal
+    const tick = (on) => { clearTimeout(says); says = null; return wanted?.(on); };
+    try { return { headers: { 'x-reel-check': await check.token({ fresh, wanted: tick }) } }; } catch (err) {
       return { headers: { 'x-reel-check': '' }, lost: err };
-    }
+    } finally { clearTimeout(says); }
   };
   if (!check) return ask({});
   const refused = ({ res, answer }) => res.status === 403 && answer.check;
@@ -527,6 +613,7 @@ export function startDoor() {
   // what goes with a sign-in: the box ticked for emails about new things, and that company
   const more = () => ({ ...(news?.checked ? { news: true } : {}), ...(cameBy ? { way: cameBy } : {}) });
   const emailCheck = new RobotCheck($('account-check'), sitekey, 'email');
+  addEventListener('online', () => { for (const check of [emailCheck, ...checks.values()]) check.again(); });   // the signal is back: a check asked for without it is asked for afresh
   // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
@@ -689,6 +776,7 @@ export function startDoor() {
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
+    dialog.scrollTop = 0;   // each step from its first words: turned down to the email's box on a small phone, it hid "Sent to" and where, under its head
   };
   // what a free account gives, as the service is set (data-offer: offerSays, put there by service/site.mjs)
   const offer = dialog.dataset.offer ?? '';
@@ -771,17 +859,19 @@ export function startDoor() {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   $('account-close').addEventListener('click', () => dialog.close());
 
-  emailForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const button = emailForm.querySelector('button[type="submit"]');
-    const words = button.textContent;
+  /**
+   * Sends the number to the address given, as `button` is pressed: the form's own, or, from where the number is typed, the one that sends
+   * it `again`. What is wrong is said beside the address, so with that out of sight it is said over the number.
+   */
+  const send = async (button, again = false) => {
+    const words = button.textContent, typedIn = cameBy ? 'ask' : 'email';
     button.disabled = true;
     button.textContent = 'Sending';
     addressSays.textContent = '';
     // an address asked about ("Did you mean gmail.com?") and sent again as it was is what they meant
     const given = () => ({ email: address.value, ...(questioned === address.value ? { sure: true } : {}), ...more() });
     try {
-      const wanted = (on) => { addressSays.textContent = on ? TICK_SAYS : ''; };
+      const wanted = (on) => { if (on && step === 'number') show(typedIn); addressSays.textContent = on ? TICK_SAYS : ''; };   // the tick is under the address
       let token = await emailCheck.token({ wanted });
       let sent = await post('/account/email', { ...given(), check: token });
       if (sent.status === 403 && sent.answer.check) {
@@ -793,6 +883,8 @@ export function startDoor() {
       if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
       // sent a moment ago (sent: "Sent already. Wait a minute."), or as many as may be, the last still good: its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
+        if (step === 'number' && !sent.answer.meant) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
+        if (step === 'number') show(typedIn);
         addressSays.textContent = sent.answer.error || ROBOT_SAYS.check;
         questioned = sent.answer.meant ? address.value : null;
         if (sent.answer.meant) address.focus();
@@ -800,17 +892,20 @@ export function startDoor() {
       }
       sentTo = sent.answer.to || address.value;
       keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, ...more() });
-      says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent to ${sent.answer.to}`;
+      says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();
     } catch (err) {
-      addressSays.textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
+      (step === 'number' ? says : addressSays).textContent = lostSays(err) ?? (err?.message === 'unreached' ? ROBOT_SAYS.blocked : ROBOT_SAYS.check);
     } finally {
       button.disabled = false;
       button.textContent = words;
     }
-  });
+  };
+  emailForm.addEventListener('submit', (e) => { e.preventDefault(); return send(emailForm.querySelector('button[type="submit"]')); });
+  const again = $('account-again');
+  again.addEventListener('click', () => send(again, true));
   $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
   // one sign-in asked at a time, its button off meanwhile: on a slow line a second press of Sign in sent the link again, and
   // its "That link has run out" was put over the panel the first had signed in (tabs hunt F1, 18 Dec 2026)
@@ -827,7 +922,12 @@ export function startDoor() {
       button.disabled = false;
     }
   };
-  digits.addEventListener('input', () => { const number = numberIn(digits.value); if (number !== digits.value) digits.value = number; });
+  digits.addEventListener('input', () => {
+    const number = numberIn(digits.value);
+    if (number !== digits.value) digits.value = number;
+    // all of it in, there is only Sign in to press: on a small phone it was under the number pad, and with the biggest letters further down the panel
+    if (number.length === 6) numberButton.scrollIntoView?.({ block: 'nearest', behavior: 'auto' });
+  });
   numberForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     digitsSays.textContent = '';

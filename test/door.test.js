@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -1121,7 +1121,7 @@ describe('the website with the front door on', () => {
     assert.match(home, /<html lang="en-GB" data-code="[\w-]{12}" data-door="1x00000000000000000000AA">/);
     assert.match(home, /<a class="top-account" href="\/you" data-open="account"><svg class="px"[^>]*>.*?<\/svg><span class="account-tick account-in" hidden data-styled><svg class="px"[^>]*>.*?<\/svg><\/span><span class="account-out">Sign in<\/span><span class="sr-only account-in" hidden data-styled>Your account: signed in<\/span><\/a>/);
     const panel = /<dialog class="comfort account" id="account"[\s\S]*?<\/dialog>/.exec(home)[0];
-    for (const words of ['Join or sign in', 'Close', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Your email address', 'Email me a number', 'Email me about new things', 'Number from the email', 'Sign in', 'Another email']) assert.ok(panel.includes(`>${words}<`), words);
+    for (const words of ['Join or sign in', 'Close', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Your email address', 'Email me a number', 'Email me about new things', 'Number from the email', 'Sign in', 'Send it again', 'Change address']) assert.ok(panel.includes(`>${words}<`), words);
     assert.match(panel, /<input type="checkbox" id="account-news">/, 'never ticked for anybody');
     assert.match(panel, /By joining you agree to our <a href="\/terms">terms<\/a>\. <a href="\/privacy">What we keep<\/a>\./);
     assert.doesNotMatch(panel, /<script|https?:\/\//, 'nothing of a company\'s runs or loads here');
@@ -1270,11 +1270,12 @@ describe('the website with the front door on', () => {
   function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '', reels = [], userAgent = '' } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
+    const brought = [];   // what was brought into sight, by its id
     const handlers = new Map();
     const element = (id) => ({
       id, hidden: false, textContent: '', value: '', open: false, dataset: {},
       addEventListener(type, handler) { handlers.set(`${id} ${type}`, handler); },
-      focus() { globalThis.document.activeElement = this; }, select() {}, showModal() { this.open = true; },
+      focus() { globalThis.document.activeElement = this; }, select() {}, showModal() { this.open = true; }, scrollIntoView() { brought.push(id); },
       close() { this.open = false; handlers.get(`${id} close`)?.(); },
       querySelector: () => element(`${id} button`)
     });
@@ -1334,7 +1335,7 @@ describe('the website with the front door on', () => {
     const shownIn = () => globalThis.document.documentElement.dataset.account;
     // something another tab did: `key` changed in localStorage, as the browser tells every other tab
     const elsewhere = async (key) => { handlers.get('window storage')?.({ key }); await new Promise((done) => setTimeout(done, 10)); };
-    return { elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, addresses, handles: (what) => handlers.has(what), elsewhere, says: elements.get('account-says') };
+    return { brought, elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, addresses, handles: (what) => handlers.has(what), elsewhere, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -1864,9 +1865,13 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.elements.get('account').open, true, 'the panel is open again');
       assert.equal(reloaded.elements.get('account-number').hidden, false, 'on the number');
       assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
+      reloaded.elements.get('account-digits').value = '12345';
+      await reloaded.press('account-digits', 'input');
+      assert.deepEqual(reloaded.brought, []);
       reloaded.elements.get('account-digits').value = ' 123 456\n';   // as an email's number is pasted: in a box of six letters it lost its last digit, and was called wrong (fresh eyes 8, 23 Dec 2026)
       await reloaded.press('account-digits', 'input');
       assert.equal(reloaded.elements.get('account-digits').value, '123456');
+      assert.deepEqual(reloaded.brought, ['account-number button'], 'all of it in, Sign in is brought from under a small phone\'s number pad');
       await reloaded.press('account-number', 'submit');
       assert.deepEqual(reloaded.bodies.find(([path]) => path === '/account/in')[1], { email: 'jo@example.org', number: '123456' });
       assert.deepEqual([reloaded.fired, reloaded.elements.get('account').open], [[{ signedIn: true, here: true }], false], 'signed in');
@@ -1895,7 +1900,7 @@ describe('the website with the front door on', () => {
       assert.equal(reloaded.elements.get('account-number').hidden, false, 'opened, on the number');
       assert.equal(reloaded.says.textContent, 'Sent to jo@example.org');
       await reloaded.press('account-other');
-      assert.equal(reloaded.elements.get('account-email').hidden, false, 'Another email goes back to the address');
+      assert.equal(reloaded.elements.get('account-email').hidden, false, 'Change address goes back to the address');
       assert.equal(session.size, 0, 'and forgets the one sent to');
     } finally {
       reloaded.put();
@@ -1909,6 +1914,51 @@ describe('the website with the front door on', () => {
     } finally {
       late.put();
     }
+  });
+
+  // 24 Dec 2026: an email that did not come could be asked for again only by going back, and pressing Email me a number a second time
+  describe('Send it again, where the number is typed', () => {
+    /** The page on the number, sent to Jo, and what each press of Send it again is answered with; `work` is given the page and what is on it. */
+    const onTheNumber = async (answers, work, given = {}) => {
+      const page = accountPage(emailAnswer(() => { const next = answers.shift(); return typeof next === 'function' ? next() : next; }), given), { elements } = page;
+      answers.unshift(Response.json({ sent: true, to: 'jo@example.org' }));
+      try {
+        startDoor().signUp();
+        elements.get('account-address').value = 'jo@example.org';
+        await page.press('account-email', 'submit');
+        elements.get('account-digits').value = '12';
+        const step = () => ['account-email', 'account-number'].find((id) => !elements.get(id).hidden);
+        await work(page, () => ({ step: step(), said: page.says.textContent, beside: elements.get('account-address-says').textContent }));
+        assert.deepEqual([elements.get('account-again').textContent, elements.get('account-again').disabled], ['Send it again', false], 'and there to press again');
+      } finally {
+        page.put();
+      }
+    };
+    const again = (page) => { page.elements.get('account-again').textContent = 'Send it again'; return page.press('account-again'); };
+
+    it('sends another to the same address, says so, and has the box ready for it', () => onTheNumber([Response.json({ sent: true, to: 'jo@example.org' })], async (page, now) => {
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Sent again to jo@example.org', beside: '' });
+      assert.deepEqual(page.bodies.filter(([path]) => path === '/account/email').map(([, { email }]) => email), ['jo@example.org', 'jo@example.org']);
+      assert.deepEqual([page.elements.get('account-digits').value, globalThis.document.activeElement.id], ['', 'account-digits']);
+    }));
+
+    it('says to wait where one went a moment ago, and stays where the number is typed', () => onTheNumber([Response.json({ error: 'Sent already. Wait a minute.', sent: true }, { status: 422 })], async (page, now) => {
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Sent already. Wait a minute.', beside: '' });
+    }));
+
+    it('says over the number what went wrong, as the address and what is beside it are out of sight', () => onTheNumber([
+      () => { throw new TypeError('Failed to fetch'); }, Response.json({ error: 'Too many emails. Try again tomorrow.' }, { status: 429 })
+    ], async (page, now) => {
+      await again(page);
+      const lost = now();
+      assert.deepEqual([lost.step, lost.beside], ['account-number', '']);
+      assert.ok(lost.said && !lost.said.startsWith('Sent'), lost.said);
+      await again(page);
+      assert.deepEqual(now(), { step: 'account-number', said: 'Too many emails. Try again tomorrow.', beside: '' });
+      assert.equal(page.elements.get('account-digits').value, '12', 'with what they had typed left alone');
+    }));
   });
 
   // fresh eyes 2 and 9, 23 Dec 2026: gmial.com was told to use an address of its own, over the panel where it was not seen; and
@@ -2148,6 +2198,85 @@ describe('a page asking through the front door', () => {
       }
     });
   }
+
+  // at the edge of a mast a press gets there and its answer never comes back, and nothing tells the phone so: "One moment." for as long as anybody looked (24 Dec 2026)
+  it('says so when no answer comes, sends the same press again, and in the end says it could not be reached', async () => {
+    const goes = [], still = [], quick = { slow: 15, lost: 40, still: () => still.push(goes.length) };
+    const quiet = (answers) => (headers, { signal }) => { goes.push(headers); return answers.shift() ?? new Promise((done, failed) => { signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError'))); }); };
+    const { answer } = await answerTo(quiet([null, null, Response.json({ watch: '/r/a' })]), { 'x-reel-press': 'one' }, { again: true, ...quick });
+    assert.deepEqual([answer, goes, still], [{ watch: '/r/a' }, Array(3).fill({ 'x-reel-press': 'one' }), [1, 2]], 'the same press, for which the service gives one reel');
+    goes.length = 0;
+    await assert.rejects(answerTo(quiet([]), {}, { again: true, ...quick }), (err) => err instanceof TypeError, 'as a browser says it could not reach the site');
+    assert.equal(goes.length, 3);
+    goes.length = 0;
+    await assert.rejects(answerTo(quiet([]), {}, quick), (err) => err instanceof TypeError);
+    assert.equal(goes.length, 1, 'a browser that cannot say which press it is never asks twice, or two reels would be made');
+  });
+
+  it('waits on as long as a photo is still going, and stops at once for whoever thinks better of it', async () => {
+    const slowly = async (headers, { moved }) => { for (let n = 0; n < 6; n++) { await new Promise((done) => { setTimeout(done, 20); }); moved(); } return Response.json({ watch: '/r/b' }); };
+    let still = 0;
+    assert.deepEqual((await answerTo(slowly, {}, { slow: 45, lost: 60, still: () => { still += 1; } })).answer, { watch: '/r/b' });
+    assert.equal(still, 0);
+    const stop = new AbortController(), waits = (headers, { signal }) => new Promise((done, failed) => { signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError'))); });
+    setTimeout(() => stop.abort(), 10);
+    await assert.rejects(answerTo(waits, {}, { again: true, lost: 5000, stop: stop.signal }), { name: 'AbortError' });
+  });
+
+  // at 4 KB a second the browser had let go of a photo's last piece a minute and a half before the line had carried it: cut off, and sent again from nothing, it never got there (24 Dec 2026)
+  it('gives a photo as long as a slow line needs, and asks what became of it meanwhile', async () => {
+    assert.deepEqual([photoLost(500_000)(false), photoLost(500_000)(true)], [60_000, 310_000], 'a minute with nothing moving, and a second more for each 2 KB once the browser has let go of it all');
+    const later = (ms, give) => (headers, { signal, moved }) => new Promise((done, failed) => {
+      signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError')));
+      moved(true);
+      setTimeout(() => done(give()), ms);
+    });
+    let goes = 0, looked = 0;
+    const answer = () => Response.json({ watch: '/r/c' }), given = { again: true, slow: 5, look: 15, lost: (gone) => (gone ? 400 : 5) };
+    const send = (ms) => (...all) => { goes += 1; return later(ms, answer)(...all); };
+    assert.deepEqual((await answerTo(send(80), {}, { ...given, found: async () => { looked += 1; return null; } })).answer, { watch: '/r/c' });
+    assert.equal(goes, 1, 'not begun yet, it is left to come');
+    assert.ok(looked >= 2, `asked about ${looked} times`);
+    goes = 0;
+    const began = Date.now(), its = await answerTo(send(5000), {}, { ...given, found: async () => ({ res: { ok: true, status: 200 }, answer: { watch: '/r/d' } }) });
+    assert.deepEqual([its.answer, its.res.ok, goes], [{ watch: '/r/d' }, true, 1], 'its answer lost, its reel is given and nothing is sent again');
+    assert.ok(Date.now() - began < 1000);
+    await assert.rejects(answerTo((headers, { signal }) => new Promise((done, failed) => { signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError'))); }), {},
+      { ...given, found: async () => { throw new TypeError('no line'); } }), (err) => err instanceof TypeError, 'and with nothing moving at all, it says so');
+  });
+
+  // told to check the internet and try again, somebody did, with full signal, and waited 27 seconds to be told that it did not work (24 Dec 2026)
+  it('asks the check again once the signal is back, where it was asked for without one', async () => {
+    const was = ['turnstile', 'document', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), put = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    let settings = null, runs = 0;
+    put('turnstile', { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { runs += 1; if (navigator.onLine) setTimeout(() => settings.callback(`run ${runs}`), 5); } });
+    put('document', { documentElement: { dataset: {} } });
+    put('navigator', { onLine: false });
+    const soon = () => new Promise((done) => { setTimeout(done, 5); });
+    try {
+      const check = new RobotCheck({ hidden: true }, 'key', 'make', { wait: 2000, slow: 2000 });
+      check.warm();
+      await soon();
+      put('navigator', { onLine: true });
+      assert.equal(await check.token(), 'run 2', 'at the press');
+      put('navigator', { onLine: false });
+      check.warm();
+      await soon();
+      put('navigator', { onLine: true });
+      check.again();   // as the browser says it is online
+      await soon();
+      await soon();
+      assert.deepEqual([await check.token(), runs], ['run 4', 4]);
+      check.warm();
+      check.again();
+      assert.deepEqual([await check.token(), runs], ['run 5', 5], 'one asked for with a signal is left alone');
+      check.warm();
+      check.again({ sure: true });
+      assert.equal(await check.token(), 'run 6', 'unless a press beside it never got out');
+    } finally {
+      for (const [name, before] of was) { if (before) Object.defineProperty(globalThis, name, before); else delete globalThis[name]; }
+    }
+  });
 
   it('waits longer for a slow check once Cloudflare\'s script is here, as then no network blocks it, but not for ever', async () => {
     // a busy computer took 13 seconds over it, and was told at 10 that its network blocks it (23 Dec 2026)

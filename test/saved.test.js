@@ -384,6 +384,22 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual([other.state, other.paused, other.instead], ['failed', undefined, undefined]);
   });
 
+  it('are one reel for one press, however often it is sent, as anything made is', async () => {
+    const { reels, server, makeReady } = service('pressed');
+    const local = await listening(server);
+    await makeReady();
+    // its answer lost at the edge of a mast, the page sends the same press again (answerTo in site/js/door.js): a copy more each time, and the first was in nobody's list (24 Dec 2026)
+    const word = 'ab'.repeat(24), press = async (one) => (await tryWith(local, { notes: [TRY_ONE[0]] }, one ? { 'x-reel-press': one } : {})).json();
+    const first = await press(word), again = await press(word);
+    assert.ok(first.id);
+    assert.deepEqual([again.id, again.key], [first.id, first.key], 'the reel they were given the first time, with its key');
+    assert.ok(await reels.owns(first.id, first.key));
+    const found = await (await fetch(`${local}/try?pressed`, { headers: { 'x-reel-press': word } })).json();
+    assert.equal(found.id, first.id, 'and it can be asked after');
+    assert.notEqual((await press('cd'.repeat(24))).id, first.id, 'another press is another reel');
+    assert.notEqual((await press()).id, first.id);
+  });
+
   it('still play once the day\'s reels are all made, as they cost nothing, and use up none of the day', async () => {
     const tries = new RateLimit({ perHour: 1000, perDay: 1 });
     const { reels, asked, server, makeReady } = service('full', { limits: { tries } });
@@ -704,7 +720,8 @@ describe('the things to try, kept ready', () => {
   it('of something given, is a danger where Claude says so, or where the plain words do of what it called ordinary, and never in place of somebody being hurt', async () => {
     let says = null;
     const { reels, server } = service('danger', { general: () => false, momentOf: async () => says }), local = await listening(server), told = [];
-    for (const [claude, words] of [['danger', 'Everyone must leave the flats today.'], ['ordinary', 'Your street has a gas leak. Open the windows and leave your home now.'], ['ordinary', 'Your gas bill is ready.'], [null, 'Your street has a gas leak. Leave your home now.'], ['danger', 'Your uncle hits you. There is a gas leak.']]) {
+    for (const [claude, words] of [['danger', 'Everyone must leave the flats today.'], ['ordinary', 'Your street has a gas leak. Open the windows and leave your home now.'], ['ordinary', 'Your gas bill is ready.'], [null, 'Your street has a gas leak. Leave your home now.'], ['danger', 'Your uncle hits you. There is a gas leak.'],
+      ...['ordinary', 'unsure', null].map((claude) => [claude, 'The trip costs six pounds. No pupil will be left out if their parents cannot pay.'])]) {
       says = null;
       const { id } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
       await server.written();
@@ -713,7 +730,7 @@ describe('the things to try, kept ready', () => {
       await reels.judge(id, 'made', words, { given: true });
       told.push((await reels.status(id)).momentMade ?? null);
     }
-    assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child']);
+    assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child', 'ordinary', 'child', 'child'], 'and a promise that nobody will be left out is nobody\'s cry only where he has said that it is ordinary');
   });
 
   it('is asked of Claude again as its page asks, for as long as Claude is away, after twice as long each time, and never again once it is said', async () => {

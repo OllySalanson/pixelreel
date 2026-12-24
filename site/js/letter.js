@@ -4,8 +4,10 @@
 // for a screen reader, for still pictures and for a browser with no scripts; this only draws.
 import { calm } from './calm.js';
 import { count } from './count.js';
+import { lookAt } from './landscape.js';
 import { hears } from './onepress.js';
 
+const OPENS_MS = 220, LOOKS_MS = 6000;   // how long his mouth takes to open, and how long he looks at a pointer that has stopped
 /** How long the whole of it takes, and where in it the letter is gone, the chewing done, and the film out: parts of 1. */
 export const LASTS_MS = 4600, GONE = 0.38, CHEWED = 0.68, OUT = 0.86;
 export const INK = '#141a2e', SIZE = 31;   // and Reelie, in his own pixels: how many of the page's each is is `s` in placesOf
@@ -13,20 +15,44 @@ export const clamp = (v) => Math.max(0, Math.min(1, v));
 const CREAM = '#fffdf2', smooth = (v) => (v < 0.5 ? 2 * v * v : 1 - (2 - 2 * v) ** 2 / 2), quick = (v) => 1 - (1 - v) ** 3;
 const R = 14, MID = 15, FRAMES = 16;
 
-/** Reelie on a small canvas of his own, a pixel of it to one of his: `turn` turns his reel, `open` opens his mouth (0 to 1), `shut` shuts his eyes, `full` fills his cheeks. */
-export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false }) {
+/**
+ * His mouth, from the smile he has on the hills to as wide as it goes: how far under the middle of his face each starts, and its rows. k is ink, d the dark of
+ * it, r his tongue, p the light on that and t his teeth. It was a black slot with a red strip along its floor, and read as anything but a mouth (24 Dec 2026).
+ */
+const MOUTHS = [
+  [2, ['k...k', '.kkk.']],
+  [2, ['kkkkk', '.krk.', '..k..']],
+  [1, ['kkkkkkk', 'kdddddk', '.krrrk.', '..kkk..']],
+  [0, ['.kkkkkkkkk.', 'ktttttttttk', 'kdddddddddk', 'kdddddddddk', '.kdrrrrrdk.', '..krrprrk..', '...kkkkk...']]
+];
+const CHEWS = { '-1': [2, ['k....k...', '.kkkk....']], 0: [2, ['k.....k', '.kkkkk.']], 1: [2, ['...k....k', '....kkkk.']] };   // shut, with the mouthful over to one side, or the other
+const PAINTS = { k: INK, d: '#6b1c30', r: '#c2384e', p: '#ee7486', t: CREAM }, CHEEK = '#f59a4a';
+
+/** Which of MOUTHS he has, `open` of the way (0 to 1). */
+export const mouthAt = (open) => (open < 0.12 ? 0 : open < 0.4 ? 1 : open < 0.75 ? 2 : 3);
+
+/**
+ * Reelie on a small canvas of his own, a pixel of it to one of his: `turn` turns his reel, `open` opens his mouth (0 to 1), `shut` shuts his eyes, `look`
+ * ([across, down], each -1, 0 or 1) turns them, and `full` fills his cheeks, his mouthful over to one `side` (-1 or 1) or in the middle (0).
+ */
+export function paintReelie(g, { turn = 0, open = 0, shut = false, full = false, look = null, side = 0 }) {
   g.clearRect(0, 0, SIZE, SIZE + 2);
   const dot = (colour, x, y, w = 1, h = 1) => { g.fillStyle = colour; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const disc = (colour, cx, cy, r) => { for (let y = -r; y <= r; y++) { const half = Math.floor(Math.sqrt((r + 0.4) ** 2 - y * y)); dot(colour, cx - half, cy + y, half * 2 + 1); } };
-  for (const side of [-1, 1]) { dot(INK, MID + side * 6 - 3, MID + R - 2, 7, 5); dot('#46566e', MID + side * 6 - 2, MID + R - 1, 5, 3); }
+  for (const foot of [-6, 6]) { dot(INK, MID + foot - 3, MID + R - 2, 7, 5); dot('#46566e', MID + foot - 2, MID + R - 1, 5, 3); }
   disc(INK, MID, MID, R); disc('#8094ab', MID, MID, R - 1); disc('#cfdbe7', MID - 1, MID - 1, R - 2); disc('#aebfd1', MID, MID, R - 3);
   for (let k = 0; k < 5; k++) { const a = turn + (k * 2 * Math.PI) / 5 - Math.PI / 2; disc('#2b3a52', Math.round(MID + Math.cos(a) * R * 0.7), Math.round(MID + Math.sin(a) * R * 0.7), 2); }
   const hub = full ? 8 : 7; disc(INK, MID, MID, hub + 1); disc('#ffcc4d', MID, MID, hub); dot('#ffe08a', MID - 3, MID - hub + 1, 4);
-  for (const x of [MID - 3, MID + 3]) dot(INK, x, shut ? MID - 2 : MID - 3, 1, shut ? 1 : 2);
-  const tall = Math.round(open * 6), wide = 2 + Math.round(open * 3);
-  if (tall > 1) { dot(INK, MID - wide, MID + 1, wide * 2 + 1, tall); dot('#c2384e', MID - wide + 2, MID + tall - 1, wide * 2 - 3, 1); }
-  else { dot(INK, MID - 1, MID + 3, 3); dot(INK, MID - 2, MID + 2); dot(INK, MID + 2, MID + 2); }
+  const [across, down] = look ?? [0, 0];
+  if (shut && full) for (const x of [MID - 4, MID + 4]) { dot(INK, x, MID - 3); dot(INK, x - 1, MID - 2); dot(INK, x + 1, MID - 2); }   // shut because he likes it
+  else for (const x of [MID - 3, MID + 3]) dot(INK, x + (shut ? 0 : across), shut ? MID - 2 : MID - 3 + down, 1, shut ? 1 : 2);
+  if (full) for (const s of [-1, 1]) dot(CHEEK, MID + s * 6.5 - 0.5, MID + (s === side ? 0 : 1), 2, s === side ? 3 : 2);   // warm cheeks, the fuller one where the mouthful is
+  const [top, rows] = full ? CHEWS[side] : MOUTHS[mouthAt(open)];
+  rows.forEach((row, y) => [...row].forEach((c, x) => { if (PAINTS[c]) dot(PAINTS[c], MID - (row.length - 1) / 2 + x, MID + top + y); }));
 }
+
+/** Which side his mouthful is on, for how hard he is biting (-1 to 1) and how long he has chewed: over to one side, back through the middle, and to the other. */
+export const chewSide = (munch, along) => (Math.abs(munch) < 0.35 ? 0 : Math.sin(along) < 0 ? -1 : 1);
 
 /** Where everything stands on a show `w` by `h`: tall beside the box on a computer, a strip over it on a phone. */
 export function placesOf(w, h) {
@@ -43,8 +69,8 @@ export function pictureIn({ tall, film: f, reelie: r }, under = false) {
   return { x, y: f.y + (tall ? 10 : (f.h - h) / 2), w: (h * 107) / 61, h };
 }
 
-/** Everything as it is `p` of the way through (0 the letter, 1 its answer), `now` ms on the clock, `hungry` for a mouth open at rest. */
-export function paintLetter(x, { w, h, p, now = 0, hungry = 0, letter, answer, small, sharp = 1, still = false, under = false }) {
+/** Everything as it is `p` of the way through (0 the letter, 1 its answer), `now` ms on the clock, `hungry` for how far his mouth is open at rest, `look` for where his eyes are then. */
+export function paintLetter(x, { w, h, p, now = 0, hungry = 0, letter, answer, small, sharp = 1, still = false, under = false, look = null }) {
   const at = placesOf(w, h), { reelie: r } = at, chewing = p > GONE && p < CHEWED;
   x.clearRect(0, 0, w, h);
   // the film, up out of the top of his head, or on a phone out from behind him
@@ -53,7 +79,7 @@ export function paintLetter(x, { w, h, p, now = 0, hungry = 0, letter, answer, s
   const hop = still ? 0 : Math.round(Math.sin(clamp((p - CHEWED) / 0.07) * Math.PI) * r.s * 4) + (p > 0 && p < 0.05 ? Math.round(Math.sin((p / 0.05) * Math.PI) * r.s * 2) : 0);
   const munch = chewing ? Math.sin((p - GONE) * 105) : 0, open = p > 0 && p < GONE ? 1 : chewing ? Math.max(0, munch) * 0.45 : p >= CHEWED && p < CHEWED + 0.06 ? 0.3 : p === 0 ? hungry : 0;
   const g = small.getContext('2d'), squash = chewing ? Math.round(munch * r.s * 0.6) : 0;
-  paintReelie(g, { turn: p === 0 || p >= 1 ? 0 : p * 26, open, shut: chewing || (p === 0 && now % 3700 > 3560), full: chewing });
+  paintReelie(g, { turn: p === 0 || p >= 1 ? 0 : p * 26, open, shut: chewing || (p === 0 && now % 3700 > 3560), full: chewing, side: chewing ? chewSide(munch, (p - GONE) * 52.5) : 0, look: p === 0 ? look : null });
   x.imageSmoothingEnabled = false;
   if (!(p > 0 && p < GONE)) x.drawImage(small, 0, 0, SIZE, 33, r.x - squash / 2, r.y - hop + squash, r.wide + squash, r.high - squash);
   if (p < GONE) paintEating(x, at, { gone: p > 0 ? smooth(clamp((p - 0.03) / (GONE - 0.03))) : null, letter, small, hop, sharp });
@@ -142,7 +168,7 @@ export function startLetter(holder = document.getElementById('munch')) {
   const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: 33 }), said = holder.querySelectorAll('[data-fed-only]');
   canvas.setAttribute('aria-hidden', 'true');
   const watch = holder.querySelector('.munch-watch'), words = holder.querySelector('.munch-answer');
-  let began = null, over = false, frame = 0, woke = 0;
+  let began = null, over = false, frame = 0, woke = 0, mouth = 0, drew = 0, eyes = null, forget = 0;
   const tell = (fed) => {
     if (fed === holder.hasAttribute('data-fed')) return;
     holder.toggleAttribute('data-fed', fed);
@@ -153,9 +179,12 @@ export function startLetter(holder = document.getElementById('munch')) {
     const { box, sharp } = sized(canvas, x), under = getComputedStyle(words).position === 'static';
     if (!box.width) return;
     const p = over ? 1 : began === null ? 0 : clamp((now - began) / LASTS_MS), since = (now - woke) / 1000;
-    // as the page opens he opens his mouth for it, twice; then only while a mouse or the keyboard is on it
-    const hungry = calm() || holder.matches(':hover, :focus-within') ? 1 : since < 4 ? Math.max(0.3, Math.sin(since * 3.1)) : 0.55;
-    paintLetter(x, { w: box.width, h: box.height, p, now, hungry, letter: page, answer, small, sharp, still: calm(), under });
+    // he smiles; as the page opens he opens his mouth for it, twice; then only while a mouse or the keyboard is on it. Held still, it is a little open
+    const hungry = calm() ? 0.55 : holder.matches(':hover, :focus-within') ? 1 : since < 4 ? Math.max(0, Math.sin(since * 3.1)) : 0;
+    const step = Math.min(50, now - drew) / OPENS_MS;   // open or shut a bit at a time: in one jump, it was another face
+    mouth = calm() ? hungry : mouth + Math.max(-step, Math.min(step, hungry - mouth));
+    drew = now;
+    paintLetter(x, { w: box.width, h: box.height, p, now, hungry: mouth, letter: page, answer, small, sharp, still: calm(), under, look: calm() ? null : eyes });
     const at = placesOf(box.width, box.height), picture = pictureIn(at, under);
     for (const [side, long] of [['left', picture.x], ['top', picture.y], ['width', picture.w], ['height', picture.h]]) watch.style.setProperty(side, `${long}px`);
     words.style.setProperty('left', at.tall ? '' : `${picture.x + picture.w + 10}px`);   // under the picture, or beside it
@@ -163,9 +192,19 @@ export function startLetter(holder = document.getElementById('munch')) {
     tell(p >= OUT);
     if (p >= OUT) delete holder.dataset.going;
     if (p >= 1 && !over) { began = null; over = true; }
-    if (began !== null || (!over && !calm() && since < 4.2)) again();
+    if (began !== null || (!over && !calm() && (since < 4.2 || mouth !== hungry))) again();
   };
   const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); };
+  // his eyes follow a mouse, or a finger wherever it goes, as they do on the hills (landscape.js), and look ahead again once it has been still a while
+  const follow = ({ clientX, clientY }) => {
+    if (!woke || calm()) return;
+    const box = canvas.getBoundingClientRect(), { x: left, y: top, s } = placesOf(box.width, box.height).reelie, looks = lookAt(0, 0, (clientX - box.left - left) / s - MID, (clientY - box.top - top) / s - MID);
+    clearTimeout(forget);
+    forget = setTimeout(() => { eyes = null; again(); }, LOOKS_MS);
+    if (String(looks) !== String(eyes)) { eyes = looks; again(); }
+  };
+  for (const kind of ['pointermove', 'pointerdown']) document.addEventListener(kind, follow, { passive: true });
+  document.addEventListener('touchmove', (e) => follow(e.touches[0]), { passive: true });
   const press = holder.querySelector('.munch-press'), feed = () => {
     if (began !== null || !woke || 'own' in holder.dataset) return;
     tell(false);

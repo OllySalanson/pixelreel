@@ -5,11 +5,12 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
+import { urgentOf } from '../site/js/urgent.js';
 import { printed } from './printed.js';
-import { holdsWords } from './small-page.js';
+import { holdsWords, onPage, settle } from './small-page.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });   // Node has none, and the box asks it whether to glide or jump
 
@@ -199,11 +200,11 @@ describe('the box', () => {
     // plays it then and there, as a thing to try does; if that cannot be had, the press goes to the home page as before
     // (flow round, 16 Dec 2026: Tia went back to the home page, to things to try about nothing she asked)
     const instead = watch.slice(watch.indexOf('const playInstead = '), watch.indexOf('// The tab says how the making goes'));
-    const given = watch.slice(watch.indexOf('async function givenReady(question)'), watch.indexOf('// At the end of a reel somebody was sent'));   // as a tap on a question at a sent reel's end is
+    const given = watch.slice(watch.indexOf('async function givenReady(question'), watch.indexOf('// At the end of a reel somebody was sent'));   // as a tap on a question at a sent reel's end is
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
+    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked, signal \}\)[^\n]*, kept: true, asked, still, wanted: /);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
@@ -448,7 +449,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1000}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body \}\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted \}\);/);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted, still: /);
   });
 
   it('brings the reel\'s key with a question about it, so that its writer may be told what was typed for it, and none with a first reel', () => {
@@ -1441,8 +1442,10 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(box.value, words, 'and they are in the box when it could not be sent, with the letter');
       box.value = 'My own question';
       assert.deepEqual((await share({ words })).notes, [words], 'a reel of its own still, with nothing of what was in the box');
-      assert.equal(box.value, 'My own question');
+      assert.equal(box.value, words, 'its own words wait with it, as a shared letter does');
       assert.deepEqual((await share({})).notes ?? [], [], 'and none where none came');
+      assert.equal(box.value, '');
+      assert.match(JSON.stringify(readNotes(globalThis.sessionStorage, 'make:under')), /My own question/, 'and what was typed is kept to one side, not lost');
     } finally {
       if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
       page.put();
@@ -1482,19 +1485,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   });
 
   // the words of a message shared from a phone were in no box and on no device until its reel was refused, and gone if the page was (24 Dec 2026)
-  it('puts what a phone shared in an empty box and keeps it there, as typed words are, from before it is asked for', async () => {
+  it('puts what a phone shared in the box and keeps it there, as typed words are, from before it is asked for, with their own words to one side', async () => {
     const { startNotes, readNotes } = await import('../site/js/notes.js'), letter = 'Dear Mr Hill, your operation is on 4 February.\nDo not eat after midnight.';
-    for (const [had, there] of [['', letter], ['My own question', 'My own question']]) {
+    for (const had of ['', 'My own question']) {
       let asked = null;
-      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked = { box: page.parts['mynotes-box'].value, kept: readNotes(globalThis.sessionStorage, 'make') }; return new Promise(() => { /* never answered: the page is dropped */ }); } });
+      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked = { box: page.parts['mynotes-box'].value, kept: readNotes(globalThis.sessionStorage, 'make'), under: readNotes(globalThis.sessionStorage, 'make:under') }; return new Promise(() => { /* never answered: the page is dropped */ }); } });
       try {
         const notes = startNotes('make', { first: true });
         notes.ready();
         page.parts['mynotes-box'].value = had;
         notes.add(letter, { andMake: true });
         for (let i = 0; i < 40 && !asked; i += 1) await new Promise((done) => { setTimeout(done, 5); });
-        assert.equal(asked.box, there, 'and nothing of theirs is written over');
-        if (!had) assert.deepEqual(asked.kept, [letter]);
+        assert.deepEqual(asked, { box: letter, kept: [letter], under: had ? [had] : [] }, 'and nothing of theirs is lost');
       } finally { page.put(); }
     }
   });
@@ -1640,6 +1642,28 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(globalThis.sessionStorage.getItem('pixelreel-notes:make'), null);
       leave();
       assert.deepEqual([box.value, page.parts['mynotes-urgent'].hidden], ['', true]);
+    } finally { page.put(); }
+  });
+
+  it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {
+    // "In danger now? Call 999" stood over a letter about a trip to the zoo (24 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), rings = [];
+    try {
+      page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute: (_, on) => rings.push(on) } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], over = page.parts['mynotes-urgent'], letter = 'The trip costs £9. No pupil will be left out if their parents cannot pay.';
+      const type = async (words) => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); await new Promise((done) => { setTimeout(done, 1700); }); return [over.hidden, over.dataset.kind, rings.at(-1), globalThis.sessionStorage.getItem('pixelreel-notes:make')]; };
+      assert.deepEqual(await type(letter), [false, 'own-maybe', false, null], 'one line, and the words are kept nowhere yet');
+      assert.deepEqual(await type(`${letter} Sam hides at break.`), [false, 'own-child', true, null]);
+      assert.deepEqual(await type(letter), [false, 'own-maybe', false, null], 'and back');
+      assert.deepEqual((await type('How do trams work')).slice(0, 3), [true, undefined, false]);
+      // and the page of its reel is told, by its kind alone: it has not all of a long letter
+      globalThis.fetch = async (path, asked) => (path === '/try' && asked?.body ? Response.json({ id: 'aaaaaaaaaaaa', key: 'k', watch: '/r/aaaaaaaaaaaa' }) : Response.json({ ready: [] }));
+      globalThis.location.assign = () => {};
+      box.value = letter;
+      await page.press();
+      for (let i = 0; i < 150 && !urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'); i += 1) await new Promise((done) => { setTimeout(done, 20); });
+      assert.equal(urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'), 'own-promised', page.parts['mynotes-says'].textContent);
     } finally { page.put(); }
   });
 
@@ -2454,5 +2478,134 @@ describe('Make it, pressed by somebody who must sign in first', () => {
     assert.equal(kept.getItem(WANTED), null, 'and it is let go');
     assert.equal(takeWanted(null, 'make'), null, 'a browser that keeps nothing: they press it again');
     assert.doesNotThrow(() => { keepWanted(null, 'make'); dropWanted(null); });
+  });
+});
+
+describe('something shared from a phone over other words in the box', () => {
+  const LETTER = 'Dear Mr Hill, your knee operation is on 4 February at 8am.', OLD = 'how do trams work', HURT = 'Dear Sam, you told us this. My dad hits me';
+  /** Opens the home page in the tab `session`, whose `/try` answers `answer`, and runs `work` on it. */
+  const open = (session, answer, work) => onPage(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), { session, answer: async (path, body) => (path === '/try' && body ? answer(body) : Response.json({ ready: [] })) }, async (page) => {
+    const were = ['MutationObserver', 'getComputedStyle'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    Object.defineProperty(globalThis, 'MutationObserver', { value: class { observe() {} disconnect() {} }, configurable: true, writable: true });
+    Object.defineProperty(globalThis, 'getComputedStyle', { value: () => ({ visibility: 'visible', getPropertyValue: () => '' }), configurable: true, writable: true });
+    try {
+      const { startNotes } = await import('../site/js/notes.js'), notes = startNotes('make', { first: true }), box = page.$('mynotes-box');
+      notes.ready();
+      const says = page.$('mynotes-says'), done = async (doing) => {   // until it says why there is no reel, or goes to its page: on a busy machine a wait by the clock was not enough
+        const went = page.went.length;
+        says.textContent = '';
+        await doing();
+        for (let i = 0; i < 200 && page.went.length === went && (!says.textContent || /^(?:One moment|Sending)/.test(says.textContent)); i += 1) await settle();
+        await settle();
+      };
+      const key = (at) => at.nodes.flatMap((one) => (one.nodes ? [one, ...key(one)] : [])), back = () => key(says).find((one) => one.textContent === ASIDE_SAYS.back && one.tag === 'button');
+      await work({ ...page, box, says, back, type: async (words) => { box.value = words; await box.tell('input'); }, share: (words) => done(() => notes.add(words, { andMake: true })), file: (one) => done(() => notes.file(one, { andMake: true })), press: () => done(() => page.$('mynotes-add').tell('submit')) });
+    } finally {
+      for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+  const lost = () => { throw new TypeError('Failed to fetch'); }, sent = [], made = ({ notes }) => { sent.push(notes); return Response.json({ id: 'aaaaaaaaaaaa', key: 'k', watch: '/r/aaaaaaaaaaaa' }); };
+
+  // it was in no box and on no device: told that the internet had gone, they had the old words before them, and no letter
+  it('is in the box where its reel could not be begun, and what was there comes back once it is', async () => {
+    const tab = {};
+    await open(tab, lost, async ({ box, type, share }) => {
+      await type(OLD);
+      await share(LETTER);
+      assert.equal(box.value, LETTER, 'the letter is there to press Make it on');
+    });
+    await open(tab, made, async ({ box, press, went, tell }) => {
+      assert.equal(box.value, LETTER, 'and still is where the phone let go of the page');
+      await press();
+      assert.deepEqual([sent.pop(), went], [[LETTER], ['/r/aaaaaaaaaaaa']], 'a reel of the letter alone');
+      tell('pagehide');
+      assert.equal(box.value, OLD);
+    });
+    await open(tab, made, async ({ box }) => { assert.equal(box.value, OLD, 'their own words, as they were'); });
+  });
+
+  // "what do I have to do about this?" was typed, and then the photo of the letter shared: it was kept, and nothing on the page said so
+  it('says that what was there is kept, and one press has it back: in place of the letter, or beside a photo or a PDF', async () => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [], ASKED = 'what do I have to do about this?';
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    try {
+      await open({}, lost, async ({ box, says, back, type, share }) => {
+        await share(LETTER);
+        assert.equal(back(), undefined, 'nothing was there');
+        await type(OLD);
+        await share(LETTER);
+        assert.ok(says.textContent.includes(`${ASIDE_SAYS.kept} ${ASIDE_SAYS.back}`), says.textContent);
+        await back().tell('click');
+        assert.equal(box.value, OLD);
+        await back().tell('click');
+        assert.equal(box.value, LETTER, 'the two change places, so neither is lost');
+      });
+      await open({}, lost, async ({ box, back, type, file, press }) => {
+        await type(ASKED);
+        await file(new File([new TextEncoder().encode('%PDF-1.4\n')], 'knee.pdf', { type: 'application/pdf' }));
+        assert.equal(box.value, '');
+        bodies.length = 0;
+        await back().tell('click');
+        assert.deepEqual([box.value, back()], [ASKED, undefined]);
+        await press();
+        assert.deepEqual([Boolean(bodies[0].file?.data), bodies[0].notes], [true, [ASKED]], 'one reel, of the PDF and their question about it');
+      });
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+    }
+  });
+
+  it('is left out of the box once its reel is begun, as it was, and one shared over another keeps the first words', async () => {
+    const tab = {};
+    await open(tab, made, async ({ box, type, share, tell }) => {
+      await type(OLD);
+      await share(LETTER);
+      assert.deepEqual(sent.pop(), [LETTER]);
+      tell('pagehide');
+      assert.equal(box.value, OLD);
+    });
+    await open(tab, lost, async ({ share }) => { await share(LETTER); await share('What is a tram stop?'); });
+    await open(tab, made, async ({ box, press, tell }) => {
+      assert.equal(box.value, 'What is a tram stop?');
+      await press();
+      tell('pagehide');
+      assert.deepEqual(box.value.split('\n'), [LETTER, OLD], 'nothing of theirs is gone');
+    });
+  });
+
+  it('is so for a photo or a PDF too, whose words nobody typed', async () => {
+    const tab = {}, had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [];
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    try {
+      await open(tab, lost, async ({ box, type, file, press }) => {
+        await type(OLD);
+        await file(new File([new TextEncoder().encode('%PDF-1.4\n')], 'knee.pdf', { type: 'application/pdf' }));
+        assert.equal(box.value, '');
+        await press();
+        assert.deepEqual(bodies.map(({ notes }) => notes ?? []), [[], []], 'the PDF alone, and pressed again it is still alone');
+      });
+      await open(tab, lost, async ({ box }) => { assert.equal(box.value, OLD, 'with the file gone from the tab, their words are in the box'); });
+      const told = {};
+      await open(told, lost, async ({ $, box, type, file }) => {
+        await type('my dad hits me');
+        await file(new File([new TextEncoder().encode('%PDF-1.4\n')], 'knee.pdf', { type: 'application/pdf' }));
+        assert.deepEqual([box.value, $('mynotes-urgent').hidden], ['', true]);
+      });
+      assert.doesNotMatch(JSON.stringify(told), /my dad/, 'words that show who to ring are kept nowhere, to one side too');
+    } finally { if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest; }
+  });
+
+  // what was in the box was listened to, and not what was shared: a knee's reel was kept off their list for what somebody else had typed
+  it('is what is listened to for who to ring, and not what was in the box', async () => {
+    for (const [there, given, rings] of [[OLD, HURT, true], ['my dad hits me', LETTER, false]]) {
+      await open({}, lost, async ({ $, type, share }) => {
+        await type(there);
+        await share(given);
+        assert.equal(!$('mynotes-urgent').hidden, rings, given);
+      });
+      const tab = {};
+      await open(tab, made, async ({ type, share, tell, box }) => { await type(there); await share(given); tell('pagehide'); assert.equal(box.value, rings ? OLD : '', 'and none that shows who to ring is there to come back to'); });
+      assert.doesNotMatch(JSON.stringify(tab['pixelreel-notes:make'] ?? '') + JSON.stringify(tab['pixelreel-notes:make:under'] ?? ''), /my dad/i);
+    }
   });
 });
