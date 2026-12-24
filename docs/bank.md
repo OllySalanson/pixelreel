@@ -681,6 +681,10 @@ United Nations. Each is `flag-<country>` ("flag-brazil"), says "the flag of Braz
 found as "Brazil flag", "flag of Brazil" and "Brazilian flag" (a word two countries share,
 such as "Congolese" or "Korean", finds neither).
 
+Any colour that fills a tenth of the real flag must be in ours (`test/flags.test.js`): Ukraine's was blue and
+black until 24 Dec 2026, as its yellow is named "gold" there. A reel made before a flag was put right shows it as
+the bank has it now (`flagsNow` in `service/bank.mjs`).
+
 They come from **flag-icons 7.8.0** (https://github.com/lipis/flag-icons), a dev dependency,
 under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notice in
 `bank/notices.md`, and each picture's `by` names it. `scripts/flags.mjs`
