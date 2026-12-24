@@ -1,0 +1,22 @@
+/* The owner's page (/owner: service/owner-page.mjs), which nobody else is sent, so its styles are its own file. The cards, the
+   choices and the ticks are the account page's and Easier reading's (site.css). */
+.owner-all { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.25rem; }
+.owner-all[hidden] { display: none; }
+.owner-here p { min-height: 1.5em; }
+.owner-kinds { gap: 1.25rem; justify-items: stretch; }
+.owner-kind { display: grid; gap: 0.35rem; }
+.owner-kind .pick h3 { flex: 1 0 100%; margin: 0 0 0.1rem; font-size: 1.1875rem; line-height: 1.3; }
+.owner-kind .pick span { padding-inline: 0.5rem; }
+.owner-kind .mynotes-more { justify-self: start; }
+.owner-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.owner-hours[data-off] { opacity: 0.55; }
+.owner-hour { display: flex; align-items: center; gap: 0.6rem; font-size: 1.125rem; font-weight: 700; }
+.owner-hour .account-field { width: auto; }
+
+/* wide enough for a kind on one line: its name, the three choices, one under another down the card, and the tick */
+@media (min-width: 60rem) {
+  .owner-kind { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; }
+  .owner-kind .pick { flex-wrap: nowrap; align-items: center; }
+  .owner-kind .pick h3 { flex: 1 1 14rem; margin: 0; }
+  .owner-kind .pick label { flex: 0 0 9rem; }
+}

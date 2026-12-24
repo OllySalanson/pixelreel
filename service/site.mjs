@@ -19,6 +19,7 @@ import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
+import { ownerHtml } from './owner-page.mjs';
 import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
@@ -28,7 +29,7 @@ import { codeVersion, ofVersion } from './static.mjs';
 export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
-const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete']);
+const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete', '/owner']);
 
 /** The pages that say there is nothing at an address, whatever the address: sent with a 404, and never to be listed. */
 const NOTHING_THERE = new Set(['not-found', 'reel-gone']);
@@ -1229,7 +1230,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorOn = door && values.here === 'on' ? door : null;
   const { quietly, ...quiet } = quietOf(counting, doorOn);
   const pages = pagesAt(doorOn);
-  path ??= Object.keys(pages).find((p) => pages[p] === name) ?? '/';
+  path ??= name === 'owner' ? '/owner' : Object.keys(pages).find((p) => pages[p] === name) ?? '/';   // the owner's page is in no list of them (owner.mjs)
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
@@ -1242,6 +1243,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
   Object.assign(links, links.here === 'on' ? { ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
+  if (name === 'owner') links.ownerall = ownerHtml();
   // what the pages say of accounts and signing up, as the front door is (doorWords), as the privacy page's own words are
   const said = doorWords(doorOn), costs = tillWords(doorOn?.till ?? null);
   Object.assign(links, said, costs);
