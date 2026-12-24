@@ -8,3 +8,15 @@
   sure, the numbers stay where they are.
 - **Only for an office's own words**: a line or two that are the promise and nothing else but what a school says, or a whole letter, with nobody's own words over it or under it. "No child will be left out. The door opens
   at night" has Call 999 over it, as before.
+
+| A made-up letter about a trip to a farm, pasted into the box: before, then now |
+| --- |
+| ![Two phones with the same school letter in the box. Under the first is a tall panel that begins "In danger now? Call 999" with Childline, the NSPCC and Samaritans. Under the second is one line, "Is this happening to you, or somebody you know? Who to ring"](../../log/2026-12-24-a-schools-promise-that-nobody-is-left-080f.jpg) |
+
+## Walked
+
+- **Step**: 3. Make, and 4. Wait
+- **Who and where**: a parent with a letter from school, 390 by 844, in Chromium on the flow stand, main beside this, with a stand-in for Claude's word.
+- **Before**: the numbers stood over the box and over the reel from the first moment to the last.
+- **After**: one line in the box; the numbers under the reel at once; the small line there once Claude had called it ordinary; the numbers over the reel once he had called it a child's, and still under it where he was
+  away. With "Sam hides at break" typed under the letter, all was as before.
