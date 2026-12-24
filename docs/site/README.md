@@ -8818,3 +8818,25 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | The picture a shared link shows, whole and as a chat's small square: before, then now. |
 | --- |
 | ![Before: Watch it, Don't read it under a night sky, and a small round fellow in the bottom left corner, who is not in the small square. Now: Ask anything, Watch the answer, and the round fellow stands right of the middle, in the small square too.](log/v425-link-picture.jpg) |
+
+### Version 426
+
+- **While a reel is made, its picture is about what was asked, from the first second.** What somebody asked goes across the night sky in large letters, a
+  gold light reading along it, and up to six pictures picked for it pop up beside Reelie, about two seconds in: for "why has my gas bill gone up", a
+  meter, a house, a boiler, a washing machine, a bill and a calculator. For the first seven seconds or so there had been a face, a board with lines on it
+  and an empty strip, the same for everybody.
+- **Then each scene is drawn on a big screen that comes down**, more than twice as wide as the board was, over the last one, so the screen is never blank;
+  a copy of each flies to the film strip, as before.
+- **The pictures are the ones Claude Haiku picks for the writer anyway**, so they cost nothing more. Only its own are shown: the free look-up's, which stand
+  in for it where it is late, had an ox for "how do vaccines work" and a mourning dress for a reel about somebody who had died. Where it chose none, Reelie
+  waits alone under the words.
+- **A letter pasted in is never written across the sky**, nor a photo's words: those stay where only whoever is close can read them.
+- **The gold words under the picture say Making your reel** until the reel has its name. They said what was asked, which now stands over them and beside them.
+- **Stop and change my question stays where it is** when the reel is given a name of two lines. It dropped a line just as somebody might press it.
+- **Shown to eight fresh readers beside the one before**, twice each, in both orders, not told which was new. On a laptop all eight chose this one. On a
+  phone seven of eight did for a question about volcanoes, and all eight for one about a gas bill. A third way was tried, with every scene in a box of its
+  own on one cream board: it did no better than the old one, four to four ("like a worksheet"), so it is not here.
+
+| A reel being made, three seconds after Make it, on a laptop and a phone: before, then now. |
+| --- |
+| ![Two pictures each of a laptop and a phone. Before: Reelie beside a small board with grey lines on it, over an empty film strip. Now: why has my gas bill gone up in large letters across a night sky, and under it Reelie, a gas meter, a house, a boiler and a washing machine stand in a row on the film strip.](log/v426-the-wait.jpg) |

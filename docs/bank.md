@@ -237,8 +237,9 @@ Claude Haiku's come first:
   words would show, the most specific first, never a picture of a person (`createChooser`).
   It is begun as soon as a visitor is let in (`writer.ahead` in `handleTry`), while the
   service looks for a reel kept for the question and begins theirs, and the writer waits for
-  it at most a second more (`CHOOSE_WAIT_MS`), then takes the names it has written so far and
-  stops it. Its first names come about 0.8 seconds after it is asked, at a slow hour 1.2.
+  it at most a second more (`CHOOSE_WAIT_MS`), then takes the names it has written so far. It
+  goes on, as the reel's own page shows the first few of all it chose until there is a scene to
+  draw (`hints.picked`, `Reels.pick`; docs/service.md, "While it is made"). Its first names come about 0.8 seconds after it is asked, at a slow hour 1.2.
   Every picture's name is kept to hand for an hour, about 31,000 tokens, so a reel pays only
   for its own words and answer; at most `PIXELREEL_HINTS_PER_DAY` reels a day.
 - **The bank's own lookup**, free and in a few milliseconds (`createLookUp`): every name and
