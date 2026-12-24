@@ -9,7 +9,7 @@ import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs
 import { REACH_ASK } from '../service/reach.mjs';
 import { EMPTY_FILE_SAYS, LINK_MAX, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
-import { Reels } from '../service/reels.mjs';
+import { Reels, undoneOf } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
 import { createService, problemsInShort } from '../service/server.mjs';
 import { sitePage, whoChoices } from '../service/site.mjs';
@@ -1549,6 +1549,23 @@ describe('make it right here, over HTTP', () => {
     assert.equal(await made('Tea for my cafe. Use my logo.', true), undefined, 'said to whoever asked, never to whoever was sent it');
     answers = [tea];
     assert.equal(await made('Tea for my cafe.'), undefined);
+  });
+
+  // a photo is read and never shown, there is no music, the voices are ours and no reel is over four minutes: asked for any of them, a reel came without and said nothing (24 Dec 2026)
+  it('says to whoever made it what they asked for that no reel has, as its writer finds it, and keeps that reel for nobody else', async () => {
+    const made = async (reel, note, theirs = false) => {
+      answers = [reel];
+      const res = await give('application/json', JSON.stringify({ notes: [note] })), { id, key } = await res.clone().json();
+      const status = await outcome(res);
+      assert.equal(status.state, 'ready', 'and it is made, of the rest');
+      return [(await playOf(id, '', theirs ? null : key)).cannot, status.general];
+    };
+    for (const undone of ['photo', 'music', 'ownvoice', 'long']) assert.equal(undoneOf(undone), undone);
+    for (const undone of ['a unicorn', '', null, undefined, ['music'], { music: true }]) assert.equal(undoneOf(undone), null, JSON.stringify(undone));
+    assert.deepEqual(await made({ ...tea, general: true, undone: 'photo' }, 'Tea for my cafe, with my photo in it.'), ['photo', undefined]);
+    assert.deepEqual(await made({ ...tea, undone: 'music' }, 'Tea, with music.', true), [undefined, undefined], 'said to whoever asked, never to whoever was sent it');
+    assert.deepEqual(await made({ ...tea, general: true, undone: 'a unicorn' }, 'Tea for my cafe.'), [undefined, true]);
+    assert.deepEqual(await made({ ...tea, undone: 'music' }, 'Tea for my cafe. Use my logo. And a song.'), ['logo', undefined], 'one thing is said, the first known');
   });
 
   it("keeps for a reel's end what it taught, in its writer's words, and what it was made from, as the service knows it", async () => {
