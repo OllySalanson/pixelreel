@@ -11,7 +11,7 @@ A new key beside Count Dracula's letter. Until now the one joke on the front pag
 - **It leaves nothing behind.** Leave the page and press Back, and the letter is gone from it. The X puts it down. A letter the box turns away is given back, and the box says why.
 - **On a phone the key comes once Dracula's letter is eaten.** Five ways of putting it on a phone's first screen were tried and all lost: with no letter in sight, "Feed me yours"
   had readers asking whose.
-- **A phone's first screen now says Pixel Reel**, in the line a laptop has: "Pixel Reel turns anything wordy into a short cartoon". Only the browser's own bar said the name before.
+- **A phone's first screen now says Pixel Reel**, in the line a laptop has: "Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice". Only the browser's own bar said the name before.
 - **What Dracula's letter said no longer runs off its film** on a tablet in the widest letters.
 
 | Your own letter, eaten: on a laptop, and on a phone |

@@ -257,7 +257,7 @@ describe('the box', () => {
     // they needed ('nearest') stopped the page anywhere, a line of words cut in two
     // (and the line that says why before either: 24 Dec 2026, under a photo on a small phone it was left past the foot of the screen)
     // so is what it says of a photo as it goes in: on a phone 320 wide none of it was on the screen, nor on one 390 wide that it was blurred
-    assert.match(notes, /\n {6}list\.querySelector\('\.is-file'\)\?\.scrollIntoView\(\{ block: 'nearest' \}\);\n {6}sightOf\(\);/);
+    assert.match(notes, /\n {8}list\.querySelector\('\.is-file'\)\?\.scrollIntoView\(\{ block: 'nearest' \}\);\n {8}sightOf\(\);/);
     assert.match(offer, /if \(trying\.hidden\) sightOf\(\);[^\n]*\n\s+else if \(long\) sightOf\('start'\);\n\s+else if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);/);
     assert.doesNotMatch(offer, /trying\.scrollIntoView/);
     assert.match(css, /\n\.mynotes, \.mynotes-says \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
@@ -402,8 +402,8 @@ describe('the box', () => {
     // first, left the list saying Photo as before, and the reel was made from the second page alone, without a word
     assert.equal(ONE_FILE_SAYS, 'One document for a reel, or up to 4 photos. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
-    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(blurred\.length\) [^\n]*\n {6}else if \(left\.length\) says\.textContent = leftOutSays\(left\);\n {6}else if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
+    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
+    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)* {6}if \(!taken\) \{\n {8}says\.textContent = told \|\| addedSays\(/, 'said once the new one is in the list');
     assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\] \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
@@ -421,7 +421,7 @@ describe('the box', () => {
     assert.equal(hint(sitePage('home', 'https://reels.example')), 'A question, a letter, a link');
     assert.equal(hint(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' }, title: 'Tea - Pixel Reel', path: '/r/abcdefghijklmnopqrstuv' })), ABOUT_HINT);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /let hint = box\.placeholder;[^\n]*\n(?: {2}\/\/[^\n]*\n)* {2}const hintNow = \(\) => \(listening && !finishing \? LISTENING_HINT : link \|\| clipped \? ABOUT_HINT : hint\);\n {2}function draw\(\) \{\n[^\n]*\n {4}box\.placeholder = hintNow\(\);/);
+    assert.match(notes, /let hint = box\.placeholder;[^\n]*\n(?: {2}\/\/[^\n]*\n)* {2}const hintNow = \(\) => \(listening && !finishing \? LISTENING_HINT : link \|\| clipped \? ABOUT_HINT : hint\);\n(?: {2}let [^\n]*\n)? {2}function draw\(\) \{\n(?:[^\n]*\n){1,2} {4}box\.placeholder = hintNow\(\);/);
   });
 
   it('sends the notes for the next reel after this one, or for a first, with the photo or PDF clipped to them', () => {
@@ -752,7 +752,7 @@ describe('the big words, which are the line itself', () => {
     assert.match(block, /& #hero-title \{ position: absolute; width: 1px; height: 1px;[^}]*clip-path: inset\(50%\);/, 'still there for a screen reader');
     assert.match(css, /\n\.mynotes-hint, \.mynotes-get, \.mynotes-voice\.in-row \{ display: none; \}/, 'and out of sight everywhere else');
     assert.match(block, /& \.mynotes-box:not\(:placeholder-shown\) \+ \.mynotes-hint, & > \.mynotes\.is-listening \.mynotes-hint \{ visibility: hidden; \}/, 'gone as soon as there is a word in it');
-    assert.match(block, /& \.mynotes-list:not\(:empty\) ~ \.mynotes-hint \{ display: none; \}/, 'and with a photo in the box, which left an empty white space under it that said nothing');
+    assert.match(block, /&:not\(\[data-feeding\]\) \.mynotes-list:not\(:empty\) ~ \.mynotes-hint \{ display: none; \}/, 'and with a photo in the box, which left an empty white space under it that said nothing');
     assert.match(block, /& \.mynotes-hint \{[^}]*align-self: start;[^}]*pointer-events: none;/, 'as tall as its own words, or a long question left a gap under it, and a press on it is a press on the line');
   });
 
