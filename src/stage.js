@@ -1354,6 +1354,9 @@ function makeRoom(things) {
   }
 }
 
+/** How long the label of a thing that sets off round another is up, in seconds, before it goes with it. */
+const NAMED_FOR = 1.4;
+
 /**
  * Moves `th` round what it orbits (its `orbits`), after everything else is placed: from its own
  * spot it joins a path as wide as it stands from the other thing, clear of it and inside the
@@ -1381,6 +1384,7 @@ function orbiting(t, th, things, still, asked = new Set()) {
   th.pose.dy += goes.dy;
   th.pose.goes = goes;
   th.pose.k *= 1 + (k - 1) * join;
+  if (!still && since > 0.4 && t > th.from + 0.5 + NAMED_FOR) th.pose.labelled = false;   // its label is not left behind in the empty sky, once it has been read
   th.pose.middle = true;
 }
 
