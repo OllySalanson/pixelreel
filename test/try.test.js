@@ -20,7 +20,7 @@ import { PICTURE_HERE, wordsOfDocx } from '../service/docx.mjs';
 import { docx as zipped } from './word.js';
 import { NOT_NOW, NOT_THERE, README_MOST } from '../service/github.mjs';
 import { hintLine } from '../service/hints.mjs';
-import { createWriter as writerOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere, writeChecked } from '../service/writer.mjs';
+import { createWriter as writerOf, fromOf, instructions, PAGE_FAILED, PAGE_READER, PAGE_TOKENS, pageTokens, PAGES_MOST, SEARCHER, SEARCHES_PER_REEL, whenAndWhere, writeChecked } from '../service/writer.mjs';
 import { FIVE_MINUTES } from '../service/cached.mjs';
 
 /** What the writer was told by the website: one block of words, kept to hand by the API between reels (cached.mjs). */
@@ -156,11 +156,19 @@ describe('what a visitor asks for', () => {
       assert.throws(() => tidy(['Why?', 'https://www.theguardian.com/uk']), (err) => err instanceof TryError && /does not let Pixel Reel read it/.test(err.message));
       assert.throws(() => tidy(['https://example.com/report.pdf']), (err) => err instanceof TryError && /link to a PDF/.test(err.message));
     }
-    // beside a reel no page is read; for a first reel, a link in a few words is read, so one that cannot be is said now (several links: docs/service.md)
-    assert.deepEqual(tidyNotes(['the bbc said https://www.bbc.co.uk/news/1 was wrong']), ['the bbc said https://www.bbc.co.uk/news/1 was wrong'], 'a note that is more than a link is words, and never read');
+    // a link in a few words is read, for a first reel and beside one, so one that cannot be is said now (several links: docs/service.md)
+    assert.throws(() => tidyNotes(['the bbc said https://www.bbc.co.uk/news/1 was wrong']), (err) => err instanceof TryError && /does not let Pixel Reel read it/.test(err.message));
     assert.throws(() => tidyFirstNotes(['https://www.gov.uk/council-tax', 'compare it with https://www.bbc.co.uk/news/1']), (err) => err instanceof TryError && /does not let Pixel Reel read it/.test(err.message));
     assert.throws(() => tidyFirstNotes(['and this one: https://example.com/report.pdf']), (err) => err instanceof TryError && /link to a PDF/.test(err.message), 'a PDF link has no limit on its size');
     assert.deepEqual(tidyFirstNotes(['Monday:\nthe bbc said https://www.bbc.co.uk/news/1 was wrong']), ['Monday:\nthe bbc said https://www.bbc.co.uk/news/1 was wrong'], 'a link in a piece of writing is never read');
+    // a question with its link under it is the two, as the box sends a link it holds and what is asked of it: on two lines it was writing, and its page was never opened (24 Dec 2026)
+    const page = 'https://shopa.example/refund', other = 'www.example.org/rota';
+    for (const [given, notes] of [
+      [`What does this page want from me?\n${page}`, ['What does this page want from me?', page]], [`${page}\r\n\r\nIs this a scam`, [page, 'Is this a scam']],
+      [`${page}\n${other}`, [page, other]], [`which is cheaper?\n${page}\n${other}`, ['which is cheaper?', page, other]], [`Why?\n${page}?t=${'x'.repeat(900)}`, ['Why?', `${page}?t=${'x'.repeat(900)}`]],
+      [`Your parcel is held.\nPay \u00a31.99 here:\n${page}`, [`Your parcel is held.\nPay \u00a31.99 here:\n${page}`]], [`${'a long letter '.repeat(60)}\n${page}`, [`${'a long letter '.repeat(60).trim()}\n${page}`]], ['tea\ncoffee', ['tea\ncoffee']]
+    ]) assert.deepEqual(tidyFirstNotes([given]), notes);
+    assert.throws(() => tidyFirstNotes(['what does this say?\nhttps://www.youtube.com/watch?v=dQw4w9WgXcQ']), (err) => err instanceof TryError && /cannot watch a video/.test(err.message), 'and a video there is said for nothing, not made without it');
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyFirstNotes(bad), /Say what you want explained/);
     // only marks say nothing, and are turned away for free, as an empty box is (time hunt F4, 18 Dec 2026); an emoji says something
     for (const marks of [['???!!...'], ['???', '...'], [' - ; ! ']]) {
@@ -519,6 +527,24 @@ describe('the writer', () => {
     assert.doesNotMatch(client.asked[6].messages[0].content[1].text, /web addresses/);
     await write(words('are https://en.wikipedia.org/wiki/Mercury_(planet) and https://en.wikipedia.org/wiki/Mercury_(element) alike?'));
     assert.deepEqual(client.asked[7].tools, reader(2), 'and Wikipedia\'s own brackets are left on its addresses');
+  });
+
+  it('reads a page named in the notes left on a reel, as for a first one, and never one from the notes before', async () => {
+    const chain = [{ id: 'a', title: 'Your rota', scenes: [{ title: 'Rota', say: 'It changes on Monday.' }], notes: ['what is https://example.com/old about?'] }];
+    const client = fakeClient(...Array(4).fill(0).map(() => reply(JSON.stringify(tea)))), write = createWriter({ client });
+    const next = (notes, more = {}) => ({ kind: 'next', follows: 'a', chain, notes, ...more });
+    await write(next(['www.example.org/rota']));
+    assert.deepEqual(client.asked[0].tools, reader(1));
+    assert.match(client.asked[0].messages[0].content, /\n- https:\/\/www\.example\.org\/rota\n-{10}\nMake the next reel.* A web address in the notes is a page to read with web_fetch: what they ask of it is answered from what it says\./s);
+    assert.deepEqual(fromOf(next(['www.example.org/rota'])), { what: 'page', sites: ['example.org'] }, 'so its end says where it is from, and as much is held for it as for any page');
+    await write(next(['how is this one different? https://a.example/1', 'https://b.example/2']));
+    assert.deepEqual(client.asked[1].tools, reader(2));
+    assert.match(client.asked[1].messages[0].content, /The visitor gave 2 web addresses\. Read every one of them with web_fetch/);
+    await write(next(['and in winter?']));
+    assert.equal(client.asked[2].tools?.some((tool) => tool.type === PAGE_READER) ?? false, false, 'not the one the reel before was made from');
+    assert.doesNotMatch(client.asked[2].messages[0].content, /A web address in the notes/);
+    await write(next(['https://a.example/1'], { file: { kind: 'picture', type: 'image/png', data: 'iVBORw0=' } }));
+    assert.equal(client.asked[3].tools, undefined, 'and none with a file');
   });
 
   it('reads less of each page the more there are, so a reel of links never costs more than one of a long PDF', () => {
