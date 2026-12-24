@@ -132,7 +132,7 @@ export function plansHtml({ free, till }, { picture, escape, reelie }) {
       </li>`;
   return `<div id="plans-pick">
       <p class="plan-now for-out"><strong>Free</strong> is ${free.most} new reels every ${free.period}.</p>
-      <p class="plan-now for-in" id="plans-now">You have <strong data-plan-name>Free</strong> now: ${planNow(free)}</p>
+      <p class="plan-now for-in" id="plans-now" hidden data-styled>You have <strong data-plan-name>Free</strong> now: ${planNow(free)}</p>
       <p class="account-says" id="plans-says" role="status"></p>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>

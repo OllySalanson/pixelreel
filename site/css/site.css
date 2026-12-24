@@ -104,7 +104,15 @@ a { color: inherit; text-decoration-thickness: 0.12em; text-underline-offset: 0.
 strong { font-weight: 700; }
 canvas, svg { display: block; }
 canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take their spacing from here */
-[hidden] { display: none !important; }
+[hidden]:not([data-styled]) { display: none !important; }
+/* what only somebody signed in has, or who has just paid: hidden by the page itself, so a page that lost these styles never says it
+   to anybody else, and shown or not by the rules below (service/front.mjs) */
+:where([data-styled]) { display: block; }
+:where(span[data-styled]) { display: inline; }
+/* Load it again: where boot.js did not come, or found that something else had not (data-lost), until the page is awake */
+.reload { display: none; position: fixed; z-index: 85; inset-inline: 0; bottom: calc(var(--u) * 4); width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 auto; padding: 0.75rem 1.25rem; font-weight: 700; color: var(--ink); background: var(--paper); box-shadow: 0 0 0 var(--u) var(--ink); }
+html:is(:not([data-scripts]), [data-lost]):not([data-ready]) .reload { display: block; }
+@media (scripting: none) { .reload { display: none !important; } }   /* nobody whose scripts are switched off, for whom every page is all there */
 html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
 html:not([data-scripts]) :is(button[data-send], button[data-website]), html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send it and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
 html:not([data-made]) :is(#watch-again, .mynotes-mine), html[data-made] :is(#own, .mynotes-own) { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */
