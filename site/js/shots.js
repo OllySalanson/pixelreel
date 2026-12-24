@@ -10,7 +10,7 @@ import { fitCanvas } from './player.js';
 import { lengthWords, loadReel, posterName } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 
-const FRAME_MS = 50;
+const FRAME_MS = 44;   // about 20 a second, on the screen's own beat (test/beat.test.js)
 const HOLD_MS = 1600;   // how long a looping picture rests, finished, before starting again
 const BEAT_MS = 400;    // how long a picture shows its place alone before the first thing in it appears
 const LOOK_MS = 3000;   // how far into a scene to look for that
@@ -225,7 +225,7 @@ export function startShots(scope = document) {
     loadReel(el.dataset.length).then(({ line }) => {
       el.textContent = lengthWords(line.total);
       const poster = el.closest('.poster');   // and its poster's name says so too (posterName)
-      poster?.setAttribute('aria-label', posterName(poster.querySelector('.poster-title').textContent, poster.querySelector('.poster-kind').textContent, el.textContent));
+      poster?.setAttribute('aria-label', posterName(poster.querySelector('.poster-title').textContent, poster.querySelector('.poster-kind')?.textContent ?? '', el.textContent));
     }).catch(() => {});
   }
 }

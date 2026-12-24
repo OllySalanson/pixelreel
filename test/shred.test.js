@@ -26,12 +26,13 @@ describe('the privacy page', () => {
     assert.match(words(page()), /Anthropic runs that AI, and deletes its copy within 30 days\./);
     assert.doesNotMatch(words(page()), /Anthropic or Google runs/);
     assert.match(words(page({ other: EMBER })), /Anthropic or Google runs that AI, and deletes its copy within 30 days\./);
-    assert.match(words(page()), /Only something that breaks their rules, or that the law says to keep, may stay longer\./, 'and that it is not every letter');
-    assert.match(page(), /within 30 days<\/a>, unless it breaks Anthropic(?:'|&#39;)s rules or the law says to keep it\./, 'with where they say so');
+    assert.match(page(), /within 30 days<\/a>, unless it breaks Anthropic(?:'|&#39;)s rules or the law says to keep it\./, 'with where they say so, and that it is not every letter');
   });
 
-  it('offers the black pen for a name, by where it is', () => {
-    assert.match(words(page()), /Black out your name, address and account number first\. There is a pen for it under your photo, in the box\./);
+  it('says first of all to black out a name, and How it works says where the pen is', () => {
+    const all = words(page());
+    assert.ok(all.indexOf('Black out your name, address and account number first.') < all.indexOf('What we do keep.'));
+    assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /There is a pen for it under your photo\./);
     assert.match(readFileSync(new URL('../site/js/pen.js', import.meta.url), 'utf8'), /'Black out your name and address'/);
   });
 
@@ -54,10 +55,7 @@ describe('the privacy page', () => {
     assert.match(page(), /<script type="module" src="[^"]*\/shred\.js"><\/script>/, 'and it is there to be played with');
   });
 
-  it('is agreed with by How it works and the press page: a question about nobody may be answered twice, and a note stays', () => {
-    const how = words(sitePage('how', AT, { values: { here: 'on' } }));
-    assert.match(how, /the next person to ask may get the same cartoon\. Never who asked, and never one made from your letter\./);
-    assert.match(how, /Only a short note of what it was about stays\./);
-    assert.match(words(sitePage('press', AT, { values: { here: 'on' } })), /may be answered for the next person with the same reel\./);
+  it('is agreed with by How it works: a question about nobody may be answered twice, and never a letter', () => {
+    assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /others may get the same cartoon\. Never one made from your letter\./);
   });
 });

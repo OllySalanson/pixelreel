@@ -237,9 +237,9 @@ async function standInVideo(_dir, out, progress = () => {}) {
 // its reels are a few examples' over and over, so each one's picture is drawn once: every thing to try's, drawn afresh, took the
 // stand half a minute to open
 const drawn = new Map();
-const picture = (raw) => {
-  const key = JSON.stringify(raw);
-  if (!drawn.has(key)) drawn.set(key, drawPicture(raw));
+const picture = (raw, about) => {
+  const key = JSON.stringify([raw, about?.seconds]);
+  if (!drawn.has(key)) drawn.set(key, drawPicture(raw, about));
   return drawn.get(key);
 };
 

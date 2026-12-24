@@ -11,7 +11,8 @@ const pen = new Proxy({}, {
   set: (set, name, value) => { set[name] = value; return true; }
 });
 
-const still = class { observe() {} disconnect() {} };
+/** Something that watches a part of the page and never has anything to say; and, as a browser's does, will not watch what is not there. */
+const still = class { observe(part) { if (!part) throw new TypeError('nothing to observe'); } disconnect() {} };
 
 /**
  * Runs `work(watch)` with the page of reel `id` open. `answer(path, body)` is what the service answers (a value, sent as JSON), and
