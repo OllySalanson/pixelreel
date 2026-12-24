@@ -1,0 +1,213 @@
+// Where a letter says it: which of its sentences stands beside a scene (service/slips.mjs), that nothing of a letter is kept, and how the page keeps the
+// lines and shows them (site/js/slip.js).
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+import { Reels } from '../service/reels.mjs';
+import { figuresIn, isLetter, quotesFor, sentencesOf, WORDS_MOST } from '../service/slips.mjs';
+import { DiskStore } from '../service/store.mjs';
+import { MINE } from '../site/js/mine.js';
+import { keepSlips, keptSlips, slipParts, slipPlace, slipsOf } from '../site/js/slip.js';
+import { dropOldWords, forgetWords, TAB_WORDS_AT, WORDS_KEEP_MS } from '../site/js/unsent.js';
+import { watching } from './watched.js';
+
+const LETTER = `Dear Ms Ashdown,
+
+Our reference: PEN/4471902
+
+We have not received your Self Assessment tax return for the year ended 5 April 2025. It was due by 31 January 2026, so we have charged you a penalty of £100.
+
+If you do not send it by 30 April 2026 we will charge you a further £10 for each day it is late, up to 90 days.
+
+You can pay online, in our app or by calling 0800 496 0142. Our lines are open 8am to 6pm, Monday to Friday.
+
+If you think we are wrong you can appeal. You must do this within 30 days of the date of this letter.
+
+Yours sincerely,
+The Penalties Team`;
+const scene = (caption, say = '', title = '') => ({ title, caption, say });
+const saysOf = (...scenes) => quotesFor(scenes, LETTER);
+
+describe('the letter beside its scenes', () => {
+  it('knows a figure however it is written', () => {
+    const is = (words) => figuresIn(words).map((one) => one.is);
+    assert.deepEqual(is('£1,200.00'), is('1200 pounds'));
+    assert.deepEqual(is('by 31st March 2027'), is('on 31/3/2027'));
+    assert.deepEqual(is('March 31'), is('31 March'));
+    assert.deepEqual(is('at 5pm'), is('at 17:00'));
+    assert.deepEqual(is('ring 0800 496 0142'), is('ring 08004960142'));
+    assert.deepEqual(is('within two weeks'), is('within 14 days'));
+    assert.deepEqual(is('Room 101 is up the stairs and I have one cat').filter((one) => !one.startsWith('ring')), []);
+  });
+
+  it('shows the sentence that says a scene\'s sum, day or number, cut out of the letter as it stands, with the figure marked', () => {
+    const [sum, day, ring] = saysOf(scene('HMRC has charged you £100.'), scene('Send it by 30 April.'), scene('Pay on 0800 496 0142.'));
+    assert.deepEqual(sum, { said: 'It was due by 31 January 2026, so we have charged you a penalty of £100.', marks: ['£100'] });
+    assert.match(day.said, /^If you do not send it by 30 April 2026 we will charge you/);
+    assert.deepEqual(day.marks, ['30 April 2026']);
+    assert.deepEqual(ring.marks, ['0800 496 0142']);
+    const plain = LETTER.replace(/\s+/g, ' ');
+    for (const { said, marks } of [sum, day, ring]) {
+      for (const part of said.split('...')) assert.ok(plain.includes(part.trim()), part);
+      for (const mark of marks) assert.ok(said.includes(mark));
+      assert.ok(said.split(' ').length <= WORDS_MOST + 2, said);
+    }
+  });
+
+  it('shows nothing where the letter does not say it, and never the wrong thing for a length of time', () => {
+    assert.deepEqual(saysOf(scene('This letter is from the tax office.')), [null], 'no figure, no slip');
+    assert.deepEqual(saysOf(scene('You owe £250.')), [null], 'a sum that is not in the letter is not dressed up as if it were');
+    assert.deepEqual(saysOf(scene('Ring Citizens Advice on 0800 144 8848.')), [null], 'nor a number that is ours');
+    const [appeal] = saysOf(scene('Appeal within 30 days.', 'You can appeal within 30 days if you think they are wrong.'));
+    assert.match(appeal.said, /within 30 days of the date of this letter/);
+    assert.deepEqual(quotesFor([scene('Wait 30 days for a kettle.')], `${LETTER}\n\nWe keep calls for 30 days.`), [null], 'said of two things and about neither');
+  });
+
+  it('calls a letter a letter, and a message or a notice what it is', () => {
+    for (const one of [LETTER, 'Dear parent,\nTrip on Friday.', 'Please pay.\n\nYours faithfully,\nThe council', 'Our ref: 12/9\nYou owe £3']) assert.equal(isLetter(one), true, one);
+    for (const one of ['hi its dave from the flat, rent is £400 and its due friday, dont be late', 'POOL RULES\nNo running. £5 fine.', '1. The Tenant shall pay £900 a month.', '']) assert.equal(isLetter(one), false, one);
+  });
+
+  it('cuts a letter into its sentences and its lines', () => {
+    const all = sentencesOf('Total to pay: £40\nPay by: 3 May\n\nThis is a long line of a letter that a page has broken in two just as\nit was printed. Then another. Mrs. Jones will call.');
+    assert.deepEqual(all.slice(0, 3), ['Total to pay: £40', 'Pay by: 3 May', 'This is a long line of a letter that a page has broken in two just as it was printed.']);
+  });
+});
+
+describe('nothing of a letter is kept', () => {
+  const reel = [scene('HMRC has charged you £100.'), scene('It is about your tax return.')];
+  const at = mkdtempSync(join(tmpdir(), 'pixelreel-slips-'));
+  const made = () => new Reels({ store: new DiskStore(at), record: async () => {}, video: async () => {}, picture: async () => null });
+
+  it('holds it while its reel is made and for a minute after it is handed over, and never in the store', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const reels = made();
+    reels.letter('one', LETTER);
+    assert.match(reels.slipsOf('one', reel)[0].said, /penalty of £100/);
+    assert.equal(reels.slipsOf('one', reel)[0].letter, true);
+    assert.equal(reels.slipsOf('one', reel)[1], null);
+    assert.equal(reels.slipsOf('another', reel), null);
+    assert.deepEqual(existsSync(at) ? readdirSync(at) : [], [], 'nothing is written down');
+    reels.letter('one', null, { handed: true });
+    t.mock.timers.tick(30_000);
+    reels.letter('one', null, { handed: true });   // asked again, it is not held any longer for it
+    assert.ok(reels.slipsOf('one', reel));
+    t.mock.timers.tick(30_000);
+    assert.equal(reels.slipsOf('one', reel), null);
+    reels.letter('two', LETTER);
+    t.mock.timers.tick(30 * 60_000);
+    assert.equal(reels.letters.size, 0, 'nor longer than half an hour where nobody comes back for it');
+  });
+
+  it('says nothing beside somebody\'s own trouble, nor where nothing was given, nor of a scene that says something else by now', () => {
+    const reels = made();
+    reels.letter('none', '');
+    assert.equal(reels.letters.size, 0);
+    reels.letter('one', LETTER);
+    assert.deepEqual(reels.slipsOf('one', [scene('It is about your tax return.')]), [null], 'it says so, and a page that had one takes it away');
+    assert.ok(reels.slipsOf('one', reel));
+    reels.private.add('one');
+    assert.equal(reels.slipsOf('one', reel), null);
+  });
+});
+
+describe('the slip on the page', () => {
+  const slip = { said: 'It was due by 31 January 2026, so we have charged you a penalty of £100.', marks: ['£100', '31 January 2026', 'not there'] };
+  const tabOf = () => { const kept = new Map(); return { get length() { return kept.size; }, key: (i) => [...kept.keys()][i] ?? null, getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) }; };
+
+  it('marks each figure where it stands, and leaves every other letter as it was', () => {
+    const parts = slipParts(slip);
+    assert.equal(parts.map((one) => one.text).join(''), slip.said);
+    assert.deepEqual(parts.filter((one) => one.marked).map((one) => one.text), ['31 January 2026', '£100']);
+    assert.deepEqual(slipParts({ said: 'As it is.' }), [{ text: 'As it is.', marked: false }]);
+  });
+
+  it('takes only what is a slip, and keeps it in this tab alone, until its words are let go of', () => {
+    for (const none of [undefined, null, [], [null, null], 'x', [{ said: 3 }]]) assert.equal(slipsOf(none), null);
+    assert.deepEqual(slipsOf([null, { said: 'One.', marks: ['One', 4, ''] }, { said: ' ' }]), [null, { said: 'One.', marks: ['One'] }, null]);
+    const tab = tabOf(), device = tabOf();
+    keepSlips(tab, 'one', [null, slip]);
+    assert.deepEqual(keptSlips(tab, 'one'), [null, slip]);
+    assert.equal(keptSlips(tab, 'two'), null);
+    assert.ok(tab.key(0).startsWith(TAB_WORDS_AT.slip));
+    dropOldWords(tab, Date.now(), device);
+    assert.ok(keptSlips(tab, 'one'));
+    dropOldWords(tab, Date.now() + WORDS_KEEP_MS, device);
+    assert.equal(tab.length, 0, 'gone in a day, as the privacy page says');
+    keepSlips(tab, 'one', [slip]);
+    forgetWords(device, { tab });
+    assert.equal(keptSlips(tab, 'one'), null);
+    assert.equal([...Array(device.length)].some((nothing, i) => device.getItem(device.key(i)).includes('penalty')), false);
+  });
+
+  it('stands beside the words: in the box where it is beside the player, else under them', () => {
+    assert.equal(slipPlace({ wide: true, short: false, box: true }), 'box');
+    for (const at of [{ wide: false, short: false, box: true }, { wide: true, short: true, box: true }, { wide: true, short: false, box: false }]) assert.equal(slipPlace(at), 'words');
+  });
+
+  it('is woken for whoever made the reel alone, and is plain words in the scenes under it', () => {
+    const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+    assert.match(read('site/js/watch.js'), /const slips = own\?\.key \? startSlips\(\{ player, id \}\) : null;/);
+    assert.match(read('site/js/sheet.js'), /slipElement\(slip, 'sheet-slip'\)/);
+    assert.match(read('site/css/site.css'), /\n@media print \{(?:(?!\n\}).|\n(?!\}))*\n {2}\.sheet-slip \{ display: none; \}/, 'and is not on the paper, which others see');
+    assert.match(read('site/js/slip.js'), /holder\.setAttribute\('aria-hidden', 'true'\);/);
+  });
+
+  // the page of somebody's own reel, its real script and its real player (watched.js)
+  const id = 'abcdefghijklmnopqrstuv', FIRST = [scene('You owe £100.', 'They want a hundred pounds.', 'The penalty'), scene('It was late.', 'Your tax return was late.', 'Why')].map((one) => ({ ...one, picture: { type: 'big', text: 'HI' } }));
+  const play = (state, more) => ({ state, title: 'Tax', reel: { format: 'pixelreel/1', title: 'Tax', scenes: FIRST }, clips: [], ...(state === 'recording' ? { playable: true, lines: 2, recorded: 2, guesses: [] } : {}), ...more });
+  const shown = (page) => page.root.querySelectorAll('.slip.on').map((one) => one.textContent);
+  const mine = { kept: { [MINE]: JSON.stringify([{ id, key: 'k'.repeat(32), title: 'Tax', made: 1 }]) } };
+
+  it('is beside its scene as that is said, and not beside one that has none; and goes when the line is put another way', async () => {
+    let now = play('recording', { slips: [{ ...slip, letter: true }, null] });
+    await watching({ id, answer: () => now, ...mine }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      assert.deepEqual(shown(page), [`Your letter says ${slip.said}`]);
+      page.player.goTo(1);
+      await pass(100);
+      assert.deepEqual(shown(page), []);
+      page.player.goTo(0);
+      now = play('ready', { slips: [{ said: 'Pay £100 now.', marks: ['£100'] }, null] });
+      await pass(6000);
+      page.player.goTo(0);
+      await pass(100);
+      assert.deepEqual(shown(page), ['What it says Pay £100 now.'], 'put right as its facts were checked');
+      page.root.dispatchEvent(new CustomEvent('reelline', { detail: { at: 0 } }));
+      assert.deepEqual(shown(page), []);
+    });
+  });
+
+  it('goes down with its own line as that grows by a row, though a longer line of the reel keeps the room as it was', () => {
+    const all = [];
+    class Sized { constructor(work) { Object.assign(this, { work, on: new Set() }); all.push(this); } observe(part) { this.on.add(part); } disconnect() { this.on.clear(); } }
+    return watching({ id, answer: () => play('ready', { slips: [slip, { ...slip }] }), ...mine, browser: { ResizeObserver: Sized } }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      const [before, first, second] = page.lines, holder = page.root.querySelector('.slips');
+      assert.equal(page.words.children[0], before);
+      Object.assign(before, { offsetHeight: 30 });   // what the box says before Play, which is no scene's
+      Object.assign(first, { offsetHeight: 60 });
+      Object.assign(second, { offsetHeight: 90 });
+      for (const one of all) if (one.on.has(first)) one.work();
+      assert.deepEqual([...holder.children].slice(0, 2).map((one) => one.style['--said']), ['60px', '90px']);
+    });
+  });
+
+  it('is never laid over the words it stands under: the two share a row that lines its parts up by their first line of text, and neither may', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.reel-cap \{[^}]*align-items: baseline;/);
+    assert.match(css, /\n\.has-slips > \.reel-cap > \.reel-words \{ grid-row: 2; align-self: start; \}/);
+    assert.match(css, /\n\.slips\[data-at="words"\] \{ grid-area: 2 \/ 1 \/ 3 \/ -1; align-self: start;/);
+  });
+
+  it('leaves the page of a reel with none as it was', () => watching({ id, answer: () => play('ready'), ...mine }, async ({ page, pass }) => {
+    page.start();
+    await pass(500);
+    assert.equal(page.root.querySelectorAll('.slips').length, 0);
+    assert.equal(page.player.index, 0);
+  }));
+});

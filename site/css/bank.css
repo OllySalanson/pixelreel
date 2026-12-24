@@ -35,7 +35,7 @@ html:not([data-scripts]) :is(.daft-do, .daft-screen) { display: none; }   /* wit
 @media (max-width: 56rem) {
   .daft { grid-template-columns: minmax(0, 1fr); max-width: 40rem; gap: 1.25rem; }
   .daft-screen, .daft-book { grid-column: 1; grid-row: auto; }
-  .daft-flap { min-height: 3.25rem; padding-inline: min(3rem, 13vw) min(1.75rem, 6vw); }
+  .daft-flap { min-height: 3.25rem; padding-inline: max(40px, min(3rem, 13vw)) min(1.75rem, 6vw); }   /* its words clear of the rings, whose size is their own, at any width */
   .daft-words { font-size: min(1.5rem, 6.2vw); }   /* its longest word, wheelbarrows, is whole at the biggest letters on the smallest phone */
   .daft-do > .btn { flex: 1 1 auto; width: auto; min-width: 0; padding-inline: 0.75rem; }
 }
