@@ -256,15 +256,16 @@ export function draw(scene, t, px) {
     const F = [[-15, -4], [-15, 0], [-14, 4], [-11, 8]];
     // one hand: the back of it at the wrist, the fingers side by side out of it, a thin crease between each two
     px.outlined(() => {
-      px.ellipse(cx - 17, cy + 3, 4.5, 8.5, p.skin);
-      for (const [ex, fy] of F) limb(cx + ex - 1, cy + fy + 1, cx + ex + 6, cy + fy, 4, p.skin);
+      px.ellipse(cx - 17, cy + 3, 3.8, 8, p.skin);
+      for (const [ex, fy] of F) limb(cx + ex - 1, cy + fy + 1, cx + ex + 3, cy + fy, 4, p.skin);
     });
-    for (const [ex, fy] of F.slice(1)) px.rect(cx + ex - 1, cy + fy - 1, 7, 1, p.shade);
-    for (const [ex, fy] of F) px.rect(cx + ex + 6, cy + fy, 1, 1, p.nail ?? "#f0cdb4");
+    for (const [ex, fy] of F.slice(1)) px.rect(cx + ex - 1, cy + fy - 1, 5, 1, p.shade);
+    for (const [ex, fy] of F) px.rect(cx + ex + 3, cy + fy, 1, 1, p.nail ?? "#f0cdb4");
     // the hum leaving the mouth, spreading to the ear
     if (dy === 0 && d > 0.05) {
-      const w = d > 0.5 ? 3 : d > 0.3 ? 2 : 1;
-      for (let r = 5 + (sec * 4) % 5; r <= 14; r += 5) ring(cx + 9, 38, Math.round(r), 0.06, 0.46, S2, w);
+      // three curved lines, one inside the other, wider as they go
+      const w = d > 0.5 ? 2 : 1;
+      for (let r = 4 + (sec * 3) % 4; r <= 15; r += 4) ring(cx + 7, 38, Math.round(r), 0, 0.72, S2, w);
     }
   };
   // last bend of the room's sound: round the lip and into the mouth
