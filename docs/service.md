@@ -2570,7 +2570,8 @@ emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts again
 matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those to sign in
 with at 95, and the last are about money, which wait for tomorrow once those have gone too (below). A connection may make 200 accounts a day, and ask for 40
 sign-in emails, those past its first 20 only while fewer than 60 of the day's hundred have gone (`EMAILS_ALWAYS` in `service/door.mjs`), so that a class can sign in and no one
-address can use up everybody's day; one email address is sent three an hour and six a day. Each sign-in
+address can use up everybody's day; one email address is sent three an hour and six a day, and told which it has met, and to use the newest
+while that still works (`EMAIL_SAYS`), with the box for its number. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
 a yes, bar a gateway that gave up waiting) counts against nothing, while one that may have gone (no answer, a dropped
 line) keeps its number and link, and the panel says to send another if no email comes (`MAYBE_SENT_SAYS`). Once the day's emails
@@ -2663,7 +2664,7 @@ ticked again on `/you`.
 **Something new** is a few words in a file (`scripts/news.mjs` says how it is written), and is sent only by hand, never by the service.
 `npm run news -- <file>` sends nothing: it shows the email and says how many would get it. `--to <address>` sends it to that one
 address, to look at, and `--send <how many>` to everybody, but only where that is how many it just said. It is known by its
-file's name, kept with each account that has had it, so one stopped half way, or past the day's room for it, is gone on
+file's name, kept with each account that has had it (`had`), so one stopped half way, or past the day's room for it, is gone on
 with by running it again. It asks the live service what it runs with by gcloud, and needs the right to read its secrets
 and its accounts. It never shows an address.
 

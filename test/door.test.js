@@ -350,10 +350,21 @@ describe('sign-in links', () => {
     const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
     const email = emailOf('jo@example.org');
     await signIns.ask(email);
-    await assert.rejects(signIns.ask(email), AccountError, 'not twice in 30 seconds');
+    await assert.rejects(signIns.ask(email), { message: EMAIL_SAYS.often, sent: true }, 'not twice in 30 seconds');
     for (let i = 0; i < 2; i++) { now += 60_000; await signIns.ask(email); }
+    const no = async (message, sent) => assert.rejects(signIns.ask(email), (err) => { assert.ok(err instanceof AccountError); assert.deepEqual([err.message, err.sent], [message, sent]); return true; });
     now += 60_000;
-    await assert.rejects(signIns.ask(email), AccountError, 'three an hour');
+    await no('We sent 3 emails. Use the newest, or try again in 57 minutes.', true);
+    now += 35 * 60_000;
+    await no('We sent 3 emails. Try again in 22 minutes.', undefined);   // the newest has run out
+    now += 21 * 60_000 + 30_000;
+    await no('We sent 3 emails. Try again in 1 minute.', undefined);
+    now += 30_000;
+    // and the next as soon as it said
+    for (let i = 0; i < 3; i++) { await signIns.ask(email); now += 60_000; }
+    await no('Too many emails to that address today. Use the newest.', true);
+    now += 2 * 60 * 60_000;
+    await no('Too many emails to that address today.', undefined);
   });
 });
 
