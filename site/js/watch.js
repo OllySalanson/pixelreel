@@ -29,7 +29,7 @@ import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
-import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
+import { MAYBE_MS, Moment, paintQuiet, SOON_MS, STOOD_MS } from './quiet.js';
 import { grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
@@ -250,6 +250,7 @@ export function startWatching() {
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
+  if (moment.waitsToEase) setTimeout(() => { moment.stood = true; }, STOOD_MS);
   let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
   const sayAbove = () => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
@@ -316,6 +317,7 @@ export function startWatching() {
   // again beside it: what else its end offers, and what is gold under it, goes by site.css (data-care)
   function quieten(on) {
     let ring = holder.querySelector('.reel-end > .urgent');   // and again where Claude has named another kind since
+    if (!on && ring && player.player?.ended) return;   // nor does it go from the end while somebody reads it there
     if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
     document.getElementById('own')?.setAttribute('hidden', '');
@@ -780,6 +782,7 @@ export function startWatching() {
   const heed = (play) => {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
+    if (touched !== cameAt) moment.stood = true;   // nothing goes from under a hand that is at the page already
     if (moment.hear(play)) {
       sayAbove();
       if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
@@ -1119,7 +1122,7 @@ export function startWatching() {
     }
     // twice as often until there is something of theirs to show: the pictures picked for it come within a second or two
     if (play.state !== news.state) news = { state: play.state, since: performance.now() };
-    setTimeout(look, askAgainIn(play.state, performance.now() - news.since, !things.length && !draws.length));
+    setTimeout(look, moment.waitsToEase ? SOON_MS : askAgainIn(play.state, performance.now() - news.since, !things.length && !draws.length));
   }
   look();
 }

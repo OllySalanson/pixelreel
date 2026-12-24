@@ -19,6 +19,13 @@ const MAY_BE_GRAVE = /\b(?:was|were|did|had|happened)\b/i, NAMES = /\S\s+(?!I\b)
 
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
+/**
+ * How long who to ring may have stood over a reel and still give way to Claude's word that the line is an ordinary one. After that, or a touch of the page, it stays for as long as the page is open: a word that
+ * came at 6 seconds took it from under a thumb, moved the page 455 pixels up a phone, and left somebody back from their call with no number (24 Dec 2026).
+ */
+export const STOOD_MS = 1200;
+/** And how soon the service is asked again while that may still happen. */
+export const SOON_MS = 350;
 
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
@@ -27,7 +34,7 @@ export const MAYBE_MS = 2500;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, eased: false });
+    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, eased: false, stood: false });
     // how the reel is told, 'grave', 'calm' or 'plain' (toldAs, src/grave.js): by what was asked, then by its scenes as they come, then by all of it
     this.told = said && said.length <= QUESTION_MOST ? toldAs({ title: said, scenes: [{}] }) : null;
   }
@@ -54,14 +61,17 @@ export class Moment {
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // "the teacher told me my son is behind in maths": the gentlest line is for anybody telling and not asking, and no rule heard a sign of anything. Once Claude has read a typed
-    // line and says it is an ordinary one, who to ring goes under the reel, one press away, as under any other question that may mean whoever asked (24 Dec 2026)
-    else if (this.rule === 'talk' && this.trouble === 'talk' && FINE.includes(this.heard) && this.given === '') Object.assign(this, { trouble: null, eased: true });
+    // line and says it is an ordinary one, who to ring goes under the reel, one press away, as under any other question that may mean whoever asked: but never once it has `stood` there (24 Dec 2026)
+    else if (this.waitsToEase && FINE.includes(this.heard) && this.given === '') Object.assign(this, { trouble: null, eased: true });
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
     else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
     return this.mark() !== was;
   }
 
   late() { this.waited = true; }
+
+  /** Whether who to ring over the reel would still give way, were Claude to say now that the line is an ordinary one. */
+  get waitsToEase() { return this.rule === 'talk' && this.trouble === 'talk' && !this.stood; }
 
   /** Whether anything is known yet. */
   get known() { return Boolean(this.trouble || this.playful || this.heard); }
