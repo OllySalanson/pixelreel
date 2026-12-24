@@ -39,3 +39,17 @@ it('goes on asking while Claude is away, and not for ever', () => failing(WORDS,
   await pass(600_000);
   assert.equal(asks(), was);
 }));
+
+it('is not said to be being made any longer, and leads back to the box its words wait in', () => {
+  const beside = 'thereelitwasaskedbeside', asked = { [`pixelreel-asked:${id}`]: JSON.stringify({ words: ['And in winter?'], at: 1_000_000 }), [`pixelreel-asked:${id}:beside`]: JSON.stringify({ words: [beside], at: 1_000_000 }) };
+  let now = { state: 'writing', title: 'Your reel' };
+  return watching({ id, state: 'writing', titled: 'Your reel', kept, tab: { ...tab('And in winter?'), ...asked }, answer: (path) => (path.includes('/play.json') ? now : {}) }, async ({ page, pass }) => {
+    const name = () => page.root.querySelector('.reel-title').textContent;
+    assert.equal(name(), 'Making your reel');
+    now = { state: 'failed', title: 'Your reel', error: 'It did not work.' };
+    await pass(20_000);
+    assert.equal(name(), 'Your reel');
+    const back = globalThis.document.getElementById('watch-retry');
+    assert.deepEqual([back.hidden, back.textContent, back.href], [false, 'Back to my words', `/r/${beside}#mynotes`]);
+  });
+});
