@@ -916,7 +916,8 @@ const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
   you stop it. Stop any time, in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. If you change your mind, email
-  [${till.seller.email}](mailto:${till.seller.email}) in the first 14 days, and you get it all back. You pay
+  [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
+  that money back. It is the same each time you press Pay, for a bigger plan too. You pay
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
   If your reels end with your own name, only give a name and a logo that are yours to use.` : ''}`;
 

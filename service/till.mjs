@@ -13,9 +13,8 @@
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { countryOf, placeName } from '../site/js/place.js';
-import { TILL_SAYS } from '../site/js/till.js';
+import { MIND_MS, TILL_SAYS } from '../site/js/till.js';
 import { asItIs } from './keep-awake.mjs';
-import { MIND_DAYS } from './letters.mjs';
 import { createStripe, isPractice, signedByStripe, StripeError } from './stripe.mjs';
 
 /** How the currencies a plan may be priced in are written. */
@@ -135,10 +134,13 @@ const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null,
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
+/** The payments whoever pays `pay` pressed Pay for (payOf), a list of its own: one kept from before 24 Dec 2026 says only when the first was. */
+const pressedOf = (pay) => [...pay?.pressed ?? (pay?.began ? [{ at: pay.began, plan: pay.plan, amount: pay.taken ?? pay.amount }] : [])];
+
 /**
  * How subscription `sub` (Stripe's own, with its latest invoice whole) stands, as an account keeps it (`pay`), from what it
- * kept before (`was`): { customer, sub, plan, name, reels, amount, taken, currency, began, from, until, count, state, tries }. `taken` is what
- * was last paid, which is not `amount` where a plan was changed part way through its month. `began` is when it was first paid for, `from` and `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
+ * kept before (`was`): { customer, sub, plan, name, reels, amount, taken, currency, began, pressed, from, until, count, state, tries }. `taken` is what
+ * was last paid, which is not `amount` where a plan was changed part way through its month. `began` is when it was first paid for, `pressed` each payment they pressed Pay for, { at, plan, amount }: the first, and each dearer plan, and never a month that came round by itself. `from` and `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
  * as one begins, Stripe has moved the subscription's month on an hour before it asks the card. `state` is 'on', 'ends' (stopped,
  * so the month paid for is its last), 'late' (the card did not pay for the next) or 'over'.
  */
@@ -148,10 +150,11 @@ export function payOf(sub, was = null) {
   let until = paid ? item.current_period_end * 1000 : kept?.until ?? null;
   if (!isLive(sub) && until && sub.ended_at) until = Math.min(until, sub.ended_at * 1000);   // ended at once, as by its seller giving the money back
   const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : sub.cancel_at_period_end || sub.cancel_at ? 'ends' : 'on';
-  const taken = paid ? sub.latest_invoice.amount_paid : kept?.taken;
+  const taken = paid ? sub.latest_invoice.amount_paid : kept?.taken, plan = sub.metadata.plan ?? null, pressed = pressedOf(kept);
+  if (paid && taken > 0 && pressed.at(-1)?.plan !== plan) pressed.push({ at: from, plan, amount: taken });
   return {
-    customer: idOf(sub.customer), sub: sub.id, plan: sub.metadata.plan ?? null, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0, ...(sub.metadata.own ? { own: true } : {}),
-    amount: item.price.unit_amount, ...(taken > 0 ? { taken } : {}), currency: sub.currency, began: kept?.began ?? from, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
+    customer: idOf(sub.customer), sub: sub.id, plan, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0, ...(sub.metadata.own ? { own: true } : {}),
+    amount: item.price.unit_amount, ...(taken > 0 ? { taken } : {}), currency: sub.currency, began: kept?.began ?? from, pressed, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
     // when its owner went to Stripe's page to see to their card (Till.card): a message about that same card may come before they are back
     ...(kept?.fixing ? { fixing: kept.fixing } : {}),
     // when their bank was last left to ask them, on a page of Stripe's, about a dearer plan (Till.#toBank), or this month was first seen to wait on it (Till.#unpaid), until that is paid or given up
@@ -232,10 +235,13 @@ export class Till {
     return Math.max(0, this.reelsOf(account) - account.pay.count);
   }
 
-  /** Until when whoever pays `pay` may have it all back, as they were told before they paid, and whom to ask: { refund, seller }, or {} once that is over. */
-  #refund(pay) {
-    const refund = pay.began + MIND_DAYS * 86_400_000;
-    return refund > this.now() ? { refund, seller: this.settings.seller.email } : {};
+  /**
+   * Until when whoever pays `pay` may have back what they pressed Pay for, as they were told before they did, how much that is, and whom to ask: { refund,
+   * back, seller }, or {} once that is over. Of two such payments not long apart, both, until the first has had its days, and then the second.
+   */
+  #refund(pay, pressed = pressedOf(pay)) {
+    const still = pressed.filter(({ at }) => at + MIND_MS > this.now());
+    return still.length ? { refund: still[0].at + MIND_MS, back: priceSays(still.reduce((sum, { amount }) => sum + amount, 0), pay.currency), seller: this.settings.seller.email } : {};
   }
 
   /** Whether `account` has a subscription that may still take money. */
@@ -403,7 +409,7 @@ export class Till {
     const before = was?.sub === pay.sub ? was : null, price = priceSays(pay.amount, pay.currency), invoice = sub.latest_invoice;
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
-      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before, ...(before ? {} : this.#refund(pay)) });
+      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before, ...(pay.plan === before?.plan ? {} : this.#refund(pay, pressedOf(pay).slice(-1))) });
     } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count: pay.reels, asks: this.#asks(pay), card });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (before?.state === 'ends' && pay.state === 'on') this.post?.kept(account);
@@ -634,7 +640,7 @@ export class Till {
 
   /**
    * Before `account` is closed: what it pays is ended, and its page to pay on closed, or it would go on paying with nobody to stop it. Gives what
-   * whoever paid is told once it is (closed): { refund, seller } while they may have it all back, or {}; null where there was nothing to end.
+   * whoever paid is told once it is (closed): { refund, back, seller } while they may have it back, or {}; null where there was nothing to end.
    */
   async close(account) {
     const paying = this.#paying(account);
