@@ -129,7 +129,7 @@ describe('putting a page together', () => {
     const words = (name) => html[name].replace(/<wbr>/g, '');
     assert.ok(words('claude').includes(`<code class="address" id="code-line">${line('https://reels.example')}</code>`), 'the service\'s own address');
     assert.match(html.claude, /<button [^>]*data-copy="#code-line" data-says="#code-said"[^>]*>Copy the line<\/button>/);
-    assert.match(html.claude, /<a href="#claude-code">[^<]+<\/a>[\s\S]*<li id="claude-code"/, 'and the first step says where it is');
+    assert.match(html.claude, /<details id="claude-code">\s*<summary>I use Claude Code<\/summary>/, 'and a question of its own says where it is');
     const readme = readFileSync(root('README.md'), 'utf8');
     assert.ok(readme.includes(line('https://pixelreel.pro')));
     for (const [add] of readme.matchAll(/plugin (?:marketplace add|install [^\n]*--marketplace) ?OllySalanson\/pixelreel[^\n]*/g)) assert.match(add, /--sparse \.claude-plugin plugins/, add);
@@ -1068,9 +1068,15 @@ describe('making a reel starts on the home page', () => {
       const words = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
       return [...words.matchAll(/works? on every Claude plan/g)].map(({ index }) => [file, words.slice(index, index + 180)]);
     });
-    assert.equal(claims.length, 3, 'the page, what a search shows of it, and the docs');
+    assert.equal(claims.length, 2, 'what a search shows of the page, and the docs');
+    // and the page itself, as it is sent, with accounts and without
+    for (const door of [null, { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' } }]) {
+      const said = sitePage('claude', 'https://reels.example', { values: { here: 'on' }, door }).split('<main')[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), at = said.indexOf('every Claude plan');
+      assert.ok(at > 0, 'the page says which plans it works on');
+      claims.push(['the page', said.slice(at, at + 240)]);
+    }
     for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
-    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /Claude at work\?<\/strong>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
+    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /<details id="at-work">\s*<summary>I use Claude at work<\/summary>\s*<p>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
   });
 
   it('never says Pixel Reel is by invitation, on any page', () => {
@@ -2057,9 +2063,9 @@ describe('a step\'s number', () => {
   it('stands in the middle of its square, as every gold number does', () => {
     // the pixel font keeps room above its digits, and they sat 2 to 4 pixels low (round 90, Maureen)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n\.step \.step-n, \.walk-n \{ padding-bottom: 0\.13em; \}/);
-    // in a square as big as it was: each is a fixed size, its room inside it
-    for (const square of [/\n\.step \.step-n \{ [^\n]*width: 3\.25rem; height: 3\.25rem; display: grid; place-items: center;/, /\n\.walk-n \{ width: 3\.75rem; height: 3\.75rem; margin: var\(--u\); display: grid; place-items: center;/]) assert.match(css, square);
+    assert.match(css, /\n\.step \.step-n \{ padding-bottom: 0\.13em; \}/);
+    // in a square as big as it was: a fixed size, its room inside it
+    assert.match(css, /\n\.step \.step-n \{ [^\n]*width: 3\.25rem; height: 3\.25rem; display: grid; place-items: center;/);
     assert.match(css, /\n\*, \*::before, \*::after \{ box-sizing: border-box; \}/);
   });
 });
@@ -2174,16 +2180,6 @@ describe('the page\'s one width', () => {
     // and the player with its notes, sized by the screen's height, no wider either: at most 83rem, it stood 8 pixels past
     // the bar and the foot at each side of a tall screen (round 151, Priya, at 2560 x 1305)
     assert.match(css, /\n {2}\.watch-in:has\(> \.watch-pair > \.mynotes:not\(\[hidden\]\)\) \{ width: min\(100% - 2 \* var\(--gutter\), var\(--page\), var\(--player, 60rem\) \+ 23rem\);/);
-  });
-});
-
-describe('the steps to add it to Claude', () => {
-  it('have their pictures as wide as the box beside step 2, their dark edges on the page\'s line', () => {
-    // as wide as the column, a picture's margin put its edge 8 pixels past the line and past the box's (round 101, Maureen)
-    const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /, \.walk-step > \.shot, \.box \{\n {2}background: var\(--card\); margin: var\(--u\);/, 'both framed, with a margin of 4 pixels for the dark edge');
-    assert.match(css, /\n\.walk-step > \.shot \{ width: calc\(100% - var\(--u\) \* 2\); \}\n/, 'so a picture takes the column less its two margins, as the box does');
-    assert.match(css, /\n {2}\.walk-step > \.shot, \.walk-step > \.box \{ grid-column: 2; width: min\(100% - var\(--u\) \* 2, 26rem\); \}\n/, 'and on a tablet the same as each other');
   });
 });
 
@@ -5459,11 +5455,9 @@ describe('press words to hear them', () => {
 });
 
 describe('adding it to Claude from a phone', () => {
-  it('tells someone on a phone that a computer is easier at the first step, under the big button, not at the foot of the page', () => {
-    const first = html.claude.slice(html.claude.indexOf('<li class="walk-step">'), html.claude.indexOf('</li>', html.claude.indexOf('<li class="walk-step">')));
-    assert.match(first, /Open Claude and add it<\/a>[\s\S]*<div class="walk-note" data-on-phone hidden>[\s\S]*<strong>On a phone\?<\/strong> It is easiest to add it on a computer\./);
-    assert.match(first, /<\/div>\s*<canvas class="shot"/, "and the step's picture is still the step's");
-    assert.match(html.claude, /<li data-not-phone><svg[\s\S]*?<\/svg><p><strong>On a phone\?<\/strong>/, 'the note at the foot is for someone who is not on one');
+  it('tells someone on a phone that a computer is easier with the presses, not at the foot of the page', () => {
+    const presses = html.claude.slice(html.claude.indexOf('id="presses-title"'), html.claude.indexOf('id="stuck-title"'));
+    assert.match(presses, /Open Claude<\/a>[\s\S]*<div class="add-phone" data-on-phone hidden>\s*<p><strong>On a phone\?<\/strong> It is easiest to add it on a computer\./);
     const app = readFileSync(root('site/js/app.js'), 'utf8');
     assert.match(app, /querySelectorAll\('\[data-on-phone\]'\)\) part\.hidden = device === 'computer';/);
     assert.match(app, /querySelectorAll\('\[data-not-phone\]'\)\) part\.hidden = device !== 'computer';/);
@@ -5513,7 +5507,7 @@ describe('on Dark paper, which is chosen so that nothing dazzles', () => {
       ['--box-line', 'var(--frame)'], ['--box-chip', '#1d3050'], ['--box-chip-line', 'var(--dusk)'], ['--box-lit', 'var(--dusk)'], ['--box-off', 'var(--dusk)'], ['--box-off-edge', 'var(--deep)']]) {
       assert.ok(night.includes(`${name}: ${value};`), name);
     }
-    const box = css.slice(css.indexOf('\n.mynotes { position'), css.indexOf('\n/* ---------------------------------------------------------------- adding it to Claude'));
+    const box = css.slice(css.indexOf('\n.mynotes { position'), css.indexOf('\n/* ---------------------------------------------------------------- an address to copy'));
     assert.doesNotMatch(box, /var\(--(?:navy|cream|mist|dusk|night)\)|#1d3050/);
     // a line for each light paper's tint, round the things to try
     for (const paper of ['blue', 'peach', 'mint', 'rose', 'lilac']) assert.match(css, new RegExp(`\\nhtml\\[data-paper="${paper}"\\] \\{ [^}]*--tint-line: #[0-9a-f]{6}; \\}`), paper);
