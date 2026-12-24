@@ -49,7 +49,7 @@ export function framed(scene, before = null) {
 /** How long it takes to go from how one scene was drawn to how the next one is, in seconds. */
 export const GLIDES = 0.7;
 /** Part of the way from one to the other at `t` seconds: slowly off, and slowly there. What is seen from both is seen all the way. */
-export function between(from, to, t) {
+export function towards(from, to, t) {
   const u = clamp(t / GLIDES, 0, 1), way = u * u * (3 - 2 * u);
   return Object.fromEntries(Object.keys(to).map((key) => [key, from[key] + (to[key] - from[key]) * way]));
 }

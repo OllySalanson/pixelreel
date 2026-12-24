@@ -6962,6 +6962,8 @@ const CLOSER = [12, 11, 10, 9, 8, 7].map((n) => n / 6);
 const ROOM = { side: 12, over: 9, under: 2, spread: 4 };
 /** How far up the place and all in it may be moved for the names under what stands there, so that they may be bigger. */
 const LIFT = 8;
+/** How much bigger than in the scene before it, in the same place, anything may be: whoever is in both does not double in size. */
+const MORE = 0.5;
 /** What is not closer at all. */
 const WHOLE = { k: 1, x: 0, y: 0, lift: 0 };
 
@@ -6989,7 +6991,7 @@ function drawnBy(k, { near, all, ground }) {
  */
 function framed(scene, before = null) {
   const { near, ground } = scene;
-  const own = CLOSER.map((k) => drawnBy(k, scene)).find((shot) => shot.lift <= LIFT && inside(shot, scene)) ?? WHOLE;
+  const own = CLOSER.filter((k) => !before || k <= before.k + MORE).map((k) => drawnBy(k, scene)).find((shot) => shot.lift <= LIFT && inside(shot, scene)) ?? WHOLE;
   if (!before || before.k === 1 || before.k > own.k || own.k - before.k >= 0.2) return own;
   const middle = ((near.x0 + near.x1) / 2) * before.k + before.x, stands = ground === null ? before.lift === 0 : Math.abs(ground * before.k + before.y + before.lift - ground) < 1;
   return stands && Math.abs(middle - W / 2) < 24 && inside(before, scene) ? before : drawnBy(before.k, scene);
@@ -6998,12 +7000,12 @@ function framed(scene, before = null) {
 /** How long it takes to go from how one scene was drawn to how the next one is, in seconds. */
 const GLIDES = 0.7;
 /** Part of the way from one to the other at `t` seconds: slowly off, and slowly there. What is seen from both is seen all the way. */
-function between(from, to, t) {
+function towards(from, to, t) {
   const u = clamp(t / GLIDES, 0, 1), way = u * u * (3 - 2 * u);
   return Object.fromEntries(Object.keys(to).map((key) => [key, from[key] + (to[key] - from[key]) * way]));
 }
 
-return { CLOSER, ROOM, WHOLE, framed, GLIDES, between };
+return { CLOSER, ROOM, WHOLE, framed, GLIDES, towards };
 })();
 
 __m['calm.js'] = (() => {
@@ -7210,7 +7212,7 @@ __m['stage.js'] = (() => {
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
-const { between: towards, framed, GLIDES, WHOLE } = __m['camera.js'];
+const { framed, GLIDES, towards, WHOLE } = __m['camera.js'];
 const { between, boxesOf, calmed } = __m['calm.js'];
 const { ICONS } = __m['icons.js'];
 const { LEGS, PEOPLE, personRows, THINGS, WEARS } = __m['library.js'];

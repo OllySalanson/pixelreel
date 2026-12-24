@@ -3,7 +3,7 @@
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
-import { between as towards, framed, GLIDES, WHOLE } from './camera.js';
+import { framed, GLIDES, towards, WHOLE } from './camera.js';
 import { between, boxesOf, calmed } from './calm.js';
 import { ICONS } from './icons.js';
 import { LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';

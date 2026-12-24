@@ -2,7 +2,7 @@
 // nothing that stands there, speaks, has a name or is counted ever leaves the picture, and nothing jumps about.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { between, CLOSER, framed, GLIDES, ROOM, WHOLE } from '../src/camera.js';
+import { CLOSER, framed, GLIDES, ROOM, towards, WHOLE } from '../src/camera.js';
 import { reelFromData } from '../src/format.js';
 import { createKit, H, W } from '../src/kit.js';
 import { drawStage, GROUND, SPOTS } from '../src/stage.js';
@@ -57,8 +57,8 @@ describe('how close a scene is seen', () => {
     const small = { near: box(150, 110, 170, 163), all: box(150, 110, 170, 163), ground: GROUND };
     assert.deepEqual([framed(small).k, framed(small, WHOLE).k, framed(small, framed(small, WHOLE)).k], [2, 1.5, 2], 'and nobody doubles in size from one to the next');
     const far = at(box(200, 80, 290, 163)), both = box(210, 100, 280, 160);
-    for (const t of [0, 0.1, 0.35, 0.6, GLIDES]) { const b = seen(between(WHOLE, far, t), both); assert.ok(b.x0 >= 0 && b.x1 <= W && b.y0 >= 0 && b.y1 <= H, `${t}`); }
-    assert.deepEqual([between(WHOLE, far, 0), between(WHOLE, far, GLIDES)], [WHOLE, far]);
+    for (const t of [0, 0.1, 0.35, 0.6, GLIDES]) { const b = seen(towards(WHOLE, far, t), both); assert.ok(b.x0 >= 0 && b.x1 <= W && b.y0 >= 0 && b.y1 <= H, `${t}`); }
+    assert.deepEqual([towards(WHOLE, far, 0), towards(WHOLE, far, GLIDES)], [WHOLE, far]);
   });
 });
 
