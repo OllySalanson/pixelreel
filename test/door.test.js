@@ -242,7 +242,8 @@ describe('sign-in links', () => {
     const email = emailOf('jo@example.org');
     const { code } = await signIns.ask(email);
     const [id, secret, sealed] = code.split('.');
-    assert.equal(await signIns.byLink(`${id}.${secret}.${sealed.slice(0, -2)}xx`), null, 'a sealed address changed');
+    // its first letter, for another: ended in "xx" instead, one in four thousand was not changed at all, and opened (24 Dec 2026)
+    assert.equal(await signIns.byLink(`${id}.${secret}.${sealed[0] === 'A' ? 'B' : 'A'}${sealed.slice(1)}`), null, 'a sealed address changed');
     assert.equal(await signIns.byLink(`${id}.${'A'.repeat(32)}.${sealed}`), null);
     assert.equal(await new SignIns({ db, secret: `${SECRET}!`, now: () => now }).byLink(code), null, 'sealed by another service');
     now += 31 * 60_000;
