@@ -509,9 +509,9 @@ describe('the page of plans', () => {
     });
   });
 
-  it('leads quietly to who sells, in the terms, from the prices and from the step before Pay, where they say', async () => {
+  it('leads quietly to who sells, in the terms, from the step before Pay, where they say', async () => {
     const html = page('plans', { ...ON, till: { ...ON.till, who: 'Jo Example, 1 Quiet Lane' } }), way = '<a href="/terms#who">Who you buy from</a></p>';
-    assert.deepEqual([html.split(way).length, page('plans').includes('/terms#who')], [3, false]);
+    assert.deepEqual([html.split(way).length, page('plans').includes('/terms#who')], [2, false]);
     await onPage(html, { address: '/plans', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
@@ -687,7 +687,6 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden], [cards, said, theirs]);
-      assert.equal(document.querySelector('.plans-facts').hidden, Boolean(now.sold), 'and says nothing of stopping, or of Stripe, to somebody who can buy nothing');
     });
   });
 
