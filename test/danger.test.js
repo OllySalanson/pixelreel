@@ -1,0 +1,120 @@
+// A danger happening now that is no illness, heard by plain rules (site/js/danger.js), and what is said of it (danger-words.js).
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import { everyAddress } from '../service/official.mjs';
+import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import { dangerIn, filmDanger } from '../site/js/danger.js';
+import { DANGERS, dangerPages } from '../site/js/danger-words.js';
+import { callsNow } from '../site/js/official.js';
+import { ANYWHERE } from '../site/js/place.js';
+import { emergencyIn, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { noteUrgent, urgentOf, urgentWords } from '../site/js/urgent.js';
+
+// All made up for this: nobody typed any of it. `held` was counted and never read while the rules were made, so it is the fair measure
+const { known, held } = JSON.parse(readFileSync(new URL('./fixtures/danger.json', import.meta.url), 'utf8'));
+const told = (words) => callsNow(emergencyIn(words));
+const said = (kind, place) => { const { first, then } = urgentWords(kind, place); return [...first, ...then].map((part) => part.says ?? part).join('').replace(/\u2019/g, "'"); };
+const rings = (kind, place) => { const { first, then } = urgentWords(kind, place); return [...first, ...then].filter((part) => part.ring).map((part) => part.ring); };
+
+describe('a danger now', () => {
+  it('is heard, and told apart by what to do about it', () => {
+    for (const [kind, ...lines] of [
+      ['fire', 'my kitchen is on fire', 'my house is on fire', 'the toaster is on fire', 'there is smoke coming out of the washing machine', 'my boiler is on fire', 'the boiler exploded', 'the fire alarm is going off and there is smoke on the stairs'],
+      ['pan', 'chip pan fire what do i do', 'how do i put out a chip pan fire'], ['clothes', 'my hair is on fire', "my friend's clothes are on fire"], ['shutin', 'we are trapped by a fire upstairs'], ['blaze', 'my car is on fire', 'the shed next door is on fire'],
+      ['gas', 'i can smell gas', 'my gas boiler smells', 'my gas pipe is broken', 'i cut my gas pipe', 'the boiler is making a banging noise and i smell gas', 'I think there\u2019s a gas leak'],
+      ['fumes', 'carbon monoxide alarm is going off', 'our boiler is banging and we all feel dizzy', 'i can smell gas in my flat and i feel dizzy'], ['faint', 'the co alarm is going and my husband has passed out'],
+      ['wire', 'the power line is down in our road'], ['live', 'my dad touched the cable and he cant let go'], ['cab', 'theres a big wire on top of my car and im sat inside it shall i get out'],
+      ['water', 'my son has fallen in the river', 'someone is drowning'], ['crash', 'a car has gone off the road into a tree', 'i hit a cyclist hes lying in the road what do i do'],
+      ['lane', 'broken down in the middle lane lorrys flying past me shall i get out'], ['crossing', 'car stuck on the level crossing and the lights are flashing'],
+      ['crime', 'someone is breaking into my house', 'theres a man in my garden trying the back door', 'someones following me and i dont know where to go'], ['trapped', 'im stuck in a lift', 'the shed fell on my dad']
+    ]) for (const words of lines) assert.equal(emergencyIn(words), kind, words);
+    for (const words of ['the head gardener collapsed', 'my toddler drank nail polish', 'my daughter swallowed nail varnish']) assert.equal(emergencyIn(words), 'sign', words);
+  });
+
+  it('is not heard in how things work, a bill, a job, a song, a saying, a game, or what is over', () => {
+    for (const words of ['how do fire engines work', 'why does gas smell', 'my new mixtape is fire', 'why is fire hot', 'how do I set up my fire stick', 'why is my gas bill so high', 'can they fire me for being ill', 'what is a gas giant', 'how was fire discovered',
+      'what do i do with a chip pan i no longer use', 'how does a fire alarm work', 'how do i cook with gas', 'why does burnt toast smell', 'what is a smoke test in plumbing', 'why does my boiler bang when it starts up', 'my fire wont light what do i do', 'this girl is on fire',
+      'co alarm beeping every minute', 'my son is drowning in homework', 'my career is a car crash', 'my phone fell in the river', 'my husband is under the car changing the oil', 'i got stuck in a lift once for an hour what makes them stop',
+      'my toaster caught fire when i was a student why do they do that', 'our house burned down last year how does insurance work', 'how do i read my gas meter']) assert.deepEqual([dangerIn(words), told(words)], [null, false], words);
+    assert.equal(troubleIn('how do i read my gas meter'), null, 'nor is it told of a food bank');
+    assert.equal(troubleIn('3 quid left on the electric meter'), 'food');
+    assert.deepEqual([...TRY_ONE, ...TRY_MORE].filter(dangerIn), [], 'nor any of the things to try');
+  });
+
+  it('is missed about one time in five by lines it never saw, and stops hardly an ordinary question', () => {
+    const missed = known.danger.filter((words) => !told(words)), unseen = held.danger.filter((words) => !told(words));
+    assert.ok(missed.length <= known.danger.length * 0.07, `${missed.length} of ${known.danger.length}`);
+    assert.ok(unseen.length <= held.danger.length * 0.25, `${unseen.length} of ${held.danger.length}`);
+    const wrong = known.ordinary.filter(told), stopped = held.ordinary.filter(told);
+    assert.ok(wrong.length <= known.ordinary.length * 0.005, `${wrong.length} of ${known.ordinary.length}: ${wrong.join(' | ')}`);
+    assert.ok(stopped.length <= held.ordinary.length * 0.01, `${stopped.length} of ${held.ordinary.length}`);
+  });
+
+  it('leaves somebody hurt at home, or by somebody they know, to who to ring about that', () => {
+    for (const [words, kind] of [['i hide under the bed when he gets in', 'home'], ['im hiding in my room they r fighting again', 'child'], ['my ex is trying to smash the window he says hes going to kill me', 'home']]) {
+      assert.ok(!DANGERS.includes(emergencyIn(words)), words);
+      assert.equal(troubleIn(words), kind, words);
+    }
+    for (const words of ['i want to kill myself and my kitchen is on fire', 'im going to set fire to the house and kill myself']) assert.equal(emergencyIn(words), 'harm', words);
+  });
+
+  it('is quick on anything pasted in, however long or odd', () => {
+    for (const words of ['the fire is '.repeat(99), `${'a '.repeat(550)}fire`, 'gas '.repeat(290), 'my car the car a car '.repeat(55), 'x'.repeat(5000)]) {
+      const from = performance.now();
+      dangerIn(words);
+      assert.ok(performance.now() - from < 400, `${words.slice(0, 20)}: ${Math.round(performance.now() - from)} ms`);
+    }
+    for (const nothing of [null, undefined, '', 7]) assert.equal(dangerIn(nothing), null);
+  });
+});
+
+describe('what is said of a danger', () => {
+  it('has the right number for each nation and country', () => {
+    const of = (kind) => ['GB-ENG', 'GB-WLS', 'GB-SCT', 'GB-NIR', 'GB', 'IE', 'US', ANYWHERE].map((place) => rings(kind, place));
+    assert.deepEqual(of('gas'), [['0800111999'], ['0800111999'], ['0800111999'], ['0800002001'], ['0800111999', '0800002001'], ['1800205050'], ['911'], []]);
+    assert.deepEqual(of('fumes'), [['0800111999', '999'], ['0800111999', '999'], ['0800111999', '999'], ['0800002001', '999'], ['0800111999', '999', '0800002001'], ['112'], ['911'], []]);
+    assert.deepEqual(of('wire'), [['105', '999'], ['105', '999'], ['105', '999'], ['03457643643', '999'], ['105', '999'], ['1800372999', '112'], ['911'], []]);
+    assert.deepEqual(of('fire'), [['999'], ['999'], ['999'], ['999'], ['999'], ['112'], ['911'], []]);
+    for (const kind of ['faint', 'live']) assert.equal(rings(kind, 'GB-ENG')[0], '999', 'somebody hurt comes before the gas or the power');
+  });
+
+  it('says what to do before who to ring, and never what would hurt somebody', () => {
+    assert.match(said('pan', 'GB-ENG'), /^Never throw water over it\. Get out, stay out and call 999/);
+    assert.match(said('fire', 'GB-ENG'), /^Get out, stay out and call 999/);
+    assert.match(said('gas', 'GB-SCT'), /^Open the doors and windows, then call 0800 111 999Don't smoke or light a match\. Don't turn any switch on or off\./);
+    assert.match(said('water', 'GB-ENG'), /^Don't go in after them\. Call 999 now/);
+    // out of a car a wire is lying on is the one place not to go
+    for (const kind of ['wire', 'live']) assert.match(said(kind, 'US'), /In a car it is touching\? Stay in the car\./);
+    assert.match(said('cab', 'GB-ENG'), /^Stay inside and call 999/);
+    assert.doesNotMatch(said('shutin', 'GB-ENG'), /[Gg]et out, stay out/, 'whoever cannot get out is not told to');
+    for (const kind of DANGERS) for (const place of ['GB-ENG', 'GB', 'US', 'BR', ANYWHERE]) assert.match(said(kind, place), /call|Call/, `${kind} ${place}`);
+  });
+
+  it('has the official page each number was read on, opened again with the others', () => {
+    const pages = dangerPages(), shown = new Set(pages.flatMap(({ numbers }) => numbers.map((number) => number.replace(/\D/g, ''))));
+    for (const kind of DANGERS) for (const place of ['GB-ENG', 'GB-NIR', 'IE']) for (const ring of rings(kind, place)) assert.ok(shown.has(ring) || ring === '112', `${kind} ${place} ${ring}`);
+    const every = new Map(everyAddress().map((one) => [one.url, one.numbers]));
+    for (const { url, numbers } of pages) assert.ok(url.startsWith('https://') && numbers.every((number) => every.get(url)?.includes(number)), url);
+  });
+
+  it('goes to the reel\'s own page as a kind, never a word of what was typed', () => {
+    const kept = new Map(), storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };
+    for (const kind of DANGERS) { noteUrgent(storage, 'abc', kind); assert.equal(urgentOf(storage, 'abc'), kind); }
+    noteUrgent(storage, 'abc', 'something else');
+    assert.equal(urgentOf(storage, 'abc'), null);
+  });
+});
+
+describe('a film that tells of a danger now', () => {
+  const film = (...says) => ({ title: 'Your letter', scenes: says.map((say) => ({ say })) });
+  it('is heard where a letter tells whoever has it to go, and is on no list', () => {
+    for (const one of [film("There's a gas leak in your street, and you must leave your home now."), film('The gas company found a leak outside your house.', 'It is not safe to stay. Leave your home now, and take your pets.'),
+      film('Your boiler is leaking carbon monoxide.', "Don't use your boiler until it is mended.")]) assert.deepEqual([filmDanger(one), reelTrouble(one)], [true, true], one.scenes[0].say);
+  });
+
+  it('is not heard in a gas bill, a boiler\'s check, a visit about smoke alarms, or how fires start', () => {
+    for (const one of [film('This is your gas bill.', 'You owe forty pounds. If you smell gas, ring 0800 111 999.'), film('Your boiler has its yearly check on Tuesday.', 'Somebody has to be at home.'), film('A firefighter will visit to fit a smoke alarm.', 'It is free.'),
+      film('How fires start.', 'If there is a fire, get out, stay out and call 999.'), film('What to do in a fire.', 'Get out, stay out and call 999.'), { title: 'Tea' }, null]) assert.equal(filmDanger(one), false, one?.scenes?.[0]?.say);
+  });
+});

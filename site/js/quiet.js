@@ -7,6 +7,7 @@
 // Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says.
 import { sad } from './gentle.js';
 import { FINE } from './mine.js';
+import { filmDanger } from './danger.js';
 import { goesAway, KINDS, ownWords, personal, reelTrouble } from './trouble.js';
 
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
@@ -35,7 +36,7 @@ export class Moment {
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
-    else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel)) this.trouble ??= 'talk';
+    else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
     return this.mark() !== was;
   }
 
