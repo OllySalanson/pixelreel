@@ -56,7 +56,7 @@ export function monthOn(at) {
 }
 
 /** What the till says once nothing more will be taken. */
-const STOPPED = 'You have stopped', STOPPED_SAYS = `${STOPPED}. No more will be taken.`;
+const STOPPED = 'You have stopped', NO_MORE = 'Nothing more will be taken.', STOPPED_SAYS = `${STOPPED}. ${NO_MORE}`;
 
 const reelsSay = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
 
@@ -66,11 +66,11 @@ export const LATE_SAYS = 'Your card did not pay';
 export const ASKS_SAYS = 'Your bank wants to check it is you';
 const lateSays = ({ asks }) => (asks ? ASKS_SAYS : LATE_SAYS);
 
-/** How what somebody pays stands (`pay`, Till.shown), in words. */
+/** How what somebody pays stands (`pay`, Till.shown), in words; `headed` where STOPPED is over them, big, as on their account. */
 export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = false } = {}) {
   if (!pay) return '';
   const day = pay.until ? daySays(pay.until, zone) : '';
-  if (pay.state === 'ends') return `${STOPPED_SAYS}${headed ? '' : ` What you paid for lasts until ${day}.`}${backSays({ ...pay, zone }, now)}`;
+  if (pay.state === 'ends') return `${headed ? NO_MORE : STOPPED_SAYS} ${pay.left > 0 ? `You can still make ${reelsSay(pay.left)}` : 'What you paid for lasts'} until ${day}.${backSays({ ...pay, zone }, now)}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
   if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
   return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
@@ -259,20 +259,21 @@ export function startPlan({ changed = () => {} } = {}) {
   });
   // the ending of their own a plan may give whoever pays for it (ownend.js), where the page has its step: in the place of the cards
   const ending = $('own-end') && import('./ownend.js').then(({ startOwnEnd }) => startOwnEnd({ says, opened: (is) => { $('you-cards').hidden = is; } }));
-  const plan = $('you-plan'), first = plan.parentElement, cardAt = keys.card?.parentElement;
+  const plan = $('you-plan'), title = $('you-band-title'), first = plan.parentElement, cardAt = keys.card?.parentElement;
 
   const paint = (now) => {
     shown = now;
     const { pay = null } = now;
     const late = pay?.state === 'late', ends = pay?.state === 'ends';
-    if (late) $('you-late').textContent = lateSays(pay);
-    $('you-late').hidden = !late;   // in the place of how many reels are left, which door.js writes, whenever it likes
-    $('you-late').previousElementSibling.hidden = late;
-    plan.textContent = paySays(pay, { headed: pay?.left > 0 });   // with some left, the big words say until when (leftHere, door.js)
+    const big = $('you-stands');
+    if (late || ends) big.textContent = late ? lateSays(pay) : STOPPED;
+    big.hidden = !late && !ends;   // in the place of how many reels are left, which door.js writes, whenever it likes
+    big.previousElementSibling.hidden = !big.hidden;
+    plan.textContent = paySays(pay, { headed: true });
     if (ends) {
       const stopped = document.createElement('strong');
-      stopped.textContent = `${STOPPED}.`;
-      plan.replaceChildren(stopped, plan.textContent.slice(STOPPED.length + 1));
+      stopped.textContent = NO_MORE;
+      plan.replaceChildren(stopped, plan.textContent.slice(NO_MORE.length));
     }
     plan.hidden = !pay;
     $('you-when').hidden = ['on', 'late'].includes(pay?.state);   // when more come, said with what they cost instead
@@ -294,7 +295,7 @@ export function startPlan({ changed = () => {} } = {}) {
     paint(now);
     // a month its card never paid for is over at once, with nothing left to start again: said, as there is no plan to say it of
     if (!now.pay) { first.append(says); says.textContent = STOPPED_SAYS; }
-    restsOn(now.pay ? plan : says);
+    restsOn(now.pay ? title : says);   // the big words, with how it stands under them read out too (TOLD in member.mjs)
     ask(what === 'stop');
     await changed();
   }));
