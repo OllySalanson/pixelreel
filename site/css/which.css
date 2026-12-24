@@ -4,12 +4,12 @@
 /* under the player, on a phone or a short laptop, it comes first: the picture has the question across it already, and the room for
    the player's buttons waits until somebody has said, or on an iPhone the people would all be off the screen (24 Dec 2026) */
 @media screen and (max-width: 61.99rem) {
-  .mynotes-wait:has(> .which:not(:empty)) > :not(.which) { display: none; }
+  .mynotes-wait:has(> .which:not(:empty)) > :is(.mynotes-title, .mynotes-wait-asked, .mynotes-wait-says) { display: none; }
   .which { margin: 0; padding: 0; border: 0; }
   html[data-made] .watch-pair:has(.which:not([data-said], :empty)) > .reel.is-waiting:not(.is-sorry) .reel-keys { display: none; }
   html[data-made] .watch-pair:has(.which:not([data-said], :empty)) > .reel.is-waiting:not(.is-sorry) > .reel-cap { padding-bottom: 0.5rem; }
 }
-html[data-short] .mynotes-wait:has(> .which:not(:empty)) > :not(.which) { display: none; }
+html[data-short] .mynotes-wait:has(> .which:not(:empty)) > :is(.mynotes-title, .mynotes-wait-asked, .mynotes-wait-says) { display: none; }
 html[data-short] .which { margin: 0; padding: 0; border: 0; }
 .which canvas { display: block; image-rendering: pixelated; }
 .which-title { max-width: none; font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
