@@ -9094,7 +9094,7 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   under the key. Reelie's letter goes under all that on a phone: over the box, all eight said it had lost them.
 - **What is typed steps down as it grows** (`fitIn` in `site/js/notes.js`): as large as the big words, then smaller three times, all in the room they had, so
   nothing moves; then an ordinary line that grows as before. The things to try keep their room, so the hills no longer jump 165 pixels up the page at the first letter.
-- **What may go in is said in words**, "Type a question, paste a link, or add a photo of a letter", as five in six with a letter in their hand had not known.
+- **What may go in is said in words**, "Type a question, paste a link, or add a photo of a letter", as five fresh readers in six, asked to show it a paper letter, had not been sure.
   On a phone the paperclip is a camera. The voice key says "Read by Imogen" beside the other two, where a name alone made people ask who that was.
 - **Where it cannot be so it is as it was**: somebody signed in, a browser with no scripts, one too old for nested styles, and a page where no reels are
   made. For a screen reader the line is called "Ask anything" and the page keeps its name.
