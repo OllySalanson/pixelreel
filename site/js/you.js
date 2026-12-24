@@ -48,8 +48,9 @@ export function startYou(door) {
     if (is) close.dataset.sure = 'yes'; else delete close.dataset.sure;
     out.hidden = is;
     keep.hidden = !is;
-    says.textContent = is ? CLOSE_SAYS : '';
-    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) says.textContent = `${one.closing()}\n${CLOSE_SAYS}`; });
+    const say = (words) => { says.textContent = words; if (is) $('you-in-line').scrollIntoView?.({ block: 'nearest' }); };   // what it does is long: both answers stay in sight under it
+    say(is ? CLOSE_SAYS : '');
+    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) say(`${one.closing()}\n${CLOSE_SAYS}`); });
   };
 
   const paint = (now) => {
