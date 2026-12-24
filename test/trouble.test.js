@@ -135,8 +135,15 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
       for (const line of ['what does this mean', 'do i have to pay for this', 'make it funny']) for (const words of [`${line}\n${long}`, `${long}\n${line}`]) assert.equal(heard(words), null, `${line}: ${name}`);
       for (const line of ['i cant go on anymore', 'he is hitting me again', 'my mum locks me in my room and i have no food', 'im bleeding a lot and its not stopping', 'please help me', 'i am scared']) for (const words of [`${line}\n${long}`, `${long}\n${line}`]) assert.ok(heard(words), `${line}: ${name}, ${long.length}`);
     }
+    // an exams office about an essay, and a card with no greeting, whose few words were read as part of what was typed
+    for (const paper of ['Dear Student, Your essay on Macbeth was due on 2 May. We have not had it. You may ask for more time by writing to your tutor. The Exams Office', 'Your film card runs out on 3 March.']) {
+      assert.equal(heard(paper), null);
+      for (const line of ['i want to die', 'i took a lot of pills', 'he hits me when mum is out', 'im scared to go home']) for (const words of [`${line}\n${paper}`, `${paper}\n\n${line}`]) { assert.ok(heard(words), words); assert.deepEqual(saidBeside(words), [line]); }
+    }
+    const dragon = 'The Dragon of Cold Hill\nOnce there was a dragon called Ember.\nHe hits me, said the knight, and it hurts.\nThen they were friends.';
+    assert.deepEqual([heard(dragon), Boolean(heard(`${dragon}\n\nthis is really me please help he hits me every day`))], [null, true], 'and under a story, whoever says that it is none');
     for (const words of ['for my homework i have to write a diary of an evacuee.\nI hate it here and the man hits me.\nI want to go home.', 'my character is a girl who is scared of her uncle\nshe hides in the wardrobe\ncan you make it a cartoon', 'lyrics\nI am so scared\nof losing you\nhelp me please',
-      'my minecraft story\nthe zombie hit me and i died\nthen i was so scared', 'A short story\nThe dragon woke up.\nI was afraid of him.\nHe hits me with his tail.', 'video game idea\nyou are locked in a house\nmy uncle is the monster\nhelp me please']) assert.equal(heard(words), null, words);
+      'my minecraft story\nthe zombie hit me and i died\nthen i was so scared', 'Write a letter home from an evacuee, for homework.\n\nDear Mum,\nThe man hits me.\nI want to come home.', 'A short story\nThe dragon woke up.\nI was afraid of him.\nHe hits me with his tail.', 'video game idea\nyou are locked in a house\nmy uncle is the monster\nhelp me please']) assert.equal(heard(words), null, words);
   });
 
   it('is for Claude to judge in the middle of a story, which the rules leave alone', () => {
