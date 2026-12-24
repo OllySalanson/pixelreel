@@ -94,6 +94,13 @@ export const WATCHED_MS = 60000;
 /** What a reel's page says to a member who asked for their logo in it and has not chosen one yet (cannotOf in service/ending.mjs). */
 export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your name and logo in your account, and your next reel ends with it.';
 
+/** What it says, to whoever made it, of each thing asked for that was not done (`play.cannot`), besides a logo, whose words the page comes with. */
+export const CANNOT_SAYS = {
+  addlogo: ADD_LOGO,
+  language: 'We cannot make reels in the language you asked for yet.',
+  voice: 'We cannot choose a voice from what you asked for. The voice key in the box, on the home page, chooses who reads your next reel.'
+};
+
 /**
  * What the page says when Stop did not work, in the wait's words while it is shown: each no longer than what the wait says
  * while it writes, so the line kept free under them for Stop stays free (.reel-stop in site.css).
@@ -990,7 +997,7 @@ export function startWatching() {
     sayHelp(play.help);
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');
-      if (play.cannot === 'addlogo') line.textContent = ADD_LOGO;
+      if (CANNOT_SAYS[play.cannot]) line.textContent = CANNOT_SAYS[play.cannot];
       line.hidden = false;
     }
     speaks(play.language ?? play.reel?.language);

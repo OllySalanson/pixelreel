@@ -365,6 +365,12 @@ language, and the service records it with that language's model and the same voi
 it off, Claude is told Peter reads English only, and to say so to someone who asked in
 another language.
 
+On the website there is nothing to choose a language with. A reel is in the first language the
+visitor's browser prefers that is read here, and one typed in the box ("explain mortgages in French
+please") comes before that, as "read by Hugh" comes before the voice chosen on their device. A
+language nobody here speaks, or a voice asked for by its kind, is said on the reel's page. The
+rule is `service/wishes.mjs`; "how do I say hello in French" is about French, and is in English.
+
 - Each language is a model of its own, about 220 MB, and it must be to hand: on your
   machine it downloads itself the first time; in the image it has to be built in
   ([deploy.md](deploy.md#other-languages-and-narrators)).

@@ -36,6 +36,7 @@ import { guessFor, starsFor } from './guess.mjs';
 import { isOurOwn, isPlayful, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
+import { wishIn } from './wishes.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
@@ -232,7 +233,7 @@ async function handleReel(req, res, id, rest, context) {
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
     else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await reels.notesOf(id), moment, status)) play.listed = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
-    if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
+    if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs, wishIn in wishes.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
@@ -461,15 +462,20 @@ async function letIn(req, res, context, { source, button, press }) {
   // of ten reels paid for eight were left after one was seen (24 Dec 2026).
   const asPressed = press ? await reels.pressed(press) : null, before = await begunBy(req, context, asPressed, button);
   if (before) { sendJson(res, 200, before.answer, before.headers); return; }
+  let wish = {};
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
     source.narrator = narratorOf(source.narrator ?? req.headers['x-reel-narrator'], reels.narrators);   // who reads it, chosen on the home page, or null
+    // what is typed of the reel itself, "in French please" or "read by Hugh", comes before what is kept on this device or its browser says (wishes.mjs)
+    wish = wishIn(source, { languages: reels.languages, narrators: reels.narrators });
+    if (wish.language) source.language = languageOf(wish.language, reels.languages);
+    if (wish.narrator) source.narrator = wish.narrator;
 
     // a first reel from the box on the home page, where there is no choice of language to make: the one the browser says its reader prefers, if Peter reads it here.
     // Nobody chose it (`guessed`), so while only English can be written (Claude is away, or the box is paused) it is let go: the reel that is
     // ready, or one in English, rather than none (23 Dec 2026: every phone set to Spanish or German was told to ask in English, and had).
-    if (source.kind === 'notes' && !source.language && !writer.away?.() && !context.pause.held()) {
+    if (source.kind === 'notes' && !source.language && !wish.language && !writer.away?.() && !context.pause.held()) {
       const preferred = String(req.headers['accept-language'] ?? '').split(',').map((tag) => tag.split(';')[0].trim()).filter(Boolean);
       source.language = languageOf(languageFor(preferred, reels.languages), reels.languages);
       if (source.language) source.guessed = true;
@@ -514,7 +520,7 @@ async function letIn(req, res, context, { source, button, press }) {
       // what follows a careful paper's is Claude's, as that was (carefulOf): a reel that follows one is careful too, so the whole chain is
       ...(first.careful === true ? { careful: true } : {}),
       // it carries on in the language it is in, and with whoever read it, unless it is asked for from the home page's box, which says who reads (notes.js)
-      language: reels.languages.includes(first.language) ? first.language : null, narrator: source.narrator ?? (reels.narrators.includes(first.narrator) ? first.narrator : 'peter')
+      language: wish.language ? source.language : reels.languages.includes(first.language) ? first.language : null, narrator: source.narrator ?? (reels.narrators.includes(first.narrator) ? first.narrator : 'peter')
     };
   }
   if (source.kind !== 'reel') from = fromOf(source);
@@ -539,7 +545,7 @@ async function letIn(req, res, context, { source, button, press }) {
   // a kept question means the same costs money, so that waits until the visitor is let in to have one written, or is turned
   // away, when a few a day are allowed (below: keptInstead).
   let matched = 0;
-  const keepable = oneQuestion(source) && context.saved;
+  const keepable = oneQuestion(source) && !wish.cannot && context.saved;   // a kept one could not say what was not done
   // what a member's plan gives every reel of theirs, a kept one too: read before the others waiting, and an ending of their own
   const own = context.door && !button ? await context.door.ownOf(req) : null;
   // whether what a kept reel costs (its meaning checked, or its reading in another voice) is the free pot's: it is for
@@ -676,7 +682,7 @@ async function letIn(req, res, context, { source, button, press }) {
     source = await readableSource(source, { log: context.log });
     await writer.fits?.(source);   // too long to read is said here and now, while what was given is still in front of them
     begun = await reels.begin(source.kind === 'reel' ? source.title : WRITING_TITLE, {   // one made again has its name from the first, while it waits too
-      as: asPressed, owned: true, own, from, made, counted: admitted ? context.door.countedOf(admitted) : null, notCounted: Boolean(admitted?.quiet), language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own), ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
+      as: asPressed, owned: true, own, from, made, counted: admitted ? context.door.countedOf(admitted) : null, notCounted: Boolean(admitted?.quiet), language: source.language, narrator: source.narrator, cannot: cannotOf(cannotDo(source), own) ?? wish.cannot ?? null, ...(source.kind === 'next' ? { follows: source.follows, sameMaker, notes: keptNotes(source) } : source.kind === 'notes' ? { notes: keptNotes(source) } : source.kind === 'reel' ? { again: source.again, sameMaker } : {})
     });
   } catch (err) {
     notWritten?.();
