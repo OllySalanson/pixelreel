@@ -584,7 +584,7 @@
   ["Brain sorts places", "Your brain sorts life by place and event.", "Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first."],
   ["Short memory", "Short-term memory holds only a few things.", "Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out."],
   ["Turning page", "Like turning a page, the old story closes.", "It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast."],
-  ["Walk back?", "Going back seldom brings the errand back.", "So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn't help much at all."],
+  ["Walk back?", "Going back did not help, when it was tested.", "So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn't help much at all."],
   ["Most people do it", "Saying your errand aloud can help.", "Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor."]] },
  "what-actually-is-inflation": { "question": "What actually is inflation?", "from": [["the Bank of England","https://www.bankofengland.co.uk/explainers/what-is-inflation"]], "scenes": [
   ["Inflation, plainly", "Prices rise generally, so money buys less.", "Inflation is prices generally rising over time. Each coin then buys less than it did before."],
@@ -600,7 +600,7 @@
   ["Brain checks signals", "One idea is that your brain checks you are safe.", "Nobody is certain why, but one idea is that your brain keeps checking on you, as going suddenly limp could mean you've fallen, or lost your balance."],
   ["False alarm", "Normal loosening is mistaken for a fall.", "Sometimes it misjudges that normal loosening as a fall, like a smoke alarm fooled by toast, and fires a quick twitch."],
   ["The jolt itself", "The twitch feels like a missed step.", "That twitch is the jolt itself, and your brain often adds a dream of a missed step or falling off something."],
-  ["Only at the edge", "Deeper sleep switches the checking off.", "Once you're properly asleep, that checking goes quiet, which is why jerks strike only at the edge, not through the night."],
+  ["Only at the edge", "Deeper sleep may switch the checking off.", "Once you're properly asleep, that checking goes quiet, which may be why jerks strike only at the edge, not through the night."],
   ["Oversensitive alarm", "Tiredness, stress and caffeine make jerks likelier.", "Being exhausted, stressed, over-caffeinated or exercising late makes the alarm oversensitive, so jerks happen more often and feel bigger."],
   ["Nothing to worry about", "A jolt now and then is harmless.", "An occasional jerk is harmless, so knowing it's a false alarm, you can relax and drift back to sleep."]] },
  "why-does-time-speed-up-as-you-get-older": { "question": "Why does time speed up as you get older?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-does-time-seem-to-speed-up-with-age/"]], "scenes": [

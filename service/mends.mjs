@@ -420,7 +420,7 @@ export const MENDS = [
     caption: 'One idea: each year is a smaller part of your life.' },
   // and its doorway is one idea, which a later study hardly found; going back did not bring it back when the people who found it tested that (the British Psychological Society)
   { was: 'That\'s why walking back makes it rush back at once. The old room brings the old place, and its story, back with it.',
-    say: 'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.', title: 'Walk back?', caption: 'Going back seldom brings the errand back.' },
+    say: 'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.', title: 'Walk back?', caption: 'Going back did not help, when it was tested.' },
   { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
     say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
   { was: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
@@ -431,7 +431,7 @@ export const MENDS = [
   { was: 'You jolt awake because your brain may think you\'re falling as you drift off, and orders your muscles to catch you.',
     caption: 'Your brain may think you are falling as you drift off.' },
   { was: 'Once you\'re properly asleep, that checking goes quiet, which is why jerks strike only at the edge, not through the night.',
-    title: 'Only at the edge' },
+    say: 'Once you\'re properly asleep, that checking goes quiet, which may be why jerks strike only at the edge, not through the night.', title: 'Only at the edge', caption: 'Deeper sleep may switch the checking off.' },
   { was: 'An occasional jerk is harmless, so knowing it\'s a false alarm, you can relax and drift back to sleep.',
     title: 'Nothing to worry about', caption: 'A jolt now and then is harmless.' },
   // why is space dark: there is a little dust
