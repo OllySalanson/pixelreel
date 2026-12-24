@@ -2271,7 +2271,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .you-list > li { gap: 0.25rem 0.6rem; padding: 0.65rem 0; }
   .you-list > .you-top { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }   /* much to say: its key under it */
   .you-top > .you-ends { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.35rem; }   /* two abreast where their words have the room */
-  .you-top > .you-ends .btn { flex: 1 1 auto; min-width: max-content; }
+  .you-top > .you-ends .btn { flex: 1 1 auto; min-width: fit-content; }   /* its words in one line, but never wider than the page: at 200% it slid sideways by 26 pixels */
   .you-list h2 { font-size: 1.25rem; }
   .you-reels { font-size: 1.0625rem; }
   .you-reels li + li { display: none; }
