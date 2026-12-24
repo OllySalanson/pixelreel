@@ -201,19 +201,6 @@ export function saidFor(tab, storage, id) {
 }
 
 /**
- * What reel `id` was asked in this tab, as it is written across the picture while it is made (skyWords in making.js): as saidFor says it, or where that
- * is nothing, as for a letter pasted in, how it begins, on one line; or '' where no words were given.
- */
-export function openingFor(tab, storage, id) {
-  const said = saidFor(tab, storage, id);
-  if (said) return said;
-  try {
-    const kept = JSON.parse(tab?.getItem(SAID) ?? 'null'), note = kept?.id === id ? kept.notes?.find((one) => typeof one === 'string' && one.trim()) : null;
-    return note ? inWords([note.slice(0, SAID_MAX * 2).replace(/\s+/g, ' ')], SAID_MAX) : '';
-  } catch { return ''; }
-}
-
-/**
  * The panel beside a reel while there is nothing to play yet, for whoever asked for it (waitSideHtml in service/site.mjs): what
  * they asked, and what the reel will do for them. The box that asks more about it is there out of sight, keeping its room
  * (site.css), and takes its place as the reel starts to play. `on` is whether it is waiting still.
