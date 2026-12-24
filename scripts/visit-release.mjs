@@ -1,0 +1,61 @@
+// A visit after a release (scripts/visit.mjs): every page of the site at a phone's width and a laptop's, whole, with
+// what each complained of, whether anything is wider than the screen or missing, and the site's own two checks
+// (site-fit.js, site-press.js) on each. The line at the end of the terms that says who sells is hidden before its
+// picture is taken: what a visit brings back is public.
+/* global document, innerWidth, scrollTo */
+import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+
+const [site, out] = process.argv.slice(2), base = site.replace(/\/$/, '');
+const here = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
+const FIT = here('site-fit.js'), PRESS = here('site-press.js');
+const map = await (await fetch(`${base}/sitemap.xml`)).text();
+const PAGES = [...new Set([...[...map.matchAll(/<loc>([^<]+)/g)].map(([, at]) => new URL(at).pathname), '/terms', '/you', '/stop', '/offline', '/account/delete', '/no-such-page', '/r/aaaaaaaaaaaaaaaaaaaaaa'])];
+const day = 24 * 60 * 60_000, until = Date.now() + 30 * day, plan = { name: 'Small', price: '£3', taken: '£3', state: 'on', until, reels: 40, left: 40 };
+const ACCOUNT = { signedIn: true, email: 'jo@example.org', via: 'google', plan: 'small', called: 'Small', emails: { used: true, news: false }, left: 40, most: 40, period: 'paid', back: until };
+/** What a page is with somebody signed in, or just back from paying: the service's answers stood in for, on this browser only. */
+const STAGED = [['paid', '/#paid=yes', true], ['you-in', '/you', true], ['home-in', '/', true], ['not-paid', '/#paid=no', false]];
+const LOOKS = { phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, laptop: { viewport: { width: 1280, height: 800 } } };
+const browser = await chromium.launch(), lines = [];
+
+async function look(size, name, path, signedIn = false, staged = false) {
+  const context = await browser.newContext({ ...LOOKS[size], locale: 'en-GB', timezoneId: 'Europe/London' }), said = [];
+  await context.addInitScript((inside) => { localStorage.setItem('pixelreel-count', 'off'); if (inside) localStorage.setItem('pixelreel-account', 'in'); }, signedIn);
+  const page = await context.newPage();
+  if (signedIn) {
+    await page.route('**/account', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: ACCOUNT }) : route.abort()));
+    await page.route('**/account/plans', (route) => route.fulfill({ json: { signedIn: true, plans: [], seller: { name: 'Pixel Reel', email: 'hello@pixelreel.pro' }, pay: plan } }));
+  }
+  page.on('pageerror', (fault) => said.push(`FAULT ${fault.message.slice(0, 200)}`));
+  page.on('console', (line) => line.type() === 'error' && !/google|ERR_|404 \(\)|status of 404/.test(line.text()) && said.push(`console: ${line.text().slice(0, 200)}`));
+  page.on('response', (res) => res.status() >= 400 && res.url().startsWith(base) && res.url() !== `${base}${path}` && said.push(`${res.status()} ${new URL(res.url()).pathname}`));
+  const answer = await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 45_000 });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${out}/${size}-${name}-first.png` });
+  // whatever waits until it is scrolled to is there for the whole picture
+  await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 60)); } scrollTo(0, 0); });
+  await page.waitForTimeout(300);
+  const seen = await page.evaluate(() => {
+    for (const who of document.querySelectorAll('[data-nosnippet]')) who.textContent = 'Name and address.';
+    const wide = document.documentElement.scrollWidth - innerWidth;
+    const lost = [...document.images].filter((img) => img.complete && !img.naturalWidth && img.offsetWidth).map((img) => img.getAttribute('src'));
+    return { title: document.title, high: document.documentElement.scrollHeight, wide, lost, robots: document.querySelector('meta[name="robots"]')?.content, name: /oliver|salanson/i.test(document.body.innerText) };
+  });
+  await page.screenshot({ path: `${out}/${size}-${name}-whole.png`, fullPage: true });
+  let fit = '', press = '';
+  if (!staged) {
+    const run = async (code) => { try { return await Promise.race([page.evaluate(code), new Promise((ok) => setTimeout(() => ok('took over 60 s'), 60_000))]); } catch (fault) { return `could not run: ${fault.message.slice(0, 160)}`; } };
+    fit = await run(FIT);
+    if (['/', '/how', '/plans', '/privacy', '/watch/volcano', '/bank', '/claude'].includes(path)) press = await run(PRESS);
+  }
+  const wrong = [seen.wide > 0 && `${seen.wide} px too wide`, seen.lost.length && `no picture: ${seen.lost.join(' ')}`, seen.name && 'a name in the open', ...said, fit && !/^All well/.test(fit) && `fit: ${fit}`, press && !/^All well/.test(press) && `press: ${press}`].filter(Boolean);
+  lines.push(`${size} ${name.padEnd(22)} ${answer?.status() ?? '-'} ${String(seen.high).padStart(5)} high | ${seen.robots} | ${seen.title}${wrong.length ? `\n    ${wrong.join('\n    ')}` : ' | well'}`);
+  await context.close();
+}
+
+const named = (path) => (path === '/' ? 'home' : path.slice(1).replace(/\//g, '-'));
+const jobs = Object.keys(LOOKS).flatMap((size) => [...PAGES.map((path) => [size, named(path), path]), ...STAGED.map(([name, path, inside]) => [size, name, path, inside, true])]);
+await Promise.all(Array.from({ length: 6 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await look(...job).catch((fault) => lines.push(`${job[0]} ${job[1]} COULD NOT BE LOOKED AT: ${fault.message.slice(0, 200)}`)); }));
+console.log(lines.sort().join('\n'));
+await browser.close();
