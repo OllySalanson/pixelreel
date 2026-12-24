@@ -203,9 +203,10 @@ describe('the lasting pages, served', () => {
   const { question, scenes } = lastingOf(NAME), said = scenes.map(({ say }) => say);
 
   /** The service with the popcorn kept ready, as `says` it, read by whoever is asked for; and `ask` for one of its addresses. */
-  async function serving(folder, { says = said, mended = null } = {}) {
-    const read = [];
-    const record = async (dir, log, onLine, { voice }) => {
+  async function serving(folder, { says = said, mended = null, ...more } = {}) {
+    const read = [], films = [];
+    const record = async (dir, log, onLine, { voice: given }) => {
+      const voice = given ?? { engine: 'pocket', voice: 'peter_yearsley' };
       const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8')), clips = reel.scenes.map(({ say }, i) => ({ text: say, file: `clip${i}.mp3`, seconds: 6 }));
       await mkdir(join(dir, 'audio'), { recursive: true });
       for (const { file, text } of clips) await writeFile(join(dir, 'audio', file), `${voice.voice} ${text}`);
@@ -213,7 +214,7 @@ describe('the lasting pages, served', () => {
       read.push(voice.voice);
       return {};
     };
-    const reels = new Reels({ store: new DiskStore(join(tmp, folder)), record, video: async (dir) => { await writeFile(join(dir, 'video.mp4'), 'film'); }, picture: async (raw) => Buffer.from(`card of ${raw.title}`), narrators: SPEECHIFY_NARRATORS, usual: 'imogen' });
+    const reels = new Reels({ store: new DiskStore(join(tmp, folder)), record, video: async (dir) => { films.push(dir); await writeFile(join(dir, 'video.mp4'), 'film'); }, picture: async (raw) => Buffer.from(`card of ${raw.title}`), narrators: SPEECHIFY_NARRATORS, usual: 'imogen', ...more });
     const writer = async () => ({ format: 'pixelreel/1', title: question, general: true, scenes: scenes.map(({ title, caption }, i) => ({ title, caption, say: says[i], picture: { type: 'big', text: 'POP' } })) });
     writer.made = {};
     const log = () => {}, kept = { examples: [question], every: 2, patience: 5000 };
@@ -222,7 +223,7 @@ describe('the lasting pages, served', () => {
     const server = createService({ reels, writer, log, kept, listed: true, baseUrl: BASE });
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     after(() => { server.close(); server.closeAllConnections(); });
-    return { reels, read, server, ask: (path) => fetch(`http://127.0.0.1:${server.address().port}${path}`) };
+    return { reels, read, films, server, writer, log, kept, ask: (path) => fetch(`http://127.0.0.1:${server.address().port}${path}`) };
   }
 
   it('have the voice their question is kept in, and record and hand out nothing', async () => {
@@ -245,6 +246,41 @@ describe('the lasting pages, served', () => {
     for (const path of [`/watch/${NAME}/99.png`, `/watch/${NAME}/0.png`, `/watch/${NAME}/more`, `/reels/${NAME}/audio/other.mp3`, `/reels/${NAME}/audio/..%2Freel.json`, `/reels/${NAME}`, '/watch/why-is-nothing-here']) assert.equal((await ask(path)).status, 404, path);
     assert.match(await (await ask('/sitemap.xml')).text(), /\/watch\/why-does-popcorn-pop</);
     assert.deepEqual([read.length, (await reels.store.list('saved')).length], [1, before]);
+  });
+
+  it('have a line put right read for them, by the voice that costs nothing, with nobody pressing for it: once, and in no count', async () => {
+    const says = said.with(1, 'As it was said at first, and it was wrong.'), mended = mends([{ was: says[1], say: said[1] }]);
+    const { ask, reels, read, films, server, writer, log, kept } = await serving('read-up', { says, mended, videoAfterVoice: true });
+    const clips = async (from = ask) => (await (await from(`/reels/${NAME}/audio/manifest.json`)).json()).clips, there = async () => [await reels.store.folders('reels'), await reels.store.list('daybook')];
+    const before = await there(), had = read.length, drew = films.length;
+    assert.ok(before[1].length, 'the reel it was kept from is in the day book');
+    assert.deepEqual(await clips(), [], 'never the old line under the new words');
+    await server.saved.settled();
+    await reels.idle();
+    assert.deepEqual([(await clips()).map(({ text }) => text), read.slice(had)], [said, ['peter_yearsley']]);
+    const { file } = (await clips())[1];
+    assert.equal(await (await ask(`/reels/${NAME}/audio/${file}`)).text(), `peter_yearsley ${said[1]}`);
+    assert.deepEqual(await there(), before, 'nothing is left of it but the voice: no reel of anybody\'s, and no line in the day book');
+    assert.equal(films.length, drew, 'and no film was drawn for it');
+
+    // the next copy of the service has it too, and reads nothing
+    const next = createService({ reels, writer, log, kept, listed: true, baseUrl: BASE });
+    await new Promise((ok) => next.listen(0, '127.0.0.1', ok));
+    after(() => { next.close(); next.closeAllConnections(); });
+    assert.equal((await clips((path) => fetch(`http://127.0.0.1:${next.address().port}${path}`))).length, said.length);
+    await next.saved.settled();
+    assert.equal(read.length, had + 1);
+  });
+
+  it('are given a voice a few at a time, each looked at once a start, and never beside anybody\'s reel', async () => {
+    const { server: { saved }, reels } = await serving('a-few'), done = [], pages = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((question) => ({ question, lines: [] }));
+    saved.voiceOf = async (question) => (question === 'b' ? { at: '', clips: [] } : null);
+    saved.readNew = async (question) => { done.push(question); return question === 'c' ? null : question; };   // of c there is nothing to read
+    const round = async () => { saved.readUp(pages); saved.readUp(pages); await saved.settled(); return done.splice(0).join(' '); };
+    reels.queue.push({ id: 'somebody', kind: 'voice' });
+    assert.equal(await round(), '', 'somebody is waiting for theirs');
+    reels.queue.pop();
+    assert.deepEqual([await round(), await round(), await round()], ['a c d e', 'f g', '']);
   });
 
   it('have no voice while a line put right is still to be read, and the new one as soon as somebody has had it read', async () => {

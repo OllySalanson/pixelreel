@@ -136,6 +136,8 @@ const SAVED = 'saved';
 const READ_PER_DAY = 60;
 /** How much of a day's readings may go to those who chose no voice (hand()): the rest are kept for those who did. */
 const UNASKED = 0.75;
+/** How many of the answers' pages with no whole voice are read, one after another, when somebody opens one (readUp()): about a minute each. */
+const READ_UP = 3;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
 const BETTER_PER_DAY = 10;
 /**
@@ -229,6 +231,8 @@ export class Saved {
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
     this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
     this.long = new Map();    // and how long each was then, by place: lengths()
+    this.readingUp = false;       // while the answers' pages with no whole voice are being read, one after another (readUp())
+    this.seenTo = new Set();      // and the questions of those looked at since this start: each has a voice, or could be given none
   }
 
   /**
@@ -610,8 +614,8 @@ export class Saved {
     }, 'a reading of a kept reel could not be kept');
   }
 
-  /** keepReading()'s work: reel `id` kept under `to` once it is recorded. */
-  async keepRead(entry, narrator, id, to) {
+  /** keepReading()'s work: reel `id` kept under `to` once it is recorded, and its video with it, unless it is not `filmed`. */
+  async keepRead(entry, narrator, id, to, { filmed = true } = {}) {
     const status = await this.finished(id, { filmed: false });
     if (status?.state !== 'ready') return;
     if ((status.narrator ?? 'peter') !== narrator) {   // Speechify could not read it, so Peter did
@@ -623,7 +627,7 @@ export class Saved {
     if (!of) return;
     await this.store.put(`${to}/${READING}`, JSON.stringify(of));   // last, so that only a whole reading is ever handed out
     this.log(`saved: a kept reel is kept in ${languageName(narrator)}'s voice too (${of.scenes} scenes, ${of.seconds} seconds)`);
-    await this.addVideo(id, entry, to);
+    if (filmed) await this.addVideo(id, entry, to);
   }
 
   /**
@@ -836,19 +840,58 @@ export class Saved {
 
   /**
    * Where the voice of thing to try `question` is, for its lasting page (lasting.mjs), which has the pictures and the words itself: { at, clips }, the
-   * folder in the store and its recordings, as each is in a manifest. The first of `narrators` who has read every one of `lines` just as it is now,
-   * else whoever it was kept in; null where none has, as with a line put right that nobody has asked to hear yet (hand()). It only reads: nothing is
-   * recorded, handed out or counted.
+   * folder in the store and its recordings, as each is in a manifest. The usual narrator's, where every one of `lines` has been read by them just as it is
+   * now, else whoever it was kept in, else Peter's; null where none has, as with a line put right that nobody has read yet (readUp()). It only reads: nothing
+   * is recorded, handed out or counted.
    */
-  async voiceOf(question, lines, narrators = [this.reels.usual]) {
+  async voiceOf(question, lines) {
     const entry = await this.offering(question, UK);
     if (!entry) return null;
     const copy = `${SAVED}/${entry.key}/${entry.at}`, raw = await this.json(`${copy}/reel.json`), mark = raw ? this.reels.mended.mark(raw) : '';
-    for (const at of [...new Set([...narrators.filter(Boolean), '']).values()].map((who) => (who ? `${copy}${mark}.${who}` : copy))) {
+    for (const at of [...new Set([this.reels.usual, '', 'peter'])].map((who) => (who ? `${copy}${mark}.${who}` : copy))) {
       const clips = (await this.json(`${at}/audio/manifest.json`))?.clips ?? [], mine = lines.map((line) => clips.find(({ text }) => text === line));
       if (mine.length && mine.every(Boolean)) return { at, clips: mine };
     }
     return null;
+  }
+
+  /**
+   * Gives the first few (READ_UP) lasting pages of `pages`, each { question, lines }, that have no whole voice (voiceOf()) one, with nobody pressing for it:
+   * 39 of 64 had none on the day they were made, as a line had been put right in each since its reel was kept, and Play on those could only send its visitor
+   * to the front page (answer.js). They are read by Peter, who reads here and is paid by nobody, one page at a time and as the service's own (`quiet`):
+   * behind every visitor's, with no film, in no count and no day book, and what is left once the reading is kept goes. None is begun beside anything else
+   * being read or drawn, and each is looked at once a start, so a quiet site is not kept awake by them. While one round goes, another is not begun. After
+   * returning, as keepReading() does.
+   */
+  readUp(pages) {
+    if (this.readingUp) return;
+    this.readingUp = true;
+    this.afterwards(async () => {
+      const mine = new Set();   // the readings of this round: the last may not be quite put away as the next begins
+      for (const { question, lines } of pages) {
+        if (mine.size >= READ_UP || [...this.reels.active, ...this.reels.queue].some(({ id }) => !mine.has(id))) return;
+        if (this.seenTo.has(question)) continue;
+        const read = (await this.voiceOf(question, lines)) ? null : await this.readNew(question);
+        if (read) mine.add(read);
+        this.seenTo.add(question);
+      }
+    }, "an answer's page could not be given a voice", () => { this.readingUp = false; });
+  }
+
+  /** readUp()'s work: the kept reel of `question`, its lines put right, read by Peter and kept for its page and for whoever asks to hear him. The id of the reel it was read as, which has gone, or null where there was nothing to read. */
+  async readNew(question) {
+    const entry = await this.offering(question, UK), raw = entry && (await this.sound(entry))?.reel, words = raw ? this.reels.mended.respoken(raw) : raw;
+    if (words === raw) return null;   // none kept, or no line of it is new
+    const copied = `${SAVED}/${entry.key}/${entry.at}`, under = `${copied}${this.reels.mended.mark(raw)}.peter`;
+    if (this.reading.has(under)) return null;   // somebody has asked for him, and it is kept from theirs
+    const given = await this.reels.adopt(copied, entry, { reader: 'peter', words, quiet: true });
+    if (!given) return null;
+    try {
+      await this.keepRead(entry, 'peter', given.id, under, { filmed: false });
+      return given.id;
+    } finally {
+      await this.reels.remove(given.id);
+    }
   }
 
   /**

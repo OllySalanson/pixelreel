@@ -1259,8 +1259,10 @@ const VOICE_KNOWN_MS = 10 * 60_000;
 async function lastingVoice(name, { saved, voices, log }) {
   const known = voices.get(name);
   if (known && Date.now() - known.at < VOICE_KNOWN_MS) return known.voice;
-  const { question, scenes } = lastingOf(name), voice = await saved.voiceOf(question, scenes.map(({ say }) => say)).catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
-  if (voice) voices.set(name, { at: Date.now(), voice });   // none yet: looked for again next time, as the first to press it has it read (answer.js)
+  const linesOf = (one) => { const { question, scenes } = lastingOf(one); return { question, lines: scenes.map(({ say }) => say) }; }, { question, lines } = linesOf(name);
+  const voice = await saved.voiceOf(question, lines).catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
+  if (voice) voices.set(name, { at: Date.now(), voice });   // none yet: looked for again next time
+  else saved.readUp([name, ...LASTING.filter((one) => one !== name)].map(linesOf));   // this one is read first, and then a few of the others that have none
   return voice;
 }
 

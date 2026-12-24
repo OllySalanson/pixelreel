@@ -1041,9 +1041,10 @@ export class Reels {
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    * With `words`, the copy's reel.json with lines of it put right (mends.mjs), it is that that is read, and is its own.
    * `as` is what pressed() gave for the press it is handed out for: its id, and its key, as for begin().
+   * With `quiet` it is the service's own, read with nobody waiting for it (Saved.readUp), as for begin(): it goes behind everybody's, and has no line in the day book.
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null } = {}) {
-    if (reader && !alongside) this.mayWait(reader, own?.first === true);
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null, quiet = false } = {}) {
+    if (reader && !alongside && !quiet) this.mayWait(reader, own?.first === true);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
     const status = { ...this.blank(String(of?.title ?? ''), reader ? 'queued' : 'ready', as?.id), scenes: of?.scenes ?? 0, seconds: of?.seconds ?? 0 };
@@ -1062,6 +1063,7 @@ export class Reels {
     }
     await this.#theirs(status, own);
     if (made?.phone) status.tall = true;
+    if (quiet) status.quiet = true;
     const played = await this.#playedFrom(from, raw, (name) => there.includes(name), Boolean(status.end));
     status.copy = { from, voice: !reader, ...played.copy, ...(words ? { card: false } : {}) };
     if (words) await this.put(id, 'reel.json', JSON.stringify(words));
@@ -1085,7 +1087,7 @@ export class Reels {
     Object.assign(status, helpKept(notes ? helpAsked(notes.at(-1)) : null, { ...raw, topic: status.topic }));
     await this.save(status);
     const key = owned ? await this.keyFor(id, as?.key) : null;
-    await this.book(id, noted);
+    if (!quiet) await this.book(id, noted);
     if (reader && !alongside) this.enqueue(this.voiceJob(status));
     else if (status[ownFilm(status)] === 'queued') this.enqueue({ id, kind: ownFilm(status) });
     return key ? { ...status, key } : status;
@@ -2801,7 +2803,7 @@ export class Reels {
           const reel = reelFromData(raw), clipFor = clipLookup(manifest);
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
           // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
-          const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && ['none', 'failed', undefined].includes(then?.[film]);
+          const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && !(then?.quiet && then.reread) && ['none', 'failed', undefined].includes(then?.[film]);   // none for a reading of the service's own (Saved.readUp)
           // its video is lined up before anyone can read that it is ready, so that whoever asks for it then finds it waiting
           // (requestVideo); the video's own changes to the status still come after this one, as a reel's are made in turn (update)
           const ready = this.update(id, { ...VOICE_DONE, seconds, ...(video ? { [film]: 'queued' } : {}) });
