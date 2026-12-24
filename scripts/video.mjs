@@ -133,7 +133,7 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
  * `named` false leaves off the end that says what made it (drawName); `language` is the one that
  * end is in, where the reel does not name its own. `end` is an ending of its maker's own in its place (drawEnding), its logo
  * `end.png` in the folder: one with nothing in it leaves the video to end as the reel does.
- * `still` leaves Reelie out of the end that says what made it (drawName).
+ * `still` leaves Reelie out of the end that says what made it (drawName), as it is after any reel told quietly (toldAs, src/grave.js).
  * `wound`, for a reel that may be played with (isPlayful in service/next.mjs), has its story wound back on to its reel before our name.
  * `upright` makes it for a phone held upright (upright.mjs), at 3 times the picture's size.
  * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
@@ -159,7 +159,7 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
   const line = timeline(durations, GAP_MS);
   const ends = theirs ? Boolean(theirs.name || theirs.web || theirs.logo) : named;
   // before ours, the story is wound back on to its reel, as at the end of its page (site/js/windup.js), unless it is no moment to play
-  const winds = wound && named && !theirs && !sad(reel.title) ? Math.round(WINDUP_S * 1000) : 0;
+  const winds = wound && named && !theirs && !reel.told && !sad(reel.title) ? Math.round(WINDUP_S * 1000) : 0;
   const total = line.total + winds + (ends ? NAME_MS : 0);
   const silent = clips.map((c, i) => (c ? null : i + 1)).filter(Boolean);
 
@@ -229,7 +229,7 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
       }
       if (ends && at >= line.total) {
         if (!end) {
-          if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still });
+          if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still: still || Boolean(reel.told) });
           end = frame.data();
         }
         await write(end);

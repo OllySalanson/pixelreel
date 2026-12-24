@@ -10394,6 +10394,24 @@ function mourned(raw, scene) {
   return HE_DIED.test(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
 }
 
+/** How the whole of a reel is told, for what stands round it (its wait, the end of its film): 'grave', 'calm' where nobody cheers in it, though one scene of it may be grave, or null for any other. */
+function toldAs(raw) {
+  return toldBy(moods(raw));
+}
+
+/** The same, of a reel whose moods (moods) are known. */
+function toldBy(found) {
+  return !found.length || !found.every(Boolean) ? null : found.every((mood) => mood === 'grave') ? 'grave' : 'calm';
+}
+
+/** The labels in a reel that name somebody real, for a picture of it that is drawn without its words (a reel's wait). */
+function realIn(raw) {
+  const named = namesOf(raw), labels = new Set();
+  const look = (part) => { for (const [key, value] of Object.entries(part ?? {})) { if (value && typeof value === 'object') look(value); else if (key === 'label' && typeof value === 'string' && named(value)) labels.add(value); } };
+  for (const scene of raw?.scenes ?? []) look(scene?.picture);
+  return [...labels].filter((label) => label.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
+}
+
 /** What stands in a grave scene for `thing` ({ is, label }): somebody as a grey figure, a quiet thing as it is with its colours faded, anything else as its words alone, or null. */
 function quietThing({ is, label }, drawn, people) {
   const name = typeof label === 'string' && label.trim() ? { label: label.trim() } : {};
@@ -10480,7 +10498,7 @@ function quiet(t, px, q) {
   if (q.candle) put(CANDLE, W / 2, H - 8, H - 8 - foot - (q.sub ? 36 : 6) >= 66 ? 3 : 2, 1);
 }
 
-return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, mourned, quietPicture, quiet };
+return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
 })();
 
 __m['drawn.js'] = (() => {
@@ -12988,7 +13006,7 @@ return { WORDS, APP_WORDS, LANG_CODES, languageNamed, wordsFor, filled };
 __m['reel.js'] = (() => {
 // Checks a reel (the object a reel.js file exports) and fills in its defaults.
 // Pure: no DOM, so the same checks run in the browser, in the tools and in the tests.
-const { REAL_MAX, TONES, calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, nobodyIn, quiet, quietPicture } = __m['grave.js'];
+const { REAL_MAX, TONES, calmPicture, drawsNobody, greyItem, moods, mourned, namesOf, nobodyIn, quiet, quietPicture, toldBy } = __m['grave.js'];
 const { drawPicture, pictureProblems, samePeople } = __m['pictures.js'];
 const { seenFor, withNames } = __m['said.js'];
 const { arrivals, carriedOn, drawingsProblems, openingStage, stillSo } = __m['stage.js'];
@@ -13025,7 +13043,7 @@ const oneOf = (list) => list.map((v) => `'${v}'`).join(', ');
  * "reels/my-reel/"). `you`, if whoever is watching has said how they look, draws the person a stage calls
  * You as them (samePeople, pictures.js). Throws a ReelError listing every problem found, not just the first.
  */
-function normalizeReel(raw, { base = '', you = null } = {}) {
+function normalizeReel(raw, { base = '', you = null, as = null } = {}) {
   const problems = [];
   if (!raw || typeof raw !== 'object') throw new ReelError(['the reel file must export an object (export default { ... })']);
 
@@ -13093,19 +13111,19 @@ function normalizeReel(raw, { base = '', you = null } = {}) {
 
   if (problems.length) throw new ReelError(problems);
   // what tells of people's deaths is told with quiet pictures, which come and go in a slow fade (grave.js); a scene drawn by hand is left as it is
-  const mood = moods(raw).map((is, i) => (raw.scenes[i].draw === undefined ? is : null)), grave = mood.map((is) => is === 'grave'), whole = grave.every(Boolean);
+  const all = as ?? moods(raw), mood = all.map((is, i) => (raw.scenes[i].draw === undefined ? is : null)), grave = mood.map((is) => is === 'grave'), whole = grave.every(Boolean);
   grave.forEach((is, i) => {
     if (!is) return;
     const q = quietPicture(raw.scenes[i], drawn, !drawsNobody(raw), whole ? null : mourned(raw, raw.scenes[i]));
     Object.assign(scenes[i], { draw: (t, px) => quiet(t, px, q), transition: 'fade', captions: 'plain' });
   });
-  const opening = openingOf(raw), over = opening?.type === 'title' ? opening.over : null;
+  const opening = openingOf(raw, all), over = opening?.type === 'title' ? opening.over : null, told = toldBy(all);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
   const [first, ...rest] = samePeople(picturesOf(raw, mood), raw.scenes.map((s) => s.say ?? s.caption), you, namesOf(raw));
-  const told = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
-  const ends = told.map((p, i) => seenFor(p, scenes[i].say));
+  const pictures = arrivals([first, ...stillSo([over ?? first, ...rest]).slice(1)], over ?? undefined).map((p, i) => withNames(p, scenes[i].say));
+  const ends = pictures.map((p, i) => seenFor(p, scenes[i].say));
   // and each stage told how long it is seen, which stage it follows in the same place, and whether it is cut to from there, so how close that was is seen to become how close this is (stage.js)
-  for (const [i, p] of carriedOn(told, ends, drawn).entries()) {
+  for (const [i, p] of carriedOn(pictures, ends, drawn).entries()) {
     const after = p?.type === 'stage' && !p.arrives ? shown[i - 1]?.type === 'stage' ? shown[i - 1] : over : null;
     shown.push(p?.type === 'stage' ? { ...p, lasts: ends[i], ...(after ? { after, glides: scenes[i].transition === 'cut' } : {}) } : p);
   }
@@ -13119,6 +13137,7 @@ function normalizeReel(raw, { base = '', you = null } = {}) {
     images,
     scenes,
     ...(language ? { language } : {}),   // only a reel that says: the player then speaks it too
+    ...(told ? { told } : {}),   // told quietly, for what comes after it (the end of its film)
     // the kind of picture it opens on, so the big Play button can keep off a title's words
     opens: opening || grave[0] ? 'title' : raw.scenes[0].picture?.type ?? (typeof raw.scenes[0].draw === 'function' ? 'drawing' : 'card')
   };
@@ -13140,8 +13159,7 @@ function picturesOf(raw, mood) {
  * The title a reel (one with nothing wrong with it) opens on, with the place it is drawn over if it has one (openingStage, stage.js),
  * or null if it opens on something else. A drawn answer with a title on it (drawn.js) is `over` its own picture.
  */
-function openingOf(raw) {
-  const mood = moods(raw);
+function openingOf(raw, mood = moods(raw)) {
   if (mood[0] === 'grave') return null;   // it opens on a quiet picture (grave.js)
   const picture = raw.scenes[0]?.picture;
   if (picture?.type === 'drawn' && picture.title) return { ...picture, text: picture.title, over: true };
@@ -13277,9 +13295,9 @@ function sameTwice(raw) {
 
 /**
  * Checks a reel.json (already parsed) and returns it ready to play, exactly as normalizeReel
- * does for a reel.js, with whoever is watching drawn as `you` has them. Throws a ReelError listing every problem found, not just the first.
+ * does for a reel.js, with whoever is watching drawn as `you` has them, and each scene told as `as` says (moods in grave.js), where that is known. Throws a ReelError listing every problem found, not just the first.
  */
-function reelFromData(raw, { base = '', you = null } = {}) {
+function reelFromData(raw, { base = '', you = null, as = null } = {}) {
   if (!isPlainObject(raw)) {
     throw new ReelError([`a reel.json must be one object, such as { "format": "${REEL_FORMAT}", "title": "Tea", "scenes": [ ... ] }`]);
   }
@@ -13289,7 +13307,7 @@ function reelFromData(raw, { base = '', you = null } = {}) {
     ? raw.scenes.map((s) => (isPlainObject(s) ? Object.fromEntries(SCENE_KEYS.filter((k) => k in s).map((k) => [k, s[k]])) : s))
     : raw.scenes;
   try {
-    const reel = normalizeReel({ ...raw, scenes }, { base, you });
+    const reel = normalizeReel({ ...raw, scenes }, { base, you, as });
     if (!problems.length) return reel;
   } catch (err) {
     if (!(err instanceof ReelError)) throw err;
