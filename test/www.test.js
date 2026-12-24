@@ -42,7 +42,7 @@ describe('the site asked for under another name', () => {
 
   it('goes for good to the same page at its own, with all that came after it', async () => {
     const id = 'a'.repeat(22);
-    for (const path of ['/', '/plans?from=paper&for=a%20friend', `/r/${id}?s=2`, '/account/google?back=%2F%23make', '/account/google/back?code=x&state=y', '/make?q=why+is+the+sky+blue', '/nowhere', '//elsewhere.example/a']) {
+    for (const path of ['/', '/plans?from=paper&for=a%20friend', `/r/${id}?s=2`, '/account/google?back=%2F%23make', '/account/google/back?code=x&state=y', '/make?q=why+is+the+sky+blue', '/nowhere', '//elsewhere.example/a', '//']) {
       const { status, headers, body } = await ask('www.reels.example', path);
       assert.deepEqual([status, headers.location, body], [301, `${BASE}${path}`, ''], path);
       assert.match(headers['strict-transport-security'], /max-age/);

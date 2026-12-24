@@ -70,7 +70,7 @@ export function properHome(req, baseUrl) {
   if (!['GET', 'HEAD'].includes(req.method) || (mode && mode !== 'navigate')) return null;
   const home = new URL(baseUrl), asked = String(req.headers.host ?? '').toLowerCase().replace(/:\d+$/, ''), name = asked.replace(/\.$/, '');
   if (asked === home.hostname || ![home.hostname, `www.${home.hostname}`].includes(name)) return null;
-  if (NOT_A_PAGE.test(new URL(req.url, 'http://localhost').pathname)) return null;
+  if (NOT_A_PAGE.test(new URL(req.url.replace(/^[/\\]+/, '/'), 'http://localhost').pathname)) return null;
   return `${home.origin}${req.url.startsWith('/') ? req.url : '/'}`;
 }
 
@@ -1288,10 +1288,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   const answer = async (req, res) => {
     try {
       if (secure) res.setHeader('strict-transport-security', HSTS);
-      // a link joined up with one slash too many ("pixelreel.pro//how") was read as another site's address: "//" was an error, and a reel sent that way was not there (24 Dec 2026)
-      if (/^[/\\]{2}/.test(req.url)) { res.writeHead(302, { ...SAFE, ...UNLISTED, location: req.url.replace(/^[/\\]+/, '/'), 'cache-control': 'no-store' }).end(); return; }
       const home = properHome(req, context.baseUrl);
       if (home) { res.writeHead(301, { ...SAFE, location: home, vary: 'sec-fetch-mode', 'cache-control': 'public, max-age=86400' }).end(); return; }
+      // a link joined up with one slash too many ("pixelreel.pro//how") was read as another site's address: "//" was an error, and a reel sent that way was not there (24 Dec 2026)
+      if (/^[/\\]{2}/.test(req.url)) { res.writeHead(302, { ...SAFE, ...UNLISTED, location: req.url.replace(/^[/\\]+/, '/'), 'cache-control': 'no-store' }).end(); return; }
       const path = new URL(req.url, 'http://localhost').pathname;
       if (!context.stopping) during('what Claude is told being read again', refresh?.look());
       if (!context.stopping) context.owner?.look();
