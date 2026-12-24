@@ -451,12 +451,21 @@ describe('the things to try, kept ready', () => {
       const tapped = await res.json();
       assert.equal((await reels.status(tapped.id)).state, 'ready');
       for (const { questions } of await next(tapped.id)) assert.ok(!questions.includes(question), 'and its own end does not offer it again');
+      // nor does anybody in it, who each have something to say (backchat.mjs)
+      const { says } = await (await fetch(`${local}/r/${tapped.id}/cast.json`, { headers: { 'x-reel-place': 'GB' } })).json();
+      assert.ok(Object.values(says).every(({ says: line, asks }) => line && asks !== question && (asks === undefined || offered.has(asks))), JSON.stringify(says));
     }
     assert.equal(asked.length, before, 'nothing written');
     // none in a language they are not in; and nothing for a reel that is not there
     const spoken = reels.status;
+    // everybody in it has the same to say while its last lines are being recorded, as they mostly are when whoever made it watches first (they had nothing then: 24 Dec 2026)
+    const cast = async () => (await (await fetch(`${local}/r/${sent.id}/cast.json`)).json()).says, ready = await cast();
+    assert.ok(ready.reelie?.asks, JSON.stringify(ready));
+    reels.status = async (id) => ({ ...await spoken.call(reels, id), state: 'recording' });
+    assert.deepEqual(await cast(), ready);
     reels.status = async (id) => ({ ...await spoken.call(reels, id), language: 'french' });
     assert.deepEqual(await next(sent.id), []);
+    assert.deepEqual(await (await fetch(`${local}/r/${sent.id}/cast.json`)).json(), { says: {} });
     reels.status = spoken;
     assert.equal((await fetch(`${local}/r/AAAAAAAAAAAAAAAAAAAAAA/next.json`)).status, 404);
   });

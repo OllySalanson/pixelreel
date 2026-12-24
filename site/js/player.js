@@ -1125,6 +1125,7 @@ export class ReelPlayer {
       return over ? end.getBoundingClientRect().bottom : -Infinity;
     };
     for (const mark of ['keys-under', 'end-over', 'end-plain']) this.root.classList.toggle(mark, false);
+    end.style.minHeight = '';   // as tall as it was made for more keys, its row would be measured lower than it is
     // buttons too tall for the room its picture has for them (show.after.room), as with the biggest letters on a phone, or
     // reaching the full screen key: a plain card, as with no picture of its own
     if (this.show?.after) {
