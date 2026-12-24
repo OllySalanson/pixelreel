@@ -709,11 +709,12 @@ describe('the page of plans', () => {
     });
   });
 
-  it('does not ask whether somebody signed out wants more where nothing is sold', async () => {
-    for (const [now, there] of [[{ signedIn: false, plans: [small, big] }, true], [{ signedIn: false, plans: [], sold: ['United Kingdom'] }, false]]) await open(now, async ({ $ }) => {
+  it('has what is free there for somebody signed out, where nothing is sold too', async () => {
+    // with the paid ones gone the whole list went, and France had a wall of films and nothing to press (24 Dec 2026)
+    for (const [now, cards] of [[{ signedIn: false, plans: [small, big] }, 2], [{ signedIn: false, plans: [], sold: ['United Kingdom'] }, 0]]) await open(now, async ({ $, document }) => {
       startPlans(doorWith(null));
       await settle();
-      assert.deepEqual([$('plans-more').hidden, $('plans-list').hidden], [!there, !there]);
+      assert.deepEqual([$('plans-list').hidden, offered(document).length], [false, cards]);
     });
   });
 

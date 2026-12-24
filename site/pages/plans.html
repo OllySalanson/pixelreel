@@ -7,6 +7,7 @@ module: /site/js/till.js
 <!-- The prices (plansHtml in service/member.mjs, startPlans in site/js/till.js), only where there is a till. The page is a wall of
      real reels, as many as each price gives (site/js/wall.js). Paying is on Stripe's own page, which leads back to the account's. -->
 <link rel="stylesheet" href="/site/css/plans.css">
+<link rel="modulepreload" href="/site/js/wall.js">
 <section class="plans-page" id="plans" aria-labelledby="plans-title">
   <div class="plans-head"><h1 id="plans-title">How much do you want to know?</h1></div>
   {{plans}}

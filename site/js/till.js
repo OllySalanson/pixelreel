@@ -11,7 +11,6 @@ import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
 import { hears, restsOn } from './onepress.js';
 import { saidIn, sayIn } from './says.js';
-import { startWall } from './wall.js';
 
 /** What the page says when a press of the till's was not done. None says nothing was taken where that is not known: pressing again never pays twice. */
 export const TILL_SAYS = {
@@ -340,7 +339,8 @@ export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), bank = $('till-bank'), account = $('plans-you'), card = $('plans-card');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
   const title = $('plans-title'), asks = [...title.childNodes];
-  const wall = startWall($('wall'), $('plans-list'));
+  // the films are fetched on their own, and the prices and paying never wait for them, nor go wrong with them
+  const wall = import('./wall.js').then(({ startWall }) => startWall($('wall'), $('plans-list'))).catch(() => () => {});
   let shown = null, chosen = null, from = null, sum = {}, asked = 0;   // `asked` is how often the plans have been asked for
 
   const paint = (now) => {
@@ -365,7 +365,7 @@ export function startPlans(door) {
       : pay && !now.plans.length ? `That is the biggest plan there is.${pay.left ? '' : ` More come on ${daySays(pay.until, pay.zone)}.`}` : '';
     if (line) sayIn(says, line);
     else if (saidIn(says)) says.textContent = '';
-    wall();
+    wall.then((again) => again());
   };
 
   const keep = (plan) => { try { if (plan) sessionStorage.setItem(CHOSEN, JSON.stringify({ plan: plan.id, at: Date.now() })); else sessionStorage.removeItem(CHOSEN); } catch { /* chosen again once they are signed in */ } };
