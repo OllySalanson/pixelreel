@@ -55,7 +55,7 @@ export function heap(n, wide, { eyes = 18, clear = 15, room = 40 } = {}) {
         out.push([x, y + (seeded(row * 17 + k * 3) > 0.6 ? 1 : 0)]);
       }
     }
-    if (Math.max(...out.map(([, y]) => y)) + 7 <= room) return out;
+    if (Math.max(...out.map(([, y]) => y)) + 7 <= (brim === 1 ? room : Math.min(room, 40))) return out;   // a heap, and never two towers
     if (apart === 4) return out.filter(([, y]) => y + 7 <= room);   // on the narrowest screens the window is full before they are all in
   }
   return [];
