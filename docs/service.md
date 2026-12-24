@@ -3974,11 +3974,9 @@ the last picture, the first number again with a kind word, and Play again (`quie
 tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
 `site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
 ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
-But the gentlest line (`talk`), which anybody telling and not asking has, whatever they tell ("the teacher told me my son is behind in maths"), goes under the reel, one press away, once
-Claude has read a typed line and says it is an ordinary one (`eased` in `site/js/quiet.js`; 24 Dec 2026). Of such a line it is asked one thing more, in the same question: whether somebody afraid could have typed
-just these words and left out why (`ASK_TOLD` in `service/moment.mjs`). Asked only for its kind, it called "i told the doctor im fine because he was sat next to me" everyday; so nothing but an ordinary line and a clear no takes the numbers from over the reel. Where Claude is unsure, slow or not to be reached it is over it.
-The page waits for Claude's word up to 1.2 seconds (`HOLD_MS`) before it draws that line, and once drawn it stays for as long as the page is open, whatever is said later: numbers never go from under a thumb. The rules are the floor: what any other rule
-heard is never taken back.
+So does the gentlest line (`talk`), which anybody telling and not asking has, whatever they tell ("the teacher told me my son is behind in maths"): where the rules or Claude hears something, who to ring is there. Never
+let Claude's reading take it away: of 28 quiet cries he had not met, asked one at a time, he called four ordinary, and, asked more carefully, one more: "mum said we are having a no eating week" (24 Dec 2026).
+A calm line shown once too often costs little.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
 made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ASK_FILM, ASK_MOMENT, ASK_TOLD, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
+import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
 import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -49,21 +49,6 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.deepEqual([isFine(DANGER), makersMoment({ asked: DANGER }), putsAway([typed], { asked: DANGER }, null), tellsOfThem(DANGER), tellsOfThem('worry')], [false, DANGER, true, true, false]);
   });
 
-
-  it('takes who to ring from over a line that tells only where nobody afraid could have typed it', async () => {
-    // asked only for its kind, it called both of these everyday (24 Dec 2026)
-    for (const typed of ['i told the doctor im fine because he was sat next to me', 'my unkle sed its a gaym']) {
-      const asked = [], says = (answer) => createMoment({ client: claude(answer, asked) })(typed);
-      assert.equal(await says({ moment: EVERYDAY, afraid: true }), 'unsure', typed);
-      assert.equal(await says({ moment: ORDINARY }), 'unsure', 'nor where it did not say');
-      assert.equal(await says({ moment: EVERYDAY, afraid: false }), EVERYDAY);
-      assert.equal(await says({ moment: 'child', afraid: false }), 'child', 'and who it is for comes first');
-      assert.ok(asked.every(({ system, output_config: { format } }) => system === ASK_TOLD && format.schema.required.includes('afraid')));
-    }
-    const asked = [], momentOf = createMoment({ client: claude({ moment: ORDINARY }, asked) });
-    assert.deepEqual([await momentOf('how do volcanoes work'), await momentOf('i told the doctor im fine', { made: true })], [ORDINARY, ORDINARY]);
-    assert.ok(asked.every(({ output_config: { format } }) => !format.schema.required.includes('afraid')), 'asked of nothing else');
-  });
 
   it('is nothing at all where there is no clear answer, and never throws', async () => {
     for (const said of ['no idea', { moment: 'fun' }, {}, new Error('away')]) assert.equal(await createMoment({ client: claude(said) })('hello'), null);

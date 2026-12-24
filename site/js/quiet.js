@@ -19,13 +19,6 @@ const MAY_BE_GRAVE = /\b(?:was|were|did|had|happened)\b/i, NAMES = /\S\s+(?!I\b)
 
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
-/**
- * How long the page waits for Claude's word before it draws the gentlest line over a reel, and that line alone: nearly always it has come by then, and the box showed the same numbers a moment before. Once drawn they
- * stay for as long as the page is open. A word that came at 6 seconds had taken them from under a thumb, moved the page 455 pixels up a phone, and left somebody back from their call with no number (24 Dec 2026).
- */
-export const HOLD_MS = 1200;
-/** And how soon the service is asked again meanwhile. */
-export const SOON_MS = 350;
 
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
@@ -34,7 +27,7 @@ export const SOON_MS = 350;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, eased: false, shown: false });
+    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false });
     // how the reel is told, 'grave', 'calm' or 'plain' (toldAs, src/grave.js): by what was asked, then by its scenes as they come, then by all of it
     this.told = said && said.length <= QUESTION_MOST ? toldAs({ title: said, scenes: [{}] }) : null;
   }
@@ -60,18 +53,12 @@ export class Moment {
       const [first, then] = ours ? [this.rule, play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
-    // "the teacher told me my son is behind in maths": the gentlest line is for anybody telling and not asking, and no rule heard a sign of anything. Once Claude has read a typed
-    // line and says it is an ordinary one, who to ring goes under the reel, one press away, as under any other question that may mean whoever asked: but never once it is `shown` there (24 Dec 2026)
-    else if (this.rule === 'talk' && this.trouble === 'talk' && !this.shown && FINE.includes(this.heard) && this.given === '') Object.assign(this, { trouble: null, eased: true });
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
     else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
     return this.mark() !== was;
   }
 
   late() { this.waited = true; }
-
-  /** Whether who to ring is not drawn over the reel yet, as Claude may be about to say that the line is an ordinary one (HOLD_MS). */
-  get holds() { return this.rule === 'talk' && this.trouble === 'talk' && !this.shown && !this.heard; }
 
   /** Whether anything is known yet. */
   get known() { return Boolean(this.trouble || this.playful || this.heard); }
@@ -102,7 +89,7 @@ export class Moment {
    * Whether its reel goes on no list (goesAway): the rules, or Claude, have said that it is somebody's own trouble, or may be. Not while nobody has said
    * yet, though the calm line stands over it by then (unsure); nor, till the service has said what it was made from, for what a letter may be about.
    */
-  get away() { return this.urgent || this.eased || [this.promised ? null : this.trouble, this.heard].some((kind) => goesAway(kind, this.given !== '')); }
+  get away() { return this.urgent || [this.promised ? null : this.trouble, this.heard].some((kind) => goesAway(kind, this.given !== '')); }
   /**
    * Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the
    * words are; and where it has not answered, by the words: not "can you read this for me", typed beside a photo, nor what a letter pasted in says of `you`.
@@ -115,7 +102,7 @@ export class Moment {
    * Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home.
    * And under any made from a photo or a paper, with nothing typed beside it, whatever Claude says of its film: a parent's letter from an eating disorder clinic was only a worry to it.
    */
-  get lined() { return !this.urgent && (this.eased || personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
+  get lined() { return !this.urgent && (personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
 
   /** Whether that line goes before Send it where Send it is not there yet: for all but a typed question about nobody, that Claude has said is an ordinary one. */
   get ringsFirst() { return Boolean(this.trouble) || this.given !== '' || !FINE.includes(this.heard) || personal(this.said); }
