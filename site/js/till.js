@@ -392,7 +392,7 @@ export function startPlans(door) {
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
-    else door.signUp('', { from, said: `Sign in first. Then you can get ${reelsSay(plan.reels)} a month.` });
+    else door.signUp('', { from, said: `Sign in first. Then you can get ${plan.reels} new films a month. We call them reels.` });
   });
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
 

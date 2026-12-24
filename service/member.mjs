@@ -98,6 +98,12 @@ function heapSvg(reelie, { from = 0, to = 240 } = {}) {
 }
 
 /**
+ * What a reel is called on the plans page: a film to somebody signed out, who has not met a reel and took it for Instagram's or a
+ * fishing rod's (24 Dec 2026), told of the name as they sign in (startPlans, site/js/till.js), and a reel to whoever has an account.
+ */
+const CALLED = '<span class="for-out">films</span><span class="for-in">reels</span>';
+
+/**
  * The wall on the plans page: `there` small pictures from the picture bank, `across` in a row, each in a place `wide` by `high` with
  * a `gap` between, all in one picture, site/art/plan-wall.png (scripts/plan-wall.mjs draws it).
  */
@@ -120,7 +126,7 @@ function wallHtml(plans) {
   if (sizes.at(-1) > PLAN_WALL.there) return '';
   const upTo = (reels, i) => {
     const before = sizes[i - 1] ?? 0, from = Math.ceil(before / PLAN_WALL.across) * PLAN_WALL.across;   // each begins a row of its own
-    return `${[PLAN_WALL.across, PLAN_WALL.across / 2].map((across) => wallSvg(from, reels - before, across)).join('')}<p>${reels} reels</p>`;
+    return `${[PLAN_WALL.across, PLAN_WALL.across / 2].map((across) => wallSvg(from, reels - before, across)).join('')}<p>${reels} ${CALLED}</p>`;
   };
   return `
       <div class="plans-wall" id="plans-wall" aria-hidden="true">${sizes.map(upTo).join('')}</div>`;
@@ -132,16 +138,16 @@ function wallHtml(plans) {
  * pays another, or may not buy it.
  */
 export function plansHtml({ free, till }, { escape }) {
-  const line = ({ reels, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new reels a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
+  const line = ({ reels, called = CALLED, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new ${called} a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
   const offer = ({ id, reels, price, own }) => `
         <li class="plan" data-plan="${escape(id)}">${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
-      <p class="plans-what for-out">A reel is a short film that answers your question.</p>
+      <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
       <div>
       <ul class="plans" id="plans-list" role="list">
-        <li class="plan for-out">${line({ reels: free.most, period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
-        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
+        <li class="plan for-out">${line({ reels: free.most, called: 'films', period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
+        <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>
       <div class="account-buttons">
         <button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button>
