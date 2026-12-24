@@ -386,6 +386,17 @@ const TOPIC_INPUT = {
   description: 'What the reel is about, broadly: the one of these that fits best, or "other".'
 };
 
+/** How to tell of what people argue over, fairly: from what readers on each side, a complaints editor and a teacher marked down (24 Dec 2026). */
+const ARGUED_ADVICE = [
+  'What people argue over (two peoples, a war, faith, politics, what is right):',
+  '- Say what is settled plainly, with no other side to it (the Holocaust, a warming climate, an election that was counted). Then say what the argument turns on, and leave the verdict on right and wrong to whoever watches.',
+  '- Whoever refused, objected or voted against something had a reason: say who they are and what it was, in words their own people would nod at. Each side gets as much room as the other.',
+  '- Count alike. If the dead or the homeless of one side have a number, so have the other\'s, each with who counted it; if one side\'s are said to be civilians or children, so are the other\'s where it is so.',
+  '- Name who did a thing: a government, an army, an armed group, never a whole people or faith, nor an armed group as if it spoke for its people.',
+  '- Say how it stands now, not only how it began: who holds the land, who governs, what still goes on.',
+  '- Show them alike too: people for both, never people for one and a sign or a building for the other. Nobody begs, sulks or is proved wrong in a bubble, and nobody has a tick or a cross.'
+];
+
 /** What Claude is told about the stage: the one question, the rules, and the library. Built from the library itself, so it never drifts. */
 function STAGE_GUIDE(draws) {
   return [
@@ -402,6 +413,7 @@ function STAGE_GUIDE(draws) {
     '- One thing does something to another: two sides fight, someone or something eats, water or tea is poured or runs from a tap (pour), a moon or a planet goes round (orbit), or one thing turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so). Where the question is about a thing that changes, show it change, in the scene that says why: "finger" into "wrinkly fingers", or, where only its colour changes, the same thing by each colour, "green banana" into "brown banana", never into itself.',
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
+    ...ARGUED_ADVICE,
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
     'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and ' + (draws ? 'draws any it lacks' : 'what it lacks is a plain card with its name') + '. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). A label cannot show how a thing is: under a plain grey rock, "Wet stone" reads as a whetstone, and a clean rug labelled "Wine stain" has no wine on it: give the thing its "stain". Where it matters that a thing is wet, hot, broken, burning or lit, show that with a move too: rain falling from it (fall, what rain, on it), steam rising from it, or it breaks, burns or glows. Never a brand or a character, and never a person that way: people are below.',
     'Give every move a "cue": the words Peter says as it happens, copied from "say". The service times the move to them, so the letter flies as Peter says "sends a letter".',

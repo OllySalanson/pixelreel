@@ -705,7 +705,7 @@ const reelWords = (raw, options) => wordsIn(reelTexts(raw, options).join(' '));
 const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
 
 /** The maps that are the same shape in any year, and a year before today's borders of so many countries were drawn. */
-const SAME_THEN = /^map-of-(?:africa|asia|australia|britain|england|europe|greenland|iceland|japan|new-zealand|north-america|scotland|south-america|wales)$/, BEFORE_1949 = /\b1(?:[0-8]\d\d|9[0-3]\d|94[0-8])s?\b/;
+const SAME_THEN = /^map-of-(?:africa|asia|australia|britain|england|europe|greenland|iceland|japan|new-zealand|north-america|scotland|south-america|wales)$/, BEFORE_1949 = /\b1(?:[0-8]\d\d|9[0-3]\d|94[0-8])s?\b/, BEFORE_1990 = /\b1(?:[0-8]\d\d|9[0-8]\d)s?\b/;
 
 /**
  * Finds, for a thing a reel names by a general picture, the more exact one it means (18 Dec
@@ -716,7 +716,8 @@ const SAME_THEN = /^map-of-(?:africa|asia|australia|britain|england|europe|green
  *   by the thing's label, when that is a picture whose name or words hold the general one
  *     ("Earth" is the bank's earth, found by "planet earth"), or, for a map, when the bank has a map of what the label
  *     says: one pretend map with a pin stood for Gaza, the West Bank and Europe alike (24 Dec 2026). Borders move, so a label
- *     with more in it ("Germany, 1933"), or a country in a scene that tells of a year before 1949 (`said`), is left as it is, or
+ *     with more in it ("Germany, 1933"), or a country in a scene that tells of a year before 1949 (`said`), is left as it is; and a plain
+ *     flag labelled with a country is that country's, unless the scene tells of a year before 1990: Palestine's was plain red, or
  *   by what the reel is about, when the thing's label names no other picture, its title or
  *     first scene names the rest of one kind's name ("cricket", with ball, is cricket-ball),
  *     that word is a thing of its own (so "hot" never makes a dog a hot dog), the reel says the
@@ -760,6 +761,9 @@ function kinds(raw, bank, own) {
     const general = pictureOf(value);
     if (!general || somebody(general)) return null;
     const place = general === 'map' && typeof label === 'string' ? bank.find(`map of ${label}`)?.name : null;
+    // a flag only by a country's whole name, and never in a scene that tells of a year long ago: flags change more than borders do
+    const flag = general === 'flag' && typeof label === 'string' && !BEFORE_1990.test(said) ? bank.find(`${label} flag`)?.name : null;
+    if (flag?.startsWith('flag-')) return flag;
     const labelled = place && (SAME_THEN.test(place) || !BEFORE_1949.test(said)) ? place : pictureOf(label);
     if (labelled && labelled !== general && !somebody(labelled) && kindIs(labelled, general)) return Object.hasOwn(STUCK, labelled) ? null : labelled;
     return labelled && labelled !== general ? null : topicKind(general);
