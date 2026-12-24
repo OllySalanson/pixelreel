@@ -5,13 +5,14 @@
 // sign in with, or a link sent by email with a number to type. Signed in, what is theirs is on a page of its own (/you, you.js).
 // The words here are the service's too.
 
+import { deviceName } from './app.js';
 import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
-import { forgetReel } from './kept.js';
+import { keptReels, letGoOf } from './kept.js';
 import { startPerson } from './menu.js';
 import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
-import { deviceStorage, tabStorage } from './stored.js';
+import { deviceStorage, OUT_ELSEWHERE, tabStorage } from './stored.js';
 import { forgetWords } from './unsent.js';
 
 /**
@@ -155,7 +156,10 @@ export const ACCOUNT_SEEN = 'pixelreel-account';
  * What the account page says once signing out, or closing the account, is done. It stays to say it, with the way to sign
  * in under it: the panel these were in closed without a word, and nobody could tell whether their address had gone (access hunt F4, 18 Dec 2026).
  */
-export const OUT_SAYS = { out: 'Signed out.', reels: 'Signed out. Your reels are with your account.', close: 'Account closed. Your email address is deleted.' };
+export const OUT_SAYS = { out: 'Signed out, here and on your other devices.', reels: 'Signed out, here and on your other devices. Your reels are with your account.', close: 'Account closed. Your email address is deleted.' };
+
+/** What a device says that was signed out as its owner signed out on another: `box`, once, where what they had typed was, and `out` where they come to look for their reels. */
+export const ELSEWHERE_SAYS = { box: 'You signed out on another device. Sign in to see your reels.', out: 'You signed out on another device.' };
 
 /**
  * Where this tab keeps a sign-in under way (sessionStorage): { to, code, at, open }, the address an email went to, the
@@ -558,7 +562,13 @@ export function startDoor() {
     root.dataset.account = signedIn ? 'in' : 'out';
     name();
     if (!signedIn) showLeft({ signedIn });
-    try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); } catch { /* shown on this page all the same */ }
+    try { localStorage.setItem(ACCOUNT_SEEN, signedIn ? 'in' : 'out'); if (signedIn) localStorage.removeItem(OUT_ELSEWHERE); } catch { /* shown on this page all the same */ }
+  };
+  // why this device is signed out, where somebody comes to look for their reels: a phone let go of all of them as its owner signed out of a
+  // library's computer, and nothing said why (24 Dec 2026)
+  const sayElsewhere = (elsewhere) => {
+    for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays;
+    for (const el of document.querySelectorAll('[data-out-why]')) el.hidden = !elsewhere;
   };
   // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so. The
   // bar's opens the menu under it then (startPerson, menu.js)
@@ -567,6 +577,7 @@ export function startDoor() {
     for (const key of openers.filter((one) => one.href && one !== person?.key)) for (const [what, how] of [['role', 'button'], ['aria-haspopup', 'dialog']]) if (root.dataset.account === 'in') key.removeAttribute(what); else key.setAttribute(what, how);
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
+  try { sayElsewhere(seen() === 'out' && localStorage.getItem(OUT_ELSEWHERE) !== null); } catch { /* not said */ }
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
     const last = seen();
@@ -583,7 +594,7 @@ export function startDoor() {
       mark(now.signedIn);
       showLeft(now);
       if (now.signedIn) together(now.of);
-      else if (had && now.signedIn === false) await theyLeft();
+      else if (had && now.signedIn === false) await theyLeft(now);
       return now;
     });
   };
@@ -591,21 +602,33 @@ export function startDoor() {
   // computer they had left signed in, and it still listed all their reels, to play and to delete (24 Dec 2026): it lets go of them as it finds out
   const hasTheirs = () => Boolean(readWith(mineStorage()).of);
   // but not under somebody part way through signing in by email, who may be the very one: what they asked for is made once they are in
-  const theyLeft = () => (hash.has('signin') || waiting() ? Promise.resolve() : import('./together.js').then((reels) => { letGo(reels, { here: false }); }, () => { /* the next page lets go of them */ }));
+  const theyLeft = async ({ elsewhere = false } = {}) => {
+    if (hash.has('signin') || waiting()) return;
+    const reels = await import('./together.js').catch(() => null);
+    if (!reels) return;   // the next page lets go of them
+    // what they saved to play with no internet stays on a phone or a tablet, or where Pixel Reel is an app, as each is somebody's own; not on a
+    // computer, which may be the very one they are signing out from afar
+    const own = deviceName(navigator) !== 'computer' || root.dataset.app === 'on';
+    letGo(reels, { here: false, elsewhere, stay: own ? await keptReels().then((all) => all.map(({ id }) => id), () => []) : [] });
+  };
   /**
    * Nobody is signed in here any more: lets go of what this device has of whoever was. What they typed and did not send goes, and the
    * reels their account has, with any copy of one kept here to play with no internet, and what became of a press of theirs, which is on
    * their account's list and not for whoever is next here. With `closing`, as they close the account here, the reels stay: they are
-   * nowhere else. `reels` is together.js, and the page is told whether it was done `here`. Gives back the ids of the reels that went.
+   * nowhere else. `reels` is together.js, and the page is told whether it was done `here`, or is known to have been done on another
+   * device (`elsewhere`); the reels `stay` are left on it. Gives back the ids of the reels that went.
    */
-  const letGo = (reels, { closing = false, here = true } = {}) => {
+  const letGo = (reels, { closing = false, here = true, elsewhere = false, stay = [] } = {}) => {
     if (step === 'in') step = null;
-    const left = reels?.endTogether({ closed: closing }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
+    const { of } = readWith(mineStorage());
+    const left = reels?.endTogether({ closed: closing, stay }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
     mark(false);
     forgetWords();
     if (!closing) writePresses([]);
-    for (const id of left) forgetReel(id).catch(() => {});
-    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false, here } }));
+    letGoOf(left, of, { storage: mineStorage() }).catch(() => {});
+    if (elsewhere) { try { localStorage.setItem(OUT_ELSEWHERE, 'yes'); } catch { /* said on this page all the same */ } }
+    sayElsewhere(elsewhere);
+    dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false, here, ...(elsewhere ? { elsewhere } : {}) } }));
     return left;
   };
   // their reels are kept with their account too, on every device: brought in only for somebody signed in (together.js)
@@ -830,7 +853,8 @@ export function startDoor() {
     const gone = done?.status === 401 && done.answer.signedIn === false;
     if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     const left = letGo(reels, { closing: closing && !gone });
-    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
+    const ended = closing && !gone && done.answer.ended, closed = ended && await import('./till.js').then(({ closedSays }) => closedSays(ended), () => null);
+    return { out: true, said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };
   };
   dialog.addEventListener('close', () => {
     if (waiting()) keep({ open: false });   // closed: a reload leaves it closed, and opening it again comes back to the step

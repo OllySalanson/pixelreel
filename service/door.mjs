@@ -27,6 +27,7 @@ import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { COMPANIES, createFacebook, createMicrosoft, createPending, WayError } from './ways.mjs';
 import { ENDING_SAYS, EndingError } from '../site/js/ending.js';
+import { TILL_SAYS } from '../site/js/till.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -164,6 +165,7 @@ export class Door {
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
     this.making = new Map();   // the reels of each account still being made here, and the email that waits for the last of them (under, over)
     this.post = post;
+    this.paused = () => false;   // whether no reel can be written just now, which the service knows (createService)
     if (owner) owner.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
@@ -207,6 +209,12 @@ export class Door {
     const account = session ? await this.accounts.find(session.id) : null;
     if (!account || (account.outs ?? 0) !== session.outs) return null;
     return this.till ? this.till.fresh(account, { buying }) : account;
+  }
+
+  /** Whether a request comes from a device that was signed in until its account signed out on another: its cookie is good, and from before that. */
+  async #outElsewhere(req) {
+    const session = this.sessions.of(req), account = session ? await this.accounts.find(session.id) : null;
+    return Boolean(account) && (account.outs ?? 0) > session.outs;
   }
 
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
@@ -287,6 +295,12 @@ export class Door {
       this.release(admitted);
       return refuse(503, { error: DOOR_LOST_SAYS, full: true, paused: true });
     }
+  }
+
+  /** Why nobody can have a new reel made just now, whatever they pay: 'stop' with the day's money spent, 'paused' while none can be written, or null. The step before Pay says it. */
+  async noneNow() {
+    if (this.paused()) return 'paused';
+    return (await this.money?.full(HOLD.question).catch(() => false)) ? 'stop' : null;
   }
 
   /** The reel `admitted` was let in for is begun, as `id`: the headers to answer with (the device's cookie, with it listed). */
@@ -444,16 +458,26 @@ export class Door {
 
   /**
    * GET and POST /account/end: what a member has at the end of their reels, to see and to change ({ name, web, logo }, as
-   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be.
+   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be. Whoever's plan
+   * for it has ended (`over`) sees what is kept of theirs, and takes it off, all at once: a business's name was kept with nowhere left to
+   * take it off, though the privacy page said until they did (24 Dec 2026).
    */
   async #ending(req, res) {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
-    if (!account || !this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
-    const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
+    // signed out on another device since, which is not to be told that what they pay for is not theirs
+    if (!account) { req.resume(); json(res, 401, { error: TILL_SAYS.out }); return; }
+    const over = !this.till.ownOf(account), shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone, ...(over ? { over } : {}) });
+    if (over && !(await this.endings.kept(account.id))) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
     if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
     const given = await this.body(req, ENDING_BYTES);
     if (!given || typeof given !== 'object') { json(res, 413, { error: ENDING_SAYS.logo }); return; }
+    if (over) {
+      if (given.name || given.web || given.logo !== null) { json(res, 403, { error: ENDING_SAYS.plan }); return; }
+      await this.endings.forget(account.id);
+      shown(await this.endings.of(account.id));
+      return;
+    }
     try {
       shown(await this.endings.set(account.id, given));
     } catch (err) {
@@ -549,7 +573,7 @@ export class Door {
       const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
         ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
-        : { signedIn: false, ways: [...this.ways.keys()] });
+        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()] });
       return;
     }
     const [, company, isBack] = /^\/account\/([a-z]+)(\/back)?$/.exec(path) ?? [], way = req.method === 'GET' && this.ways.get(company);
@@ -583,12 +607,15 @@ export class Door {
         return;
       }
       if (account && path === '/account/close') {
-        await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
+        const ended = await this.till?.close(account);   // what it pays ends first: if it cannot be, the account stays open, and says so
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
         const paid = await this.accounts.close(account.id);
         this.owner?.closed(account.id, paid);
+        if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');
+        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': this.sessions.out() });
+        return;
       } else if (account) await this.accounts.signOut(account.id);
       json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
       return;

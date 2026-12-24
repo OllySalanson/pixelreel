@@ -9,7 +9,7 @@ import { onCounted } from '../site/js/count.js';
 import { SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
-import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
+import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
 
@@ -94,6 +94,8 @@ describe('an account\'s own page', () => {
   it('signs out at one press and closes the account at two, says which was done, and what stays', async () => {
     for (const closing of [false, true]) await onPage(page('you', OFF), { address: '/you', answer: () => Response.json({}) }, async ({ $, document }) => {
       const door = doorWith(JO);
+      const shownFrom = [];
+      $('you-title').scrollIntoView = () => { shownFrom.push('you-title'); };
       startYou(door);
       await settle();
       if (closing) {
@@ -107,6 +109,7 @@ describe('an account\'s own page', () => {
       assert.deepEqual(door.asked.at(-1), ['leave', { closing }]);
       assert.equal($('you-out-says').textContent, 'Signed out.');
       assert.equal(document.activeElement, document.querySelector('.you-out [data-open="account"]'), 'the keyboard on the way back in');
+      assert.deepEqual(shownFrom, ['you-title'], 'and the page from its title, so that all of what was done is in sight on a small phone');
     });
   });
 
@@ -145,6 +148,31 @@ describe('an account\'s own page', () => {
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(heard(), /^Small, £1 a month\. /, 'and so is what they pay again');
       assert.match(plan.closing(), /^This stops what you pay/);
+    });
+  });
+
+  it('has the way to the name they gave their reels once the plan for it has ended, to see it and take it off', async () => {
+    let kept = { name: 'Mill Lane Bikes', web: null, logo: null, light: false, ours: false, over: true };
+    await onPage(page('you'), { address: '/you', answer: (path, body) => {
+      if (path !== '/account/end') return Response.json({ signedIn: true, plans: [small, big], seller: SELLER, ending: true });
+      if (body) kept = { ...kept, name: null };
+      return Response.json(kept);
+    } }, async ({ $, document, asked }) => {
+      await startPlan().show();
+      await settle();
+      const line = () => [$('own-end-line').hidden, $('own-end-line-says').textContent, $('own-end-key').textContent];
+      assert.deepEqual(line(), [false, 'Not on your new reels now.', 'See it']);
+      assert.ok(!$('own-end-line').classList.contains('you-pays'), 'which site.css shows only to whoever pays');
+      await $('own-end-key').press();
+      await settle();
+      const there = () => ['own-end-look', 'own-end-name', 'own-end-web', 'own-end-pick', 'own-end-save', 'own-end-small', 'own-end-back'].filter((id) => { for (let one = $(id); one; one = one.parent) if (one.hidden) return false; return true; });
+      assert.deepEqual([$('own-end').hidden, $('own-end-title').textContent, $('own-end-save').textContent, there()], [false, 'How your reels ended', 'Take it off', ['own-end-look', 'own-end-save', 'own-end-small', 'own-end-back']], 'nothing to type');
+      await $('own-end-form').requestSubmit();
+      await settle();
+      assert.deepEqual(asked.at(-1), ['/account/end', { name: '', web: '', logo: null }]);
+      assert.deepEqual([$('own-end-says').textContent, there(), document.activeElement.id], [OWN_END_SAYS.gone, ['own-end-back'], 'own-end-back']);
+      await $('own-end-back').press();
+      assert.deepEqual([$('own-end').hidden, $('own-end-line').hidden, document.activeElement.id], [true, true, 'you-offer'], 'and the way to it has gone');
     });
   });
 
@@ -456,6 +484,67 @@ describe('the page of plans', () => {
       await settle();
       assert.deepEqual([$('till-title').textContent, $('till-go').textContent, $('till-says').textContent, $('till-go').disabled, went], ['20 new reels a month', 'Pay £5 a month', TILL_SAYS.changed, false, []]);
     });
+  });
+
+  it('sells what is sold in another country as soon as it is chosen, in its money, and says nothing any longer that is not so', async () => {
+    const [none, home, away] = [{ signedIn: true, plans: [], sold: ['United Kingdom', 'United States'], seller: SELLER }, { signedIn: true, plans: [small, big], seller: SELLER }, { signedIn: true, plans: [{ ...small, currency: 'usd', price: '$2' }, { ...big, currency: 'usd', price: '$6' }], seller: SELLER }];
+    let now = none;
+    await open(() => now, async ({ $, document, tell }) => {
+      const at = async (place) => { now = place; tell('place'); await settle(); return [offered(document), $('plans-says').textContent]; };
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([offered(document), $('plans-says').textContent], [[], 'Paid plans are only in the United Kingdom and the United States for now.']);
+      assert.deepEqual(await at(home), [[['small', '£1'], ['big', '£4']], ''], 'taken to be abroad, and put right');
+      assert.deepEqual(await at(away), [[['small', '$2'], ['big', '$6']], '']);
+      // and on the step before Pay
+      await choose(document, 'big').press();
+      await at(home);
+      assert.deepEqual([$('till-pay').hidden, $('till-go').textContent], [false, 'Pay £4 a month']);
+      assert.deepEqual(await at(none), [[], 'Paid plans are only in the United Kingdom and the United States for now.']);
+      assert.deepEqual([$('till-pay').hidden, $('plans-pick').hidden], [true, false], 'nothing to pay for there');
+    });
+  });
+
+  it('shows the country chosen last, though what is sold in the one before is heard of after it', async () => {
+    const says = [];
+    await onPage(page('plans'), { address: '/plans', answer: () => new Promise((said) => { says.push((now) => said(Response.json(now))); }) }, async ({ document, tell }) => {
+      startPlans(doorWith(JO));
+      says[0]({ signedIn: true, plans: [], sold: ['United Kingdom'], seller: SELLER });
+      await settle();
+      tell('place');
+      tell('place');
+      says[2]({ signedIn: true, plans: [small, big], seller: SELLER });
+      await settle();
+      says[1]({ signedIn: true, plans: [{ ...small, price: '$2' }], seller: SELLER });
+      await settle();
+      assert.deepEqual(offered(document), [['small', '£1'], ['big', '£4']]);
+    });
+  });
+
+  it('thanks somebody whose plan was paid for though the answer never came, and says that plan is the one they have', async () => {
+    for (const [lost, said, counts] of [[true, PAID_SAYS.yes, 1], [false, TILL_SAYS.have, 0]]) {
+      let now = { ...paying('on'), plans: [big] }, presses = 0;
+      const door = doorWith(JO), heard = [];
+      await onPage(page('plans'), { address: '/plans', answer: (path) => {
+        if (path === '/account/plans') return Response.json(now);
+        if (path.endsWith('/sum')) return Response.json({ today: '£3.13', at: 1766, card: '4242' });
+        now = { ...paying('on', { name: 'Big', price: '£4', amount: 400, currency: 'gbp', reels: 20 }), plans: [] };
+        if (lost && !presses++) throw new TypeError('Failed to fetch');
+        return Response.json({ error: TILL_SAYS.have, have: true }, { status: 409 });
+      } }, async ({ $, document }) => {
+        onCounted((name) => heard.push(name));
+        startPlans(door);
+        await settle();
+        await choose(document, 'big').press();
+        await $('till-sure').press();
+        await $('till-go').press();
+        if (lost) { assert.equal($('till-pay').hidden, false); await $('till-go').press(); }
+        await settle();
+        assert.deepEqual([$('till-pay').hidden, $('plans-says').textContent, door.asked.at(-1)], [true, said, ['now', { fresh: true }]], 'what they have now is asked for again');
+        assert.equal(document.activeElement, $('plans-you'), 'and not on a plan that is there no longer');
+        assert.equal(heard.filter((name) => name === 'purchase').length, counts);
+      });
+    }
   });
 
   it('says nothing was taken to somebody who came back without paying', async () => {

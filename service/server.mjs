@@ -1254,6 +1254,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
   if (context.door) {
+    context.door.paused = () => pause.held();
     reels.giveBack = (counted) => context.door.giveBack(counted);   // of a reel that cannot be heard (Reels.unheard)
     reels.settled = (id) => context.door.over(id);
   }
@@ -1280,7 +1281,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (home) { res.writeHead(301, { ...SAFE, location: home, vary: 'sec-fetch-mode', 'cache-control': 'public, max-age=86400' }).end(); return; }
       const path = new URL(req.url, 'http://localhost').pathname;
       if (!context.stopping) during('what Claude is told being read again', refresh?.look());
-      if (!context.stopping) context.owner?.look();
+      if (!context.stopping) { context.owner?.look(); context.door?.post.look(); }
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
       if (await bottles.handle(req, res)) return;

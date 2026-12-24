@@ -532,7 +532,7 @@ describe('when the service cannot be reached', () => {
 describe('how long a reel is kept', () => {
   it('names no day on Your reels: a reel is kept until whoever made it deletes it', () => {
     const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
-    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \? 'Made by you' : 'Sent to you', ''\)/);
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), whoseMine\(reel\), ''\)/);
     assert.doesNotMatch(mine, /Kept until|expires/);
   });
 });

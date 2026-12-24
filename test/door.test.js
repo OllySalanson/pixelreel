@@ -27,8 +27,9 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 import { freePort } from './free-port.js';
 
@@ -396,11 +397,11 @@ describe('a signed-in browser', () => {
 });
 
 describe('Resend\'s free hundred emails a day', () => {
-  it('go to what matters most: news and notes stop first, then welcomes, then those about money, and the last are to sign in with', async () => {
+  it('go to what matters most: news and notes stop first, then welcomes, then those to sign in with, and the last are about money', async () => {
     const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY }), went = [];
-    for (const kind of ['other', 'welcome', 'money', 'sign-in']) { let sent = 0; for (let i = 0; i < 101; i++) if (await budget.take(kind)) sent++; went.push(sent); }
+    for (const kind of ['other', 'welcome', 'sign-in', 'money']) { let sent = 0; for (let i = 0; i < 101; i++) if (await budget.take(kind)) sent++; went.push(sent); }
     assert.deepEqual(went, [60, 20, 15, 5]);
-    assert.equal(await budget.take('sign-in'), false, 'and none is ever over the hundred');
+    assert.deepEqual([await budget.room('money'), await budget.take('money')], [false, false], 'and none is ever over the hundred');
     const sent = [];
     await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today \(Resend's free 100 a day, the last 40 kept for what matters more\)/);
     assert.equal(sent.length, 0);
@@ -422,10 +423,10 @@ describe('Resend\'s free hundred emails a day', () => {
     assert.deepEqual(told.at(-1), ['one', 60], 'and again on another day');
   });
 
-  it('leave all of them for signing in on a day nothing else is sent', async () => {
+  it('always leave room for those about money, however many sign in', async () => {
     const budget = new MailBudget({ db: new MemoryDb(), now: () => DAY });
-    for (let i = 0; i < 100; i++) assert.ok(await budget.take('sign-in'));
-    assert.equal(await budget.take('money'), false);
+    for (let i = 0; i < 95; i++) assert.ok(await budget.take('sign-in'));
+    assert.deepEqual([await budget.take('sign-in'), await budget.room('money'), Boolean(await budget.take('money'))], [false, true, true]);
   });
 });
 
@@ -1118,7 +1119,7 @@ describe('the website with the front door on', () => {
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
     assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
-    assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p>No reels yet\.<\/p>\s*<p class="for-out">Have an account\? <button class="plain-btn" type="button" data-open="account"/);
+    assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p>No reels yet\.<\/p>\s*<p class="for-out"><span data-out-says="Have an account\?">Have an account\?<\/span> <button class="plain-btn" type="button" data-open="account"/);
     assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /Have an account|\{\{doorreels/);
   });
 
@@ -1197,7 +1198,7 @@ describe('the website with the front door on', () => {
    * `answer(path)` (which may throw, as a fetch with no signal does) and the browser `online` or not. Each event the page
    * fires is in `fired`; `put()` puts the real globals back.
    */
-  function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '', reels = [] } = {}) {
+  function accountPage(answer, { online = true, cloudflare = true, seen = null, session = new Map(), hash = '', reels = [], userAgent = '' } = {}) {
     const html = sitePage('home', 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' } }, values: { here: 'on' } });
     const dialogTag = /<dialog class="comfort account" id="account"[^>]*>/.exec(html)[0];
     const handlers = new Map();
@@ -1241,7 +1242,7 @@ describe('the website with the front door on', () => {
     set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key), key: (i) => [...stored.keys()][i] ?? null, get length() { return stored.size; } });
     // this tab's own, which a reload keeps: give the same `session` to the page reloaded
     set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key) });
-    set('navigator', { onLine: online });
+    set('navigator', { onLine: online, userAgent });
     const bodies = [];
     set('fetch', async (path, init) => {
       if (path === '/account/reels') return Response.json({ of: 'jo', reels, gone: [] });   // kept with the account (together.test.js): asked for whenever somebody is signed in
@@ -1500,7 +1501,7 @@ describe('the website with the front door on', () => {
       const front = startDoor();
       await soon();
       assert.deepEqual(JSON.parse(page.stored.get('pixelreel-mine')), [reel], 'made on another device, and here now');
-      assert.deepEqual(await front.leave(), { out: true, said: 'Signed out. Your reels are with your account.' });
+      assert.deepEqual(await front.leave(), { out: true, said: 'Signed out, here and on your other devices. Your reels are with your account.' });
       assert.deepEqual(JSON.parse(page.stored.get('pixelreel-mine')), []);
     } finally {
       page.put();
@@ -1518,7 +1519,7 @@ describe('the website with the front door on', () => {
       const page = accountPage(answer, { seen: 'in', ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
       const files = new Set([theirs, only].flatMap(({ id }) => [`/r/${id}`, `/r/${id}/play.json`]));
       Object.defineProperty(globalThis, 'caches', { configurable: true, value: { open: async () => ({
-        keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
+        match: async () => Response.json({ title: 'Why the sky is blue' }), keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
       }) } });
       try {
         page.stored.set('pixelreel-mine', JSON.stringify([theirs, only]));
@@ -1545,6 +1546,30 @@ describe('the website with the front door on', () => {
       assert.deepEqual(await after(out, { seen: 'out' }), gone, 'shown as signed out here already, with theirs still on it');
       const later = (path) => (path === '/account/close' ? Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false }, { status: 401 }) : signedInAnswer(path));
       assert.deepEqual(await after(later, { reels: [theirs], work: async (front) => { await soon(); await front.leave({ closing: true }); } }), { ...gone, fired: [{ signedIn: false, here: true }] }, 'found out as they pressed Close account');
+    });
+
+    it('leaves a film they saved on a phone where it is, for the flight it was saved for, and takes the rest', async () => {
+      const phone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' };
+      assert.deepEqual(await after(out, phone), { ...gone, listed: [theirs.id, only.id], kept: [theirs.id, only.id] });
+      const pressed = await after((path) => (path === '/account/out' ? out() : signedInAnswer(path)), { ...phone, reels: [theirs], work: async (front) => { await soon(); await front.leave(); } });
+      assert.deepEqual(pressed.kept, [only.id], 'but Sign out pressed on the phone itself takes that too');
+    });
+
+    // and a phone let go of everything as its owner signed out of a library's computer, a film saved for a flight with it, and said nothing
+    it('is told so, here and where they come to look for their reels, until they are in again', async () => {
+      const elsewhere = () => Response.json({ signedIn: false, elsewhere: true }), said = [{ dataset: { outSays: 'Have an account?' }, textContent: 'Have an account?' }];
+      let kept;
+      const look = () => { const { querySelectorAll } = globalThis.document; globalThis.document.querySelectorAll = (selector) => (selector === '[data-out-says]' ? said : querySelectorAll(selector)); };
+      const on = async (answer, given = {}) => { const page = accountPage(answer, given); look(); try { for (const [key, value] of kept ?? []) page.stored.set(key, value); startDoor(); await soon(); kept = [...page.stored].filter(([key]) => [OUT_ELSEWHERE, KEPT_BEFORE].includes(key)); return page.fired.filter(Boolean); } finally { page.put(); } };
+      assert.deepEqual((await after(elsewhere)).fired, [{ signedIn: false, here: false, elsewhere: true }], 'the box says it, where their words were');
+      kept = [['pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [], gone: [], at: Date.now() })]];
+      await on(elsewhere, { seen: 'in' });
+      assert.equal(said[0].textContent, ELSEWHERE_SAYS.out);
+      said[0].textContent = 'Have an account?';   // the next page
+      await on(out, { seen: 'out' });
+      assert.equal(said[0].textContent, ELSEWHERE_SAYS.out);
+      await on(signedInAnswer, { seen: 'in' });
+      assert.deepEqual(kept, [], 'in again, it is done with');
     });
 
     it('is not taken to have done so where the service could not be asked, or said nothing that can be read', async () => {
@@ -1583,7 +1608,7 @@ describe('the website with the front door on', () => {
       try {
         // a father's question, typed and not sent, was all there for the next person to open the laptop (24 Dec 2026)
         globalThis.localStorage.setItem(`${WORDS_AT.box}make`, 'what they typed');
-        assert.deepEqual(await startDoor().leave({ closing }), { out: true, said: closing ? 'Account closed. Your email address is deleted.' : 'Signed out.' });
+        assert.deepEqual(await startDoor().leave({ closing }), { out: true, said: closing ? 'Account closed. Your email address is deleted.' : 'Signed out, here and on your other devices.' });
         assert.equal(globalThis.localStorage.getItem(`${WORDS_AT.box}make`), null);
         assert.ok(globalThis.localStorage.getItem(FORGOTTEN), 'and every other tab hears of it');
         assert.equal(page.shownIn(), 'out');
@@ -1593,6 +1618,15 @@ describe('the website with the front door on', () => {
       }
     });
   }
+
+  it('says, once an account that paid is closed, that nothing more is taken and how to have it back', async () => {
+    const refund = Date.parse('2099-01-07T12:00:00Z'), page = accountPage((path) => (path === '/account' ? signedInAnswer(path) : Response.json({ signedIn: false, ended: { refund, seller: 'help@reels.example', zone: 'Europe/London' } })), { seen: 'in' });
+    try {
+      assert.deepEqual(await startDoor().leave({ closing: true }), { out: true, said: 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.' });
+    } finally {
+      page.put();
+    }
+  });
 
   // tabs hunt F4, 18 Dec 2026: Close account in a page opened before a sign-out in another tab said it had closed the
   // account, and nothing was closed: the address was kept
@@ -2776,6 +2810,8 @@ describe('a new reel through the front door', () => {
     assert.equal(await me(kept), true);
     assert.equal((await post('/account/out', {}, { ...at, cookie: kept })).status, 200);
     assert.equal(await me(kept), false, 'signed out, the copy signs nobody in');
+    const told = async (cookie) => (await (await fetch(`${local}/account`, { headers: { cookie } })).json()).elsewhere;
+    assert.deepEqual([await told(kept), await told('')], [true, undefined], 'and a device that has it is told why, as nobody else is');
     const again = await signIn();
     assert.equal(await me(again), true, 'signing in again works');
     assert.equal(await me(kept), false, 'and does not bring the old one back');
@@ -3021,6 +3057,14 @@ describe('the service as it starts', () => {
     });
   };
   const DOOR = { PIXELREEL_DOOR: '1', PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: TURNSTILE_TEST.secretPasses, PIXELREEL_DOOR_SECRET: SECRET, PIXELREEL_DOOR_DB: 'memory', PIXELREEL_FREE_POT: '10' };
+
+  // a finder, 24 Dec 2026: with 60 emails gone, nothing told the owner that the day's money was nearly spent, or then spent
+  it('emails the owner what needs them as emails about money go, and never as the least of them', () => {
+    const main = readFileSync(new URL('../service/main.mjs', import.meta.url), 'utf8');
+    const own = main.indexOf("const ownerMail = mailBudget && bottle.mail ? mailBudget.wrap(bottle.mail, 'money') : bottle.mail;");
+    assert.ok(own > 0 && own < main.indexOf("bottle.mail = mailBudget.wrap(bottle.mail, 'other');"), 'held to one count, not to both');
+    assert.match(main, /tellOwner = \(subject, text\) => during\('the owner being told', ownerMail\(/);
+  });
 
   it('holds everybody to 30 reels a day, until the front door is on with a safety stop, and always to a number that is set', async () => {
     const [live, open, noStop, set] = await Promise.all([{}, { ...DOOR, PIXELREEL_STOP: '50' }, DOOR, { ...DOOR, PIXELREEL_STOP: '50', PIXELREEL_TRIES_PER_DAY: '400' }].map((env) => starts(env)));
