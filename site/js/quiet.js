@@ -5,10 +5,17 @@
 // Three things say which it is, the soonest first: the plain rules, on this page, before anything is drawn (trouble.js); Claude, about a
 // second after it was asked for (`moment` in play.json: service/moment.mjs); and what the reel itself says, once it is made.
 // Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says.
+import { toldAs, toldBy } from '../../src/grave.js';
 import { sad } from './gentle.js';
+import { skyWords } from './making.js';
 import { FINE } from './mine.js';
 import { filmDanger, filmLine } from './danger.js';
 import { goesAway, KINDS, ownWords, personal, reelTrouble } from './trouble.js';
+
+/** How long a question may be, for its words to say how its reel will be told. */
+const QUESTION_MOST = 300;
+/** What may turn out to be about the dead, by its words alone: something that has been, or a name ("what happened at dunblane", "Who was Anne Frank?"). */
+const MAY_BE_GRAVE = /\b(?:was|were|did|had|happened)\b/i, NAMES = /\S\s+(?!I\b)\p{Lu}/u;
 
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
@@ -21,12 +28,16 @@ export const MAYBE_MS = 2500;
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
     Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, eased: false });
+    // how the reel is told, 'grave', 'calm' or 'plain' (toldAs, src/grave.js): by what was asked, then by its scenes as they come, then by all of it
+    this.told = said && said.length <= QUESTION_MOST ? toldAs({ title: said, scenes: [{}] }) : null;
   }
 
   /** Takes what the service says of it. True where that changed anything. */
   hear(play) {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
+    if (play?.reel) this.told = toldAs(play.reel) ?? 'plain';
+    else if (play?.pictures?.scenes?.length) this.told = toldBy(play.pictures.scenes.map((scene) => scene?.tone)) ?? 'plain';
     if (play?.playful === true) this.playful = true;
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // a danger now that the rules did not hear, by what was typed: 999 first, as where they do, but never in place of somebody's own trouble, whose lines say 999 too
@@ -61,6 +72,18 @@ export class Moment {
   get cares() { return Boolean(this.trouble) && !this.quietly && !(this.trouble === this.rule && FINE.includes(this.heard)); }
   /** Whether who to ring is only offered, under the reel: over the reel of a letter about an eviction it would stand in the way of what the letter says, which is what they came for (goesAway). Nor over a school's letter for a promise in it, until Claude has said that it is somebody's own trouble (`promised`). */
   get quietly() { return Boolean(this.trouble) && !this.urgent && (this.promised || (Boolean(this.given) && !goesAway(this.trouble, true))); }
+  /**
+   * What its wait shows: 'nobody', the night sky alone, over somebody's own trouble; 'grave', that and what was asked, over the dead; 'alone', its pictures as
+   * they are made, with nobody beside them; or 'reelie', beside them. Reelie comes only once it is known that nothing in it is told quietly: a big smile stood
+   * winking beside "To death camps" (24 Dec 2026), and one that is there and then taken away is no better.
+   */
+  get waits() {
+    if (this.cares || this.rung) return 'nobody';
+    if (this.told === 'grave') return 'grave';
+    if (this.told === 'calm' || this.trouble || this.urgent || this.danger || this.unsure) return 'alone';
+    if (this.told === 'plain' || this.playful) return 'reelie';
+    return this.said && FINE.includes(this.heard) && !sad(this.said) && !MAY_BE_GRAVE.test(this.said) && !NAMES.test(this.said) ? 'reelie' : 'alone';
+  }
   /** Whether it is a moment to play: not once the page has said who to ring (`rung`), to somebody who typed their own trouble beside one of the site's own reels. */
   get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
@@ -89,15 +112,18 @@ export class Moment {
 
   /**
    * Whether its end may say the name: "That is your pixel reel.", so whoever asked can tell somebody else what it was; 19 of 48 readers could, where none
-   * could before (24 Dec 2026). Only of a question known to be ordinary, never of a letter, and never where the page said who to ring.
+   * could before (24 Dec 2026). Only of a question known to be ordinary, never of a letter or the dead, and never where the page said who to ring.
    */
-  get named() { return this.playful ? !this.trouble && !this.urgent : this.given === '' && FINE.includes(this.heard) && !this.trouble && !this.urgent; }
+  get named() { return this.told === 'grave' ? false : this.playful ? !this.trouble && !this.urgent : this.given === '' && FINE.includes(this.heard) && !this.trouble && !this.urgent; }
 
   mark() { return [this.trouble, this.danger, this.also, this.playful, this.heard, this.given].join(); }
 }
 
-/** The picture over a reel about somebody's own trouble while it is made: the night sky, held still, and nobody in it. */
-export function paintQuiet(px) {
+/** The picture over a reel about somebody's own trouble while it is made, the night sky, held still, and nobody in it; over one about the dead, with what was asked in the middle of it (`words`). */
+export function paintQuiet(px, words = '') {
   px.sky('#0b1220', '#24476b');
   px.stars(3);
+  if (!words) return;
+  const { size, lines } = skyWords(px, words), step = size - 1, top = Math.round((px.H - lines.length * step) / 2);
+  lines.forEach((line, i) => px.text(line, px.W / 2, top + i * step, size, '#ebeac5', 'center'));
 }
