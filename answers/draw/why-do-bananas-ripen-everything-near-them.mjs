@@ -6,7 +6,7 @@ export const says = [
   'Ethylene is fruit\'s own ripening signal, made inside it as it grows. It switches on softening, sweetening and colour change.',
   'Ripening makes more ethylene, which makes more ripening, so it speeds itself up. Bananas are good at giving it off.',
   'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.',
-  'Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So everything ripens faster together.',
+  'Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So those all ripen faster together, though grapes and strawberries don\'t.',
   'Keep bananas apart from other fruit if you want them to last longer. Put a ripe one in a bag to hurry that fruit instead.',
   'That\'s why one soft banana can hurry the bunch beside it along. It\'s not touch spreading ripeness, it\'s gas in the air.'
 ];
