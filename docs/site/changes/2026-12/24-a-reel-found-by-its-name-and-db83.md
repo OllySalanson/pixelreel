@@ -6,3 +6,5 @@
   before anybody was given it.
 - **Every reel stays in its own month as one of an older month is deleted.** The place it left was counted as a reel, so each month before it took the first reel
   of the next one, until the page was opened again. Now the words stand in the month the reel was in.
+- **A month somebody opened is open still when they come back from a reel in it.** Where the browser loads the page again for Back it was shut, and the reel they
+  had just played was out of sight.

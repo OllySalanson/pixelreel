@@ -670,6 +670,37 @@ describe('Your reels, open in two tabs', () => {
     }
   });
 
+  it('has the month they opened open still as the page is loaded afresh, till they shut it', () => {
+    // somebody opened a month, played a reel out of it and pressed Back, and wherever the browser loads the page again for that it was shut (24 Dec 2026)
+    const tab = new Map(), had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    const visit = (does) => {
+      const page = minePage(['mine', 'mine-list', 'mine-tins', 'mine-said', 'mine-none']);
+      try {
+        for (let n = 1; n <= 30; n++) openedMine(page.stored, { id: id(n), title: `Reel ${n}` }, new Date(2026, n < 11 ? 9 : n < 20 ? 10 : 11, n, 12).getTime());
+        startMine();
+        const tins = page.elements.get('mine-tins').children, open = () => tins.map((tin) => tin.open === true);
+        const press = (tin) => { tin.open = !tin.open; tin.heard.get('toggle')(); };
+        const was = open();
+        does?.(tins, press);
+        return was;
+      } finally {
+        page.put();
+      }
+    };
+    try {
+      Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: { getItem: (key) => tab.get(key) ?? null, setItem: (key, value) => tab.set(key, String(value)) } });
+      assert.deepEqual(visit((tins, press) => press(tins[1])), [false, false]);
+      assert.deepEqual(visit((tins, press) => press(tins[1])), [false, true], 'back from the reel');
+      assert.deepEqual(visit(), [false, false], 'and shut once they shut it');
+      tab.set('pixelreel-mine-open', 'not a list');
+      assert.deepEqual(visit(), [false, false]);
+      Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, get() { throw new Error('kept from it'); } });
+      assert.deepEqual(visit((tins, press) => press(tins[0])), [false, false], 'a browser that keeps nothing still opens one');
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
+    }
+  });
+
   // 24 Dec 2026: a page in Spanish, by the browser's own translation, found no reel by the name it showed, and threw the keyboard to its top after Rename
   it('finds a reel by its name on the page, and gives the keyboard back to its key, on a page the browser has translated', () => {
     const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none', 'mine-find', 'mine-find-box', 'mine-found']);

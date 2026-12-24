@@ -72,6 +72,9 @@ export function whenWords(at, now = Date.now()) {
   return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
 }
 
+/** Where a tab keeps which months of Your reels are open. */
+const TINS = 'pixelreel-mine-open';
+
 /**
  * How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): on a phone one
  * large and ten small, two across, and on a laptop ten, five across. The rest are put by, each month's in a tin.
@@ -619,7 +622,11 @@ export function startMine() {
   finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel a')?.focus(); });   // Enter goes to the first one found
   findBox?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && findBox.value) { findBox.value = ''; narrow(true); } });
 
-  const opened = new Set();   // the tins that are open, by their months, however often the list is drawn
+  // the tins that are open, by their months, however often the list is drawn; and in this tab, as a browser that loads the page afresh for Back had shut the one a reel
+  // was played out of (24 Dec 2026)
+  const opened = new Set();
+  try { for (const month of JSON.parse(sessionStorage.getItem(TINS) ?? '[]')) opened.add(month); } catch { /* a browser that keeps nothing: they start shut */ }
+  const keepOpened = () => { try { sessionStorage.setItem(TINS, JSON.stringify([...opened])); } catch { /* nor here */ } };
   const wide = matchMedia('(min-width: 48rem)');   // as site.css has it
   function draw() {
     const reels = readMine(storage).sort((a, b) => cameOf(b) - cameOf(a));   // by when they came, as their posters say
@@ -730,7 +737,7 @@ export function startMine() {
       into.setAttribute('aria-label', `Your reels of ${says}`);
       into.setAttribute('role', 'list');
       tin.open = opened.has(month);
-      tin.addEventListener('toggle', () => { if (tin.open) opened.add(month); else opened.delete(month); });
+      tin.addEventListener('toggle', () => { if (tin.open) opened.add(month); else opened.delete(month); keepOpened(); });
       shelves.push({ into, items: items.slice(from, from += inside.length) });
       tin.append(lid, into);
       return tin;
