@@ -429,7 +429,7 @@
     const early = earlyBox();
     if (!early) return;
     try {
-      if (early.box.value.trim()) sessionStorage.setItem(early.words, JSON.stringify({ at: Date.now(), words: [early.box.value] })); else sessionStorage.removeItem(early.words);
+      if (early.box.value.trim()) sessionStorage.setItem(early.words, JSON.stringify({ at: Date.now(), words: [early.box.value], ...(root.dataset.account === 'in' ? { theirs: Date.now() } : {}) })); else sessionStorage.removeItem(early.words);
       if (early.type) sessionStorage.setItem(early.file, /^image\//.test(early.type) ? 'picture' : /pdf$/.test(early.type) ? 'pdf' : 'docx');
     } catch {
       // nowhere to keep it

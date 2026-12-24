@@ -172,6 +172,10 @@ describe('a page whose scripts do not come', () => {
       page.isRead();
       assert.equal($('mynotes-box').value, typed);
       assert.ok(tab[at], 'its scripts may be lost again');
+      document.documentElement.dataset.account = 'in';
+      page.hears('input');
+      assert.ok(JSON.parse(tab[at]).theirs, 'typed signed in, it goes with that account');
+      delete document.documentElement.dataset.account;
       $('mynotes-box').value = '';
       page.hears('input');
       assert.deepEqual(tab, {}, 'rubbed out, it is gone');
