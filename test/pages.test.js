@@ -203,6 +203,32 @@ describe('the words of a page', () => {
     assert.equal(text, `Loading\n${story.trim()}\nRead more`);
   });
 
+  it('are read from a table a row to a line, whatever its cells are written in', () => {
+    // a page pasted from Word has a paragraph in every cell: a table of what may be taken on a plane was read as "Knives", "Not allowed", "Food", "Allowed", a line each (24 Dec 2026)
+    const read = (html) => wordsOfPage(page(html)).text, row = (...cells) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`, table = (...rows) => read(`<table>${rows.join('')}</table>`);
+    assert.equal(table(row('<p>Knives</p>', '<p>Not allowed</p>'), row('<p>Food</p>', '<div>Allowed</div>')), 'Knives | Not allowed\nFood | Allowed');
+    assert.equal(table(row('', 'Adult', 'Child'), row('Mon<br>Tue', '£5', ''), row('Wed', '', '£2')), '| Adult | Child\nMon; Tue | £5 |\nWed | | £2', 'an empty corner keeps every column under its own name');
+    assert.equal(table(row('Bring', '<ul><li>a passport</li><li>this letter.</li><li>a pen</li></ul>')), 'Bring | a passport; this letter. a pen');
+    // a tick that is a picture is all its cell says; beside words it is only a picture
+    assert.equal(table(row('Knives', '<img src="x.png" alt="No">'), row('Food', '<svg role="img" aria-label="Yes"><path/></svg>'), row('Drinks', '<img alt="a cup">Under 100 ml'), row('Pets', '<img hidden alt="No">')),
+      'Knives | No\nFood | Yes\nDrinks | Under 100 ml\nPets |');
+    // what an old page is laid out in is no table: its headings and its paragraphs stay a line each
+    const long = 'A long paragraph of a story. '.repeat(20).trim();
+    assert.equal(table(row('<h2>News</h2><p>One.</p><p>Two.</p>', '<p>Beside it.</p>')), '# News\nOne.\nTwo.\nBeside it.');
+    assert.equal(table(row(`<p>${long}</p><p>Two.</p>`, '<p>Beside it.</p>')), `${long}\nTwo.\nBeside it.`);
+    assert.equal(table(row(`<table>${row('a', 'b')}</table>`, 'c')), 'a | b\nc');
+  });
+
+  it('are read from what is set out by hand as it is set out, and without the marks nobody sees', () => {
+    assert.equal(wordsOfPage(page('<pre>Hull   9:10\nLeeds  10:05</pre><p>By\nbus</p>')).text, 'Hull 9:10\nLeeds 10:05\nBy bus');
+    assert.equal(wordsOfPage(page('<p>Kranken\u00adversicherung, a super\u200bmarket</p>')).text, 'Krankenversicherung, a supermarket');
+  });
+
+  it('are read from a page that ends inside a tag, cut off on its way or with a quote left open', () => {
+    // it failed the reader itself, which read the page a second time and then left it to Claude (24 Dec 2026)
+    for (const cut of ['<p>You must pay £45.</p><a href="/pay', '<p><a href="/a">You must</a> pay £45.</p><p>See <a href="/pay>this</a> page']) assert.match(wordsOfPage(cut).text, /^You must pay £45\./);
+  });
+
   it('are read from a page written badly, and one made to be slow to read is given up at once', () => {
     assert.match(wordsOfPage('<p>One<p>Two<li>Three<b>four').text, /One\nTwo\n- Threefour/);
     // by the processor's time, not the clock's: these take it 2 to 4 seconds, 3 on the clock was too few on a busy computer (24 Dec 2026), and reading
