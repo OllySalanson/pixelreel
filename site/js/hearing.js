@@ -30,6 +30,9 @@ const PAUSE = 1;
 /** How often, in ms, the page looks whether there is more to send. Nothing is sent while a piece is on its way. */
 export const TICK = 100;
 
+/** How long after a piece was turned away it is sent again, in ms, and then again: the service hears one at a time, and on a busy day is asked for more than may wait their turn. */
+export const AGAIN = [1000, 2500];
+
 /** Quieter than this everywhere (of 32,767), and nothing was said. */
 const HUSH = 400;
 
@@ -70,11 +73,12 @@ const quietFrom = (pcm, from = 0) => !pcm.subarray(from).some((sample) => Math.a
  * What runs past CUT_AFTER seconds is cut at a pause and written down for good, so no piece
  * sent is ever long, and the words so far are always quick to come back. `onText(words)` is
  * told every change. finish() sends the rest, unless nothing more was said after the words so
- * far were heard, and resolves to all of it.
+ * far were heard, and resolves to all of it. A piece that could not be heard is sent twice more (`again`, AGAIN), as nothing
+ * recorded meanwhile is lost; after that `failed` says why, and nothing more is sent.
  */
 export class Listener {
-  constructor({ send, onText = () => {} }) {
-    Object.assign(this, { send, onText });
+  constructor({ send, onText = () => {}, again = AGAIN }) {
+    Object.assign(this, { send, onText, again });
     this.kept = '';     // written down for good
     this.guess = '';    // what the rest is heard as, so far
     this.tail = new Int16Array(0);   // recorded, and not yet written down for good
@@ -123,7 +127,7 @@ export class Listener {
     const heard = this.tail.length, before = this.text;
     this.begun = true;
     if (!forGood) this.asked = heard;
-    this.busy = (quietFrom(piece) ? Promise.resolve('') : this.send(piece)).then((words) => {
+    this.busy = (quietFrom(piece) ? Promise.resolve('') : this.hear(piece)).then((words) => {
       if (forGood) {
         this.kept = join(this.kept, words);
         this.guess = '';
@@ -134,6 +138,14 @@ export class Listener {
       if (this.text !== before) this.onText(this.text);
     }, (err) => { this.failed = err; }).finally(() => { this.busy = null; });
     return this.busy;
+  }
+
+  /** The words of `piece`, asked for again where the service was too busy for it. */
+  async hear(piece) {
+    for (const ms of this.again) {
+      try { return await this.send(piece); } catch { await new Promise((ok) => { setTimeout(ok, ms); }); }
+    }
+    return this.send(piece);
   }
 
   /**
@@ -173,10 +185,11 @@ export function wakeHearing(endpoint = '/hear') {
 /**
  * Starts recording, for the service to write down. Resolves to { stop() }, once the
  * microphone is on (the browser may ask first); stop() resolves to everything said.
- * `onText(words)` is told the words so far as they come back. `endpoint` is where to send it.
+ * `onText(words)` is told the words so far as they come back, and `onLost()` that no more can be heard, for whoever is
+ * still talking to be told at once: it went on looking as if it listened until they pressed Done. `endpoint` is where to send it.
  * Call it in the press itself: the sound is made ready while the browser opens the microphone.
  */
-export async function recordForService({ onText, endpoint = '/hear' }) {
+export async function recordForService({ onText, onLost = () => {}, endpoint = '/hear' }) {
   const context = new AudioContext();
   let stream = null;
   const end = () => { for (const track of stream?.getTracks() ?? []) track.stop(); context.close().catch(() => {}); };
@@ -203,7 +216,9 @@ export async function recordForService({ onText, endpoint = '/hear' }) {
   const node = new AudioWorkletNode(context, 'pixelreel-hear');
   node.port.onmessage = (e) => listener.add(downsample(e.data, context.sampleRate));
   context.createMediaStreamSource(stream).connect(node);
-  const ticking = setInterval(() => listener.step(), TICK);
+  const ticking = setInterval(() => {
+    if (listener.failed) { clearInterval(ticking); onLost(); } else listener.step();
+  }, TICK);
   return {
     async stop() {
       clearInterval(ticking);
