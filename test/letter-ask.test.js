@@ -100,3 +100,37 @@ describe('the letter among the things to try, on a phone', () => {
     assert.match(css, /@container hero not \(min-width: 21rem\) \{[\s\S]*?\.munch-answer \{ position: static;[\s\S]*?\.munch-answer\[hidden\] \{ display: block !important; visibility: hidden; \}/);
   });
 });
+
+describe('what the letter said, on the tall film', () => {
+  /** His words, `lines` high at their own size, and what was done to them. */
+  const words = () => { const marks = new Set(), node = { fit: 1, marks, style: { setProperty: (_, fit) => { node.fit = Number(fit); } }, toggleAttribute: (mark, on) => { marks[on ? 'add' : 'delete'](mark); } }; return node; };
+
+  it('stays as it was drawn where there is room, and is smaller only by as much as it must be', async () => {
+    const { fitWords, SAYS_FIT } = await import('../site/js/letter.js');
+    const roomy = words(); fitWords(roomy, () => true);
+    assert.deepEqual([roomy.fit, [...roomy.marks]], [1, []]);
+    const tight = words(); fitWords(tight, () => tight.fit <= 0.9);
+    assert.deepEqual([tight.fit, [...tight.marks]], [0.85, ['data-tight']]);
+    assert.deepEqual(SAYS_FIT, [...SAYS_FIT].sort((a, b) => b - a));
+  });
+
+  it('leaves out whose letter it was, and nothing else, before the words are little', async () => {
+    const { fitWords, SAYS_FIT } = await import('../site/js/letter.js');
+    const less = words(); fitWords(less, () => less.fit <= (less.marks.has('data-less') ? 0.92 : 0.8));
+    assert.deepEqual([less.fit, less.marks.has('data-less')], [0.92, true]);
+    const never = words(); fitWords(never, () => false);   // and never goes round for ever
+    assert.equal(never.fit, SAYS_FIT.at(-1));
+    assert.match(css, /\.munch-answer\[data-less\] > \.munch-from \{ display: none; \}/);
+  });
+
+  it('is never smaller than can be read, and what their own letter said begins under its picture', () => {
+    const tall = css.split('@container hero (min-width: 72rem) {\n')[1].split('\n}')[0];
+    for (const [part, least] of [['says', 24 * 0.64], ['after', 16], ['from', 14]]) {
+      const [, size] = new RegExp(`\\.munch-answer > \\.munch-${part} \\{[^}]*font-size: ([^;]+);`).exec(tall);
+      assert.match(size, /var\(--fit, 1\)/, part);
+      const floor = /max\(([\d.]+)rem/.exec(size)?.[1] * 16 || Number(/calc\(([\d.]+)rem/.exec(size)[1]) * 16 * 0.64;
+      assert.ok(floor >= least && floor >= 14, `${part}: ${floor}`);
+    }
+    assert.match(css, /\n\.munch-own-answer \{[^}]*bottom: auto;[^}]*align-content: normal;/, 'in the middle of the room, at bigger letters, it was across his head');
+  });
+});
