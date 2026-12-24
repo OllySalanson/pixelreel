@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createKit } from '../src/kit.js';
-import { LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
+import { DRESS_LOOKS, LEGS, outfitOn, PEOPLE, personRows, THING_GROUPS, THINGS, TOPS, WEARS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { HAIRS, pictureProblems, samePeople, SKINS, stageLook } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
@@ -44,6 +44,21 @@ describe('the library', () => {
     assert.ok(skins.size > 1, 'nobody is one skin by default');
     assert.equal(stageLook({ id: 'g', is: 'older-man', label: 'Grandad' }).H, HAIRS.grey, 'an older person has grey hair unless told');
     assert.equal(stageLook({ id: 'p', is: 'person' }).S, undefined, 'a person is an outline: anyone at all');
+  });
+
+  it('gives somebody in their own people\'s dress a look that goes with it, in every scene, and draws anybody described as they are described', () => {
+    const labels = ['Survivors', 'Herder', 'Hana', 'Ade', 'Farmer', 'Mina', 'Asha', 'Scholar', 'Dancer', 'Mother', 'Guest', 'Elder'];
+    for (const [wears, { skins, hairs }] of Object.entries(DRESS_LOOKS)) {
+      assert.ok(WEARS[wears], `${wears} is an outfit`);
+      for (const label of labels) {
+        const look = stageLook({ id: 'p', is: 'woman', label, wears });
+        assert.ok(skins.some((skin) => look.S === SKINS[skin]) && hairs.some((hair) => look.H === HAIRS[hair]), `${label} in a ${wears}`);
+        const said = stageLook({ id: 'p', is: 'woman', label, wears, skin: 'light', hair: 'ginger' });
+        assert.deepEqual([said.S, said.H], [SKINS.light, HAIRS.ginger], 'as told');
+      }
+    }
+    const [dressed, not] = samePeople([{ wears: 'sari' }, {}].map((more) => ({ type: 'stage', things: [{ id: 'a', is: 'woman', label: 'Survivors', ...more }] }))).map((p) => stageLook(p.things[0]));
+    assert.deepEqual([dressed.S, dressed.H], [not.S, not.H], 'the same person, dressed so or not');
     assert.ok(TOPS.includes(stageLook({ id: 'p', is: 'person' }).C), 'in a colour of their own');
     assert.equal(stageLook({ id: 'h', is: 'house' }), null);
   });

@@ -367,6 +367,17 @@ const HATS = {
 };
 
 /**
+ * The dress of one people: how most of those who wear it look, for somebody a reel gives no skin or hair. By chance alone nearly half
+ * of them were pale, and a Maasai herder was blond (24 Dec 2026). Whoever is described is drawn as described, whatever they wear.
+ */
+export const DRESS_LOOKS = {
+  ...Object.fromEntries(['maasai', 'gele', 'agbada', 'xhosa-dress', 'kente'].map((name) => [name, { skins: ['deep'], hairs: ['black'] }])),
+  ...Object.fromEntries(['sari', 'gandhi-cap', 'chaniya-choli', 'galabeya', 'thobe', 'pharaoh', 'ancient-egyptian'].map((name) => [name, { skins: ['medium', 'deep'], hairs: ['black'] }])),
+  ...Object.fromEntries(['barong', 'thai-dance', 'hula'].map((name) => [name, { skins: ['medium'], hairs: ['black'] }])),
+  ...Object.fromEntries(['kimono', 'samurai', 'hanbok', 'ao-dai', 'tang-suit', 'chinese-emperor', 'rice-farmer'].map((name) => [name, { skins: ['light', 'medium'], hairs: ['black'] }]))
+};
+
+/**
  * What a person can wear, which says what they do: the colours of their top (C), trousers or
  * skirt (T), shoes (U), an accent (A) and a second (Z), the parts added (PARTS, in their own
  * order), gloves (a letter their hands are drawn in), and a hat. `says` is what the writer is

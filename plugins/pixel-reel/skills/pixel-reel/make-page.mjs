@@ -1881,6 +1881,17 @@ const HATS = {
 };
 
 /**
+ * The dress of one people: how most of those who wear it look, for somebody a reel gives no skin or hair. By chance alone nearly half
+ * of them were pale, and a Maasai herder was blond (24 Dec 2026). Whoever is described is drawn as described, whatever they wear.
+ */
+const DRESS_LOOKS = {
+  ...Object.fromEntries(['maasai', 'gele', 'agbada', 'xhosa-dress', 'kente'].map((name) => [name, { skins: ['deep'], hairs: ['black'] }])),
+  ...Object.fromEntries(['sari', 'gandhi-cap', 'chaniya-choli', 'galabeya', 'thobe', 'pharaoh', 'ancient-egyptian'].map((name) => [name, { skins: ['medium', 'deep'], hairs: ['black'] }])),
+  ...Object.fromEntries(['barong', 'thai-dance', 'hula'].map((name) => [name, { skins: ['medium'], hairs: ['black'] }])),
+  ...Object.fromEntries(['kimono', 'samurai', 'hanbok', 'ao-dai', 'tang-suit', 'chinese-emperor', 'rice-farmer'].map((name) => [name, { skins: ['light', 'medium'], hairs: ['black'] }]))
+};
+
+/**
  * What a person can wear, which says what they do: the colours of their top (C), trousers or
  * skirt (T), shoes (U), an accent (A) and a second (Z), the parts added (PARTS, in their own
  * order), gloves (a letter their hands are drawn in), and a hat. `says` is what the writer is
@@ -6983,7 +6994,7 @@ const ONLY = Object.freeze({
   server: 'a computer', bank: 'for money', bed: 'to sleep in'
 });
 
-return { PEOPLE, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
+return { PEOPLE, DRESS_LOOKS, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
 })();
 
 __m['palette.js'] = (() => {
@@ -10833,7 +10844,7 @@ const { bustOf } = __m['busts.js'];
 const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } = __m['library.js'];
+const { DRESS_LOOKS, outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } = __m['library.js'];
 const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
@@ -11481,6 +11492,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      if (Object.hasOwn(DRESS_LOOKS, th.wears ?? '')) who.usual ??= DRESS_LOOKS[th.wears];
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
@@ -11510,7 +11522,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -11533,7 +11545,8 @@ function stageLook(th) {
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const skin = th.skin ?? th.known?.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
+  const usual = th.known?.usual ?? (Object.hasOwn(DRESS_LOOKS, th.wears ?? '') ? DRESS_LOOKS[th.wears] : null), skins = usual?.skins ?? Object.keys(SKINS);
+  const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
