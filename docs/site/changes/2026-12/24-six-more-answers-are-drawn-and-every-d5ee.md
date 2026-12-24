@@ -11,10 +11,12 @@
   insurer's promise is only for what the policy covers; and a bank makes new money when it lends, and does not hand its savers' on.
 - **No word on the wall is cut in two.** In OpenDyslexic, one size up, a phone had "touchscree" on one line and "ns" on the next. Its words are now never bigger than
   lets the longest of them stay whole, however many films are in a row, and a test measures every word there is.
+- **The wall has no hole in it, at any number.** A big poster too near the end left room beside it that nothing after it could fill: four places of it on a tablet, at
+  80. The last eight are always small, and a test fills the wall with every number from 56 to 117.
 
 | Before, then now |
 | --- |
-| ![PICTURE](../../log/2026-12-24-six-more-answers-are-drawn-and-every-d5ee.jpg) |
+| ![Two pictures each of six answers. Before: small signs in a row on a flat ground. Now: one big drawing that fills the frame, such as a torch shone at a cat in a dark room, a burglar in a mask seen through a magnifying glass held over an email, and a sleeper with a hand thrown out who is falling in the dream over their head.](../../log/2026-12-24-six-more-answers-are-drawn-and-every-d5ee.jpg) |
 
 ## Walked
 
