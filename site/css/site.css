@@ -539,7 +539,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
    it at 1280 x 800, as if they were something else's. The examples are a band of night of their own, as wide as the page */
 .home-first > .wrap { position: relative; width: min(100% - 2 * var(--gutter), 46rem); }
 /* room for Reelie, who comes up from behind the film at its foot, where there is none beside the reel (landscape.js) */
-@media (max-width: 68.99rem) { .home-first { padding-bottom: calc(var(--u) * 33 + 2.25rem); } }
+@media (max-width: 68.99rem) { .section.home-first { padding-bottom: calc(33 * 4px + 2.5rem); } }   /* its pixels are 4 of the page's on every screen (scenery.js) */
 /* the way on, under a list: bold, underlined in gold, with an arrow as Before this has */
 .home-all { margin-top: 1.75rem; max-width: none; font-weight: 700; }
 .home-all a { display: inline-block; padding-block: 0.65rem; text-decoration-color: var(--gold); }
