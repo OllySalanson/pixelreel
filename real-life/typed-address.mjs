@@ -1,0 +1,17 @@
+// Maureen signs in by email, and her thumb and her keyboard do what they do: a space after her name, a comma for a dot, a full stop at the end. What is she told?
+// sheet: 330 wide, 12 of them, /./
+process.env.KIT_BRAKE_MS = '330000'; process.env.STAND_FILE = 'real-life/stand-now.mjs';
+import { mkdirSync } from 'node:fs'; import { join } from 'node:path'; import { execSync } from 'node:child_process'; import { existsSync } from 'node:fs';
+const { chromium, firefox, webkit, sleep, stand } = await import('./kit.mjs');
+const out = process.argv[3]; mkdirSync(out, { recursive: true }); const say = (w) => console.log(`[typed] ${w}`);
+const TYPED = ['maureen @example.com', 'maureen@example.com ', 'maureen@example,com', 'maureen@example.com.', 'Maureen@Example.com', 'Maureen Hill <maureen@example.com>', 'mailto:maureen@example.com', 'maureen@@example.com', 'maureen@gmail', 'maureen at gmail.com', 'maureen.gmail.com', 'maureen@gmail.con', 'maureen@gmail. com', 'www.maureen@gmail.com', 'maureen@example.com, ', '"maureen@example.com"', 'maureen\u2019s@example.com', 'maureen@exam\u200bple.com'];
+const round = async (tag, port) => { const here = await stand(port, { PIXELREEL_FLOW_DOOR: '1', PIXELREEL_FLOW_TILL: '1' });
+  for (const [name, kind] of Object.entries(tag.startsWith('as') ? { chrome: chromium, firefox, safari: webkit } : { chrome: chromium })) { const b = await kind.launch(); try {
+    for (const typed of TYPED) { const c = await b.newContext({ viewport: { width: 390, height: 780 }, ...(name === 'firefox' ? {} : { isMobile: true }), hasTouch: true, locale: 'en-GB' }); await c.addInitScript(() => { try { localStorage.setItem('pixelreel-count', 'off'); } catch { /* none */ } }); const p = await c.newPage(); await p.goto(`http://localhost:${port}/`); await sleep(900);
+      await p.evaluate(() => [...document.querySelectorAll('button, a')].find((e) => e.checkVisibility() && /^sign in$/i.test(e.innerText.trim()))?.click()); await p.locator('#account-address').waitFor({ timeout: 8000 }); await p.locator('#account-address').click(); await p.keyboard.type(typed); await sleep(200); const held = await p.locator('#account-address').evaluate((e) => ({ value: e.value, native: e.validationMessage })); await p.locator('#account-email button[type="submit"]').click(); await sleep(3500);
+      const said = await p.evaluate(() => { const d = document.querySelector('dialog[open]'); const seen = (q) => { const e = d?.querySelector(q); return e?.checkVisibility() ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }; return `${document.querySelector('#account-number')?.checkVisibility() ? `SENT: "${[...d.querySelectorAll('p')].filter((e) => e.checkVisibility()).map((e) => e.innerText).join(' ').replace(/\s+/g, ' ').slice(0, 90)}"` : 'not sent'}; says "${seen('#account-address-says') || seen('#account-says')}"`; });
+      say(`${tag} ${name} "${typed}": ${said}${held.native ? `; the browser's own bubble: "${held.native.slice(0, 110)}"` : ''}`); if (name === 'chrome' && [0, 2, 5, 8].includes(TYPED.indexOf(typed))) await p.screenshot({ path: join(out, `${tag.replace(/ /g, '-')}-${TYPED.indexOf(typed)}.jpg`), type: 'jpeg', quality: 60 }); await c.close(); }
+  } catch (e) { say(`${name} !! ${e.message.slice(0, 200)}`); } await b.close(); } await here.stop(); };
+await round('as it is', 8800);
+if (existsSync('real-life/f88.patch')) { say(execSync('git apply real-life/f88.patch && git status --short | grep -v real-life').toString().replace(/\n/g, ' ')); await round('mended', 8850); }
+say('== done'); process.exit(0);
