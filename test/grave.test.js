@@ -269,6 +269,48 @@ describe('the Prophet Muhammad', () => {
   });
 });
 
+describe('a word that only sounds like a death', () => {
+  const said = (title, ...lines) => moods(reel(title, ...lines.map((say, i) => scene(`Scene ${i + 1}`, say, { type: 'title', text: 'A' }))));
+
+  it('darkens nothing: a murder of crows, a photograph shot at sunrise, a comic who died on stage', () => {
+    assert.deepEqual(said('What is a group of crows called?', 'A group of crows is called a murder.', 'Nobody knows quite why.'), [null, null]);
+    assert.deepEqual(said('How do you take a good portrait?', 'Maya was shot at sunrise.', 'The camera stood low.'), [null, null]);
+    assert.deepEqual(said('How do comics start?', 'She died on stage at her first gig.', 'The next one went well.'), [null, null]);
+  });
+
+  it('is known in slang, games and sport', () => {
+    for (const say of ['It can feel like murder, but it soon fades.', 'We absolutely murdered that chorus at rehearsal.', 'That is why it is called the suicide squeeze.', 'Mine died halfway through my homework.', 'It is murder on your fingers.', 'He feared losing his brother\'s support.', 'Whole villages never recovered.', 'Trilobites died out long before us.']) {
+      assert.deepEqual(said('Something light', say, 'And that is that.'), [null, null], say);
+    }
+    assert.deepEqual(said('How do you play wink murder?', 'One player is the murderer.', 'The victim has to die as dramatically as they like.'), [null, null]);
+  });
+
+  it('is told from a real one, however gently that is said', () => {
+    for (const say of ['She slipped away peacefully in February.', 'We lost Grandad in the autumn.', 'His heart stopped suddenly.', 'Forty-eight of them did not come home.', 'Nearly three thousand people never went home again.', 'Two hundred and sixty-six lives were lost.', 'All seven crew members were lost.']) {
+      assert.deepEqual(said('What happened that night?', say), ['grave'], say);
+    }
+  });
+
+  it('is one scene of a long story, and not the whole of it', () => {
+    const war = 'They backed opposite sides in wars like Vietnam, where millions died.';
+    assert.deepEqual(said('What was the Cold War?', 'It was a long, tense rivalry.', war, 'The Berlin Wall fell in 1989.'), [null, 'calm', null]);
+    assert.deepEqual(said('What happened in the 1960s?', 'The Beatles sang.', 'President Kennedy was shot dead in 1963.', 'Men walked on the Moon.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(said('What was the Stardust fire?', 'Young people were dancing.', 'Forty-eight of them did not come home.'), ['grave', 'grave']);
+  });
+
+  it('is told from somebody shot, a crew lost and a letter about a gran', () => {
+    assert.deepEqual(said('A photographer\'s story', 'He was shot dead at sunrise.', 'His camera was found beside him.'), ['grave', 'calm']);
+    assert.deepEqual(said('What happened to Challenger?', 'Challenger broke apart in 1986, and all seven on board died.', 'A cold seal had failed.'), ['grave', 'grave']);
+    assert.deepEqual(said('Your letter', 'Your gran died on Tuesday.', 'You have five days to register it.'), ['grave', 'calm']);
+  });
+
+  it('makes its own scene quiet where it is the only one, and the whole reel where two are or its name tells of it', () => {
+    assert.deepEqual(said('How do trains stop?', 'Brakes grip the wheels.', 'In 1999 her brother died in a crash.', 'So a train now stops itself.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(said('How do trains stop?', 'In 1999 her brother died in a crash.', 'His friend was killed too.', 'So a train now stops itself.'), ['grave', 'grave', 'grave']);
+    assert.deepEqual(said('How did Princess Diana die?', 'It was a car crash in Paris.', 'The driver had been drinking.'), ['grave', 'grave']);
+  });
+});
+
 describe('somebody\'s own first name', () => {
   const GALA = reel('Maya\'s swimming gala', scene('Good news', 'Maya has been picked for the swimming gala.', stage([{ id: 'maya', is: 'girl', spot: 'left', label: 'Maya' }, { id: 'mum', is: 'woman', spot: 'right', label: 'Mum' }])),
     scene('What to bring', 'On Friday Maya needs a towel and a packed lunch. Please tell Miss Patel if she cannot come.', stage([{ id: 'maya', is: 'girl', spot: 'left', label: 'Maya' }, { id: 'miss', is: 'woman', spot: 'right', label: 'Miss Patel' }])));
