@@ -30,7 +30,7 @@ import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
-import { PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
@@ -244,6 +244,7 @@ export function startWatching() {
   const above = document.getElementById('watch-urgent'), maybe = document.getElementById('watch-maybe'), own999 = callsNow(urgent);
   const promised = urgent === PROMISED || (!urgent && promiseOnly(said));   // a school's letter that promises nobody will be left out: the tab says, as `said` is not all of it
   const rule = promised ? 'child' : urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
+  const grown = grownUpTells(said);   // a teacher or a grandparent who tells of a child, by their own words in this tab: who to ring is for them
   if (urgent?.startsWith('own-')) urgent = null;
   const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset, promised });
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
@@ -252,12 +253,12 @@ export function startWatching() {
   let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
   const sayAbove = () => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
-    else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
+    else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also, grown });
     else if (moment.danger) { if (above.dataset.kind && above.dataset.kind !== moment.danger) sayTrouble(above, null); sayUrgent(above, moment.danger, currentPlace()); }
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
-    if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace());
-    else if (!moment.trouble && maybe?.dataset.kind === 'own-child') sayTrouble(maybe, null);   // Claude has said that a school's letter is an ordinary one: the small line below is there instead
+    if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace(), Date.now(), { grown });
+    else if (!moment.trouble && ['own-child', 'own-worried'].includes(maybe?.dataset.kind)) sayTrouble(maybe, null);   // Claude has said that a school's letter is an ordinary one: the small line below is there instead
     // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
@@ -322,7 +323,7 @@ export function startWatching() {
       ring = Object.assign(document.createElement('div'), { className: 'urgent' });
       holder.querySelector('.reel-end p')?.after(ring);
     }
-    sayTrouble(ring, moment.trouble, currentPlace(), Date.now(), { brief: true });
+    sayTrouble(ring, moment.trouble, currentPlace(), Date.now(), { brief: true, grown });
   }
   sayAbove();
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
@@ -1094,7 +1095,8 @@ export function startWatching() {
     // a big gold Send it under the reel was the one thing on a phone's screen asking for a press, while there was nothing to
     // do but wait (flow round 1216d, Tia). Its link is good as soon as it is written, so it comes as the reel can be played
     const soon = ['queued', 'writing'].includes(play.state) || (play.state === 'recording' && !started && !play.playable);
-    for (const send of sends) send.hidden = soon;
+    // but Put it on my website comes with Save, once every line is read: until then it stood by itself at the right of the room Save keeps (24 Dec 2026)
+    for (const send of sends) send.hidden = soon || (play.state === 'recording' && 'website' in send.dataset);
     if (started) {
       if (play.state === 'recording' && play.clips) {
         player.takeReel(play.reel, local(play.clips), true, play.guesses);   // the lines read since, and any words or picture put right

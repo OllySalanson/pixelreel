@@ -19,7 +19,7 @@ import { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '.
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
-const FRAME_MS = 50;                          // about 20 frames a second, as in the player itself
+const FRAME_MS = 44;                          // about 20 frames a second, as in the player itself: 50 less a little, or a screen's third picture, at 49.9 ms, was let go by (test/beat.test.js)
 const SILENCE = '/site/art/silence.mp3';
 /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
 export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
@@ -53,6 +53,17 @@ export const nowPlaying = (reel, index, hushed = false) => ({
  */
 export const onItsSide = ({ width, height, mouse = false }) => !mouse && width > height && height <= 500;
 
+/**
+ * Marks the page while two fingers have made it bigger (`view`, the visual viewport): then a finger drawn across a reel's picture
+ * moves about in it (site.css), and asks for no other scene.
+ */
+export function markNear(root, view) {
+  const look = () => root.toggleAttribute('data-near', view.scale > 1.05);
+  view.addEventListener('resize', look);
+  look();
+}
+if (globalThis.visualViewport && globalThis.document) markNear(document.documentElement, globalThis.visualViewport);
+
 /** Quietens everything on the page that is talking, except `keep`. */
 export function hush(keep = null) {
   for (const talker of talkers) if (talker !== keep) talker.pause();
@@ -72,6 +83,17 @@ const pacedUtterance = (clock) => window.SpeechSynthesisUtterance && class exten
   get rate() { return super.rate; }
   set rate(value) { super.rate = value * clock.rate; }
 };
+
+/**
+ * Changes the words in `el`, by its letters where it holds nothing else: words put in as a new piece had the browser work out
+ * the looks of the whole page again each time (its :has() rules), and trying every scene's name for its room took half of
+ * what a press on a film took to show on a slow phone (24 Dec 2026).
+ */
+export function write(el, words) {
+  const only = el.firstChild;
+  if (only && only === el.lastChild && only.nodeType === 3 && words) only.data = words;
+  else el.textContent = words;
+}
 
 /**
  * Puts a player's four buttons two and two when they cannot share one row, rather than three
@@ -331,6 +353,7 @@ export class ReelPlayer {
     this.nextKey = find('reel-next');
     this.wire(find('reel-back'), this.nextKey);
     new IntersectionObserver(([entry]) => { this.visible = entry.isIntersecting; this.wake(); }).observe(root);
+    this.stayInSight();
     this.keys = find('reel-keys');
     // the end's reach is measured last, once the buttons and the names under the picture have settled
     // and on a reel's own page, the picture as big as leaves the whole player on the screen (fitScreen), measured again in the
@@ -519,6 +542,26 @@ export class ReelPlayer {
     if (!detail || !matchMedia('(pointer: fine)').matches) return;
     this.root.tabIndex = -1;   // it can be given the keyboard, and Tab never stops on it
     this.root.focus({ preventScroll: true });
+  }
+
+  /**
+   * Keeps a film that is playing before the eyes of whoever turns their phone on its side to see it bigger, opens a phone that
+   * folds, or gives half its glass to a map: the page is laid out again, and the film went off the screen with its voice going on
+   * (24 Dec 2026). Not for the little a phone's own address bar takes, nor while they type, as its keyboard takes half the glass.
+   */
+  stayInSight() {
+    let wide = innerWidth, tall = innerHeight, seen = false, left = -Infinity;   // when it was last seen to go: Safari says so before it says that the phone was turned
+    new IntersectionObserver(([entry]) => { if (seen) left = performance.now(); seen = entry.intersectionRatio >= 0.6; }, { threshold: 0.6 }).observe(this.canvas);
+    addEventListener('resize', () => {
+      const turned = innerWidth !== wide || tall - innerHeight > 120;
+      if (turned || innerHeight > tall) [wide, tall] = [innerWidth, innerHeight];
+      if (!turned || !(seen || performance.now() - left < 500) || !this.player?.playing || document.activeElement?.matches('input, textarea')) return;
+      // two frames on, once the picture has the size it is to have there (fitScreen)
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const { top, bottom, height } = this.canvas.getBoundingClientRect(), shown = Math.min(bottom, innerHeight) - Math.max(top, 0);
+        if (shown < Math.min(height, innerHeight) * 0.9) this.canvas.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }));
+    });
   }
 
   /**
@@ -1198,13 +1241,13 @@ export class ReelPlayer {
     const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
     // the room the tallest name takes, and the tallest a name beside a time is
     const tallest = () => {
-      this.title.textContent = now;
-      this.time.textContent = time;
+      write(this.title, now);
+      write(this.time, time);
       let most = cap.getBoundingClientRect().height, named = 0;   // as it stands
       const measure = (names, length) => {
-        this.time.textContent = length;
+        write(this.time, length);
         for (const name of names) {
-          this.title.textContent = name;
+          write(this.title, name);
           most = Math.max(most, cap.getBoundingClientRect().height);
           if (length) named = Math.max(named, this.title.getBoundingClientRect().height);
         }
@@ -1226,15 +1269,15 @@ export class ReelPlayer {
     // Claude wrote (LONG_NAME) was 40 pixels more than the reel's own, with the time under them, and
     // everything under the picture went up as it began (320 x 700, the biggest letters: flow round
     // 1216b, Kai).
-    this.title.textContent = 'x';
+    write(this.title, 'x');
     if (named > 2.5 * this.title.getBoundingClientRect().height) {
       cap.classList.add('time-under');
       const under = tallest().most;
       if (under < most - 0.5) most = under;
       else cap.classList.remove('time-under');
     }
-    this.time.textContent = time;
-    this.title.textContent = now;
+    write(this.time, time);
+    write(this.title, now);
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 

@@ -296,7 +296,7 @@ export function reelPoster(id, title, kind, words) {
   Object.assign(shot.dataset, { scene: '2', hover: '' });   // its first picture after the title, which tells one reel from another at a glance
   shot.setAttribute('aria-hidden', 'true');
   const meta = el('span', 'poster-meta');
-  meta.append(el('span', 'poster-kind', kind), el('span', null, words));
+  meta.append(el('span', 'poster-kind', kind), el('span', 'poster-length', words));
   poster.append(shot, el('span', 'poster-title', title), meta);
   // a poster has a Play in its foot: pressed, its reel plays as its page comes, where the browser lets a sound start
   // after a press on the page before (watch.js). Not when it is opened in another tab, which this one's note cannot reach.

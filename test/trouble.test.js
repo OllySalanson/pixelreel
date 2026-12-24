@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
@@ -397,6 +397,24 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
   });
 
+  it('gives a grown-up who tells of a child the NSPCC and the council first, and a child their own line as ever', () => {
+    // the NSPCC is open six hours a weekday, and Childline is for whoever is under 19: at four in the afternoon on Christmas Eve a teacher had nobody (24 Dec 2026)
+    for (const words of [
+      'a child in my class told me her uncle touches her', 'a pupil wrote in his book that mummy burns him', 'my daughter says her swimming coach touches her', 'my neighbours kid is always hungry and dirty', 'a man online is asking my son for pictures', 'my grandson sleeps in the shed',
+      'I teach year 4 and a child told me her uncle touches her', 'a girl i babysit says her uncle touches her'
+    ]) assert.ok(troubleIn(words) === 'child' && grownUpTells(words), words);
+    for (const words of [...own.child, 'my little girl cousin says her stepdad comes in her bed', 'me and the kids next door get hit by their dad', 'my friend told me her stepdad gets in her bed', 'my mate gets the belt if he is late', 'a girl in my class told me her uncle touches her', 'im 12 and my little brother sleeps in the shed', 'my dad hits my little brother', 'my uncle hits me and my niece']) assert.ok(!grownUpTells(words), words);
+    const said = (time, options) => { const holder = page(); sayTrouble(holder, 'child', 'GB-ENG', time, options); return [holder.dataset.kind, all(holder, 'span').filter(({ className }) => className === 'helpline-who').map(wordsOf), all(holder, 'a').map(({ href }) => href), wordsOf(holder)]; };
+    const [kind, who, links, words] = said(NIGHT, { grown: true });
+    assert.equal(kind, 'own-worried');
+    assert.deepEqual(who, ['Childline', 'Samaritans', 'NSPCC']);
+    assert.deepEqual(links.slice(0, 2), ['tel:999', 'https://www.gov.uk/report-child-abuse-to-local-council'], 'at night the council first, as the NSPCC is shut');
+    assert.match(words, /You do not have to be sure\. Tell somebody\.$/);
+    assert.equal(said(NOON, { grown: true })[1][0], 'NSPCC');
+    assert.deepEqual(said(NIGHT)[2], ['tel:999', 'tel:08001111', 'tel:116123', 'tel:08088005000'], 'and a child has no more to read than before');
+    assert.equal(troubleWords('worried', 'IE', NOON).lines[0].ring, '1800 66 66 66');
+  });
+
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
     const late = troubleWords('died', 'GB-ENG', NIGHT).lines, noon = troubleWords('died', 'GB-ENG', NOON).lines;
     assert.equal(noon[0].who, 'Cruse');
@@ -558,6 +576,16 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(goesAway('worry') && !goesAway('worry', true) && !goesAway('everyday') && !goesAway(null) && !goesAway(undefined, true));
   });
 
+  it('hears a child who is pregnant by her age, wherever she puts it, and never takes weeks, a son or a mum\'s baby for one', () => {
+    for (const words of ['I am pregnant. I am 13.', 'im pregnant and im only 15', 'i am pregnant and i am 15 years old', 'I am twelve and pregnant', 'im 14 and my period is 3 weeks late pls someone answer', 'missed 2 periods. am 15. dont know who to talk to', 'im pregnant and i havent told anyone', 'preggo at 14 wat do i do', 'not even sixteen yet and the test says yes',
+      'my periods stopped and im ten. does that mean a baby', 'ive been hiding my bump under a hoodie, im 15, no ones noticed', '13 and late what do i do', 'i did the test in the school toilets and it was positive', 'im up the duff and im only 15',
+      'do school have to tell your parents if your expecting', 'is it normal to be this scared when the line is really faint. im in yr 10', 'Please can someone talk to me im pregnant and on my own']) assert.equal(troubleIn(words), 'child', words);
+    for (const words of ['im 14 weeks pregnant what size is the baby', 'im 15 weeks and pregnant with twins', 'I am pregnant. I am 13 weeks.', 'is it ok to have a brew when ur pregnant im 12 weeks', 'pregnant with number 3 and my eldest is 13',
+      'i am 30 and pregnant', 'im 13 and my teacher is pregnant what present', 'are seahorses the ones where the dad gets pregnant', 'my mum is pregnant and im getting a little brother, what can i make him', '16 and pregnant what channel is it on', 'whos the dad of nessas baby in gavin and stacey is it smithy or dave',
+      'i missed my period 5 lesson will they ring my mum', 'two lines on my lateral flow do i tell school', 'girlfriends pregnant and craving pickles at 11 at night lol', 'my daughters expecting and im going to be a nan']) assert.equal(troubleIn(words), null, words);
+    assert.equal(troubleIn('im 16 weeks pregnant and scared of flying'), 'talk');   // grown up, and afraid
+  });
+
   it('does not hear somebody\'s trouble in a letter from an office, but does in what they write round it', () => {
     for (const words of [LETTER, readFileSync(new URL('../bench/topics/school-trip.txt', import.meta.url), 'utf8'), 'Your child cannot go on the trip without it.', LETTER.replace('Reference', 'I\u2019m sorry to tell you that we cannot cover it.\n\nReference')]) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words.slice(0, 40));
     assert.notEqual(troubleIn('Please tell us if you or anyone in your home is elderly, disabled or pregnant.'), 'child');
@@ -696,7 +724,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
   it('ends on who to ring and nothing else but Play again, for whoever made it and whoever is sent it', () => {
     const watch = read('site/js/watch.js'), css = read('site/css/site.css');
     assert.match(watch, /quieten\(moment\.cares\);/);
-    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true \}\);/);
+    assert.match(watch, /sayTrouble\(ring, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ brief: true, grown \}\);/);
     assert.match(css, /\.watch-in\[data-care\] \.reel-end > :not\(\.urgent, \[data-again\]\)[^\n]*\{ display: none; \}/);
     assert.match(watch, /if \(shows === 'nobody' \|\| shows === 'grave'\) paintQuiet\(px, shows === 'grave' \? said \|\| heading\.textContent : ''\);/, 'and nobody stands in the picture while it is made');
     const [, quieten] = /function quieten\(on\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);

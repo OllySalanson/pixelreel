@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { Player, sceneNews } from '../src/player.js';
 import { GAP_MS } from '../src/timing.js';
 import { HELD_MS, heldKeys, HOLD_PX, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../src/touch.js';
+import { write } from '../site/js/player.js';
 
 // A narrator that "speaks" each scene for a fixed time, using the mocked timers, and can
 // start part of the way in (or, with fromTop, only ever from the top, like the browser voice).
@@ -24,6 +25,18 @@ function fakeNarrator(ms = 5000, { fromTop = false } = {}) {
 const clock = () => Date.now();
 // mock.timers counts a timer set inside a callback from the end of the current tick, so
 // each test ticks to one timer at a time.
+
+describe('a name tried on for its room (write, site/js/player.js)', () => {
+  it('has its letters changed, not itself put in anew, which had a slow phone work out the whole page again for each', () => {
+    const letters = { nodeType: 3, data: 'Tea' }, put = [], el = { firstChild: letters, lastChild: letters, set textContent(words) { put.push(words); } };
+    write(el, '1. Boil');
+    assert.deepEqual([letters.data, put], ['1. Boil', []]);
+    write(el, '');
+    write({ ...el, firstChild: null, lastChild: null, set textContent(words) { put.push(words); } }, 'x');
+    write({ ...el, lastChild: {}, set textContent(words) { put.push(words); } }, 'y');
+    assert.deepEqual(put, ['', 'x', 'y'], 'where it holds none, or anything else, it is written as ever');
+  });
+});
 
 describe('Player timing', () => {
   beforeEach(() => mock.timers.enable({ apis: ['setTimeout', 'Date'] }));
@@ -406,7 +419,7 @@ describe('a press or a finger on a reel\'s picture', () => {
     const early = bar(); early.empty(); early.does('down', 100); early.does('up', 100);
     assert.deepEqual(early.did, [], 'and nothing before there is a reel');
     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-    assert.match(read('../site/css/site.css'), /\n\.reel-seek \{[^}]*touch-action: pan-y;/, 'or the browser never moves the page from there');
+    assert.match(read('../site/css/site.css'), /\n\.reel-seek \{[^}]*touch-action: pan-y pinch-zoom;/, 'or the browser never moves the page from there');
     assert.match(read('../site/js/player.js'), /holdBar\(this\.seek, \{/);
     assert.match(read('../src/main.js'), /holdBar\(seek, \{/);
   });

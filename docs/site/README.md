@@ -524,7 +524,7 @@ The page a shared reel is watched on is where a reel does its work, so it got th
 
 | What a message showed for every reel | What it shows now, for two of them |
 | --- | --- |
-| ![A pixel reel for you. Press Play, and Peter will read it to you.](../../site/art/reel-card.png) | ![Two cards: GAS METER, and a pension letter, each with a play button and its reel's name.](log/v11-cards.jpg) |
+| ![A pixel reel for you. Press Play, and Peter will read it to you.](log/v11-reel-card.jpg) | ![Two cards: GAS METER, and a pension letter, each with a play button and its reel's name.](log/v11-cards.jpg) |
 
 ### Version 12
 
