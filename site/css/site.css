@@ -1295,6 +1295,14 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 @media (hover: hover) { .place-key:hover { background: var(--gold); color: #141b2d; } }
 /* three across where there is room, so its nine links make three rows with none left over, and none of them runs to two lines */
 .foot-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(13rem, (100% - 3rem) / 3 - 1px), 1fr)); gap: 0.25rem 1.5rem; align-content: start; }   /* three across at most, so its rows are whole */
+/* two across on a phone, where one under another they were a screen and a half. The longest name has a row to itself, which leaves the rest in whole
+   rows, and the left ones a little more room, so that Add to your phone is one line; in bigger letters it is even, or one */
+@media (max-width: 30rem) {
+  .foot-in { container: foot / inline-size; }
+  .foot-nav { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.25rem), 1fr)); column-gap: 0.5rem; }
+  .foot-nav a[href="/how"] { grid-column: 1 / -1; }
+}
+@container foot (min-width: 20rem) { .foot-nav { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); column-gap: 0.75rem; } }
 .foot-nav a { padding: 0.4rem 0; font-weight: 500; color: var(--cream); text-decoration: none; }
 .foot-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--gold); }
 @media (hover: hover) { .foot-nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); } }

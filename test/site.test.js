@@ -4801,6 +4801,14 @@ describe('the foot of every page', () => {
     for (const way of ['/#make', '/how', '/#examples', '/yours']) assert.ok(links.some(([, href]) => href === way), `${way}: what the bar has, or had, is here`);
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.foot-nav \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(max\(13rem, \(100% - 3rem\) \/ 3 - 1px\), 1fr\)\);/, 'never four');
   });
+
+  it('goes two across on a phone, in whole rows, the longest name in one of its own', () => {
+    // one under another they were a screen and a half of a phone, at the foot of every page (24 Dec 2026)
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n@media \(max-width: 30rem\) \{\n {2}\.foot-in \{ container: foot \/ inline-size; \}\n {2}\.foot-nav \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 8\.25rem\), 1fr\)\);[^\n]*\n {2}\.foot-nav a\[href="\/how"\] \{ grid-column: 1 \/ -1; \}/);
+    const hrefs = [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html.home)[1].matchAll(/<a href="([^"]+)"/g)].map(([, href]) => href);
+    assert.equal(hrefs.indexOf('/how') % 2, 0, 'an even number before it, or it leaves a hole');
+  });
 });
 
 describe('the narrowest phones', () => {
