@@ -278,7 +278,20 @@ describe('a word that only sounds like a death', () => {
     assert.deepEqual(said('How do comics start?', 'She died on stage at her first gig.', 'The next one went well.'), [null, null]);
   });
 
-  it('is told from a real one', () => {
+  it('is known in slang, games and sport', () => {
+    for (const say of ['It can feel like murder, but it soon fades.', 'We absolutely murdered that chorus at rehearsal.', 'That is why it is called the suicide squeeze.', 'Mine died halfway through my homework.', 'It is murder on your fingers.', 'He feared losing his brother\'s support.', 'Whole villages never recovered.', 'Trilobites died out long before us.']) {
+      assert.deepEqual(said('Something light', say, 'And that is that.'), [null, null], say);
+    }
+    assert.deepEqual(said('How do you play wink murder?', 'One player is the murderer.', 'The victim has to die as dramatically as they like.'), [null, null]);
+  });
+
+  it('is told from a real one, however gently that is said', () => {
+    for (const say of ['She slipped away peacefully in February.', 'We lost Grandad in the autumn.', 'His heart stopped suddenly.', 'Forty-eight of them did not come home.', 'Nearly three thousand people never went home again.', 'Two hundred and sixty-six lives were lost.', 'All seven crew members were lost.']) {
+      assert.deepEqual(said('What happened that night?', say), ['grave'], say);
+    }
+  });
+
+  it('is told from somebody shot, a crew lost and a letter about a gran', () => {
     assert.deepEqual(said('A photographer\'s story', 'He was shot dead at sunrise.', 'His camera was found beside him.'), ['grave', 'calm']);
     assert.deepEqual(said('What happened to Challenger?', 'Challenger broke apart in 1986, and all seven on board died.', 'A cold seal had failed.'), ['grave', 'grave']);
     assert.deepEqual(said('Your letter', 'Your gran died on Tuesday.', 'You have five days to register it.'), ['grave', 'calm']);
