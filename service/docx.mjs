@@ -12,7 +12,7 @@
 // 16 s, 18 Dec 2026), and a document that takes longer than READ_MS to read is turned away as
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
-import { crossedOut, grouped, power, raised } from '../site/js/pagewords.js';
+import { crossedOut, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -205,13 +205,22 @@ const SUMS = { num: grouped, den: (words) => `/${grouped(words)}`, sup: power, d
  */
 export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
   const lines = [], paragraphs = [], tables = [], sums = [];   // sums: the parts of an equation being read (SUMS), each with its words so far
-  let passed = 0, inWords = 0, inRun = 0, letters = 0, up = false, struck = false, size = 0, rooted = false;
+  let passed = 0, inWords = 0, inRun = 0, letters = 0, up = false, down = false, struck = false, size = 0, rooted = false;
   const put = (words) => {
     if (sums.length) sums.at(-1).words += words;
     else if (paragraphs.length) paragraphs.at(-1).words += words;
   };
   // what is crossed out is held until something that is not follows it, as Word may cross out a price in several pieces
+  // so is what is raised, as Word may write a raised 50 as a 5 and a 0
+  const settle = () => {
+    const paragraph = paragraphs.at(-1);
+    if (!paragraph?.raised) return;
+    const { raised: words, into } = paragraph;
+    paragraph.raised = '';
+    paragraph[into] += raisedAfter(paragraph[into].slice(-LOOKED_AT), words);
+  };
   const letGo = () => {
+    settle();
     const paragraph = paragraphs.at(-1);
     if (!paragraph?.struck) return;
     const words = crossedOut(paragraph.struck);
@@ -219,10 +228,12 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     paragraph.words += words;
   };
   const said = (words) => {
-    const small = up ? raised(words) : words;
-    if (struck && !sums.length && paragraphs.length) { paragraphs.at(-1).struck += small; return; }
-    letGo();
-    put(small);
+    const paragraph = paragraphs.at(-1), into = struck ? 'struck' : 'words';
+    if (sums.length || !paragraph) { letGo(); put(up ? raised(words) : words); return; }
+    if (!up || paragraph.into !== into) settle();
+    if (!struck && (!up || !paragraph.raised)) letGo();
+    if (up) { paragraph.raised += words; paragraph.into = into; }
+    else paragraph[into] = down ? paragraph[into].slice(0, -LOOKED_AT) + loweredAfter(paragraph[into].slice(-LOOKED_AT), words) : paragraph[into] + words;
   };
   for (const { closing, name, alone, cdata, text, start, end } of piecesOf(xml, { until })) {
     if (letters > most) break;
@@ -242,7 +253,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     if (passed) continue;
     if (closing) {
       if (name === 't') inWords = Math.max(0, inWords - 1);
-      else if (name === 'r') { inRun = Math.max(0, inRun - 1); up = struck = false; }
+      else if (name === 'r') { inRun = Math.max(0, inRun - 1); up = down = struck = false; }
       else if (sums.length && (name === sums.at(-1).name || (name === 'e' && sums.at(-1).name === 'root'))) {
         const { name: what, words: part } = sums.pop();
         put(SUMS[what](part));
@@ -269,7 +280,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
       continue;
     }
     if (name === 'p' && alone && !tables.length && !paragraphs.length) lines.push('');   // an empty paragraph, which keeps a gap
-    else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', listed: false });
+    else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', raised: '', into: 'words', listed: false });
     else if (name === 'numPr' && paragraphs.length) paragraphs.at(-1).listed = true;
     else if (name === 'tbl' && !alone) tables.push({ cells: [], cell: [] });
     else if (name === 'r' && !alone) inRun++;
@@ -277,11 +288,12 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     else if (inRun && (name === 'tab' || name === 'ptab')) said('\t');
     else if (inRun && (name === 'br' || name === 'cr')) said('\n');
     else if (inRun && name === 'noBreakHyphen') said('-');
-    else if (inRun && name === 'vertAlign') up = valueOf(xml.slice(start, end), 'val') === 'superscript';
+    else if (inRun && name === 'vertAlign') { const set = valueOf(xml.slice(start, end), 'val'); up = set === 'superscript'; down = set === 'subscript'; }
     else if (inRun && (name === 'strike' || name === 'dstrike')) struck ||= isOn(xml.slice(start, end));
     else if (inRun && name === 'sym') said(TICKS[(valueOf(xml.slice(start, end), 'char') ?? '').toUpperCase()] ?? '');
     else if (inRun && name === 'extent') { const tag = xml.slice(start, end); size = Number(valueOf(tag, 'cx')) * Number(valueOf(tag, 'cy')); }
-    else if (inRun && name === 'pic' && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) put(PICTURE_HERE); }
+    else if (inRun && name === 'pic' && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) { letGo(); put(PICTURE_HERE); } }
+    else if (name === 'oMath' && !alone) letGo();
     else if (name === 'f' && paragraphs.length && /\d$/.test(sums.length ? sums.at(-1).words : paragraphs.at(-1).words)) put(' ');   // two and a half is 2 1/2, and no 21/2
     else if (name === 'deg' && alone) { put('\u221a'); rooted = true; }
     else if (name === 'e' && rooted && !alone) { sums.push({ name: 'root', words: '' }); rooted = false; }
