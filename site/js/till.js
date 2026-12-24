@@ -351,7 +351,7 @@ export function startPlans(door) {
     }
     delete document.documentElement.dataset.priced;   // known now (boot.js)
     title.replaceChildren(...(late ? [lateSays(pay)] : asks));
-    pick.querySelector('.plans-facts').hidden = Boolean(now.sold);   // how to stop and who sells, where nothing is sold to them
+    pick.querySelector('.plans-facts')?.toggleAttribute('hidden', Boolean(now.sold));
     account.hidden = !pay;
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
