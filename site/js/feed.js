@@ -10,7 +10,7 @@
 import { screenKeeper } from './awake.js';
 import { calm } from './calm.js';
 import { count } from './count.js';
-import { clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
+import { chewSide, clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
 import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
 import { BLACKED_SAYS, FILE_SAYS } from './notes.js';
@@ -237,7 +237,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
       }
       const chews = at === 'chewing' && !still, bite = t % 2.4, munch = chews && bite < 1.5 ? Math.sin(bite * Math.PI * 4) : 0, squash = Math.round(munch * r.s * 0.6);
       const hop = at === 'out' && !still ? Math.round(Math.max(0, Math.sin(clamp(t / 0.35) * Math.PI)) * r.s * 4) : 0;
-      paintReelie(g, { turn: still ? 0 : at === 'out' ? 0 : t * 2, open: Math.max(0, munch) * 0.4, shut: chews ? bite < 1.5 : t % 3.7 > 3.56, full: at === 'chewing' });
+      paintReelie(g, { turn: still ? 0 : at === 'out' ? 0 : t * 2, open: Math.max(0, munch) * 0.4, shut: chews ? bite < 1.5 : t % 3.7 > 3.56, full: at === 'chewing', side: chewSide(munch, bite * Math.PI * 2) });
       x.imageSmoothingEnabled = false;
       x.drawImage(small, 0, 0, SIZE, 33, r.x - squash / 2, r.y - hop + squash, r.wide + squash, r.high - squash);
       if (chews && t < 6) paintCrumbs(x, places, bite);
