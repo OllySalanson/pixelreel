@@ -190,6 +190,18 @@ describe('accounts', () => {
     assert.equal(await accounts.take('x'.repeat(32), day), null, 'no such account');
   });
 
+  it('gives a reel back to the month it was counted in, and to no other', async () => {
+    // begun on the last night of December and failed in January, it was taken off January's (bug hunt, 24 Dec 2026)
+    let at = Date.parse('2026-12-31T23:59:50Z');
+    const accounts = new Accounts({ db: new MemoryDb(), now: () => at }), { id } = await accounts.signIn(emailOf('jo@example.org'), 'email'), month = { most: 2, period: 'month' };
+    const made = async () => accounts.made(await accounts.find(id), month), december = { ...month, at };
+    await accounts.take(id, december);
+    at = Date.parse('2027-01-01T00:00:10Z');
+    await accounts.take(id, { ...month, at });
+    assert.deepEqual([await accounts.giveBack(id, december), await accounts.stopped(id, december), await made()], [false, null, 1]);
+    assert.deepEqual([await accounts.giveBack(id, { ...month, at }), await made()], [true, 0]);
+  });
+
   it('keep the last day a reel was made, and whether one was in the week after they joined and in the fourth, for the owner\'s numbers', async () => {
     let now = DAY;   // a Friday
     const db = new MemoryDb(), accounts = new Accounts({ db, now: () => now }), { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
@@ -2360,6 +2372,56 @@ describe('a new reel through the front door', () => {
     assert.equal(device.split('.').length, 4, 'the day and three reels');
     assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that were made do');
     await written();
+  });
+
+  /** Stop, on a reel's page: whoever has `key` deletes reel `id`. */
+  const stop = async ({ id, key }, headers = {}) => {
+    const res = await fetch(`${local}/r/${id}`, { method: 'DELETE', headers: { origin: BASE, 'x-reel-key': key, ...headers } });
+    return { status: res.status, device: cookieOf(res, MADE_COOKIE), ...(await res.json()) };
+  };
+
+  it('gives back a reel stopped before it was written, to the device it was made on, so that the changed question can be asked', async (t) => {
+    // "Stop and change my question", pressed, used the one free reel, and the changed question was asked to sign in (24 Dec 2026)
+    const at = { 'x-forwarded-for': '198.51.100.201' };
+    let device = null, fails = null;
+    t.after(() => fails?.(new TryError('Over.')));   // nothing waits for its writer, whatever went wrong here
+    for (const [, left] of [[1, 2], [2, 1]]) {
+      answers = [new Promise((ok, no) => { fails = no; })];
+      const begun = await ask({ ...at, 'x-reel-check': token(), ...(device ? { cookie: device } : {}) }), reel = await begun.json();
+      device = cookieOf(begun, MADE_COOKIE);
+      if (left === 1) assert.equal(reel.last, dayEnds(now), 'their last, until it is stopped');
+      const stopped = await stop(reel, { ...at, cookie: device });
+      assert.deepEqual([stopped.status, stopped.deleted, stopped.stopped, stopped.last], [200, true, { back: true, left }, null]);
+      assert.ok(!stopped.device.includes(reel.id), 'their device no longer lists it');
+      device = stopped.device;
+      fails(new TryError('That link did not open.', { unread: true }));   // its writer gives up only now, and it is given back once
+      await written();
+      assert.equal((await stop(reel, at)).status, 404);
+      const next = await ask({ ...at, 'x-reel-check': token(), cookie: device });
+      if (left === 2) { assert.equal(next.status, 200); device = cookieOf(next, MADE_COOKIE); await written(); }
+      else assert.equal(next.status, 401, 'the connection it came from still counts each: three a day here');
+    }
+  });
+
+  it('gives an account back a reel stopped before it was written, three a day, and says how many are left', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('stops@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.202', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    const made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' }), said = [];
+    let fails = null;
+    t.after(() => fails?.(new TryError('Over.')));
+    for (let i = 0; i < 4; i++) {
+      answers = [new Promise((ok, no) => { fails = no; })];
+      const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+      const [one, other] = await Promise.all([stop(reel, from), stop(reel, from)]);   // pressed twice
+      said.push([one, other].find((each) => each.stopped)?.stopped);
+      fails(new TryError('That link did not open.', { unread: true }));
+      await written();
+    }
+    assert.deepEqual(said, [...Array(3).fill({ back: true, left: 3 }), { back: false, most: 3, left: 2 }]);
+    assert.equal(await made(), 1, 'the fourth is one of theirs');
+    // one that is written is theirs, deleted or not
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    await written();
+    assert.deepEqual([(await stop(reel, from)).stopped, await made()], [undefined, 2]);
   });
 
   it('gives back a reel that was written and could not be heard, to their device and their connection', async () => {

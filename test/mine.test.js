@@ -118,6 +118,11 @@ describe('your reels, kept on this device', () => {
     rememberMine(storage, { id: id(2), title: 'Gone', key: 'k' }, Date.now());
     assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: answering(404) }), 'gone');
     assert.deepEqual(readMine(storage), [], 'one that had gone already comes off the list too');
+    // one stopped before it was written: what became of it is told, to be said
+    const said = [], answer = { deleted: true, stopped: { back: true, left: 2 }, last: null };
+    rememberMine(storage, { id: id(3), title: 'Stopped', key: 'k' }, Date.now());
+    assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: async () => Response.json(answer), told: (one) => said.push(one) }), 'deleted');
+    assert.deepEqual(said, [answer]);
   });
 
   it('takes the key the Pixel Reel button hands over in the address, so its maker can delete it', () => {

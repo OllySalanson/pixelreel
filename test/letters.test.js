@@ -198,8 +198,8 @@ describe('the emails, from joining to stopping them', () => {
     db, reels, baseUrl: BASE, mail: async (message) => { mails.push(message); }, robot: async () => ({ ok: true }), resolve: async () => [{ exchange: 'mx.example.org', priority: 10 }], now: () => JAN
   });
   const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Kettle', caption: 'Boil it.', say: 'Boil the kettle.', picture: { type: 'big', text: 'BOIL' } }] };
-  let breaks = false;
-  const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => (breaks ? { ...tea, scenes: [] } : tea), door, log: () => {} });
+  let breaks = false, slow = null;
+  const server = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }) }, writer: async () => slow ?? (breaks ? { ...tea, scenes: [] } : tea), door, log: () => {} });
   let local;
   before(() => new Promise((ok) => { server.listen(0, '127.0.0.1', () => { local = `http://127.0.0.1:${server.address().port}`; ok(); }); }));
   after(() => { server.close(); server.closeAllConnections(); rmSync(tmp, { recursive: true, force: true }); });
@@ -223,6 +223,34 @@ describe('the emails, from joining to stopping them', () => {
     assert.equal(await make(cookie), 200);
     assert.deepEqual(subjects('jo@example.org').slice(2), ['You have made your 2 for this month']);
     assert.equal(await make(cookie), 429);
+  });
+
+  it('say a month\'s are all made only once none of theirs is still being made, as it may yet be given back', async (t) => {
+    // two at once: the first written, "All 2 made" went, and the second failed, so one was left; it never went again that month (24 Dec 2026)
+    const cookie = await signIn('two@example.org'), all = () => subjects('two@example.org').filter((one) => /^You have made/.test(one)).length;
+    let end = null;
+    t.after(() => end?.(tea));
+    const begin = async () => { slow = new Promise((ok) => { end = ok; }); const reel = await (await ask('/try', { about: 'tea' }, { cookie, 'x-reel-check': 'token' })).json(); slow = null; return { ...reel, end }; };
+    const second = await begin();
+    assert.equal((await ask('/try', { about: 'tea' }, { cookie, 'x-reel-check': 'token' })).status, 200);
+    for (let i = 0; i < 200 && ![...door.making.values()].some((one) => one.due); i++) await new Promise((ok) => { setTimeout(ok, 5); });   // until the first is written
+    await reels.idle();
+    assert.equal(all(), 0, 'one is still being made');
+    second.end({ ...tea, scenes: [] });
+    await server.written();
+    assert.equal(all(), 0, 'and it failed, so one is left');
+    // the next is written and cannot be heard, and the one after is stopped: both theirs again
+    const { record: usual } = reels;
+    reels.record = async () => { throw new Error('the voice broke'); };
+    await make(cookie);
+    reels.record = usual;
+    const third = await begin();
+    assert.equal((await fetch(`${local}/r/${third.id}`, { method: 'DELETE', headers: { origin: BASE, cookie, 'x-reel-key': third.key } })).status, 200);
+    third.end(tea);
+    await server.written();
+    assert.equal(all(), 0);
+    await make(cookie);
+    assert.deepEqual([all(), door.making.size], [1, 0], 'and the last that can be watched is the one');
   });
 
   it('stop at one press of what is in them, by whoever has it, and only that', async () => {
