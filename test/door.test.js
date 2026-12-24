@@ -2223,6 +2223,17 @@ describe('a page asking through the front door', () => {
       check.warm();
       check.again({ sure: true });
       assert.equal(await check.token(), 'run 6', 'unless a press beside it never got out');
+      // begun with a signal, which goes while it is half way there: Cloudflare's own wait is half a minute
+      const { execute } = globalThis.turnstile;
+      globalThis.turnstile.execute = () => { runs += 1; };
+      const press = check.token();
+      await soon();
+      check.cutOff();
+      globalThis.turnstile.execute = execute;
+      check.again();   // it is back
+      assert.deepEqual([await press, runs], ['run 8', 8], 'and one that was cut off half way is asked for afresh too');
+      check.cutOff();
+      assert.equal(check.waiting, null, 'with none on its way there is nothing to be cut off');
     } finally {
       for (const [name, before] of was) { if (before) Object.defineProperty(globalThis, name, before); else delete globalThis[name]; }
     }
