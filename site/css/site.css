@@ -333,12 +333,77 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 /* and not on a phone 320 wide, nor with bigger letters on a phone (narrower than 22 of the reader's own rem), where it
    pushed the box and Make it under the first screen */
 @container hero not (min-width: 22rem) { .hero-in > .hero-peek { display: none; } }
+@container hero not (min-width: 19.5rem) { .mynotes-get > mark { white-space: normal; } }   /* the biggest letters on a phone: wider than the page in one piece */
 /* a laptop's screen, less the browser's bars, is short: less room above the words and between them, so that the box and
    Make it are on the first screen */
 @media (max-height: 51rem) and (min-width: 60.0625rem) {
   .hero-in { padding-top: 1.25rem; row-gap: 1.25rem; }
   .hero h1 { font-size: min(clamp(2.6rem, 3.6vw + 1rem, 4.75rem), 11svh); }
   .hero-lead { margin-top: 0.75rem; }
+}
+/* The big words are the box (24 Dec 2026). "Ask anything." stands in the line to write in, as large as a page's name, and its key says
+   "Watch the answer": so what somebody types is the page's big words ("Why do cats purr?"), as large as the line has room for (grow,
+   notes.js). Before, the words said it, and a smaller box under them said it again: after five seconds 10 readers in 16 knew what to
+   press, and now 15. The words in the line are paler than what is typed there, with the mark of a line to type in after them, as in
+   the ink's own colour readers took them for a heading. What it does is said over it, "a short cartoon" marked, or on a phone under its
+   key. A browser with no nested styles, one with no scripts, and a page where no reel can be made, have the words over the box, as before */
+.mynotes-hint, .mynotes-get, .mynotes-voice.in-row { display: none; }
+:root[data-account="in"] .mynotes-voice.in-row { display: flex; }
+:is(.hero-lead, .mynotes-get) > mark { padding: 0 0.2em; font-weight: 800; color: #141b2d; white-space: nowrap;
+  background: linear-gradient(var(--gold) calc(100% - var(--u)), var(--gold-lip) 0) 50% calc(50% + var(--u) / 2) / 100% calc(1.25em + var(--u)) no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* as tall as its words, not as its letters' box: OpenDyslexic's is so tall that it cut the lines over and under it */
+html[data-paper="night"] :is(.hero-lead, .mynotes-get) > mark { padding: 0; color: var(--gold); background: none; }
+:root[data-scripts]:not([data-account="in"]) #make[data-here="on"] {
+  --say: clamp(2.6rem, 3.6vw + 1rem, 4.4rem); row-gap: 1.125rem;
+  & #hero-title { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  & .hero-lead { max-width: none; margin: 0; font-size: 1.625rem; line-height: 1.45; text-wrap: balance; }
+  & > .mynotes { margin: 0; padding: 0; background: none; box-shadow: none; }
+  & .mynotes-head { display: none; }
+  & .mynotes-add { --edge: var(--box-line); display: grid; grid-template-columns: minmax(0, 1fr); margin: var(--u) var(--u) calc(var(--u) * 4);
+    box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), 0 var(--u) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 var(--cast); }
+  & .mynotes-add:has(.mynotes-box:focus-visible) { --edge: var(--focus); }
+  & > .mynotes.is-listening .mynotes-add { --edge: var(--red); }
+  /* the line, and over it, in the same letters, what it says while it is empty */
+  & :is(.mynotes-box, .mynotes-hint) { grid-area: 2 / 1; margin: 0; }
+  & .mynotes-box { padding: 0 1.1rem 0.2rem; border-width: 0.6rem 0 0.2rem; }
+  & .mynotes-box:not(.is-long) { overflow: hidden; font: 800 calc(var(--say) * var(--fit, 1))/1.12 var(--font); letter-spacing: -0.025em; }
+  & .mynotes-box::placeholder { color: transparent; }
+  & :is(.mynotes.is-listening .mynotes-box, .mynotes-box.is-long)::placeholder { color: var(--box-soft); }
+  & .mynotes-hint { display: block; align-self: start; max-width: none; padding: 0.6rem 1.1rem 0.9rem; font-size: 1.25rem; line-height: 1.4; color: var(--box-soft); pointer-events: none; }
+  & .mynotes-big { display: block; margin-bottom: 0.1rem; font: 800 var(--say)/1.12 var(--font); letter-spacing: -0.025em; }
+  & .mynotes-big::after { content: ''; display: inline-block; width: calc(var(--u) * 1.5); height: 0.95em; margin-inline-start: 0.06em; vertical-align: -0.16em; background: var(--focus); }
+  & .mynotes-box:focus + .mynotes-hint .mynotes-big::after { visibility: hidden; }   /* the browser's own is there */
+  & .mynotes-box:not(:placeholder-shown) + .mynotes-hint, & > .mynotes.is-listening .mynotes-hint { visibility: hidden; }
+  & .mynotes-list:not(:empty) ~ .mynotes-hint { display: none; }   /* with a photo or a link, the line is an ordinary one, for what to ask about it */
+  & .mynotes-keys { grid-row: 3; gap: 0.75rem 0; padding: 0 1rem 1.1rem 0.6rem; }
+  & .mynotes-voice.in-row { display: flex; gap: calc(0.3em + var(--wording)); margin-inline-end: auto; padding: 0 0.6rem; background: none; box-shadow: none; }
+  & .mynotes-make { min-height: 0; margin: var(--u) var(--u) calc(var(--u) * 2) auto; padding: 0.35em 0.75em 0.4em; font-weight: 800; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.02em; }
+  & .mynotes-make.is-empty { --bg: var(--gold); --lip: var(--gold-lip); --fg: #141b2d; --edge: #141b2d; }
+  /* under it, on the sky: things to try, then the promises; the first keep their room while something of the visitor's own is in the line, so the hills stay where they are */
+  & .mynotes-try { order: 2; margin: 0; padding: 0; }
+  & .mynotes-try-title { color: inherit; }
+  & .promises { order: 3; }
+  & > .mynotes:not([data-closed]) > .mynotes-try[hidden] { display: grid !important; visibility: hidden; order: 4; }
+  & .mynotes-says:not(:empty) { margin: 0 var(--u); padding: 0.6rem 0.9rem; background: var(--box); box-shadow: 0 0 0 var(--u) var(--box-line); }
+}
+/* "Read by Imogen", but on the smallest phone, or in the biggest letters on any, where the row has room only for the name */
+@container hero (min-width: 22rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] .mynotes-voice.in-row > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; } }
+@container hero (min-width: 72rem) {
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { grid-template-rows: auto 1fr; &:has(> .make-newest) { grid-template-rows: auto auto 1fr; } }
+}
+@container hero not (min-width: 72rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .munch { order: 1; } }
+@container hero not (min-width: 34rem) {
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] {
+    --say: min(2.6rem, 10.5cqi); row-gap: 0.9rem;
+    & > :first-child { position: absolute; }   /* the name of the page, for a screen reader: no row of its own */
+    & .hero-lead { display: none; }
+    & .mynotes-get { display: block; order: 1; max-width: none; margin: 0; font-size: 1.25rem; line-height: 1.5; text-wrap: balance; }
+    & :is(.urgent:not([hidden]) ~ .mynotes-get, .mynotes[data-closed] > .mynotes-get) { display: none; }   /* not under Call 999, nor when it cannot be made just now */
+    & .mynotes-hint { font-size: 1.125rem; padding-inline: 0.9rem; }
+    & .mynotes-box { padding-inline: 0.9rem; }
+    & .mynotes-keys { padding: 0 0.6rem 0.7rem 0.4rem; }
+    & .mynotes-voice.in-row { margin-inline: auto 0; padding-inline: 0.3rem; }
+    & .mynotes-make { flex: none; width: calc(100% - var(--u) * 3); margin-inline: calc(var(--u) * 1.5); padding: 0.35em 0.3em 0.4em; font-size: min(1.875rem, 7.7cqi); }   /* a row of its own, as wide as a thumb finds */
+  }
 }
 /* Somebody signed in (front.mjs): the same box asks what to make next, wide, and beside it stands their newest reel, or four ways to
    begin where none was made here; with no new reels left, when more come in place of the box, and beside it that same reel (four of ours stood there, as if theirs
@@ -430,8 +495,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   :root[data-account="in"]:not([data-newest]) #make .mynotes-box { min-height: 17rem; }
   :root[data-account="in"] #make .mynotes-make { min-width: 9rem; }
   /* who reads, in words: a name alone was nobody they knew (all four, twice) */
-  .mynotes-voice.for-in { margin-inline-start: var(--u); gap: 0.4em; }
-  .mynotes-voice.for-in > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; }
+  .mynotes-voice.in-row { margin-inline-start: var(--u); gap: 0.4em; }
+  .mynotes-voice.in-row > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; }
 }
 /* the ways to begin are instead of the things to try, but for the reels that are ready once none can be made (offerReady, notes.js) */
 :root[data-account="in"]:not([data-newest]) #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
@@ -440,8 +505,8 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
   :root[data-account="in"] #make .mynotes:not([data-closed]) .mynotes-try { display: none; }
   :root[data-account="in"] #make > .mynotes { padding: 0.6rem; }
   :root[data-account="in"] #make .mynotes-box { min-height: 4.25rem; font-size: 1.25rem; }
-  .mynotes-voice.for-in { padding: 0; justify-content: center; background: none; box-shadow: none; }   /* who reads, a picture alone, as the two beside it: its name is read aloud */
-  .mynotes-voice.for-in > :not(.ico) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :root[data-account="in"] .mynotes-voice.in-row { padding: 0; justify-content: center; background: none; box-shadow: none; }   /* who reads, a picture alone, as the two beside it: its name is read aloud */
+  :root[data-account="in"] .mynotes-voice.in-row > :not(.ico) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :root[data-account="in"] #make .mynotes-make { flex: 1 0 auto; min-height: 2.75rem; padding-inline: 0.8rem; white-space: nowrap; }   /* the rest of the keys' row, or a row of its own on the narrowest */
   :root[data-account="in"] #make .left-tag { margin-inline-end: 0.4rem; padding-inline-start: 0.6rem; font-size: 1rem; }
   :root[data-account="in"] #make .mynotes-keys > .mynotes-make { max-width: 20rem; margin-inline: calc(var(--u) * 2); }   /* clear of the frame on both sides, on a row of its own */
@@ -1690,6 +1755,8 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
 /* each key's picture sits in a square a little smaller than the key, which is what lights up */
 .mynotes-key .ico { box-sizing: content-box; fill: currentColor; }
 .mynotes-x .ico { width: 1.25rem; height: 1.25rem; padding: 0.5rem; }
+.mynotes-key .by-finger { display: none; }
+@media (pointer: coarse) { .mynotes-key .by-mouse { display: none; } .mynotes-key.mynotes-file .by-finger { display: block; width: 1.75rem; height: 1.75rem; padding: 0.25rem; } }   /* a camera, for a finger: what somebody on a phone would show it is on paper in their hand */
 .mynotes-file .ico, .mynotes-mic .ico { width: 1.25rem; height: 1.75rem; padding: 0.25rem 0.5rem; }
 /* who reads, on the home page (voiceKeyHtml): the one key with a word on it, their name, as wide as that is, at the end of
    the row the box's name is on, its edge on the line's. Under the name only where the biggest letters leave no room */
@@ -2079,6 +2146,10 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .you-reels a { padding-block: 0; }
   .you-list > li:has(#you-keep:not([hidden])) { grid-template-columns: minmax(0, 1fr); justify-items: start; }   /* much to say: its keys under it */
 }
+@container you (width < 30rem) {   /* a phone: their address has the whole line, and its two keys are under it */
+  #you-in-line { grid-template-columns: minmax(0, 1fr); }
+  #you-in-line .you-ends { display: flex; flex-wrap: wrap; }
+}
 @container (width < 20rem) { .you-list > li { grid-template-columns: minmax(0, 1fr); } .you-ends { justify-items: start; } }   /* a small phone, or big letters: the key under its words */
 .you-card { display: grid; align-content: start; justify-items: start; gap: 0.75rem; min-width: 0; margin: var(--u); padding: 1.1rem 1.25rem 1.25rem; background: var(--card);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
@@ -2088,8 +2159,10 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box { background: var(--gold); box-shadow: inset 0 0 0 var(--u) var(--line); }
 :is(.you-list, .till-pay) .mynotes-more input:checked + .mynotes-more-box::after { background: #141b2d; }
 #you-unchecked { display: grid; justify-items: start; gap: 0.5rem; }
-:is(.you-card, .till-pay) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
-.own-end { width: min(100% - 2 * var(--u), 40rem); margin-top: 1.25rem; justify-items: stretch; }
+:is(.you-card, .till-pay, .own-end) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.own-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2.5rem; align-items: start; }
+.you:has(#own-end:not([hidden])) h1 { display: none; }   /* the step has big words of its own, as the one before paying does */
+.own-end h2 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
 :is(.own-end, .till-pay) h2:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }   /* until its tick is ticked (askSure, till.js) */
 .till-move { padding: 0.5rem 0; }
@@ -2179,11 +2252,22 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 @media (max-height: 51rem) and (width >= 40rem) {
   .section:is(.you, .plans-page) { padding-top: 1.25rem; }
 }
-/* Your ending, its step for a plan that gives one (ownend.js): how the reels will end, as the video draws it, under what is
-   typed, so that the line being typed in stays where it is as the picture comes */
+/* Your ending, its step for a plan that gives one (ownend.js): the last picture of their reels, as the video draws it, there
+   from the first with a sample in it, so that nothing moves as they type. Beside what is typed, or over it on a phone, small enough there that Save needs no scrolling */
 .own-end .account-field + .account-buttons { margin-top: 0.5rem; }
-.own-end canvas { display: block; width: 100%; max-width: 24rem; height: auto; }
-.own-end canvas[hidden] { display: none; }
+.own-end canvas { display: block; width: calc(100% - var(--u) * 4); height: auto; margin: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+@media (width >= 60rem) {
+  .own-end { grid-template-columns: auto minmax(0, 1fr); }
+  .own-end h2 { grid-column: 1 / -1; }
+  .own-end canvas { width: auto; max-width: min(56vw, 44rem); height: auto; max-height: max(20rem, 100svh - 16rem); }   /* all of it, on a laptop's first screen */
+}
+@media (width < 40rem) {
+  .own-end { gap: 0.75rem; }
+  .own-end h2 { font-size: 2.25rem; }
+  .own-end canvas { justify-self: center; width: auto; max-width: calc(100% - var(--u) * 4); max-height: 30svh; }
+  .own-end .account-form { gap: 0.5rem; }
+  .own-end-keys { display: grid; grid-template-columns: 1fr 1fr; }
+}
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
 .mynotes-check[hidden] { display: none; }

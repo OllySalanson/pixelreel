@@ -6,8 +6,9 @@ import { HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } f
 import { freshTitles, rememberMine } from '../site/js/mine.js';
 import { SIGN_IN_KEEP_MS } from '../site/js/door.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
+import { ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keepNewest, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, NEWEST_MS, newestMade, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, WANTED, broughtOn, keepShort } from '../site/js/notes.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
+import { printed } from './printed.js';
 
 /** A stand-in for the browser's own storage. */
 const storage = () => {
@@ -367,23 +368,23 @@ describe('the box', () => {
     }
     // under its name, each sentence whole, and read before its X
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /told\.append\(el\('span', 'whole', FILE_SAYS\[0\]\), ' ', el\('span', 'whole', FILE_SAYS\[1\]\)\);/);
+    assert.match(notes, /const \[reads, keeps\] = clipped\.photos > 1 \? FILES_SAY : FILE_SAYS;\n {4}told\.append\(el\('span', 'whole', reads\), ' ', el\('span', 'whole', keeps\)\);/);
+    assert.deepEqual(FILES_SAY, ['An AI reads them for your reel.', 'Pixel Reel does not keep them.'], 'of several photos');
     assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, remove\);/);
     // where the things to try were, which give way to it, so nothing over it moves; the whole width of its box, under its name
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 2; grid-column: 1 \/ -1;[^}]*white-space: normal;[^}]*text-wrap: balance; color: var\(--box-soft\); \}/);   // mist at night, the ink's soft one on the morning
     assert.match(css, /@container \(max-width: 16rem\) \{[^}]*\}\n {2}\.mynotes-note\.is-file > p \{ grid-row: 2; grid-column: 1 \/ -1; \}\n {2}\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 3; \}/);
-    assert.doesNotMatch(css, /\.mynotes-try\[hidden\] \{[^}]*visibility/);
   });
 
-  it('says so when a second photo or PDF takes the place of the first', () => {
+  it('says so when a second document takes the place of the first', () => {
     // overnight round 5, someone who makes a reel of every letter and bill: a letter's second page, photographed after its
     // first, left the list saying Photo as before, and the reel was made from the second page alone, without a word
-    assert.equal(ONE_FILE_SAYS, 'One photo or document for a reel. This one took the place of the first.');
+    assert.equal(ONE_FILE_SAYS, 'One document for a reel, or up to 4 photos. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const second = Boolean\(clipped\);\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
-    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(left\.length\) says\.textContent = leftOutSays\(left\);\n {6}else if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
-    assert.match(notes, /async function clip\(file, \{ andMake = false, left = \[\] \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
+    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
+    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(blurred\.length\) [^\n]*\n {6}else if \(left\.length\) says\.textContent = leftOutSays\(left\);\n {6}else if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
+    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\] \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
   it('can make a reel from a link, from a photo or a PDF alone, or from words in the line', () => {
@@ -397,7 +398,7 @@ describe('the box', () => {
   it('says the line is for a question about it beside a reel, and on the home page once a link, a photo or a PDF is given', () => {
     assert.equal(ABOUT_HINT, 'A question about it');
     const hint = (page) => /<textarea class="mynotes-box"[^>]* placeholder="([^"]+)"/.exec(page)[1];
-    assert.equal(hint(sitePage('home', 'https://reels.example')), 'A link, a question, anything');
+    assert.equal(hint(sitePage('home', 'https://reels.example')), 'A question, a letter, a link');
     assert.equal(hint(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' }, title: 'Tea - Pixel Reel', path: '/r/abcdefghijklmnopqrstuv' })), ABOUT_HINT);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /let hint = box\.placeholder;[^\n]*\n(?: {2}\/\/[^\n]*\n)* {2}const hintNow = \(\) => \(listening && !finishing \? LISTENING_HINT : link \|\| clipped \? ABOUT_HINT : hint\);\n {2}function draw\(\) \{\n[^\n]*\n {4}box\.placeholder = hintNow\(\);/);
@@ -451,7 +452,7 @@ describe('the box', () => {
     const doorMake = sitePage('home', 'https://reels.example', { door: on, values: { here: 'on' } });
     for (const id of lookedIn('watch.js')) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `watch.js: the page has nothing called ${id}`);
     // the panel is the same on both pages (notesHtml in service/site.mjs); only the way to Claude, and the things to try while it is empty (and their arrow round), are the home page's own
-    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says', 'mynotes-more', 'mynotes-more-on', 'mynotes-more-name'];   // and Ask more about, as beside a reel it asks more already
+    const own = ['make-elsewhere', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn', 'mynotes-try-says', 'mynotes-more', 'mynotes-more-on', 'mynotes-more-name', 'mynotes-big', 'mynotes-hint'];   // and Ask more about, as beside a reel it asks more already, and the big words in its line
     // what a reel was asked is beside it only while it is made (waitSide)
     const making = sitePage('reel', 'https://reels.example', { values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea', reelstate: 'writing' } });
     for (const id of lookedIn('notes.js')) {
@@ -639,7 +640,7 @@ describe('typing and pasting anywhere on the page', () => {
     assert.match(notes, /box\.addEventListener\('keydown', \(e\) => \{\n {4}if \(e\.key !== 'Enter' \|\| e\.shiftKey \|\| e\.altKey \|\| e\.isComposing\) return;\n {4}if \(goesOn\(e, box\.value\.slice\(0, box\.selectionStart\)\)\) return;.*\n {4}e\.preventDefault\(\);\n {4}if \(!makesReel\(e, \{ inBox: true \}\)\) return;.*\n {4}if \(!followable\) says\.textContent = WAIT_SAYS;.*\n {4}else pressWithKeys\(\);/, 'Enter starts a new line in the box only after a colon or a comma');
     assert.match(notes, /if \(e\.defaultPrevented \|\| !makesReel\(e\) \|\| !usable\(\) \|\| make\.disabled \|\| takesKeys\(e\.target\)\) return;\n {4}e\.preventDefault\(\);\n {4}pressWithKeys\(\);/, 'the button itself is pressed');
     const site = readFileSync(new URL('../service/site.mjs', import.meta.url), 'utf8');
-    assert.match(site, /id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>Make it<\/button>/, 'and the button says so to a screen reader');
+    assert.match(site, /id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>/, 'and the button says so to a screen reader');
     assert.match(site, /enterkeyhint="send"/, 'and a phone\'s keyboard calls its Enter key send');
   });
 
@@ -700,8 +701,51 @@ describe('the line to write in, as it fills', () => {
       'as much room over its words and under them as it had, 0.55rem');
     assert.match(css, /\n {2}\.mynotes-box \{ border-color: Canvas; \}/);
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /box\.style\.height = `\$\{grownTo\(box\.scrollHeight, getComputedStyle\(box\)\)\}px`;/);
+    assert.match(js, /box\.style\.height = `\$\{Math\.max\(room, grownTo\(box\.scrollHeight, getComputedStyle\(box\)\)\)\}px`;/);
     assert.match(js, /box\.addEventListener\('input', \(\) => \{\n {4}grow\(\);\n {4}if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight;/);
+  });
+});
+
+describe('the big words, which are the line itself', () => {
+  const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+
+  it('gives way to what is typed, as large as they were, then smaller while it still stands in their room', () => {
+    // the home page's line holds "Ask anything." as large as a page's name, and what may go in it, in 123 pixels on a laptop (24 Dec 2026)
+    const words = (letters, wide = 700) => (fit) => Math.ceil(letters * 34 * fit / wide) * 71 * fit;
+    assert.equal(fitIn(123, words(18)), 1, 'Why do cats purr?');
+    assert.equal(fitIn(123, words(60)), 0.64, 'a question of two lines, in the same room');
+    assert.equal(fitIn(123, words(400)), null, 'a letter: an ordinary line, which grows as any other does');
+    const asked = [];
+    fitIn(100, (fit) => { asked.push(fit); return 50; });
+    assert.deepEqual(asked, [1], 'and it is not measured again once it fits');
+  });
+
+  it('are not over the line as well, but where they cannot be in it: no scripts, no reels made here, or somebody signed in', () => {
+    const block = /\n:root\[data-scripts\]:not\(\[data-account="in"\]\) #make\[data-here="on"\] \{\n([\s\S]*?)\n\}/.exec(css)[1];
+    assert.match(block, /& #hero-title \{ position: absolute; width: 1px; height: 1px;[^}]*clip-path: inset\(50%\);/, 'still there for a screen reader');
+    assert.match(css, /\n\.mynotes-hint, \.mynotes-get, \.mynotes-voice\.in-row \{ display: none; \}/, 'and out of sight everywhere else');
+    assert.match(block, /& \.mynotes-box:not\(:placeholder-shown\) \+ \.mynotes-hint, & > \.mynotes\.is-listening \.mynotes-hint \{ visibility: hidden; \}/, 'gone as soon as there is a word in it');
+    assert.match(block, /& \.mynotes-list:not\(:empty\) ~ \.mynotes-hint \{ display: none; \}/, 'and with a photo in the box, which left an empty white space under it that said nothing');
+    assert.match(block, /& \.mynotes-hint \{[^}]*align-self: start;[^}]*pointer-events: none;/, 'as tall as its own words, or a long question left a gap under it, and a press on it is a press on the line');
+  });
+
+  it('are what the line is called, for a screen reader and for somebody who says what to press, with what may go in it', () => {
+    const home = sitePage('home', 'https://reels.example');
+    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type a question, paste a link, or add a photo of a letter\.<\/span><\/p>/);
+  });
+
+  it('leaves the words under the box on plain sky, as the card they were in has gone', () => {
+    // the sky keeps its dots, stars and clouds clear of what is marked (scenery.js): Free to try stood on its dots at 1280 x 800
+    const home = sitePage('home', 'https://reels.example');
+    assert.match(home, /<p class="mynotes-get" data-quiet>/);
+    assert.match(home, /<ul class="promises" aria-label="Good to know" data-quiet>/);
+    assert.match(home, /<div class="mynotes-try-head" data-quiet>/);
+  });
+
+  it('are not said again under Call 999, that it comes back as a cartoon', () => {
+    assert.match(css, /\n {4}& :is\(\.urgent:not\(\[hidden\]\) ~ \.mynotes-get, \.mynotes\[data-closed\] > \.mynotes-get\) \{ display: none; \}/);
+    const home = sitePage('home', 'https://reels.example');
+    assert.ok(home.indexOf('id="mynotes-urgent"') < home.indexOf('class="mynotes-get"'));
   });
 });
 
@@ -984,7 +1028,9 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   // user could not tell whether it went in, though its X said "Document removed."
   it('says a photo or document has gone in, by its name, and a second one that it took the place of the first', async () => {
     const { startNotes, addedSays } = await import('../site/js/notes.js');
-    assert.equal(addedSays('picture', 'IMG_0412.jpg'), 'Photo added.', 'a photo as its chip names it');
+    assert.equal(addedSays('picture', 'IMG_0412.jpg'), 'Photo added. More pages? Add them too.', 'a photo as its chip names it, and that its other side may go with it');
+    assert.equal(addedSays('picture', 'IMG_0412.jpg', 2), '2 photos added, read together as pages 1 and 2.');
+    assert.equal(addedSays('picture', '', 4), '4 photos added, read together as pages 1 to 4.');
     assert.equal(addedSays('pdf', ''), 'PDF added.');
     assert.equal(addedSays('docx', ''), 'Document added.');
     const page = doorHome();
@@ -1002,35 +1048,69 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   });
 
   // odd-data hunt F4, 18 Dec 2026: a letter's two pages, photographed as two photos and dropped on the box together, said
-  // "Photo added." and the second page was dropped without a word, so the reel explained half a letter
-  it('says, of photos dropped or pasted together, that only the first went in, naming those that did not', async () => {
+  // "Photo added." and the second page was dropped without a word, so the reel explained half a letter. Since 24 Dec 2026
+  // they go in together, up to four, one under the other
+  it('puts photos given together, or one after another, into one long picture, up to four, and names any left out', async () => {
     const { startNotes, leftOutSays } = await import('../site/js/notes.js');
-    assert.equal(leftOutSays(['letter page 2.jpg']), 'One photo or document for a reel. "letter page 2.jpg" was not added.');
-    assert.equal(leftOutSays(['b.jpg', 'c.jpg', 'd.jpg']), 'One photo or document for a reel. The other 3 were not added.');
-    assert.equal(leftOutSays(['']), 'One photo or document for a reel. The other was not added.', 'one with no name');
+    assert.equal(leftOutSays(['page 5.jpg']), 'One document for a reel, or up to 4 photos. "page 5.jpg" was not added.');
+    assert.equal(leftOutSays(['b.pdf', 'c.pdf', 'd.pdf']), 'One document for a reel, or up to 4 photos. The other 3 were not added.');
+    assert.equal(leftOutSays(['']), 'One document for a reel, or up to 4 photos. The other was not added.', 'one with no name');
     const page = doorHome(), section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } };
     page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    // a browser's pictures: each 1500 by 2000, and what is drawn of them, and how big the picture they are drawn on is
+    const drawn = [], canvases = [], { document } = globalThis, make = document.createElement, had = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+    Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1500, height: 2000, close() {} }) });
+    document.createElement = (tag) => {
+      if (tag !== 'canvas') return make.call(document, tag);
+      const on = [], canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture, ...at) => on.push([picture.name, ...at]) }), toBlob: (done) => { canvases.push([canvas.width, canvas.height]); drawn.push(...on); done(new File([new Uint8Array(3_000)], 'joined.jpg', { type: 'image/jpeg' })); }, setAttribute() {} });
+      return canvas;
+    };
+    const says = () => page.parts['mynotes-says'].textContent, settled = () => new Promise((done) => { setTimeout(done, 30); });
     try {
       const notes = startNotes('make', { first: true });
       notes.ready();
       const jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+      const pdf = (name) => new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(2_000)], name, { type: 'application/pdf' });
       const transfer = (files) => ({ files, getData: () => '' });
       let prevented = 0;
-      const drop = (files) => { for (const fn of section.heard.drop) fn({ dataTransfer: transfer(files), preventDefault() { prevented += 1; } }); };
-      drop([jpg('letter page 1.jpg'), jpg('letter page 2.jpg')]);
-      await new Promise((done) => { setTimeout(done, 0); });
-      await new Promise((done) => { setTimeout(done, 20); });
+      const drop = async (...files) => { drawn.length = canvases.length = 0; for (const fn of section.heard.drop) fn({ dataTransfer: transfer(files), preventDefault() { prevented += 1; } }); await settled(); };
+      await drop(jpg('front.jpg'), jpg('back.jpg'));
       assert.equal(prevented, 1);
-      assert.equal(page.parts['mynotes-says'].textContent, leftOutSays(['letter page 2.jpg']));
+      assert.equal(says(), '2 photos added, read together as pages 1 and 2.');
+      assert.deepEqual(canvases, [[1400, 3732]], 'one picture, as wide as a long one is kept');
+      assert.deepEqual(drawn, [['front.jpg', 0, 0, 1400, 1866], ['back.jpg', 0, 1866, 1400, 1866]], 'one under the other, in the order given');
+      // another, on its own, goes after them, from the photos themselves and not from the picture made of the first two
+      await drop(jpg('page 3.jpg'));
+      assert.equal(says(), '3 photos added, read together as pages 1 to 3.');
+      assert.deepEqual(drawn.map(([name]) => name), ['front.jpg', 'back.jpg', 'page 3.jpg']);
+      // two more, with room for one: the other is named
+      await drop(jpg('page 4.jpg'), jpg('page 5.jpg'));
+      assert.equal(says(), leftOutSays(['page 5.jpg']));
+      assert.deepEqual(drawn.map(([name]) => name), ['front.jpg', 'back.jpg', 'page 3.jpg', 'page 4.jpg']);
+      // with four in there is no room: nothing changes, and it is named
+      await drop(jpg('page 6.jpg'));
+      assert.equal(says(), leftOutSays(['page 6.jpg']));
+      assert.deepEqual(drawn.map(([name]) => name), ['front.jpg', 'back.jpg', 'page 3.jpg', 'page 4.jpg']);
+      // a document takes the place of them all, and is not put together with a photo
+      await drop(pdf('letter.pdf'));
+      assert.equal(says(), ONE_FILE_SAYS);
+      await drop(jpg('alone.jpg'));
+      assert.equal(says(), ONE_FILE_SAYS);
+      assert.deepEqual(canvases, [], 'nothing put together');
       // pasted into the line, the same
-      for (const fn of page.heard['mynotes-box:paste']) fn({ clipboardData: transfer([jpg('one.jpg'), jpg('two.jpg'), jpg('three.jpg')]), preventDefault() {} });
-      await new Promise((done) => { setTimeout(done, 20); });
-      assert.equal(page.parts['mynotes-says'].textContent, leftOutSays(['two.jpg', 'three.jpg']));
-      // one alone is said as before
-      drop([jpg('alone.jpg')]);
-      await new Promise((done) => { setTimeout(done, 20); });
-      assert.equal(page.parts['mynotes-says'].textContent, ONE_FILE_SAYS, 'one taking the place of one already there');
+      for (const fn of page.heard['mynotes-box:paste']) fn({ clipboardData: transfer([jpg('one.jpg'), jpg('two.jpg')]), preventDefault() {} });
+      await settled();
+      assert.equal(says(), '3 photos added, read together as pages 1 to 3.');
+      // and chosen with the paperclip, as most are: one, then two at once, of which one has room
+      await drop(pdf('letter.pdf'));
+      const choose = async (...files) => { page.parts['mynotes-files'].files = files; for (const fn of page.heard['mynotes-files:change']) fn(); await settled(); };
+      await choose(jpg('front.jpg'), jpg('back.jpg'));
+      assert.equal(says(), '2 photos added, read together as pages 1 and 2.');
+      await choose(jpg('page 3.jpg'));
+      assert.equal(says(), '3 photos added, read together as pages 1 to 3.');
     } finally {
+      document.createElement = make;
+      if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
       page.put();
     }
   });
@@ -1227,7 +1307,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       const photo = new File([Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0])], 'IMG_0412.jpg', { type: 'image/jpeg' });
       Object.defineProperty(globalThis, 'createImageBitmap', { value: async () => ({ width: 40, height: 30, close() {} }), configurable: true, writable: true });
       await notes.file(photo);
-      assert.equal(page.parts['mynotes-says'].textContent, 'Photo added.');
+      assert.equal(page.parts['mynotes-says'].textContent, 'Photo added. More pages? Add them too.');
       page.put();
       ({ page, notes } = open('what is in this picture'));   // reloaded: the words come back, the photo cannot
       assert.equal(page.parts['mynotes-says'].textContent, 'Your photo was not kept. Add it again.');
@@ -1246,6 +1326,59 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       delete globalThis.createImageBitmap;
       if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
       page?.put();
+    }
+  });
+
+  // a photo of a council tax letter too blurred to read: reels said the wrong day and the wrong amount as plain facts (24 Dec 2026)
+  it('says a photo is too blurred to be sure of, before a reel is spent on it, and makes none of one shared from a phone', async () => {
+    const { blurredSays, startNotes } = await import('../site/js/notes.js'), wrongly = 'A date or an amount may be read wrongly. Add a clearer one if you can.';
+    assert.equal(blurredSays(1, [1]), `Photo added, but it is blurred. ${wrongly}`);
+    assert.equal(blurredSays(2, [2]), `2 photos added, but page 2 is blurred. ${wrongly}`);
+    assert.equal(blurredSays(4, [1, 3, 4]), `4 photos added, but pages 1, 3 and 4 are blurred. ${wrongly}`);
+    const page = doorHome(), clear = printed(), soft = printed({ blur: 5 }), { document } = globalThis, make = document.createElement, had = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+    Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1100, height: 1500, close() {} }) });
+    document.createElement = (tag) => {
+      if (tag !== 'canvas') return make.call(document, tag);
+      let shown = null;
+      const canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture) => { shown = picture; }, getImageData: () => (/soft/.test(shown.name) ? soft : clear) }), toBlob: (done) => done(new File([new Uint8Array(3_000)], 'joined.jpg', { type: 'image/jpeg' })), setAttribute() {} });
+      return canvas;
+    };
+    const says = () => page.parts['mynotes-says'].textContent, jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file(jpg('soft.jpg'), { andMake: true });
+      assert.equal(says(), blurredSays(1, [1]), 'said, and no reel begun');
+      assert.equal(page.parts['mynotes-make'].disabled, false, 'though they may still make it');
+      await notes.file(jpg('clear.jpg'));
+      assert.equal(says(), '2 photos added, read together as pages 1 and 2.', 'a clearer one beside it, and nothing said of the first again');
+      await notes.file(jpg('soft too.jpg'), { more: [jpg('clear.jpg')], left: ['page 5.jpg'] });
+      assert.equal(says(), `${blurredSays(4, [3])} One document for a reel, or up to 4 photos. "page 5.jpg" was not added.`);
+    } finally {
+      document.createElement = make;
+      if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
+      page.put();
+    }
+  });
+
+  it('keeps how many photos are in the box through a sign-in, and takes no more than there is room for after it', async () => {
+    const { fileBack, keepFileAway, leftOutSays, startNotes } = await import('../site/js/notes.js');
+    const jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+    const tab = storage(), had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+    assert.equal(await keepFileAway(tab, 'one', { file: jpg('letter.jpg'), type: 'image/jpeg', name: 'letter.jpg' }), true);
+    assert.equal('photos' in fileBack(tab, 'one'), false, 'one photo is one photo');
+    await keepFileAway(tab, 'make', { file: jpg('page 1.jpg'), type: 'image/jpeg', name: 'page 1.jpg', photos: 4 });
+    Object.defineProperty(globalThis, 'sessionStorage', { value: tab, configurable: true, writable: true });
+    const page = doorHome();
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      assert.equal(page.parts['mynotes-says'].textContent, '4 photos added, read together as pages 1 to 4.');
+      await notes.file(jpg('page 5.jpg'));
+      assert.equal(page.parts['mynotes-says'].textContent, leftOutSays(['page 5.jpg']), 'the four stay as they were');
+    } finally {
+      page.put();
+      if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete globalThis.sessionStorage;
     }
   });
 
@@ -1287,7 +1420,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       now.page.put();
 
       now = open(words);   // back from Google
-      assert.equal(now.says(), 'Photo added.');
+      assert.equal(now.says(), 'Photo added. More pages? Add them too.');
       assert.equal(tab.getItem('pixelreel-file-away:make'), null, 'and kept nowhere once it is back in the box');
       await press();
       assert.deepEqual([sent.length, asked.length], [1, 0], 'and it goes with the words');
@@ -1808,7 +1941,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     const part = (id) => {
       const classes = new Set();
       return {
-        id, value: '', placeholder: 'A link, a question, anything', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
+        id, value: '', placeholder: 'A question, a letter, a link', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
         attributes: {}, selectionStart: 0, selectionEnd: 0,
         classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), toggle: (name, on) => (on ?? !classes.has(name) ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) },
         setAttribute(name, value) { this.attributes[name] = String(value); }, getAttribute(name) { return this.attributes[name] ?? null; }, hasAttribute: () => false,
@@ -1871,7 +2004,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     assert.equal(mic.classList.contains('on'), false);
     assert.equal(mic.disabled, false, 'stopped at once: nothing more was said to write down');
     assert.equal(mic.title, 'Speak');
-    assert.equal(box.placeholder, 'A link, a question, anything', 'and the line says again what it is for');
+    assert.equal(box.placeholder, 'A question, a letter, a link', 'and the line says again what it is for');
   }));
 
   it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {

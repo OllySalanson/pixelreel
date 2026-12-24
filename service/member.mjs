@@ -10,8 +10,9 @@ const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" 
 
 /** Where a plan gives whoever pays for it an ending of their own (ending.mjs), its step (site/js/ownend.js): how their reels will end, drawn as the video draws it, and what to give for it. */
 const OWN_END = `
-    <div class="you-card own-end" id="own-end" hidden>
-      <h2 id="own-end-title" tabindex="-1">Your ending</h2>
+    <div class="own-end" id="own-end" hidden>
+      <h2 id="own-end-title" tabindex="-1">How your reels end</h2>
+      <canvas id="own-end-look" role="img" aria-label="The last picture of your reels"></canvas>
       <form class="account-form" id="own-end-form">
         <label for="own-end-name">Name</label>
         <input class="account-field" id="own-end-name" name="name" maxlength="40" autocomplete="organization" spellcheck="false">
@@ -22,13 +23,12 @@ const OWN_END = `
           <button class="btn btn-paper" type="button" id="own-end-off" hidden>Take the logo off</button>
         </div>
         <input type="file" id="own-end-file" accept="image/*" aria-label="Logo" hidden>
-        <canvas id="own-end-look" role="img" aria-label="How your reels will end" hidden></canvas>
-        <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
         <p class="account-says" id="own-end-says" role="status"></p>
-        <div class="account-buttons">
+        <div class="account-buttons own-end-keys">
           <button class="btn btn-gold" type="submit">Save</button>
           <button class="btn btn-paper" type="button" id="own-end-back">Back</button>
         </div>
+        <p class="you-small">For the reels you make from now on. Only use a name and a logo that are yours.</p>
       </form>
     </div>`;
 
@@ -56,7 +56,7 @@ export function youHtml(door, { reelie }) {
     end: till ? '<a class="btn btn-gold you-offer" id="you-offer" href="/plans">Get more reels</a><a class="btn btn-paper btn-small" id="till-plans" href="/plans" hidden>Change plan</a>' : '',
     beside: `\n          ${heapSvg(reelie, { from: 60, to: 180 })}`
   })}${till?.own ? line({
-    more: ' class="you-pays" id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your ending', says: '<p>Your name and logo on your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
+    more: ' class="you-pays" id="own-end-line" hidden', id: 'own-end-line-title', title: 'Your name and logo', says: '<p>At the end of your reels.</p>', end: key('own-end-key', 'Set it up', 'own-end-line-title', ' hidden')
   }) : ''}${line({
     id: 'you-reels-title', title: 'Your reels', says: '<ul class="you-reels" id="you-reels" role="list"></ul><p id="you-none" hidden>No reels yet.</p>',
     end: '<a class="btn btn-paper btn-small" id="you-all" href="/yours">See them all</a><a class="btn btn-paper btn-small" id="you-first" href="/#make" hidden>Make one</a>'

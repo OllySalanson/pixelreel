@@ -5,6 +5,8 @@
 // made into a reel, and either way the reel is started at once.
 // Nothing that was shared leaves the device unless the box sends it.
 
+import { givenFrom } from './given.js';
+
 /** Where the service worker puts what was shared: the same name as SHARED in sw.js. */
 export const SHARED = 'pixelreel-shared-1';
 
@@ -21,15 +23,19 @@ export function sharedWords({ title = '', text = '', url = '' } = {}) {
 
 /**
  * Takes what was shared out of the store, so that it is handed over once: { words, file }
- * (words may be empty, file may be null), or null if nothing is waiting.
+ * (words may be empty, file may be null), with `more` photos and the names `left` out where several
+ * were shared together (givenFrom in given.js), or null if nothing is waiting.
  */
 export async function takeShared({ store = caches } = {}) {
   const cache = await store.open(SHARED);
-  const [said, sent] = await Promise.all([cache.match('/shared/words'), cache.match('/shared/file')]);
-  await Promise.all([cache.delete('/shared/words'), cache.delete('/shared/file')]);
-  const words = said ? sharedWords(await said.json()) : '';
-  const file = sent ? new File([await sent.blob()], decodeURIComponent(sent.headers.get('x-file-name') ?? '') || 'shared', { type: sent.headers.get('content-type') ?? '' }) : null;
-  return words || file ? { words, file } : null;
+  const said = await cache.match('/shared/words'), files = [];
+  await cache.delete('/shared/words');
+  for (let path = '/shared/file', sent; (sent = await cache.match(path)); path = `/shared/file-${files.length + 1}`) {
+    files.push(new File([await sent.blob()], decodeURIComponent(sent.headers.get('x-file-name') ?? '') || 'shared', { type: sent.headers.get('content-type') ?? '' }));
+    await cache.delete(path);
+  }
+  const words = said ? sharedWords(await said.json()) : '', given = files.length ? givenFrom({ files, getData: () => '' }) : { file: null };
+  return words || given.file ? { words, ...given } : null;
 }
 
 /**
@@ -42,6 +48,6 @@ export async function startShared(notes = null) {
   history.replaceState(null, '', location.pathname);   // so that coming back to the page does not look again
   const given = await takeShared().catch(() => null);
   if (!given) return;
-  if (given.file) notes.file(given.file, { andMake: true });
+  if (given.file) notes.file(given.file, { ...given, andMake: true });
   else if (given.words) notes.add(given.words, { andMake: true });
 }

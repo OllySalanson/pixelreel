@@ -22,7 +22,7 @@ export const CHAIN_MAX = 8;
  * What the box's line says while nothing is in it: for a first reel (the home page, and beside a
  * reel for whoever was sent it), anything at all; beside a reel for whoever made it, more about it.
  */
-export const BOX_ASKS = { first: 'A link, a question, anything', next: 'A question about it' };
+export const BOX_ASKS = { first: 'A question, a letter, a link', next: 'A question about it' };
 
 /**
  * What the tick-box under the home page's box says, before the name of the reel it would carry on, for a few minutes after a
@@ -58,6 +58,27 @@ export function shrunkSize(width, height) {
   const long = Math.max(width, height), short = Math.min(width, height);
   const scale = long >= 2 * short ? Math.min(1, LONG_ACROSS / short, Math.sqrt(LONG_PIXELS / (width * height))) : Math.min(1, PICTURE_SIDE / long);
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+}
+
+/** The most photos read as one: the pages of a letter, both sides of two sheets. */
+export const PHOTOS_MOST = 4;
+
+/**
+ * How photos `sizes`, [{ width, height }], are laid one under the other to be read as one long picture (joinPictures in maker.js):
+ * { width, height, pages: [{ at, height }] }, every one as wide as the rest, no wider than a long picture is kept and no more
+ * pixels in all (LONG_ACROSS, LONG_PIXELS). The service cuts it into pieces to be read, as it does a phone's scroll capture.
+ */
+export function joinedSize(sizes) {
+  const across = Math.min(LONG_ACROSS, Math.max(...sizes.map((one) => one.width)));
+  const tall = sizes.reduce((sum, one) => sum + (one.height * across) / one.width, 0);
+  const width = Math.max(1, Math.floor(across * Math.min(1, Math.sqrt(LONG_PIXELS / (across * tall)))));
+  let at = 0;
+  const pages = sizes.map((one) => {
+    const page = { at, height: Math.max(1, Math.floor((one.height * width) / one.width)) };
+    at += page.height;
+    return page;
+  });
+  return { width, height: at, pages };
 }
 
 /** What is said of a box with nothing in it to explain: empty, or only marks with no letter, number or emoji in them ("???"). */
@@ -375,19 +396,25 @@ export function pageWords(html, parse = (page) => new DOMParser().parseFromStrin
   return words;
 }
 
+/** True for a file that says it is a picture. */
+export const isPhoto = (file) => /^image\//.test(file?.type ?? '');
+
 /**
  * What was dropped or pasted, from the browser's DataTransfer: { file }, { words } or null.
  * A file wins over words (a dragged picture brings both), unless `words` says otherwise: a
  * spreadsheet or a letter copied from its own program brings a picture of itself along with
- * its words, and the words are what was meant. A link wins over the words round it. A reel
- * takes one file: of several, the first is given, and `left` names the rest, to say they did
- * not go in (two pages of a letter dropped together, odd-data hunt F4, 18 Dec 2026).
+ * its words, and the words are what was meant. A link wins over the words round it. Photos given together are the pages of
+ * one thing (a letter's two sides): the first is `file`, and those after it `more`, up to PHOTOS_MOST in all. A reel takes
+ * one document, or those photos: the names of the rest are in `left`, to say they did not go in (odd-data hunt F4, 18 Dec 2026).
  */
 export function givenFrom(transfer, { words: wordsFirst = false } = {}) {
-  const [file, ...more] = transfer?.files ?? [];
+  const [file, ...rest] = transfer?.files ?? [], photos = Boolean(file) && [file, ...rest].every(isPhoto);
   const link = (transfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'));
   const words = (link || transfer?.getData('text/plain') || '').trim();
-  if (file && !(wordsFirst && words)) return more.length ? { file, left: more.map((one) => one.name ?? '') } : { file };
+  if (file && !(wordsFirst && words)) {
+    const more = photos ? rest.slice(0, PHOTOS_MOST - 1) : [], left = rest.slice(more.length).map((one) => one.name ?? '');
+    return { file, ...(more.length ? { more } : {}), ...(left.length ? { left } : {}) };
+  }
   return words ? { words } : null;
 }
 

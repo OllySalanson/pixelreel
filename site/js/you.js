@@ -5,6 +5,14 @@
 import { COMPANIES, DOOR_LOST_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 
+/** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
+function addressBits(email) {
+  const at = email.lastIndexOf('@') + 1, where = document.createElement('span');
+  const parts = (words) => (words.match(/\.?[^.]+|\./g) ?? []).flatMap((bit, n) => (n ? [document.createElement('wbr'), bit] : [bit]));
+  where.className = 'whole'; where.append(...parts(email.slice(at)));
+  return [...parts(email.slice(0, at)), where];
+}
+
 /** How they sign in, in words: "with Google", or by the number emailed to them. */
 export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANIES[via]}` : 'by email');
 
@@ -40,15 +48,16 @@ export function startYou(door) {
     if (is) close.dataset.sure = 'yes'; else delete close.dataset.sure;
     out.hidden = is;
     keep.hidden = !is;
-    says.textContent = is ? CLOSE_SAYS : '';
-    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) says.textContent = `${one.closing()}\n${CLOSE_SAYS}`; });
+    const say = (words) => { says.textContent = words; if (is) $('you-in-line').scrollIntoView?.({ block: 'nearest' }); };   // what it does is long: both answers stay in sight under it
+    say(is ? CLOSE_SAYS : '');
+    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) say(`${one.closing()}\n${CLOSE_SAYS}`); });
   };
 
   const paint = (now) => {
     cards.hidden = !now;
     lost.textContent = now ? '' : unreached(navigator.onLine);
     if (!now?.signedIn) return;
-    $('you-email').textContent = now.email;
+    $('you-email').replaceChildren(...addressBits(now.email));
     $('you-way').textContent = waySays(now.via);
     $('you-emails').hidden = Boolean(now.unchecked);
     $('you-unchecked').hidden = !now.unchecked;
