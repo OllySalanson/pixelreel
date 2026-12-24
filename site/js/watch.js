@@ -161,6 +161,7 @@ export function startWatching() {
   const holder = document.getElementById('watch');
   if (!holder) return;
   const id = holder.dataset.watch, root = holder.querySelector('.reel');
+  const playful = 'playful' in holder.dataset;   // from one of the site's own questions, and so known to be light, as the service says (isPlayful in server.mjs)
   const player = new ReelPlayer(root), says = document.getElementById('watch-says');
   player.takePageKeys();   // the page is this reel's: Space plays it wherever the keyboard is
   const big = root.querySelector('.reel-big'), words = root.querySelector('.reel-words p');
@@ -605,7 +606,7 @@ export function startWatching() {
     if (!still) again = setTimeout(() => requestAnimationFrame(draw), draws.length ? 80 : 40);   // what pops up and hops, before there is a scene to draw, twice as often: there is little to draw
   };
   if (waiting) requestAnimationFrame(draw);
-  if (waiting && maker) {
+  if (waiting && maker && playful) {
     // asked only over a question typed here that is a moment to play (gentle.js): never over a letter, a photo, a link or anything sad,
     // nor under who to ring about it (sayHelp): "Can my landlord keep my deposit?" had thirty-six small faces beside Citizens Advice's number
     if (!urgent && !helped && helpBox?.hidden !== false && said && !sad(said)) {
@@ -716,8 +717,9 @@ export function startWatching() {
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = taught ? 'answer' : 'cast';
-    // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
-    const theirs = root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
+    // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any but
+    // the site's own questions the end is plain too: nobody takes a bow, and nobody answers back.
+    const theirs = !playful || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
       ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;

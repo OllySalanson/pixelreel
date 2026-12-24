@@ -2082,6 +2082,10 @@ plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/
   thing is drawn as, never by its label. Nothing is asked of Claude, then or before: every line is written by hand in
   `BACKCHAT` (`service/backchat.mjs`), beside the question it leaves and the things that might say it, and has to
   be true of every one of them. A question new to `TRY_MORE` needs a line there (`test/backchat.test.js`).
+- Only a reel asked for with one of the site's own questions, word for word, is played with (24 Dec 2026): "Which one is you?" while it is made,
+  the bow at its end, and what the cast say. The service marks its page `data-playful` (`isPlayful` in `service/server.mjs`), and without the mark
+  the page shows none of the three. What anybody types, pastes or photographs has no mark, nor has one of ours with a line changed: it may be the
+  worst thing that ever happened to them, and no list of sad words knows them all.
 - **A thing with no question of its own**, or none ready where the visitor is, grumbles about the show instead (`GRUMBLES`),
   from the reel itself: how long it was on, and who was on more. Its mark is "!", not "?". Reelie always has a question, and another when pressed again.
 - **Never a person, and never after a reel about loss, illness, money trouble or the law** (`lightFor` in `service/next.mjs`),
