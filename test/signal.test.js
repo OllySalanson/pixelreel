@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { fuzz, GLOW } from '../site/js/signal.js';
+import { fuzz, GLOW, telly } from '../site/js/signal.js';
 
 const page = readFileSync(new URL('../site/pages/reel-gone.html', import.meta.url), 'utf8');
 /** The gold ones are the last three colours, after the six greys. */
@@ -40,6 +40,12 @@ describe('the fuzz on the page of a reel that has gone', () => {
       assert.ok(gold(cells[y * cols + x]), 'the one in the ring');
       assert.ok(says);
     }
+  });
+
+  it('says only that there is no signal for its first three seconds, and nothing of the Big Bang before that has been read', () => {
+    const said = (t) => { const all = []; telly(t, { rect() {}, grid() {}, textW: (words) => words.length * 6, text: (words) => all.push(words), bubble: (words) => all.push(words) }); return all; };
+    for (const t of [0, 1, 2.9]) assert.deepEqual(said(t), ['NO SIGNAL'], `${t} s`);
+    assert.deepEqual(said(3), ['NO SIGNAL', 'This one is 13.8 billion years old'], 'and that is where it is held for whoever asked for calm');
   });
 
   it('gives a friend something to watch, with scripts or without', () => {
