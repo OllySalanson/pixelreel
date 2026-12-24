@@ -4,7 +4,7 @@
   glance, and the paragraph was us talking about us: 53 words nobody came to read.
 - **What it said is not lost.** Stop any time, the money back in the first 14 days, Stripe and who sells are all on the step
   before Pay, where they matter, and in the terms.
-- **A reel is called a reel**, on this page too, and no longer a film.
+- **A reel is called a reel**, on this page and in the sign-in panel over it, and no longer a film.
 - **On a laptop the list stands beside the big words**, with bigger numbers and prices, and all three keys on the first screen.
   They part by the room there is in the reader's own letters (`site/css/site.css`), so in the biggest ones the list goes under.
 - `scripts/plan-wall.mjs` and its drawing went with the pictures.
