@@ -54,6 +54,26 @@ describe('a danger now', () => {
     assert.deepEqual([...TRY_ONE, ...TRY_MORE].filter(dangerIn), [], 'nor any of the things to try');
   });
 
+  it('hears somebody shut in with an engine running, and nobody whose car is only in the garage', () => {
+    // each of these had nobody to ring (24 Dec 2026)
+    for (const words of ['Dad is asleep in the car in the garage with it running', 'my dad is sat in the car in the garage and the engine is running', 'mum has locked herself in the garage and the car is running', 'my husband is in the garage with the car running and the door shut',
+      'theres a hosepipe from the exhaust into my brothers car and hes in it', 'he wont come out of the garage and i can hear the engine', 'dad fell asleep in the car with the engine on in the garage', 'im sat in my car in the garage with the engine running',
+      'shes in the car in the garage with the engine on and wont open the door', 'my uncle is slumped in his car with the engine running in the garage']) assert.equal(emergencyIn(words), 'engine', words);
+    for (const words of ['my dad is in the garage running his model trains', 'dad is asleep in the car on the drive', 'my dad is in the garage fixing the car engine', 'the baby falls asleep in the car with the engine running', 'my husband left the car running in the garage again',
+      'my dad sits in the garage with his car all day', 'he is running a car garage', 'dad is warming the car up in the garage', 'my mum is in the car outside with the engine running', 'the freezer is in the garage and it is running with the door shut',
+      'the car wont start its in the garage with the door shut', 'my car is in the garage and the engine light is on', 'im sat in the car at the garage with the engine running waiting for petrol', 'is it ok that the cat sleeps in the garage on the car',
+      'my car is locked in the garage and i lost the key', 'the heater is on in the garage and the door is shut and my van is in there', 'my grandad sits in the shed with the radio on and his car keys', 'the hosepipe is in the garage behind the car and it is on', 'how do i run a hose from the exhaust of a tumble dryer in the garage']) assert.equal(emergencyIn(words), null, words);
+    // and these, read by somebody else once the rule was made: shut in with "the motor going", only in there with it on, and asleep in a car that is shut with no garage said
+    for (const words of ['my husband has shut himself in the garage with the motor going', 'im in the garage with the engine on', 'she is asleep in the car with the engine on and the door is shut', 'my brother locked the garage and i can hear the car running',
+      'The car is running in the garage and my husband is asleep upstairs, is that dangerous', 'he is in the garage with the engine on and im outside the garage and cant get in', 'im sat in my car in the garage and ive left it running', 'mums locked in the garage, car on, no answer', 'hes taped up the car windows and the engine is on',
+      'dads car has been running in the shut garage for an hour and he isnt coming out', 'my brother has sealed the garage door and the car is running', 'i can hear the car running outside the garage and he wont come out']) assert.equal(emergencyIn(words), 'engine', words);
+    for (const words of ['why did the baby fall asleep with the car running outside the garage', 'im in the garage with the engine on and there is a knocking noise', 'my son is in the garage with the engine on trying to find the oil leak', 'the baby is asleep in the car with the engine on and the windows up',
+      'she is asleep in the car with the engine on outside the shop', 'im in the shed with the mower engine running and it smells', 'he was asleep in the car with the engine running on the drive', 'my dad is in the garage with the motor going round on his model boat', 'the car is on for sale and its in the garage locked', 'how do i respray a car with the windows taped up', 'ive left it running in the garage while i warm the car up']) assert.notEqual(emergencyIn(words), 'engine', words);
+    const says = urgentWords('engine', 'GB-ENG');
+    assert.deepEqual([rings('engine', 'GB-ENG'), rings('engine', 'US'), rings('engine', ANYWHERE)], [['999', '116123'], ['911', '988'], []]);
+    assert.match(says.first.map((part) => part.says ?? part).join(''), /^Get everyone outside now and call 999/);
+  });
+
   it('hears somebody followed, or watched at their window, and a sleeve caught on a flame, and none of it where nobody is after them', () => {
     for (const words of ['im being followed what should i do', 'someone keeps standing outside my window what do i do', 'walking the dog and theres a guy following us in the woods', 'think im being folowed home',
       'my ex is tailing my car right now', 'footsteps behind me every time i stop they stop', 'babysitting and theres a man outside looking in at us', 'some guy peering in the bedroom window im ground floor',
@@ -131,7 +151,7 @@ describe('what is said of a danger', () => {
   });
 
   it('has the official page each number was read on, opened again with the others', () => {
-    const pages = dangerPages(), shown = new Set(pages.flatMap(({ numbers }) => numbers.map((number) => number.replace(/\D/g, ''))));
+    const pages = dangerPages(), shown = new Set([...pages, ...everyAddress().filter(({ url }) => url.startsWith('https://www.samaritans.org/'))].flatMap(({ numbers }) => numbers.map((number) => number.replace(/\D/g, ''))));
     for (const kind of DANGERS) for (const place of ['GB-ENG', 'GB-NIR', 'IE']) for (const ring of rings(kind, place)) assert.ok(shown.has(ring) || ring === '112', `${kind} ${place} ${ring}`);
     const every = new Map(everyAddress().map((one) => [one.url, one.numbers]));
     for (const { url, numbers } of pages) assert.ok(url.startsWith('https://') && numbers.every((number) => every.get(url)?.includes(number)), url);
