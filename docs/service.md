@@ -3710,8 +3710,9 @@ number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`call
 A rule there says what is so, and never only names a thing, or a gas bill and how fire engines work would ring for them. On lines written by somebody else and
 counted but never read (`held` in `test/fixtures/danger.json`) it hears about four dangers in five, and stops one ordinary question in 260. `test/danger.test.js`
 holds it to that: tune on `known`, never on `held`. A break-in by somebody they know stays their own trouble (`STRANGER` in `site/js/trouble.js`).
-A photographed letter has no typed words, so where its film tells whoever has it to leave now, `filmDanger` keeps the reel on no list; "if you smell gas,
-ring this number", which every letter about gas says, does not.
+A photographed letter has no typed words, so where its film says a danger is there now and what to do about it (go, stay in, keep off it, do not use it), `filmDanger` has the page open the reel itself at once, with Reelie acting nothing out (`ownPageFirst`, `site/js/feed.js`), whoever watches is not drawn in it (`youIn`), and its subject is in no record; "if you smell gas,
+ring this number", which every letter about gas says, does not. Nor does a home that is not safe because of somebody in it: a film heard as a danger is not given who to talk to, so that one must never be. Of 16 films by the site's own
+writer of made-up letters about a leak, a flood, a recall and the like it hears 15 (24 Dec 2026), of 16 ordinary letters about gas, fire and floods none, and of 2,156 ordinary films two.
 
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
