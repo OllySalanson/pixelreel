@@ -4,6 +4,7 @@
 // is loaded here. Only those two pages bring this in (door.js, you.js), so with the till off none does. The words here are the
 // service's too.
 
+import { countPaid } from './count.js';
 import { placeHeaders } from './place.js';
 import { unreached } from './mine.js';
 
@@ -103,6 +104,7 @@ export async function startThanks() {
   if (says !== PAID_SAYS.yes) { delete root.dataset.paying; $('mynotes-says').textContent = says; return; }
   const now = await tillNow();
   if (now && !now.pay) { delete root.dataset.paying; return; }
+  countPaid(now);
   const { has, next } = now ? thanksSays(now.pay) : { has: 'Your new reels are ready to use.', next: '' };
   $('just-paid-has').textContent = has;
   $('just-paid-next').textContent = next;

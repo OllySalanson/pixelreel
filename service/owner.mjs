@@ -1,4 +1,4 @@
-// The page of whoever owns the site (/owner), and the alerts it sends them: a new account, a reel made, a payment, a plan stopped
+// The page of whoever owns the site (/owner): their numbers (numbers.mjs), and the alerts it sends them: a new account, a reel made, a payment, a plan stopped
 // or a card refused, a new note, and what needs them. They go to their phone or computer from the site itself (push.mjs), and by
 // email too for the kinds they pick. Each kind is told each time, once a day in the evening, or never, and nothing is told in
 // their quiet hours. A kind that comes thick and fast gathers itself: past a few in an hour, the rest are one alert an hour on.
@@ -13,9 +13,13 @@ import { accountIdOf, emailOf } from './accounts.mjs';
 import { dayOf, entriesFor, isOurs, summaryLines, summaryOf } from './daybook.mjs';
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
+import { RateLimit } from './limits.mjs';
+import { Numbers, TOLD_HOUR } from './numbers.mjs';
 import { deviceOf, push, pushKeys } from './push.mjs';
 
 export const OWNER_PATH = '/owner';
+/** Where a page tells that somebody came, for their numbers (site/js/came.js). */
+const CAME_PATH = '/came';
 
 const HOUR = 3600_000, count = (n, one, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 
@@ -118,10 +122,12 @@ function changed(set, given) {
  * has made it (Door). `during(what, promise)` keeps the service awake while one is on its way (keep-awake.mjs). `fetch`, `now` and `wait` are for a test.
  */
 export class Owner {
-  constructor({ email, db, store = null, baseUrl, during = asItIs, fetch = (...asked) => globalThis.fetch(...asked), now = () => Date.now(), wait = (ms) => new Promise((done) => { setTimeout(done, ms); }), log = () => {} }) {
+  constructor({ email, db, store = null, baseUrl, during = asItIs, fetch = (...asked) => globalThis.fetch(...asked), now = () => Date.now(), wait = (ms) => new Promise((done) => { setTimeout(done, ms); }), tally = null, log = () => {} }) {
     const { key, to } = emailOf(email);
     Object.assign(this, { id: accountIdOf(key), to, db, store, baseUrl, during, fetch, now, wait, log });
     this.post = null;
+    this.numbers = new Numbers({ db, store, ours: this.id, during, now, log });
+    this.telling = new RateLimit({ perHour: TOLD_HOUR, perDay: Infinity, tally, name: 'came', now });
     this.rounds = new Rounds((asks) => this.#decide(asks));
     this.next = 0;             // when something next waits to be told: looked for at once as the service starts
     this.timer = null;
@@ -178,9 +184,16 @@ export class Owner {
     return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), topic);
   }
 
+  /** A reel failed, `status` its status then, or somebody who wanted one was turned away (`why`, FAILED in numbers.mjs): for their numbers. */
+  lost(why, status = null) {
+    if (!why || (status && isOurs({ title: status.title, ...status.made }))) return;
+    this.numbers.failed(why);
+  }
+
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
   paid(account, which, given) {
     if (this.is(account)) return Promise.resolve();
+    if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
       const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
       const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
@@ -352,16 +365,23 @@ export class Owner {
   }
 
   /**
-   * The owner's addresses: the page (GET /owner, by `page()`), what it shows (/owner/now), and what it changes (POST /owner/alerts,
-   * /device and /try). True if it answered; false for anybody else, who is then given what any address that leads nowhere gives.
+   * The owner's addresses: the page (GET /owner, by `page()`), what it shows (/owner/now and /owner/numbers), and what it changes (POST /owner/alerts,
+   * /device and /try); and /came, where anybody's page tells that somebody came. True if it answered; false for anybody else, who is then given what any address that leads nowhere gives.
    */
-  async handle(req, res, path, { door, page, json }) {
+  async handle(req, res, path, { door, page, json, caller = 'nobody' }) {
+    if (path === CAME_PATH && req.method === 'POST') {
+      if (!door.own(req)) { req.resume(); json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }
+      this.numbers.came(await door.body(req, 256), { caller, agent: String(req.headers['user-agent'] ?? ''), limit: this.telling });
+      res.writeHead(204, { 'cache-control': 'no-store' }).end();
+      return true;
+    }
     if (path !== OWNER_PATH && !path.startsWith(`${OWNER_PATH}/`)) return false;
     const account = await door.who(req).catch((err) => { this.log(`owner: who is asking could not be read: ${err.message}`); return null; });
     if (!this.is(account)) return false;
     const what = path.slice(OWNER_PATH.length + 1), reading = req.method === 'GET' || req.method === 'HEAD';
     if (reading && !what) { page(); return true; }
     if (reading && what === 'now') { json(res, 200, await this.#shown()); return true; }
+    if (reading && what === 'numbers') { json(res, 200, await this.numbers.show()); return true; }
     if (req.method !== 'POST' || !['alerts', 'device', 'try'].includes(what)) return false;
     if (!door.own(req)) { req.resume(); json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return true; }
     const given = await door.body(req);

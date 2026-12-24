@@ -95,7 +95,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who
     }),
     /** What the site's owner asked to be told (owner.mjs): `title`, and a few `lines`. */
-    owner: ({ title, lines }) => letter(baseUrl, { subject: title, before: lines[0] ?? '', title, lines, button: { words: 'Your alerts', to: `${baseUrl}/owner` }, why: 'You are told this because Pixel Reel is yours. Choose what you are told on that page.' }),
+    owner: ({ title, lines }) => letter(baseUrl, { subject: title, before: lines[0] ?? '', title, lines, button: { words: 'Your alerts', to: `${baseUrl}/owner#alerts` }, why: 'You are told this because Pixel Reel is yours. Choose what you are told on that page.' }),
     /** Ended, as the card never paid. */
     ended: ({ plan, price }) => letter(baseUrl, {
       subject: 'Your plan has ended', before: 'Nothing more will be taken.', title: 'Your plan has ended.',
