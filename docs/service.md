@@ -3789,6 +3789,8 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    a page of a diary, is ordinary, and its reel is not. Of what the reel says only trouble with somebody to ring counts, for its maker and for
    whoever is sent it (`reelsMoment`): a gas bill's or a council tax reminder's is a `worry` too. Of one made from something given the plain rules are heard
    too, in its own words but not in who it says to ring (`filmTrouble`). A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+   Of each, what was typed and what the reel says, one question is under way for a reel at a time (`askOnce`): whoever opens its page meanwhile is given that one, and
+   where it comes to nothing the next page asks once more.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
