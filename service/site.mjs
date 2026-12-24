@@ -30,6 +30,7 @@ import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
 import { letterHtml, letterKeyHtml } from './letter.mjs';
 import { tryPlace } from './tries.mjs';
+import { crowdHtml } from './crowd.mjs';
 import { APPS, FIRST, homeScreen } from './pocket.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
@@ -1392,6 +1393,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // an email address has no spaces either: it breaks after its @, never mid-word (the terms' was cut in two on a phone at the biggest letters, 24 Dec 2026)
   const inWords = (words) => markdownHtml(fill(words, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(doorOn), ...costs }));
   if (name === 'privacy' && !markdown) Object.assign(links, shredSays({ door: doorOn, other }), { docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/privacy.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
+  if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   const main = (markdown
     ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
     : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');

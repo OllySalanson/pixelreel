@@ -1,0 +1,45 @@
+/* The credits page: a crowd who do not exist (service/crowd.mjs), and under them the people who do */
+.crowd { padding-top: 3.25rem; padding-bottom: 2.5rem; overflow-x: clip; }
+.crowd h1 { max-width: none; }
+.crowd-stand { margin-top: 1.75rem; background: linear-gradient(#8fd3f7 0 calc(100% - 3.25rem), #6cbf5b 0); box-shadow: inset 0 var(--u) 0 #141b2d, inset 0 calc(var(--u) * -1) 0 #141b2d; padding-block: 1.75rem 1.25rem; }
+.crowd-stand > .wrap { position: relative; }
+.crowd-in { list-style: none; margin: 0; padding: 3.5rem 0 0; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); justify-items: center; align-items: end; }
+.crowd-in li { margin-top: -1.4rem; }
+.nobody { display: block; padding: 0; border: 0; background: none; cursor: pointer; }
+.nobody .px { display: block; width: auto; height: 6.75rem; max-width: 6.5rem; }
+.nobody:focus-visible { outline: var(--u) solid #141b2d; outline-offset: 2px; position: relative; z-index: 2; background: #fffefa; }
+@media (hover: hover) { html:not([data-motion="off"]) .nobody:hover .px { transform: translateY(-6px); } }
+.nobody.is-talking .px { animation: nobody-hop 0.36s steps(2) infinite alternate; }
+@keyframes nobody-hop { to { transform: translateY(-8px); } }
+.crowd-says { position: absolute; z-index: 5; left: 0; top: 0; padding: 0.6rem 0.9rem; background: #fffefa; color: #141b2d; box-shadow: 0 0 0 var(--u) #141b2d, var(--u) calc(var(--u) * 2) 0 var(--u) rgba(20, 27, 45, 0.25); max-width: min(21rem, 100%); pointer-events: none;
+  scroll-margin-block: calc(var(--bar, 6rem) + 0.75rem) 1rem; }
+.crowd-says[hidden] { display: none; }
+.crowd-says b { display: block; font-size: 1.1875rem; line-height: 1.25; } .crowd-says span { display: block; font-size: 1rem; line-height: 1.35; }
+.crowd-under { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; min-height: 3.5rem; margin-top: 1.5rem; }
+.crowd-what { max-width: 48rem; font-size: 1.1875rem; }
+.crowd-under [hidden] { display: inline-flex; visibility: hidden; }   /* its room is kept, so nothing under it moves as it comes */
+.nobody.is-you { display: grid; place-items: end center; } .is-you span { display: grid; place-items: center; width: 3.6rem; height: 6rem; border: var(--u) dashed #141b2d; background: #fffefa; color: #141b2d; font: 1.75rem/1 var(--pixel); }
+.real { background: #0b1220; color: #fbf6e6; padding-block: 4rem; }
+.real h2 { max-width: none; color: inherit; }
+.real-lead { font-size: 1.25rem; color: inherit; margin-top: 0.75rem; }
+.real-list { list-style: none; margin: 2.75rem 0 0; padding: 0; display: grid; gap: 1.9rem; }
+.real-list li { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0.15rem 2.5rem; align-items: baseline; }
+.real-list strong { font-size: 1.5rem; font-weight: 800; line-height: 1.25; color: #ffcc4d; text-align: right; text-wrap: balance; grid-row: span 2; }
+.real-list span { font-size: 1.25rem; font-weight: 700; }
+.real-list small { grid-column: 2; font-size: 1.0625rem; line-height: 1.5; }
+.real a { color: #ffcc4d; }
+.real-list + .real-lead { margin-top: 2.75rem; max-width: 44rem; }
+.doc-small { padding-top: 3rem; } .doc-small .doc-all { margin: 0 0 1.25rem; font-size: 2.25rem; }
+@media (max-width: 860px) { .crowd-in { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+@media (max-width: 520px) {
+  .crowd { padding-top: 2rem; }
+  .crowd-in { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-top: 2.5rem; }
+  .crowd-in li { margin-top: -0.9rem; }
+  .nobody .px { height: 5.4rem; max-width: 4.6rem; }
+  .is-you span { width: 3rem; height: 4.9rem; font-size: 1.5rem; }
+  .crowd-under .btn { width: 100%; }
+  .real-list li { grid-template-columns: minmax(0, 1fr); }
+  .real-list strong { text-align: left; }
+  .real-list span { font-size: min(1.25rem, 6.2vw); }
+  .real-list small { grid-column: 1; }
+}
