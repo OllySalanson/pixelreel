@@ -44,9 +44,9 @@ describe('what the writer is told of the pictures that fit', () => {
 
 describe('the pictures drawn in the middle of something', () => {
   it('are each said to be so where one is offered, by what is drawn, and its name is left as it is', () => {
-    const line = hintLine(['car', 'electric-car', 'dragon']);
-    assert.match(line, /among others: car, electric-car, dragon\. /, 'a name with more in it would be looked for as it stands, and not found');
-    assert.match(line, /electric-car is plugged in to a charging post; dragon is breathing fire\. Where that would make a scene untrue, name something else there\.$/);
+    const line = hintLine(['car', 'electric-car', 'bomb']);
+    assert.match(line, /among others: car, electric-car, bomb\. /, 'a name with more in it would be looked for as it stands, and not found');
+    assert.match(line, /electric-car is plugged in to a charging post; bomb is with its fuse burning\. Where that would make a scene untrue, name something else there\.$/);
     assert.match(hintLine(['car']), /Use only those that fit\.$/, 'nothing more where none is, so no reel kept ready counts as older by it');
   });
 
