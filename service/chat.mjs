@@ -1,6 +1,8 @@
 // The chat on Add to Claude (site/pages/claude.html): what somebody asks, and the reel that comes back, a real one of ours to
 // play there. The first is there with no scripts at all; its box asks the others, one press each (site/js/chat.js).
 
+import { posterName } from '../site/js/reels.js';
+
 /** What is asked, the reel it gets, the scene its picture rests on, and what Claude says with it. */
 export const ASKED = [
   { ask: 'Why is the sky blue? Make it a pixel reel.', reel: 'blue-sky', scene: 2, says: 'Here it is. Press play.' },
@@ -16,7 +18,7 @@ export const chatHtml = (titleOf, safe) => `<div class="chat-in" aria-live="poli
           <div class="chat-it">
             <p><span class="sr-only">Claude says: </span>${safe(says)}</p>
             <div class="chat-reel">
-            <button class="poster" type="button" data-reel="${reel}" data-kicker="In a chat with Claude" aria-label="${safe(`Play ${titleOf(reel)}. About a minute`)}">
+            <button class="poster" type="button" data-reel="${reel}" data-kicker="In a chat with Claude" aria-label="${safe(posterName(titleOf(reel), '', 'About a minute'))}">
               <canvas class="shot" data-reel="${reel}" data-scene="${scene}" data-whole width="960" height="540" aria-hidden="true"></canvas>
               <span class="poster-title">${safe(titleOf(reel))}</span>
               <span class="poster-meta"><span data-length="${reel}">About a minute</span></span>
