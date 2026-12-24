@@ -20,6 +20,7 @@ import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
 import { transitionMs } from '../src/transitions.js';
 import { readReel } from './reel-file.mjs';
+import { newFrame, putPixels } from './film-frame.mjs';
 import { between, drawUpright, roomOf, uprightLayout } from './upright.mjs';
 import { findFfmpeg, reelDir } from './voices.mjs';
 
@@ -171,10 +172,10 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
   const logo = theirs?.logo ? await loadImage(join(dir, 'end.png')) : null;
 
   const layout = frameLayout(scale), tall = upright ? uprightLayout(scale) : null;
-  const canvas = createCanvas(layout.width, layout.height), g = canvas.getContext('2d');
-  const px = createKit(g, images);
-  // the frame itself, and what its end is drawn with: for a phone held upright, a canvas of its own that each scene is laid on
-  const frame = tall ? createCanvas(tall.width, tall.height) : canvas, over = tall ? frame.getContext('2d') : g, pen = tall ? createKit(over, images) : px, ending = tall?.end ?? layout;
+  // each scene on a canvas of its own size, and round it, on the frame's, its words, or the end
+  const canvas = createCanvas(layout.width, layout.picture), g = canvas.getContext('2d'), px = createKit(g, images);
+  const { width, height } = tall ?? layout, around = createCanvas(width, height), over = around.getContext('2d'), pen = createKit(over, images), ending = tall?.end ?? layout;
+  const frame = newFrame(width, height);
   const paint = (i, t) => {
     try {
       reel.scenes[i].draw(t, px, reel.scenes[i]);
@@ -193,7 +194,7 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
     const frames = Math.ceil((total / 1000) * fps);
     const encoder = spawn(ffmpeg, [
       '-hide_banner', '-loglevel', 'error', '-y',
-      '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${frame.width}x${frame.height}`, '-r', String(fps), '-i', '-',
+      '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-',
       ...(voice ? ['-i', voice, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '128k', '-ac', '2'] : []),
       // veryfast: half the work of slow and a slightly smaller file, for a difference nobody can see in flat pixel art
       '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'animation', '-crf', '20', '-pix_fmt', 'yuv420p',
@@ -207,7 +208,8 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
     });
     const write = (buf) => new Promise((ok, fail) => encoder.stdin.write(buf, (err) => (err ? fail(err) : ok())));
 
-    let end = null;   // the end stands still, so it is drawn once
+    let there = null;   // what is round the scene, or the end, as it was last drawn: it is drawn again only as it changes
+    const top = tall?.top ?? 0, lay = (from, to) => putPixels(frame, over.getImageData(0, from, width, to - from).data, from);
     // its own title on the end of the film, as our name is under it
     const film = { n: reel.scenes.length, picture: filmOf(over, { reel, durations, blank: createCanvas, sharp: () => scale, images }), home: NAMED_BY, words: reel.title, sizes: [24, 20, 18, 16, 14] };
 
@@ -224,15 +226,17 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
         over.clip();
         paintWindUp(pen, { t: (at - line.total) / 1000, ...film });
         over.restore();
-        await write(frame.data());
+        putPixels(frame, around.data());
+        await write(frame.data);
         continue;
       }
       if (ends && at >= line.total) {
-        if (!end) {
+        if (there !== 'the end') {
+          there = 'the end';
           if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still });
-          end = frame.data();
+          putPixels(frame, around.data());
         }
-        await write(end);
+        await write(frame.data);
         continue;
       }
       const { index, offset } = locate(line, at), scene = reel.scenes[index];
@@ -254,8 +258,15 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
         paint(index, t);
       }
       const shown = n && scene.captions === 'typewriter' ? typedLength(scene.caption, offset, durations[index]) : scene.caption.length;
-      if (tall) drawUpright(over, canvas, tall, { scenes: reel.scenes, index, shown, room: turning ? between(rooms[index - 1], rooms[index], offset / ms) : rooms[index], wrap: wrapLines, font: captionFont }); else drawCaption(g, layout, reel.scenes, index, shown);
-      await write(frame.data());   // every pixel is painted over, so these are getImageData's, for less work
+      const room = `${index}${tall && turning ? ` ${n}` : ''}`, words = `${room} ${shown}`;   // what is round a scene held upright goes from its colours to the next's as they change
+      if (there !== words) {
+        if (tall) drawUpright(over, tall, { scenes: reel.scenes, index, shown, room: turning ? between(rooms[index - 1], rooms[index], offset / ms) : rooms[index], wrap: wrapLines, font: captionFont }); else drawCaption(over, layout, reel.scenes, index, shown);
+        if (top && !there?.startsWith(`${room} `)) lay(0, top);   // its title, over it, stays as the words are typed
+        lay(top + layout.picture, height);
+        there = words;
+      }
+      putPixels(frame, canvas.data(), top);
+      await write(frame.data);   // the same bytes every time: the one before is in ffmpeg's hands by then
     }
     encoder.stdin.end();
     await finished;
