@@ -9,9 +9,9 @@ import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANIES[via]}` : 'by email');
 
 /** What Close account says before it is pressed again: what goes, and what does not. */
-export const CLOSE_SAYS = 'Your email address goes, and the list of your reels. The reels on this device stay on it.';
+export const CLOSE_SAYS = 'Your email address goes, and the list of your reels.\nThe reels on this device stay on it.';
 
-/** How many of their newest reels it names. */
+/** How many of their newest reels it names: a phone shows only the first (site.css). */
 export const NEWEST = 3;
 
 export function startYou(door) {
@@ -23,15 +23,16 @@ export function startYou(door) {
 
   /** Their newest reels, each a way to its own page, as this device has them (together.js brings in the account's). */
   const reels = () => {
-    const mine = readMine(mineStorage()).slice(0, NEWEST), row = $('you-reels');
-    row.replaceChildren(...mine.map((reel) => {
-      const item = document.importNode($('you-reel').content, true).firstElementChild, link = item.querySelector('a');
-      link.href = `/r/${reel.id}`;
-      link.querySelector('span').textContent = reel.name || reel.title;
+    const mine = readMine(mineStorage()), row = $('you-reels');
+    row.replaceChildren(...mine.slice(0, NEWEST).map((reel) => {
+      const item = document.createElement('li');
+      item.append(Object.assign(document.createElement('a'), { href: `/r/${reel.id}`, textContent: reel.name || reel.title }));
       return item;
     }));
-    row.hidden = $('you-all').hidden = !mine.length;
-    $('you-none').hidden = mine.length > 0;
+    row.hidden = !mine.length;
+    $('you-all').hidden = mine.length < 2;
+    $('you-all').textContent = `See all ${mine.length}`;
+    $('you-none').hidden = $('you-first').hidden = mine.length > 0;
   };
 
   const sure = (is) => {
@@ -40,7 +41,7 @@ export function startYou(door) {
     out.hidden = is;
     keep.hidden = !is;
     says.textContent = is ? CLOSE_SAYS : '';
-    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) says.textContent = `${one.closing()} ${CLOSE_SAYS}`; });
+    if (is) plan?.then((one) => { if (one.closing() && close.dataset.sure) says.textContent = `${one.closing()}\n${CLOSE_SAYS}`; });
   };
 
   const paint = (now) => {
