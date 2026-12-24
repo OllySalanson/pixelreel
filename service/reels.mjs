@@ -20,7 +20,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { filmTrouble, isFine, wasGiven } from './moment.mjs';
+import { filmTrouble, isFine, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -206,6 +206,12 @@ export class BusyError extends Error {
     this.name = 'BusyError';
   }
 }
+
+/**
+ * How many of its scenes are written before Claude is asked what kind of moment a letter's reel is so far (Reels.judgeSoon): of ten made-up letters about
+ * somebody's own trouble, three gave nine of them away and two gave eight, a child protection conference being only a worry till its third (24 Dec 2026).
+ */
+const SOON = 3;
 
 /** What of a reel's moment (Reels.judge) goes in its status. */
 const momentKept = ({ asked, made } = {}) => ({ ...(asked ? { momentAsked: asked } : {}), ...(made ? { momentMade: made } : {}) });
@@ -1203,12 +1209,12 @@ export class Reels {
 
   /**
    * Has Claude say what kind of moment reel `id` is for whoever asked for it (`momentOf`, moment.mjs), from `words`: what was typed for it
-   * ('asked'), or what it says itself once it is written ('made'), for one made from a photo, a paper or in Claude, and for whoever is
-   * sent it, who is told nothing of what was typed; of one made from something `given`, by the plain rules too (filmTrouble). Kept in its status, once it is not being written. Never throws.
+   * ('asked'), what it says itself once it is written ('made'), or what its first scenes do before that ('soon'), for one made from a photo, a paper
+   * or in Claude, and for whoever is sent it, who is told nothing of what was typed; of one made from something `given`, by the plain rules too (filmTrouble). Kept in its status, once it is not being written. Never throws.
    */
   async judge(id, by, words, { free = false, given = false } = {}) {
     try {
-      let said = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
+      let said = this.momentOf ? await this.momentOf(words, { made: by !== 'asked', free }) : null;
       if (given && this.momentOf && !KINDS.includes(said)) said = filmTrouble(words) ?? said;
       if (said) await this.tellMoment(id, by, said);
     } catch (err) {
@@ -1394,6 +1400,17 @@ export class Reels {
     const before = this.notes.get(id);
     this.notes.set(id, { title, scenes, done });
     if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
+    if (done.length >= SOON && (before?.done.length ?? 0) < SOON) this.during('what kind of moment a reel is, so far', this.judgeSoon(id, wordsOfReel({ title, scenes: done })));
+  }
+
+  /**
+   * Has Claude say what kind of moment reel `id` is from its first scenes, while the rest are written: only one made from something given, whose own
+   * words are all there is to go by. For whoever has the page open alone, which shows nothing of it until somebody has said (`fineSoFar`, server.mjs):
+   * a letter's reel is not judged whole until it is written, and that was most of the wait (24 Dec 2026). What the whole of it says has the last word,
+   * and one with a word in them that weighs heavy (weighsHeavy) waits for that.
+   */
+  async judgeSoon(id, words) {
+    if (this.momentOf && !weighsHeavy(words) && wasGiven(await this.status(id))) await this.judge(id, 'soon', words, { given: true });
   }
 
   /** What is written so far of reel `id` ({ title, scenes }), or of the one it was begun beside, or null: for its page to say who to ring while it waits (helpOf in official.mjs). */
@@ -1406,6 +1423,7 @@ export class Reels {
   unnote(id) {
     this.drafts.delete(id);   // but not its picks: what was asked is the same
     if (this.notes.has(id)) this.notes.set(id, { title: null, scenes: 0, done: [] });
+    delete this.moments.get(id)?.soon;   // and what its first scenes were said to be: there will be others
   }
 
   /**

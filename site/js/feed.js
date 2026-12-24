@@ -203,9 +203,10 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     }
     if (reel !== eaten) return;   // put down while the service was asked
     if (ownPageFirst(play)) { open(); return; }
-    // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`): a letter about being hurt is not for the rest of the room to see
-    // (nor for good, where nobody can say: its own page plays it then, by its own rules)
-    if (play.unsaid) { if ((play.state === 'ready' || play.playable) && ++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
+    // nothing out of it is shown until it is known to be nobody's trouble (`unsaid`), or its first scenes are (`fineSoFar`): a letter about being
+    // hurt is not for the rest of the room to see. Nor does he wait for that for good, where nobody can say: its own page plays it then, by its own rules
+    if (play.unsaid && (play.state === 'ready' || play.playable)) { if (++hushed > HUSHED) open(); else setTimeout(look, ASK_MS); return; }
+    if (play.unsaid && !play.fineSoFar) { setTimeout(look, ASK_MS); return; }
     if (play.pictures?.scenes) {
       const frames = shownOf(play.pictures);
       if (!pictures.length && frames.length) { first = turned = performance.now(); holder.toggleAttribute('data-film', true); answer.hidden = false; }

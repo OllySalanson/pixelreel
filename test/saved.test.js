@@ -553,6 +553,26 @@ describe('the things to try, kept ready', () => {
     assert.equal(asks, 15, 'each asked about once, by what was typed and by what the reel says');
   });
 
+  it('from a photo is asked about from its first scenes too, while the rest are written, for the page it is being made on to show those', async () => {
+    // Reelie, fed somebody's own letter, showed nothing for most of the wait: a letter's reel was not judged until all of it was written (24 Dec 2026)
+    const scene = (say) => ({ title: 'A', caption: say, say, picture: { type: 'title', text: 'A' } }), done = [scene('Year 4 is off to the zoo.'), scene('Give \u00a314 by Monday.'), scene('Bring wellies.'), scene('Home by four.')];
+    for (const [kind, shown] of [['everyday', true], ['ordinary', true], ['worry', true], ['unsure', undefined], ['baby', undefined], [null, undefined]]) {
+      const read = [], { reels, server } = service(`soon-${kind}`, { general: () => false, momentOf: async (words, about) => { read.push([words, about.made]); return kind; } }), local = await listening(server);
+      const letter = await reels.begin('Your reel', { from: { what: 'picture' }, owned: true }), asked = await reels.begin('Your reel', { from: { what: 'question' }, owned: true });
+      const says = async ({ id, key }, own = true) => { const { unsaid, fineSoFar } = await (await fetch(`${local}/r/${id}/play.json`, { headers: own ? { 'x-reel-key': key } : {} })).json(); return [unsaid, fineSoFar]; };
+      for (const { id } of [letter, asked]) for (const n of [1, 2, 3, 4]) reels.note(id, { title: 'Year 4 zoo visit', scenes: n, done: done.slice(0, n) });
+      for (let n = 0; n < 100 && (!read.length || (shown && !(await says(letter))[1])); n++) await new Promise((done) => { setTimeout(done, 10); });
+      assert.deepEqual(read, [['Year 4 zoo visit. Year 4 is off to the zoo.. Give \u00a314 by Monday.. Bring wellies.', true]], 'once, by its first three scenes; and never of a question, whose own words say it');
+      assert.deepEqual([await says(letter), await says(letter, false)], [[true, shown], [undefined, undefined]], `${kind}: and nobody else is told anything of it`);
+      reels.unnote(letter.id);
+      assert.deepEqual(await says(letter), [true, undefined], 'another writer starts it again: other scenes');
+      const order = await reels.begin('Your reel', { from: { what: 'picture' }, owned: true });
+      reels.note(order.id, { title: 'A non-molestation order', scenes: 3, done: done.slice(0, 3) });
+      await new Promise((done) => { setTimeout(done, 30); });
+      assert.deepEqual([read.length, await says(order)], [1, [true, undefined]], 'a word that weighs heavy waits for all of it, and Claude is not asked');
+    }
+  });
+
   it('that somebody was sent, and nothing was typed for, goes by what it says itself; and one from before Claude was asked is asked about once', async () => {
     let asked = 0;
     const { reels, server } = service('older', { general: () => false }), local = await listening(server);
