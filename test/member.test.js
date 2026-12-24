@@ -801,11 +801,13 @@ describe('the page of plans', () => {
       [{ signedIn: true, plans: [small, big] }, 'cat', 'Free every month', false],
       [{ ...paying('on', { reels: small.reels }), plans: [big] }, 'adult', '£1 a month', false],
       [{ ...paying('on', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', '£4 a month', false],
-      [{ ...paying('late', { reels: small.reels }), plans: [] }, 'adult', null, true]
+      [{ ...paying('late', { reels: small.reels }), plans: [] }, 'adult', null, true],
+      [{ ...paying('ends', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', null, false]
     ]) await open(now, async ({ $ }) => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([$('plans-now').dataset.seat, $('plans-pick').dataset.mine, $('plans-pick').hasAttribute('data-late')], [seat, seat, late]);
+      assert.equal($('plans-pick').hasAttribute('data-alone'), !price, 'and so for the way to the account of somebody who has stopped the biggest');
       if (price) assert.equal(`${$('plans-now-price').textContent} ${$('plans-now-each').textContent}`, price);
     });
   });

@@ -373,6 +373,8 @@ export function startPlans(door) {
     // whose seat on the sofa what they have is, the one it is sold from, or the first for the free ones. A month not paid has the whole front to itself
     pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('[data-choose]').textContent === `Get ${pay.reels}`)?.dataset.seat ?? 'cat';
     pick.toggleAttribute('data-late', late);
+    // with nothing to buy and no plan going on, the keys left have the middle of the sofa: by itself in the cat's seat, the way to their account looked lost
+    pick.toggleAttribute('data-alone', late || (Boolean(pay) && $('plans-now').hidden && cards.every((one) => one.hidden)));
     if (pay) { $('plans-now-price').textContent = pay.price; $('plans-now-each').textContent = 'a month'; }
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
