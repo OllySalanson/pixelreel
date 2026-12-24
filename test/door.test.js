@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -2148,6 +2148,63 @@ describe('a page asking through the front door', () => {
       }
     });
   }
+
+  // at the edge of a mast a press gets there and its answer never comes back, and nothing tells the phone so: "One moment." for as long as anybody looked (24 Dec 2026)
+  it('says so when no answer comes, sends the same press again, and in the end says it could not be reached', async () => {
+    const goes = [], still = [], quick = { slow: 15, lost: 40, still: () => still.push(goes.length) };
+    const quiet = (answers) => (headers, { signal }) => { goes.push(headers); return answers.shift() ?? new Promise((done, failed) => { signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError'))); }); };
+    const { answer } = await answerTo(quiet([null, null, Response.json({ watch: '/r/a' })]), { 'x-reel-press': 'one' }, { again: true, ...quick });
+    assert.deepEqual([answer, goes, still], [{ watch: '/r/a' }, Array(3).fill({ 'x-reel-press': 'one' }), [1, 2]], 'the same press, for which the service gives one reel');
+    goes.length = 0;
+    await assert.rejects(answerTo(quiet([]), {}, { again: true, ...quick }), (err) => err instanceof TypeError, 'as a browser says it could not reach the site');
+    assert.equal(goes.length, 3);
+    goes.length = 0;
+    await assert.rejects(answerTo(quiet([]), {}, quick), (err) => err instanceof TypeError);
+    assert.equal(goes.length, 1, 'a browser that cannot say which press it is never asks twice, or two reels would be made');
+  });
+
+  it('waits on as long as a photo is still going, and stops at once for whoever thinks better of it', async () => {
+    const slowly = async (headers, { moved }) => { for (let n = 0; n < 6; n++) { await new Promise((done) => { setTimeout(done, 20); }); moved(); } return Response.json({ watch: '/r/b' }); };
+    let still = 0;
+    assert.deepEqual((await answerTo(slowly, {}, { slow: 45, lost: 60, still: () => { still += 1; } })).answer, { watch: '/r/b' });
+    assert.equal(still, 0);
+    const stop = new AbortController(), waits = (headers, { signal }) => new Promise((done, failed) => { signal.addEventListener('abort', () => failed(new DOMException('stopped', 'AbortError'))); });
+    setTimeout(() => stop.abort(), 10);
+    await assert.rejects(answerTo(waits, {}, { again: true, lost: 5000, stop: stop.signal }), { name: 'AbortError' });
+  });
+
+  // told to check the internet and try again, somebody did, with full signal, and waited 27 seconds to be told that it did not work (24 Dec 2026)
+  it('asks the check again once the signal is back, where it was asked for without one', async () => {
+    const was = ['turnstile', 'document', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), put = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    let settings = null, runs = 0;
+    put('turnstile', { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { runs += 1; if (navigator.onLine) setTimeout(() => settings.callback(`run ${runs}`), 5); } });
+    put('document', { documentElement: { dataset: {} } });
+    put('navigator', { onLine: false });
+    const soon = () => new Promise((done) => { setTimeout(done, 5); });
+    try {
+      const check = new RobotCheck({ hidden: true }, 'key', 'make', { wait: 2000, slow: 2000 });
+      check.warm();
+      await soon();
+      put('navigator', { onLine: true });
+      assert.equal(await check.token(), 'run 2', 'at the press');
+      put('navigator', { onLine: false });
+      check.warm();
+      await soon();
+      put('navigator', { onLine: true });
+      check.again();   // as the browser says it is online
+      await soon();
+      await soon();
+      assert.deepEqual([await check.token(), runs], ['run 4', 4]);
+      check.warm();
+      check.again();
+      assert.deepEqual([await check.token(), runs], ['run 5', 5], 'one asked for with a signal is left alone');
+      check.warm();
+      check.again({ sure: true });
+      assert.equal(await check.token(), 'run 6', 'unless a press beside it never got out');
+    } finally {
+      for (const [name, before] of was) { if (before) Object.defineProperty(globalThis, name, before); else delete globalThis[name]; }
+    }
+  });
 
   it('waits longer for a slow check once Cloudflare\'s script is here, as then no network blocks it, but not for ever', async () => {
     // a busy computer took 13 seconds over it, and was told at 10 that its network blocks it (23 Dec 2026)
