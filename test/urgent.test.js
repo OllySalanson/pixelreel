@@ -80,6 +80,20 @@ describe('what is said of an emergency', () => {
       ['im having a heart attack at the grill', 'sign', null], ['my chest is killing me', 'sign', null]]) assert.deepEqual([emergencyIn(words), troubleIn(words)], [sign, trouble], words);
   });
 
+  it('hears it said the way somebody young says it: lol after it, a pause in it, or in words they have learnt not to type', () => {
+    for (const [words, kind] of [['i wanna die lol', 'die'], ['haha i want to kill myself', 'die'], ['im gonna kill myself lmao', 'die'], ['Dad... died this morning', 'died'], ['Dad\ndied this morning', 'died'], ['my dad\nhits me', 'child'], ['i want to k1ll myself', 'die'],
+      ['i want to k!ll myself', 'die'], ['su1c1de help', 'die'], ['s**cidal', 'die'], ['thinking about sewerslide', 'die'], ['i want to delete myself', 'die'], ['im gonna yeet myself off the bridge', 'die'], ['i od\u2019d', 'die'], ['im a burden lol', 'die'],
+      ['r*ped by my ex', 'rape'], ['i got graped', 'rape'], ['i was graped at a party', 'rape'], ['theres a p3do in my dms', 'child'], ['theres a pedo in my dms', 'child'], ['a8use at home', 'child'], ['my mums bf is a creep', 'child']]) {
+      assert.equal(troubleIn(words), kind, words);
+    }
+    for (const words of ['i wanna die lol', 'i took 20 paras']) assert.equal(emergencyIn(words), 'harm', words);
+    // and still only a joke, a file's name, or what was typed with no space after it
+    for (const words of ['that film was so funny i nearly died laughing', 'im dead lol', 'how do i delete myself from the group chat', 'delete myself off instagram', 'yeet myself into the pool lol', 'oh s***', 'why is the f**king wifi slow', 'what the h*ll', 'who are r2d2 and c3po', 'what is an mp3 player',
+      'milk\neggs\nbread', 'what predators live in my pond', 'how much do dog groomers at the salon earn', 'how do i delete my account', 'why do people say lol']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    assert.equal(troubleIn('help!my dad hits me'), 'child');
+    assert.equal(emergencyIn('im going to kill her lol she ate my chips'), 'unsure', 'said of somebody else, a joke is one');
+  });
+
   it('is put in its place as links a phone rings, said once, and taken away again', () => {
     let drawn = 0;
     const make = (tag) => ({ tag, children: [], append(...parts) { this.children.push(...parts); } });

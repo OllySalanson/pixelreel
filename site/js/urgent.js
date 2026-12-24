@@ -50,6 +50,7 @@ export function tidied(words) {
   const said = ` ${words.toLowerCase()
     // a pause, and Return pressed in the middle of a sentence: "dad... died this morning" said nothing to any of the rules
     .replace(/\.{2,}|\u2026/g, ' ').replace(/([a-z,]) *\n(?=[a-z])/g, '$1 ')
+    .replace(/\bod(?:['\u2018\u2019]d|ed)\b/g, 'overdosed')
     .replace(/[a-z][a-z0-9@!$*]*[a-z]/g, (word) => (/[01348@!$*]/.test(word) ? decoded(word) : word))
     .replace(/['\u2018\u2019`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9.!?\n]+/g, ' ').replace(/[.!?\n]+/g, ' . ')} `
     .replace(/ +/g, ' ')
