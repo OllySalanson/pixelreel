@@ -9050,6 +9050,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v438-a-grain-of-corn.jpg) |
 
+- **Six more of the questions kept ready are drawn**: supermarkets, flamingos, tummy rumbles, tangled cables, the compass, and the sea in a shell. The
+  same test of our own, not a survey of visitors, gave all eight readings of each pair to the drawn one, both for telling the answer and for watching.
+- The scenes those readings called weakest were then mended. Heat leaving a flamingo's legs had been two-coloured squiggles that looked like small fish,
+  and is plain arrows; the fingers round the shell had looked like logs, and are a hand; the very quiet place goes dark and still; squeezes that grow
+  stronger have more lines beside them; the free tin has its own tag; and the bridge is seen pulling at the compass.
+
+| One scene of each of the six: before, then now |
+| --- |
+| ![Six pairs of pictures. Before: small shelves, a person and a milk bottle in a row; a tiny flamingo in a glow; a stomach, a gut and a yellow figure side by side; a person, a coil of cable and a table; a small Earth in a glow; a yellow figure and a shell. Now: a child reaching past a full trolley for milk at the far end of the shop; a flamingo cut away, one leg warm in its feathers and one cold in the water; a shirt lifted over a tummy with the food and air inside it; one red cable tied in a knot in a drawer; the Earth cut open with its glowing core and the lines of its pull; and somebody listening to a shell while a clock ticks and a cat sleeps](log/v438-six-drawn-answers.jpg) |
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling
