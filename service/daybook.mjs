@@ -21,6 +21,14 @@ export const DAYBOOK = 'daybook';
  */
 export const TOPICS = ['bills', 'money', 'health', 'cooking', 'tech help', 'school', 'work', 'home', 'family', 'letters and forms', 'law', 'travel', 'science', 'nature', 'weather', 'history', 'news', 'sport', 'hobbies', 'pixel reel', 'other'];
 
+/**
+ * The topics somebody may act on to their cost: their health, money or rights. A paper about one is always written by Claude
+ * (writer.mjs): tried with 14 made-up papers on 18 Dec 2026 (docs/service.md, "Photos, documents and pasted letters"), another
+ * writer got a tablet limit, a pension age and a tenancy's rule on subletting wrong, which Claude did not. And a reel's page
+ * says who to ring, and that nothing has checked it yet (official.mjs).
+ */
+export const CAREFUL = ['health', 'money', 'bills', 'law'];
+
 /** A reel's topic, as one of TOPICS: anything else is "other", and none at all null. */
 export const topicOf = (topic) => (topic === undefined || topic === null || topic === '' ? null : TOPICS.includes(String(topic).trim().toLowerCase()) ? String(topic).trim().toLowerCase() : 'other');
 

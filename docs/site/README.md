@@ -8974,6 +8974,30 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 436
 
+- **Who to ring, before a reel nobody has checked.** Over a reel about somebody's health, money, rights or safety, in the place of the line that says
+  what a reel is: what to do, then each number to ring, from the first second of the wait ([service.md](../service.md), "Who to ring"). Nothing more is
+  pressed: Play is one press, as before, and an ordinary question's page is as it was.
+- **A sentence, then each number as a key with its reason beside it.** It was first a sentence with the numbers in it, and on a phone "999 in danger,
+  101 if not" broke over three lines round its keys.
+- **A helpline that is shut says so, and when it opens.** National Debtline was shut from 12:30 on Christmas Eve until 4 January.
+- **Beside the red "Call 999 now" there is nothing.** Under it "Nobody has checked this reel yet." made people with a pain in the chest doubt the 999.
+- Shown to eight fresh readers each, at four in the morning on a phone, with today's page in the running and a pair the same as a trap. A child of four
+  lost: eight of eight chose it over today's, and over the numbers in a sentence. A letter about bailiffs: the same. A pain in the chest: the red box
+  alone. Asked what they would do next, all sixteen knew who to ring from this page, and none from today's; how sure they were, of 5, went from 1.0 to
+  4.9 for the child and from 2.0 to 4.0 for the letter.
+- On a phone 664 tall the small keys at the player's foot are under the screen's edge while the line is there. The big Play is on it, and a press on the
+  picture pauses.
+
+| On a phone, for a lost child, a letter about bailiffs and a pain in the chest. The cartoons are stand-ins, of other things. |
+| --- |
+| ![Six phone pictures, before and after. After: over the player, Ring the police now. Don't wait. Then two white keys, 999 in danger and 101 if not. Over a letter's reel: Ask National Debtline, free. 0808 808 4000 on a white key, Shut now. Opens 9am today, and Nobody has checked this reel yet. For a pain in the chest, the red box alone: Call 999 or go to A&E now](log/v436-who-to-ring-phone.jpg) |
+
+| On a laptop |
+| --- |
+| ![Two laptop pictures. Before: nothing over the player. After: Ask National Debtline, free, the number on a white key, and Shut now. Opens 9am today, in one row](log/v436-who-to-ring-laptop.jpg) |
+
+### Version 437
+
 - **The front page's four answers are drawn.** "Why does popcorn pop?" showed a saucepan, a dial and the words "Pressure builds". It shows a kernel cut
   in half: the drops of water in it boil, steam fills it, and the shell splits. Each scene of the four is one big picture that shows its answer, cut open
   where the answer is inside and moving where the answer is a movement, for whoever cannot read or has the sound off. The words, the voice and the length
@@ -8988,4 +9012,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | One scene of each of the four: before, then now |
 | --- |
-| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v436-drawn-answers.jpg) |
+| ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v437-drawn-answers.jpg) |

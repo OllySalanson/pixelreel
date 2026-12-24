@@ -19,6 +19,7 @@ import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
+import { helpAsked, helpKept } from './official.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -783,7 +784,7 @@ export class Reels {
    * `own` is what its maker's plan gives it, or null (Door.ownOf): { first, end }, that it is read before the others waiting,
    * and the ending of their own it is to have (ending.mjs).
    * `as` is what pressed() gave for the press it is made for: its id, and its key.
-   * `sameMaker`: whoever asked for it holds the key of the reel it `follows`, so what was typed for that one is theirs (chain()).
+   * `sameMaker`: whoever asked for it holds the key of the reel it `follows`, or is made `again` from, so what was typed for that one is theirs (chain()).
    */
   async begin(title, { as = null, owned = false, follows = null, sameMaker = false, again = null, notes = null, quiet = false, from = null, made = null, language = null, narrator = null, beside = null, cannot = null, own = null } = {}) {
     const reader = this.reader(narrator, language), first = own?.first === true;
@@ -796,6 +797,9 @@ export class Reels {
     if (made) status.made = madeOf(made);
     // what it is made from (fromOf in writer.mjs: a question, a page, a document...), for its end to say once it is written
     if (from) status.from = from;
+    // a question about somebody's health, money, rights or safety: what about, for its maker's page to say who to ring (helpOf in official.mjs)
+    const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
+    if (help) status.help = help;
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
@@ -838,8 +842,8 @@ export class Reels {
     if (mine?.state !== 'writing' || this.handed.has(id)) return null;
     this.landing.add(id);
     await this.put(id, 'reel.json', raw);
-    const changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), state: 'queued' };
-    const noted = this.noted({ ...mine, ...changes }, JSON.parse(raw), { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
+    const reel = JSON.parse(raw), changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), ...helpKept(mine.help, { ...reel, topic: theirs.topic }), state: 'queued' };
+    const noted = this.noted({ ...mine, ...changes }, reel, { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
     const status = await this.update(id, changes);
     if (status) await this.book(id, noted);
     this.landing.delete(id);
@@ -850,7 +854,7 @@ export class Reels {
    * Keeps a copy of ready reel `id` under `to` in the store, for adopt() to make reels of: what
    * it plays (its reel.json, recordings, picture and video) and nothing that is its own (its
    * status, its key, the notes it was made from). Gives what its status says of it, for whoever
-   * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing, taught }. Null
+   * keeps the copy to hand back to adopt(): { title, scenes, seconds, topic, missing, taught, facts, example }. Null
    * if it is not ready, or if what was copied would not play whole (a reel deleted while it was copied):
    * then nothing is left under `to`, so no part copy is ever kept (odd-data hunt S1, 18 Dec 2026).
    */
@@ -871,7 +875,8 @@ export class Reels {
       await this.store.remove(to);
       return null;
     }
-    return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}), ...(status.taught ? { taught: status.taught } : {}) };
+    return { title: status.title, scenes: status.scenes, seconds: status.seconds, ...(status.topic ? { topic: status.topic } : {}), ...(status.missing ? { missing: status.missing } : {}), ...(status.taught ? { taught: status.taught } : {}),
+      ...(status.facts ? { facts: status.facts } : {}), ...(status.example ? { example: true } : {}) };   // for its page (helpOf in official.mjs)
   }
 
   /**
@@ -933,6 +938,10 @@ export class Reels {
     // what it taught, as the copy's maker said; and it is from a question, as every reel handed out so is (saved.mjs)
     if (taughtOf(of?.taught)) status.taught = taughtOf(of.taught);
     status.from = { what: 'question' };
+    // whether its facts stood when it was kept (factsStand), and what it is about, for its page (helpOf in official.mjs)
+    if (of?.example) status.example = true;
+    if (of?.facts) status.facts = of.facts;
+    Object.assign(status, helpKept(notes ? helpAsked(notes.at(-1)) : null, { ...raw, topic: status.topic }));
     await this.save(status);
     const key = owned ? await this.keyFor(id) : null;
     await this.book(id, noted);
@@ -1090,6 +1099,8 @@ export class Reels {
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
+    // what it turned out to be about, by its own words: people type what they see, and its writer knows what that is
+    if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
     await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);
@@ -1271,6 +1282,12 @@ export class Reels {
     const before = this.notes.get(id);
     this.notes.set(id, { title, scenes, done });
     if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
+  }
+
+  /** What is written so far of reel `id` ({ title, scenes }), or of the one it was begun beside, or null: for its page to say who to ring while it waits (helpOf in official.mjs). */
+  draftOf(id) {
+    const note = this.notes.get(this.beside.get(id) ?? id);
+    return note?.done.length ? { title: note.title ?? '', scenes: note.done } : null;
   }
 
   /** Forgets how far the writing of a reel had got (note()), for a reel another writer starts again (writeChecked in writer.mjs). */
@@ -1915,7 +1932,7 @@ export class Reels {
     }
     const played = leader ? null : await this.#playedFrom(from, JSON.parse(await this.store.get(there.get('reel.json'))), there.has('video.mp4'), end);
     const who = readerOf(JSON.parse(manifest)), filmed = played ? played.filmed : names.includes('video.mp4');
-    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none', ...(leader ? {} : { copy: { from, voice: true, ...played.copy } }) });
+    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: filmed ? 'ready' : this.videoAfterVoice ? 'queued' : 'none', ...(leader ? { facts: (await this.status(leader))?.facts } : { copy: { from, voice: true, ...played.copy } }) });
     if (!filmed && this.videoAfterVoice) this.enqueue({ id, kind: 'video' });   // lined up before it reads ready, as at the end of a voice job
     await ready;
     return true;
