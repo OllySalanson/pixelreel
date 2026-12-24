@@ -1,13 +1,12 @@
 // Draws the rooms of How it works (site/pages/how.html): the building a reel is made in, cut open like a dolls' house. Each room is a picture
 // of 180 by 100 cells, a pixel a cell, shown at a whole number of pixels to a cell, with its things to one side and its wall bare on the other,
-// for the words. The things are the library's and the picture bank's own. It draws the page's own reel its rooms and things too
-// (reels/site-house). Run: npm run house-art
-import { readFileSync, writeFileSync } from 'node:fs';
+// for the words. The things are the library's and the picture bank's own. Run: npm run house-art
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createCanvas } from '@napi-rs/canvas';
 import { SPRITES } from '../site/js/sprites.js';
 import { BAYER, PALETTE } from '../src/palette.js';
-import { drawingOf, PLACE_SIZE } from '../src/stage.js';
+import { drawingOf } from '../src/stage.js';
 import { readPictures } from '../service/bank.mjs';
 
 export const ROOM = { cols: 180, rows: 100 };
@@ -44,11 +43,6 @@ function walls({ box }, wall, spot, floor, edge, pattern = (x, y) => (x + (y % 8
 /** A lamp hanging from the ceiling, with the light it gives. */
 function hanging({ box }, x, shade = 'r') { box('k', x, -UP, 1, 7 + UP); box(shade, x - 3, 7, 7, 2); box(shade, x - 4, 9, 9, 2); box('#ffe9a8', x - 2, 11, 5, 1); }
 function table({ box }, x, y, w, foot = 58) { box('N', x, y, w, 1); box('n', x, y + 1, w, 2); box('N', x + 2, y + 3, 2, foot - y - 3); box('N', x + w - 4, y + 3, 2, foot - y - 3); }
-/** A pile of paper, leaning a little as it goes up. */
-function pile({ box }, x, foot, n, seed = 1) {
-  let at = x;
-  for (let i = 0; i < n; i++) { at += ((i * 7 + seed * 3) % 5) - 2 > 0 ? 1 : ((i * 5 + seed) % 4) === 0 ? -1 : 0; box('k', at - 1, foot - 2 * i - 2, 16, 2); box(i % 3 ? 'w' : 'c', at, foot - 2 * i - 2, 14, 1); }
-}
 const cross = ({ box }, x, y) => { for (let i = 0; i < 7; i++) { box('r', x + i, y + i, 2, 1); box('r', x + 6 - i, y + i, 2, 1); } };
 const tick = ({ box }, x, y) => { for (let i = 0; i < 3; i++) box('g', x + i, y + 3 + i, 2, 1); for (let i = 0; i < 6; i++) box('g', x + 3 + i, y + 5 - i, 2, 1); };
 const CHALK = { 2: ['###', '..#', '###', '#..', '###'], 4: ['#.#', '#.#', '###', '..#', '..#'], 5: ['###', '#..', '###', '..#', '###'], '+': ['...', '.#.', '###', '.#.', '...'], '=': ['...', '###', '...', '###', '...'] };
@@ -59,16 +53,7 @@ const ON_AIR = ['.###..#..#....##..###.###.', '#...#.##.#...#..#..#..#..#', '#..
 const onAir = ({ box }, x, y) => { box('k', x, y, 38, 14); box('r', x + 1, y + 1, 36, 12); ON_AIR.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') box('w', x + 6 + i, y + 5 + j); })); };
 
 const rooms = {
-  // an AI reads the lot, and writes a little of it
-  write(r) {
-    walls(r, '#cfe3cf', '#b9d3bb', '#a9784f', '#7f5534');
-    hanging(r, 121, 'G');
-    pile(r, 68, 57, 23, 2); pile(r, 84, 59, 12, 1); pile(r, 144, 59, 21, 4);
-    r.put('robot', 110, 45); table(r, 103, 42, 40, 58);
-    r.box('k', 128, 20, 14, 18); r.box('w', 129, 21, 12, 16); for (let y = 24; y < 35; y += 3) r.box('b', 131, y, y === 33 ? 5 : 8, 1); r.box('#7f5534', 134, 38, 2, 4);
-    r.put('wastepaper-bin', 127, 63); r.put('screwed-up-paper', 107, 63);
-  },
-  // a second one checks it
+  // two sums, and who marks them
   check(r) {
     walls(r, '#6d333d', '#7f424d', '#a9784f', '#7f5534', (x, y) => (x % 10 === 0) || (x % 10 === 5 && y % 6 < 3));
     r.box('N', 64, 3, 70, 46); r.box('#2c5140', 66, 5, 66, 42);
@@ -76,17 +61,6 @@ const rooms = {
     sum(r, '2+2=4', 73, 31); tick(r, 119, 33);
     r.box('N', 138, 42, 18, 2); r.box('n', 145, 44, 4, 14); r.box('N', 141, 58, 12, 2);
     r.put('owl', 139, 42);
-  },
-  // the drawings, and the mouse who knows where everything is
-  props(r) {
-    walls(r, '#21605b', '#2b6f69', '#a9784f', '#7f5534', (x, y) => (x + y) % 12 === 0 && y % 2 === 0);
-    const shelf = (y, things, x = 63) => { r.box('N', 62, y, 98, 1); r.box('n', 62, y + 1, 98, 2); for (const [one, gap = 2] of things) x += r.put(one, x, y) + gap; };
-    shelf(-8, [['trombone', 5], ['anchor', 5], ['teapot']]);
-    shelf(20, [['cactus', 4], ['crown', 4], ['violin', 5], ['toaster']]);
-    shelf(42, [['snail', 4], ['piggy-bank', 4], ['sandwich']]);
-    r.put('penguin', 64, 61); r.put('bucket', 84, 62); r.put('top-hat', 104, 63);
-    for (const x of [142, 153]) r.box('#e0b071', x, -20, 2, 82); for (let y = -16; y < 60; y += 7) r.box('#e0b071', 142, y, 13, 2);
-    r.put('mouse', 131, 32, true);
   },
   // the voice
   voice(r) {
@@ -124,10 +98,6 @@ const rooms = {
   vault(r) {
     cellar(r); table(r, 64, 44, 44, 58); r.put('letter', 72, 44); r.put('candle', 92, 45); r.put('safe', 118, 59); r.put('padlock', 142, 59);
   },
-  // what is kept
-  keep(r) {
-    cellar(r); r.put('filing-cabinet', 68, 59); r.put('filing-cabinet', 68, 43); r.put('filing-cabinet', 68, 27); r.put('black-bin', 98, 60); r.put('screwed-up-paper', 117, 61); r.put('spider', 134, 22); r.box('e', 143, -UP, 1, 13 + UP);
-  }
 };
 function cellar({ box }) {
   box('#574f64', -IN, -UP, ROOM.cols, 100);
@@ -160,28 +130,4 @@ const soil = (name, finds) => {
 soil('soil-left', [['carrot', 25, 22], ['worm', 0, 40], ['radish', 26, 60], ['mole', 2, 88], ['horseshoe', 25, 104], ['shell', 6, 134], ['trilobite', 25, 152], ['fossil', 3, 188], ['ring', 26, 200], ['treasure-chest', 2, 236], ['coin', 25, 244], ['dinosaur-skeleton', 6, 296]]);
 soil('soil-right', [['carrot', 1, 22], ['carrot', 18, 24, true], ['snail', 20, 56], ['onion', 0, 62], ['boot', 1, 100], ['teapot', 19, 116], ['worm', 15, 166, true], ['amphora', 1, 196], ['coin', 1, 244], ['helmet', 6, 290]]);
 
-// the page's own reel is in the same building: four of its rooms, as many as a reel may bring, their floors where a reel's things stand, and the bank's things
-const LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789';
-/** A room as a reel's place: PLACE_SIZE cells of it, with the building's own brick down either side. */
-function place(draw) {
-  const one = room(PLACE_SIZE.cols, 64, 0, -44);
-  draw(one);
-  for (const x of [44, 44 + PLACE_SIZE.cols - 4]) one.box('#2a2333', x, 0, 4, 64);
-  const { data } = one.canvas.getContext('2d').getImageData(0, 4, PLACE_SIZE.cols, PLACE_SIZE.rows), colours = {};
-  const letter = (hex) => Object.keys(colours).find((one) => colours[one] === hex) ?? (colours[LETTERS[Object.keys(colours).length]] = hex, letter(hex));
-  const at = (i) => letter(`#${[...data.slice(i, i + 3)].map((n) => n.toString(16).padStart(2, '0')).join('')}`);
-  const rows = Array.from({ length: PLACE_SIZE.rows }, (_, y) => Array.from({ length: PLACE_SIZE.cols }, (_, x) => at((y * PLACE_SIZE.cols + x) * 4)).join(''));
-  return { rows, colours };
-}
-const places = {
-  tickets: (r) => { walls(r, '#e8b84a', '#dba93a', '#a9784f', '#7f5534', (x, y) => (x + y) % 10 === 0 || (x - y + 200) % 10 === 0, false); hanging(r, 97, 'r'); },
-  checking: (r) => { walls(r, '#6d333d', '#7f424d', '#a9784f', '#7f5534', (x, y) => (x % 10 === 0) || (x % 10 === 5 && y % 6 < 3), false); },
-  recording: (r) => { walls(r, '#26355c', '#2f4170', '#5b4a7a', '#43365e', (x, y) => x % 6 < 3 && y % 6 < 3, false); onAir(r, 78, 8); },
-  cellar
-};
-const file = new URL('../reels/site-house/reel.json', import.meta.url), reel = JSON.parse(readFileSync(file, 'utf8'));
-const named = new Set(reel.scenes.flatMap(({ picture }) => [...(picture.things ?? []).map((one) => one.is), ...(picture.moves ?? []).map((one) => one.what)]));
-const things = [...named].filter((name) => name && !drawingOf(name) && bank.has(name)).map((name) => [name, { rows: bank.get(name).rows, ...(bank.get(name).colours ? { colours: bank.get(name).colours } : {}) }]);
-reel.drawings = { ...Object.fromEntries(Object.entries(places).map(([name, draw]) => [name, place(draw)])), ...Object.fromEntries(things) };
-writeFileSync(file, `${JSON.stringify(reel, null, 1)}\n`);
 console.log(Object.keys(rooms).join(' '));

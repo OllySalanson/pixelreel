@@ -109,6 +109,15 @@ export const EMAIL_SCENES = {
     for (const x of [0, W - 44]) k.curtain(x, 44);
     k.fringe();
   },
+  // the curtain of the last, open again
+  again(k) {
+    k.night('#2a1840', '#3d2358', '#3a2350', GOLD);
+    k.beam('#5a3a72', 64, 26);
+    k.stage();
+    k.middle('film-reel', 39);
+    for (const x of [0, W - 16]) k.curtain(x, 16);
+    k.fringe();
+  },
   ended(k) {
     k.stage();
     k.curtain(0, W);

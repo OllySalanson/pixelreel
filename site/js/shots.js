@@ -225,7 +225,7 @@ export function startShots(scope = document) {
     loadReel(el.dataset.length).then(({ line }) => {
       el.textContent = lengthWords(line.total);
       const poster = el.closest('.poster');   // and its poster's name says so too (posterName)
-      poster?.setAttribute('aria-label', posterName(poster.querySelector('.poster-title').textContent, poster.querySelector('.poster-kind').textContent, el.textContent));
+      poster?.setAttribute('aria-label', posterName(poster.querySelector('.poster-title').textContent, poster.querySelector('.poster-kind')?.textContent ?? '', el.textContent));
     }).catch(() => {});
   }
 }

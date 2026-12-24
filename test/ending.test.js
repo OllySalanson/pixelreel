@@ -176,7 +176,7 @@ describe('the plan that gives it', () => {
     assert.equal(till().ownOf({ pay: { plan: 'big' } }), true, 'and one sold before it was given');
     assert.equal(till().ownOf({ pay: { plan: 'small' } }), false);
     assert.deepEqual([till().page.own, till('big: Big, 20, £2, $3').page.own], [true, undefined]);
-    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).lines.slice(1, 3), OWN_FACTS);
+    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).lines.slice(2, 4), OWN_FACTS);
     assert.ok(!payingSays({ reels: 20, price: '£2' }).lines.some((line) => OWN_FACTS.includes(line)));
   });
 

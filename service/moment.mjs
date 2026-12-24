@@ -241,6 +241,8 @@ const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or som
 const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
 const aPage = (words) => String(words).trim().length > LONG && ownWords(words) === words && personal(words);
+/** Whether they are a page that somebody wrote of themselves, with I, me or my in it three times at the least, as a leaflet has not: a PDF's words are shown to Claude only then (Reels.hearPaper). */
+export const ownPage = (words) => aPage(words) && (words.match(new RegExp(OF_ME.source, 'gi')) ?? []).length > 2;
 /** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
 function within(all, room) {
   if (all.length <= room) return all;

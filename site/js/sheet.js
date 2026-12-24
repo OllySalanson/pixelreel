@@ -6,6 +6,7 @@
 import { onComfortChange } from './calm.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { copyText } from './send.js';
+import { slipElement } from './slip.js';
 
 /** What the page says for each scene of a reel that is ready to play (see showOf in reels.js): its number, its title, its few words, or with `all` every word said in it, and the moment its picture is finished, in seconds. */
 export const sheetOf = (show, all = false) => show.reel.scenes.map((scene, i) => ({ n: i + 1, title: scene.title, words: all ? scene.say ?? scene.caption : scene.caption, at: show.durations[i] / 1000 }));
@@ -36,7 +37,8 @@ export function startSheet() {
       picture.setAttribute('aria-hidden', 'true');
       const number = Object.assign(document.createElement('p'), { className: 'step-n', textContent: String(n) });
       number.setAttribute('aria-hidden', 'true');
-      item.append(picture, number, Object.assign(document.createElement('h3'), { textContent: name }), Object.assign(document.createElement('p'), { textContent: words }));
+      const slip = holder.pixelreel?.slips?.[n - 1];   // where the letter it was made from says that, for whoever made it (slip.js)
+      item.append(picture, number, Object.assign(document.createElement('h3'), { textContent: name }), Object.assign(document.createElement('p'), { textContent: words }), ...(slip ? [slipElement(slip, 'sheet-slip')] : []));
       // the scene as it stands when Peter has finished saying it
       const g = picture.getContext('2d'), scene = show.reel.scenes[n - 1];
       g.setTransform(3, 0, 0, 3, 0, 0);
@@ -47,6 +49,7 @@ export function startSheet() {
     part.hidden = false;
   };
   document.addEventListener('reelopen', (e) => { if (e.target === holder) fill(); });
+  document.addEventListener('reelslips', () => { shown = null; fill(); });   // the lines of a letter beside its scenes (slip.js)
   document.addEventListener('reelline', () => { shown = null; fill(); });   // a line of it was changed (line.js)
   // or put right by the fact check while it played: printed for a fridge, it said Monday where the reel said Tuesday (24 Dec 2026)
   document.addEventListener('reelwords', () => queueMicrotask(() => { shown = null; fill(); }));
