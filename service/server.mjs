@@ -462,7 +462,7 @@ async function letIn(req, res, context, { source, button, press }) {
   // of ten reels paid for eight were left after one was seen (24 Dec 2026).
   const asPressed = press ? await reels.pressed(press) : null, before = await begunBy(req, context, asPressed, button);
   if (before) { sendJson(res, 200, before.answer, before.headers); return; }
-  let wish = {};
+  let wish;
   try {
     // the language and the narrator asked for come in the JSON, or beside a file; a reel written again keeps its own
     source.language = languageOf(source.language ?? req.headers['x-reel-language'], reels.languages);
