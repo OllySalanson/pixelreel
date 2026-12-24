@@ -230,6 +230,16 @@ crowd and pulls it back, over and over, so it gets nowhere, and `label` says wha
 picture: { type: 'squeeze', label: 'Two lanes into one' }
 ```
 
+**tosses**: one thing or the other, over and over: heads or tails, odd or even, a win or a loss.
+Each run is written as letters, `u` for up and blue, `d` for down and red. With `from`, one run of
+up to 24 lands as tiles, blue ones up and red ones down, each with its number, counting from there.
+Without it, one or two runs of up to 600 are lines that go a step up or a step down for each, so they
+show how far one gets ahead of the other. Two share a scale, and `labels` names them.
+
+```js
+picture: { type: 'tosses', tosses: ['uduuduudud'], from: 1, heading: 'HEADS AND TAILS' }
+```
+
 The icons, by what they are about:
 
 - **Paperwork and money:** `letter`, `document`, `money`, `card`, `bank`, `calendar`, `clock`, `hourglass`, `bag`, `basket`, `gift`, `chart`

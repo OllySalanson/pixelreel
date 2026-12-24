@@ -9719,11 +9719,11 @@ return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, open
 __m['demos.js'] = (() => {
 // Ready-made pictures for what words alone lose people at, each of them the thing itself and not a
 // sign for it: a short way beside a long one, gone at the same speed (`ways`); waves added to one
-// another until a pattern stands up out of them (`waves`); and a crowd pushed through a tight place
-// (`squeeze`). All are worked out from t alone, so they pause, and stand finished when held still (px.still).
+// another until a pattern stands up out of them (`waves`); a crowd pushed through a tight place
+// (`squeeze`); and one thing or the other, tossed over and over (`tosses`). All are worked out from t alone, so they pause, and stand finished when held still (px.still).
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', LIGHT = '#fdf6e3', GOLD = '#ffcc4d', TEAL = '#55d6be', RED = '#d63a3a';
-const DARK = '#1b2740', BAND = '#13203a', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
+const BLUE = '#5aa9e6', DARK = '#1b2740', BAND = '#13203a', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
 
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
@@ -9734,7 +9734,7 @@ function fit(px, str, size, maxW, min = 10) {
 }
 
 /** How many times `every` one of these pictures goes on for, so that whoever times it to a voice (service/pacing.mjs) can have it done as the line is. */
-const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars || p.taps ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
+const stepsOf = (p) => (p.type === 'tosses' ? 3 : p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars || p.taps ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
 
 /** How many straight trips up and down a picture of ways has time for: a zigzag's trip is as long as two of them. */
 const turnsOf = ({ ways }) => (ways.length === 2 ? 4 : ways[0].go === 'zigzag' ? 2 : 1);
@@ -9945,6 +9945,58 @@ function waves(t, px, p) {
   if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
 }
 
+/** The most tosses a line can hold, and the most that are drawn as tiles, each with room for its number. */
+const TOSSES_MAX = 600, TILES_MAX = 24;
+/** How many tiles stand in a row. */
+const TILES = 12;
+
+/**
+ * Draws one thing or the other, over and over: heads or tails, up or down. A few of them are tiles, blue ones standing up and red ones
+ * hanging down, each with its number (`from`). Many are a line that goes a step up or a step down for each, so it shows how far one gets
+ * ahead of the other; two lines share a scale, so they can be told from one another by nothing but how they wander.
+ */
+function tosses(t, px, p) {
+  const { W, H } = px, { every = 1.4, start = 0.6 } = p, n = Math.max(...p.tosses.map((s) => s.length)), top = p.heading ? 28 : 6;
+  const shown = px.still ? n : Math.floor(clamp01((t - start) / (every * 3)) * n + 1e-6);
+  px.rect(NIGHT, 0, 0, W, H);
+  if (p.from !== undefined) {
+    const side = Math.min(TILES, n), each = Math.min(46, Math.floor((W - 16) / side)), rows = Math.ceil(n / side), tall = (H - top - 6) / rows;
+    [...p.tosses[0]].slice(0, shown).forEach((way, i) => {
+      const x = Math.round(W / 2 - (side * each) / 2 + (i % side) * each), mid = Math.round(top + tall * (Math.floor(i / side) + 0.5)), h = Math.min(30, Math.round(each * 1.1)), up = way === 'u', y = up ? mid - h : mid + 2;
+      const str = String(p.from + i);
+      px.rect(INK, x + 1, y, each - 2, h); px.rect(up ? BLUE : RED, x + 2, y + 1, each - 4, h - 2); px.rect(up ? '#9fd0f5' : '#e87a72', x + 2, y + 1, each - 4, 2);
+      const size = fit(px, str, 16, each - 5, 8); px.text(str, x + each / 2, y + Math.round((h - size) / 2), size, up ? INK : LIGHT, 'center');
+    });
+    for (let r = 0; r < rows; r++) px.rect(EDGE, 8, Math.round(top + tall * (r + 0.5)), W - 16, 1);
+  } else {
+    const walks = p.tosses.map((s) => { let at = 0; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
+    walks.forEach((walk, k) => {
+      const y0 = Math.round(top + each * k), named = p.labels?.[k], room = named ? 18 : 6, mid = Math.round(y0 + room + (each - room - 6) / 2), scale = (each - room - 10) / 2 / far, y = (v) => Math.round(mid - v * scale);
+      px.rect(BAND, 0, y0 + 2, W, Math.round(each) - 4);
+      for (let x = 10; x < W - 10; x += 6) px.rect(EDGE, x, mid, 3, 1);
+      // each step joins on to the one before it, so the line has no gaps however steep it is
+      let last = mid;
+      for (let x = 0; x < W - 20; x++) {
+        const i = Math.floor((x / (W - 20)) * n);
+        if (i >= Math.min(shown, walk.length)) break;
+        const now = y(walk[i]), from = Math.min(now, last), to = Math.max(now, last);
+        for (let v = from; v <= to; v++) px.rect(v <= mid ? BLUE : RED, 9 + x, v - 1, 3, 3);
+        last = now;
+        if (!px.still && shown < n && Math.floor(((x + 1) / (W - 20)) * n) >= shown) px.circle(LIGHT, 10 + x, now, 3);
+      }
+      if (named) px.text(named, 10, y0 + 5, fit(px, named, 16, W - 24), LIGHT);
+    });
+  }
+  if (p.heading) px.sign(p.heading, W / 2, 5, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** What is wrong with a picture of tosses, beyond its fields. */
+function tossesShape(p) {
+  if (p.from !== undefined && (p.tosses.length > 1 || p.tosses[0].length > TILES_MAX)) return [`picture.from numbers the tosses one by one, so it needs a single run of ${TILES_MAX} at most`];
+  if (p.labels && p.labels.length !== p.tosses.length) return ['picture.labels needs a name for each run in picture.tosses'];
+  return [];
+}
+
 /** The pipe of a squeeze: how far from the middle its walls are at `x`, wide at both ends and tight in the middle, in picture pixels. */
 const wallAt = (x) => { const k = clamp01((Math.abs(x - 160) - 44) / 34); return 9 + 19 * k * k * (3 - 2 * k); };
 /** Where along the pipe each step of the way is: as much goes through the tight part as through the wide, so it goes faster there, in single file. */
@@ -9988,7 +10040,7 @@ function squeeze(t, px, p) {
   if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
 }
 
-return { stepsOf, GOES, leaves, alongWay, ways, WAVES_MAX, addedAt, addedUp, litBy, waves, wallAt, squeeze };
+return { stepsOf, GOES, leaves, alongWay, ways, WAVES_MAX, addedAt, addedUp, litBy, waves, TOSSES_MAX, tosses, tossesShape, wallAt, squeeze };
 })();
 
 __m['pictures.js'] = (() => {
@@ -9999,7 +10051,7 @@ const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
 const { outfitOn, PEOPLE, TOPS, LEGS, WEARS } = __m['library.js'];
 const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
-const { GOES, leaves, squeeze, waves, WAVES_MAX, ways } = __m['demos.js'];
+const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
 const TEAL = '#55d6be', BLUE = '#24476b', GREY = '#9fb3c8', PINK = '#ff7eb6', MUTED = '#6f87a3';
@@ -10630,6 +10682,7 @@ const PICTURES = {
   ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', between: 'text?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
   waves: { fields: { waves: 'waves?', taps: 'flag?', bars: 'flag?', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
+  tosses: { fields: { tosses: 'tosses', from: 'whole?', labels: 'list?', heading: 'text?', every: 'number?', start: 'number?' }, draw: tosses, check: tossesShape },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
   stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
 };
@@ -10677,6 +10730,7 @@ const KINDS = {
     `must be one or two { go, label, on }, such as [{ "go": "bounce", "label": "At home" }, { "go": "zigzag", "label": "On the train", "on": "train" }], where go is ${Object.keys(GOES).join(' or ')}`],
   waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
   wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
+  tosses: [(v) => Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every((s) => typeof s === 'string' && s.length <= TOSSES_MAX && /^[ud]+$/.test(s)), `must be a list of 1 or 2 runs of u (up, blue) and d (down, red), ${TOSSES_MAX} letters each at most, such as ["udduud"]`],
   whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&
@@ -11479,7 +11533,7 @@ const { HAIRS, ICON_NAMES, PERSON_ICONS, personLook, PICTURES, SKINS, SPRITE_MAX
 const { PALETTE } = __m['palette.js'];
 const { PEOPLE, THINGS, WEARS } = __m['library.js'];
 const { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } = __m['stage.js'];
-const { GOES, WAVES_MAX } = __m['demos.js'];
+const { GOES, TOSSES_MAX, WAVES_MAX } = __m['demos.js'];
 const { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } = __m['reel.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 
@@ -11505,6 +11559,7 @@ const PICTURE_NOTES = {
   ways: 'Something going at one speed, leaving its track behind: straight up and down, or on a slant because what carries it (on) is moving too. Two side by side show that the longer way takes longer, with count as the times each has been up and down, and beat a thing that beats in time with it, such as a heart (beats times for each, if not once). Or away from something, and from something that chases it: both leave at one speed.',
   waves: 'Waves added to one another, one after the next: the newest above, and all of them together below, in which a pattern stands up that is in none of them alone (two notes, a beat, or [6, -6], where the second is upside down, for silence). With level, the first few stand side by side, a dot on the top of each, all on one line; with loud, one grows taller than the rest and drowns them out.',
   squeeze: 'A crowd of balls pushed through a tight place, three abreast and then one at a time, bumping the walls: a narrow pipe, a thin wire, two lanes into one. With hot, it heats up there until it glows; with back, they are pushed and pulled back, over and over, and get nowhere. label says what the tight place is.',
+  tosses: 'One thing or the other, over and over: heads or tails, odd or even, a win or a loss. With from, up to 24 of them are tiles with a number on each, blue ones up and red ones down. Without, up to 600 are a line that goes up a step or down a step for each, so it shows how far one gets ahead; two of them, with labels, set one against another, such as a real coin and something that only looks like one.',
   sprite: 'Pixel art of your own from rows of palette letters, scaled up to fill the picture, with an optional label.',
   stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.'
 };
@@ -11647,6 +11702,7 @@ const KIND_SCHEMAS = {
     }
   },
   waves: { type: 'array', minItems: 1, maxItems: WAVES_MAX, items: { type: 'number', minimum: -120, maximum: 120 }, description: 'How many times each wave goes up and down across the picture, such as [4, 5]; one below nought is upside down.' },
+  tosses: { type: 'array', minItems: 1, maxItems: 2, items: { type: 'string', pattern: `^[ud]{1,${TOSSES_MAX}}$` }, description: 'Each run of tosses as letters, u for up and blue, d for down and red, such as ["udduud"]. They must be the real ones, worked out, never made up to look right.' },
   whole: { type: 'integer', minimum: 0, maximum: 999 },
   wholes: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'integer', minimum: 0, maximum: 999 }, description: 'The numbers of the row whose windows are lit all along, for a wave to be set against, such as [5, 7, 11].' },
   heads: {

@@ -6,7 +6,7 @@ import { HAIRS, ICON_NAMES, PERSON_ICONS, personLook, PICTURES, SKINS, SPRITE_MA
 import { PALETTE } from './palette.js';
 import { PEOPLE, THINGS, WEARS } from './library.js';
 import { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } from './stage.js';
-import { GOES, WAVES_MAX } from './demos.js';
+import { GOES, TOSSES_MAX, WAVES_MAX } from './demos.js';
 import { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } from './reel.js';
 import { TRANSITIONS } from './transitions.js';
 
@@ -32,6 +32,7 @@ export const PICTURE_NOTES = {
   ways: 'Something going at one speed, leaving its track behind: straight up and down, or on a slant because what carries it (on) is moving too. Two side by side show that the longer way takes longer, with count as the times each has been up and down, and beat a thing that beats in time with it, such as a heart (beats times for each, if not once). Or away from something, and from something that chases it: both leave at one speed.',
   waves: 'Waves added to one another, one after the next: the newest above, and all of them together below, in which a pattern stands up that is in none of them alone (two notes, a beat, or [6, -6], where the second is upside down, for silence). With level, the first few stand side by side, a dot on the top of each, all on one line; with loud, one grows taller than the rest and drowns them out.',
   squeeze: 'A crowd of balls pushed through a tight place, three abreast and then one at a time, bumping the walls: a narrow pipe, a thin wire, two lanes into one. With hot, it heats up there until it glows; with back, they are pushed and pulled back, over and over, and get nowhere. label says what the tight place is.',
+  tosses: 'One thing or the other, over and over: heads or tails, odd or even, a win or a loss. With from, up to 24 of them are tiles with a number on each, blue ones up and red ones down. Without, up to 600 are a line that goes up a step or down a step for each, so it shows how far one gets ahead; two of them, with labels, set one against another, such as a real coin and something that only looks like one.',
   sprite: 'Pixel art of your own from rows of palette letters, scaled up to fill the picture, with an optional label.',
   stage: 'Something happening: a place, a few things standing in it, and moves between them (a letter flies, a barrier rises, coins pile up), each as the narrator says it.'
 };
@@ -174,6 +175,7 @@ const KIND_SCHEMAS = {
     }
   },
   waves: { type: 'array', minItems: 1, maxItems: WAVES_MAX, items: { type: 'number', minimum: -120, maximum: 120 }, description: 'How many times each wave goes up and down across the picture, such as [4, 5]; one below nought is upside down.' },
+  tosses: { type: 'array', minItems: 1, maxItems: 2, items: { type: 'string', pattern: `^[ud]{1,${TOSSES_MAX}}$` }, description: 'Each run of tosses as letters, u for up and blue, d for down and red, such as ["udduud"]. They must be the real ones, worked out, never made up to look right.' },
   whole: { type: 'integer', minimum: 0, maximum: 999 },
   wholes: { type: 'array', minItems: 1, maxItems: 20, items: { type: 'integer', minimum: 0, maximum: 999 }, description: 'The numbers of the row whose windows are lit all along, for a wave to be set against, such as [5, 7, 11].' },
   heads: {

@@ -5,7 +5,7 @@ import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
 import { drawingOf, drawStage, stageProblems } from './stage.js';
-import { GOES, leaves, squeeze, waves, WAVES_MAX, ways } from './demos.js';
+import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
 const TEAL = '#55d6be', BLUE = '#24476b', GREY = '#9fb3c8', PINK = '#ff7eb6', MUTED = '#6f87a3';
@@ -636,6 +636,7 @@ export const PICTURES = {
   ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', between: 'text?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
   waves: { fields: { waves: 'waves?', taps: 'flag?', bars: 'flag?', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
+  tosses: { fields: { tosses: 'tosses', from: 'whole?', labels: 'list?', heading: 'text?', every: 'number?', start: 'number?' }, draw: tosses, check: tossesShape },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
   stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
 };
@@ -683,6 +684,7 @@ const KINDS = {
     `must be one or two { go, label, on }, such as [{ "go": "bounce", "label": "At home" }, { "go": "zigzag", "label": "On the train", "on": "train" }], where go is ${Object.keys(GOES).join(' or ')}`],
   waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
   wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
+  tosses: [(v) => Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every((s) => typeof s === 'string' && s.length <= TOSSES_MAX && /^[ud]+$/.test(s)), `must be a list of 1 or 2 runs of u (up, blue) and d (down, red), ${TOSSES_MAX} letters each at most, such as ["udduud"]`],
   whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&

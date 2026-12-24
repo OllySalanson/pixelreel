@@ -1,10 +1,10 @@
 // Ready-made pictures for what words alone lose people at, each of them the thing itself and not a
 // sign for it: a short way beside a long one, gone at the same speed (`ways`); waves added to one
-// another until a pattern stands up out of them (`waves`); and a crowd pushed through a tight place
-// (`squeeze`). All are worked out from t alone, so they pause, and stand finished when held still (px.still).
+// another until a pattern stands up out of them (`waves`); a crowd pushed through a tight place
+// (`squeeze`); and one thing or the other, tossed over and over (`tosses`). All are worked out from t alone, so they pause, and stand finished when held still (px.still).
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', LIGHT = '#fdf6e3', GOLD = '#ffcc4d', TEAL = '#55d6be', RED = '#d63a3a';
-const DARK = '#1b2740', BAND = '#13203a', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
+const BLUE = '#5aa9e6', DARK = '#1b2740', BAND = '#13203a', EDGE = '#2a3d5e', STREAK = '#2f4468', HOT = ['#8a98a8', '#b0483a', '#e8642c', '#ffb03a', '#ffe9a0'], PLATE = '#9fb3c8', MUTED = '#5b6d8f';
 
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
 
@@ -15,7 +15,7 @@ function fit(px, str, size, maxW, min = 10) {
 }
 
 /** How many times `every` one of these pictures goes on for, so that whoever times it to a voice (service/pacing.mjs) can have it done as the line is. */
-export const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars || p.taps ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
+export const stepsOf = (p) => (p.type === 'tosses' ? 3 : p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars || p.taps ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
 
 /** How many straight trips up and down a picture of ways has time for: a zigzag's trip is as long as two of them. */
 const turnsOf = ({ ways }) => (ways.length === 2 ? 4 : ways[0].go === 'zigzag' ? 2 : 1);
@@ -224,6 +224,58 @@ export function waves(t, px, p) {
     }
   }
   if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** The most tosses a line can hold, and the most that are drawn as tiles, each with room for its number. */
+export const TOSSES_MAX = 600, TILES_MAX = 24;
+/** How many tiles stand in a row. */
+const TILES = 12;
+
+/**
+ * Draws one thing or the other, over and over: heads or tails, up or down. A few of them are tiles, blue ones standing up and red ones
+ * hanging down, each with its number (`from`). Many are a line that goes a step up or a step down for each, so it shows how far one gets
+ * ahead of the other; two lines share a scale, so they can be told from one another by nothing but how they wander.
+ */
+export function tosses(t, px, p) {
+  const { W, H } = px, { every = 1.4, start = 0.6 } = p, n = Math.max(...p.tosses.map((s) => s.length)), top = p.heading ? 28 : 6;
+  const shown = px.still ? n : Math.floor(clamp01((t - start) / (every * 3)) * n + 1e-6);
+  px.rect(NIGHT, 0, 0, W, H);
+  if (p.from !== undefined) {
+    const side = Math.min(TILES, n), each = Math.min(46, Math.floor((W - 16) / side)), rows = Math.ceil(n / side), tall = (H - top - 6) / rows;
+    [...p.tosses[0]].slice(0, shown).forEach((way, i) => {
+      const x = Math.round(W / 2 - (side * each) / 2 + (i % side) * each), mid = Math.round(top + tall * (Math.floor(i / side) + 0.5)), h = Math.min(30, Math.round(each * 1.1)), up = way === 'u', y = up ? mid - h : mid + 2;
+      const str = String(p.from + i);
+      px.rect(INK, x + 1, y, each - 2, h); px.rect(up ? BLUE : RED, x + 2, y + 1, each - 4, h - 2); px.rect(up ? '#9fd0f5' : '#e87a72', x + 2, y + 1, each - 4, 2);
+      const size = fit(px, str, 16, each - 5, 8); px.text(str, x + each / 2, y + Math.round((h - size) / 2), size, up ? INK : LIGHT, 'center');
+    });
+    for (let r = 0; r < rows; r++) px.rect(EDGE, 8, Math.round(top + tall * (r + 0.5)), W - 16, 1);
+  } else {
+    const walks = p.tosses.map((s) => { let at = 0; return [...s].map((way) => (at += way === 'u' ? 1 : -1)); }), far = Math.max(4, ...walks.flat().map(Math.abs)), each = (H - top) / walks.length;
+    walks.forEach((walk, k) => {
+      const y0 = Math.round(top + each * k), named = p.labels?.[k], room = named ? 18 : 6, mid = Math.round(y0 + room + (each - room - 6) / 2), scale = (each - room - 10) / 2 / far, y = (v) => Math.round(mid - v * scale);
+      px.rect(BAND, 0, y0 + 2, W, Math.round(each) - 4);
+      for (let x = 10; x < W - 10; x += 6) px.rect(EDGE, x, mid, 3, 1);
+      // each step joins on to the one before it, so the line has no gaps however steep it is
+      let last = mid;
+      for (let x = 0; x < W - 20; x++) {
+        const i = Math.floor((x / (W - 20)) * n);
+        if (i >= Math.min(shown, walk.length)) break;
+        const now = y(walk[i]), from = Math.min(now, last), to = Math.max(now, last);
+        for (let v = from; v <= to; v++) px.rect(v < mid || (v === mid && now <= mid) ? BLUE : RED, 9 + x, v - 1, 3, 3);
+        last = now;
+        if (!px.still && shown < n && Math.floor(((x + 1) / (W - 20)) * n) >= shown) px.circle(LIGHT, 10 + x, now, 3);
+      }
+      if (named) px.text(named, 10, y0 + 5, fit(px, named, 16, W - 24), LIGHT);
+    });
+  }
+  if (p.heading) px.sign(p.heading, W / 2, 5, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
+/** What is wrong with a picture of tosses, beyond its fields. */
+export function tossesShape(p) {
+  if (p.from !== undefined && (p.tosses.length > 1 || p.tosses[0].length > TILES_MAX)) return [`picture.from numbers the tosses one by one, so it needs a single run of ${TILES_MAX} at most`];
+  if (p.labels && p.labels.length !== p.tosses.length) return ['picture.labels needs a name for each run in picture.tosses'];
+  return [];
 }
 
 /** The pipe of a squeeze: how far from the middle its walls are at `x`, wide at both ends and tight in the middle, in picture pixels. */
