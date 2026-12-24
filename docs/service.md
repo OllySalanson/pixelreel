@@ -3678,7 +3678,9 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
    curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
 3. *The reel's own words*, put to Claude the same way once they are written (`Reels.judge`). They are all there is to go by for a photo, a paper or
    a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
-   one watching. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
+   one watching. Its maker is told the more worried of what they typed and what it says (`makersMoment`): "what does this mean", beside a photo of
+   a page of a diary, is ordinary, and its reel is not. Beside a photo, a paper or a link any worry in the reel counts; of a question alone, only
+   where there is somebody to ring. A reel from before this is asked about once as it is watched (`judgeLate`), and its page hears in time for its end.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
@@ -3690,7 +3692,8 @@ whatever Claude said, as it is sometimes wrong.
 site's own questions, word for word and unchanged, is named there: `isOurOwn` (`service/next.mjs`), `data-ours` on its page. It goes by no list of words, so a new place
 outside the page asks that too. A link's preview is what whoever sends it chose to send, so it has the reel's name and picture where Claude has said that nothing is wrong
 (`mayName`, `service/moment.mjs`), and Pixel Reel's own where it has not. A reel whose page showed who to ring, or 999, is on no list: `putAway`
-(`site/js/mine.js`) takes it off the device's and the account's, keeping only its number and its key (`AWAY`), and the service never puts it on the account's (`showsWho`).
+(`site/js/mine.js`) takes it off the device's and the account's, keeping only its number and its key (`AWAY`), and the service never puts it on the account's (`showsWho`), or takes it off again,
+though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`told` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
