@@ -1124,28 +1124,28 @@ html[data-paper="night"] .letter-title { color: #25272c; }
    posters in a row are as tall as each other, and a box to rename one grows only the row under them */
 .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 2.5rem); margin-top: 1.25rem; }
 .yours .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: 0 clamp(0.75rem, 2vw, 1.5rem); }
-@media (min-width: 48rem) { .yours .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); } }
 .yours .poster { --foot: 0.6rem; --side: 0.7rem; }
 .yours .poster-title { margin-top: 0.6rem; font-size: 1.0625rem; }
 .yours .poster-meta { padding-top: 0.35rem; }
-/* the newest, across the whole shelf: its picture as big as a player's on a phone, and its name beside it where there is room */
-.yours #mine-list > .mine-reel:first-child { grid-column: 1 / -1; }
-.yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster { --foot: 1.1rem; --side: 1.25rem; }
-.yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster-title { font-size: 1.5rem; }
-.yours .mine[data-finding] #mine-list > .mine-reel:first-child { grid-column: auto; }
+/* the newest, across the whole shelf: on a phone its picture as big as its own page's, and where there is room its name and what it taught beside it */
+.yours .mine-newest { grid-column: 1 / -1; }
+.yours .mine-newest .poster { --foot: 1.1rem; --side: 1.25rem; }
+.yours .mine-newest .poster-title { font-size: 1.5rem; }
+.poster-taught { display: none; }
 @media (min-width: 48rem) {
-  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster { display: grid; grid-template-columns: minmax(0, 34rem) 1fr; grid-template-rows: 1fr auto; padding-bottom: 0; }
-  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .shot { grid-row: 1 / -1; border-bottom: 0; border-right: var(--u) solid var(--frame); }
-  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster-title { align-self: center; margin-block: 1rem 0; font-size: clamp(1.75rem, 3vw, 2.5rem); }
-  .yours .mine:not([data-finding]) #mine-list > .mine-reel:first-child .poster-meta { margin-bottom: 1.1rem; }
+  .yours .posters.mine-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr)); }
+  .yours .mine-newest .poster { --foot: 1.4rem; --side: 1.75rem; display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); grid-template-rows: 1fr auto 1fr; padding-bottom: 0; }
+  .yours .mine-newest .shot { grid-row: 1 / -1; border-bottom: 0; border-right: var(--u) solid var(--frame); }
+  .yours .mine-newest .poster-title { grid-area: 1 / 2; align-self: end; margin: 1rem 0 0; font-size: clamp(1.75rem, 3vw, 2.5rem); }
+  .yours .mine-newest .poster-taught { grid-area: 2 / 2; display: block; padding: 0.5rem var(--side) 0; font-size: 1.1875rem; line-height: 1.4; color: var(--cream); text-wrap: balance; }
+  .yours .mine-newest .poster-meta { grid-area: 3 / 2; align-self: end; margin-bottom: 1.4rem; }
 }
-/* the line to find one by, and what shows Rename and Delete, on one line where there is room */
-.mine-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
-.mine-top .mine-find { flex: 1 1 16rem; margin-top: 0; }
-.mine-edit { margin-left: auto; }
+/* Rename or delete, on the line of the page's name where there is room, and under it where there is not */
+.mine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+:root:not([data-mine]) .mine-edit { display: none; }
 .yours .mine-keys { margin-top: calc(var(--u) * 1.5); margin-bottom: 1rem; }
 .yours .mine:not([data-edit]) .mine-keys > .plain-btn { display: none; }
-/* a month's reels, put by in a film tin: its lid says which month and how many, and opens where it stands */
+/* a month's reels, put by in a reel of film: its line says which month and how many, and opens where it stands */
 .mine-tins { margin-top: 0.5rem; border-top: var(--u) solid var(--line); }
 .mine-tins[hidden] { display: none; }
 .mine-tin { border-bottom: var(--u) solid var(--line); }

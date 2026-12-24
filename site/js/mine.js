@@ -69,13 +69,16 @@ export function whenWords(at, now = Date.now()) {
 /** How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): the rest are put by, each month's in a tin. */
 export const SHELF = 13, SHELF_ALL = 25;
 
+const monthOf = (reel) => { const day = new Date(cameOf(reel)); return `${day.getFullYear()}-${day.getMonth() + 1}`; };
+
 /** The reels that are put by, by the month they came: [{ month, says, reels }], the latest first. None where all are out. */
 export function tinsOf(reels, now = Date.now()) {
   if (reels.length <= SHELF_ALL) return [];
   const tins = [];
   for (const reel of reels.slice(SHELF)) {
-    const day = new Date(cameOf(reel)), month = `${day.getFullYear()}-${day.getMonth() + 1}`;
-    if (tins.at(-1)?.month !== month) tins.push({ month, says: day.toLocaleDateString('en-GB', { month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) }), reels: [] });
+    const month = monthOf(reel), day = new Date(cameOf(reel)), says = day.toLocaleDateString('en-GB', { month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
+    // the rest of a month whose newest are out says so: "December, 14 reels" was not all of December's
+    if (tins.at(-1)?.month !== month) tins.push({ month, says: month === monthOf(reels[SHELF - 1]) ? `Earlier in ${says}` : says, reels: [] });
     tins.at(-1).reels.push(reel);
   }
   return tins;
@@ -336,8 +339,12 @@ function drawPicture(poster, id, plays) {
 
 /** A reel's poster as the lists show it: its name, and whose it is. */
 const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? 'Made by you' : 'Sent to you', '');
-/** And as Your reels does: when it came, and whose it is only where it is not theirs. */
-const shelfPoster = (reel) => reelPoster(reel.id, calledMine(reel), reel.key ? '' : 'Sent to you', whenWords(cameOf(reel)));
+/** And as Your reels does: when it came, and whose it is only where it is not theirs; and, on the newest, what it taught (site.css). */
+function shelfPoster(reel) {
+  const poster = reelPoster(reel.id, calledMine(reel), reel.key ? '' : 'Sent to you', whenWords(cameOf(reel)));
+  poster.querySelector('.poster-meta').before(Object.assign(document.createElement('span'), { className: 'poster-taught' }));
+  return poster;
+}
 
 /** How many of someone's reels the home page shows, the newest: the rest, and what can be done with each, are on Your reels. */
 export const HOME_MOST = 4;
@@ -472,7 +479,10 @@ export function startMine() {
   // before Claude named it): asked once a visit, however often the list is drawn
   const plays = new Map();
   const playOf = (id) => askPlay(plays, id);
-  const picture = (poster, id) => drawPicture(poster, id, plays);
+  const picture = (poster, id) => {
+    drawPicture(poster, id, plays);
+    playOf(id).then((play) => { if (typeof play?.taught === 'string') poster.querySelector('.poster-taught').textContent = play.taught; });
+  };
   // and only as its poster comes near the screen (`looked`): every reel somebody made is listed, and a list of hundreds would
   // ask of them all, and draw all their pictures, before one was looked at. One it says has gone comes off the list then
   const looked = new Set();
@@ -518,7 +528,7 @@ export function startMine() {
     const sought = findBox.value.trim(), finds = sought ? reels.filter((item) => findsReel(item.called, sought)) : [];
     if (sought) list.replaceChildren(...finds.map((item) => ({ item, rank: findRank(item.called, sought) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item));
     else for (const { into, items } of shelves) into.replaceChildren(...items);
-    block.toggleAttribute('data-finding', Boolean(sought));
+    for (const item of all) item.classList.toggle('mine-newest', !sought && item === all[0] && !item.classList.contains('mine-gone'));
     if (tins) tins.hidden = Boolean(sought) || shelves.length < 2;
     found.hidden = !sought || finds.length > 0;
     if (tells) said.textContent = sought ? foundWords(finds.length) : '';
@@ -602,7 +612,7 @@ export function startMine() {
           block.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
         };
         if (!reel.key) {
-          const sure = el('span', 'mine-sure'), yes = button('Yes, remove it', 'btn btn-gold btn-small'), no = button('No, keep it');
+          const sure = el('span', 'mine-sure'), yes = button('Yes, remove it', 'btn btn-paper btn-small'), no = button('No, keep it');
           sure.append(el('span', null, 'Take it off your list?'), yes, no);
           keys.replaceWith(sure);
           yes.focus();
@@ -613,7 +623,7 @@ export function startMine() {
           });
           return;
         }
-        const sure = el('span', 'mine-sure'), yes = button('Yes, delete it', 'btn btn-gold btn-small'), no = button('No, keep it');
+        const sure = el('span', 'mine-sure'), yes = button('Yes, delete it', 'btn btn-paper btn-small'), no = button('No, keep it');
         sure.append(el('span', null, 'Delete it for good?'), yes, no);
         keys.replaceWith(sure);
         yes.focus();
