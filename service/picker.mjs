@@ -21,12 +21,12 @@
 // One pick is one call for a whole reel, about a tenth of a US cent with the list read back
 // (centsOf in alike.mjs); a reel needs one only when it lacks a picture. At most so many are
 // made in a day (perDay), and one that fails or takes too long picks nothing.
-import Anthropic from '@anthropic-ai/sdk';
 import { ICONS } from '../src/icons.js';
 import { THINGS } from '../src/library.js';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
+import { claudeClient } from './libraries.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 
@@ -79,7 +79,7 @@ export function askOf(asked) {
  * none left today, or it failed or took too long. `pictures()` is every picture there is
  * (picturesThere). Never throws.
  */
-export function createPicker({ client = new Anthropic({ timeout: 10000, maxRetries: 0 }), model = 'claude-haiku-5-5', pictures, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
+export function createPicker({ client = claudeClient({ timeout: 10000, maxRetries: 0 }), model = 'claude-haiku-5-5', pictures, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function pick(asked) {
     if (!asked.length) return null;
