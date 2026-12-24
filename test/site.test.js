@@ -15,7 +15,7 @@ import { chime, madeBar, sendInSight, STOP_SAYS, watched, WATCHED_MS } from '../
 import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, SCREEN, SKY_ROOM, skyWords, STRIP, thingsOf } from '../site/js/making.js';
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
-import { RESTS_MS as KEY_RESTS_MS, startOnePress } from '../site/js/onepress.js';
+import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
 import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
@@ -6694,6 +6694,11 @@ describe('a double-click on the site', () => {
     send('click', el(['button']), 1);
     const key = send('click', el(['button']), 0);
     assert.ok(!key.stopped && !key.prevented, 'a key\'s press counts no clicks');
+  });
+
+  it('is not an answer to the question it asks, where Yes comes under the same finger; any other press of Yes is, at once', () => {
+    const first = { detail: 1, clientX: 200, clientY: 300 }, yes = (clientX, since, detail = 1) => sameAgain({ detail, clientX, clientY: 300 }, first, since);
+    assert.deepEqual([yes(200, 200), yes(215, KEY_RESTS_MS - 1), yes(200, KEY_RESTS_MS), yes(260, 200), yes(200, 200, 0)], [true, true, false, false, false], 'a key counts no clicks, and never has its keyboard on Yes');
   });
 
   // 24 Dec 2026: Enter pressed twice, or held down, on Delete had its second press land on Yes, and the reel was gone for good
