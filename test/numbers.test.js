@@ -9,6 +9,7 @@ import { RateLimit } from '../service/limits.mjs';
 import { broughtBy, FAILED, FROM, GAP_MOST, LINKS_DAY, Numbers, STEPS, TOLD_DAY, WRONG_DAY } from '../service/numbers.mjs';
 import { numbersHtml, rangeHtml } from '../service/owner-page.mjs';
 import { quietOf } from '../service/site.mjs';
+import { lookAt, weekSays } from '../service/week.mjs';
 import { brokeAt, CAME, factsOf, fromOf, gapOf, linkFor, linkOf, startCame, WATCHED } from '../site/js/came.js';
 import { count, countJoined, countPaid, mention, onCounted, OURS } from '../site/js/count.js';
 import { MINE } from '../site/js/mine.js';
@@ -108,6 +109,47 @@ describe('who came', () => {
     assert.equal(numbers.came({ step: 'link', link: 'a_leaflet' }), true);
     await settle();
     assert.equal(Object.keys((await db.get(`links/${dayOf(NOON)}`)).data).length, LINKS_DAY + 1);
+  });
+
+  it('adds up the last whole week, Monday to Sunday, and the one before it, and says both in six lines', async () => {
+    // 14 February 2027 is a Sunday: the last whole week is the 1st to the 7th, and the one before it 25 to 31 January
+    const { numbers, device, db, store, on } = counted(), accounts = new Accounts({ db, now: () => numbers.now() }), often = device();
+    for (let ago = 20; ago >= 0; ago--) { on(ago); often('came'); if (ago === 13 || ago === 7) device()('came'); if (ago === 14) for (let i = 0; i < 4; i++) device()('came'); await settle(); }
+    for (const [id, ago] of [['a', 13], ['b', 7], ['c', 14], ['d', 6]]) await book(store, id, { topic: 'cooking', made: { way: 'website', place: 'GB' } }, NOON - ago * DAY);
+    on(8); const jo = await accounts.signIn(emailOf('jo@example.com'), 'email'); numbers.paid(300, 'gbp', true, await accounts.find(jo.id)); await settle();
+    on(0);
+    const week = await numbers.week();
+    assert.deepEqual([week.from, week.to, week.earlier, week.since, week.unread, week.paying], ['2027-02-01', '2027-02-07', '2027-01-25', '2027-01-25', 0, 0]);
+    assert.deepEqual([week.last.came, week.before.came, week.last.reels, week.before.reels, week.last.joined, week.last.taken, week.last.buyers], [3, 5, 2, 1, 1, 300, 1]);
+    const told = weekSays({ ...week, paying: 1 });
+    assert.deepEqual([told.title, ...told.lines], ['Your week, 1 to 7\u00a0February', 'Look at this: nothing stands out this week.', '3 people came, 2 fewer than the week before.', '2 reels were made, 1 more.', '1 new account, 1 more.', '£3.00 came in. Reels cost £0.00.', '1 person pays now. 1 started, and none stopped.']);
+    // with people counted only from part of a week, or not in the one before, neither is set beside the other
+    const first = (since) => weekSays({ ...week, since }).lines.slice(1, 3);
+    assert.deepEqual([first('2027-02-04'), first('2027-01-28')], [['3 people came, counted from 4\u00a0February.', '2 reels were made, 1 more than the week before.'], ['3 people came.', '2 reels were made, 1 more than the week before.']]);
+    assert.match(weekSays({ ...week, unread: 1 }).lines[2], /^2 or more reels were made\. Some days could not be read just now\.$/);
+    on(-1);
+    assert.equal((await numbers.week()).from, '2027-02-08', 'and on the Monday it is the week that ended the day before');
+  });
+
+  it('finds the one thing to look at in a week: whoever pays first, then what keeps people from a reel, then from the site, then where most stop', () => {
+    const waits = (many, slow) => ({ all: { many, slow } }), none = { came: 0, pressed: 0, watched: 0, joined: 0, buyers: 0, plans: { stopped: 0, failed: 0 }, failed: [], wrong: [], letters: [], waits: waits(0, 0) };
+    const look = (more, before = null) => lookAt({ ...none, ...more }, before), busy = { came: 312, pressed: 96, watched: 71, joined: 14, buyers: 3 };
+    assert.equal(look({}), 'nothing stands out this week.');
+    assert.equal(look(busy), 'most people stop before making an account. 71 watched their reel, and 14 made an account.');
+    assert.equal(look({ came: 40 }), 'most people stop before pressing Make it. 40 came, and nobody pressed Make it.');
+    assert.equal(look(busy, { came: 700 }), 'far fewer people came. 312, and 700 the week before.');
+    const slow = { ...busy, waits: waits(80, 95) };
+    assert.equal(look(slow, { came: 700 }), 'some people wait long for a reel. One in ten waited 1 minute 35 or longer.');
+    assert.equal(look({ ...busy, waits: waits(29, 95) }), look(busy), 'too few waits for a tenth of them to say anything');
+    const mails = { ...slow, letters: [{ sent: 30, back: 4 }, { sent: 10, back: 1 }] };
+    assert.equal(look(mails), '5 of 40 emails came back.');
+    const broke = { ...mails, wrong: [{ name: 'The front page: notes.js, line 12', phone: 5, computer: 1 }] };
+    assert.equal(look(broke), 'something broke for 6 people. It is under What broke.');
+    const failed = { ...broke, failed: [{ name: FAILED.full, many: 9 }, { name: FAILED.voice, many: 3 }] };
+    assert.equal(look(failed), '12 times, somebody who wanted a reel got none. Most of all: no reels left for anybody.');
+    assert.equal(look({ ...failed, plans: { stopped: 0, failed: 3 } }), '3 cards did not pay.');
+    assert.equal(look({ ...failed, plans: { stopped: 4, failed: 3 } }), 'more people stopped paying than started. 4 stopped, and 3 started.');
+    for (const [few, words] of [[{ failed: [{ name: FAILED.voice, many: 2 }] }, 'two reels that failed'], [{ wrong: [{ name: 'x', phone: 1, computer: 1 }] }, 'two people'], [{ plans: { stopped: 1, failed: 2 } }, 'two cards']]) assert.equal(look({ ...busy, ...few }), look(busy), words);
   });
 
   it('says how far into reels people watch, which are sent and made again, by topic, length and voice, and never which reel', async () => {

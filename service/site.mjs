@@ -162,8 +162,9 @@ const QUIET = {
 - Google is never sent anything you wrote or said, a reel's words or title, or the link to a reel.
 - Google Analytics keeps a cookie on your device, to tell one visit from another. It is never
   used for adverts. In Europe outside the UK, there is no cookie.
-- To stop the counting, choose Off under Count my visits, in Easier reading. If your browser
-  is set to "Do not track", or to Global Privacy Control, it is never counted.
+- To stop the counting, choose Off under Count my visits, in Easier reading. That takes its cookie
+  off your device too. If your browser is set to "Do not track", or to Global Privacy Control, it
+  is never counted.
 - Google's own privacy policy says what Google does with what it counts.
 - Apart from Google Analytics, it loads nothing from anywhere else.`
   }
