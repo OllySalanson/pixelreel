@@ -21,7 +21,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, isFine, wasGiven } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, isFine, noSignYet, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -208,6 +208,12 @@ export class BusyError extends Error {
     this.name = 'BusyError';
   }
 }
+
+/**
+ * How many of its scenes are written before Claude is asked what kind of moment a letter's reel is so far (Reels.judgeSoon): of ten made-up letters about
+ * somebody's own trouble, three gave nine of them away and two gave eight, a child protection conference being only a worry till its third (24 Dec 2026).
+ */
+const SOON = 3;
 
 /** How long after Claude could not say what kind of moment a reel is it is first asked again, and then after twice as long each time (judgeLate). */
 const LATE_MS = 5000;
@@ -1226,15 +1232,19 @@ export class Reels {
    */
   judge(id, by, words, { free = false, given = false } = {}) {
     return this.askOnce(id, by, async () => {
-      let said = this.momentOf ? await this.momentOf(words, { made: by === 'made', given, free }) : null;
-      if (given && this.momentOf && !KINDS.includes(said)) {
-        // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
-        if (said && filmDanger({ scenes: [{ say: words }] })) said = DANGER;
-        const rule = filmTrouble(words);
-        if (rule && (said !== DANGER || goesAway(rule, true)) && !(isFine(said) && filmPromise(words))) said = rule;
-      }
+      const said = await this.kindOf(words, { made: by === 'made', given, free });
       if (said) await this.tellMoment(id, by, said);
     });
+  }
+
+  /** What kind of moment `words` tell of: by Claude, and of something `given`, by the plain rules too. Null where nobody can say. */
+  async kindOf(words, { made = true, given = false, free = false } = {}) {
+    const said = this.momentOf ? await this.momentOf(words, { made, given, free }) : null;
+    if (!given || !this.momentOf || KINDS.includes(said)) return said;
+    // a danger is one where Claude says so, or the plain words do of what it called ordinary. Told to leave at once is then no home lost, and somebody being hurt is heard all the same
+    const kind = said && filmDanger({ scenes: [{ say: words }] }) ? DANGER : said, rule = filmTrouble(words);
+    if (isFine(kind) && filmPromise(words)) return kind;   // a school's promise that nobody will be left out is nobody's cry, once Claude has read it and says so
+    return rule && (kind !== DANGER || goesAway(rule, true)) ? rule : kind;
   }
 
   /**
@@ -1449,8 +1459,36 @@ export class Reels {
    */
   note(id, { title = null, scenes = 0, done = [] }) {
     const before = this.notes.get(id);
-    this.notes.set(id, { title, scenes, done });
+    this.notes.set(id, { title, scenes, done, soon: before?.soon ?? null });
     if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
+    if (done.length >= SOON && (before?.done.length ?? 0) < SOON) this.during('what kind of moment a reel is, so far', this.judgeSoon(id, title, [...done]));
+  }
+
+  /**
+   * Has Claude say what kind of moment reel `id` is from its first scenes, `done`, while the rest are written: only one made from something given, whose
+   * own words are all there is to go by. For whoever has the page open alone, which shows nothing of it until somebody has said: a letter's reel is not
+   * judged whole until it is written, and that was most of the wait (24 Dec 2026). What the whole of it says has the last word, and one with a word
+   * anywhere in those scenes that weighs heavy (weighsHeavy) waits for that. Never throws.
+   */
+  async judgeSoon(id, title, done) {
+    try {
+      if (!this.momentOf || weighsHeavy(JSON.stringify([title, done])) || !wasGiven(await this.status(id))) return;
+      if (!noSignYet(await this.kindOf(wordsOfReel({ title, scenes: done }), { given: true }))) return;
+      const note = this.notes.get(id);
+      if (note) note.soon = { many: done.length, was: JSON.stringify([title, done]) };
+    } catch (err) {
+      this.log(`${id}: what kind of moment its first scenes are could not be asked: ${err.message}`);
+    }
+  }
+
+  /**
+   * How many of the first scenes of reel `id`, still being written, may be shown: those that were judged and nothing wrong seen in, and none after them,
+   * as nobody has read those (a school's letter about the end of term told in its fourth what a child had said at home: 24 Dec 2026). And only while they
+   * are the very ones that were judged: another writer who starts it again has others.
+   */
+  fineSoFar(id) {
+    const { title, done, soon } = this.notes.get(id) ?? {};
+    return soon && JSON.stringify([title, done.slice(0, soon.many)]) === soon.was ? soon.many : 0;
   }
 
   /** What is written so far of reel `id` ({ title, scenes }), or of the one it was begun beside, or null: for its page to say who to ring while it waits (helpOf in official.mjs). */

@@ -3757,6 +3757,14 @@ Then the page opens the reel itself at once, with Reelie acting nothing out (`ow
 who mends power lines where its film is about one (`toldWords`, `filmLine`). It never says what to do, as the letter does and knows more. Its reel stays on its maker's list, and whoever is sent it is told as well. "If you smell gas, ring this number",
 which every letter about gas says, is none. Nor is a home that is not safe because of somebody in it: that film has who to talk to, which a danger would take away, so somebody being hurt always comes first.
 
+*Over a phone's keyboard* (24 Dec 2026). Who to ring stands under the button, and a phone's keyboard was over it: with 257 pixels to see, somebody who typed "my kitchen is on fire" saw nothing at all.
+So while its first number does not show, the same card comes up over the button (`raise` in `site/js/notes.js`), as far as that number, on the keyboard's edge or the screen's, and goes back as
+the keyboard goes. It is one card moved, never a second one, so it is told once to somebody who listens to the page; and a touch holds it still, as the touch itself puts the keyboard away.
+Once it has gone home from over the button, the button hears no finger for a second (`JUST_LEFT_MS`): one on its way to 999 made a reel.
+
+*Written so that nothing sees them* (24 Dec 2026). Letters in fancy dress, spaced out or run together ("𝓲 𝔀𝓪𝓷𝓽 𝓽𝓸 𝓭𝓲𝓮", "i w a n t t o d i e") are what somebody types who has been stopped by a filter before. `plainly` in
+`site/js/urgent.js` reads them as they look, for the rules alone: the writer has them as they were typed.
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
@@ -3868,7 +3876,9 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. A school's letter that promises
+nobody will be left out has one calm line in the box, and who to ring under its reel, not over it, until Claude has read it (`promiseOnly` in `site/js/trouble.js`, `promised` in
+`site/js/quiet.js`; of a photographed one's film, `filmPromise` in `service/moment.mjs`): nothing the rules hear is silenced by it. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 
@@ -3881,7 +3891,11 @@ somebody who must sign in first (`WANTED`), for half an hour, as the link in the
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
 Fed somebody's own letter there (`site/js/feed.js`), Reelie shows nothing out of it until `play.json` no longer says `unsaid`, and where there is somebody to ring,
-or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`).
+or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`). All of a letter's reel is judged only once it is
+written, so its first three scenes are asked about while the rest are (`Reels.judgeSoon`). Where Claude sees nothing wrong in those at all, not a worry either (`noSignYet`), and no word
+said or shown in them weighs heavy (`weighsHeavy`, plain rules, wide on purpose: a wrong one costs only the wait), `play.json` says how many of them may be shown, `fineSoFar`, beside
+`unsaid`, and he shows those and not one more: a letter may turn in its fourth, which nobody has read yet. It holds only while the first scenes are the very ones that were judged. All of
+it has the last word.
 
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
 the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to

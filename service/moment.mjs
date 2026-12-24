@@ -133,6 +133,22 @@ export function makersMoment({ asked, made } = {}, status = null) {
 }
 /** And what anybody watching it is told, by what the reel says alone: the kind of trouble, a DANGER, or null. */
 export const reelsMoment = (made) => (KINDS.includes(made) || made === DANGER ? made : null);
+/**
+ * Whether a reel's first scenes, said to be `soon`, show no sign of anything wrong. Not a `worry` either: a parking fine's are one, and wait as they did,
+ * but so were those of a clinic's letter about a daughter who had stopped eating, and its film was on the screen before all of it was read (24 Dec 2026).
+ */
+export const noSignYet = (soon) => isFine(soon);
+/**
+ * Words that hold a letter's reel back till all of it is judged, whatever Claude would say of its first scenes: of a court's order to keep somebody away from
+ * the person it protects, Claude once said `ordinary` after three of them (24 Dec 2026). Wide on purpose, as a wrong one costs only the wait there was before.
+ */
+const HEAVY = new RegExp(`\\b(?:${[
+  'violen\\w*', '\\w*molest\\w*', 'abus\\w*', 'assault\\w*', 'attack\\w*', 'threat\\w*', 'harm\\w*', 'hurt\\w*', 'injur\\w*', 'bruis\\w*', 'stalk\\w*', 'harass\\w*', 'controlling', 'coerci\\w*', 'refuge',
+  'rap(?:e|ed|ist)', 'sexual\\w*', 'police\\w*', 'crim(?:e|es|inal)', 'prison', 'arrest\\w*', 'victim\\w*', 'protect(?:s|ed|ion)?', 'safeguard\\w*', 'social (?:worker|care|services)', "children's (?:services|social)", 'custody',
+  'overdos\\w*', 'suicid\\w*', 'self.harm\\w*', 'crisis', 'mental health', 'die[ds]?', 'dying', 'dea(?:d|th|ths)', 'funeral', 'bereave\\w*', 'sorry for your loss', 'coroner', 'terminal', 'palliative', 'hospice', 'cancer',
+  'pregnan\\w*', 'miscarr\\w*', 'heartbeat', 'stillb\\w*', 'baby', 'food ?banks?', 'evict\\w*', 'homeless\\w*', 'bailiffs?', 'passport', 'debt to (?:us|the company)', 'forced', 'slave\\w*', 'traffick\\w*'
+].join('|')})\\b`, 'i');
+export const weighsHeavy = (words) => HEAVY.test(String(words).replaceAll('\u2019', "'"));
 
 /**
  * Whether the reel of `status`, asked for with `notes`, goes on no list, here or with an account, by the plain rules and by what Claude said (`moment`,

@@ -10,6 +10,7 @@ import { askToPlay, endAtWord } from './reels.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
+import { hears } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
 import { blackOut, penKey } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
@@ -783,6 +784,24 @@ export const clearOfKeyboard = ({ boxTop = 0, makeBottom = 0, viewTop = 0, viewH
 };
 
 /**
+ * How much of who to ring must show, from the top of its card: down to its first number, or to its second (Childline's, under "In danger now? Call 999") where that leaves the line being written
+ * a good part of `room`. `feet` are how far down the card each number ends. 0 where it has none.
+ */
+export const peekOf = ([first = 0, second = 0] = [], room = 0) => (first ? Math.ceil((second && second <= room * 0.7 ? second : first) + 8) : 0);
+
+/**
+ * How many pixels the card of who to ring comes up from its place under the button, so that its first `peek` pixels show over a phone's keyboard, or the foot of the screen (`foot`): 0 where they
+ * do. `top` is where it stands by itself, and `line` the top of the line it answers: where that is further down the page than anybody can see, it stays with it. The rest of the card stays
+ * behind the keyboard, and it goes back as the keyboard goes. Nothing else holds it down: on a phone on its side there is hardly room for the number, and the number is what must show.
+ */
+export const riseOf = ({ top = 0, peek = 0, foot = 0, line = 0 } = {}) => (peek && line < foot ? Math.max(0, Math.round(top + peek - foot)) : 0);
+
+/** How long the button hears no press where the card with who to ring has just stood over it: a finger on its way to 999 as the keyboard goes was on the button, and their reel began. */
+export const JUST_LEFT_MS = 1000;
+/** Whether that card, from `card.top` to `card.bottom`, stands over the button. */
+export const standsOver = (card, key) => card.top < key.bottom && card.bottom > key.top;
+
+/**
  * Whether what has the keyboard (`el`) takes typing or a paste itself, so the page leaves it
  * alone: somewhere to write, a list to choose from, a player (whose keys are its own), or
  * anything in a panel laid over the page.
@@ -891,7 +910,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function lookNow() {
     clearTimeout(looking);
     looking = null;
-    const kind = emergencyIn(box.value), heard = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    const before = told, kind = emergencyIn(box.value), heard = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
     // but for a school's letter with a promise in it that nobody will be left out: one calm line leads to who to ring, till Claude has read it (watch.js)
     const calm = heard === 'child' && promiseOnly(box.value), own = calm ? null : heard;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
@@ -902,6 +921,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     } else sayUrgent(urgent, told, currentPlace(storage));
     urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
+    if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
     return own ? told : kind;
   }
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
@@ -1112,10 +1132,51 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (!grew && view.height > innerHeight - KEYBOARD_LEAST) return;   // no keyboard came: a browser's own bar, or a window made smaller
     if (getComputedStyle(make).visibility === 'hidden') return;   // beside a reel still being made
     const top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
-    const by = clearOfKeyboard({ boxTop: box.getBoundingClientRect().top, makeBottom: make.getBoundingClientRect().bottom, viewTop: view.offsetTop, viewHeight: view.height, head: Math.max(0, top - view.offsetTop) });
+    const line = box.getBoundingClientRect(), card = cardNow(), sees = { viewTop: view.offsetTop, viewHeight: view.height - (card && card.top + card.peek > card.foot ? card.peek : 0), head: Math.max(0, top - view.offsetTop) };
+    let by = clearOfKeyboard({ ...sees, boxTop: line.top, makeBottom: make.getBoundingClientRect().bottom });
+    if (card) {   // and what was written last stays in sight over who to ring
+      const tall = box.style.height;
+      box.style.height = '0';
+      const ends = line.top + Math.min(line.height, box.scrollHeight);
+      box.style.height = tall;
+      by = Math.max(by, clearOfKeyboard({ ...sees, boxTop: ends - (parseFloat(getComputedStyle(box).lineHeight) || 32), makeBottom: ends }));
+    }
     if (by) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
   }
   view?.addEventListener('resize', () => makeInSight());
+  // Who to ring stands under the button, and a phone's keyboard was over it: somebody who typed "my kitchen is on fire" on a small phone saw nothing at all until they put the keyboard
+  // away (24 Dec 2026). So while its first number does not show, the same card stands up over the button, on the keyboard's edge or the screen's, and goes back as there is room for it.
+  // The one card moved, not a second: it is told once to somebody who listens to the page. A press on it holds it still, as the press itself puts the keyboard away, and 999 must not go
+  // from under the finger.
+  let risen = 0, heldUntil = 0, leftKey = 0;
+  const pane = box.closest?.('.mynotes');   // beside a reel on a laptop it is a column that scrolls by itself (site.css), and ends before the screen does
+  const footNow = () => Math.min(view ? view.offsetTop + view.height : globalThis.innerHeight ?? Infinity, pane && pane.scrollHeight > pane.clientHeight + 1 && getComputedStyle(pane).overflowY === 'auto' ? pane.getBoundingClientRect().bottom : Infinity);
+  /** The card as it stands by itself: its `top`, how much of it must show (`peek`), and the `foot` of what does show. Null while there is nobody to ring. */
+  function cardNow() {
+    if (!urgent || urgent.hidden) return null;
+    const { top } = urgent.getBoundingClientRect(), foot = footNow();
+    return { top: top + risen, foot, peek: peekOf([...urgent.querySelectorAll('.urgent-first a[href^="tel:"], .helplines > li:first-child a[href^="tel:"]')].map((one) => one.getBoundingClientRect().bottom - top), foot - barFoot()) };
+  }
+  function raise() {
+    if (!urgent || Date.now() < heldUntil) return;
+    const card = cardNow(), focused = document.activeElement;
+    let up = card ? riseOf({ ...card, line: box.getBoundingClientRect().top }) : 0;
+    if (up && focused !== box && form.contains(focused) && focused.getBoundingClientRect().bottom > card.top - up) up = 0;   // never over what somebody has come to with Tab
+    if (up === risen) return;
+    if (card && up < risen && standsOver(urgent.getBoundingClientRect(), make.getBoundingClientRect())) leftKey = Date.now();
+    risen = up;
+    urgent.style.transform = up ? `translateY(${-up}px)` : '';
+  }
+  if (urgent) {
+    let soon = null;
+    const later = (ms) => { clearTimeout(soon); soon = setTimeout(raise, ms); };
+    for (const type of ['resize', 'scroll']) view?.addEventListener(type, raise);
+    addEventListener('scroll', raise, { passive: true, capture: true });   // and that column's own, which goes no further up
+    addEventListener('resize', raise);
+    for (const type of ['focusin', 'focusout']) document.addEventListener(type, () => later(120));
+    make.addEventListener('click', (e) => { if (e.detail && Date.now() - leftKey < JUST_LEFT_MS) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true });   // a finger's, not Enter's
+    urgent.addEventListener('pointerdown', () => { heldUntil = Date.now() + 700; later(750); });
+  }
   // once the line has grown with what was written or pasted in, the button under it has gone down
   let tall = 0;
   const grown = () => { if (box.offsetHeight > tall) makeInSight({ grew: true }); tall = box.offsetHeight; };
@@ -1625,12 +1686,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
   const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
-  filer.addEventListener('click', () => files.click());
-  files.addEventListener('change', () => {
+  hears(filer, () => files.click());
+  const chose = () => {
     const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again
     if (chosen) clipOn(chosen.file, chosen);
-  });
+  };
+  files.addEventListener('change', chose);
+  if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
   const page = panel.closest('section');
   page?.addEventListener('dragover', (e) => e.preventDefault());
@@ -1691,7 +1754,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     .then((now) => (Array.isArray(now?.ready) ? now.ready : [])).catch(() => { readyTries = null; return []; }));
   for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
   for (const one of tries) {
-    one.addEventListener('click', () => {
+    hears(one, () => {
       if (busy || trying.hidden) return;   // out of sight, given way to something of the visitor's own
       const again = picked() === one;
       if (again) {
@@ -1729,7 +1792,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // one after another, its words there from the first, unless the page is to be still. One
   // ticked is taken out of the box first, as a press of it again does: it goes out of sight with the rest. Nothing is
   // made, and nothing is asked of the service (12 Dec 2026).
-  turn?.addEventListener('click', () => {
+  if (turn) hears(turn, () => {
     if (busy || trying.hidden) return;
     if (picked()) {
       ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });

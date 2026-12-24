@@ -553,6 +553,48 @@ describe('the things to try, kept ready', () => {
     assert.equal(asks, 15, 'each asked about once, by what was typed and by what the reel says');
   });
 
+  it('from a photo is asked about from its first scenes too, while the rest are written, for the page it is being made on to show those and no more', async () => {
+    // Reelie, fed somebody's own letter, showed nothing for most of the wait: a letter's reel was not judged until all of it was written (24 Dec 2026)
+    const scene = (say) => ({ title: 'A', caption: say, say, picture: { type: 'title', text: 'A' } }), done = [scene('Year 4 is off to the zoo.'), scene('Give \u00a314 by Monday.'), scene('Bring wellies.'), scene('Miss Cole believes you.')];
+    for (const [kind, shown] of [['everyday', 3], ['ordinary', 3], ['worry', undefined], ['unsure', undefined], ['baby', undefined], ['danger', undefined], [null, undefined]]) {
+      const read = []; let hold = null;
+      const { reels, server } = service(`soon-${kind}`, { general: () => false, momentOf: async (words, about) => { read.push([words, about.made, about.given]); await hold; return kind; } }), local = await listening(server);
+      const begin = (what) => reels.begin('Your reel', { from: { what }, owned: true });
+      const under = [], soon = reels.judgeSoon.bind(reels);   // each asking, to wait for until it is over
+      reels.judgeSoon = (...of) => { const one = soon(...of); under.push(one); return one; };
+      const letter = await begin('picture'), question = await begin('question');
+      const says = async ({ id, key }, own = true) => { const { unsaid, fineSoFar } = await (await fetch(`${local}/r/${id}/play.json`, { headers: own ? { 'x-reel-key': key } : {} })).json(); return [unsaid, fineSoFar]; };
+      const writes = async ({ id }, scenes, title = 'Year 4 zoo visit') => { for (let n = 1; n <= scenes.length; n++) reels.note(id, { title, scenes: n, done: scenes.slice(0, n) }); if (!hold) await Promise.all(under); };
+      await writes(letter, done);
+      await writes(question, done);
+      assert.deepEqual(read, [['Year 4 zoo visit. Year 4 is off to the zoo.. Give \u00a314 by Monday.. Bring wellies.', true, true]], 'once, by its first three scenes; and never of a question, whose own words say it');
+      assert.deepEqual([await says(letter), await says(letter, false)], [[true, shown], [undefined, undefined]], `${kind}: three, and not the fourth, which nobody has read; and nobody else is told anything of it`);
+      reels.unnote(letter.id);
+      assert.deepEqual(await says(letter), [true, undefined], 'another writer starts it again: other scenes');
+
+      const order = await begin('picture');
+      await writes(order, done.slice(0, 3), 'A non-molestation order');
+      const shot = await begin('picture');
+      await writes(shot, [...done.slice(0, 2), { ...scene('Come at ten.'), caption: 'The police come at ten.' }]);
+      assert.deepEqual([read.length, await says(order), await says(shot)], [1, [true, undefined], [true, undefined]], 'a word that weighs heavy, said or only shown, waits for all of it, and Claude is not asked');
+
+      // the first writer gives up as Claude reads its scenes, and the second has others: that answer is not about these
+      let known; hold = new Promise((done) => { known = done; });
+      const twice = await begin('picture');
+      await writes(twice, done.slice(0, 3));
+      for (let n = 0; n < 400 && read.length < 2; n++) await new Promise((done) => { setTimeout(done, 5); });
+      reels.unnote(twice.id);
+      const others = [scene('Dear Sam.'), scene('A word about Friday.'), scene('Come and see me.')];
+      await writes(twice, others);
+      known();
+      await Promise.all(under);
+      assert.equal(read.length, 3, 'each is asked about');
+      assert.deepEqual(await says(twice), [true, shown]);
+      reels.note(twice.id, { title: 'Year 4 zoo visit', scenes: 3, done: [others[0], others[1], scene('Tell nobody.')] });
+      assert.deepEqual(await says(twice), [true, undefined], 'and no scene in the place of one that was judged');
+    }
+  });
+
   it('are asked about once each, whoever opens the page at the very moment the answer is kept', async () => {
     // the page had read what is known of its reel, waited to see whose it is, and asked again, as the answer was kept meanwhile (24 Dec 2026)
     let asks = 0, known;
@@ -657,7 +699,8 @@ describe('the things to try, kept ready', () => {
   it('of something given, is a danger where Claude says so, or where the plain words do of what it called ordinary, and never in place of somebody being hurt', async () => {
     let says = null;
     const { reels, server } = service('danger', { general: () => false, momentOf: async () => says }), local = await listening(server), told = [];
-    for (const [claude, words] of [['danger', 'Everyone must leave the flats today.'], ['ordinary', 'Your street has a gas leak. Open the windows and leave your home now.'], ['ordinary', 'Your gas bill is ready.'], [null, 'Your street has a gas leak. Leave your home now.'], ['danger', 'Your uncle hits you. There is a gas leak.']]) {
+    for (const [claude, words] of [['danger', 'Everyone must leave the flats today.'], ['ordinary', 'Your street has a gas leak. Open the windows and leave your home now.'], ['ordinary', 'Your gas bill is ready.'], [null, 'Your street has a gas leak. Leave your home now.'], ['danger', 'Your uncle hits you. There is a gas leak.'],
+      ...['ordinary', 'unsure', null].map((claude) => [claude, 'The trip costs six pounds. No pupil will be left out if their parents cannot pay.'])]) {
       says = null;
       const { id } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
       await server.written();
@@ -666,7 +709,7 @@ describe('the things to try, kept ready', () => {
       await reels.judge(id, 'made', words, { given: true });
       told.push((await reels.status(id)).momentMade ?? null);
     }
-    assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child']);
+    assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child', 'ordinary', 'child', 'child'], 'and a promise that nobody will be left out is nobody\'s cry only where he has said that it is ordinary');
   });
 
   it('is asked of Claude again as its page asks, for as long as Claude is away, after twice as long each time, and never again once it is said', async () => {
