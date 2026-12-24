@@ -121,6 +121,10 @@ describe('what each email says', () => {
     assert.deepEqual(await send({ to: 'jo@example.org', ...all.welcome }), { id: 'one' });
     const { tag, ...welcome } = all.welcome;
     assert.deepEqual(asked, [['https://api.resend.com/emails', 'Bearer re_key', { from: 'Pixel Reel <in@reels.example>', to: ['jo@example.org'], ...welcome, tags: [{ name: 'kind', value: tag }] }]]);
+    // and a reply goes to the address it gives for questions, as nobody reads the one it is from (24 Dec 2026)
+    let body;
+    await signInSender({ key: 're_key', from: 'Pixel Reel <in@reels.example>', replyTo: 'hello@reels.example', fetch: async (url, init) => { body = JSON.parse(init.body); return Response.json({ id: 'two' }); } })({ to: 'jo@example.org', ...all.paid });
+    assert.deepEqual([body.from, body.reply_to], ['Pixel Reel <in@reels.example>', ['hello@reels.example']]);
     const refused = signInSender({ key: 're_key', from: 'a@reels.example', fetch: async () => Response.json({ message: 'no such domain' }, { status: 403 }) });
     await assert.rejects(refused({ to: 'jo@example.org', ...all.signIn }), (err) => err.unsent && /403 .*no such domain/.test(err.message) && !err.message.includes('123456'));
   });

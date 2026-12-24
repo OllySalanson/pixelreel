@@ -54,7 +54,7 @@ import { join } from 'node:path';
 import { resend } from 'message-in-a-bottle/mail';
 import { MailBudget, signInSender } from './accounts.mjs';
 import { FirestoreDb, MemoryDb, metadataToken } from './db.mjs';
-import { createHello, HELLO_MOST, helloSettings } from './hello.mjs';
+import { addressIn, createHello, HELLO_MOST, helloSettings } from './hello.mjs';
 import { createMailed } from './mailed.mjs';
 import { Door, doorSettings } from './door.mjs';
 import { Handover } from './handover.mjs';
@@ -244,15 +244,11 @@ if (writer && process.env.PIXELREEL_READY === '1') {
   const { createJudge } = await import('./alike.mjs');
   judge = createJudge({ spend, counter: tally.counter('alike', DAY), log });
 }
-// the front door's sign-in emails: through Resend from PIXELREEL_SIGN_IN_FROM, each given up on after ten seconds
-// (signInSender); from a checkout without it, written in the log
+// whether what people write to hello@ is passed on (hello.mjs, below), where all three of its settings are there: else it is not, and the log says what is missing
+let helloSet = null;
+try { helloSet = helloSettings(process.env, baseUrl); } catch (err) { log(`what is written to hello@ is not passed on: ${err.message}`); }
 let door = null;
 if (doorSet && writer) {
-  const signInMail = resendKey && doorSet.mailFrom
-    ? signInSender({ key: resendKey, from: doorSet.mailFrom, log })
-    : /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
-      ? async (message) => { log(`door: the sign-in email to ${message.to} (no email is set up here):\n${message.text}`); return { id: 'log' }; }
-      : async () => { throw Object.assign(new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'), { unsent: true }); };
   // the till (till.mjs, docs/service.md "The till"): off unless PIXELREEL_TILL=1, and then only if all it needs is set; else it
   // says what is missing, and nothing is sold
   let tillSet = null;
@@ -261,6 +257,14 @@ if (doorSet && writer) {
   } catch (err) {
     log(`the till stays off: ${err.message}`);
   }
+  // the emails of accounts: through Resend from PIXELREEL_SIGN_IN_FROM, each given up on after ten seconds (signInSender); from a
+  // checkout without it, written in the log. A reply goes to the address they give for questions: nobody reads the one they are
+  // from, and who answered "Changed your mind? Email us and you get it all back" was not heard, nor told so (24 Dec 2026)
+  const signInMail = resendKey && doorSet.mailFrom
+    ? signInSender({ key: resendKey, from: doorSet.mailFrom, replyTo: tillSet?.seller.email ?? helloSet?.address ?? null })
+    : /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(baseUrl)
+      ? async (message) => { log(`door: the sign-in email to ${message.to} (no email is set up here):\n${message.text}`); return { id: 'log' }; }
+      : async () => { throw Object.assign(new Error('no email is set up for signing in: PIXELREEL_RESEND_KEY and PIXELREEL_SIGN_IN_FROM'), { unsent: true }); };
   const till = tillSet && ((accounts, post) => new Till({ settings: tillSet, db: doorDb, accounts, baseUrl, post, tell: (subject, words) => tellOwner(subject, words), during, log }));
   // a member's logo is looked at as it is added (fit.mjs); where nothing can look, for want of a credential for the Claude API, none is taken
   let fit = null;
@@ -278,16 +282,9 @@ if (doorSet && writer) {
 } else if (doorSet) {
   log('the front door stays off: Make it right here is off (PIXELREEL_TRY)');
 }
-// What people write to hello@ is passed on to whoever looks after the site (hello.mjs), where all three of its settings are there: else it
-// is off, and says what is missing.
-let hello = null;
-try {
-  const set = helloSettings(process.env, baseUrl);
-  if (set) hello = createHello({ ...set, counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.arrived(); }, during, log });
-  if (hello) log(`what is written to ${set.address} is passed on, at most ${HELLO_MOST.day} a day`);
-} catch (err) {
-  log(`what is written to hello@ is not passed on: ${err.message}`);
-}
+// What people write to hello@, or in reply to an email of ours, is passed on to whoever looks after the site (hello.mjs).
+const hello = helloSet && createHello({ ...helloSet, replies: addressIn(doorSet?.mailFrom), counters: (name) => tally.counter(name, DAY), counted: async () => { await mailBudget?.arrived(); }, during, log });
+if (hello) log(`what is written to ${helloSet.address} is passed on, at most ${HELLO_MOST.day} a day`);
 // What became of each email sent, as Resend tells of it (mailed.mjs), for the owner's numbers
 let mailed = null;
 if (process.env.PIXELREEL_MAILED_HOOK && owner) {
