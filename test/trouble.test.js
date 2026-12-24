@@ -217,6 +217,22 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(MAYBE_MS <= 3000);
   });
 
+  it('takes a reel off its maker\'s list only once the rules or Claude have said something, never for an answer that is late, or never comes', () => {
+    // "How do I stop my bike from squeaking" may mean them, and Claude took over 2.5 seconds to say that it is nobody's trouble: it was off every list for good (24 Dec 2026)
+    const bike = new Moment({ said: 'How do I stop my bike from squeaking' });
+    assert.ok(!bike.told);
+    bike.late();
+    assert.ok(bike.unsure && !bike.told, 'the calm line stands over it, and it is still on the list');
+    bike.hear({ moment: 'everyday' });
+    assert.ok(!bike.unsure && !bike.told);
+    for (const moment of ['child', 'unsure', 'worry']) { const one = new Moment({ said: 'why do some people walk about at night' }); one.late(); one.hear({ moment }); assert.ok(one.told, moment); }
+    assert.ok(new Moment({ said: 'he hits me', rule: 'home' }).told && new Moment({ said: 'chest pain', urgent: true }).told);
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /if \(moment\.told \|\| own999\) onNoList\(\);/);
+    assert.match(watch, /function onNoList\(\) \{\n {4}if \(globalThis\.navigator\?\.onLine === false \|\| !putAway\(mine, id\)\) return;/, 'nor is one saved for a flight, watched on it');
+    assert.match(watch, /play\.state !== 'writing' && !play\.unsaid\) updateMine\(mine, id, \{ title: play\.title \}\);/, 'and till somebody has said, it is listed with no name');
+  });
+
   it('is trouble as soon as anything says so, and nothing takes that back', () => {
     const rule = new Moment({ said: 'he hits me', rule: 'home' });
     rule.hear({ playful: true, moment: 'ordinary' });

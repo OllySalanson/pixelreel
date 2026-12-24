@@ -51,6 +51,8 @@ export class Moment {
   get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
   get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
+  /** Whether the rules, or Claude, have said that it is somebody's own trouble, or may be. Not while nobody has said yet, though the calm line stands over it by then (unsure). */
+  get told() { return Boolean(this.trouble || this.urgent || (this.heard && !FINE.includes(this.heard))); }
   /** Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the words are. */
   get unsure() { return !this.trouble && !this.urgent && !this.playful && Boolean(this.said) && (this.heard ? !FINE.includes(this.heard) : this.waited && personal(this.said)); }
   /** Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home. */
