@@ -960,7 +960,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function lookNow() {
     clearTimeout(looking);
     looking = null;
-    const before = told, kind = emergencyIn(box.value), heard = callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    const before = told, typed = Boolean(box.value.trim());   // an empty box asks no rule: the first time any is asked it is built, and all of them held a slow phone for a tenth of a second as the page opened (24 Dec 2026)
+    const kind = typed ? emergencyIn(box.value) : null, heard = !typed || callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
     // but for a school's letter with a promise in it that nobody will be left out: one calm line leads to who to ring, till Claude has read it (watch.js)
     const own = heard === 'child' && promiseOnly(box.value) ? null : heard, calm = own !== heard;
     promised = calm && !kind;

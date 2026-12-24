@@ -3640,7 +3640,7 @@ describe('before the page is drawn', () => {
     it('is the player\'s once that is awake', () => {
       const code = readFileSync(root('site/js/player.js'), 'utf8');
       assert.match(code, /this\.pressed = Boolean\(root\.pixelreelPressed\);[^\n]*\n {4}this\.audio = root\.pixelreelPressed \?\? new Audio\(\);/);
-      assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /player\.load\(root\.dataset\.reel\)\.then\(\(\) => player\.playPressed\(\)/);
+      assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /player\.load\(reel\)\)\.then\(\(\) => player\.playPressed\(\)/);
     });
   });
 
