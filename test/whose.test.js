@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
 import { readerOf } from '../site/js/reader.js';
-import { endsInCode, whoseLetter, whoseOf } from '../site/js/whose.js';
+import { endsInCode, turnedBy, whoseLetter, whoseOf } from '../site/js/whose.js';
 import { body, LETTER, photographed } from './letter-photo.js';
 
 const numbers = readFileSync(new URL('../site/art/reader.bin', import.meta.url)), read = readerOf(numbers.buffer.slice(numbers.byteOffset, numbers.byteOffset + numbers.length));
@@ -48,6 +48,26 @@ describe('whose letter it is', () => {
     assert.deepEqual(blacked(...under(70, 100, 'The Occupier', '3 Mill Lane', 'HD3 9LP'), [70, 300, 'Dear Sir or Madam,']), ['The Occupier', '3 Mill Lane', 'HD3 9LP'], 'nobody is named, and the address is theirs still');
     assert.deepEqual(blacked(...under(70, 100, 'Mr T Ng', '3 Mill Lane', 'Harrowdene'), [70, 300, 'Dear Mr Ng,']), ['Mr T Ng', '3 Mill Lane', 'Harrowdene', 'Mr Ng,'], 'with no postcode');
     assert.deepEqual(blacked(...under(70, 100, ...office), [70, 300, 'Your bill'], [70, 330, 'What you owe us']), []);
+  });
+
+  it('leaves a sender who is a person alone, and a place people are asked to, and a dean', () => {
+    // forty pages nobody here had read, 24 Dec 2026: a piano teacher's own address, a landlord's, and a church's were covered
+    const teacher = ['Leonard Ashcroft-Vane', 'Piano, theory', '2 Priory Cottages', 'Fen Lane, Penmarsh', 'CB25 7DN'], theirs = ['Dr Nadia Farrukh', '11 Osier Walk', 'CB25 7GY'];
+    assert.deepEqual(blacked(...under(70, 100, ...teacher), ...under(500, 100, ...theirs)), theirs);
+    const tenants = ['Tom Beddoes and Keeley Marsh', '14a Quarry Lane', 'Orrington'];
+    assert.deepEqual(blacked(...under(500, 60, 'The Gables', '3 Mill Bank', 'Little Orrington', 'Lancashire', 'PR39 6JT'), ...under(70, 300, ...tenants), [70, 500, 'Dear Tom and Keeley,']), [...tenants, 'Tom and Keeley,'], 'with no postcode, and no Mr');
+    assert.deepEqual(blacked(...under(300, 200, "St Teilo's Church", 'Heol y Bont, Llandeilo', 'SA19 6BN'), ...under(300, 600, 'Carys Pugh and Tobenna Nwosu', 'Flat 3, 26 Cathedral Rise', 'CF11 9LL'), [300, 900, 'Dress: warm']), [], 'an invitation is no letter to anybody');
+    assert.deepEqual(blacked(...under(70, 100, 'Mr T Merriweather', '131 Halberd Rise', 'HD7 9QL'), [70, 300, 'Dear Tobias,'], [70, 900, 'Admissions Office'], [70, 930, 'Dean of Admissions']), ['Mr T Merriweather', '131 Halberd Rise', 'HD7 9QL', 'Tobias,']);
+  });
+
+  it('turns a photo of a letter lying on its side, or upside down, the way it was printed, and knows where each point of it was', () => {
+    const grey = Uint8Array.from([1, 2, 3, 4, 5, 6]), marks = [{ x0: 2, y0: 0, x1: 2, y1: 0, n: 1 }];   // 3 across, 2 down: the mark is on the 3
+    for (const [quarter, size, cells] of [[0, [3, 2], [1, 2, 3, 4, 5, 6]], [1, [2, 3], [4, 1, 5, 2, 6, 3]], [2, [3, 2], [6, 5, 4, 3, 2, 1]], [3, [2, 3], [3, 6, 2, 5, 1, 4]]]) {
+      const it = turnedBy(quarter, { grey, width: 3, height: 2, marks }), [{ x0, y0, x1, y1 }] = it.marks;
+      assert.deepEqual([[it.width, it.height], [...it.grey]], [size, cells], `${quarter} quarter turns`);
+      assert.deepEqual([it.grey[y0 * it.width + x0], x1, y1], [3, x0, y0]);
+      assert.deepEqual(it.back(x0 + 0.5, y0 + 0.5), [2.5, 0.5]);
+    }
   });
 
   it('goes over the name wherever else a short line says it, and over nothing for a name with nothing in it', () => {

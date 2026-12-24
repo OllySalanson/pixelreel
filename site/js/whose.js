@@ -248,20 +248,49 @@ const SHORT = 26;
 const rests = () => { let from = performance.now(); return async () => { if (performance.now() - from > 30) { await new Promise((on) => { setTimeout(on, 0); }); from = performance.now(); } }; };
 
 /**
+ * A letter is often photographed lying on its side, and now and then upside down. `quarter` is how many quarter turns to the right a picture `width` by `height` is given to be read:
+ * its size then, its marks (marksIn), its greys, and where a point of it was before.
+ */
+const TURNS = [
+  { size: (w, h) => [w, h], mark: (one) => one, from: () => (x, y) => [x, y] },
+  { size: (w, h) => [h, w], mark: ({ x0, y0, x1, y1, n }, w, h) => ({ x0: h - 1 - y1, y0: x0, x1: h - 1 - y0, y1: x1, n }), from: (w, h) => (x, y) => [y, h - x] },
+  { size: (w, h) => [w, h], mark: ({ x0, y0, x1, y1, n }, w, h) => ({ x0: w - 1 - x1, y0: h - 1 - y1, x1: w - 1 - x0, y1: h - 1 - y0, n }), from: (w, h) => (x, y) => [w - x, h - y] },
+  { size: (w, h) => [h, w], mark: ({ x0, y0, x1, y1, n }, w) => ({ x0: y0, y0: w - 1 - x1, x1: y1, y1: w - 1 - x0, n }), from: (w) => (x, y) => [w - y, x] }
+];
+export function turnedBy(quarter, { grey, width, height, marks }) {
+  const { size, mark, from } = TURNS[quarter], [w, h] = size(width, height), back = from(width, height), turned = quarter ? new Uint8Array(grey.length) : grey;
+  if (quarter) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [a, b] = back(x + 0.5, y + 0.5); turned[y * w + x] = grey[Math.floor(b) * width + Math.floor(a)]; }
+  return { grey: turned, width: w, height: h, marks: marks.map((one) => mark(one, width, height)), back };
+}
+
+/** How much of a picture is lines of print, by the marks in its long ones: far more the way it was printed than across it. */
+const printed = ({ lines }) => lines.reduce((sum, { n }) => sum + (n >= 9 ? n : 0), 0);
+/** How sure the reader is of each letter (its `sure`) on a page the right way up: upside down it is a guess. */
+const SURE = 3;
+
+/**
  * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
  * in its own pixels; or null where it is no letter to somebody.
  */
 export async function whoseLetter(photo, read) {
-  const { width, height } = photo, grey = greyOf(photo), rest = rests(), { lines, turned } = linesIn(marksIn(inkOf(grey, width, height), width, height)), cos = Math.cos(turned), sin = Math.sin(turned), said = [];
-  if (lines.length < 4) return null;
-  for (const line of lines) {
-    if (line.right - line.left > line.em * SHORT) { said.push(line); continue; }
-    await rest();
-    const strip = stripOf(line, grey, width, height, turned), { text, at } = read(strip);
-    said.push({ ...line, text: text.replace(/\s+/g, ' ').trim(), at: at.filter((_, i) => text[i] !== ' ').map((column) => strip.from + column * strip.step) });
+  const { width, height } = photo, grey = greyOf(photo), marks = marksIn(inkOf(grey, width, height), width, height), as = { grey, width, height, marks }, rest = rests();
+  const along = linesIn(marks), across = linesIn(marks.map((one) => TURNS[1].mark(one, width, height)));
+  for (const quarter of printed(across) > printed(along) * 1.5 ? [1, 3] : [0, 2]) {
+    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), cos = Math.cos(turned), sin = Math.sin(turned), said = [], sure = [];
+    if (lines.length < 4) return null;
+    for (const line of lines) {
+      if (line.right - line.left > line.em * SHORT) { said.push(line); continue; }
+      await rest();
+      const strip = stripOf(line, page.grey, page.width, page.height, turned), one = read(strip);
+      if (one.sure !== undefined && one.text.length > 2) sure.push(one.sure);
+      said.push({ ...line, text: one.text.replace(/\s+/g, ' ').trim(), at: one.at.filter((_, i) => one.text[i] !== ' ').map((column) => strip.from + column * strip.step) });
+    }
+    const whose = whoseOf(said);
+    if (whose) {
+      const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => page.back(u * cos - v * sin, u * sin + v * cos));
+      return { address: whose.address.map(corners), dear: whose.dear.map(corners) };
+    }
+    if (!sure.length || middle(sure) > SURE) return null;   // it was read, and is no letter to anybody
   }
-  const whose = whoseOf(said);
-  if (!whose) return null;
-  const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => [u * cos - v * sin, u * sin + v * cos]);
-  return { address: whose.address.map(corners), dear: whose.dear.map(corners) };
+  return null;
 }

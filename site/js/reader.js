@@ -4,7 +4,10 @@
 /** Where its numbers are: asked for only as a photo goes in the box. */
 export const NUMBERS = '/site/art/reader.bin';
 
-/** The reader in `buffer`, the bytes at NUMBERS: read({ width, cells }) gives { text, at }, `at` how far along each of its letters stands, in the strip's own columns. */
+/**
+ * The reader in `buffer`, the bytes at NUMBERS: read({ width, cells }) gives { text, at, sure }, `at` how far along each of its letters stands, in the strip's own
+ * columns, and `sure` how far the likeliest letter was ahead of the next, in the middle of them.
+ */
 export function readerOf(buffer) {
   const long = new DataView(buffer).getUint32(0, true), { rows, chars, ops } = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, long))), convs = ops.filter(({ op }) => op === 'conv');
   let float = 4 + long, byte = float + 8 * convs.reduce((sum, { out }) => sum + out, 0);
@@ -50,14 +53,19 @@ export function readerOf(buffer) {
     }
     // the likeliest letter in each column: one that goes on is one letter, and 0 is none
     let text = '', last = 0;
-    const at = [];
+    const at = [], ahead = [];
     for (let x = 0; x < on.w; x++) {
       let best = 0;
       for (let c = 1; c < on.c; c++) if (on.v[c * on.w + x] > on.v[best * on.w + x]) best = c;
-      if (best && best !== last) { text += chars[best - 1]; at.push(x * 2 + 1); }
+      if (best && best !== last) {
+        text += chars[best - 1]; at.push(x * 2 + 1);
+        let next = -Infinity;
+        for (let c = 0; c < on.c; c++) if (c !== best && on.v[c * on.w + x] > next) next = on.v[c * on.w + x];
+        ahead.push(on.v[best * on.w + x] - next);
+      }
       last = best;
     }
-    return { text, at };
+    return { text, at, sure: ahead.sort((a, b) => a - b)[ahead.length >> 1] ?? 0 };
   };
 }
 
