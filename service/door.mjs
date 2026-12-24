@@ -27,6 +27,7 @@ import { whereOf } from './try.mjs';
 import { ACCOUNT_FULL_SAYS, CLOSE_NOT_IN_SAYS, DOOR_LOST_SAYS, ROBOT_SAYS, SIGN_UP_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { COMPANIES, createFacebook, createMicrosoft, createPending, WayError } from './ways.mjs';
 import { ENDING_SAYS, EndingError } from '../site/js/ending.js';
+import { TILL_SAYS } from '../site/js/till.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, periodEnds, RELOAD_SAYS } from '../site/js/given.js';
 
 export { connectionOf };   // counted as every limit counts a visitor (limits.mjs)
@@ -384,16 +385,26 @@ export class Door {
 
   /**
    * GET and POST /account/end: what a member has at the end of their reels, to see and to change ({ name, web, logo }, as
-   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be.
+   * Endings.set takes them). `ours` says "Made with Pixel Reel" is under it, for the panel to draw it as it will be. Whoever's plan
+   * for it has ended (`over`) sees what is kept of theirs, and takes it off, all at once: a business's name was kept with nowhere left to
+   * take it off, though the privacy page said until they did (24 Dec 2026).
    */
   async #ending(req, res) {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
-    if (!account || !this.till.ownOf(account)) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
-    const shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone });
+    // signed out on another device since, which is not to be told that what they pay for is not theirs
+    if (!account) { req.resume(); json(res, 401, { error: TILL_SAYS.out }); return; }
+    const over = !this.till.ownOf(account), shown = (ending) => json(res, 200, { ...ending, ours: !this.till.settings.alone, ...(over ? { over } : {}) });
+    if (over && !(await this.endings.kept(account.id))) { req.resume(); json(res, 403, { error: ENDING_SAYS.plan }); return; }
     if (req.method === 'GET') { shown(await this.endings.of(account.id)); return; }
     const given = await this.body(req, ENDING_BYTES);
     if (!given || typeof given !== 'object') { json(res, 413, { error: ENDING_SAYS.logo }); return; }
+    if (over) {
+      if (given.name || given.web || given.logo !== null) { json(res, 403, { error: ENDING_SAYS.plan }); return; }
+      await this.endings.forget(account.id);
+      shown(await this.endings.of(account.id));
+      return;
+    }
     try {
       shown(await this.endings.set(account.id, given));
     } catch (err) {
