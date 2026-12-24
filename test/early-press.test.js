@@ -90,7 +90,7 @@ describe('a question pressed on the examples wall', () => {
   });
 
   it('has a mark of its own for that dark, which no other page or script has for anything', () => {
-    // it was `data-way`, which /app has for the kind of phone held (whichphone.js): the whole of that page lay under the dark, for good, and nothing on it could be pressed (24 Dec 2026)
+    // it was `data-way`, which /app has for the kind of phone held (whichphone.js): a cover nobody could see lay over the whole of that page, for good, and nothing on it could be pressed (24 Dec 2026)
     const over = [...read('site/css/site.css').matchAll(/:root\[data-([a-z-]+)\] body::(?:before|after) \{[^}]*position: fixed/g)].map(([, name]) => name);
     assert.deepEqual(over, ['curtain', 'curtain']);
     for (const folder of ['site/js', 'site/pages', 'service']) for (const file of readdirSync(new URL(`../${folder}`, import.meta.url)).filter((one) => /\.(?:m?js|html)$/.test(one) && one !== 'boot.js' && one !== 'notes.js')) assert.doesNotMatch(read(`${folder}/${file}`), /dataset\.curtain|data-curtain/, `${folder}/${file}`);
