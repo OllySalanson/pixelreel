@@ -6,6 +6,9 @@ import { placeHeaders } from './place.js';
 import { unreached } from './mine.js';
 import { createKit } from '../../src/kit.js';
 
+/** What stands in the picture until something of theirs does, as it does on the prices. */
+export const SAMPLE_END = { name: 'Your name', web: 'yourshop.com' };
+
 export const OWN_END_SAYS = { saved: 'Saved. Your next reel ends like this.', none: 'Saved. Your next reel has no name at its end.', lost: 'Sorry, that did not work. Try again in a minute.' };
 
 /** What `read` makes of what is typed, or null while it will not do yet, as half an address does not. */
@@ -47,11 +50,10 @@ export function startOwnEnd({ says, opened }) {
   let picture = null, light = false, fresh, ours = false;   // `fresh` is a logo to send, null for none, or undefined for the one kept
 
   const paint = () => {
-    const end = { name: soFar(nameOf, name.value), web: soFar(webOf, web.value), light, ours };
-    look.hidden = !(end.name || end.web || picture);
+    const end = { name: soFar(nameOf, name.value), web: soFar(webOf, web.value), light, ours }, sample = !(end.name || end.web || picture);
     off.hidden = !picture;
     pick.textContent = picture ? 'Change the logo' : 'Choose a logo';
-    if (!look.hidden) drawEnding(g, px, layout, 2, end, picture);
+    drawEnding(g, px, layout, 2, sample ? { ...end, ...SAMPLE_END } : end, picture);
   };
   const show = async (kept) => {
     ({ light, ours } = kept);

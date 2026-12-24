@@ -80,7 +80,7 @@ function whenSeen(fn) {
 export const WATCHED_MS = 60000;
 
 /** What a reel's page says to a member who asked for their logo in it and has not chosen one yet (cannotOf in service/ending.mjs). */
-export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your ending in your account, and your next reel ends with it.';
+export const ADD_LOGO = 'Your logo is not in it yet. Choose it under Your name and logo in your account, and your next reel ends with it.';
 
 /**
  * What the page says when Stop did not work, in the wait's words while it is shown: each no longer than what the wait says
