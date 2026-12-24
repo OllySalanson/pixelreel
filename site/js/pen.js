@@ -8,6 +8,8 @@ const ACROSS = 96, TIP = { w: 3, h: 4 };
 /** The most of a long picture shown at once, as so many of its widths, and how much of the one before is seen again at the top of the next. */
 const TALL = 1.5, AGAIN = 0.12;
 const BLACK = '#111111';
+/** How long after a page is turned to a press on the same key does nothing: a double press on Next page would be Done, with the last page never looked at. */
+export const TURNED_MS = 600;
 
 /** The squares the pen's tip covers as it goes from one square to another: [[x, y], ...], with no gap however fast it went. */
 export function rubbed([x, y], [toX, toY]) {
@@ -49,15 +51,16 @@ function panel() {
   const undo = el('button', 'btn btn-paper btn-small', 'Undo'), done = el('button', 'btn btn-gold btn-small', 'Done');
   const canvas = el('canvas', 'pen-photo'); canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application'); canvas.setAttribute('aria-label', 'Your photo. The arrow keys move the pen. Press Space to put it down, and again to lift it.');
-  // the keys are at the foot, where a thumb is: Undo and Done, and between them the pages of a letter of more than one
-  const keys = el('div', 'pen-keys'), turn = el('div', 'pen-turn'), before = el('button', 'btn btn-paper btn-small', '<'), at = el('span'), after = el('button', 'btn btn-paper btn-small', '>');
-  before.setAttribute('aria-label', 'Page before'); after.setAttribute('aria-label', 'Next page');
-  at.setAttribute('role', 'status'); turn.append(before, at, after); keys.append(undo, turn, done);
-  for (const key of [undo, done, before, after]) key.type = 'button';
+  // the keys are at the foot, where a thumb is: Undo, Done, and between them which page of a letter it is. Done is Next page on all but the last,
+  // so there is no way past one without seeing it (24 Dec 2026: Done was there from the first of two, and the second went with the name on it)
+  const keys = el('div', 'pen-keys'), turn = el('div', 'pen-turn'), before = el('button', 'btn btn-paper btn-small', '<'), at = el('span');
+  before.setAttribute('aria-label', 'Page before');
+  at.setAttribute('role', 'status'); turn.append(before, at); keys.append(undo, turn, done);
+  for (const key of [undo, done, before]) key.type = 'button';
   const table = el('div', 'pen-table');
   table.append(canvas);
   dialog.append(title, says, table, keys);
-  return { dialog, says, canvas, undo, done, before, after, at, turn };
+  return { dialog, says, canvas, undo, done, before, at, turn };
 }
 
 /**
@@ -66,14 +69,16 @@ function panel() {
  * "One moment.", until that is over (24 Dec 2026: it closed first, and Make it, pressed while the new ones were still being drawn, a second or
  * more on a slow phone, sent the name). Gives true, or false where nothing was rubbed out. What was rubbed out stays so however it is closed, by
  * Done, Escape or a phone's own Back: thrown away unsaid, a name would go after all. What is black is black in the new picture's own pixels, at
- * the size it is sent, with nothing of what was there under it.
+ * the size it is sent, with nothing of what was there under it. Once something is, Escape
+ * and Back go on to the next page nobody has looked at yet, before they close it.
  */
 export async function blackOut(files, { letGo, keep }) {
   const photos = [];
   for (const file of files) photos.push(await createImageBitmap(file));
   const parts = partsOf(photos), rubs = [];   // each rub: { page, squares }, its squares by their place; the last is what Undo takes back
-  const { dialog, says, canvas, undo, done, before, after, at, turn } = panel(), g = canvas.getContext('2d', { alpha: false });
+  const { dialog, says, canvas, undo, done, before, at, turn } = panel(), g = canvas.getContext('2d', { alpha: false });
   const square = (page) => photos[page].width / ACROSS;
+  let seen = 0, turned = -Infinity;   // the furthest part looked at, and when a press turned to another
   let n = 0, rub = null, last = null, pen = null, down = false, keyed = false;   // `keyed`: the arrow keys are moving it, so where it is is shown
 
   /** Blacks out `squares` on the part that is showing. */
@@ -94,9 +99,17 @@ export async function blackOut(files, { letGo, keep }) {
     const { page, height } = parts[n], photo = photos[page];
     canvas.width = Math.min(photo.width, 1400); canvas.height = Math.round((canvas.width * height) / photo.width);
     canvas.style.setProperty('--wide', (canvas.width / canvas.height).toFixed(4));
-    turn.hidden = parts.length < 2; at.textContent = partSays(n, parts.length); before.disabled = n === 0; after.disabled = n === parts.length - 1;
+    done.textContent = n < parts.length - 1 ? 'Next page' : 'Done';
+    turn.hidden = parts.length < 2; at.textContent = partSays(n, parts.length); before.disabled = n === 0;
     pen = [ACROSS / 2, Math.round((parts[n].top + height * 0.12) / square(page))]; down = false;
     draw();
+  }
+  /** Turns to part `to`, and asks about it. */
+  function turnTo(to) {
+    n = to; seen = Math.max(seen, n); turned = performance.now();
+    lift(); show();
+    says.textContent = 'Is your name on this page too? Rub it out here as well.';
+    canvas.focus();
   }
   /** Where a finger or a pointer is, in the photo's squares. */
   const where = (e) => { const box = canvas.getBoundingClientRect(), { page, top, height } = parts[n], s = square(page); return [((e.clientX - box.left) / box.width) * photos[page].width / s, (top + ((e.clientY - box.top) / box.height) * height) / s]; };
@@ -132,7 +145,6 @@ export async function blackOut(files, { letGo, keep }) {
     if (undo.disabled) done.focus();
   });
   before.addEventListener('click', () => { n -= 1; show(); });
-  after.addEventListener('click', () => { n += 1; show(); });
 
   document.body.append(dialog);
   dialog.showModal();
@@ -143,12 +155,15 @@ export async function blackOut(files, { letGo, keep }) {
     await new Promise((settle) => {
       let left = false;
       const over = () => { if (left) return; left = true; if (rubs.length) letGo(); settle(); };
-      done.addEventListener('click', over);
-      dialog.addEventListener('cancel', (e) => { if (rubs.length) e.preventDefault(); over(); });
+      done.addEventListener('click', () => { if (performance.now() - turned < TURNED_MS) return; if (n < parts.length - 1) turnTo(n + 1); else over(); });
+      dialog.addEventListener('cancel', (e) => {
+        if (rubs.length) { e.preventDefault(); if (e.cancelable !== false && seen < parts.length - 1) { turnTo(seen + 1); return; } }
+        over();
+      });
       dialog.addEventListener('close', over);
     });
     if (!rubs.length) return false;
-    for (const key of [undo, done, before, after]) key.disabled = true;
+    for (const key of [undo, done, before]) key.disabled = true;
     canvas.inert = true;
     says.textContent = 'One moment.';
     await keep(await Promise.all(files.map(async (file, page) => {

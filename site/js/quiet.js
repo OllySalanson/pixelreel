@@ -20,7 +20,7 @@ export const MAYBE_MS = 2500;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, unheard: false, rung: false });
+    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false });
   }
 
   /** Takes what the service says of it. True where that changed anything. */
@@ -42,9 +42,6 @@ export class Moment {
   }
 
   late() { this.waited = true; }
-
-  /** Told that its film can be watched, and that nobody has said yet what it is about. */
-  nobodySaid() { this.unheard = true; }
 
   /** Whether anything is known yet. */
   get known() { return Boolean(this.trouble || this.playful || this.heard); }
@@ -74,9 +71,9 @@ export class Moment {
   }
   /**
    * Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home.
-   * Under one made from a photo or a paper, where nothing need have been typed, while Claude has not said what its film is about.
+   * And under any made from a photo or a paper, with nothing typed beside it, whatever Claude says of its film: a parent's letter from an eating disorder clinic was only a worry to it.
    */
-  get lined() { return !this.urgent && (Boolean(this.said) && (personal(this.said) || ((Boolean(this.heard) || this.waited) && !this.playful)) || (this.unheard && Boolean(this.given) && !this.playful)); }
+  get lined() { return !this.urgent && (personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
 
   /**
    * Whether its end may say the name: "That is your pixel reel.", so whoever asked can tell somebody else what it was; 19 of 48 readers could, where none

@@ -1290,9 +1290,11 @@ and address first, and gave them nothing to do it with. Under a photo in the box
 (`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, and several photos, or
 the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
 (`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
-(`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. The
-pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight people were shown it
-beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
+(`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. Its
+gold key is Next page on every page but the last, and Back goes on to a page not looked at yet before it closes the pen: with Done there from the
+first, a letter's second side went with the name still on it (24 December 2026). The
+pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight made-up readers, each a fresh
+Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
 they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
 
 **A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
@@ -3866,8 +3868,7 @@ though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has
 been said takes it off, by the rules or by Claude (`away` in `site/js/quiet.js`), never an answer that is late, nor one that never comes: on a day Claude is down nobody's
 reels are to be lost. Till one comes `play.json` says `unsaid` to its maker, and their device lists it as Your reel, with no name and no picture, and learns both by itself
-(`freshTitles`), asking with the reel's key, as nobody else is told. Under a reel made from a photo or a paper stands one small line meanwhile that leads to who to ring (`lined` in `site/js/quiet.js`), as nothing need have been typed beside it to
-show it by. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
+(`freshTitles`), asking with the reel's key, as nobody else is told. The small line that leads to who to ring (`lined` in `site/js/quiet.js`) stands under a reel made from a photo or a paper too, with nothing typed beside it, meanwhile and after. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
 

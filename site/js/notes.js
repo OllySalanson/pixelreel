@@ -620,8 +620,8 @@ export async function sentFile(clip) {
 const PEN_SAYS = 'The pen did not work here. Put a thumb or some paper over your name, and take the photo again.';
 /** And where something was rubbed out, and no picture came of it: the photo is taken out, as it would have gone with the name on it. */
 export const UNBLACKED_SAYS = `Your photo was taken out, and not sent. ${PEN_SAYS}`;
-/** And once some of a photo is blacked out. */
-export const BLACKED_SAYS = 'Blacked out, for good. Only this copy is sent.';
+/** And once some of a photo is blacked out: only what was, as there may be more on it, or on another page. */
+export const BLACKED_SAYS = 'What you rubbed out is gone for good. Only this copy is sent.';
 
 /**
  * What is clipped on once some of it is blacked out: `photos` as they are now, `file` all of them as one, and `thumb` the first of them small.
