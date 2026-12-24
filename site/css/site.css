@@ -2079,6 +2079,10 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
   .you-reels a { padding-block: 0; }
   .you-list > li:has(#you-keep:not([hidden])) { grid-template-columns: minmax(0, 1fr); justify-items: start; }   /* much to say: its keys under it */
 }
+@container you (width < 30rem) {   /* a phone: their address has the whole line, and its two keys are under it */
+  #you-in-line { grid-template-columns: minmax(0, 1fr); }
+  #you-in-line .you-ends { display: flex; flex-wrap: wrap; }
+}
 @container (width < 20rem) { .you-list > li { grid-template-columns: minmax(0, 1fr); } .you-ends { justify-items: start; } }   /* a small phone, or big letters: the key under its words */
 .you-card { display: grid; align-content: start; justify-items: start; gap: 0.75rem; min-width: 0; margin: var(--u); padding: 1.1rem 1.25rem 1.25rem; background: var(--card);
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
