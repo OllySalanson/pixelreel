@@ -3682,6 +3682,11 @@ on `held`.
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
 
+*A thing with a word for a body in its name* ("what is my back garden worth", "why does my boiler bang") had the gentlest line, "Very ill, or badly
+hurt?", beside it. It is not a saying, and must never go in `SAYINGS`: with "head teacher" there, "my head teacher touches me" was answered with nothing
+at all. `onlyAThing` in `site/js/trouble.js` leaves out that one line, and only where every other word is on a short list of harmless ones (`PLAIN`), and
+no rule of either kind says anything. A word it does not know keeps the line. Add a thing to it, never a person, and never a place somebody may be afraid of.
+
 *How somebody young says it.* "i wanna die lol" had nothing beside it, as the rules took "lol" for a joke; nor did "Dad... died this morning", or a Return in
 the middle, or words learnt so that no filter stops them ("k1ll", "r*ped", "graped", "delete myself"). They are read as they are meant (`tidied`):
 a pause is a space, and a sign, a number or a star inside a word is a letter, but only where that makes one of the words in `CODED`, so nothing else is
