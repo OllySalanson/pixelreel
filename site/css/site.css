@@ -2410,7 +2410,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 /* ---------------------------------------------------------------- the whole reel on one page */
 /* */
 .steps.storyboard { max-width: none; }
-.sheet-part .head > .row { margin-top: 1.5rem; }
+.sheet-part .head > .row { justify-self: stretch; margin-top: 1.5rem; }   /* the whole width, so that on a phone its keys are as wide as the scenes under them */
 /* the heading is the reel's own title, written by Claude: on a phone at the bigger Easier reading sizes it shrinks with the
    screen, so that a long word in it ("lighthouses") stays whole rather than break in two; ordinary settings are unchanged */
 #sheet-title { font-size: min(clamp(2.1rem, 3.4vw + 1rem, 3.75rem), 10vw); }
