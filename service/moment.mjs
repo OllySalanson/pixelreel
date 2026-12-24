@@ -232,10 +232,10 @@ const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind 
 
 /** What is said after something long that somebody typed themselves, a child's page most of all. */
 const IN_THE_MIDDLE = 'This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle. So read every line of it, and say what kind of moment it is by the one line that matters most, however much else there is.';
-/** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. */
+/** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
 function within(all, room) {
   if (all.length <= room) return all;
-  const between = ' [...] ', end = Math.floor(room / 6), middle = all.slice(end * 2, -end), said = middle.match(/[^.!?]+[.!?]*\s*/g) ?? [], keep = new Set();
+  const between = ' [...] ', end = Math.floor(room / 6), middle = all.slice(end * 2, -end), said = middle.match(/(?:[^.!?\s]+\s*){1,40}[.!?]*\s*/g) ?? [], keep = new Set();
   let left = room - end * 3 - between.length * 2;
   for (const theirs of [true, false]) for (const [i, one] of said.entries()) {
     const size = one.length + between.length;

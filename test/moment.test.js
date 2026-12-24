@@ -52,6 +52,8 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
       assert.match(asked, /<\/typed>\nThis one is long, .* puts the real one in the middle\./);
     }
     assert.ok(momentAsk(page(1800, cry)).includes(' [...] '));
+    const unstopped = page(1800, cry).replace(/[.]/g, '');
+    assert.ok(momentAsk(unstopped).includes(cry.replace('.', '')), 'and where nobody puts a full stop');
     assert.doesNotMatch(momentAsk('my dad says he is getting a new van'), /This one is long/);
     assert.doesNotMatch(momentAsk(['Dear Mr Shah,', ...Array(40).fill('We are writing to you about the windows in your home.'), 'Yours sincerely,', 'Anna Bell'].join('\n\n')), /This one is long/, 'nor after a letter from an office');
   });
