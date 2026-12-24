@@ -5,6 +5,7 @@
 // device only, and goes with every reel asked for (placeHeaders): the service tells the writer (whenAndWhere in
 // service/writer.mjs), and reads the same code on its side to check it (isPlace) and to guess for a request that says
 // nothing (guessPlace). Nothing here touches the page until it is asked, so Node can load it.
+import { deviceStorage } from './stored.js';
 import { ZONES } from './zones.js';
 
 /** The United Kingdom's nations, by their ISO 3166-2 codes, each a place of its own to choose. */
@@ -69,19 +70,19 @@ export function ownZone() {
 }
 
 /** What was chosen on this device (a place, or ANYWHERE), or null if nothing was. */
-export function chosenPlace(storage = globalThis.localStorage) {
+export function chosenPlace(storage = deviceStorage()) {
   let kept = null;
   try { kept = storage?.getItem(PLACE) ?? null; } catch { /* nowhere to keep it */ }
   return kept === ANYWHERE || isPlace(kept) ? kept : null;
 }
 
 /** Where reels are made for: what was chosen here, else the guess, else ANYWHERE. */
-export function currentPlace(storage = globalThis.localStorage) {
+export function currentPlace(storage = deviceStorage()) {
   return chosenPlace(storage) ?? guessPlace({ zone: ownZone(), languages: globalThis.navigator?.languages ?? [] }) ?? ANYWHERE;
 }
 
 /** The headers that say where a reel is for, to go with every request for one (POST /try): the place, and the browser's time zone for the day. */
-export function placeHeaders(storage = globalThis.localStorage) {
+export function placeHeaders(storage = deviceStorage()) {
   const zone = ownZone();
   return { 'x-reel-place': currentPlace(storage), ...(zone ? { 'x-reel-zone': zone } : {}) };
 }
