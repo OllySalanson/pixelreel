@@ -8780,7 +8780,8 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 - **Make it is gold from the first**, and the line to write in is framed in ink. Gold round the line and white on the key, the key looked switched off.
 - **"10 reels left", in words.** "10 left" in a box of its own looked like a key, and did not say of what.
 - **The newest reel is one card with two keys in it, Watch and Send**, one size. Send it hung under the card, narrower than it, and Play was a small
-  square in its corner.
+  square in its corner. Pressed on a computer, Send copies the link and says so under the keys, and the page moves up just far enough to show it: on
+  a laptop the words were under the bottom of the window, and the key looked dead.
 - **The things to try are their questions alone**, with a tick on the one put in: the arrow up said nothing to anybody. **Read by Imogen** says what the
   name is.
 - **The round fellow on the hill stands clear of the key in the window's corner**, at the top of the page and at its foot.

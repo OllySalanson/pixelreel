@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { SIGNED_SAYS } from '../site/js/door.js';
+import { startSending } from '../site/js/send.js';
 import { PAID_SAYS, startPlan, startPlans, startThanks, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
@@ -356,6 +357,25 @@ describe('the home page straight after paying', () => {
     assert.match(home, /<div class="just-paid" data-quiet>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
     assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
     assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
+  });
+
+  it('brings what Send says into sight, where the bottom of a laptop\'s window hid it', async () => {
+    // 24 Dec 2026: the words are under the card's two keys, so a press on Send looked as if it had done nothing
+    await onPage(page('home'), { answer: () => Response.json({}) }, async ({ $ }) => {
+      const seen = [], says = $('next-says'), send = $('next-send');
+      Object.assign(globalThis.location, { origin: 'https://reels.example' });
+      Object.assign(globalThis.navigator, { clipboard: { writeText: async () => {} } });
+      globalThis.matchMedia = () => ({ matches: true, addEventListener: () => {} });
+      says.scrollIntoView = (how) => seen.push([says.textContent, how.block]);
+      try {
+        startSending();
+        Object.assign(send.dataset, { send: 'Why the sky is blue', path: '/r/abc' });
+        await send.tell('click');
+      } finally {
+        delete globalThis.matchMedia;
+      }
+      assert.deepEqual(seen, [['Link copied. Now paste it into an email or a message.', 'nearest']]);
+    });
   });
 
   it('says what was taken of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {

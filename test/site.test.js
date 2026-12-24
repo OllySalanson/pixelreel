@@ -1707,7 +1707,7 @@ describe('passing a reel on', () => {
   it('says Link copied under the button, not on it, the theatre\'s too', () => {
     // 11 December 2026: Send it to someone said Link copied on the button for four seconds, over a line saying what next
     const send = readFileSync(root('site/js/send.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
-    assert.match(send, /sayInRow\(says, sentWords\(how, url\)\);\n {4}\}\);/);
+    assert.match(send, /const words = sentWords\(how, url\);\n {6}sayInRow\(says, words\);/);
     assert.match(theatre, /sent\.textContent = how === 'copied' \? 'Link copied\.' : sentWords\(how, url\);/, 'short, in the room the theatre has');
     assert.match(theatre, /const how = await sendReel\(player\.show\?\.reel\.title \?\? 'A pixel reel', url\);/, 'and it copies, on a phone too');
     assert.match(theatre, /send\.hidden = !pages\.includes\(name\);\n {4}sent\.textContent = '';/, 'said of one reel, not of the next');

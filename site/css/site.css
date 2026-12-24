@@ -388,7 +388,7 @@ html[data-paper="night"] .hero h1 span { width: auto; max-width: none; margin: 0
 .next-reel .poster-kind { color: var(--cream); }
 #next-poster:empty { aspect-ratio: 4 / 3; background: var(--night); }
 .next-reel .btn .px { width: 1.75rem; height: auto; }
-.next-says { max-width: none; margin: 0 1.1rem 1rem; font-weight: 700; }
+.next-says { max-width: none; margin: 0 1.1rem 1rem; scroll-margin-bottom: 2rem; font-weight: 700; }   /* the card's edge comes into sight with it */
 .next-says:empty { display: none; }
 /* small moving pictures to press, two by two: the ways to begin, and what to watch until more reels come */
 .starters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin: var(--u); padding: 0; list-style: none; align-content: start; }
