@@ -127,7 +127,7 @@ export function pageOf(html) {
 /**
  * Runs `work(page)` with `html` as the page the browser is on, at `address`: `answer(path, body)` answers what it asks for (a
  * Response, or throwing as a fetch with no signal does), `stored` and `session` are what the device and the tab keep. The page is
- * { $, asked, fired, went, tell }: $(id), what was asked for ([path, body]), its own events, where it was sent, and tell(type).
+ * { $, asked, fired, went, tell }: $(id), what was asked for ([path, body]), its own events, where it was sent, and tell(type, detail, more).
  */
 export async function onPage(html, { address = '/', answer, stored = {}, session = {}, online = true }, work) {
   const document = pageOf(html), heard = {}, asked = [], fired = [], went = [], { pathname, hash } = new URL(address, 'https://reels.example');
@@ -144,7 +144,7 @@ export async function onPage(html, { address = '/', answer, stored = {}, session
   const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
   try {
-    await work({ $: document.getElementById, document, asked, fired, went, stored, session, tell: (type, detail) => given.dispatchEvent(Object.assign(new Event(type), { detail })) });
+    await work({ $: document.getElementById, document, asked, fired, went, stored, session, tell: (type, detail, more = {}) => given.dispatchEvent(Object.assign(new Event(type), { detail, ...more })) });
   } finally {
     for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
   }

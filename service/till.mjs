@@ -38,7 +38,7 @@ const leftOf = (sub, at) => {
 };
 
 /** What Stripe says of a payment whose bank would have its customer say yes to it first, where it was asked in a way that cannot ask them; and how long its page for that lasts. */
-const BANK_ASKS = ['subscription_payment_intent_requires_action', 'authentication_required'], ASKING_MS = 24 * 3600_000;
+const BANK_ASKS = ['subscription_payment_intent_requires_action', 'invoice_payment_intent_requires_action', 'authentication_required'], ASKING_MS = 24 * 3600_000;
 
 /** How long after its card was seen to on Stripe's page an unpaid month is tried again, once, as its owner comes back. */
 const FIXING_MS = 60 * 60_000;
@@ -152,8 +152,8 @@ export function payOf(sub, was = null) {
     amount: item.price.unit_amount, ...(taken > 0 ? { taken } : {}), currency: sub.currency, began: kept?.began ?? from, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
     // when its owner went to Stripe's page to see to their card (Till.card): a message about that same card may come before they are back
     ...(kept?.fixing ? { fixing: kept.fixing } : {}),
-    // when their bank was last left to ask them about a dearer plan, on a page of Stripe's (Till.#toBank), until they have it
-    ...(kept?.asking && kept.plan === sub.metadata.plan ? { asking: kept.asking } : {}),
+    // when their bank was last left to ask them, on a page of Stripe's, about a dearer plan (Till.#toBank) or this month (Till.back), until that is paid or given up
+    ...(kept?.asking && kept.plan === sub.metadata.plan && kept.state === state ? { asking: kept.asking } : {}),
     // the time zone it was bought in, which every day about it is said in
     ...(kept?.zone ? { zone: kept.zone } : {})
   };
@@ -250,7 +250,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), amount: pay.amount, currency: pay.currency, ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, until: pay.until, ...(pay.zone ? { zone: pay.zone } : {}), reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), amount: pay.amount, currency: pay.currency, ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, ...(this.#asks(pay) ? { asks: true } : {}), until: pay.until, ...(pay.zone ? { zone: pay.zone } : {}), reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
     };
   }
 
@@ -537,6 +537,11 @@ export class Till {
     return this.apply(account.pay.sub);
   }
 
+  /** Whether what stands between `pay` and its month is a yes to their bank, which it asks for on Stripe's page of that month's bill (back, card). */
+  #asks(pay) {
+    return pay.state === 'late' && pay.asking > this.now() - ASKING_MS;
+  }
+
   /**
    * Stripe's own page of `account`'s card and receipts, or straight to a new card where the last was refused (as a month's was, or,
    * `asked.change`, as they pressed Pay for a dearer plan): { go }. From a new card they are sent back as it is in. Left to itself
@@ -545,6 +550,10 @@ export class Till {
   async card(account, asked = {}) {
     const { pay } = account, back = `${this.baseUrl}/account/plan/back?card=1`;
     if (!pay?.customer) throw new Refused(409, TILL_SAYS.none);
+    if (this.#asks(pay)) {
+      const { latest_invoice: bill } = await this.#subscription(pay.sub);
+      if (bill?.status === 'open' && bill.hosted_invoice_url) return { go: bill.hosted_invoice_url };
+    }
     const page = await this.stripe('POST', 'billing_portal/sessions', {
       customer: pay.customer, return_url: back,
       ...(pay.state === 'late' || asked.change ? { flow_data: { type: 'payment_method_update', after_completion: { type: 'redirect', redirect: { return_url: back } } } } : {})
@@ -554,7 +563,7 @@ export class Till {
   }
 
   /**
-   * Back from Stripe (`query`, the address's search), signed in to `account`: what came of it (`yes`, `wait`, `no`, `card` or
+   * Back from Stripe (`query`, the address's search), signed in to `account`: what came of it (`yes`, `wait`, `no`, `card`, `bank` or
    * `seen`), which the page they go to says (#paid=, handle; site/js/till.js). Paid, it is unlocked here and now, before
    * Stripe's own message comes; an unpaid month is tried again with the new card, once.
    */
@@ -571,8 +580,12 @@ export class Till {
     if (pay?.state !== 'late' || !(pay.fixing > this.now() - FIXING_MS)) return 'seen';
     await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, fixing: 0 } } : null));
     const { latest_invoice: invoice } = await this.#subscription(pay.sub);
-    if (invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; });
-    return (await this.apply(pay.sub))?.pay.state === 'late' ? 'card' : 'yes';
+    let asks = false;
+    if (invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; asks = BANK_ASKS.includes(err.code); });
+    if ((await this.apply(pay.sub))?.pay.state !== 'late') return 'yes';
+    // a bank that asks every time was never answered: tried again with nobody there, each new card came to the same, and they lost their plan (24 Dec 2026)
+    if (asks) await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, asking: this.now() } } : null));
+    return asks ? 'bank' : 'card';
   }
 
   /**

@@ -28,7 +28,10 @@ export const TILL_SAYS = {
 };
 
 /** What it says on the way back from Stripe's page (#paid=...), by how that went (Till.back, service/till.mjs). */
-export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, seen: '' };
+export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, seen: '' };
+
+/** The one key of a month that was not paid: to a new card, or, where their bank only wants their yes (`asks`), to where it can ask them (Till.card). */
+const lateKey = ({ asks }) => (asks ? 'Go to the check' : 'Change card');
 
 /** What the account page says first as somebody who pays presses Close account, before their second press closes it. */
 export const CLOSING_SAYS = 'This stops what you pay, and ends the month you paid for.';
@@ -66,7 +69,7 @@ export function paySays(pay, { now = Date.now(), zone = pay?.zone } = {}) {
   const day = pay.until ? daySays(pay.until, zone) : '';
   if (pay.state === 'ends') return `${STOPPED_SAYS} What you paid for lasts until ${day}.${backSays({ ...pay, zone }, now)}`;
   if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
-  if (pay.state === 'late') return `We could not take this month's ${pay.price}. Change your card, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
+  if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}, for a few days.` : ''}`;
   return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
 }
 
@@ -268,7 +271,7 @@ export function startPlan({ changed = () => {} } = {}) {
     keys.card.hidden = !pay;
     (late ? $('till-plans').parentElement : cardAt).append(keys.card);   // on the first line, as nothing else there matters until it pays
     $('till-card-line').hidden = !pay || late;
-    keys.card.textContent = late ? 'Change card' : 'Open';
+    keys.card.textContent = late ? lateKey(pay) : 'Open';
     keys.card.classList.toggle('btn-gold', late);   // the one thing to press, then
     keys.card.classList.toggle('btn-paper', !late);
     keys.stop.hidden = !['on', 'late'].includes(pay?.state);
@@ -293,8 +296,18 @@ export function startPlan({ changed = () => {} } = {}) {
   }));
   says.textContent = paidNow();
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
+  const show = () => tillNow().then(async (now) => {
+    if (!now?.signedIn) return;
+    const asked = shown?.pay?.asks;
+    paint(now);
+    if (!asked || now.pay?.state !== 'on') return;
+    says.textContent = PAID_SAYS.yes;
+    await changed();
+  }).finally(() => { delete document.documentElement.dataset.paying; });   // boot.js
+  // come back to with the browser's Back, as Stripe's page to say yes to their bank on leads nowhere
+  addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) show(); });
   return {
-    show: () => tillNow().then((now) => { if (now?.signedIn) paint(now); }).finally(() => { delete document.documentElement.dataset.paying; }),   // boot.js
+    show,
     closing: () => (shown?.pay ? `${CLOSING_SAYS}${backSays(shown.pay)}` : '')
   };
 }
@@ -325,6 +338,7 @@ export function startPlans(door) {
     if (wall) wall.hidden = cards.every((one) => one.hidden);
     pick.querySelector('.plans-facts').hidden = Boolean(now.sold);   // how to stop and who sells, where nothing is sold to them
     account.hidden = !pay;
+    if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
     $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
@@ -507,6 +521,7 @@ export function startPlans(door) {
   change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
   const pressOver = tillKeys(pick, says);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));
+  addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) load(); });   // as on the account page (startPlan)
   $('till-back').addEventListener('click', () => choose(null));
   const back = paidNow();
   if (back === PAID_SAYS.no) mention('shop', { step: 'unpaid' });
