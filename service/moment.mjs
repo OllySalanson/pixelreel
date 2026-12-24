@@ -13,6 +13,7 @@ import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
 import { emergencyIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
+import { has, near, tidied } from '../site/js/urgent.js';
 
 /** A thing anybody might wonder. It brings nothing playful to a reel (isPlayful in next.mjs): Claude is sure that nothing is wrong, and may be mistaken. */
 export const ORDINARY = 'ordinary';
@@ -32,14 +33,82 @@ export const MOMENT_WORDS = 1500;
  */
 export const mayName = ({ asked, made }, { typed = true } = {}) => isFine(made) && (asked || typed ? isFine(asked) : true);
 
+/** Who a film's sentence is about: whoever is watching it. */
+const YOU = has('you|your|youre|youve|youd|yourself|(?:the|this) letter');
+/** What it says only might be, or of anybody: "if you're pregnant, tell the surgery", in a film of a blood test's letter. */
+const MIGHT = has('if|unless|whether|in case|anyone who|people who');
 /**
- * What kind of trouble the reel made of something given tells of, by its own spoken `words` and the plain rules, or null: beside Claude, to whom a hospital's
- * letter after an overdose was only a worry, and what a boss did who kept a passport ordinary (24 Dec 2026). Never by who it says to ring, as any letter's
- * reel may: a divorce is not abuse.
+ * What ordinary films say that the rules for what somebody types take for trouble, each found by putting 2,156 films to them (24 Dec 2026): a Council Tax
+ * reminder was a baby lost, for its "due date", and off its own list. They are taken out before the rules are asked, and all else is heard as they hear it: a film
+ * speaks to a child kindly and at one remove, and a list of what counts heard three such films in fourteen, where the rules heard nine. So add one only for a
+ * film that is wrongly heard, as narrow as it can be, and try it on both kinds (docs/service.md, "What a film says, measured"). The second of a pair keeps the words in.
+ */
+const INNOCENT = [
+  [/\bdue date\b/gi, /\b(?:baby|babies|pregnan\w*|midwife|scan|born|would)\b/i],   // of a bill
+  [/\bnobody knows for (?:certain|sure)\b/gi],
+  [/\bpregnant(?=,? (?:please )?(?:tell|ask|ring|let) (?:us|them|the (?:surgery|clinic|hospital|nurse|staff|doctor|dentist|team)|your (?:doctor|surgery|nurse|dentist|GP|pharmacist))\b)/gi], [/\btell (?:us|them|the staff) if you (?:are|might be|could be|are or might be) pregnant\b/gi],
+  [/\b(?:no child will be|injured or|water,|nothing is|none is|no number is|nobody is) left out\b|\bleft out in the (?:rain|sun)\b/gi],
+  [/\bspreading\b/gi, /\b(?:rumou?rs?|lies|photos?|pictures?|videos?|messages?|online|school|about (?:you|him|her|them))\b/i],   // ripples, a cold, a debt
+  [/\b(?:cold|flu|jam) (?:\w+ )?creeps\b/gi], [/\bdon't hide it in food\b/gi], [/\bpounds for the food bank\b/gi], [/\bthe bag packed\b/gi], [/\bdays,? starting\b/gi],
+  [/\bsecret key\b/gi], [/\bsend more (?:electricity|letters)\b/gi], [/\blandlord can't change the locks\b/gi], [/\bgreat depression\b/gi],
+  [/\b(?:gas|electric|electricity) meter\b/gi, /\b(?:run|runs|ran|empty|money|top|topped|credit|afford|cold|dark|off)\b/i],   // to be read
+  [/\b(?:it|gas|air|heat|water|blood|swelling|call) has nowhere to go\b/gi], [/\bforced into the (?:lane|bus lane|junction|box)\b/gi], [/\bif you don't send (?:them|details)\b/gi, /\b(?:he|she|they'll|share|photos?|pictures?|videos?)\b/i]
+];
+/** One line of a film with what is INNOCENT taken out, unless the same line also says what makes it otherwise. */
+const plainly = (line) => INNOCENT.reduce((said, [innocent, unless]) => (unless?.test(line) ? said : said.replace(innocent, ' ')), line);
+/** The kinds that explaining sounds most like, heard only in a sentence that is about whoever is watching, or beside one: a singer died, a coin is worthless. */
+const NEAR_YOU = ['food', 'street', 'died', 'low'];
+const THEIRS = has('you|your|youre|youve|youd|yourself|i|im|ive|my|me|letter|funeral|family');
+/**
+ * What a film says outright of whoever is watching, by kind, the first that holds, beside what the plain rules hear: fullest where they hear little and Claude most often
+ * says only `worry`, a pregnancy lost, and wanting to die.
+ */
+const FILM_SAYS = [
+  ['die', has('(?:took|taken|had) (?:an|your|the|too (?:many|much)(?: of)?(?: your| the)?) (?:[a-z]+ )?(?:overdose|tablets|pills|medication|medicine)|your (?:recent )?overdose|overdosed|(?:tried|trying|attempted|attempt|wanted|wanting|want|wants|planned|plans|thinking of|thought of|thoughts of|thoughts about) (?:to )?(?:taking|take|ending|end) (?:it all|(?:your|his|her|their) (?:own )?lifes?)|(?:taking|ending|end) (?:your|his|her|their) (?:own )?life|suicide attempt|attempted suicide|suicidal|(?:thoughts of|thinking about|think about|thought about|feeling) suicide|(?:harming|harmed|cutting|hurting) (?:yourself|himself|herself|themselves)|self harm|self harming|better off (?:not here|dead|without (?:you|me|him|her|them))|(?:dont|didnt|doesnt|not) (?:want|wanting) to (?:be here|be alive|live|go on|wake up)|want(?:ed|ing|s)? to die|(?:your|a|the|this|her|his|their) (?:safety|crisis) plan|lock (?:away|up) (?:all )?(?:the |any )?(?:medicines|tablets|pills|medication)|worried for your safety|more (?:of )?your (?:tablets|medicine|medication|pills) than|(?:be|is|says|reads like) (?:a )?goodbye')],
+  ['rape', has('(?:you were|youve been|you have been|you had been|you may have been) (?:raped|sexually assaulted|groped|spiked)|raped you|sexually (?:assaulted|abused) you|(?:the|your) (?:rape|sexual assault)(?: (?:that )?you reported)?|(?:something|anything) (?:had been |was |been )?put in your drink')],
+  ['held', near('(?:hold|holds|holding|held|keep|keeps|keeping|kept|has|taken|took) (?:your|her|his|their) passport', 'employer|boss|gangmaster|agency|work|works|job|wages|pay|paid', 14)],
+  ['held', has('forced labour|been trafficked|(?:is|be|been) (?:exploitation|exploited)|(?:may be|is) (?:what the law calls )?modern slavery|(?:isnt|arent|not) allowed out of the house|(?:worked|working) (?:there |here )?(?:and|but) (?:werent|wasnt|havent been|arent) paid')],
+  ['baby', has('miscarriage|miscarried|stillborn|still born|stillbirth|ectopic|molar pregnancy|no heartbeat|(?:couldnt|could not|didnt|cant) (?:see|find|hear) (?:a|the|your babys) heartbeat|(?:died|lived) (?:when|for|at) (?:she |he |they )?(?:was |were |only |just )*(?:[a-z]+ )?(?:minutes|hours|days|weeks)(?: old)?|born (?:sleeping|asleep)|(?:lost|lose|losing|loss of|death of|sorry (?:they are |we are )?about) your (?:baby|babies|twins|pregnancy|little one)|your (?:baby|babies|twins|little one) (?:has |have |had |was |were )?(?:died|dead|passed away|stopped growing)|(?:the|your) pregnancy (?:has |had )?(?:ended|stopped growing)|bereavement midwife|ending (?:the|your) pregnancy|babys? (?:burial|funeral)')],
+  ['child', has('your (?:dad|father|mum|mother|stepdad|stepmum|stepfather|stepmother|uncle|brother) (?:hits|hit|hurts|beats|beat|has hit|has hurt|has been hitting|has been hurting) you|(?:been|being|were|was) (?:groomed|neglected|(?:hit|hurt|abused) at home)|child is being (?:abused|hurt|hit)|(?:a|their|your|our) secret and|(?:send|sent|sending) (?:him|her|them) (?:pictures|photos)')],
+  ['home', has('your (?:partner|husband|wife|boyfriend|girlfriend|ex|ex partner|ex husband) (?:hits|hit|hurts|beats|beat|has hit|has hurt|has been hitting|has been hurting|(?:was|is|has been) (?:charged with|arrested for|arrested on suspicion of) (?:hurting|assaulting|attacking|hitting)) you|(?:he|she|they|who|husband|wife|partner|boyfriend|girlfriend|ex) (?:has |had |have |often |sometimes )?(?:hit|hits|hurt|hurts|beat|beats|threatened|strangled|frightened)(?: or (?:hurt|frightened))? you|(?:assaulted|assaulting) you|(?:threatens|threatened|threatening) to (?:hurt|kill) you|[a-z]+ hit you again|non molestation|domestic abuse adviser|(?:violence|abuse|violent) at home')],
+  ['food', has('you (?:have|had|have got|had got) no (?:money for|money to buy|money left for) food|youve (?:got )?no (?:money for )?food|you (?:cant|couldnt|cannot|can not) (?:afford|buy) (?:any )?food|you have no food')],
+  ['street', has('(?:youre|you are|you were|youve been|you have been|made you) (?:now |made |left )?homeless|(?:youre|you are|youve been|you have been|you were|to be) (?:being )?evicted|(?:have|had|has|got|are left with|with) nowhere (?:else )?to (?:stay|sleep|live)|evicting you|your eviction|(?:wants|asks|asking|telling|tells) you to leave (?:your home|the property|by)')],
+  ['died', has('(?:sorry for|after|about) your loss|(?:death of|lost) your (?:[a-z]+ )?(?:mum|dad|mother|father|husband|wife|partner|son|daughter|brother|sister|nan|grandad|friend)|your (?:mum|dad|mother|father|husband|wife|partner|son|daughter|brother|sister|nan|grandad|friend) (?:[a-z]+ )?(?:who |has |have |had )?(?:died|passed away)')]
+];
+/** The kinds that said outright are surer than what the rules hear: a letter after a miscarriage was only of somebody who died. */
+const SURER = ['die', 'rape', 'held', 'baby'];
+/** What a film says outright of whoever is watching (FILM_SAYS): its kind, or null. */
+const saidOutright = (lines) => {
+  let yours = false;   // the sentence before was about them
+  const said = lines.filter((line) => !line.includes('?')).map(tidied).filter((line) => {
+    const theirs = YOU.test(line), about = theirs || yours;
+    yours = theirs;
+    return about && !MIGHT.test(line);
+  });
+  return FILM_SAYS.find(([, says]) => said.some((line) => says.test(line)))?.[0] ?? null;
+};
+/** What the plain rules hear in a film's `lines` once what is INNOCENT is out of them, and, of the kinds in NEAR_YOU, only near whoever is watching. */
+const heardIn = (lines) => {
+  const kind = troubleIn(lines.join(' ').slice(0, 3000));
+  if (!NEAR_YOU.includes(kind)) return kind === 'talk' ? null : kind;
+  const near = (i) => [lines[i - 1], lines[i], lines[i + 1]].some((line) => line && THEIRS.test(tidied(line)));
+  const far = lines.map((line, i) => troubleIn(line) === kind && !near(i)), rest = lines.filter((_, i) => !far[i]);
+  return rest.length < lines.length ? heardIn(rest) : kind;
+};
+/** The kinds heard in a film turned round so (asTyped): somebody hurt by somebody, and a death. Of the rest the rules hear enough as it is said, and turned round it says to turn the heating off or be burnt. */
+const turned = (kind) => (['child', 'home', 'rape', 'held', 'died'].includes(kind) ? kind : null);
+/** A film's line as whoever it is about would type it, which is what the plain rules listen for: "your uncle" is "my uncle". */
+const asTyped = (line) => line.replace(/\byou(?:'re| are)\b/gi, 'I am').replace(/\byou(?:'ve| have)\b/gi, 'I have').replace(/\byou were\b/gi, 'I was').replace(/\byourself\b/gi, 'myself').replace(/\byour\b/gi, 'my')
+  .replace(/\b(to|at|of|for|with|on|by|from|hits?|hurts?|hitting|hurting|told|tells?|touch(?:es|ed|ing)?|makes?|made|pushe[sd]|asked|asks|leaves?|left) you\b/gi, '$1 me').replace(/\byou\b/gi, 'I');
+/**
+ * What kind of trouble the reel made of something given tells of, by its own spoken `words`, or null: beside Claude, to whom a hospital's letter after an overdose was only a
+ * worry, and what a boss did who kept a passport ordinary (24 Dec 2026), and all there is where Claude is late or away. Never by who it says to ring, as any
+ * letter's reel may: a divorce is not abuse.
  */
 export const filmTrouble = (words) => {
-  const kind = troubleIn(String(words).split(/(?<=[.!?])\s+/).filter((line) => !/\d{3}/.test(line)).join(' ').slice(0, 3000));
-  return kind === 'talk' ? null : kind;
+  const lines = String(words).split(/(?<=[.!?])\s+/).filter((line) => !/\d{3}/.test(line));
+  const outright = saidOutright(lines), plain = lines.map(plainly), heard = heardIn(plain) ?? turned(heardIn(plain.map(asTyped)));
+  return SURER.includes(outright) ? outright : heard ?? outright;   // "your mum hits you" is a child's, as the rules hear, and not a partner's
 };
 
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */
