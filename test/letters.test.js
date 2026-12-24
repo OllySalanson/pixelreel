@@ -99,6 +99,7 @@ describe('what each email says', () => {
     assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get it all back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
+    assert.deepEqual(['paid', 'failed', 'asks', 'stopped', 'ended'].map((name) => /You (pay|paid) for Pixel Reel by the month/.exec(all[name].text)[1]), ['pay', 'pay', 'pay', 'paid', 'paid'], 'never that they pay, under "You have stopped" (24 Dec 2026)');
     assert.match(all.failed.text, /You can still make 1 new reel until 20\u00a0January\./);
     assert.match(all.asks.text, /You can still make 1 new reel\.\n/, 'and one that has waited since before the day was kept with it says none');
     for (const name of ['failed', 'asks']) assert.match(all[name].text, /\n\nOr go to reels\.example yourself, and open Your account\.\n/, 'for whoever presses nothing in an email about money, as all eight said they would not (24 Dec 2026)');
