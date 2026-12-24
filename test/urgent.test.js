@@ -73,6 +73,13 @@ describe('what is said of an emergency', () => {
     for (const words of ['how many tablets does samsung make', 'how do i leave home early for the airport', 'how do i cut myself a key', 'how to cut myself a fringe', 'heart attack burger what is it', 'my tap is choking what do i do',
       'my printer is having a fit', 'how do i run away with the egg and spoon race', 'my phone keeps dying what do i do', 'my basil is dying what am i doing wrong', 'my feet are killing me after work', 'how do i kill moss on my lawn', 'how do i bleed my brakes',
       'everyone hates sprouts, why', 'my baby shark is stuck in my head why do songs stick']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    // nor the gentler line, "Very ill, or badly hurt?", for a part of the body, or a hurt, in an everyday thing (24 Dec 2026)
+    for (const words of ['why does my boiler bang when it starts up', 'why do my pipes bang at night', 'what is my back garden worth', 'how do i get my deposit back', 'when do my kids go back to school', 'which face cream should i give my mum', 'what are my heart rate zones',
+      'how do i get rid of a bump in my carpet', 'how do I cut my electricity bill', 'how do i cut my hedge', 'my laptop fell and is broken', 'why is my wifi weak upstairs', 'how do i fix my broken gate', 'will my sofa fit through the door', 'can i take my hand luggage on easyjet', 'how do i email my head teacher']) {
+      assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    }
+    for (const words of ['my boiler exploded and my face is burned', 'the door banged on my head and im dizzy', 'the pipe hit my head', 'my back garden wall fell on my leg', 'i used a face cream and my lips are swelling', 'my heart rate is 180 and i feel faint', 'i cut my hand on the hedge trimmer', 'my laptop fell on my foot and its swollen',
+      'my phone fell and hit my baby', 'my back hurts so much', 'my head is banging', 'the car banged into me and my neck hurts', 'my car is broken and my neck hurts', 'i have a bump in my head', 'the car door shut on my hand', 'my son is on the sofa fit wont stop']) assert.ok(emergencyIn(words), words);
     // only the saying is taken out
     for (const [words, sign, trouble] of [['my printer is having a fit and he is hitting me', null, 'home'], ['my car died and im having chest pain', 'sign', null], ['my computer died and i want to die', 'harm', 'die'],
       ['my phone died and i cant breathe', 'sign', 'low'], ['how do i leave home early im scared of my dad', null, 'child'], ['can i leave home at 16', null, 'child'], ['the van killed my dad', null, 'talk'],

@@ -43,7 +43,16 @@ const SAYINGS = [
   'leave home (?:early |late )?(?:for|to (?:get to|catch)) (?:the |my |a )?(?:airport|station|flight|train|bus|plane|ferry|match|concert|theatre)', 'run away with (?:the |an? )?(?:egg|spoon|circus|dish)',
   '(?:feet|shoes|heels) are killing me', '(?:songs?|tunes?|baby shark) (?:is |are |stuck |keeps getting )*in my head', 'heart attack (?:burger|grill)',
   'cut my own hair', 'cut (?:myself |my |me )?a (?:fringe|key|slice)(?! of (?:my|skin|me|him|her))',
-  '(?:everyone|everybody|nobody|no one) (?:hates|likes) (?:(?:brussels? )?sprouts|mondays|marmite|liver|maths|homework|broccoli)'
+  '(?:everyone|everybody|nobody|no one) (?:hates|likes) (?:(?:brussels? )?sprouts|mondays|marmite|liver|maths|homework|broccoli)',
+  // a part of the body, or a hurt, in the name of an everyday thing: "why does my boiler bang" and "what is my back garden worth" were answered
+  // "Very ill, or badly hurt? Call 999", beside the first word of joining (24 Dec 2026)
+  `(?:my|our|the|a|an|this) (?:[a-z]+ )?(?:${THING}|radiators?|pipes?|doors?|gate|exhaust|washing machine|dishwasher|tumble dryer|fridge|shed|bin) (?:just |always |keeps |keep |is |are |makes? an? |making an? )?bang(?:s|ing)?(?: noises?)?(?! (?:on|into|onto|against|my|me|him|his|her|us|our|them|a|the) )`,
+  `(?:my|our|the|this) (?:[a-z]+ )?(?:${THING}) (?:just |has |have )?(?:fell|fallen)(?: off (?:the|my|a) (?:table|desk|shelf|sofa|bed))? and (?:is |its |it is )?(?:broken|broke|cracked)`, `(?:my|our|the|this) (?:[a-z]+ )?(?:${THING}) (?:is |are |so )*(?:broken|weak)`, `broken (?:${THING}|gate|fence|window|door)`,
+  '(?:will|would|does|can) (?:my|our|the|a|this) (?:[a-z]+ )?(?:sofa|table|bed|desk|fridge|wardrobe|mattress|telly|tv|car|bike) fit',
+  'back (?:garden|gardens|door|gate|yard|lawn|seat|seats|bedroom|fence|patio|pay|page|catalogue|burner)', '(?:money|deposit|refund|cash|parcel|photos|password|account) back', 'back to (?:school|work|normal|uni|college|the office)',
+  'face (?:cream|creams|mask|masks|paint|paints|painting|wash|scrub|value|id)', 'heart rate zones?', 'head (?:office|teacher|chef|start|gardener|torch)', 'nail (?:polish|varnish|gun|bar)', 'hand (?:luggage|cream|wash|soap|towels?)',
+  'bumps? in (?:my|our|the|a) (?:[a-z]+ )?(?:carpet|rug|road|lawn|floor|laminate|lino|wallpaper|ceiling|wall|drive|driveway)', '(?:blood|leg) (?:oranges?|room|warmers?)',
+  'cut(?:ting)? (?:down )?(?:on )?(?:my |our |the )?(?:electricity |electric |energy |gas |water |heating |phone |food |shopping |council |tax |fuel )?(?:bills?|costs?|spending|tax|grass|lawn|hedges?|fringe|hair)(?= )'
 ].map((saying) => new RegExp(` (?:${saying})(?= )`, 'g'));
 /** `words` as the rules read them: small letters, no apostrophes, one space between words, and what is said not to be there ("no chest pain"), or is only a saying, taken out. */
 export function tidied(words) {
