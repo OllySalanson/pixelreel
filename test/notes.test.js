@@ -1406,8 +1406,10 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(box.value, words, 'and they are in the box when it could not be sent, with the letter');
       box.value = 'My own question';
       assert.deepEqual((await share({ words })).notes, [words], 'a reel of its own still, with nothing of what was in the box');
-      assert.equal(box.value, 'My own question');
+      assert.equal(box.value, words, 'its own words wait with it, as a shared letter does');
       assert.deepEqual((await share({})).notes ?? [], [], 'and none where none came');
+      assert.equal(box.value, '');
+      assert.match(JSON.stringify(readNotes(globalThis.sessionStorage, 'make:under')), /My own question/, 'and what was typed is kept to one side, not lost');
     } finally {
       if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
       page.put();
