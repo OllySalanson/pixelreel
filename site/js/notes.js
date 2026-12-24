@@ -1080,7 +1080,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (refused) { if (saidIn(says) !== refused) sayIn(says, refused); } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
     // nor is one opened beside a photo or a document, which is said as soon as both are there
     const shut = clipped && (link || linksAmong(box.value).length) ? unopenedSays(fileKindOf(clipped.type)) : null;
-    if (shut && (!says.textContent || says.textContent === addedNow)) sayIn(says, shut);
+    if (shut && (!says.textContent || (addedNow && saidIn(says) === addedNow))) sayIn(says, shut);
     else if (!shut && ['picture', 'pdf'].some((kind) => saidIn(says) === unopenedSays(kind))) says.textContent = '';
     // a link to a reel that is there already is said to be one, with the way to it, before a press; Make it opens it too
     const there = clipped || busy ? null : reelLinkIn(given().join('\n'), globalThis.location?.host);
@@ -1833,8 +1833,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
       if (!taken) {
-        says.textContent = [told || addedSays(fileKindOf(held.type), clipped.name, photos), shut].filter(Boolean).join(' ');
-        addedNow = shut ? null : says.textContent;
+        const now = [told || addedSays(fileKindOf(held.type), clipped.name, photos), shut].filter(Boolean).join(' ');
+        sayIn(says, now);
+        addedNow = shut ? null : now;
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       }
