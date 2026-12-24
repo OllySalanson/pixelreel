@@ -1619,6 +1619,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       await signedIn(false);
       assert.deepEqual([asked, page.parts['mynotes-box'].value], [[], ''], 'another tab that hears of it does nothing');
       await signedIn(true);
+      await until(() => asked.length);   // a busy computer is longer than a moment over it
       assert.deepEqual([asked, page.parts['mynotes-box'].value], [[['Why do cats purr?']], 'Why do cats purr?']);
     } finally { page.put(); }
   });
