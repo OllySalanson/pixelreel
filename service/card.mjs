@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contrast, mixed, roomOf, writtenOn } from '../scripts/upright.mjs';
 import { reelFromData } from '../src/format.js';
-import { calmPicture, moods, namesOf } from '../src/grave.js';
+import { calmPicture, drawsNobody, moods, namesOf } from '../src/grave.js';
 import { createKit, H, PALETTE, W } from '../src/kit.js';
 import { PEOPLE, personRows } from '../src/library.js';
 import { personLook, samePeople, stageLook } from '../src/pictures.js';
@@ -64,10 +64,10 @@ function drawingFor(th, drawings) {
  * `bank`, so "What moves in an electric wire?" shows a wire and not the snail it is compared to; or else the biggest thing that it opens
  * on, somebody last. `i` is the scene that stands in, or null. A word by itself is looked up only for a reel with no things of its own,
  * which goes on to say it: "Jams from nowhere", about traffic, was a jar of jam. Null for a reel with nothing in it that can be drawn
- * alone, and for one that tells of a death (moods in grave.js).
+ * alone, for one that tells of a death (moods in grave.js), and for one with nobody to be drawn in it (drawsNobody).
  */
 export function subjectOf(raw, bank) {
-  if (moods(raw).includes('grave')) return null;
+  if (drawsNobody(raw) || moods(raw).includes('grave')) return null;
   const drawings = raw.drawings ?? {}, things = thingsOf(raw), named = phrases(raw.title);
   const said = plain(raw.scenes.map((scene) => `${scene.caption} ${scene.say}`).join(' '));
   const oneOf = (phrase, text) => { const keys = new Set(keysOf(phrase)); return keysOf(text).some((key) => keys.has(key)); };
