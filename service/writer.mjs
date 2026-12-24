@@ -27,7 +27,7 @@ import { american, REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
 import { rulesLine } from './rules.mjs';
 import { shareable } from './saved.mjs';
-import { AGAIN, bracedIn, called, replyJson, TryError, writtenSoFar } from './try.mjs';
+import { AGAIN, bracedIn, called, replyJson, TryError, WONT_SAYS, writtenSoFar } from './try.mjs';
 
 /**
  * Which of Claude's web searches looks up what is happening now: the plain one. The newer one
@@ -883,7 +883,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       }
       // with today's web searches used up, a question about now it could not answer is Pixel Reel's doing, not the visitor's: given back (server.mjs),
       // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty)
-      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || 'Claude could not make a reel about that. Try something else.', { ours: search === 'spent', unread: pagesIn(source).length > 0, wont: true });
+      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || WONT_SAYS, { ours: search === 'spent', unread: pagesIn(source).length > 0, wont: true });
     }
     // not part of the reel: the language it is in is the one that was asked for, which the service knows
     const reel = { ...reply };

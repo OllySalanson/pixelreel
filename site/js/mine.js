@@ -207,6 +207,15 @@ export async function freshTitles(storage, { get = fetch, now = Date.now() } = {
   return changed;
 }
 
+/**
+ * The header that says whoever asks made reel `id`: its key, kept on their device since it was made here, or nothing for a reel
+ * they were sent. The service tells what was typed for a reel, and which reel it was made from, only where it is right (server.mjs).
+ */
+export function keyHeaders(id, storage = mineStorage()) {
+  const { key } = readMine(storage).find((reel) => reel.id === id && reel.key) ?? {};
+  return key ? { 'x-reel-key': key } : {};
+}
+
 /** What a reel is called in the list: the name its maker gave it, or else its own title. */
 export const calledMine = (reel) => reel.name || reel.title;
 

@@ -7,7 +7,7 @@ import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
-import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { deleteMine, forgetMine, keyHeaders, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
@@ -313,6 +313,7 @@ export function startWatching() {
   // a reel of half a sentence, which played by itself and stayed in Your reels, with nothing to call it off (usability test
   // N1, 12 Dec 2026, Maureen)
   const stop = root.querySelector('.reel-stop'), own = readMine(mine).find((reel) => reel.id === id && reel.key);
+  const owned = keyHeaders(id, mine);   // with every ask after this reel, for what only its maker is told; kept, as one that fails comes off their list
   const stoppable = Boolean(stop && own && askedHere(mine, id));
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
   const stopShown = (state) => {
@@ -657,7 +658,7 @@ export function startWatching() {
   let changes = 0;
   root.addEventListener('reelend', async () => {
     try {
-      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
       player.takeScenes(reelFromData(play.reel).scenes, local(play.clips));
@@ -669,7 +670,7 @@ export function startWatching() {
   root.addEventListener('reelmissing', async ({ detail }) => {
     if (detail.how !== 'asked') { tellUnheard(id, detail); return; }
     try {
-      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store' })).json();
+      const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
     } catch { /* the narrator looks again for what it had */ }
   });
@@ -678,7 +679,7 @@ export function startWatching() {
   async function look() {
     let play;
     try {
-      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: placeHeaders() })).json();   // where the visitor is, for a reel to play instead, if no reel could be made
+      play = await (await fetch(`/r/${id}/play.json?seen=${encodeURIComponent(seen)}`, { cache: 'no-store', headers: { ...placeHeaders(), ...owned } })).json();   // where the visitor is, for a reel to play instead, if no reel could be made
     } catch {
       play = { state: 'unreachable' };
     }
