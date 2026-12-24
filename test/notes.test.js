@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
@@ -2456,7 +2456,15 @@ describe('something shared from a phone over other words in the box', () => {
     try {
       const { startNotes } = await import('../site/js/notes.js'), notes = startNotes('make', { first: true }), box = page.$('mynotes-box');
       notes.ready();
-      await work({ ...page, box, type: async (words) => { box.value = words; await box.tell('input'); }, share: async (words) => { notes.add(words, { andMake: true }); await settle(40); }, file: async (one) => { await notes.file(one, { andMake: true }); await settle(60); }, press: async () => { await page.$('mynotes-add').tell('submit'); await settle(40); } });
+      const says = page.$('mynotes-says'), done = async (doing) => {   // until it says why there is no reel, or goes to its page: on a busy machine a wait by the clock was not enough
+        const went = page.went.length;
+        says.textContent = '';
+        await doing();
+        for (let i = 0; i < 200 && page.went.length === went && (!says.textContent || /^(?:One moment|Sending)/.test(says.textContent)); i += 1) await settle();
+        await settle();
+      };
+      const key = (at) => at.nodes.flatMap((one) => (one.nodes ? [one, ...key(one)] : [])), back = () => key(says).find((one) => one.textContent === ASIDE_SAYS.back && one.tag === 'button');
+      await work({ ...page, box, says, back, type: async (words) => { box.value = words; await box.tell('input'); }, share: (words) => done(() => notes.add(words, { andMake: true })), file: (one) => done(() => notes.file(one, { andMake: true })), press: () => done(() => page.$('mynotes-add').tell('submit')) });
     } finally {
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
@@ -2479,6 +2487,37 @@ describe('something shared from a phone over other words in the box', () => {
       assert.equal(box.value, OLD);
     });
     await open(tab, made, async ({ box }) => { assert.equal(box.value, OLD, 'their own words, as they were'); });
+  });
+
+  // "what do I have to do about this?" was typed, and then the photo of the letter shared: it was kept, and nothing on the page said so
+  it('says that what was there is kept, and one press has it back: in place of the letter, or beside a photo or a PDF', async () => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), bodies = [], ASKED = 'what do I have to do about this?';
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() {} setRequestHeader() {} send(body) { bodies.push(JSON.parse(body)); this.onerror(); } } });
+    try {
+      await open({}, lost, async ({ box, says, back, type, share }) => {
+        await share(LETTER);
+        assert.equal(back(), undefined, 'nothing was there');
+        await type(OLD);
+        await share(LETTER);
+        assert.ok(says.textContent.includes(`${ASIDE_SAYS.kept} ${ASIDE_SAYS.back}`), says.textContent);
+        await back().tell('click');
+        assert.equal(box.value, OLD);
+        await back().tell('click');
+        assert.equal(box.value, LETTER, 'the two change places, so neither is lost');
+      });
+      await open({}, lost, async ({ box, back, type, file, press }) => {
+        await type(ASKED);
+        await file(new File([new TextEncoder().encode('%PDF-1.4\n')], 'knee.pdf', { type: 'application/pdf' }));
+        assert.equal(box.value, '');
+        bodies.length = 0;
+        await back().tell('click');
+        assert.deepEqual([box.value, back()], [ASKED, undefined]);
+        await press();
+        assert.deepEqual([Boolean(bodies[0].file?.data), bodies[0].notes], [true, [ASKED]], 'one reel, of the PDF and their question about it');
+      });
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+    }
   });
 
   it('is left out of the box once its reel is begun, as it was, and one shared over another keeps the first words', async () => {
