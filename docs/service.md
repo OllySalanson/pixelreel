@@ -176,7 +176,7 @@ Read what it wrote, how many tries it took, and what it said to the person after
   the picture, from the picture bank or drawn then and there ([bank.md](bank.md)). Before the
   bank Claude was told to draw what the library lacked by hand, which took it longer and
   looked worse, and more often it stood a near thing in: a person labelled "Worker bee".
-- **No timing to guess.** `make_reel` does not offer the pictures' `start` and `every`: see below.
+- **No timing to guess.** `make_reel` does not offer the pictures' `start`, `every` and `times`: see below.
 - **A change records only what changed.** Asked to change a reel ("make the last scene
   funnier"), Claude sends the whole reel again with `improves` set to the earlier reel's
   id. The lines the two share, word for word, keep their recordings, so only the changed
@@ -291,7 +291,7 @@ The same advice is in the guide, for someone who asks in their own words.
 A list, a row of icons, a flow, a compare, a table or a chat brings its items in one at a time.
 Whoever writes the reel cannot know how long Peter will take over a line, so on a guess the
 items bunch at the start of a long line, or are still waiting when a short one ends. Once the
-voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `every` itself:
+voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `every` itself, or its `times`:
 
 - An item whose label Peter says ("Outside", "Under the stairs") arrives just as he says it.
   When he says it is worked out from the words: how far through the line they come, with a
@@ -300,8 +300,11 @@ voice is recorded, `service/pacing.mjs` sets each such picture's `start` and `ev
   A figure takes as long as the words it is said in (`src/figures.js`): "3,215" was counted as five
   letters, and what came after one arrived 0.69 seconds early on average with Peter and 0.51 with
   Imogen, by the real word times of 56 recordings, and 0.27 and 0.26 since (24 December 2026).
-- Items he does not name fall in step with the ones he does; with none named they keep an
-  even pace.
+- Each comes on its own word (`fitTimes`), not on the one even beat that fits them best. Until 24 December 2026 a row of a table could be
+  read out and come in seconds later: in 225 reels written for tests, 347 of 625 named items were more than 0.3 seconds from where they
+  should be, and 138 came after their word. Now 69 and 16 do: first items that are not kept waiting, and two named almost at once.
+- Items he does not name come evenly between the ones he does; with none named they keep an
+  even pace. No two come closer than 0.45 seconds, unless the line is too short for that.
 - The first item never waits more than a few seconds, and the last is always in before the
   line ends.
 - A number is found by its digits as well as by the word it starts with when said, so a

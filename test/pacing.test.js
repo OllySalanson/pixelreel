@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { fitPace, pacePicture, paceReel, paceStage, spokenAt, spokenWords } from '../service/pacing.mjs';
+import { fitPace, fitTimes, pacePicture, paceReel, paceStage, spokenAt, spokenWords, unpacedPicture } from '../service/pacing.mjs';
 
 const near = (got, want, by, what) => assert.ok(Math.abs(got - want) <= by, `${what}: ${got} is not within ${by} of ${want}`);
-const times = (picture, count) => Array.from({ length: count }, (_, i) => picture.start + i * picture.every);
+const times = (picture, count) => picture.times ?? Array.from({ length: count }, (_, i) => picture.start + i * picture.every);
 
 describe('timing pictures to the voice', () => {
   it('knows roughly how far through a line each word is said, pauses included', () => {
@@ -72,7 +72,38 @@ describe('timing pictures to the voice', () => {
     near(first, 2.4, 0.8, 'the High Street');
     near(second, 5.2, 0.9, 'the library');
     near(third, 7.3, 0.9, 'the station');
-    assert.deepEqual(Object.keys(picture), ['type', 'columns', 'rows', 'start', 'every']);
+    assert.deepEqual(Object.keys(picture), ['type', 'columns', 'rows', 'start', 'every', 'times']);
+  });
+
+  it('brings each in on its own word, however unevenly they are said', () => {
+    // on one even beat the second row came in four seconds after it was read out, and the third two before (24 Dec 2026)
+    const say = 'Parking is limited. The number twelve bus stops outside. The clinic is on the second floor, past the shop and the lifts, and somebody at the desk will tell you which chair to take. Bring your card.';
+    const rows = [['Parking', 'Limited'], ['Number 12 bus', 'Outside'], ['Clinic', 'Second floor'], ['Bring', 'Your card']], seconds = 12;
+    const said = spokenAt(rows.map((row) => row.join(' ')), say, seconds), at = times(pacePicture({ type: 'table', rows }, say, seconds), 4);
+    for (const i of [0, 1, 2]) near(at[i], Math.max(0.3, said[i] - 0.25), 0.1, rows[i][0]);
+    assert.ok(at[3] <= seconds - 0.9 && at[3] > at[2] + 3, `the last is in before the end, and not much before it is said: ${at}`);
+    // the same for a list, a row of pictures and a flow
+    for (const type of ['list', 'icons', 'flow']) {
+      const items = ['Parking', 'Number 12 bus', 'Clinic', 'Your card'], picture = pacePicture({ type, items: type === 'list' ? items : items.map((label) => ({ icon: 'tick', label })) }, say, seconds);
+      near(times(picture, 4)[1], said[1] - 0.25, 0.15, `the bus, in a ${type}`);
+      near(times(picture, 4)[2], said[2] - 0.25, 0.15, `the clinic, in a ${type}`);
+      assert.deepEqual(unpacedPicture(picture).times, undefined, 'and it can be timed again to another voice');
+    }
+  });
+
+  it('keeps every item apart enough to be seen, in its order, whatever is said when', () => {
+    const words = 'ant bee cow dog eel fox gnu hen'.split(' ');
+    for (let round = 0; round < 400; round++) {
+      let seed = round * 7919 + 13;
+      const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647, count = 2 + Math.floor(chance() * 7), seconds = 2 + chance() * 14;
+      let t = 0;
+      const said = words.slice(0, count).map(() => { t += chance() * chance() * 5; return chance() < 0.3 || t > seconds ? null : t; });
+      const at = times(fitTimes(said, seconds, { every: 1.4, start: 0.6 }), count), what = `${JSON.stringify(said)} over ${seconds}: ${at}`;
+      assert.ok(at[0] >= 0.3 && at[0] <= 3.5, what);
+      if (said.every((one) => one === null)) continue;
+      const room = Math.min(0.45, (Math.max(0.3, seconds - 0.9) - 0.3) / (count - 1));
+      at.forEach((one, i) => assert.ok(one <= Math.max(0.3, seconds - 0.9) + 0.16 && (i === 0 || one - at[i - 1] >= room - 0.11), what));
+    }
   });
 
   it('tells apart labels that share a word by the words they do not share', () => {
@@ -166,7 +197,7 @@ describe('timing pictures to the voice', () => {
         const paced = pacePicture(bare, say, clip.seconds);
         const count = bare.type === 'compare' ? 2 : (bare.items ?? bare.messages).length;
         for (let i = 0; i < count; i++) {
-          const at = paced.start + i * paced.every;
+          const at = times(paced, count)[i];
           assert.ok(at <= Math.max(0.3, clip.seconds - 0.9) + 0.1, `${name}, ${scene.title}: item ${i + 1} arrives at ${at} of ${clip.seconds}`);
           off += Math.abs(at - ((start ?? 0.6) + i * (every ?? usual[bare.type])));
           items++;

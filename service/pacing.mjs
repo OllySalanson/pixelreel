@@ -3,7 +3,7 @@
 // a table or a chat would arrive on a guess: bunched at the start of a long line, or still waiting
 // when a short one ends. Once the voice is recorded the service knows how long each line
 // lasts, and from the words themselves about when each one is said, so it sets every such
-// picture's `start` and `every` to bring each item in as the narrator names it, and each of a
+// picture's `start` and `every`, or its `times`, to bring each item in as the narrator names it, and each of a
 // stage's moves its `at`, to start as the narrator says its cue. Pure: no files, no clock.
 import { clipLookup } from '../src/reel.js';
 import { LEAD, spokenAt, spokenWords } from '../src/said.js';
@@ -79,6 +79,50 @@ export function fitPace(said, seconds, { every, start, quickest = QUICKEST } = {
   return { start: round(Math.min(a, last)), every: round(b) };
 }
 
+/** The nearest numbers to `wanted`, by the squares of how far each is moved, that never go down: `weights` says how much each one minds. */
+function neverDown(wanted, weights) {
+  const runs = [];
+  wanted.forEach((want, i) => {
+    runs.push({ mean: want, weight: weights[i], count: 1 });
+    while (runs.length > 1 && runs.at(-2).mean > runs.at(-1).mean) {
+      const b = runs.pop(), a = runs.pop(), weight = a.weight + b.weight;
+      runs.push({ mean: (a.mean * a.weight + b.mean * b.weight) / weight, weight, count: a.count + b.count });
+    }
+  });
+  return runs.flatMap(({ mean, count }) => Array(count).fill(mean));
+}
+
+/**
+ * The moment each item comes in over a line lasting `seconds`: a little before the narrator names it (`said` holds when, or
+ * null). One that is never named comes evenly between those either side of it. The first is not kept waiting long, no two
+ * come closer than can be followed, and the last is in before the line ends. Gives { start, every }, the one even beat
+ * nearest to it, and `times` where that beat would miss a word: a row of a table on an even beat came in seconds after the
+ * narrator had read it out (24 Dec 2026). With none named, they keep the beat asked for.
+ */
+export function fitTimes(said, seconds, { every, start }) {
+  const pace = fitPace(said, seconds, { every, start }), count = said.length;
+  const named = said.map((t, i) => [i, t - LEAD]).filter(([i]) => said[i] !== null);
+  if (!named.length || count < 2) return pace;
+  const last = Math.max(EARLIEST, seconds - TAIL), soonest = Math.min(LONGEST_WAIT, seconds * WAIT_SHARE);
+  const [i0, t0] = named[0], [i1, t1] = named.at(-1);
+  const known = [
+    ...(i0 > 0 ? [[0, Math.min(soonest, Math.max(EARLIEST, t0 - i0 * pace.every))]] : []),
+    ...named,
+    ...(i1 < count - 1 ? [[count - 1, Math.min(last, t1 + (count - 1 - i1) * pace.every)]] : [])
+  ];
+  const wanted = said.map((_, i) => {
+    const [a, ta] = known.findLast(([j]) => j <= i), [b, tb] = known.find(([j]) => j >= i);
+    return a === b ? ta : ta + ((tb - ta) * (i - a)) / (b - a);
+  });
+  wanted[0] = Math.min(wanted[0], soonest);
+  // no two closer than `gap`: with the gaps taken out, the moments only have never to go down
+  const gap = Math.min(QUICKEST, (last - EARLIEST) / (count - 1));
+  const times = neverDown(wanted.map((t, i) => t - i * gap), said.map((t) => (t === null ? 0.05 : 1)))
+    .map((t, i) => round(Math.min(last - (count - 1) * gap, Math.max(EARLIEST, t)) + i * gap));
+  const even = times.every((t, i) => Math.abs(t - (pace.start + i * pace.every)) <= 0.1 + 1e-9);
+  return even ? pace : { ...pace, times };
+}
+
 /** How long a stage with nothing on it yet may wait for the word its first thing comes on, and when that thing comes instead: in with the scene. */
 const EMPTY_WAIT = 1.5, WITH_SCENE = 0.6;
 
@@ -146,16 +190,13 @@ export function pacePicture(picture, say, seconds) {
   const labels = labelsOf(picture);
   if (!labels || !(seconds > 0)) return picture;
   const usual = USUAL[picture.type];
-  const pace = fitPace(spokenAt(labels, say, seconds), seconds, {
-    every: picture.every ?? usual,
-    start: picture.start ?? 0.6,
-    quickest: picture.type === 'chat' ? CHAT_QUICKEST : QUICKEST
-  });
-  return { ...picture, ...pace };
+  const asked = { every: picture.every ?? usual, start: picture.start ?? 0.6 };
+  if (picture.type === 'chat') return { ...picture, ...fitPace(labels.map(() => null), seconds, { ...asked, quickest: CHAT_QUICKEST }) };
+  return { ...picture, ...fitTimes(spokenAt(labels, say, seconds), seconds, asked) };
 }
 
 /** A picture as it was written, before a recording timed it: a list's or a row's own timings are the recording's, not the picture's. */
-export const unpacedPicture = (picture) => Object.fromEntries(Object.entries(picture).filter(([key]) => key !== 'every' && key !== 'start' && key !== 'seconds'));
+export const unpacedPicture = (picture) => Object.fromEntries(Object.entries(picture).filter(([key]) => !['every', 'start', 'times', 'seconds'].includes(key)));
 
 /**
  * A reel (reel.json, parsed) with every picture timed to its recording. `manifest` is the

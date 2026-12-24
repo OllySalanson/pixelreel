@@ -132,7 +132,7 @@ const AS_CARDS = { title: { says: 'A big title dropping in over a night sky, wit
 const [AIM_SCENES, AIM_WORDS, AIM_SECONDS, AIM_SAY] = [AIM.scenes, AIM.words, AIM.seconds, AIM.say].map((range) => range.join(' to '));
 
 /** The timing fields, which a reel made here has no use for: the service times every picture to the voice (pacing.mjs). */
-const TIMING = ['every', 'start'];
+const TIMING = ['every', 'start', 'times'];
 
 /**
  * The reel.json format as make_reel's input: the format's own schema, without the fields the
