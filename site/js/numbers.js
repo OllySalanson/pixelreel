@@ -41,6 +41,13 @@ export function shopSays({ prices, paid, unpaid }) {
   return `${people(prices)} looked at the prices. ${paid ? manySays(paid) : 'Nobody'} paid.${unpaid ? ` ${manySays(unpaid)} went to pay and came back without.` : ''}`;
 }
 
+/** Whether reels are watched to the end, in a line. `all` is Numbers.show's `reeled.all`. */
+export function watchedSays({ played, ended, sent, again }) {
+  if (!played) return 'Nobody has played a reel yet.';
+  const share = ended && shareSays(ended, played), reels = (n) => `${manySays(n)} ${n === 1 ? 'was' : 'were'}`;
+  return `${manySays(played)} played. ${ended ? reels(ended) : 'None was'} watched to the end${share ? `, ${share}` : ''}. ${sent ? reels(sent) : 'None was'} sent, and ${again ? manySays(again) : 'none'} made again.`;
+}
+
 /** And what those did who had used up their free reels. `range` is its `used`. */
 export function usedSays({ used, back, paid }) {
   if (!used) return 'Nobody has used up their free reels yet.';
@@ -147,6 +154,10 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     way('owner-way', wayOf({ Came: range.came, 'Pressed Make it': range.pressed, 'Watched their reel': range.watched, 'Made an account': range.joined, Paid: range.buyers }));
     $('sent-says').textContent = sentSays(range.sent);
     way('owner-sent', sentWay(range.sent));
+    const { all: did, ...by } = range.reeled;
+    $('watched-says').textContent = watchedSays(did);
+    way('owner-watched', did.played ? wayOf({ Played: did.played, 'A quarter in': did.quarter, 'Half way': did.half, 'Three quarters in': did.three, 'To the end': did.ended }) : []);
+    for (const [name, list] of Object.entries(by)) table(`owner-by-${name}`, list.map((one) => [one.name, one.played, one.ended, one.sent, one.again]));
     $('ways-says').textContent = waysSays(range.ways);
     brought('owner-ways', range.ways);
     brought('owner-links', range.links);

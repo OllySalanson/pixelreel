@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { fakeContext } from './fake-canvas.js';
 import { BOW_LASTS, castOf, LOW_STAGE, paintBow, STAGE } from '../site/js/bow.js';
+import { youAs } from '../site/js/looks.js';
 import { rowOf } from '../site/js/making.js';
 import { createKit } from '../src/kit.js';
 
@@ -20,6 +21,15 @@ describe('the end of a reel', () => {
     assert.deepEqual(cast.map(({ scenes }) => scenes), [2, 2, 1]);
     assert.ok(cast[1].colours.S && cast[1].colours.H, 'Mum with her own skin and hair');
     assert.ok(cast.every(({ rows }) => /[^.]/.test(rows[0]) && /[^.]/.test(rows.at(-1))), 'each stands on the stage, with nothing empty under it');
+  });
+
+  it('brings back whoever is watching with the rest, once they have said which one they are', () => {
+    const reel = { scenes: [scene([thing('house'), thing('person', { id: 'you', label: 'You' })]), scene([thing('person', { id: 'you', label: 'You', wears: 'chef' })])] };
+    assert.equal(castOf({ scenes: reel.scenes.slice(0, 1) }, youAs('nobody')).length, 1, 'an outline of nobody does not');
+    const [, you] = castOf(reel, youAs('raj'));
+    assert.equal(you.scenes, 2, 'once, though they changed');
+    assert.deepEqual(you.colours, youAs('raj')(null).colours);
+    assert.ok(you.rows.every((row) => youAs('raj')(null).rows.some((whole) => whole.includes(row))), 'as they were first seen');
   });
 
   it('draws a reel\'s own drawings, and the icons of a plain card', () => {

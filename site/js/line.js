@@ -2,11 +2,11 @@
 // right ones, and hear that one line again in the same voice. Nothing else in the reel moves, and the link they sent says it
 // too (POST /r/<id>/line, service/server.mjs). The picture over the words follows as they type (withLine in src/line.js),
 // so what everybody will see is seen before anything is asked. Only whoever made it has any of this: their device has the key.
-import { reelFromData } from '../../src/format.js';
 import { tidyLine, withLine } from '../../src/line.js';
 import { calm } from './calm.js';
 import { unreached } from './mine.js';
 import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
+import { readReel } from './reels.js';
 
 /** For how long into a line a press to change the words is still for the one before it. */
 export const LATE_MS = 1800;
@@ -27,7 +27,7 @@ export const lineOf = (scene) => String(scene?.say ?? scene?.caption ?? '');
 export function sceneWith(raw, at, say) {
   const { scene } = withLine(raw.scenes[at], say);
   try {
-    return reelFromData({ ...raw, scenes: raw.scenes.map((each, i) => (i === at ? scene : each)) }).scenes[at];
+    return readReel({ ...raw, scenes: raw.scenes.map((each, i) => (i === at ? scene : each)) }).scenes[at];
   } catch {
     return null;   // a word too long for its place on the picture, say: the service finds it another, and the picture waits
   }
@@ -146,7 +146,7 @@ export function startLines({ player, id, key, raw, local }) {
     reel = answer.reel;
     told = { at, words };
     document.getElementById('watch-checked')?.setAttribute('hidden', '');   // the pages it was checked against never said the new words
-    player.takeScenes(reelFromData(reel).scenes, local(answer.clips));
+    player.takeScenes(readReel(reel).scenes, local(answer.clips));
     player.hearScene(at);
     // for the scenes under the reel (sheet.js), its copy kept here (kept.js) and its video to send (sendit.js), each of which says every line
     root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: answer.changed } }));

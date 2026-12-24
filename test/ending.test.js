@@ -20,7 +20,7 @@ import { privacyDoor, sitePage, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { payOf, plansOf, Till, tillSettings } from '../service/till.mjs';
 import { ENDING_SAYS, lightOf, nameOf, webOf } from '../site/js/ending.js';
-import { factsOf, OWN_FACTS } from '../site/js/till.js';
+import { OWN_FACTS, payingSays } from '../site/js/till.js';
 
 const BASE = 'https://reels.example';
 const DOOR = {
@@ -150,15 +150,15 @@ describe('the plan that gives it', () => {
     assert.equal(till().ownOf({ pay: { plan: 'big' } }), true, 'and one sold before it was given');
     assert.equal(till().ownOf({ pay: { plan: 'small' } }), false);
     assert.deepEqual([till().page.own, till('big: Big, 20, £2, $3').page.own], [true, undefined]);
-    assert.deepEqual(factsOf({ reels: 20, price: '£2', own: true }).slice(1, 3), OWN_FACTS);
-    assert.ok(!factsOf({ reels: 20, price: '£2' }).some((line) => OWN_FACTS.includes(line)));
+    assert.deepEqual(payingSays({ reels: 20, price: '£2', own: true }).lines.slice(0, 2), OWN_FACTS);
+    assert.ok(!payingSays({ reels: 20, price: '£2' }).lines.some((line) => OWN_FACTS.includes(line)));
   });
 
   it('is on no page unless a plan has it', () => {
     const on = { sitekey: 'k', ways: [], signUp: true, free: null, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1'], plans: [{ id: 'small', name: 'Small', reels: 3, price: '£1', own: false }] } }, own = { ...on, till: { ...on.till, own: true } };
     const page = (name, door) => sitePage(name, BASE, { values: { here: 'on' }, door });
-    for (const door of [null, on, own]) assert.doesNotMatch(page('home', door), /own-end|Your ending|\{\{/);
-    assert.doesNotMatch(page('you', on), /own-end|Your ending|\{\{/);
+    for (const door of [null, on, own]) assert.doesNotMatch(page('home', door), /own-end|Your name and logo|\{\{/);
+    assert.doesNotMatch(page('you', on), /own-end|Your name and logo|\{\{/);
     assert.match(page('you', own), /id="own-end-key"/);   // on their account's own page
     assert.doesNotMatch(page('you', own), /\{\{/);
     assert.doesNotMatch(privacyDoor(on).nobody + tillWords(on.till).payterms, /own ending|own name/);

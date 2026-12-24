@@ -5,6 +5,7 @@ import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
 import { drawingOf, drawStage, stageProblems } from './stage.js';
+import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
 const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
@@ -92,11 +93,16 @@ function title(t, px, p, drawn = {}) {
     px.hills('#1f3b5e', 152, 26, t * 3, 2);
     px.hills('#142a45', 170, 14, t * 8, 5);
   }
-  const { y: rest, size } = titleAt(px, p);
-  const y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
-  px.text(p.text, W / 2, y + 2, size, INK, 'center');
-  px.text(p.text, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  const { y, size } = titleAt(px, p);
+  nameOver(t, px, p.text, { y, size });
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
+}
+
+/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
+function nameOver(t, px, name, { y: rest, size }) {
+  const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
+  px.text(name, W / 2, y + 2, size, INK, 'center');
+  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -516,6 +522,9 @@ function namesake(id, a, b) {
   return x.has(shared) && y.has(shared) && [...x].some((word) => !y.has(word)) && [...y].some((word) => !x.has(word));
 }
 
+/** The label of whoever is watching: You, or You as they are in one scene ("You, asleep"), but nothing of theirs ("Your nose"). */
+const IS_YOU = /^you(?![\p{L}'\u2019])/iu;
+
 /** A label without whose they are, or a "the", at its front ("your daughter" is `daughter`), or as it is with none. */
 const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S)/, '');
 
@@ -532,8 +541,12 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
  * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
  * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
+ *
+ * The person called You is whoever is watching. Where they have said how they look, `you` draws them, dressed as a scene has them:
+ * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
+ * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
  */
-export function samePeople(pictures, says = []) {
+export function samePeople(pictures, says = [], you = null) {
   const byLabel = new Map(), byId = new Map();
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
@@ -565,7 +578,7 @@ export function samePeople(pictures, says = []) {
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && IS_YOU.test(th.label?.trim() ?? '') && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -574,13 +587,14 @@ export function samePeople(pictures, says = []) {
  * The colours a person on a stage is drawn in: the skin and hair the reel says, or a look of
  * their own chosen from what they are known by (`known`, from samePeople), or else their label (or
  * their id), so the same person looks the same in every scene and nobody is one colour by
- * default; an older person has grey hair unless told. Their
+ * default; an older person has grey hair unless told. Whoever is watching is as they said (`known.you`). Their
  * top and trousers say what they wear, or are their own everyday ones. Null for a thing that is
  * not a person.
  */
 export function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
+  if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
@@ -601,6 +615,12 @@ function dressedOf(name, drawn = {}) {
 
 function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] ? stageLook(th) : Object.hasOwn(drawn, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id }, i)), drawn); }
 
+/** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
+function wholePicture(t, px, p) {
+  drawnAnswer(t, px, p);
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+}
+
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
 function stageCheck(p, drawn) {
   return stageProblems(p, (th, where) => {
@@ -619,7 +639,7 @@ function stageCheck(p, drawn) {
  * Every ready-made picture: its fields (a trailing ? marks optional ones), how it draws, and
  * any check beyond its fields. Kinds: text, list (of text), messages ([{ from, text }]), number,
  * flag (true or false), image (a name from images), objects (a list the picture's own check looks into), items (1 to 4 { icon, label? }), item
- * ({ icon, label }), rows (sprite rows of palette letters) and colours ({ letter: '#rrggbb' }).
+ * ({ icon, label }), rows (sprite rows of palette letters), colours ({ letter: '#rrggbb' }), and a drawn answer's tones, moments and marks (drawn.js).
  */
 export const PICTURES = {
   title: { fields: { text: 'text', sub: 'text?', scene: 'whole?' }, draw: title },
@@ -638,7 +658,8 @@ export const PICTURES = {
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
   tosses: { fields: { tosses: 'tosses', from: 'whole?', steps: 'flag?', room: 'flag?', labels: 'list?', heading: 'text?', every: 'number?', start: 'number?' }, draw: tosses, check: tossesShape },
   sprite: { fields: { rows: 'rows', colours: 'colours?', label: 'text?' }, draw: sprite, check: spriteLetters },
-  stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck }
+  stage: { fields: { place: 'text', things: 'objects', moves: 'objects' }, draw: stage, check: stageCheck },
+  drawn: { fields: { colours: 'tones', moments: 'moments', labels: 'marks?', title: 'text?', seconds: 'number?' }, draw: wholePicture, check: drawnProblems }
 };
 
 /** The names a picture can use for an icon. */
@@ -685,6 +706,9 @@ const KINDS = {
   waves: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= WAVES_MAX && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n !== 0 && Math.abs(n) <= 120), `must be a list of 1 to ${WAVES_MAX} numbers, each how many times that wave goes up and down, such as [4, 5]; one below nought is upside down`],
   wholes: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 20 && v.every((n) => Number.isInteger(n) && n >= 0 && n <= 999), 'must be a list of whole numbers, such as [5, 7, 11]'],
   tosses: [(v) => Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every((s) => typeof s === 'string' && s.length <= TOSSES_MAX && /^[ud]+$/.test(s)), `must be a list of 1 or 2 runs of u (up, blue) and d (down, red), ${TOSSES_MAX} letters each at most, such as ["udduud"]`],
+  tones: [(v) => Array.isArray(v) && v.every((c) => typeof c === 'string'), 'must be a list of colours, such as ["#13203a", "#ffcc4d"]'],
+  moments: [(v) => Array.isArray(v) && v.length >= 1 && v.every((m) => typeof m === 'string'), `must be a list of 1 to ${DRAWN.moments} moments, each the cells that change in it, as text`],
+  marks: [(v) => Array.isArray(v), 'must be a list of { text, x, y }'],
   whole: [(v) => Number.isInteger(v) && v >= 0 && v <= 999, 'must be a whole number'],
   objects: [(v) => Array.isArray(v), 'must be a list'],   // how many is the picture's own check, which says why
   colours: [(v) => v !== null && typeof v === 'object' && !Array.isArray(v) &&
