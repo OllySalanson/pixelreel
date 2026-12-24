@@ -50,6 +50,10 @@ export function paySays(pay, { now = Date.now(), zone = undefined } = {}) {
   return pay.until > now ? `${pay.name}: ${pay.reels} more on ${day}, for ${pay.price}.` : `${pay.name}: ${pay.price} a month. This month's payment is on its way.`;
 }
 
+/** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
+export const WHO_SAYS = 'Who you buy from';
+export const WHO_AT = '/terms#who';
+
 /** What a plan with an ending of its payer's own gives besides its reels (Door.ownOf). */
 export const OWN_FACTS = ['Your own name and logo at the end of your reels.', 'When it is busy, yours are made first.'];
 
@@ -206,7 +210,7 @@ export function startPlans(door) {
     if (!plan) { from?.focus(); return; }
     $('till-title').textContent = `${plan.name}: ${plan.price} a month`;
     $('till-facts').replaceChildren(...factsOf(plan, shown.pay ?? null).map((line) => Object.assign(document.createElement('li'), { textContent: line })));
-    $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;
+    if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     go.textContent = `Pay ${plan.price} a month`;
     $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
   };

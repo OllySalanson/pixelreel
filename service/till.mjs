@@ -98,8 +98,11 @@ export function tillSettings(env, door) {
   const least = free.most * (free.period === 'day' ? 28 : 1), less = plans.find((plan) => plan.reels <= least);
   if (less) throw new Error(`PIXELREEL_PLANS: ${less.id} gives ${less.reels} reels a month, no more than the ${least} a free account has`);
   for (const plan of plans.filter((one) => one.sale)) for (const currency of Object.values(places)) if (!plan.prices[currency]) throw new Error(`PIXELREEL_PLANS: ${plan.id} has no price in ${signOf(currency)}, which PIXELREEL_TILL_PLACES sells in`);
+  // two settings, never one: the name goes on the pages that sell and in the emails, and whose name and address that is on the terms alone
+  const seller = { name: need('PIXELREEL_SELLER'), email: need('PIXELREEL_SELLER_EMAIL') }, who = env.PIXELREEL_SELLER_WHO?.trim().replace(/\s+/g, ' ') || null;
+  if (/[,\d]/.test(seller.name)) throw new Error('PIXELREEL_SELLER is the name alone, with no address in it: that goes in PIXELREEL_SELLER_WHO');
   // an ending of a member's own has Pixel Reel's name nowhere on it, unless this is 0: then "Made with Pixel Reel" is small under it
-  return { key, hook, plans, places, alone: env.PIXELREEL_OWN_END_ALONE?.trim() !== '0', seller: { name: need('PIXELREEL_SELLER'), email: need('PIXELREEL_SELLER_EMAIL') } };
+  return { key, hook, plans, places, alone: env.PIXELREEL_OWN_END_ALONE?.trim() !== '0', seller, who };
 }
 
 /** An answer for the page that is not a yes: its status and words. */
@@ -150,7 +153,7 @@ export class Till {
   }
 
   /**
-   * What the pages say of it (Door.page): who sells, what the cheapest plan on sale costs in each currency sold in (null for none
+   * What the pages say of it (Door.page): who sells, whose name and address that is where it is set (`who`, which only the terms may say), what the cheapest plan on sale costs in each currency sold in (null for none
    * on sale), whether any plan gives an ending of its payer's own (`own`), and the plans on sale, for the plans page to be drawn
    * with, at the first of those prices, until it has asked what they cost where its visitor is (till.js).
    */
@@ -158,7 +161,7 @@ export class Till {
     const currencies = [...new Set(Object.values(this.settings.places))], [usual] = currencies;
     const sale = this.settings.plans.filter((plan) => plan.sale).sort((a, b) => a.prices[usual] - b.prices[usual]);
     const plans = sale.map(({ id, name, reels, prices, own }) => ({ id, name, reels, price: priceSays(prices[usual], usual), own: Boolean(own) }));
-    return { seller: this.settings.seller, plans, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null, ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
+    return { seller: this.settings.seller, who: this.settings.who, plans, from: sale.length ? currencies.map((currency) => priceSays(Math.min(...sale.map((plan) => plan.prices[currency])), currency)) : null, ...(this.settings.plans.some((plan) => plan.own) ? { own: true } : {}) };
   }
 
   /** How many new reels a month what `account` pays for gives: what it was sold as, or what the plan gives now if that is more. */

@@ -312,7 +312,7 @@ async function pretendTill({ settings, db }) {
   const { pretendStripe, stripePages } = await import('./stripe-stand-in.mjs');
   const real = process.env.PIXELREEL_FLOW_TILL === 'stripe';   // Stripe's own practice side
   const set = tillSettings({
-    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3, own', PIXELREEL_SELLER: 'The Flow Stand, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
+    PIXELREEL_PLANS: 'small: Small, 10, £1, $2; big: Big, 20, £2, $3, own', PIXELREEL_SELLER: 'The Flow Stand', PIXELREEL_SELLER_WHO: 'Jo Example, 1 Example Street, Exampletown', PIXELREEL_SELLER_EMAIL: 'help@example.org', PIXELREEL_STRIPE_HOOK: 'whsec_stand', ...process.env,
     PIXELREEL_TILL: '1', ...(real ? {} : { PIXELREEL_STRIPE_KEY: 'sk_test_stand' }), NODE_ENV: ''
   }, settings);
   if (real) {
