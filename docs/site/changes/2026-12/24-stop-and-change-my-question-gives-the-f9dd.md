@@ -13,3 +13,14 @@
   none of theirs is being made, and the last can be watched.
 - **A reel given back goes to the month it was counted in.** One begun in the last minutes of December that failed in January was taken off
   January's.
+
+| The box once "Stop and change my question" is pressed, on a phone: before, then now |
+| --- |
+| ![The box on the home page with the question back in it, twice. Before, it says nothing. Now a line under it says: Stopped. You still have 1 reel left.](../../log/2026-12-24-stop-and-change-my-question-gives-the-f9dd.jpg) |
+
+## Walked
+
+- **Step**: 3. Make
+- **Who and where**: somebody without an account and with one free reel, on a phone, a small phone and a laptop, and somebody signed in with two, on a phone and a laptop
+- **Before**: the changed question was asked to sign in, all three times without an account; signed in, two presses of Stop took both reels, and the box said nothing
+- **After**: the changed question is made, and the box says how many are left; signed in, three presses in a day take nothing, and the fourth says that it counted
