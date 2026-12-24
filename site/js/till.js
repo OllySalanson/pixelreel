@@ -479,7 +479,7 @@ export function startPlans(door) {
     choose(plan);
   };
   /** Opens the way in, over the page, saying what they are signing in to buy. */
-  const askIn = (plan, opener) => door.signUp('', { from: opener, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} new reels a month, ${plan.price}`, films: cards.find((one) => one.dataset.plan === plan.id)?.querySelector('.wall-20') } });
+  const askIn = (plan, opener) => door.signUp('', { from: opener, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} new reels a month, ${plan.price}` } });
   // signed out on another device as this page stood open: Pay said "Sign in first.", and there was nothing to sign in by (24 Dec 2026). In, they are back on this step
   const wayIn = async () => {
     const plan = chosen;
