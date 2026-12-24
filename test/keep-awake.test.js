@@ -780,6 +780,20 @@ describe('KeepAwake', () => {
     await more;
   });
 
+  it('takes a timer that only asks whether it is up for nobody', async () => {
+    const { awake, asked, url } = await site({ most: 300 });
+    assert.equal(awake.alone, false);
+    for (let n = 0; n < 8; n++) { await (await fetch(`${url}/health`)).text(); await wait(60); }
+    assert.equal(awake.alone, true, 'however often it asks');
+    const before = asked.length;
+    await awake.during('a look now and then', wait(60));
+    assert.equal(asked.length, before, 'and nothing is held for');
+    await (await fetch(url)).text();
+    assert.equal(awake.alone, false, 'until somebody comes');
+    await awake.during('work', wait(60));
+    assert.ok(asked.length > before);
+  });
+
   it('lets go at once as the service stops', async () => {
     const { awake } = await site();
     awake.during('a reel', new Promise(() => {}));
