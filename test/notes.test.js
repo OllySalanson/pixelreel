@@ -902,7 +902,7 @@ describe('a photo or a document changed on the device after it went in the box',
   it('is said to have changed or moved, once, and the next press takes the copy kept as it was added', async () => {
     for (const [type, called] of [['application/pdf', 'PDF'], [DOCX_TYPE, 'document'], ['image/jpeg', 'photo']]) {
       const clip = { file: own, from: refuses, whole: true, type };
-      await assert.rejects(sentFile(clip), (err) => err instanceof GivenError && err.message === `Your ${called} has changed or moved since you added it. Add it again, or press Make it to use it as it was.`);
+      await assert.rejects(sentFile(clip), (err) => err instanceof GivenError && err.message === `Your ${called} has changed or moved since you added it. Add it again, or press the gold button to use it as it was.`);
       assert.equal(await sentFile(clip), own);
     }
   });
@@ -1928,8 +1928,16 @@ describe('putting right a word the microphone heard wrong', () => {
     fire('mynotes-mic', 'click');
     const [heard] = speech;
     heard.hears(misheard);
-    fire('mynotes-box', 'keydown', { key: 'Enter' });
-    await new Promise((done) => setImmediate(done));   // Make it waits for a photo or PDF still being looked at first
+    // answered here, and waited for: sent a moment later, on a busy machine it was the next test's page that was asked
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'fetch');
+    try {
+      const sent = new Promise((ok) => { globalThis.fetch = async (at, init) => { ok(JSON.parse(init.body)); throw new Error('no reel is made here'); }; });
+      fire('mynotes-box', 'keydown', { key: 'Enter' });
+      assert.deepEqual((await sent).notes, [misheard]);
+      await new Promise((done) => setImmediate(done));
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'fetch', had);
+    }
     assert.equal(parts['mynotes-box'].value, misheard);
     assert.equal(heard.on, false, 'Enter is not taken as putting a word right: it asks for the reel, after the last words');
   }));

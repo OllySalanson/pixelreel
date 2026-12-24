@@ -563,7 +563,7 @@ const calledFile = (kind) => ({ pdf: 'PDF', docx: 'document' }[kind] ?? 'photo')
 export const droppedSays = (kind) => `Your ${calledFile(kind)} was not kept. Add it again.`;
 
 /** What the box says at the first press of Make it where the browser will no longer read the file in it (sentFile): that press again takes it as it was. */
-export const changedSays = (kind) => `Your ${calledFile(kind)} has changed or moved since you added it. Add it again, or press Make it to use it as it was.`;
+export const changedSays = (kind) => `Your ${calledFile(kind)} has changed or moved since you added it. Add it again, or press the gold button to use it as it was.`;
 
 /**
  * The file to send of what is clipped on: { file, from, whole, old, type, name }, where `file` is the page's own copy, taken as it was
