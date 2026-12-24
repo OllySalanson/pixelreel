@@ -12,6 +12,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
+import { drawsNobody, moods, nobodyIn, realIn } from '../src/grave.js';
 import { drawingOf } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
@@ -410,12 +411,18 @@ export const UPRIGHT_SIZE = (({ width, height }) => ({ width, height }))(upright
 /** What a page says it has of the pictures it was given (`?seen=`): different whenever they are. */
 const markOf = (pictures) => createHash('sha256').update(JSON.stringify(pictures)).digest('base64url').slice(0, 12);
 
-/** What a reel's page needs to draw its pictures while it waits (Reels.sketches): each scene's title, caption and picture, the drawings they name, and a mark of them all. */
+/**
+ * What a reel's page needs to draw its pictures while it waits (Reels.sketches): each scene's title, caption and picture, how it is told where that is quietly
+ * (`tone`) and the names in it that are somebody real (`real`), both by all of its words, which the page is not given; the drawings they name, and a mark of them all.
+ */
 export function sketchOf(raw) {
-  const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).filter((scene) => scene && typeof scene === 'object').map(({ title, caption, picture }) => ({ title, caption, picture }));
+  const scenes = (Array.isArray(raw?.scenes) ? raw.scenes : []).filter((scene) => scene && typeof scene === 'object');
   if (!scenes.length) return null;
+  const whole = { ...raw, scenes }, tones = moods(whole), real = realIn(whole), nobody = drawsNobody(whole);
+  // of the Prophet Muhammad, his places with nobody in them, or the scene's name alone: the page could not tell whose they are
+  const seen = scenes.map(({ title, caption, picture }, i) => ({ title, caption, picture: nobody ? nobodyIn(picture) ?? { type: 'title', text: title } : picture, ...(tones[i] ? { tone: nobody ? 'calm' : tones[i] } : {}) }));
   const drawings = raw.drawings && typeof raw.drawings === 'object' && !Array.isArray(raw.drawings) ? raw.drawings : {};
-  return { mark: markOf([scenes, drawings]), scenes, drawings };
+  return { mark: markOf([seen, drawings, ...real]), scenes: seen, drawings, ...(real.length ? { real } : {}) };
 }
 
 /** The most pictures a reel's page is given of those that fit what was asked: what stands in a row under it (rowOf in site/js/making.js). */
