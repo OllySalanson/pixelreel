@@ -349,6 +349,8 @@ export async function startSofa(room) {
   new IntersectionObserver(([one]) => { seen = one.isIntersecting; if (seen) again(); }).observe(room);
   onComfortChange(anew);
   anew();
+  // whoever's price somebody chose goes with them on the ticket they sign in with (door.js)
+  room.portrait = (name) => { const o = cast[name], one = Object.assign(canvas(), { width: o.w, height: o.h }); one.getContext('2d').drawImage(art, o.x + 4 * o.w, o.y, o.w, o.h, 0, 0, o.w, o.h); return one; };
   room.dataset.drawn = '';
   // the prices wait for none of the reels: three come now, and the rest once all is quiet, or, on a slow or a counted line, only as they are asked for
   await load(3);

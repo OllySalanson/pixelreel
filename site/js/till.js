@@ -482,7 +482,7 @@ export function startPlans(door) {
     if (shown.signedIn && !shown.unchecked) { choose(plan); return; }
     keep(plan);
     if (shown.signedIn) says.textContent = await door.prove({ from });
-    else door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} reels a month, ${plan.price}` } });
+    else door.signUp('', { from, said: 'Sign in first. Nothing is paid yet.', to: { name: `${plan.reels} reels a month, ${plan.price}`, picture: $('sofa')?.portrait?.(one.dataset.seat) } });
   }, says);   // on a slow line what they cost is not here yet, and the press said nothing: the key says One moment. until it is
   addEventListener('pixelreel-account', () => { load().then((now) => { if (now) on(); }); });
   // their country put right, or another chosen: what is sold there, in its money, on the step before Pay too. Somebody taken to be abroad put it

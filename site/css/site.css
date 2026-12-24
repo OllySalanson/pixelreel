@@ -2118,11 +2118,11 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .account-says:empty { display: none; }
 .account-top:not(.account-ticket) { display: contents; }
 /* what they are signing in to buy, carried with them from the plans page, its pictures too: in words alone they were not sure they had pressed the right key */
-.account-ticket { display: grid; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
+.account-ticket { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.5rem; margin: calc(var(--u) * 2); padding: 0.8rem 0.85rem 0.9rem; color: var(--cream); background: var(--night); box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep); }
 .account-ticket > p { margin: 0; max-width: none; line-height: 1.35; color: inherit; }
 .account-ticket > p:first-child { font-weight: 800; font-size: 1.25rem; }
 .account-ticket > .account-says { font-weight: 400; font-size: 1.125rem; }
-.account-ticket > svg { display: block; width: min(100%, 278px); height: auto; image-rendering: pixelated; }
+.account-ticket > canvas { display: block; height: 6.5rem; width: auto; margin-bottom: -0.9rem; justify-self: end; grid-area: 1 / 2 / 3 / 3; align-self: end; image-rendering: pixelated; }
 .account:has(.account-ticket) .join-no-card { display: none; }
 .account .account-form .account-says { padding-inline-start: 0.75rem; box-shadow: inset var(--u) 0 0 var(--red); }   /* what is wrong, beside the box it is typed in */
 /* The account's own page (/you: youHtml, service/member.mjs): their plan on a band of night, the way to more on it where there is
@@ -2248,7 +2248,7 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; }
 .seat-many b { font-size: 1.6em; font-weight: 800; letter-spacing: -0.02em; }
 .seat-price { margin-top: 0.85rem; font-size: 1rem; line-height: 1.2; }
 .seat-price strong { display: block; font-size: min(2.6rem, 10.6cqi); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
-html[data-priced="wait"] [data-prices] .seat-price strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
+html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
 .seat > :is(.btn, .seat-have) { grid-row: 3; margin-top: 0.75rem; min-width: 0; width: calc(100% - 0.4rem); max-width: 13rem; padding-inline: 0.25rem; justify-content: center; text-align: center; }
 .seat-have { display: grid; place-items: center; min-height: 3.6rem; padding-block: 0.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; border: 2px dashed; }   /* what they have already: a patch sewn on, where the others have a key */
 .seat-more { grid-row: 4; margin: 0.7rem -0.3rem 0; font-size: 0.875rem; line-height: 1.3; }

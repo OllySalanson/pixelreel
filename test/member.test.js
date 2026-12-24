@@ -474,10 +474,11 @@ describe('the page of plans', () => {
   // heading, so a screen reader's key for the main heading of the page found none. Stop our emails? was spoken as a status, and no heading at all
   it('has a main heading at every step, for a screen reader to go to, and only the one of the step that shows', () => {
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    for (const [name, own, step, shows] of [['plans', 'plans-title', 'till-title', '.plans-page:has(#till-pay:not([hidden])) #plans-title'], ['you', 'you-title', 'own-end-title', '.you:has(#own-end:not([hidden])) #you-title']]) {
+    for (const [name, own, step, shows] of [['plans', 'plans-title', 'till-title', null], ['you', 'you-title', 'own-end-title', '.you:has(#own-end:not([hidden])) #you-title']]) {
       const main = [...page(name).matchAll(/<h1\b([^>]*)>/g)].map(([, says]) => says);
       assert.deepEqual(main.map((says) => /id="([^"]*)"/.exec(says)[1]).sort(), [own, step].sort());
-      assert.ok(css.includes(`${shows} { display: none; }`), 'the page\'s own goes as the step comes');
+      if (shows) assert.ok(css.includes(`${shows} { display: none; }`), 'the page\'s own goes as the step comes');
+      else assert.match(page(name), new RegExp(`<div id="plans-pick">[\\s\\S]*id="${own}"[\\s\\S]*id="plans-list"[\\s\\S]*id="till-pay"`), 'the page\'s own is in what is hidden as the step comes (startPlans)');
     }
     for (const name of ['plans', 'you', 'stop']) assert.doesNotMatch(page(name), /<h[1-6]\b[^>]*\brole=/, `${name}: a heading given another role is a heading no longer`);
   });
@@ -509,9 +510,9 @@ describe('the page of plans', () => {
     });
   });
 
-  it('leads quietly to who sells, in the terms, from the prices and from the step before Pay, where they say', async () => {
+  it('leads quietly to who sells, in the terms, from the step before Pay, where they say', async () => {
     const html = page('plans', { ...ON, till: { ...ON.till, who: 'Jo Example, 1 Quiet Lane' } }), way = '<a href="/terms#who">Who you buy from</a></p>';
-    assert.deepEqual([html.split(way).length, page('plans').includes('/terms#who')], [3, false]);
+    assert.deepEqual([html.split(way).length, page('plans').includes('/terms#who')], [2, false]);
     await onPage(html, { address: '/plans', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $, document }) => {
       startPlans(doorWith(JO));
       await settle();
@@ -687,15 +688,21 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([offered(document), $('plans-says').textContent, !$('plans-you').hidden], [cards, said, theirs]);
-      assert.equal(document.querySelector('.plans-facts').hidden, Boolean(now.sold), 'and says nothing of stopping, or of Stripe, to somebody who can buy nothing');
+      assert.equal($('plans-mine').hidden, !theirs, 'and the way to their account has a seat of its own');
     });
   });
 
-  it('does not ask whether somebody signed out wants more where nothing is sold', async () => {
-    for (const [now, there] of [[{ signedIn: false, plans: [small, big] }, true], [{ signedIn: false, plans: [], sold: ['United Kingdom'] }, false]]) await open(now, async ({ $ }) => {
-      startPlans(doorWith(null));
+  it('has what somebody has now in the seat of whoever it is for, at what they pay, and the whole front of the sofa for a card that did not pay', async () => {
+    for (const [now, seat, price, late] of [
+      [{ signedIn: true, plans: [small, big] }, 'cat', 'Free every month', false],
+      [{ ...paying('on', { reels: small.reels }), plans: [big] }, 'adult', '£1 a month', false],
+      [{ ...paying('on', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', '£4 a month', false],
+      [{ ...paying('late', { reels: small.reels }), plans: [] }, 'adult', null, true]
+    ]) await open(now, async ({ $ }) => {
+      startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([$('plans-more').hidden, $('plans-list').hidden], [!there, !there]);
+      assert.deepEqual([$('plans-now').dataset.seat, $('plans-pick').dataset.mine, $('plans-pick').hasAttribute('data-late')], [seat, seat, late]);
+      if (price) assert.equal(`${$('plans-now-price').textContent} ${$('plans-now-each').textContent}`, price);
     });
   });
 

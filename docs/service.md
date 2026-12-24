@@ -2976,8 +2976,12 @@ that page; another plan's page is closed first; and an account that pays is told
 second is ended and the owner emailed to give it back.
 
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: one
-list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read. On each line stands a
-small picture for each reel it gives (`filmsHtml`), all cut from one drawing (`site/art/plan-wall.png`, from `scripts/plan-wall.mjs`: up to 200 reels a month, and none past that); then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+long sofa, whose seats are what is free (or what they have now) and each plan at its price where its visitor is, each with its key, for anybody to read. On it, drawn by
+`site/js/sofa.js`, sit whoever each is for: a cat (free), somebody awake at three in the morning, and a four-year-old. On the wall over them what one of
+them asked plays with its question under it, one of our own reels (`service/wall.mjs`), thrown there by Reelie. Point at one, tap them or come to their key, and as many
+come out as their price is for, true to the number, and pile up on everybody; press one of those and it plays big. Whoever has no price to press
+is asleep: all but the one who pays, while a card has not paid, and all but the cat where nothing is sold. Whatever there is to say (`plans-says`) Reelie says, in the place of the screen. With less
+movement asked for, nothing moves and everything is there. Then, in the place of all that, two leaves off a calendar (`payingSays`): what is
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
 found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens

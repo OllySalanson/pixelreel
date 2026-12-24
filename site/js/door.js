@@ -823,11 +823,11 @@ export function startDoor() {
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
   });
-  /** What they are signing in to buy, over the ways in: its name and price, and `films`, the pictures on its own line of the plans page. None, and it is as ever. */
+  /** What they are signing in to buy, over the ways in: its name and price, and the `picture` of whose it is, off the plans page. None, and it is as ever. */
   const ticket = (to = null) => {
     const top = says.parentElement;
     top.classList.toggle('account-ticket', Boolean(to));
-    top.replaceChildren(...(to ? [Object.assign(document.createElement('p'), { textContent: to.name }), ...(to.films ? [to.films.cloneNode(true)] : [])] : []), says);
+    top.replaceChildren(...(to ? [Object.assign(document.createElement('p'), { textContent: to.name }), ...(to.picture ? [to.picture] : [])] : []), says);
   };
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
