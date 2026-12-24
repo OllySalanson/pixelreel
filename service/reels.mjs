@@ -2568,7 +2568,8 @@ export class Reels {
           }
         };
         const keepVoice = async () => {
-          for (const name of await readdir(join(dir, 'audio'))) {
+          // the list of them last: a recording is there before anybody is told of it
+          for (const name of (await readdir(join(dir, 'audio'))).sort((a, b) => (a === 'manifest.json') - (b === 'manifest.json'))) {
             await this.put(id, `audio/${name}`, await readFile(join(dir, 'audio', name)));
           }
         };
