@@ -26,15 +26,16 @@ const LOOK_DAYS = 21;
 /**
  * When a line is next open, from `now`: { open: true } as it is now, or as it never says when it is; else { open: false, at }, at on the
  * wall. Its `open` is its week, [first day, last day, from, to] each, Monday 1 to Sunday 7; `off` whose holidays it is shut on
- * (HOLIDAYS); `shut` the times its own page says it is shut besides, [from, to] each.
+ * (HOLIDAYS); `days` the hours of days unlike the others, a holiday it is open on too, by date, [from, to] each; `shut` the times its
+ * own page says it is shut besides, [from, to] each.
  */
-export function nextOpen({ open, off = null, shut = [] }, now = Date.now()) {
+export function nextOpen({ open, off = null, days = {}, shut = [] }, now = Date.now()) {
   if (!open) return { open: true };
   const at = wall(now), today = at.slice(0, 10);
   for (let on = 0; on <= LOOK_DAYS; on++) {
     const date = dayOn(today, on);
-    if (HOLIDAYS[off]?.includes(date)) continue;
-    for (const [first, last, from, to] of open) {
+    if (HOLIDAYS[off]?.includes(date) && !days[date]) continue;
+    for (const [first, last, from, to] of days[date] ? [[1, 7, ...days[date]]] : open) {
       if (weekday(date) < first || weekday(date) > last) continue;
       let start = `${date}T${from}` > at ? `${date}T${from}` : at;
       for (const [since, until] of shut) if (start >= since && start < until) start = until;

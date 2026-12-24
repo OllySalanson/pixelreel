@@ -115,14 +115,14 @@ describe('the You of a reel', () => {
   test('nor under who to ring about it, whatever its words are', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.ok(!sad('Can my landlord keep my deposit?'), 'which no list of sad words knows');
-    assert.match(watch, /if \(!urgent && !helped && helpBox\?\.hidden !== false && said && !sad\(said\)\) \{\s+startWhich\(/);
+    assert.match(watch, /if \(met \|\| !waiting \|\| !maker \|\| urgent \|\| helped \|\| helpBox\?\.hidden === false \|\| !moment\.asksWho\) return;\n {4}met = true;\n {4}startWhich\(/);
     assert.ok(watch.indexOf('sayHelp(helpHere(sessionStorage, id))') < watch.indexOf('startWhich(document'), 'told before it is asked');
   });
 
-  test('nor over anything but the site\'s own questions, as the service says on the page itself', () => {
+  test('nor over anything not known to be a moment to play, as the service says on the page itself or once Claude has read it', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /\n {2}const playful = 'playful' in holder\.dataset;/);
-    const [, asked] = /\n {2}if \(waiting && maker && playful\) \{\n([\s\S]*?)\n {2}\}\n/.exec(watch);
+    assert.match(watch, /new Moment\(\{ said, rule, urgent: own999, playful: 'playful' in holder\.dataset \}\)/);
+    const [, asked] = /\n {2}const askWho = \(\) => \{\n([\s\S]*?)\n {2}\};\n/.exec(watch);
     assert.match(asked, /startWhich\(/);
     assert.match(asked, /meet\(readYou\(/, 'nor does whoever they were last time walk on');
     assert.equal(watch.split('startWhich(').length, 2, 'asked nowhere else');

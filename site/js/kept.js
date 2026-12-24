@@ -207,7 +207,7 @@ async function fillShelf(list) {
   for (const { id, title, play } of reels) {
     let show;
     try {
-      show = showOf(id, play.reel, { clips: play.clips.map((clip) => ({ ...clip, file: pathOf(clip.file) })) });
+      show = showOf(id, play.reel, { clips: play.clips.map((clip) => ({ ...clip, file: pathOf(clip.file) })) }, '', play.playful === true);
     } catch {
       continue;   // kept by an older version of the site, in a shape this one cannot play
     }
