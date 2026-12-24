@@ -8,9 +8,12 @@ code or install on their side. It is a small Node server with two faces:
 - **A page for each reel** at `/r/<id>`, which plays it with its recordings in the website's
   own player, and `/r/<id>/video.mp4`, made as soon as its voice is. The page is there at
   once, and waits with the watcher while the voice is still being recorded. When its link
-  is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: its
-  first picture, its name and a play button, drawn by `service/card.mjs` the first time it
-  is asked for).
+  is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: the one
+  thing it is about, enormous (`subjectOf`), beside its name, a Play key and how long it
+  lasts, drawn by `service/card.mjs` the first time it is asked for and kept as `link.png`
+  once its length is known). A chat shows it about 270 pixels wide, so look at it that
+  small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
+  and a big Play key, with nothing of what it is about.
 
 It also serves the website: what Pixel Reel is (`/`), how to add it to Claude (`/claude`, with
 its own address filled in), a page for each of its own example reels to be sent by
@@ -733,6 +736,8 @@ and a visitor who made her reel for her business's website looked for it there (
   reel's words. Where even the smallest picture does not fit (the browser's letters set very
   large in a narrow frame), it scrolls rather than cutting the buttons off. Nothing else of
   the site wakes there: no counting, no app, no box, no Bottle.
+- **One voice at a time.** Several of them on one page are each in a frame of its own, so as one
+  begins it tells the others, and they pause (`takeTurns` in `site/js/embed.js`).
 - **The site's own reels too** (`/watch/<name>/embed`), with the same page: the press page (`/press`) gives a writer the
   line for What is Pixel Reel?. The page is told where its reel's `play.json` is (`data-at`).
 - **Framing.** It is the one page any website may frame: it is sent with `EMBED_POLICY`
@@ -2882,6 +2887,11 @@ a photo clipped on is only ever sent by the tab that has it. Every open tab hear
 pressed Make it in: only that one makes the reel, or the tab the email's link opened, with the same words in its box. Somebody who had asked for nothing is left where they were, with a
 tick on the person in the bar.
 
+A computer may have more than one person at it, so what waits is made only for a sign-in that is its own (24 Dec 2026). Each tab has a word of its own, made up there
+(`tabWord` in `site/js/unsent.js`): it is kept with what waits, and goes in the link of any sign-in email asked for in that tab (`#signin=...&asker=...`). As
+somebody signs in, that is looked at first, before any tab hears of it (`claimWanted`): signed in in the tab Make it was pressed in, or by a link with its word,
+their reel is made. Any other sign-in throws away what waited, as one person's question was made into a reel for whoever signed in there next, and opened in front of them.
+
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
 four ways to begin beside it (small
@@ -2966,7 +2976,7 @@ month's last, at the same time of day (`monthOn` in `site/js/till.js` says that 
 where you stand, so each is said in the time zone the plan was bought in, kept with it (`pay.zone`, from `x-reel-zone`): before Pay,
 on the thank you, on their account and in every email (`daySays`), whatever device they look on. Until 24 Dec 2026 the page said it on
 the visitor's clock and the email on Greenwich's, a day apart for anybody in Los Angeles who paid after four in the afternoon. The
-last day to ask for the money back is counted once, by the till (`#refund`), from when they paid. Somebody who paid before the zone was
+last day to ask for the money back is counted once, by the till (`#refund`), from when they pressed Pay. Somebody who paid before the zone was
 kept has it kept from the first page of theirs that says it, and their emails say the UK's day until then. The dates on Stripe's own
 page of cards and receipts are Stripe's: it does not say in which zone it writes them. The privacy page says the zone is kept.
 
@@ -2994,7 +3004,8 @@ gives more than they have, at its price where they are, which comes with their a
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
-until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
+until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, for a first plan and
+for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
 £3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
@@ -3974,6 +3985,9 @@ the last picture, the first number again with a kind word, and Play again (`quie
 tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
 `site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
 ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
+So does the gentlest line (`talk`), which anybody telling and not asking has, whatever they tell ("the teacher told me my son is behind in maths"): where the rules or Claude hears something, who to ring is there. Never
+let Claude's reading take it away: of 28 quiet cries he had not met, asked one at a time, he called four ordinary, and, asked more carefully, one more: "mum said we are having a no eating week" (24 Dec 2026).
+A calm line shown once too often costs little.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
 made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
@@ -3990,6 +4004,14 @@ which answers all of the UK day and night, and then Childline, as a child in car
 Childline first ("my carer hits me"), nine nothing ("the carer hits my nan"), and none a line for older people. A son or a lodger counts only beside something that says whoever he hurts needs looking
 after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says a child (`IN_CARE`) keeps `child`.
 
+*Whoever lives next door* (`byUs` in `site/js/trouble.js`; 24 Dec 2026): near by, somebody, and a sign of being hurt, in any order. A child there is `child`, somebody old `cared`, anybody
+else `home`. "Upstairs", or what somebody only says they hear or see, is next door where nobody of their own is in it. Somebody followed, watched or circled by whoever they do not know is
+`dangerIn`'s 'crime', of a car or a bike too; and so is one not known who keeps coming near, though nobody is said to follow (`comesNear`).
+
+*A grown-up who tells of a child* (`grownUpTells`, 24 Dec 2026: "a child in my class told me her uncle touches her") has the NSPCC and the council first (`worried` in `RING`), and Childline
+after, which is for whoever is under 19: the NSPCC is shut but for six hours a weekday. It goes by the words in their own tab, and nobody sent the reel is told. Where it is not sure who is
+telling, as with "my friend told me", a child's own line comes first, as ever.
+
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).
 Of 398 from somebody in trouble, most of them only hinting at it, who to ring stood open over 271, one calm line over 50 more, and the small line
 was under the other 77; none was played with and none had nothing. The rules alone found 195. Of 248 ordinary ones full of my, mum, die, hide and
@@ -4004,10 +4026,14 @@ To change the rules, or what Claude is told, try them on both kinds, trouble and
 
 What somebody types beside something long that they pasted (`besides`, `site/js/trouble.js`) is heard as it is when it is typed alone: the lines over it and under it, and any line or sentence in the
 middle that is of whoever typed it. Past 3,000 letters the rules once read nothing at all (24 Dec 2026). Claude is shown those lines first (`saidBeside`, `momentAsk`), then
-how the paste begins and ends, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
+the paste, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
 What a paper only speaks of (a play, the Romans, a vet: `SPOKEN_OF`) silences nobody beside it, as it does in a few words of somebody's own.
 A document is heard so too (`Reels.hearPaper`): a Word file's words as it comes in, a PDF's as they are read for its writer (`onPaper`). Its maker is told, as of what was asked, and nobody it is sent to.
-One look costs about a hundredth of a US cent.
+It is shown up to 16,000 letters whole (`MOMENT_WORDS`), and of what is longer how it begins, how it ends, and of the middle the sentences with I, me or my in them first. It was 1,500, and a cry in the
+middle of a page of ordinary things was cut out before it was read (24 Dec 2026). Of a page that may be somebody's own (`aPage`: over 400 letters, and no office's letter) it is told that the real one is often in the middle,
+copies out the worst line of it, and says what that most likely means where it stands, before it says what kind of moment it is (`worst` and `means`, first in `ANSWER_WITH_WORST`; kept nowhere, logged nowhere). Of twenty cries in the middle
+of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
+One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring
 

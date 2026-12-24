@@ -145,6 +145,20 @@ describe('a reel\'s own page', () => {
     });
   });
 
+  it('can be sent as soon as it plays, and put on a website once every line is read, with Save', () => {
+    let now = play('recording', FIRST, says(FIRST).slice(0, 1), { playable: false });
+    return watching({ id, answer: () => now }, async ({ page, pass }) => {
+      const keys = () => ['data-send-it', 'data-website'].map((one) => !page.root.ownerDocument.querySelector(`.watch-foot button[${one}]`).hidden);
+      assert.deepEqual(keys(), [false, false]);
+      now = play('recording', FIRST, says(FIRST).slice(0, 2));
+      await pass(4000);
+      assert.deepEqual(keys(), [true, false], 'by itself it stood at the right, beside the room Save keeps');
+      now = play('ready', FIRST, says(FIRST));
+      await pass(6000);
+      assert.deepEqual(keys(), [true, true]);
+    });
+  });
+
   it('says a reel deleted while a friend watched it has gone, where the words of its scenes were', () => {
     let now = play('recording', FIRST, says(FIRST).slice(0, 2));
     return watching({ id, answer: () => now }, async ({ page, pass }) => {

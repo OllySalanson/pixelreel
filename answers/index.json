@@ -1,4 +1,16 @@
 {
+ "how-did-people-wake-before-alarm-clocks": {
+  "from": "f76b31928de26197",
+  "says": [
+   "Most people woke with daylight or bells. Or someone was paid to knock on their window.",
+   "In summer, daylight came early and work began with it. So light sleepers woke naturally.",
+   "Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially roosters, also woke households early.",
+   "Some used candle clocks or sand glasses to mark the night. These helped only roughly, so mistakes were common.",
+   "In factory towns, knocker-uppers walked the streets tapping windows with sticks. Their knocking did the job a phone alarm does.",
+   "Cheap mechanical alarm clocks arrived in the late eighteen hundreds and spread widely. They rang reliably, without anyone standing by.",
+   "So waking shifted from daylight and other people to a small machine. But we still wake to someone else's timetable."
+  ]
+ },
  "how-do-banks-make-money-from-savings": {
   "from": "b3994aef4a71badf",
   "says": [
@@ -69,6 +81,17 @@
    "Those bacteria also give Swiss cheese its nutty taste. So the holes show flavour being made inside, not just gaps."
   ]
  },
+ "how-do-they-get-the-caffeine-out-of-coffee": {
+  "from": "c762b4d5296cbcf8",
+  "says": [
+   "They wash caffeine out before roasting, while beans are still green. Then they roast them as usual.",
+   "First they steam the green beans, then soak them in hot water. Caffeine dissolves out, like colour from tea.",
+   "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.",
+   "Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.",
+   "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid.",
+   "Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all."
+  ]
+ },
  "how-do-touchscreens-feel-your-finger": {
   "from": "0672c7d735b57212",
   "says": [
@@ -79,6 +102,17 @@
    "Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched.",
    "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
    "So every tap pulls on a tiny charge at one spot. The screen simply reports where that was."
+  ]
+ },
+ "how-do-vending-machines-know-a-coin": {
+  "from": "5843027f5fede93e",
+  "says": [
+   "It doesn't recognise a coin by its picture. Vending machines measure its size and metal, checking them against a genuine coin.",
+   "Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it is pushed straight back out.",
+   "Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type.",
+   "The machine compares that pattern with its stored pattern for each coin it accepts. A close match means the size and metal are right together.",
+   "If they match, it adds the value and unlocks your drink. If they don't, it drops the coin into the return cup below.",
+   "That's why a washer or foreign coin is rejected, even when the slot fits. Looking right isn't enough; it has to measure right too."
   ]
  },
  "how-do-you-keep-cut-flowers-alive-longer": {
@@ -243,6 +277,18 @@
    "Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.",
    "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.",
    "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."
+  ]
+ },
+ "how-does-a-video-call-cross-the-ocean": {
+  "from": "76ca62b2b0773d98",
+  "says": [
+   "Your call isn't sent as sound. It is turned into tiny pieces of data and sent as light.",
+   "Your camera and mic catch your face and voice, and your phone cuts them into packets. Each carries a tiny piece of sound or picture.",
+   "From your home the packets run by wire to a hub, then into a cable on the ocean floor, only as wide as a garden hose. Inside are hair-thin glass fibres.",
+   "Packets become flashes of light racing through glass, like runners in separate lanes. Light is fast, so crossing takes only moments.",
+   "Radio waves fade fast in seawater, so they can't carry a signal along the seabed. Cable ships lay these heavy cables along the seabed.",
+   "Far-side computers catch the packets, sort them into order, and rebuild them. Your face and voice appear there, almost as you send them.",
+   "So you can chat live across the world, with only a tiny delay. It didn't fly through the sky; it flashed under the sea."
   ]
  },
  "how-does-a-whole-song-fit-in-a-phone": {
@@ -799,6 +845,18 @@
    "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.",
    "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.",
    "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."
+  ]
+ },
+ "why-is-a-banknote-worth-anything": {
+  "from": "46eee179c793cecc",
+  "says": [
+   "A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.",
+   "Long ago, notes could be swapped for gold at a bank. That promise made them easy to trust and spend.",
+   "Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.",
+   "Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it.",
+   "A central bank keeps watch on how much money there is. Make far too much of it, and people lose faith while prices rise.",
+   "Shops take notes because they can pay wages, rent and suppliers with them. Each exchange keeps that shared trust alive.",
+   "The note rests on law, need and trust, not gold in a vault. Lose that trust, and its value fades."
   ]
  },
  "why-is-the-sea-salty": {

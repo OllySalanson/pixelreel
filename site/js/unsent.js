@@ -16,6 +16,31 @@ export const WANTED = 'pixelreel-wanted';
 /** How long that waits, and a sign-in under way is kept (door.js): as long as its email works (SIGN_IN_MS in service/accounts.mjs). */
 export const SIGN_IN_KEEP_MS = 30 * 60_000;
 
+/**
+ * This tab's own word, made up the first time it is wanted: what is kept at WANTED says by it which tab Make it was pressed in, and so does the
+ * link of a sign-in email asked for here. It goes to a company and back with the tab. Null in a browser that keeps nothing for a tab.
+ */
+export function tabWord(tab = tabStorage()) {
+  try {
+    const word = tab.getItem(WANTED) ?? Math.random().toString(36).slice(2);
+    tab.setItem(WANTED, word);
+    return word;
+  } catch { return null; }
+}
+
+/**
+ * Somebody signs in in this tab, with a link asked for in the tab whose word is `asker`, if with a link. What waits at WANTED is made for them only
+ * where it was pressed in this tab or in that one (`in`: takeWanted, notes.js). Anybody else's is thrown away, before any tab hears that somebody is
+ * in: a question left on a family's computer was made into a reel for whoever signed in there next, and opened in front of them (24 Dec 2026).
+ */
+export function claimWanted(asker = null, device = deviceStorage(), tab = tabStorage()) {
+  try {
+    const kept = JSON.parse(device.getItem(WANTED));
+    if (kept?.tab && [asker, tabWord(tab)].includes(kept.tab)) device.setItem(WANTED, JSON.stringify({ ...kept, in: true }));
+    else device.removeItem(WANTED);
+  } catch { /* nothing waits, or what does stays unclaimed, and is nobody's */ }
+}
+
 /** Where this device keeps when it last let go of them, and whether only of somebody else's (`theirs`), for its other tabs to hear, and a page come back to by the Back button. */
 export const FORGOTTEN = 'pixelreel-forgotten';
 
