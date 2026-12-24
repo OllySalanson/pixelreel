@@ -2022,8 +2022,10 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(limitProblems(reelFromData(timetable), timetable), [], 'and a reel with one is within the limits here');
   });
 
-  it('makes a reel, shows it, makes its video and deletes it', async () => {
+  it('makes a reel, shows it, makes its video and deletes it', async (t) => {
     const client = await connect();
+    reels.momentOf = async () => 'ordinary';   // nobody's trouble, so its link is drawn with its own name and picture (mayName, moment.mjs)
+    t.after(() => { reels.momentOf = null; });
     const made = await client.callTool({ name: 'make_reel', arguments: tea });
     assert.equal(made.isError, undefined);
     const { id, watch } = made.structuredContent;
@@ -2046,7 +2048,7 @@ describe('the service over HTTP', async () => {
     assert.equal(page.status, 200);
     assert.equal(page.headers.get('content-security-policy'), SITE_POLICY, "a reel's page loads only the service's own files");
     assert.equal(page.headers.get('cache-control'), 'no-store');
-    assert.match(html, /<title>Tea - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);
     assert.match(html, new RegExp(`<div class="wrap watch-in" id="watch" data-watch="${id}" data-state="ready" data-here="off" data-mic="off">`), 'the player on the page asks the service for this reel, and the page says it is made, so it keeps no room for the words of one still being made');
     assert.match(waitingHtml, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="(writing|queued|recording)"/, 'which one still being made does');
     assert.match(html, new RegExp(`<meta property="og:image" content="https://reels\\.example/r/${id}/card\\.png">`), 'a link sent in a message shows the reel\'s own picture');
@@ -2749,7 +2751,7 @@ describe('the service over HTTP', async () => {
     await reels.idle();
     const html = await (await fetch(`${local}/r/${id}`)).text();
     assert.match(html, /<h1 class="sr-only" id="watch-title">Tea &amp; &lt;b&gt;cake&lt;\/b&gt; &quot;now&quot;<\/h1>/);
-    assert.match(html, /<title>Tea &amp; &lt;b&gt;cake&lt;\/b&gt; &quot;now&quot; - Pixel Reel<\/title>/);
+    assert.match(html, /<title>Pixel Reel<\/title>/);   // and none of it in the tab or the history, whatever it is
     assert.doesNotMatch(html, /<b>cake/);
   });
 

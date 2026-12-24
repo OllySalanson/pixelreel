@@ -17,7 +17,7 @@
 // is counted.
 import { deviceName } from './app.js';
 import { ASK_FIRST, count, countedOff, mayCount, onCounted, OURS } from './count.js';
-import { mineStorage, readMine } from './mine.js';
+import { madeHere as madeOn, mineStorage } from './mine.js';
 import { currentPlace } from './place.js';
 
 /**
@@ -121,7 +121,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   const from = fromOf({ referrer: document.referrer, href: location.href }), name = linkOf(location.href);
   // the reel of this page, where a visitor made it on the website: only then is whoever has no key to it somebody it was sent to (sitePage, site.mjs)
   const reel = document.documentElement.dataset.came === 'sent' ? /^\/r\/([^/]+)$/.exec(location.pathname)?.[1] ?? null : null;
-  const madeHere = (id) => readMine(mineStorage()).some((one) => one.id === id && one.key);
+  const madeHere = (id) => Boolean(madeOn(mineStorage(), id));
   const quiet = () => countedOff() || storage.getItem(OURS);
 
   /** Keeps `kept`, and tells the service of `given`, and Google the same step, so that the two can be laid side by side. A browser that keeps nothing would be somebody new on every page. */
@@ -249,5 +249,5 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), lin
   });
   document.addEventListener('reelplay', ({ detail }) => watching(detail.name, 'played', detail));
   document.addEventListener('reelquarter', ({ detail }) => watching(detail.name, WATCHED[detail.quarter], detail));
-  document.addEventListener('reelend', ({ detail }) => { watching(detail.name, 'ended', detail); if (readMine(mineStorage()).some((reel) => reel.id === detail.name && reel.key)) { did('came'); did('watched'); } });
+  document.addEventListener('reelend', ({ detail }) => { watching(detail.name, 'ended', detail); if (madeHere(detail.name)) { did('came'); did('watched'); } });
 }

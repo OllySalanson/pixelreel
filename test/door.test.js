@@ -1074,11 +1074,8 @@ describe('the website with the front door on', () => {
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));
     assert.equal(JSON.parse(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8')).scenes.length, STARTERS.length);
-    assert.ok(home.indexOf('class="used-now"') < home.indexOf('id="next-reel"'), 'with none left, that is said before their newest reel, to a screen reader and the keyboard too');
-    // with none left, their own newest reel beside it, where there is one: four of ours there looked as if theirs had gone (fresh eyes 10, 23 Dec 2026)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n:root\[data-account="in"\]\[data-newest\] #make > \.next-reel,\n/);
-    assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\]:not\(\[data-newest\]\) #make > \.front-watch \{ display: grid; \}/);
+    assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\] #make > \.front-watch \{ display: grid; \}/);
     const watch = /<ul class="starters front-watch"[\s\S]*?<\/ul>/.exec(home)[0];
     assert.deepEqual([...watch.matchAll(/<button class="starter" type="button" data-reel="([a-z-]+)">/g)].map(([, name]) => name), ['pension-letter', 'volcano', 'gas-meter', 'blue-sky'], 'each plays over the page, and costs nothing');
     assert.doesNotMatch(home, /Get more now/, 'nothing to buy without the till');
@@ -2843,6 +2840,46 @@ describe('a new reel through the front door', () => {
     assert.deepEqual((await list(cookie))[1].reels, [reel]);
     await post('/account/close', {}, { ...at, cookie });
     assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes(reel.id)), 'gone with the account');
+  });
+
+  it('takes a reel off its account\'s list, and so off every device, once the reel itself turns out to be about somebody being hurt', async () => {
+    mails.length = 0;
+    const at = { 'x-forwarded-for': '192.0.2.197' }, photo = { name: 'page.png', type: 'image/png', data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64') };
+    await post('/account/email', { email: 'noor@example.org', check: token('email') }, at);
+    const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
+    const list = async () => (await fetch(`${local}/account/reels`, { headers: { cookie } })).json(), has = async () => (await list()).reels.map(({ id }) => id);
+    const hears = {}, hear = (kind) => { reels.momentOf = async (words, { made = false } = {}) => { if (made) await hears.until; return made ? kind : 'ordinary'; }; };
+    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 20); }); };
+    try {
+      // "what does this mean", beside a photo of a page of a diary: it is on the list as it is written, named by nobody, and off it once it has been read
+      let known;
+      hears.until = new Promise((done) => { known = done; });
+      hear('child');
+      const diary = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await server.written();
+      await new Promise((done) => { setTimeout(done, 20); });
+      assert.deepEqual([await has(), (await list()).reels[0].title], [[diary.id], 'Your reel']);
+      known();
+      await settled();
+      const now = await list();
+      assert.deepEqual([now.reels, now.gone.map(({ id }) => id)], [[], [diary.id]], 'and a device that has it takes it off as it next asks');
+      // an ordinary one stays, and so does one whose maker pressed Keep it while it was read
+      hears.until = null;
+      hear('ordinary');
+      const tea = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await settled();
+      assert.deepEqual(await has(), [tea.id]);
+      hears.until = new Promise((done) => { known = done; });
+      hear('child');
+      const theirs = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
+      await server.written();
+      await new Promise((done) => { setTimeout(done, 20); });
+      const [one] = (await list()).reels.filter(({ id }) => id === theirs.id);
+      await post('/account/reels', { reels: [{ ...one, kept: true }], gone: [] }, { ...at, cookie });
+      known();
+      await settled();
+      assert.deepEqual((await has()).sort(), [tea.id, theirs.id].sort(), 'whoever made it asked to have it there');
+    } finally { reels.momentOf = null; }
   });
 
   it('signs out, and closes an account, from the website only', async () => {

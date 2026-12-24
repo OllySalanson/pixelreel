@@ -8,7 +8,7 @@ import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, mention } from './count.js';
-import { deleteMine, forgetMine, keyHeaders, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
+import { deleteMine, forgetMine, keepAway, keyHeaders, madeHere, mineStorage, openedMine, putAway, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
 import { askedFor, askedHere, failedSays, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
@@ -203,7 +203,7 @@ export function startWatching() {
   // whoever made this reel has one of their own already: "Want one of your own?" is for whoever they send it to, and so is
   // what the reel's end offers. There whoever made it is offered to send it on, and whoever was sent it to make one of their
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
-  const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
+  const maker = Boolean(madeHere(mine, id));
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
   for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another], [data-cast-watch], #cast)')) offer.remove();
   // what was asked in this tab sounds like an emergency (urgent.js): 999 over the reel, while it is made and after. What the rules
@@ -219,14 +219,38 @@ export function startWatching() {
   const moment = new Moment({ said, rule, urgent: own999, playful: 'playful' in holder.dataset });
   const sayAbove = (unmade) => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
-    else if (moment.trouble) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
+    else if (moment.trouble && !moment.quietly) sayTrouble(above, moment.trouble, currentPlace(), Date.now(), { also: moment.also });
     else if (moment.unsure) sayMaybe(above, currentPlace());
+    else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
+    if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace());
     // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
     if (maybe) maybe.hidden = !above.hidden || !maybe.firstChild;
     quieten(moment.cares);
+    // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
+    if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || own999 });
+    if (moment.away) onNoList();
   };
+  // A reel that showed who to ring is on no list, here or with an account, so nobody who opens Pixel Reel next comes across it: not until whoever
+  // made it presses Keep it, under it. Only where the rules or Claude have said so, never while nobody has yet: "How do I stop my bike from squeaking"
+  // was off every list for good because an answer took 3 seconds. Till then it is listed as Your reel, with no name and no picture (`unsaid`).
+  // Nor is one saved for a flight taken off by being watched on it. Nor do the words it was asked with wait on this device, past what this tab knows (24 Dec 2026)
+  const noList = document.getElementById('watch-away');
+  let wordsRead = false;   // whether what this page needs of those words has been read
+  function onNoList() {
+    if (globalThis.navigator?.onLine === false || !putAway(mine, id)) return;
+    holder.dataset.away = '';
+    if (noList) noList.hidden = !maker;
+    if (wordsRead) settleAsked(mine, id, true);
+  }
+  noList?.querySelector('button').addEventListener('click', (e) => {
+    const says = document.getElementById('watch-away-says');
+    if (!keepAway(mine, { id, title: heading.textContent === asked ? WRITING_TITLE : heading.textContent })) { says.textContent = 'This browser cannot keep it.'; return; }
+    delete holder.dataset.away;
+    says.textContent = 'It is in Your reels now.';
+    e.currentTarget.hidden = true;
+  });
   // a reel about somebody's own trouble ends on who to ring too, for whoever made it and whoever is sent it, with nothing but Play
   // again beside it: what else its end offers, and what is gold under it, goes by site.css (data-care)
   function quieten(on) {
@@ -321,7 +345,7 @@ export function startWatching() {
   const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
   // the red line says who to ring: nothing milder is said beside it, nor that nobody has checked the reel, which made people with a
   // pain in the chest doubt the 999 over it
-  const ringsAbove = () => own999 || Boolean(moment.trouble);
+  const ringsAbove = () => own999 || Boolean(moment.trouble && !moment.quietly);
   if (ringsAbove() && helpBox) { helpBox.hidden = true; helpBox.replaceChildren(); }
   const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
   const officialParts = (page) => {
@@ -396,7 +420,7 @@ export function startWatching() {
   // deleted, and what it was asked with goes back in the home page's box, to go on writing. Enter pressed for a new line made
   // a reel of half a sentence, which played by itself and stayed in Your reels, with nothing to call it off (usability test
   // N1, 12 Dec 2026, Maureen)
-  const stop = root.querySelector('.reel-stop'), own = readMine(mine).find((reel) => reel.id === id && reel.key);
+  const stop = root.querySelector('.reel-stop'), own = madeHere(mine, id);
   const owned = keyHeaders(id, mine);   // with every ask after this reel, for what only its maker is told; kept, as one that fails comes off their list
   const stoppable = Boolean(stop && own && askedHere(mine, id));
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
@@ -554,10 +578,12 @@ export function startWatching() {
   // Ready once it can be played, until it is played, or Not made. A page opened once the reel was
   // made is called just what the reel is, as the service calls it (and so does a link to it, in a
   // message: so this is said here, not by the service).
+  // Only for one of the site's own questions (data-ours, isOurOwn in service/next.mjs): what somebody typed was in the tab, "Making: my uncle
+  // keeps coming into my room", and in the browser's history after, for whoever has the phone next (24 Dec 2026). Every other is just Pixel Reel
   let stage = ['queued', 'writing', 'recording'].includes(holder.dataset.state) ? 'Making: ' : '';
   const tab = (now = stage) => {
     stage = now;
-    document.title = `${stage}${heading.textContent} - Pixel Reel`;
+    document.title = 'ours' in holder.dataset ? `${stage}${heading.textContent} - Pixel Reel` : 'Pixel Reel';
   };
   root.addEventListener('reelplay', () => { if (stage) tab(''); });
 
@@ -574,6 +600,8 @@ export function startWatching() {
   }
   name.removeAttribute('data-naming');   // its name, or what was asked for, is in place: the service drew it out of sight till now
   if (asked || stage) tab();
+  wordsRead = true;
+  if ('away' in holder.dataset) settleAsked(mine, id, true);
   const called = (title) => {
     if (!title || title === heading.textContent || (asked && title === WRITING_TITLE)) return;
     heading.textContent = name.textContent = title;
@@ -781,14 +809,19 @@ export function startWatching() {
     else if (asked) chime();
     else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
-    // one nobody has said anything of yet, as every reel from before anybody was asked: asked again while it plays, so its end is right
-    if (!moment.known) for (const ms of [2500, 9000]) setTimeout(() => hearAgain(), ms);
+    // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
+    // (`unsaid`): asked again while it plays, so its end is right
+    unsaid = play.unsaid === true;
+    if (!moment.known || unsaid) for (const ms of [2500, 9000]) setTimeout(() => hearAgain(), ms);
   };
+  let unsaid = false;
   const hearAgain = async () => {
-    if (moment.known) return;
+    if (moment.known && !unsaid) return;
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       heed(play);
+      unsaid = play.unsaid === true;
+      if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
       if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
     } catch { /* no internet for now: it ends quietly */ }
   };
@@ -881,10 +914,10 @@ export function startWatching() {
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     const settled = play.state === 'ready' || play.state === 'failed' || play.state === 'gone';
     const back = settled ? settleAsked(mine, id, play.state === 'ready', { paused: play.paused === true }) : [];
-    if (!settled && play.state !== 'unreachable' && play.state !== 'writing') updateMine(mine, id, { title: play.title });
+    if (!settled && play.state !== 'unreachable' && play.state !== 'writing' && !play.unsaid) updateMine(mine, id, { title: play.title });   // by name only once it is known to be nobody's trouble
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.
-    if (play.about && readMine(mine).some((reel) => reel.id === id && reel.key) && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));
+    if (play.about && maker && firstTime(id)) count('reel_made', aboutReel({ name: id, ...play.about }));
     if (play.state === 'ready' && !started && !readable(play.reel)) {
       // the service has it, but the player cannot read it (readable in reels.js): its page says so, and offers nothing that
       // would pass it on or keep it. Play did nothing here, and nothing said why (18 Dec 2026)
@@ -895,7 +928,7 @@ export function startWatching() {
     if (play.state === 'ready') {
       waiting = false;
       changes = play.changed ?? 0;
-      openedMine(mine, { id, title: play.title });   // to the top of Your reels, made here or not
+      if (!('away' in holder.dataset)) openedMine(mine, { id, title: play.unsaid ? '' : play.title });   // to the top of Your reels, made here or not
       if (started) {
         player.takeReel(play.reel, local(play.clips), false);   // the last of Peter's lines, for a reel already playing, and what has been put right in it
       } else begin(play, false);

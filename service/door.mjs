@@ -347,6 +347,12 @@ export class Door {
     try { await this.lists.add(admitted.account, { reels: [{ id, title, key, made: this.now() }] }); } catch (err) { this.log(`door: a reel could not be put on its account's list: ${err.message}`); }
   }
 
+  /** Takes reel `id` off the list of the account it was counted against, and so off every device's, as it is about somebody's own trouble: unless whoever made it has asked to keep it (keepAway, site/js/mine.js). */
+  async unlisted(admitted, id) {
+    if (!admitted?.account) return;
+    try { await this.lists.takeOff(admitted.account, id, this.now()); } catch (err) { this.log(`door: a reel could not be taken off its account's list: ${err.message}`); }
+  }
+
   /** Lets go of everything `admitted` counted: its reel was never begun. */
   release(admitted) {
     if (!admitted) return;

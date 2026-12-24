@@ -239,7 +239,7 @@ function startKeeping(holder) {
     try {
       kept = await isKept(id);
       // kept before, or Pixel Reel is on the home screen: kept now, afresh, as a reel can be changed after it is made
-      if (kept || document.documentElement.dataset.app === 'on') await keep();
+      if (kept || (document.documentElement.dataset.app === 'on' && !('away' in holder.dataset))) await keep();   // but one that is on no list only where its maker says
     } catch {
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }

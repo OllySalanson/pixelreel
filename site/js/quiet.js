@@ -6,10 +6,9 @@
 // second after it was asked for (`moment` in play.json: service/moment.mjs); and what the reel itself says, once it is made.
 // Any of them may say trouble, and then who to ring stays and nothing plays, whatever another says.
 import { sad } from './gentle.js';
-import { KINDS, personal, reelTrouble } from './trouble.js';
+import { FINE } from './mine.js';
+import { goesAway, KINDS, ownWords, personal, reelTrouble } from './trouble.js';
 
-/** Claude's words for a question that is nobody's trouble (isFine in service/moment.mjs): one to wonder at, and one about somebody's own day. */
-const FINE = ['ordinary', 'everyday'];
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
 
@@ -20,7 +19,7 @@ export const MAYBE_MS = 2500;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, waited: false, rung: false });
+    Object.assign(this, { said, urgent, playful, rule, trouble: rule, also: null, heard: null, given: null, waited: false, rung: false });
   }
 
   /** Takes what the service says of it. True where that changed anything. */
@@ -28,6 +27,7 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.playful === true) this.playful = true;
+    if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // Claude's kind and its lines come first once it has named one, and then the rules' where theirs is another: a parent whose son was scared
     // of somebody was given only the line for a frightened wife. Nobody loses a line by it, and wanting to die is never second
     if (KINDS.includes(play?.moment)) {
@@ -47,17 +47,30 @@ export class Moment {
    * Whether all of the page is about it, the wait's picture and the end too (quieten in watch.js). Not where only the rules said so and
    * Claude has clearly said that it is not: "my sister is dying her hair pink" keeps its who to ring, quietly, and ends as a plain reel does.
    */
-  get cares() { return Boolean(this.trouble) && !(this.trouble === this.rule && FINE.includes(this.heard)); }
+  get cares() { return Boolean(this.trouble) && !this.quietly && !(this.trouble === this.rule && FINE.includes(this.heard)); }
+  /** Whether who to ring is only offered, under the reel: over the reel of a letter about an eviction it would stand in the way of what the letter says, which is what they came for (goesAway). */
+  get quietly() { return Boolean(this.trouble && this.given) && !this.urgent && !goesAway(this.trouble, true); }
   /** Whether it is a moment to play: not once the page has said who to ring (`rung`), to somebody who typed their own trouble beside one of the site's own reels. */
   get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
   get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
-  /** Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the words are. */
-  get unsure() { return !this.trouble && !this.urgent && !this.playful && Boolean(this.said) && (this.heard ? !FINE.includes(this.heard) : this.waited && personal(this.said)); }
+  /**
+   * Whether its reel goes on no list (goesAway): the rules, or Claude, have said that it is somebody's own trouble, or may be. Not while nobody has said
+   * yet, though the calm line stands over it by then (unsure); nor, till the service has said what it was made from, for what a letter may be about.
+   */
+  get away() { return this.urgent || [this.trouble, this.heard].some((kind) => goesAway(kind, this.given !== '')); }
+  /**
+   * Whether it may be somebody's own trouble, and nobody can say: the calm line stands over it. Where Claude is unsure, or says it is a worry, whatever the
+   * words are; and where it has not answered, by the words: not "can you read this for me", typed beside a photo, nor what a letter pasted in says of `you`.
+   */
+  get unsure() {
+    if (this.trouble || this.urgent || this.playful || !this.said) return false;
+    return this.heard ? !FINE.includes(this.heard) : this.waited && ['', 'writing', null].includes(this.given) && personal(ownWords(this.said));
+  }
   /** Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home. */
   get lined() { return Boolean(this.said) && !this.urgent && (personal(this.said) || ((Boolean(this.heard) || this.waited) && !this.playful)); }
 
-  mark() { return [this.trouble, this.also, this.playful, this.heard].join(); }
+  mark() { return [this.trouble, this.also, this.playful, this.heard, this.given].join(); }
 }
 
 /** The picture over a reel about somebody's own trouble while it is made: the night sky, held still, and nobody in it. */

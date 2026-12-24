@@ -77,7 +77,7 @@ describe('who to ring', () => {
   });
 
   it('is a list where every page is an official one, over https, and every number has the page it was read on', () => {
-    const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.uk|nhs\.uk|nhsinform\.scot|nidirect\.gov\.uk|gov\.scot|citizensadvice\.org\.uk|adviceni\.net|modernslaveryhelpline\.org|housingrights\.org\.uk|consumeradvice\.scot|nationaldahelpline\.org\.uk|sdafmh\.org\.uk|gov\.wales|dsahelpline\.org|gasnetworks\.ie|shelter\.org\.uk|nationaldebtline\.org|samaritans\.org|childline\.ie|kidshelpphone\.ca|kidshelpline\.com\.au|youthline\.co\.nz|1737\.org\.nz|988\.ca|lifeline\.org\.au|womensaid\.ie|thehotline\.org|rapecrisis\.org\.uk|rapecrisisscotland\.org\.uk|drcc\.ie|sands\.org\.uk|miscarriageuk\.org|cruse\.org\.uk|trussell\.org\.uk|211\.org|findahelpline\.com|stopscamsuk\.org\.uk|fscs\.org\.uk|citizensinformation\.ie|hse\.ie|usa\.gov|medlineplus\.gov|988lifeline\.org|poison\.org|europa\.eu|who\.int|[a-z]+\.gov(\.au)?|govt\.nz)(\/|$)/;
+    const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.uk|nhs\.uk|nhsinform\.scot|nidirect\.gov\.uk|gov\.scot|citizensadvice\.org\.uk|adviceni\.net|modernslaveryhelpline\.org|housingrights\.org\.uk|consumeradvice\.scot|nationaldahelpline\.org\.uk|sdafmh\.org\.uk|gov\.wales|dsahelpline\.org|gasnetworks\.ie|shelter\.org\.uk|nationaldebtline\.org|samaritans\.org|childline\.ie|kidshelpphone\.ca|kidshelpline\.com\.au|youthline\.co\.nz|1737\.org\.nz|988\.ca|lifeline\.org\.au|womensaid\.ie|thehotline\.org|rapecrisis\.org\.uk|rapecrisisscotland\.org\.uk|drcc\.ie|sands\.org\.uk|miscarriageuk\.org|cruse\.org\.uk|trussell\.org\.uk|211\.org|findahelpline\.com|stopscamsuk\.org\.uk|fscs\.org\.uk|citizensinformation\.ie|hse\.ie|usa\.gov|medlineplus\.gov|988lifeline\.org|childhelphotline\.org|poison\.org|europa\.eu|who\.int|[a-z]+\.gov(\.au)?|govt\.nz)(\/|$)/;
     const every = everyAddress();
     assert.ok(every.length > 90);
     for (const { url } of every) assert.match(url, OFFICIAL);
@@ -151,7 +151,7 @@ describe('who to ring, beside the red line that says to call 999 now (urgent.js)
     assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
     const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(page, /const own999 = callsNow\(urgent\);|own999 = callsNow\(urgent\)/);
-    assert.match(page, /const ringsAbove = \(\) => own999 \|\| Boolean\(moment\.trouble\);\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
+    assert.match(page, /const ringsAbove = \(\) => own999 \|\| Boolean\(moment\.trouble && !moment\.quietly\);\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
     assert.match(page, /if \(ringsAbove\(\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
   });
 
