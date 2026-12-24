@@ -1488,7 +1488,7 @@ describe('the website with the front door on', () => {
       const page = accountPage(answer, { seen: 'in', ...given }), had = Object.getOwnPropertyDescriptor(globalThis, 'caches');
       const files = new Set([theirs, only].flatMap(({ id }) => [`/r/${id}`, `/r/${id}/play.json`]));
       Object.defineProperty(globalThis, 'caches', { configurable: true, value: { open: async () => ({
-        match: async (path) => files.has(path), keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
+        match: async () => Response.json({ title: 'Why the sky is blue' }), keys: async () => [...files].map((path) => ({ url: `https://reels.example${path}` })), delete: async ({ url }) => files.delete(new URL(url).pathname)
       }) } });
       try {
         page.stored.set('pixelreel-mine', JSON.stringify([theirs, only]));
@@ -1519,7 +1519,7 @@ describe('the website with the front door on', () => {
 
     it('leaves a film they saved on a phone where it is, for the flight it was saved for, and takes the rest', async () => {
       const phone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' };
-      assert.deepEqual(await after(out, phone), { ...gone, kept: [theirs.id, only.id] });
+      assert.deepEqual(await after(out, phone), { ...gone, listed: [theirs.id, only.id], kept: [theirs.id, only.id] });
       const pressed = await after((path) => (path === '/account/out' ? out() : signedInAnswer(path)), { ...phone, reels: [theirs], work: async (front) => { await soon(); await front.leave(); } });
       assert.deepEqual(pressed.kept, [only.id], 'but Sign out pressed on the phone itself takes that too');
     });

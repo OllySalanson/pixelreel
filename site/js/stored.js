@@ -13,7 +13,8 @@ export const tabStorage = () => reach('sessionStorage');
 export const YOU = 'pixelreel-you';
 
 /**
- * Where a device keeps a mark for each reel that was saved on it to play with no internet, as its account was signed out here (letGoOf,
- * kept.js), and that they signed out on another device, for its pages to say so (outElsewhere, door.js).
+ * As an account is signed out on a device, where it keeps a mark for each reel that was saved on it to play with no internet (letGoOf,
+ * kept.js); or whose the saved reels are that stay on it, as a phone's do (apart, together.js); and that they signed out on another
+ * device, for its pages to say so (sayElsewhere, door.js).
  */
-export const KEPT_BEFORE = 'pixelreel-kept-before', OUT_ELSEWHERE = 'pixelreel-out-elsewhere';
+export const KEPT_BEFORE = 'pixelreel-kept-before', STAYED = 'pixelreel-stayed', OUT_ELSEWHERE = 'pixelreel-out-elsewhere';

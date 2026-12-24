@@ -8,7 +8,7 @@
 import { deviceName } from './app.js';
 import { countJoined, mention } from './count.js';
 import { backWhen, zoneHere } from './given.js';
-import { letGoOf } from './kept.js';
+import { keptReels, letGoOf } from './kept.js';
 import { startPerson } from './menu.js';
 import { MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
 import { placeHeaders, uncounted } from './place.js';
@@ -566,7 +566,10 @@ export function startDoor() {
   };
   // why this device is signed out, where somebody comes to look for their reels: a phone let go of all of them as its owner signed out of a
   // library's computer, and nothing said why (24 Dec 2026)
-  const sayElsewhere = (elsewhere) => { for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays; };
+  const sayElsewhere = (elsewhere) => {
+    for (const el of document.querySelectorAll('[data-out-says]')) el.textContent = elsewhere ? ELSEWHERE_SAYS.out : el.dataset.outSays;
+    for (const el of document.querySelectorAll('[data-out-why]')) el.hidden = !elsewhere;
+  };
   // each is written as a link to the account's page, and is one once signed in: until then it opens the panel, and says so. The
   // bar's opens the menu under it then (startPerson, menu.js)
   const name = () => {
@@ -599,25 +602,30 @@ export function startDoor() {
   // computer they had left signed in, and it still listed all their reels, to play and to delete (24 Dec 2026): it lets go of them as it finds out
   const hasTheirs = () => Boolean(readWith(mineStorage()).of);
   // but not under somebody part way through signing in by email, who may be the very one: what they asked for is made once they are in
-  const theyLeft = ({ elsewhere = false } = {}) => (hash.has('signin') || waiting() ? Promise.resolve() : import('./together.js').then((reels) => { letGo(reels, { here: false, elsewhere }); }, () => { /* the next page lets go of them */ }));
+  const theyLeft = async ({ elsewhere = false } = {}) => {
+    if (hash.has('signin') || waiting()) return;
+    const reels = await import('./together.js').catch(() => null);
+    if (!reels) return;   // the next page lets go of them
+    // what they saved to play with no internet stays on a phone or a tablet, or where Pixel Reel is an app, as each is somebody's own; not on a
+    // computer, which may be the very one they are signing out from afar
+    const own = deviceName(navigator) !== 'computer' || root.dataset.app === 'on';
+    letGo(reels, { here: false, elsewhere, stay: own ? await keptReels().then((all) => all.map(({ id }) => id), () => []) : [] });
+  };
   /**
    * Nobody is signed in here any more: lets go of what this device has of whoever was. What they typed and did not send goes, and the
    * reels their account has, with any copy of one kept here to play with no internet, and what became of a press of theirs, which is on
    * their account's list and not for whoever is next here. With `closing`, as they close the account here, the reels stay: they are
    * nowhere else. `reels` is together.js, and the page is told whether it was done `here`, or is known to have been done on another
-   * device (`elsewhere`). Gives back the ids of the reels that went.
+   * device (`elsewhere`); the reels `stay` are left on it. Gives back the ids of the reels that went.
    */
-  const letGo = (reels, { closing = false, here = true, elsewhere = false } = {}) => {
+  const letGo = (reels, { closing = false, here = true, elsewhere = false, stay = [] } = {}) => {
     if (step === 'in') step = null;
     const { of } = readWith(mineStorage());
-    const left = reels?.endTogether({ closed: closing }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
+    const left = reels?.endTogether({ closed: closing, stay }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
     mark(false);
     forgetWords();
     if (!closing) writePresses([]);
-    // what they saved to play with no internet stays on a phone or a tablet, or where Pixel Reel is an app, as each is somebody's own; not on
-    // a computer, which may be the one they had to sign out from afar, nor on whatever Sign out was pressed on
-    const stay = !here && (deviceName(navigator) !== 'computer' || root.dataset.app === 'on');
-    letGoOf(left, of, { storage: mineStorage(), stay }).catch(() => {});
+    letGoOf(left, of, { storage: mineStorage() }).catch(() => {});
     if (elsewhere) { try { localStorage.setItem(OUT_ELSEWHERE, 'yes'); } catch { /* said on this page all the same */ } }
     sayElsewhere(elsewhere);
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: false, here, ...(elsewhere ? { elsewhere } : {}) } }));
